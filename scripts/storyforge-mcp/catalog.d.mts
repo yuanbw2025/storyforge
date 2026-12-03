@@ -524,6 +524,11 @@ export interface McpToolArguments {
   storyforge_town_authoring_consult_end: RequestKey & { runId: number; expectedLastSequence: number }
   storyforge_town_authoring_consult_history: McpToolArguments['storyforge_town_authoring_read'] & { archived: boolean; beforeTurnId?: string }
   storyforge_town_authoring_consult_archive: McpToolArguments['storyforge_town_authoring_read']
+  storyforge_town_author_build_get: { productionId: number }
+  storyforge_town_author_build_read: RequestKey & { productionId: number; buildId: number; previewHash: string;
+    page: 'characters' | 'schedule' | 'media' | 'media-all' }
+  storyforge_town_author_build_asset: RequestKey & Omit<McpToolArguments['storyforge_town_author_build_read'], 'requestKey' | 'page'> & { assetKey: string; assetHash: string }
+  storyforge_town_author_build_revise: McpToolArguments['storyforge_town_author_build_read'] & { expectedStateRevision: number; instruction: string }
   storyforge_town_player_view: { sessionId: number }
   storyforge_town_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeDay?: number; throughSequence?: number }
   storyforge_town_player_checkpoint_list: CheckpointList

@@ -6762,6 +6762,103 @@ test('MCP creates and prepares the original AI town authoring workspace with dur
   } finally { await client.close() }
 })
 
+test('MCP discloses the native town author Build and opens an independently authorized revision round', async ({ page }) => {
+  test.setTimeout(145_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-ai-town-runtime.ts'
+    const { seedCurrentAiTownRuntimeV1 } = await import(path) as typeof import('../helpers/current-ai-town-runtime')
+    const canvas = document.createElement('canvas')
+    canvas.width = 2
+    canvas.height = 3
+    const paint = canvas.getContext('2d')!
+    paint.fillStyle = '#243f6a'
+    paint.fillRect(0, 0, canvas.width, canvas.height)
+    const png = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('Cannot create the native town author media fixture')), 'image/png'))
+    const data = await png.arrayBuffer()
+    const own = await seedCurrentAiTownRuntimeV1({ data, width: canvas.width, height: canvas.height }, '作者定稿小镇')
+    const foreign = await seedCurrentAiTownRuntimeV1(undefined, '其他作者小镇')
+    return { projectId: own.scope.projectId, productionId: own.productionId, foreign: foreign.productionId, buildId: own.buildId,
+      preview: own.preview.previewHash, buildHash: own.preview.buildManifestHash, sourceHash: own.release.contentHash,
+      mediaHash: own.mediaHash, png: [...new Uint8Array(data)] }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const get = () => invoke(client, 'town_author_build_get', { productionId: fixture.productionId })
+  const target = { productionId: fixture.productionId, buildId: fixture.buildId, previewHash: fixture.preview }
+  const download = async (tool: string, input: object) => {
+    const command = await invoke(client, tool, { ...target, ...input })
+    expect(command.state, JSON.stringify(command)).toBe('awaiting_author')
+    await approve()
+    const actual = await waitForOperation(client, command.operationId!, 'completed')
+    const file = actual.result?.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, file)
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    return bytes
+  }
+  const inspected = async (section: string) => JSON.parse((await download('town_author_build_read',
+    { page: section, requestKey: `disclose-native-town-build-${section}` })).toString('utf8'))
+  try {
+    expect((await invoke(client, 'town_author_build_get', { productionId: fixture.foreign })).state).toBe('not_available')
+    const head = await get()
+    expect(head.result).toMatchObject({ productionId: fixture.productionId, title: '作者定稿小镇', productionState: 'preview-ready',
+      build: { buildId: fixture.buildId, previewHash: fixture.preview, status: 'preview-ready' } })
+    expect(JSON.stringify(head.result)).not.toContain('只有居民')
+    expect((await invoke(client, 'town_author_build_read', { ...target, previewHash: '1'.repeat(64), page: 'characters',
+      requestKey: 'reject-unbound-town-author-build-preview' })).state).toBe('conflict')
+    const characters = await inspected('characters')
+    expect(characters.collections).toMatchObject([{ title: '居民', records: expect.arrayContaining([expect.objectContaining({ name: '林舟', startingKnowledge: expect.any(Array) })]) },
+      { title: '初始关系' }])
+    expect(JSON.stringify(characters)).toContain('只有居民')
+    expect((await inspected('schedule')).collections).toMatchObject([{ title: '居民日程' }, { title: '生活事件' }, { title: '生活线' }])
+    expect((await inspected('media')).collections).toMatchObject([{ title: '地点' }, { title: '道路' }, { title: '共同项目' }])
+    const media = await inspected('media-all')
+    const asset = media.assets.find((row: { assetKey: string }) => row.assetKey === 'town.media.fixture.background')
+    expect(asset).toMatchObject({ name: '小镇原生背景', blobContentHash: fixture.mediaHash, license: 'author-owned' })
+    expect(await download('town_author_build_asset', { assetKey: asset.assetKey, assetHash: fixture.mediaHash,
+      requestKey: 'download-exact-author-town-inspector-asset' })).toEqual(Buffer.from(fixture.png))
+    const revise = (requestKey: string) => invoke(client, 'town_author_build_revise', { ...target, page: 'media-all',
+      expectedStateRevision: head.result?.expectedStateRevision, instruction: '保留车站与邻居的原始身份。将广场的背景换成雨后的黄昏。', requestKey })
+    const failed = await revise('interrupt-town-build-native-evolution-receipt')
+    expect(failed.state, JSON.stringify(failed)).toBe('awaiting_author')
+    await expect(dialog).toContainText('将广场的背景换成雨后的黄昏')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const refuse = (changes: Record<string, unknown>) => {
+        if (changes.status === 'succeeded') throw Error('MCP QA interrupted the native evolution command receipt')
+      }
+      db.productProductionCommands.hook('updating', refuse)
+      ;(window as Window & { clearTownFault?: () => void }).clearTownFault = () => db.productProductionCommands.hook('updating').unsubscribe(refuse)
+    })
+    try {
+      await approve()
+      await waitForOperation(client, failed.operationId!, 'needs_verification')
+      expect((await get()).result).toEqual(head.result)
+    } finally { await page.evaluate(() => (window as Window & { clearTownFault?: () => void }).clearTownFault?.()) }
+    const requested = await revise('open-native-town-media-revision-only')
+    expect(requested.state).toBe('awaiting_author')
+    await approve()
+    const created = await waitForOperation(client, requested.operationId!, 'committed')
+    expect(created.result).toMatchObject({ briefRevision: 2, sourceWorldHash: fixture.sourceHash, affectedLanes: ['visual', 'audio'],
+      base: { kind: 'build', buildNumber: 1, manifestHash: fixture.buildHash }, sourcePlanHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await get()).result).toMatchObject({ productionState: 'brief-ready', build: { buildId: fixture.buildId, previewHash: fixture.preview, status: 'preview-ready' } })
+    expect((await revise('reject-expired-author-build-revision')).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    expect((await waitForOperation(client, requested.operationId!, 'committed')).result).toEqual(created.result)
+    const native = await page.evaluate(async productionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const brief = await db.productProductionBriefs.where('[productionId+revision]').equals([productionId, 2]).first()
+      return { status: brief?.status, sourcePlanHash: brief?.sourcePlanHash, builds: await db.productBuilds.where('productionId').equals(productionId).count() }
+    }, fixture.productionId)
+    expect(native).toEqual({ status: 'draft', sourcePlanHash: created.result?.sourcePlanHash, builds: 1 })
+  } finally { await client.close() }
+})
+
 test('MCP applies real AI town actions, public archives and independent checkpoint branches', async ({ page }) => {
   test.setTimeout(155_000)
   await openHome(page)

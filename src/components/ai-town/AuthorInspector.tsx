@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import type { WorkspaceScope, ProductRuntimePackageV1 } from "../../lib/types";
-import {
-  readProductProductionDetailsV1,
-  beginProductProductionEvolutionV1,
-} from "../../lib/product-production/service";
-import { verifyProductBuildPreviewManifestV1 } from "../../lib/product-production/preview-manifest";
+import { beginProductProductionEvolutionV1 } from "../../lib/product-production/service";
 import { createBuildProductMediaResolver } from "../../lib/product-production/media-resolver";
+import { aiTownAuthorBuildCollectionsV1, aiTownAuthorBuildShowsMediaV1, aiTownAuthorEvolutionLanesV1,
+  readAiTownAuthorBuildV1 } from "../../lib/ai-town/author-build";
 export default function AuthorInspector({
   scope,
   productionId,
@@ -19,8 +17,8 @@ export default function AuthorInspector({
 }) {
   const [pkg, setPkg] = useState<ProductRuntimePackageV1 | null>(null),
     [details, setDetails] = useState<Awaited<
-      ReturnType<typeof readProductProductionDetailsV1>
-    > | null>(null),
+      ReturnType<typeof readAiTownAuthorBuildV1>
+    >['details'] | null>(null),
     [error, setError] = useState(""),
     [request, setRequest] = useState(""),
     [busy, setBusy] = useState(false),
@@ -34,25 +32,19 @@ export default function AuthorInspector({
     setUrls({});
     if (scope && productionId)
       void (async () => {
-        const d = await readProductProductionDetailsV1(scope, productionId, [
-          "ai-town",
-        ]);
+        const { details: d, preview: p } = await readAiTownAuthorBuildV1(scope, productionId);
         if (!active) return;
         setDetails(d);
-        if (!d.build?.previewManifestJson) return;
-        const p = await verifyProductBuildPreviewManifestV1(
-          d.build.previewManifestJson,
-        );
-        if (!active) return;
+        if (!p) return;
         setPkg(p.runtimePackage);
         const resolver = await createBuildProductMediaResolver({
           scope,
-          productBuildId: d.build.id!,
+          productBuildId: d.build!.id!,
           preview: p,
         });
         const result: Record<string, string> = {};
         try {
-        for (const asset of p.runtimePackage.presentation?.assets ?? []) {
+        for (const asset of aiTownAuthorBuildShowsMediaV1(page) ? p.runtimePackage.presentation?.assets ?? [] : []) {
           const blob = await resolver.read(asset.assetKey);
           if (blob) {
             const url = URL.createObjectURL(blob);
@@ -72,7 +64,7 @@ export default function AuthorInspector({
     };
   }, [scope, productionId, page]);
   const campaign = pkg?.town;
-  const collections: Array<[string, unknown[]]> = campaign ? page==='characters' ? [['居民',campaign.residents],['初始关系',campaign.relationships.map(edge=>({...edge,title:`${campaign.residents.find(r=>r.residentKey===edge.fromResidentKey)?.name??edge.fromResidentKey} → ${edge.toResidentKey==='player'?'玩家':campaign.residents.find(r=>r.residentKey===edge.toResidentKey)?.name??edge.toResidentKey}`}))]] : page==='schedule' ? [['居民日程',campaign.residents.map(r=>({name:r.name,schedule:r.schedule}))],['生活事件',campaign.eventSeeds],['生活线',campaign.lifeThreads]] : page==='media' ? [['地点',campaign.map.locations],['道路',campaign.map.routes],['共同项目',[campaign.economy.sharedProject]]] : [] : [];
+  const collections = campaign ? aiTownAuthorBuildCollectionsV1(campaign, page) : [];
   return (
     <>
       <section className="lf-paper">
@@ -146,7 +138,7 @@ export default function AuthorInspector({
                 )}
               </section>
             ))}
-            {["media", "media-all"].includes(page) && (
+            {aiTownAuthorBuildShowsMediaV1(page) && (
               <div className="lf-library-grid">
                 {(pkg.presentation?.assets ?? []).map((a) => (
                   <article key={a.assetKey}>
@@ -190,8 +182,7 @@ export default function AuthorInspector({
                 productionId,
                 expectedStateRevision: details.production.stateRevision,
                 userText: request,
-                affectedLanes:
-                  page === "media-all" ? ["visual", "audio"] : ["content", "product", "visual"],
+                affectedLanes: aiTownAuthorEvolutionLanesV1(page),
               })
                 .then(onProduction)
                 .catch((e) => setError(String(e)))

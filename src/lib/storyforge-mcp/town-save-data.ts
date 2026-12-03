@@ -102,6 +102,10 @@ export async function previewMcpTownMedia(owner: Owner, input: Media) {
 const mediaExtensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'audio/mpeg': 'mp3',
   'audio/wav': 'wav', 'audio/ogg': 'ogg', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'video/mp4': 'mp4' }
 
+export function townMediaFilename(assetKey: string, mimeType: string) {
+  return `${assetKey.replace(/[^a-zA-Z0-9._-]/g, '_')}.${mediaExtensions[mimeType] ?? 'bin'}`
+}
+
 export async function readMcpTownMedia(owner: Owner, input: Media) {
   const { native, asset } = await previewMcpTownMedia(owner, input)
   const resolved = await resolveProductRuntimeSource({ scope: owner.scope, source: native.source.source })
@@ -109,6 +113,6 @@ export async function readMcpTownMedia(owner: Owner, input: Media) {
     if (resolved.runtimeSourceHash !== input.runtimeSourceHash) throw changed()
     const blob = await resolved.mediaResolver.read(asset.assetKey)
     if (blob.size !== asset.byteSize || blob.type !== asset.mimeType) throw changed()
-    return { blob, asset, filename: `${asset.assetKey.replace(/[^a-zA-Z0-9._-]/g, '_')}.${mediaExtensions[asset.mimeType] ?? 'bin'}` }
+    return { blob, asset, filename: townMediaFilename(asset.assetKey, asset.mimeType) }
   } finally { resolved.mediaResolver.dispose() }
 }

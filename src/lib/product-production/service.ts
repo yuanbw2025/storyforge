@@ -2019,6 +2019,7 @@ export async function beginProductProductionEvolutionV1(input: {
   affectedLanes?: ProductEvolutionAffectedLaneV1[]
   expectedStateRevision?: number
   commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<{ briefRevision: number }> {
   const userText = input.userText.trim()
   if (!userText) throw new Error('[product-production-service] 请先填写本轮演化目标')
@@ -2118,6 +2119,7 @@ export async function beginProductProductionEvolutionV1(input: {
   }
   const receipt = await executeProductProductionCommand({
     scope, productionId: details.production.id!,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'evolve', commandId: input.commandId ?? commandId('evolve'),
       expectedStateRevision: details.production.stateRevision, base, userText, affectedLanes,

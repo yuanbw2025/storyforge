@@ -36,6 +36,7 @@ import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
 import type { TownPlayerConsent } from './town-player'
 import type { TownAuthoringConsent } from './town-authoring'
+import type { TownBuildConsent } from './town-author-build'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
@@ -252,6 +253,7 @@ interface PendingRequest {
   avgAction?: AvgActionConsent
   townPlayer?: TownPlayerConsent
   townAuthoring?: TownAuthoringConsent
+  townBuild?: TownBuildConsent
   chatPlayer?: ChatPlayerConsent
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
@@ -325,6 +327,7 @@ export interface McpApproval {
   avgAction?: AvgActionConsent
   townPlayer?: TownPlayerConsent
   townAuthoring?: TownAuthoringConsent
+  townBuild?: TownBuildConsent
   chatPlayer?: ChatPlayerConsent
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
@@ -413,7 +416,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, townPlayer, townAuthoring, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -450,6 +453,7 @@ export class McpApplication {
       avgAction,
       townPlayer,
       townAuthoring,
+      townBuild,
       chatPlayer,
       ttrpgOpen,
       ttrpgSave,
@@ -991,6 +995,11 @@ export class McpApplication {
         case 'storyforge_town_authoring_consult_get': {
           const { getMcpTownConsult } = await import('./town-consultation')
           result = { state: 'available', result: (await getMcpTownConsult(owner!, command.args.runId)).result }
+          break
+        }
+        case 'storyforge_town_author_build_get': {
+          const { getMcpTownAuthorBuild } = await import('./town-author-build')
+          result = { state: 'available', result: await getMcpTownAuthorBuild(owner!, command.args.productionId) }
           break
         }
         case 'storyforge_town_player_view': {
@@ -1622,6 +1631,11 @@ export class McpApplication {
     if (row.name === 'storyforge_town_authoring_brief_prepare') {
       const { recoverMcpTownBrief } = await import('./town-authoring')
       const native = await recoverMcpTownBrief(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.name === 'storyforge_town_author_build_revise') {
+      const { recoverMcpTownBuildRevision } = await import('./town-author-build')
+      const native = await recoverMcpTownBuildRevision(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_town_authoring_save' || row.name === 'storyforge_town_authoring_world_select' ||
@@ -2957,6 +2971,14 @@ export class McpApplication {
       } else if (command.name === 'storyforge_town_authoring_consult_archive') {
         pending.townAuthoring = (await native.previewMcpTownConsultArchive(owner, command.args)).review
       } else pending.townAuthoring = (await native.readMcpTownConsultCandidate(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_author_build_read' || command.name === 'storyforge_town_author_build_asset' ||
+      command.name === 'storyforge_town_author_build_revise') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./town-author-build')
+      if (command.name === 'storyforge_town_author_build_read') pending.townBuild = (await native.readMcpTownBuildPanel(owner, command.args)).review
+      else if (command.name === 'storyforge_town_author_build_asset') pending.townBuild = (await native.previewMcpTownBuildAsset(owner, command.args)).review
+      else pending.townBuild = (await native.previewMcpTownBuildRevision(owner, command.args)).review
     }
     if (command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_player_media_read') {
       const { previewMcpTownSaveRemoval, previewMcpTownMedia } = await import('./town-save-data')
@@ -4751,6 +4773,25 @@ export class McpApplication {
     if (command.name === 'storyforge_town_authoring_consult_archive') {
       const { archiveMcpTownConsult } = await import('./town-consultation')
       return { state: 'committed', result: await archiveMcpTownConsult(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_author_build_read') {
+      const { readMcpTownBuildPanel } = await import('./town-author-build')
+      const { original } = await readMcpTownBuildPanel(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(original)], { type: 'application/json' }),
+        `storyforge-town-build-${command.args.buildId}-${command.args.page}.json`, this.auth.signal)
+      return { state: 'completed', result: { productionId: command.args.productionId, buildId: command.args.buildId, attachment } }
+    }
+    if (command.name === 'storyforge_town_author_build_asset') {
+      const { readMcpTownBuildAsset } = await import('./town-author-build')
+      const { original, filename } = await readMcpTownBuildAsset(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(original, filename, this.auth.signal, command.args.assetHash)
+      return { state: 'completed', result: { buildId: command.args.buildId, assetKey: command.args.assetKey, assetHash: command.args.assetHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_author_build_revise') {
+      const { reviseMcpTownBuild } = await import('./town-author-build')
+      return { state: 'committed', result: await reviseMcpTownBuild(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_town_player_action') {
       const { applyMcpTownAction } = await import('./town-player')

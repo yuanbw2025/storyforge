@@ -39,6 +39,8 @@ const townDraftSettings = z.strictObject({
     portraits: z.boolean(), expressions: z.boolean(), locationCards: z.boolean(), ambientAudio: z.boolean(),
   }),
 })
+const townInspectionPage = z.enum(['characters', 'schedule', 'media', 'media-all'])
+const townBuildRevision = { productionId: id, buildId: id, previewHash: hash }
 const nativeProductSetup = z.discriminatedUnion('product', [
   z.strictObject({ product: z.literal('ttrpg'), confirmDefaultMappings: z.boolean() }),
   z.strictObject({ product: z.literal('character-interaction'), useSavedSettings: z.literal(true) }),
@@ -1362,6 +1364,19 @@ const registry = Object.freeze({
   storyforge_town_authoring_consult_archive: tool(author, 'Archive the exact current AI town authoring conversation',
     'Confirm archiving all current turns to start a fresh conversation while preserving saved settings.',
     { requestKey, expectedRevision: hash }, { destructiveHint: false }),
+  storyforge_town_author_build_get: tool(workspace, 'Read the native AI town production version',
+    'Read the current author Build and immutable preview identifiers without disclosing the underlying town design.',
+    { productionId: id }, { readOnlyHint: true }),
+  storyforge_town_author_build_read: tool(workspace, 'Disclose one native AI town author inspection panel',
+    'Confirm disclosing the residents, schedule, town facilities, or media shown in the original author inspector.',
+    { requestKey, ...townBuildRevision, page: townInspectionPage }, { readOnlyHint: true }),
+  storyforge_town_author_build_asset: tool(workspace, 'Disclose one original AI town author Build media file',
+    'Confirm downloading the media resolved by the original inspector in this exact production preview.',
+    { requestKey, ...townBuildRevision, assetKey: z.string().min(1).max(240), assetHash: hash }, { readOnlyHint: true }),
+  storyforge_town_author_build_revise: tool(author, 'Open a native revision round from the inspected AI town',
+    'Confirm the exact base preview and requested changes. Opens the new Brief for separate authorization in StoryForge.',
+    { requestKey, ...townBuildRevision, page: townInspectionPage, expectedStateRevision: z.number().int().nonnegative(),
+      instruction: z.string().trim().min(1).max(10_000) }, { destructiveHint: false }),
   storyforge_town_player_view: tool(workspace, 'Read the authorized AI town’s player screen',
     'Read the current day, clock, player, map, nearby residents, public event options and pending major changes.', { sessionId: id }, { readOnlyHint: true }),
   storyforge_town_player_history: tool(workspace, 'Disclose the AI town’s public records and relationships',
@@ -1665,6 +1680,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_motion_', ['independent.motion-drama']],
   ['storyforge_town_player_', ['world-engine', 'upper.ai-town']],
   ['storyforge_town_authoring_', ['upper.ai-town']],
+  ['storyforge_town_author_build_', ['upper.ai-town']],
   ['storyforge_story_core_', ['independent.longform']],
   ['storyforge_worldview_', ['independent.longform']],
   ['storyforge_work_outline_', ['independent.longform']],

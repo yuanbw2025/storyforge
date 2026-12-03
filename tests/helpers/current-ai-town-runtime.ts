@@ -1,6 +1,9 @@
 import { AI_TOWN_DAY_SLOTS, type AiTownRuntimeContentV1, type ProductRuntimePackageV1 } from '../../src/lib/types'
 import { db } from '../../src/lib/db/schema'
 import { putMediaBlobObject, sha256MediaData } from '../../src/lib/product-production/media-blob-store'
+import { defaultAiTownSettings } from '../../src/lib/ai-town/authoring-contract'
+import { createAiTownDraft, previewAiTownBriefV1, selectAiTownWorld } from '../../src/lib/ai-town/authoring-service'
+import { createProductProductionSourcePlanV1 } from '../../src/lib/product-production/source-contracts'
 import { seedCurrentProductBuild } from './current-product-build'
 import { currentProductSelection, loadCurrentProductWorldSourceCatalogV1, seedCurrentProductWorld } from './current-product-world'
 
@@ -108,8 +111,20 @@ export function currentAiTownContentV1(): AiTownRuntimeContentV1 {
   }
 }
 
-export async function seedCurrentAiTownRuntimeV1(media?: { data: ArrayBuffer; width: number; height: number }) {
-  const owned = await seedCurrentProductWorld('AI-TOWN-1')
+async function seedAiTownAuthorSourceV1(source: Awaited<ReturnType<typeof seedCurrentProductWorld>>, title: string) {
+  const settings = defaultAiTownSettings()
+  settings.town.residentTarget = 4
+  const owner = await createAiTownDraft(title, settings)
+  const draft = await selectAiTownWorld(owner.scope, 0, source.release.id!)
+  const { brief } = await previewAiTownBriefV1(owner.scope, draft.revision)
+  const release = await db.worldReleases.get(draft.worldReleaseId!)
+  if (!release) throw new Error('Town author fixture has no selected original source')
+  return { ...source, ...owner, release, brief }
+}
+
+export async function seedCurrentAiTownRuntimeV1(media?: { data: ArrayBuffer; width: number; height: number }, authorTitle?: string) {
+  const source = await seedCurrentProductWorld('AI-TOWN-1', authorTitle ? { minimumCharacters: 4 } : undefined)
+  const owned = authorTitle ? await seedAiTownAuthorSourceV1(source, authorTitle) : { ...source, brief: undefined }
   const catalog = await loadCurrentProductWorldSourceCatalogV1({
     scope: owned.scope,
     worldReleaseId: owned.release.id!,
@@ -169,7 +184,15 @@ export async function seedCurrentAiTownRuntimeV1(media?: { data: ArrayBuffer; wi
       characterTag: '', sceneTag: 'town-location-001' }] } } : {}),
   }
   const build = await seedCurrentProductBuild({ scope: owned.scope, worldRelease: owned.release as typeof owned.release & { id: number },
-    runtimePackage, title: town.title, mediaBindings: mediaHash ? [{ assetKey, artifactKey, blobContentHash: mediaHash }] : undefined })
+    runtimePackage, title: authorTitle ?? town.title, brief: owned.brief, mediaBindings: mediaHash ? [{ assetKey, artifactKey, blobContentHash: mediaHash }] : undefined })
+  if (owned.brief) {
+    const production = await db.productProductions.get(build.productionId)
+    if (!production) throw new Error('Town author Build fixture is missing its production')
+    const plan = await createProductProductionSourcePlanV1({ scope: owned.scope, productionKey: production.productionKey, brief: owned.brief })
+    await db.productProductionBriefs.where('[productionId+revision]').equals([build.productionId, 1])
+      .modify({ sourcePlanJson: JSON.stringify(plan), sourcePlanHash: plan.planHash })
+    await db.productProductions.update(build.productionId, { status: 'preview-ready' })
+  }
   if (media && mediaHash) {
     const blob = await putMediaBlobObject({ scope: owned.scope, data: media.data, mimeType: 'image/png', expectedContentHash: mediaHash })
     const now = Date.now()

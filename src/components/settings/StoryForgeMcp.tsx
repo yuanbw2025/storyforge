@@ -273,6 +273,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_authoring_consult_end: '结束待核对的小镇会谈',
   storyforge_town_authoring_consult_history: '披露选定的小镇会谈记录',
   storyforge_town_authoring_consult_archive: '归档当前小镇会谈',
+  storyforge_town_author_build_read: '披露小镇制作版本的作者检查面板',
+  storyforge_town_author_build_asset: '披露小镇制作版本的原媒资',
+  storyforge_town_author_build_revise: '核对小镇制作版本并创建修订轮次',
   storyforge_town_player_save_delete: '核对小镇原存档和分支后删除',
   storyforge_town_player_media_read: '向客户端披露小镇冻结媒资原件',
   storyforge_town_player_send: '向当前在场的小镇居民发送这条消息',
@@ -1094,6 +1097,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.townAuthoring.selection.label}</p>
         <ul>{approval.townAuthoring.selection.selectedLabels.map((label, index) => <li key={index}>{label}</li>)}</ul>
       </div>}
+    </div>}
+    {approval.townBuild && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.townBuild.title}</p>
+      <p>{zh ? '制作版本' : 'Build'} {approval.townBuild.buildNumber}</p>
+      <code className="text-xs">{approval.townBuild.previewHash}</code>
+      {approval.townBuild.page && <p>{zh ? ({
+        characters: '居民与初始关系', schedule: '居民日程与事件', media: '小镇与设施', 'media-all': '素材管理',
+      })[approval.townBuild.page] : approval.townBuild.page}</p>}
+      {approval.townBuild.asset && <p>{approval.townBuild.asset.name} · {approval.townBuild.asset.mimeType} · {approval.townBuild.asset.license}</p>}
+      {approval.townBuild.lanes && <p>{approval.townBuild.lanes.join(' · ')}</p>}
+      {approval.townBuild.instruction && <p>{approval.townBuild.instruction}</p>}
     </div>}
     {approval.townPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townPlayer.title}</p>
