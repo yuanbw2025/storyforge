@@ -6552,6 +6552,163 @@ test('MCP enables native multi-world mode and manages its groups and connections
   } finally { await client.close() }
 })
 
+test('MCP creates and saves the original AI town authoring workspace with durable approval', async ({ page }) => {
+  test.setTimeout(175_000)
+  await openHome(page)
+  const original = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-product-world.ts'
+    const { seedCurrentProductWorld } = await import(path) as typeof import('../helpers/current-product-world')
+    const { scope, release } = await seedCurrentProductWorld('跨桥小镇的冻结来源', { minimumCharacters: 5 })
+    return { projectId: scope.projectId, releaseId: release.id!, releaseHash: release.contentHash, canonical: release.manifestJson, label: release.label }
+  })
+  let client = await connect(page, '授权创建新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const create = (requestKey: string) => invoke(client, 'workspace_create', { product: 'ai-town', title: '跨桥小镇', requestKey })
+  const installFault = (target: 'creation' | 'receipt') => page.evaluate(async target => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const clearable = window as Window & { clearTownDraftFault?: () => void }
+    if (target === 'creation') {
+      const fail = () => { throw Error('MCP QA interrupted native town draft allocation') }
+      db.aiTownAuthoringDrafts.hook('creating', fail)
+      clearable.clearTownDraftFault = () => db.aiTownAuthoringDrafts.hook('creating').unsubscribe(fail)
+    } else {
+      const fail = (changes: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted native town setting receipt')
+      }
+      db.snapshots.hook('updating', fail)
+      clearable.clearTownDraftFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    }
+  }, target)
+  const clearFault = () => page.evaluate(() => (window as Window & { clearTownDraftFault?: () => void }).clearTownDraftFault?.())
+  try {
+    expect((await invoke(client, 'workspace_create', { product: 'ai-town', title: '串用长篇字段', targetWordCount: 123,
+      requestKey: 'reject-non-town-creation-fields' })).state).toBe('invalid_input')
+    const interrupted = await create('interrupt-original-town-workspace-allocation')
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('跨桥小镇')
+    await installFault('creation')
+    try {
+      await approve()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+      expect(await page.evaluate(async () => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        return [await db.projects.count(), await db.works.count(), await db.aiTownAuthoringDrafts.count()]
+      })).toEqual([1, 1, 0])
+    } finally { await clearFault() }
+    const request = await create('create-author-owned-town-work-and-draft')
+    expect(request.state).toBe('awaiting_author')
+    await approve()
+    const created = await waitForOperation(client, request.operationId!, 'committed')
+    const owner = created.result?.workspace as { projectId: number; work: { id: number; kind: string; title: string } }
+    expect(owner.work).toMatchObject({ kind: 'ai-town', title: '跨桥小镇' })
+    expect(created.result?.path).toBe(`/town/vision?project=${owner.projectId}&work=${owner.work.id}`)
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect((await waitForOperation(client, request.operationId!, 'committed')).result).toEqual(created.result)
+    await client.close()
+    await page.goto('./home/settings?project=' + owner.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const get = () => invoke(client, 'town_authoring_get')
+    const initial = await get()
+    expect(initial.result).toMatchObject({ draftId: created.result?.draftId, title: owner.work.title, revision: 0, worldReleaseId: null, productionId: null })
+    expect(initial.result).not.toHaveProperty('settings')
+    const read = async (head: ToolResponse, requestKey: string) => {
+      const pending = await invoke(client, 'town_authoring_read', { expectedRevision: head.result?.expectedRevision, requestKey })
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      const original = await waitForOperation(client, pending.operationId!, 'completed')
+      return JSON.parse((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8'))
+    }
+    const opening = await read(initial, 'read-original-town-authoring-defaults')
+    expect(opening.settings.town).toMatchObject({ residentTarget: 6, offlineEnabled: true })
+    const settings = { ...opening.settings, openingSituation: '旧车站重开，先帮忙安置新的邻居。',
+      town: { ...opening.settings.town, residentTarget: 5, actionsPerDay: 4, offlineEnabled: false } }
+    const save = (requestKey: string, expectedRevision = initial.result?.expectedRevision, currentSettings = settings) =>
+      invoke(client, 'town_authoring_save', { title: '跨桥车站', requestKey, expectedRevision, settings: currentSettings })
+    expect((await save('reject-invalid-resident-count', initial.result?.expectedRevision, { ...settings, town: { ...settings.town, residentTarget: 9 } })).state).toBe('invalid_input')
+    expect((await save('reject-stale-town-authoring-review', '1'.repeat(64))).state).toBe('conflict')
+    const failed = await save('interrupt-town-pair-at-native-receipt')
+    expect(failed.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(settings.openingSituation)
+    await installFault('receipt')
+    try {
+      await approve()
+      await waitForOperation(client, failed.operationId!, 'needs_verification')
+      expect((await get()).result).toEqual(initial.result)
+    } finally { await clearFault() }
+    const pending = await save('commit-town-title-and-native-s2-settings')
+    expect(pending.state).toBe('awaiting_author')
+    await approve()
+    const saved = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ draftId: created.result?.draftId, title: '跨桥车站', revision: 1, productionId: null, preparedRevision: null })
+    expect(saved.result?.expectedRevision).not.toBe(initial.result?.expectedRevision)
+    const readback = await get()
+    expect(readback.result?.expectedRevision).toBe(saved.result?.expectedRevision)
+    expect((await read(readback, 'disclose-actual-saved-town-settings')).settings).toEqual(settings)
+    expect((await save('reject-earlier-town-revision-after-native-save')).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(saved.result)
+
+    const worldChoice = { releaseId: original.releaseId, releaseHash: original.releaseHash, expectedRevision: readback.result?.expectedRevision }
+    const choose = (requestKey: string, releaseHash = original.releaseHash) =>
+      invoke(client, 'town_authoring_world_select', { ...worldChoice, releaseHash, requestKey })
+    expect((await choose('reject-incorrect-town-world-source-hash', 'e'.repeat(64))).state).toBe('not_available')
+    const failedChoice = await choose('interrupt-town-world-copy-and-binding')
+    expect(failedChoice.state, JSON.stringify(failedChoice)).toBe('awaiting_author')
+    await expect(dialog).toContainText(original.label)
+    const readNativeReleases = () => page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.worldReleases.where('projectId').equals(projectId).toArray()
+    }, owner.projectId)
+    await installFault('receipt')
+    try {
+      await approve()
+      await waitForOperation(client, failedChoice.operationId!, 'needs_verification')
+      expect((await get()).result).toEqual(readback.result)
+      expect(await readNativeReleases()).toHaveLength(0)
+    } finally { await clearFault() }
+    const chooseWorld = await choose('select-exact-frozen-world-for-original-town')
+    expect(chooseWorld.state).toBe('awaiting_author')
+    await approve()
+    const linked = await waitForOperation(client, chooseWorld.operationId!, 'committed')
+    expect(linked.result).toMatchObject({ revision: 2, worldReleaseHash: original.releaseHash, sourcePurposeHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(linked.result?.worldReleaseId).not.toBe(original.releaseId)
+    expect(await readNativeReleases()).toMatchObject([{ id: linked.result?.worldReleaseId, manifestJson: original.canonical }])
+    expect(await page.evaluate(async releaseId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.worldReleases.get(releaseId))?.manifestJson
+    }, original.releaseId)).toBe(original.canonical)
+    const reviewSources = await invoke(client, 'town_authoring_sources', { expectedRevision: linked.result?.expectedRevision,
+      requestKey: 'disclose-only-selected-town-source-catalog' })
+    expect(reviewSources.state).toBe('awaiting_author')
+    await approve()
+    const sources = await waitForOperation(client, reviewSources.operationId!, 'completed')
+    const catalog = JSON.parse((await readMcpAttachment(client, sources.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(catalog.worldContentHash).toBe(original.releaseHash)
+    const suggestion = catalog.suggestions.find((item: { recommendedProductTypes: string[] }) => item.recommendedProductTypes.includes('ai-town'))
+    const selection = { ...catalog.selectionDefaults[suggestion.suggestionKey],
+      characterResourceKeys: catalog.sourceOptions.characters.slice(0, 5).map((item: { resourceKey: string }) => item.resourceKey) }
+    const chooseResources = (requestKey: string, selected = selection) => invoke(client, 'town_authoring_source_save', {
+      requestKey, expectedRevision: linked.result?.expectedRevision, suggestionKey: suggestion.suggestionKey, selection: selected,
+    })
+    expect((await chooseResources('reject-resident-not-in-town-frozen-world', { ...selection, characterResourceKeys: ['world-release:character:9999'] })).state)
+      .toBe('invalid_input')
+    const saveResources = await chooseResources('save-exact-native-town-resource-selection')
+    expect(saveResources.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(suggestion.title)
+    await approve()
+    const selected = await waitForOperation(client, saveResources.operationId!, 'committed')
+    expect(selected.result).toMatchObject({ suggestionKey: suggestion.suggestionKey, revision: 3, productionId: null })
+    await simulateMcpReplyLoss(page, saveResources.operationId!)
+    expect((await waitForOperation(client, saveResources.operationId!, 'committed')).result).toEqual(selected.result)
+    expect((await read(await get(), 'read-native-saved-town-source-selection')).selection).toEqual(selection)
+  } finally { await client.close() }
+})
+
 test('MCP applies real AI town actions, public archives and independent checkpoint branches', async ({ page }) => {
   test.setTimeout(155_000)
   await openHome(page)

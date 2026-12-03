@@ -10,6 +10,7 @@ import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import type { DomainOwnerKind, TableSpec } from '../registry/types'
 import type { WorkspaceScope, WorldOwnerScope } from '../types/world-ownership'
+import type { Project, Work, World } from '../types'
 import { isWorkspaceUid } from '../memory/identity'
 import { isCurrentWorldCode } from './identity'
 import { stampResourceIdentityV1 } from '../context-gateway/resource-uid'
@@ -69,7 +70,7 @@ function fail(message: string): never {
   throw new Error(`[scope] ${message}`)
 }
 
-export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {
+export async function resolveScope(input: ScopeInput, transaction?: Transaction): Promise<WorkspaceScope> {
   if (input.scope) {
     const scope = input.scope
     if (
@@ -85,16 +86,20 @@ export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {
     if (input.projectId != null && input.projectId !== scope.projectId) {
       fail('projectId 与 WorkspaceScope.projectId 不一致')
     }
+    const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
+    const worlds = transaction ? transaction.table<World, number>(db.worlds.name) : db.worlds
+    const works = transaction ? transaction.table<Work, number>(db.works.name) : db.works
     const [project, world, work] = await Promise.all([
-      db.projects.get(scope.projectId),
-      db.worlds.get(scope.worldId),
-      db.works.get(scope.workId),
+      projects.get(scope.projectId),
+      worlds.get(scope.worldId),
+      works.get(scope.workId),
     ])
     if (!project || world?.projectId !== scope.projectId || work?.projectId !== scope.projectId || work.worldId !== scope.worldId) {
       fail('WorkspaceScope 不是当前工作区的有效 World/Work')
     }
     return scope
   }
+  if (transaction) fail('原事务读取需要确切 WorkspaceScope')
   if (input.projectId == null) fail('缺少 projectId 或 WorkspaceScope')
   return resolveWorkspaceScope(input.projectId)
 }

@@ -1,9 +1,10 @@
+import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { World, WorldDerivationV1, WorldOwnerScope, WorldRelease, WorldSourceReceiptV1 } from '../types'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import { canonicalStringify } from '../agent/run/hash'
 import { resolveWorldOwnerScopeLike, scopeTransactionTables } from '../workspace/scope'
-import { cacheFrozenWorldReleaseInTransactionV1 } from './reference-cache'
+import { cacheFrozenWorldReleaseInTransactionV1, type WorldReferenceCacheCommitV1 } from './reference-cache'
 import { assertCapturedWorldSourceWireV1, captureWorldSourceWireV1, type CapturedWorldSourceWireV1 } from './world-package'
 import { assertWorldSourceReceiptBindingV1, assertWorldSourceReceiptRowV1 } from './source-receipt-contract'
 import { inspectCommunityWorldOriginV1 } from './source-declaration'
@@ -165,14 +166,18 @@ export async function readWorldSourceReceiptV1(scopeInput: WorldOwnerScope, decl
   return { row, captured }
 }
 
-export async function copyWorldSourceReceiptV1(targetInput: WorldOwnerScope, sourceInput: WorldOwnerScope, declarationHash: string) {
+export async function copyWorldSourceReceiptV1(targetInput: WorldOwnerScope, sourceInput: WorldOwnerScope, declarationHash: string,
+  commit?: WorldReferenceCacheCommitV1) {
   const selectedTarget = captureOwner(targetInput), selectedSource = captureOwner(sourceInput)
   const target = await resolveWorldOwnerScopeLike(selectedTarget), source = await resolveWorldOwnerScopeLike(selectedSource)
   const evidence = await readWorldSourceReceiptV1(source, declarationHash)
-  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts, ...(commit?.tables ?? [])), async transaction => {
     await resolveWorldOwnerScopeLike(source)
     if (canonicalStringify(await db.worldSourceReceipts.get(evidence.row.id!)) !== canonicalStringify(evidence.row)) fail('复制期间所选来源变化')
-    return installCapturedWorldSourceInTransactionV1(target, evidence.captured)
+    if (commit) await Dexie.waitFor(commit.verify(transaction))
+    const result = await installCapturedWorldSourceInTransactionV1(target, evidence.captured)
+    if (commit) await Dexie.waitFor(commit.finalize(result.worldReleaseId, transaction))
+    return result
   })
 }
 

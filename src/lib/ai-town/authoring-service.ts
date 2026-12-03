@@ -1,4 +1,5 @@
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from "../db/schema";
 import {
   createWorkspace,
@@ -12,7 +13,8 @@ import {
 } from "../workspace/scope";
 import { updateWorkTitle } from "../workspace/works";
 import { selectWorldReferenceForProductPurposeV1 } from "../world-engine/reference-cache";
-import type { WorkspaceScope } from "../types";
+import type { WorldSourcePurposeProofV1 } from "../world-engine/source-purpose-contract";
+import type { Work, WorkspaceScope } from "../types";
 import {
   defaultAiTownSettings,
   serializeAiTownSettings,
@@ -24,6 +26,7 @@ import {
 export async function createAiTownDraft(
   title: string,
   settings = defaultAiTownSettings(),
+  authority?: { workspaceUid: string; assertCurrent: () => void },
 ) {
   if (!title.trim() || title.length > 200)
     throw new Error("请填写 1～200 字的小镇名称");
@@ -34,6 +37,7 @@ export async function createAiTownDraft(
     async () => {
       const created = await createWorkspace(
         {
+          workspaceUid: authority?.workspaceUid,
           name: title.trim(),
           description: "",
           genres: [],
@@ -41,6 +45,7 @@ export async function createAiTownDraft(
           targetWordCount: 10000,
         },
         { kind: "ai-town" },
+        authority?.assertCurrent,
       );
       const now = Date.now();
       await db.aiTownAuthoringDrafts.add(
@@ -63,13 +68,15 @@ export async function createAiTownDraft(
           { owner: "work" },
         ),
       );
+      authority?.assertCurrent();
       return created;
     },
   );
 }
-export async function readAiTownDraft(input: WorkspaceScope) {
-  const scope = await resolveScope({ scope: input });
-  const row = await db.aiTownAuthoringDrafts
+export async function readAiTownDraft(input: WorkspaceScope, transaction?: Transaction) {
+  const scope = await resolveScope({ scope: input }, transaction);
+  const drafts = transaction ? transaction.table<AiTownAuthoringDraftV1, number>(db.aiTownAuthoringDrafts.name) : db.aiTownAuthoringDrafts;
+  const row = await drafts
     .where("workId")
     .equals(scope.workId)
     .first();
@@ -83,12 +90,19 @@ export async function readAiTownDraft(input: WorkspaceScope) {
   settingsFromAiTownDraft(row);
   return row;
 }
+
+export interface AiTownDraftCommitAuthorityV1 {
+  tables: readonly Table[];
+  assertCurrent: (transaction: Transaction) => Promise<void>;
+  record: (draft: AiTownAuthoringDraftV1, title: string, transaction: Transaction) => Promise<void>;
+}
+
 export async function saveAiTownDraft(
   scope: WorkspaceScope,
   revision: number,
   settings: AiTownAuthoringSettingsV1,
   title: string,
-  options?: { expectedWorkTitle: string },
+  options?: { expectedWorkTitle: string; authority?: AiTownDraftCommitAuthorityV1 },
 ) {
   assertCurrentProductEntryV1('upper.ai-town')
   const capturedScope = { ...scope };
@@ -98,29 +112,35 @@ export async function saveAiTownDraft(
   if (!title.trim() || title.length > 200)
     throw new Error("请填写 1～200 字的小镇名称");
   const data = serializeAiTownSettings(settings);
+  const authority = options?.authority;
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.aiTownAuthoringDrafts),
-    async () => {
-      const row = await readAiTownDraft(capturedScope);
-      if (row.revision !== revision)
-        throw new Error("方案已在其他页面修改，请刷新后再保存");
-      if (expectedWorkTitle !== undefined) {
-        const work = await db.works.get(capturedScope.workId);
-        if (!work || work.title !== expectedWorkTitle)
-          throw new Error("作品名称已在其他页面修改，请先比较并确认本地输入后再保存");
-      }
-      const next = {
-        ...row,
-        ...data,
-        revision: revision + 1,
-        preparedRevision: null,
-        updatedAt: Date.now(),
+    scopeTransactionTables(db.aiTownAuthoringDrafts, ...(authority?.tables ?? [])),
+    transaction => {
+      const save = async () => {
+        const row = await readAiTownDraft(capturedScope, transaction);
+        if (row.revision !== revision)
+          throw new Error("方案已在其他页面修改，请刷新后再保存");
+        if (expectedWorkTitle !== undefined) {
+          const work = await transaction.table<Work, number>(db.works.name).get(capturedScope.workId);
+          if (!work || work.title !== expectedWorkTitle)
+            throw new Error("作品名称已在其他页面修改，请先比较并确认本地输入后再保存");
+        }
+        const next = {
+          ...row,
+          ...data,
+          revision: revision + 1,
+          preparedRevision: null,
+          updatedAt: Date.now(),
+        };
+        assertCurrentProductEntryV1('upper.ai-town')
+        if (authority) await authority.assertCurrent(transaction);
+        await transaction.table<AiTownAuthoringDraftV1, number>(db.aiTownAuthoringDrafts.name).put(next);
+        await updateWorkTitle(capturedScope, title, transaction);
+        if (authority) await authority.record(next, title.trim(), transaction);
+        return next;
       };
-      assertCurrentProductEntryV1('upper.ai-town')
-      await db.aiTownAuthoringDrafts.put(next);
-      await updateWorkTitle(capturedScope, title);
-      return next;
+      return authority ? Dexie.waitFor(save()) : save();
     },
   );
 }
@@ -129,16 +149,17 @@ export async function selectAiTownWorld(
   revision: number,
   releaseId: number,
   sourceDeclarationHash?: string,
+  authority?: { assertSource: (proof: WorldSourcePurposeProofV1) => void; draft: AiTownDraftCommitAuthorityV1 },
 ) {
   assertCurrentProductEntryV1('upper.ai-town')
   const row = await readAiTownDraft(scope);
   if (row.revision !== revision) throw new Error("方案已变化，请重新选择");
-  const { localId, sourcePurpose } = await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'ai-town', { sourceDeclarationHash });
-  return db.transaction(
-    "rw",
-    scopeTransactionTables(db.aiTownAuthoringDrafts),
-    async () => {
-      const latest = await readAiTownDraft(scope);
+  let savedDraft: AiTownAuthoringDraftV1 | undefined;
+  await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'ai-town', { sourceDeclarationHash }, {
+    tables: [db.aiTownAuthoringDrafts, ...(authority?.draft.tables ?? [])],
+    assertSource: proof => { authority?.assertSource(proof) },
+    finalize: async (localId, sourcePurpose, transaction) => {
+      const latest = await readAiTownDraft(scope, transaction);
       if (latest.revision !== revision)
         throw new Error("方案已变化，请重新选择");
       const next = {
@@ -151,30 +172,29 @@ export async function selectAiTownWorld(
         revision: revision + 1,
         updatedAt: Date.now(),
       };
-      assertCurrentProductEntryV1('upper.ai-town')
-      await db.aiTownAuthoringDrafts.put(next);
-      return next;
+      await commitAiTownDraftRevisionV1(scope, next, transaction, authority?.draft);
+      savedDraft = next;
     },
-  );
+  });
+  if (!savedDraft) throw Error('原生小镇世界选择未保存');
+  return savedDraft;
 }
 
-export async function saveAiTownSourceSelection(
+export async function checkAiTownSourceSelectionV1(
   scope: WorkspaceScope,
-  revision: number,
+  worldReleaseId: number,
   suggestionKey: string,
   selection: import("../types").ProductProductionSourceSelectionV1,
 ) {
-  assertCurrentProductEntryV1('upper.ai-town')
-  const row = await readAiTownDraft(scope);
-  if (!row.worldReleaseId) throw new Error("请选择世界版本");
   const { consultProductProductionStartV1 } = await import(
     "../product-production/service"
   );
   const catalog = await consultProductProductionStartV1({
     scope,
-    worldReleaseId: row.worldReleaseId,
+    worldReleaseId,
   });
-  if (!catalog.suggestions.some((s) => s.suggestionKey === suggestionKey))
+  const suggestion = catalog.suggestions.find(item => item.suggestionKey === suggestionKey);
+  if (!suggestion)
     throw new Error("起点不属于此世界");
   const pairs = [
     ["storyResourceKeys", "storySources"],
@@ -184,6 +204,7 @@ export async function saveAiTownSourceSelection(
     ["codexEntryResourceKeys", "codexEntries"],
     ["storyArcResourceKeys", "storyArcs"],
   ] as const;
+  const selectedLabels: string[] = [];
   for (const [key, field] of pairs) {
     if (
       !Array.isArray(selection[key]) ||
@@ -192,12 +213,41 @@ export async function saveAiTownSourceSelection(
       )
     )
       throw new Error("选择了世界出口之外的资源");
+    for (const item of catalog.sourceOptions[field]) {
+      if (selection[key].includes(item.resourceKey)) selectedLabels.push(item.label);
+    }
   }
+  return { suggestion, selectedLabels };
+}
+
+async function commitAiTownDraftRevisionV1(scope: WorkspaceScope, next: AiTownAuthoringDraftV1, transaction: Transaction,
+  authority?: AiTownDraftCommitAuthorityV1) {
+  assertCurrentProductEntryV1('upper.ai-town')
+  if (authority) await authority.assertCurrent(transaction);
+  await transaction.table<AiTownAuthoringDraftV1, number>(db.aiTownAuthoringDrafts.name).put(next);
+  if (authority) {
+    const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
+    if (!work) throw Error('方案所属作品不存在');
+    await authority.record(next, work.title, transaction);
+  }
+}
+
+export async function saveAiTownSourceSelection(
+  scope: WorkspaceScope,
+  revision: number,
+  suggestionKey: string,
+  selection: import("../types").ProductProductionSourceSelectionV1,
+  authority?: AiTownDraftCommitAuthorityV1,
+) {
+  assertCurrentProductEntryV1('upper.ai-town')
+  const row = await readAiTownDraft(scope);
+  if (!row.worldReleaseId) throw new Error("请选择世界版本");
+  await checkAiTownSourceSelectionV1(scope, row.worldReleaseId, suggestionKey, selection);
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.aiTownAuthoringDrafts),
-    async () => {
-      const current = await readAiTownDraft(scope);
+    scopeTransactionTables(db.aiTownAuthoringDrafts, ...(authority?.tables ?? [])),
+    transaction => Dexie.waitFor((async () => {
+      const current = await readAiTownDraft(scope, transaction);
       if (current.revision !== revision)
         throw new Error("方案已变化，请重新选择");
       const next = {
@@ -208,10 +258,9 @@ export async function saveAiTownSourceSelection(
         revision: revision + 1,
         updatedAt: Date.now(),
       };
-      assertCurrentProductEntryV1('upper.ai-town')
-      await db.aiTownAuthoringDrafts.put(next);
+      await commitAiTownDraftRevisionV1(scope, next, transaction, authority);
       return next;
-    },
+    })()),
   );
 }
 

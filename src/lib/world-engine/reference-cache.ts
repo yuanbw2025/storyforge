@@ -1,5 +1,5 @@
 import type { UpperProductKindV1 } from '../types/product-identity';
-import Dexie from 'dexie';
+import Dexie, { type Table, type Transaction } from 'dexie';
 import { db } from "../db/schema";
 import type { WorkspaceScope, WorldOwnerScope, WorldRelease } from "../types";
 import { resolveScope, resolveWorldOwnerScopeLike, scopeTransactionTables } from "../workspace/scope";
@@ -7,11 +7,24 @@ import { createWorldReferenceV1 } from "./world-reference";
 import { verifyPureWorldReleaseRecordV3, verifyWorldReleaseRecordV1 } from "./release-codec";
 import { createWorldReference } from './world-reference-v2';
 import { worldRevisionOriginV1 } from './publication-origin-contract';
+import type { WorldSourcePurposeProofV1 } from './source-purpose-contract';
 
 interface NarrativeProductReferenceOption {
   narrativeProductType?: 'character-interaction' | 'avg';
   purpose?: UpperProductKindV1;
   scope?: WorldOwnerScope;
+}
+
+export interface WorldReferenceCacheCommitV1 {
+  tables: readonly Table[];
+  verify: (transaction: Transaction) => Promise<void>;
+  finalize: (localReleaseId: number, transaction: Transaction) => Promise<void>;
+}
+
+export interface WorldReferenceSelectionCommitV1 {
+  tables: readonly Table[];
+  assertSource: (proof: WorldSourcePurposeProofV1) => void;
+  finalize: (localReleaseId: number, proof: WorldSourcePurposeProofV1, transaction: Transaction) => Promise<void>;
 }
 function enhanced(option: NarrativeProductReferenceOption): boolean {
   if (option.narrativeProductType === undefined) return false;
@@ -52,6 +65,7 @@ export async function cacheWorldReferenceForProductV1(
   scopeInput: WorkspaceScope,
   releaseId: number,
   option: NarrativeProductReferenceOption = {},
+  commit?: WorldReferenceCacheCommitV1,
 ): Promise<number> {
   const scope = await resolveScope({ scope: scopeInput });
   const supportsNarrative = enhanced(option);
@@ -60,7 +74,7 @@ export async function cacheWorldReferenceForProductV1(
   if (!verified) throw new Error("来源世界版本已不存在");
   if (supportsNarrative) await verifyWorldReleaseRecordV1(verified);
   else await verifyPureWorldReleaseRecordV3(verified);
-  return db.transaction("rw", scopeTransactionTables(db.worldReleases, db.worldRevisions), async () => {
+  return db.transaction("rw", scopeTransactionTables(db.worldReleases, db.worldRevisions, ...(commit?.tables ?? [])), async transaction => {
     await resolveScope({ scope });
     const source = await db.worldReleases.get(releaseId);
     if (!source) throw new Error("来源世界版本已不存在");
@@ -74,8 +88,11 @@ export async function cacheWorldReferenceForProductV1(
       throw new Error("来源世界在选择期间变化");
     if (source.contentHash !== reference.releaseHash)
       throw new Error("来源世界版本已变化");
+    if (commit) await Dexie.waitFor(commit.verify(transaction));
     const { id: _sourceId, projectId: _projectId, worldId: _worldId, revisionId: _revisionId, ...frozen } = source;
-    return cacheFrozenWorldReleaseInTransactionV1(scope, frozen);
+    const localReleaseId = await cacheFrozenWorldReleaseInTransactionV1(scope, frozen);
+    if (commit) await Dexie.waitFor(commit.finalize(localReleaseId, transaction));
+    return localReleaseId;
   });
 }
 
@@ -84,22 +101,31 @@ export async function selectWorldReferenceForProductPurposeV1(
   releaseId: number,
   purpose: UpperProductKindV1,
   selection: NarrativeProductReferenceOption & { sourceDeclarationHash?: string } = {},
+  commit?: WorldReferenceSelectionCommitV1,
 ) {
   const scope = await resolveScope({ scope: scopeInput })
   const original = await db.worldReleases.get(releaseId)
   if (!original) throw new Error('所选原始世界版本不存在。')
   await (enhanced(selection) ? createWorldReference : createWorldReferenceV1)(releaseId)
-  const { freezeWorldSourcePurposeV1, readWorldSourcePurposeDeclarationV1, revalidateWorldSourcePurposeV1 } = await import('./source-purpose')
-  const proof = await freezeWorldSourcePurposeV1({ worldReleaseId: releaseId, expectedProjectId: original.projectId,
-    expectedWorldId: original.worldId, purpose, sourceDeclarationHash: selection.sourceDeclarationHash })
+  const { assertWorldSourcePurposeCasV1, freezeWorldSourcePurposeV1, prepareWorldSourcePurposeCasV1,
+    readWorldSourcePurposeDeclarationV1, revalidateWorldSourcePurposeV1, worldSourcePurposeTransactionTablesV1 } = await import('./source-purpose')
+  const sourceScope = { worldReleaseId: releaseId, expectedProjectId: original.projectId, expectedWorldId: original.worldId, purpose }
+  const proof = await freezeWorldSourcePurposeV1({ ...sourceScope, sourceDeclarationHash: selection.sourceDeclarationHash })
+  commit?.assertSource(proof)
+  const witness = commit ? await prepareWorldSourcePurposeCasV1({ ...sourceScope, proof }) : undefined
+  const finalize = commit && witness ? {
+    tables: [...worldSourcePurposeTransactionTablesV1(), ...commit.tables],
+    verify: (transaction: Transaction) => assertWorldSourcePurposeCasV1(witness, transaction),
+    finalize: (id: number, transaction: Transaction) => commit.finalize(id, proof, transaction),
+  } : undefined
   let localId: number
   if (proof.origin.kind === 'declared' && proof.origin.relation === 'installed') {
     const { copyWorldSourceReceiptV1 } = await import('./source-receipt')
     const copied = await copyWorldSourceReceiptV1(scope, { projectId: original.projectId, worldId: original.worldId },
-      readWorldSourcePurposeDeclarationV1(proof.origin).declarationHash)
+      readWorldSourcePurposeDeclarationV1(proof.origin).declarationHash, finalize)
     localId = copied.worldReleaseId
   } else {
-    localId = await cacheWorldReferenceForProductV1(scope, releaseId, selection)
+    localId = await cacheWorldReferenceForProductV1(scope, releaseId, selection, finalize)
   }
   await revalidateWorldSourcePurposeV1({ worldReleaseId: localId, expectedProjectId: scope.projectId,
     expectedWorldId: scope.worldId, purpose, proof })

@@ -259,6 +259,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_history: '向客户端披露小镇公开档案',
   storyforge_town_player_checkpoint_save: '为 AI 小镇保存当前检查点',
   storyforge_town_player_fork: '从原存档创建独立小镇分支',
+  storyforge_town_authoring_read: '披露小镇当前定向设置',
+  storyforge_town_authoring_save: '核对并保存小镇定向设置',
+  storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
+  storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
+  storyforge_town_authoring_source_save: '核对起点并保存本小镇的资料选择',
   storyforge_town_player_save_delete: '核对小镇原存档和分支后删除',
   storyforge_town_player_media_read: '向客户端披露小镇冻结媒资原件',
   storyforge_town_player_send: '向当前在场的小镇居民发送这条消息',
@@ -314,7 +319,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_source_attach: '保存只读世界来源',
   storyforge_world_source_export: '导出所选的原始世界来源包',
 }
-const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界' }
+const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界', 'ai-town': 'AI 小镇' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
 const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
@@ -1062,6 +1067,22 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{approval.avgAction.scene}</p>
       <p>{approval.avgAction.action === 'choose' ? (zh ? '选择剧情分支' : 'Choose this branch') : (zh ? '读完并继续' : 'Advance after reading')} · #{approval.avgAction.baseSequence}</p>
       <p>{approval.avgAction.text}</p>
+    </div>}
+    {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.townAuthoring.title}</p>
+      <p>{zh ? '方案版本' : 'Draft revision'} {approval.townAuthoring.revision}</p>
+      {approval.townAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.townAuthoring.settings, null, 2)}</pre>}
+      {approval.townAuthoring.source && <div>
+        <p>{approval.townAuthoring.source.label}</p>
+        <code className="text-xs">{approval.townAuthoring.source.hash}</code>
+        <p>{[approval.townAuthoring.source.authorName, approval.townAuthoring.source.license].filter(Boolean).join(' · ')}</p>
+        {approval.townAuthoring.source.attribution && <p>{approval.townAuthoring.source.attribution}</p>}
+        {approval.townAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
+      </div>}
+      {approval.townAuthoring.selection && <div>
+        <p>{approval.townAuthoring.selection.label}</p>
+        <ul>{approval.townAuthoring.selection.selectedLabels.map((label, index) => <li key={index}>{label}</li>)}</ul>
+      </div>}
     </div>}
     {approval.townPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townPlayer.title}</p>
