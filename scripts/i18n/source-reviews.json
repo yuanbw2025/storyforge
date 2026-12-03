@@ -18868,6 +18868,84 @@
           "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
         }
       ]
+    },
+    {
+      "file": "examples/ttrpg/fog-harbor/creative-brief.md",
+      "contentHash": "c9fc7609558daa1d7342eba237f838db4390bd5f97a94ae6913436e9beed7c38",
+      "literalHash": "c9fc7609558daa1d7342eba237f838db4390bd5f97a94ae6913436e9beed7c38",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Authored Work creative brief and author-specific acceptance criteria for the named Fog Harbor scenario, explicitly identified as creative input, with original invitation, characters, secrets, clues and endings.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-original-source-review-v1.json",
+          "sha256": "13d8e1f6813babce80dee15efcd4ee950532b91dc81c67a021d9cc3a5ad6bba3"
+        },
+        {
+          "path": "examples/ttrpg/README.md",
+          "sha256": "5dbcb74dee50198861c1708492744f106693b36ba302dd38bbc974ad5b424233"
+        },
+        {
+          "path": "examples/ttrpg/fog-harbor/author-reviewed-module.json",
+          "sha256": "85e6508fdf1db9019c87895b70790a7c04afd9dd8fb5168bad898b094ab8cb74"
+        },
+        {
+          "path": "public/games/fog-harbor/game.json",
+          "sha256": "7f61bebf10826fb42ac8ed1f4ea8d558edc5bc690a6a4dc29e2f11af1f83f799"
+        }
+      ]
+    },
+    {
+      "file": "examples/ttrpg/fog-harbor/cover-generation.md",
+      "contentHash": "8728ed16a80f9af7aafb4f9c870e1ff7af820ca9a4af93fe18c5284ae7af29d6",
+      "literalHash": "8728ed16a80f9af7aafb4f9c870e1ff7af820ca9a4af93fe18c5284ae7af29d6",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original artwork provenance record for the named Work, including the exact historical image-generation request. Retain the original request, title, asset identity and evidence boundary.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-original-source-review-v1.json",
+          "sha256": "13d8e1f6813babce80dee15efcd4ee950532b91dc81c67a021d9cc3a5ad6bba3"
+        },
+        {
+          "path": "examples/ttrpg/README.md",
+          "sha256": "5dbcb74dee50198861c1708492744f106693b36ba302dd38bbc974ad5b424233"
+        },
+        {
+          "path": "examples/ttrpg/fog-harbor/author-reviewed-module.json",
+          "sha256": "85e6508fdf1db9019c87895b70790a7c04afd9dd8fb5168bad898b094ab8cb74"
+        },
+        {
+          "path": "public/games/fog-harbor/game.json",
+          "sha256": "7f61bebf10826fb42ac8ed1f4ea8d558edc5bc690a6a4dc29e2f11af1f83f799"
+        }
+      ]
+    },
+    {
+      "file": "examples/ttrpg/fog-harbor/playthrough-2026-09-07.md",
+      "contentHash": "3f526ee91a7903d9cd59ccaf8087d599f0117f6ada3936ae0325ebd7cf7d6c80",
+      "literalHash": "3f526ee91a7903d9cd59ccaf8087d599f0117f6ada3936ae0325ebd7cf7d6c80",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original provider-backed playthrough observation record for the named Work, containing actual character actions, private/public revelation evidence and historical verification results. It is source evidence, not project interface copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-original-source-review-v1.json",
+          "sha256": "13d8e1f6813babce80dee15efcd4ee950532b91dc81c67a021d9cc3a5ad6bba3"
+        },
+        {
+          "path": "examples/ttrpg/README.md",
+          "sha256": "5dbcb74dee50198861c1708492744f106693b36ba302dd38bbc974ad5b424233"
+        },
+        {
+          "path": "examples/ttrpg/fog-harbor/author-reviewed-module.json",
+          "sha256": "85e6508fdf1db9019c87895b70790a7c04afd9dd8fb5168bad898b094ab8cb74"
+        },
+        {
+          "path": "public/games/fog-harbor/game.json",
+          "sha256": "7f61bebf10826fb42ac8ed1f4ea8d558edc5bc690a6a4dc29e2f11af1f83f799"
+        }
+      ]
     }
   ]
 }
