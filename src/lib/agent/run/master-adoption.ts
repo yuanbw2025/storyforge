@@ -103,6 +103,7 @@ export interface MasterAgentCandidateAdoptionRefV1 {
   candidateEventId: number
   runtime?: ExecutedMasterCandidate
   worldGroupId?: number | null
+  assertStoryCoreCommitAuthority?: () => Promise<void>
 }
 export interface MasterAgentCandidateAdoptionResultV1 {
   message: string
@@ -221,6 +222,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
   input: MasterAgentCandidateAdoptionRefV1,
 ): Promise<ResolvedMasterCandidateV1> {
   const resolved = await resolveCandidate(input)
+  if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw Error('原作者确认不适用于该领域候选。')
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-refine') await assertHistoryKeywordRefineReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-content') await assertHistoryKeywordContentReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
@@ -285,6 +287,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
     'rw',
     scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
     async () => {
+      await input.assertStoryCoreCommitAuthority?.()
       const snapshot = await appendAgentRunEventV1({
         scope: input.scope,
         runId: input.runId,
@@ -320,6 +323,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
         },
         scope: input.scope,
       })
+      await input.assertStoryCoreCommitAuthority?.()
     },
   )
   return resolveCandidate(input)
@@ -450,6 +454,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
     payload: resolved.candidate.payload,
     draft: resolved.candidate.draft,
     runtime: input.runtime,
+    assertStoryCoreCommitAuthority: input.assertStoryCoreCommitAuthority,
   })
   await dependencies.afterBusinessAdoption?.()
   maybeInjectHarnessFaultV1('adoption.after-write')
@@ -527,6 +532,7 @@ export async function rejectMasterAgentCandidateV1(
   reason = '作者拒绝了领域 Agent 候选，没有写入项目。',
 ): Promise<AgentRunSnapshotV1> {
   const resolved = await resolveCandidate(input)
+  if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw Error('原作者确认不适用于该领域候选。')
   const step = resolved.snapshot.projection.steps[resolved.stepId]
   if (step.status === 'failed' && step.confirmation === 'reject') return resolved.snapshot
   const stale = step.status === 'stale'
@@ -540,6 +546,7 @@ export async function rejectMasterAgentCandidateV1(
     'rw',
     scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
     async () => {
+      await input.assertStoryCoreCommitAuthority?.()
       snapshot = stale
         ? await appendAgentRunEventV1({
             scope: input.scope,
@@ -586,6 +593,7 @@ export async function rejectMasterAgentCandidateV1(
         },
         scope: input.scope,
       })
+      await input.assertStoryCoreCommitAuthority?.()
     },
   )
   return snapshot

@@ -1,7 +1,12 @@
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { resolveRequestConfig } from '../ai/client'
+import type { AIConfig } from '../types'
 import { McpActionError } from './authorization'
+
+export function hashMcpModelConfig(config: AIConfig) {
+  return hashCanonicalValue({ provider: config.provider, model: config.model, baseUrl: config.baseUrl, apiKey: config.apiKey, temperature: config.temperature })
+}
 
 export async function captureMcpModel(category: string) {
   const requested = useAIConfigStore.getState().config
@@ -10,10 +15,7 @@ export async function captureMcpModel(category: string) {
   try { destination = new URL(config.baseUrl).origin } catch { /* The native provider may have no HTTP endpoint. */ }
   return {
     model: config.model, provider: config.provider, destination, category,
-    hash: await hashCanonicalValue({
-      provider: config.provider, model: config.model, baseUrl: config.baseUrl, apiKey: config.apiKey,
-      temperature: config.temperature,
-    }),
+    hash: await hashMcpModelConfig(config),
   }
 }
 

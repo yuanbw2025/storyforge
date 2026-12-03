@@ -63,6 +63,8 @@ const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-
 const shortNovelCandidate = { runId: id, candidateHash: hash }
 const worldviewField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/), worldGroupId: id.optional() }
 const storyCoreField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/) }
+const storyCoreRun = { runId: id, expectedLastSequence: id }
+const storyCoreCandidate = { ...storyCoreRun, candidateHash: hash }
 const worldviewCandidate = { runId: id, candidateHash: hash }
 const worldviewRun = { runId: id, expectedLastSequence: id }
 const locationFields = z.strictObject({
@@ -301,6 +303,28 @@ const registry = Object.freeze({
   storyforge_story_core_field_save: tool(author, 'Save an author-reviewed StoryForge story core field',
     'Show the saved and proposed text. Save through the original field editor after native backup and author confirmation. Changes preserve the Work owner and original text.',
     { requestKey, ...storyCoreField, expectedRevision: hash, value: z.string().max(200_000) }, { destructiveHint: true }),
+  storyforge_story_core_generation_source: tool(workspace, 'Check the source for a native story core generation',
+    'Read the authorized World group, source revision and pending native story core candidate, without revealing manuscript text.',
+    { worldGroupId: id.optional() }, { readOnlyHint: true }),
+  storyforge_story_core_generate: tool(author, 'Generate one native story core candidate',
+    'Confirm the selected field, exact project source and listed model. Use the same longform Agent and Context Gateway as the story core editor.',
+    { requestKey, ...storyCoreField, worldGroupId: id.optional(), expectedRevision: hash, sourceHash: hash,
+      mode: z.enum(['expand', 'rewrite', 'polish']), authorInstruction: productionText.optional() }),
+  storyforge_story_core_task_get: tool(workspace, 'Check an original story core run',
+    'Read the exact native candidate hash, run status, original response references and current progress.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_story_core_candidate_read: tool(workspace, 'Disclose a native story core candidate',
+    'After author approval, read the exact saved draft for the selected run and candidate.',
+    { requestKey, ...storyCoreCandidate }, { readOnlyHint: true }),
+  storyforge_story_core_response_read: tool(workspace, 'Disclose the original story core model text',
+    'After author approval, read the original response artifact belonging to this exact story core run.',
+    { requestKey, ...storyCoreRun, responseHash: hash }, { readOnlyHint: true }),
+  storyforge_story_core_candidate_revise: tool(author, 'Revise one native story core candidate',
+    'Show the saved and proposed text and save a new native candidate identity. The formal story core field awaits adoption.',
+    { requestKey, ...storyCoreCandidate, value: z.string().trim().min(1).max(200_000) }),
+  storyforge_story_core_candidate_decide: tool(author, 'Adopt or reject the exact native story core candidate',
+    'Review the selected native draft. Apply the same original candidate decision and retain the saved field and run receipt.',
+    { requestKey, ...storyCoreCandidate, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
   storyforge_work_outline_list: tool(workspace, 'List the saved long novel outline',
     'Read saved volume, arc, story block and chapter identities, parentage and order, with the revision of the complete outline. Continue with nextAfterNodeId.',
     { afterNodeId: id.optional() }, { readOnlyHint: true }),

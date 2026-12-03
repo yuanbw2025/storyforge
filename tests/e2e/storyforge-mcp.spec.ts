@@ -3418,6 +3418,114 @@ test('MCP saves the exact longform story core text through the original author e
   } finally { await client.close() }
 })
 
+test('MCP generates native story core candidates with original replies and exact author adoption', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://story-core-mcp.invalid/v1'
+  const model = 'story-core-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'story-core-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const candidate = { field: 'concept', value: '换班的守灯人发现渡船载着尚未发生的日子。' }
+  const raw = '\n  ' + JSON.stringify(candidate, null, 2) + '\n'
+  const revised = '守灯人发现，渡船每次只载回一个尚未发生的早晨。'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect(route.request().postDataJSON()).toMatchObject({ model })
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('围绕丢失的换班表')
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 55, completion_tokens: 40, total_tokens: 95 } } })
+  })
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({ name: '潮门的下一个早晨', description: '守灯人换班之后，发现原计划返航的船没有出现。', genres: ['fantasy'],
+      status: 'drafting', targetWordCount: 30_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })).scope
+  })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const fields = async () => ((await invoke(client, 'story_core_fields')).result?.fields as { field: string; expectedRevision: string; recordId: number | null }[])
+    const concept = async () => (await fields()).find(field => field.field === 'concept')!
+    const source = async () => (await invoke(client, 'story_core_generation_source')).result?.sourceHash
+    const generate = async (key: string) => {
+      const request = await invoke(client, 'story_core_generate', { requestKey: key, field: 'concept', expectedRevision: (await concept()).expectedRevision,
+        sourceHash: await source(), mode: 'expand', authorInstruction: '围绕丢失的换班表' })
+      expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+      await expect(dialog.getByText('围绕丢失的换班表')).toBeVisible()
+      return request.operationId!
+    }
+    expect((await invoke(client, 'story_core_generate', { requestKey: 'story-core-stale-source', field: 'concept', expectedRevision: (await concept()).expectedRevision,
+      sourceHash: '0'.repeat(64), mode: 'expand' })).state).toBe('conflict')
+    const operating = await generate('story-core-generate-original')
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, operating, 'candidate_ready')
+    const { runId, lastSequence, candidateHash, originalResponses } = generated.result!
+    expect(generated.result).toMatchObject({ field: 'concept', stepState: 'awaiting_confirmation',
+      originalResponses: [{ responseHash: expect.stringMatching(/^[a-f0-9]{64}$/) }] })
+    await simulateMcpReplyLoss(page, operating)
+    expect((await waitForOperation(client, operating, 'candidate_ready')).result).toEqual(generated.result)
+    expect((await concept()).recordId).toBeNull()
+    const ref = { runId, expectedLastSequence: lastSequence, candidateHash }
+    const disclosure = await invoke(client, 'story_core_candidate_read', { requestKey: 'story-core-reveal-candidate', ...ref })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const shown = await waitForOperation(client, disclosure.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, shown.result?.attachment as McpTestAttachment)).toString('utf8'))).toEqual(candidate)
+    const revise = await invoke(client, 'story_core_candidate_revise', { requestKey: 'story-core-revise-candidate', ...ref, value: revised })
+    expect(revise.state).toBe('awaiting_author')
+    await approve()
+    const revisedReceipt = await waitForOperation(client, revise.operationId!, 'committed')
+    expect(revisedReceipt.result).toMatchObject({ runId, previousCandidateHash: candidateHash, candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(revisedReceipt.result?.candidateHash).not.toBe(candidateHash)
+    await simulateMcpReplyLoss(page, revise.operationId!)
+    expect((await waitForOperation(client, revise.operationId!, 'committed')).result).toEqual(revisedReceipt.result)
+    const task = await invoke(client, 'story_core_task_get', { runId })
+    const { responseHash } = (originalResponses as { responseHash: string }[])[0]
+    const original = await invoke(client, 'story_core_response_read', { requestKey: 'story-core-original-bytes', runId,
+      expectedLastSequence: task.result?.lastSequence, responseHash })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const exact = await waitForOperation(client, original.operationId!, 'completed')
+    expect((await readMcpAttachment(client, exact.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    expect((await invoke(client, 'story_core_candidate_decide', { requestKey: 'story-core-stale-draft', ...ref, decision: 'adopt' })).state).toBe('conflict')
+    const adoption = await invoke(client, 'story_core_candidate_decide', { requestKey: 'story-core-adopt-candidate', runId,
+      expectedLastSequence: task.result?.lastSequence, candidateHash: revisedReceipt.result?.candidateHash, decision: 'adopt' })
+    expect(adoption.state).toBe('awaiting_author')
+    await expect(dialog.getByText(revised)).toBeVisible()
+    await approve()
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ confirmation: 'adopt', adoptionHash: expect.stringMatching(/^[a-f0-9]{64}$/), recordId: expect.any(Number) })
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect(await page.evaluate(async workId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.storyCores.filter(row => row.workId === workId).first())?.concept
+    }, scope.workId)).toBe(revised)
+    expect(calls).toBe(1)
+
+    const second = await generate('story-core-generate-for-reject')
+    await approve()
+    const again = await waitForOperation(client, second, 'candidate_ready')
+    const reject = await invoke(client, 'story_core_candidate_decide', { requestKey: 'story-core-reject-candidate', runId: again.result?.runId,
+      expectedLastSequence: again.result?.lastSequence, candidateHash: again.result?.candidateHash, decision: 'reject' })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    const rejected = await waitForOperation(client, reject.operationId!, 'cancelled')
+    expect(rejected.result?.confirmation).toBe('reject')
+    expect(await concept()).toMatchObject({ recordId: adopted.result?.recordId })
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

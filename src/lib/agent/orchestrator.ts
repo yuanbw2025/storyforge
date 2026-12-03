@@ -1144,6 +1144,7 @@ export interface ExecuteMasterAgentPlanInput {
   authorConfirmedTaskIds?: readonly string[]
   /** Ephemeral, caller-authorized connection freeze; never persisted in the plan or RunContract. */
   taskConfigOverrides?: Readonly<Record<string, AIConfig>>
+  storyCoreModelAuthority?: import('./story-core-copilot').StoryCoreCopilotInput['modelAuthority']
   executionTrace?: MasterAgentExecutionTrace
   onTask?: (
     task: MasterAgentTask,
@@ -1437,6 +1438,8 @@ async function executeSequentialMasterAgentPlan(
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'story-core') {
+          const modelAuthority = input.storyCoreModelAuthority
+          await modelAuthority?.assertMayDispatch()
           const prepared = await prepareStoryCoreCopilot({
             projectId: input.projectId,
             scope,
@@ -1449,6 +1452,13 @@ async function executeSequentialMasterAgentPlan(
             contextCompressionRuntime,
             promptExecution: task.promptExecution,
             signal: input.signal,
+            modelAuthority,
+          }, {
+            observeModel: input.executionTrace?.modelCallRequested ? (send, messages) => {
+              const observed = observeMasterRawModelV1(task, async (rendered, result) => ({ output: await send(rendered, result!) }), input.executionTrace)
+              assertModelEvidenceSaved = observed.assertSaved
+              return observed.runRaw(messages).then(reply => reply.output)
+            } : undefined,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           if (prepared.contextGatewayExecution) {
@@ -2461,6 +2471,7 @@ export async function adoptMasterCandidate(input: {
   payload: MasterCandidatePayload
   draft: string
   runtime?: ExecutedMasterCandidate
+  assertStoryCoreCommitAuthority?: () => Promise<void>
 }): Promise<string> {
   assertMasterCreativeArtifactAdoptableV1(input.payload)
   const scope = await resolveCandidateScope(input)
@@ -2549,6 +2560,7 @@ export async function adoptMasterCandidate(input: {
         snapshot: input.payload.baseSnapshot as StoryCoreCopilotSnapshot,
         targetField: input.payload.storyCoreField,
         draft: input.draft,
+        assertCommitAuthority: input.assertStoryCoreCommitAuthority,
       })
     } else if (input.payload.skillId === 'world-origin.creative-rules') {
       if (!input.payload.creativeRulesField) throw new Error('创作规则候选缺少目标字段，请重新生成。')

@@ -85,6 +85,8 @@ type AuthorTextConsent = {
   protectedNames?: string[]
   unchanged?: boolean
   field?: { label: string; value?: string; proposed?: string }
+  generation?: Pick<McpToolArguments['storyforge_story_core_generate'], 'mode'> & { instruction?: string }
+  candidateDecision?: McpToolArguments['storyforge_story_core_candidate_decide']['decision']
 }
 type SnapshotConsent = {
   label: string
@@ -450,6 +452,16 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpStoryCoreFields(owner!) }
           break
         }
+        case 'storyforge_story_core_generation_source': {
+          const { getMcpStoryCoreSource } = await import('./story-core-generation')
+          result = { state: 'available', result: await getMcpStoryCoreSource(owner!, command.args.worldGroupId) }
+          break
+        }
+        case 'storyforge_story_core_task_get': {
+          const { getMcpStoryCoreRun } = await import('./story-core-generation')
+          result = { state: 'available', result: (await getMcpStoryCoreRun(owner!, command.args.runId)).summary }
+          break
+        }
         case 'storyforge_work_outline_list': {
           const { listMcpOutline } = await import('./outline')
           result = { state: 'available', result: await listMcpOutline(owner!, command.args.afterNodeId) }
@@ -812,6 +824,17 @@ export class McpApplication {
       const actual = await readMcpAdoptedPaint(owner, row.nativeAtlasPaintTarget, row.id).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.nativeRunId && (row.name === 'storyforge_story_core_generate' || row.name === 'storyforge_story_core_candidate_decide')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpStoryCoreRun } = await import('./story-core-generation')
+      const result = await recoverMcpStoryCoreRun(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.name === 'storyforge_story_core_candidate_decide')
+      if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_story_core_candidate_revise') {
+      const { recoverMcpStoryCoreRevision } = await import('./story-core-generation')
+      const result = await recoverMcpStoryCoreRevision(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_story_core_field_save') {
       const { recoverMcpStoryCoreSave } = await import('./story-core')
       const result = await recoverMcpStoryCoreSave(await readAuthorizedWorkspace(this.auth), row.id)
@@ -1132,6 +1155,28 @@ export class McpApplication {
         : await readMcpStoryCoreField(owner, command.args)
       pending.authorText = { field: { label: read.label, value: read.witness.value,
         proposed: command.name === 'storyforge_story_core_field_save' ? command.args.value : undefined } }
+    }
+    if (command.name === 'storyforge_story_core_generate') {
+      const { previewMcpStoryCoreGeneration, STORY_CORE_MCP_MODEL } = await import('./story-core-generation')
+      const target = await previewMcpStoryCoreGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: { label: [target.label, target.source.group?.name].filter(Boolean).join(' · '), value: target.witness.value },
+        generation: { mode: command.args.mode, instruction: command.args.authorInstruction } }
+      pending.model = await captureMcpModel(STORY_CORE_MCP_MODEL)
+    }
+    if (command.name === 'storyforge_story_core_candidate_read' || command.name === 'storyforge_story_core_candidate_revise'
+      || command.name === 'storyforge_story_core_candidate_decide') {
+      const { previewMcpStoryCoreCandidateChange, readMcpStoryCoreCandidate } = await import('./story-core-generation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const current = command.name === 'storyforge_story_core_candidate_read' ? await readMcpStoryCoreCandidate(owner, command.args)
+        : await previewMcpStoryCoreCandidateChange(owner, command.args)
+      pending.authorText = { field: { label: current.candidate.payload.label, value: current.draft.value,
+        proposed: command.name === 'storyforge_story_core_candidate_revise' ? command.args.value : undefined },
+        candidateDecision: command.name === 'storyforge_story_core_candidate_decide' ? command.args.decision : undefined }
+    }
+    if (command.name === 'storyforge_story_core_response_read') {
+      const { readMcpStoryCoreResponse } = await import('./story-core-generation')
+      const { field } = await readMcpStoryCoreResponse(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: { label: field } }
     }
     if (command.name === 'storyforge_work_chapter_save') {
       const { describeMcpTextChanges, previewMcpChapterSave } = await import('./author-text')
@@ -1883,6 +1928,7 @@ export class McpApplication {
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_story_core_field_save'
+        || command.name === 'storyforge_story_core_candidate_revise'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
         || command.name === 'storyforge_fact_decide'
@@ -2004,6 +2050,39 @@ export class McpApplication {
       const { saveMcpStoryCoreField } = await import('./story-core')
       const result = await saveMcpStoryCoreField(owner, this.auth, command.args, row.id)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_story_core_generate') {
+      const { generateMcpStoryCore } = await import('./story-core-generation')
+      const result = await generateMcpStoryCore(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_story_core_candidate_read') {
+      const { readMcpStoryCoreCandidate } = await import('./story-core-generation')
+      const { candidate, draft, summary } = await readMcpStoryCoreCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([candidate.draft], { type: 'application/json' })
+      return { state: 'completed', result: { runId: summary.runId, field: draft.field, candidateHash: command.args.candidateHash,
+        attachment: await this.attachments.add(blob, 'storyforge-story-candidate-' + draft.field + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_story_core_response_read') {
+      const { readMcpStoryCoreResponse } = await import('./story-core-generation')
+      const { original, field } = await readMcpStoryCoreResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([original.raw], { type: 'text/plain;charset=utf-8' })
+      const { responseHash, attempt } = original
+      return { state: 'completed', result: { runId: command.args.runId, field, responseHash, attempt,
+        attachment: await this.attachments.add(blob, 'storyforge-story-original-' + field + '.txt', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_story_core_candidate_revise') {
+      const { reviseMcpStoryCoreCandidate } = await import('./story-core-generation')
+      return { state: 'committed', result: await reviseMcpStoryCoreCandidate(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_story_core_candidate_decide') {
+      const { decideMcpStoryCoreCandidate } = await import('./story-core-generation')
+      return decideMcpStoryCoreCandidate(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_work_chapter_save') {
       const { saveMcpChapter } = await import('./author-text')

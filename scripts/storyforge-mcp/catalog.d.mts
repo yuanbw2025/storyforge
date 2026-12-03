@@ -16,6 +16,8 @@ type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type WorldviewField = { field: string; worldGroupId?: number }
 type StoryCoreField = { field: string }
+type StoryCoreRun = { runId: number; expectedLastSequence: number }
+type StoryCoreCandidate = StoryCoreRun & { candidateHash: string }
 type WorldviewCandidate = { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
 type LocationFields = { name: string; tags: string[]; description: string; significance: string }
@@ -121,6 +123,14 @@ export interface McpToolArguments {
   storyforge_story_core_fields: Record<string, never>
   storyforge_story_core_field_read: RequestKey & ExpectedRevision & StoryCoreField
   storyforge_story_core_field_save: McpToolArguments['storyforge_story_core_field_read'] & { value: string }
+  storyforge_story_core_generation_source: { worldGroupId?: number }
+  storyforge_story_core_generate: RequestKey & ExpectedRevision & StoryCoreField & { worldGroupId?: number; sourceHash: string;
+    mode: 'expand' | 'rewrite' | 'polish'; authorInstruction?: string }
+  storyforge_story_core_task_get: { runId: number }
+  storyforge_story_core_candidate_read: RequestKey & StoryCoreCandidate
+  storyforge_story_core_response_read: RequestKey & StoryCoreRun & { responseHash: string }
+  storyforge_story_core_candidate_revise: RequestKey & StoryCoreCandidate & { value: string }
+  storyforge_story_core_candidate_decide: RequestKey & StoryCoreCandidate & { decision: 'adopt' | 'reject' }
   storyforge_work_outline_list: { afterNodeId?: number }
   storyforge_work_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
   storyforge_work_outline_write: RequestKey & ExpectedRevision & { change:

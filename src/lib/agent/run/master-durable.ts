@@ -205,6 +205,7 @@ export interface RunDurableMasterAgentInputV1 {
   /** Explicit creation-time policy. The choice is frozen into the durable Run Contract. */
   candidateSemanticReview?: 'required' | 'disabled'
   signal?: AbortSignal
+  storyCoreModelAuthority?: import('../story-core-copilot').StoryCoreCopilotInput['modelAuthority']
   onDurableBoundary?: (boundary: MasterAgentDurableBoundaryV1) => void | Promise<void>
   onTask?: (
     task: MasterAgentTask,
@@ -2027,7 +2028,7 @@ export async function runDurableMasterAgentPlanV1(
   if (dependencies.disableAutomaticReplanForTest && import.meta.env.MODE !== 'test') {
     fail('disableAutomaticReplanForTest 仅允许隔离测试环境')
   }
-  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest
+  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest && !input.storyCoreModelAuthority
   let snapshot: AgentRunSnapshotV1
   let plan: MasterAgentPlan
   let budget: AgentTeamBudgetTracker
@@ -2037,6 +2038,9 @@ export async function runDurableMasterAgentPlanV1(
     if (!input.plan) fail('新建主 Agent durable run 必须提供计划')
     if (input.conversationId == null) fail('新建主 Agent durable run 必须绑定候选对话')
     plan = parseMasterAgentPlanV1(input.plan)
+    if (input.storyCoreModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'world-origin.story-core')) {
+      fail('受作者授权的故事核心运行必须固定为单字段任务。')
+    }
     if (plan.tasks.some(task => resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-core' && !task.promptExecution) && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
     // Freeze defaults for newly started story-core tasks before creating the run.
     // Recovery keeps the historical plan and its original prompt evidence.
@@ -2941,6 +2945,7 @@ export async function runDurableMasterAgentPlanV1(
       plan,
       budget,
       signal: input.signal,
+      storyCoreModelAuthority: input.storyCoreModelAuthority,
       completedTaskOutputs: restored.outputs,
       authorConfirmedTaskIds: plan.tasks
         .filter(task => snapshot.projection.steps[taskStepId(task.id)]?.status === 'succeeded')

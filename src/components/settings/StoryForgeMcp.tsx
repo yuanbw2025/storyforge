@@ -64,6 +64,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_read: '披露已保存的大纲摘要',
   storyforge_story_core_field_read: '披露选定的故事核心字段',
   storyforge_story_core_field_save: '保存作者确认的故事核心字段',
+  storyforge_story_core_generate: '生成故事核心字段候选',
+  storyforge_story_core_candidate_read: '披露故事核心候选',
+  storyforge_story_core_response_read: '披露故事核心模型原答',
+  storyforge_story_core_candidate_revise: '修订故事核心候选',
+  storyforge_story_core_candidate_decide: '处理选定的故事核心候选',
   storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
@@ -271,6 +276,8 @@ function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<Mcp
   </div>
 }
 
+const STORY_GENERATION_MODE = { expand: ['扩展', 'Expand'], rewrite: ['重写', 'Rewrite'], polish: ['润色', 'Polish'] } as const
+
 function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorText']>; zh: boolean }) {
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     {edit.field && <div>
@@ -282,6 +289,14 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
         <pre className="whitespace-pre-wrap">{edit.field.proposed || (zh ? '清空' : 'Clear')}</pre>
       </div>}
     </div>}
+    {edit.generation && <div>
+      <p>{STORY_GENERATION_MODE[edit.generation.mode][zh ? 0 : 1]}</p>
+      {edit.generation.instruction && <pre className="whitespace-pre-wrap">{edit.generation.instruction}</pre>}
+      <p>{zh ? '所列模型会接收本作品经登记的相关上下文。生成结果待作者确认。'
+        : 'The listed model receives relevant registered context from this work. The result awaits author review.'}</p>
+    </div>}
+    {edit.candidateDecision && <p>{edit.candidateDecision === 'adopt' ? (zh ? '采纳此候选。' : 'Adopt this candidate.')
+      : (zh ? '拒绝此候选。' : 'Reject this candidate.')}</p>}
     {edit.query !== undefined && <dl className="space-y-1">
       <div><dt className="inline font-medium">{zh ? '查找' : 'Find'} · </dt><dd className="inline whitespace-pre-wrap">{edit.query}</dd></div>
       <div><dt className="inline font-medium">{zh ? '替换为' : 'Replace with'} · </dt>
