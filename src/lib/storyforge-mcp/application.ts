@@ -119,7 +119,8 @@ type ProductRuntimeConsent = { productType: string; releaseLabel: string; releas
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
   instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
-  lengthPlan?: Awaited<ReturnType<typeof import('./prose').previewMcpProseGeneration>>['lengthPlan']; replacing?: boolean }
+  lengthPlan?: Awaited<ReturnType<typeof import('./prose').previewMcpProseGeneration>>['lengthPlan']; replacing?: boolean;
+  downstream?: { policy: string; tasks: string[]; models: { category: string; model: string; provider: string; destination: string }[] } }
 type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; draft?: string; revisedDraft?: string; decision?: 'adopt' | 'reject' }
 type AdaptationActionConsent = { stage: string; instruction?: string; manifestHash?: string; sourceUnits?: { key: string; label: string }[];
   targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean;
@@ -160,6 +161,7 @@ interface PendingRequest {
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
   proseApprovalHash?: string
+  chapterAfterApprovalHash?: string
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
   motionReviewHash?: string
@@ -267,6 +269,7 @@ export class McpApplication {
   private readonly executing = new Set<string>()
   private readonly attachments = new McpAttachments()
   private proseStreamActive = false
+  private chapterAfterActive = false
 
   private async withProseStream(action: (stream: Pick<UseAIStreamReturn, 'start'>) => Promise<McpResult>) {
     if (this.proseStreamActive) throw new McpActionError('conflict', 'This authorized window already has an active chapter task.')
@@ -452,6 +455,11 @@ export class McpApplication {
         case 'storyforge_screenplay_release_preview': {
           const { previewMcpScreenplayRelease } = await import('./screenplay')
           result = { state: 'available', result: await previewMcpScreenplayRelease(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_chapter_after_status': {
+          const { getMcpChapterAfterStatus } = await import('./chapter-after')
+          result = { state: 'available', result: await getMcpChapterAfterStatus(owner!, command.args) }
           break
         }
         case 'storyforge_work_prose_task_get': {
@@ -686,6 +694,18 @@ export class McpApplication {
       const { recoverMcpScreenplayGeneration } = await import('./screenplay')
       const native = await recoverMcpScreenplayGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (native) return { ...native, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_chapter_after_candidate_adopt' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId) {
+      const { recoverMcpChapterAfterAdoption } = await import('./chapter-after')
+      const result = await recoverMcpChapterAfterAdoption(await readAuthorizedWorkspace(this.auth),
+        { chapterId: row.nativeProseChapterId, parentRunId: row.nativeParentRunId, childRunId: row.nativeRunId }, row.id)
+      if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_chapter_after_run' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChapterAfter } = await import('./chapter-after')
+      return { ...await recoverMcpChapterAfter(await readAuthorizedWorkspace(this.auth),
+        { chapterId: row.nativeProseChapterId, parentRunId: row.nativeParentRunId }, row.nativeRunId), operationId: row.id }
     }
     if ((row.name === 'storyforge_work_prose_generate' || row.name === 'storyforge_work_prose_task_resume') && row.nativeRunId && row.nativeProseChapterId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -1207,6 +1227,28 @@ export class McpApplication {
         recovery: command.args.recoverOperationId !== undefined,
       }
     }
+    if (command.name === 'storyforge_work_chapter_after_candidate_adopt') {
+      const { previewMcpChapterAfterAdoption } = await import('./chapter-after')
+      const preview = await previewMcpChapterAfterAdoption(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.prose = { title: preview.current.chapter.title, action: 'adopt', draft: JSON.stringify(preview.reviewed, null, 2) }
+    }
+    if (command.name === 'storyforge_work_chapter_after_response_read') {
+      const { readMcpChapterAfterResponse } = await import('./chapter-after')
+      const { chapter } = await readMcpChapterAfterResponse(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.prose = { title: chapter.title }
+    }
+    if (command.name === 'storyforge_work_chapter_after_candidate_read') {
+      const { readMcpChapterAfterCandidate } = await import('./chapter-after')
+      const candidate = await readMcpChapterAfterCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.prose = { title: candidate.chapter.title }
+    }
+    if (command.name === 'storyforge_work_chapter_after_run') {
+      const { previewMcpChapterAfter } = await import('./chapter-after')
+      const review = await previewMcpChapterAfter(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.chapterAfterApprovalHash = review.approvalHash
+      pending.prose = { title: review.chapter.title, downstream: { policy: review.settings.policy, tasks: review.settings.taskTypes,
+        models: review.models.map(({ category, model, provider, destination }) => ({ category, model, provider, destination })) } }
+    }
     if (command.name === 'storyforge_work_prose_generate') {
       const { previewMcpProseGeneration, proseModelCategory } = await import('./prose')
       const review = await previewMcpProseGeneration(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1695,6 +1737,12 @@ export class McpApplication {
         ? { nativeProductionId: command.args.existing.productionId } : {}),
       ...((command.name === 'storyforge_work_prose_generate' || command.name === 'storyforge_work_prose_task_resume'
         || command.name === 'storyforge_work_prose_task_end') ? { nativeProseChapterId: command.args.chapterId } : {}),
+      ...(command.name === 'storyforge_work_chapter_after_candidate_adopt' ? {
+        nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId, nativeRunId: command.args.childRunId,
+      } : {}),
+      ...(command.name === 'storyforge_work_chapter_after_run' ? {
+        nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
+      } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
     }
@@ -1709,7 +1757,7 @@ export class McpApplication {
       this.publishApprovals()
       if (!started) return
       const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
-        || command.name === 'storyforge_work_prose_task_resume'
+        || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed))
@@ -1936,6 +1984,39 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_episode_set') {
       const { setMcpMotionEpisode } = await import('./motion')
       return { state: 'committed', result: await setMcpMotionEpisode(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_work_chapter_after_candidate_adopt') {
+      const { adoptMcpChapterAfter } = await import('./chapter-after')
+      return adoptMcpChapterAfter(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_work_chapter_after_response_read') {
+      const { readMcpChapterAfterResponse } = await import('./chapter-after')
+      const { original, attempt, stepId } = await readMcpChapterAfterResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([original], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { chapterId: command.args.chapterId, runId: command.args.childRunId,
+        responseHash: command.args.responseHash, attempt, stepId,
+        attachment: await this.attachments.add(blob, 'storyforge-chapter-after-original-' + command.args.childRunId + '.txt', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_chapter_after_candidate_read') {
+      const { readMcpChapterAfterCandidate } = await import('./chapter-after')
+      const { candidate } = await readMcpChapterAfterCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(candidate)], { type: 'application/json' })
+      return { state: 'completed', result: { chapterId: candidate.chapterId, runId: command.args.childRunId, candidateHash: command.args.candidateHash,
+        attachment: await this.attachments.add(blob, 'storyforge-chapter-organization-' + command.args.childRunId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_chapter_after_run') {
+      const { runMcpChapterAfter } = await import('./chapter-after')
+      if (!pending.chapterAfterApprovalHash) throw mcpUnavailable()
+      if (this.chapterAfterActive) throw new McpActionError('conflict', 'This authorized window already has an active after-chapter task.')
+      this.chapterAfterActive = true
+      try {
+        return await runMcpChapterAfter(owner, this.auth, command.args, pending.chapterAfterApprovalHash, async nativeRunId => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+          if (!saved) throw mcpUnavailable()
+        })
+      } finally { this.chapterAfterActive = false }
     }
     if (command.name === 'storyforge_work_prose_generate') {
       if (!pending.proseApprovalHash) throw mcpUnavailable()

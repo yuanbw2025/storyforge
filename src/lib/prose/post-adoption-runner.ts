@@ -46,6 +46,7 @@ export async function runChapterPostAdoptionV1(input: {
   task: ChapterPostAdoptionTaskV1
   extraStateIds?: number[]
   signal?: AbortSignal
+  assertMayDispatch?: () => Promise<void>
   callbacks?: ChapterPostAdoptionCallbacksV1
 }): Promise<void> {
   const { project, aiConfig, task, signal, extraStateIds = [], callbacks = {} } = input
@@ -120,6 +121,7 @@ export async function runChapterPostAdoptionV1(input: {
       readerVersion: 'chapter-post-adoption-context-v1',
     })
     const ensureFresh = async () => {
+      await input.assertMayDispatch?.()
       const latest = await db.chapters.get(task.chapterId)
       if (signal?.aborted) throw new DOMException('已取消章后处理', 'AbortError')
       if (!latest || await hashChapterText(latest.content ?? '') !== expectedSourceTextHash) {
@@ -154,6 +156,7 @@ export async function runChapterPostAdoptionV1(input: {
         CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1.organization,
         organizationAssembly,
       )
+      await input.assertMayDispatch?.()
       updateSnapshot(await beginChapterPostAdoptionStepV1({
         scope,
         snapshot,
@@ -203,6 +206,7 @@ export async function runChapterPostAdoptionV1(input: {
           const attempt = snapshot.projection.steps[stepId].attempt
           const rendered = await recordAgentRunArtifactV1({ scope, runId: snapshot.run.id, stepId, attempt, expectedLastSequence: snapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ promptVersion: CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, messages, requestSettings: organizationRequestSettings }) })
           updateSnapshot(rendered.snapshot)
+          await input.assertMayDispatch?.()
           const raw = await executeRegisteredAIEntryV1('prose.chapter.organize.v2', messages, aiConfig, {
             category: 'chapter.organize', projectId: project.id!,
             contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
@@ -281,7 +285,11 @@ export async function runChapterPostAdoptionV1(input: {
       const memoryResult = await runChapterMemoryTask({
         signal,
         projectId: project.id!,
-        call: messages => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject' }, signal, undefined, { responseFormat: 'json_object' }),
+        call: async messages => {
+          await input.assertMayDispatch?.()
+          return executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig,
+            { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject' }, signal, undefined, { responseFormat: 'json_object' })
+        },
         chapterId: task.chapterId,
         chapterTitle: task.chapterTitle,
         chapterContent: task.chapterContent,

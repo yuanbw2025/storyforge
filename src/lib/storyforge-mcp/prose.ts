@@ -41,7 +41,7 @@ type Decide = McpToolArguments['storyforge_work_prose_candidate_decide']
 type CandidateRef = McpToolArguments['storyforge_work_prose_candidate_read']
 type Response = McpToolArguments['storyforge_work_prose_response_read']
 
-async function chapterFor(owner: Owner, chapterId: number) {
+export async function chapterFor(owner: Owner, chapterId: number) {
   if (owner.project.workspacePurpose !== 'independent-work' || effectiveNovelProfile(owner.work) !== 'long') throw mcpUnavailable()
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
@@ -133,7 +133,7 @@ export async function generateMcpProse(
   return recoverMcpProseGeneration(owner, chapterId, task.runId)
 }
 
-async function proseRun(owner: Owner, args: { chapterId: number; runId: number }) {
+export async function proseRun(owner: Owner, args: { chapterId: number; runId: number }) {
   const snapshot = await readAgentRunV1(owner.scope, args.runId).catch(() => { throw mcpUnavailable() })
   if (!isProseGenerationRunV4(snapshot) || snapshot.contract.scope.chapterIds?.[0] !== args.chapterId) throw mcpUnavailable()
   return snapshot

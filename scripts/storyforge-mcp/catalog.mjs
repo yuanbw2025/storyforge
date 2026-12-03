@@ -93,6 +93,13 @@ const proseLength = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('range'), minWords: id, maxWords: id }),
   z.strictObject({ mode: z.literal('at-least'), minWords: id }), z.strictObject({ mode: z.literal('at-most'), maxWords: id }),
 ])
+const chapterAfterTarget = { requestKey, chapterId: id, parentRunId: id, childRunId: id, candidateHash: hash }
+const selectedCandidateRows = z.array(z.number().int().min(0).max(Number.MAX_SAFE_INTEGER))
+const organizationSelection = z.strictObject({
+  stateDiffs: selectedCandidateRows.optional(), facts: selectedCandidateRows.optional(), inventoryEvents: selectedCandidateRows.optional(),
+  storyEvents: selectedCandidateRows.optional(), relations: selectedCandidateRows.optional(), foreshadowUpdates: selectedCandidateRows.optional(),
+  storylineProgress: selectedCandidateRows.optional(), storylineCrossings: selectedCandidateRows.optional(), newStoryArcs: selectedCandidateRows.optional(),
+})
 const proseRun = { requestKey, chapterId: id, runId: id, expectedLastSequence: id }
 const proseCandidate = { chapterId: id, runId: id, candidateHash: hash }
 const sceneOutlineCandidate = { nodeId: id, runId: id, candidateHash: hash }
@@ -290,6 +297,21 @@ const registry = Object.freeze({
   storyforge_work_scene_outline_write: tool(author, 'Apply an author-reviewed change to the native scene outline',
     'Ask the author to approve an exact scene addition, field edit or removal. Preserve the scene’s identity and verify the chapter revision, linked roles and native snapshot.',
     { requestKey, nodeId: id, expectedRevision: hash, change: sceneChange }, { destructiveHint: true }),
+  storyforge_work_chapter_after_status: tool(workspace, 'Read the native work after a chapter adoption',
+    'Read the downstream chain linked to this exact native chapter and adopted run, including stored authorization, task states and candidate fingerprints.',
+    { chapterId: id, parentRunId: id }, { readOnlyHint: true }),
+  storyforge_work_chapter_after_candidate_read: tool(workspace, 'Disclose the native after-chapter organization candidate',
+    'Author approval releases the exact candidate for the identified chapter, parent and child. It exposes no other chapter or world.',
+    chapterAfterTarget, { readOnlyHint: true }),
+  storyforge_work_chapter_after_candidate_adopt: tool(author, 'Apply the selected native chapter organization rows',
+    'Show the author the exact candidate rows. The native writer preserves domain results and records the actual failures. Use zero-based indices from the separately disclosed candidate.',
+    { ...chapterAfterTarget, selection: organizationSelection }, { destructiveHint: true }),
+  storyforge_work_chapter_after_response_read: tool(workspace, 'Disclose an original after-chapter model reply',
+    'After author approval, read the exact organization or memory response retained in the identified native child run.',
+    { requestKey, chapterId: id, parentRunId: id, childRunId: id, expectedLastSequence: id, responseHash: hash }, { readOnlyHint: true }),
+  storyforge_work_chapter_after_run: tool(author, 'Run the native after-chapter tasks',
+    'Confirm the exact adopted chapter, the saved work policy and model routes. Run the original linked chain and preserve its separate organization candidate confirmation.',
+    { requestKey, chapterId: id, parentRunId: id, expectedRevision: hash, parentReceiptHash: hash }),
   storyforge_work_prose_generate: tool(author, 'Generate or continue the selected longform chapter',
     'Ask the author to confirm the native chapter, saved revision, length, model and any instruction. StoryForge runs the same durable chapter task used in the editor and retains its author candidate.',
     { requestKey, chapterId: id, expectedRevision: hash, operation: z.enum(['generate', 'continue']),

@@ -556,13 +556,14 @@ export async function persistChapterOrganizationCandidate(
 export async function readLatestChapterOrganizationRun(input: {
   projectId: number
   chapterId: number
+  runId?: number
 }): Promise<ChapterOrganizationRun | null> {
   const scope = await resolveReadScopeLike(input.projectId)
   const chapter = await db.chapters.get(input.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) return null
   const events = await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' })
   const matches = events
-    .filter(event => event.kind === 'candidate')
+    .filter(event => event.kind === 'candidate' && (input.runId === undefined || event.durableRunId === input.runId))
     .map(event => ({ event, candidate: parseAgentEventPayload<unknown>(event, null) }))
     .filter((row): row is { event: AgentEvent; candidate: ChapterOrganizationCandidate } => (
       isChapterOrganizationCandidate(row.candidate)
@@ -707,6 +708,7 @@ function nextEchoChapterIds(current: Foreshadow, chapterId: number): string {
 export async function adoptChapterOrganizationSelection(input: {
   run: ChapterOrganizationRun
   selection: ChapterOrganizationSelection
+  authority?: { operationId: string; assertMayWrite: () => Promise<void> }
 }): Promise<ChapterOrganizationAdoptionResult> {
   if (!await isChapterOrganizationCurrent(input.run.candidate)) {
     throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
@@ -749,6 +751,7 @@ export async function adoptChapterOrganizationSelection(input: {
       return
     }
     try {
+      await input.authority?.assertMayWrite()
       written[domain] = await action()
       candidate.domainStatus[domain] = 'adopted'
       delete candidate.domainErrors[domain]
@@ -945,7 +948,8 @@ export async function adoptChapterOrganizationSelection(input: {
   const run = await updateChapterOrganizationRun({
     run: input.run,
     candidate,
-    confirmation: { selection: input.selection, written, domainStatus: candidate.domainStatus },
+    confirmation: { selection: input.selection, written, domainStatus: candidate.domainStatus,
+      ...(input.authority ? { operationId: input.authority.operationId } : {}) },
   })
   return { run, written }
 }

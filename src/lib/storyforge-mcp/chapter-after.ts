@@ -1,0 +1,226 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useBackupStore } from '../../stores/backup'
+import { useAIConfigStore } from '../../stores/ai-config'
+import {
+  authorizeChapterPostAdoptionV1, beginChapterPostAdoptionOrganizationAdoptionV1, CHAPTER_POST_ADOPTION_STEP_IDS_V1,
+  commitChapterPostAdoptionOrganizationV1, readChapterPostAdoptionChainStatusV1, rejectChapterPostAdoptionOrganizationAdoptionV1,
+  verifyChapterPostAdoptionRunV1, type ChapterPostAdoptionDurableEvidenceV1,
+} from '../agent/run/chapter-post-adoption-durable'
+import { adoptChapterOrganizationSelection, readLatestChapterOrganizationRun,
+  type ChapterOrganizationCandidate, type ChapterOrganizationSelection } from '../agent/chapter-organization'
+import { hashChapterOrganizationCandidateV1 } from '../agent/run/chapter-organization-durable'
+import { readLatestProseGenerationCandidateV1 } from '../agent/run/prose-generation-durable'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { buildChapterPostAdoptionResumePlanV1 } from '../agent/run/chapter-post-adoption-resume'
+import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import { hashChapterText } from '../ai/chapter-memory/text-normalization'
+import { readWorkPostAdoptionSettingsV1 } from '../prose/post-adoption-policy'
+import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1 } from '../prose/post-adoption-runner'
+import type { AgentEvent } from '../types'
+import { readOwnedRows } from '../workspace/scope'
+import { htmlToPlainText } from '../utils/html'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpChapter } from './chapters'
+import { assertMcpModelUnchanged, captureMcpModel } from './model'
+import { chapterFor, proseRun } from './prose'
+
+type Owner = WorkspaceOwnershipResolution
+type Status = McpToolArguments['storyforge_work_chapter_after_status']
+type Response = McpToolArguments['storyforge_work_chapter_after_response_read']
+type Adopt = McpToolArguments['storyforge_work_chapter_after_candidate_adopt']
+type CandidateRef = McpToolArguments['storyforge_work_chapter_after_candidate_read']
+type Run = McpToolArguments['storyforge_work_chapter_after_run']
+
+async function readChain(owner: Owner, args: Status) {
+  const chapter = await chapterFor(owner, args.chapterId)
+  const parent = await proseRun(owner, { chapterId: args.chapterId, runId: args.parentRunId })
+  const chain = await readChapterPostAdoptionChainStatusV1({ scope: owner.scope, chapterId: args.chapterId, parentRunId: args.parentRunId })
+  return { chapter, parent, chain }
+}
+
+export async function getMcpChapterAfterStatus(owner: Owner, args: Status) {
+  const { chain, parent } = await readChain(owner, args)
+  const settings = await readWorkPostAdoptionSettingsV1(owner.scope)
+  const child = chain.child?.projection
+  return { chapterId: args.chapterId, parentRunId: args.parentRunId,
+    parentReceiptHash: parent.projection.terminalReceiptHash ?? null, state: chain.state, policy: settings.policy,
+    taskTypes: settings.taskTypes, childRunId: chain.child?.run.id ?? null, lastSequence: child?.lastSequence ?? null,
+    receiptHash: child?.terminalReceiptHash ?? null,
+    originalResponses: chain.child?.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
+      ? [{ responseHash: event.payload.contentHash, stepId: event.payload.stepId, attempt: event.payload.attempt }] : []) ?? [],
+    steps: Object.entries(child?.steps ?? {}).map(([stepId, step]) => ({
+      stepId, status: step.status, attempt: step.attempt, candidateHash: step.candidateHash ?? null,
+    })) }
+}
+
+export async function readMcpChapterAfterCandidate(owner: Owner, args: CandidateRef) {
+  const { chain, chapter } = await readChain(owner, args)
+  if (chain.state === 'upstream-invalid' || chain.child?.run.id !== args.childRunId) throw mcpUnavailable()
+  const step = chain.child.projection.steps[CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization]
+  const stored = await readLatestChapterOrganizationRun({ projectId: owner.scope.projectId, chapterId: args.chapterId, runId: args.childRunId })
+  if (!stored?.candidate.durable || step?.candidateHash !== args.candidateHash || stored.candidate.durable.candidateHash !== args.candidateHash
+    || await hashChapterOrganizationCandidateV1(stored.candidate) !== args.candidateHash) throw mcpUnavailable()
+  return { chapter, snapshot: chain.child, ...stored }
+}
+
+export async function previewMcpChapterAfterAdoption(owner: Owner, args: Adopt) {
+  const current = await readMcpChapterAfterCandidate(owner, args)
+  if (current.snapshot.projection.steps[CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization]?.status !== 'awaiting_confirmation') {
+    throw new McpActionError('conflict', 'Review the original organization candidate before starting a new author decision.')
+  }
+  const { candidate } = current
+  const available = { stateDiffs: candidate.stateDiffs, facts: candidate.facts, inventoryEvents: candidate.inventoryEvents,
+    storyEvents: candidate.storyEvents, relations: candidate.relations, foreshadowUpdates: candidate.foreshadowUpdates,
+    storylineProgress: candidate.storyline?.progress ?? [], storylineCrossings: candidate.storyline?.crossings ?? [],
+    newStoryArcs: candidate.storyline?.newArcs ?? [] }
+  const selection: ChapterOrganizationSelection = { stateDiffs: [], facts: [], inventoryEvents: [], storyEvents: [], relations: [],
+    foreshadowUpdates: [], ...args.selection }
+  const reviewed = Object.entries(available).flatMap(([name, rows]) => {
+    const indices = selection[name as keyof ChapterOrganizationSelection] ?? []
+    if (new Set(indices).size !== indices.length || indices.some(index => index >= rows.length)) {
+      throw new McpActionError('invalid_input', 'Select distinct row indices from the exact original organization candidate.')
+    }
+    return indices.length ? [{ domain: name, rows: indices.map(index => rows[index]) }] : []
+  })
+  if (!reviewed.length) throw new McpActionError('invalid_input', 'Select at least one actual organization candidate row.')
+  return { current, selection, reviewed }
+}
+
+export async function recoverMcpChapterAfterAdoption(owner: Owner, args: Status & { childRunId: number }, operationId: string) {
+  const { chain } = await readChain(owner, args)
+  if (chain.child?.run.id !== args.childRunId) throw mcpUnavailable()
+  const run = await readLatestChapterOrganizationRun({ projectId: owner.scope.projectId, chapterId: args.chapterId, runId: args.childRunId })
+  if (!run?.candidate.durable) return undefined
+  const confirmation = (await readOwnedRows<AgentEvent>(owner.scope, 'agentEvents', { owner: 'work' })).find(event => {
+    if (event.conversationId !== run.conversation.id || event.kind !== 'confirmation') return false
+    try { return JSON.parse(event.payload).operationId === operationId } catch { return false }
+  })
+  const step = chain.child.projection.steps[CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization]
+  if (!confirmation || !step || !['succeeded', 'failed'].includes(step.status)) return undefined
+  const { written, domainStatus } = JSON.parse(confirmation.payload) as {
+    written: Record<string, number>; domainStatus: ChapterOrganizationCandidate['domainStatus']
+  }
+  const failedDomains = Object.entries(domainStatus).filter(([, status]) => status === 'failed').map(([domain]) => domain)
+  const succeeded = !failedDomains.length && step.status === 'succeeded' && step.candidateHash === run.candidate.durable.candidateHash
+  return { state: succeeded ? 'committed' as const : 'needs_verification' as const, result: {
+    chapterId: args.chapterId, parentRunId: args.parentRunId, childRunId: args.childRunId,
+    candidateHash: run.candidate.durable.candidateHash, written, domainStatus, failedDomains,
+    receiptHash: succeeded ? chain.child.projection.terminalReceiptHash ?? null : null,
+  } }
+}
+
+export async function adoptMcpChapterAfter(owner: Owner, auth: McpAuthorization, args: Adopt, operationId: string) {
+  const { current, selection } = await previewMcpChapterAfterAdoption(owner, args)
+  const assertMayWrite = async () => {
+    await assertWorkspaceCommitAuthority(auth)
+    const latest = await chapterFor(owner, args.chapterId)
+    if (await hashChapterText(latest.content) !== current.candidate.sourceTextHash) {
+      throw new McpActionError('conflict', 'The chapter changed after organization was approved.')
+    }
+  }
+  await assertMayWrite()
+  await useBackupStore.getState().createSnapshot(owner.scope.projectId, '采纳章后整理候选前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await assertMayWrite()
+  const started = await beginChapterPostAdoptionOrganizationAdoptionV1({ scope: owner.scope, runId: args.childRunId, candidateHash: args.candidateHash })
+  const result = await adoptChapterOrganizationSelection({ run: current, selection, authority: { operationId, assertMayWrite } })
+  if (Object.keys(result.run.candidate.domainErrors).length) {
+    await rejectChapterPostAdoptionOrganizationAdoptionV1({ scope: owner.scope, snapshot: started, candidateHash: args.candidateHash })
+  } else {
+    const candidate = result.run.candidate as ChapterOrganizationCandidate & { durable: ChapterPostAdoptionDurableEvidenceV1 }
+    const accepted = await commitChapterPostAdoptionOrganizationV1({ scope: owner.scope, runId: args.childRunId, candidate, written: result.written })
+    const selectedTaskIncomplete = Object.values(accepted.projection.steps).some(step => step.status !== 'succeeded')
+    if (!selectedTaskIncomplete) await verifyChapterPostAdoptionRunV1({ scope: owner.scope, runId: args.childRunId })
+  }
+  const outcome = await recoverMcpChapterAfterAdoption(owner, args, operationId)
+  if (!outcome) throw Error('The native organization decision needs verification.')
+  return outcome
+}
+
+export async function readMcpChapterAfterResponse(owner: Owner, args: Response) {
+  const { chain, chapter } = await readChain(owner, args)
+  if (chain.child?.run.id !== args.childRunId) throw mcpUnavailable()
+  if (chain.child.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current native child sequence.')
+  const reference = chain.child.events.find(event => event.type === 'evidence.artifact.recorded'
+    && event.payload.artifactKind === 'raw-response' && event.payload.contentHash === args.responseHash)
+  if (reference?.type !== 'evidence.artifact.recorded') throw mcpUnavailable()
+  const original = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: args.responseHash })
+  return { chapter, original, stepId: reference.payload.stepId, attempt: reference.payload.attempt }
+}
+
+export async function previewMcpChapterAfter(owner: Owner, args: Run) {
+  const { chapter, detail } = await readMcpChapter(owner, args)
+  const { parent, chain } = await readChain(owner, args)
+  const candidate = await readLatestProseGenerationCandidateV1({ scope: owner.scope, chapterId: args.chapterId, runId: args.parentRunId })
+  if (chain.state === 'upstream-invalid' || !candidate || parent.projection.state !== 'completed'
+    || parent.projection.terminalReceiptHash !== args.parentReceiptHash
+    || await hashChapterText(chapter.content ?? '') !== candidate.expectedContentHash) {
+    throw new McpActionError('conflict', 'The current manuscript must match the confirmed parent chapter receipt.')
+  }
+  const plan = chain.child ? buildChapterPostAdoptionResumePlanV1(chain.child) : undefined
+  if (chain.child?.projection.state === 'completed' || chain.state === 'downstream-skipped'
+    || chain.state === 'downstream-awaiting-confirmation' && !plan?.nextStepId
+    || plan && chain.state !== 'downstream-suggested' && !plan.canResume) {
+    throw new McpActionError('conflict', 'The native downstream chain is already settled or requires a separate candidate decision.')
+  }
+  const settings = await readWorkPostAdoptionSettingsV1(owner.scope)
+  if (settings.policy === 'off') throw new McpActionError('conflict', 'The author has disabled native after-chapter tasks for this Work.')
+  const models = await Promise.all([
+    ...(settings.taskTypes.includes('organization') ? [captureMcpModel('chapter.organize')] : []),
+    ...(settings.taskTypes.includes('memory') ? [captureMcpModel('chapter.memory')] : []),
+  ])
+  const original = chain.child?.contract.automationAuthorization
+  if (original && original.settingsHash !== await hashCanonicalValue(settings)) {
+    throw new McpActionError('conflict', 'The native Work policy changed after preparing the downstream chain.')
+  }
+  if (original?.modelRoutes?.some(route => !models.some(model =>
+    model.category === (route.taskType === 'memory' ? 'chapter.memory' : 'chapter.organize')
+      && model.model === route.model && model.provider === route.provider))) {
+    throw new McpActionError('conflict', 'The current model route differs from the native downstream authorization.')
+  }
+  const approvalHash = await hashCanonicalValue({ revision: detail.expectedRevision, receiptHash: args.parentReceiptHash, settings,
+    childRunId: chain.child?.run.id ?? null, childSequence: chain.child?.projection.lastSequence ?? null, models: models.map(model => model.hash) })
+  return { chapter, candidate, chain, settings, models, approvalHash }
+}
+
+export async function recoverMcpChapterAfter(owner: Owner, args: Status, childRunId: number) {
+  const result = await getMcpChapterAfterStatus(owner, args)
+  if (result.childRunId !== childRunId) throw new McpActionError('conflict', 'The native chapter child run is no longer the linked version.')
+  if (result.state === 'downstream-completed') return { state: 'completed' as const, result }
+  if (result.steps.some(step => step.stepId === CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization && step.status === 'awaiting_confirmation')) {
+    return { state: 'candidate_ready' as const, result }
+  }
+  return { state: 'needs_verification' as const, result }
+}
+
+export async function runMcpChapterAfter(owner: Owner, auth: McpAuthorization, args: Run, approvedHash: string,
+  onRunPrepared: (runId: number) => Promise<void>) {
+  const reviewed = await previewMcpChapterAfter(owner, args)
+  if (reviewed.approvalHash !== approvedHash) throw new McpActionError('conflict', 'The downstream scope, Work policy or model route changed after approval.')
+  const settingsHash = await hashCanonicalValue(reviewed.settings)
+  const guard = async () => {
+    const current = await readAuthorizedWorkspace(auth)
+    if (await hashCanonicalValue(await readWorkPostAdoptionSettingsV1(current.scope)) !== settingsHash) {
+      throw new McpActionError('conflict', 'The author changed the downstream Work policy.')
+    }
+    await Promise.all(reviewed.models.map(assertMcpModelUnchanged))
+  }
+  await guard()
+  const aiConfig = useAIConfigStore.getState().config
+  const task = { chapterId: args.chapterId, chapterTitle: reviewed.chapter.title, chapterContent: reviewed.chapter.content,
+    chapterPlainText: htmlToPlainText(reviewed.chapter.content), parent: { runId: args.parentRunId, receiptHash: args.parentReceiptHash,
+      artifactHash: reviewed.candidate.expectedContentHash } }
+  let child = reviewed.chain.child
+  if (!child) {
+    const prepared = await prepareChapterPostAdoptionV1({ project: owner.project, aiConfig, task })
+    child = prepared.snapshot
+    if (!child) throw new McpActionError('conflict', prepared.reason ?? 'The native after-chapter policy stopped preparation.')
+  }
+  await onRunPrepared(child.run.id)
+  await guard()
+  const authorized = await authorizeChapterPostAdoptionV1({ scope: owner.scope, snapshot: child, source: 'author-click' })
+  await runChapterPostAdoptionV1({ project: owner.project, aiConfig, task: { ...task, resumeRunId: authorized.run.id },
+    signal: auth.signal, assertMayDispatch: guard })
+  return recoverMcpChapterAfter(owner, args, child.run.id)
+}

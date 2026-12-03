@@ -4,6 +4,7 @@ import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
 import type { AdaptationSourceSelectionV1, ComicTargetSpecV1, MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
+import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
@@ -122,6 +123,15 @@ export interface McpToolArguments {
     | { type: 'add'; scene: Partial<SceneFields> & Pick<SceneFields, 'title'> }
     | { type: 'edit'; sceneId: string; fields: Partial<SceneFields> }
     | { type: 'remove'; sceneId: string } }
+  storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
+  storyforge_work_chapter_after_candidate_read: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
+    childRunId: number; candidateHash: string }
+  storyforge_work_chapter_after_candidate_adopt: McpToolArguments['storyforge_work_chapter_after_candidate_read'] & {
+    selection: Partial<ChapterOrganizationSelection> }
+  storyforge_work_chapter_after_response_read: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
+    childRunId: number; expectedLastSequence: number; responseHash: string }
+  storyforge_work_chapter_after_run: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
+    expectedRevision: string; parentReceiptHash: string }
   storyforge_work_prose_generate: RequestKey & { chapterId: number; expectedRevision: string; operation: 'generate' | 'continue';
     length?: ProseLength; authorInstruction?: string }
   storyforge_work_prose_task_get: { chapterId: number; runId?: number }

@@ -65,6 +65,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
+  storyforge_work_chapter_after_candidate_adopt: '核对并采纳选定的章后整理条目',
+  storyforge_work_chapter_after_response_read: '披露章后任务的模型原答',
+  storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
+  storyforge_work_chapter_after_run: '运行已采纳正文的章后任务',
   storyforge_work_prose_generate: '为选定长篇章节生成正文候选',
   storyforge_work_prose_task_stop: '停止当前窗口的正文任务',
   storyforge_work_prose_task_end: '结束选定的正文任务并保留证据',
@@ -406,6 +410,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         ? describeTaskLengthPlanV1(approval.prose.lengthPlan)
         : [approval.prose.lengthPlan.basis === 'additional-text' ? 'New text' : 'Final text',
           approval.prose.lengthPlan.intent.acceptance.minWords ?? '–', approval.prose.lengthPlan.intent.acceptance.maxWords ?? '–'].join(' · ')}</p>}
+      {approval.prose.downstream && <div>
+        <p>{zh ? '当前作品的章后任务' : 'After-chapter tasks for this Work'} · {approval.prose.downstream.tasks.join('，')}</p>
+        <p>{zh ? '已保存策略' : 'Saved policy'} · {approval.prose.downstream.policy}</p>
+        {!!approval.prose.downstream.models.length && <ul>{approval.prose.downstream.models.map(model =>
+          <li key={model.category}>{model.category} · {model.provider} / {model.model} · {model.destination}</li>)}</ul>}
+      </div>}
       {approval.prose.instruction && <p>{approval.prose.instruction}</p>}
       {approval.prose.action && <p>{approval.prose.action === 'adopt' ? (zh ? '采纳下列候选' : 'Adopt this draft')
         : approval.prose.action === 'revise' ? (zh ? '保存下列候选修改' : 'Save the edited draft') : (zh ? '拒绝下列候选' : 'Reject this draft')}</p>}

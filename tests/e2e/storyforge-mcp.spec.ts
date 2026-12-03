@@ -2823,10 +2823,19 @@ test('MCP uses the native longform chapter task for generation, continuation and
   }, { baseUrl, model })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
   const drafts = ['甲'.repeat(100), '乙'.repeat(100), '丙'.repeat(100)]
-  const finalContinuation = '戊' + '乙'.repeat(99)
+  const finalContinuation = '店主在盐门检查名单' + '乙'.repeat(91)
   let dispatches = 0
+  let afterCalls = 0
   let waitForStop: Promise<void> | undefined
   await page.route(baseUrl + '/chat/completions', async route => {
+    if (!route.request().postDataJSON().stream) {
+      afterCalls++
+      expect(JSON.stringify(route.request().postDataJSON())).toContain('店主在盐门检查名单')
+      const organization = { stateDiffs: [], facts: [{ subject: '店主', predicate: 'location', value: '盐门', quote: '店主在盐门检查名单' }],
+        inventoryEvents: [], storyEvents: [], relations: [], foreshadowUpdates: [], storyline: { progress: [], crossings: [], newArcs: [] } }
+      return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(organization) }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 45, completion_tokens: 52, total_tokens: 97 } } })
+    }
     const raw = drafts[dispatches++]
     if (waitForStop) { await waitForStop; return route.abort('aborted').catch(() => {}) }
     expect(raw).toBeTruthy()
@@ -2855,7 +2864,12 @@ test('MCP uses the native longform chapter task for generation, continuation and
       outlineNodeId: chapter.outlineNodeId, scenes: [{ sceneId: 's1', title: '查门', summary: '检查名单后停笔。',
         conflict: '', location: '盐门', characterIds: [], pace: 'slow', estimatedWords: 100, notes: '' }],
       createdAt: Date.now(), updatedAt: Date.now() }, { owner: 'work' }))
-    return { chapterId: chapter.id, projectId: scope.projectId, nodeId: chapter.outlineNodeId }
+    await db.characters.add(stampNewRecord(scope, 'characters', { projectId: scope.projectId, name: '店主', roleWeight: 'main',
+      moralAxis: 'neutral', orderAxis: 'neutral', shortDescription: '盐门店主', appearance: '', personality: '', background: '',
+      motivation: '', abilities: '', relationships: '[]', arc: '', createdAt: Date.now(), updatedAt: Date.now() }, { owner: 'world' }))
+    await db.works.update(scope.workId, { postAdoptionPolicy: 'suggest', postAdoptionTaskTypes: ['organization'] })
+    return { chapterId: chapter.id, projectId: scope.projectId, workId: scope.workId }
+
   })
   await page.goto('./home/settings?project=' + seeded.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -2932,9 +2946,10 @@ test('MCP uses the native longform chapter task for generation, continuation and
       await simulateMcpReplyLoss(page, choosing.operationId!)
       expect((await waitForOperation(client, choosing.operationId!, resultState)).result).toEqual(native.result)
       expect(dispatches).toBe(sent + 1)
+      return native.result as { runId: number; receiptHash: string }
     }
     await run('generate', drafts[0], 'adopt')
-    await run('continue', drafts[1], 'adopt', finalContinuation)
+    const adoptedParent = await run('continue', drafts[1], 'adopt', finalContinuation)
     await run('continue', drafts[2], 'reject')
     const beforeStop = await status()
     let finishStoppedRequest: (() => void) | undefined
@@ -2975,6 +2990,68 @@ test('MCP uses the native longform chapter task for generation, continuation and
     expect(manuscript).toContain(finalContinuation)
     expect(manuscript).not.toContain(drafts[1])
     expect(manuscript).not.toContain(drafts[2])
+    const clause = { chapterId: seeded.chapterId, parentRunId: adoptedParent.runId }
+    expect((await invoke(client, 'work_chapter_after_status', clause)).result).toMatchObject({
+      state: 'prose-completed', policy: 'suggest', taskTypes: ['organization'], childRunId: null })
+    const afterArgs = { ...clause, expectedRevision: (await status()).chapter.expectedRevision }
+    expect((await invoke(client, 'work_chapter_after_run', { ...afterArgs, requestKey: 'prose-invalid-parent',
+      parentReceiptHash: '0'.repeat(64) })).state).toBe('conflict')
+    const chapterAfter = await invoke(client, 'work_chapter_after_run', { ...afterArgs, requestKey: 'prose-start-organization',
+      parentReceiptHash: adoptedParent.receiptHash })
+    expect(chapterAfter.state, JSON.stringify(chapterAfter)).toBe('awaiting_author')
+    await expect(dialog.getByText(/当前作品的章后任务/)).toBeVisible()
+    expect(afterCalls).toBe(0)
+    await approve()
+    const organized = await waitForOperation(client, chapterAfter.operationId!, 'candidate_ready')
+    expect(organized.result).toMatchObject({ parentRunId: adoptedParent.runId, parentReceiptHash: adoptedParent.receiptHash,
+      state: 'downstream-awaiting-confirmation', childRunId: expect.any(Number) })
+    await simulateMcpReplyLoss(page, chapterAfter.operationId!)
+    expect((await waitForOperation(client, chapterAfter.operationId!, 'candidate_ready')).result).toEqual(organized.result)
+    expect(afterCalls).toBe(1)
+    const steps = organized.result?.steps as { stepId: string; candidateHash: string }[]
+    const organizationRef = steps.find(step => step.stepId === 'chapter-post-adoption:organization')!
+    const disclose = await invoke(client, 'work_chapter_after_candidate_read', { ...clause, requestKey: 'prose-after-organization-original',
+      childRunId: organized.result?.childRunId, candidateHash: organizationRef.candidateHash })
+    expect(disclose.state, JSON.stringify(disclose)).toBe('awaiting_author')
+    await approve()
+    const shown = await waitForOperation(client, disclose.operationId!, 'completed')
+    const object = JSON.parse((await readMcpAttachment(client, shown.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(object).toMatchObject({ chapterId: seeded.chapterId, facts: [{ subjectName: '店主', predicate: 'location', value: '盐门', sourceQuote: '店主在盐门检查名单' }] })
+    expect(await page.evaluate(async projectId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      return db.temporalFacts.where('projectId').equals(projectId).count()
+    }, seeded.projectId)).toBe(0)
+    const responses = organized.result?.originalResponses as { responseHash: string; stepId: string }[]
+    const organizationOriginal = responses.find(row => row.stepId === organizationRef.stepId)!
+    const rawRequest = await invoke(client, 'work_chapter_after_response_read', { ...clause, requestKey: 'prose-organization-raw',
+      childRunId: organized.result?.childRunId, expectedLastSequence: organized.result?.lastSequence, responseHash: organizationOriginal.responseHash })
+    expect(rawRequest.state, JSON.stringify(rawRequest)).toBe('awaiting_author')
+    await approve()
+    const rawOrganization = await waitForOperation(client, rawRequest.operationId!, 'completed')
+    const rawJSON = JSON.parse((await readMcpAttachment(client, rawOrganization.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(rawJSON).toMatchObject({ facts: [{ subject: '店主', predicate: 'location', value: '盐门', quote: '店主在盐门检查名单' }] })
+    const orgTarget = { ...clause, childRunId: organized.result?.childRunId, candidateHash: organizationRef.candidateHash }
+    expect((await invoke(client, 'work_chapter_after_candidate_adopt', { ...orgTarget, requestKey: 'prose-organization-bad-row',
+      selection: { facts: [1] } })).state).toBe('invalid_input')
+    const adopt = await invoke(client, 'work_chapter_after_candidate_adopt', { ...orgTarget, requestKey: 'prose-organization-good-row',
+      selection: { facts: [0] } })
+    expect(adopt.state, JSON.stringify(adopt)).toBe('awaiting_author')
+    await expect(dialog.getByText(/店主在盐门检查名单/)).toBeVisible()
+    await approve()
+    const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ ...orgTarget, written: { facts: 1 }, domainStatus: { facts: 'adopted' },
+      receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, adopt.operationId!)
+    expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(adopted.result)
+    const savedFactCandidate = await page.evaluate(async projectId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      return db.temporalFacts.where('projectId').equals(projectId).toArray()
+    }, seeded.projectId)
+    expect(savedFactCandidate).toEqual([expect.objectContaining({ workId: seeded.workId, sourceChapterId: seeded.chapterId,
+      predicate: 'location', value: '盐门', status: 'candidate' })])
+    expect((await invoke(client, 'work_chapter_after_status', clause)).result).toMatchObject({ state: 'downstream-completed', receiptHash: adopted.result?.receiptHash })
     expect((await status()).chapter.words).toBe(200)
   } finally { await client.close() }
 })
