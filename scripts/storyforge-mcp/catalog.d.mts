@@ -395,6 +395,8 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_manual_catalog: Omit<McpToolArguments['storyforge_ttrpg_open_table_read'], 'role'>
   storyforge_ttrpg_open_manual_propose: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & {
     basisHash: string; rawInput: string; rule: Omit<TtrpgOpenRuleRequestV1, 'actorKey' | 'controllerMode'> }
+  storyforge_ttrpg_open_risk_decide: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

@@ -200,6 +200,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_discussion_send: '核对本人实际席位、受众和讨论消息',
   storyforge_ttrpg_open_manual_catalog: '核对席位并披露玩家可见的行动规则',
   storyforge_ttrpg_open_manual_propose: '核对当前玩家的人工行动提案',
+  storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -782,7 +783,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         : (zh ? '真人玩家席' : 'Human player seat')} · {approval.ttrpgOpen.name}</p>
       <p>{approval.ttrpgOpen.part === 'discussion' ? (zh ? '此席位可见的讨论消息' : 'Discussion visible to this seat')
         : approval.ttrpgOpen.part === 'table' ? (zh ? '此席位可见的桌面' : 'Table visible to this seat')
-          : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
+          : approval.ttrpgOpen.part === 'risk-decision' ? (zh ? '此席位有权决定的风险' : 'Risk decision for this seat')
+            : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
             : approval.ttrpgOpen.part === 'manual-propose' ? (zh ? '提交至跑团风险审查' : 'Submit for native tabletop risk review')
           : approval.ttrpgOpen.audience === 'host-private' ? (zh ? '仅提问者与主持可见' : 'Visible to the questioner and host')
             : (zh ? '本桌真人席位可见' : 'Visible to the human seats at this table')}
@@ -792,6 +794,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.ttrpgOpen.action && <div>
         <p>{approval.ttrpgOpen.action.label} · {approval.ttrpgOpen.action.target}</p>
         <pre className="max-h-52 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.ttrpgOpen.action.bindings, null, 2)}</pre>
+      </div>}
+      {approval.ttrpgOpen.risk && <div>
+        <p>{approval.ttrpgOpen.risk.decision === 'approve' ? (zh ? '确认风险' : 'Approve risk')
+          : (zh ? '拒绝风险' : 'Reject risk')} · {approval.ttrpgOpen.risk.name} · {approval.ttrpgOpen.risk.rule}</p>
+        <ul className="max-h-52 overflow-auto">{approval.ttrpgOpen.risk.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
       </div>}
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">

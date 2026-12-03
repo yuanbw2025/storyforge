@@ -415,6 +415,13 @@ export async function readTtrpgOpenManualActionCatalogV1(input: TtrpgOpenTableIn
   }
 }
 type TableCommitAuthority = (session: ProductRuntimeSession) => Promise<void>
+type TableHeadAuthority = { expectedHead: { sequence: number; stateHash: string }; assertCurrent: TableCommitAuthority }
+type RiskDecisionInput = TtrpgOpenTableInputV1 & { operationKey: string; actorKey: string; decision: 'approve' | 'reject'; riskHash: string }
+
+function verifyTableCommandHead(command: { baseSequence: number; baseStateHash: string }, authority?: TableHeadAuthority) {
+  if (authority && (authority.expectedHead.sequence !== command.baseSequence || authority.expectedHead.stateHash !== command.baseStateHash))
+    throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+}
 type ManualActionInput = TtrpgOpenTableInputV1 & {
   request: TtrpgOpenRuleRequestV1; rawInput: string; basisHash: string; submissionKey: string;
 }
@@ -542,12 +549,14 @@ export async function consentTtrpgOpenHostSeatV1(input: TtrpgOpenTableInputV1) {
     commandId: `open.host.consent.${crypto.randomUUID()}`,requestedByViewerKey: seat.viewerKey,assignmentState: 'claimed',
     consent: { safetyBoundariesAccepted: true,aiIdentityDisclosed: true,aiAdviceAllowed: false } })
 }
-export async function confirmTtrpgOpenHostRiskV1(input: TtrpgOpenTableInputV1 & { operationKey: string; actorKey: string; decision: 'approve' | 'reject'; riskHash: string }) {
+export async function confirmTtrpgOpenHostRiskV1(input: RiskDecisionInput, authority?: TableHeadAuthority) {
   const f = await humanGmTable(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
   if (!operation || !operation.plan.requiredApprovals.some(a => a.actorKey === input.actorKey && a.allowedSeatKeys.includes(f.seat.seatKey))) throw new Error('该角色须由开团时确认的本人或批准者确认，主持不能代签')
   const risk = projectTtrpgOpenTableRiskV1({ state: f.state,content: f.content,operation,actorKey: operation.plan.request.actorKey,seatKey: f.seat.seatKey,host: true })
   if (input.decision === 'approve' && !risk.reviewable) throw new Error('后果尚不能完整展示，请先完成审查')
-  return confirmTtrpgOpenOperationV1({ ...await hostOperationCommand(input,f,`approval.${input.actorKey}`),actorKey: input.actorKey,decision: input.decision,riskHash: input.riskHash })
+  const command = await hostOperationCommand(input,f,`approval.${input.actorKey}`)
+  verifyTableCommandHead(command, authority)
+  return confirmTtrpgOpenOperationV1({ ...command,actorKey: input.actorKey,decision: input.decision,riskHash: input.riskHash }, authority?.assertCurrent)
 }
 
 /** Each human accepts their own role; AI seats retain the frozen controller and own machine identity. */
@@ -641,13 +650,23 @@ export async function acceptTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInput
   if (!candidate) throw new Error('叙述候选尚未保存完整')
   return acceptTtrpgOpenKpNarrationV1({ ...await operationCommand({ ...input, operationKey: candidate.binding.operationKey }, 'narration'), ...input })
 }
-export async function confirmTtrpgOpenTableRiskV1(input: TtrpgOpenTableInputV1 & { operationKey: string; actorKey: string; decision: 'approve' | 'reject'; riskHash: string }) {
+export async function confirmTtrpgOpenTableRiskV1(input: RiskDecisionInput, authority?: TableHeadAuthority) {
   if (input.decision === 'approve') {
     const view = await readTtrpgOpenTableV1(input)
     if (view.player?.operation?.operationKey !== input.operationKey || !view.player.operation.risk.reviewable) throw new Error('请先由主持人完成未公开或尚不能完整展示的风险审查')
   }
   const command = await operationCommand(input, `approval.${input.actorKey}`)
-  return confirmTtrpgOpenOperationV1({ ...command, actorKey: input.actorKey, decision: input.decision, riskHash: input.riskHash })
+  verifyTableCommandHead(command, authority)
+  return confirmTtrpgOpenOperationV1({ ...command, actorKey: input.actorKey, decision: input.decision, riskHash: input.riskHash }, authority?.assertCurrent)
+}
+export async function readTtrpgOpenTableRiskDecisionV1(input: RiskDecisionInput) {
+  const f = await humanDesk(input)
+  const op = f.runtime.openRun?.operations.find(row => row.operationKey === input.operationKey && row.riskHash === input.riskHash)
+  const recorded = op?.approvals.find(row => row.actorKey === input.actorKey && row.viewerKey === f.seat.viewerKey &&
+    row.approverSeatKey === f.seat.seatKey && row.decision === input.decision && row.sourceRef.sessionKey === f.runtime.sessionKey)
+  if (!recorded) return undefined
+  return { sessionId: input.sessionId, operationKey: input.operationKey, actorKey: input.actorKey, riskHash: input.riskHash,
+    decision: input.decision, eventSequence: recorded.sourceRef.sequence }
 }
 export async function chooseTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableInputV1 & { operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string; alternativeKey: string; riskHash: string; disclosureHash?: string }) {
   const f = await humanDesk(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
@@ -766,13 +785,12 @@ export async function readTtrpgOpenTableMessageReceiptV1(input: TtrpgOpenTableIn
     audience: message.audience, questionKey: message.questionKey }
 }
 export async function sendTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 & { submissionKey: string; request: TtrpgOpenTableMessageRequestV1 },
-  authority?: { expectedHead: { sequence: number; stateHash: string }; assertCurrent: (session: ProductRuntimeSession) => Promise<void> }) {
+  authority?: TableHeadAuthority) {
   const f = await humanDesk(input),request = parseTtrpgOpenTableMessageRequestV1(input.request);
   if (!f.runtime.openRun || !f.runtime.authorization) throw new Error('讨论需要已经开始的冒险');
   const version = await readProductRuntimeStateVersion(input.sessionId);
   if (version.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('发送前进度已变化，请重新读取');
-  if (authority && (authority.expectedHead.sequence !== version.sequence || authority.expectedHead.stateHash !== version.stateHash))
-    throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+  verifyTableCommandHead({ baseSequence: version.sequence, baseStateHash: version.stateHash }, authority)
   const event = await postTtrpgOpenTableMessageV1({ ...input,request,commandId: 'table-message',baseSequence: version.sequence,baseStateHash: version.stateHash },
     authority?.assertCurrent);
   const after = await humanDesk(input),message = after.runtime.openRun?.tableMessages?.find(m => m.sourceRef.sessionKey === after.runtime.sessionKey && m.sourceRef.sequence === event.sequence);

@@ -1816,7 +1816,7 @@ async function startTtrpgOpenSemanticOperationV1(input: TtrpgOpenSemanticOperati
 
 export async function confirmTtrpgOpenOperationV1(input: TtrpgOpenOperationCommandV1 & {
   actorKey: string; riskHash: string; decision: "approve" | "reject";
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const envelope = await openOperationEnvelopeV1(input, `approval.${openKey(input.actorKey, "actorKey")}`);
   const intent = { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey,
     actorKey: input.actorKey, riskHash: input.riskHash, decision: input.decision };
@@ -1827,7 +1827,7 @@ export async function confirmTtrpgOpenOperationV1(input: TtrpgOpenOperationComma
       return { actorKey: seat.actorKey, targetKey: operation.plan.request.actorKey,
         payload: { ...intent, approverSeatKey: seat.seatKey, confirmationKind: "operation", alternativeKey: null } };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function prepareTtrpgOpenPrivateChoiceDisclosureV1(input: {

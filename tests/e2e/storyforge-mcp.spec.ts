@@ -4692,6 +4692,24 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
     current = await catalog()
     const pendingPlayer = await read('ttrpg_open_table_read', 'player', fixture.player.viewerKey, 'original-player-risk-is-still-pending')
     expect(pendingPlayer.player.operation).toMatchObject({ operationKey: proposed.result?.operationKey, status: 'awaiting-approval' })
+    const risk = { ...head(current), role: 'player', viewerKey: fixture.player.viewerKey, operationKey: proposed.result?.operationKey,
+      actorKey: pendingPlayer.player.operation.approvals[0].actorKey, riskHash: pendingPlayer.player.operation.riskHash, decision: 'reject' }
+    const wrongRisk = await invoke(client, 'ttrpg_open_risk_decide', { ...risk, riskHash: '0'.repeat(64), requestKey: 'reject-stale-native-risk-hash' })
+    expect(wrongRisk.state).toBe('conflict')
+    const anotherSeat = await invoke(client, 'ttrpg_open_risk_decide', { ...risk, viewerKey: fixture.other.viewerKey,
+      requestKey: 'reject-different-player-approval' })
+    expect(anotherSeat.state).toBe('not_available')
+    const confirmation = await invoke(client, 'ttrpg_open_risk_decide', { ...risk, requestKey: 'player-refuses-native-tabletop-risk' })
+    expect(confirmation.state, JSON.stringify(confirmation)).toBe('awaiting_author')
+    await expect(dialog).toContainText('拒绝风险')
+    await approve()
+    const rejected = await waitForOperation(client, confirmation.operationId!, 'committed')
+    expect(rejected.result).toMatchObject({ operationKey: risk.operationKey, actorKey: risk.actorKey, riskHash: risk.riskHash, decision: 'reject' })
+    await simulateMcpReplyLoss(page, confirmation.operationId!)
+    expect((await waitForOperation(client, confirmation.operationId!, 'committed')).result).toEqual(rejected.result)
+    current = await catalog()
+    const afterRejection = await read('ttrpg_open_table_read', 'host', fixture.host.viewerKey, 'rejected-risk-does-not-resolve-or-advance')
+    expect(afterRejection.host).toMatchObject({ operation: null, worldTurn: 0 })
   } finally { await client.close() }
   await page.goto('./home/settings?project=' + foreign.projectId)
   const outsider = await connect(page, '授权操作当前工作区')

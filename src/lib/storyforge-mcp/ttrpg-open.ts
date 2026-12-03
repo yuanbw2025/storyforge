@@ -2,9 +2,10 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { readProductRuntimeStateVersion } from '../product/runtime-core'
 import {
+  confirmTtrpgOpenHostRiskV1, confirmTtrpgOpenTableRiskV1,
   previewTtrpgOpenTableMessageV1, readTtrpgOpenHostTableV1, readTtrpgOpenTableConversationV1,
   previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
-  readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
+  readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -19,6 +20,8 @@ type DiscussionRead = McpToolArguments['storyforge_ttrpg_open_discussion_read']
 type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
 type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
 type ManualPropose = McpToolArguments['storyforge_ttrpg_open_manual_propose']
+type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
+type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
 type SeatIdentity = Pick<TableRead, 'viewerKey' | 'role'>
 const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
 
@@ -28,12 +31,13 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose'
+  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision'
   count?: number
   text?: string
   audience?: string
   question?: string
   action?: { label: string; target: string; bindings: object }
+  risk?: { name: string; rule: string; decision: RiskDecision['decision']; lines: string[] }
 }
 
 async function nativeRead<T>(read: () => Promise<T>) {
@@ -175,4 +179,42 @@ export async function proposeMcpTtrpgManualAction(owner: Owner, auth: McpAuthori
     throw Error('The original tabletop action proposal could not be verified.')
   }
   return actual
+}
+
+export async function previewMcpTtrpgRiskDecision(owner: Owner, input: RiskDecision) {
+  const { review: base, projection } = await readMcpTtrpgOpenTable(owner, input)
+  const operation = 'host' in projection ? projection.host?.operation : projection.player?.operation
+  const approver = operation?.approvals.find(item => item.actorKey === input.actorKey)
+  if (!operation || operation.operationKey !== input.operationKey || !approver) throw mcpUnavailable()
+  if (operation.riskHash !== input.riskHash || operation.status !== 'awaiting-approval') throw changed()
+  if (input.decision === 'approve' && !operation.risk.reviewable)
+    throw new McpActionError('conflict', 'The native table still requires review of the undisclosed consequences.')
+  const review: TtrpgOpenReview = { ...base, part: 'risk-decision', risk: { name: approver.name, rule: operation.ruleLabel ?? '',
+    decision: input.decision, lines: [...operation.risk.lines, ...operation.risk.templates.flatMap(template =>
+      [template.degree, ...template.lines, ...template.alternatives.flatMap(item => [item.title, ...item.lines])])] } }
+  return review
+}
+
+export async function recoverMcpTtrpgRiskDecision(owner: Owner, sessionId: number, seat: SeatIdentity, risk: RiskIdentity) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(item => item.viewerKey === seat.viewerKey && item.role === seat.role && item.claimed && item.human)) throw mcpUnavailable()
+  return nativeRead(() => readTtrpgOpenTableRiskDecisionV1({ scope: owner.scope, sessionId, viewerKey: seat.viewerKey, ...risk }))
+}
+
+export async function decideMcpTtrpgRisk(owner: Owner, auth: McpAuthorization, input: RiskDecision, approved: TtrpgOpenReview) {
+  const review = await previewMcpTtrpgRiskDecision(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const { sessionId, role, viewerKey, operationKey, actorKey, decision, riskHash } = input
+  const identity = { operationKey, actorKey, decision, riskHash }
+  const decide = role === 'host' ? confirmTtrpgOpenHostRiskV1 : confirmTtrpgOpenTableRiskV1
+  const event = await decide({ scope: owner.scope, sessionId, viewerKey, ...identity }, {
+    expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
+    assertCurrent: tabletopCommitAuthority(owner, auth, sessionId),
+  }).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgRiskDecision(await readAuthorizedWorkspace(auth), sessionId, input, identity)
+  if (!result || result.eventSequence !== event.sequence) throw Error('The original tabletop risk decision could not be verified.')
+  return result
 }
