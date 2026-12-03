@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createHash } from 'node:crypto'
+import JSZip from 'jszip'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 
@@ -43,14 +44,19 @@ async function invoke(client: Client, name: string, args: Record<string, unknown
 
 interface McpTestAttachment { id: string; size: number; sha256: string; mimeType: string }
 
-async function readMcpAttachment(client: Client, file: McpTestAttachment) {
-  let offset: number | null = 0
+async function readMcpAttachment(client: Client, file: McpTestAttachment, concurrency = 1) {
+  const length = 49_152
   const chunks: Buffer[] = []
-  while (offset !== null) {
-    const part = await invoke(client, 'attachment_read', { attachmentId: file.id, offset, length: 49_152 })
-    expect(part.state).toBe('available')
-    chunks.push(Buffer.from(part.result?.data as string, 'base64'))
-    offset = part.result?.nextOffset as number | null
+  for (let start = 0; start < Math.max(1, file.size); start += length * concurrency) {
+    const count = Math.min(concurrency, Math.ceil((Math.max(1, file.size) - start) / length))
+    const parts = await Promise.all(Array.from({ length: count }, async (_, index) => {
+      const offset = start + index * length
+      const part = await invoke(client, 'attachment_read', { attachmentId: file.id, offset, length })
+      expect(part.state).toBe('available')
+      expect(part.result?.nextOffset).toBe(offset + length < file.size ? offset + length : null)
+      return Buffer.from(part.result?.data as string, 'base64')
+    }))
+    chunks.push(...parts)
   }
   const bytes = Buffer.concat(chunks)
   expect(bytes).toHaveLength(file.size)
@@ -58,12 +64,12 @@ async function readMcpAttachment(client: Client, file: McpTestAttachment) {
   return bytes
 }
 
-async function waitForOperation(client: Client, operationId: string, state: string) {
+async function waitForOperation(client: Client, operationId: string, state: string, timeout = 30_000) {
   let result: ToolResponse | undefined
   await expect.poll(async () => {
     result = await invoke(client, 'operation_get', { operationId })
     return result.state
-  }, { timeout: 30_000 }).toBe(state)
+  }, { timeout }).toBe(state)
   return result!
 }
 
@@ -6966,6 +6972,112 @@ test('MCP uses the native text adventure Harness for approved free-form actions 
     const listed = await invoke(client, 'adventure_player_model_list', { sessionId })
     expect((listed.result?.runs as Record<string, unknown>[]).map(row => row.status)).toEqual(['cancelled', 'failed', 'completed', 'completed'])
     expect((await view()).result).toEqual(equippedSave.result)
+  } finally { await client.close() }
+})
+
+test('MCP exports the original text adventure packages and installs the exact community file into another work', async ({ page }) => {
+  test.setTimeout(240_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const worldPath = '/storyforge/tests/helpers/current-product-world.ts', packagePath = '/storyforge/tests/helpers/text-adventure-community-package.ts'
+    const sourcePath = '/storyforge/tests/helpers/text-adventure-flagship-e2e.ts', workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { seedCurrentProductWorld, loadCurrentProductWorldSourceCatalogV1 } = await import(worldPath) as typeof import('../helpers/current-product-world')
+    const { createTextAdventureCommunityPackageFixtureV1 } = await import(packagePath) as typeof import('../helpers/text-adventure-community-package')
+    const { seedAuthoredTextAdventureCandidateForExportV1 } = await import(sourcePath) as typeof import('../helpers/text-adventure-flagship-e2e')
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope, release } = await seedCurrentProductWorld('MCP 原生文字冒险分发源')
+    const worldRelease = { ...release, id: release.id! }
+    const sourceCatalog = await loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'text-adventure' })
+    const candidate = await createTextAdventureCommunityPackageFixtureV1({ worldRelease, sourceCatalog })
+    const { productReleaseId } = await seedAuthoredTextAdventureCandidateForExportV1({ scope, worldRelease, candidate })
+    const destination = await createWorkspace({ name: 'MCP 包目标文字冒险', description: '', genres: [], status: 'drafting', targetWordCount: 0 },
+      { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    return { sourceProjectId: scope.projectId, destinationProjectId: destination.scope.projectId, productReleaseId,
+      title: candidate.dossier.title, candidateHash: candidate.candidatePackageHash, bundleHash: candidate.distributionBundle.bundleHash,
+      releaseHash: candidate.distributionBundle.productRelease.contentHash }
+  })
+  await page.goto('./home/settings?project=' + fixture.sourceProjectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const approveImport = () => dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+  const exportInput = { releaseId: fixture.productReleaseId, releaseHash: fixture.releaseHash }
+  let templateFetches = 0
+  page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/player/adventure-player-template.zip')) templateFetches++ })
+  const exportPackage = async (format: string, requestKey: string) => {
+    const pending = await invoke(client, 'adventure_package_export', { ...exportInput, format, requestKey })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.candidateHash)
+    expect(templateFetches).toBe(0)
+    await approve()
+    const result = await waitForOperation(client, pending.operationId!, 'completed', 90_000)
+    expect(result.result).toMatchObject({ ...exportInput, format, candidateHash: fixture.candidateHash })
+    return readMcpAttachment(client, result.result?.attachment as McpTestAttachment, format === 'web-zip' ? 6 : 1)
+  }
+  try {
+    expect((await invoke(client, 'adventure_package_export', { ...exportInput, releaseHash: '0'.repeat(64), format: 'community-json',
+      requestKey: 'reject-wrong-original-adventure-release-hash' })).state).toBe('conflict')
+    const json = await exportPackage('community-json', 'export-exact-adventure-community-candidate-file')
+    expect(JSON.parse(json.toString('utf8'))).toMatchObject({ candidatePackageHash: fixture.candidateHash,
+      distributionBundle: { bundleHash: fixture.bundleHash, productRelease: { contentHash: fixture.releaseHash } }, dossier: { title: fixture.title } })
+    const web = await JSZip.loadAsync(await exportPackage('web-zip', 'export-standalone-web-zip-through-original-adventure-verifier'), { checkCRC32: true })
+    expect(templateFetches).toBe(1)
+    expect(await web.file('index.html')?.async('string')).toContain(fixture.candidateHash)
+    expect(JSON.parse((await web.file('game.json')?.async('string'))!)).toMatchObject({ schema: 'storyforge.adventure-web-package',
+      candidate: { candidatePackageHash: fixture.candidateHash }, media: [] })
+    expect(web.file('LICENSE.runtime.txt')).toBeTruthy()
+    expect(web.file('THIRD-PARTY-NOTICES.txt')).toBeTruthy()
+    await client.close()
+    await page.goto('./home/settings?project=' + fixture.destinationProjectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'adventure_package_export', { ...exportInput, format: 'web-zip',
+      requestKey: 'reject-exporting-adventure-package-across-work-owners' })).state).toBe('not_available')
+    const file = { name: '灰潮.storyforge-adventure.json', mimeType: 'application/json', buffer: json }
+    const install = (requestKey: string) => invoke(client, 'adventure_package_import', { expectedSha256: createHash('sha256').update(json).digest('hex'), requestKey })
+    const list = () => invoke(client, 'adventure_package_list')
+    const pending = await install('interrupt-original-adventure-package-installation')
+    expect(pending.state).toBe('awaiting_author')
+    const fileInput = dialog.getByLabel('选择 MCP 文字冒险社区包')
+    await fileInput.setInputFiles({ ...file, buffer: Buffer.concat([json, Buffer.from(' ')]) })
+    await expect(dialog.getByRole('alert')).toContainText('different original bytes')
+    await expect(dialog.getByRole('button', { name: '确认导入', exact: true })).toBeDisabled()
+    await fileInput.setInputFiles(file)
+    await expect(dialog).toContainText(fixture.candidateHash)
+    expect((await list()).result).toMatchObject({ releases: [] })
+    await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (_id: unknown, row: { projectId: number }) => {
+        if (row.projectId === projectId) throw Error('MCP QA interrupted the real package installation')
+      }
+      db.productReleases.hook('creating', fail)
+      ;(window as Window & { undoAdventurePackageFault?: () => void }).undoAdventurePackageFault = () => db.productReleases.hook('creating').unsubscribe(fail)
+    }, fixture.destinationProjectId)
+    try {
+      await approveImport()
+      await waitForOperation(client, pending.operationId!, 'needs_verification')
+      expect((await list()).result).toMatchObject({ releases: [] })
+    } finally { await page.evaluate(() => (window as Window & { undoAdventurePackageFault?: () => void }).undoAdventurePackageFault?.()) }
+    const requested = await install('install-original-adventure-community-package-in-another-work')
+    expect(requested.state).toBe('awaiting_author')
+    await fileInput.setInputFiles(file)
+    await expect(dialog).toContainText(fixture.title)
+    await approveImport()
+    const installed = await waitForOperation(client, requested.operationId!, 'committed')
+    expect(installed.result).toMatchObject({ releaseHash: fixture.releaseHash, candidateHash: fixture.candidateHash, source: 'local-file',
+      thisPackageInstalled: true, installedByOperation: true })
+    expect(installed.result?.releaseId).not.toBe(fixture.productReleaseId)
+    expect((await list()).result).toMatchObject({ releases: [{ releaseId: installed.result?.releaseId, candidateHash: fixture.candidateHash }] })
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    expect((await waitForOperation(client, requested.operationId!, 'committed')).result).toEqual(installed.result)
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).state).toBe('needs_verification')
+    const play = await invoke(client, 'product_runtime_create', { requestKey: 'play-imported-exact-adventure-package', releaseId: installed.result?.releaseId,
+      releaseHash: fixture.releaseHash, title: '导入副本的实际游戏' })
+    expect(play.state, JSON.stringify(play)).toBe('awaiting_author')
+    await approve()
+    const native = await waitForOperation(client, play.operationId!, 'committed')
+    expect((await invoke(client, 'adventure_player_view', { sessionId: native.result?.sessionId })).result)
+      .toMatchObject({ title: '导入副本的实际游戏', location: { key: 'location.harbor' } })
   } finally { await client.close() }
 })
 

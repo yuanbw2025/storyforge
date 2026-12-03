@@ -271,6 +271,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_adventure_player_model_response_read: '披露文字冒险模型原答',
   storyforge_adventure_player_model_decide: '确认采纳或放弃本次文字冒险模型候选',
   storyforge_adventure_player_model_cancel: '结束待核对的文字冒险模型运行',
+  storyforge_adventure_package_export: '导出所选文字冒险发布版本',
+  storyforge_adventure_package_import: '在当前作品安装文字冒险社区包',
   storyforge_town_authoring_read: '披露小镇当前定向设置',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
@@ -370,6 +372,11 @@ const APPEARANCE_NAMES = {
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
 }
 const FILE_CHOOSERS = {
+  'adventure-package': {
+    zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
+    en: ['Choose a verified text adventure community package', 'Choose the MCP text adventure package'],
+    accept: '.storyforge-adventure.json,application/json',
+  },
   'comic-media': {
     zh: ['选择要上传的漫画原图', '选择 MCP 漫画原图'],
     en: ['Choose the original comic image', 'Choose the MCP comic image'],
@@ -612,7 +619,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAtlasPaint = approval.name === 'storyforge_world_map_paint_import'
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
-  const filePicker = choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
+  const filePicker = choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
@@ -1105,6 +1113,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.adventurePlayer.modelDecision === 'adopt' && <p>{zh ? '采纳候选' : 'Adopt candidate'}</p>}
       {approval.adventurePlayer.modelDecision === 'discard' && <p>{zh ? '放弃候选' : 'Discard candidate'}</p>}
     </div>}
+    {approval.adventurePackage && <div className="mt-2 space-y-1 text-sm">
+      <p className="font-medium">{approval.adventurePackage.title} · v{approval.adventurePackage.releaseVersion}</p>
+      <p>{approval.adventurePackage.format === 'web-zip'
+        ? (zh ? '独立网页游戏 ZIP' : 'Standalone web game ZIP')
+        : (zh ? '文字冒险社区包 JSON' : 'Text adventure community JSON')}</p>
+      <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.adventurePackage.candidateHash}</code></p>
+    </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>
       <p>{zh ? '方案版本' : 'Draft revision'} {approval.townAuthoring.revision}</p>
@@ -1359,6 +1374,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'comic-media' ? <>
         <ComicImageApprovalPreview image={approval.file.image} zh={zh} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'adventure-package' ? <>
+        <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
+        <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
+        <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.file.preview.candidateHash}</code></p>
       </> : approval.file.kind === 'document' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}

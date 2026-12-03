@@ -39,6 +39,7 @@ export interface McpReceipt {
   nativeBuildId?: number
   nativeRuntimeSessionId?: number
   nativeAdventureDecision?: 'adopt' | 'discard'
+  nativeAdventurePackage?: { releaseHash: string; candidateHash: string }
   nativeChatReplyDecision?: 'adopt' | 'discard'
   nativeTtrpgViewer?: { role: 'player' | 'host'; viewerKey: string }
   nativeTtrpgEpochKey?: string
@@ -106,7 +107,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
   return row?.scopeKey === scopeKey && row.expiresAt > Date.now() ? row : undefined
 }
 
-type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' |
+type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' | 'nativeAdventurePackage' |
   'nativeSourceSha256' | 'nativeSnapshotId' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactHandoff' | 'nativeImpactPatchDecision' | 'nativeChapterMemoryDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
   'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |

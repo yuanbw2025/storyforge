@@ -36,12 +36,14 @@ import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
 import type { TownPlayerConsent } from './town-player'
 import type { AdventurePlayerConsent } from './adventure-player'
+import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport } from './adventure-package'
 import type { TownAuthoringConsent } from './town-authoring'
 import type { TownBuildConsent } from './town-author-build'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
-  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia
+  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage
+type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -175,6 +177,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
     || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
     || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload'
+    || name === 'storyforge_adventure_package_import'
 }
 
 interface PendingRequest {
@@ -254,6 +257,7 @@ interface PendingRequest {
   avgAction?: AvgActionConsent
   townPlayer?: TownPlayerConsent
   adventurePlayer?: AdventurePlayerConsent
+  adventurePackage?: AdventurePackageConsent
   townAuthoring?: TownAuthoringConsent
   townBuild?: TownBuildConsent
   chatPlayer?: ChatPlayerConsent
@@ -329,6 +333,7 @@ export interface McpApproval {
   avgAction?: AvgActionConsent
   townPlayer?: TownPlayerConsent
   adventurePlayer?: AdventurePlayerConsent
+  adventurePackage?: AdventurePackageConsent
   townAuthoring?: TownAuthoringConsent
   townBuild?: TownBuildConsent
   chatPlayer?: ChatPlayerConsent
@@ -339,7 +344,7 @@ export interface McpApproval {
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
-    | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob })
+    | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -370,6 +375,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   if (file.kind === 'comic-media') {
     const { data, ...preview } = file
     return { ...preview, image: new Blob([data], { type: preview.preview.mimeType }) }
+  }
+  if (file.kind === 'adventure-package') {
+    const { candidate: _candidate, ...preview } = file
+    return preview
   }
   const { original: _original, ...preview } = file
   return preview
@@ -419,7 +428,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, adventurePlayer, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -455,6 +464,7 @@ export class McpApplication {
       productRuntime,
       avgAction,
       adventurePlayer,
+      adventurePackage,
       townPlayer,
       townAuthoring,
       townBuild,
@@ -1029,6 +1039,11 @@ export class McpApplication {
         case 'storyforge_adventure_player_model_get': {
           const { getMcpAdventureModel } = await import('./adventure-model')
           result = await getMcpAdventureModel(owner!, command.args)
+          break
+        }
+        case 'storyforge_adventure_package_list': {
+          const { listMcpAdventurePackages } = await import('./adventure-package')
+          result = { state: 'available', result: await listMcpAdventurePackages(owner!, command.args) }
           break
         }
         case 'storyforge_town_authoring_get': {
@@ -1675,6 +1690,11 @@ export class McpApplication {
     if (row.name === 'storyforge_adventure_player_save_delete') {
       const { recoverMcpAdventureSaveRemoval } = await import('./adventure-save-data')
       const native = await recoverMcpAdventureSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_adventure_package_import' && row.nativeAdventurePackage && !this.executing.has(row.id)) {
+      const { recoverMcpAdventurePackageImport } = await import('./adventure-package')
+      const native = await recoverMcpAdventurePackageImport(await readAuthorizedWorkspace(this.auth), row.nativeAdventurePackage, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
@@ -2930,6 +2950,10 @@ export class McpApplication {
       const release = await checkMcpProductRelease(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, release.label + ' (v' + release.version + ')'].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_adventure_package_export') {
+      const { prepareMcpAdventurePackageExport } = await import('./adventure-package')
+      pending.adventurePackage = (await prepareMcpAdventurePackageExport(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_product_production_consult' || command.name === 'storyforge_product_production_brief_preview'
       || command.name === 'storyforge_product_production_brief_save') {
       const api = await import('./production')
@@ -3281,6 +3305,12 @@ export class McpApplication {
     const name = pending.command.name
     let prepared: PreparedImport
     switch (name) {
+      case 'storyforge_adventure_package_import': {
+        if (pending.command.name !== 'storyforge_adventure_package_import') throw mcpUnavailable()
+        const { prepareMcpAdventurePackageFile } = await import('./adventure-package')
+        prepared = await prepareMcpAdventurePackageFile(await readAuthorizedWorkspace(this.auth), this.auth, pending.command.args, file)
+        break
+      }
       case 'storyforge_comic_media_upload': {
         if (pending.command.name !== 'storyforge_comic_media_upload') throw mcpUnavailable()
         const { prepareMcpComicMediaFile } = await import('./comic-media')
@@ -3339,6 +3369,9 @@ export class McpApplication {
     if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
     this.executing.add(id)
     const identify = {
+      ...(command.name === 'storyforge_adventure_package_import' && file?.kind === 'adventure-package' ? {
+        nativeAdventurePackage: { releaseHash: file.preview.releaseHash, candidateHash: file.preview.candidateHash },
+      } : {}),
       ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original' || command.name === 'storyforge_project_import_world_package'
         || command.name === 'storyforge_workspace_create' || command.name === 'storyforge_work_world_derive'
         || command.name === 'storyforge_project_snapshot_restore'
@@ -3472,6 +3505,7 @@ export class McpApplication {
       const direct = issue(error)
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
+        || row?.nativeAdventurePackage
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'
@@ -4758,6 +4792,17 @@ export class McpApplication {
       return { state: 'completed', result: {
         ...release, attachment: await this.attachments.add(blob, filename, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_adventure_package_export') {
+      const { exportMcpAdventurePackage } = await import('./adventure-package')
+      const { blob, filename, ...release } = await exportMcpAdventurePackage(owner, this.auth, command.args, pending.adventurePackage?.candidateHash)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...release, attachment: await this.attachments.add(blob, filename, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_adventure_package_import') {
+      if (file?.kind !== 'adventure-package') throw mcpUnavailable()
+      const { importMcpAdventurePackage } = await import('./adventure-package')
+      return { state: 'committed', result: await importMcpAdventurePackage(owner, this.auth, file, row.id) }
     }
     if (command.name === 'storyforge_product_production_consult') {
       const { consultMcpProduction } = await import('./production')

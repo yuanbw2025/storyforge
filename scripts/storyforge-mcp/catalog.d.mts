@@ -527,6 +527,9 @@ export interface McpToolArguments {
   storyforge_adventure_player_model_response_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; responseHash: string }
   storyforge_adventure_player_model_decide: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string; decision: 'adopt' | 'discard' }
   storyforge_adventure_player_model_cancel: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
+  storyforge_adventure_package_export: RequestKey & Release & { format: 'community-json' | 'web-zip' }
+  storyforge_adventure_package_import: RequestKey & { expectedSha256?: string }
+  storyforge_adventure_package_list: { beforeReleaseId?: number }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;

@@ -342,6 +342,7 @@ export interface ProductReleaseLocalFileProvenanceV1 {
   remoteCreatorIdentityVerified: false
   localCopyPreserved: true
   importedAt: number
+  installationOperationId?: string
 }
 
 /** A verified, self-contained file; it carries no marketplace or creator claim. */

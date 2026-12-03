@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   canonicalProductProductionJsonV2,
@@ -386,6 +387,8 @@ export async function importLocalProductDistributionV2(input: {
   scope: WorkspaceScope
   bundle: unknown
   provenance: LocalFileImportProvenanceV1
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
+  installationOperationId?: string
 }): Promise<ProductRelease> {
   const scope = await resolveScope({ scope: input.scope })
   const verified = await verifiedBundle(input.bundle)
@@ -394,11 +397,16 @@ export async function importLocalProductDistributionV2(input: {
     || input.provenance?.candidateStatus !== 'eligible-for-community-submission') {
     throw new Error('[distribution] 本地文字冒险候选包来源无效')
   }
+  if (input.installationOperationId !== undefined && (!input.assertCommitAuthority ||
+    !/^op_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(input.installationOperationId))) {
+    throw new Error('[distribution] 本地包安装回执身份无效')
+  }
   return importVerifiedProductDistributionV2({
     scope,
     verified,
     productionKeyPrefix: 'local-file',
     labelSuffix: '本地导入副本',
+    assertCommitAuthority: input.assertCommitAuthority,
     distributionProvenance: {
       source: 'local-file',
       candidatePackageHash: input.provenance.candidatePackageHash,
@@ -407,6 +415,7 @@ export async function importLocalProductDistributionV2(input: {
       remoteCreatorIdentityVerified: false,
       localCopyPreserved: true,
       importedAt: Date.now(),
+      ...(input.installationOperationId !== undefined && { installationOperationId: input.installationOperationId }),
     },
   })
 }
@@ -544,6 +553,7 @@ async function importVerifiedProductDistributionV2(input: {
   productionKeyPrefix: 'marketplace' | 'community' | 'local-file' | 'local-bundle'
   labelSuffix: string
   distributionProvenance: ProductReleaseDistributionProvenanceV1
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
 }): Promise<ProductRelease> {
   const { scope, verified, distributionProvenance } = input
   const { bundle, decodedMedia } = verified
@@ -551,6 +561,7 @@ async function importVerifiedProductDistributionV2(input: {
   const blobObjects: Array<Awaited<ReturnType<typeof putMediaBlobObject>>> = []
 
   try {
+    await input.assertCommitAuthority?.()
     // Stage sequentially so a failure cannot race the scoped rollback while
     // sibling writes are still completing in the background.
     for (const item of decodedMedia) {
@@ -578,7 +589,8 @@ async function importVerifiedProductDistributionV2(input: {
       db.productMediaAssets,
       db.productMediaBlobs,
       db.mediaBlobObjects,
-    ), async () => {
+    ), async transaction => {
+    if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
     // Staging is outside this transaction. Another failed install or GC may
     // reclaim an unreferenced object before we bind it. Recheck under the same
     // write transaction as the Release and references so no dangling binding
@@ -695,6 +707,7 @@ async function importVerifiedProductDistributionV2(input: {
       }
     }
 
+      if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
       return release
     })
   } catch (cause) {

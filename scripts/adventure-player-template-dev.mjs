@@ -1,0 +1,36 @@
+import path from 'node:path'
+
+export function adventurePlayerTemplateDevPlugin() {
+  return {
+    name: 'storyforge-adventure-player-template',
+    apply: 'serve',
+    configureServer(server) {
+      const base = server.config.base
+      const root = server.config.root
+      const route = `${base}player/adventure-player-template.zip`
+      let template
+      server.watcher.on('all', (_event, filename) => {
+        const relative = path.relative(root, filename).split(path.sep).join('/')
+        if (relative.startsWith('src/') || ['adventure-web.html', 'vite.adventure-player.config.ts', 'LICENSE', 'package-lock.json', 'package.json'].includes(relative)) {
+          template = undefined
+        }
+      })
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.split('?')[0] !== route || !['GET', 'HEAD'].includes(request.method ?? '')) return next()
+        if (!template) {
+          const pending = import('./adventure-player-template.mjs').then(api => api.buildAdventurePlayerTemplate({ root }))
+          template = pending
+          void pending.catch(() => { if (template === pending) template = undefined })
+        }
+        void template.then(archive => {
+          response.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': archive.byteLength, 'Cache-Control': 'no-store' })
+          response.end(request.method === 'HEAD' ? undefined : archive)
+        }, error => {
+          server.config.logger.error(`StoryForge independent adventure player build failed: ${String(error)}`)
+          response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' })
+          response.end('无法生成当前源码的独立播放器模板。')
+        })
+      })
+    },
+  }
+}

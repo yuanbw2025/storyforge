@@ -15,6 +15,17 @@ export interface AdventureWebPackageV1 {
   media: Array<{ assetKey: string; byteSize: number; paths: string[] }>
 }
 
+export async function exportAdventureWebPackageFromBrowserV1(input: {
+  candidate: TextAdventureCommunityPackageV1
+  signal?: AbortSignal
+  createZip?: typeof createAdventureWebZipV1
+}) {
+  const response = await fetch(`${import.meta.env.BASE_URL}player/adventure-player-template.zip`, { cache: 'no-store', signal: input.signal })
+  if (!response.ok) throw new Error('独立播放器模板不可用，无法导出网页包。')
+  const template = await response.arrayBuffer()
+  return (input.createZip ?? createAdventureWebZipV1)({ candidate: input.candidate, template })
+}
+
 function toBase64(bytes: Uint8Array): string {
   const chunks: string[] = []
   for (let offset = 0; offset < bytes.length; offset += 32768) {
