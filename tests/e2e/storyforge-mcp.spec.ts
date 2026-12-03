@@ -1472,12 +1472,7 @@ test('MCP confirms native comic stage candidates and preserves the original mode
       { targetPanelKeys: ['panel_1'], targetIssueKeys: ['issue_turn'] })
     const withoutArt = await status()
     expect((await invoke(client, 'comic_release_preview', { adaptationRevision: withoutArt.revision, tier: 'visual' })).state).toBe('conflict')
-    await page.evaluate(async scope => {
-      const assetPath = '/storyforge/src/lib/comic/media-service.ts'
-      const pagePath = '/storyforge/src/lib/comic/service.ts'
-      const { commitUploadedComicAssetV1, selectComicMediaAssetV1 } = await import(assetPath) as typeof import('../../src/lib/comic/media-service')
-      const { listComicPages } = await import(pagePath) as typeof import('../../src/lib/comic/service')
-      const [{ panels: [panel] }] = await listComicPages(scope)
+    const png = Buffer.from(await page.evaluate(async () => {
       const canvas = document.createElement('canvas')
       canvas.width = 1024
       canvas.height = 1536
@@ -1485,11 +1480,50 @@ test('MCP confirms native comic stage candidates and preserves the original mode
       context.fillStyle = '#2d4f6e'
       context.fillRect(0, 0, canvas.width, canvas.height)
       const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), 'image/png'))
-      const item = await commitUploadedComicAssetV1({ scope, panelId: panel.id!, data: await blob.arrayBuffer(),
-        rights: { version: 1, source: 'author-upload', commercialUse: 'allowed', redistribution: 'allowed', attribution: '',
-          declaration: '仅用于后台验收的画布。', declaredAt: Date.now() } })
-      await selectComicMediaAssetV1({ scope, panelId: panel.id!, assetKey: item.stableKey, expectedRevision: panel.revision })
-    }, seeded.scope)
+      return Array.from(new Uint8Array(await blob.arrayBuffer()))
+    }))
+    const [{ panels: [panel] }] = withoutArt.pages as { panels: { panelId: number; revision: number }[] }[]
+    const target = { kind: 'panel', id: panel.panelId, revision: panel.revision }
+    const rights = { commercialUse: 'allowed', redistribution: 'allowed', attribution: '验收作者', declaration: '仅用于后台验收的画布。' }
+    expect((await invoke(client, 'comic_media_upload', { requestKey: 'comic-media-stale-target',
+      target: { ...target, revision: target.revision - 1 }, rights })).state).toBe('conflict')
+    const upload = await invoke(client, 'comic_media_upload', { requestKey: 'comic-media-upload', target, rights })
+    expect(upload.state, JSON.stringify(upload)).toBe('awaiting_author')
+    await expect(dialog.getByText(/仅用于后台验收的画布/)).toBeVisible()
+    const pick = dialog.getByLabel('选择 MCP 漫画原图')
+    await expect(dialog.getByRole('button', { name: '确认导入', exact: true })).toBeDisabled()
+    await pick.setInputFiles({ name: '坏文件.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    await pick.setInputFiles({ name: '旧车站原图.png', mimeType: 'image/png', buffer: png })
+    await expect(dialog.getByText(/1024 × 1536/)).toBeVisible()
+    await expect.poll(() => dialog.getByRole('img', { name: '本次确认所用漫画图片' })
+      .evaluate(node => (node as HTMLImageElement).naturalWidth)).toBe(1024)
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const storedArt = await waitForOperation(client, upload.operationId!, 'committed')
+    const art = { assetKey: storedArt.result?.assetKey, contentHash: createHash('sha256').update(png).digest('hex') }
+    expect(storedArt.result).toMatchObject({ ...art, action: 'upload', target })
+    await simulateMcpReplyLoss(page, upload.operationId!)
+    expect((await waitForOperation(client, upload.operationId!, 'committed')).result).toEqual(storedArt.result)
+    const bookArt = await invoke(client, 'comic_media_list')
+    expect(bookArt.result?.assets).toEqual([expect.objectContaining({ ...art, selected: false, target: expect.objectContaining(target) })])
+    const [subjectTarget] = bookArt.result?.subjects as { kind: 'subject'; id: number; revision: number; key: string; label: string }[]
+    expect((await invoke(client, 'comic_media_select', { requestKey: 'comic-wrong-art-owner', ...art,
+      target: { kind: subjectTarget.kind, id: subjectTarget.id, revision: subjectTarget.revision } })).state).toBe('not_available')
+    const readArt = await invoke(client, 'comic_media_read', { requestKey: 'comic-original-image', ...art })
+    expect(readArt.state).toBe('awaiting_author')
+    await approveButton.click()
+    const originalArt = await waitForOperation(client, readArt.operationId!, 'completed')
+    expect(originalArt.result).toMatchObject({ ...art, mimeType: 'image/png', rights })
+    expect(await readMcpAttachment(client, originalArt.result?.attachment as McpTestAttachment)).toEqual(png)
+    const choose = await invoke(client, 'comic_media_select', { requestKey: 'comic-select-image', ...art, target })
+    expect(choose.state).toBe('awaiting_author')
+    await expect.poll(() => dialog.getByRole('img', { name: '本次确认所用漫画图片' })
+      .evaluate(node => (node as HTMLImageElement).naturalWidth)).toBe(1024)
+    await approveButton.click()
+    const chosen = await waitForOperation(client, choose.operationId!, 'committed')
+    expect(chosen.result).toMatchObject({ ...art, action: 'select', target: { ...target, revision: target.revision + 1 } })
+    await simulateMcpReplyLoss(page, choose.operationId!)
+    expect((await waitForOperation(client, choose.operationId!, 'committed')).result).toEqual(chosen.result)
     await runStage('visual-continuity-review', [], { targetPageKeys: ['page_1'] })
     const final = await status()
     expect(final).toMatchObject({ counts: { facts: 2, causalEdges: 1, decisions: 1, beats: 1, pages: 1, visualSubjects: 1 },

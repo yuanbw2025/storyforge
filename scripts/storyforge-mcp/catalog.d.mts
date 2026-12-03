@@ -22,6 +22,10 @@ type SceneFields = {
 }
 type ScreenplayStage = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'decision-pass' | 'beat-sheet'
   | 'scene-card' | 'scene-draft' | 'grounding-review' | 'dramaturgy-review' | 'targeted-rewrite'
+type ComicMediaTarget = { kind: 'panel' | 'subject'; id: number; revision: number }
+type ComicMediaAsset = { assetKey: string; contentHash: string }
+type ComicMediaRights = { commercialUse: 'allowed' | 'restricted' | 'unknown'; redistribution: 'allowed' | 'restricted' | 'unknown';
+  attribution: string; declaration: string }
 type ComicStage = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'decision-pass' | 'script-adaptation'
   | 'page-rhythm' | 'panel-plan' | 'visual-bible' | 'image-request' | 'visual-continuity-review' | 'targeted-repair' | 'page-review'
 type MotionStage = 'series-bible' | 'asset-bible' | 'episode-outline' | 'episode-script' | 'shot-design' | 'image-prompts' | 'video-prompts' | 'quality-review'
@@ -134,6 +138,10 @@ export interface McpToolArguments {
   storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' }
   storyforge_screenplay_candidate_decide: RequestKey & { runId: number; candidateHash: string; decision: 'adopt' | 'reject';
     authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
+  storyforge_comic_media_list: Record<string, never>
+  storyforge_comic_media_upload: RequestKey & { target: ComicMediaTarget; rights: ComicMediaRights }
+  storyforge_comic_media_select: RequestKey & ComicMediaAsset & { target: ComicMediaTarget }
+  storyforge_comic_media_read: RequestKey & ComicMediaAsset
   storyforge_comic_status: Record<string, never>
   storyforge_comic_start: RequestKey & { adaptationRevision: number; manifestHash: string }
   storyforge_comic_release_preview: { adaptationRevision: number; tier: 'storyboard' | 'visual'; label?: string }

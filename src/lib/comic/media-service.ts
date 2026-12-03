@@ -178,6 +178,8 @@ export async function commitUploadedComicAssetV1(input: {
   panelId?: number
   subjectId?: number
   rights: MediaRightsV1
+  expectedRevision?: number
+  recordAsset?: (asset: ComicMediaAsset & { id: number }, contentHash: string) => Promise<void>
 }): Promise<ComicMediaAsset> {
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'author-upload') throw new Error('[media] 上传图片 rights.source 必须是 author-upload')
@@ -185,12 +187,17 @@ export async function commitUploadedComicAssetV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   const root = await requireComicRoot(scope, true)
   const image = await prepareMediaBlobV1(input.data)
-  return db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.mediaBlobObjects, db.comicPanels, db.comicVisualSubjects), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicMediaAssets, db.mediaBlobObjects, db.comicPages, db.comicPanels, db.comicVisualSubjects,
+    ...(input.recordAsset ? [db.snapshots] : [])), async () => {
+    if ((await requireComicRoot(scope, true)).id !== root.id) throw new Error('[media] 漫画改编归属已变化')
     const panel = input.panelId == null ? null : await db.comicPanels.get(input.panelId)
     const subject = input.subjectId == null ? null : await db.comicVisualSubjects.get(input.subjectId)
-    if (panel && (panel.workId !== scope.workId || panel.status === 'locked')) throw new Error('[media] 格越界或已锁定')
+    if (panel && (panel.projectId !== scope.projectId || panel.workId !== scope.workId || panel.status === 'locked'
+      || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id)) throw new Error('[media] 格越界或已锁定')
     if (subject && (subject.workId !== scope.workId || subject.adaptationProjectId !== root.id || subject.status === 'locked')) throw new Error('[media] 视觉条目越界或已锁定')
-    if (!panel && !subject) throw new Error('[media] 媒体 owner 不存在')
+    const target = panel ?? subject
+    if (!target) throw new Error('[media] 媒体 owner 不存在')
+    if (input.expectedRevision !== undefined && target.revision !== input.expectedRevision) throw new Error('[media] 媒体绑定目标的修订已经变化')
     const blob = await putPreparedMediaBlobV1(scope, image)
     const now = Date.now()
     const role: ComicMediaAssetRole = panel ? 'panel-render' : roleForSubject(subject!)
@@ -203,7 +210,9 @@ export async function commitUploadedComicAssetV1(input: {
     }, { owner: 'work' })
     assertComicMediaAssetV1(asset)
     const id = await db.comicMediaAssets.add(asset) as number
-    return { ...asset, id }
+    const saved = { ...asset, id }
+    await input.recordAsset?.(saved, blob.contentHash)
+    return saved
   })
 }
 
@@ -364,24 +373,36 @@ export async function generateComicSubjectCandidatesV1(input: {
   return { assets, requestHash, reused: false, capabilityWarnings }
 }
 
-export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; panelId?: number; subjectId?: number; expectedRevision: number }): Promise<ComicPanel | ComicVisualSubject> {
+export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; panelId?: number; subjectId?: number; expectedRevision: number; expectedContentHash?: string
+  recordSelection?: (item: ComicPanel | ComicVisualSubject, asset: ComicMediaAsset) => Promise<void> }): Promise<ComicPanel | ComicVisualSubject> {
   if ((input.panelId == null) === (input.subjectId == null)) throw new Error('[media] 选择图片必须且只能指定格或视觉条目')
   const scope = await resolveScope({ scope: input.scope })
-  await requireComicRoot(scope, true)
-  return db.transaction('rw', db.comicMediaAssets, db.comicPanels, db.comicVisualSubjects, async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicMediaAssets, db.comicPages, db.comicPanels, db.comicVisualSubjects,
+    ...(input.recordSelection ? [db.snapshots] : []), ...(input.expectedContentHash ? [db.mediaBlobObjects] : [])), async () => {
+    const root = await requireComicRoot(scope, true)
     const asset = await db.comicMediaAssets.where('[workId+stableKey]').equals([scope.workId, input.assetKey]).first()
-    if (!asset || asset.disposition !== 'available') throw new Error('[media] 候选不存在、已拒绝或越界')
+    if (!asset || asset.disposition !== 'available' || asset.adaptationProjectId !== root.id) throw new Error('[media] 候选不存在、已拒绝或越界')
+    if (input.expectedContentHash) {
+      const blob = await db.mediaBlobObjects.get(asset.blobObjectId)
+      if (!blob || blob.disposition !== 'available' || blob.storageState !== 'ready' || blob.contentHash !== input.expectedContentHash) {
+        throw new Error('[media] 图片原件已变化')
+      }
+    }
     if (input.panelId != null) {
       const panel = await db.comicPanels.get(input.panelId)
-      if (!panel || panel.workId !== scope.workId || panel.status === 'locked' || panel.revision !== input.expectedRevision || asset.role !== 'panel-render' || asset.panelId !== panel.id) throw new Error('[media] 候选不属于当前格、格已变化或已锁定')
+      if (!panel || panel.workId !== scope.workId || panel.status === 'locked' || panel.revision !== input.expectedRevision || asset.role !== 'panel-render' || asset.panelId !== panel.id || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id) throw new Error('[media] 候选不属于当前格、格已变化或已锁定')
       const nextRevision = panel.revision + 1
       const next = { ...panel, selectedMediaAssetKey: asset.stableKey, narrativeReviewRevision: panel.narrativeReviewRevision === panel.revision ? nextRevision : panel.narrativeReviewRevision, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null, revision: nextRevision, updatedAt: Date.now() }
-      await db.comicPanels.put(next); return next
+      await db.comicPanels.put(next)
+      await input.recordSelection?.(next, asset)
+      return next
     }
     const subject = await db.comicVisualSubjects.get(input.subjectId!)
     if (!subject || subject.workId !== scope.workId || subject.status === 'locked' || subject.revision !== input.expectedRevision || asset.subjectKey !== subject.stableKey || asset.role !== roleForSubject(subject)) throw new Error('[media] 候选不属于当前视觉条目、条目已变化或已锁定')
     const next = { ...subject, selectedMediaAssetKey: asset.stableKey, revision: subject.revision + 1, updatedAt: Date.now() }
-    await db.comicVisualSubjects.put(next); return next
+    await db.comicVisualSubjects.put(next)
+    await input.recordSelection?.(next, asset)
+    return next
   })
 }
 

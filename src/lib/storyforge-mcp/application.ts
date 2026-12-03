@@ -30,9 +30,11 @@ import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
 } from './world-map'
 
+import type { PreparedMcpComicMedia } from './comic-media'
+
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
-  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage
+  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -118,7 +120,8 @@ type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; d
 type AdaptationActionConsent = { stage: string; instruction?: string; manifestHash?: string; sourceUnits?: { key: string; label: string }[];
   targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean;
   publication?: { label: string; version: number; sceneCount?: number; pageCount?: number; warnings: string[] }; episodeNumber?: number;
-  sourceCount?: number; promptVersionHash?: string; provider?: string; visualInspection?: boolean; visualReviewPath?: string }
+  sourceCount?: number; promptVersionHash?: string; provider?: string; visualInspection?: boolean; visualReviewPath?: string;
+  rights?: McpToolArguments['storyforge_comic_media_upload']['rights']; image?: Blob }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -127,7 +130,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
     || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
-    || name === 'storyforge_world_map_paint_import'
+    || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload'
 }
 
 interface PendingRequest {
@@ -208,7 +211,7 @@ export interface McpApproval {
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
-    | Omit<PreparedMcpWorkspacePackage, 'pkg'>
+    | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob })
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -235,6 +238,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   if (file.kind === 'workspace-package') {
     const { pkg: _pkg, ...preview } = file
     return preview
+  }
+  if (file.kind === 'comic-media') {
+    const { data, ...preview } = file
+    return { ...preview, image: new Blob([data], { type: preview.preview.mimeType }) }
   }
   const { original: _original, ...preview } = file
   return preview
@@ -425,6 +432,11 @@ export class McpApplication {
         case 'storyforge_screenplay_release_preview': {
           const { previewMcpScreenplayRelease } = await import('./screenplay')
           result = { state: 'available', result: await previewMcpScreenplayRelease(owner!, command.args) }
+          break
+        }
+        case 'storyforge_comic_media_list': {
+          const { listMcpComicMedia } = await import('./comic-media')
+          result = { state: 'available', result: await listMcpComicMedia(owner!) }
           break
         }
         case 'storyforge_comic_status': {
@@ -725,6 +737,11 @@ export class McpApplication {
       const api = await import('./motion')
       const recover = row.name === 'storyforge_motion_episode_set' ? api.recoverMcpMotionEpisode : api.recoverMcpMotionPack
       const result = await recover(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_comic_media_upload' || row.name === 'storyforge_comic_media_select') {
+      const { recoverMcpComicMedia } = await import('./comic-media')
+      const result = await recoverMcpComicMedia(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_comic_start' || row.name === 'storyforge_comic_release_publish') {
@@ -1136,6 +1153,23 @@ export class McpApplication {
         recovery: command.args.recoverOperationId !== undefined,
       }
     }
+    if (command.name === 'storyforge_comic_media_upload') {
+      const { requireMcpComicMediaTarget } = await import('./comic-media')
+      const target = await requireMcpComicMediaTarget(await readAuthorizedWorkspace(this.auth), command.args.target)
+      pending.comic = { stage: 'comic-media-upload', targets: [target.key + ' / ' + target.revision], rights: command.args.rights }
+    }
+    if (command.name === 'storyforge_comic_media_select') {
+      const { previewMcpComicMediaSelection, readMcpComicMedia } = await import('./comic-media')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { asset, target } = await previewMcpComicMediaSelection(owner, command.args)
+      const { blob } = await readMcpComicMedia(owner, command.args)
+      pending.comic = { stage: 'comic-media-select', targets: [target.key + ' / ' + target.revision, asset.stableKey], image: blob }
+    }
+    if (command.name === 'storyforge_comic_media_read') {
+      const { readMcpComicMedia } = await import('./comic-media')
+      const { metadata } = await readMcpComicMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: 'comic-media-read', targets: [metadata.assetKey + ' / ' + metadata.contentHash] }
+    }
     if (command.name === 'storyforge_comic_start') {
       const { prepareMcpComicStart } = await import('./comic')
       const ready = await prepareMcpComicStart(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1464,6 +1498,12 @@ export class McpApplication {
     const name = pending.command.name
     let prepared: PreparedImport
     switch (name) {
+      case 'storyforge_comic_media_upload': {
+        if (pending.command.name !== 'storyforge_comic_media_upload') throw mcpUnavailable()
+        const { prepareMcpComicMediaFile } = await import('./comic-media')
+        prepared = await prepareMcpComicMediaFile(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
+        break
+      }
       case 'storyforge_world_map_paint_import': {
         if (pending.command.name !== 'storyforge_world_map_paint_import') throw mcpUnavailable()
         const { prepareMcpAtlasPaintFile } = await import('./atlas-paint')
@@ -1579,6 +1619,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
+        || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
@@ -1791,6 +1832,21 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_episode_set') {
       const { setMcpMotionEpisode } = await import('./motion')
       return { state: 'committed', result: await setMcpMotionEpisode(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_comic_media_upload') {
+      if (file?.kind !== 'comic-media') throw mcpUnavailable()
+      const { uploadMcpComicMedia } = await import('./comic-media')
+      return { state: 'committed', result: await uploadMcpComicMedia(owner, this.auth, row.id, command.args, file) }
+    }
+    if (command.name === 'storyforge_comic_media_read') {
+      const { readMcpComicMedia } = await import('./comic-media')
+      const { metadata, blob, fileName } = await readMcpComicMedia(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...metadata, attachment: await this.attachments.add(blob, fileName, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_comic_media_select') {
+      const { selectMcpComicMedia } = await import('./comic-media')
+      return { state: 'committed', result: await selectMcpComicMedia(owner, this.auth, row.id, command.args) }
     }
     if (command.name === 'storyforge_comic_start') {
       const { startMcpComic } = await import('./comic')

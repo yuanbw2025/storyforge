@@ -75,6 +75,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
+  storyforge_comic_media_upload: '将作者选取的原图导入漫画',
+  storyforge_comic_media_select: '采用选定的漫画图片',
+  storyforge_comic_media_read: '披露选定的漫画原件',
   storyforge_comic_start: '开始漫画制作',
   storyforge_comic_release_publish: '发布已核对的漫画版本',
   storyforge_comic_generate: '启动选定的漫画制作阶段',
@@ -167,6 +170,11 @@ const APPEARANCE_NAMES = {
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
 }
 const FILE_CHOOSERS = {
+  'comic-media': {
+    zh: ['选择要上传的漫画原图', '选择 MCP 漫画原图'],
+    en: ['Choose the original comic image', 'Choose the MCP comic image'],
+    accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
+  },
   backup: {
     zh: ['选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
     en: ['Choose the StoryForge JSON backup to import', 'Choose MCP import backup'],
@@ -300,6 +308,17 @@ function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<McpApprov
   </div>
 }
 
+function ComicImageApprovalPreview({ image, zh }: { image: Blob; zh: boolean }) {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    const url = URL.createObjectURL(image)
+    setUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [image])
+  return url ? <img className="mx-auto max-h-60 max-w-full object-contain" src={url}
+    alt={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} /> : null
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -318,7 +337,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
   const choosingAtlasPaint = approval.name === 'storyforge_world_map_paint_import'
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
-  const filePicker = importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
+  const filePicker = choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
@@ -386,6 +406,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {productionReview.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
       {productionReview.decision && <p>{productionReview.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
       {productionReview.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
+      {productionReview.image && <ComicImageApprovalPreview image={productionReview.image} zh={zh} />}
+      {productionReview.rights && <div>
+        <p>{zh ? '作者声明' : 'Author declaration'} · {productionReview.rights.declaration}</p>
+        {productionReview.rights.attribution && <p>{zh ? '署名' : 'Attribution'} · {productionReview.rights.attribution}</p>}
+        <p>{zh ? '商用及再分发权利' : 'Commercial and redistribution rights'} · {productionReview.rights.commercialUse} / {productionReview.rights.redistribution}</p>
+      </div>}
       {productionReview.draft && <pre className="whitespace-pre-wrap">{productionReview.draft}</pre>}
     </div>}
     {approval.model && <p className="mt-2 break-words text-sm">
@@ -578,6 +604,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           alt={zh ? '从选定文件读取的底图' : 'Atlas artwork from the selected file'} src={approval.file.image} />
         <p className="break-all">{zh ? '当前地形校验' : 'Current terrain hash'} <code>{approval.file.preview.terrainHash}</code></p>
         {approval.file.preview.packageVersion === 1 && <p>{zh ? '旧版底图包可在地图页面临时查看。' : 'The map page can display this legacy package temporarily.'}</p>}
+      </> : approval.file.kind === 'comic-media' ? <>
+        <ComicImageApprovalPreview image={approval.file.image} zh={zh} />
+        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'document' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}

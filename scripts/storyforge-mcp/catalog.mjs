@@ -92,6 +92,13 @@ const screenplayStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-b
   'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'])
 const screenplayKeys = z.array(z.string().min(1).max(180)).min(1).max(200).optional()
 const screenplayCandidate = { runId: id, candidateHash: hash }
+const comicTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('panel'), id, revision: id }),
+  z.strictObject({ kind: z.literal('subject'), id, revision: id })])
+const comicAsset = { assetKey: z.string().min(1).max(180), contentHash: hash }
+const comicMediaRights = z.strictObject({
+  commercialUse: z.enum(['allowed', 'restricted', 'unknown']), redistribution: z.enum(['allowed', 'restricted', 'unknown']),
+  attribution: z.string().max(2000), declaration: z.string().trim().min(1).max(4000),
+})
 const comicStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-brief', 'decision-pass', 'script-adaptation',
   'page-rhythm', 'panel-plan', 'visual-bible', 'image-request', 'visual-continuity-review', 'targeted-repair', 'page-review'])
 const motionDramaStage = z.enum(['series-bible', 'asset-bible', 'episode-outline', 'episode-script',
@@ -325,6 +332,18 @@ const registry = Object.freeze({
     'Accept, reject or submit an author-reviewed JSON edit of the exact screenplay candidate via the original native stage. Downstream replacement requires explicit author consent.',
     { requestKey, ...screenplayCandidate, decision: z.enum(['adopt', 'reject']), authorPayload: z.string().min(1).max(700_000).optional(),
       allowReplaceDownstream: z.boolean().optional(), recoverOperationId: opId.optional() }, { destructiveHint: true }),
+  storyforge_comic_media_list: tool(workspace, 'List native comic media and their owners',
+    'Read actual selected or available panel and reference images, exact content hashes and target revisions.',
+    {}, { readOnlyHint: true }),
+  storyforge_comic_media_upload: tool(author, 'Import an author-selected original comic image',
+    'The author selects the local original in StoryForge and approves the exact panel or reference subject and rights declaration.',
+    { requestKey, target: comicTarget, rights: comicMediaRights }),
+  storyforge_comic_media_select: tool(author, 'Select a native comic image',
+    'After author approval, select the original candidate on the exact panel or reference subject revision.',
+    { requestKey, target: comicTarget, ...comicAsset }),
+  storyforge_comic_media_read: tool(workspace, 'Disclose the exact original comic image',
+    'After author approval, return the original verified image bytes and native rights and provider provenance.',
+    { requestKey, ...comicAsset }, { readOnlyHint: true }),
   storyforge_comic_status: tool(workspace, 'Read the native comic production status',
     'Read the frozen source, confirmed production inventory, exact page and panel identities, and verified native run status.',
     {}, { readOnlyHint: true }),
