@@ -506,6 +506,10 @@ export interface McpToolArguments {
   storyforge_avg_player_view: { sessionId: number }
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } }
+  storyforge_adventure_player_view: { sessionId: number }
+  storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
+    { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
+  storyforge_adventure_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeCommandId?: string }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;

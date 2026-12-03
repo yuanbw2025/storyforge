@@ -6552,6 +6552,139 @@ test('MCP enables native multi-world mode and manages its groups and connections
   } finally { await client.close() }
 })
 
+test('MCP plays the native text adventure through rule outcomes, exact recovery and its original ending', async ({ page }) => {
+  test.setTimeout(185_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const worldPath = '/storyforge/tests/helpers/current-product-world.ts', buildPath = '/storyforge/tests/helpers/current-product-build.ts'
+    const adventurePath = '/storyforge/tests/helpers/text-adventure-v2-foundation.ts'
+    const { seedCurrentProductWorld, loadCurrentProductWorldSourceCatalogV1 } = await import(worldPath) as typeof import('../helpers/current-product-world')
+    const { seedCurrentProductBuild } = await import(buildPath) as typeof import('../helpers/current-product-build')
+    const { createTextAdventureFoundationRuntimePackageV2 } = await import(adventurePath) as typeof import('../helpers/text-adventure-v2-foundation')
+    const seed = async (title: string) => {
+      const { scope, release } = await seedCurrentProductWorld(title)
+      const sourceCatalog = await loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: release.id!, productType: 'text-adventure' })
+      const worldRelease = { ...release, id: release.id! }
+      const runtimePackage = createTextAdventureFoundationRuntimePackageV2({ worldRelease, sourceCatalog })
+      const native = await seedCurrentProductBuild({ scope, worldRelease, runtimePackage, title, seed: 'mcp-adventure-rules-journey' })
+      return { projectId: scope.projectId, sessionId: native.session.id! }
+    }
+    return { own: await seed('灰潮旅程'), foreign: await seed('隔离的另一份旅程') }
+  })
+  await page.goto('./home/settings?project=' + fixture.own.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = () => invoke(client, 'adventure_player_view', { sessionId: fixture.own.sessionId })
+  const head = (value: ToolResponse) => ({ sessionId: fixture.own.sessionId, baseSequence: value.result?.baseSequence, baseStateHash: value.result?.baseStateHash })
+  const request = (value: ToolResponse, action: object, requestKey: string) => invoke(client, 'adventure_player_action', { ...head(value), action, requestKey })
+  const settle = async (state: ToolResponse, action: object, requestKey: string) => {
+    const pending = await request(state, action, requestKey)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'committed')
+  }
+  const act = (state: ToolResponse, actionKey: string, requestKey: string) => settle(state, { type: 'act', actionKey }, requestKey)
+  const installFault = (target: 'session' | 'choice') => page.evaluate(async ({ sessionId, target }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const browser = window as Window & { clearAdventureFault?: () => void }
+    if (target === 'session') {
+      const refuse = (_change: Record<string, unknown>, id: unknown) => {
+        if (id === sessionId) throw Error('MCP QA interrupted the native Adventure session after rule events')
+      }
+      db.productRuntimeSessions.hook('updating', refuse)
+      browser.clearAdventureFault = () => db.productRuntimeSessions.hook('updating').unsubscribe(refuse)
+    } else {
+      const refuse = (_id: unknown, event: { sessionId: number; type: string }) => {
+        if (event.sessionId === sessionId && event.type === 'narrative.choice.committed') throw Error('MCP QA interrupted the native choice after its action')
+      }
+      db.productRuntimeEvents.hook('creating', refuse)
+      browser.clearAdventureFault = () => db.productRuntimeEvents.hook('creating').unsubscribe(refuse)
+    }
+  }, { sessionId: fixture.own.sessionId, target })
+  const clearFault = () => page.evaluate(() => (window as Window & { clearAdventureFault?: () => void }).clearAdventureFault?.())
+  try {
+    expect((await invoke(client, 'adventure_player_view', { sessionId: fixture.foreign.sessionId })).state).toBe('not_available')
+    const initial = await view()
+    expect(initial.state, JSON.stringify(initial)).toBe('available')
+    expect(initial.result).toMatchObject({ title: '灰潮旅程', location: { key: 'location.harbor', title: '封港仓房' },
+      scene: { key: 'opening' }, choices: [], player: { name: '守灯学徒' } })
+    expect((await request(initial, { type: 'allocate-skill-point', abilityKey: 'ability.navigation' },
+      'reject-adventure-allocation-without-skill-points')).state).toBe('conflict')
+    expect((await request(initial, { type: 'act', actionKey: 'action.take.lens' }, 'reject-adventure-outside-current-location')).state).toBe('conflict')
+    const interrupted = await request(initial, { type: 'act', actionKey: 'action.equip.cloak' }, 'interrupt-adventure-equipment-transaction')
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('装备守灯披风')
+    await installFault('session')
+    try {
+      await approve()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+      expect((await view()).result).toEqual(initial.result)
+    } finally { await clearFault() }
+    const equipped = await act(initial, 'action.equip.cloak', 'equip-real-native-adventure-inventory-item')
+    expect(equipped.result).toMatchObject({ inventory: expect.arrayContaining([expect.objectContaining({ itemKey: 'item.storm-cloak', state: 'equipped' })]),
+      skills: expect.arrayContaining([expect.objectContaining({ key: 'ability.perception', value: 2, effectiveValue: 3 })]) })
+    expect((await request(initial, { type: 'act', actionKey: 'action.move.marsh' }, 'reject-adventure-command-based-on-an-old-save')).state).toBe('conflict')
+    const dice = await act(equipped, 'action.search.cache', 'settle-native-adventure-random-check')
+    expect(dice.result).toMatchObject({ check: { expression: '1d6', difficulty: 6, dice: [expect.any(Number)], outcome: dice.result?.outcome } })
+    const moved = await act(dice, 'action.move.marsh', 'move-to-native-adventure-marsh')
+    const fell = await act(moved, 'action.find.route', 'record-native-adventure-failure-and-progress')
+    expect(fell.result).toMatchObject({ outcome: 'failure', check: { difficulty: 99, total: 3 },
+      conditions: expect.arrayContaining([expect.objectContaining({ conditionKey: 'condition.wounded' })]),
+      quests: expect.arrayContaining([expect.objectContaining({ questKey: 'quest.beacon', objectives: expect.arrayContaining([
+        expect.objectContaining({ objectiveKey: 'objective.route', completed: true }),
+      ]) })]) })
+    const tower = await act(fell, 'action.move.tower', 'move-to-native-adventure-tower')
+    expect(tower.result).toMatchObject({ location: { key: 'location.tower' } })
+    expect(await page.evaluate(async ({ sessionId, sequence }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.productRuntimeCheckpoints.where('sessionId').equals(sessionId).filter(row => row.throughSequence === sequence && row.name.startsWith('自动 · ')).count()
+    }, { sessionId: fixture.own.sessionId, sequence: Number(tower.result?.baseSequence) })).toBe(1)
+    const took = await act(tower, 'action.take.lens', 'take-native-adventure-quest-reward')
+    expect(took.result).toMatchObject({ quests: expect.arrayContaining([expect.objectContaining({ questKey: 'quest.beacon', status: 'completed' })]),
+      choices: [{ key: 'choice.enter-core' }] })
+    const skilled = await settle(took, { type: 'allocate-skill-point', abilityKey: 'ability.navigation' }, 'spend-native-adventure-earned-skill-point')
+    expect(skilled.result).toMatchObject({ eventType: 'adventure.skill-point.allocated',
+      skills: expect.arrayContaining([expect.objectContaining({ key: 'ability.navigation', value: 2 })]) })
+    expect((await request(skilled, { type: 'act', actionKey: 'action.move.core' }, 'reject-bypassing-the-native-adventure-choice')).state).toBe('conflict')
+    const crossing = { type: 'choose', choiceKey: 'choice.enter-core' }
+    const half = await request(skilled, crossing, 'interrupt-native-adventure-choice-after-action')
+    expect(half.state).toBe('awaiting_author')
+    await installFault('choice')
+    try {
+      await approve()
+      await waitForOperation(client, half.operationId!, 'needs_verification')
+      expect((await view()).result).toMatchObject({ location: { key: 'location.core' }, scene: { key: 'opening' } })
+    } finally { await clearFault() }
+    const resumed = await request(skilled, crossing, 'continue-the-exact-settled-adventure-choice')
+    expect(resumed.state, JSON.stringify(resumed)).toBe('awaiting_author')
+    await expect(dialog).toContainText('继续已结算行动对应的叙事选择')
+    await approve()
+    const core = await waitForOperation(client, resumed.operationId!, 'committed')
+    expect(core.result).toMatchObject({ scene: { key: 'crossroads' }, choiceKey: 'choice.enter-core', location: { key: 'location.core' } })
+    const prepared = await act(core, 'action.prepare.rescue', 'pay-the-native-adventure-rescue-rule-cost')
+    const ended = await settle(prepared, { type: 'choose', choiceKey: 'choice.rescue' }, 'reach-the-native-adventure-rescue-ending')
+    expect(ended.result).toMatchObject({ completed: true, ending: { key: 'ending.rescue', title: '海上归灯' }, choices: [] })
+    await simulateMcpReplyLoss(page, dice.operationId!)
+    expect((await waitForOperation(client, dice.operationId!, 'committed')).result).toEqual(dice.result)
+    const history = async (requestKey: string, throughSequence?: number) => {
+      const pending = await invoke(client, 'adventure_player_history', { ...head(ended), requestKey, throughSequence })
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      const result = await waitForOperation(client, pending.operationId!, 'completed')
+      return JSON.parse((await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8'))
+    }
+    const archive = await history('read-the-actual-native-adventure-journal')
+    expect(archive.filter((item: { actionKey: string }) => item.actionKey === 'action.move.core')).toHaveLength(1)
+    expect(archive).toEqual(expect.arrayContaining([expect.objectContaining({ actionKey: 'action.find.route', outcome: 'failure',
+      narrative: expect.stringContaining('划伤手臂') })]))
+    expect((await history('read-earlier-native-adventure-journal', Number(equipped.result?.baseSequence))).map((item: { actionKey: string }) => item.actionKey))
+      .toEqual(['action.equip.cloak'])
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)

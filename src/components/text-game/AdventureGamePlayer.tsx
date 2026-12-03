@@ -36,6 +36,7 @@ import {
   type AdventureNarrativeBlock,
   type AdventureSystemCommand,
 } from '../../lib/adventure/player-experience'
+import { selectAdventurePlayerChoicesV1 } from '../../lib/adventure/player-runtime'
 import {
   adventureEffectiveAbilityValue,
   adventureNarrativeActionContext,
@@ -279,11 +280,7 @@ export default function AdventureGamePlayer(props: {
     .filter(item => item.action.narrativeChoiceKey)
     .map(item => [item.action.narrativeChoiceKey!, item]))
   const endingKeys = new Set((store.runtimeState.narrative?.nodes ?? []).filter(node => node.kind === 'ending').map(node => node.key))
-  const narrativeChoices = (store.runtimeState.narrative?.choices ?? []).filter(choice => (
-    choice.sourceNodeKey === store.runtimeState.narrative?.currentNodeKey
-      && store.runtimeState.narrative?.visibleChoiceKeys?.includes(choice.choiceKey)
-      && store.runtimeState.narrative?.availableChoiceKeys?.includes(choice.choiceKey)
-  ))
+  const narrativeChoices = selectAdventurePlayerChoicesV1(store.runtimeState)
   const endingChoices = narrativeChoices.filter(choice => endingKeys.has(choice.targetNodeKey))
   const progressionChoices = narrativeChoices.filter(choice => !endingKeys.has(choice.targetNodeKey))
   function renderNarrativeChoice(choice: (typeof narrativeChoices)[number]) {

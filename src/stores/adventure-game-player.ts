@@ -13,8 +13,8 @@ import {
   recoverProductRuntimeCheckpointFromEventsV1,
   verifyProductRuntimeCheckpoint,
 } from '../lib/adventure/runtime-api'
-import { adventureNarrativeActionContext, availableAdventureActions } from '../lib/adventure/runtime'
-import { isAdventureActionPlayerVisible } from '../lib/adventure/player-experience'
+import { adventurePlayableManifestV1 as playableManifest, assertAdventurePlayerSessionV1 as assertAdventureSession,
+  saveAutomaticAdventureCheckpointV1 as automaticCheckpoint, selectAdventurePlayerActionsV1 } from '../lib/adventure/player-runtime'
 import {
   adoptAdventureRuntimeCandidateV1,
   cancelAdventureRuntimeRunV1,
@@ -28,7 +28,7 @@ import {
   verifyProductRuntimeSessionSourceV1,
 } from '../lib/product-production/preview-source'
 import { assertProductReleaseUnchanged, parseAdventureProductReleaseManifest } from '../lib/product/releases'
-import { assertInstanceBinding, createTextAdventureInstance, readBoundInstances } from '../lib/product/runtime-instances'
+import { createTextAdventureInstance, readBoundInstances } from '../lib/product/runtime-instances'
 import type {
   AdventureProductRuntimePackageV1,
   AIConfig,
@@ -112,19 +112,6 @@ async function readLibrary(scope: WorkspaceScope): Promise<AdventureLibraryItem[
   }))
 }
 
-async function assertAdventureSession(scope: WorkspaceScope, sessionId: number) {
-  const session = await assertInstanceBinding(sessionId, scope)
-  if (session.kind !== 'text-adventure') throw new Error('该存档不是文字冒险。')
-  return session
-}
-
-function playableManifest(runtimePackage: Awaited<ReturnType<typeof verifyProductRuntimeSessionSourceV1>>['runtimePackage']) {
-  if (runtimePackage.productType !== 'text-adventure' || !runtimePackage.adventure || !runtimePackage.interaction) {
-    throw new Error('该存档没有绑定有效的文字冒险 Product Build 或 ProductRelease。')
-  }
-  return structuredClone(runtimePackage) as AdventureProductRuntimePackageV1
-}
-
 async function details(scope: WorkspaceScope, sessionId: number, current: {
   sessionId: number | null
   resolver: ProductMediaResolverV1 | null
@@ -164,19 +151,6 @@ async function details(scope: WorkspaceScope, sessionId: number, current: {
       .filter(row => resumeCheckpoints.some(item => item.runId === row.id && item.resumePayloadJson != null))
       .map(row => row.id!),
   }
-}
-
-async function automaticCheckpoint(sessionId: number): Promise<void> {
-  const state = await readProductRuntimeState(sessionId)
-  if (!state.adventure) return
-  const last = state.adventure.actionHistory[state.adventure.actionHistory.length - 1]
-  if (!last || state.adventure.actionHistory.length % 5 !== 0) return
-  const existing = await db.productRuntimeCheckpoints.where('sessionId').equals(sessionId)
-    .filter(item => item.throughSequence === state.lastSequence && item.name.startsWith('自动 · ')).first()
-  if (!existing) await createProductRuntimeCheckpoint({
-    sessionId, throughSequence: state.lastSequence,
-    name: `自动 · ${state.adventure.currentLocationKey} · ${state.adventure.actionHistory.length} 次行动`,
-  })
 }
 
 export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, get) => {
@@ -556,10 +530,5 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
 })
 
 export function selectAdventureActions(state: AdventurePlayerState) {
-  if (!state.selectedManifest || !state.runtimeState.adventure) return []
-  return availableAdventureActions(
-    state.selectedManifest.adventure,
-    state.runtimeState.adventure,
-    adventureNarrativeActionContext(state.runtimeState.narrative),
-  ).filter(item => isAdventureActionPlayerVisible(state.selectedManifest!, item.action))
+  return selectAdventurePlayerActionsV1(state.selectedManifest, state.runtimeState)
 }
