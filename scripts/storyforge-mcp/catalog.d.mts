@@ -336,6 +336,13 @@ export interface McpToolArguments {
   storyforge_work_memory_review: McpToolArguments['storyforge_work_memory_read'] & { selections: Array<{
     section: 'completedGoals' | 'unfinishedGoals' | 'deviations' | 'newConstraints' | 'nextChapterImpacts' | 'foreshadowingRevealed' | 'delayedPlot';
     index: number; action: 'confirm' | 'apply' | 'dismiss' }> }
+  storyforge_work_memory_source: { chapterId: number }
+  storyforge_work_memory_generate: RequestKey & { chapterId: number; sourceHash: string }
+  storyforge_work_memory_run_get: { chapterId: number; runId: number }
+  storyforge_work_memory_abandon: RequestKey & McpToolArguments['storyforge_work_memory_run_get'] & { expectedLastSequence: number }
+  storyforge_work_memory_candidate_read: McpToolArguments['storyforge_work_memory_abandon'] & { candidateHash: string }
+  storyforge_work_memory_response_read: McpToolArguments['storyforge_work_memory_abandon'] & { responseHash: string }
+  storyforge_work_memory_decide: McpToolArguments['storyforge_work_memory_candidate_read'] & { decision: 'adopt' | 'reject' }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

@@ -51,6 +51,7 @@ export interface McpReceipt {
   nativeSceneVerificationReportId?: string
   nativeImpactAuthorReview?: import('../agent/run/impact-review-durable').FrozenImpactAuthorReviewV1
   nativeImpactPatchDecision?: { candidateHash: string; decision: 'adopt' | 'reject' }
+  nativeChapterMemoryDecision?: 'adopt' | 'reject' | 'abandon'
   nativeTtrpgRisk?: { operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   nativeTtrpgSettlement?: { operationKey: string; frozenPlanHash: string; baseSequence: number }
   nativeScreenplayRecoveryOperationId?: string
@@ -104,7 +105,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' |
   'nativeSourceSha256' | 'nativeSnapshotId' |
-  'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactPatchDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
+  'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactPatchDecision' | 'nativeChapterMemoryDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
   'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
   'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget'>>
 

@@ -16,6 +16,16 @@ export interface ChapterMemoryTaskResult {
   memory?: ParsedChapterMemory
 }
 
+export function chapterMemoryAdoptionFieldsV1(memory: ParsedChapterMemory, includePlan: boolean) {
+  return {
+    summary: memory.summary,
+    summarySourceTextHash: memory.handoff.sourceTextHash,
+    summaryTextNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
+    continuityHandoff: memory.handoff,
+    ...(includePlan && memory.planReconciliation ? { planReconciliation: memory.planReconciliation } : {}),
+  }
+}
+
 /**
  * 捕获固定 chapterId/content，单次调用生成 summary + handoff，再经原子 CAS 写回。
  * 调用方不得在完成回调中重新读取 currentChapter。
@@ -54,13 +64,7 @@ export async function runChapterMemoryTask(args: {
   const latestPlan = await loadChapterPlanSnapshot(args.projectId, args.chapterId, scope)
   const planStillCurrent = latestPlan.planSourceHash === planSnapshot.planSourceHash
 
-  const data = {
-    summary: memory.summary,
-    summarySourceTextHash: prepared.sourceTextHash,
-    summaryTextNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
-    continuityHandoff: memory.handoff,
-    ...(planStillCurrent && memory.planReconciliation ? { planReconciliation: memory.planReconciliation } : {}),
-  }
+  const data = chapterMemoryAdoptionFieldsV1(memory, planStillCurrent)
   const write = () => adopt({
     projectId: args.projectId,
     scope,

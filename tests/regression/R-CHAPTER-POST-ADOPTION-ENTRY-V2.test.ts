@@ -66,6 +66,9 @@ describe('B03 收尾 · prose.memory.v2/organize.v2 formal 登记', () => {
       expect(entry.allowedCallers).toEqual(['src/lib/prose/post-adoption-runner.ts', 'src/components/editor/ChapterEditor.tsx'])
     }
     expect(memoryEntry.adoptionTargets).toEqual(['chapters'])
+    expect(entries.find(entry => entry.entryId === 'prose.chapter.memory.manual.v2')).toMatchObject({
+      skillId: 'prose.memory.v2', entryKind: 'formal', allowedCallers: ['src/lib/agent/run/chapter-memory-durable.ts'], adoptionTargets: ['chapters'],
+    })
     expect(organizeEntry.adoptionTargets).toEqual([
       'stateCards', 'temporalFacts', 'itemLedger', 'storyTimelineEvents', 'characterRelations',
       'foreshadows', 'storylineProgress', 'storylineCrossings', 'storyArcs',

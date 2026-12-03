@@ -5903,6 +5903,146 @@ test('MCP discloses native chapter memory and saves selected reconciliation with
   } finally { await client.close() }
 })
 
+test('MCP retains an independent native chapter memory answer and waits for author adoption', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'https://native-memory-mcp.invalid/v1', model = 'chapter-memory-native-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'memory-mcp-test-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const quote = '纸匠把信封交给看桥人。'
+  const draft = { summary: '纸匠将信件交到桥边。', handoff: { finalScene: { location: '桥边', activeCharacters: ['看桥人'] },
+    stateChanges: ['信封已交给看桥人'], commitments: [], knowledgeChanges: [], openLoops: ['信封由谁收取'], evidenceQuotes: [{ quote }] },
+    planReconciliation: { completedGoals: [{ text: '交付信封', evidenceQuotes: [{ quote }] }], unfinishedGoals: [], deviations: [], newConstraints: [], nextChapterImpacts: [] } }
+  const original = '\n' + JSON.stringify(draft, null, 2) + '\n'
+  let calls = 0
+  let loseResponse = false
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    expect(JSON.stringify(request.messages)).toContain(quote)
+    calls++
+    if (loseResponse) return route.abort('failed')
+    return route.fulfill({ json: { choices: [{ message: { content: original }, finish_reason: 'stop' }] } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async quote => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { scope } = await createWorkspace({ name: '桥边的信封', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: `第一章 纸匠\n${quote}\n\n第二章 渡河\n看桥人在岸边等回信。` })
+    const [chapter, next] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    return { projectId: scope.projectId, chapterId: chapter.id!, nextOutlineId: next.outlineNodeId }
+  }, quote)
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const scope = { chapterId: fixture.chapterId }
+  const source = () => invoke(client, 'work_memory_source', scope)
+  const status = () => invoke(client, 'work_memory_status', scope)
+  const getRun = (runId: unknown) => invoke(client, 'work_memory_run_get', { ...scope, runId })
+  const generate = async (requestKey: string) => invoke(client, 'work_memory_generate', { ...scope, requestKey, sourceHash: (await source()).result?.sourceHash })
+  const candidateRef = (run: ToolResponse) => ({ ...scope, runId: run.result?.runId, expectedLastSequence: run.result?.lastSequence, candidateHash: run.result?.candidateHash })
+  const decide = (run: ToolResponse, decision: string, requestKey: string) => invoke(client, 'work_memory_decide', { ...candidateRef(run), decision, requestKey })
+  const setModel = (next: string) => page.evaluate(async model => {
+    const configPath = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model })
+  }, next)
+  try {
+    expect((await source()).result).toMatchObject({ sources: expect.arrayContaining(['chapterContent', 'chapterOutline', 'detailedOutline']), unfinishedRunIds: [] })
+    const oldRoute = await generate('independent-memory-before-model-route-change')
+    expect(oldRoute.state).toBe('awaiting_author')
+    await setModel('another-memory-model')
+    await approve()
+    await waitForOperation(client, oldRoute.operationId!, 'conflict')
+    expect(calls).toBe(0)
+    await setModel(model)
+    const target = await generate('create-original-native-chapter-memory')
+    expect(target.state).toBe('awaiting_author')
+    await approve()
+    const candidate = await waitForOperation(client, target.operationId!, 'candidate_ready')
+    expect(calls).toBe(1)
+    expect((await status()).result).toMatchObject({ summaryState: 'missing', handoffState: 'missing' })
+    const responseHash = (candidate.result?.responses as string[])[0]
+    const response = await invoke(client, 'work_memory_response_read', { ...scope, runId: candidate.result?.runId,
+      expectedLastSequence: candidate.result?.lastSequence, responseHash, requestKey: 'disclose-exact-original-chapter-memory-answer' })
+    expect(response.state).toBe('awaiting_author')
+    await approve()
+    const originalFile = (await waitForOperation(client, response.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, originalFile)).toString('utf8')).toBe(original)
+    await invoke(client, 'attachment_release', { attachmentId: originalFile.id })
+    const show = await invoke(client, 'work_memory_candidate_read', { ...candidateRef(candidate), requestKey: 'disclose-selected-original-memory-candidate' })
+    expect(show.state).toBe('awaiting_author')
+    await approve()
+    const file = (await waitForOperation(client, show.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))).toMatchObject({ originalResponseHash: responseHash,
+      memory: { summary: draft.summary, handoff: { evidenceQuotes: [expect.objectContaining({ quote })] } } })
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    const expired = await decide(candidate, 'adopt', 'memory-candidate-before-next-plan-changes')
+    expect(expired.state).toBe('awaiting_author')
+    await page.evaluate(async id => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      await db.outlineNodes.update(id, { summary: '下一章改为河畔等回信。', updatedAt: Date.now() })
+    }, fixture.nextOutlineId)
+    await approve()
+    await waitForOperation(client, expired.operationId!, 'conflict')
+    const discard = await decide(candidate, 'reject', 'author-rejects-stale-native-memory-candidate')
+    expect(discard.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, discard.operationId!, 'cancelled')
+    const newRequest = await generate('regenerate-native-memory-after-next-plan-change')
+    expect(newRequest.state).toBe('awaiting_author')
+    await approve()
+    const refreshed = await waitForOperation(client, newRequest.operationId!, 'candidate_ready')
+    const fault = await decide(refreshed, 'adopt', 'chapter-memory-terminal-receipt-interruption')
+    expect(fault.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const refuse = (_key: unknown, event: { type: string }) => {
+        if (event.type === 'verification.accepted') throw Error('MCP QA independent memory receipt interrupted')
+      }
+      db.agentRunEvents.hook('creating', refuse)
+      ;(window as Window & { clearMemoryReceiptFault?: () => void }).clearMemoryReceiptFault = () => db.agentRunEvents.hook('creating').unsubscribe(refuse)
+    })
+    try {
+      await approve()
+      await waitForOperation(client, fault.operationId!, 'needs_verification')
+      expect((await status()).result).toMatchObject({ summaryState: 'missing', handoffState: 'missing' })
+      expect((await getRun(refreshed.result?.runId)).result).toMatchObject({ candidateReady: true, lastSequence: refreshed.result?.lastSequence })
+    } finally { await page.evaluate(() => (window as Window & { clearMemoryReceiptFault?: () => void }).clearMemoryReceiptFault?.()) }
+    const accept = await decide(refreshed, 'adopt', 'author-adopts-exact-independent-chapter-memory')
+    expect(accept.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(draft.summary)
+    await approve()
+    const adopted = await waitForOperation(client, accept.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ currentMemoryMatches: true, confirmation: 'adopt', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await status()).result).toMatchObject({ summaryState: 'verified', handoffState: 'verified', reviewState: 'pending' })
+    await simulateMcpReplyLoss(page, accept.operationId!)
+    expect((await waitForOperation(client, accept.operationId!, 'committed')).result).toEqual(adopted.result)
+    loseResponse = true
+    const lost = await generate('independent-chapter-memory-with-unknown-result')
+    expect(lost.state).toBe('awaiting_author')
+    await approve()
+    const paused = await waitForOperation(client, lost.operationId!, 'needs_verification')
+    const held = await getRun(paused.result?.runId)
+    expect(held.result).toMatchObject({ candidateReady: false, runState: 'paused' })
+    expect((await generate('must-not-repeat-unresolved-chapter-memory')).state).toBe('conflict')
+    const abandon = await invoke(client, 'work_memory_abandon', { ...scope, runId: held.result?.runId,
+      expectedLastSequence: held.result?.lastSequence, requestKey: 'author-ends-the-original-chapter-memory-run' })
+    expect(abandon.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, abandon.operationId!, 'cancelled')
+    expect(calls).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

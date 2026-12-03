@@ -226,6 +226,7 @@ const scannedFiles = [
   // DETAIL-1: this service is itself a formal generation entry and must not
   // remain outside the UI/generation scanners merely because it predates them.
   'src/lib/ai/batch-detail-runner.ts',
+  'src/lib/agent/run/chapter-memory-durable.ts',
   'src/lib/scene-verification.ts',
   // Q07/Q08: step and node review/revision share this formal provider service.
   'src/lib/prose/quality-transport.ts',

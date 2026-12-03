@@ -109,6 +109,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_impact_rebuild_resume: '核对并继续原来的检索与摘要重建',
   storyforge_work_memory_read: '披露原生章节记忆和证据',
   storyforge_work_memory_review: '核对并保存所选计划正文对账决定',
+  storyforge_work_memory_generate: '核对来源与连接后生成章节记忆候选',
+  storyforge_work_memory_candidate_read: '披露原生章节记忆候选',
+  storyforge_work_memory_response_read: '披露章节记忆逐字模型原答',
+  storyforge_work_memory_decide: '核对并决定章节记忆候选',
+  storyforge_work_memory_abandon: '确认结束尚无候选的章节记忆运行',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -832,6 +837,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.chapterMemory.hasHandoff && <li>{zh ? '连续性交接记忆' : 'Continuity handoff'}</li>}
         {approval.chapterMemory.hasReconciliation && <li>{zh ? '计划正文对账' : 'Plan-to-manuscript reconciliation'}</li>}
       </ul>}
+    </div>}
+    {approval.chapterMemoryGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.chapterMemoryGeneration.title}</p>
+      {approval.chapterMemoryGeneration.sourceKeys && <p>{zh ? '本次读取的登记来源' : 'Registered sources for this request'} · {approval.chapterMemoryGeneration.sourceKeys.join('、')}</p>}
+      {approval.chapterMemoryGeneration.nextOutlineRead && <p>{zh ? '本轮还会读取下一章章纲。' : 'This request also reads the following chapter outline.'}</p>}
+      {approval.chapterMemoryGeneration.action === 'adopt' && <p>{zh ? '将选定的摘要、交接与对账写入原章节。' : 'Save the selected summary, continuity handoff and reconciliation to this chapter.'}</p>}
+      {approval.chapterMemoryGeneration.action === 'reject' && <p>{zh ? '放弃所选章节记忆候选。' : 'Reject this chapter memory candidate.'}</p>}
+      {approval.chapterMemoryGeneration.action === 'abandon' && <p>{zh ? '结束原运行并保留已保存的记录。' : 'End this run and retain its saved records.'}</p>}
+      {approval.chapterMemoryGeneration.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chapterMemoryGeneration.draft, null, 2)}</pre>}
     </div>}
     {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}
