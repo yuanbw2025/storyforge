@@ -135,6 +135,13 @@ test('preserves proven template, URL and resource-path Han but keeps ambiguous l
   assert.ok(ambiguous.reviews.some(issue => issue.code === 'MESSAGE_HAN_CONTROL_REQUIRES_REVIEW'))
 })
 
+test('treats a percentage followed by the as prose while retaining standalone time formatters', () => {
+  assert.equal(validateSourceTranslation('0% 显露背景，100% 是实色。', 'At 0% the background shows; at 100% the backing is solid.', { targetLocale: 'en' }).valid, true)
+  assert.deepEqual(inspectSourceMessage('12% th').controls.printf, [['% th', 1]])
+  assert.deepEqual(inspectSourceMessage('12% tH').controls.printf, [['% tH', 1]])
+  fails('时间 12% tH', 'Time 12% th', 'MESSAGE_FORMAT_CONTROLS_CHANGED')
+})
+
 test('preserves bare protocol identifiers, paths, assignments and state choices without freezing ordinary English prose', () => {
   const source = 'goalKey 通常引用自己的 active/paused 目标；下述 followupGoal 可提出目标；trigger.kind=player-response、actionSequences 为空，此时 goalStatus=null、goalUpdates=[]、threadUpdates=[]、nextPossibilities=null；situationRequest 仅 player-followup 例外。'
   const translated = 'Use situationRequest only for player-followup. Keep goalStatus=null, goalUpdates=[], threadUpdates=[], nextPossibilities=null; actionSequences is empty when trigger.kind=player-response. A followupGoal may propose a goal; goalKey references paused/active goals.'

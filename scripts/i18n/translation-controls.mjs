@@ -16,7 +16,7 @@ function printfControls(source) {
     // positional, width and precision directives under the exact-token gate.
     const quantity = /(?:\d|\{[A-Za-z_]\w*\})[ \t]*$/.test(source.slice(0, match.index))
     const wordTail = /^(?:\p{Letter}|['’]\p{Letter})/u.test(source.slice(match.index + match[0].length))
-    return !(quantity && wordTail && /^%[ \t]+[A-Za-z]$/.test(match[0]))
+    return !(quantity && wordTail && /^%[ \t]+(?:[A-Za-z]|[tT][A-Za-z])$/.test(match[0]))
   }).map(match => match[0]))
 }
 const freeze = value => {
