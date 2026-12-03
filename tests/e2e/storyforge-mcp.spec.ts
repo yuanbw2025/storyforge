@@ -5159,6 +5159,83 @@ test('MCP repairs the exact native state card fields and returns the same export
   } finally { await client.close() }
 })
 
+test('MCP saves and removes exact native emotion beats for the authorized chapter', async ({ page }) => {
+  test.setTimeout(110_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const emotionPath = '/storyforge/src/stores/emotion-beat.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { useEmotionBeatStore } = await import(emotionPath) as typeof import('../../src/stores/emotion-beat')
+    const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 雪地\n脚印通往北门。\n\n第二章 暖炕\n人回到孤灯旁。' })).scope
+    const scope = await make('冬夜节拍'), other = await make('另一本书')
+    const [first, second] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    const foreign = (await db.chapters.where('projectId').equals(other.projectId).first())!
+    const neighbor = await useEmotionBeatStore.getState().saveCard({ projectId: scope.projectId, chapterId: second.id!, chapterTitle: second.title,
+      overallArc: '暖意回升', beats: [], source: 'manual' })
+    return { scope, firstId: first.id, secondId: second.id, outlineId: first.outlineNodeId, otherId: foreign.id, neighbor }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = (chapterId = fixture.firstId) => invoke(client, 'work_emotion_status', { chapterId })
+  const write = (expectedRevision: unknown, change: object, requestKey: string) => invoke(client, 'work_emotion_write', {
+    chapterId: fixture.firstId, expectedRevision, change, requestKey,
+  })
+  const selected = { label: ' 零点前 ', sceneGoal: '北风迫近。\n\n  需要找门。 ', emotionTone: '迟疑', readerFeeling: '焦虑', characterGrowth: '听见旧事' }
+  const empty = { label: ' ', sceneGoal: '原界面没有标记时不加入此节拍', emotionTone: '', readerFeeling: '', characterGrowth: '' }
+  const fields = { action: 'save', overallArc: ' 正式情感弧线 ', beats: [selected, empty] }
+  try {
+    expect((await status(fixture.otherId)).state).toBe('not_available')
+    const begin = await status()
+    expect(begin.result).toMatchObject({ chapterId: fixture.firstId, cardId: null, origin: null })
+    const stale = await write(begin.result?.expectedRevision, fields, 'stale-emotion-card-chapter')
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async outlineNodeId => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      await db.outlineNodes.update(outlineNodeId, { title: '北门雪地', updatedAt: Date.now() })
+    }, fixture.outlineId)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const create = await write((await status()).result?.expectedRevision, fields, 'save-native-emotion-card')
+    expect(create.state, JSON.stringify(create)).toBe('awaiting_author')
+    await expect(dialog).toContainText('北门雪地')
+    await expect(dialog).toContainText('零点前')
+    await expect(dialog).not.toContainText(empty.sceneGoal)
+    await approve()
+    const created = await waitForOperation(client, create.operationId!, 'committed')
+    expect(created.result).toMatchObject({ action: 'create', chapterId: fixture.firstId, cardId: expect.any(Number) })
+    await simulateMcpReplyLoss(page, create.operationId!)
+    expect((await waitForOperation(client, create.operationId!, 'committed')).result).toEqual(created.result)
+    const read = await invoke(client, 'work_emotion_read', { chapterId: fixture.firstId, expectedRevision: created.result?.expectedRevision,
+      requestKey: 'disclose-original-emotion-card' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const viewed = await waitForOperation(client, read.operationId!, 'completed')
+    const attachment = viewed.result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8'))).toMatchObject({ source: 'manual', workId: fixture.scope.workId,
+      chapterId: fixture.firstId, chapterTitle: '北门雪地', overallArc: fields.overallArc, beats: JSON.stringify([selected]) })
+    await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+    const updated = await write(created.result?.expectedRevision, { ...fields, overallArc: '转为释怀' }, 'update-native-emotion-card')
+    expect(updated.state).toBe('awaiting_author')
+    await approve()
+    const edited = await waitForOperation(client, updated.operationId!, 'committed')
+    expect(edited.result).toMatchObject({ action: 'edit', cardId: created.result?.cardId })
+    const removal = await write(edited.result?.expectedRevision, { action: 'remove' }, 'delete-selected-native-emotion-card')
+    expect(removal.state).toBe('awaiting_author')
+    await approve()
+    const removed = await waitForOperation(client, removal.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ action: 'remove', cardId: created.result?.cardId })
+    expect((await status()).result?.cardId).toBeNull()
+    expect((await status(fixture.secondId)).result?.cardId).toBe(fixture.neighbor)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

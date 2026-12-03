@@ -89,6 +89,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_state_read: '披露原生状态卡或字段原件',
   storyforge_work_state_write: '核对状态字段并确认保存',
   storyforge_work_state_export: '确认导出作品状态文本',
+  storyforge_work_emotion_read: '披露本章的情感节拍卡原件',
+  storyforge_work_emotion_write: '核对本章情感节拍与修改',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -728,6 +730,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
+    {approval.emotionBeat && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.emotionBeat.title}</p>
+      {approval.emotionBeat.action === 'remove' && <p>{zh ? '删除本章的情感节拍卡。' : 'Remove this chapter’s emotion beat card.'}</p>}
+      {approval.emotionBeat.before && <div><p>{zh ? '已保存节拍卡' : 'Saved emotion beat card'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.emotionBeat.before, null, 2)}</pre></div>}
+      {approval.emotionBeat.after && <div><p>{zh ? '拟保存节拍' : 'Proposed emotion beats'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.emotionBeat.after, null, 2)}</pre></div>}
+    </div>}
     {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}
       {approval.stateCard.problem && <p className="text-warning">{approval.stateCard.problem}</p>}

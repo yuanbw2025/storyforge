@@ -51,3 +51,7 @@ export function parseBeats(json: string): EmotionBeat[] {
 export function stringifyBeats(beats: EmotionBeat[]): string {
   return JSON.stringify(beats)
 }
+
+export function prepareAuthoredEmotionBeats(beats: EmotionBeat[]): EmotionBeat[] {
+  return beats.filter(beat => beat.label.trim())
+}

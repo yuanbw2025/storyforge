@@ -3,28 +3,38 @@
  */
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
-import type { EmotionBeatCard, EmotionBeat } from '../lib/types'
+import type { EmotionBeatCard, EmotionBeat, WorkspaceScope } from '../lib/types'
 import { stringifyBeats, parseBeats } from '../lib/types/emotion-beat'
 import {
   assertRecordInScope,
   readOwnedRows,
   resolveReadScopeLike,
   resolveScopeLike,
+  scopeTransactionTables,
   stampNewRecord,
   type WorkspaceScopeLike,
 } from '../lib/workspace/scope'
 
 const now = () => Date.now()
 
+export interface EmotionBeatWriteAuthority {
+  scope: WorkspaceScope
+  assertCurrent: () => Promise<void>
+  record: (card: DBEmotionBeatCard & { id: number }) => Promise<void>
+}
+
+const sameWork = (left: WorkspaceScope | null, right: WorkspaceScope) => left?.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId
+
 interface EmotionBeatStore {
   cards: EmotionBeatCard[]
   loading: boolean
+  loadedScope: WorkspaceScope | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   getByChapter: (chapterId: number) => EmotionBeatCard | undefined
-  saveCard: (card: Omit<EmotionBeatCard, 'id' | 'createdAt' | 'updatedAt'>) => Promise<number>
-  updateCard: (id: number, data: Partial<EmotionBeatCard>) => Promise<void>
-  deleteCard: (id: number) => Promise<void>
+  saveCard: (card: Omit<EmotionBeatCard, 'id' | 'createdAt' | 'updatedAt'>, authority?: EmotionBeatWriteAuthority) => Promise<number>
+  updateCard: (id: number, data: Partial<EmotionBeatCard>, authority?: EmotionBeatWriteAuthority) => Promise<void>
+  deleteCard: (id: number, authority?: EmotionBeatWriteAuthority) => Promise<void>
 
   /** 构建用于 AI 注入的节拍卡文本 */
   buildBeatContext: (chapterId: number) => string
@@ -32,7 +42,7 @@ interface EmotionBeatStore {
 
 // DB 中 beats 字段存 JSON 字符串，运行时是 EmotionBeat[]
 // 需要序列化/反序列化处理
-interface DBEmotionBeatCard extends Omit<EmotionBeatCard, 'beats'> {
+export interface DBEmotionBeatCard extends Omit<EmotionBeatCard, 'beats'> {
   beats: string
 }
 
@@ -47,18 +57,15 @@ function toBeatString(beats: EmotionBeat[]): string {
 export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
   cards: [],
   loading: false,
+  loadedScope: null,
 
   loadAll: async (scopeInput) => {
     set({ loading: true })
     try {
-      const rows = await readOwnedRows<EmotionBeatCard>(
-        await resolveReadScopeLike(scopeInput),
-        'emotionBeatCards',
-        { owner: 'work' },
-      )
-      const cards = (rows as unknown as DBEmotionBeatCard[]).map(fromDB)
-      set({ cards, loading: false })
-      console.log(`[EmotionBeat] 加载 ${cards.length} 张节拍卡`)
+      const scope = await resolveReadScopeLike(scopeInput)
+      const rows = await readOwnedRows<DBEmotionBeatCard>(scope, 'emotionBeatCards', { owner: 'work' })
+      set({ cards: rows.map(fromDB), loading: false, loadedScope: scope })
+      console.log(`[EmotionBeat] 加载 ${rows.length} 张节拍卡`)
     } catch (err) {
       console.error('[EmotionBeat] loadAll 失败:', err)
       set({ loading: false })
@@ -69,13 +76,9 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
     return get().cards.find(c => c.chapterId === chapterId)
   },
 
-  saveCard: async (card) => {
+  saveCard: async (card, authority) => {
     try {
-      const scope = await resolveScopeLike(card.projectId)
-      const chapter = await db.chapters.get(card.chapterId)
-      if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-        throw new Error('情感节拍卡关联章节不属于当前作品')
-      }
+      const scope = authority?.scope ?? await resolveScopeLike(card.projectId)
       const dbCard = stampNewRecord(scope, 'emotionBeatCards', {
         ...card,
         beats: toBeatString(card.beats),
@@ -83,66 +86,84 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
         updatedAt: now(),
       }, { owner: 'work' })
 
-      // 如果已存在同章节的卡，更新它
-      const existing = (await readOwnedRows<EmotionBeatCard>(
-        scope,
-        'emotionBeatCards',
-        { owner: 'work' },
-      )).find(c => c.chapterId === card.chapterId)
-      if (existing?.id) {
-         
-        await db.emotionBeatCards.update(existing.id, dbCard as any)
-        const updated = { ...card, id: existing.id, createdAt: existing.createdAt, updatedAt: now() }
-        set({ cards: get().cards.map(c => c.id === existing.id ? updated : c) })
-        console.log('[EmotionBeat] 更新节拍卡:', card.chapterTitle, existing.id)
-        return existing.id
+      const saved = await db.transaction('rw', scopeTransactionTables(db.emotionBeatCards, db.chapters,
+        ...(authority ? [db.outlineNodes, db.snapshots] : [])), async () => {
+        if (authority) await authority.assertCurrent()
+        const chapter = await db.chapters.get(card.chapterId)
+        if (scope.projectId !== card.projectId || !chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))
+          throw new Error('情感节拍卡关联章节不属于当前作品')
+        const existing = (await readOwnedRows<DBEmotionBeatCard>(scope, 'emotionBeatCards', { owner: 'work' }))
+          .find(row => row.chapterId === card.chapterId)
+        let id: number
+        if (existing?.id) {
+          if (authority) throw Error('本章已保存情感节拍卡，请读取现有卡后明确修改。')
+          if (await db.emotionBeatCards.update(existing.id, dbCard as any) !== 1) throw Error('情感节拍卡未保存。')
+          id = existing.id
+        } else id = await db.emotionBeatCards.add(dbCard as any)
+        const actual = await db.emotionBeatCards.get(id) as unknown as DBEmotionBeatCard | undefined
+        if (!actual || !await assertRecordInScope(scope, 'emotionBeatCards', actual, { owner: 'work' })) throw Error('未读到保存的情感节拍卡。')
+        if (authority) await authority.record({ ...actual, id })
+        return { actual: { ...actual, id }, existing: Boolean(existing?.id) }
+      })
+      if (!authority || sameWork(get().loadedScope, scope)) {
+        const actual = fromDB(saved.actual)
+        set({ cards: saved.existing ? get().cards.map(row => row.id === actual.id ? actual : row) : [...get().cards, actual] })
       }
-
-       
-      const id = await db.emotionBeatCards.add(dbCard as any) as number
-      const newCard: EmotionBeatCard = { ...card, id, createdAt: now(), updatedAt: now() }
-      set({ cards: [...get().cards, newCard] })
-      console.log('[EmotionBeat] 新增节拍卡:', card.chapterTitle, id)
-      return id
+      return saved.actual.id
     } catch (err) {
       console.error('[EmotionBeat] saveCard 失败:', err)
       throw err
     }
   },
 
-  updateCard: async (id, data) => {
+  updateCard: async (id, data, authority) => {
     try {
       const existingRecord = await db.emotionBeatCards.get(id)
-      if (!existingRecord) return
-      const scope = await resolveScopeLike(existingRecord.projectId)
-      const current = await db.emotionBeatCards.get(id)
-      if (!current || !await assertRecordInScope(scope, 'emotionBeatCards', current, { owner: 'work' })) return
-      const patch: Record<string, unknown> = { ...data, updatedAt: now() }
-      if (data.beats) {
-        patch.beats = toBeatString(data.beats)
-      }
-       
-      await db.emotionBeatCards.update(id, patch as any)
-      set({
-        cards: get().cards.map(c => c.id === id ? { ...c, ...data, updatedAt: now() } : c),
+      if (!existingRecord && !authority) return
+      const scope = authority?.scope ?? await resolveScopeLike(existingRecord!.projectId)
+      const saved = await db.transaction('rw', scopeTransactionTables(db.emotionBeatCards,
+        ...(authority ? [db.outlineNodes, db.chapters, db.snapshots] : [])), async () => {
+        if (authority) {
+          if (Object.keys(data).some(key => key !== 'beats' && key !== 'overallArc')) throw Error('只能保存情感节拍字段。')
+          await authority.assertCurrent()
+        }
+        const current = await db.emotionBeatCards.get(id)
+        if (!current || !await assertRecordInScope(scope, 'emotionBeatCards', current, { owner: 'work' })) {
+          if (authority) throw Error('原情感节拍卡已变化。')
+          return undefined
+        }
+        const patch: Record<string, unknown> = { ...data, updatedAt: now(), ...(data.beats && { beats: toBeatString(data.beats) }) }
+        if (await db.emotionBeatCards.update(id, patch as any) !== 1) throw Error('情感节拍卡未保存。')
+        const actual = await db.emotionBeatCards.get(id) as unknown as DBEmotionBeatCard | undefined
+        if (!actual || !await assertRecordInScope(scope, 'emotionBeatCards', actual, { owner: 'work' })) throw Error('未读到保存的情感节拍卡。')
+        if (authority) await authority.record({ ...actual, id })
+        return fromDB(actual)
       })
-      console.log('[EmotionBeat] 更新:', id)
+      if (saved && (!authority || sameWork(get().loadedScope, scope))) set({ cards: get().cards.map(row => row.id === id ? saved : row) })
     } catch (err) {
       console.error('[EmotionBeat] updateCard 失败:', id, err)
       throw err
     }
   },
 
-  deleteCard: async (id) => {
+  deleteCard: async (id, authority) => {
     try {
       const existingRecord = await db.emotionBeatCards.get(id)
-      if (!existingRecord) return
-      const scope = await resolveScopeLike(existingRecord.projectId)
-      const current = await db.emotionBeatCards.get(id)
-      if (!current || !await assertRecordInScope(scope, 'emotionBeatCards', current, { owner: 'work' })) return
-      await db.emotionBeatCards.delete(id)
-      set({ cards: get().cards.filter(c => c.id !== id) })
-      console.log('[EmotionBeat] 删除:', id)
+      if (!existingRecord && !authority) return
+      const scope = authority?.scope ?? await resolveScopeLike(existingRecord!.projectId)
+      const removed = await db.transaction('rw', scopeTransactionTables(db.emotionBeatCards,
+        ...(authority ? [db.outlineNodes, db.chapters, db.snapshots] : [])), async () => {
+        if (authority) await authority.assertCurrent()
+        const current = await db.emotionBeatCards.get(id) as unknown as DBEmotionBeatCard | undefined
+        if (!current || !await assertRecordInScope(scope, 'emotionBeatCards', current, { owner: 'work' })) {
+          if (authority) throw Error('原情感节拍卡已变化。')
+          return false
+        }
+        await db.emotionBeatCards.delete(id)
+        if (authority) await authority.record({ ...current, id })
+        return true
+      })
+      if (removed && (!authority || sameWork(get().loadedScope, scope))) set({ cards: get().cards.filter(row => row.id !== id) })
     } catch (err) {
       console.error('[EmotionBeat] deleteCard 失败:', id, err)
       throw err

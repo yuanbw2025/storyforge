@@ -140,6 +140,7 @@ type KnowledgeConsent = import('./knowledge').KnowledgeReview
 type InventoryConsent = import('./inventory').InventoryReview
 type InventoryExtractionConsent = import('./inventory-extraction').InventoryExtractionReview
 type StateCardConsent = import('./state-cards').StateCardReview
+type EmotionBeatConsent = import('./emotion-beats').EmotionBeatReview
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
@@ -214,6 +215,7 @@ interface PendingRequest {
   inventoryExtraction?: InventoryExtractionConsent
   stateCard?: StateCardConsent
   stateCardApprovalHash?: string
+  emotionBeat?: EmotionBeatConsent
   locationApprovalHash?: string
   chapterAfterApprovalHash?: string
   comic?: AdaptationActionConsent
@@ -269,6 +271,7 @@ export interface McpApproval {
   inventory?: InventoryConsent
   inventoryExtraction?: InventoryExtractionConsent
   stateCard?: StateCardConsent
+  emotionBeat?: EmotionBeatConsent
   location?: LocationConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
@@ -378,7 +381,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -425,6 +428,7 @@ export class McpApplication {
       inventory,
       inventoryExtraction,
       stateCard,
+      emotionBeat,
       location,
       character,
       storyArc,
@@ -665,6 +669,11 @@ export class McpApplication {
         case 'storyforge_location_extraction_status': {
           const { getMcpLocationExtraction } = await import('./location-extraction')
           result = { state: 'available', result: await getMcpLocationExtraction(owner!, command.args.runId) }
+          break
+        }
+        case 'storyforge_work_emotion_status': {
+          const { readMcpEmotionBeatStatus } = await import('./emotion-beats')
+          result = { state: 'available', result: (await readMcpEmotionBeatStatus(owner!, command.args.chapterId)).summary }
           break
         }
         case 'storyforge_work_state_list': {
@@ -1059,6 +1068,11 @@ export class McpApplication {
       const action = row.name === 'storyforge_work_inventory_adopt' ? 'adopt' : row.name === 'storyforge_work_inventory_abandon' ? 'abandon' : 'extract'
       return { ...await recoverMcpInventoryExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
         row.nativeInventorySelection), operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_emotion_write') {
+      const { recoverMcpEmotionBeatChange } = await import('./emotion-beats')
+      const result = await recoverMcpEmotionBeatChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_state_write') {
       const { recoverMcpStateChange } = await import('./state-cards')
@@ -2028,6 +2042,13 @@ export class McpApplication {
       const { readMcpInventoryMovement } = await import('./inventory')
       pending.inventory = (await readMcpInventoryMovement(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_work_emotion_read' || command.name === 'storyforge_work_emotion_write') {
+      const { readMcpEmotionBeat, previewMcpEmotionBeatChange } = await import('./emotion-beats')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_work_emotion_read'
+        ? await readMcpEmotionBeat(owner, command.args) : await previewMcpEmotionBeatChange(owner, command.args)
+      pending.emotionBeat = review
+    }
     if (command.name === 'storyforge_work_state_read' || command.name === 'storyforge_work_state_write' || command.name === 'storyforge_work_state_export') {
       const native = await import('./state-cards')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2753,6 +2774,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_knowledge_create' || command.name === 'storyforge_work_knowledge_decide'
         || command.name === 'storyforge_work_inventory_write'
         || command.name === 'storyforge_work_state_write'
+        || command.name === 'storyforge_work_emotion_write'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_inventory_adopt' || command.name === 'storyforge_work_inventory_abandon'
         || command.name === 'storyforge_location_write'
@@ -3338,6 +3360,18 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       return { state: 'completed', result: { ...meta, attachment: await this.attachments.add(blob,
         `storyforge-item-movement-${movement.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_emotion_read') {
+      const { readMcpEmotionBeat } = await import('./emotion-beats')
+      const { card, summary } = await readMcpEmotionBeat(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...summary, attachment: await this.attachments.add(new Blob([JSON.stringify(card)], { type: 'application/json' }),
+        `storyforge-emotion-beat-${card.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_emotion_write') {
+      const { writeMcpEmotionBeat } = await import('./emotion-beats')
+      const result = await writeMcpEmotionBeat(owner, this.auth, command.args, row.id)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_work_state_read') {
       const { readMcpStateCard } = await import('./state-cards')

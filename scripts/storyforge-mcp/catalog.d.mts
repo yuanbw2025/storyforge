@@ -16,6 +16,7 @@ import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-reque
 import type { Foreshadow } from '../../src/lib/types/foreshadow'
 import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/knowledge-ledger'
 import type { StateField } from '../../src/lib/types/state-card'
+import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -297,6 +298,10 @@ export interface McpToolArguments {
     | { action: 'repair'; cardId: number; expectedRevision: string; fieldsJson: string } }
   storyforge_work_state_export_status: Record<string, never>
   storyforge_work_state_export: RequestKey & { expectedRevision: string }
+  storyforge_work_emotion_status: { chapterId: number }
+  storyforge_work_emotion_read: RequestKey & { chapterId: number; expectedRevision: string }
+  storyforge_work_emotion_write: McpToolArguments['storyforge_work_emotion_read'] & { change:
+    | { action: 'save'; overallArc: string; beats: EmotionBeat[] } | { action: 'remove' } }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }
