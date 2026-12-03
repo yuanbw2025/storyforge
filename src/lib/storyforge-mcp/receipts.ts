@@ -41,6 +41,7 @@ export interface McpReceipt {
   nativeChatReplyDecision?: 'adopt' | 'discard'
   nativeTtrpgViewer?: { role: 'player' | 'host'; viewerKey: string }
   nativeTtrpgEpochKey?: string
+  nativeTtrpgManualResume?: { epochKey: string; baseSequence: number }
   nativeTtrpgRisk?: { operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   nativeTtrpgSettlement?: { operationKey: string; frozenPlanHash: string; baseSequence: number }
   nativeScreenplayRecoveryOperationId?: string
@@ -94,7 +95,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' |
   'nativeSourceSha256' | 'nativeSnapshotId' |
-  'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
+  'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
   'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
   'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget'>>
 

@@ -58,7 +58,7 @@ import { isTtrpgRuntimeContentV2 } from './content-version'
 import { readTtrpgSessionParticipantsV2, configureTtrpgSessionParticipantV2 } from './participants'
 import { assertTtrpgOpenAuthorizationCurrentV1 } from './open-authorization'
 import { loadTtrpgOpenHumanViewV1 } from './open-player-context'
-import { nextTtrpgOpenOperationStepV1 } from './open-operation'
+import { nextTtrpgOpenOperationStepV1, type TtrpgOpenOperationV1 } from './open-operation'
 import { ttrpgOpenScopedKeyV1 } from './open-coordination'
 import { previewTtrpgOpenCompanionPermissionV1 } from './open-companion-preauthorization'
 import { ttrpgOpenCallBudgetV1 } from './open-model-calls'
@@ -426,22 +426,58 @@ function verifyTableCommandHead(command: { baseSequence: number; baseStateHash: 
 type ManualActionInput = TtrpgOpenTableInputV1 & {
   request: TtrpgOpenRuleRequestV1; rawInput: string; basisHash: string; submissionKey: string;
 }
-async function resumeManualAction(f: TableSource,input: TtrpgOpenTableInputV1,epochKey: string, assertCurrent?: TableCommitAuthority) {
+async function manualActionOrigin(f: TableSource, input: TtrpgOpenTableInputV1, epochKey: string) {
   const epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === epochKey)
   if (!epoch?.manualAction || epoch.viewerKey !== input.viewerKey || f.seat.actorKey === null) throw new Error('没有本人已保存的人工行动授权')
   const request = await verifyTtrpgOpenManualAuthorizationV1(epoch.manualAction)
   if (request.actorKey !== f.seat.actorKey) throw new Error('人工请求不属于当前玩家')
   const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey,'manual-operation',[epoch.epochKey,epoch.manualAction.requestHash])
   const existing = f.runtime.openRun!.operations.find(o => o.rootCommandId === commandId)
+  return { epoch, request, commandId, existing }
+}
+async function resumeManualAction(f: TableSource, input: TtrpgOpenTableInputV1, epochKey: string,
+  guard?: { assertCurrent: TableCommitAuthority; expectedHead?: TableHeadAuthority['expectedHead'] }) {
+  const { epoch, request, commandId, existing } = await manualActionOrigin(f, input, epochKey)
+  if (existing && !guard?.expectedHead) return { operationKey: existing.operationKey, status: existing.status }
+  const command = await envelope(input.sessionId, 'manual-operation')
+  if (guard?.expectedHead) {
+    verifyTableCommandHead(command, { expectedHead: guard.expectedHead, assertCurrent: guard.assertCurrent })
+    if (command.baseSequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('人工行动恢复期间进度已变化')
+  }
   if (existing) return { operationKey: existing.operationKey,status: existing.status }
   if (epoch.status !== 'active' || f.runtime.openRun!.coordination.activeEpochKey !== epochKey) throw new Error('人工授权已结束，不能重新执行')
-  await startTtrpgOpenOperationV1({ ...await envelope(input.sessionId,'manual-operation'),commandId,viewerKey: input.viewerKey,request }, assertCurrent)
+  await startTtrpgOpenOperationV1({ ...command,commandId,viewerKey: input.viewerKey,request }, guard?.assertCurrent)
   const after = await humanTable(input),stored = after.runtime.openRun!.operations.find(o => o.rootCommandId === commandId)
   if (!stored) throw new Error('人工提案回执尚未读取，请重新读取进度')
   return { operationKey: stored.operationKey,status: stored.status }
 }
-export async function resumeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV1 & { epochKey: string }, assertCurrent?: TableCommitAuthority) {
-  return resumeManualAction(await humanTable(input),input,input.epochKey,assertCurrent)
+export async function resumeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV1 & { epochKey: string }, authority?: TableHeadAuthority) {
+  return resumeManualAction(await humanTable(input),input,input.epochKey,authority)
+}
+export async function readTtrpgOpenManualResumeV1(input: TtrpgOpenTableInputV1 & { epochKey: string }) {
+  const f = await humanTable(input)
+  const { epoch, request, commandId, existing } = await manualActionOrigin(f, input, input.epochKey)
+  const [head, authorization] = await Promise.all([
+    readProductRuntimeStateVersion(input.sessionId),
+    db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, epoch.startedRef.sequence]).first(),
+  ])
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取人工行动期间进度已变化')
+  if (epoch.startedRef.sessionKey !== f.runtime.sessionKey || authorization?.type !== 'ttrpg.open.epoch.started') throw new Error('缺少人工行动原授权事件')
+  const payload = JSON.parse(authorization.payloadJson) as { intent?: { rawInput?: string; viewerKey?: string } }
+  if (!payload.intent?.rawInput || payload.intent.viewerKey !== input.viewerKey) throw new Error('原人工行动请求不属于此席位')
+  let result
+  if (existing) {
+    const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()
+    const saved = event?.type === 'ttrpg.open.operation.started' ?
+      (JSON.parse(event.payloadJson) as { operation?: TtrpgOpenOperationV1 }).operation : undefined
+    if (!saved || existing.startedRef.sessionKey !== f.runtime.sessionKey || existing.startedRef.sequence !== event?.sequence ||
+      saved.operationKey !== existing.operationKey || saved.authorizationEpochKey !== epoch.epochKey) throw new Error('缺少人工行动原提案回执')
+    result = { epochKey: epoch.epochKey, operationKey: saved.operationKey, operationStatus: saved.status,
+      proposalSequence: existing.startedRef.sequence, authorizationSequence: authorization.sequence }
+  }
+  return { head, text: payload.intent.rawInput, request, result,
+    canResume: !existing && epoch.status === 'active' && f.runtime.openRun!.coordination.activeEpochKey === epoch.epochKey
+      && f.runtime.product.safety.status === 'active' && f.runtime.openRun!.stage.status === 'open' }
 }
 export async function readTtrpgOpenManualSubmissionV1(input: TtrpgOpenTableInputV1 & { submissionKey: string }) {
   const f = await humanTable(input), run = f.runtime.openRun
@@ -478,13 +514,13 @@ export async function proposeTtrpgOpenManualActionV1(input: ManualActionInput, a
   if (prior) {
     const saved = JSON.parse(prior.payloadJson) as { epoch?: { epochKey: string; manualAction?: typeof manualAction }; intent?: { rawInput?: string } }
     if (prior.type !== 'ttrpg.open.epoch.started' || saved.epoch?.manualAction?.requestHash !== manualAction.requestHash || saved.intent?.rawInput !== input.rawInput.trim()) throw new Error('同一提交标识已绑定另一项人工请求')
-    return resumeManualAction(f,input,saved.epoch.epochKey,assertCurrent)
+    return resumeManualAction(f,input,saved.epoch.epochKey,assertCurrent && { assertCurrent })
   }
   const { catalog } = await previewTtrpgOpenManualActionV1(input)
   await startTtrpgOpenEpochV1({ sessionId: input.sessionId,baseSequence: catalog.sequence,baseStateHash: catalog.stateHash,commandId,viewerKey: input.viewerKey,
     triggerKind: 'submit-action',rawInput: input.rawInput,manualAction }, assertCurrent)
   const current = await humanTable(input)
-  return resumeManualAction(current,input,current.runtime.openRun!.coordination.activeEpochKey!,assertCurrent)
+  return resumeManualAction(current,input,current.runtime.openRun!.coordination.activeEpochKey!,assertCurrent && { assertCurrent })
 }
 
 /** Private host projection: never pass through a player's actor context or

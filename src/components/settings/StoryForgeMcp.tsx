@@ -200,6 +200,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_discussion_send: '核对本人实际席位、受众和讨论消息',
   storyforge_ttrpg_open_manual_catalog: '核对席位并披露玩家可见的行动规则',
   storyforge_ttrpg_open_manual_propose: '核对当前玩家的人工行动提案',
+  storyforge_ttrpg_open_manual_resume: '继续本人已授权的人工行动提案',
   storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
   storyforge_ttrpg_open_host_narrate: '核对真人主持叙述与实际听众',
@@ -792,6 +793,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.ttrpgOpen.part === 'risk-decision' ? (zh ? '此席位有权决定的风险' : 'Risk decision for this seat')
             : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
             : approval.ttrpgOpen.part === 'manual-propose' ? (zh ? '提交至跑团风险审查' : 'Submit for native tabletop risk review')
+            : approval.ttrpgOpen.part === 'manual-resume' ? (zh ? '继续原提案并进入风险审查' : 'Continue the original proposal to risk review')
           : approval.ttrpgOpen.audience === 'host-private' ? (zh ? '仅提问者与主持可见' : 'Visible to the questioner and host')
             : (zh ? '本桌真人席位可见' : 'Visible to the human seats at this table')}
         {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>

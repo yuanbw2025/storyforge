@@ -4704,11 +4704,39 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
     expect(propose.state, JSON.stringify(propose)).toBe('awaiting_author')
     await expect(dialog).toContainText(selected.label)
     expect((await catalog()).result?.baseSequence).toBe(current.result?.baseSequence)
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const original = db.productRuntimeEvents.add.bind(db.productRuntimeEvents)
+      db.productRuntimeEvents.add = async row => {
+        if (row.type === 'ttrpg.open.operation.started') {
+          db.productRuntimeEvents.add = original
+          throw Error('fixture interrupted after the manual authorization was saved')
+        }
+        return original(row)
+      }
+    })
     await approve()
-    const proposed = await waitForOperation(client, propose.operationId!, 'committed')
-    expect(proposed.result).toMatchObject({ operationKey: expect.any(String), operationStatus: 'awaiting-approval' })
-    await simulateMcpReplyLoss(page, propose.operationId!)
-    expect((await waitForOperation(client, propose.operationId!, 'committed')).result).toEqual(proposed.result)
+    const interrupted = await waitForOperation(client, propose.operationId!, 'needs_verification')
+    expect(interrupted.result).toMatchObject({ epochKey: expect.any(String), operationKey: null, epochStatus: 'active' })
+    current = await catalog()
+    const resumeArgs = { ...head(current), epochKey: interrupted.result?.epochKey, viewerKey: fixture.player.viewerKey }
+    const invalidResume = await invoke(client, 'ttrpg_open_manual_resume', { ...resumeArgs, viewerKey: fixture.other.viewerKey,
+      requestKey: 'refuse-other-player-resuming-the-action' })
+    expect(invalidResume.state).toBe('not_available')
+    const resume = await invoke(client, 'ttrpg_open_manual_resume', { ...resumeArgs, requestKey: 'resume-the-original-native-authority' })
+    expect(resume.state, JSON.stringify(resume)).toBe('awaiting_author')
+    await expect(dialog).toContainText(submission.rawInput)
+    await approve()
+    const proposed = await waitForOperation(client, resume.operationId!, 'committed')
+    expect(proposed.result).toMatchObject({ epochKey: interrupted.result?.epochKey, authorizationSequence: interrupted.result?.savedSequence,
+      operationKey: expect.any(String), operationStatus: 'awaiting-approval' })
+    expect(proposed.result?.proposalSequence).toBe(Number(interrupted.result?.savedSequence) + 1)
+    await simulateMcpReplyLoss(page, resume.operationId!)
+    expect((await waitForOperation(client, resume.operationId!, 'committed')).result).toEqual(proposed.result)
+    expect((await waitForOperation(client, propose.operationId!, 'committed')).result?.operationKey).toBe(proposed.result?.operationKey)
+    expect((await invoke(client, 'ttrpg_open_manual_resume', { ...head(await catalog()), epochKey: resumeArgs.epochKey, viewerKey: resumeArgs.viewerKey,
+      requestKey: 'refuse-second-native-proposal-for-the-same-window' })).state).toBe('conflict')
     current = await catalog()
     const pendingPlayer = await read('ttrpg_open_table_read', 'player', fixture.player.viewerKey, 'original-player-risk-is-still-pending')
     expect(pendingPlayer.player.operation).toMatchObject({ operationKey: proposed.result?.operationKey, status: 'awaiting-approval' })

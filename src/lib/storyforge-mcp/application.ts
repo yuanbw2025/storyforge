@@ -1214,6 +1214,13 @@ export class McpApplication {
       const native = await recoverMcpTtrpgManualAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer.viewerKey, row.id)
       if (native) return { state: native.operationKey ? 'committed' : 'needs_verification', result: native, operationId: row.id }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgManualResume && row.name === 'storyforge_ttrpg_open_manual_resume'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgManualResume } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgManualResume(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgManualResume.epochKey)
+      if (native && native.proposalSequence > row.nativeTtrpgManualResume.baseSequence) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgRisk && row.name === 'storyforge_ttrpg_open_risk_decide'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpTtrpgRiskDecision } = await import('./ttrpg-open')
@@ -2160,6 +2167,12 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_manual_resume') {
+      const { previewMcpTtrpgManualResume } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgManualResume(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_ttrpg_open_risk_decide') {
       const { previewMcpTtrpgRiskDecision } = await import('./ttrpg-open')
       const review = await previewMcpTtrpgRiskDecision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2328,7 +2341,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork' || command.name === 'storyforge_chat_player_reply_generate'
         || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
-        || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_risk_decide'
+        || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
         || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
@@ -3414,6 +3427,15 @@ export class McpApplication {
         patch: { nativeTtrpgViewer: { role: 'player', viewerKey: command.args.viewerKey } } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await proposeMcpTtrpgManualAction(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_resume') {
+      const { resumeMcpTtrpgManualAction } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey, epochKey, baseSequence } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgManualResume: { epochKey, baseSequence } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await resumeMcpTtrpgManualAction(owner, this.auth, command.args, pending.ttrpgOpen) }
     }
     if (command.name === 'storyforge_ttrpg_open_risk_decide') {
       const { decideMcpTtrpgRisk } = await import('./ttrpg-open')

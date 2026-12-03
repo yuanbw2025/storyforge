@@ -8,7 +8,7 @@ import {
   previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
   previewTtrpgOpenTableHumanNarrationV1, readTtrpgOpenTableHumanNarrationReceiptV1, recordTtrpgOpenTableHumanNarrationV1,
   readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableSettlementV1, readTtrpgOpenTableV1,
-  resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
+  readTtrpgOpenManualResumeV1, resumeTtrpgOpenManualActionV1, resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -23,6 +23,7 @@ type DiscussionRead = McpToolArguments['storyforge_ttrpg_open_discussion_read']
 type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
 type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
 type ManualPropose = McpToolArguments['storyforge_ttrpg_open_manual_propose']
+type ManualResume = McpToolArguments['storyforge_ttrpg_open_manual_resume']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
 type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
@@ -37,7 +38,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn'
+  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn'
   count?: number
   text?: string
   audience?: string
@@ -191,6 +192,41 @@ export async function proposeMcpTtrpgManualAction(owner: Owner, auth: McpAuthori
     throw Error('The original tabletop action proposal could not be verified.')
   }
   return actual
+}
+
+export async function previewMcpTtrpgManualResume(owner: Owner, input: ManualResume) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  const args = { ...nativeInput, epochKey: input.epochKey }
+  const pending = await nativeRead(() => readTtrpgOpenManualResumeV1(args))
+  if (!pending.canResume || pending.head.sequence !== input.baseSequence || pending.head.stateHash !== input.baseStateHash) throw changed()
+  const review: TtrpgOpenReview = { title: lobby.title, role: 'player', name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'manual-resume', text: pending.text,
+    action: { label: pending.request.ruleKey, target: pending.request.targetKey ?? '—', bindings: pending.request } }
+  return { args, review }
+}
+
+export async function recoverMcpTtrpgManualResume(owner: Owner, sessionId: number, viewerKey: string, epochKey: string) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.viewerKey === viewerKey && seat.human && seat.claimed)) throw mcpUnavailable()
+  const original = await nativeRead(() => readTtrpgOpenManualResumeV1({ scope: owner.scope, sessionId, viewerKey, epochKey }))
+  return original.result
+}
+
+export async function resumeMcpTtrpgManualAction(owner: Owner, auth: McpAuthorization, input: ManualResume, approved: TtrpgOpenReview) {
+  const { args, review } = await previewMcpTtrpgManualResume(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const resumed = await resumeTtrpgOpenManualActionV1(args, {
+    expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
+    assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId),
+  }).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgManualResume(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, input.epochKey)
+  if (!result || result.operationKey !== resumed.operationKey || result.proposalSequence <= input.baseSequence) {
+    throw Error('The saved tabletop action could not be verified in its original window.')
+  }
+  return result
 }
 
 export async function previewMcpTtrpgRiskDecision(owner: Owner, input: RiskDecision) {
