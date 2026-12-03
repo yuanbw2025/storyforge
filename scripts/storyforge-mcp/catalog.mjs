@@ -88,6 +88,10 @@ const sceneChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('remove'), sceneId }),
 ])
 const sceneOutlineCandidate = { nodeId: id, runId: id, candidateHash: hash }
+const screenplayStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-brief', 'decision-pass', 'beat-sheet',
+  'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'])
+const screenplayKeys = z.array(z.string().min(1).max(180)).min(1).max(200).optional()
+const screenplayCandidate = { runId: id, candidateHash: hash }
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
@@ -281,6 +285,26 @@ const registry = Object.freeze({
   storyforge_work_scene_outline_response_read: tool(workspace, 'Read the original native scene outline model response',
     'After author approval, disclose the exact saved model answer bound to the selected chapter, native run sequence and Context Manifest. This also works with a response that failed the candidate checks.',
     { requestKey, nodeId: id, runId: id, expectedLastSequence: id }, { readOnlyHint: true }),
+  storyforge_screenplay_status: tool(workspace, 'Read the native screenplay production status',
+    'Read adaptation revision, frozen source, target scene and issue identities, native workflow tasks and the dual review completion gate for the authorized screenplay.',
+    {}, { readOnlyHint: true }),
+  storyforge_screenplay_start: tool(author, 'Start writing the approved screenplay scene cards',
+    'Ask the author to start native screenplay production for the exact source, confirmed Brief, Beat Sheet and Scene Cards.',
+    { requestKey, adaptationRevision: id, manifestHash: hash }),
+  storyforge_screenplay_generate: tool(author, 'Generate a native screenplay production candidate',
+    'Ask the author to approve the exact stage, saved source revision, any selected units or targets, and the visible model. Runs the native screenplay stage, with at most the native bounded format repair.',
+    { requestKey, stage: screenplayStage, adaptationRevision: id, manifestHash: hash, sourceUnitKeys: screenplayKeys,
+      targetSceneKeys: screenplayKeys, targetIssueKeys: screenplayKeys, authorInstruction: productionText.optional() }),
+  storyforge_screenplay_candidate_get: tool(workspace, 'Read screenplay candidate and recovery metadata',
+    'Read the native screenplay stage, selected sources, confirmation status and exact candidate hash from one run.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_screenplay_candidate_read: tool(workspace, 'Read the selected native screenplay candidate',
+    'After separate author disclosure, export the original validated candidate or the exact original retained model reply.',
+    { requestKey, ...screenplayCandidate, format: z.enum(['candidate', 'model-response']) }, { readOnlyHint: true }),
+  storyforge_screenplay_candidate_decide: tool(author, 'Review and decide the exact screenplay candidate',
+    'Accept, reject or submit an author-reviewed JSON edit of the exact screenplay candidate via the original native stage. Downstream replacement requires explicit author consent.',
+    { requestKey, ...screenplayCandidate, decision: z.enum(['adopt', 'reject']), authorPayload: z.string().min(1).max(700_000).optional(),
+      allowReplaceDownstream: z.boolean().optional(), recoverOperationId: opId.optional() }, { destructiveHint: true }),
   storyforge_work_text_replace_targets: tool(workspace, 'List native registered text replacement targets',
     'Read the sets of fields offered in the long novel’s registered find-and-replace panel.',
     {}, { readOnlyHint: true }),

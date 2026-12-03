@@ -28,7 +28,7 @@ import { adaptationBriefTransactionTablesV1, confirmAdaptationBrief, inspectAdap
 import { assertAdaptationBriefV1 } from '../adaptation/contracts'
 import { db } from '../db/schema'
 import { assembleContext } from '../registry/assemble-context'
-import { readOwnedRows } from '../workspace/scope'
+import { readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
@@ -172,6 +172,7 @@ interface ScreenplayProfessionalIntentV1 {
   authorPayload: ScreenplayProfessionalPayloadV1
   authorPayloadHash: string
   allowReplaceDownstream?: boolean
+  operationId?: string
   intentHash: string
 }
 
@@ -187,6 +188,8 @@ const STAGES = {
   'dramaturgy-review': { skillId: 'screenplay.dramaturgy-review', stepId: 'screenplay-professional:dramaturgy-review', category: 'screenplay.dramaturgy-review', role: '剧本编辑' },
   'targeted-rewrite': { skillId: 'screenplay.targeted-rewrite', stepId: 'screenplay-professional:targeted-rewrite', category: 'screenplay.targeted-rewrite', role: '修订编剧' },
 } as const
+
+export const screenplayStageModelCategoryV1 = (stage: ScreenplayProfessionalStageV1) => STAGES[stage].category
 
 const FACT_KEYS = ['stableKey', 'kind', 'statement', 'subjectKeys', 'sourceUnitKeys', 'confidence'] as const
 const EDGE_KEYS = ['stableKey', 'fromFactKey', 'toFactKey', 'relation', 'rationale', 'sourceUnitKeys'] as const
@@ -371,7 +374,7 @@ async function selectedContext(input: { scope: WorkspaceScope; adaptationProject
         ? confirmedFactSourceKeys
         : primarySourceKeys)]
   if (!sourceUnitKeys.length || sourceUnitKeys.some(key => !unitKeySet.has(key))) throw new Error('[screenplay-run] 来源选择越过当前 manifest')
-  return { root, sourceUnitKeys, scenes, issues }
+  return { root, sourceUnitKeys, scenes, issues, cards, sourceUnits: units.filter(unit => sourceUnitKeys.includes(unit.sourceUnitKey)) }
 }
 
 /** B31a：改编阶段输入预算跟随已绑定连接的已证实容量（按本阶段最坏两次调用
@@ -434,23 +437,7 @@ class ScreenplaySourceChangedError extends Error {
   constructor() { super('[screenplay-run] 来源或目标版本已变化，本次请求未派发，请检查后重新明确开始。'); this.name = 'ScreenplaySourceChangedError' }
 }
 
-export async function generateScreenplayProfessionalCandidateV1(input: {
-  scope: WorkspaceScope
-  adaptationProjectId: number
-  stage: ScreenplayProfessionalStageV1
-  sourceUnitKeys?: string[]
-  targetSceneKeys?: string[]
-  targetIssueKeys?: string[]
-  authorInstruction?: string
-  aiConfig?: AIConfig
-  runAI?: (messages: ChatMessage[]) => Promise<string>
-  signal?: AbortSignal
-}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ScreenplayProfessionalCandidateV1 }> {
-  const callbackReceiver = input
-  const runAI = input.runAI
-  input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined,
-    sourceUnitKeys: input.sourceUnitKeys?.slice(), targetSceneKeys: input.targetSceneKeys?.slice(), targetIssueKeys: input.targetIssueKeys?.slice() }
-  if (!input.aiConfig && !input.runAI) throw new Error('[screenplay-run] 缺少 AI 配置')
+export async function previewScreenplayProfessionalSelectionV1(input: Parameters<typeof selectedContext>[0]) {
   const selected = await selectedContext(input)
   if (selected.root.status === 'complete') throw new Error('请先重新打开剧本审校')
   if ((await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new Error('[screenplay-run] 来源已变化或缺失，请先同步')
@@ -473,12 +460,39 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
     scenes,
     issues,
   }, { scenes: input.stage === 'scene-draft' ? (input.targetSceneKeys?.length ?? 0) : selected.scenes.length, issues: selected.issues.length })
+  return { selected, factRows, decisionRows, beatRows, cardRows }
+}
+
+export async function generateScreenplayProfessionalCandidateV1(input: {
+  scope: WorkspaceScope
+  adaptationProjectId: number
+  stage: ScreenplayProfessionalStageV1
+  sourceUnitKeys?: string[]
+  targetSceneKeys?: string[]
+  targetIssueKeys?: string[]
+  authorInstruction?: string
+  aiConfig?: AIConfig
+  runAI?: (messages: ChatMessage[]) => Promise<string>
+  signal?: AbortSignal
+  authority?: {
+    onRunPrepared: (runId: number) => Promise<void>
+    assertMayDispatch: () => Promise<void>
+  }
+}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ScreenplayProfessionalCandidateV1 }> {
+  const callbackReceiver = input
+  const runAI = input.runAI
+  input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined,
+    sourceUnitKeys: input.sourceUnitKeys?.slice(), targetSceneKeys: input.targetSceneKeys?.slice(), targetIssueKeys: input.targetIssueKeys?.slice() }
+  if (!input.aiConfig && !input.runAI) throw new Error('[screenplay-run] 缺少 AI 配置')
+  const { selected, factRows, decisionRows, beatRows, cardRows } = await previewScreenplayProfessionalSelectionV1(input)
   const config = STAGES[input.stage]; const skill = getAgentSkillV1(config.skillId)
   const outputReservation = requireFixedBudgetValueV1(skill.maxOutputTokens) * 2
   const inputBudgetTokens = await screenplayStageInputBudgetV1({
     aiConfig: input.aiConfig, projectId: input.scope.projectId, category: config.category, outputReservation,
   })
+  await input.authority?.assertMayDispatch()
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: contract(input.scope, input.stage, inputBudgetTokens) })
+  await input.authority?.onRunPrepared(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: config.stepId })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: config.stepId, attempt: 1 })
   try {
@@ -500,6 +514,7 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
     sceneCardPlanSectionKeys: Object.fromEntries(cardRows.map(row => [row.stableKey, beatSectionByKey.get(row.beatKey) ?? ''])),
   })
   const runModel = async (attemptMessages: ChatMessage[], attempt: number) => {
+    await input.authority?.assertMayDispatch()
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: config.stepId, attempt,
       contextManifestHash: contextManifest.manifestHash, messages: attemptMessages })
     snapshot = prepared.snapshot
@@ -512,6 +527,7 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
       || currentRoot.activeSourceManifestVersion !== selected.root.activeSourceManifestVersion
       || currentRoot.activeSourceManifestHash !== selected.root.activeSourceManifestHash
       || (await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new ScreenplaySourceChangedError()
+    await input.authority?.assertMayDispatch()
     snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: config.stepId, attempt, bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]) })
     const result: ChatResult = {}
     let output: string
@@ -610,6 +626,16 @@ async function latest(scope: WorkspaceScope, runId: number): Promise<{ candidate
   return parseProfessionalCheckpointV1(checkpoint.resumePayload)
 }
 
+export async function readScreenplayProfessionalRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const value = await latest(scope, runId)
+  const { candidate } = value
+  if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId) {
+    throw new Error('[screenplay-run] 候选越过当前 Work')
+  }
+  return { snapshot, ...value }
+}
+
 async function parseProfessionalCheckpointV1(payload: unknown): Promise<{ candidate: ScreenplayProfessionalCandidateV1; intent: ScreenplayProfessionalIntentV1 | null }> {
   const value = payload as any
   if (value?.kind === 'screenplay-professional-intent') {
@@ -634,41 +660,41 @@ async function assertFresh(scope: WorkspaceScope, candidate: ScreenplayProfessio
   return root
 }
 
-async function writeFormal(scope: WorkspaceScope, intent: ScreenplayProfessionalIntentV1): Promise<void> {
+async function writeFormal(scope: WorkspaceScope, intent: ScreenplayProfessionalIntentV1, assertCommitAuthority?: () => Promise<void>): Promise<void> {
   const candidate = intent.candidate; const root = await assertFresh(scope, candidate); const payload = intent.authorPayload
   if (candidate.stage === 'source-analysis') {
-    await adoptAdaptationSourceFactsV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationSourceFactCandidateV1[]).map(item => ({ candidate: item, authorStatus: 'confirmed' })), replaceExisting: false }); return
+    await adoptAdaptationSourceFactsV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationSourceFactCandidateV1[]).map(item => ({ candidate: item, authorStatus: 'confirmed' })), replaceExisting: false, assertCommitAuthority }); return
   }
   if (candidate.stage === 'causal-graph') {
-    await adoptAdaptationCausalEdgesV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationCausalEdgeCandidateV1[]).map(item => ({ candidate: item, authorStatus: 'confirmed' })) }); return
+    await adoptAdaptationCausalEdgesV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationCausalEdgeCandidateV1[]).map(item => ({ candidate: item, authorStatus: 'confirmed' })), assertCommitAuthority }); return
   }
   if (candidate.stage === 'adaptation-brief') {
     const saved = await saveAdaptationBriefDraft({ adaptationProjectId: root.id!, brief: payload as AdaptationBriefV1, expectedRevision: root.revision })
     await confirmAdaptationBrief({ adaptationProjectId: root.id!, expectedRevision: saved.revision }); return
   }
   if (candidate.stage === 'decision-pass') {
-    await adoptAdaptationDecisionsV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationDecisionCandidateV1[]).map(item => ({ candidate: item, authorStatus: 'confirmed' })) }); return
+    await adoptAdaptationDecisionsV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationDecisionCandidateV1[]).map(item => ({ candidate: item, authorStatus: 'confirmed' })), assertCommitAuthority }); return
   }
   if (candidate.stage === 'beat-sheet') {
-    await adoptScreenplayBeatsV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, allowReplaceDownstream: intent.allowReplaceDownstream, candidates: payload as ScreenplayBeatCandidateV1[] }); return
+    await adoptScreenplayBeatsV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, allowReplaceDownstream: intent.allowReplaceDownstream, candidates: payload as ScreenplayBeatCandidateV1[], assertCommitAuthority }); return
   }
   if (candidate.stage === 'scene-card') {
-    await adoptScreenplaySceneCardsV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, allowReplaceDownstream: intent.allowReplaceDownstream, candidates: payload as ScreenplaySceneCardCandidateV1[] }); return
+    await adoptScreenplaySceneCardsV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, allowReplaceDownstream: intent.allowReplaceDownstream, candidates: payload as ScreenplaySceneCardCandidateV1[], assertCommitAuthority }); return
   }
   if (candidate.stage === 'scene-draft') {
     const scene = payload as ScreenplaySceneCandidateV1
     await assertSceneCandidateMatchesCardV1(scope, scene)
     const expectedPlanHash = await hashCanonicalValue(root.plan)
-    await adoptScreenplaySceneBatchV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, expectedPlanHash, candidates: [scene] }); return
+    await adoptScreenplaySceneBatchV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, expectedPlanHash, candidates: [scene], assertCommitAuthority }); return
   }
   if (candidate.stage === 'grounding-review' || candidate.stage === 'dramaturgy-review') {
     await adoptScreenplayReviewIssuesV1({
       scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion,
       category: candidate.stage === 'grounding-review' ? 'grounding' : 'dramaturgy', targetSceneKeys: candidate.targetSceneKeys,
-      expectedSceneRevisions: candidate.targetSceneRevisions, candidates: payload as ScreenplayReviewIssueCandidateV1[],
+      expectedSceneRevisions: candidate.targetSceneRevisions, candidates: payload as ScreenplayReviewIssueCandidateV1[], assertCommitAuthority,
     }); return
   }
-  await applyScreenplayRewriteV1({ scope, expectedAdaptationRevision: root.revision, candidate: payload as ScreenplayRewritePatchCandidateV1 })
+  await applyScreenplayRewriteV1({ scope, expectedAdaptationRevision: root.revision, candidate: payload as ScreenplayRewritePatchCandidateV1, assertCommitAuthority })
 }
 
 function modelFields<T extends Record<string, any>>(row: T, keys: readonly string[]): Record<string, unknown> {
@@ -778,6 +804,7 @@ async function adoptScreenplayBriefAtomically(
     await assertFresh(input.scope, candidate)
     const authorPayload = parseScreenplayProfessionalPayloadV1(candidate.stage, input.authorPayload ?? candidate.payload)
     const body = { version: 1 as const, kind: 'screenplay-professional-intent' as const, ...(input.allowReplaceDownstream ? { allowReplaceDownstream: true } : {}),
+      ...(input.authority ? { operationId: input.authority.operationId } : {}),
       candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
     loaded = (await createAgentRunCheckpointV1({ scope: input.scope, runId: loaded.run.id,
@@ -800,6 +827,7 @@ async function adoptScreenplayBriefAtomically(
       if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) {
         return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
       }
+      await input.authority?.assertCommitAuthority()
       if (!['awaiting_confirmation', 'running', 'verifying'].includes(snapshot.projection.state)
         || snapshot.projection.lastSequence !== loaded.projection.lastSequence
         || snapshot.projection.steps[stepId]?.candidateHash !== candidate.candidateHash) {
@@ -866,6 +894,7 @@ async function adoptScreenplayBriefAtomically(
         ], acceptedAt: Date.now(),
       }))
       snapshot = await appendBriefEvent(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+      await input.authority?.assertCommitAuthority()
       return { snapshot, candidate, receiptHash: receipt.receiptHash }
     }))
   // This callback observes a committed terminal, so a host failure here cannot
@@ -879,6 +908,7 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
   runId: number
   authorPayload?: ScreenplayProfessionalPayloadV1
   allowReplaceDownstream?: boolean
+  authority?: { operationId: string; assertCommitAuthority: () => Promise<void> }
   onDurableBoundary?: (boundary: 'adoption.started' | 'formal.written' | 'adoption.committed' | 'verification.accepted', snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ScreenplayProfessionalCandidateV1; receiptHash: string }> {
   input = { ...input, scope: { ...input.scope },
@@ -886,6 +916,10 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId); const state = await latest(input.scope, input.runId); const candidate = state.candidate
   if (candidate.projectId !== input.scope.projectId || candidate.worldId !== input.scope.worldId || candidate.workId !== input.scope.workId) throw new Error('[screenplay-run] 候选越过当前 Work')
   const config = STAGES[candidate.stage]; let intent = state.intent
+  if (input.authority && intent && intent.operationId !== input.authority.operationId) {
+    throw new Error('[screenplay-run] 只能恢复原作者确认绑定的操作')
+  }
+  await input.authority?.assertCommitAuthority()
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   if (candidate.stage === 'adaptation-brief') return adoptScreenplayBriefAtomically(input, snapshot, state)
   if (snapshot.projection.state === 'awaiting_confirmation') {
@@ -899,7 +933,8 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
         if(scenes || (candidate.stage==='beat-sheet' && cards))throw new Error('重做规划需要先明确确认下游替换，候选已保留')
       }
       const authorPayload = parseScreenplayProfessionalPayloadV1(candidate.stage, input.authorPayload ?? candidate.payload)
-      const body = { version: 1 as const, kind: 'screenplay-professional-intent' as const, ...(input.allowReplaceDownstream ? { allowReplaceDownstream: true } : {}), candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
+      const body = { version: 1 as const, kind: 'screenplay-professional-intent' as const, ...(input.allowReplaceDownstream ? { allowReplaceDownstream: true } : {}),
+        ...(input.authority ? { operationId: input.authority.operationId } : {}), candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
       const saved = await createAgentRunCheckpointV1({
         scope: input.scope, runId: snapshot.run.id, resumePayload: intent,
@@ -921,7 +956,7 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
       snapshot = await append(input.scope, snapshot, 'adoption.started', { stepId: config.stepId, candidateHash: candidate.candidateHash, intentHash: intent.intentHash })
       await input.onDurableBoundary?.('adoption.started', snapshot)
     }
-    if (!await formalAlreadyApplied(input.scope, intent)) await writeFormal(input.scope, intent)
+    if (!await formalAlreadyApplied(input.scope, intent)) await writeFormal(input.scope, intent, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('formal.written', snapshot)
     const stateHash = await postStateHash(input.scope, candidate); adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, stateHash })
     snapshot = await append(input.scope, snapshot, 'adoption.committed', { stepId: config.stepId, candidateHash: candidate.candidateHash, adoptionHash })
@@ -978,6 +1013,25 @@ export async function rejectScreenplayProfessionalCandidateV1(scope: WorkspaceSc
   const config = STAGES[state.candidate.stage]
   snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: config.stepId, candidateHash: state.candidate.candidateHash, decision: 'reject' })
   await append(scope, snapshot, 'run.cancelled', { reason: `author-rejected-screenplay-${state.candidate.stage}` })
+}
+
+export async function rejectScreenplayProfessionalCandidateWithAuthorityV1(input: {
+  scope: WorkspaceScope; runId: number; candidateHash: string; operationId: string; assertCommitAuthority: () => Promise<void>
+}) {
+  const run = await readScreenplayProfessionalRunV1(input.scope, input.runId)
+  if (run.intent || run.candidate.candidateHash !== input.candidateHash) throw new Error('[screenplay-run] 候选不在指定确认边界')
+  const stepId = STAGES[run.candidate.stage].stepId
+  return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
+    scopeTransactionTables(...agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents)), async () => {
+      let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+      if (snapshot.projection.state !== 'awaiting_confirmation' || snapshot.projection.lastSequence !== run.snapshot.projection.lastSequence
+        || snapshot.projection.steps[stepId]?.candidateHash !== input.candidateHash) throw new Error('[screenplay-run] 候选已变化')
+      await input.assertCommitAuthority()
+      snapshot = await appendBriefEvent(input.scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: input.candidateHash, decision: 'reject' })
+      const result = await appendBriefEvent(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-screenplay:' + input.operationId })
+      await input.assertCommitAuthority()
+      return result
+    }))
 }
 
 

@@ -511,7 +511,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/open-world/harness.ts:180 · chat`
 - `src/lib/product-production/authoring-consultation.ts:173 · chat`
 - `src/lib/product-production/capabilities.ts:329 · chat`
-- `src/lib/screenplay/durable-production.ts:518 · chat`
+- `src/lib/screenplay/durable-production.ts:534 · chat`
 - `src/lib/ttrpg/gm-actor-harness.ts:482 · chat`
 - `src/lib/ttrpg/gm-harness.ts:550 · chat`
 
@@ -620,4 +620,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `c5e87e897`
+生成时间基准:commit `d7a453049`

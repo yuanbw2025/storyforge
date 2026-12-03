@@ -68,6 +68,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_scene_outline_candidate_revise: '保存作者修订后的场景细纲候选',
   storyforge_work_scene_outline_candidate_decide: '处理选定的场景细纲候选',
   storyforge_work_scene_outline_response_read: '披露场景细纲模型原答',
+  storyforge_screenplay_generate: '启动选定的剧本制作阶段',
+  storyforge_screenplay_start: '确认剧本规划并开始逐场制作',
+  storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
+  storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
@@ -337,6 +341,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.sceneGeneration.revisedDraft && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
+    </div>}
+    {approval.screenplay && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.screenplay.stage}</p>
+      {approval.model && <p>{zh ? '所列模型将读取下面的冻结来源，可能产生费用。格式有误时，原生流程最多尝试修复一次。'
+        : 'The listed model receives the frozen source below and may incur charges. The native workflow may make one format repair attempt.'}</p>}
+      {approval.screenplay.instruction && <p>{approval.screenplay.instruction}</p>}
+      {approval.screenplay.manifestHash && <p className="break-all">{zh ? '冻结来源校验值' : 'Frozen source hash'} · {approval.screenplay.manifestHash}</p>}
+      {!!approval.screenplay.sourceUnits?.length && <ul>{approval.screenplay.sourceUnits.map(unit =>
+        <li key={unit.key}>{unit.label} · {unit.key}</li>)}</ul>}
+      {!!approval.screenplay.targets?.length && <p>{zh ? '目标场景或问题' : 'Target scenes or issues'} · {approval.screenplay.targets.join('，')}</p>}
+      {approval.screenplay.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
+      {approval.screenplay.decision && <p>{approval.screenplay.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
+      {approval.screenplay.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
+      {approval.screenplay.draft && <pre className="whitespace-pre-wrap">{approval.screenplay.draft}</pre>}
     </div>}
     {approval.model && <p className="mt-2 break-words text-sm">
       {approval.model.model} · {approval.model.provider} · {approval.model.destination} · {approval.mapMode}

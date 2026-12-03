@@ -107,6 +107,7 @@ export async function adoptScreenplayBeatsV1(input: {
   sourceManifestVersion: number
   candidates: ScreenplayBeatCandidateV1[]
   allowReplaceDownstream?: boolean
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ScreenplayBeatV1[]> {
   assertCandidateBatchV1(input.candidates, assertScreenplayBeatCandidateV1, 'Beat', false, 500)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
@@ -151,6 +152,7 @@ export async function adoptScreenplayBeatsV1(input: {
     ])
     await db.screenplayBeats.bulkAdd(rows)
     await db.adaptationProjects.update(root.id, { plan, planSourceManifestVersion: input.sourceManifestVersion, status: 'planning', revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order')
   })
 }
@@ -161,6 +163,7 @@ export async function adoptScreenplaySceneCardsV1(input: {
   sourceManifestVersion: number
   candidates: ScreenplaySceneCardCandidateV1[]
   allowReplaceDownstream?: boolean
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ScreenplaySceneCardV1[]> {
   assertCandidateBatchV1(input.candidates, assertScreenplaySceneCardCandidateV1, 'SceneCard', false, 2_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
@@ -200,15 +203,17 @@ export async function adoptScreenplaySceneCardsV1(input: {
     ])
     await db.screenplaySceneCards.bulkAdd(rows)
     await db.adaptationProjects.update(root.id, { revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order')
   })
 }
 
-export async function startScreenplayProductionV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number }): Promise<AdaptationProject> {
+export async function startScreenplayProductionV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number;
+  recordStart?: (next: AdaptationProject) => Promise<void> }): Promise<AdaptationProject> {
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
   const snapshot = await listScreenplayProductionV1(input.scope)
   if (!snapshot.beats.length || !snapshot.sceneCards.length) throw new Error('[screenplay-production] 必须先确认 Beat Sheet 与 Scene Cards')
-  return startAdaptationProduction({ adaptationProjectId: root.id, expectedRevision: root.revision })
+  return startAdaptationProduction({ adaptationProjectId: root.id, expectedRevision: root.revision, recordStart: input.recordStart })
 }
 
 export async function assertSceneCandidateMatchesCardV1(scope: WorkspaceScope, candidate: {
@@ -233,6 +238,7 @@ export async function adoptScreenplayReviewIssuesV1(input: {
   targetSceneKeys: string[]
   expectedSceneRevisions: Record<string, number>
   candidates: ScreenplayReviewIssueCandidateV1[]
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ScreenplayReviewIssueV1[]> {
   assertCandidateBatchV1(input.candidates, value => assertScreenplayReviewIssueCandidateV1(value, input.category), 'ReviewIssue', true, 1_000)
   if (!input.targetSceneKeys.length || new Set(input.targetSceneKeys).size !== input.targetSceneKeys.length) throw new Error('[screenplay-production] 审查目标场景为空或重复')
@@ -275,11 +281,13 @@ export async function adoptScreenplayReviewIssuesV1(input: {
       }))
     }
     await db.adaptationProjects.update(root.id, { status: 'review', revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.screenplayReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('createdAt')
   })
 }
 
-export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ScreenplayRewritePatchCandidateV1 }): Promise<ScreenplayScene> {
+export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ScreenplayRewritePatchCandidateV1;
+  assertCommitAuthority?: () => Promise<void> }): Promise<ScreenplayScene> {
   assertScreenplayRewritePatchCandidateV1(input.candidate)
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.screenplayScenes, db.screenplayReviewIssues), async () => {
@@ -299,6 +307,7 @@ export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; e
     await db.screenplayScenes.put(next)
     const now = Date.now()
     await db.screenplayReviewIssues.bulkPut((selected as ScreenplayReviewIssueV1[]).map(issue => ({ ...issue, status: 'resolved' as const, updatedAt: now })))
+    await input.assertCommitAuthority?.()
     return next
   })
 }

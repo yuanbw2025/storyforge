@@ -1,0 +1,245 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import Dexie from 'dexie'
+import { useAIConfigStore } from '../../stores/ai-config'
+import { useBackupStore } from '../../stores/backup'
+import { listAdaptationAnalysisV1 } from '../adaptation/analysis'
+import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
+import { readAgentRunV1 } from '../agent/run/event-store'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import {
+  adoptScreenplayProfessionalCandidateV1, generateScreenplayProfessionalCandidateV1, listScreenplayTasksV1,
+  parseScreenplayProfessionalPayloadV1, previewScreenplayProfessionalSelectionV1, readScreenplayProfessionalRunV1,
+  rejectScreenplayProfessionalCandidateWithAuthorityV1,
+} from '../screenplay/durable-production'
+import { inspectScreenplayCompletionV1, listScreenplayProductionV1, startScreenplayProductionV1 } from '../screenplay/production'
+import { listScreenplayScenes } from '../screenplay/service'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+
+type Owner = WorkspaceOwnershipResolution
+type Generate = McpToolArguments['storyforge_screenplay_generate']
+type Start = McpToolArguments['storyforge_screenplay_start']
+type CandidateReference = Pick<McpToolArguments['storyforge_screenplay_candidate_read'], 'runId' | 'candidateHash'>
+type Decide = McpToolArguments['storyforge_screenplay_candidate_decide']
+
+async function screenplayRoot(owner: Owner) {
+  const root = await readMcpAdaptationRoot(owner)
+  if (root.medium !== 'screenplay') throw mcpUnavailable()
+  return root
+}
+
+export async function readMcpScreenplayStatus(owner: Owner) {
+  const root = await screenplayRoot(owner)
+  const [source, production, scenes, tasks, completion, freshness, analysis] = await Promise.all([
+    readMcpAdaptation(owner), listScreenplayProductionV1(owner.scope), listScreenplayScenes(owner.scope), listScreenplayTasksV1(owner.scope),
+    inspectScreenplayCompletionV1(owner.scope), inspectAdaptationFreshness(root.id),
+    listAdaptationAnalysisV1({ scope: owner.scope, adaptationProjectId: root.id, manifestVersion: root.activeSourceManifestVersion }),
+  ])
+  if ((await screenplayRoot(owner)).revision !== root.revision) throw new McpActionError('conflict', 'The screenplay changed while reading its workflow.')
+  return { ...source, sourceFreshness: freshness.status, tasks, completion,
+    sceneCards: production.sceneCards.map(row => ({ key: row.stableKey, episode: row.episodeNumber })),
+    scenes: scenes.map(row => ({ key: row.stableKey, sceneId: row.id, revision: row.revision, status: row.status,
+      groundingReviewRevision: row.groundingReviewRevision, dramaturgyReviewRevision: row.dramaturgyReviewRevision })),
+    issues: production.reviewIssues.map(row => ({ key: row.stableKey, category: row.category, scene: row.sceneKey, status: row.status })),
+    counts: { facts: analysis.facts.filter(row => row.authorStatus === 'confirmed').length,
+      causalEdges: analysis.edges.filter(row => row.authorStatus === 'confirmed').length,
+      decisions: analysis.decisions.filter(row => row.authorStatus === 'confirmed').length,
+      beats: production.beats.length, sceneCards: production.sceneCards.length, issues: production.reviewIssues.length },
+  }
+}
+
+export async function prepareMcpScreenplayStart(owner: Owner, args: Start) {
+  const root = await screenplayRoot(owner)
+  const production = await listScreenplayProductionV1(owner.scope)
+  if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash
+    || root.status !== 'planning' || !production.beats.length || !production.sceneCards.length
+    || (await inspectAdaptationFreshness(root.id)).status !== 'unchanged') {
+    throw new McpActionError('conflict', 'Confirm the current screenplay plan and scene cards before starting production.')
+  }
+  return { root, targets: production.sceneCards.map(row => row.stableKey) }
+}
+
+export async function recoverMcpScreenplayStart(owner: Owner, operationId: string) {
+  const root = await screenplayRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const started = proof?.receipt.screenplayStart
+  if (!proof || !started || started.adaptationId !== root.id) return undefined
+  return { ...started, snapshotId: proof.snapshotId, postStateHash: proof.receipt.postStateHash, state: 'producing' }
+}
+
+export async function startMcpScreenplay(owner: Owner, auth: McpAuthorization, args: Start, operationId: string) {
+  await prepareMcpScreenplayStart(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '剧本开始制作前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await assertWorkspaceCommitAuthority(auth)
+  const { root } = await prepareMcpScreenplayStart(owner, args)
+  await startScreenplayProductionV1({ scope: owner.scope, expectedAdaptationRevision: root.revision,
+    recordStart: async actual => {
+      if (actual.id !== root.id || actual.status !== 'producing' || actual.revision !== root.revision + 1) throw Error('The native production transition could not be verified.')
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+        operationId, changedRecords: 1, changeCount: 1, postStateHash: await Dexie.waitFor(hashCanonicalValue(actual)),
+        screenplayStart: { adaptationId: actual.id, revision: actual.revision, manifestHash: actual.activeSourceManifestHash },
+      })
+    },
+  })
+  const result = await recoverMcpScreenplayStart(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The native screenplay start could not be verified.')
+  return result
+}
+
+export async function prepareMcpScreenplayGeneration(owner: Owner, input: Generate) {
+  const root = await screenplayRoot(owner)
+  if (root.revision !== input.adaptationRevision || root.activeSourceManifestHash !== input.manifestHash) {
+    throw new McpActionError('conflict', 'Read the current screenplay revision and frozen source before generating.')
+  }
+  const selections = [input.sourceUnitKeys, input.targetSceneKeys, input.targetIssueKeys]
+  if (selections.some(keys => keys && keys.length !== new Set(keys).size)) throw new McpActionError('invalid_input', 'Select each target or source key once.')
+  const { requestKey: _requestKey, adaptationRevision: _revision, manifestHash: _manifestHash, ...selection } = input
+  const { selected } = await previewScreenplayProfessionalSelectionV1({ ...selection, scope: owner.scope, adaptationProjectId: root.id })
+    .catch(() => { throw new McpActionError('conflict', 'The current screenplay source, selected items or native stage prerequisites are unavailable.') })
+  if (selected.root.revision !== input.adaptationRevision || selected.root.activeSourceManifestHash !== input.manifestHash) {
+    throw new McpActionError('conflict', 'The source changed while preparing the screenplay stage.')
+  }
+  const reviewHash = await hashCanonicalValue({ selected, input })
+  return { reviewHash, root, selection, review: { stage: selection.stage, instruction: selection.authorInstruction,
+    sourceUnits: selected.sourceUnits.map(({ sourceUnitKey, label }) => ({ key: sourceUnitKey, label })),
+    targets: [...(input.targetSceneKeys ?? []), ...(input.targetIssueKeys ?? [])], manifestHash: input.manifestHash,
+  } }
+}
+
+function describeRun(current: Awaited<ReturnType<typeof readScreenplayProfessionalRunV1>>) {
+  const { candidate, snapshot, intent } = current
+  return { runId: snapshot.run.id, runState: snapshot.projection.state, lastSequence: snapshot.projection.lastSequence,
+    stage: candidate.stage, candidateHash: candidate.candidateHash, revision: candidate.adaptationRevision,
+    sourceManifestHash: candidate.sourceManifestHash, sourceUnitKeys: candidate.sourceUnitKeys,
+    targetSceneKeys: candidate.targetSceneKeys, targetIssueKeys: candidate.targetIssueKeys, contextManifestHash: candidate.contextManifestHash,
+    receiptHash: snapshot.projection.terminalReceiptHash ?? null, hasAdoptionIntent: !!intent,
+  }
+}
+
+async function nativeScreenplayRun(owner: Owner, runId: number) {
+  const root = await screenplayRoot(owner)
+  const native = await readScreenplayProfessionalRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
+  if (native.candidate.adaptationProjectId !== root.id) throw mcpUnavailable()
+  return { ...native, metadata: describeRun(native) }
+}
+
+export async function readMcpScreenplayCandidate(owner: Owner, runId: number) {
+  return (await nativeScreenplayRun(owner, runId)).metadata
+}
+
+export async function requireMcpScreenplayCandidate(owner: Owner, args: CandidateReference) {
+  const current = await nativeScreenplayRun(owner, args.runId)
+  if (current.metadata.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'The screenplay candidate identity changed.')
+  return current
+}
+
+export async function generateMcpScreenplay(
+  owner: Owner, auth: McpAuthorization, input: Generate, reviewHash: string,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunPrepared: (runId: number) => Promise<void>,
+) {
+  if ((await listScreenplayTasksV1(owner.scope)).length) {
+    throw new McpActionError('conflict', 'Resolve the existing native screenplay task before starting another model request.')
+  }
+  const prepared = await prepareMcpScreenplayGeneration(owner, input)
+  const assertMayDispatch = async () => {
+    const actual = await prepareMcpScreenplayGeneration(await readAuthorizedWorkspace(auth), input)
+    if (actual.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The approved screenplay source or targets changed.')
+    await assertMcpModelUnchanged(model)
+  }
+  await assertMayDispatch()
+  const result = await generateScreenplayProfessionalCandidateV1({
+    scope: owner.scope, adaptationProjectId: prepared.root.id, ...prepared.selection, aiConfig: useAIConfigStore.getState().config,
+    signal: auth.signal, authority: { onRunPrepared, assertMayDispatch },
+  })
+  return readMcpScreenplayCandidate(owner, result.snapshot.run.id)
+}
+
+export async function recoverMcpScreenplayGeneration(owner: Owner, runId: number) {
+  await screenplayRoot(owner)
+  const run = await readAgentRunV1(owner.scope, runId)
+  if (!run.contract.executionBindings?.some(binding => binding.stepId.startsWith('screenplay-professional:'))) throw mcpUnavailable()
+  if (run.projection.state === 'awaiting_confirmation') {
+    return { state: 'candidate_ready' as const, result: await readMcpScreenplayCandidate(owner, runId) }
+  }
+  if (['failed', 'paused', 'cancelled'].includes(run.projection.state)) {
+    return { state: run.projection.state === 'failed' ? 'failed' as const : run.projection.state === 'cancelled' ? 'cancelled' as const : 'needs_verification' as const,
+      result: { runId, runState: run.projection.state, lastSequence: run.projection.lastSequence } }
+  }
+  return undefined
+}
+
+export async function discloseMcpScreenplayCandidate(owner: Owner, args: McpToolArguments['storyforge_screenplay_candidate_read']) {
+  const { candidate, metadata, snapshot } = await requireMcpScreenplayCandidate(owner, args)
+  if (args.format === 'candidate') return { metadata, blob: new Blob([JSON.stringify(candidate)], { type: 'application/json' }) }
+  const stepId = 'screenplay-professional:' + candidate.stage
+  const modelResult = snapshot.events.find(event => event.type === 'model.responded' && event.payload.stepId === stepId
+    && event.payload.outputHash === candidate.modelOutputHash)
+  if (!modelResult || modelResult.type !== 'model.responded') throw mcpUnavailable()
+  const refs = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
+    && event.payload.stepId === stepId && event.payload.attempt === modelResult.payload.attempt)
+  const ref = refs[0]
+  if (refs.length !== 1 || ref.type !== 'evidence.artifact.recorded') throw mcpUnavailable()
+  const body = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: ref.payload.contentHash })
+  const value: unknown = JSON.parse(body)
+  if (!value || typeof value !== 'object' || !('raw' in value) || typeof value.raw !== 'string'
+    || await hashCanonicalValue({ raw: value.raw }) !== candidate.modelOutputHash) throw mcpUnavailable()
+  return { metadata, blob: new Blob([value.raw], { type: 'text/plain;charset=utf-8' }) }
+}
+
+export async function previewMcpScreenplayDecision(owner: Owner, args: Decide) {
+  const current = await requireMcpScreenplayCandidate(owner, args)
+  if (args.decision === 'reject' && (args.authorPayload !== undefined || args.recoverOperationId || args.allowReplaceDownstream)) {
+    throw new McpActionError('invalid_input', 'Rejection does not accept edited content or replacement authorization.')
+  }
+  if (args.recoverOperationId !== undefined) {
+    if (current.intent?.operationId !== args.recoverOperationId) throw mcpUnavailable()
+    if (args.authorPayload !== undefined || args.allowReplaceDownstream !== undefined) {
+      throw new McpActionError('invalid_input', 'Resume the original exact intent without supplying new content or permission.')
+    }
+  } else if (current.intent || current.metadata.runState !== 'awaiting_confirmation') {
+    throw new McpActionError('conflict', 'This native candidate already has a decision or a resumable author intent.')
+  }
+  if (args.decision === 'adopt' && args.recoverOperationId === undefined) {
+    const root = await screenplayRoot(owner)
+    if (root.revision !== current.candidate.adaptationRevision || root.activeSourceManifestHash !== current.candidate.sourceManifestHash
+      || (await inspectAdaptationFreshness(root.id)).status !== 'unchanged') {
+      throw new McpActionError('conflict', 'The source or screenplay revision has changed since this candidate was generated.')
+    }
+  }
+  let payload = current.intent?.authorPayload ?? current.candidate.payload
+  if (args.authorPayload !== undefined) {
+    try { payload = parseScreenplayProfessionalPayloadV1(current.candidate.stage, JSON.parse(args.authorPayload)) }
+    catch { throw new McpActionError('invalid_input', 'The edited JSON does not satisfy the native screenplay stage contract.') }
+  }
+  return { current, payload, replaceDownstream: current.intent?.allowReplaceDownstream ?? args.allowReplaceDownstream ?? false }
+}
+
+export async function recoverMcpScreenplayDecision(owner: Owner, runId: number, operationId: string) {
+  const current = await nativeScreenplayRun(owner, runId)
+  if (current.metadata.runState === 'completed' && current.metadata.receiptHash && current.intent?.operationId === operationId) {
+    return { state: 'committed' as const, result: { ...current.metadata, authorPayloadHash: current.intent.authorPayloadHash } }
+  }
+  if (current.metadata.runState === 'cancelled' && current.snapshot.events.some(event => event.type === 'run.cancelled'
+    && event.payload.reason === 'author-rejected-screenplay:' + operationId)) return { state: 'cancelled' as const, result: current.metadata }
+  return undefined
+}
+
+export async function decideMcpScreenplay(owner: Owner, auth: McpAuthorization, args: Decide, id: string) {
+  const reviewed = await previewMcpScreenplayDecision(owner, args)
+  const operationId = args.recoverOperationId ?? id
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  if (args.decision === 'reject') await rejectScreenplayProfessionalCandidateWithAuthorityV1({
+    scope: owner.scope, runId: args.runId, candidateHash: args.candidateHash, operationId, assertCommitAuthority,
+  })
+  else await adoptScreenplayProfessionalCandidateV1({ scope: owner.scope, runId: args.runId,
+    authorPayload: reviewed.payload, allowReplaceDownstream: reviewed.replaceDownstream, authority: { operationId, assertCommitAuthority },
+  })
+  const result = await recoverMcpScreenplayDecision(owner, args.runId, operationId)
+  if (!result) throw Error('The native screenplay outcome could not be read back.')
+  return result
+}

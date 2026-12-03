@@ -44,6 +44,7 @@ interface AnalysisAdoptionInput<T> {
   items: ReviewedAdaptationCandidateV1<T>[]
   /** Defaults to true. Screenplay long-source analysis may merge one reviewed chunk at a time. */
   replaceExisting?: boolean
+  assertCommitAuthority?: () => Promise<void>
 }
 
 function assertCandidateShape(value: unknown, allowed: readonly string[], label: string): asserts value is Record<string, unknown> {
@@ -151,6 +152,7 @@ export async function adoptAdaptationSourceFactsV1(
     if (input.replaceExisting === false) await db.adaptationSourceFacts.bulkPut(rows)
     else await db.adaptationSourceFacts.bulkAdd(rows)
     await db.adaptationProjects.update(root.id!, { ...(['screenplay', 'comic'].includes(root.medium) && root.plan ? { briefSourceManifestVersion: null, planSourceManifestVersion: null } : {}), revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.adaptationSourceFacts.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('stableKey')
   })
 }
@@ -196,6 +198,7 @@ export async function adoptAdaptationCausalEdgesV1(
     await db.adaptationCausalEdges.where('[adaptationProjectId+manifestVersion]').equals(key).delete()
     await db.adaptationCausalEdges.bulkAdd(rows)
     await db.adaptationProjects.update(root.id!, { ...(['screenplay', 'comic'].includes(root.medium) && root.plan ? { briefSourceManifestVersion: null, planSourceManifestVersion: null } : {}), revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.adaptationCausalEdges.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('stableKey')
   })
 }
@@ -236,6 +239,7 @@ export async function adoptAdaptationDecisionsV1(
     await db.adaptationDecisions.where('[adaptationProjectId+manifestVersion]').equals(key).delete()
     await db.adaptationDecisions.bulkAdd(rows)
     await db.adaptationProjects.update(root.id!, { ...(['screenplay', 'comic'].includes(root.medium) && root.plan ? { briefSourceManifestVersion: null, planSourceManifestVersion: null } : {}), revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.adaptationDecisions.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('stableKey')
   })
 }

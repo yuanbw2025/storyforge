@@ -40,16 +40,22 @@ export async function previewMcpChapterSave(owner: Owner, input: SaveChapter) {
     path: workPath(owner, 'chapters-list') + '&chapter=' + chapter.outlineNodeId }
 }
 
-export async function readMcpCommittedTextEdit(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+export async function readMcpSnapshotAuthorProof(owner: Owner, operationId: string) {
   const { projectId, worldId, workId } = owner.scope
   const snapshot = await db.snapshots.where('projectId').equals(projectId).filter(row =>
     row.type === 'manual' && row.authorEditReceipt?.operationId === operationId &&
     row.authorEditReceipt.worldId === worldId && row.authorEditReceipt.workId === workId).first()
   if (!snapshot?.id || !snapshot.authorEditReceipt || !/^[a-f0-9]{64}$/.test(snapshot.authorEditReceipt.postStateHash)) return undefined
+  return { snapshotId: snapshot.id, receipt: snapshot.authorEditReceipt }
+}
+
+export async function readMcpCommittedTextEdit(owner: Owner, operationId: string) {
+  assertMcpOriginalAppendOwner(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  if (!proof) return undefined
   const { changedRecords, changeCount, postStateHash, outlineChange, detailedSceneChange, detailedOutlineDecision,
-    detailedOutlineRevision } = snapshot.authorEditReceipt
-  return { snapshotId: snapshot.id, changedRecords, changeCount, postStateHash, ...(outlineChange && { outlineChange }),
+    detailedOutlineRevision } = proof.receipt
+  return { snapshotId: proof.snapshotId, changedRecords, changeCount, postStateHash, ...(outlineChange && { outlineChange }),
     ...(detailedSceneChange && { detailedSceneChange }), ...(detailedOutlineDecision && { detailedOutlineDecision }),
     ...(detailedOutlineRevision && { detailedOutlineRevision }) }
 }

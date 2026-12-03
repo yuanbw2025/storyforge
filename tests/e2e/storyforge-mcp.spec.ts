@@ -1127,6 +1127,150 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
   } finally { await reader.close() }
 })
 
+test('MCP uses the original screenplay pipeline from frozen source through two reviews and a targeted rewrite', async ({ page }) => {
+  test.setTimeout(240_000)
+  const baseUrl = 'https://screenplay-mcp.invalid/v1'
+  const model = 'screenplay-mcp-test'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'screenplay-mcp-fixture',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let modelBody: unknown
+  let calls = 0
+  const revisedLine = '广播倒数。林岚挡住车门，又收回手。车门在她面前合拢。'
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('没有登车')
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(modelBody) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 100, total_tokens: 200 } } })
+  })
+  await openHome(page)
+  const seeded = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const adaptationPath = '/storyforge/src/lib/adaptation/source-manifest.ts'
+    const targetPath = '/storyforge/src/lib/adaptation/target-defaults.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createAdaptation } = await import(adaptationPath) as typeof import('../../src/lib/adaptation/source-manifest')
+    const { defaultScreenplayTargetSpec } = await import(targetPath) as typeof import('../../src/lib/adaptation/target-defaults')
+    const { scope } = await createWorkspace({ name: '原作｜旧车站', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 雨夜\n雨夜，林岚赶到旧车站。广播催促末班车，她在车门前停下，没有登车。' })
+    const created = await createAdaptation({ sourceScope: scope, sourceWorkId: scope.workId, title: '剧本｜未乘末班车', medium: 'screenplay',
+      targetSpec: { ...defaultScreenplayTargetSpec(), targetMinutesPerEpisode: 2 }, sourceSelection: { mode: 'entire-work' } })
+    return { projectId: created.scope.projectId, workId: created.scope.workId }
+  })
+  await page.goto('./home/settings?project=' + seeded.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = async () => {
+    const result = await invoke(client, 'screenplay_status')
+    expect(result.state).toBe('available')
+    return result.result!
+  }
+  try {
+    const initial = await status()
+    expect(initial).toMatchObject({ workId: seeded.workId, completion: { ready: false }, counts: { facts: 0 } })
+    const unit = (initial.sourceUnits as { sourceUnitKey: string; sourceKind: string }[]).find(row => row.sourceKind === 'chapter')!.sourceUnitKey
+    const early = await invoke(client, 'screenplay_generate', { requestKey: 'screenplay-reject-early-beats', stage: 'beat-sheet',
+      adaptationRevision: initial.revision, manifestHash: initial.manifestHash })
+    expect(early.state).toBe('conflict')
+    expect(calls).toBe(0)
+    const runStage = async (stage: string, payload: unknown, options: Record<string, unknown> = {}, authorPayload?: unknown) => {
+      modelBody = payload
+      const current = await status()
+      const previousCount = calls
+      const requestKey = 'screenplay-' + stage + '-' + previousCount
+      const generate = await invoke(client, 'screenplay_generate', { requestKey, stage, adaptationRevision: current.revision,
+        manifestHash: current.manifestHash, ...options })
+      expect(generate.state, JSON.stringify(generate)).toBe('awaiting_author')
+      await expect(dialog.getByText(/最多尝试修复一次/)).toBeVisible()
+      expect(calls).toBe(previousCount)
+      await approve()
+      const candidate = await waitForOperation(client, generate.operationId!, 'candidate_ready')
+      expect(candidate.result).toMatchObject({ stage, runState: 'awaiting_confirmation', sourceManifestHash: initial.manifestHash })
+      const ref = { runId: candidate.result?.runId, candidateHash: candidate.result?.candidateHash }
+      if (stage === 'source-analysis') {
+        await simulateMcpReplyLoss(page, generate.operationId!)
+        expect((await waitForOperation(client, generate.operationId!, 'candidate_ready')).result).toEqual(candidate.result)
+        expect((await status()).counts).toMatchObject({ facts: 0 })
+        const read = await invoke(client, 'screenplay_candidate_read', { ...ref, requestKey: requestKey + '-original', format: 'model-response' })
+        expect(read.state).toBe('awaiting_author')
+        await approve()
+        const received = await waitForOperation(client, read.operationId!, 'completed')
+        expect((await readMcpAttachment(client, received.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(JSON.stringify(payload))
+      }
+      const decide = await invoke(client, 'screenplay_candidate_decide', { ...ref, requestKey: requestKey + '-adopt', decision: 'adopt',
+        ...(authorPayload === undefined ? {} : { authorPayload: JSON.stringify(authorPayload) }) })
+      expect(decide.state, JSON.stringify(decide)).toBe('awaiting_author')
+      await approve()
+      const done = await waitForOperation(client, decide.operationId!, 'committed')
+      expect(done.result).toMatchObject({ runState: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      await simulateMcpReplyLoss(page, decide.operationId!)
+      expect((await waitForOperation(client, decide.operationId!, 'committed')).result).toEqual(done.result)
+      expect(calls).toBe(previousCount + 1)
+    }
+    const facts = [
+      { stableKey: 'fact.arrival', kind: 'event', statement: '雨夜，林岚赶到旧车站。', subjectKeys: ['character.linlan'], sourceUnitKeys: [unit], confidence: 1 },
+      { stableKey: 'fact.choice', kind: 'event', statement: '林岚在车门前停下，没有登车。', subjectKeys: ['character.linlan'], sourceUnitKeys: [unit], confidence: 1 },
+    ]
+    await runStage('source-analysis', facts, { sourceUnitKeys: [unit] }, [{ ...facts[0], statement: '风雨夜，林岚赶到旧车站。' }, facts[1]])
+    await runStage('causal-graph', [{ stableKey: 'edge.choice', fromFactKey: 'fact.arrival', toFactKey: 'fact.choice',
+      relation: 'enables', rationale: '到站使她能够选择是否登车。', sourceUnitKeys: [unit] }])
+    await runStage('adaptation-brief', { version: 1, coreTheme: '选择需要付出代价', dominantEmotion: '克制与紧迫',
+      mustKeep: ['主角最后停下'], mayCut: ['说明性旁白'], mayMerge: [], mayReorder: [], allowedAdditions: ['车站广播'],
+      audience: '成年观众', rating: 'PG-13', targetScale: '两分钟电影短片', narrativePerspective: '跟随林岚',
+      timeBudget: '两分钟', costLimit: '单一车站场景', deviationNotes: '不改变结局', unresolvedQuestions: [], assumptions: [] })
+    await runStage('decision-pass', [{ stableKey: 'decision.clock', action: 'externalize', sourceFactKeys: ['fact.arrival', 'fact.choice'],
+      targetKeys: ['beat.choice'], rationale: '用广播和车门动作外化时限。' }])
+    await runStage('beat-sheet', [{ stableKey: 'beat.choice', sectionKey: 'act-one', sectionTitle: '唯一段落', scope: 'act', episodeNumber: 1,
+      order: 0, objective: '决定是否登车。', conflict: '广播倒计时逼她行动。', turn: '她伸手后停下。', outcome: '列车离站。',
+      causalFactKeys: ['fact.arrival', 'fact.choice'], decisionKeys: ['decision.clock'], sourceUnitKeys: [unit], estimatedSeconds: 120 }])
+    await runStage('scene-card', [{ stableKey: 'scene.choice', beatKey: 'beat.choice', episodeNumber: 1, sceneNumber: 1, order: 0,
+      purpose: '将是否登车变成可见选择。', conflict: '末班车即将关门。', entryState: '林岚冲入站台。', exitState: '林岚留在站台。',
+      visibleAction: '林岚伸手后收回。', informationReveal: '她主动留下。', sourceUnitKeys: [unit], estimatedSeconds: 120 }])
+    const planned = await status()
+    const start = await invoke(client, 'screenplay_start', { requestKey: 'screenplay-approved-start', adaptationRevision: planned.revision,
+      manifestHash: planned.manifestHash })
+    expect(start.state).toBe('awaiting_author')
+    await approve()
+    const started = await waitForOperation(client, start.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, start.operationId!)
+    expect((await waitForOperation(client, start.operationId!, 'committed')).result).toEqual(started.result)
+    expect((await status()).state).toBe('producing')
+
+    const target = { targetSceneKeys: ['scene.choice'] }
+    await runStage('scene-draft', { stableKey: 'scene.choice', planSectionKey: 'act-one', episodeNumber: 1, sceneNumber: 1, intExt: 'EXT',
+      location: '旧车站站台', timeOfDay: '雨夜', summary: '林岚作出选择。', estimatedSeconds: 120, sourceUnitKeys: [unit],
+      blocks: [{ id: 'block.clock', type: 'action', text: '广播倒数。林岚冲到车门前，径直跨上列车。' }] }, target)
+    await runStage('grounding-review', [{ stableKey: 'issue.boarding', category: 'grounding', severity: 'major', sceneKey: 'scene.choice',
+      blockId: 'block.clock', evidence: '原文写没有登车。', problem: '场景误改成了登车。', suggestion: '她应留在站台。',
+      sourceUnitKeys: [unit] }], target)
+    const scene = ((await status()).scenes as { key: string; revision: number }[])[0]
+    await runStage('targeted-rewrite', { sceneKey: scene.key, expectedSceneRevision: scene.revision, issueKeys: ['issue.boarding'],
+      summary: '林岚在末班车前选择留下。', blocks: [{ id: 'block.clock', type: 'action', text: revisedLine }] },
+    { ...target, targetIssueKeys: ['issue.boarding'] })
+    await runStage('grounding-review', [], target)
+    await runStage('dramaturgy-review', [], target)
+    const checked = await status()
+    expect(checked.counts).toMatchObject({ facts: 2, causalEdges: 1, decisions: 1, beats: 1, sceneCards: 1 })
+    expect(checked.issues).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'issue.boarding', status: 'resolved' })]))
+    expect(checked.scenes).toEqual([expect.objectContaining({ key: scene.key, revision: scene.revision + 1,
+      groundingReviewRevision: scene.revision + 1, dramaturgyReviewRevision: scene.revision + 1 })])
+    const currentRows = await page.evaluate(async workId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const current = await db.screenplayScenes.where('workId').equals(workId).first()
+      const facts = await db.adaptationSourceFacts.where('workId').equals(workId).toArray()
+      return { current, facts }
+    }, seeded.workId)
+    expect(currentRows.current?.blocks[0]).toMatchObject({ text: revisedLine })
+    expect(currentRows.facts).toEqual(expect.arrayContaining([expect.objectContaining({ statement: '风雨夜，林岚赶到旧车站。' })]))
+  } finally { await client.close() }
+})
+
 test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {

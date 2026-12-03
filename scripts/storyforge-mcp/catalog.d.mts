@@ -20,6 +20,8 @@ type SceneFields = {
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
   entryState: string; goal: string; keyChoice: string; outcome: string; exitState: string; sceneFunction: string
 }
+type ScreenplayStage = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'decision-pass' | 'beat-sheet'
+  | 'scene-card' | 'scene-draft' | 'grounding-review' | 'dramaturgy-review' | 'targeted-rewrite'
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
 type AtlasPaintCandidate = { candidateId: string; candidateHash: string }
@@ -116,6 +118,14 @@ export interface McpToolArguments {
   storyforge_work_scene_outline_candidate_revise: McpToolArguments['storyforge_work_scene_outline_candidate_read'] & { draft: string }
   storyforge_work_scene_outline_candidate_decide: McpToolArguments['storyforge_work_scene_outline_candidate_read'] & { decision: 'adopt' | 'reject' }
   storyforge_work_scene_outline_response_read: RequestKey & { nodeId: number; runId: number; expectedLastSequence: number }
+  storyforge_screenplay_status: Record<string, never>
+  storyforge_screenplay_start: RequestKey & { adaptationRevision: number; manifestHash: string }
+  storyforge_screenplay_generate: RequestKey & { stage: ScreenplayStage; adaptationRevision: number; manifestHash: string;
+    sourceUnitKeys?: string[]; targetSceneKeys?: string[]; targetIssueKeys?: string[]; authorInstruction?: string }
+  storyforge_screenplay_candidate_get: { runId: number }
+  storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' }
+  storyforge_screenplay_candidate_decide: RequestKey & { runId: number; candidateHash: string; decision: 'adopt' | 'reject';
+    authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
   storyforge_work_text_replace_targets: Record<string, never>
   storyforge_work_text_replace_preview: RequestKey & TextReplacement
   storyforge_work_text_replace_apply: RequestKey & TextReplacement & { previewHash: string }

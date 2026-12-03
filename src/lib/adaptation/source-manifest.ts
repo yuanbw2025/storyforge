@@ -854,14 +854,15 @@ export async function confirmComicVisualBible(input: { adaptationProjectId: numb
   })
 }
 
-export async function startAdaptationProduction(input: { adaptationProjectId: number; expectedRevision: number }): Promise<AdaptationProject> {
+export async function startAdaptationProduction(input: { adaptationProjectId: number; expectedRevision: number;
+  recordStart?: (next: AdaptationProject) => Promise<void> }): Promise<AdaptationProject> {
   const freshness = await inspectAdaptationFreshness(input.adaptationProjectId)
   if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能开始生产')
   return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
     if (root.briefSourceManifestVersion !== root.activeSourceManifestVersion || root.planSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[adaptation] Brief/Plan 尚未按当前来源版本确认')
     if (root.medium === 'comic' && root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[adaptation] 漫画视觉圣经尚未按当前来源版本确认')
     return { ...root, status: 'producing' }
-  }, true)
+  }, true, input.recordStart)
 }
 
 async function updateAdaptationRootContent(
@@ -869,8 +870,9 @@ async function updateAdaptationRootContent(
   expectedRevision: number,
   mutate: (root: AdaptationProject) => AdaptationProject,
   markWorkOngoing = false,
+  recordStart?: (next: AdaptationProject) => Promise<void>,
 ): Promise<AdaptationProject> {
-  return db.transaction('rw', db.adaptationProjects, db.works, db.projects, db.worlds, async () => {
+  return db.transaction('rw', [db.adaptationProjects, db.works, db.projects, db.worlds, ...(recordStart ? [db.snapshots] : [])], async () => {
     const root = await db.adaptationProjects.get(adaptationProjectId)
     if (!root) throw new Error('[adaptation] 改编项目不存在')
     if (root.revision !== expectedRevision) throw new Error('[adaptation] 改编项目已变化，请刷新后重试')
@@ -888,6 +890,7 @@ async function updateAdaptationRootContent(
       const ongoingWork: Work = { ...work, status: 'ongoing', updatedAt }
       await db.works.put(ongoingWork)
     }
+    await recordStart?.(next)
     return next
   })
 }

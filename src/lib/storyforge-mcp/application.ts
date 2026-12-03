@@ -115,6 +115,8 @@ type ProductPublishConsent = { buildNumber: number; releaseVersion: number; pack
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
 type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; draft?: string; revisedDraft?: string; decision?: 'adopt' | 'reject' }
+type ScreenplayConsent = { stage: string; instruction?: string; manifestHash?: string; sourceUnits?: { key: string; label: string }[];
+  targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -144,6 +146,8 @@ interface PendingRequest {
   outlineReviewHash?: string
   detailedScene?: DetailedSceneReview
   sceneGeneration?: SceneGenerationConsent
+  screenplay?: ScreenplayConsent
+  screenplayReviewHash?: string
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
@@ -183,6 +187,7 @@ export interface McpApproval {
   outline?: OutlineReview
   detailedScene?: DetailedSceneReview
   sceneGeneration?: SceneGenerationConsent
+  screenplay?: ScreenplayConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
@@ -260,7 +265,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, screenplay, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -298,6 +303,7 @@ export class McpApplication {
       outline,
       detailedScene,
       sceneGeneration,
+      screenplay,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -394,6 +400,16 @@ export class McpApplication {
         case 'storyforge_work_scene_outline_candidate_get': {
           const { getMcpSceneCandidate } = await import('./scene-generation')
           result = { state: 'available', result: await getMcpSceneCandidate(owner!, command.args.nodeId) }
+          break
+        }
+        case 'storyforge_screenplay_status': {
+          const { readMcpScreenplayStatus } = await import('./screenplay')
+          result = { state: 'available', result: await readMcpScreenplayStatus(owner!) }
+          break
+        }
+        case 'storyforge_screenplay_candidate_get': {
+          const { readMcpScreenplayCandidate } = await import('./screenplay')
+          result = { state: 'available', result: await readMcpScreenplayCandidate(owner!, command.args.runId) }
           break
         }
         case 'storyforge_work_text_replace_targets': {
@@ -582,6 +598,12 @@ export class McpApplication {
       const native = await recoverMcpSceneGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (native) return { ...native, operationId: row.id }
     }
+    if (row.name === 'storyforge_screenplay_generate' && row.nativeRunId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScreenplayGeneration } = await import('./screenplay')
+      const native = await recoverMcpScreenplayGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+      if (native) return { ...native, operationId: row.id }
+    }
     if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_product_production_run'
       && ['running', 'needs_verification'].includes(row.state)) {
       const { readMcpProductionProgress } = await import('./production')
@@ -625,6 +647,17 @@ export class McpApplication {
       const { recoverMcpSceneRevision } = await import('./scene-generation')
       const actual = await recoverMcpSceneRevision(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'candidate_ready', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_screenplay_candidate_decide' && row.nativeRunId) {
+      const { recoverMcpScreenplayDecision } = await import('./screenplay')
+      const actual = await recoverMcpScreenplayDecision(await readAuthorizedWorkspace(this.auth), row.nativeRunId,
+        row.nativeScreenplayRecoveryOperationId ?? row.id)
+      if (actual) return { ...actual, operationId: row.id }
+    }
+    if (row.name === 'storyforge_screenplay_start') {
+      const { recoverMcpScreenplayStart } = await import('./screenplay')
+      const result = await recoverMcpScreenplayStart(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_project_snapshot_create') {
       const { readMcpCreatedSnapshot } = await import('./snapshots')
@@ -960,6 +993,32 @@ export class McpApplication {
       const response = await readMcpSceneResponse(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, response.title].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_screenplay_generate') {
+      const { prepareMcpScreenplayGeneration } = await import('./screenplay')
+      const { screenplayStageModelCategoryV1 } = await import('../screenplay/durable-production')
+      const prepared = await prepareMcpScreenplayGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplay = prepared.review
+      pending.screenplayReviewHash = prepared.reviewHash
+      pending.model = await captureMcpModel(screenplayStageModelCategoryV1(command.args.stage))
+    }
+    if (command.name === 'storyforge_screenplay_start') {
+      const { prepareMcpScreenplayStart } = await import('./screenplay')
+      const approved = await prepareMcpScreenplayStart(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplay = { stage: 'start-production', manifestHash: approved.root.activeSourceManifestHash, targets: approved.targets }
+    }
+    if (command.name === 'storyforge_screenplay_candidate_read') {
+      const { requireMcpScreenplayCandidate } = await import('./screenplay')
+      const { candidate } = await requireMcpScreenplayCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplay = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash }
+    }
+    if (command.name === 'storyforge_screenplay_candidate_decide') {
+      const { previewMcpScreenplayDecision } = await import('./screenplay')
+      const reviewed = await previewMcpScreenplayDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplay = { stage: reviewed.current.candidate.stage, manifestHash: reviewed.current.candidate.sourceManifestHash,
+        decision: command.args.decision, draft: JSON.stringify(reviewed.payload, null, 2), replaceDownstream: reviewed.replaceDownstream,
+        recovery: command.args.recoverOperationId !== undefined,
+      }
+    }
     if ('worldNodeId' in command.args) {
       const owner = await readAuthorizedWorkspace(this.auth)
       const node = await readMcpMapNode(owner, command.args.worldNodeId)
@@ -1273,6 +1332,7 @@ export class McpApplication {
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_player_action' ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(command.name === 'storyforge_product_production_brief_save' && command.args.existing
         ? { nativeProductionId: command.args.existing.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
@@ -1302,6 +1362,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
+        || command.name === 'storyforge_screenplay_start'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
@@ -1463,6 +1524,31 @@ export class McpApplication {
       return { state: 'completed', result: { ...details,
         attachment: await this.attachments.add(blob, 'storyforge-scene-model-response-' + details.runId + '.txt', this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_screenplay_generate') {
+      const { generateMcpScreenplay } = await import('./screenplay')
+      if (!pending.screenplayReviewHash) throw mcpUnavailable()
+      const result = await generateMcpScreenplay(owner, this.auth, command.args, pending.screenplayReviewHash, pending.model, async nativeRunId => {
+        const started = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!started) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_screenplay_start') {
+      const { startMcpScreenplay } = await import('./screenplay')
+      return { state: 'committed', result: await startMcpScreenplay(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_screenplay_candidate_read') {
+      const { discloseMcpScreenplayCandidate } = await import('./screenplay')
+      const { metadata, blob } = await discloseMcpScreenplayCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const ext = command.args.format === 'candidate' ? '.json' : '.txt'
+      return { state: 'completed', result: { ...metadata,
+        attachment: await this.attachments.add(blob, 'storyforge-screenplay-' + metadata.runId + ext, this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_screenplay_candidate_decide') {
+      return (await import('./screenplay')).decideMcpScreenplay(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')

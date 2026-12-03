@@ -132,7 +132,7 @@ export async function createMcpAdaptation(
   }
 }
 
-async function readMcpAdaptationRoot(owner: WorkspaceOwnershipResolution) {
+export async function readMcpAdaptationRoot(owner: WorkspaceOwnershipResolution) {
   const root = await getAdaptationForWork(owner.scope.workId)
   if (!root?.id || root.projectId !== owner.scope.projectId || root.worldId !== owner.scope.worldId
     || root.workId !== owner.scope.workId || root.medium !== owner.work.kind) throw mcpUnavailable()
