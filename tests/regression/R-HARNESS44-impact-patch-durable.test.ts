@@ -169,4 +169,25 @@ describe.sequential('R-HARNESS44 · 影响 patch 候选与作者确认写回', (
     expect((await db.outlineNodes.get(fixture.downstreamOutlineId))?.summary).toBe('作者在生成后保存的新摘要')
   })
 
+  it('正式写入时撤销授权会回滚摘要和原始候选决定', async () => {
+    const fixture = await seed()
+    const created = await createImpactPatchCandidateV1({
+      scope: fixture.scope, worldGroupId: fixture.worldGroupId, sourceChapterId: fixture.sourceChapterId,
+      proposal: { target: 'outlineNodes', recordId: fixture.downstreamOutlineId,
+        fields: { summary: '需要作者授权的后续摘要' }, reason: '核对授权中断后的事务', evidenceRefs: [] },
+    })
+    let allowed = true
+    const revokeAtWrite = (changes: Record<string, unknown>, key: unknown) => {
+      if (key === fixture.downstreamOutlineId && changes.summary) allowed = false
+    }
+    db.outlineNodes.hook('updating', revokeAtWrite)
+    try {
+      await expect(adoptImpactPatchCandidateV1({ scope: fixture.scope, candidate: created.candidate,
+        assertCommitAuthority: async () => { if (!allowed) throw Error('作者授权已撤销') },
+      })).rejects.toThrow('作者授权已撤销')
+    } finally { db.outlineNodes.hook('updating').unsubscribe(revokeAtWrite) }
+    expect((await db.outlineNodes.get(fixture.downstreamOutlineId))?.summary).toBe('等待后续安排')
+    expect(await readLatestImpactPatchCandidateV1({ scope: fixture.scope, sourceChapterId: fixture.sourceChapterId })).toEqual(created.candidate)
+  })
+
 })

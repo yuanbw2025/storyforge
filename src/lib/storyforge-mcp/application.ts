@@ -143,6 +143,7 @@ type StateCardConsent = import('./state-cards').StateCardReview
 type EmotionBeatConsent = import('./emotion-beats').EmotionBeatReview
 type SceneVerificationConsent = import('./scene-verification').SceneVerificationReview
 type ChapterImpactConsent = import('./chapter-impact').ChapterImpactReview
+type ImpactPatchConsent = import('./impact-patch').ImpactPatchConsent
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
@@ -220,6 +221,7 @@ interface PendingRequest {
   emotionBeat?: EmotionBeatConsent
   sceneVerification?: SceneVerificationConsent
   chapterImpact?: ChapterImpactConsent
+  impactPatch?: ImpactPatchConsent
   nativeImpactAuthorReview?: McpReceipt['nativeImpactAuthorReview']
   locationApprovalHash?: string
   chapterAfterApprovalHash?: string
@@ -279,6 +281,7 @@ export interface McpApproval {
   emotionBeat?: EmotionBeatConsent
   sceneVerification?: SceneVerificationConsent
   chapterImpact?: ChapterImpactConsent
+  impactPatch?: ImpactPatchConsent
   location?: LocationConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
@@ -388,7 +391,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactPatch, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -438,6 +441,7 @@ export class McpApplication {
       emotionBeat,
       sceneVerification,
       chapterImpact,
+      impactPatch,
       location,
       character,
       storyArc,
@@ -698,6 +702,16 @@ export class McpApplication {
         case 'storyforge_work_impact_stale_preview': {
           const { getMcpImpactStalePreview } = await import('./chapter-impact')
           result = { state: 'available', result: (await getMcpImpactStalePreview(owner!, command.args.chapterId)).summary }
+          break
+        }
+        case 'storyforge_work_impact_patch_target': {
+          const { readMcpImpactPatchTarget } = await import('./impact-patch')
+          result = { state: 'available', result: (await readMcpImpactPatchTarget(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_work_impact_patch_status': {
+          const { getMcpImpactPatch } = await import('./impact-patch')
+          result = { state: 'available', result: (await getMcpImpactPatch(owner!, command.args)).summary }
           break
         }
         case 'storyforge_work_emotion_status': {
@@ -1125,6 +1139,17 @@ export class McpApplication {
       const { recoverMcpImpactStale } = await import('./chapter-impact')
       const result = await recoverMcpImpactStale(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && row.nativeProseChapterId && !this.executing.has(row.id) && ['running', 'needs_verification'].includes(row.state) &&
+      (row.name === 'storyforge_work_impact_patch_create' || row.name === 'storyforge_work_impact_patch_decide')) {
+      const { recoverMcpImpactPatch } = await import('./impact-patch')
+      try {
+        const result = await recoverMcpImpactPatch(await readAuthorizedWorkspace(this.auth), { chapterId: row.nativeProseChapterId,
+          runId: row.nativeRunId, candidateHash: row.nativeImpactPatchDecision?.candidateHash }, row.nativeImpactPatchDecision?.decision)
+        return { ...result, operationId: row.id }
+      } catch (error) {
+        if (!(error instanceof McpActionError) || error.state !== 'not_available') throw error
+      }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_emotion_generate' || row.name === 'storyforge_work_emotion_decide' || row.name === 'storyforge_work_emotion_abandon')) {
@@ -2120,6 +2145,14 @@ export class McpApplication {
       const { previewMcpImpactStaleApply } = await import('./chapter-impact')
       pending.chapterImpact = (await previewMcpImpactStaleApply(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_work_impact_patch_create' || command.name === 'storyforge_work_impact_patch_candidate_read'
+      || command.name === 'storyforge_work_impact_patch_decide') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./impact-patch')
+      pending.impactPatch = command.name === 'storyforge_work_impact_patch_create'
+        ? (await native.previewMcpImpactPatchCreate(owner, command.args)).review
+        : (await native.previewMcpImpactPatch(owner, command.args, command.name === 'storyforge_work_impact_patch_decide' ? command.args.decision : 'read')).review
+    }
     if (command.name === 'storyforge_scene_verify_generate' || command.name === 'storyforge_scene_verify_report_read' || command.name === 'storyforge_scene_verify_stop') {
       const native = await import('./scene-verification')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2850,6 +2883,11 @@ export class McpApplication {
         nativeSceneVerificationReportId: command.name === 'storyforge_scene_verify_generate' ? id : command.args.reportId,
       } : {}),
       ...(command.name === 'storyforge_work_impact_review' ? { nativeImpactAuthorReview: pending.nativeImpactAuthorReview } : {}),
+      ...(command.name === 'storyforge_work_impact_patch_create' || command.name === 'storyforge_work_impact_patch_decide'
+        ? { nativeProseChapterId: command.args.chapterId } : {}),
+      ...(command.name === 'storyforge_work_impact_patch_decide' ? { nativeImpactPatchDecision: {
+        candidateHash: command.args.candidateHash, decision: command.args.decision,
+      } } : {}),
       ...(command.name === 'storyforge_work_chapter_after_run' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
@@ -3504,6 +3542,22 @@ export class McpApplication {
       const { applyMcpImpactStale } = await import('./chapter-impact')
       return { state: 'committed', result: await applyMcpImpactStale(owner, this.auth, command.args, row.id) }
     }
+    if (command.name === 'storyforge_work_impact_patch_create') {
+      const { createMcpImpactPatch } = await import('./impact-patch')
+      const result = await createMcpImpactPatch(owner, this.auth, command.args, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_work_impact_patch_candidate_read') {
+      const { previewMcpImpactPatch } = await import('./impact-patch')
+      const { candidate, summary } = await previewMcpImpactPatch(owner, command.args, 'read')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...summary, attachment: await this.attachments.add(new Blob([JSON.stringify(candidate)], { type: 'application/json' }),
+        `storyforge-impact-patch-${command.args.runId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_impact_patch_decide') return (await import('./impact-patch')).decideMcpImpactPatch(owner, this.auth, command.args)
     if (command.name === 'storyforge_scene_verify_generate') {
       const { runMcpSceneVerification } = await import('./scene-verification')
       return runMcpSceneVerification(owner, this.auth, command.args, row.id, pending.model)

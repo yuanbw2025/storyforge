@@ -5611,6 +5611,89 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
   } finally { await client.close() }
 })
 
+test('MCP adopts or discards an exact native impact patch for the downstream outline', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { scope } = await createWorkspace({ name: '旱桥档案', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 旱桥\n桥下看见红色新桩。\n\n第二章 堤岸\n工匠随后巡视北堤。' })
+    const [source, downstream] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    await db.outlineNodes.update(downstream.outlineNodeId, { summary: '工匠先去北堤。' })
+    return { projectId: scope.projectId, source, downstream }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const chapterId = fixture.source.id!
+  const targetOutlineNodeId = fixture.downstream.outlineNodeId
+  const summary = '工匠先复核旱桥的新桩，再去北堤。'
+  const reason = '服从旱桥的实际发现，改变后续巡查顺序。'
+  const status = (runId?: unknown) => invoke(client, 'work_impact_patch_status', { chapterId, ...(runId === undefined ? {} : { runId }) })
+  const editOutline = (value?: string) => page.evaluate(async ({ outlineId, value }) => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    if (value !== undefined) await db.outlineNodes.update(outlineId, { summary: value, updatedAt: Date.now() })
+    return (await db.outlineNodes.get(outlineId))?.summary
+  }, { outlineId: targetOutlineNodeId, value })
+  const create = async (requestKey: string) => {
+    const target = await invoke(client, 'work_impact_patch_target', { chapterId, targetOutlineNodeId })
+    expect(target.result).toMatchObject({ targetTitle: expect.stringContaining('堤岸'), expectedRevision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const asked = await invoke(client, 'work_impact_patch_create', { chapterId, targetOutlineNodeId, summary, reason,
+      expectedRevision: target.result?.expectedRevision, requestKey })
+    expect(asked.state, JSON.stringify(asked)).toBe('awaiting_author')
+    await expect(dialog).toContainText(summary)
+    await approve()
+    return waitForOperation(client, asked.operationId!, 'candidate_ready')
+  }
+  const reference = (tool: ToolResponse) => ({ chapterId, runId: tool.result?.runId, candidateHash: tool.result?.candidateHash })
+  const decide = (tool: ToolResponse, decision: string, requestKey: string) => invoke(client, 'work_impact_patch_decide', { ...reference(tool), decision, requestKey })
+  try {
+    expect((await status()).result?.runState).toBe('empty')
+    expect((await invoke(client, 'work_impact_patch_target', { chapterId, targetOutlineNodeId: fixture.source.outlineNodeId })).state).toBe('not_available')
+    const original = await create('create-original-downstream-impact-patch')
+    expect(original.result).toMatchObject({ currentTargetMatches: false, candidateReady: true })
+    await simulateMcpReplyLoss(page, original.operationId!)
+    expect((await waitForOperation(client, original.operationId!, 'candidate_ready')).result).toEqual(original.result)
+    expect(await editOutline()).toBe('工匠先去北堤。')
+    expect((await status()).result).toMatchObject({ runId: original.result?.runId, candidateHash: original.result?.candidateHash })
+    expect((await invoke(client, 'work_impact_patch_status', { chapterId: fixture.downstream.id, runId: original.result?.runId })).state).toBe('not_available')
+    const disclose = await invoke(client, 'work_impact_patch_candidate_read', { ...reference(original), requestKey: 'disclose-native-impact-patch-candidate' })
+    expect(disclose.state).toBe('awaiting_author')
+    await approve()
+    const file = (await waitForOperation(client, disclose.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))).toMatchObject({ sourceChapterId: chapterId,
+      proposal: { recordId: targetOutlineNodeId, fields: { summary }, reason }, durable: { candidateHash: original.result?.candidateHash } })
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    const outdated = await decide(original, 'adopt', 'review-patch-before-author-edited-outline')
+    expect(outdated.state).toBe('awaiting_author')
+    await editOutline('工匠按作者新稿先走南堤。')
+    await approve()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    expect(await editOutline()).toBe('工匠按作者新稿先走南堤。')
+    const discard = await decide(original, 'reject', 'reject-the-original-downstream-impact-patch')
+    expect(discard.state).toBe('awaiting_author')
+    await approve()
+    const rejected = await waitForOperation(client, discard.operationId!, 'completed')
+    expect(rejected.result).toMatchObject({ confirmation: 'reject', currentTargetMatches: false })
+    const newCandidate = await create('create-new-patch-after-author-outline-edit')
+    const adoption = await decide(newCandidate, 'adopt', 'author-adopts-downstream-verified-impact-patch')
+    expect(adoption.state, JSON.stringify(adoption)).toBe('awaiting_author')
+    await expect(dialog).toContainText('工匠按作者新稿先走南堤。')
+    await approve()
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ targetOutlineNodeId, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), currentTargetMatches: true })
+    expect(await editOutline()).toBe(summary)
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adopted.result)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

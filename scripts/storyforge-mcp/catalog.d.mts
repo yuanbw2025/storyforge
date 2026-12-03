@@ -321,6 +321,12 @@ export interface McpToolArguments {
     itemId: string; decision: 'acknowledged' | 'needs-manual-action'; note: string }
   storyforge_work_impact_stale_preview: { chapterId: number }
   storyforge_work_impact_stale_apply: McpToolArguments['storyforge_work_impact_read']
+  storyforge_work_impact_patch_target: { chapterId: number; targetOutlineNodeId: number }
+  storyforge_work_impact_patch_create: RequestKey & McpToolArguments['storyforge_work_impact_patch_target'] & {
+    expectedRevision: string; summary: string; reason: string }
+  storyforge_work_impact_patch_status: { chapterId: number; runId?: number }
+  storyforge_work_impact_patch_candidate_read: RequestKey & { chapterId: number; runId: number; candidateHash: string }
+  storyforge_work_impact_patch_decide: McpToolArguments['storyforge_work_impact_patch_candidate_read'] & { decision: 'adopt' | 'reject' }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }
