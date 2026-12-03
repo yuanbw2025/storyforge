@@ -19590,6 +19590,20 @@
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
         }
       ]
+    },
+    {
+      "file": "src/lib/import/volume-detector.ts",
+      "contentHash": "7766718d4ab88d80e166c2c25791a205d8c457758c61e500c77f3d7abb9860e8",
+      "literalHash": "f3687c980ff1dc9ca3570cb6c43ff64fb54e38e25a661f897e2c90093e1bb8aa",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing Chinese numeral character alphabet used only in volume/chapter-heading regexes over author input. Preserve recognition of user manuscripts in any locale; this is not product prose, a global input-language check or a translation. Import headings in other languages remain part of the separate locale-sensitive matching integration review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/import-number-alphabet-source-review-v1.json",
+          "sha256": "cf4d3d07a5be9288d561053f1426dd2f8a2c19e631d026bbdb3aba9a5da79f52"
+        }
+      ]
     }
   ]
 }

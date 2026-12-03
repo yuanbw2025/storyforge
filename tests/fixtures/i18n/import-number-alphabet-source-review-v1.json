@@ -1,0 +1,25 @@
+{
+  "schema": "storyforge.i18n.import-number-alphabet-source-review.v1",
+  "file": "src/lib/import/volume-detector.ts",
+  "sha256": "7766718d4ab88d80e166c2c25791a205d8c457758c61e500c77f3d7abb9860e8",
+  "literalHash": "f3687c980ff1dc9ca3570cb6c43ff64fb54e38e25a661f897e2c90093e1bb8aa",
+  "sourceKey": "/source_f3687c980ff1dc9ca3570cb6",
+  "source": "一二三四五六七八九十百千万零〇两",
+  "count": 1,
+  "lexicalProof": {
+    "constantDeclarations": [
+      "CN_NUM",
+      "NUM_PATTERN",
+      "VOLUME_REGEX",
+      "CHAPTER_REGEX"
+    ],
+    "CN_NUM": 1,
+    "NUM_PATTERN": 6,
+    "constructorUses": {
+      "VOLUME_REGEX": 3,
+      "CHAPTER_REGEX": 3
+    },
+    "lexicalBindingVerified": true
+  },
+  "purpose": "Exact existing Chinese numeral character alphabet used only in volume/chapter-heading regexes over author input. Preserve recognition of user manuscripts in any locale; this is not product prose, a global input-language check or a translation. Import headings in other languages remain part of the separate locale-sensitive matching integration review."
+}

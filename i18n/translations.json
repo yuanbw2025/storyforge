@@ -514954,16 +514954,6 @@
     ],
     [
       "domain:project-source",
-      "/source_f3687c980ff1dc9ca3570cb6",
-      "一二三四五六七八九十百千万零〇两",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_6bd44daa989d098ccd1be02e",
       "XLSX：保留工作表、单元格坐标和合并区域；公式仅保留原式与缓存值，不重新计算。数值与日期保留底层原值和样式编号；图片、图表、批注及排版未提取，请对照原件。",
       "XLSX: Worksheets, cell coordinates, and merged ranges are retained. Only the original formulas and their cached values are retained; formulas are not recalculated. Numbers and dates retain their underlying raw values and style IDs. Images, charts, comments, and layout were not extracted; consult the original file.",
