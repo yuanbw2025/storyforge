@@ -107,6 +107,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_history_create: '核对并新建历史条目',
   storyforge_history_edit: '核对并保存历史条目',
   storyforge_history_remove: '核对并删除历史条目',
+  storyforge_work_foreshadow_read: '披露当前作品的所选伏笔原件',
+  storyforge_work_foreshadow_write: '核对伏笔原文、章节引用和变更',
   storyforge_world_structure_read: '披露选定世界分组或通道',
   storyforge_world_structure_change: '核对世界分组或通道变更',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
@@ -602,6 +604,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
+    </div>}
+    {approval.foreshadow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.foreshadow.name}</p>
+      <p>{approval.foreshadow.action === 'create' ? (zh ? '新建伏笔' : 'Create foreshadowing record')
+        : approval.foreshadow.action === 'edit' ? (zh ? '保存伏笔修改' : 'Save foreshadowing edits')
+          : approval.foreshadow.action === 'remove' ? (zh ? '删除伏笔及清理引用' : 'Remove record and clean up references')
+            : (zh ? '披露已保存的伏笔记录' : 'Disclose the saved record')}</p>
+      {approval.foreshadow.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadow.before, null, 2)}</pre></div>}
+      {approval.foreshadow.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadow.after, null, 2)}</pre></div>}
+      {!!approval.foreshadow.chapters?.length && <ul>{approval.foreshadow.chapters.map(chapter => <li key={chapter.id}>{chapter.title} · #{chapter.id}</li>)}</ul>}
+      {!!approval.foreshadow.affected?.length && <ul>{approval.foreshadow.affected.map(item => <li key={`${item.table}:${item.id}`}>
+        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach')}
+      </li>)}</ul>}
     </div>}
     {approval.history && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.history.label}</p>

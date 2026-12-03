@@ -184,6 +184,20 @@ const branchSource = z.discriminatedUnion('kind', [
 ])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
+const foreshadowStatus = z.enum(['planned', 'planted', 'echoed', 'resolved'])
+const foreshadowFields = z.strictObject({
+  name: z.string().max(300).refine(value => Boolean(value.trim())),
+  type: z.enum(['chekhov', 'prophecy', 'symbol', 'character', 'dialogue', 'environment', 'timeline', 'red-herring', 'parallel', 'callback']),
+  status: foreshadowStatus, description: z.string().max(50_000), notes: z.string().max(50_000),
+  plantChapterId: id.nullable(), resolveChapterId: id.nullable(), expectedResolveChapterId: id.nullable(),
+  echoChapterIds: z.array(id).max(2000).refine(chapters => chapters.length === new Set(chapters).size),
+  importance: z.number().int().min(1).max(10),
+}).partial()
+const foreshadowChange = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('create'), fields: foreshadowFields }),
+  z.strictObject({ action: z.literal('edit'), foreshadowId: id, fields: foreshadowFields.refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ action: z.literal('remove'), foreshadowId: id }),
+])
 const outlineChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('add'), kind: z.enum(['volume', 'arc', 'storyBlock', 'chapter']), parentId: id.nullable(),
     title: outlineTitle, summary: outlineSummary, worldGroupId: id.optional() }),
@@ -626,6 +640,15 @@ const registry = Object.freeze({
   storyforge_work_chapter_after_status: tool(workspace, 'Read the native work after a chapter adoption',
     'Read the downstream chain linked to this exact native chapter and adopted run, including stored authorization, task states and candidate fingerprints.',
     { chapterId: id, parentRunId: id }, { readOnlyHint: true }),
+  storyforge_work_foreshadow_list: tool(workspace, 'List the authorized longform work’s foreshadowing records',
+    'Read names, status, types and native record revisions for this Work.',
+    { status: foreshadowStatus.optional(), afterForeshadowId: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_foreshadow_read: tool(workspace, 'Disclose one original foreshadowing record',
+    'After review, return the exact source record and its registered chapter links for the current Work.',
+    { requestKey, foreshadowId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_work_foreshadow_write: tool(author, 'Create, edit or remove a native longform foreshadowing record',
+    'After author confirmation, save the exact fields and chapter references, or remove the reviewed record with its registered cascade.',
+    { requestKey, expectedRevision: hash, change: foreshadowChange }, { destructiveHint: true }),
   storyforge_work_chapter_after_candidate_read: tool(workspace, 'Disclose the native after-chapter organization candidate',
     'Author approval releases the exact candidate for the identified chapter, parent and child. It exposes no other chapter or world.',
     chapterAfterTarget, { readOnlyHint: true }),
@@ -1194,6 +1217,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_scene_outline_', ['independent.longform']],
   ['storyforge_work_prose_', ['independent.longform']],
   ['storyforge_work_chapter_after_', ['independent.longform']],
+  ['storyforge_work_foreshadow_', ['independent.longform']],
   ['storyforge_work_chapter_save', ['independent.longform']],
   ['storyforge_work_append_original', ['independent.longform']],
   ['storyforge_work_text_replace_', ['independent.longform']],

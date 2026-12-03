@@ -4297,6 +4297,91 @@ test('MCP edits original history records in a longform World and an independent 
   } finally { await independent.close() }
 })
 
+test('MCP preserves native longform foreshadowing and verifies the original chapter and outline references', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const seed = async (name: string) => {
+      const { scope } = await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+        { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 北岸\n北风起。\n\n第二章 盐门\n盐门开。' })
+      const chapters = await db.chapters.where('projectId').equals(scope.projectId).filter(row => row.workId === scope.workId).sortBy('id')
+      return { scope, chapters: chapters.map(row => ({ id: row.id!, title: row.title, outlineNodeId: row.outlineNodeId! })) }
+    }
+    return { original: await seed('原作伏笔'), foreign: await seed('异作伏笔') }
+  })
+  await page.goto('./home/settings?project=' + fixture.original.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const write = (expectedRevision: unknown, change: object, requestKey: string) => invoke(client, 'work_foreshadow_write', { expectedRevision, change, requestKey })
+  const [first, second] = fixture.original.chapters
+  try {
+    const initial = await invoke(client, 'work_foreshadow_list')
+    expect(initial.result?.foreshadows).toEqual([])
+    const fields = { name: ' 盐门的旧印 ', type: 'symbol', description: '  原逐字描述。\n\n原第二段。  ', notes: '实际保留的原备注',
+      plantChapterId: first.id, echoChapterIds: [second.id] }
+    const foreign = await write(initial.result?.expectedRevision, { action: 'create', fields: { ...fields, plantChapterId: fixture.foreign.chapters[0].id } }, 'refuse-foreign-chapter-for-foreshadow')
+    expect(foreign.state).toBe('not_available')
+    const creation = await write(initial.result?.expectedRevision, { action: 'create', fields }, 'create-native-work-foreshadow')
+    expect(creation.state, JSON.stringify(creation)).toBe('awaiting_author')
+    await expect(dialog).toContainText(second.title)
+    await approve()
+    const created = await waitForOperation(client, creation.operationId!, 'committed')
+    const foreshadowId = Number(created.result?.foreshadowId)
+    await simulateMcpReplyLoss(page, creation.operationId!)
+    expect((await waitForOperation(client, creation.operationId!, 'committed')).result).toEqual(created.result)
+    const read = await invoke(client, 'work_foreshadow_read', { requestKey: 'authorize-foreshadow-original', foreshadowId,
+      expectedRevision: created.result?.expectedRevision })
+    expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+    await approve()
+    const received = await waitForOperation(client, read.operationId!, 'completed')
+    const file = received.result?.attachment as McpTestAttachment
+    const original = JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))
+    expect(original).toMatchObject({ ...fields, id: foreshadowId, echoChapterIds: JSON.stringify([second.id]),
+      workId: fixture.original.scope.workId, status: 'planned' })
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    const editing = await write(created.result?.expectedRevision, { action: 'edit', foreshadowId,
+      fields: { status: 'echoed', resolveChapterId: second.id } }, 'edit-native-work-foreshadow')
+    expect(editing.state, JSON.stringify(editing)).toBe('awaiting_author')
+    await approve()
+    const edited = await waitForOperation(client, editing.operationId!, 'committed')
+    expect((await invoke(client, 'work_foreshadow_list', { status: 'echoed' })).result?.foreshadows).toMatchObject([
+      { foreshadowId, status: 'echoed', expectedRevision: edited.result?.expectedRevision },
+    ])
+    const remove = (requestKey: string) => write(edited.result?.expectedRevision, { action: 'remove', foreshadowId }, requestKey)
+    const stale = await remove('refuse-unreviewed-late-foreshadow-link')
+    expect(stale.state).toBe('awaiting_author')
+    const outlineId = await page.evaluate(async ({ scope, outlineNodeId, foreshadowId }) => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      return db.detailedOutlines.add(stampNewRecord(scope, 'detailedOutlines', { projectId: scope.projectId, outlineNodeId,
+        scenes: [], foreshadowIds: [foreshadowId], createdAt: Date.now(), updatedAt: Date.now() }, { owner: 'work' }))
+    }, { scope: fixture.original.scope, outlineNodeId: second.outlineNodeId, foreshadowId })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const deletion = await remove('remove-reviewed-native-foreshadow-and-link')
+    expect(deletion.state, JSON.stringify(deletion)).toBe('awaiting_author')
+    await expect(dialog).toContainText('解除引用')
+    await approve()
+    const deleted = await waitForOperation(client, deletion.operationId!, 'committed')
+    expect(deleted.result?.affected).toEqual([{ table: 'detailedOutlines', id: outlineId, action: 'detach' }])
+    await simulateMcpReplyLoss(page, deletion.operationId!)
+    expect((await waitForOperation(client, deletion.operationId!, 'committed')).result).toEqual(deleted.result)
+    await expect.poll(async () => (await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toEqual([])
+    expect(await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.detailedOutlines.get(id))?.foreshadowIds
+    }, outlineId)).toEqual([])
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

@@ -13,6 +13,7 @@ import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/t
 import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
 import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
 import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
+import type { Foreshadow } from '../../src/lib/types/foreshadow'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -23,6 +24,8 @@ type CheckpointList = { sessionId: number; beforeCheckpointId?: number }
 type CheckpointSave = RequestKey & RuntimeSaveHead & { sessionId: number; name: string }
 type RuntimeSaveBranch = RequestKey & { sessionId: number; source:
   { kind: 'checkpoint'; checkpointId: number; checkpointHash: string } | ({ kind: 'head' } & RuntimeSaveHead) }
+type ForeshadowFields = Partial<Pick<Foreshadow, 'name' | 'type' | 'status' | 'description' | 'notes' | 'plantChapterId' |
+  'resolveChapterId' | 'expectedResolveChapterId' | 'importance'>> & { echoChapterIds?: number[] }
 type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type WorldviewField = { field: string; worldGroupId?: number }
@@ -260,6 +263,10 @@ export interface McpToolArguments {
   storyforge_fact_read: RequestKey & { factId: number; expectedRevision: string }
   storyforge_fact_decide: McpToolArguments['storyforge_fact_read'] & { decision: 'confirm' | 'reject' | 'replace-constitution' }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
+  storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
+  storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }
+  storyforge_work_foreshadow_write: RequestKey & { expectedRevision: string; change:
+    { action: 'create'; fields: ForeshadowFields } | { action: 'edit'; foreshadowId: number; fields: ForeshadowFields } | { action: 'remove'; foreshadowId: number } }
   storyforge_work_chapter_after_candidate_read: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
     childRunId: number; candidateHash: string }
   storyforge_work_chapter_after_candidate_adopt: McpToolArguments['storyforge_work_chapter_after_candidate_read'] & {
