@@ -833,7 +833,7 @@ export class McpApplication {
       const result = await recoverMcpStoryArcChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
-    if (row.name === 'storyforge_node_flow_create' || row.name === 'storyforge_node_flow_edit') {
+    if (row.name === 'storyforge_node_flow_create' || row.name === 'storyforge_node_flow_edit' || row.name === 'storyforge_node_flow_remove') {
       const { recoverMcpNodeFlowChange } = await import('./node-flows')
       const result = await recoverMcpNodeFlowChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
@@ -1504,6 +1504,12 @@ export class McpApplication {
       pending.nodeFlow = review
       pending.nodeFlowApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_node_flow_remove') {
+      const { previewMcpNodeFlowRemoval } = await import('./node-flows')
+      const { review, approvalHash } = await previewMcpNodeFlowRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.nodeFlow = review
+      pending.nodeFlowApprovalHash = approvalHash
+    }
     if (command.name === 'storyforge_node_run_read') {
       const { readMcpNodeRunPart } = await import('./node-flows')
       const result = await readMcpNodeRunPart(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2148,7 +2154,7 @@ export class McpApplication {
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
-        || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
+        || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
@@ -2477,6 +2483,11 @@ export class McpApplication {
       if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
       const result = await writeMcpNodeFlow(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_node_flow_remove') {
+      const { removeMcpNodeFlow } = await import('./node-flows')
+      if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await removeMcpNodeFlow(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash) }
     }
     if (command.name === 'storyforge_node_run_read') {
       const { readMcpNodeRunPart } = await import('./node-flows')

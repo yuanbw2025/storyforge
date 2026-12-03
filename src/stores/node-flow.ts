@@ -33,7 +33,7 @@ interface NodeFlowStore {
   load(scope: WorkspaceScopeLike): Promise<void>
   createFlow(projectId: number, worldGroupId: number | null, options?: { name?: string; description?: string; graph?: AuthoringNodeGraph }, authority?: NodeFlowWriteAuthority): Promise<number>
   saveFlow(flow: NodeFlow, authority?: NodeFlowWriteAuthority): Promise<number>
-  removeFlow(flowId: number): Promise<void>
+  removeFlow(flowId: number, authority?: NodeFlowWriteAuthority): Promise<void>
   loadRuns(scope: WorkspaceScopeLike, flowId?: number): Promise<void>
 }
 
@@ -122,17 +122,24 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
     return id
   },
 
-  removeFlow: async flowId => {
+  removeFlow: async (flowId, authority) => {
     const existingRecord = await db.nodeFlows.get(flowId)
     if (!existingRecord) return
-    const scope = await resolveScopeLike(existingRecord.projectId)
+    const scope = await resolveScopeLike(authority?.scope ?? existingRecord.projectId)
     const flow = await db.nodeFlows.get(flowId)
     if (!flow || !await assertRecordInScope(scope, 'nodeFlows', flow, { owner: 'work' })) return
-    await db.transaction('rw', transactionTablesForReferenceCascade('nodeFlows'), async () => {
+    const nativeTables = transactionTablesForReferenceCascade('nodeFlows')
+    const tables = authority ? scopeTransactionTables(...nativeTables, db.snapshots) : nativeTables
+    await db.transaction('rw', tables, async () => {
+      await authority?.assertCurrent()
       const current = await db.nodeFlows.get(flowId)
       if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })) return
       await cascadeRegisteredReferences('nodeFlows', flowId)
       await db.nodeFlows.delete(flowId)
+      if (authority) {
+        if (await db.nodeFlows.get(flowId)) throw new Error('删除后仍可读到原节点图。')
+        await Dexie.Promise.resolve(authority.record(current))
+      }
     })
     await get().load(scope)
   },

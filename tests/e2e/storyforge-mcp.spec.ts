@@ -4165,8 +4165,34 @@ test('MCP saves the native node canvas and discloses the original scoped node ru
       preset: { kind: 'official', templateId: 'long-novel' } })
     expect(official.state).toBe('awaiting_author')
     await approve()
-    await waitForOperation(client, official.operationId!, 'committed')
+    const officialSaved = await waitForOperation(client, official.operationId!, 'committed')
     expect((await list()).flows).toHaveLength(2)
+    const removingFlow = { flowId, expectedRevision: (await list()).flows.find(row => row.flowId === flowId)!.expectedRevision }
+    const staleRemoval = await invoke(client, 'node_flow_remove', { ...removingFlow, requestKey: 'node-graph-removal-stale-runs' })
+    expect(staleRemoval.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('将随节点图变更的原生记录 · 5')
+    const extraRun = await page.evaluate(async ({ flowId, nodeId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { runAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/executor')>('/storyforge/src/lib/node-authoring/executor.ts')
+      const flow = await db.nodeFlows.get(flowId)
+      if (!flow) throw new Error('missing native graph for later run')
+      return (await runAuthoringGraph({ flow, targetNodeId: nodeId })).run.id
+    }, { flowId, nodeId })
+    await approve()
+    await waitForOperation(client, staleRemoval.operationId!, 'conflict')
+    const deletion = await invoke(client, 'node_flow_remove', { ...removingFlow, requestKey: 'node-graph-removal-confirm-exact' })
+    expect(deletion.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('将随节点图变更的原生记录 · 6')
+    await approve()
+    const removed = await waitForOperation(client, deletion.operationId!, 'committed')
+    expect(removed.result?.affected).toEqual(expect.arrayContaining([{ table: 'nodeRuns', id: extraRun, action: 'delete' },
+      expect.objectContaining({ table: 'agentRuns', action: 'detach' })]))
+    await simulateMcpReplyLoss(page, deletion.operationId!)
+    expect((await waitForOperation(client, deletion.operationId!, 'committed')).result).toEqual(removed.result)
+    expect((await list()).flows.map(row => row.flowId)).toEqual([officialSaved.result?.flowId])
+    expect((await invoke(client, 'node_run_list', { flowId })).state).toBe('not_available')
+    expect(await theme()).toEqual(field)
   } finally { await client.close() }
 })
 

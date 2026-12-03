@@ -15,7 +15,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   storyArcChange?: { arcId: number; action: 'create' | 'update' | 'remove' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string;
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyArcCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
-  nodeFlowChange?: { flowId: number; action: 'create' | 'edit'; nodeId?: string; edgeId?: string }
+  nodeFlowChange?: { flowId: number; action: 'create' | 'edit' | 'remove'; nodeId?: string; edgeId?: string;
+    affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean }
   nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;
     canonReceipt?: AuthoringCandidate['canonReceipt'] }

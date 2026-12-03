@@ -202,6 +202,7 @@ export interface McpToolArguments {
   storyforge_node_flow_read: RequestKey & ExpectedRevision & { flowId: number }
   storyforge_node_flow_create: RequestKey & ExpectedRevision & { worldGroupId?: number; preset: NodeGraphPreset }
   storyforge_node_flow_edit: McpToolArguments['storyforge_node_flow_read'] & { edit: NodeGraphEdit }
+  storyforge_node_flow_remove: McpToolArguments['storyforge_node_flow_read']
   storyforge_node_run_list: { flowId: number; afterRunId?: number }
   storyforge_node_run_plan: ExpectedRevision & { flowId: number; targetNodeId?: string }
   storyforge_node_run_start: RequestKey & McpToolArguments['storyforge_node_run_plan'] & { planHash: string }

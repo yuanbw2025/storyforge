@@ -11,6 +11,7 @@ import { AUTHORING_NODE_BY_ID, AUTHORING_NODE_CATALOG, instantiateAuthoringNode 
 import { emptyAuthoringGraph, redactAuthoringSecrets, safeAuthoringGraphJson, type AuthoringNodeGraph } from '../node-authoring/contracts'
 import { buildAuthoringCreationChainGraph } from '../node-authoring/creation-chain'
 import { authoringDomainActionBindingV1 } from '../node-authoring/domain-action-registry'
+import { withAuthoringExecutionOwner } from '../node-authoring/executor'
 import { addAuthoringEdge, removeAuthoringNode, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { buildAuthoringOverviewGraph } from '../node-authoring/overview'
@@ -22,6 +23,7 @@ import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
+import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_node_flow_read']
@@ -31,7 +33,7 @@ type RunRead = McpToolArguments['storyforge_node_run_read']
 type SavedFlow = NodeFlow & { id: number }
 
 export type NodeFlowReview = { label: string; action?: string; group?: string; before?: unknown; after?: unknown;
-  models?: { node: string; provider: string; destination: string; model: string }[]; draft?: string; proposedDraft?: string }
+  models?: { node: string; provider: string; destination: string; model: string }[]; draft?: string; proposedDraft?: string; affected?: McpCascadeReview }
 
 function assertNodeOwner(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
@@ -254,6 +256,44 @@ export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, inp
 export async function getMcpNodeFlowEditApproval(owner: Owner, input: Edit, operationId: string) {
   const plan = await previewMcpNodeFlowEdit(owner, input, operationId)
   return { review: plan.review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group: plan.group }) }
+}
+
+export async function previewMcpNodeFlowRemoval(owner: Owner, input: Read) {
+  const flow = await readMcpNodeFlow(owner, input)
+  const changes = await readMcpRegisteredCascade(owner.scope, 'nodeFlows', flow.id)
+  const review: NodeFlowReview = { label: flow.name, action: 'remove', affected: describeMcpRegisteredCascade(changes) }
+  return { review, changes, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, changes }) }
+}
+
+export async function removeMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: Read, operationId: string, approvalHash: string) {
+  return withAuthoringExecutionOwner(input.flowId, async () => {
+    const preview = await previewMcpNodeFlowRemoval(owner, input)
+    const conflict = () => new McpActionError('conflict', 'The original graph or attached run records changed after review.')
+    if (preview.approvalHash !== approvalHash) throw conflict()
+    const scope = owner.scope
+    const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '删除节点图前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+    const authority: NodeFlowWriteAuthority = {
+      scope,
+      assertCurrent: async () => {
+        await assertCommitAuthority()
+        const flow = await requireFlow(owner, input.flowId)
+        const revision = await Dexie.waitFor(hashCanonicalValue(flow))
+        const changes = await readMcpRegisteredCascade(scope, 'nodeFlows', input.flowId)
+        if (await Dexie.waitFor(hashCanonicalValue({ revision, changes })) !== approvalHash) throw conflict()
+      },
+      record: async () => {
+        const observed = await verifyMcpRegisteredCascade(preview.changes)
+        const postStateHash = await Dexie.waitFor(hashCanonicalValue({ removedFlowId: input.flowId, observed }))
+        await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1 + observed.length, changeCount: 1, postStateHash,
+          nodeFlowChange: { flowId: input.flowId, action: 'remove', affected: observed.map(({ table, id, action }) => ({ table, id, action })) } })
+      },
+    }
+    await useNodeFlowStore.getState().removeFlow(input.flowId, authority)
+    const result = await recoverMcpNodeFlowChange(owner, operationId)
+    if (!result || result.snapshotId !== snapshotId) throw Error('The original node graph removal could not be verified.')
+    return result
+  }, true)
 }
 
 export async function listMcpNodeRuns(owner: Owner, flowId: number, afterRunId?: number) {

@@ -96,6 +96,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_flow_read: '披露选定节点图',
   storyforge_node_flow_create: '核对并创建节点图',
   storyforge_node_flow_edit: '核对并保存节点画布操作',
+  storyforge_node_flow_remove: '核对并删除节点图',
   storyforge_node_run_read: '披露选定节点运行原件',
   storyforge_node_run_start: '核对并运行所选本地节点',
   storyforge_node_run_model_start: '核对模型与调用预算后运行节点',
@@ -567,6 +568,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.before, null, 2)}</pre></div>}
       {approval.nodeFlow.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.after, null, 2)}</pre></div>}
+      {approval.nodeFlow.affected && <div>
+        <p>{zh ? '将随节点图变更的原生记录' : 'Native records affected by this removal'} · {approval.nodeFlow.affected.length}</p>
+        <ul>{approval.nodeFlow.affected.map(item => <li key={`${item.table}:${item.id}`}>
+          {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+        </li>)}</ul>
+      </div>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
