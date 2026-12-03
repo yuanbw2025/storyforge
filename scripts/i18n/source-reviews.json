@@ -19114,6 +19114,76 @@
           "sha256": "f2275034a2a30d9906ac9a38f314e79418709e0034c1511bc81bc3ff886bf159"
         }
       ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/eval-cases.json",
+      "contentHash": "1cc2cc37430f28005842b1cfe882df8b509b341583a137e5f0c6f2020d39ae4b",
+      "literalHash": "1cc2cc37430f28005842b1cfe882df8b509b341583a137e5f0c6f2020d39ae4b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "The development-only JS selector and Python worker both require the exact fixture checksum, accept only a registered case ID, and compare normalized Chinese speech expectations. This is fixed benchmark input/answer data, not a locale-selectable product instruction or user text. Keep the original bytes and contracts; surrounding evaluation controls, errors and documentation remain translatable. Only this complete exact source version is retained; any changed/new file must be reviewed again.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/tts-fixed-evaluation-source-review-v1.json",
+          "sha256": "7168f16b9814e42eb6f8cbd9fb37ac40bb68bdaf7e85e06344658cb570602d4c"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/native-voice-eval-profile.json",
+      "contentHash": "6ff5f1c56278f7e0b36373705fbd4269ca73eb4c427199b47fbfb4304059f045",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Exact original fixed narration fixture shared with the checksum-pinned voice benchmark. Preserve this one recorded input in the native voice/timbre descriptor; do not translate or rebind it as product prose. Other explanations, controls and the public sample localization task remain in scope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/tts-fixed-evaluation-source-review-v1.json",
+          "sha256": "7168f16b9814e42eb6f8cbd9fb37ac40bb68bdaf7e85e06344658cb570602d4c"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/qwen-native-eval-profile-v1.json",
+      "contentHash": "c155ce7e7f2b9041537304ceb693b54c16039e95231140df62f54a197bc63ea3",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Exact original fixed narration fixture shared with the checksum-pinned voice benchmark. Preserve this one recorded input in the native voice/timbre descriptor; do not translate or rebind it as product prose. Other explanations, controls and the public sample localization task remain in scope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/tts-fixed-evaluation-source-review-v1.json",
+          "sha256": "7168f16b9814e42eb6f8cbd9fb37ac40bb68bdaf7e85e06344658cb570602d4c"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/qwen-native-eval-profile.json",
+      "contentHash": "1789bd011a74b10e2c1001684e6f5b4bc72d3aff408f0b7d68e36b861f02d201",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Exact original fixed narration fixture shared with the checksum-pinned voice benchmark. Preserve this one recorded input in the native voice/timbre descriptor; do not translate or rebind it as product prose. Other explanations, controls and the public sample localization task remain in scope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/tts-fixed-evaluation-source-review-v1.json",
+          "sha256": "7168f16b9814e42eb6f8cbd9fb37ac40bb68bdaf7e85e06344658cb570602d4c"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/timbre-eval-profile.json",
+      "contentHash": "b876bfbc5737644ff0acd972c9951a29074b6226230fa1259f3609e57640eaa2",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Exact original fixed narration fixture shared with the checksum-pinned voice benchmark. Preserve this one recorded input in the native voice/timbre descriptor; do not translate or rebind it as product prose. Other explanations, controls and the public sample localization task remain in scope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/tts-fixed-evaluation-source-review-v1.json",
+          "sha256": "7168f16b9814e42eb6f8cbd9fb37ac40bb68bdaf7e85e06344658cb570602d4c"
+        }
+      ]
     }
   ]
 }

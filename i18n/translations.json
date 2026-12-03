@@ -250234,106 +250234,6 @@
     ],
     [
       "domain:project-source",
-      "/source_1cf58bccd4218d89c2381a59",
-      "港口的钟声穿过薄雾。你推开木门，屋里的灯还亮着。",
-      "The harbor bells ring through the mist. You push open the wooden door. The light inside is still on.",
-      "Les cloches du port résonnent à travers la brume. Tu pousses la porte en bois. À l’intérieur, la lumière est toujours allumée.",
-      "Der Klang der Hafenglocken dringt durch den leichten Nebel. Du drückst die Holztür auf. Drinnen brennt noch Licht.",
-      "Il rintocco delle campane del porto attraversa la foschia. Spingi la porta di legno e la apri. Dentro, la luce è ancora accesa.",
-      "El tañido de las campanas del puerto atraviesa la bruma. Empujas la puerta de madera y la abres. Dentro, la luz sigue encendida."
-    ],
-    [
-      "domain:project-source",
-      "/source_24adf3367287667a0e1a4562",
-      "港口的钟声穿过薄雾.你推开木门,屋里的灯还亮着.",
-      "The harbor bells ring through the mist. You push open the wooden door. The light inside is still on.",
-      "Les cloches du port résonnent à travers la brume. Vous poussez la porte en bois. À l’intérieur, la lumière est encore allumée.",
-      "Die Glocken des Hafens klingen durch den dünnen Nebel. Du stößt die Holztür auf. Drinnen brennt noch Licht.",
-      "Il suono delle campane del porto attraversa la foschia. Spingi la porta di legno e la apri. Dentro, la luce è ancora accesa.",
-      "Las campanas del puerto resuenan entre la bruma. Empujas la puerta de madera y la abres. Dentro, la luz sigue encendida."
-    ],
-    [
-      "domain:project-source",
-      "/source_cbaa4565ddd7223b17e11993",
-      "现在是晚上八点二十分。你还有三次机会，背包里放着十二枚银币。",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_0bfbb0039a2821a727c28337",
-      "现在是晚上八点二十分.你还有三次机会,背包里放着十二枚银币.",
-      "It’s eight twenty in the evening. You have three chances left and twelve silver coins in your backpack.",
-      "Il est 20 h 20. Il te reste trois chances et tu as douze pièces d’argent dans ton sac à dos.",
-      "Es ist 20:20 Uhr. Du hast noch drei Chancen, und in deinem Rucksack liegen zwölf Silbermünzen.",
-      "Sono le 20:20. Ti restano tre possibilità e nello zaino hai dodici monete d’argento.",
-      "Son las ocho y veinte de la noche. Te quedan tres oportunidades y tienes doce monedas de plata en la mochila."
-    ],
-    [
-      "domain:project-source",
-      "/source_c119d210147d3e8b2991c006",
-      "雨停以后，你们沿着石阶走到旧码头。守夜人抬起灯，仔细看了看每个人的脸，却没有立刻开口。远处传来两下缓慢的钟声，一只小船正从黑暗里靠近。你可以先问清来人的身份，再决定是否登船。",
-      "After the rain stops, you all follow the stone steps down to the old dock. The night watchman raises his lantern and studies each face, but doesn’t speak right away. Two slow tolls of a bell sound in the distance. A small boat is drawing near out of the dark. You can ask who’s coming before you decide whether to board.",
-      "Une fois la pluie passée, vous descendez ensemble les marches de pierre jusqu’au vieux quai. Le veilleur de nuit lève sa lanterne et examine attentivement chaque visage, mais ne prend pas tout de suite la parole. Au loin, deux lents coups de cloche résonnent. Une petite barque approche dans l’obscurité. Vous pouvez demander qui arrive avant de décider si vous montez à bord.",
-      "Als der Regen aufhört, geht ihr die Steinstufen zum alten Anleger hinunter. Der Nachtwächter hebt seine Laterne und mustert jedes Gesicht, sagt aber nicht sofort etwas. Aus der Ferne ertönen zwei langsame Glockenschläge. Ein kleines Boot nähert sich aus der Dunkelheit. Du kannst erst fragen, wer da kommt, und dann entscheiden, ob du einsteigst.",
-      "Quando smette di piovere, scendete lungo i gradini di pietra fino al vecchio molo. Il guardiano notturno solleva la lanterna e scruta il volto di ciascuno, ma non parla subito. In lontananza risuonano due lenti rintocchi di campana. Una barchetta si avvicina dal buio. Puoi chiedere chi sta arrivando prima di decidere se salire a bordo.",
-      "Cuando escampa, bajan juntos por los peldaños de piedra hasta el viejo muelle. El vigilante nocturno alza el farol y examina con atención cada rostro, pero no habla de inmediato. A lo lejos suenan dos lentas campanadas. Una barca se acerca desde la oscuridad. Puedes preguntar quién viene antes de decidir si subes a bordo."
-    ],
-    [
-      "domain:project-source",
-      "/source_2263595a8682aba8608e4569",
-      "雨停以后,你们沿着石阶走到旧码头.守夜人抬起灯,仔细看了看每个人的脸,却没有立刻开口.远处传来两下缓慢的钟声,一只小船正从黑暗里靠近.你可以先问清来人的身份,再决定是否登船.",
-      "After the rain stops, you all follow the stone steps to the old dock. The night watchman raises his lantern and studies each of your faces but does not speak right away. A bell tolls twice, slowly, in the distance, and a small boat is approaching out of the darkness. You can ask who is coming before deciding whether to board.",
-      "Quand la pluie cesse, vous descendez tous les marches de pierre jusqu’au vieux quai. Le veilleur de nuit lève sa lanterne et examine attentivement chacun de vos visages, sans prendre tout de suite la parole. Au loin, une cloche sonne deux coups lents, tandis qu’une petite barque approche dans l’obscurité. Vous pouvez d’abord demander qui arrive, puis décider si vous montez à bord.",
-      "Als der Regen aufhört, geht ihr über die Steinstufen zum alten Anleger. Der Nachtwächter hebt die Laterne, betrachtet aufmerksam eure Gesichter, eines nach dem anderen, und sagt zunächst nichts. In der Ferne schlägt langsam zweimal eine Glocke, und aus der Dunkelheit nähert sich ein kleines Boot. Du kannst erst fragen, wer da kommt, und dann entscheiden, ob du einsteigst.",
-      "Quando smette di piovere, percorrete i gradini di pietra fino al vecchio molo. Il guardiano notturno solleva la lanterna e osserva con attenzione il volto di ciascuno di voi, ma non parla subito. In lontananza risuonano due lenti rintocchi di campana e una barchetta si avvicina emergendo dal buio. Puoi prima chiedere chi sta arrivando e poi decidere se salire a bordo.",
-      "Cuando deja de llover, recorréis los escalones de piedra hasta el viejo muelle. El vigilante nocturno alza el farol y examina con atención el rostro de cada uno, pero no habla de inmediato. A lo lejos se oyen dos lentas campanadas y una pequeña barca se acerca desde la oscuridad. Puedes preguntar primero quién viene y decidir después si subes a bordo."
-    ],
-    [
-      "domain:project-source",
-      "/source_85436a075cb0e4680a6d325e",
-      "角色的HP还剩十二点。",
-      "The character has twelve HP left.",
-      "Il reste douze PV au personnage.",
-      "Die Figur hat noch zwölf TP.",
-      "Al personaggio restano dodici PF.",
-      "Al personaje le quedan doce PV."
-    ],
-    [
-      "domain:project-source",
-      "/source_e144491fe6add36e7b3c5393",
-      "现在是晚上8点20分。你还有3次机会，背包里放着12枚银币。",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_b96e9ce892248d19c6c51271",
-      "港口的钟声穿过薄雾。\n\n你推开木门，屋里的灯还亮着。",
-      "The sound of the harbor bell carries through the thin mist.\n\nYou push open the wooden door. The light inside is still on.",
-      "Le son de la cloche du port traverse la brume légère.\n\nTu pousses la porte en bois. À l’intérieur, la lumière est encore allumée.",
-      "Der Klang der Hafenglocke dringt durch den leichten Nebel.\n\nDu drückst die Holztür auf. Drinnen brennt noch Licht.",
-      "Il rintocco della campana del porto attraversa la foschia.\n\nSpingi la porta di legno e la apri. Dentro, la luce è ancora accesa.",
-      "El tañido de la campana del puerto atraviesa la bruma ligera.\n\nEmpujas la puerta de madera para abrirla. Dentro, la luz sigue encendida."
-    ],
-    [
-      "domain:project-source",
-      "/source_55d441fc09804b78344f980a",
-      "港口的钟声穿过薄雾...你推开木门,屋里的灯还亮着.",
-      "The harbor bell rings through the mist... You push open the wooden door, and the light inside is still on.",
-      "Le son de la cloche du port traverse la brume… Tu pousses la porte en bois : la lumière est encore allumée à l’intérieur.",
-      "Der Klang der Hafenglocke dringt durch den leichten Nebel … Du drückst die Holztür auf. Drinnen brennt noch Licht.",
-      "Il rintocco della campana del porto attraversa la foschia… Spingi la porta di legno e la luce all’interno è ancora accesa.",
-      "El sonido de la campana del puerto atraviesa la bruma… Empujas la puerta de madera y la luz sigue encendida dentro."
-    ],
-    [
-      "domain:project-source",
       "/source_0bb7c2baf696bb7eb0d10cef",
       "离线语音评测入口未登记或边界不符",
       "The offline speech evaluation entry point is not registered or its boundaries do not match",
@@ -254711,6 +254611,16 @@
       "Die Hörprobenseite lädt standardmäßig keinen Ton und spielt auch keinen ab. Nur wenn die Wiedergabe ausdrücklich gestartet wird, liest sie die mitgelieferte WAV-Datei, ohne ein Modell aufzurufen. Die Auswahl wird in diesem Browser gespeichert; ältere Melo-Hörproben, Tonspuren und Anfragen bleiben unverändert. Bei neuen Generierungsvorgängen wird die gewählte Qwen-Stimme oder eine ausdrücklich kompatible Melo-Stimme über den bestehenden regelgesteuerten Vertonungsablauf eingefroren. Vorhandene Tonspuren und Anfragen behalten ihre ursprüngliche Stimme. Eine feste Hörprobe gilt nicht als formale Übernahme einer Tonspur. Einzelheiten zur Einbindung und Überprüfung stehen in §35.164 des Plans.\n",
       "Per impostazione predefinita, la pagina di ascolto non carica né riproduce audio. Legge il WAV incluso solo quando la riproduzione viene avviata esplicitamente, senza chiamare il modello. La scelta viene salvata in questo browser; i vecchi campioni Melo, le vecchie tracce audio e le vecchie richieste restano invariati. Le nuove azioni di generazione congelano la voce Qwen selezionata o una voce Melo esplicitamente compatibile tramite il flusso di doppiaggio esistente soggetto a regole. Le tracce audio e le richieste esistenti mantengono la voce originale. L’ascolto di un campione fisso non equivale all’adozione formale di una traccia audio. Per i dettagli su integrazione e verifica, vedi il §35.164 del piano.\n",
       "De forma predeterminada, la página de escucha no carga ni reproduce audio. Solo lee el WAV incluido cuando se solicita explícitamente la reproducción, sin llamar al modelo. La selección se guarda en este navegador; las muestras antiguas de Melo, las pistas de audio antiguas y las solicitudes antiguas se mantienen sin cambios. Las nuevas acciones de generación fijan la voz Qwen elegida o una voz Melo explícitamente compatible mediante el flujo de doblaje existente, sujeto a reglas. Las pistas de audio y las solicitudes existentes conservan su voz original. Escuchar una muestra fija no equivale a adoptar formalmente una pista de audio. Consulta el §35.164 del plan para ver los detalles de integración y verificación.\n"
+    ],
+    [
+      "domain:project-source",
+      "/source_c119d210147d3e8b2991c006",
+      "雨停以后，你们沿着石阶走到旧码头。守夜人抬起灯，仔细看了看每个人的脸，却没有立刻开口。远处传来两下缓慢的钟声，一只小船正从黑暗里靠近。你可以先问清来人的身份，再决定是否登船。",
+      "After the rain stops, you all follow the stone steps down to the old dock. The night watchman raises his lantern and studies each face, but doesn’t speak right away. Two slow tolls of a bell sound in the distance. A small boat is drawing near out of the dark. You can ask who’s coming before you decide whether to board.",
+      "Une fois la pluie passée, vous descendez ensemble les marches de pierre jusqu’au vieux quai. Le veilleur de nuit lève sa lanterne et examine attentivement chaque visage, mais ne prend pas tout de suite la parole. Au loin, deux lents coups de cloche résonnent. Une petite barque approche dans l’obscurité. Vous pouvez demander qui arrive avant de décider si vous montez à bord.",
+      "Als der Regen aufhört, geht ihr die Steinstufen zum alten Anleger hinunter. Der Nachtwächter hebt seine Laterne und mustert jedes Gesicht, sagt aber nicht sofort etwas. Aus der Ferne ertönen zwei langsame Glockenschläge. Ein kleines Boot nähert sich aus der Dunkelheit. Du kannst erst fragen, wer da kommt, und dann entscheiden, ob du einsteigst.",
+      "Quando smette di piovere, scendete lungo i gradini di pietra fino al vecchio molo. Il guardiano notturno solleva la lanterna e scruta il volto di ciascuno, ma non parla subito. In lontananza risuonano due lenti rintocchi di campana. Una barchetta si avvicina dal buio. Puoi chiedere chi sta arrivando prima di decidere se salire a bordo.",
+      "Cuando escampa, bajan juntos por los peldaños de piedra hasta el viejo muelle. El vigilante nocturno alza el farol y examina con atención cada rostro, pero no habla de inmediato. A lo lejos suenan dos lentas campanadas. Una barca se acerca desde la oscuridad. Puedes preguntar quién viene antes de decidir si subes a bordo."
     ],
     [
       "domain:project-source",

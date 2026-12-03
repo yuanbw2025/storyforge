@@ -1,0 +1,121 @@
+{
+  "schema": "storyforge.i18n.fixed-voice-evaluation-source-review.v1",
+  "file": "scripts/ttrpg-local-tts/eval-cases.json",
+  "sha256": "1cc2cc37430f28005842b1cfe882df8b509b341583a137e5f0c6f2020d39ae4b",
+  "sourceLanguage": "zh-CN",
+  "owner": "fixed-original-voice-evaluation-corpus",
+  "scope": "complete exact six-case JSON version",
+  "contract": {
+    "path": "scripts/ttrpg-local-tts/eval-contract.json",
+    "sha256": "19a8b9ea12a4d3835fc035b47e1033fb561b3315953f652e54548176a5d440d4",
+    "fixtureSha256": "1cc2cc37430f28005842b1cfe882df8b509b341583a137e5f0c6f2020d39ae4b",
+    "entryId": "ttrpg.local-voice.eval",
+    "adoptAllowed": false
+  },
+  "consumers": [
+    {
+      "path": "scripts/ttrpg-local-tts/evaluate.mjs",
+      "sha256": "98108c8df728f88b806c8682ea52b097e78af16ee65d18e874dce5541b1ce3cf"
+    },
+    {
+      "path": "scripts/ttrpg-local-tts/engine.py",
+      "sha256": "ff035fee84b1e6fa8bc9681a28d18b3c14b7c25a6f40ba9163d38edf7bb0af9f"
+    }
+  ],
+  "cases": [
+    {
+      "id": "narration-zh",
+      "textSha256": "1cf58bccd4218d89c2381a5904758ba3bd15d79572a309486392ffacc68d191a",
+      "expectedNormalizedTextSha256": "24adf3367287667a0e1a4562ff773c6ef0b0734d5584892d0d6c00ef3cfc4512",
+      "expectation": "audio"
+    },
+    {
+      "id": "numbers-zh",
+      "textSha256": "cbaa4565ddd7223b17e119938fce6b1ee042e33abf52d23048f4649325de6a4b",
+      "expectedNormalizedTextSha256": "0bfbb0039a2821a727c28337f01635b142c6a20a8a03a8c810fa32c223036617",
+      "expectation": "audio"
+    },
+    {
+      "id": "long-zh",
+      "textSha256": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "expectedNormalizedTextSha256": "2263595a8682aba8608e45698f7a278c307565fb87547f4a1e5a868905d28286",
+      "expectation": "audio"
+    },
+    {
+      "id": "mixed-script-rejection",
+      "textSha256": "85436a075cb0e4680a6d325e6d75c974d6d4c450c3422cdc6ca71e81e13ca334",
+      "expectedNormalizedTextSha256": null,
+      "expectation": "unsupported-script"
+    },
+    {
+      "id": "numbers-arabic",
+      "textSha256": "e144491fe6add36e7b3c53934b72209bf51aa05d59bb56d7af703fa2f6c6890f",
+      "expectedNormalizedTextSha256": "0bfbb0039a2821a727c28337f01635b142c6a20a8a03a8c810fa32c223036617",
+      "expectation": "audio"
+    },
+    {
+      "id": "paragraphs-zh",
+      "textSha256": "b96e9ce892248d19c6c51271554f7ebe7cdac473858c3a3df38bb11e8f437f9c",
+      "expectedNormalizedTextSha256": "55d441fc09804b78344f980a57099a4f2a5711402d2171123475cd0392857c57",
+      "expectation": "audio"
+    }
+  ],
+  "sourceOccurrenceCount": 11,
+  "sourceKeys": [
+    "/source_1cf58bccd4218d89c2381a59",
+    "/source_24adf3367287667a0e1a4562",
+    "/source_cbaa4565ddd7223b17e11993",
+    "/source_0bfbb0039a2821a727c28337",
+    "/source_c119d210147d3e8b2991c006",
+    "/source_2263595a8682aba8608e4569",
+    "/source_85436a075cb0e4680a6d325e",
+    "/source_e144491fe6add36e7b3c5393",
+    "/source_b96e9ce892248d19c6c51271",
+    "/source_55d441fc09804b78344f980a"
+  ],
+  "reason": "The development-only JS selector and Python worker both require the exact fixture checksum, accept only a registered case ID, and compare normalized Chinese speech expectations. This is fixed benchmark input/answer data, not a locale-selectable product instruction or user text. Keep the original bytes and contracts; surrounding evaluation controls, errors and documentation remain translatable.",
+  "originalFilesChanged": false,
+  "providerCalls": 0,
+  "relatedOriginalReferenceLeaves": [
+    {
+      "path": "scripts/ttrpg-local-tts/native-voice-eval-profile.json",
+      "sha256": "6ff5f1c56278f7e0b36373705fbd4269ca73eb4c427199b47fbfb4304059f045",
+      "pointer": "/fixture",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "purpose": "Frozen original benchmark/reference speech; preserve descriptor/worker source hashes. Other profile explanations are not exempt."
+    },
+    {
+      "path": "scripts/ttrpg-local-tts/qwen-native-eval-profile-v1.json",
+      "sha256": "c155ce7e7f2b9041537304ceb693b54c16039e95231140df62f54a197bc63ea3",
+      "pointer": "/fixture",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "purpose": "Frozen original benchmark/reference speech; preserve descriptor/worker source hashes. Other profile explanations are not exempt."
+    },
+    {
+      "path": "scripts/ttrpg-local-tts/qwen-native-eval-profile.json",
+      "sha256": "1789bd011a74b10e2c1001684e6f5b4bc72d3aff408f0b7d68e36b861f02d201",
+      "pointer": "/fixture",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "purpose": "Frozen original benchmark/reference speech; preserve descriptor/worker source hashes. Other profile explanations are not exempt."
+    },
+    {
+      "path": "scripts/ttrpg-local-tts/timbre-eval-profile.json",
+      "sha256": "b876bfbc5737644ff0acd972c9951a29074b6226230fa1259f3609e57640eaa2",
+      "pointer": "/fixture/text",
+      "literalHash": "c119d210147d3e8b2991c0065d24c3b388e0886a5b633a076c9a421d7bea62c9",
+      "count": 1,
+      "purpose": "Frozen original benchmark/reference speech; preserve descriptor/worker source hashes. Other profile explanations are not exempt."
+    }
+  ],
+  "publicMediaDerivation": {
+    "path": "src/assets/ttrpg/narration-qwen-source-v1.json",
+    "sha256": "d0ca9a4188a77c135ce7e124a7cea2ee78d6a69af9417edea0094d385591c5a8",
+    "pointer": "/text",
+    "sourceKey": "/source_c119d210147d3e8b2991c006",
+    "translationCandidateRetained": true,
+    "purpose": "The public sample still requires locale-specific text/audio derivatives. Keep its source-table row and media task; do not rewrite an original audio descriptor independently of its corresponding audio. Raw profile fixture exemptions do not accept this media surface."
+  }
+}
