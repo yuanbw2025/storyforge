@@ -13,6 +13,12 @@ const narrativeChoiceSets = [
   ['speak', 'attempt', 'complete', 'pause'],
   ['discovered', 'not-discovered', 'inconclusive'],
 ].map(values => new Set(values))
+// Exact MIME operands used by the project's HTTP, Blob and recorder callers.
+// These protocol names remain intact inside translated human diagnostics.
+const protocolMediaTypes = new Set(['application/json', 'application/xml', 'application/wasm', 'application/pdf',
+  'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4', 'audio/webm',
+  'image/png', 'image/jpeg', 'image/webp', 'image/x-icon',
+  'text/plain', 'text/html', 'text/css', 'text/javascript', 'font/woff', 'font/woff2'])
 // Exact historical identities in guides/qqbot.md. The service is discontinued;
 // translating these tokens would invent different accounts/commands. Preserve
 // only source-bound code spans, never surrounding prose or example arguments.
@@ -273,6 +279,10 @@ function inlineCode(source, reviews, examples) {
 function bareMachineControls(source, reviews, links) {
   const tokens = []
   const codeRanges = [...source.matchAll(/(`+)[\s\S]*?\1/g)].map(match => [match.index, match.index + match[0].length])
+  // A leading ASCII [module/submodule] is a diagnostic identity, not prose
+  // describing arbitrary slash-separated alternatives elsewhere in a message.
+  const diagnosticPrefix = source.match(/^\[[A-Za-z][\w-]*(?:\/[A-Za-z][\w-]*)+\](?=[ \t]|$)/)?.[0]
+  if (diagnosticPrefix) tokens.push('diagnostic-prefix:' + diagnosticPrefix)
   for (const match of source.matchAll(/\b(?:[a-z]+(?:[A-Z][A-Za-z\d]*)+|[A-Za-z][A-Za-z\d]*_[A-Za-z\d_]+)\b/g)) tokens.push('identifier:' + match[0])
   for (const match of source.matchAll(/\b[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\d+\])+/g)) {
     if (!['e.g', 'i.e'].includes(match[0])) tokens.push('path:' + match[0])
@@ -286,10 +296,12 @@ function bareMachineControls(source, reviews, links) {
   const states = new Set(['active', 'paused', 'fulfilled', 'abandoned', 'pending', 'running', 'completed', 'failed', 'cancelled', 'canceled', 'draft', 'ready', 'idle', 'error', 'done', 'accepted', 'rejected'])
   for (const match of source.matchAll(/\b[a-z][a-z-]*(?:\/[a-z][a-z-]*)+\b/g)) {
     const values = match[0].split('/')
+    if (diagnosticPrefix && match.index + match[0].length < diagnosticPrefix.length) continue
     // The paired schema/version diagnostic names the actual envelope fields.
     // Longer groups may contain human shorthand (policy, product, sequence),
     // so they still require their own role review rather than a prefix waiver.
-    if (match[0] === 'schema/version') tokens.push('field-names:schema/version')
+    if (protocolMediaTypes.has(match[0])) tokens.push('media-type:' + match[0])
+    else if (match[0] === 'schema/version') tokens.push('field-names:schema/version')
     else if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
     else if (narrativeChoiceSets.some(choices => values.every(value => choices.has(value)))) values.forEach(value => tokens.push('narrative-choice:' + value))
     else if (!codeRanges.some(([start, end]) => match.index >= start && match.index + match[0].length <= end)

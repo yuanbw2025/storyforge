@@ -335,6 +335,29 @@ test('preserves bare protocol identifiers, paths, assignments and state choices 
   assert.equal(validateSourceTranslation('Read-only descriptions explain ordinary English prose.', 'Les descriptions en lecture seule expliquent le texte courant.', { targetLocale: 'fr' }).valid, true)
 })
 
+test('keeps leading diagnostic module prefixes exact while localizing the message', () => {
+  const source = '[text-open-world/evolution] commandId 已被不同回合命令使用。'
+  const target = '[text-open-world/evolution] commandId is already used by a different turn command.'
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const changed of [target.replace('evolution', 'runtime'), target.replace('[text-open-world/evolution] ', ''),
+    target.replace('commandId', 'commandKey'), target + ' 未译']) {
+    assert.equal(validateSourceTranslation(source, changed, { targetLocale: 'en' }).valid, false)
+  }
+  assert.equal(inspectSourceMessage('对照 provider/model 或 work/world').reviewRequired, true)
+  assert.equal(inspectSourceMessage('普通描述 text-open-world/evolution').reviewRequired, true)
+})
+
+test('keeps project MIME operands exact without admitting arbitrary slash groups', () => {
+  const source = '请求必须使用 application/json'
+  const target = 'The request must use application/json'
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const changed of [target.replace('application/json', 'application/xml'), target.replace('application/json', 'JSON'),
+    target + ' application/json', target.replace('application/json', 'application/json/policy')]) {
+    assert.equal(validateSourceTranslation(source, changed, { targetLocale: 'en' }).valid, false)
+  }
+  assert.equal(inspectSourceMessage('检查 application/example 和 model/provider').reviewRequired, true)
+})
+
 test('keeps the exact schema/version envelope field pair without exempting arbitrary slash prose', () => {
   const source = 'dialoguePass schema/version 无效', translated = 'La paire schema/version de dialoguePass est invalide'
   assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'fr' }).valid, true)
