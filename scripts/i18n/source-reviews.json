@@ -19086,6 +19086,34 @@
           "sha256": "777ada26fab18c7c4e06bb57aa90ded18054cc1f5863701d690143e934d8dded"
         }
       ]
+    },
+    {
+      "file": "public/companion/README.md",
+      "contentHash": "8ef64cd6953914566d575e2b0bae4c4073aef8d9e03932c288a52de1d92fd998",
+      "literalHash": "bef66e995a0420aac4f6db4ceeaa88e906fdc868b0e225eadfb403a0d8265eff",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Exact original image-generation/edit request preserved as artwork provenance, not an active built-in product instruction. The README explicitly separates these source records from Agent and novel generation. Only these two complete literal blocks in this exact source version are exempt; every surrounding heading and explanation remains translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/companion-original-request-review-v1.json",
+          "sha256": "f2275034a2a30d9906ac9a38f314e79418709e0034c1511bc81bc3ff886bf159"
+        }
+      ]
+    },
+    {
+      "file": "public/companion/README.md",
+      "contentHash": "8ef64cd6953914566d575e2b0bae4c4073aef8d9e03932c288a52de1d92fd998",
+      "literalHash": "422feaae388bf4eaf1938ea9de84328a86766aeab86c9bb9f92ac3a3b9dd4a6d",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Exact original image-generation/edit request preserved as artwork provenance, not an active built-in product instruction. The README explicitly separates these source records from Agent and novel generation. Only these two complete literal blocks in this exact source version are exempt; every surrounding heading and explanation remains translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/companion-original-request-review-v1.json",
+          "sha256": "f2275034a2a30d9906ac9a38f314e79418709e0034c1511bc81bc3ff886bf159"
+        }
+      ]
     }
   ]
 }
