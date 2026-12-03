@@ -96,6 +96,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_emotion_response_read: '披露情感节拍逐字模型原答',
   storyforge_work_emotion_decide: '核对并决定情感节拍候选',
   storyforge_work_emotion_abandon: '确认结束本章尚无候选的情感节拍运行',
+  storyforge_scene_verify_generate: '核对场景和资料后执行场景考证',
+  storyforge_scene_verify_report_read: '披露所选场景考证报告原文',
+  storyforge_scene_verify_stop: '停止所选场景考证',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -748,6 +751,26 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.emotionBeat.before, null, 2)}</pre></div>}
       {approval.emotionBeat.after && <div><p>{zh ? '拟保存节拍' : 'Proposed emotion beats'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.emotionBeat.after, null, 2)}</pre></div>}
+    </div>}
+    {approval.sceneVerification && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.sceneVerification.title}{approval.sceneVerification.worldGroup && ` · ${approval.sceneVerification.worldGroup}`}</p>
+      {approval.sceneVerification.input && <dl className="space-y-1">
+        <dt>{zh ? '考证模式' : 'Research mode'}</dt>
+        <dd>{{
+          scene: zh ? '场景合理性' : 'Scene plausibility',
+          plan: zh ? '制定研究计划' : 'Research plan',
+          sources: zh ? '分析所给资料' : 'Analyze supplied sources',
+        }[approval.sceneVerification.input.researchMode]}</dd>
+        <dt>{zh ? '场景' : 'Scene'}</dt><dd className="whitespace-pre-wrap">{approval.sceneVerification.input.scene}</dd>
+        {approval.sceneVerification.input.sceneEra && <><dt>{zh ? '时代' : 'Era'}</dt><dd>{approval.sceneVerification.input.sceneEra}</dd></>}
+        {approval.sceneVerification.input.sceneLocation && <><dt>{zh ? '地点' : 'Location'}</dt><dd>{approval.sceneVerification.input.sceneLocation}</dd></>}
+        {approval.sceneVerification.input.sources && <><dt>{zh ? '本轮提供的资料' : 'Supplied source text'}</dt>
+          <dd className="whitespace-pre-wrap">{approval.sceneVerification.input.sources}</dd></>}
+      </dl>}
+      {approval.sceneVerification.description && <p className="whitespace-pre-wrap">{approval.sceneVerification.description}</p>}
+      {!!approval.sceneVerification.sources?.length && <p>{zh ? '本次读取的登记来源' : 'Registered sources for this request'} · {approval.sceneVerification.sources.join('、')}</p>}
+      {approval.sceneVerification.action === 'read' && approval.sceneVerification.reportState !== 'complete' && <p className="text-warning">
+        {zh ? '本次运行只留下了部分报告。' : 'Only a partial report is available for this run.'}</p>}
     </div>}
     {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}

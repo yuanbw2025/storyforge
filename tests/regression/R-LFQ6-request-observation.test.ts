@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { chat, streamChat, describeResolvedAIRequestSettingsV1, resolveRequestConfig, type StreamResult } from '../../src/lib/ai/client'
+import { ModelDispatchGuardRejectedV1 } from '../../src/lib/ai/codex-transport'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { parseProseRequestSettingsV1, proseRenderedRequestV1 } from '../../src/lib/prose/request-evidence'
 import { observeProseLengthV1, proseLengthExpectationV1, parseProseLengthObservationV1 } from '../../src/lib/prose/length-observation'
@@ -17,6 +18,23 @@ describe('LFQ6 · 实际请求参数与正文完成情况', () => {
       for await (const _chunk of streamChat([{ role: 'user', content: '全文评审' }], config, undefined, {}, { transportRetryPolicy: 'none' })) { /* collect until failure */ }
     })()).rejects.toThrow()
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('流式入口在真实派发前验证调用方授权，并记录真实响应边界', async () => {
+    const fetch = vi.fn(async () => new Response('data: [DONE]\n\n'))
+    vi.stubGlobal('fetch', fetch)
+    const denied = new Error('确认的来源已变更')
+    const guard = vi.fn<() => Promise<void>>().mockRejectedValueOnce(denied).mockResolvedValueOnce(undefined)
+    const result: StreamResult = { beforeModelDispatch: guard }
+    await expect(streamChat([], config, undefined, result).next()).rejects.toMatchObject({
+      name: ModelDispatchGuardRejectedV1.name, cause: denied,
+    })
+    expect(fetch).not.toHaveBeenCalled()
+    expect(result.requestLifecycle).toEqual({ phase: 'pre-dispatch', responseStatus: null })
+    await expect(streamChat([], config, undefined, result).next()).resolves.toMatchObject({ done: true })
+    expect(guard).toHaveBeenCalledTimes(2)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(result).toMatchObject({ completion: 'complete', requestLifecycle: { phase: 'response-observed', responseStatus: 200 } })
   })
 
   it('参数证据对应真实请求构造，提供商不支持的参数不能冒充已发送；从不含密钥、地址或提示词', () => {

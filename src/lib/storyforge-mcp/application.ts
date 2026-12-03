@@ -141,6 +141,7 @@ type InventoryConsent = import('./inventory').InventoryReview
 type InventoryExtractionConsent = import('./inventory-extraction').InventoryExtractionReview
 type StateCardConsent = import('./state-cards').StateCardReview
 type EmotionBeatConsent = import('./emotion-beats').EmotionBeatReview
+type SceneVerificationConsent = import('./scene-verification').SceneVerificationReview
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
@@ -216,6 +217,7 @@ interface PendingRequest {
   stateCard?: StateCardConsent
   stateCardApprovalHash?: string
   emotionBeat?: EmotionBeatConsent
+  sceneVerification?: SceneVerificationConsent
   locationApprovalHash?: string
   chapterAfterApprovalHash?: string
   comic?: AdaptationActionConsent
@@ -272,6 +274,7 @@ export interface McpApproval {
   inventoryExtraction?: InventoryExtractionConsent
   stateCard?: StateCardConsent
   emotionBeat?: EmotionBeatConsent
+  sceneVerification?: SceneVerificationConsent
   location?: LocationConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
@@ -381,7 +384,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -429,6 +432,7 @@ export class McpApplication {
       inventoryExtraction,
       stateCard,
       emotionBeat,
+      sceneVerification,
       location,
       character,
       storyArc,
@@ -669,6 +673,16 @@ export class McpApplication {
         case 'storyforge_location_extraction_status': {
           const { getMcpLocationExtraction } = await import('./location-extraction')
           result = { state: 'available', result: await getMcpLocationExtraction(owner!, command.args.runId) }
+          break
+        }
+        case 'storyforge_scene_verify_source': {
+          const { getMcpSceneVerificationSource } = await import('./scene-verification')
+          result = { state: 'available', result: (await getMcpSceneVerificationSource(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_scene_verify_report_status': {
+          const { getMcpSceneReport } = await import('./scene-verification')
+          result = { state: 'available', result: (await getMcpSceneReport(owner!, command.args)).summary }
           break
         }
         case 'storyforge_work_emotion_status': {
@@ -1078,6 +1092,13 @@ export class McpApplication {
       const action = row.name === 'storyforge_work_inventory_adopt' ? 'adopt' : row.name === 'storyforge_work_inventory_abandon' ? 'abandon' : 'extract'
       return { ...await recoverMcpInventoryExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
         row.nativeInventorySelection), operationId: row.id }
+    }
+    if (row.nativeSceneVerificationReportId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_scene_verify_generate' || row.name === 'storyforge_scene_verify_stop')) {
+      const { recoverMcpSceneVerification } = await import('./scene-verification')
+      const result = await recoverMcpSceneVerification(await readAuthorizedWorkspace(this.auth), { worldGroupId: row.nativeSceneVerificationGroupId },
+        row.nativeSceneVerificationReportId)
+      if (result && (row.name !== 'storyforge_scene_verify_stop' || result.state === 'cancelled')) return { ...result, operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_emotion_generate' || row.name === 'storyforge_work_emotion_decide' || row.name === 'storyforge_work_emotion_abandon')) {
@@ -2059,6 +2080,16 @@ export class McpApplication {
       const { readMcpInventoryMovement } = await import('./inventory')
       pending.inventory = (await readMcpInventoryMovement(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_scene_verify_generate' || command.name === 'storyforge_scene_verify_report_read' || command.name === 'storyforge_scene_verify_stop') {
+      const native = await import('./scene-verification')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_scene_verify_generate') {
+        const { SCENE_VERIFY_CATEGORY } = await import('../scene-verification')
+        pending.sceneVerification = (await native.previewMcpSceneVerification(owner, command.args)).review
+        pending.model = await captureMcpModel(SCENE_VERIFY_CATEGORY, owner.scope.projectId)
+      } else if (command.name === 'storyforge_scene_verify_report_read') pending.sceneVerification = (await native.readMcpSceneReport(owner, command.args)).review
+      else pending.sceneVerification = (await native.previewMcpSceneStop(owner, command.args)).review
+    }
     if (command.name === 'storyforge_work_emotion_generate') {
       const { EMOTION_BEAT_MODEL_CATEGORY, previewMcpEmotionGeneration } = await import('./emotion-beat-generation')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2774,6 +2805,10 @@ export class McpApplication {
       } } : {}),
       ...(command.name === 'storyforge_work_emotion_decide' ? { nativeEmotionDecision: { candidateHash: command.args.candidateHash,
         decision: command.args.decision } } : {}),
+      ...(command.name === 'storyforge_scene_verify_generate' || command.name === 'storyforge_scene_verify_stop' ? {
+        nativeSceneVerificationGroupId: command.args.worldGroupId ?? null,
+        nativeSceneVerificationReportId: command.name === 'storyforge_scene_verify_generate' ? id : command.args.reportId,
+      } : {}),
       ...(command.name === 'storyforge_work_chapter_after_run' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
@@ -2796,6 +2831,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
+        || command.name === 'storyforge_scene_verify_generate'
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         // Flush author edits before execution and release the window lock so
@@ -2819,6 +2855,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_state_write'
         || command.name === 'storyforge_work_emotion_write'
         || command.name === 'storyforge_work_emotion_generate' || command.name === 'storyforge_work_emotion_decide' || command.name === 'storyforge_work_emotion_abandon'
+        || command.name === 'storyforge_scene_verify_generate' || command.name === 'storyforge_scene_verify_stop'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_inventory_adopt' || command.name === 'storyforge_work_inventory_abandon'
         || command.name === 'storyforge_location_write'
@@ -3404,6 +3441,18 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       return { state: 'completed', result: { ...meta, attachment: await this.attachments.add(blob,
         `storyforge-item-movement-${movement.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_scene_verify_generate') {
+      const { runMcpSceneVerification } = await import('./scene-verification')
+      return runMcpSceneVerification(owner, this.auth, command.args, row.id, pending.model)
+    }
+    if (command.name === 'storyforge_scene_verify_stop') return (await import('./scene-verification')).stopMcpSceneVerification(owner, this.auth, command.args)
+    if (command.name === 'storyforge_scene_verify_report_read') {
+      const { readMcpSceneReport } = await import('./scene-verification')
+      const { report, summary } = await readMcpSceneReport(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...summary, attachment: await this.attachments.add(new Blob([report], { type: 'text/markdown;charset=utf-8' }),
+        'storyforge-scene-research.md', this.auth.signal) } }
     }
     if (command.name === 'storyforge_work_emotion_generate') {
       const { generateMcpEmotionBeats } = await import('./emotion-beat-generation')

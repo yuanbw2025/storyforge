@@ -5351,6 +5351,141 @@ test('MCP uses the native emotion beat model, preserves its answer and waits for
   } finally { await client.close() }
 })
 
+test('MCP shares the native scene research report, exact disclosure and cancellation', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'https://scene-mcp.invalid/v1', model = 'native-scene-research-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'scene-mcp-test-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const request = { researchMode: 'sources', scene: '盐工在北仓和票吏核对货单。', sceneEra: '绍兴三十二年',
+    sceneLocation: '南港北仓', sources: '试验资料：北仓票样的第一列写着交报价。' }
+  const raw = '# 北仓待核对事项\n\n票样记录只能支持栏名，货物税率仍需核对。\n'
+  const partial = '这次只取得了票样的第一列。\n'
+  let calls = 0
+  let releaseDeferredRequest: () => void = () => undefined
+  const deferredRequest = new Promise<void>(resolve => { releaseDeferredRequest = resolve })
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const body = route.request().postDataJSON()
+    expect(body).toMatchObject({ model, stream: true })
+    for (const field of [request.scene, request.sceneEra, request.sceneLocation, request.sources]) {
+      expect(JSON.stringify(body.messages)).toContain(field)
+    }
+    calls++
+    if (calls === 2) {
+      await deferredRequest
+      await route.abort().catch(() => undefined)
+      return
+    }
+    const chunks = [{ choices: [{ delta: { content: calls === 3 ? partial : raw }, finish_reason: null }] },
+      { choices: [{ delta: {}, finish_reason: calls === 3 ? 'length' : 'stop' }] }]
+    await route.fulfill({ contentType: 'text/event-stream', body: chunks.map(chunk => `data: ${JSON.stringify(chunk)}\n\n`).join('') + 'data: [DONE]\n\n' })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '南港收货记')
+  const world = await createFixture(page, 'world-engine', '北仓商路世界')
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = () => invoke(client, 'scene_verify_report_status')
+  const setModel = (name: string) => page.evaluate(async model => {
+    const configPath = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model })
+  }, name)
+  try {
+    expect((await status()).result?.reportState).toBe('empty')
+    expect((await invoke(client, 'scene_verify_report_status', { worldGroupId: 999_999 })).state).toBe('not_available')
+    const source = await invoke(client, 'scene_verify_source', request)
+    expect(source.result).toMatchObject({ title: '南港收货记', sources: expect.arrayContaining(['用户指定内容']),
+      sourceHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const generate = (requestKey: string) => invoke(client, 'scene_verify_generate', { ...request, sourceHash: source.result?.sourceHash, requestKey })
+    const changed = await generate('scene-research-before-model-change')
+    expect(changed.state, JSON.stringify(changed)).toBe('awaiting_author')
+    await expect(dialog).toContainText(request.sources)
+    await expect(dialog).toContainText(request.sceneLocation)
+    await setModel('different-model')
+    await approve()
+    await waitForOperation(client, changed.operationId!, 'conflict')
+    expect(calls).toBe(0)
+    await setModel(model)
+    const run = await generate('author-requests-native-scene-research')
+    expect(run.state, JSON.stringify(run)).toBe('awaiting_author')
+    await approve()
+    const completed = await waitForOperation(client, run.operationId!, 'completed')
+    const report = await status()
+    expect(report.result).toMatchObject({ reportId: run.operationId, reportState: 'complete', expectedRevision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(JSON.stringify(report.result)).not.toContain('货物税率')
+    expect(report.result).toEqual(completed.result)
+    await simulateMcpReplyLoss(page, run.operationId!)
+    const recovered = await waitForOperation(client, run.operationId!, 'completed')
+    expect(recovered.result).toMatchObject(report.result!)
+    const getOriginal = (expectedRevision: unknown, requestKey: string) => invoke(client, 'scene_verify_report_read', {
+      requestKey, reportId: run.operationId, expectedRevision,
+    })
+    expect((await getOriginal('0'.repeat(64), 'reject-wrong-scene-report')).state).toBe('conflict')
+    const original = await getOriginal(report.result?.expectedRevision, 'author-discloses-original-scene-report')
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const attachment = (await waitForOperation(client, original.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, attachment)).toString('utf8')).toBe(raw)
+    await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+    await page.evaluate(path => {
+      history.pushState(null, '', `/storyforge${path}`)
+      dispatchEvent(new PopStateEvent('popstate'))
+    }, report.result?.path)
+    await expect(page.getByRole('heading', { name: '场景考证', exact: true })).toBeVisible()
+    await expect(page.getByText('票样记录只能支持栏名，货物税率仍需核对。')).toBeVisible()
+    const pending = await generate('author-starts-a-second-scene-research')
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => calls).toBe(2)
+    expect((await status()).result).toMatchObject({ reportId: pending.operationId, reportState: 'running', expectedRevision: null })
+    const stop = (reportId: string, requestKey: string) => invoke(client, 'scene_verify_stop', { reportId, requestKey })
+    expect((await stop(run.operationId!, 'refuse-to-stop-obsolete-report')).state).toBe('conflict')
+    const cancel = await stop(pending.operationId!, 'author-stops-current-scene-research')
+    expect(cancel.state, JSON.stringify(cancel)).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, cancel.operationId!, 'cancelled')
+    await waitForOperation(client, pending.operationId!, 'cancelled')
+    expect((await status()).result).toMatchObject({ reportId: pending.operationId, reportState: 'cancelled', expectedRevision: null })
+    expect(calls).toBe(2)
+    const truncated = await generate('author-starts-the-scene-research-that-will-be-truncated')
+    expect(truncated.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, truncated.operationId!, 'needs_verification')
+    const incomplete = await status()
+    expect(incomplete.result).toMatchObject({ reportId: truncated.operationId, reportState: 'failed', expectedRevision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await expect(page.getByText('本次只留下了部分报告。', { exact: true })).toBeVisible()
+    const showPartial = await invoke(client, 'scene_verify_report_read', { requestKey: 'author-discloses-partial-scene-research',
+      reportId: truncated.operationId, expectedRevision: incomplete.result?.expectedRevision })
+    expect(showPartial.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('本次运行只留下了部分报告。')
+    await approve()
+    const partialFile = (await waitForOperation(client, showPartial.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, partialFile)).toString('utf8')).toBe(partial)
+    await invoke(client, 'attachment_release', { attachmentId: partialFile.id })
+    expect(calls).toBe(3)
+  } finally { releaseDeferredRequest(); await client.close() }
+  await page.goto('./home/settings?project=' + world.projectId)
+  const worldClient = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invoke(worldClient, 'scene_verify_report_status')).result?.reportState).toBe('empty')
+    const source = await invoke(worldClient, 'scene_verify_source', request)
+    expect(source.result?.title).toBe('北仓商路世界')
+    const run = await invoke(worldClient, 'scene_verify_generate', {
+      ...request, requestKey: 'standalone-world-scene-research', sourceHash: source.result?.sourceHash,
+    })
+    expect(run.state, JSON.stringify(run)).toBe('awaiting_author')
+    await approve()
+    const completed = await waitForOperation(worldClient, run.operationId!, 'completed')
+    expect(completed.result).toMatchObject({ title: '北仓商路世界', reportId: run.operationId, reportState: 'complete' })
+    expect(calls).toBe(4)
+  } finally { await worldClient.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

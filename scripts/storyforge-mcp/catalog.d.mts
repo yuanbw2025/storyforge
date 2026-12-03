@@ -17,6 +17,7 @@ import type { Foreshadow } from '../../src/lib/types/foreshadow'
 import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/knowledge-ledger'
 import type { StateField } from '../../src/lib/types/state-card'
 import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
+import type { SceneVerificationInput } from '../../src/lib/scene-verification'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -309,6 +310,11 @@ export interface McpToolArguments {
   storyforge_work_emotion_response_read: RequestKey & { runId: number; expectedLastSequence: number; responseHash: string }
   storyforge_work_emotion_decide: McpToolArguments['storyforge_work_emotion_candidate_read'] & { decision: 'adopt' | 'reject' }
   storyforge_work_emotion_abandon: RequestKey & { runId: number; expectedLastSequence: number }
+  storyforge_scene_verify_report_status: { worldGroupId?: number | null }
+  storyforge_scene_verify_source: McpToolArguments['storyforge_scene_verify_report_status'] & SceneVerificationInput
+  storyforge_scene_verify_generate: RequestKey & McpToolArguments['storyforge_scene_verify_source'] & { sourceHash: string }
+  storyforge_scene_verify_report_read: RequestKey & McpToolArguments['storyforge_scene_verify_report_status'] & { reportId: string; expectedRevision: string }
+  storyforge_scene_verify_stop: RequestKey & McpToolArguments['storyforge_scene_verify_report_status'] & { reportId: string }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

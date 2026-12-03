@@ -89,7 +89,8 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     // auxiliary private reference analysis entry; every registry row still has
     // one real AST binding. B01 adds one formal V2 Codex binding and call.
     // 048 and 061 each add one original-Master formal binding and one dispatch site.
-    expect(output).toContain('84 bindings / 86 calls')
+    // The shared detailed-outline runners retain both original bindings and add two call sites.
+    expect(output).toContain('84 bindings / 88 calls')
     expect(output).toContain('formal 60, auxiliary 17, evaluation 6, experimental 1')
   })
 
