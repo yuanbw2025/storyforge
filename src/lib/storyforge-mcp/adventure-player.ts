@@ -26,6 +26,8 @@ export interface AdventurePlayerConsent {
   kind?: Action['action']['type']
   entryCount?: number
   continuingChoice?: boolean
+  detail?: string
+  branchCount?: number
 }
 
 const changed = () => new McpActionError('conflict', 'Read the current native adventure save and choose an available action at that revision.')
@@ -71,7 +73,7 @@ async function projectAdventurePlayer(session: ProductRuntimeSession, manifest: 
   return { summary, actions, choices }
 }
 
-async function readAdventurePlayer(owner: Owner, sessionId: number, throughSequence?: number) {
+export async function readAdventurePlayer(owner: Owner, sessionId: number, throughSequence?: number) {
   if (!evaluateCurrentProductEntryV1('upper.text-adventure').enterable) throw mcpUnavailable()
   const session = await assertAdventurePlayerSessionV1(owner.scope, sessionId).catch(() => { throw mcpUnavailable() })
   const [source, state] = await Promise.all([
@@ -79,14 +81,14 @@ async function readAdventurePlayer(owner: Owner, sessionId: number, throughSeque
     readProductRuntimeState(sessionId, throughSequence),
   ])
   const manifest = adventurePlayableManifestV1(source.runtimePackage)
-  return { session, state, manifest, ...await projectAdventurePlayer(session, manifest, state) }
+  return { session, state, source, manifest, ...await projectAdventurePlayer(session, manifest, state) }
 }
 
 export async function getMcpAdventurePlayer(owner: Owner, sessionId: number) {
   return (await readAdventurePlayer(owner, sessionId)).summary
 }
 
-function isSameApprovedHead(summary: Head, input: Head) {
+export function isSameAdventureHead(summary: Head, input: Head) {
   return summary.baseSequence === input.baseSequence && summary.baseStateHash === input.baseStateHash
 }
 
@@ -101,11 +103,11 @@ export async function previewMcpAdventureAction(owner: Owner, input: Action) {
   const latest = await readAdventurePlayer(owner, input.sessionId)
   if (latest.session.status !== 'active') throw changed()
   const { action } = input
-  const sameHead = isSameApprovedHead(latest.summary, input)
+  const sameHead = isSameAdventureHead(latest.summary, input)
   const continuingChoice = !sameHead && action.type === 'choose' &&
     await recoverableAdventureChoice(input.sessionId, action.choiceKey, latest.summary, input)
   const native = continuingChoice ? await readAdventurePlayer(owner, input.sessionId, input.baseSequence) : latest
-  if (!isSameApprovedHead(native.summary, input)) throw changed()
+  if (!isSameAdventureHead(native.summary, input)) throw changed()
   const review: AdventurePlayerConsent = { title: native.summary.title, location: native.summary.location.title, baseSequence: input.baseSequence,
     kind: action.type, continuingChoice }
   if (action.type === 'act') {
@@ -127,10 +129,15 @@ export async function previewMcpAdventureAction(owner: Owner, input: Action) {
   return { native, review }
 }
 
-function assertSameAdventureSave(session: ProductRuntimeSession, expected: ProductRuntimeSession) {
-  if (session.id !== expected.id || session.kind !== 'text-adventure' || session.projectId !== expected.projectId ||
-    session.workId !== expected.workId || session.worldId !== expected.worldId || session.runtimeSourceHash !== expected.runtimeSourceHash ||
-    session.productBuildId !== expected.productBuildId || session.productReleaseId !== expected.productReleaseId) throw changed()
+export function assertSameAdventureSave(session: ProductRuntimeSession, expected: ProductRuntimeSession) {
+  if (session.id !== expected.id || !sameAdventureOwnerAndSource(session, expected) || session.initialStateJson !== expected.initialStateJson) throw changed()
+}
+
+export function sameAdventureOwnerAndSource(session: ProductRuntimeSession, expected: ProductRuntimeSession) {
+  return session.kind === 'text-adventure' && session.projectId === expected.projectId && session.workId === expected.workId &&
+    session.worldId === expected.worldId && session.runtimeSourceHash === expected.runtimeSourceHash &&
+    (session.productBuildId ?? null) === (expected.productBuildId ?? null) && (session.productReleaseId ?? null) === (expected.productReleaseId ?? null) &&
+    (session.worldGroupId ?? null) === (expected.worldGroupId ?? null)
 }
 
 async function nativeAdventureCommandTail(event: ProductRuntimeEvent): Promise<number> {
@@ -182,7 +189,7 @@ export async function applyMcpAdventureAction(owner: Owner, auth: McpAuthorizati
 
 export async function readMcpAdventureHistory(owner: Owner, input: History) {
   const current = await readAdventurePlayer(owner, input.sessionId)
-  if (!isSameApprovedHead(current.summary, input)) throw changed()
+  if (!isSameAdventureHead(current.summary, input)) throw changed()
   const throughSequence = input.throughSequence ?? input.baseSequence
   if (throughSequence > input.baseSequence) throw changed()
   const native = throughSequence === input.baseSequence ? current : await readAdventurePlayer(owner, input.sessionId, throughSequence)

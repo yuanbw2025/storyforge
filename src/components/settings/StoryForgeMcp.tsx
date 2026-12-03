@@ -261,6 +261,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_fork: '从原存档创建独立小镇分支',
   storyforge_adventure_player_action: '核对文字冒险存档并执行玩家操作',
   storyforge_adventure_player_history: '披露文字冒险原生玩家日志',
+  storyforge_adventure_player_checkpoint_save: '保存当前文字冒险检查点',
+  storyforge_adventure_player_checkpoint_repair: '从原始事件恢复文字冒险检查点副本',
+  storyforge_adventure_player_fork: '建立独立的文字冒险时间线',
+  storyforge_adventure_player_save_delete: '快照备份后删除所选文字冒险存档',
+  storyforge_adventure_player_media_read: '披露当前可见的文字冒险冻结媒资',
   storyforge_town_authoring_read: '披露小镇当前定向设置',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
@@ -1088,6 +1093,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.adventurePlayer.target && <p>{approval.adventurePlayer.target}</p>}
       {approval.adventurePlayer.continuingChoice && <p>{zh ? '继续已结算行动对应的叙事选择' : 'Continue the narrative choice for the settled action'}</p>}
       {approval.adventurePlayer.entryCount != null && <p>{zh ? '日志条数' : 'Journal entries'} {approval.adventurePlayer.entryCount}</p>}
+      {approval.adventurePlayer.detail && <p>{approval.adventurePlayer.detail}</p>}
+      {approval.adventurePlayer.branchCount != null && <p>{zh ? '保留独立分支' : 'Independent branches kept'} {approval.adventurePlayer.branchCount}</p>}
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>

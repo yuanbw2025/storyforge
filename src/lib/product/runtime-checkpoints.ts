@@ -1,4 +1,5 @@
 import { db } from "../db/schema";
+import { canonicalStringify } from "../agent/run/hash";
 import type { ProductRuntimeCheckpoint, ProductRuntimeCheckpointPurposeV1, ProductRuntimeSession } from "../types";
 import { normalizeProductRuntimeCheckpointPurposeV1 } from "./runtime-checkpoint-purpose";
 import {
@@ -93,6 +94,13 @@ export function parseProductRuntimeCheckpointV1(
   };
 }
 
+interface ProductRuntimeCheckpointAuthorityV1 {
+  commandId: string;
+  expectedStateHash: string;
+  assertCurrent: (session: ProductRuntimeSession) => Promise<void>;
+  damagedSource?: ProductRuntimeCheckpoint;
+}
+
 export async function createProductRuntimeCheckpoint(input: {
   sessionId: number;
   name: string;
@@ -101,11 +109,7 @@ export async function createProductRuntimeCheckpoint(input: {
   subjectKey?: string | null;
   /** Canonical source time for recovered derived checkpoints; defaults to creation time. */
   createdAt?: number;
-}, authorization?: {
-  commandId: string;
-  expectedStateHash: string;
-  assertCurrent: (session: ProductRuntimeSession) => Promise<void>;
-}): Promise<ProductRuntimeCheckpoint> {
+}, authorization?: ProductRuntimeCheckpointAuthorityV1): Promise<ProductRuntimeCheckpoint> {
   if (!Number.isInteger(input.sessionId) || input.sessionId < 1) {
     throw new Error("检查点 sessionId 无效。");
   }
@@ -124,7 +128,13 @@ export async function createProductRuntimeCheckpoint(input: {
         0,
       );
       const throughSequence = input.throughSequence ?? latest;
-      if (authorization && throughSequence !== latest) throw new Error('保存检查点前会话已继续，请重新确认。');
+      if (authorization?.damagedSource) {
+        const damaged = await db.productRuntimeCheckpoints.get(authorization.damagedSource.id!);
+        if (!damaged || damaged.sessionId !== session.id || damaged.throughSequence !== throughSequence ||
+          canonicalStringify(damaged) !== canonicalStringify(authorization.damagedSource)) {
+          throw new Error('原损坏检查点已变化，请重新确认恢复。');
+        }
+      } else if (authorization && throughSequence !== latest) throw new Error('保存检查点前会话已继续，请重新确认。');
       if (
         !Number.isInteger(throughSequence) ||
         throughSequence < 0 ||
@@ -219,9 +229,13 @@ export interface RecoveredProductRuntimeCheckpointV1 {
 
 export async function recoverProductRuntimeCheckpointFromEventsV1(
   checkpointId: number,
+  authorization?: Pick<ProductRuntimeCheckpointAuthorityV1, "commandId" | "assertCurrent"> & { damagedSource: ProductRuntimeCheckpoint },
 ): Promise<RecoveredProductRuntimeCheckpointV1> {
   const damaged = await db.productRuntimeCheckpoints.get(checkpointId);
   if (!damaged) throw new Error("待恢复的产品运行检查点不存在。");
+  if (authorization && canonicalStringify(damaged) !== canonicalStringify(authorization.damagedSource)) {
+    throw new Error("原损坏检查点已变化，请重新确认恢复。");
+  }
   if (await verifyProductRuntimeCheckpoint(checkpointId)) {
     throw new Error("产品运行检查点完整，无需恢复。");
   }
@@ -243,7 +257,7 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
     .filter(row => row.id !== checkpointId && row.throughSequence <= damaged.throughSequence)
     .sort((left, right) => right.throughSequence - left.throughSequence || right.createdAt - left.createdAt);
   const existing = candidates.find(row => row.throughSequence === damaged.throughSequence && row.name === recoveryName);
-  if (existing?.id != null && await verifyProductRuntimeCheckpoint(existing.id)) {
+  if (!authorization && existing?.id != null && await verifyProductRuntimeCheckpoint(existing.id)) {
     return { checkpoint: existing, damagedCheckpointId: checkpointId, recoveryBaseCheckpointId: null };
   }
   let recoveryBaseCheckpointId: number | null = null;
@@ -254,9 +268,11 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
       break;
     }
   }
+  const checked = authorization && { ...authorization,
+    expectedStateHash: await hashStateJson(JSON.stringify(await readProductRuntimeState(session.id!, damaged.throughSequence))) };
   const checkpoint = await createProductRuntimeCheckpoint({
     sessionId: session.id!, throughSequence: damaged.throughSequence, name: recoveryName,
-  });
+  }, checked);
   if (!await verifyProductRuntimeCheckpoint(checkpoint.id!)) {
     throw new Error("事件重放生成的恢复检查点未通过完整性复验。");
   }

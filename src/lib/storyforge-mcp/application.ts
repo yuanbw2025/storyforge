@@ -996,6 +996,31 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_adventure_player_map': {
+          const { getMcpAdventureMap } = await import('./adventure-save-data')
+          result = { state: 'available', result: await getMcpAdventureMap(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_adventure_player_media_list': {
+          const { listMcpAdventureMedia } = await import('./adventure-save-data')
+          result = { state: 'available', result: await listMcpAdventureMedia(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_adventure_player_checkpoint_list': {
+          const { listMcpAdventureCheckpoints } = await import('./adventure-save-data')
+          result = { state: 'available', result: await listMcpAdventureCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_player_checkpoint_inspect': {
+          const { inspectMcpAdventureCheckpoint } = await import('./adventure-save-data')
+          result = { state: 'available', result: (await inspectMcpAdventureCheckpoint(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_adventure_player_save_delete_preview': {
+          const { getMcpAdventureSaveRemoval } = await import('./adventure-save-data')
+          result = { state: 'available', result: (await getMcpAdventureSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
         case 'storyforge_town_authoring_get': {
           const { readMcpTownDraft } = await import('./town-authoring')
           result = { state: 'available', result: (await readMcpTownDraft(owner!)).summary }
@@ -1628,6 +1653,18 @@ export class McpApplication {
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_adventure_player_action') {
       const { recoverMcpAdventureAction } = await import('./adventure-player')
       const native = await recoverMcpAdventureAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_adventure_player_checkpoint_save' ||
+      row.name === 'storyforge_adventure_player_checkpoint_repair' || row.name === 'storyforge_adventure_player_fork')) {
+      const { recoverMcpAdventureCheckpoint, recoverMcpAdventureFork } = await import('./adventure-save-data')
+      const recover = row.name === 'storyforge_adventure_player_fork' ? recoverMcpAdventureFork : recoverMcpAdventureCheckpoint
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_adventure_player_save_delete') {
+      const { recoverMcpAdventureSaveRemoval } = await import('./adventure-save-data')
+      const native = await recoverMcpAdventureSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_town_player_action') {
@@ -2947,6 +2984,19 @@ export class McpApplication {
       pending.adventurePlayer = command.name === 'storyforge_adventure_player_action'
         ? (await previewMcpAdventureAction(owner, command.args)).review : (await readMcpAdventureHistory(owner, command.args)).review
     }
+    if (command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair' ||
+      command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete' ||
+      command.name === 'storyforge_adventure_player_media_read') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./adventure-save-data')
+      switch (command.name) {
+        case 'storyforge_adventure_player_checkpoint_save': pending.adventurePlayer = (await native.previewMcpAdventureCheckpoint(owner, command.args)).review; break
+        case 'storyforge_adventure_player_checkpoint_repair': pending.adventurePlayer = (await native.previewMcpAdventureRepair(owner, command.args)).review; break
+        case 'storyforge_adventure_player_fork': pending.adventurePlayer = (await native.previewMcpAdventureFork(owner, command.args)).review; break
+        case 'storyforge_adventure_player_save_delete': pending.adventurePlayer = (await native.previewMcpAdventureSaveRemoval(owner, command.args)).review; break
+        case 'storyforge_adventure_player_media_read': pending.adventurePlayer = (await native.previewMcpAdventureMedia(owner, command.args)).review; break
+      }
+    }
     if (command.name === 'storyforge_town_authoring_read' || command.name === 'storyforge_town_authoring_save') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const { previewMcpTownDraftSave, readMcpTownDraft } = await import('./town-authoring')
@@ -3284,6 +3334,8 @@ export class McpApplication {
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
+        || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
+        || command.name === 'storyforge_adventure_player_fork'
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
         || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
@@ -3425,6 +3477,8 @@ export class McpApplication {
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
+        || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
+        || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
         || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
         || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
         || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
@@ -4828,6 +4882,22 @@ export class McpApplication {
       const attachment = await this.attachments.add(new Blob([JSON.stringify(entries)], { type: 'application/json' }),
         `storyforge-adventure-journal-${command.args.sessionId}.json`, this.auth.signal)
       return { state: 'completed', result: { throughSequence, nextBeforeCommandId, attachment } }
+    }
+    if (command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair' ||
+      command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete' ||
+      command.name === 'storyforge_adventure_player_media_read') {
+      const native = await import('./adventure-save-data')
+      switch (command.name) {
+        case 'storyforge_adventure_player_checkpoint_save': return { state: 'committed', result: await native.saveMcpAdventureCheckpoint(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_checkpoint_repair': return { state: 'committed', result: await native.repairMcpAdventureCheckpoint(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_fork': return { state: 'committed', result: await native.forkMcpAdventureSave(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_save_delete': return { state: 'committed', result: await native.removeMcpAdventureSave(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_media_read': {
+          const { blob, asset, filename } = await native.readMcpAdventureMedia(owner, this.auth, command.args)
+          return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
+            attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
+        }
+      }
     }
     if (command.name === 'storyforge_town_player_history') {
       const { summary, entry } = await (await import('./town-player')).readMcpTownHistory(owner, command.args)

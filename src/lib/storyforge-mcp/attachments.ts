@@ -10,6 +10,13 @@ interface AttachmentInfo {
   expiresAt: number
 }
 
+const mediaExtensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg',
+  'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/ogg': 'ogg', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'video/mp4': 'mp4' }
+
+export function productMediaFilename(assetKey: string, mimeType: string) {
+  return `${assetKey.replace(/[^a-zA-Z0-9._-]/g, '_')}.${mediaExtensions[mimeType] ?? 'bin'}`
+}
+
 export async function hashMcpFile(blob: Blob, signal: AbortSignal) {
   try {
     return await hashNarrativeBlobV1(blob, signal)

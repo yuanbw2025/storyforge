@@ -13,12 +13,14 @@ function checkpointRows(session: ProductRuntimeSession) {
     .filter(row => row.projectId === session.projectId && (row.worldGroupId ?? null) === (session.worldGroupId ?? null) && row.id !== undefined)
 }
 
-export async function listMcpRuntimeCheckpoints(session: ProductRuntimeSession, beforeCheckpointId?: number) {
+export async function listMcpRuntimeCheckpoints<T extends { checkpointId?: number }>(session: ProductRuntimeSession, beforeCheckpointId?: number,
+  summarize?: (row: ProductRuntimeCheckpoint) => T) {
   const all = await checkpointRows(session).toArray()
   if (beforeCheckpointId !== undefined && !all.some(row => row.id === beforeCheckpointId)) throw mcpUnavailable()
   const matching = all.filter(row => beforeCheckpointId === undefined || row.id! < beforeCheckpointId)
     .sort((left, right) => right.id! - left.id!)
-  const checkpoints = matching.slice(0, 40).map(summarizeMcpCheckpoint)
+  const page = matching.slice(0, 40)
+  const checkpoints = summarize ? page.map(summarize) : page.map(summarizeMcpCheckpoint)
   return { sessionId: session.id, checkpoints, nextBeforeCheckpointId: matching.length > checkpoints.length
     ? checkpoints[checkpoints.length - 1].checkpointId : null }
 }

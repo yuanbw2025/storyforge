@@ -6685,6 +6685,153 @@ test('MCP plays the native text adventure through rule outcomes, exact recovery 
   } finally { await client.close() }
 })
 
+test('MCP reads the player map and frozen media, repairs a checkpoint and preserves independent adventure saves', async ({ page }) => {
+  test.setTimeout(180_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const worldPath = '/storyforge/tests/helpers/current-product-world.ts', buildPath = '/storyforge/tests/helpers/current-product-build.ts'
+    const adventurePath = '/storyforge/tests/helpers/text-adventure-v2-foundation.ts'
+    const blobPath = '/storyforge/src/lib/product-production/media-blob-store.ts', artifactPath = '/storyforge/src/lib/product-production/artifact-store.ts'
+    const { seedCurrentProductWorld, loadCurrentProductWorldSourceCatalogV1 } = await import(worldPath) as typeof import('../helpers/current-product-world')
+    const { seedCurrentProductBuild } = await import(buildPath) as typeof import('../helpers/current-product-build')
+    const { createTextAdventureFoundationRuntimePackageV2 } = await import(adventurePath) as typeof import('../helpers/text-adventure-v2-foundation')
+    const { putMediaBlobObject } = await import(blobPath) as typeof import('../../src/lib/product-production/media-blob-store')
+    const { acceptProductBuildArtifact } = await import(artifactPath) as typeof import('../../src/lib/product-production/artifact-store')
+    const { scope, release } = await seedCurrentProductWorld('灰潮的冻结地图和存档')
+    const worldRelease = { ...release, id: release.id! }
+    const sourceCatalog = await loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'text-adventure' })
+    const original = createTextAdventureFoundationRuntimePackageV2({ worldRelease, sourceCatalog })
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675"><rect width="1200" height="675" fill="#10202b"/></svg>'
+    const assetKey = 'asset.text-adventure.opening', artifactKey = 'media.visual.001'
+    const blob = await putMediaBlobObject({ scope, data: new TextEncoder().encode(svg).buffer,
+      mimeType: 'image/svg+xml', backend: 'indexeddb', sanitizedSvg: true })
+    const build = await seedCurrentProductBuild({ scope, worldRelease, title: '灰潮的原始时间线',
+      mediaBindings: [{ assetKey, artifactKey, blobContentHash: blob.contentHash }], runtimePackage: {
+        ...original, definition: { ...original.definition, enabledCapabilities: [...original.definition.enabledCapabilities, 'presentation'] },
+        presentation: { version: 1, assets: [{ assetKey, version: 1, kind: 'background', name: '原始灰潮开场', mimeType: blob.mimeType,
+          byteSize: blob.byteSize, width: 1200, height: 675, durationMs: null, contentHash: blob.contentHash, blobContentHash: blob.contentHash,
+          source: 'test-owned-original', license: 'CC0-1.0', altText: '灰潮', characterTag: '', sceneTag: 'opening' }],
+        cues: [{ cueKey: 'cue.text-adventure.opening', beatKey: 'beat.opening.1', phase: 'before',
+          type: 'set-background', assetKey, durationMs: 300, easing: 'ease-in-out', order: 0 }] },
+        adventure: { ...original.adventure, media: { mode: 'key-illustrations', fallback: 'text-only', assetKeys: [assetKey] } },
+      } })
+    await acceptProductBuildArtifact({ scope, buildId: build.buildId, controlEpoch: 0, artifactKey, requirementKey: 'media.visual', kind: 'image',
+      mediaKind: 'background', payload: { assetKey }, metadata: { altText: '灰潮' }, quality: { dimensionsVerified: true }, rights: { license: 'CC0-1.0' },
+      contentHash: blob.contentHash, blobObjectId: blob.id, mimeType: blob.mimeType, byteSize: blob.byteSize, inputHash: 'a'.repeat(64) })
+    return { projectId: scope.projectId, sessionId: build.session.id!, assetKey, assetHash: blob.contentHash, svg }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { sessionId } = fixture
+  const view = (id = sessionId) => invoke(client, 'adventure_player_view', { sessionId: id })
+  const head = (value: ToolResponse) => ({ sessionId, baseSequence: value.result?.baseSequence, baseStateHash: value.result?.baseStateHash })
+  const inspect = (checkpointId: number, id = sessionId) => invoke(client, 'adventure_player_checkpoint_inspect', { sessionId: id, checkpointId })
+  const confirm = async (tool: string, input: object, expected: Parameters<typeof waitForOperation>[2] = 'committed', review?: string) => {
+    const pending = await invoke(client, tool, input)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    if (review) await expect(dialog).toContainText(review)
+    await approve()
+    return waitForOperation(client, pending.operationId!, expected)
+  }
+  try {
+    const initial = await view()
+    expect(initial.state, JSON.stringify(initial)).toBe('available')
+    const map = await invoke(client, 'adventure_player_map', { sessionId })
+    expect(map.result).toMatchObject({ ...head(initial), regions: expect.any(Array) })
+    expect(JSON.stringify(map.result)).toContain('未探索地点')
+    expect(JSON.stringify(map.result)).toContain('location.harbor')
+    expect(JSON.stringify(map.result)).toContain('action.move.marsh')
+    expect(JSON.stringify(map.result)).not.toContain('location.tower')
+    const media = await invoke(client, 'adventure_player_media_list', { sessionId })
+    expect(media.result).toMatchObject({ ...head(initial), assets: [{ assetKey: fixture.assetKey, assetHash: fixture.assetHash, mimeType: 'image/svg+xml' }] })
+    const mediaInput = { ...head(initial), runtimeSourceHash: media.result?.runtimeSourceHash, assetKey: fixture.assetKey, assetHash: fixture.assetHash }
+    expect((await invoke(client, 'adventure_player_media_read', { ...mediaInput, requestKey: 'reject-wrong-frozen-illustration-digest', assetHash: '1'.repeat(64) })).state).toBe('conflict')
+    const disclosed = await confirm('adventure_player_media_read', { ...mediaInput, requestKey: 'read-adventure-original-frozen-illustration' }, 'completed', '原始灰潮开场')
+    expect((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(fixture.svg)
+    const equipped = await confirm('adventure_player_action', { ...head(initial), action: { type: 'act', actionKey: 'action.equip.cloak' }, requestKey: 'equip-before-checkpoint' })
+    expect((await invoke(client, 'adventure_player_media_read', { ...mediaInput, requestKey: 'reject-old-save-media-authorization' })).state).toBe('conflict')
+    const saved = await confirm('adventure_player_checkpoint_save', { ...head(equipped), requestKey: 'save-native-adventure-equipment-checkpoint', name: '踏上沼泽前' }, 'committed', '踏上沼泽前')
+    const checkpointId = Number(saved.result?.checkpointId)
+    const exact = await inspect(checkpointId)
+    expect(exact.result).toMatchObject({ checkpointId, throughSequence: equipped.result?.baseSequence, verified: true, recoverable: false })
+    await simulateMcpReplyLoss(page, saved.operationId!)
+    expect((await waitForOperation(client, saved.operationId!, 'committed')).result).toEqual(saved.result)
+    const moved = await confirm('adventure_player_action', { ...head(equipped), action: { type: 'act', actionKey: 'action.move.marsh' }, requestKey: 'advance-original-adventure-beyond-checkpoint' })
+    expect(moved.result).toMatchObject({ location: { key: 'location.marsh' } })
+    const beforeDamage = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const stored = await db.productRuntimeCheckpoints.get(id)
+      if (!stored) throw Error('The original checkpoint is missing from the fixture')
+      await db.productRuntimeCheckpoints.update(id, { stateJson: '{}' })
+      return stored.stateJson
+    }, checkpointId)
+    const damaged = await inspect(checkpointId)
+    expect(damaged.result).toMatchObject({ checkpointId, verified: false, recoverable: true })
+    expect(damaged.result?.expectedRevision).not.toBe(exact.result?.expectedRevision)
+    expect((await invoke(client, 'adventure_player_checkpoint_list', { sessionId })).result).toMatchObject({ checkpoints: [{ checkpointId, malformed: true }] })
+    const repairInput = { sessionId, checkpointId, expectedRevision: damaged.result?.expectedRevision }
+    expect((await invoke(client, 'adventure_player_checkpoint_repair', { ...repairInput, expectedRevision: exact.result?.expectedRevision,
+      requestKey: 'reject-repair-with-wrong-damaged-revision' })).state).toBe('conflict')
+    const repaired = await confirm('adventure_player_checkpoint_repair', { ...repairInput, requestKey: 'repair-original-historical-adventure-checkpoint' }, 'committed', '踏上沼泽前')
+    const repairedId = Number(repaired.result?.checkpointId)
+    expect(repaired.result).toMatchObject({ throughSequence: saved.result?.throughSequence, checkpointHash: saved.result?.checkpointHash })
+    expect(repairedId).not.toBe(checkpointId)
+    expect((await inspect(checkpointId)).result).toEqual(damaged.result)
+    expect((await inspect(repairedId)).result).toMatchObject({ verified: true })
+    await simulateMcpReplyLoss(page, repaired.operationId!)
+    expect((await waitForOperation(client, repaired.operationId!, 'committed')).result).toEqual(repaired.result)
+    const deletePreview = () => invoke(client, 'adventure_player_save_delete_preview', { sessionId })
+    const beforeBranch = await deletePreview()
+    const forked = await confirm('adventure_player_fork', { sessionId, title: '独立灰潮分支', requestKey: 'branch-the-reconstructed-adventure-checkpoint',
+      source: { kind: 'checkpoint', checkpointId: repairedId, checkpointHash: repaired.result?.checkpointHash } }, 'committed', '独立灰潮分支')
+    const child = Number(forked.result?.sessionId)
+    expect((await view(child)).result).toMatchObject({ title: '独立灰潮分支', location: { key: 'location.harbor' }, baseSequence: 0,
+      inventory: expect.arrayContaining([expect.objectContaining({ itemKey: 'item.storm-cloak', state: 'equipped' })]) })
+    expect((await inspect(repairedId, child)).state).toBe('not_available')
+    await simulateMcpReplyLoss(page, forked.operationId!)
+    expect((await waitForOperation(client, forked.operationId!, 'committed')).result).toEqual(forked.result)
+    expect((await invoke(client, 'adventure_player_save_delete', { sessionId, requestKey: 'reject-delete-preview-before-adventure-fork',
+      expectedRevision: beforeBranch.result?.expectedRevision })).state).toBe('conflict')
+    const current = await deletePreview()
+    expect(current.result).toMatchObject({ childCount: 1 })
+    const doDelete = (requestKey: string, expected: Parameters<typeof waitForOperation>[2]) => confirm('adventure_player_save_delete', { sessionId, requestKey,
+      expectedRevision: current.result?.expectedRevision }, expected, '保留独立分支 1')
+    await doDelete('preserve-save-when-the-original-backup-is-invalid', 'conflict')
+    expect((await inspect(checkpointId)).result).toEqual(damaged.result)
+    expect((await view()).result).toMatchObject({ location: { key: 'location.marsh' } })
+    await page.evaluate(async ({ id, stateJson }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.productRuntimeCheckpoints.update(id, { stateJson })
+    }, { id: checkpointId, stateJson: beforeDamage })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const browser = window as Window & { clearAdventureDeleteFault?: () => void }
+      const fail = (changes: Record<string, unknown>) => {
+        if (Object.hasOwn(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted the native save removal receipt')
+      }
+      db.snapshots.hook('updating', fail)
+      browser.clearAdventureDeleteFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await doDelete('interrupt-adventure-removal-after-native-deletes', 'needs_verification')
+      expect((await view()).result).toMatchObject({ location: { key: 'location.marsh' } })
+      expect((await deletePreview()).result).toEqual(current.result)
+      expect((await inspect(repairedId)).result).toMatchObject({ verified: true })
+    } finally { await page.evaluate(() => (window as Window & { clearAdventureDeleteFault?: () => void }).clearAdventureDeleteFault?.()) }
+    const deleted = await doDelete('remove-exact-parent-save-after-native-adventure-backup', 'committed')
+    expect(deleted.result).toMatchObject({ sessionId, detachedSessionIds: [child], snapshotId: expect.any(Number) })
+    expect((await view()).state).toBe('not_available')
+    expect((await view(child)).result).toMatchObject({ location: { key: 'location.harbor' } })
+    await simulateMcpReplyLoss(page, deleted.operationId!)
+    expect((await waitForOperation(client, deleted.operationId!, 'committed')).result).toEqual(deleted.result)
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)

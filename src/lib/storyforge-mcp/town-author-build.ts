@@ -8,7 +8,7 @@ import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
-import { townMediaFilename } from './town-save-data'
+import { productMediaFilename } from './attachments'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_town_author_build_read']
@@ -72,7 +72,7 @@ export async function readMcpTownBuildAsset(owner: Owner, input: Asset) {
   try {
     const original = await media.read(asset.assetKey)
     if (original.size !== asset.byteSize || original.type !== asset.mimeType) throw changed()
-    return { original, filename: townMediaFilename(asset.assetKey, asset.mimeType) }
+    return { original, filename: productMediaFilename(asset.assetKey, asset.mimeType) }
   } finally { media.dispose() }
 }
 

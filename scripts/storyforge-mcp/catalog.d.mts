@@ -510,6 +510,16 @@ export interface McpToolArguments {
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
   storyforge_adventure_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeCommandId?: string }
+  storyforge_adventure_player_map: { sessionId: number }
+  storyforge_adventure_player_media_list: { sessionId: number }
+  storyforge_adventure_player_media_read: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; assetKey: string; assetHash: string }
+  storyforge_adventure_player_checkpoint_list: CheckpointList
+  storyforge_adventure_player_checkpoint_inspect: { sessionId: number; checkpointId: number }
+  storyforge_adventure_player_checkpoint_save: CheckpointSave
+  storyforge_adventure_player_checkpoint_repair: RequestKey & { sessionId: number; checkpointId: number; expectedRevision: string }
+  storyforge_adventure_player_fork: RuntimeSaveBranch & { title: string }
+  storyforge_adventure_player_save_delete_preview: { sessionId: number }
+  storyforge_adventure_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;

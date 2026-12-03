@@ -31,6 +31,29 @@ export function selectAdventurePlayerChoicesV1(state: ProductRuntimeState) {
     narrative.visibleChoiceKeys?.includes(choice.choiceKey) && narrative.availableChoiceKeys?.includes(choice.choiceKey))
 }
 
+export function projectAdventurePlayerMapV1(manifest: AdventureProductRuntimePackageV1 | null, state: ProductRuntimeState) {
+  const content = manifest?.adventure
+  const adventure = state.adventure
+  if (content?.version !== 2 || !adventure) return []
+  const actions = selectAdventurePlayerActionsV1(manifest, state)
+  const currentAreaKey = content.locations.find(item => item.key === adventure.currentLocationKey)?.areaKey
+  const currentRegionKey = content.areas.find(area => area.key === currentAreaKey)?.regionKey
+  return content.regions.map(region => ({
+    key: region.key, title: region.title, description: region.description, current: region.key === currentRegionKey,
+    areas: content.areas.filter(area => area.regionKey === region.key).map(area => ({
+      key: area.key, title: area.title,
+      locations: content.locations.filter(item => item.areaKey === area.key).map((location, index) => {
+        const current = location.key === adventure.currentLocationKey
+        const visited = adventure.visitedLocationKeys.includes(location.key)
+        const move = actions.find(row => row.available && row.action.kind === 'move' && row.action.targetKey === location.key)?.action
+        const revealed = current || visited || Boolean(move)
+        return { ...(revealed ? { key: location.key } : {}), title: revealed ? location.title : `未探索地点 ${index + 1}`, current, visited,
+          ...(move && !current ? { move: { actionKey: move.key, choiceKey: move.narrativeChoiceKey ?? null } } : {}) }
+      }),
+    })),
+  }))
+}
+
 export async function saveAutomaticAdventureCheckpointV1(sessionId: number, authority?: {
   throughSequence: number;
   commandId: string;
