@@ -728,11 +728,40 @@ export async function recoverTtrpgOpenTableGatesV1(input: TtrpgOpenTableInputV1 
   return { status: 'awaiting-human-response',nextStepKey: 'gates' }
 }
 
-export async function finishTtrpgOpenTableWindowV1(input: TtrpgOpenTableInputV1) {
+export async function readTtrpgOpenTableWindowV1(input: TtrpgOpenTableInputV1 & { epochKey: string; submissionKey?: string }) {
+  const f = await humanDesk(input), run = f.runtime.openRun
+  const epoch = run?.coordination.epochs.find(row => row.epochKey === input.epochKey && row.viewerKey === f.seat.viewerKey)
+  if (!epoch) throw new Error('当前席位没有该轮次的原授权')
+  const active = run!.coordination.activeEpochKey === epoch.epochKey && epoch.status === 'active'
+  const pending = run!.operations.some(op => op.authorizationEpochKey === epoch.epochKey && ['awaiting-approval','executing'].includes(op.status))
+  const canClose = active && !pending && epoch.reservedCalls === 0 && !epoch.commonOracle && epoch.triggerKind !== 'request-situation'
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取本轮授权时进度已变化')
+  let closedSequence: number | null = null
+  if (input.submissionKey && epoch.closedRef?.sessionKey === f.runtime.sessionKey) {
+    const [event, commandId] = await Promise.all([
+      db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, epoch.closedRef.sequence]).first(),
+      ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-finish', [f.seat.viewerKey, epoch.epochKey, input.submissionKey]),
+    ])
+    if (event?.type === 'ttrpg.open.epoch.closed' && event.commandId === commandId) closedSequence = event.sequence
+  }
+  return { epochKey: epoch.epochKey, status: epoch.status, canClose, closedSequence,
+    unknownCalls: run!.coordination.calls.filter(call => call.authorizationEpochKey === epoch.epochKey && call.status === 'unknown').length, head }
+}
+
+export async function finishTtrpgOpenTableWindowV1(input: TtrpgOpenTableInputV1, authority?: TableHeadAuthority & { epochKey: string; submissionKey: string }) {
   const f = await humanDesk(input), epochKey = f.runtime.openRun?.coordination.activeEpochKey
+  if (authority) {
+    const current = await readTtrpgOpenTableWindowV1({ ...input, epochKey: authority.epochKey })
+    if (epochKey !== authority.epochKey || !current.canClose) throw new TtrpgOpenReadConflictV1('原授权轮次已变化或还有未结算事项')
+  }
   if (!epochKey) return
   if (f.runtime.openRun!.coordination.epochs.find(e => e.epochKey === epochKey)?.triggerKind === 'request-situation') return finishTtrpgOpenSituationDraftV1({ ...input, epochKey })
-  return closeTtrpgOpenEpochV1({ ...await envelope(input.sessionId, 'finish'), viewerKey: input.viewerKey, epochKey, reason: f.runtime.openRun!.coordination.calls.some(c => c.authorizationEpochKey === epochKey && c.status === 'unknown') ? '结果未知，真人明确停止本轮授权；保留原调用及费用未知记录' : '真人明确结束本轮主持，准备下一次输入' })
+  const command = await envelope(input.sessionId, 'finish')
+  verifyTableCommandHead(command, authority)
+  if (authority) command.commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-finish', [f.seat.viewerKey, epochKey, authority.submissionKey])
+  return closeTtrpgOpenEpochV1({ ...command, viewerKey: input.viewerKey, epochKey, reason: f.runtime.openRun!.coordination.calls.some(c => c.authorizationEpochKey === epochKey && c.status === 'unknown') ? '结果未知，真人明确停止本轮授权；保留原调用及费用未知记录' : '真人明确结束本轮主持，准备下一次输入',
+    ...(authority && { assertCurrentCommit: authority.assertCurrent }) })
 }
 
 export async function rejectTtrpgOpenTableIntentV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string }) {

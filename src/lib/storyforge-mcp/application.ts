@@ -1235,6 +1235,13 @@ export class McpApplication {
         row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgSettlement.operationKey, row.nativeTtrpgSettlement.frozenPlanHash)
       if (native && native.eventSequence > row.nativeTtrpgSettlement.baseSequence) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgEpochKey && row.name === 'storyforge_ttrpg_open_finish_turn'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgFinishTurn } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgFinishTurn(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgEpochKey, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
         const { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } = await import('./workspace-package')
@@ -2170,6 +2177,12 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_finish_turn') {
+      const { previewMcpTtrpgFinishTurn } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgFinishTurn(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2315,7 +2328,7 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork' || command.name === 'storyforge_chat_player_reply_generate'
         || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
         || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_risk_decide'
-        || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate'
+        || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -3428,6 +3441,15 @@ export class McpApplication {
         patch: { nativeTtrpgViewer: { role: 'host', viewerKey }, nativeTtrpgSettlement: { operationKey, frozenPlanHash, baseSequence } } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await narrateMcpTtrpgOpenAction(owner, this.auth, command.args, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_finish_turn') {
+      const { finishMcpTtrpgTurn } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey, epochKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgEpochKey: epochKey } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await finishMcpTtrpgTurn(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

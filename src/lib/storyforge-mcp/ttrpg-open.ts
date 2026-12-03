@@ -3,6 +3,7 @@ import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { readProductRuntimeStateVersion } from '../product/runtime-core'
 import {
   confirmTtrpgOpenHostRiskV1, confirmTtrpgOpenTableRiskV1,
+  finishTtrpgOpenTableWindowV1, readTtrpgOpenTableWindowV1,
   previewTtrpgOpenTableMessageV1, readTtrpgOpenHostTableV1, readTtrpgOpenTableConversationV1,
   previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
   previewTtrpgOpenTableHumanNarrationV1, readTtrpgOpenTableHumanNarrationReceiptV1, recordTtrpgOpenTableHumanNarrationV1,
@@ -25,6 +26,7 @@ type ManualPropose = McpToolArguments['storyforge_ttrpg_open_manual_propose']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
 type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
+type Finish = McpToolArguments['storyforge_ttrpg_open_finish_turn']
 type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
 type SeatIdentity = Pick<TableRead, 'viewerKey' | 'role'>
 const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
@@ -35,7 +37,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision' | 'settle' | 'host-narration'
+  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn'
   count?: number
   text?: string
   audience?: string
@@ -44,6 +46,7 @@ export type TtrpgOpenReview = {
   risk?: { name: string; rule: string; decision: RiskDecision['decision']; lines: string[] }
   nextStep?: string | null
   listeners?: string[]
+  unknownCalls?: number
 }
 
 async function nativeRead<T>(read: () => Promise<T>) {
@@ -297,5 +300,37 @@ export async function narrateMcpTtrpgOpenAction(owner: Owner, auth: McpAuthoriza
   if (!result || result.eventSequence !== committed.sequence || canonicalStringify(result.paragraphs) !== canonicalStringify(paragraphs)) {
     throw Error('The original native host narration could not be verified.')
   }
+  return result
+}
+
+export async function previewMcpTtrpgFinishTurn(owner: Owner, input: Finish) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, input)
+  const round = await nativeRead(() => readTtrpgOpenTableWindowV1({ ...nativeInput, epochKey: input.epochKey }))
+  if (!round.canClose || round.head.sequence !== input.baseSequence || round.head.stateHash !== input.baseStateHash) throw changed()
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'finish-turn', unknownCalls: round.unknownCalls }
+  return { nativeInput, review }
+}
+
+export async function recoverMcpTtrpgFinishTurn(owner: Owner, sessionId: number, seat: SeatIdentity, epochKey: string, submissionKey: string) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(item => item.viewerKey === seat.viewerKey && item.role === seat.role && item.human && item.claimed)) throw mcpUnavailable()
+  const round = await nativeRead(() => readTtrpgOpenTableWindowV1({ scope: owner.scope, sessionId, viewerKey: seat.viewerKey, epochKey, submissionKey }))
+  if (round.status !== 'closed' || round.closedSequence === null) return undefined
+  return { sessionId, epochKey, status: round.status, eventSequence: round.closedSequence, unknownCalls: round.unknownCalls }
+}
+
+export async function finishMcpTtrpgTurn(owner: Owner, auth: McpAuthorization, input: Finish, submissionKey: string, approved: TtrpgOpenReview) {
+  const { nativeInput, review } = await previewMcpTtrpgFinishTurn(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  await finishTtrpgOpenTableWindowV1(nativeInput, { epochKey: input.epochKey, submissionKey,
+    expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
+    assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId),
+  }).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgFinishTurn(await readAuthorizedWorkspace(auth), input.sessionId, input, input.epochKey, submissionKey)
+  if (!result || result.eventSequence <= input.baseSequence) throw Error('The original tabletop authorization could not be verified as closed.')
   return result
 }

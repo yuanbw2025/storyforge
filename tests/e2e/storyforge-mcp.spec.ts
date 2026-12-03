@@ -4816,6 +4816,30 @@ test('MCP settles an authorized open tabletop check and resumes its original dic
     await approve()
     const finished = await waitForOperation(client, finishing.operationId!, 'committed')
     expect(finished.result).toMatchObject({ operationKey: fixture.operationKey, status: 'completed', advanced: true })
+    const readPlayerTable = async (requestKey: string) => {
+      const pending = await invoke(client, 'ttrpg_open_table_read', { ...await head(), requestKey })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      const result = await waitForOperation(client, pending.operationId!, 'completed')
+      const attachment = result.result?.attachment as McpTestAttachment
+      const projection = JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8'))
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+      return projection.player
+    }
+    const { epochKey } = await readPlayerTable('read-native-active-tabletop-window')
+    expect(typeof epochKey).toBe('string')
+    const windowHead = await head()
+    const unauthorized = await invoke(client, 'ttrpg_open_finish_turn', { ...windowHead, role: 'host', viewerKey: fixture.hostViewerKey,
+      epochKey, requestKey: 'refuse-host-closing-the-players-window' })
+    expect(unauthorized.state).toBe('not_available')
+    const closing = await invoke(client, 'ttrpg_open_finish_turn', { ...windowHead, epochKey, requestKey: 'close-original-tabletop-window' })
+    expect(closing.state, JSON.stringify(closing)).toBe('awaiting_author')
+    await approve()
+    const closed = await waitForOperation(client, closing.operationId!, 'committed')
+    expect(closed.result).toMatchObject({ epochKey, status: 'closed', unknownCalls: 0 })
+    await simulateMcpReplyLoss(page, closing.operationId!)
+    expect((await waitForOperation(client, closing.operationId!, 'committed')).result).toEqual(closed.result)
+    expect(await readPlayerTable('read-native-closed-tabletop-window')).toMatchObject({ epochKey: null })
   } finally { await client.close() }
 })
 
