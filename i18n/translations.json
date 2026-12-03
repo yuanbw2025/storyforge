@@ -626904,36 +626904,6 @@
     ],
     [
       "domain:project-source",
-      "/source_625feaf502a3d40ba03accef",
-      "(?:缺少|没有|不存在|未(?:设置|提供|建立|连接|生成)|无(?:任何)?|missing|lacks?|has\\s+no|no)",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_a4278c78d2004ba49e16f698",
-      "(?:出边|出站边|向外(?:选择|连接)|outgoing(?:\\s+(?:choice|edge))?|通往[^\\n]{{0,60}}(?:选择|choice|edge))",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_42efb83c9e645db557499a4f",
-      "(?:入边|入站边|进入[^\\n]{{0,30}}(?:选择|连接)|incoming(?:\\s+(?:choice|edge))?)",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_1af65e221541b4d02b627205",
       "{p0} 到 {p1} 的冻结出边实际存在",
       "The frozen outgoing edge from {p0} to {p1} does exist",

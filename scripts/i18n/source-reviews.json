@@ -19044,6 +19044,48 @@
           "sha256": "66cb57205c8d1c522c3d4297408e92995e2a78df666c84abc93093625853944a"
         }
       ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "625feaf502a3d40ba03accef29c2f83006a630da836f3f275f62063e24438008",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed RegExp pattern fragment, exclusively consumed by standard RegExp construction inside the factual-contradiction matcher. Preserve executable matching syntax and current language vocabulary; no visible copy, other string or source-version change is exempt. Six-language matching behavior remains a separate required integration task.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/quality-matcher-source-review-v1.json",
+          "sha256": "777ada26fab18c7c4e06bb57aa90ded18054cc1f5863701d690143e934d8dded"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "3b67954e8207d38b7786edfe3143044b204a0554298de9c7e66ce1711d032be3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed RegExp pattern fragment, exclusively consumed by standard RegExp construction inside the factual-contradiction matcher. Preserve executable matching syntax and current language vocabulary; no visible copy, other string or source-version change is exempt. Six-language matching behavior remains a separate required integration task.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/quality-matcher-source-review-v1.json",
+          "sha256": "777ada26fab18c7c4e06bb57aa90ded18054cc1f5863701d690143e934d8dded"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "d3c4b5189dd1770caf3cd38f4d5573bc972cd05f94606b94cf06f7ad4d9e0db1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed RegExp pattern fragment, exclusively consumed by standard RegExp construction inside the factual-contradiction matcher. Preserve executable matching syntax and current language vocabulary; no visible copy, other string or source-version change is exempt. Six-language matching behavior remains a separate required integration task.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/quality-matcher-source-review-v1.json",
+          "sha256": "777ada26fab18c7c4e06bb57aa90ded18054cc1f5863701d690143e934d8dded"
+        }
+      ]
     }
   ]
 }
