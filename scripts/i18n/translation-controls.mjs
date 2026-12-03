@@ -4,9 +4,14 @@ import { findHan } from './inventory.mjs'
 const textFields = new Set(['title', 'description', 'label', 'text', 'content', 'message', 'summary', 'instruction', 'prompt', 'systemPrompt', 'userPromptTemplate', 'note', 'placeholder', 'helpText'])
 const machineFields = new Set(['id', 'key', 'type', 'kind', 'status', 'mode', 'action', 'format', 'path', 'url', 'uri', 'href', 'src', 'mime', 'role', 'method', 'operation', 'event', 'code', 'locale', 'language', 'field', 'sourceKey', 'moduleKey', 'assetId', '$id', '$ref', '$schema'])
 const fixedSubtrees = new Set(['enum', 'const', 'required', 'options'])
-// External account identity documented by guides/qqbot.md. Renaming this token
-// would invent a different account; only its exact source-bound code span is kept.
-const serviceIdentities = new Set(['@故事熔炉bot'])
+// Exact historical identities in guides/qqbot.md. The service is discontinued;
+// translating these tokens would invent different accounts/commands. Preserve
+// only source-bound code spans, never surrounding prose or example arguments.
+const serviceIdentities = new Set(['@故事熔炉bot', '/帮助', '/状态', '/最新', '/生图',
+  '/生图，', '/生图：', '@故事熔炉bot /最新'])
+const documentedCommandExamples = new Map([
+  ['/生图 描述', '/生图'], ['/生图，描述', '/生图，'], ['/生图：描述', '/生图：'],
+])
 // A mixed hexadecimal fingerprint in code formatting has an exact identity;
 // require both a digit and a hex letter so ordinary code-styled words still
 // require a role decision rather than becoming immutable by capitalization.
@@ -206,9 +211,11 @@ function inlineCode(source, reviews, examples) {
       // freeze its human values just because braces appear inside backticks.
       const json = examples.some(item => item.start >= i && item.end <= end
         && !source.slice(i, item.start).trim() && !source.slice(item.end, end).trim())
+      const commandPrefix = documentedCommandExamples.get(value)
       const machine = machineFields.has(value) || textFields.has(value) || serviceIdentities.has(value) || hexFingerprint.test(value)
         || /(?:^[^\s]+[/\\][^\s]+$|[A-Za-z_$][\w$]*[.[(]|^[A-Z][A-Z\d_]+$|^[a-z]+[A-Z][A-Za-z\d]*$|^[\w$]+[-_][\w$-]+$|[{}=<>]|\B--[\w-]+|^[\w-]+(?:\s*\|\s*[\w-]+)+$|^-?\d+(?:\.\d+)?$|^(?:true|false|null)$)/.test(value)
-      if (!json && machine) immutable.push({ marker, text })
+      if (!json && commandPrefix) immutable.push({ marker, text: commandPrefix })
+      else if (!json && machine) immutable.push({ marker, text })
       else if (!json && (/^[\p{Letter}\p{Number}_$]+$/u.test(value) || /^["'][\s\S]*["']$/.test(value))) reviews.push({ code: 'INLINE_CODE_ROLE_UNRESOLVED', start })
     }
     i = end + marker.length

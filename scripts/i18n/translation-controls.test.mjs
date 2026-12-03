@@ -1,8 +1,28 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { inspectSourceMessage, validateSourceTranslation } from './translation-controls.mjs'
 
 const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
+
+test('retains documented discontinued-service command identities while translating human arguments', () => {
+  const guide = readFileSync(new URL('../../website-docs/guides/qqbot.md', import.meta.url), 'utf8')
+  assert.ok(guide.includes('已停用的历史功能'))
+  for (const id of ['/帮助', '/状态', '/最新', '/生图', '@故事熔炉bot /最新']) {
+    assert.ok(guide.includes(id))
+    assert.equal(validateSourceTranslation('原指令 `' + id + '`', 'Original command `' + id + '`', { targetLocale: 'en' }).valid, true)
+    fails('原指令 `' + id + '`', 'Original command `/help`', 'MESSAGE_CODE_CONTROLS_CHANGED')
+  }
+  for (const [original, prefix] of [['/生图 描述', '/生图'], ['/生图，描述', '/生图，'], ['/生图：描述', '/生图：']]) {
+    assert.ok(guide.includes(original))
+    const source = '历史示例 `' + original + '`'
+    assert.equal(validateSourceTranslation(source, 'Historical example `' + prefix + '` description', { targetLocale: 'en' }).valid, true)
+    assert.equal(validateSourceTranslation(source, 'Historical example `' + original + '`', { targetLocale: 'en' }).valid, false)
+    assert.equal(validateSourceTranslation(source, 'Historical example `' + prefix + '` 描述', { targetLocale: 'en' }).valid, false)
+  }
+  assert.equal(validateSourceTranslation('原指令 `/其它指令`', 'Original command `/其它指令`', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('原指令 /帮助', 'Original command /帮助', { targetLocale: 'en' }).valid, false)
+})
 
 test('keeps mixed hexadecimal code fingerprints exact without treating ordinary words as identifiers', () => {
   for (const hash of ['ce10e774', 'a06d83ba', '4dd8a4a1c9b6ef49924520c65cff5fb652f123c5', 'ab12'.repeat(16)]) {
