@@ -1112,7 +1112,7 @@ export async function startTtrpgOpenEpochV1(input: FormalTtrpgCommandEnvelope & 
   oracleRuntimeReferencePolicy?: TtrpgOpenOracleRuntimeReferencePolicyV1;
   normalizationRuntimeReferencePolicy?: TtrpgOpenNormalizationRuntimeReferencePolicyV1;
   commonOracle?: TtrpgOpenCommonOracleAuthorizationV1;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const commonOracle = input.commonOracle === undefined ? undefined : parseTtrpgOpenCommonOracleAuthorizationV1(input.commonOracle);
   const viewerKey = openKey(input.viewerKey, "viewerKey");
   const rawInput = openText(input.rawInput, "rawInput", 10_000);
@@ -1225,7 +1225,7 @@ export async function startTtrpgOpenEpochV1(input: FormalTtrpgCommandEnvelope & 
       }
       return { actorKey: seat.actorKey, targetKey: null, payload: { epoch }, ...(commonEvidence ? { agentEvidence: commonEvidence } : {}) };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 /** The original local Run and explicit sharing must exist before this authority is committed. No model is sent here. */
@@ -1652,14 +1652,14 @@ async function prepareStartedTtrpgOpenOperationV1(
 
 export async function startTtrpgOpenOperationV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; request: TtrpgOpenRuleRequestV1;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey, "viewerKey"), request = parseTtrpgOpenRuleRequestV1(input.request);
   return appendFormalTtrpgCommand({ ...input, type: "ttrpg.open.operation.started", intent: { viewerKey, request },
     build: async ({ state, session, sequence, ttrpgContent, participants }) => {
       const operation = await prepareStartedTtrpgOpenOperationV1({ state, session, sequence, ttrpgContent, participants }, viewerKey, request, input.commandId);
       return { actorKey: request.actorKey, targetKey: request.targetKey, payload: { operation } };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 /** Explicit human semantic confirmation only prepares an operation; affected humans still approve its frozen risk. */

@@ -4626,7 +4626,10 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
       expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
       await approve()
       const result = await waitForOperation(client, pending.operationId!, 'completed')
-      return JSON.parse((await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8'))
+      const attachment = result.result?.attachment as McpTestAttachment
+      const content = JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8'))
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+      return content
     }
     const player = await read('ttrpg_open_table_read', 'player', fixture.other.viewerKey, 'read-native-claimed-player-table')
     expect(player.player).toMatchObject({ viewerKey: fixture.other.viewerKey })
@@ -4658,6 +4661,37 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
     expect(otherAfterAnswer.messages).toEqual(playerMessages.messages)
     const hostAfterAnswer = await read('ttrpg_open_table_read', 'host', fixture.host.viewerKey, 'discussion-does-not-advance-fiction')
     expect(hostAfterAnswer.host.worldTurn).toBe(0)
+    const rulesRequest = await invoke(client, 'ttrpg_open_manual_catalog', { ...head(current), viewerKey: fixture.player.viewerKey,
+      requestKey: 'approve-original-manual-catalog' })
+    expect(rulesRequest.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('玩家可见规则')
+    await approve()
+    const ruleResult = await waitForOperation(client, rulesRequest.operationId!, 'completed')
+    const ruleAttachment = ruleResult.result?.attachment as McpTestAttachment
+    const ruleCatalog = JSON.parse((await readMcpAttachment(client, ruleAttachment)).toString('utf8')) as
+      Awaited<ReturnType<typeof import('../../src/lib/ttrpg/open-table-service').readTtrpgOpenManualActionCatalogV1>>
+    await invoke(client, 'attachment_release', { attachmentId: ruleAttachment.id })
+    expect(ruleCatalog.canPropose).toBe(true)
+    const selected = ruleCatalog.rules.find(rule => rule.route === 'existing-action' && rule.available && rule.targets.length)!
+    const effectBindings: Record<string, Record<string, string | null>> = Object.fromEntries(selected.templateKeys.map(key => [key, {}]))
+    for (const parameter of selected.parameters) (effectBindings[parameter.templateKey] ??= {})[parameter.parameterKey] = parameter.options[0]?.key ?? null
+    const submission = { ...head(current), viewerKey: fixture.player.viewerKey, basisHash: ruleCatalog.basisHash,
+      rawInput: '我按这条规则检查当前桌面里的对象。',
+      rule: { route: selected.route, ruleKey: selected.ruleKey, interactionKey: selected.interactionKey, targetKey: selected.targets[0].key, effectBindings } }
+    const wrong = await invoke(client, 'ttrpg_open_manual_propose', { ...submission, requestKey: 'reject-stale-native-rule-catalog', basisHash: '0'.repeat(64) })
+    expect(wrong.state).toBe('conflict')
+    const propose = await invoke(client, 'ttrpg_open_manual_propose', { ...submission, requestKey: 'native-manual-table-action-submission' })
+    expect(propose.state, JSON.stringify(propose)).toBe('awaiting_author')
+    await expect(dialog).toContainText(selected.label)
+    expect((await catalog()).result?.baseSequence).toBe(current.result?.baseSequence)
+    await approve()
+    const proposed = await waitForOperation(client, propose.operationId!, 'committed')
+    expect(proposed.result).toMatchObject({ operationKey: expect.any(String), operationStatus: 'awaiting-approval' })
+    await simulateMcpReplyLoss(page, propose.operationId!)
+    expect((await waitForOperation(client, propose.operationId!, 'committed')).result).toEqual(proposed.result)
+    current = await catalog()
+    const pendingPlayer = await read('ttrpg_open_table_read', 'player', fixture.player.viewerKey, 'original-player-risk-is-still-pending')
+    expect(pendingPlayer.player.operation).toMatchObject({ operationKey: proposed.result?.operationKey, status: 'awaiting-approval' })
   } finally { await client.close() }
   await page.goto('./home/settings?project=' + foreign.projectId)
   const outsider = await connect(page, '授权操作当前工作区')

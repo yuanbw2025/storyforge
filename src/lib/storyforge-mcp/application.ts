@@ -1207,6 +1207,12 @@ export class McpApplication {
       const native = await recoverMcpTtrpgOpenMessage(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
       if (native) return { state: 'committed', result: native, operationId: row.id }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_manual_propose'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgManualAction } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgManualAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer.viewerKey, row.id)
+      if (native) return { state: native.operationKey ? 'committed' : 'needs_verification', result: native, operationId: row.id }
+    }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
         const { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } = await import('./workspace-package')
@@ -2115,6 +2121,15 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_manual_catalog' || command.name === 'storyforge_ttrpg_open_manual_propose') {
+      const { readMcpTtrpgManualCatalog, previewMcpTtrpgManualAction } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_manual_catalog'
+        ? await readMcpTtrpgManualCatalog(owner, command.args)
+        : await previewMcpTtrpgManualAction(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2258,7 +2273,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork' || command.name === 'storyforge_chat_player_reply_generate'
-        || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
+        || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send' || command.name === 'storyforge_ttrpg_open_manual_propose'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -3325,6 +3340,24 @@ export class McpApplication {
         patch: { nativeTtrpgViewer: { role, viewerKey } } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await sendMcpTtrpgOpenMessage(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_catalog') {
+      const { review, catalog } = await (await import('./ttrpg-open')).readMcpTtrpgManualCatalog(owner, command.args)
+      const approved = pending.ttrpgOpen
+      if (!approved || review.name !== approved.name || review.count !== approved.count)
+        throw new McpActionError('conflict', 'The selected player’s native action catalog changed.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(catalog)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: command.args.sessionId, actorKey: catalog.actorKey, basisHash: catalog.basisHash,
+        canPropose: catalog.canPropose, attachment: await this.attachments.add(blob, 'storyforge-ttrpg-manual-actions.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_propose') {
+      const { proposeMcpTtrpgManualAction } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role: 'player', viewerKey: command.args.viewerKey } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await proposeMcpTtrpgManualAction(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

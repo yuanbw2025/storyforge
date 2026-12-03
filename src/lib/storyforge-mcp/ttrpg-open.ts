@@ -3,17 +3,22 @@ import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { readProductRuntimeStateVersion } from '../product/runtime-core'
 import {
   previewTtrpgOpenTableMessageV1, readTtrpgOpenHostTableV1, readTtrpgOpenTableConversationV1,
+  previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
   readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import type { ProductRuntimeSession } from '../types'
+import { canonicalStringify } from '../agent/run/hash'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
 type TableRead = McpToolArguments['storyforge_ttrpg_open_table_read']
 type DiscussionRead = McpToolArguments['storyforge_ttrpg_open_discussion_read']
 type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
+type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
+type ManualPropose = McpToolArguments['storyforge_ttrpg_open_manual_propose']
 type SeatIdentity = Pick<TableRead, 'viewerKey' | 'role'>
 const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
 
@@ -23,11 +28,12 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'discussion' | 'send'
+  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose'
   count?: number
   text?: string
   audience?: string
   question?: string
+  action?: { label: string; target: string; bindings: object }
 }
 
 async function nativeRead<T>(read: () => Promise<T>) {
@@ -65,6 +71,14 @@ async function readSeat(owner: Owner, input: TableRead) {
 async function assertOpenViewCurrent(input: TableRead, sequence: number) {
   const head = await readProductRuntimeStateVersion(input.sessionId)
   if (sequence !== input.baseSequence || head.sequence !== input.baseSequence || head.stateHash !== input.baseStateHash) throw changed()
+}
+
+function tabletopCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId: number) {
+  return async (session: ProductRuntimeSession) => {
+    await assertWorkspaceCommitAuthority(auth)
+    if (!readTtrpgOpenPreviewEnabledV1() || session.id !== sessionId || session.projectId !== owner.scope.projectId ||
+      session.worldId !== owner.scope.worldId || session.workId !== owner.scope.workId || session.kind !== 'ttrpg') throw mcpUnavailable()
+  }
 }
 
 export async function readMcpTtrpgOpenTable(owner: Owner, input: TableRead) {
@@ -110,11 +124,7 @@ export async function sendMcpTtrpgOpenMessage(owner: Owner, auth: McpAuthorizati
     review.text !== approved.text || review.question !== approved.question) throw changed()
   const sent = await sendTtrpgOpenTableMessageV1({ ...nativeInput, request: input.message, submissionKey: operationId }, {
     expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
-    assertCurrent: async session => {
-      await assertWorkspaceCommitAuthority(auth)
-      if (!readTtrpgOpenPreviewEnabledV1() || session.id !== input.sessionId || session.projectId !== owner.scope.projectId ||
-        session.worldId !== owner.scope.worldId || session.workId !== owner.scope.workId || session.kind !== 'ttrpg') throw mcpUnavailable()
-    },
+    assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId),
   }).catch(error => {
     if (error instanceof TtrpgOpenReadConflictV1) throw changed()
     throw error
@@ -124,4 +134,45 @@ export async function sendMcpTtrpgOpenMessage(owner: Owner, auth: McpAuthorizati
     throw Error('The original tabletop discussion message could not be verified.')
   }
   return record
+}
+
+export async function readMcpTtrpgManualCatalog(owner: Owner, input: ManualCatalog) {
+  const requested = { ...input, role: 'player' as const }
+  const { lobby, seat, nativeInput } = await readSeat(owner, requested)
+  const catalog = await nativeRead(() => readTtrpgOpenManualActionCatalogV1(nativeInput))
+  if (catalog.sequence !== input.baseSequence || catalog.stateHash !== input.baseStateHash) throw changed()
+  const review: TtrpgOpenReview = { title: lobby.title, role: 'player', name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'manual-catalog', count: catalog.rules.length }
+  return { review, catalog }
+}
+
+export async function previewMcpTtrpgManualAction(owner: Owner, input: ManualPropose) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  if (!('actorKey' in seat)) throw mcpUnavailable()
+  const request = { ...input.rule, actorKey: seat.actorKey, controllerMode: 'human' as const }
+  const args = { ...nativeInput, request, rawInput: input.rawInput, basisHash: input.basisHash }
+  const { catalog, rule } = await nativeRead(() => previewTtrpgOpenManualActionV1(args))
+  if (catalog.sequence !== input.baseSequence || catalog.stateHash !== input.baseStateHash) throw changed()
+  const review: TtrpgOpenReview = { title: lobby.title, role: 'player', name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'manual-propose', text: input.rawInput,
+    action: { label: rule.label, target: rule.targets.find(target => target.key === request.targetKey)?.name ?? '—', bindings: input.rule } }
+  return { review, args }
+}
+
+export async function recoverMcpTtrpgManualAction(owner: Owner, sessionId: number, viewerKey: string, operationId: string) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.viewerKey === viewerKey && seat.human && seat.claimed)) throw mcpUnavailable()
+  return nativeRead(() => readTtrpgOpenManualSubmissionV1({ scope: owner.scope, sessionId, viewerKey, submissionKey: operationId }))
+}
+
+export async function proposeMcpTtrpgManualAction(owner: Owner, auth: McpAuthorization, input: ManualPropose,
+  operationId: string, approved: TtrpgOpenReview) {
+  const { review, args } = await previewMcpTtrpgManualAction(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const result = await proposeTtrpgOpenManualActionV1({ ...args, submissionKey: operationId }, tabletopCommitAuthority(owner, auth, input.sessionId))
+  const actual = await recoverMcpTtrpgManualAction(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId)
+  if (!actual || actual.operationKey !== result.operationKey || actual.operationStatus !== result.status) {
+    throw Error('The original tabletop action proposal could not be verified.')
+  }
+  return actual
 }

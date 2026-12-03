@@ -414,7 +414,11 @@ export async function readTtrpgOpenManualActionCatalogV1(input: TtrpgOpenTableIn
     basisHash: await hashProductProductionValueV2({ sessionId: input.sessionId,viewerKey: input.viewerKey,stateHash: head.stateHash,runtimeSourceHash: f.session.runtimeSourceHash }),
   }
 }
-async function resumeManualAction(f: TableSource,input: TtrpgOpenTableInputV1,epochKey: string) {
+type TableCommitAuthority = (session: ProductRuntimeSession) => Promise<void>
+type ManualActionInput = TtrpgOpenTableInputV1 & {
+  request: TtrpgOpenRuleRequestV1; rawInput: string; basisHash: string; submissionKey: string;
+}
+async function resumeManualAction(f: TableSource,input: TtrpgOpenTableInputV1,epochKey: string, assertCurrent?: TableCommitAuthority) {
   const epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === epochKey)
   if (!epoch?.manualAction || epoch.viewerKey !== input.viewerKey || f.seat.actorKey === null) throw new Error('没有本人已保存的人工行动授权')
   const request = await verifyTtrpgOpenManualAuthorizationV1(epoch.manualAction)
@@ -423,17 +427,41 @@ async function resumeManualAction(f: TableSource,input: TtrpgOpenTableInputV1,ep
   const existing = f.runtime.openRun!.operations.find(o => o.rootCommandId === commandId)
   if (existing) return { operationKey: existing.operationKey,status: existing.status }
   if (epoch.status !== 'active' || f.runtime.openRun!.coordination.activeEpochKey !== epochKey) throw new Error('人工授权已结束，不能重新执行')
-  await startTtrpgOpenOperationV1({ ...await envelope(input.sessionId,'manual-operation'),commandId,viewerKey: input.viewerKey,request })
+  await startTtrpgOpenOperationV1({ ...await envelope(input.sessionId,'manual-operation'),commandId,viewerKey: input.viewerKey,request }, assertCurrent)
   const after = await humanTable(input),stored = after.runtime.openRun!.operations.find(o => o.rootCommandId === commandId)
   if (!stored) throw new Error('人工提案回执尚未读取，请重新读取进度')
   return { operationKey: stored.operationKey,status: stored.status }
 }
-export async function resumeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV1 & { epochKey: string }) {
-  return resumeManualAction(await humanTable(input),input,input.epochKey)
+export async function resumeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV1 & { epochKey: string }, assertCurrent?: TableCommitAuthority) {
+  return resumeManualAction(await humanTable(input),input,input.epochKey,assertCurrent)
 }
-export async function proposeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV1 & {
-  request: TtrpgOpenRuleRequestV1; rawInput: string; basisHash: string; submissionKey: string;
-}) {
+export async function readTtrpgOpenManualSubmissionV1(input: TtrpgOpenTableInputV1 & { submissionKey: string }) {
+  const f = await humanTable(input), run = f.runtime.openRun
+  if (!run) return undefined
+  const id = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'manual-authorize', [input.submissionKey])
+  const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, id]).first()
+  if (event?.type !== 'ttrpg.open.epoch.started') return undefined
+  const stored = JSON.parse(event.payloadJson) as { epoch?: { epochKey?: string; viewerKey?: string }; intent?: { viewerKey?: string } }
+  const epoch = run.coordination.epochs.find(row => row.epochKey === stored.epoch?.epochKey && row.viewerKey === input.viewerKey && row.manualAction)
+  if (!epoch || stored.intent?.viewerKey !== input.viewerKey) return undefined
+  const operation = run.operations.find(row => row.authorizationEpochKey === epoch.epochKey && row.plan.request.actorKey === f.seat.actorKey)
+  return { epochKey: epoch.epochKey, epochStatus: epoch.status, operationKey: operation?.operationKey ?? null,
+    operationStatus: operation?.status ?? null, savedSequence: event.sequence }
+}
+export async function previewTtrpgOpenManualActionV1(input: Omit<ManualActionInput, 'submissionKey'>) {
+  const catalog = await readTtrpgOpenManualActionCatalogV1(input), request = parseTtrpgOpenRuleRequestV1(input.request)
+  const rule = catalog.rules.find(r => r.ruleKey === request.ruleKey && r.route === request.route && r.interactionKey === request.interactionKey)
+  if (catalog.actorKey !== request.actorKey || request.controllerMode !== 'human') throw new Error('只能提交本人已认领角色的人工行动')
+  if (catalog.basisHash !== input.basisHash || !catalog.canPropose)
+    throw new TtrpgOpenReadConflictV1('人工行动目录已变化或当前不能提出行动')
+  if (!rule?.available || !rule.targets.some(t => t.key === request.targetKey))
+    throw new Error('人工行动或规则目录已变化，请重新读取后选择')
+  if (request.discovery && !catalog.discoveries.some(d => d.situationKey === request.discovery!.situationKey && d.evidenceRef === request.discovery!.evidenceRef
+    && d.interventionPointKey === request.discovery!.interventionPointKey && d.ruleKey === request.ruleKey && d.route === request.route))
+    throw new Error('发现路径不在本角色当前可见的规则目录')
+  return { catalog, rule, request }
+}
+export async function proposeTtrpgOpenManualActionV1(input: ManualActionInput, assertCurrent?: TableCommitAuthority) {
   const f = await humanTable(input),request = parseTtrpgOpenRuleRequestV1(input.request),requestJson = stableProductRuntimeJsonV1(request)
   if (request.actorKey !== f.seat.actorKey || request.controllerMode !== 'human') throw new Error('只能提交本人已认领角色的人工行动')
   const manualAction = { requestJson,requestHash: await hashProductProductionValueV2(request) }
@@ -442,16 +470,13 @@ export async function proposeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV
   if (prior) {
     const saved = JSON.parse(prior.payloadJson) as { epoch?: { epochKey: string; manualAction?: typeof manualAction }; intent?: { rawInput?: string } }
     if (prior.type !== 'ttrpg.open.epoch.started' || saved.epoch?.manualAction?.requestHash !== manualAction.requestHash || saved.intent?.rawInput !== input.rawInput.trim()) throw new Error('同一提交标识已绑定另一项人工请求')
-    return resumeManualAction(f,input,saved.epoch.epochKey)
+    return resumeManualAction(f,input,saved.epoch.epochKey,assertCurrent)
   }
-  const catalog = await readTtrpgOpenManualActionCatalogV1(input),rule = catalog.rules.find(r => r.ruleKey === request.ruleKey && r.route === request.route && r.interactionKey === request.interactionKey)
-  if (catalog.basisHash !== input.basisHash || !catalog.canPropose || !rule?.available || !rule.targets.some(t => t.key === request.targetKey)) throw new Error('人工行动或规则目录已变化，请重新读取后选择')
-  if (request.discovery && !catalog.discoveries.some(d => d.situationKey === request.discovery!.situationKey && d.evidenceRef === request.discovery!.evidenceRef
-    && d.interventionPointKey === request.discovery!.interventionPointKey && d.ruleKey === request.ruleKey && d.route === request.route)) throw new Error('发现路径不在本角色当前可见的规则目录')
+  const { catalog } = await previewTtrpgOpenManualActionV1(input)
   await startTtrpgOpenEpochV1({ sessionId: input.sessionId,baseSequence: catalog.sequence,baseStateHash: catalog.stateHash,commandId,viewerKey: input.viewerKey,
-    triggerKind: 'submit-action',rawInput: input.rawInput,manualAction })
+    triggerKind: 'submit-action',rawInput: input.rawInput,manualAction }, assertCurrent)
   const current = await humanTable(input)
-  return resumeManualAction(current,input,current.runtime.openRun!.coordination.activeEpochKey!)
+  return resumeManualAction(current,input,current.runtime.openRun!.coordination.activeEpochKey!,assertCurrent)
 }
 
 /** Private host projection: never pass through a player's actor context or

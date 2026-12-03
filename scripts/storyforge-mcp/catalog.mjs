@@ -171,6 +171,13 @@ const worldStructureChange = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('edit-link'), itemId: id, fields: worldLinkFields.partial().refine(fields => Object.keys(fields).length > 0) }),
   z.strictObject({ action: z.literal('remove-link'), itemId: id }),
 ])
+const tabletopCoordinate = z.string().min(1).max(200)
+const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinate, tabletopCoordinate.nullable())
+  .refine(fields => Object.keys(fields).length <= 32)).refine(plans => Object.keys(plans).length <= 7)
+const tabletopReadHead = {
+  sessionId: id, baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  baseStateHash: hash, viewerKey: tabletopCoordinate,
+}
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -1007,6 +1014,16 @@ const registry = Object.freeze({
         z.strictObject({ kind: z.literal('rules-question'), audience: z.enum(['party', 'host-private']), text: z.string().trim().min(1).max(10_000) }),
         z.strictObject({ kind: z.literal('rules-answer'), questionKey: z.string().min(1).max(200), text: z.string().trim().min(1).max(10_000) }),
       ]) }, { destructiveHint: false }),
+  storyforge_ttrpg_open_manual_catalog: tool(workspace, 'Disclose the exact rules available to the approved player',
+    'Read the native rule catalog with player-visible targets, consequence parameters and discovery paths after approving the claimed player seat.',
+    { requestKey, ...tabletopReadHead }, { readOnlyHint: true }),
+  storyforge_ttrpg_open_manual_propose: tool(author, 'Propose a manual tabletop action for native risk review',
+    'After the approved player confirms a visible rule, target and bindings, save the original action proposal. The tabletop still requires its actual risk approvals.',
+    { requestKey, ...tabletopReadHead, basisHash: hash, rawInput: z.string().trim().min(1).max(10_000),
+      rule: z.strictObject({ route: z.enum(['existing-action', 'generic-check']), ruleKey: tabletopCoordinate,
+        interactionKey: tabletopCoordinate.optional(), targetKey: tabletopCoordinate.nullable(), effectBindings: tabletopBindings,
+        discovery: z.strictObject({ situationKey: tabletopCoordinate, evidenceRef: tabletopCoordinate, interventionPointKey: tabletopCoordinate,
+          effectBindings: tabletopBindings.refine(plans => Object.keys(plans).length <= 2) }).optional() }) }, { destructiveHint: false }),
   storyforge_product_production_list: tool(workspace, 'List product productions for the authorized work',
     'Read the existing product-specific productions, optionally filtered by product type. Continue with nextBeforeProductionId.',
     { productType: productType.optional(), beforeProductionId: id.optional() }, { readOnlyHint: true }),

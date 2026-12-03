@@ -12,6 +12,7 @@ import type { CharacterRelation } from '../../src/lib/types/character-relation'
 import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/types/history'
 import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
 import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
+import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -391,6 +392,9 @@ export interface McpToolArguments {
     viewerKey: string; role: 'player' | 'host' }
   storyforge_ttrpg_open_discussion_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & { beforeMessageKey?: string }
   storyforge_ttrpg_open_discussion_send: McpToolArguments['storyforge_ttrpg_open_table_read'] & { message: TtrpgOpenTableMessageRequestV1 }
+  storyforge_ttrpg_open_manual_catalog: Omit<McpToolArguments['storyforge_ttrpg_open_table_read'], 'role'>
+  storyforge_ttrpg_open_manual_propose: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & {
+    basisHash: string; rawInput: string; rule: Omit<TtrpgOpenRuleRequestV1, 'actorKey' | 'controllerMode'> }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {
