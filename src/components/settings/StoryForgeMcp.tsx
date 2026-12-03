@@ -259,6 +259,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_history: '向客户端披露小镇公开档案',
   storyforge_town_player_checkpoint_save: '为 AI 小镇保存当前检查点',
   storyforge_town_player_fork: '从原存档创建独立小镇分支',
+  storyforge_town_player_send: '向当前在场的小镇居民发送这条消息',
+  storyforge_town_player_conversation_integrate: '核对原对话并记录小镇关系与记忆',
+  storyforge_town_player_reply_generate: '核对模型和原消息后生成小镇居民回复',
+  storyforge_town_player_reply_read: '向客户端披露玩家能看到的小镇回复候选',
+  storyforge_town_player_reply_decide: '确认采用或丢弃此小镇回复候选',
+  storyforge_town_player_reply_end: '结束原小镇回复运行并保留凭据',
   storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',
   storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
   storyforge_chat_player_checkpoint_save: '核对并保存角色聊天检查点',
@@ -1055,7 +1061,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? `第 ${approval.townPlayer.day} 天` : `Day ${approval.townPlayer.day}`} · {approval.townPlayer.slot} · #{approval.townPlayer.baseSequence}</p>
       <p>{(zh && ({ enter: '进入小镇', move: '前往地点', act: '执行行动', wait: '等待或休息', event: '触发生活事件',
         offline: '推进离线演化', 'major-change': '决定重大变化', history: '披露公开档案', checkpoint: '保存检查点',
-        fork: '创建存档分支' } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
+        fork: '创建存档分支', send: '发送消息', integrate: '记录实际对话', 'reply-generate': '生成居民回复',
+        'reply-candidate': '核对居民回复', 'reply-end': '结束回复运行' } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
         {approval.townPlayer.target && ` · ${approval.townPlayer.target}`}{approval.townPlayer.detail && ` · ${approval.townPlayer.detail}`}</p>
       {approval.townPlayer.days != null && <p>{zh ? `推进 ${approval.townPlayer.days} 个游戏日` : `Advance ${approval.townPlayer.days} in-game days`}</p>}
       {approval.townPlayer.note && <p>{approval.townPlayer.note}</p>}

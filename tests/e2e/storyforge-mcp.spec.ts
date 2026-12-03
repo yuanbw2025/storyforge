@@ -6682,6 +6682,128 @@ test('MCP applies real AI town actions, public archives and independent checkpoi
   } finally { await client.close() }
 })
 
+test('MCP governs a nearby AI town resident’s native reply and exact shared conversation', async ({ page }) => {
+  test.setTimeout(125_000)
+  const baseUrl = 'https://native-town-reply.invalid/v1', model = 'town-resident-original-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'town-resident-fixture-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/current-ai-town-runtime.ts', launchPath = '/storyforge/src/lib/ai-town/launch.ts'
+    const { seedCurrentAiTownRuntimeV1 } = await import(fixturePath) as typeof import('../helpers/current-ai-town-runtime')
+    const { startAiTownInitialSceneV1 } = await import(launchPath) as typeof import('../../src/lib/ai-town/launch')
+    const original = await seedCurrentAiTownRuntimeV1()
+    await startAiTownInitialSceneV1({ sessionId: original.session.id!, commandId: 'original-town-resident-test-scene' })
+    return { projectId: original.scope.projectId, sessionId: original.session.id! }
+  })
+  let calls = 0
+  let replyToSequence = 0
+  const replyText = '上午我要去广场修屋顶。如果你也来，可以带一把趁手的锤子。'
+  const privateText = '这句话只写进居民的私密往来。'
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    const registeredContext = JSON.stringify(request.messages)
+    expect(registeredContext).toContain('只有居民 1 知道的旧事')
+    expect(registeredContext).not.toContain('只有居民 2 知道的旧事')
+    const playerVisible = calls++ === 0
+    const content = JSON.stringify({ kind: 'character-reply', text: playerVisible ? replyText : privateText,
+      replyToSequence, audienceKeys: playerVisible ? ['player'] : ['participant.1'], budgetCost: 1, disclosures: [] })
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 180, completion_tokens: 45, total_tokens: 225 } } })
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const head = async () => {
+    const { result } = await invoke(client, 'town_player_view', { sessionId: fixture.sessionId })
+    return { sessionId: fixture.sessionId, baseSequence: result?.baseSequence, baseStateHash: result?.baseStateHash }
+  }
+  const send = async (text: string, requestKey: string) => {
+    const request = await invoke(client, 'town_player_send', { ...await head(), residentKey: 'town.resident.1', text, requestKey })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText('林舟')
+    await approve()
+    const sent = await waitForOperation(client, request.operationId!, 'committed')
+    expect(sent.result).toMatchObject({ message: { text, audienceKeys: ['participant.1'] } })
+    replyToSequence = sent.result?.eventSequence as number
+    return sent
+  }
+  const generate = async (requestKey: string) => {
+    const requested = await invoke(client, 'town_player_reply_generate', { ...await head(), residentKey: 'town.resident.1',
+      messageSequence: replyToSequence, requestKey })
+    expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    await approve()
+    return waitForOperation(client, requested.operationId!, 'candidate_ready')
+  }
+  const candidateRef = (result: ToolResponse) => ({ sessionId: fixture.sessionId, runId: result.result?.runId,
+    expectedLastSequence: result.result?.lastSequence, candidateHash: result.result?.candidateHash })
+  try {
+    expect((await invoke(client, 'town_player_send', { ...await head(), residentKey: 'town.resident.2', text: '另一个居民在吗？',
+      requestKey: 'refuse-town-resident-elsewhere' })).state).toBe('not_available')
+    const question = '林舟，你今天准备去广场修理什么？'
+    const sent = await send(question, 'send-exact-town-resident-message')
+    expect(calls).toBe(0)
+    await simulateMcpReplyLoss(page, sent.operationId!)
+    expect((await waitForOperation(client, sent.operationId!, 'committed')).result).toEqual(sent.result)
+    const generated = await generate('generate-town-resident-native-candidate')
+    expect(generated.result).toMatchObject({ playerVisible: true, current: true })
+    expect(calls).toBe(1)
+    expect((await invoke(client, 'town_player_reply_generate', { ...await head(), residentKey: 'town.resident.1', messageSequence: replyToSequence,
+      requestKey: 'refuse-second-town-model-request-at-current-head' })).state).toBe('conflict')
+    const read = await invoke(client, 'town_player_reply_read', { ...candidateRef(generated), requestKey: 'disclose-exact-town-resident-candidate' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, read.operationId!, 'completed')).result).toMatchObject({ text: replyText, messageSequence: replyToSequence, audience: ['player'] })
+    const adopted = await invoke(client, 'town_player_reply_decide', { ...candidateRef(generated), decision: 'adopt', requestKey: 'adopt-exact-town-resident-reply' })
+    expect(adopted.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(replyText)
+    await approve()
+    const written = await waitForOperation(client, adopted.operationId!, 'committed')
+    expect(written.result).toMatchObject({ receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), replySequence: expect.any(Number) })
+    const integrate = (saveHead: Awaited<ReturnType<typeof head>>, requestKey: string) => invoke(client, 'town_player_conversation_integrate', {
+      ...saveHead, residentKey: 'town.resident.1', messageSequence: replyToSequence, replySequence: written.result?.replySequence, requestKey,
+    })
+    const selectedConversation = await integrate(await head(), 'write-exact-town-conversation-memory')
+    expect(selectedConversation.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(question)
+    await expect(dialog).toContainText(replyText)
+    await approve()
+    const integrated = await waitForOperation(client, selectedConversation.operationId!, 'committed')
+    expect(integrated.result).toMatchObject({ residentKey: 'town.resident.1', sourceSequences: [replyToSequence, written.result?.replySequence],
+      summary: expect.stringContaining(replyText) })
+    expect((await integrate(await head(), 'refuse-duplicating-town-conversation-memory')).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, selectedConversation.operationId!)
+    expect((await waitForOperation(client, selectedConversation.operationId!, 'committed')).result).toEqual(integrated.result)
+    const archived = await invoke(client, 'town_player_history', { ...await head(), requestKey: 'disclose-player-visible-town-dialogue-after-adoption' })
+    expect(archived.state).toBe('awaiting_author')
+    await approve()
+    const file = (await waitForOperation(client, archived.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))).toMatchObject({
+      playerMessages: [{ text: question }, { text: replyText }], relationships: expect.arrayContaining([
+        expect.objectContaining({ fromResidentKey: 'town.resident.1', evidenceSequences: [integrated.result?.eventSequence] }),
+      ]),
+    })
+    await send('明天有别的安排吗？', 'send-new-town-resident-question')
+    const privateCandidate = await generate('generate-town-private-resident-candidate-for-scope-test')
+    expect(privateCandidate.result).toMatchObject({ playerVisible: false })
+    const privateRef = candidateRef(privateCandidate)
+    const refused = await invoke(client, 'town_player_reply_read', { ...privateRef, requestKey: 'refuse-disclosing-town-private-candidate' })
+    expect(refused.state).toBe('not_available')
+    expect(JSON.stringify(refused)).not.toContain(privateText)
+    const end = await invoke(client, 'town_player_reply_end', { sessionId: privateRef.sessionId, runId: privateRef.runId,
+      expectedLastSequence: privateRef.expectedLastSequence, requestKey: 'end-original-private-town-reply-evidence' })
+    expect(end.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, end.operationId!, 'cancelled')
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP reads player-visible character chat and sends a native message with exact audience approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

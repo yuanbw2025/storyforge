@@ -25,7 +25,7 @@ export type TownPlayerConsent = { title: string; day: number; slot: string; base
 
 const moved = () => new McpActionError('conflict', 'This AI town save advanced. Read its current player screen first.')
 
-async function readTown(owner: Owner, sessionId: number) {
+export async function readTown(owner: Owner, sessionId: number) {
   if (!evaluateCurrentProductEntryV1('upper.ai-town').enterable) throw mcpUnavailable()
   return readAiTownPlayerScreenV1(owner.scope, sessionId).catch(() => { throw mcpUnavailable() })
 }
@@ -34,13 +34,13 @@ export async function readMcpTownView(owner: Owner, sessionId: number) {
   return (await readTown(owner, sessionId)).summary
 }
 
-async function checkMcpTownHead(owner: Owner, input: Head) {
+export async function checkMcpTownHead(owner: Owner, input: Head) {
   const native = await readTown(owner, input.sessionId)
   if (native.summary.baseSequence !== input.baseSequence || native.summary.baseStateHash !== input.baseStateHash) throw moved()
   return native
 }
 
-function assertSameTownSave(current: ProductRuntimeSession, approved: ProductRuntimeSession) {
+export function assertSameTownSave(current: ProductRuntimeSession, approved: ProductRuntimeSession) {
   if (current.id !== approved.id || current.kind !== approved.kind || current.projectId !== approved.projectId || current.worldId !== approved.worldId ||
     current.workId !== approved.workId || current.productReleaseId !== approved.productReleaseId || current.productBuildId !== approved.productBuildId ||
     current.runtimeSourceHash !== approved.runtimeSourceHash || current.initialStateJson !== approved.initialStateJson) throw moved()

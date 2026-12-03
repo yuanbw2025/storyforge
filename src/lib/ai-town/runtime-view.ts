@@ -1,7 +1,7 @@
 import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
 import { hashProductRuntimeStateV1, readProductRuntimeState } from '../product/runtime-core'
 import { assertInstanceBinding } from '../product/runtime-instances'
-import type { AiTownRuntimeStateV1, WorkspaceScope } from '../types'
+import type { AiTownRuntimeStateV1, CharacterInteractionRuntimeState, WorkspaceScope } from '../types'
 import { availableAiTownEventSeedsV1, isAiTownLocationReachableV1 } from './runtime'
 
 export async function readAiTownInstanceV1(scope: WorkspaceScope, sessionId: number) {
@@ -40,6 +40,15 @@ export async function readAiTownPlayerScreenV1(scope: WorkspaceScope, sessionId:
       .map(({ candidateKey, kind, title, residentKeys }) => ({ candidateKey, kind, title, residentKeys })), publicEventCount: town.latestPublicEvents.length,
     publicDigestCount: town.dailyDigests.length, scene: interaction.activeScene ? { key: interaction.activeScene.sceneKey } : null }
   return { ...native, summary }
+}
+
+export function resolveAiTownConversationTargetV1(town: AiTownRuntimeStateV1, interaction: CharacterInteractionRuntimeState, residentKey: string) {
+  const definition = town.content.residents.find(resident => resident.residentKey === residentKey)
+  const resident = town.residents[residentKey]
+  if (!definition || resident?.residencyStatus !== 'resident' || resident.locationKey !== town.player.locationKey) return null
+  const participant = interaction.profiles.find(profile => profile.characterKey === definition.sourceCharacterResourceKey)
+  if (!participant || !interaction.activeScene?.activeParticipantKeys.includes(participant.participantKey)) return null
+  return { definition, resident, participant }
 }
 
 export function projectAiTownObservableRelationshipsV1(town: AiTownRuntimeStateV1) {

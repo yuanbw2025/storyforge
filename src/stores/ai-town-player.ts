@@ -21,7 +21,7 @@ import {
   parseAnyProductReleaseManifest,
 } from '../lib/product/releases'
 import { createAiTownInstance } from '../lib/product/runtime-instances'
-import { readAiTownInstanceV1 } from '../lib/ai-town/runtime-view'
+import { readAiTownInstanceV1, resolveAiTownConversationTargetV1 } from '../lib/ai-town/runtime-view'
 import { commitInteractionPlayerMessage } from '../lib/character-interaction/runtime-api'
 import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1 } from '../lib/character-interaction/harness'
 import { adoptAiTownDirectorCandidateV1, generateAiTownDirectorCandidateV1 } from '../lib/ai-town/director-harness'
@@ -225,17 +225,9 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       const interaction = get().runtimeState.interaction
       const base = await version()
       if (!scope || !town || !interaction?.activeScene) throw new Error('[ai-town] 当前没有可用的交谈场景')
-      const residentDefinition = town.content.residents.find(resident => resident.residentKey === targetResidentKey)
-      const participantKey = residentDefinition == null ? null : interaction.profiles.find(profile => (
-        profile.characterKey === residentDefinition.sourceCharacterResourceKey
-      ))?.participantKey
-      if (!residentDefinition || !participantKey || town.residents[targetResidentKey]?.residencyStatus !== 'resident'
-        || town.residents[targetResidentKey]?.locationKey !== town.player.locationKey) {
-        throw new Error('[ai-town] 只能与当前地点的居民交谈')
-      }
-      if (!interaction.activeScene.activeParticipantKeys.includes(participantKey)) {
-        throw new Error('[ai-town] 当前互动场景尚未包含这名居民')
-      }
+      const target = resolveAiTownConversationTargetV1(town, interaction, targetResidentKey)
+      if (!target) throw new Error('[ai-town] 只能和当前地点、当前场景中的居民交谈')
+      const { participantKey } = target.participant
       const playerEvent = await commitInteractionPlayerMessage({
         sessionId: base.sessionId, commandId: commandId('town.message', base.sessionId),
         baseSequence: base.sequence, baseStateHash: base.stateHash,

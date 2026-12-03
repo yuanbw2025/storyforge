@@ -318,6 +318,11 @@ export async function recordAiTownConversationV1(
       }
       const sourceEvents = sourceSequences.map(sourceSequence => events.find(event => event.sequence === sourceSequence))
       if (sourceEvents.some(event => !event)) throw new Error('[ai-town] 对话证据事件不存在')
+      if (events.some(event => {
+        if (event.type !== 'town.conversation.integrated') return false
+        const payload = parseEventPayload(event)
+        return payload.residentKey === residentKey && Array.isArray(payload.sourceSequences) && payload.sourceSequences[0] === sourceSequences[0]
+      })) throw new Error('[ai-town] 此玩家消息已整合进该居民的对话记忆')
       const playerMessage = interaction.messages.find(message => message.eventSequence === sourceSequences[0])
       if (!playerMessage || playerMessage.role !== 'player'
         || (playerMessage.audienceKeys != null && !playerMessage.audienceKeys.includes(participantKey))

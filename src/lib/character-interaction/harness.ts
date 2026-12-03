@@ -1347,6 +1347,8 @@ export async function cancelInteractionRuntimeRunV1(input: {
   scope: WorkspaceScope
   runId: number
   reason?: string
+  expectedLastSequence?: number
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
   if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) return snapshot
@@ -1355,6 +1357,7 @@ export async function cancelInteractionRuntimeRunV1(input: {
     // event store validates the latest state inside its mutation transaction.
     return await appendAgentRunEventV1({scope: input.scope, runId: input.runId,
       productRuntimeSessionId: snapshot.run.productRuntimeSessionId!, type: 'run.cancelled',
+      expectedLastSequence: input.expectedLastSequence, assertCommitAuthority: input.assertCommitAuthority,
       payload: {reason: input.reason?.trim().slice(0, 1_000) || 'runtime-generation-cancelled'}})
   } catch (reason) {
     const latest = await readInstanceAgentRunV1(input.scope, input.runId)

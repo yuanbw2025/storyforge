@@ -511,6 +511,13 @@ export interface McpToolArguments {
   storyforge_town_player_checkpoint_list: CheckpointList
   storyforge_town_player_checkpoint_save: CheckpointSave
   storyforge_town_player_fork: RuntimeSaveBranch & { title: string }
+  storyforge_town_player_send: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; text: string }
+  storyforge_town_player_conversation_integrate: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; messageSequence: number; replySequence?: number }
+  storyforge_town_player_reply_generate: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; messageSequence: number }
+  storyforge_town_player_reply_get: { sessionId: number; runId: number }
+  storyforge_town_player_reply_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_town_player_reply_decide: McpToolArguments['storyforge_town_player_reply_read'] & { decision: 'adopt' | 'discard' }
+  storyforge_town_player_reply_end: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
   storyforge_town_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; action:
     { type: 'enter' } | { type: 'move'; locationKey: string } |
     { type: 'act'; kind: 'talk' | 'help' | 'work' | 'gift' | 'cook' | 'care' | 'observe'; residentKey?: string; note?: string } |
