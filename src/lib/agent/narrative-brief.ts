@@ -46,10 +46,9 @@ function assertExactKeys(value: Record<string, unknown>, expected: readonly stri
   }
 }
 
-function readString(value: unknown, label: string, maxChars = MAX_FIELD_CHARS): string {
+function readString(value: unknown, label: string, _maxChars = MAX_FIELD_CHARS): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是非空字符串。`)
   const normalized = value.trim()
-  if (normalized.length > maxChars) throw new Error(`${label} 超过 ${maxChars} 字符。`)
   return normalized
 }
 
@@ -115,7 +114,7 @@ function escapeRegExp(value: string): string {
 function labeledValue(text: string, labels: readonly string[]): string {
   for (const label of labels) {
     const match = text.match(new RegExp(`(?:^|[；\\n])${escapeRegExp(label)}：([^；\\n]+)`, 'm'))
-    if (match?.[1]?.trim()) return match[1].trim().slice(0, MAX_FIELD_CHARS)
+    if (match?.[1]?.trim()) return match[1].trim()
   }
   return ''
 }
@@ -124,7 +123,7 @@ function firstContentLine(text: string): string {
   return text.split('\n')
     .map(line => line.trim())
     .find(line => line && !line.startsWith('【'))
-    ?.slice(0, MAX_FIELD_CHARS) ?? ''
+    ?? ''
 }
 
 function open(label: string): string {

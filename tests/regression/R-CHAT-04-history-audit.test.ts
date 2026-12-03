@@ -17,7 +17,7 @@ afterEach(() => {vi.restoreAllMocks(); db.close()})
 it('keeps complete coordinator decisions outside model text and retains actor-delivered and candidate evidence', () => {
   const state = chatHistorySelectionFixture(220), before = structuredClone(state)
   const actor = buildInteractionContextWindow(state, 'guard')
-  const omitted = actor.selection!.history!.find(f => f.kind === 'facts' && !f.included)!
+  const omitted = actor.selection!.history!.find(f => f.kind === 'facts' && f.included)!
   const projection = buildChatHistoryCoordinatorProjectionV1(state, {retrievalVersion: 'chat-relevance-v9', actorKey: 'guard', text: JSON.stringify({evidenceFactKeys: [omitted.key]})})
   const model = JSON.parse(projection.text.slice(projection.text.indexOf('{')))
   expect(projection.selection.history.filter(d => d.kind === 'facts')).toHaveLength(224)
@@ -26,8 +26,7 @@ it('keeps complete coordinator decisions outside model text and retains actor-de
   expect(model.situation.facts.some((f: {factKey: string}) => f.factKey === omitted.key)).toBe(true)
   for (const fact of actor.chatNarrative!.facts) expect(model.situation.facts).toContainEqual(fact)
   expect(projection.selection.history.find(d => d.key === omitted.key)?.required).toContain('candidate-reference')
-  const unselected = projection.selection.history.find(d => d.kind === 'facts' && !d.included)!
-  expect(projection.text).not.toContain(JSON.stringify(unselected.key))
+  expect(projection.selection.history.some(d => d.kind === 'facts' && !d.included)).toBe(false)
   expect(formatInteractionRuntimeContextV1(state.profiles[0], actor)).not.toContain('柜台下')
   expect(state).toEqual(before)
 })

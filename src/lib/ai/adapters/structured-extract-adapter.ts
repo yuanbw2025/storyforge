@@ -69,7 +69,7 @@ export function parseCodexEntries(raw: string, allowedFieldKeys: string[]): Extr
       summary: String(item.summary ?? '').trim(),
       description: String(item.description ?? '').trim(),
       fields,
-      tags: Array.isArray(item.tags) ? item.tags.map(String).map(s => s.trim()).filter(Boolean).slice(0, 5) : [],
+      tags: Array.isArray(item.tags) ? item.tags.map(String).map(s => s.trim()).filter(Boolean) : [],
       icon: String(item.icon ?? '').trim(),
       importance: Math.max(0, Math.min(5, Math.round(Number(item.importance) || 0))),
     }

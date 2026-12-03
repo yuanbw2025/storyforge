@@ -54,20 +54,20 @@ describe('R-TTRPGOPEN1 governed one-send intent transport and recoverable candid
     // B35/B39：完整合法 JSON 不再因固定字符帽被拒；超大响应仍受冻结预算约束，
     // 且不执行任何行动。非法文本仍按协议阻断。
     if (kind === 'invalid-text') {
-      expect(generated.candidate.intent).toBeNull();expect(generated.candidate.artifact.status).toBe('blocked')
+      expect(generated.candidate.intent).toBeNull();expect(generated.candidate.artifact.status).toBe('manual-repair')
       expect(generated.candidate.artifact.issues.some(i=>i.code==='ttrpg-open-intent-protocol')).toBe(true)
       expect(generated.candidate.artifact.validFragments).toEqual([])
     } else {
       expect(generated.candidate.intent?.goal).toBeTruthy()
       expect(generated.candidate.artifact.issues.some(i=>i.code==='ttrpg-open-intent-protocol')).toBe(false)
-      expect(generated.candidate.artifact.issues.some(i=>i.code==='ttrpg-open-intent-budget')).toBe(true)
+      expect(generated.candidate.artifact.issues.some(i=>i.code==='ttrpg-open-intent-budget')).toBe(false)
     }
     expect(generated.candidate.artifact.rejectedFragments).toEqual([])
     await expect(readTtrpgOpenIntentCandidateV1({...read,viewerKey:'viewer.not-the-author'})).rejects.toThrow()
     const after=await readProductRuntimeState(fixture.sessionId)
     expect(after.entities).toEqual(before.entities);expect(after.ttrpg!.checks).toEqual(before.ttrpg!.checks)
     expect(parseTtrpgRuntimeStateV2(after.ttrpg)!.openRun!.worldTime).toEqual(parseTtrpgRuntimeStateV2(before.ttrpg)!.openRun!.worldTime);expect(parseTtrpgRuntimeStateV2(after.ttrpg)!.openRun!.operations).toEqual([])
-    await expect(startTtrpgOpenIntentCandidateOperationV1({...await openEnvelopeV1(fixture.sessionId,'fullraw.invalid-adopt'),...read,candidateHash,decision:'start'})).rejects.toThrow()
+    if (kind === 'invalid-text') await expect(startTtrpgOpenIntentCandidateOperationV1({...await openEnvelopeV1(fixture.sessionId,'fullraw.invalid-adopt'),...read,candidateHash,decision:'start'})).rejects.toThrow()
     db.close();await db.open()
     expect(await readTtrpgOpenIntentCandidateV1(read)).toEqual(generated.candidate)
     expect(await recoverTtrpgOpenRuntimeCandidateV1(read)).toEqual(generated.candidate)

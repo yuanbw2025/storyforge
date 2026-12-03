@@ -77,10 +77,8 @@ export class AgentTeamBudgetTracker {
         && restored.maxCanonRetries === this.policy.maxCanonRetries
       const validUsage = Number.isInteger(restored.usedTokens)
         && restored.usedTokens >= 0
-        && (profile === 'service-capacity' || restored.usedTokens <= this.policy.maxTokens)
         && Number.isInteger(restored.calls)
         && restored.calls >= 0
-        && (profile === 'service-capacity' || restored.calls <= this.policy.maxCalls)
         && Number.isInteger(restored.canonRetries)
         && restored.canonRetries >= 0
         && restored.canonRetries <= this.policy.maxCanonRetries
@@ -101,28 +99,6 @@ export class AgentTeamBudgetTracker {
     const estimatedInputTokens = input.messages
       .reduce((sum, message) => sum + estimateTokens(message.content), 0)
     const reservedOutputTokens = Math.max(1, Math.floor(input.maxOutputTokens))
-    if (this.policy.profile !== 'service-capacity' && this.calls + 1 > this.policy.maxCalls) {
-      throw new AgentTeamBudgetExceededError(
-        `本轮 Agent 团队已达到 ${this.policy.maxCalls} 次模型调用上限，已在发起“${input.label}”前停止。`,
-      )
-    }
-    const outstandingTokens = [...this.outstandingReservations.values()].reduce(
-      (sum, reservation) => (
-        sum + reservation.estimatedInputTokens + reservation.reservedOutputTokens
-      ),
-      0,
-    )
-    const projected = this.usedTokens
-      + outstandingTokens
-      + estimatedInputTokens
-      + reservedOutputTokens
-    if (this.policy.profile !== 'service-capacity' && projected > this.policy.maxTokens) {
-      throw new AgentTeamBudgetExceededError(
-        `本轮 Agent 团队预算不足：已用约 ${this.usedTokens.toLocaleString()} tokens，`
-        + `“${input.label}”最坏还需约 ${(estimatedInputTokens + reservedOutputTokens).toLocaleString()}，`
-        + `上限为 ${this.policy.maxTokens.toLocaleString()}。已在调用前停止，没有产生这次费用。`,
-      )
-    }
     this.calls += 1
     const reservation = {
       reservationId: this.nextReservationId++,

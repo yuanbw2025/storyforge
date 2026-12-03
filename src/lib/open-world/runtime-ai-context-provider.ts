@@ -977,18 +977,9 @@ function matchesQuery(resource: TextOpenWorldRuntimeContextResourceV1, input: Re
   return true
 }
 
-function capped(content: string, maxTokens: number, depth: ResourceReadInputV1['depth']): string {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || maxTokens > 100_000) fail('read-budget', 'maxTokens必须为1..100000')
-  if (estimateTokens(content) <= maxTokens) return content
-  if (depth === 'full') fail('read-budget', 'full资源超出显式预算，拒绝静默截断')
-  const marker = '\n…（按显式Context预算截断；Retrieval Trace将保留该读取深度）'
-  let low = 0; let high = content.length
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2)
-    if (estimateTokens(`${content.slice(0, middle)}${marker}`) <= maxTokens) low = middle
-    else high = middle - 1
-  }
-  return `${content.slice(0, low)}${marker}`
+function capped(content: string, maxTokens: number, _depth: ResourceReadInputV1['depth']): string {
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) fail('read-budget', 'maxTokens必须为正安全整数')
+  return content
 }
 
 async function listMetadata(input: ResourceListInputV1): Promise<ResourcePageV1> {

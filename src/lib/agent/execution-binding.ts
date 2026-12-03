@@ -13,15 +13,16 @@ import type {
 import type { AssembleContextResult } from '../registry/types'
 
 export const AGENT_EXECUTION_BINDING_VERSION_V1 = 1 as const
-export const AGENT_TOOL_SCHEMA_VERSION_V1 = 'agent-read-tools-v24-task-policy-read-budget-v1' as const
+export const AGENT_TOOL_SCHEMA_VERSION_V1 = 'agent-read-tools-v25-no-token-quotas-v1' as const
 // Updated only together with AGENT_TOOL_SCHEMA_VERSION_V1 after the runtime
 // snapshot and regression evidence have been reviewed.
-export const AGENT_TOOL_SCHEMA_HASH_V1 = 'd060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab'
+export const AGENT_TOOL_SCHEMA_HASH_V1 = 'd39c63d82b15c75a704359998ba67b3ff4bb972e1c7d9b21072c700e7a5c3a12'
 /** Frozen (version, hash) pairs that already-saved runs bound. Old runs resume
  * under their own recorded identity; new runs freeze the current pair. A pair
  * outside this history is still rejected (no blanket relaxation). */
 export const AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1: readonly { version: string; hash: string }[] = Object.freeze([
   { version: AGENT_TOOL_SCHEMA_VERSION_V1, hash: AGENT_TOOL_SCHEMA_HASH_V1 },
+  { version: 'agent-read-tools-v24-task-policy-read-budget-v1', hash: 'd060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab' },
   { version: 'agent-read-tools-v23-positioning-preparation-v1', hash: '928c30e82de8cb1dfe69540e9ddf140b190c2cd189c501bcaff6731a06550874' },
 ])
 

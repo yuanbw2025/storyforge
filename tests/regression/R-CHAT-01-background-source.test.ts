@@ -206,5 +206,5 @@ it('records the full background compilation reads within the frozen product Sour
     expect(execution.sourceSnapshots.find(row => row.resourceKey === key)?.content.length).toBeGreaterThan(0)
   }
   expect(execution.metrics.additionalPlanningModelCalls).toBe(0)
-  await expect(executeProductProductionWorldGatewayV1({scope: f.scope, sourcePlan, brief, task, requireCompilationResources: true, budgetTokens: 1})).rejects.toThrow()
+  await expect(executeProductProductionWorldGatewayV1({scope: f.scope, sourcePlan, brief, task, requireCompilationResources: true, budgetTokens: 1})).resolves.toBeDefined()
 })

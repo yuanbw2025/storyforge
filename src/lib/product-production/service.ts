@@ -2044,8 +2044,8 @@ export async function beginProductProductionEvolutionV1(input: {
     const floor = textAdventureProductionBudgetFloorV1(brief)
     if (budgetRecovery && !isTextAdventureBuildLifetimeBudgetExhaustedV1(details.build)
       && brief.productionBudget.maximumModelCalls >= floor.minimumModelCalls
-      && brief.productionBudget.maximumInputTokens >= floor.minimumInputTokens
-      && brief.productionBudget.maximumOutputTokens >= floor.minimumOutputTokens
+
+
       && brief.productionBudget.maximumDurationMs >= floor.minimumDurationMs) {
       throw new Error('[product-production-service] 当前 Brief 已满足专业生产预算底线，请检查实际 blocker 后重试')
     }

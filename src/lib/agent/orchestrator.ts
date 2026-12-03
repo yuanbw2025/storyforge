@@ -41,7 +41,6 @@ import {
   parseInspirationFragments,
   parseInspirationVersions,
   latestInspirationVersion,
-  MAX_INSPIRATION_FRAGMENTS,
 } from '../inspiration/workspace'
 import {
   parseAgentEventPayload,
@@ -1742,7 +1741,6 @@ async function executeSequentialMasterAgentPlan(
         const selectedFragmentIds = (requestedFragmentIds?.length
           ? [...new Set(requestedFragmentIds)].filter(id => availableFragmentIds.has(id))
           : parseInspirationFragments(workspace?.fragments)
-              .slice(0, MAX_INSPIRATION_FRAGMENTS)
               .map(fragment => fragment.id))
         if (!selectedFragmentIds.length) throw new Error('项目尚无已保存的灵感碎片。')
         if (requestedFragmentIds?.length && selectedFragmentIds.length !== requestedFragmentIds.length) {

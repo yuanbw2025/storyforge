@@ -126,7 +126,7 @@ it('rejects altered source bodies, missing reviews and runtime recipients outsid
   const oversized = structuredClone(compiled)
   oversized.chatSource!.knowledge[0].content = '长'.repeat(7900)
   oversized.chatSource!.knowledge[0].source.pointer = `/${'field'.repeat(100)}`
-  expect(() => createInitialInteractionState(oversized)).toThrow('人物与字段归属超过')
+  expect(createInitialInteractionState(oversized).knowledge[0].content).toContain(oversized.chatSource!.knowledge[0].content)
   if (compilerInput.brief.characterChat?.version !== 2) throw new Error('missing upgrade')
   compilerInput.brief.characterChat.sourceReview = null
   expect(() => compileInteractionModulesV1(compilerInput)).toThrow('作者确认')
@@ -166,8 +166,8 @@ it('preserves long background and voice passages through confirmed compilation, 
     expect(fragments.map(k => JSON.parse(k.content)).join('')).toBe(original)
     expect(fragments.every(k => k.content.length <= 6000 && k.source.textRange)).toBe(true)
   }
-  expect(profile.voiceRules.length).toBeLessThanOrEqual(8000)
-  expect(profile.voiceRules).toContain('完整语言样本')
+  expect(profile.voiceRules).toContain('末尾口吻：我会先查清，再给你答复。')
+  expect(profile.voiceRules.length).toBeGreaterThan(8000)
   const context = formatInteractionRuntimeContextV1(profile, buildInteractionContextWindow(state, profile.participantKey))
   expect(context).toContain('末尾线索：蓝色铃绳通向旧档案间。')
   expect(context).toContain('末尾口吻：我会先查清，再给你答复。')

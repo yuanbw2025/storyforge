@@ -25,9 +25,9 @@ function createId(prefix: string): string {
   return `${prefix}-${suffix}`
 }
 
-function cleanText(value: unknown, maxChars: number): string {
+function cleanText(value: unknown, maxChars?: number): string {
   return typeof value === 'string'
-    ? value.replace(/\r\n?/g, '\n').trim().slice(0, maxChars)
+    ? maxChars == null ? value.replace(/\r\n?/g, '\n').trim() : value.replace(/\r\n?/g, '\n').trim().slice(0, maxChars)
     : ''
 }
 
@@ -38,7 +38,7 @@ export function parseInspirationFragments(raw: string | undefined): InspirationF
     return values.flatMap((value): InspirationFragment[] => {
       if (!value || typeof value !== 'object') return []
       const item = value as Record<string, unknown>
-      const text = cleanText(item.text, MAX_INSPIRATION_FRAGMENT_CHARS)
+      const text = cleanText(item.text)
       if (!text) return []
       const sourceKind: InspirationSourceKind = (
         item.sourceKind === 'reference'
@@ -65,7 +65,7 @@ export function parseInspirationVersions(raw: string | undefined): InspirationVe
     const versions = values.flatMap((value): InspirationVersion[] => {
       if (!value || typeof value !== 'object') return []
       const item = value as Record<string, unknown>
-      if (typeof item.resultJson !== 'string' || item.resultJson.length > MAX_INSPIRATION_RESULT_CHARS) {
+      if (typeof item.resultJson !== 'string') {
         return []
       }
       const resultJson = item.resultJson.trim()
@@ -82,12 +82,12 @@ export function parseInspirationVersions(raw: string | undefined): InspirationVe
           : null,
         mode,
         fragmentIds: Array.isArray(item.fragmentIds)
-          ? item.fragmentIds.filter(id => typeof id === 'string').slice(0, MAX_INSPIRATION_FRAGMENTS)
+          ? item.fragmentIds.filter(id => typeof id === 'string')
           : [],
         resultJson,
         createdAt: Number.isFinite(item.createdAt) ? Number(item.createdAt) : Date.now(),
       }]
-    }).slice(-MAX_INSPIRATION_VERSIONS)
+    })
     return repairInspirationVersionParents(versions)
   } catch {
     return []
@@ -103,7 +103,7 @@ export function createInspirationFragment(input: {
   const text = typeof input.text === 'string'
     ? input.text.replace(/\r\n?/g, '\n').trim()
     : ''
-  if (!text || text.length > MAX_INSPIRATION_FRAGMENT_CHARS) return null
+  if (!text) return null
   return {
     id: createId('idea'),
     text,
@@ -121,9 +121,7 @@ export function upsertInspirationFragment(
   const duplicate = current.find(item =>
     item.text.replace(/\s+/g, '').toLocaleLowerCase() === normalized)
   if (duplicate) return current
-  if (current.length >= MAX_INSPIRATION_FRAGMENTS) {
-    throw new Error(`素材库已达到 ${MAX_INSPIRATION_FRAGMENTS} 条上限；请先删除未被确认版本引用的片段。新输入和已有来源均已保留`)
-  }
+
   return [...current, next]
 }
 
@@ -135,13 +133,9 @@ export function createInspirationVersion(input: {
   now?: number
 }): InspirationVersion {
   const fragmentIds = [...new Set(input.fragmentIds)]
-  if (fragmentIds.length > MAX_INSPIRATION_FRAGMENTS) {
-    throw new Error(`每个确认版本最多引用 ${MAX_INSPIRATION_FRAGMENTS} 个片段，请明确选择来源后重试`)
-  }
+
   const resultJson = JSON.stringify(input.result)
-  if (resultJson.length > MAX_INSPIRATION_RESULT_CHARS) {
-    throw new Error(`融合结果超过 ${MAX_INSPIRATION_RESULT_CHARS} 字符，未写入版本历史`)
-  }
+
   return {
     id: createId('idea-version'),
     parentVersionId: input.parentVersionId ?? null,
@@ -187,18 +181,15 @@ export function buildInspirationFusionInput(input: {
     .sort((a, b) => a.createdAt - b.createdAt)
 
   const parts: string[] = ['【本次参与融合的灵感碎片】']
-  let used = parts[0].length
   for (const [index, fragment] of selected.entries()) {
     const label = fragment.label || `碎片 ${index + 1}`
     const block = `\n[I-${index + 1}｜${fragment.sourceKind}｜${label}]\n${fragment.text}`
-    if (!input.completeInput && used + block.length > MAX_INSPIRATION_FUSION_CHARS) break
     parts.push(block)
-    used += block.length
   }
   if (parts.length === 1) return ''
 
   if (input.previousVersion) {
-    const previous = input.completeInput ? input.previousVersion.resultJson : input.previousVersion.resultJson.slice(0, MAX_INSPIRATION_PREVIOUS_RESULT_CHARS)
+    const previous = input.previousVersion.resultJson
     parts.push(
       input.completeInput ? '\n【上一版已确认准备材料（不等于正式世界/人物事实）】' : '\n【上一版已确认框架】',
       previous,

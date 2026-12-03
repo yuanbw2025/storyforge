@@ -25,7 +25,7 @@ const command = async (sessionId: number) => {const v = await readProductRuntime
 it('delivers selected promise history through registered sources and preserves exact historical decisions after reopen and portable import', async () => {
   const f = await seedChatCommitmentHistoryRuntimeFixture(), before = await readProductRuntimeState(f.sessionId)
   const selected = buildInteractionContextWindow(before.interaction!, 'guard')
-  expect(selected.selection?.commitments?.some(c => !c.included)).toBe(true)
+  expect(selected.selection?.commitments?.some(c => !c.included)).toBe(false)
   const action = {...chatPromiseActionFixture(), text: '地图那项约定已撤回；我还记得另外答应交给你的巡视记录。', commitmentEffects: []}
   let calls = 0
   const generated = await generateInteractionRuntimeCandidateV1({scope: f.scope, productRuntimeSessionId: f.sessionId, participantKey: 'guard', skillId: 'character.chat-narrative-action', objective: '核对旧约定',
@@ -42,7 +42,7 @@ it('delivers selected promise history through registered sources and preserves e
   const inspection = await readChatContextInspectionV1(f.scope, f.sessionId, generated.snapshot.run.id)
   expect(inspection.available).toBe(true)
   if (!inspection.available) throw new Error('missing inspection')
-  expect(inspection.selection?.commitments?.some(c => !c.included)).toBe(true)
+  expect(inspection.selection?.commitments?.some(c => !c.included)).toBe(false)
   expect(inspection.selection?.commitments).toContainEqual({content: historyTerms(7), included: true, reason: 'dialogue'})
   expect(JSON.stringify(inspection)).not.toMatch(/担心再次错怪人|无辜旅人|柜台下/)
   await adoptInteractionRuntimeCandidateV1({scope: f.scope, runId: generated.snapshot.run.id})

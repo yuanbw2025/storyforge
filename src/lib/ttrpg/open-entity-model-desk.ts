@@ -70,7 +70,7 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
     if (context.readEvidence.sequence !== loaded.state.lastSequence || context.readEvidence.stateHash !== loaded.stateHash) throw new TtrpgOpenReadConflictV1('读取实体起草资料期间进度已变化。')
     if (budget?.pending || budget?.blockedByUnknown) unavailable = '请先处理原模型请求及尚未确认的结果。'
     else if (budget?.blockedByDenial) unavailable = '原模型请求被拒绝，本次窗口不再发送；请保留原记录并结束咨询。'
-    else if (budget && (budget.countedRequests >= epoch.budget.maximumCalls || budget.committedOrReservedTokens >= epoch.budget.maximumTokens)) unavailable = '本次原咨询的模型预算已用完，请处理已有候选并结束咨询。'
+    else if ((budget) && ((budget.countedRequests >= epoch.budget.maximumCalls))) unavailable = '本次原咨询的模型预算已用完，请处理已有候选并结束咨询。'
   } catch (error) {
     if (error instanceof TtrpgOpenReadConflictV1) throw error
     unavailable = '当前不能新起草：请核对本桌 AI 授权、原咨询、暂停或待确认计划。'

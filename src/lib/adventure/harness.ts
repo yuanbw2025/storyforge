@@ -129,7 +129,7 @@ function escapeRawJsonStringControls(source: string): string {
 }
 function parseJson(output: string): Record<string, unknown> {
   const source = output.trim().replace(/^\uFEFF/, '')
-  if (!source || source.length > 100_000) fail('模型输出为空或过长')
+  if (!source) fail('模型输出为空')
   try { return record(JSON.parse(source), '模型输出') } catch (error) {
     if (!(error instanceof SyntaxError)) throw error
   }

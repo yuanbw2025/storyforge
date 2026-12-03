@@ -11,7 +11,6 @@ import {
 import {
   diffInspirationResults,
   latestInspirationVersion,
-  MAX_INSPIRATION_FRAGMENT_CHARS,
   type InspirationResultDiff,
 } from '../lib/inspiration/workspace'
 import { useMasterCopilot } from '../components/agent/useMasterCopilot'
@@ -210,10 +209,6 @@ export function useIncrementalInspiration(
 
   const addCurrentFragment = async () => {
     const operationView = viewKey
-    if (inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS) {
-      setFusionError(`单条灵感最多 ${MAX_INSPIRATION_FRAGMENT_CHARS} 字，请拆成多个碎片`)
-      return null
-    }
     try {
       const fragment = await workspace.addFragment(scopeInput, {
         text: inspiration,
@@ -235,10 +230,6 @@ export function useIncrementalInspiration(
   const generate = async (promptExecution?: PromptExecutionRequestV1) => {
     if (workspace.loading) return
     const operationView = viewKey
-    if (inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS) {
-      setFusionError(`单条灵感最多 ${MAX_INSPIRATION_FRAGMENT_CHARS} 字，请拆成多个碎片`)
-      return
-    }
     const selectedIds = new Set(selectedFragmentIds)
     if (inspiration.trim()) {
       const fragment = await addCurrentFragment()

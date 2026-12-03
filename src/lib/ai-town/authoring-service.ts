@@ -339,7 +339,7 @@ export async function saveAiTownConversationV1(
   revision: number,
   turn: AiTownConversationTurnV1,
 ) {
-  if (turn.question.length > 5000 || turn.answer.length > 12000)
+  if (typeof turn.question !== 'string')
     throw new Error("AI 小镇 会谈内容过长");
   if (turn.settings) parseAiTownSettings(turn.settings);
   return db.transaction(

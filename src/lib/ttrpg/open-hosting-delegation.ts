@@ -70,7 +70,7 @@ export function assertTtrpgOpenHostingRequestV1(state: ProductRuntimeState,input
   assertTtrpgOpenModelActorV1(f.auth,purpose === 'companion' ? 'prose.ttrpg-open-companion' : 'prose.ttrpg-open-kp',input.actorKey,input.viewerKey)
   const cost = p.number(input.maximumCostUsd,'delegated call reservation',0,f.permission.maximumCostUsdPerCall),budget = ttrpgOpenCallBudgetV1(f.epoch,f.run.coordination.calls)
   if (budget.blockedByUnknown || budget.blockedByDenial || budget.pending || budget.countedRequests >= f.epoch.budget.maximumCalls
-    || budget.committedOrReservedTokens >= f.epoch.budget.maximumTokens || budget.committedOrReservedCostUsd + cost > f.epoch.budget.maximumCostUsd) p.fail('有限主持必须等待原请求回执或新的明确预算授权')
+    || budget.committedOrReservedCostUsd + cost > f.epoch.budget.maximumCostUsd) p.fail('有限主持必须等待原请求回执或新的明确预算授权')
   if (purpose === 'companion' && (f.run.stage.status !== 'open' || f.epoch.successfulActorKeys.length >= f.epoch.budget.maximumAiActions
     || f.run.coordination.calls.some(c => c.authorizationEpochKey === f.epoch.epochKey && c.actorKey === input.actorKey && c.skillId === 'prose.ttrpg-open-companion'))) p.fail('有限主持不能重发同一队友或绕过本轮行动上限')
   return f

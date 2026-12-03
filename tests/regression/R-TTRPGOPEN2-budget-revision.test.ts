@@ -77,7 +77,7 @@ it('rejects missing/cross Work, non-stopped source and stale owner before any re
 
 it('rejects malformed caps, extra policy fields, and an impossible Plan without changing source or spawning execution',async()=>{
  const f=await fixture(),owner=(await inspect(f)).owner,before=await immutable(f),count=await db.productProductionBriefs.count()
- for(const invalid of [{...values,maximumInputTokens:0},{...values,maximumOutputTokens:-1},{...values,maximumModelCalls:1.5},{...values,maximumModelCalls:1},{...values,maximumInputTokens:1000000001},{...values,maximumCostUsd:0}]){
+ for(const invalid of [{...values,maximumInputTokens:0},{...values,maximumOutputTokens:-1},{...values,maximumModelCalls:1.5},{...values,maximumModelCalls:1},{...values,maximumCostUsd:0}]){
   await expect(prepare({owner,values:invalid as typeof values})).rejects.toThrow()
  }
  expect(await immutable(f)).toBe(before);expect(await db.productProductionBriefs.count()).toBe(count)

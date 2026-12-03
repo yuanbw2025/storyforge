@@ -212,15 +212,8 @@ async function assertVoicePacketForCommand(brief: ProductProductionBriefV3, scop
   catch (error) { reject('brief-not-authorized', error instanceof Error ? error.message : '历史配音调用状态不可验证，不能重发') }
 }
 
-// authorDraftJson is contractually capped at 120k characters. Keep enough
-// envelope room for blocker identity, repair note and canonical JSON keys.
-const SAFE_COMMAND_JSON_MAX_CHARS = 140_000
-
 function safeJson(value: unknown): string {
   const json = canonicalProductProductionJsonV2(value)
-  if (json.length > SAFE_COMMAND_JSON_MAX_CHARS) {
-    throw new Error('[product-production] command result 超出安全上限')
-  }
   return json
 }
 
@@ -3143,8 +3136,8 @@ async function applyCommand(input: {
         .equals([production.id, recoveryBase!.buildNumber]).first())!,
     )
     && priorBrief.productionBudget.maximumModelCalls >= budgetFloor.minimumModelCalls
-    && priorBrief.productionBudget.maximumInputTokens >= budgetFloor.minimumInputTokens
-    && priorBrief.productionBudget.maximumOutputTokens >= budgetFloor.minimumOutputTokens
+
+
     && priorBrief.productionBudget.maximumDurationMs >= budgetFloor.minimumDurationMs) {
     reject('invalid-state-transition', '当前 Brief 已满足专业生产预算底线，不能创建无变化的预算恢复版本')
   }

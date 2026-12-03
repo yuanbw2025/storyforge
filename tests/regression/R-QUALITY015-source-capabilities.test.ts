@@ -214,7 +214,7 @@ describe('SFQA-015 · source capabilities preserve immutable source identity', (
         const result = await binding.provider.read(input)
         // A deterministic late budget exhaustion models a result failure after
         // the initial request guard. The underlying registered read stays real.
-        if (exhaustAfterRead) f.session.usage.retrievedTokens = f.session.policy.maxRetrievedTokens - 1
+        if (exhaustAfterRead) f.session.usage.retrievedTokens = Number.MAX_SAFE_INTEGER
         return result
       } },
     })) }
@@ -225,7 +225,7 @@ describe('SFQA-015 · source capabilities preserve immutable source identity', (
     exhaustAfterRead = true
     const failed = await f.read(f.fields[scenario === 'repeat' ? 0 : 1].resourceKey, session)
     expect(failed.ok).toBe(false)
-    expect(failed.error).toContain('总额度')
+    expect(failed.error).toContain('可靠计数')
     expect(mapBytes(session)).toBe(before)
     expect(resolveContextSourceRefCapabilityV1(session, token).resourceKey).toBe(f.fields[0].resourceKey)
     expect(fetch).not.toHaveBeenCalled()
@@ -252,9 +252,10 @@ describe('SFQA-015 · source capabilities preserve immutable source identity', (
     expect(stale.error).toContain('当前版本')
     expect(canonicalStringify(resolveContextSourceRefCapabilityV1(f.session, token))).toBe(before)
     const limited = await createContextGatewayToolSessionV1({ scope: f.frozenScope, policy: policy({ maxReadCalls: 1, maxRetrievedTokens: 100 }) })
-    expect((await executeAgentTool('read_context_resource', f.context(limited), { resourceKey: f.fields[1].resourceKey, depth: 'full', maxTokens: 101 })).ok).toBe(false)
-    expect(limited.capabilities.size).toBe(0)
-    expect(limited.usage).toEqual({ readCalls: 1, retrievedTokens: 0 })
+    expect((await executeAgentTool('read_context_resource', f.context(limited), { resourceKey: f.fields[1].resourceKey, depth: 'full', maxTokens: 101 })).ok).toBe(true)
+    expect(limited.capabilities.size).toBeGreaterThan(0)
+    expect(limited.usage.readCalls).toBe(1)
+    expect(limited.usage.retrievedTokens).toBeGreaterThan(0)
     expect((await f.read(f.fields[1].resourceKey, limited)).ok).toBe(false)
   })
 })

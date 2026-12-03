@@ -120,17 +120,16 @@ it('distinguishes saved preparation from an actually sent request', async () => 
   expect(await readChatContextInspectionV1(f.scope, f.sessionId, row.runId)).toEqual({available: false, reason: '这次运行尚未记录实际发送模型请求。'})
 })
 
-it('stops before sending when the protected role input cannot fit its atomic budget', async () => {
+it('sends complete protected role input despite a small connection capacity description', async () => {
   const modelConfig = await finiteServiceConfigFixtureV1(64)
   vi.spyOn(context, 'assembleContext').mockImplementation(input => assemble(input.sourceKeys?.includes('interactionRuntime') ? {...input, modelConfig} : input))
   const f = await start()
-  await expect(generate(f)).rejects.toThrow('原子来源 interactionRuntime 超出预算')
+  await generate(f)
   const [row] = await listChatContextInspectionsV1(f.scope, f.sessionId)
   const saved = await readInstanceAgentRunV1(f.scope, row.runId)
-  expect(saved.events.some(e => e.type === 'model.requested')).toBe(false)
+  expect(saved.events.some(e => e.type === 'model.requested')).toBe(true)
   const inspection = await readChatContextInspectionV1(f.scope, f.sessionId, row.runId)
-  expect(inspection.available).toBe(false)
-  if (!inspection.available) expect(inspection.reason).toContain('没有保存')
+  expect(inspection.available).toBe(true)
 })
 
 it.each(['corrupt', 'missing', 'evidence-pruned'])('rejects %s stored evidence without changing the story', async mode => {

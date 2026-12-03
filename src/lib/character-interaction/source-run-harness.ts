@@ -265,7 +265,6 @@ async function generate(input: {
     const prompt = typeof protocol.prompt === 'string' ? protocol.prompt : protocol.prompt(binding.promptVersion)
     const messages: ChatMessage[] = [{role: 'system', content: prompt}, {role: 'user', content: assembled.text}]
     const inputTokens = messages.reduce((sum, row) => sum + estimateTokens(row.content), 0)
-    if (inputTokens > 24_000) throw new Error('本次资料超过整理容量，请减少选中资料')
     const payload: ChatSourceRunPayloadV1<R, Q, C> = {kind: KIND, version: 1, request, context, model, messages, manifestHash: '', response: null, result: null}
     await verifySourcePurpose(sourcePurposeHash)
     let snapshot = await createAgentRunV1({scope, worldGroupId: null, contract: {

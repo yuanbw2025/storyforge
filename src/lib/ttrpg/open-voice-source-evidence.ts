@@ -112,9 +112,11 @@ export async function readTtrpgOpenVoiceSourceEvidenceForKernelV1(input: {
   if(manifestEvents.length!==1||manifestEvents[0].type!=='evidence.artifact.recorded'||manifestEvents[0].payload.stepId!==stepId||manifestEvents[0].payload.attempt!==1)p.fail('原语音 Manifest 不唯一')
   const manifest=p.object(p.json(body('context-manifest',manifestEvents[0].payload.contentHash)),'original voice manifest'),manifestScope=p.object(manifest.scope,'original manifest scope')
   const sources=p.list(manifest.sources,'original voice manifest sources',v=>p.object(v,'original voice source'),1,1)
+  p.integer(manifest.totalInputTokens, 'original input token count', 0, Number.MAX_SAFE_INTEGER)
+  p.integer(manifest.inputBudget, 'original input forecast', 1, Number.MAX_SAFE_INTEGER)
   if(!await verifyContextManifestIntegrityV2(manifest)||manifest.runId!==execution.runId||manifest.stepId!==stepId||manifest.attempt!==1||contexts[0].payload.manifestHash!==manifest.manifestHash||manifestScope.projectId!==execution.contract.scope.projectId
     ||sources[0].key!=='ttrpgOpenVoiceText'||sources[0].status!=='included'||sources[0].delivery!=='full'||sources[0].contentHash!==request.part.textHash||sources[0].readerVersion!=='ttrpg.open.local-voice-source-v1'
-    ||p.number(manifest.totalInputTokens,'archived original input tokens',0,8000)>p.number(manifest.inputBudget,'archived original input budget',1,8000))p.fail('原语音 Manifest 完整性不一致')
+    )p.fail('原语音 Manifest 完整性不一致')
   const candidateContent=body('source-snapshot',r.candidateArtifactHash),candidate=p.record(p.json(candidateContent),['schema','version','portable','runId','runContractHash','productRuntimeSessionId','viewerKey','requestKey','profileHash','artifact','validation','candidateHash'],'original archived voice candidate')
   const {candidateHash,...candidateBody}=candidate
   if(stable(candidate)!==candidateContent||await hash(candidateBody)!==candidateHash||candidateHash!==expected.candidateHash||candidate.schema!=='storyforge.ttrpg-open-voice-candidate'||candidate.version!==1||candidate.portable!==false

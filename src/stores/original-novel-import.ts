@@ -2,7 +2,6 @@ import Dexie from 'dexie'
 import { db } from '../lib/db/schema'
 import { splitDocumentChapters, quickHash } from '../lib/import/chunker'
 import { countWords, importedNovelTextToHtmlV1 } from '../lib/utils/html'
-import { IMPORTED_NOVEL_MAX_CHARS_V1 } from '../lib/workspace/novel-original-contract'
 import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../lib/workspace/scope'
 import type { Chapter, OutlineNode, WorkspaceScope } from '../lib/types'
 
@@ -14,7 +13,7 @@ export async function writeOriginalNovelChaptersV1(input: {
 }) {
   input = { ...input, scope: { ...input.scope } }
   if (!Dexie.currentTransaction || Dexie.currentTransaction.mode !== 'readwrite') throw new Error('原文落章需要原生事务。')
-  if (!input.text.trim() || input.text.length > IMPORTED_NOVEL_MAX_CHARS_V1) throw new Error('导入原作需为非空长篇文本，最多 500 万字符')
+  if (!input.text.trim()) throw new Error('导入原作需为非空长篇文本')
   const scope = await resolveScopeLike(input.scope), hash = input.filename ? quickHash(input.text) : undefined
   if (input.parentId != null) {
     const parent = await db.outlineNodes.get(input.parentId)

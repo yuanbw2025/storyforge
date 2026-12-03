@@ -4,7 +4,6 @@ import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
 import { readAcceptedBuildArtifacts } from '../product-production/artifact-store'
 import { runConfiguredProductionTextV1, type ProviderBindingReceiptV1 } from '../product-production/capabilities'
-import { ProductProductionContextBudgetErrorV1 } from '../product-production/context'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { parseProductionModelJsonObjectV1 } from '../product-production/production-executor'
 import type { ProductProductionTaskExecutionResultV1, ProductProductionTaskExecutorV1 } from '../product-production/scheduler'
@@ -699,13 +698,12 @@ function createReviewExecutor(kind: 'balance' | 'semantic', options: { runModel?
     const estimatedInput = context.version === 2
       ? estimateTokens(`${prompt.system}\n${prompt.user}` + `<quality-review-input>\n${execution.contextText}\n</quality-review-input>`)
       : estimateTokens(prompt.system + prompt.user + execution.contextText)
-    const reservation = execution.attemptBudgetReservation ?? execution.task.budgetReservation
-    if (context.version === 2 && estimatedInput > reservation.inputTokens) throw new ProductProductionContextBudgetErrorV1(`语义评审完整输入含提示词需要${estimatedInput}，超过预算${reservation.inputTokens}；未调用模型。`)
+
     const model = await runModel({
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: skillId,
       system: `${prompt.system}\n${prompt.user}`, contextText: execution.contextText,
-      maximumOutputTokens: Math.max(1, Math.min(16_000, execution.task.budgetReservation.outputTokens)), signal: execution.signal,
+      maximumOutputTokens: Math.max(1, execution.task.budgetReservation.outputTokens), signal: execution.signal,
     })
     if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail(`${kind}评审capability与Plan不一致`)
     const draft = parseDraft(parseProductionModelJsonObjectV1(model.output, `text-open-world-${kind}-review`), context.metricDemands, kind)

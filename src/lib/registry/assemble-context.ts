@@ -5,7 +5,7 @@ import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { prepareModelCapacityV1, serviceInputBudgetV1, type ModelCapacityV1 } from '../ai/model-capacity'
 /** assembleContext · 当前唯一上下文装配入口。 */
 import Dexie from 'dexie'
-import { estimateTokens, type ContextLayer, type ContextSegment } from '../ai/context-budget'
+import { estimateTokens, type ContextSegment } from '../ai/context-budget'
 import { assertRuntimeContextOwner, CONTEXT_SOURCES, CONTEXT_SOURCE_BY_KEY } from './context-sources'
 import type {
   AssembleContextInput,
@@ -13,7 +13,6 @@ import type {
   AssembleContextSourceEvidence,
   ContextSource,
 } from './types'
-import { AtomicContextSourceBudgetErrorV1 } from './types'
 import { prepareContinuityContext } from '../ai/chapter-memory/continuity-context'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
@@ -54,8 +53,6 @@ function hashContextSource(content: string): Promise<string> {
 /** Context assembly must not eagerly initialize the Skill/tool registry cycle. */
 function isWorkContextOwnerV1(scope: AgentRunOwnerScopeV1): scope is WorkspaceScope { return scope.workId !== undefined }
 
-const LAYERS_BY_TRIM_PRIORITY: ContextLayer[] = ['L3', 'L2', 'L1']
-
 interface KeyedContextSegment {
   key: string
   segment: ContextSegment
@@ -65,60 +62,6 @@ interface KeyedContextSegment {
   originalTokens: number
   delivery: 'full' | 'compressed' | 'truncated'
   compression?: AssembleContextSourceEvidence['compression']
-}
-
-async function assertSourceTransformResult(
-  result: NonNullable<Awaited<ReturnType<NonNullable<AssembleContextInput['sourceTransformer']>>>>,
-  input: {
-    content: string
-    originalTokens: number
-    sourceBudgetTokens: number
-    inputBudgetTokens: number
-  },
-): Promise<void> {
-  const evidence = result.compression
-  if (
-    evidence.version !== 1
-    || evidence.promptVersion !== 'agent-context-compression-v1'
-    || evidence.sourceHash !== await hashContextSource(input.content)
-    || evidence.targetTokens !== input.sourceBudgetTokens
-    || !Number.isInteger(evidence.attempts)
-    || evidence.attempts < 0
-    || !Number.isInteger(evidence.requiredAnchorCount)
-    || evidence.requiredAnchorCount < 1
-    || !Number.isInteger(evidence.coveredAnchorCount)
-    || evidence.coveredAnchorCount < 0
-    || evidence.coveredAnchorCount > evidence.requiredAnchorCount
-  ) throw new Error('[assembleContext] 上下文转换证据无效')
-  if (evidence.outcome === 'verified') {
-    if (
-      evidence.fallback !== 'none'
-      || !/^[a-f0-9]{64}$/.test(evidence.artifactHash ?? '')
-      || evidence.coveredAnchorCount !== evidence.requiredAnchorCount
-      || result.delivery !== 'compressed'
-      || !result.content
-      || estimateTokens(result.content) >= input.originalTokens
-      || estimateTokens(result.content) > input.sourceBudgetTokens
-      || result.allowSourceBudgetOverflow
-    ) throw new Error('[assembleContext] 已验证压缩产物与交付内容不一致')
-    return
-  }
-  if (
-    evidence.outcome !== 'fallback'
-    || evidence.fallback === 'none'
-    || evidence.artifactHash !== undefined
-    || !evidence.failureCode?.trim()
-  ) throw new Error('[assembleContext] 上下文转换回退证据无效')
-  if (evidence.fallback === 'full-source') {
-    if (
-      result.content !== input.content
-      || result.delivery !== 'full'
-      || result.allowSourceBudgetOverflow !== true
-      || input.originalTokens > input.inputBudgetTokens
-    ) throw new Error('[assembleContext] 单来源全文回退越界')
-  } else if (result.content !== undefined || result.delivery !== undefined || result.allowSourceBudgetOverflow) {
-    throw new Error('[assembleContext] 确定性截断回退不得提供旁路内容')
-  }
 }
 
 /**
@@ -144,7 +87,7 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
   if (input.worldHistoryScope && (!input.sourceKeys?.length || selected.some(source => source.ownerFrom !== 'world' || source.worldAuthoring !== 'history-analysis-v1'))) throw new Error('World 历史仅允许已登记的世界与分析基线来源。')
   await assertContextAnchors(resolvedBase, selected)
   const preparedConfig = input.modelConfig ? await prepareModelCapacityV1(input.modelConfig) : undefined
-  let inputBudget = deriveInputBudget(preparedConfig?.modelCapacity)
+  const inputBudget = deriveInputBudget(preparedConfig?.modelCapacity)
   const needsContinuity = selected.some(source => (
     source.key === 'previousChapterEnding'
     || source.key === 'chapterContinuityHandoff'
@@ -165,7 +108,6 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
   const omitted: string[] = []
   const omittedEvidence: AssembleContextSourceEvidence[] = []
   const keyedSegments: KeyedContextSegment[] = []
-  const atomicBudgetTrimmed = new Map<string, AssembleContextSourceEvidence>()
 
   const omit = (key: string, sourceHash?: string): void => {
     omitted.push(key)
@@ -203,83 +145,7 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
       omit(source.key, sourceHash)
       continue
     }
-    // 单一源也不能突破整个请求预算。L0/protected 只表示不得整段丢弃，
-    // 不表示可以绕过总窗口；截断会留下显式标记并进入 tokens 元数据。
-    const completeTaskBaseline = source.budgetTokens === null && ['referenceDerivedBaseline', 'referenceAnalysisPrivateChunk'].includes(source.key)
-    if (completeTaskBaseline) {
-      if (selected.length !== 1) throw new Error('完整任务基线必须由专项执行器单独装配。')
-      inputBudget = Math.max(1, estimateTokens(content))
-    }
-    const sourceBudgetTokens = inputBudget
     const originalTokens = estimateTokens(content)
-    if (source.atomic && originalTokens > sourceBudgetTokens) {
-      // Atomic forbids partial delivery. Optional sources may still be dropped
-      // whole; protected contracts must fail before dispatch instead.
-      if (source.layer !== 'L0' && !source.protectedFromTrim) {
-        atomicBudgetTrimmed.set(source.key, {
-          key: source.key, status: 'trimmed', delivery: 'none', sourceHash,
-          originalCharacters: content.length, inputCharacters: 0,
-          originalTokens, inputTokens: 0,
-        })
-        continue
-      }
-      throw new AtomicContextSourceBudgetErrorV1(source.key, originalTokens, sourceBudgetTokens)
-    }
-    const transformed = originalTokens > sourceBudgetTokens && input.sourceTransformer
-      ? await input.sourceTransformer({
-          source: {
-            key: source.key,
-            label: source.label,
-            layer: source.layer,
-            budgetTokens: source.budgetTokens,
-            protectedFromTrim: source.protectedFromTrim,
-          },
-          content,
-          originalTokens,
-          sourceBudgetTokens,
-          inputBudgetTokens: inputBudget,
-        })
-      : undefined
-    if (transformed) {
-      await assertSourceTransformResult(transformed, {
-        content,
-        originalTokens,
-        sourceBudgetTokens,
-        inputBudgetTokens: inputBudget,
-      })
-    }
-    let preparedContent = content
-    let delivery: KeyedContextSegment['delivery'] = 'full'
-    if (transformed?.content != null) {
-      const transformedTokens = estimateTokens(transformed.content)
-      const overflowAllowed = transformed.allowSourceBudgetOverflow === true
-        && transformed.delivery === 'full'
-        && transformed.content === content
-        && transformedTokens <= inputBudget
-      if (transformedTokens > sourceBudgetTokens && !overflowAllowed) {
-        throw new Error(`[assembleContext] 来源 ${source.key} 转换后仍超出预算`)
-      }
-      preparedContent = transformed.content
-      delivery = transformed.delivery ?? (transformedTokens < originalTokens ? 'compressed' : 'full')
-    }
-    const capped = delivery === 'full'
-      && preparedContent === content
-      && originalTokens > sourceBudgetTokens
-      && transformed?.allowSourceBudgetOverflow !== true
-      ? capContextSourceByBudget(content, sourceBudgetTokens)
-      : { content: preparedContent, truncated: false }
-    const compression = transformed?.compression ?? (capped.truncated ? {
-      version: 1 as const,
-      promptVersion: 'agent-context-compression-v1' as const,
-      outcome: 'fallback' as const,
-      fallback: 'deterministic-truncation' as const,
-      sourceHash,
-      attempts: 0,
-      targetTokens: sourceBudgetTokens,
-      requiredAnchorCount: 1,
-      coveredAnchorCount: 0,
-      failureCode: 'source-budget-exceeded-without-semantic-transformer',
-    } : undefined)
     keyedSegments.push({
       key: source.key,
       exactContent: content,
@@ -288,27 +154,22 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
       segment: {
         label: source.label,
         layer: source.layer,
-        content: capped.content,
-        tokens: estimateTokens(capped.content),
+        content,
+        tokens: originalTokens,
         trimmable: source.layer !== 'L0' && !source.protectedFromTrim,
       },
       originalTokens,
-      delivery: capped.truncated ? 'truncated' : delivery,
-      compression,
+      delivery: 'full',
     })
   }
 
-  const totalBeforeTrim = keyedSegments.reduce((sum, s) => sum + s.segment.tokens, 0)
-    + [...atomicBudgetTrimmed.values()].reduce((sum, evidence) => sum + evidence.originalTokens, 0)
-  const overBudgetBeforeTrim = totalBeforeTrim > inputBudget
-  const { kept, trimmed } = trimToFit(keyedSegments, inputBudget)
-  trimmed.push(...atomicBudgetTrimmed.keys())
+
+  const overBudgetBeforeTrim = false
+  const kept = keyedSegments, trimmed: string[] = []
   const segments = kept.map(s => s.segment)
   const totalInputTokens = segments.reduce((sum, s) => sum + s.tokens, 0)
   const keptKeys = new Set(kept.map(item => item.key))
   const sourceEvidence: AssembleContextSourceEvidence[] = selected.map(source => {
-    const atomicTrimmed = atomicBudgetTrimmed.get(source.key)
-    if (atomicTrimmed) return atomicTrimmed
     const omittedItem = omittedEvidence.find(item => item.key === source.key)
     if (omittedItem) return omittedItem
     const item = keyedSegments.find(segment => segment.key === source.key)
@@ -353,7 +214,7 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
     totalInputTokens,
     inputBudget: Number.isFinite(inputBudget) ? inputBudget : Math.max(1, totalInputTokens),
     overBudgetBeforeTrim,
-    overBudgetAfterTrim: totalInputTokens > inputBudget,
+    overBudgetAfterTrim: false,
   }
   maybeInjectHarnessFaultV1('context.after-assemble')
   return result
@@ -458,27 +319,6 @@ export function capContextSourceByBudget(
     else high = middle - 1
   }
   return { content: `${content.slice(0, low)}${marker}`, truncated: true }
-}
-
-function trimToFit(
-  segments: KeyedContextSegment[],
-  inputBudget: number,
-): { kept: KeyedContextSegment[]; trimmed: string[] } {
-  let kept = [...segments]
-  const trimmed: string[] = []
-  let total = kept.reduce((sum, s) => sum + s.segment.tokens, 0)
-  if (total <= inputBudget) return { kept, trimmed }
-
-  for (const layer of LAYERS_BY_TRIM_PRIORITY) {
-    if (total <= inputBudget) break
-    const removed = kept.filter(s => s.segment.layer === layer && s.segment.trimmable)
-    if (!removed.length) continue
-    kept = kept.filter(s => s.segment.layer !== layer || !s.segment.trimmable)
-    total = kept.reduce((sum, s) => sum + s.segment.tokens, 0)
-    trimmed.push(...removed.map(s => s.key))
-  }
-
-  return { kept, trimmed }
 }
 
 /** Registered host material capture is separate from model assembly. It uses

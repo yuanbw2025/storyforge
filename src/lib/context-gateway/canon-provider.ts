@@ -1492,16 +1492,8 @@ function assertReadBudget(maxTokens: number): void {
 }
 
 function capContent(content: string, maxTokens: number): string {
-  if (estimateTokens(content) <= maxTokens) return content
-  const marker = '\n…（resource read 已按显式预算截断；可用更大预算或回查原文）'
-  let low = 0
-  let high = content.length
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2)
-    if (estimateTokens(`${content.slice(0, middle)}${marker}`) <= maxTokens) low = middle
-    else high = middle - 1
-  }
-  return `${content.slice(0, low)}${marker}`
+  assertReadBudget(maxTokens)
+  return content
 }
 
 async function buildResourceRead(

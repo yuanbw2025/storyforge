@@ -151,14 +151,17 @@ describe('AVG media production inputs and explicit choices', () => {
     expect(parseAvgVisualProductionRequirementV1(ref).consumer.domain).toBe('reference')
     expect(() => parseAvgVisualProductionRequirementV1({ ...ref, consumer: { ...ref.consumer, required: true } })).toThrow(/runtime/)
   })
-  it('拒绝错主体、未实现消费者、错触发/显示变体、未知字段及超长合成输入', () => {
+  it('拒绝错主体、未实现消费者、错触发/显示变体、未知字段；保留完整合成输入', () => {
     const r = requirement()
     for (const value of [
       { ...r, family: { ...r.family, subjectKey: 'another-person' } },
       { ...r, consumer: { ...r.consumer, domain: 'gallery', slot: 'entry', sceneKey: null }, triggerBeatKey: null },
       { ...r, triggerBeatKey: null }, { ...r, itemVariantKey: 'sealed' }, { ...r, providerOverride: 'hidden' },
-      { ...r, invariants: Array.from({ length: 10 }, () => '长'.repeat(2000)) },
     ]) expect(() => parseAvgVisualProductionRequirementV1(value)).toThrow()
+  })
+  it('keeps long combined prompt invariants', () => {
+    const r = requirement(), invariants = Array.from({length: 10}, (_, i) => `${i}:` + '长'.repeat(2000))
+    expect(parseAvgVisualProductionRequirementV1({...r, invariants}).invariants).toEqual(invariants)
   })
   it('空、超量、重复输出及超长 task key 均在调用前拒绝', () => {
     expect(() => parseAvgVisualProductionBatchV1(batch([]))).toThrow(/明确需求/)

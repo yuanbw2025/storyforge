@@ -193,21 +193,14 @@ it('cannot call a completed dispatched answer free when usage is missing; only e
  expect(JSON.parse(after.failureJson).originalResponseBooking).toMatchObject({effectiveDisposition:'author-charged-reservation-upper-bound',observedPhysicalRequests:1})
 },30000)
 
-it('retains truthful spend beyond the task and Build ceiling and rejects continuation under the old authorization',async()=>{
+it('retains truthful usage above old task and Build token forecasts without charging another request',async()=>{
  const f=await captured({usage:{inputTokens:999999999,outputTokens:999999999}}),receipt=await f.book()
- expect(receipt).toMatchObject({ok:true,result:{blocked:true,newModelCalls:0}})
- const build=(await db.productBuilds.get(f.build.id!))!,production=(await db.productProductions.get(f.productionId))!
+ expect(receipt).toMatchObject({ok:true,result:{blocked:false,newModelCalls:0}})
+ const build=(await db.productBuilds.get(f.build.id!))!
  expect(ledgerAttempt(build,f.query.runId)).toMatchObject({usageKnown:true,usage:{inputTokens:999999999,outputTokens:999999999}})
  const booking=JSON.parse(build.failureJson).originalResponseBooking
- expect(booking.blockers.some((s:string)=>s.includes('task usage'))).toBe(true);expect(booking.blockers.some((s:string)=>s.startsWith('Build:inputTokens'))).toBe(true)
- const calls=f.fake.fetch.mock.calls.length
- for(const action of ['retry','change-capability','author-edit']){
-  const command={type:'resolve-blocker',commandId:'fixture.reject-overbudget.'+action,expectedStateRevision:production.stateRevision,
-   blockerKey:f.query.taskKey,resolution:{action,note:'Explicit fixture action',...(action==='author-edit'?{authorDraftJson:'{}'}:{})}}
-  const result=await executeProductProductionCommand({scope:f.scope,productionId:f.productionId,command})
-  expect(result).toMatchObject({ok:false,errorCode:'invalid-state-transition'});expect(String(result.result.message)).toContain('旧任务或 Build 授权不足')
- }
- expect(await db.productBuilds.get(f.build.id!)).toEqual(build);expect(f.fake.fetch.mock.calls.length).toBe(calls)
+ expect(booking.blockers.some((s:string)=>/inputTokens|outputTokens/.test(s))).toBe(false)
+ expect(f.fake.fetch.mock.calls.filter((call: unknown[]) => String(call[0]).endsWith('/requests'))).toHaveLength(1)
 },30000)
 
 it('rejects malformed/extra usage claims, foreign Work, stale Plan/epoch/attempt/capture and revision without touching the ledger',async()=>{

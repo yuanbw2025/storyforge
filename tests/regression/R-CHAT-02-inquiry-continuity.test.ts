@@ -79,7 +79,7 @@ it('requires the complete intervening span, including a low-relevance withdrawal
   expect(chatInquiryContinuityContextV1(later)!.questions).toEqual([])
   const tooLarge = structuredClone(state)
   tooLarge.messages.find(m => m.text === inquiryReassurance)!.text += '完整对话不能静默裁掉。'.repeat(4000)
-  expect(() => buildChatHistoryCoordinatorProjectionV1(tooLarge, {text: '', retrievalVersion: 'chat-relevance-v9', inquiryEvidence: 3})).toThrow()
+  expect(() => buildChatHistoryCoordinatorProjectionV1(tooLarge, {text: '', retrievalVersion: 'chat-relevance-v9', inquiryEvidence: 3})).not.toThrow()
 })
 
 it.each(['先别问他了。', '改问别的人。', '这个问题算了，我们聊点别的。'])('retains %s for independent review and cannot adopt the withdrawn answer', async playerInterjection => {

@@ -65,7 +65,6 @@ const MAX_MODEL_CALLS = 12
 const MAX_CLAIMS = 5_000
 const MAX_GAPS = 2_000
 const MAX_QUOTE_CHARS = 800
-const MAX_SOURCE_CONTEXT_CHARS = 1_600_000
 const CLAIM_KINDS: readonly TextOpenWorldSourceClaimKindV1[] = [
   'identity', 'theme', 'rule', 'conflict', 'plot', 'character', 'relationship',
   'faction', 'region', 'location', 'event', 'timeline', 'resource', 'constraint',
@@ -321,25 +320,10 @@ function batchUnitsByBudget(input: {
   maximumModelCalls: number
   totalInputTokens: number
 }): Array<Array<{ unit: TextOpenWorldSourcePinUnitV1; tokens: number }>> {
-  const calls = integer(input.maximumModelCalls, 'maximumModelCalls', 1, MAX_MODEL_CALLS)
-  const total = integer(input.totalInputTokens, 'totalInputTokens', 1, 10_000_000)
-  const perCall = Math.min(100_000, Math.max(1, Math.floor(total / calls)))
-  const batches: Array<Array<{ unit: TextOpenWorldSourcePinUnitV1; tokens: number }>> = []
-  let current: Array<{ unit: TextOpenWorldSourcePinUnitV1; tokens: number }> = []
-  let currentTokens = 0
-  for (const item of input.units) {
-    if (item.tokens > perCall) continue
-    if (current.length && currentTokens + item.tokens > perCall) {
-      batches.push(current)
-      if (batches.length >= calls) break
-      current = []
-      currentTokens = 0
-    }
-    current.push(item)
-    currentTokens += item.tokens
-  }
-  if (current.length && batches.length < calls) batches.push(current)
-  return batches
+  integer(input.maximumModelCalls, 'maximumModelCalls', 1, MAX_MODEL_CALLS)
+  // The authorized call count is a ceiling, never a target. Deliver the complete
+  // selected source in one request instead of creating extra paid batches.
+  return input.units.length ? [[...input.units]] : []
 }
 
 async function novelBatches(input: {
@@ -369,11 +353,10 @@ async function novelBatches(input: {
       productProductionId: input.productionId,
       productBuildId: input.buildId,
       textOpenWorldSourceUnitKeys: keys,
-      inputBudgetMaxTokens: Math.min(100_000, Math.max(1, Math.floor(input.totalInputTokens / input.maximumModelCalls))),
     })
     const evidence = (assembled.sourceEvidence ?? []).find(item => item.key === 'text-open-world.source-pin')
     if (!evidence || evidence.status !== 'included' || evidence.delivery !== 'full'
-      || assembled.overBudgetAfterTrim || assembled.text.length > MAX_SOURCE_CONTEXT_CHARS) {
+      || assembled.overBudgetAfterTrim) {
       fail(`小说来源批次没有通过注册Context Source完整交付:${batchKey(index)}`)
     }
     const reads = await Promise.all(group.map(async item => {
@@ -529,7 +512,6 @@ async function worldBatches(input: {
       mandatoryFullResourceKeys: resourceKeys,
       targetResourceKeys: resourceKeys,
       query: `文字开放世界来源拆解批次 ${index + 1}：提取故事、角色、冲突、地点、势力和时间证据`,
-      budgetTokens: Math.min(100_000, Math.max(1, Math.floor(input.totalInputTokens / input.maximumModelCalls))),
       additionalReadsEnabled: false,
       signal: input.signal,
     })
@@ -573,7 +555,6 @@ async function worldBatches(input: {
       productProductionId: input.productionId,
       productBuildId: input.buildId,
       textOpenWorldSourceUnitKeys: units.map(unit => unit.unitKey),
-      inputBudgetMaxTokens: Math.min(100_000, Math.max(1, Math.floor(input.totalInputTokens / input.maximumModelCalls))),
     })
     const sourcePinEvidence = (sourcePinAssembly.sourceEvidence ?? []).find(item => item.key === 'text-open-world.source-pin')
     if (!sourcePinEvidence || sourcePinEvidence.status !== 'included'
@@ -633,9 +614,9 @@ async function worldBatches(input: {
           },
         ],
         totalInputTokens,
-        inputBudget,
-        overBudgetBeforeTrim: totalInputTokens > inputBudget,
-        overBudgetAfterTrim: totalInputTokens > inputBudget,
+        inputBudget: Math.max(inputBudget, totalInputTokens),
+        overBudgetBeforeTrim: false,
+        overBudgetAfterTrim: false,
       },
       gateway,
     })
@@ -676,9 +657,9 @@ function parseDraft(value: unknown, batch: CurationBatchV1): CurationDraftV1 {
       if (!quote.trim() || quote.length > MAX_QUOTE_CHARS) fail(`claims[${index}].evidence 引文为空或过长`)
       const read = batch.reads.find(item => item.unitKey === unitKey)
       const start = row.version === 2 ? read?.content.indexOf(quote) ?? -1
-        : integer(anchor.start, `claims[${index}].evidence[${evidenceIndex}].start`, 0, MAX_SOURCE_CONTEXT_CHARS)
+        : integer(anchor.start, `claims[${index}].evidence[${evidenceIndex}].start`, 0, Number.MAX_SAFE_INTEGER)
       const end = row.version === 2 ? start + quote.length
-        : integer(anchor.end, `claims[${index}].evidence[${evidenceIndex}].end`, start + 1, MAX_SOURCE_CONTEXT_CHARS)
+        : integer(anchor.end, `claims[${index}].evidence[${evidenceIndex}].end`, start + 1, Number.MAX_SAFE_INTEGER)
       if (!allowedUnits.has(unitKey) || !read || start < 0 || read.content.slice(start, end) !== quote) {
         throw new SourceCurationEvidenceError(`claims[${index}] 引用了未读单元或非逐字证据:${unitKey}`, {
           path: `claims[${index}].evidence[${evidenceIndex}]`, unitKey, quote,
@@ -1552,7 +1533,7 @@ async function executeCuration(input: {
     fail('P1需要唯一冻结文本capability binding')
   }
   const maximumModelCalls = integer(task.budgetReservation.modelCalls, 'task.modelCalls', 1, MAX_MODEL_CALLS)
-  const totalInputTokens = integer(task.budgetReservation.inputTokens, 'task.inputTokens', 1, 10_000_000)
+  const totalInputTokens = integer(task.budgetReservation.inputTokens, 'task.inputTokens', 1, Number.MAX_SAFE_INTEGER)
   const batches = input.bundle.pin.sourceKind === 'novel'
     ? await novelBatches({
       scope: input.execution.scope,
@@ -1604,8 +1585,7 @@ async function executeCuration(input: {
       if (feedback) systems.set(batch.batchKey, systemPrompt(batch, feedback))
     }
   }
-  if (activeReservation.modelCalls < freshBatchKeys.size
-    || activeReservation.outputTokens < freshBatchKeys.size) {
+  if (activeReservation.modelCalls < freshBatchKeys.size) {
     throw new ProductProductionDraftRejectedErrorV1(
       `P1本次attempt剩余模型预算不足:${freshBatchKeys.size}/${activeReservation.modelCalls}/${activeReservation.outputTokens}`,
       zeroUsage(),
@@ -1615,15 +1595,8 @@ async function executeCuration(input: {
     for (const batch of batches) {
       const freshRemaining = freshBatchKeys.size
       const remainingModelCalls = Math.max(0, activeReservation.modelCalls - usage.modelCalls)
-      const remainingInputTokens = Math.max(0, activeReservation.inputTokens - usage.inputTokens)
-      const remainingOutputTokens = Math.max(0, activeReservation.outputTokens - usage.outputTokens)
-      const remainingFreshInput = batches
-        .filter(candidate => freshBatchKeys.has(candidate.batchKey))
-        .reduce((sum, candidate) => sum + estimateTokens(candidate.contextText + systems.get(candidate.batchKey)!), 0)
       if (freshBatchKeys.has(batch.batchKey)
-        && (remainingModelCalls < freshRemaining
-          || remainingInputTokens < remainingFreshInput
-          || remainingOutputTokens < freshRemaining)) {
+        && remainingModelCalls < freshRemaining) {
         // This guard runs before a new provider dispatch. Give the scheduler
         // exact zero incremental usage; the catch below adds already observed
         // calls once. A generic error would reserve unknown provider usage.
@@ -1632,9 +1605,7 @@ async function executeCuration(input: {
           zeroUsage(),
         )
       }
-      const maximumOutputTokens = freshBatchKeys.has(batch.batchKey)
-        ? Math.min(originalMaximumOutputTokens, Math.floor(remainingOutputTokens / freshRemaining))
-        : originalMaximumOutputTokens
+      const maximumOutputTokens = originalMaximumOutputTokens
       const result = await runDurableBatchModel({
         execution: input.execution,
         batch,

@@ -3,7 +3,6 @@ import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
 import { worldviewContentTemplateVariablesV1 } from '../creation/worldview-content-skill'
 import { supportsVerifiedJsonObjectResponseForModelV1 } from '../ai/provider-capabilities'
-import { getModelCapacityV1 } from '../ai/model-capacity'
 import { resolveFieldGenerationRequestModeV1 } from './field-generation-request-mode'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -333,8 +332,7 @@ export function resolveWorldviewFieldOutputBudgetV1(input: {
 }): WorldviewFieldOutputBudgetV1 {
   const capability = WORLDVIEW_AGENT_FIELD_CAPABILITIES.get(input.targetField)
   if (!capability) throw new Error(`世界基座字段 ${input.targetField} 缺少可生成能力声明。`)
-  const capacity = getModelCapacityV1(input.config)
-  const modelCapTokens = capacity.confidence !== 'fallback' && capacity.outputLimitSource !== 'policy' ? capacity.outputLimit : 0
+  const modelCapTokens = 0
   return { version: 1, source: 'default', requestedTokens: 0,
     effectiveMaxTokens: modelCapTokens, effectiveCapTokens: modelCapTokens, modelCapTokens, authorConfigCapTokens: 0,
     schemaCapTokens: 0, skillCapTokens: 0, longOutputMode: 'service-capacity' }

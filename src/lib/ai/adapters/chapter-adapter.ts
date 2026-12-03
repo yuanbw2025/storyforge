@@ -263,13 +263,13 @@ export function buildContinueRequestV1(
   const { messages, modelOverride } = renderPrompt(tpl, {
     chapterSummary,
     worldContext: safeWorldContext || '（暂无）',
-    existingContent: existingContent.slice(-3000),
+    existingContent: existingContent,
     userHint,
   }, authorLengthOptionsV1(tpl, userHint, options))
   const envelope = buildContinuityEnvelope({
     task: chapterSummary,
     continuity: options?.continuity,
-    currentDraftTail: existingContent.slice(-1600),
+    currentDraftTail: existingContent,
     budgetTokens: options?.continuityBudgetTokens,
   })
   const guarded = appendSimplifiedChineseOutputConstraint(userHint?.trim() ? messages.map(message => message.role === 'system'

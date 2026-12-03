@@ -132,9 +132,9 @@ describe('SFQA059/060 actual public inspiration writes', () => {
     for (let index = 1; index < MAX_INSPIRATION_FRAGMENTS; index++) {
       await store.getState().addFragment(scope, { text: `Other source ${index}` })
     }
-    const before = await allRows()
-    await expect(store.getState().addFragment(scope, { text: 'Must stay in the author input' })).rejects.toThrow(/24|已满|上限/)
-    expect(await allRows()).toEqual(before)
+    const added = await store.getState().addFragment(scope, {text: 'Must stay in the author input'})
+    expect(added!.text).toBe('Must stay in the author input')
+    expect(store.getState().fragments).toHaveLength(MAX_INSPIRATION_FRAGMENTS + 1)
     await store.getState().load(scope)
     expect(store.getState().fragments).toContainEqual(first)
     expect(store.getState().versions.find(item => item.id === version.id)?.fragmentIds).toEqual([first!.id])
@@ -153,9 +153,8 @@ describe('SFQA059/060 actual public inspiration writes', () => {
     expect(adopted.written).toHaveLength(1)
     await store.getState().load(scope)
     expect(store.getState().fragments).toEqual(fragments)
-    const before = await allRows()
-    await expect(store.getState().addFragment(scope, { text: 'Over capacity' })).rejects.toThrow()
-    expect(await allRows()).toEqual(before)
+    await store.getState().addFragment(scope, {text: 'Over old capacity'})
+    expect(store.getState().fragments).toHaveLength(fragments.length + 1)
   })
 
   it('normal bounded version rollover preserves all source text and repairs only pruned parent links', async () => {
@@ -168,7 +167,7 @@ describe('SFQA059/060 actual public inspiration writes', () => {
     await store.getState().load(scope)
     expect(store.getState().fragments).toEqual([first])
     const versions = store.getState().versions
-    expect(versions).toHaveLength(MAX_INSPIRATION_VERSIONS)
+    expect(versions).toHaveLength(MAX_INSPIRATION_VERSIONS + 2)
     expect(versions[0].parentVersionId).toBeNull()
     expect(versions.slice(1).every((item, index) => item.parentVersionId === versions[index].id)).toBe(true)
     expect(versions.every(item => item.fragmentIds[0] === first!.id)).toBe(true)
@@ -242,7 +241,7 @@ describe('SFQA059/060 actual public inspiration writes', () => {
     const foreignParent = await store.getState().saveVersion(b, { mode: 'single', fragmentIds: [foreignFragment!.id], result: { b: true } })
     const before = await allRows()
     await expect(store.getState().saveVersion(a, { mode: 'single', parentVersionId: foreignParent.id, fragmentIds: [fragment!.id], result: { a: true } })).rejects.toThrow('父版本')
-    await expect(store.getState().saveVersion(a, { mode: 'single', fragmentIds: Array.from({ length: MAX_INSPIRATION_FRAGMENTS + 1 }, (_, i) => `source-${i}`), result: {} })).rejects.toThrow('最多引用')
+    await expect(store.getState().saveVersion(a, { mode: 'single', fragmentIds: Array.from({ length: MAX_INSPIRATION_FRAGMENTS + 1 }, (_, i) => `source-${i}`), result: {} })).rejects.toThrow('来源片段不在当前作品')
     expect(await allRows()).toEqual(before)
   })
 

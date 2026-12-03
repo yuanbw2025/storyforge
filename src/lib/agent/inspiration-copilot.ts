@@ -1,4 +1,3 @@
-import { requireFixedBudgetValueV1 } from './finite-budget'
 import { hashCanonicalValue } from './run/hash'
 import { usePromptStore } from '../../stores/prompt'
 import { INSPIRATION_PREPARATION_MODULES } from '../inspiration/preparation-contract'
@@ -25,7 +24,6 @@ import type {
 import { prepareGenerationNode } from '../generation/generation-node'
 import {
   latestInspirationVersion,
-  MAX_INSPIRATION_FRAGMENTS,
   MAX_INSPIRATION_RESULT_CHARS,
   parseInspirationFragments,
   parseInspirationVersions,
@@ -155,7 +153,6 @@ async function readWorkspaceSnapshot(scopeInput: WorkspaceScopeLike): Promise<In
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
   if (request.length < 2) throw new Error('请至少输入 2 个字符的本轮反推要求。')
-  if (request.length > 1000) throw new Error('单次反推要求不能超过 1000 个字符。')
   return request
 }
 
@@ -253,8 +250,7 @@ export async function prepareInspirationCopilot(input: {
   const selectedFragmentIds = [...new Set(input.selectedFragmentIds)]
   if (
     selectedFragmentIds.length === 0
-    || selectedFragmentIds.length > MAX_INSPIRATION_FRAGMENTS
-  ) throw new Error(`请选择 1-${MAX_INSPIRATION_FRAGMENTS} 条已保存的灵感碎片。`)
+  ) throw new Error(`请选择已保存的灵感碎片。`)
   const existingIds = new Set(fragments.map(fragment => fragment.id))
   if (selectedFragmentIds.some(id => !existingIds.has(id))) {
     throw new Error('所选灵感碎片已不存在或不属于当前项目。')
@@ -353,7 +349,6 @@ export async function prepareInspirationCopilot(input: {
     // cap. Without an explicit override the wire follows the connection's
     // evidenced capacity (0/absent = automatic).
     const explicitMaxTokens = rendered.generationOverrides.maxTokens
-    if (explicitMaxTokens != null && explicitMaxTokens > requireFixedBudgetValueV1(skill.maxOutputTokens)) throw new Error(`模板配置的输出上限超过当前任务预算${requireFixedBudgetValueV1(skill.maxOutputTokens)} tokens，请降低后重新生成；未调用模型。`)
     nodeInput.frozenPromptMessages = rendered.messages
     nodeInput.generationOverrides = { ...rendered.generationOverrides }
     nodeInput.promptExecutionEvidence = { ...rendered.evidence, effectiveMaxTokens: explicitMaxTokens ?? null }
@@ -430,17 +425,10 @@ export function createInspirationCopilotNode(
     },
     gate: output => {
       const issues: GenerationGateIssue[] = []
-      let serialized = ''
       try {
-        serialized = JSON.stringify(output)
+        JSON.stringify(output)
       } catch {
         issues.push({ code: 'inspiration-not-serializable', message: '候选无法序列化为 JSON。' })
-      }
-      if (serialized.length > MAX_INSPIRATION_RESULT_CHARS) {
-        issues.push({
-          code: 'inspiration-too-long',
-          message: `候选超过 ${MAX_INSPIRATION_RESULT_CHARS} 字符。`,
-        })
       }
       if (!hasInspirationCandidateMaterialV1(output, input.mode)) {
         issues.push({ code: 'inspiration-empty-shell', message: '候选没有可用的世界、故事或角色内容。' })

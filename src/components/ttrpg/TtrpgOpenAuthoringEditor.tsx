@@ -106,7 +106,6 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
         <label><input type="checkbox" checked={policy.enabled} onChange={event => change({ ...value, runtimePolicy: { ...policy, enabled: event.target.checked } })}/>本作品允许使用 AI 主持与队友，开局仍需确认</label>
         {([
           ['每次授权最多模型调用', 'maximumCallsPerEpoch', 1, 9], ['每次授权最多 AI 行动', 'maxAiActions', 0, 5],
-          ['单次输出上限（tokens）', 'maximumOutputTokens', 1, 100000], ['每次授权总量上限（tokens）', 'maximumEpochTokens', 1, 1000000],
           ['每次授权费用上限（美元）', 'maximumEpochCostUsd', 0, 1000], ['最多修复次数', 'maximumRepairAttempts', 0, 3],
         ] as const).map(([label, key, min, max]) => <label key={key}>{label}<input type="number" min={min} max={max} step={key === 'maximumEpochCostUsd' ? '0.01' : '1'}
           value={policy[key]} onChange={event => change({ ...value, runtimePolicy: { ...policy, [key]: Number(event.target.value) } })}/></label>)}

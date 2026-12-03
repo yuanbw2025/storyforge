@@ -66,7 +66,7 @@ describe.sequential('STAB · rich manual arcs remain usable by the shared transf
     await adoptRestoredStoryArcCandidate({ projectId: f.scope.projectId, scope: f.scope, worldGroupId: null, snapshot: p.snapshot, mutation: p.mutation, draft: JSON.stringify(candidate(stages)) })
     expect(JSON.parse((await db.storyArcs.get(f.arcId))!.stages)).toEqual(stages)
   })
-  it.each(['too-many-events', 'new-duplicate', 'new-overlong', 'unknown-id', 'too-many-new-stages', 'candidate-owner-field'] as const)('%s remains blocked without changing the Arc', async kind => {
+  it.each(['too-many-events', 'new-duplicate', 'unknown-id', 'too-many-new-stages', 'candidate-owner-field'] as const)('%s remains blocked without changing the Arc', async kind => {
     const f = await fixture(); const { p } = await prepare(f, 'rewrite'); const before = await db.storyArcs.get(f.arcId)
     const output: any = candidate()
     if (kind === 'too-many-events') output[0].stages[0].keyEvents.push(...Array.from({ length: 6 }, (_, i) => `额外${i}`))

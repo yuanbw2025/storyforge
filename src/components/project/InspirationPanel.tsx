@@ -26,7 +26,6 @@ import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
 import type { InspirationSourceKind } from '../../lib/types/inspiration-workspace'
 import { useIncrementalInspiration } from '../../hooks/useIncrementalInspiration'
 import { useInspirationPromptConfig } from '../../hooks/useInspirationPromptConfig'
-import { MAX_INSPIRATION_FRAGMENT_CHARS, MAX_INSPIRATION_FRAGMENTS } from '../../lib/inspiration/workspace'
 import { useActiveWork } from '../../hooks/useActiveWork'
 
 interface Props {
@@ -436,25 +435,16 @@ function InspirationPanelContent({ project }: Props) {
             />
             <button
               onClick={() => { void addCurrentFragment() }}
-              disabled={!inspiration.trim() || inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS}
+              disabled={!inspiration.trim()}
               className="flex items-center gap-1 rounded border border-accent/40 px-3 py-1.5 text-xs text-accent hover:bg-accent/10 disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" /> 加入素材库
             </button>
           </div>
           <p className="mt-2 text-xs text-text-secondary">
-            素材库：{inspirationWorkspace.fragments.length} / {MAX_INSPIRATION_FRAGMENTS} 条。达到上限后，请先删除未被确认版本引用的片段；已有来源不会自动移除。
+            素材库：{inspirationWorkspace.fragments.length} 条。已选素材会完整交付，确认版本保留全部来源。
           </p>
-          {/* CF-5: 超长非阻断提示——不静默截断，明确告知只适合短文本 */}
-          {inspiration.trim().length > 1500 && (
-            <p className={`mt-1.5 text-xs ${
-              inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS ? 'text-red-400' : 'text-warning'
-            }`}>
-              {inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS
-                ? `当前输入 ${inspiration.trim().length} 字，超过单碎片 ${MAX_INSPIRATION_FRAGMENT_CHARS} 字上限。请拆成多个碎片；系统不会静默截断。`
-                : `⚠️ 当前输入约 ${inspiration.trim().length} 字，偏长。灵感反推面向短灵感设计；长篇正文请改用「文档解析 / 项目参考导入」。`}
-            </p>
-          )}
+
         </section>
 
         {fusionError && (
@@ -540,7 +530,7 @@ function InspirationPanelContent({ project }: Props) {
             onClick={generateWithPrompt}
             disabled={
               (!inspiration.trim() && selectedFragmentIds.size === 0)
-              || inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS
+
               || ai.isStreaming
               || copilot.loading
               || inspirationWorkspace.loading

@@ -27,7 +27,7 @@ export function evaluateTtrpgOpenHandoffV1(state: ProductRuntimeState, operation
   const budget = ttrpgOpenCallBudgetV1(epoch, run.coordination.calls)
   if (budget.blockedByUnknown || budget.blockedByDenial || budget.pending) return stop('model-recovery')
   if (epoch.successfulActorKeys.length >= epoch.budget.maximumAiActions || budget.countedRequests + 2 > epoch.budget.maximumCalls
-    || budget.committedOrReservedTokens >= epoch.budget.maximumTokens || budget.committedOrReservedCostUsd >= epoch.budget.maximumCostUsd) return stop('budget')
+    || budget.committedOrReservedCostUsd >= epoch.budget.maximumCostUsd) return stop('budget')
   // A previous proposal, even a failed one, is not silently retried or impersonated.
   const seat = auth.selectedActorKeys.map(key => auth.seats.find(s => s.actorKey === key)).find(s => s?.controller === 'ai' && s.consent.aiAdviceAllowed && state.entities[s.actorKey!]?.lifecycleStatus === 'active'
     && !epoch.successfulActorKeys.includes(s.actorKey!) && !run.coordination.calls.some(c => c.authorizationEpochKey === epoch.epochKey && c.actorKey === s.actorKey && c.skillId === 'prose.ttrpg-open-companion'))

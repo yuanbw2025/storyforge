@@ -176,8 +176,8 @@ function budget(value: unknown, label: string) {
   exact(parsed, ['maximumCalls', 'maximumInputTokens', 'maximumOutputTokens', 'maximumEstimatedCostUsd'], label)
   return {
     maximumCalls: integer(parsed.maximumCalls, `${label}.maximumCalls`, 1, 10_000),
-    maximumInputTokens: integer(parsed.maximumInputTokens, `${label}.maximumInputTokens`, 1, 100_000_000),
-    maximumOutputTokens: integer(parsed.maximumOutputTokens, `${label}.maximumOutputTokens`, 1, 100_000_000),
+    maximumInputTokens: integer(parsed.maximumInputTokens, `${label}.maximumInputTokens`, 1, Number.MAX_SAFE_INTEGER),
+    maximumOutputTokens: integer(parsed.maximumOutputTokens, `${label}.maximumOutputTokens`, 1, Number.MAX_SAFE_INTEGER),
     maximumEstimatedCostUsd: finite(parsed.maximumEstimatedCostUsd, `${label}.maximumEstimatedCostUsd`, 0.01, 100_000),
   }
 }

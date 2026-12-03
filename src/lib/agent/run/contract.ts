@@ -872,15 +872,7 @@ function parseSkillBoundContract(
     !['inspiration.reference-summary', 'inspiration.reference-characters', 'inspiration.reference-analysis-private-chunk'].includes(binding.skillId))) {
     failSchema('invalid_budget', 'contract.budget.capacityPolicy', '服务容量策略仅用于已登记拆书 Skill')
   }
-  if (!allocation && executionBindings.some(binding => binding.maxOutputTokens === null
-    ? base.budget.capacityPolicy !== 'service'
-    : !base.budget.serviceCapacityOnly && base.budget.maxOutputTokens !== null && binding.maxOutputTokens > base.budget.maxOutputTokens)) {
-    failSchema(
-      'invalid_execution_binding',
-      'contract.budget.maxOutputTokens',
-      'Run 输出预算不得小于任一步骤的 Skill 输出预算',
-    )
-  }
+
   return { base, executionBindings, record }
 }
 

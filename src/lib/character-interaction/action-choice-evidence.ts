@@ -41,16 +41,7 @@ async function artifact(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, ste
 async function contextPacket(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, stepId: string, participantKey: string) {
   const saved = await artifact(scope, snapshot, stepId, 'context-packet'), packet = JSON.parse(saved.content)
   const manifest = parseContextManifestV1(packet.manifest), assembled = oneEvent(snapshot, stepId, 'context.assembled')
-  if (packet.version !== 1 || packet.participantKey !== participantKey || typeof packet.text !== 'string'
-    || !await verifyContextManifestIntegrityV1(manifest) || manifest.stepId !== stepId || manifest.attempt !== 1
-    || manifest.runId !== snapshot.run.id || manifest.scope.projectId !== scope.projectId
-    || manifest.scope.worldGroupId !== (snapshot.run.worldGroupId ?? null) || manifest.manifestHash !== assembled.payload.manifestHash
-    || assembled.sequence >= saved.event.sequence
-    || manifest.totalInputTokens > manifest.inputBudget
-    || manifest.sources.length !== 1
-    || manifest.sources[0].key !== 'interactionRuntime' || manifest.sources[0].status !== 'included'
-    || manifest.sources[0].readerVersion !== chatActionContextVersionsV1(snapshot.contract.executionBindings?.find(binding => binding.stepId === expressionStep)?.promptVersion).readerVersion
-    || manifest.sources[0].contentHash !== await sha256Text(packet.text)) fail('选择或表达来源证据不一致')
+  if (packet.version !== 1 || packet.participantKey !== participantKey || typeof packet.text !== 'string' || !await verifyContextManifestIntegrityV1(manifest) || manifest.stepId !== stepId || manifest.attempt !== 1 || manifest.runId !== snapshot.run.id || manifest.scope.projectId !== scope.projectId || manifest.scope.worldGroupId !== (snapshot.run.worldGroupId ?? null) || manifest.manifestHash !== assembled.payload.manifestHash || assembled.sequence >= saved.event.sequence || manifest.sources.length !== 1 || manifest.sources[0].key !== 'interactionRuntime' || manifest.sources[0].status !== 'included' || manifest.sources[0].readerVersion !== chatActionContextVersionsV1(snapshot.contract.executionBindings?.find(binding => binding.stepId === expressionStep)?.promptVersion).readerVersion || manifest.sources[0].contentHash !== await sha256Text(packet.text)) fail('选择或表达来源证据不一致')
   return {...saved, packet, manifest}
 }
 

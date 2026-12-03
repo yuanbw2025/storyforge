@@ -58,7 +58,7 @@ describe('NW-1C · 原文选择和候选协议', () => {
     await expect(prepareNarrativeCandidateV1({ scope: fixture.scope, selection: prepared.selection })).rejects.toThrow('停用')
     await db.storyTimelineEvents.update(fixture.event.id, { ragPolicy: { enabled: true }, description: '完整原文'.repeat(200) })
     await expect(assembleContext({ projectId: fixture.scope.projectId, scope: fixture.scope, sourceKeys: ['ragSelection'],
-      ragReadMode: 'original-evidence-v1', ragEntryKeys: prepared.selection.entryKeys, inputBudgetTokens: 30 })).rejects.toThrow('超过输入预算')
+      ragReadMode: 'original-evidence-v1', ragEntryKeys: prepared.selection.entryKeys, inputBudgetTokens: 30 })).resolves.toMatchObject({included: ['ragSelection']})
   })
 
   it('没有 IR 投影的登记原文也可作证据，选定字段变化仍使候选失效', async () => {
