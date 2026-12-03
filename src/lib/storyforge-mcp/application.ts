@@ -792,7 +792,7 @@ export class McpApplication {
       const result = await recoverMcpCharacterChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
-    if (row.name === 'storyforge_character_relation_create' || row.name === 'storyforge_character_relation_update') {
+    if (row.name === 'storyforge_character_relation_create' || row.name === 'storyforge_character_relation_update' || row.name === 'storyforge_character_relation_remove') {
       const { recoverMcpRelationChange } = await import('./character-relations')
       const result = await recoverMcpRelationChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
@@ -1419,6 +1419,12 @@ export class McpApplication {
     if (command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update') {
       const { previewMcpRelationChange } = await import('./character-relations')
       const { review, approvalHash } = await previewMcpRelationChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.character = review
+      pending.characterApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_character_relation_remove') {
+      const { previewMcpRelationRemoval } = await import('./character-relations')
+      const { review, approvalHash } = await previewMcpRelationRemoval(await readAuthorizedWorkspace(this.auth), command.args)
       pending.character = review
       pending.characterApprovalHash = approvalHash
     }
@@ -2051,7 +2057,7 @@ export class McpApplication {
         || command.name === 'storyforge_fact_decide'
         || command.name === 'storyforge_location_write'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
-        || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update'
+        || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
@@ -2342,6 +2348,11 @@ export class McpApplication {
       if (!pending.characterApprovalHash) throw mcpUnavailable()
       const result = await writeMcpCharacterRelation(owner, this.auth, command.args, row.id, pending.characterApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_character_relation_remove') {
+      const { removeMcpCharacterRelation } = await import('./character-relations')
+      if (!pending.characterApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await removeMcpCharacterRelation(owner, this.auth, command.args, row.id, pending.characterApprovalHash) }
     }
     if (command.name === 'storyforge_story_arc_read') {
       const { readMcpStoryArc } = await import('./story-arcs')

@@ -82,6 +82,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_relation_read: '披露选定的角色关系',
   storyforge_character_relation_create: '核对并建立角色关系',
   storyforge_character_relation_update: '核对并修改角色关系',
+  storyforge_character_relation_remove: '核对并删除角色关系',
   storyforge_story_arc_read: '披露选定故事线、进度和交汇',
   storyforge_story_arc_create: '核对并新建故事线',
   storyforge_story_arc_update: '核对并保存故事线',
@@ -511,6 +512,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.after, null, 2)}</pre></div>}
       {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
+      {approval.character.affected && <div>
+        <p>{zh ? '将标为来源已移除的引用' : 'References whose source will be removed'} · {approval.character.affected.length}</p>
+        <ul>{approval.character.affected.map(item => <li key={`${item.table}:${item.id}`}>{item.table} · #{item.id} · {item.title}</li>)}</ul>
+      </div>}
     </div>}
     {approval.storyArc && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.storyArc.label}</p>

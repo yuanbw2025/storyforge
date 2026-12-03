@@ -35,7 +35,7 @@ interface CharacterRelationStore {
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   addRelation: (relation: Omit<CharacterRelation, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, authority?: RelationWriteAuthority) => Promise<void>
   updateRelation: RelationAuthorUpdateV1
-  deleteRelation: (id: number) => Promise<void>
+  deleteRelation: (id: number, authorization?: { scope: WorkspaceScope; authority: RelationWriteAuthority }) => Promise<void>
 }
 
 const now = () => Date.now()
@@ -152,13 +152,29 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
     } })
   }) as RelationAuthorUpdateV1,
 
-  deleteRelation: async (id: number) => {
+  deleteRelation: async (id: number, authorization) => {
     const current = get().relations.find(r => r.id === id) ?? await db.characterRelations.get(id)
-    if (!current || !await assertRecordInScope(await resolveScopeLike(current.projectId), 'characterRelations', current, { owner: 'world' })) return
-    await db.transaction('rw', transactionTablesForReferenceCascade('characterRelations'), async () => {
+    const scope = authorization?.scope ?? (current && await resolveScopeLike(current.projectId))
+    if (!scope || !current || !await assertRecordInScope(scope, 'characterRelations', current, { owner: 'world' })) {
+      if (authorization) throw new Error('待删除的角色关系已变化。')
+      return
+    }
+    const nativeTables = transactionTablesForReferenceCascade('characterRelations')
+    const tables = authorization ? scopeTransactionTables(db.characters, db.snapshots, ...nativeTables) : nativeTables
+    await db.transaction('rw', tables, async () => {
+      const authority = authorization?.authority
+      if (authority) {
+        await resolveScopeLike(scope)
+        await authority.assertCurrent()
+      }
       await cascadeRegisteredReferences('characterRelations', id)
       await db.characterRelations.delete(id)
+      if (authority) {
+        if (await db.characterRelations.get(id)) throw new Error('关系删除未能回读。')
+        await Dexie.Promise.resolve(authority.record(current))
+      }
     })
-    set({ relations: get().relations.filter((r) => r.id !== id) })
+    writeRevision++
+    if (!authorization || sameWorld(get().loadedScope, scope)) set({ relations: get().relations.filter(row => row.id !== id) })
   },
 }))

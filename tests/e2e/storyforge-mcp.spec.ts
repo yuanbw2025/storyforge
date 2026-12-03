@@ -3667,6 +3667,35 @@ test('MCP saves native character relationships and binds confirmation to both Wo
     const native = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
     expect(native).toMatchObject({ ...fields, id: ref.relationId, projectId: current.projectId,
       toCharacterId: alternative, isBidirectional: true, description })
+    const currentRef = { ...ref, expectedRevision: changed.result?.expectedRevision }
+    const deleting = await invoke(client, 'character_relation_remove', { ...currentRef, requestKey: 'stale-relation-removal' })
+    expect(deleting.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('将标为来源已移除的引用 · 0')
+    await page.evaluate(async ({ from, relationId, sourceUid }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.characters.update(from, { narrativeDependenciesV1: [{
+        target: { kind: 'relation', source: { relationId, sourceUid }, subKey: 'root' }, role: 'requires', evidenceKeys: [],
+      }] })
+    }, { from, relationId: native.id, sourceUid: native.ragDocumentId })
+    await approve()
+    await waitForOperation(client, deleting.operationId!, 'conflict')
+    const removing = await invoke(client, 'character_relation_remove', { ...currentRef, requestKey: 'remove-native-relation-reviewed' })
+    expect(removing.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('将标为来源已移除的引用 · 1')
+    await approve()
+    const removed = await waitForOperation(client, removing.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ relationId: native.id, action: 'remove' })
+    await simulateMcpReplyLoss(page, removing.operationId!)
+    expect((await waitForOperation(client, removing.operationId!, 'committed')).result).toEqual(removed.result)
+    expect((await invoke(client, 'character_relation_list')).result?.relations).toEqual([])
+    const reference = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.characters.get(id))?.narrativeDependenciesV1
+    }, from)
+    expect(reference).toEqual([{ target: { kind: 'relation', source: { relationId: null, sourceUid: native.ragDocumentId }, subKey: 'root' },
+      role: 'requires', evidenceKeys: [] }])
   } finally { await client.close() }
 })
 

@@ -172,6 +172,7 @@ export interface McpToolArguments {
   storyforge_character_relation_read: RequestKey & ExpectedRevision & { relationId: number }
   storyforge_character_relation_create: RequestKey & ExpectedRevision & { fields: RelationFields }
   storyforge_character_relation_update: McpToolArguments['storyforge_character_relation_read'] & { fields: Partial<RelationFields> }
+  storyforge_character_relation_remove: McpToolArguments['storyforge_character_relation_read']
   storyforge_story_arc_list: { afterArcId?: number }
   storyforge_story_arc_read: RequestKey & ExpectedRevision & { arcId: number }
   storyforge_story_arc_create: RequestKey & ExpectedRevision & { fields: StoryArcFields; worldGroupId?: number }

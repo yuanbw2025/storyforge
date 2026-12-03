@@ -2,12 +2,36 @@ import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
 import { replaceNarrativeDomainReferenceV1 } from './references'
 import { narrativeFail } from './json'
 
+interface ReferenceRemapInput {
+  table: string
+  fromId: number
+  toId?: number
+}
+
+export type NarrativeReferenceRemovalV1 = {
+  table: string
+  row: Record<string, unknown>
+  patch: Record<string, unknown>
+}
+
+export async function previewNarrativeReferenceRemovalV1(input: Omit<ReferenceRemapInput, 'toId'>): Promise<NarrativeReferenceRemovalV1[]> {
+  const changes: NarrativeReferenceRemovalV1[] = []
+  await visitNarrativeReferenceRemap(input, (change) => { changes.push(change) })
+  return changes
+}
+
 /** Called inside the existing registered deletion/merge transaction. The
  * evidence and old UID stay present after deletion. Reviewed identities cannot
  * use automatic merge without an explicit identity-alias receipt. */
-export async function remapNarrativeDomainReferencesV1(input: {
-  table: string; fromId: number; toId?: number
-}): Promise<number> {
+export async function remapNarrativeDomainReferencesV1(input: ReferenceRemapInput): Promise<number> {
+  return visitNarrativeReferenceRemap(input, async ({ table, row, patch }) => {
+    // Preserve receipt and raw evidence for audit. Projection rechecks FK
+    // existence and the portable content hash, so neither stays effective.
+    await REGISTRY_BY_NAME.get(table)!.table.update(row.id as number, { ...patch, updatedAt: Date.now() })
+  })
+}
+
+async function visitNarrativeReferenceRemap(input: ReferenceRemapInput, visit: (change: NarrativeReferenceRemovalV1) => void | Promise<void>): Promise<number> {
   const holders = PROJECT_TABLES.filter(spec => spec.refs?.some(ref =>
     ref.kind === 'narrative-source-refs-v1' && ref.targetTables.includes(input.table)))
   if (!holders.length) return 0
@@ -50,9 +74,7 @@ export async function remapNarrativeDomainReferencesV1(input: {
         if (to && row.narrativeAuthorityV1) {
           narrativeFail('merge-review', '合并会改变已确认注释的来源身份，需要作者审阅；保留旧来源及证据')
         }
-        // Preserve receipt and raw evidence for audit. Projection rechecks FK
-        // existence and the portable content hash, so neither stays effective.
-        await holder.table.update(row.id as number, { ...patch, updatedAt: Date.now() })
+        await visit({ table: holder.name, row, patch })
         touched++
       }
     }

@@ -33,6 +33,7 @@ const roleModule: Record<Character['roleWeight'], string> = {
 export type CharacterReview = {
   label: string; before?: Record<string, unknown>; after?: Record<string, unknown>;
   links?: { field: string; id: number; title: string }[]
+  affected?: { table: string; id: number; title: string }[]
 }
 
 export function assertCharacterOwner(owner: Owner) {

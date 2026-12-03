@@ -2,9 +2,12 @@ import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { assertCharacterRelationAuthorFieldsV1, useCharacterRelationStore, type RelationWriteAuthority } from '../../stores/character-relation'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
+import { previewNarrativeReferenceRemovalV1 } from '../narrative-domain/lifecycle'
+import { registeredArrayReferencesTo } from '../registry/array-references'
+import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import type { CharacterRelation } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
@@ -107,5 +110,64 @@ export async function writeMcpCharacterRelation(owner: Owner, auth: McpAuthoriza
   else await store.addRelation({ ...input.fields, projectId: owner.scope.projectId }, owner.scope, authority)
   const saved = await recoverMcpRelationChange(owner, operationId)
   if (!saved || saved.snapshotId !== snapshotId) throw Error('The original relationship result could not be verified.')
+  return saved
+}
+
+async function relationRemovalReferences(owner: Owner, relationId: number) {
+  const registry = REGISTRY_BY_NAME.get('characterRelations')!
+  if (registry.refs?.some(ref => ref.kind === 'simple' && ref.onDelete !== 'keep') || registeredArrayReferencesTo(registry.name).length) {
+    throw new McpActionError('conflict', 'Review the full native relationship removal in StoryForge.')
+  }
+  const changes = await previewNarrativeReferenceRemovalV1({ table: registry.name, fromId: relationId })
+  for (const change of changes) {
+    if (typeof change.row.id !== 'number' || !await assertRecordInScope(owner.scope, change.table, change.row)) {
+      throw new McpActionError('conflict', 'An affected reference is outside this authorized World or Work.')
+    }
+  }
+  return changes
+}
+
+export async function previewMcpRelationRemoval(owner: Owner, input: Read) {
+  const row = await readMcpCharacterRelation(owner, input)
+  const changes = await relationRemovalReferences(owner, row.id)
+  const links = await endpoints(owner, row, false)
+  const review: CharacterReview = { label: row.label, links, before: { relationType: row.relationType, description: row.description },
+    affected: changes.map(({ table, row }) => ({ table, id: row.id as number, title: String(row.title ?? row.name ?? row.label ?? '') })) }
+  return { review, changes, links, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, changes, links }) }
+}
+
+export async function removeMcpCharacterRelation(owner: Owner, auth: McpAuthorization, input: Read, operationId: string, approvalHash: string) {
+  const preview = await previewMcpRelationRemoval(owner, input)
+  const conflict = () => new McpActionError('conflict', 'The original relationship or its references changed after review.')
+  if (preview.approvalHash !== approvalHash) throw conflict()
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const authority: RelationWriteAuthority = {
+    assertCurrent: async () => {
+      await assertCommitAuthority()
+      const row = await db.characterRelations.get(input.relationId)
+      if (!row || !await assertRecordInScope(owner.scope, 'characterRelations', row, { owner: 'world' })) throw conflict()
+      const revision = await Dexie.waitFor(hashCanonicalValue(row))
+      const changes = await relationRemovalReferences(owner, input.relationId)
+      const links = await endpoints(owner, row, false)
+      if (await Dexie.waitFor(hashCanonicalValue({ revision, changes, links })) !== approvalHash) throw conflict()
+    },
+    record: async () => {
+      const updated = []
+      for (const { table, row, patch } of preview.changes) {
+        const actual = await REGISTRY_BY_NAME.get(table)!.table.get(row.id as number)
+        if (!actual || Object.entries(patch).some(([field, value]) => canonicalStringify(actual[field]) !== canonicalStringify(value))) {
+          throw Error('The original relationship reference removal could not be verified.')
+        }
+        updated.push({ table, row: actual })
+      }
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue({ removedRelationId: input.relationId, updated }))
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1 + updated.length, changeCount: 1,
+        postStateHash, characterRelationChange: { relationId: input.relationId, action: 'remove' } })
+    },
+  }
+  await useCharacterRelationStore.getState().deleteRelation(input.relationId, { scope: owner.scope, authority })
+  const saved = await recoverMcpRelationChange(owner, operationId)
+  if (!saved || saved.snapshotId !== snapshotId) throw Error('The original relationship removal could not be verified.')
   return saved
 }
