@@ -411,6 +411,7 @@ function inspectTargetHan(source, translated, expected, actual, errors, reviews)
 }
 
 function reviewedExampleViews(source, translated, role) {
+  if (typeof source !== 'string' || typeof translated !== 'string') return null
   const spans = value => [...value.matchAll(/(?<!`)(`{1,2})([^`\r\n]+)\1(?!`)/g)]
   const normalize = (value, span) => value.slice(0, span.index) + span[1] + 'REVIEWED_EXAMPLE' + span[1] + value.slice(span.index + span[0].length)
   if (role === 'example-project-directory') {

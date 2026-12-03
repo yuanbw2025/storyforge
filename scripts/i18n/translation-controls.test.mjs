@@ -301,6 +301,11 @@ test('reviewed preview document rows retain extension and character count withou
     }
   }
   assert.equal(validateSourceTranslation(source, source, options).valid, false)
+  for (const sourceRole of ['example-project-directory', 'engineering-baseline-command-example', 'preview-document-description']) {
+    for (const [before, after] of [[null, 'Text'], ['Text', {}], [[], []]]) {
+      assert.equal(validateSourceTranslation(before, after, { sourceRole, targetLocale: 'en' }).valid, false)
+    }
+  }
 })
 
 test('preserves bare protocol identifiers, paths, assignments and state choices without freezing ordinary English prose', () => {
