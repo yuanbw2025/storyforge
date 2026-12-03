@@ -4898,6 +4898,160 @@ test('MCP preserves native item movement sources and verifies the approved total
   } finally { await client.close() }
 })
 
+test('MCP extracts inventory from an exact native chapter range and applies only approved movements', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://inventory-mcp.invalid/v1', model = 'native-inventory-extract-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'inventory-test-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const candidateRows = [{ itemName: '管风盒', heldByName: '船守', action: 'gain', quantity: 3, note: '从第二章石龛发现' },
+    { itemName: '备用纸', heldByName: '船守', action: 'consume', quantity: 1, note: '弃在路边' }]
+  const raw = JSON.stringify(candidateRows, null, 2)
+  let calls = 0
+  const chapterCalls: number[] = []
+  let allowFirstChapter = false
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    const messages = JSON.stringify(request.messages)
+    if (messages.includes('红围巾在帆上摇摆')) {
+      expect(allowFirstChapter).toBe(true)
+      expect(messages).not.toContain('石龛只有蓝色倒影')
+      chapterCalls.push(1)
+    } else {
+      expect(messages).toContain('石龛只有蓝色倒影')
+      chapterCalls.push(2)
+    }
+    calls++
+    return route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 65, completion_tokens: 55, total_tokens: 120 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const characterPath = '/storyforge/src/stores/character.ts'
+    const itemPath = '/storyforge/src/stores/item-ledger.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { addCharacter } = (await import(characterPath) as typeof import('../../src/stores/character')).useCharacterStore.getState()
+    const { addEntry } = (await import(itemPath) as typeof import('../../src/stores/item-ledger')).useItemLedgerStore.getState()
+    const { scope } = await createWorkspace({ name: '风港物品', description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: `第一章 远帆\n${'红围巾在帆上摇摆，守夜人看见有新的船驶近北港。'.repeat(5)}\n\n第二章 蓝龛\n${'石龛只有蓝色倒影，船守终于拿到等待多时的管风盒。'.repeat(5)}` })
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    const character = await addCharacter({ projectId: scope.projectId, name: '船守', roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
+      homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
+    for (const [index, chapter] of chapters.entries()) await addEntry({ projectId: scope.projectId, characterId: character, heldByName: '船守',
+      chapterId: chapter.id, chapterTitle: chapter.title, itemName: index === 0 ? '范围外的信物' : '被替换的旧盒', action: 'gain', quantity: 1 })
+    await addEntry({ projectId: scope.projectId, characterId: character, heldByName: '船守', itemName: '无章节手工存货', action: 'gain', quantity: 4 })
+    return { scope, character, chapter: { id: chapters[1].id, title: chapters[1].title } }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const range = { mode: 'range', startOrdinal: 2, endOrdinal: 2 }
+  const source = () => invoke(client, 'work_inventory_source', { range })
+  const list = () => invoke(client, 'work_inventory_list')
+  try {
+    const preview = await source()
+    expect(preview.result, JSON.stringify(preview)).toMatchObject({ request: range, chapters: [fixture.chapter], callCount: 1, unfinishedRunIds: [] })
+    const different = await invoke(client, 'work_inventory_generate', { range: { mode: 'all' }, sourceHash: preview.result?.sourceHash,
+      requestKey: 'different-native-inventory-extraction-range' })
+    expect(different.state).toBe('conflict')
+    const generate = await invoke(client, 'work_inventory_generate', { range, sourceHash: preview.result?.sourceHash,
+      requestKey: 'native-extract-inventory-from-author-range' })
+    expect(generate.state, JSON.stringify(generate)).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.chapter.title)
+    await expect(dialog).toContainText(model)
+    expect(calls).toBe(0)
+    await approve()
+    const candidate = await waitForOperation(client, generate.operationId!, 'candidate_ready')
+    expect(candidate.result).toMatchObject({ count: 2, candidateReady: true, range })
+    expect(calls).toBe(1)
+    expect((await list()).result?.entries).toHaveLength(3)
+    const run = { runId: candidate.result?.runId, expectedLastSequence: candidate.result?.lastSequence }
+    const target = { ...run, candidateHash: candidate.result?.candidateHash }
+    expect((await invoke(client, 'work_inventory_run_get', { runId: run.runId })).result).toEqual(candidate.result)
+    const responseHash = (candidate.result?.responses as string[])[0]
+    const response = await invoke(client, 'work_inventory_response_read', { ...run, responseHash, requestKey: 'disclose-native-raw-inventory-answer' })
+    expect(response.state).toBe('awaiting_author')
+    await approve()
+    const rawFile = (await waitForOperation(client, response.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, rawFile)).toString('utf8')).toBe(raw)
+    await invoke(client, 'attachment_release', { attachmentId: rawFile.id })
+    const disclosure = await invoke(client, 'work_inventory_candidate_read', { ...target, requestKey: 'disclose-native-inventory-extraction-candidate' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const candidateFile = (await waitForOperation(client, disclosure.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const retrieved = JSON.parse((await readMcpAttachment(client, candidateFile)).toString('utf8'))
+    expect(retrieved.plan.targetChapterIds).toEqual([fixture.chapter.id])
+    expect(retrieved.events).toEqual(candidateRows.map(row => ({ ...row, chapterId: fixture.chapter.id, chapterTitle: fixture.chapter.title })))
+    await invoke(client, 'attachment_release', { attachmentId: candidateFile.id })
+    const edit = await invoke(client, 'work_inventory_adopt', { ...target, selectedIndexes: [0], requestKey: 'adopt-one-native-inventory-movement' })
+    expect(edit.state, JSON.stringify(edit)).toBe('awaiting_author')
+    await expect(dialog).toContainText('被替换的旧盒')
+    await expect(dialog).toContainText('某章没有所选候选时，会清除该章原有流水')
+    await expect(dialog).not.toContainText('范围外的信物')
+    await approve()
+    const adopted = await waitForOperation(client, edit.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ written: 1, selectedIndexes: [0], receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, edit.operationId!)
+    expect((await waitForOperation(client, edit.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect((await list()).result?.entries).toEqual(expect.arrayContaining([
+      expect.objectContaining({ itemName: '范围外的信物' }), expect.objectContaining({ itemName: '无章节手工存货', chapterId: null }),
+      expect.objectContaining({ itemName: '管风盒', chapterId: fixture.chapter.id, characterId: fixture.character, quantity: 3 }),
+    ]))
+    expect((await list()).result?.entries).toHaveLength(3)
+    const nextSource = (await source()).result?.sourceHash
+    const second = await invoke(client, 'work_inventory_generate', { range, sourceHash: nextSource, requestKey: 'generate-inventory-for-author-abandonment' })
+    expect(second.state).toBe('awaiting_author')
+    await approve()
+    const ready = await waitForOperation(client, second.operationId!, 'candidate_ready')
+    const abandon = await invoke(client, 'work_inventory_abandon', { runId: ready.result?.runId,
+      expectedLastSequence: ready.result?.lastSequence, requestKey: 'reject-second-inventory-candidate' })
+    expect(abandon.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, abandon.operationId!, 'cancelled')).result?.confirmation).toBe('reject')
+    expect((await list()).result?.entries).toHaveLength(3)
+    expect(calls).toBe(2)
+    const full = await invoke(client, 'work_inventory_source', { range: { mode: 'all' } })
+    expect(full.result?.callCount).toBe(2)
+    allowFirstChapter = true
+    const originalRun = await page.evaluate(async scope => {
+      const runPath = '/storyforge/src/lib/agent/run/inventory-extraction-durable.ts'
+      const configPath = '/storyforge/src/stores/ai-config.ts'
+      const { generateInventoryExtractionCandidateV1 } = await import(runPath) as typeof import('../../src/lib/agent/run/inventory-extraction-durable')
+      const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+      let savedRunId = 0
+      await generateInventoryExtractionCandidateV1({ scope, request: { mode: 'all' }, aiConfig: useAIConfigStore.getState().config,
+        onDurableBoundary: (boundary, snapshot, index) => {
+          if (boundary === 'chunk.checkpoint' && index === 0) {
+            savedRunId = snapshot.run.id
+            throw new Error('test-inventory-interrupt-after-first-checkpoint')
+          }
+        },
+      }).catch(error => { if (error.message !== 'test-inventory-interrupt-after-first-checkpoint') throw error })
+      return savedRunId
+    }, fixture.scope)
+    expect(chapterCalls).toEqual([2, 2, 1])
+    allowFirstChapter = false
+    const checkpoint = await invoke(client, 'work_inventory_run_get', { runId: originalRun })
+    expect(checkpoint.result).toMatchObject({ canResume: true, range: { mode: 'all' }, nextCallIndex: 1, totalCalls: 2 })
+    const resume = await invoke(client, 'work_inventory_resume', { runId: originalRun, expectedLastSequence: checkpoint.result?.lastSequence,
+      sourceHash: full.result?.sourceHash, requestKey: 'resume-original-native-inventory-run' })
+    expect(resume.state, JSON.stringify(resume)).toBe('awaiting_author')
+    await expect(dialog).toContainText('本次模型调用数 · 1')
+    await approve()
+    const recovered = await waitForOperation(client, resume.operationId!, 'candidate_ready')
+    expect(recovered.result).toMatchObject({ runId: originalRun, count: 4, candidateReady: true })
+    expect(chapterCalls).toEqual([2, 2, 1, 2])
+    expect((await list()).result?.entries).toHaveLength(3)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

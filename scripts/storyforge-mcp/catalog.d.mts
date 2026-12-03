@@ -20,6 +20,7 @@ export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'w
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
+type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
 type CheckpointList = { sessionId: number; beforeCheckpointId?: number }
 type CheckpointSave = RequestKey & RuntimeSaveHead & { sessionId: number; name: string }
@@ -279,6 +280,14 @@ export interface McpToolArguments {
     | { action: 'edit'; entryId: number; expectedRevision: string; fields: { itemName?: string; note?: string; action?: 'gain' | 'consume';
         quantity?: number; holder?: { characterId: number } | { name: string } } }
     | { action: 'remove'; entryId: number; expectedRevision: string } }
+  storyforge_work_inventory_source: { range: InventoryExtractionRange }
+  storyforge_work_inventory_generate: RequestKey & McpToolArguments['storyforge_work_inventory_source'] & { sourceHash: string }
+  storyforge_work_inventory_resume: RequestKey & { runId: number; expectedLastSequence: number; sourceHash: string }
+  storyforge_work_inventory_run_get: { runId: number }
+  storyforge_work_inventory_candidate_read: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_work_inventory_response_read: RequestKey & { runId: number; expectedLastSequence: number; responseHash: string }
+  storyforge_work_inventory_adopt: McpToolArguments['storyforge_work_inventory_candidate_read'] & { selectedIndexes: number[] }
+  storyforge_work_inventory_abandon: RequestKey & { runId: number; expectedLastSequence: number }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

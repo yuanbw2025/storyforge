@@ -1,6 +1,8 @@
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
-import { chat } from '../../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
+import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
+import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import {
   buildInventoryExtractPromptFromContext,
   parseInventoryEvents,
@@ -23,7 +25,7 @@ import {
   type AgentRunSnapshotV1,
 } from './event-store'
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
-import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, type VerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import {
   acceptExtractionReceiptV1, ExtractionEvidenceStaleError, hashExtractionValueV1 as hashCanonicalValue,
@@ -36,6 +38,8 @@ const MAX_MODEL_CALLS = 64
 const MAX_CANDIDATES = 500
 
 type RunAI = (messages: ChatMessage[], callIndex: number) => Promise<string>
+type InventoryDispatchAuthority = { sourceHash: string; assertDispatch: (actual: AIConfig) => Promise<void> }
+type InventoryDecisionAuthority = { candidateHash: string; lastSequence: number; assertCommitAuthority: () => Promise<void> }
 
 export interface InventoryExtractionRequestV1 {
   mode: InventoryExtractionMode
@@ -316,10 +320,12 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    ...(assertCommitAuthority && { assertCommitAuthority }),
   } as any)
 }
 
@@ -395,6 +401,26 @@ async function prepareSources(
     chapters,
     callCount,
   }
+}
+
+function inventorySourceHash(request: StableInventoryExtractionRequestV1, source: Pick<PreparedInventorySourcesV1,
+  'promptTemplateHash' | 'inventoryContextHash' | 'characterContextHash' | 'charactersHash' | 'originalInventoryHash' | 'chapterSourceHash' | 'targetChapterIds' | 'callCount'>) {
+  const { promptTemplateHash, inventoryContextHash, characterContextHash, charactersHash, originalInventoryHash, chapterSourceHash, targetChapterIds, callCount } = source
+  return hashCanonicalValue({ request, promptTemplateHash, inventoryContextHash, characterContextHash,
+    charactersHash, originalInventoryHash, chapterSourceHash, targetChapterIds, callCount })
+}
+
+async function unfinishedInventoryRunIds(scope: WorkspaceScope) {
+  const runs = await readOwnedRows<{ id?: number; status: string; contractJson: string }>(scope, 'agentRuns', { owner: 'work' })
+  return runs.filter(row => ['running', 'awaiting_confirmation', 'paused', 'verifying'].includes(row.status)
+    && row.contractJson?.includes('prose.inventory-extraction')).flatMap(row => row.id === undefined ? [] : [row.id])
+}
+
+export async function readInventoryExtractionSourceV1(scope: WorkspaceScope, input: InventoryExtractionRequestV1) {
+  const request = normalizeRequest(input)
+  const source = await prepareSources(scope, requestInput(request))
+  return { request: requestInput(request), sourceHash: await inventorySourceHash(request, source), callCount: source.callCount,
+    chapters: source.chapters.map(({ chapter }) => ({ id: chapter.id, title: chapter.title })), unfinishedRunIds: await unfinishedInventoryRunIds(scope) }
 }
 
 async function createPlan(input: {
@@ -828,25 +854,18 @@ async function buildFormalChapters(
   }))
 }
 
-async function latestState(scope: WorkspaceScope, runId: number): Promise<{
+async function parseInventoryCheckpoint(checkpoint: VerifiedAgentRunCheckpointV1): Promise<{
   progress: InventoryExtractionProgressV1 | null
   candidate: InventoryExtractionCandidateV1 | null
   adoption: InventoryExtractionAdoptionProgressV1 | null
 }> {
-  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('物品提取运行缺少可验证检查点。')
   const value = checkpoint.resumePayload
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品提取检查点无效。')
   const kind = (value as Record<string, unknown>).kind
   if (kind === 'inventory-extraction-progress') {
     const progress = await parseProgress(value)
-    const snapshot = await readAgentRunV1(scope, runId)
-    const candidateHash = snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.candidateHash
-    if (
-      snapshot.projection.state === 'awaiting_confirmation'
-      && progress.nextCallIndex === progress.plan.chunks.length
-      && candidateHash
-    ) {
+    const candidateHash = checkpoint.snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.candidateHash
+    if (progress.nextCallIndex === progress.plan.chunks.length && candidateHash) {
       const candidate = await candidateFromProgress(progress)
       if (candidate.candidateHash !== candidateHash) throw new Error('物品候选事件与完整进度不匹配。')
       return { progress: null, candidate, adoption: null }
@@ -861,6 +880,32 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
     return { progress: null, candidate: adoption.candidate, adoption }
   }
   throw new Error('物品提取检查点类型无效。')
+}
+
+async function latestState(scope: WorkspaceScope, runId: number) {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  if (!checkpoint) throw new Error('物品提取运行缺少可验证检查点。')
+  return parseInventoryCheckpoint(checkpoint)
+}
+
+function assertInventoryRun(snapshot: AgentRunSnapshotV1) {
+  if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.inventory-extraction'
+    && binding.stepId === INVENTORY_EXTRACTION_STEP_ID_V1)) throw Error('运行不属于原生物品提取。')
+}
+
+export async function readInventoryExtractionRunV1(scope: WorkspaceScope, runId: number) {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const snapshot = checkpoint?.snapshot ?? await readAgentRunV1(scope, runId)
+  assertInventoryRun(snapshot)
+  const state = checkpoint ? await parseInventoryCheckpoint(checkpoint) : undefined
+  const plan = state?.candidate?.plan ?? state?.progress?.plan
+  if (plan && (plan.projectId !== scope.projectId || plan.workId !== scope.workId)) throw Error('物品提取计划不属于当前作品。')
+  return { snapshot, candidate: state?.candidate, selectedIndexes: state?.adoption?.selectedIndexes,
+    request: plan ? requestInput(plan.request) : undefined, totalCalls: plan?.chunks.length,
+    nextChapterIndex: state?.adoption?.nextChapterIndex, nextCallIndex: state?.progress?.nextCallIndex,
+    sourceHash: plan ? await inventorySourceHash(plan.request, { ...plan, callCount: plan.chunks.length }) : undefined,
+    canResume: Boolean(state?.progress && checkpoint && snapshot.projection.state === 'running' &&
+      snapshot.projection.lastSequence === checkpoint.checkpoint.throughSequence + 1) }
 }
 
 async function verifyCurrentPlan(
@@ -902,10 +947,16 @@ async function continueExtraction(input: {
   prepared: PreparedInventorySourcesV1
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: InventoryDispatchAuthority
   onDurableBoundary?: (boundary: InventoryExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InventoryExtractionCandidateV1 }> {
   let snapshot = input.snapshot
   let progress = input.progress
+  const meta = { category: 'inventory.extract' as const, projectId: input.scope.projectId }
+  const authority = input.authority
+  if (authority && !input.aiConfig) throw new ExtractionEvidenceStaleError('受控物品提取缺少应用模型连接。')
+  const approvedRoute = authority && input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : undefined
   const chunkTexts = input.prepared.chapters.flatMap(chapter => chapter.chunks)
   const chapterFound = new Map<number, InventoryExtractionCandidateItemV1[]>()
   for (const item of progress.found) chapterFound.set(item.chapterId, [...(chapterFound.get(item.chapterId) ?? []), item])
@@ -940,14 +991,28 @@ async function continueExtraction(input: {
       }),
     })
     let raw: string
+    const dispatch: ChatResult | undefined = authority && approvedRoute ? { beforeModelDispatch: async () => {
+      await authority.assertDispatch(approvedRoute.config)
+      if ((await unfinishedInventoryRunIds(input.scope)).some(id => id < snapshot.run.id)) throw new ExtractionEvidenceStaleError('本作品另有更早的未完成物品提取。')
+      if (await inventorySourceHash(progress.plan.request, await verifyCurrentPlan(input.scope, progress.plan)) !== authority.sourceHash)
+        throw new ExtractionEvidenceStaleError('物品提取审批后来源已变化。')
+      const current = await readAgentRunV1(input.scope, snapshot.run.id)
+      if (current.projection.state !== 'running' || current.projection.lastSequence !== snapshot.projection.lastSequence)
+        throw new ExtractionEvidenceStaleError('物品提取已经暂停或推进。')
+      await authority.assertDispatch(approvedRoute.config)
+    } } : undefined
     try {
+      if (authority && input.runAI) throw new ModelDispatchGuardRejectedV1(Error('受控物品提取须通过应用原生模型入口。'))
       raw = await (input.runAI
         ? input.runAI(messages, callIndex)
-        : chat(messages, input.aiConfig!, { category: 'inventory.extract', projectId: input.scope.projectId }))
+        : chat(messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))
     } catch (error) {
-      await pauseUnsafeRun(input.scope, snapshot, 'inventory-extraction-model-outcome-unknown')
+      const prevented = error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch)
+      await pauseUnsafeRun(input.scope, snapshot, prevented ? 'inventory-extraction-dispatch-prevented' : 'inventory-extraction-model-outcome-unknown')
       throw error
     }
+    snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
+      stepId: INVENTORY_EXTRACTION_STEP_ID_V1, attempt: 1, artifactKind: 'raw-response', content: raw })).snapshot
     const outputHash = await hashCanonicalValue({ raw })
     snapshot = await append(input.scope, snapshot, 'model.responded', {
       stepId: INVENTORY_EXTRACTION_STEP_ID_V1, attempt: 1, outputHash,
@@ -1019,10 +1084,14 @@ export async function generateInventoryExtractionCandidateV1(input: {
   request: InventoryExtractionRequestV1
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: InventoryDispatchAuthority
   onDurableBoundary?: (boundary: InventoryExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InventoryExtractionCandidateV1 }> {
   const request = normalizeRequest(input.request)
   const prepared = await prepareSources(input.scope, requestInput(request))
+  if (input.authority && await inventorySourceHash(request, prepared) !== input.authority.sourceHash)
+    throw new ExtractionEvidenceStaleError('物品提取审批后来源已变化。')
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: null,
@@ -1094,10 +1163,17 @@ export async function resumeInventoryExtractionCandidateV1(input: {
   runId: number
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: InventoryDispatchAuthority & { lastSequence: number }
   onDurableBoundary?: (boundary: InventoryExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InventoryExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
   if (!checkpoint) throw new Error('物品提取运行缺少可恢复检查点。')
+  if (input.authority) {
+    assertInventoryRun(checkpoint.snapshot)
+    if (checkpoint.snapshot.projection.lastSequence !== input.authority.lastSequence)
+      throw new ExtractionEvidenceStaleError('物品提取的原检查点已推进。')
+  }
   const progress = await parseProgress(checkpoint.resumePayload)
   if (
     checkpoint.snapshot.projection.state !== 'running'
@@ -1239,12 +1315,19 @@ export async function adoptInventoryExtractionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes: number[]
+  authority?: InventoryDecisionAuthority
   onDurableBoundary?: (boundary: InventoryExtractionAdoptionBoundaryV1, snapshot: AgentRunSnapshotV1, chapterIndex?: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate
   if (!candidate) throw new Error('物品候选不在可采纳状态。')
+  if (input.authority) {
+    assertInventoryRun(snapshot)
+    if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence)
+      throw new ExtractionEvidenceStaleError('物品候选确认后已变化。')
+    await input.authority.assertCommitAuthority()
+  }
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
   if (indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.events.length)) {
     throw new Error('物品候选选择无效。')
@@ -1307,7 +1390,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
       stepId: INVENTORY_EXTRACTION_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: INVENTORY_EXTRACTION_STEP_ID_V1,
@@ -1319,7 +1402,10 @@ export async function adoptInventoryExtractionCandidateV1(input: {
     throw new Error('物品候选不在可恢复采纳状态。')
   }
   const tables = scopeTransactionTables(...adoptionTransactionTablesV1('itemLedger'), db.chapters, db.outlineNodes, db.characters)
-  const verifySources = () => verifyCurrentPlan(input.scope, candidate.plan, { requireInventoryBaseline: false })
+  const verifySources = async () => {
+    if (input.authority) await input.authority.assertCommitAuthority()
+    await verifyCurrentPlan(input.scope, candidate.plan, { requireInventoryBaseline: false })
+  }
   while (adoption.nextChapterIndex < adoption.formalChapters.length) {
     const chapterIndex = adoption.nextChapterIndex
     const formal = adoption.formalChapters[chapterIndex]
@@ -1344,6 +1430,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
         if (!sameValue(formalRowsFromStable(current, formal.chapterId), formal.rows)) {
           throw new ExtractionEvidenceStaleError('物品章节替换后正式状态与冻结意图不一致。')
         }
+        if (input.authority) await input.authority.assertCommitAuthority()
       })
     } catch (error) {
       return stopStaleAdoption(input.scope, snapshot, candidate, progress, error)
@@ -1430,6 +1517,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
       verifyPostState: async () => {
         const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
         if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError('物品正式状态在签发回执前已变化。')
+        if (input.authority) await input.authority.assertCommitAuthority()
       },
     })
   } catch (error) {
@@ -1442,19 +1530,29 @@ export async function adoptInventoryExtractionCandidateV1(input: {
 export async function abandonInventoryExtractionV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: { lastSequence: number; candidateHash?: string; assertCommitAuthority: () => Promise<void> }
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.authority) {
+    assertInventoryRun(snapshot)
+    if (input.authority.lastSequence !== snapshot.projection.lastSequence) throw new ExtractionEvidenceStaleError('物品提取运行已变化。')
+    await input.authority.assertCommitAuthority()
+  }
   if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
-  const state = await latestState(input.scope, input.runId)
-  if (state.adoption && snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
+  if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw Error('物品提取运行缺少可验证检查点。')
+  const state = checkpoint ? await parseInventoryCheckpoint(checkpoint) : undefined
+  if (input.authority?.candidateHash !== undefined && state?.candidate?.candidateHash !== input.authority.candidateHash)
+    throw new ExtractionEvidenceStaleError('物品候选已变化。')
+  if (snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new Error('物品替换已经开始；请继续完成冻结采纳，不能放弃为半完成状态。')
   }
-  if (snapshot.projection.state === 'awaiting_confirmation' && state.candidate) {
+  if (snapshot.projection.state === 'awaiting_confirmation' && state?.candidate) {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: INVENTORY_EXTRACTION_STEP_ID_V1,
       candidateHash: state.candidate.candidateHash,
       decision: 'reject',
-    })
+    }, input.authority?.assertCommitAuthority)
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-inventory-extraction' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-inventory-extraction' }, input.authority?.assertCommitAuthority)
 }

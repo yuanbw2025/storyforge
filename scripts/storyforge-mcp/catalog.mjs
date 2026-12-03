@@ -235,6 +235,10 @@ const proseLength = z.discriminatedUnion('mode', [
 ])
 const chapterAfterTarget = { requestKey, chapterId: id, parentRunId: id, childRunId: id, candidateHash: hash }
 const selectedCandidateRows = z.array(z.number().int().min(0).max(Number.MAX_SAFE_INTEGER))
+const inventoryExtractionRange = z.union([
+  z.strictObject({ mode: z.literal('all') }),
+  z.strictObject({ mode: z.literal('range'), startOrdinal: id, endOrdinal: id }).refine(range => range.startOrdinal <= range.endOrdinal),
+])
 const organizationSelection = z.strictObject({
   stateDiffs: selectedCandidateRows.optional(), facts: selectedCandidateRows.optional(), inventoryEvents: selectedCandidateRows.optional(),
   storyEvents: selectedCandidateRows.optional(), relations: selectedCandidateRows.optional(), foreshadowUpdates: selectedCandidateRows.optional(),
@@ -685,6 +689,30 @@ const registry = Object.freeze({
       }).refine(fields => Object.keys(fields).length > 0) }),
       z.strictObject({ action: z.literal('remove'), entryId: id, expectedRevision: hash }),
     ]) }),
+  storyforge_work_inventory_source: tool(workspace, 'Read the native inventory extraction source and chapter range',
+    'Select all written chapters or an inclusive range in original chapter order. Read the pinned sources, selected chapters and planned model calls.',
+    { range: inventoryExtractionRange }, { readOnlyHint: true }),
+  storyforge_work_inventory_generate: tool(author, 'Extract inventory movements from the authorized manuscript range',
+    'Review the actual chapter range and model. The native extraction first saves a candidate and its original responses.',
+    { requestKey, range: inventoryExtractionRange, sourceHash: hash }, { destructiveHint: false }),
+  storyforge_work_inventory_resume: tool(author, 'Continue the native inventory extraction checkpoint',
+    'Review the original range and model. Only the unwritten portion of the verified checkpoint may continue.',
+    { requestKey, runId: id, expectedLastSequence: id, sourceHash: hash }, { destructiveHint: false }),
+  storyforge_work_inventory_run_get: tool(workspace, 'Read native inventory extraction progress',
+    'Read the original range, saved response references, candidate revision, and progress through any frozen replacement.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_work_inventory_candidate_read: tool(workspace, 'Disclose the original inventory extraction candidate',
+    'After separate approval, return exact candidate movements and the original chapter and character bindings.',
+    { requestKey, runId: id, expectedLastSequence: id, candidateHash: hash }, { readOnlyHint: true }),
+  storyforge_work_inventory_response_read: tool(workspace, 'Disclose one original inventory extraction model response',
+    'After separate approval, retrieve exactly the saved response of the authorized original run.',
+    { requestKey, runId: id, expectedLastSequence: id, responseHash: hash }, { readOnlyHint: true }),
+  storyforge_work_inventory_adopt: tool(author, 'Apply the selected inventory movements by chapter',
+    'Review the selected movements and existing chapter movements to be replaced. Recovery can only continue the frozen selection.',
+    { requestKey, runId: id, expectedLastSequence: id, candidateHash: hash, selectedIndexes: selectedCandidateRows }),
+  storyforge_work_inventory_abandon: tool(author, 'Reject or abandon the native inventory extraction before adoption',
+    'Confirm leaving an extraction before adoption. Existing saved model responses and formal movements stay available.',
+    { requestKey, runId: id, expectedLastSequence: id }),
   storyforge_work_chapter_after_status: tool(workspace, 'Read the native work after a chapter adoption',
     'Read the downstream chain linked to this exact native chapter and adopted run, including stored authorization, task states and candidate fingerprints.',
     { chapterId: id, parentRunId: id }, { readOnlyHint: true }),

@@ -138,6 +138,7 @@ type StoryTimelineConsent = import('./story-timeline').StoryTimelineReview
 type StoryTimelineExtractionConsent = import('./story-timeline-extraction').StoryTimelineExtractionReview
 type KnowledgeConsent = import('./knowledge').KnowledgeReview
 type InventoryConsent = import('./inventory').InventoryReview
+type InventoryExtractionConsent = import('./inventory-extraction').InventoryExtractionReview
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
@@ -209,6 +210,7 @@ interface PendingRequest {
   knowledgeApprovalHash?: string
   inventory?: InventoryConsent
   inventoryApprovalHash?: string
+  inventoryExtraction?: InventoryExtractionConsent
   locationApprovalHash?: string
   chapterAfterApprovalHash?: string
   comic?: AdaptationActionConsent
@@ -262,6 +264,7 @@ export interface McpApproval {
   fact?: FactConsent
   knowledge?: KnowledgeConsent
   inventory?: InventoryConsent
+  inventoryExtraction?: InventoryExtractionConsent
   location?: LocationConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
@@ -371,7 +374,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -416,6 +419,7 @@ export class McpApplication {
       fact,
       knowledge,
       inventory,
+      inventoryExtraction,
       location,
       character,
       storyArc,
@@ -666,6 +670,16 @@ export class McpApplication {
         case 'storyforge_work_inventory_totals': {
           const { readMcpInventoryTotals } = await import('./inventory')
           result = { state: 'available', result: await readMcpInventoryTotals(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_inventory_source': {
+          const { getMcpInventoryExtractionSource } = await import('./inventory-extraction')
+          result = { state: 'available', result: await getMcpInventoryExtractionSource(owner!, command.args.range) }
+          break
+        }
+        case 'storyforge_work_inventory_run_get': {
+          const { getMcpInventoryExtractionRun } = await import('./inventory-extraction')
+          result = { state: 'available', result: (await getMcpInventoryExtractionRun(owner!, command.args.runId)).summary }
           break
         }
         case 'storyforge_work_knowledge_list': {
@@ -1022,6 +1036,14 @@ export class McpApplication {
       const { recoverMcpLocationChange } = await import('./locations')
       const result = await recoverMcpLocationChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_work_inventory_generate' || row.name === 'storyforge_work_inventory_resume' ||
+        row.name === 'storyforge_work_inventory_adopt' || row.name === 'storyforge_work_inventory_abandon')) {
+      const { recoverMcpInventoryExtraction } = await import('./inventory-extraction')
+      const action = row.name === 'storyforge_work_inventory_adopt' ? 'adopt' : row.name === 'storyforge_work_inventory_abandon' ? 'abandon' : 'extract'
+      return { ...await recoverMcpInventoryExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
+        row.nativeInventorySelection), operationId: row.id }
     }
     if (row.name === 'storyforge_work_inventory_write') {
       const { recoverMcpInventoryChange } = await import('./inventory')
@@ -1959,6 +1981,29 @@ export class McpApplication {
       const { previewMcpLocationEnd } = await import('./location-extraction')
       pending.locationExtraction = await previewMcpLocationEnd(await readAuthorizedWorkspace(this.auth), command.args)
     }
+    if (command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume') {
+      const { INVENTORY_MODEL_CATEGORY, previewMcpInventoryExtraction } = await import('./inventory-extraction')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.inventoryExtraction = await previewMcpInventoryExtraction(owner, command.args)
+      pending.model = await captureMcpModel(INVENTORY_MODEL_CATEGORY, owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_work_inventory_adopt' || command.name === 'storyforge_work_inventory_abandon' ||
+      command.name === 'storyforge_work_inventory_candidate_read' || command.name === 'storyforge_work_inventory_response_read') {
+      const native = await import('./inventory-extraction')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_inventory_adopt') {
+        pending.inventoryExtraction = await native.previewMcpInventoryAdoption(owner, command.args)
+      } else if (command.name === 'storyforge_work_inventory_abandon') {
+        const { title, candidateHash } = await native.previewMcpInventoryAbandon(owner, command.args)
+        pending.inventoryExtraction = { title, action: 'abandon', revision: candidateHash ?? undefined }
+      } else if (command.name === 'storyforge_work_inventory_candidate_read') {
+        const { summary } = await native.readMcpInventoryCandidate(owner, command.args)
+        pending.inventoryExtraction = { title: summary.title, action: 'candidate', revision: command.args.candidateHash }
+      } else {
+        const { summary } = await native.readMcpInventoryResponse(owner, command.args)
+        pending.inventoryExtraction = { title: summary.title, action: 'response', revision: command.args.responseHash }
+      }
+    }
     if (command.name === 'storyforge_work_inventory_read') {
       const { readMcpInventoryMovement } = await import('./inventory')
       pending.inventory = (await readMcpInventoryMovement(await readAuthorizedWorkspace(this.auth), command.args)).review
@@ -2632,6 +2677,9 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_story_timeline_adopt' ? { nativeTimelineSelection: {
         candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
       } } : {}),
+      ...(command.name === 'storyforge_work_inventory_adopt' ? { nativeInventorySelection: {
+        candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
+      } } : {}),
       ...(command.name === 'storyforge_work_chapter_after_run' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
@@ -2652,6 +2700,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
         || command.name === 'storyforge_work_foreshadow_generate'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
+        || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         // Flush author edits before execution and release the window lock so
@@ -2672,6 +2721,8 @@ export class McpApplication {
         || command.name === 'storyforge_fact_decide'
         || command.name === 'storyforge_work_knowledge_create' || command.name === 'storyforge_work_knowledge_decide'
         || command.name === 'storyforge_work_inventory_write'
+        || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
+        || command.name === 'storyforge_work_inventory_adopt' || command.name === 'storyforge_work_inventory_abandon'
         || command.name === 'storyforge_location_write'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
@@ -3227,6 +3278,26 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify(fact)], { type: 'application/json' })
       return { state: 'completed', result: { ...metadata,
         attachment: await this.attachments.add(blob, 'storyforge-fact-' + command.args.factId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume') {
+      const { extractMcpInventory } = await import('./inventory-extraction')
+      return extractMcpInventory(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_inventory_adopt') return (await import('./inventory-extraction')).adoptMcpInventoryExtraction(owner, this.auth, command.args)
+    if (command.name === 'storyforge_work_inventory_abandon') return (await import('./inventory-extraction')).abandonMcpInventoryExtraction(owner, this.auth, command.args)
+    if (command.name === 'storyforge_work_inventory_candidate_read' || command.name === 'storyforge_work_inventory_response_read') {
+      const { readMcpInventoryCandidate, readMcpInventoryResponse } = await import('./inventory-extraction')
+      const native = command.name === 'storyforge_work_inventory_candidate_read'
+        ? await readMcpInventoryCandidate(owner, command.args) : await readMcpInventoryResponse(owner, command.args)
+      const isOriginal = 'original' in native
+      const blob = new Blob([isOriginal ? native.original : JSON.stringify(native.candidate)],
+        { type: isOriginal ? 'text/plain;charset=utf-8' : 'application/json' })
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...native.summary, attachment: await this.attachments.add(blob,
+        isOriginal ? 'storyforge-inventory-response.txt' : 'storyforge-inventory-candidate.json', this.auth.signal) } }
     }
     if (command.name === 'storyforge_work_inventory_read') {
       const { readMcpInventoryMovement } = await import('./inventory')

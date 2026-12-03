@@ -80,6 +80,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_knowledge_projection_read: '披露所选角色的章前认知',
   storyforge_work_inventory_read: '披露所选物品流水原件',
   storyforge_work_inventory_write: '核对持有人、流水和变更后的持有量',
+  storyforge_work_inventory_generate: '核对模型和章节范围后提取物品流水',
+  storyforge_work_inventory_resume: '从原检查点继续提取物品流水',
+  storyforge_work_inventory_candidate_read: '披露所选物品流水候选',
+  storyforge_work_inventory_response_read: '披露物品提取的逐字模型原答',
+  storyforge_work_inventory_adopt: '核对并采纳所选物品流水',
+  storyforge_work_inventory_abandon: '拒绝候选或放弃尚未采纳的物品提取',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -508,6 +514,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
+  const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
   const recoveringPackage = approval.name === 'storyforge_project_import_workspace_package'
@@ -639,21 +646,23 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach')}
       </li>)}</ul>}
     </div>}
-    {approval.storyTimelineExtraction && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p className="font-medium">{approval.storyTimelineExtraction.title}</p>
-      {approval.storyTimelineExtraction.modelCalls !== undefined && <p>{zh ? '本次模型调用数' : 'Model calls in this request'} · {approval.storyTimelineExtraction.modelCalls}</p>}
-      {approval.storyTimelineExtraction.revision && <p className="break-all">{zh ? '原件版本' : 'Original revision'} · {approval.storyTimelineExtraction.revision}</p>}
-      {approval.storyTimelineExtraction.action === 'adopt' && <p>{zh
-        ? '采纳会替换下列每一章的年表事件。某章没有所选候选时，会清除该章原有事件。'
-        : 'Adoption replaces the timeline events for every chapter below. A chapter with no selected candidates will have its previous events removed.'}</p>}
-      {approval.storyTimelineExtraction.action === 'abandon' && <p>{zh
-        ? '放弃此次提取，保留已保存的模型原答和正式年表。已发出的模型调用仍可能计费。'
-        : 'Abandon this extraction and retain saved model responses and formal events. Model calls already sent may still be billed.'}</p>}
-      {approval.storyTimelineExtraction.chapters && <ul className="space-y-1">{approval.storyTimelineExtraction.chapters.map(chapter => <li key={chapter.id}>
+    {chapterExtraction && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{chapterExtraction.title}</p>
+      {chapterExtraction.modelCalls !== undefined && <p>{zh ? '本次模型调用数' : 'Model calls in this request'} · {chapterExtraction.modelCalls}</p>}
+      {chapterExtraction.revision && <p className="break-all">{zh ? '原件版本' : 'Original revision'} · {chapterExtraction.revision}</p>}
+      {chapterExtraction.action === 'adopt' && <p>{approval.inventoryExtraction
+        ? (zh ? '采纳会替换下列每一章的物品流水。某章没有所选候选时，会清除该章原有流水。'
+          : 'Adoption replaces the inventory movements for every chapter below. A chapter with no selected candidates will have its previous movements removed.')
+        : (zh ? '采纳会替换下列每一章的年表事件。某章没有所选候选时，会清除该章原有事件。'
+          : 'Adoption replaces the timeline events for every chapter below. A chapter with no selected candidates will have its previous events removed.')}</p>}
+      {chapterExtraction.action === 'abandon' && <p>{zh
+        ? '放弃此次提取，保留已保存的模型原答和正式记录。已发出的模型调用仍可能计费。'
+        : 'Abandon this extraction and retain saved model responses and formal records. Model calls already sent may still be billed.'}</p>}
+      {chapterExtraction.chapters && <ul className="space-y-1">{chapterExtraction.chapters.map(chapter => <li key={chapter.id}>
         {chapter.title} · #{chapter.id}
         {!!chapter.replaced?.length && <ul className="list-disc pl-5">{chapter.replaced.map((title, index) => <li key={index}>{title}</li>)}</ul>}
       </li>)}</ul>}
-      {approval.storyTimelineExtraction.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimelineExtraction.rows, null, 2)}</pre>}
+      {chapterExtraction.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(chapterExtraction.rows, null, 2)}</pre>}
     </div>}
     {approval.foreshadowSuggestion && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadowSuggestion.title}</p>
