@@ -109,6 +109,7 @@ type ProductStartConsent = {
   budget?: object
   publicProviders?: { image: { model: string; destination: string | null } | null; relay: string | null }
 }
+type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -138,6 +139,7 @@ interface PendingRequest {
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
   productStart?: ProductStartConsent
+  productPublish?: ProductPublishConsent
   productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
@@ -171,6 +173,7 @@ export interface McpApproval {
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
   productStart?: ProductStartConsent
+  productPublish?: ProductPublishConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -241,7 +244,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, productStart, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, productStart, productPublish, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -273,6 +276,7 @@ export class McpApplication {
       atlasPaint,
       productBrief,
       productStart,
+      productPublish,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -419,6 +423,11 @@ export class McpApplication {
         case 'storyforge_product_production_progress': {
           const { readMcpProductionProgress } = await import('./production')
           result = { state: 'available', result: await readMcpProductionProgress(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_production_release_preview': {
+          const { previewMcpProductPublication } = await import('./production')
+          result = { state: 'available', result: await previewMcpProductPublication(owner!, command.args) }
           break
         }
         case 'storyforge_product_production_list': {
@@ -603,6 +612,11 @@ export class McpApplication {
     if (row.nativeProductionId && row.name === 'storyforge_product_production_authorize') {
       const { recoverMcpProductionStart } = await import('./production')
       const native = await recoverMcpProductionStart(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeProductionId && row.name === 'storyforge_product_production_publish') {
+      const { recoverMcpProductPublication } = await import('./production')
+      const native = await recoverMcpProductPublication(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
       if (native) return { ...native, operationId: row.id }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
@@ -970,6 +984,13 @@ export class McpApplication {
       pending.productProviderHash = proposal.providerHash
       const { briefHash, sourcePlanHash, budget, publicProviders } = proposal
       pending.productStart = { briefHash, sourcePlanHash, budget, publicProviders }
+    }
+    if (command.name === 'storyforge_product_production_publish') {
+      const { checkMcpProductPublication } = await import('./production')
+      const preview = await checkMcpProductPublication(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = preview.title
+      const { buildNumber, releaseVersion, packageHash, adoptionIntentHash } = preview
+      pending.productPublish = { buildNumber, releaseVersion, packageHash, adoptionIntentHash, label: command.args.label }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
@@ -1500,6 +1521,10 @@ export class McpApplication {
       const { runMcpProduction } = await import('./production')
       const result = await runMcpProduction(owner, this.auth, command.args, pending.model, pending.productProviderHash)
       return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_product_production_publish') {
+      const { publishMcpProduct } = await import('./production')
+      return publishMcpProduct(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

@@ -32,6 +32,7 @@ type ProductBrief = McpToolArguments['storyforge_product_production_brief_previe
 type ProductBriefSave = McpToolArguments['storyforge_product_production_brief_save']
 type ProductStart = McpToolArguments['storyforge_product_production_authorize']
 type ProductRun = McpToolArguments['storyforge_product_production_run']
+type ProductPublish = McpToolArguments['storyforge_product_production_publish']
 
 async function readProductSourceChoices(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, productType: ProductSources['productType']) {
   if (!productEnterable(productType)) throw mcpUnavailable()
@@ -323,6 +324,67 @@ export async function runMcpProduction(
   await runAuthorizedProductProductionV1({ scope: owner.scope, productionId: args.productionId, signal: auth.signal, assertMayRunTask })
   await readAuthorizedWorkspace(auth)
   return readMcpProductionProgress(owner, args)
+}
+
+export async function previewMcpProductPublication(
+  owner: WorkspaceOwnershipResolution, args: McpToolArguments['storyforge_product_production_release_preview'],
+) {
+  const row = await requireMcpProduction(owner, args.productionId)
+  if (row.productType === 'text-open-world') throw mcpUnavailable()
+  const { prepareProductProductionAdoption } = await import('../product-production/adoption')
+  const prepared = await prepareProductProductionAdoption({ scope: owner.scope, productionId: args.productionId })
+    .catch(() => { throw new McpActionError('conflict', 'This native Build has not passed publication review in StoryForge.') })
+  if (prepared.intent.buildId !== args.buildId || prepared.creatorRelease) throw mcpUnavailable()
+  const { title, productType, releaseVersion, adoptionIntentHash, intent, mediaAssetKeys } = prepared
+  return {
+    productionId: args.productionId, buildId: intent.buildId, buildNumber: intent.buildNumber, title, productType, releaseVersion,
+    adoptionIntentHash, packageHash: intent.packageHash, manifestHash: intent.manifestHash,
+    terminalReceiptHash: intent.rootTerminalReceiptHash, expectedStateRevision: intent.expectedStateRevision,
+    worldReleaseId: intent.worldReleaseId, mediaAssetCount: mediaAssetKeys.length,
+  }
+}
+
+export async function checkMcpProductPublication(owner: WorkspaceOwnershipResolution, args: ProductPublish) {
+  const preview = await previewMcpProductPublication(owner, args)
+  if (preview.adoptionIntentHash !== args.adoptionIntentHash || preview.packageHash !== args.expectedPackageHash) {
+    throw new McpActionError('conflict', 'Review the current Build and frozen package before publishing.')
+  }
+  return preview
+}
+
+export async function recoverMcpProductPublication(owner: WorkspaceOwnershipResolution, productionId: number, operationId: string) {
+  await requireMcpProduction(owner, productionId)
+  const command = await db.productProductionCommands.where('[productionId+commandId]').equals([productionId, operationId]).first()
+  if (!command || command.type !== 'publish' || command.status !== 'succeeded'
+    || !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
+  const receipt = JSON.parse(command.resultJson) as import('../product-production/adoption').ProductProductionPublishReceiptV1
+  const [release, build] = await Promise.all([db.productReleases.get(receipt.productReleaseId), db.productBuilds.get(receipt.buildId)])
+  if (!release?.id || release.contentHash !== receipt.releaseContentHash || release.version !== receipt.releaseVersion
+    || build?.productionId !== productionId || build.releasedProductReleaseId !== release.id
+    || build.adoptionIntentHash !== receipt.adoptionIntentHash || build.packageHash !== receipt.packageHash
+    || !await assertRecordInScope(owner.scope, 'productReleases', release, { owner: 'work' })
+    || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })
+    || await hashProductProductionValueV2(JSON.parse(release.manifestJson)) !== release.contentHash) return undefined
+  return { state: 'committed' as const, result: {
+    ...releaseSummary({ ...release, id: release.id }), productionId, buildId: receipt.buildId, packageHash: receipt.packageHash,
+    adoptionIntentHash: receipt.adoptionIntentHash, nativeCommandId: command.commandId,
+  } }
+}
+
+export async function publishMcpProduct(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductPublish, operationId: string) {
+  const preview = await checkMcpProductPublication(owner, args)
+  const { publishProductProductionBuild } = await import('../product-production/adoption')
+  await publishProductProductionBuild({
+    scope: owner.scope, productionId: preview.productionId, label: args.label,
+    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
+    command: {
+      type: 'publish', commandId: operationId, expectedStateRevision: preview.expectedStateRevision,
+      buildNumber: preview.buildNumber, expectedManifestHash: preview.manifestHash, adoptionIntentHash: preview.adoptionIntentHash,
+    },
+  })
+  const result = await recoverMcpProductPublication(owner, args.productionId, operationId)
+  if (!result) throw new Error('The immutable native ProductRelease could not be verified.')
+  return result
 }
 
 function productionSummary(row: ProductProductionRecordV1 & { id: number }) {

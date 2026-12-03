@@ -792,6 +792,79 @@ test('MCP compiles and saves the authorized native product Brief before creating
   }
 })
 
+test('MCP publishes the verified native product Build and exports its real release', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [world, consultation, commands, acceptance] = await Promise.all([
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
+      load<typeof import('../../src/lib/product-production/consultation')>('/storyforge/src/lib/product-production/consultation.ts'),
+      load<typeof import('../../src/lib/product-production/commands')>('/storyforge/src/lib/product-production/commands.ts'),
+      load<typeof import('../helpers/current-product-production-acceptance-fixture')>('/storyforge/tests/helpers/current-product-production-acceptance-fixture.ts'),
+    ])
+    const { scope, release } = await world.seedCurrentProductWorld('雾港的原生发行')
+    const { suggestions } = await consultation.suggestProductStartingPoints({ scope, worldReleaseId: release.id! })
+    const brief = await consultation.draftProductProductionBriefV3({
+      scope, worldReleaseId: release.id!, suggestionKey: suggestions[0].suggestionKey,
+      productType: 'avg', scale: 'scene', visualLevel: 'none', audioLevel: 'none',
+    })
+    const created = await commands.executeProductProductionCommand({ scope, command: {
+      type: 'create-intent', commandId: 'mcp-publish-fixture-intent', productionKey: 'mcp.publish.fixture',
+      worldReleaseId: release.id!, productType: 'avg', userText: '雾港放映',
+    } })
+    const productionId = created.productionId
+    const saved = await commands.executeProductProductionCommand({ scope, productionId, command: {
+      type: 'save-brief-revision', commandId: 'mcp-publish-fixture-brief', expectedStateRevision: 0, parentRevision: null, brief,
+    } })
+    const start = await commands.executeProductProductionCommand({ scope, productionId, command: {
+      type: 'authorize-start', commandId: 'mcp-publish-fixture-start', expectedStateRevision: 1, briefRevision: 1,
+      briefHash: saved.result.briefHash, authorizationNonce: 'mcp-publish-fixture-author',
+    } })
+    if (!start.ok) throw new Error(start.errorCode ?? 'Could not authorize the fixture Build')
+    const build = await acceptance.runCurrentProductProductionAcceptanceFixture({ scope, productionId })
+    return { projectId: scope.projectId, productionId, buildId: build.buildId }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const { productionId, buildId } = fixture
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    expect(await invoke(client, 'product_production_release_preview', { productionId, buildId: buildId + 1 }))
+      .toMatchObject({ state: 'not_available' })
+    const preview = await invoke(client, 'product_production_release_preview', { productionId, buildId })
+    expect(preview).toMatchObject({ state: 'available', result: {
+      productType: 'avg', buildId, terminalReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), releaseVersion: 1,
+    } })
+    const publishArgs = { productionId, buildId, adoptionIntentHash: preview.result?.adoptionIntentHash,
+      expectedPackageHash: preview.result?.packageHash, label: '雾港发行 · 本机' }
+    expect(await invoke(client, 'product_production_publish', { ...publishArgs, expectedPackageHash: '0'.repeat(64), requestKey: 'stale-product-publication' }))
+      .toMatchObject({ state: 'conflict' })
+    const request = await invoke(client, 'product_production_publish', { ...publishArgs, requestKey: 'publish-native-exact-build' })
+    expect(request.state).toBe('awaiting_author')
+    await expect(dialog.getByText(publishArgs.label)).toBeVisible()
+    expect((await invoke(client, 'product_release_list', { productType: 'avg' })).result?.releases).toEqual([])
+    await approve()
+    const committed = await waitForOperation(client, request.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ productType: 'avg', buildId, version: 1, label: publishArgs.label,
+      releaseHash: expect.stringMatching(/^[a-f0-9]{64}$/), packageHash: publishArgs.expectedPackageHash })
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: request.operationId })).toMatchObject({
+      state: 'committed', result: committed.result,
+    })
+    const { releaseId, releaseHash } = committed.result!
+    const exportRequest = await invoke(client, 'product_release_export', { releaseId, releaseHash, requestKey: 'export-native-published-game' })
+    expect(exportRequest.state).toBe('awaiting_author')
+    await approve()
+    const exported = await waitForOperation(client, exportRequest.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)).toString())
+    expect(JSON.stringify(original)).toContain(publishArgs.expectedPackageHash)
+  } finally {
+    await client.close()
+  }
+})
+
 test('MCP reads the immutable world outlet and its original evidence for the authorized world', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
