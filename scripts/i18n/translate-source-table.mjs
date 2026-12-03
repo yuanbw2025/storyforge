@@ -257,7 +257,9 @@ export function validateSourceTranslationPlan(plan, options = {}) {
 
 /** Every selected task must pass before a candidate table is constructed. */
 export function importSourceTranslationResults(table, plan, result, options = {}) {
-  const sources = sourceRows(table), tasks = validateSourceTranslationPlan(plan, options)
+  const { reviewedSourceRoles = [], ...planOptions } = options
+  if (!Array.isArray(reviewedSourceRoles)) fail('Invalid reviewed source roles')
+  const sources = sourceRows(table), tasks = validateSourceTranslationPlan(plan, planOptions)
   if (plan.sourceCatalogHash !== sourceCatalogHash(sources) || plan.coverage.sourceRows !== sources.length) fail('Source catalog changed after preparation')
   exact(result, ['schema', 'version', 'planId', 'results'], 'translation results')
   if (result.schema !== schemas.results || result.version !== 1 || result.planId !== plan.id || !Array.isArray(result.results)) fail('Invalid translation results identity')
@@ -268,6 +270,19 @@ export function importSourceTranslationResults(table, plan, result, options = {}
     received.set(item.taskId, item)
   }
   if (received.size !== tasks.size) fail('Missing translation results: expected ' + tasks.size + ', received ' + received.size)
+  const reviewedRoles = new Map()
+  for (const review of reviewedSourceRoles) {
+    exact(review, ['taskId', 'sourceHash', 'translationHash', 'role', 'sourceEvidence'], 'reviewed source role')
+    exact(review.sourceEvidence, ['path', 'sha256', 'purpose'], 'reviewed source role evidence')
+    const task = tasks.get(review.taskId), translation = received.get(review.taskId)?.translation
+    if (!task || reviewedRoles.has(task.id) || review.sourceHash !== task.sourceHash
+      || typeof translation !== 'string' || review.translationHash !== sha(translation)
+      || review.role !== 'download-filename' || review.sourceEvidence.purpose !== 'localized-download-filename'
+      || typeof review.sourceEvidence.path !== 'string' || !review.sourceEvidence.path.startsWith('src/')
+      || review.sourceEvidence.path.split('/').some(part => !part || part === '.' || part === '..')
+      || !/^[a-f0-9]{64}$/.test(review.sourceEvidence.sha256)) fail('Invalid reviewed download filename role')
+    reviewedRoles.set(task.id, review)
+  }
   const rows = new Map(sources.map(source => [source.key, source])), errors = []
   for (const task of tasks.values()) {
     const item = received.get(task.id), source = rows.get(task.key)
@@ -279,13 +294,16 @@ export function importSourceTranslationResults(table, plan, result, options = {}
     if (typeof item.translation !== 'string' || !item.translation.trim()) {
       errors.push(task.id + ': translation must be a nonempty string'); continue
     }
-    const validation = validateSourceTranslation(task.source, item.translation, { targetLocale: task.targetLocale })
+    const role = reviewedRoles.get(task.id)
+    const validation = validateSourceTranslation(task.source, item.translation, { targetLocale: task.targetLocale,
+      ...(role ? { sourceRole: role.role } : {}) })
     if (validation.valid !== true) errors.push(task.id + ': translation controls failed ' + JSON.stringify({ errors: validation.errors, reviews: validation.reviews }))
   }
   if (errors.length) fail('Translation import rejected (' + errors.length + '):\n' + errors.join('\n'))
   const candidate = structuredClone(table), candidateRows = new Map(candidate.rows.filter(row => row[0] === SOURCE_COLLECTION_CATALOG).map(row => [row[1], row]))
   for (const task of tasks.values()) candidateRows.get(task.key)[LOCALES.indexOf(task.targetLocale) + 2] = received.get(task.id).translation
   const receipt = { schema: schemas.receipt, version: 1, status: 'candidate-prepared', planId: plan.id,
+    ...(reviewedRoles.size ? { reviewedSourceRoles: [...reviewedRoles.values()] } : {}),
     sourceCatalogHash: plan.sourceCatalogHash, doNotReplayHash: plan.doNotReplayHash, inputTableHash: digest(table), candidateTableHash: digest(candidate),
     importedCells: tasks.size, remainingCells: candidate.rows.filter(row => row[0] === SOURCE_COLLECTION_CATALOG).reduce((sum, row) => sum + row.slice(2).filter(value => value === null).length, 0),
     validation: 'source-and-controls-only', taskIds: plan.tasks.map(task => task.id) }

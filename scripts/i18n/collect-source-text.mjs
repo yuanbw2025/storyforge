@@ -479,15 +479,18 @@ function cssText(source, { includeEnglish = false } = {}) {
   return { records, retained, parseErrors: 0 }
 }
 
-function yamlText(source, { includeEnglish = false } = {}) {
+function yamlText(source, { includeEnglish = false, file = '' } = {}) {
   const doc = parseDocument(source), records = [], retained = [], scalarRanges = []
-  function visit(node, key = false, field = '') {
-    if (isMap(node)) for (const pair of node.items) { visit(pair.key, true); visit(pair.value, false, pair.key?.value) }
-    else if (isSeq(node)) for (const child of node.items) visit(child, false, field)
+  function visit(node, key = false, field = '', parts = []) {
+    if (isMap(node)) for (const pair of node.items) { visit(pair.key, true); visit(pair.value, false, pair.key?.value, [...parts, pair.key?.value]) }
+    else if (isSeq(node)) for (const child of node.items) visit(child, false, field, parts)
     else if (isScalar(node) && node.range) {
       const [start, end] = node.range
       scalarRanges.push([start, end])
       if (typeof node.value !== 'string') return
+      if (!key && file.startsWith('.github/workflows/') && parts.length === 3 && parts[0] === 'jobs' && parts[2] === 'name') {
+        retained.push({ start, end, kind: 'workflow-job-name-identity' }); return
+      }
       const chinese = han.test(node.value)
       if (!chinese && (!includeEnglish || !['name', 'title', 'description', 'label', 'placeholder', 'message', 'about', 'options'].includes(field)
         || !projectEnglish(node.value, { purpose: 'project-fixed-metadata', context: 'label' }, 'yaml-value'))) return
@@ -948,7 +951,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       : /\.java$/i.test(entry.path) ? collectNativeText(entry.path, source, { includeEnglish })
         : entry.path.endsWith('.json') ? jsonText(entry.path, source, { includeEnglish })
           : entry.path.endsWith('.css') ? cssText(source, { includeEnglish })
-            : /\.ya?ml$/.test(entry.path) ? yamlText(source, { includeEnglish })
+            : /\.ya?ml$/.test(entry.path) ? yamlText(source, { includeEnglish, file: entry.path })
               : entry.path.endsWith('.py') ? pythonText(source, { includeEnglish })
                 : /\.(?:html|vue|xml|svg)$/i.test(entry.path) ? markupText(entry.path, source, { includeEnglish }) : plainText(entry.path, source, { includeEnglish })
     file.parseErrors = result.parseErrors

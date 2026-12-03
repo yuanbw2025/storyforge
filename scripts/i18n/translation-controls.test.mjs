@@ -142,6 +142,18 @@ test('treats a percentage followed by the as prose while retaining standalone ti
   fails('时间 12% tH', 'Time 12% th', 'MESSAGE_FORMAT_CONTROLS_CHANGED')
 })
 
+test('reviewed download basenames translate their stems while preserving extension, slots and flat-file boundaries', () => {
+  const source = '开放设计草稿-{p0}-导出.json', value = 'Open design draft-{p0}-export.json'
+  assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
+  const options = { targetLocale: 'en', sourceRole: 'download-filename' }
+  assert.equal(validateSourceTranslation(source, value, options).valid, true)
+  for (const value of ['../draft-{p0}.json', 'folder/draft-{p0}.json', 'draft-{p0}.txt', 'draft.json', 'draft-{p1}.json', 'draft-{p0}\n.json', '草稿-{p0}.json']) {
+    assert.equal(validateSourceTranslation(source, value, options).valid, false)
+  }
+  assert.equal(validateSourceTranslation('schema.version', 'schema.revision', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en', sourceRole: 'anything' }).valid, false)
+})
+
 test('preserves bare protocol identifiers, paths, assignments and state choices without freezing ordinary English prose', () => {
   const source = 'goalKey 通常引用自己的 active/paused 目标；下述 followupGoal 可提出目标；trigger.kind=player-response、actionSequences 为空，此时 goalStatus=null、goalUpdates=[]、threadUpdates=[]、nextPossibilities=null；situationRequest 仅 player-followup 例外。'
   const translated = 'Use situationRequest only for player-followup. Keep goalStatus=null, goalUpdates=[], threadUpdates=[], nextPossibilities=null; actionSequences is empty when trigger.kind=player-response. A followupGoal may propose a goal; goalKey references paused/active goals.'

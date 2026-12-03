@@ -21,6 +21,17 @@ test('retains standalone empty Markdown anchors while still collecting visible t
   assert.equal(collect('website-docs/example.md', ['```html', '<span id="示例锚点"></span>', '```'].join('\n')).rows.length, 1)
 })
 
+test('retains workflow job check identities without hiding step labels or issue-form names', () => {
+  const source = 'name: 工作流说明\njobs:\n  scoped:\n    name: 固定检查身份\n    steps:\n      - name: 可读步骤说明\n        run: node script.mjs\n'
+  const collect = file => collectRepositorySource({ table: { rows: [] },
+    files: [{ path: file, area: 'github-and-distribution', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
+  const workflow = collect('.github/workflows/example.yml')
+  assert.deepEqual(workflow.rows.map(row => row[2]), ['工作流说明', '可读步骤说明'])
+  assert.equal(workflow.indexed[0].retainedTokens.filter(row => row.kind === 'workflow-job-name-identity').length, 1)
+  assert.deepEqual(workflow.indexed[0].uncollectedHanSpans, [])
+  assert.ok(collect('.github/ISSUE_TEMPLATE/example.yml').rows.some(row => row[2] === '固定检查身份'))
+})
+
 test('collects complete templates, nested fallback text and JSX while retaining owner and protocol boundaries', () => {
   const source = '// 工程注释\nconst value = `第 ${count} 页：${name ?? "未知"}`;\nconst view = <p title="标题">保存</p>;\ntype Status = "已完成";'
   const found = collectCodeText('src/Test.tsx', source)

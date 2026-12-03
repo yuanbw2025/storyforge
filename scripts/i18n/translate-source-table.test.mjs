@@ -115,6 +115,34 @@ test('imports shuffled complete results while preserving existing translations a
   }
 })
 
+test('download filename imports require explicit source and translation bound role reviews', () => {
+  const source = '开放设计草稿.json', table = { ...fixture(), rows: [row('zh-CN', source)] }
+  const { plan } = prepareSourceTranslationPlan(table)
+  const names = { en: 'Open design draft.json', fr: 'Brouillon de conception ouverte.json', de: 'Entwurf für offenes Design.json', it: 'Bozza di progettazione aperta.json', es: 'Borrador de diseño abierto.json' }
+  const result = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
+    results: plan.tasks.map(task => ({ taskId: task.id, sourceHash: task.sourceHash, targetLocale: task.targetLocale, translation: names[task.targetLocale] })) }
+  const reviews = result.results.map(item => ({ taskId: item.taskId, sourceHash: item.sourceHash, translationHash: sha(item.translation),
+    role: 'download-filename', sourceEvidence: { path: 'src/components/download.tsx', sha256: '1'.repeat(64), purpose: 'localized-download-filename' } }))
+  assert.throws(() => importSourceTranslationResults(table, plan, result), /translation controls failed/)
+  const imported = importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: reviews })
+  assert.equal(imported.receipt.importedCells, 5)
+  assert.deepEqual(imported.receipt.reviewedSourceRoles, reviews)
+  assert.deepEqual(table.rows[0].slice(3), [null, null, null, null, null])
+  for (const mutate of [
+    values => { values[0].sourceHash = '0'.repeat(64) },
+    values => { values[0].translationHash = '0'.repeat(64) },
+    values => { values[0].role = 'protocol-path' },
+    values => { values[0].sourceEvidence.path = 'src/../private/file.ts' },
+    values => { values[0].sourceEvidence.purpose = 'ordinary-message' },
+    values => { values.push(values[0]) },
+  ]) {
+    const changed = structuredClone(reviews); mutate(changed)
+    assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed download filename/)
+  }
+  const changed = structuredClone(result); changed.results[0].translation = 'Different name.json'
+  assert.throws(() => importSourceTranslationResults(table, plan, changed, { reviewedSourceRoles: reviews }), /reviewed download filename/)
+})
+
 test('rejects incomplete, duplicate, unexpected and malformed results instead of applying a partial batch', () => {
   const table = fixture(), { plan } = prepareSourceTranslationPlan(table), before = structuredClone(table)
   const mutations = [
