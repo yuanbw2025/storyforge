@@ -1,6 +1,8 @@
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
-import { chat } from '../../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
+import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
+import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import {
   buildStoryTimelinePrompt,
   parseStoryEvents,
@@ -22,7 +24,7 @@ import {
   type AgentRunSnapshotV1,
 } from './event-store'
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
-import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, type VerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import {
   acceptExtractionReceiptV1, ExtractionEvidenceStaleError, hashExtractionValueV1 as hashCanonicalValue,
@@ -35,6 +37,8 @@ const MAX_MODEL_CALLS = 64
 const MAX_CANDIDATES = 500
 
 type RunAI = (messages: ChatMessage[], callIndex: number) => Promise<string>
+type StoryTimelineDispatchAuthority = { sourceHash: string; assertDispatch: (actual: AIConfig) => Promise<void> }
+type StoryTimelineDecisionAuthority = { candidateHash: string; lastSequence: number; assertCommitAuthority: () => Promise<void> }
 
 interface StableTimelineRowV1 {
   id: number
@@ -247,10 +251,12 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    ...(assertCommitAuthority && { assertCommitAuthority }),
   } as any)
 }
 
@@ -302,6 +308,24 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimel
     chapters,
     callCount,
   }
+}
+
+function storyTimelineSourceHash(source: Pick<PreparedStoryTimelineSourcesV1,
+  'promptTemplateHash' | 'originalTimelineHash' | 'chapterSourceHash' | 'targetChapterIds' | 'callCount'>) {
+  const { promptTemplateHash, originalTimelineHash, chapterSourceHash, targetChapterIds, callCount } = source
+  return hashCanonicalValue({ promptTemplateHash, originalTimelineHash, chapterSourceHash, targetChapterIds, callCount })
+}
+
+async function unfinishedTimelineRunIds(scope: WorkspaceScope) {
+  const runs = await readOwnedRows<{ id?: number; status: string; contractJson: string }>(scope, 'agentRuns', { owner: 'work' })
+  return runs.filter(row => ['running', 'awaiting_confirmation', 'paused', 'verifying'].includes(row.status)
+    && row.contractJson?.includes('prose.story-timeline-extraction')).flatMap(row => row.id === undefined ? [] : [row.id])
+}
+
+export async function readStoryTimelineExtractionSourceV1(scope: WorkspaceScope) {
+  const source = await prepareSources(scope)
+  return { sourceHash: await storyTimelineSourceHash(source), callCount: source.callCount,
+    chapters: source.chapters.map(({ chapter }) => ({ id: chapter.id, title: chapter.title })), unfinishedRunIds: await unfinishedTimelineRunIds(scope) }
 }
 
 async function createPlan(input: {
@@ -659,25 +683,18 @@ async function parseAdoptionProgress(value: unknown): Promise<StoryTimelineExtra
   return { ...row, candidate, selectedIndexes, formalChapters } as StoryTimelineExtractionAdoptionProgressV1
 }
 
-async function latestState(scope: WorkspaceScope, runId: number): Promise<{
+async function parseTimelineCheckpoint(checkpoint: VerifiedAgentRunCheckpointV1): Promise<{
   progress: StoryTimelineExtractionProgressV1 | null
   candidate: StoryTimelineExtractionCandidateV1 | null
   adoption: StoryTimelineExtractionAdoptionProgressV1 | null
 }> {
-  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('故事年表提取运行缺少可验证检查点。')
   const value = checkpoint.resumePayload
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表提取检查点无效。')
   const kind = (value as Record<string, unknown>).kind
   if (kind === 'story-timeline-extraction-progress') {
     const progress = await parseProgress(value)
-    const snapshot = await readAgentRunV1(scope, runId)
-    const candidateHash = snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.candidateHash
-    if (
-      snapshot.projection.state === 'awaiting_confirmation'
-      && progress.nextCallIndex === progress.plan.chunks.length
-      && candidateHash
-    ) {
+    const candidateHash = checkpoint.snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.candidateHash
+    if (progress.nextCallIndex === progress.plan.chunks.length && candidateHash) {
       const candidate = await candidateFromProgress(progress)
       if (candidate.candidateHash !== candidateHash) throw new Error('故事年表候选事件与完整进度不匹配。')
       return { progress: null, candidate, adoption: null }
@@ -692,6 +709,31 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
     return { progress: null, candidate: adoption.candidate, adoption }
   }
   throw new Error('故事年表提取检查点类型无效。')
+}
+
+async function latestState(scope: WorkspaceScope, runId: number) {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  if (!checkpoint) throw new Error('故事年表提取运行缺少可验证检查点。')
+  return parseTimelineCheckpoint(checkpoint)
+}
+
+function assertTimelineRun(snapshot: AgentRunSnapshotV1) {
+  if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.story-timeline-extraction'
+    && binding.stepId === STORY_TIMELINE_EXTRACTION_STEP_ID_V1)) throw new Error('运行不属于原生故事年表提取。')
+}
+
+export async function readStoryTimelineExtractionRunV1(scope: WorkspaceScope, runId: number) {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const snapshot = checkpoint?.snapshot ?? await readAgentRunV1(scope, runId)
+  assertTimelineRun(snapshot)
+  const state = checkpoint ? await parseTimelineCheckpoint(checkpoint) : undefined
+  const plan = state?.candidate?.plan ?? state?.progress?.plan
+  if (plan && (plan.projectId !== scope.projectId || plan.workId !== scope.workId)) throw new Error('年表计划不属于当前作品。')
+  return { snapshot, candidate: state?.candidate, selectedIndexes: state?.adoption?.selectedIndexes,
+    nextChapterIndex: state?.adoption?.nextChapterIndex, nextCallIndex: state?.progress?.nextCallIndex,
+    totalCalls: plan?.chunks.length, sourceHash: plan ? await storyTimelineSourceHash({ ...plan, callCount: plan.chunks.length }) : undefined,
+    canResume: Boolean(state?.progress && checkpoint && snapshot.projection.state === 'running' &&
+      snapshot.projection.lastSequence === checkpoint.checkpoint.throughSequence + 1) }
 }
 
 async function verifyCurrentPlan(
@@ -728,12 +770,16 @@ async function continueExtraction(input: {
   prepared: PreparedStoryTimelineSourcesV1
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: StoryTimelineDispatchAuthority
   onDurableBoundary?: (boundary: StoryTimelineExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StoryTimelineExtractionCandidateV1 }> {
   let snapshot = input.snapshot
   let progress = input.progress
   const chunkTexts = input.prepared.chapters.flatMap(chapter => chapter.chunks)
   const chapterFound = new Map<number, StoryTimelineExtractionCandidateItemV1[]>()
+  const meta = { category: 'story.timeline' as const, projectId: input.scope.projectId }
+  const approvedRoute = input.authority && input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : undefined
   for (const event of progress.found) chapterFound.set(event.chapterId, [...(chapterFound.get(event.chapterId) ?? []), event])
   for (let callIndex = progress.nextCallIndex; callIndex < progress.plan.chunks.length; callIndex++) {
     const chunk = progress.plan.chunks[callIndex]
@@ -755,14 +801,28 @@ async function continueExtraction(input: {
       }),
     })
     let raw: string
+    const dispatch: ChatResult | undefined = input.authority && approvedRoute ? { beforeModelDispatch: async () => {
+      await input.authority!.assertDispatch(approvedRoute.config)
+      if ((await unfinishedTimelineRunIds(input.scope)).some(id => id < snapshot.run.id)) throw new ExtractionEvidenceStaleError('本作品另有更早的未完成故事年表提取。')
+      if (await storyTimelineSourceHash(await verifyCurrentPlan(input.scope, progress.plan)) !== input.authority!.sourceHash)
+        throw new ExtractionEvidenceStaleError('故事年表提取审批后来源已变化。')
+      const current = await readAgentRunV1(input.scope, snapshot.run.id)
+      if (current.projection.state !== 'running' || current.projection.lastSequence !== snapshot.projection.lastSequence)
+        throw new ExtractionEvidenceStaleError('故事年表提取已经暂停或推进。')
+      await input.authority!.assertDispatch(approvedRoute.config)
+    } } : undefined
     try {
+      if (input.authority && input.runAI) throw new ModelDispatchGuardRejectedV1(new Error('受控年表提取须通过应用原生模型入口。'))
       raw = await (input.runAI
         ? input.runAI(messages, callIndex)
-        : chat(messages, input.aiConfig!, { category: 'story.timeline', projectId: input.scope.projectId }))
+        : chat(messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))
     } catch (error) {
-      await pauseUnsafeRun(input.scope, snapshot, 'story-timeline-extraction-model-outcome-unknown')
+      const prevented = error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch)
+      await pauseUnsafeRun(input.scope, snapshot, prevented ? 'story-timeline-extraction-dispatch-prevented' : 'story-timeline-extraction-model-outcome-unknown')
       throw error
     }
+    snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
+      stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1, attempt: 1, artifactKind: 'raw-response', content: raw })).snapshot
     const outputHash = await hashCanonicalValue({ raw })
     snapshot = await append(input.scope, snapshot, 'model.responded', {
       stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1, attempt: 1, outputHash,
@@ -836,9 +896,13 @@ export async function generateStoryTimelineExtractionCandidateV1(input: {
   scope: WorkspaceScope
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: StoryTimelineDispatchAuthority
   onDurableBoundary?: (boundary: StoryTimelineExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StoryTimelineExtractionCandidateV1 }> {
   const prepared = await prepareSources(input.scope)
+  if (input.authority && await storyTimelineSourceHash(prepared) !== input.authority.sourceHash)
+    throw new ExtractionEvidenceStaleError('故事年表提取审批后来源已变化。')
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: null,
@@ -910,6 +974,8 @@ export async function resumeStoryTimelineExtractionCandidateV1(input: {
   runId: number
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: StoryTimelineDispatchAuthority & { lastSequence: number }
   onDurableBoundary?: (boundary: StoryTimelineExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StoryTimelineExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
@@ -919,6 +985,8 @@ export async function resumeStoryTimelineExtractionCandidateV1(input: {
     checkpoint.snapshot.projection.state !== 'running'
     || checkpoint.snapshot.projection.lastSequence !== checkpoint.checkpoint.throughSequence + 1
   ) throw new Error('故事年表提取停在模型结果不可判定窗口，不会自动重试。')
+  if (input.authority && checkpoint.snapshot.projection.lastSequence !== input.authority.lastSequence)
+    throw new ExtractionEvidenceStaleError('故事年表提取的原检查点已推进。')
   let prepared: PreparedStoryTimelineSourcesV1
   try {
     prepared = await verifyCurrentPlan(input.scope, progress.plan)
@@ -1045,12 +1113,19 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes: number[]
+  authority?: StoryTimelineDecisionAuthority
   onDurableBoundary?: (boundary: StoryTimelineExtractionAdoptionBoundaryV1, snapshot: AgentRunSnapshotV1, chapterIndex?: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate
   if (!candidate) throw new Error('故事年表候选不在可采纳状态。')
+  if (input.authority) {
+    assertTimelineRun(snapshot)
+    if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence)
+      throw new ExtractionEvidenceStaleError('故事年表候选确认后已变化。')
+    await input.authority.assertCommitAuthority()
+  }
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
   if (indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.events.length)) {
     throw new Error('故事年表候选选择无效。')
@@ -1113,7 +1188,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
       stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1,
@@ -1125,7 +1200,10 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
     throw new Error('故事年表候选不在可恢复采纳状态。')
   }
   const tables = scopeTransactionTables(...adoptionTransactionTablesV1('storyTimelineEvents'), db.chapters)
-  const verifySources = () => verifyCurrentPlan(input.scope, candidate.plan, { requireTimelineBaseline: false })
+  const verifySources = async () => {
+    if (input.authority) await input.authority.assertCommitAuthority()
+    await verifyCurrentPlan(input.scope, candidate.plan, { requireTimelineBaseline: false })
+  }
   while (adoption.nextChapterIndex < adoption.formalChapters.length) {
     const chapterIndex = adoption.nextChapterIndex
     const formal = adoption.formalChapters[chapterIndex]
@@ -1150,6 +1228,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
         if (!sameValue(formalRowsFromStable(current, formal.chapterId), formal.rows)) {
           throw new ExtractionEvidenceStaleError('故事年表章节替换后与冻结意图不一致。')
         }
+        if (input.authority) await input.authority.assertCommitAuthority()
       })
     } catch (error) {
       return stopStaleAdoption(input.scope, snapshot, candidate, progress, error)
@@ -1231,6 +1310,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
       verifyPostState: async () => {
         const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
         if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError('故事年表正式状态在签发回执前已变化。')
+        if (input.authority) await input.authority.assertCommitAuthority()
       },
     })
   } catch (error) {
@@ -1243,19 +1323,29 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
 export async function abandonStoryTimelineExtractionV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: { lastSequence: number; candidateHash?: string; assertCommitAuthority: () => Promise<void> }
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.authority) {
+    assertTimelineRun(snapshot)
+    if (snapshot.projection.lastSequence !== input.authority.lastSequence) throw new ExtractionEvidenceStaleError('故事年表运行已变化。')
+    await input.authority.assertCommitAuthority()
+  }
   if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
-  const state = await latestState(input.scope, input.runId)
-  if (state.adoption && snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
+  if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw new Error('故事年表提取运行缺少可验证检查点。')
+  const state = checkpoint ? await parseTimelineCheckpoint(checkpoint) : undefined
+  if (input.authority?.candidateHash !== undefined && state?.candidate?.candidateHash !== input.authority.candidateHash)
+    throw new ExtractionEvidenceStaleError('故事年表候选已变化。')
+  if (snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new Error('故事年表替换已经开始；请继续完成冻结采纳，不能留下半完成状态。')
   }
-  if (snapshot.projection.state === 'awaiting_confirmation' && state.candidate) {
+  if (snapshot.projection.state === 'awaiting_confirmation' && state?.candidate) {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1,
       candidateHash: state.candidate.candidateHash,
       decision: 'reject',
-    })
+    }, input.authority?.assertCommitAuthority)
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-story-timeline-extraction' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-story-timeline-extraction' }, input.authority?.assertCommitAuthority)
 }

@@ -135,6 +135,7 @@ type HistoryConsent = import('./history').HistoryReview
 type ForeshadowConsent = import('./foreshadow').ForeshadowReview
 type ForeshadowSuggestionConsent = { title: string; sources?: string[]; rows?: object[]; decision?: 'adopt' | 'reject' | 'abandon' }
 type StoryTimelineConsent = import('./story-timeline').StoryTimelineReview
+type StoryTimelineExtractionConsent = import('./story-timeline-extraction').StoryTimelineExtractionReview
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
@@ -194,6 +195,7 @@ interface PendingRequest {
   foreshadowSuggestion?: ForeshadowSuggestionConsent
   storyTimeline?: StoryTimelineConsent
   storyTimelineApprovalHash?: string
+  storyTimelineExtraction?: StoryTimelineExtractionConsent
   worldStructure?: WorldStructureConsent
   worldStructureApprovalHash?: string
   locationExtraction?: LocationExtractionConsent
@@ -260,6 +262,7 @@ export interface McpApproval {
   foreshadow?: ForeshadowConsent
   foreshadowSuggestion?: ForeshadowSuggestionConsent
   storyTimeline?: StoryTimelineConsent
+  storyTimelineExtraction?: StoryTimelineExtractionConsent
   worldStructure?: WorldStructureConsent
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
@@ -360,7 +363,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -411,6 +414,7 @@ export class McpApplication {
       foreshadow,
       foreshadowSuggestion,
       storyTimeline,
+      storyTimelineExtraction,
       worldStructure,
       locationExtraction,
       screenplay,
@@ -622,6 +626,16 @@ export class McpApplication {
         case 'storyforge_work_story_timeline_list': {
           const { listMcpStoryTimeline } = await import('./story-timeline')
           result = { state: 'available', result: await listMcpStoryTimeline(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_story_timeline_source': {
+          const { getMcpStoryTimelineExtractionSource } = await import('./story-timeline-extraction')
+          result = { state: 'available', result: await getMcpStoryTimelineExtractionSource(owner!) }
+          break
+        }
+        case 'storyforge_work_story_timeline_run_get': {
+          const { getMcpStoryTimelineExtractionRun } = await import('./story-timeline-extraction')
+          result = { state: 'available', result: (await getMcpStoryTimelineExtractionRun(owner!, command.args.runId)).summary }
           break
         }
         case 'storyforge_world_structure_list': {
@@ -953,6 +967,15 @@ export class McpApplication {
       const { recoverMcpStoryTimelineChange } = await import('./story-timeline')
       const result = await recoverMcpStoryTimelineChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_work_story_timeline_generate' || row.name === 'storyforge_work_story_timeline_resume' ||
+        row.name === 'storyforge_work_story_timeline_adopt' || row.name === 'storyforge_work_story_timeline_abandon')) {
+      const { recoverMcpStoryTimelineExtraction } = await import('./story-timeline-extraction')
+      const action = row.name === 'storyforge_work_story_timeline_adopt' ? 'adopt'
+        : row.name === 'storyforge_work_story_timeline_abandon' ? 'abandon' : 'extract'
+      return { ...await recoverMcpStoryTimelineExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
+        row.nativeTimelineSelection), operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)
       && (row.name === 'storyforge_work_foreshadow_generate' || row.name === 'storyforge_work_foreshadow_candidate_decide' || row.name === 'storyforge_work_foreshadow_abandon')) {
@@ -1781,6 +1804,29 @@ export class McpApplication {
       pending.storyTimeline = review
       pending.storyTimelineApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume') {
+      const { STORY_TIMELINE_MODEL_CATEGORY, previewMcpStoryTimelineExtraction } = await import('./story-timeline-extraction')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.storyTimelineExtraction = await previewMcpStoryTimelineExtraction(owner, command.args)
+      pending.model = await captureMcpModel(STORY_TIMELINE_MODEL_CATEGORY, owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_work_story_timeline_adopt' || command.name === 'storyforge_work_story_timeline_abandon' ||
+      command.name === 'storyforge_work_story_timeline_candidate_read' || command.name === 'storyforge_work_story_timeline_response_read') {
+      const native = await import('./story-timeline-extraction')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_story_timeline_adopt') {
+        pending.storyTimelineExtraction = await native.previewMcpStoryTimelineAdoption(owner, command.args)
+      } else if (command.name === 'storyforge_work_story_timeline_abandon') {
+        const { title, candidateHash } = await native.previewMcpStoryTimelineAbandon(owner, command.args)
+        pending.storyTimelineExtraction = { title, action: 'abandon', revision: candidateHash ?? undefined }
+      } else if (command.name === 'storyforge_work_story_timeline_candidate_read') {
+        const { summary } = await native.readMcpStoryTimelineCandidate(owner, command.args)
+        pending.storyTimelineExtraction = { title: summary.title, action: 'candidate', revision: command.args.candidateHash }
+      } else {
+        const { summary } = await native.readMcpStoryTimelineResponse(owner, command.args)
+        pending.storyTimelineExtraction = { title: summary.title, action: 'response', revision: command.args.responseHash }
+      }
+    }
     if (command.name === 'storyforge_work_foreshadow_generate') {
       const { FORESHADOW_MODEL_CATEGORY, previewMcpForeshadowGeneration } = await import('./foreshadow-suggestions')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2518,6 +2564,9 @@ export class McpApplication {
       } : {}),
       ...(command.name === 'storyforge_work_foreshadow_candidate_decide' || command.name === 'storyforge_work_foreshadow_abandon'
         ? { nativeRunId: command.args.runId, nativeForeshadowDecision: command.name === 'storyforge_work_foreshadow_abandon' ? 'abandon' as const : command.args.decision.action } : {}),
+      ...(command.name === 'storyforge_work_story_timeline_adopt' ? { nativeTimelineSelection: {
+        candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
+      } } : {}),
       ...(command.name === 'storyforge_work_chapter_after_run' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
@@ -2537,6 +2586,7 @@ export class McpApplication {
       const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
         || command.name === 'storyforge_work_foreshadow_generate'
+        || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         // Flush author edits before execution and release the window lock so
@@ -2564,6 +2614,8 @@ export class McpApplication {
         || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_work_foreshadow_write'
         || command.name === 'storyforge_work_story_timeline_write'
+        || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
+        || command.name === 'storyforge_work_story_timeline_adopt' || command.name === 'storyforge_work_story_timeline_abandon'
         || command.name === 'storyforge_world_structure_change'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
@@ -2965,6 +3017,30 @@ export class McpApplication {
       if (!pending.storyTimelineApprovalHash) throw mcpUnavailable()
       const result = await writeMcpStoryTimeline(owner, this.auth, command.args, row.id, pending.storyTimelineApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume') {
+      const { extractMcpStoryTimeline } = await import('./story-timeline-extraction')
+      return extractMcpStoryTimeline(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_story_timeline_adopt') {
+      return (await import('./story-timeline-extraction')).adoptMcpStoryTimelineExtraction(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_work_story_timeline_abandon') {
+      return (await import('./story-timeline-extraction')).abandonMcpStoryTimelineExtraction(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_work_story_timeline_candidate_read' || command.name === 'storyforge_work_story_timeline_response_read') {
+      const { readMcpStoryTimelineCandidate, readMcpStoryTimelineResponse } = await import('./story-timeline-extraction')
+      const native = command.name === 'storyforge_work_story_timeline_candidate_read'
+        ? await readMcpStoryTimelineCandidate(owner, command.args) : await readMcpStoryTimelineResponse(owner, command.args)
+      const isOriginal = 'original' in native
+      const blob = new Blob([isOriginal ? native.original : JSON.stringify(native.candidate)],
+        { type: isOriginal ? 'text/plain;charset=utf-8' : 'application/json' })
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...native.summary, attachment: await this.attachments.add(blob,
+        isOriginal ? 'storyforge-story-timeline-response.txt' : 'storyforge-story-timeline-candidate.json', this.auth.signal) } }
     }
     if (command.name === 'storyforge_work_foreshadow_generate') {
       const { generateMcpForeshadowSuggestions } = await import('./foreshadow-suggestions')

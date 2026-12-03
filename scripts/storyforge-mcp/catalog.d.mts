@@ -280,6 +280,14 @@ export interface McpToolArguments {
   storyforge_work_story_timeline_read: RequestKey & { eventId: number; expectedRevision: string }
   storyforge_work_story_timeline_write: RequestKey & { expectedRevision: string; change:
     { action: 'create'; fields: StoryTimelineFields } | { action: 'edit'; eventId: number; fields: StoryTimelineFields } | { action: 'remove'; eventId: number } }
+  storyforge_work_story_timeline_source: Record<string, never>
+  storyforge_work_story_timeline_generate: RequestKey & { sourceHash: string }
+  storyforge_work_story_timeline_resume: RequestKey & StoryCoreRun & { sourceHash: string }
+  storyforge_work_story_timeline_run_get: { runId: number }
+  storyforge_work_story_timeline_candidate_read: RequestKey & StoryCoreRun & { candidateHash: string }
+  storyforge_work_story_timeline_response_read: RequestKey & StoryCoreRun & { responseHash: string }
+  storyforge_work_story_timeline_adopt: McpToolArguments['storyforge_work_story_timeline_candidate_read'] & { selectedIndexes: number[] }
+  storyforge_work_story_timeline_abandon: RequestKey & StoryCoreRun
   storyforge_work_chapter_after_candidate_read: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
     childRunId: number; candidateHash: string }
   storyforge_work_chapter_after_candidate_adopt: McpToolArguments['storyforge_work_chapter_after_candidate_read'] & {

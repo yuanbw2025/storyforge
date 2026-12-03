@@ -116,6 +116,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_foreshadow_abandon: '放弃已暂停的伏笔建议运行',
   storyforge_work_story_timeline_read: '披露当前作品的所选故事年表事件',
   storyforge_work_story_timeline_write: '核对故事年表原文和来源章节',
+  storyforge_work_story_timeline_generate: '核对模型与正文来源后提取故事年表',
+  storyforge_work_story_timeline_resume: '核对模型并从原检查点续跑故事年表提取',
+  storyforge_work_story_timeline_candidate_read: '披露所选的原生年表候选',
+  storyforge_work_story_timeline_response_read: '披露所选的逐字模型原答',
+  storyforge_work_story_timeline_adopt: '核对并采纳所选年表事件',
+  storyforge_work_story_timeline_abandon: '拒绝候选或放弃尚未采纳的年表提取',
   storyforge_world_structure_read: '披露选定世界分组或通道',
   storyforge_world_structure_change: '核对世界分组或通道变更',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
@@ -626,6 +632,22 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.storyTimeline.affected?.length && <ul>{approval.storyTimeline.affected.map(item => <li key={`${item.table}:${item.id}`}>
         {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach')}
       </li>)}</ul>}
+    </div>}
+    {approval.storyTimelineExtraction && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.storyTimelineExtraction.title}</p>
+      {approval.storyTimelineExtraction.modelCalls !== undefined && <p>{zh ? '本次模型调用数' : 'Model calls in this request'} · {approval.storyTimelineExtraction.modelCalls}</p>}
+      {approval.storyTimelineExtraction.revision && <p className="break-all">{zh ? '原件版本' : 'Original revision'} · {approval.storyTimelineExtraction.revision}</p>}
+      {approval.storyTimelineExtraction.action === 'adopt' && <p>{zh
+        ? '采纳会替换下列每一章的年表事件。某章没有所选候选时，会清除该章原有事件。'
+        : 'Adoption replaces the timeline events for every chapter below. A chapter with no selected candidates will have its previous events removed.'}</p>}
+      {approval.storyTimelineExtraction.action === 'abandon' && <p>{zh
+        ? '放弃此次提取，保留已保存的模型原答和正式年表。已发出的模型调用仍可能计费。'
+        : 'Abandon this extraction and retain saved model responses and formal events. Model calls already sent may still be billed.'}</p>}
+      {approval.storyTimelineExtraction.chapters && <ul className="space-y-1">{approval.storyTimelineExtraction.chapters.map(chapter => <li key={chapter.id}>
+        {chapter.title} · #{chapter.id}
+        {!!chapter.replaced?.length && <ul className="list-disc pl-5">{chapter.replaced.map((title, index) => <li key={index}>{title}</li>)}</ul>}
+      </li>)}</ul>}
+      {approval.storyTimelineExtraction.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimelineExtraction.rows, null, 2)}</pre>}
     </div>}
     {approval.foreshadowSuggestion && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadowSuggestion.title}</p>

@@ -4571,6 +4571,149 @@ test('MCP updates the native story timeline against the real longform chapter an
   } finally { await client.close() }
 })
 
+test('MCP resumes a native story timeline checkpoint, discloses each model answer and confirms chapter replacement', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://story-timeline-mcp.invalid/v1', model = 'story-timeline-original-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'story-timeline-test-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const candidates = [
+    { title: '河灯离岸', storyTime: '雨夜', importance: 2, description: '河灯顺着旧航路漂离北岸。' },
+    { title: '白塔得到回信', storyTime: '次日', importance: 3, description: '塔上的守夜人读到了回信。' },
+  ]
+  const replies = candidates.map(candidate => JSON.stringify([candidate], null, 2))
+  const calls: number[] = []
+  let failCall = false
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    const index = JSON.stringify(request.messages).includes('破浪信号') ? 0 : 1
+    calls.push(index)
+    if (failCall) return route.abort('failed')
+    return route.fulfill({ json: { choices: [{ message: { content: replies[index] }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 50, completion_tokens: 50, total_tokens: 100 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const timelinePath = '/storyforge/src/stores/story-timeline.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { useStoryTimelineStore } = await import(timelinePath) as typeof import('../../src/stores/story-timeline')
+    const { scope } = await createWorkspace({ name: '白塔年表', description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: `第一章 河灯\n${'破浪信号从北岸传来，年轻信使解开缆绳。'.repeat(5)}\n\n第二章 白塔\n${'塔上的守夜人在石窗旁读回信，清晨的鸟掠过城墙。'.repeat(5)}` })
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).filter(row => row.workId === scope.workId).sortBy('order')
+    const store = useStoryTimelineStore.getState()
+    for (const [index, chapter] of chapters.entries()) {
+      await store.addEvent({ projectId: scope.projectId, title: `原有第${index + 1}章事件`, storyTime: '', description: '',
+        importance: 2, chapterId: chapter.id!, chapterTitle: chapter.title, order: index }, scope)
+    }
+    await store.addEvent({ projectId: scope.projectId, title: '独立手记', storyTime: '', description: '', importance: 1,
+      chapterId: null, chapterTitle: '', order: 2 }, scope)
+    return { scope, chapters: chapters.map(chapter => ({ id: chapter.id, title: chapter.title })) }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = () => invoke(client, 'work_story_timeline_list')
+  const source = () => invoke(client, 'work_story_timeline_source')
+  const getRun = (runId: unknown) => invoke(client, 'work_story_timeline_run_get', { runId })
+  try {
+    const initial = await source()
+    expect(initial.result, JSON.stringify(initial)).toMatchObject({ callCount: 2, chapters: fixture.chapters, unfinishedRunIds: [] })
+    const interrupted = await page.evaluate(async scope => {
+      const runPath = '/storyforge/src/lib/agent/run/story-timeline-extraction-durable.ts'
+      const configPath = '/storyforge/src/stores/ai-config.ts'
+      const { generateStoryTimelineExtractionCandidateV1 } = await import(runPath) as typeof import('../../src/lib/agent/run/story-timeline-extraction-durable')
+      const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+      let savedRun = 0
+      await generateStoryTimelineExtractionCandidateV1({ scope, aiConfig: useAIConfigStore.getState().config,
+        onDurableBoundary: (boundary, snapshot, index) => {
+          if (boundary === 'chunk.checkpoint' && index === 0) {
+            savedRun = snapshot.run.id
+            throw new Error('test-interrupt-after-native-story-timeline-checkpoint')
+          }
+        } }).catch(error => {
+        if (error.message !== 'test-interrupt-after-native-story-timeline-checkpoint') throw error
+      })
+      return savedRun
+    }, fixture.scope)
+    expect(calls).toEqual([0])
+    const saved = await getRun(interrupted)
+    expect(saved.result, JSON.stringify(saved)).toMatchObject({ nextCallIndex: 1, totalCalls: 2, canResume: true })
+    const resume = await invoke(client, 'work_story_timeline_resume', { runId: interrupted, expectedLastSequence: saved.result?.lastSequence,
+      sourceHash: initial.result?.sourceHash, requestKey: 'resume-original-story-timeline-checkpoint' })
+    expect(resume.state, JSON.stringify(resume)).toBe('awaiting_author')
+    await expect(dialog).toContainText('本次模型调用数 · 1')
+    await expect(dialog).toContainText(model)
+    expect(calls).toEqual([0])
+    await approve()
+    const candidate = await waitForOperation(client, resume.operationId!, 'candidate_ready')
+    expect(candidate.result).toMatchObject({ runId: interrupted, count: 2, candidateReady: true })
+    expect(calls).toEqual([0, 1])
+    expect((await list()).result?.events).toHaveLength(3)
+    const base = { runId: interrupted, expectedLastSequence: candidate.result?.lastSequence }
+    const target = { ...base, candidateHash: candidate.result?.candidateHash }
+    const disclosed = await invoke(client, 'work_story_timeline_candidate_read', { ...target, requestKey: 'read-native-story-timeline-candidate' })
+    expect(disclosed.state).toBe('awaiting_author')
+    await approve()
+    const candidateFile = (await waitForOperation(client, disclosed.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, candidateFile)).toString('utf8')).events).toEqual(candidates.map((row, index) => ({
+      ...row, chapterId: fixture.chapters[index].id, chapterTitle: fixture.chapters[index].title,
+    })))
+    await invoke(client, 'attachment_release', { attachmentId: candidateFile.id })
+    const responses = candidate.result?.responses as string[]
+    expect(responses).toHaveLength(2)
+    for (const [index, responseHash] of responses.entries()) {
+      const disclose = await invoke(client, 'work_story_timeline_response_read', { ...base, responseHash, requestKey: 'read-native-story-timeline-response-' + index })
+      expect(disclose.state).toBe('awaiting_author')
+      await approve()
+      const file = (await waitForOperation(client, disclose.operationId!, 'completed')).result?.attachment as McpTestAttachment
+      expect((await readMcpAttachment(client, file)).toString('utf8')).toBe(replies[index])
+      await invoke(client, 'attachment_release', { attachmentId: file.id })
+    }
+    const adoption = await invoke(client, 'work_story_timeline_adopt', { ...target, selectedIndexes: [1], requestKey: 'apply-reviewed-story-timeline-chapters' })
+    expect(adoption.state).toBe('awaiting_author')
+    for (let index = 1; index <= 2; index++) await expect(dialog).toContainText(`原有第${index}章事件`)
+    await expect(dialog).toContainText('会清除该章原有事件')
+    await expect(dialog).toContainText(candidates[1].title)
+    await approve()
+    const applied = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(applied.result).toMatchObject({ written: 1, selectedIndexes: [1], receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(applied.result)
+    expect((await list()).result?.events).toEqual(expect.arrayContaining([
+      expect.objectContaining({ title: '独立手记', chapterId: null }), expect.objectContaining({ title: candidates[1].title, chapterId: fixture.chapters[1].id }),
+    ]))
+    expect((await list()).result?.events).toHaveLength(2)
+    failCall = true
+    const nextSource = (await source()).result?.sourceHash
+    const next = await invoke(client, 'work_story_timeline_generate', { sourceHash: nextSource, requestKey: 'start-native-story-timeline-unclear-outcome' })
+    expect(next.state).toBe('awaiting_author')
+    await approve()
+    let paused: Record<string, unknown> | undefined
+    await expect.poll(async () => {
+      const [runId] = (await source()).result?.unfinishedRunIds as number[]
+      if (runId) paused = (await getRun(runId)).result
+      return paused?.runState
+    }, { timeout: 20_000 }).toBe('paused')
+    expect(paused?.canResume).toBe(false)
+    expect((await invoke(client, 'work_story_timeline_resume', { runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
+      sourceHash: nextSource, requestKey: 'deny-repeat-of-uncertain-timeline-call' })).state).toBe('conflict')
+    const abandon = await invoke(client, 'work_story_timeline_abandon', { runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
+      requestKey: 'abandon-uncertain-timeline-call' })
+    expect(abandon.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, abandon.operationId!, 'cancelled')
+    expect(calls).toEqual([0, 1, 0])
+    expect((await list()).result?.events).toHaveLength(2)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
