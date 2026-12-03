@@ -1310,7 +1310,7 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
   } finally { await client.close() }
 })
 
-test('MCP runs native motion-drama preproduction and returns all three provider packs', async ({ page }) => {
+test('MCP runs native motion-drama preproduction, delivers provider packs and stops waiting on a late response', async ({ page }) => {
   test.setTimeout(240_000)
   const baseUrl = 'https://motion-mcp.invalid/v1'
   const model = 'motion-mcp-test'
@@ -1322,10 +1322,17 @@ test('MCP runs native motion-drama preproduction and returns all three provider 
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
   let modelBody: unknown
   let calls = 0
+  let pauseNextResponse = false
+  let unblockModel: (() => void) | undefined
   await page.route(baseUrl + '/chat/completions', async route => {
     calls++
     expect(JSON.stringify(route.request().postDataJSON())).toContain('封闭站台')
-    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(modelBody) }, finish_reason: 'stop' }],
+    const content = JSON.stringify(modelBody)
+    if (pauseNextResponse) {
+      pauseNextResponse = false
+      await new Promise<void>(resolve => { unblockModel = resolve })
+    }
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 100, completion_tokens: 100, total_tokens: 200 } } })
   })
   await openHome(page)
@@ -1468,7 +1475,60 @@ test('MCP runs native motion-drama preproduction and returns all three provider 
       expect.objectContaining({ hasImagePrompt: true, hasVideoPrompt: true }),
     ] })
     expect(calls).toBe(8)
-  } finally { await client.close() }
+    const ready = await status()
+    const providers = ['seedance', 'runway', 'ltx']
+    const previewArgs = { productionRevision: ready.productionRevision, episodeNumbers: [1], providers, label: '旧票前期交付' }
+    expect((await invoke(client, 'motion_release_preview', { ...previewArgs, tier: 'reference-ready' })).state).toBe('conflict')
+    const preview = await invoke(client, 'motion_release_preview', { ...previewArgs, tier: 'prompt-only' })
+    expect(preview).toMatchObject({ state: 'available', result: { version: 1, episodes: [1], providers, shotCount: 2 } })
+    const publishing = await invoke(client, 'motion_release_publish', { ...previewArgs,
+      tier: 'prompt-only', previewHash: preview.result?.previewHash, requestKey: 'motion-publish-verified' })
+    expect(publishing.state).toBe('awaiting_author')
+    await approve()
+    const published = await waitForOperation(client, publishing.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, publishing.operationId!)
+    expect((await waitForOperation(client, publishing.operationId!, 'committed')).result).toEqual(published.result)
+    const deliver = await invoke(client, 'work_release_export', { requestKey: 'motion-export-native-materials',
+      releaseId: published.result?.releaseId, releaseHash: published.result?.releaseHash, format: 'material-zip' })
+    expect(deliver.state).toBe('awaiting_author')
+    await approve()
+    const delivered = await waitForOperation(client, deliver.operationId!, 'completed')
+    const { default: JSZip } = await import('jszip')
+    const zip = await JSZip.loadAsync(await readMcpAttachment(client, delivered.result?.attachment as McpTestAttachment), { checkCRC32: true })
+    const delivery = JSON.parse(await zip.file('manifest.json')!.async('string'))
+    expect(delivery.releaseScope).toMatchObject({ providers, episodeNumbers: [1] })
+    expect(delivery.promptPacks.map((pack: { provider: string }) => pack.provider)).toEqual(providers)
+
+    modelBody = '已收到的迟到原答，缺少合法候选结构。'
+    pauseNextResponse = true
+    const current = await status()
+    const generating = await invoke(client, 'motion_generate', { stage: 'series-bible', requestKey: 'motion-generate-held-response', episodeNumber: 1,
+      adaptationRevision: current.revision, productionRevision: current.productionRevision, manifestHash: current.manifestHash })
+    expect(generating.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => calls, { timeout: 20_000 }).toBe(9)
+    const inFlight = ((await status()).tasks as { id: number; hasUnresolvedRequest: boolean; generation: number; lastSequence: number }[])
+      .find(task => task.hasUnresolvedRequest)!
+    const control = await invoke(client, 'motion_task_stop_waiting', {
+      requestKey: 'motion-author-stop-waiting', runId: inFlight.id, generation: inFlight.generation, lastSequence: inFlight.lastSequence,
+    })
+    expect(control.state).toBe('awaiting_author')
+    await approve()
+    const stopped = await waitForOperation(client, control.operationId!, 'completed')
+    expect(stopped.result).toMatchObject({ stoppedWaiting: true, hasUnresolvedRequest: true })
+    await simulateMcpReplyLoss(page, control.operationId!)
+    expect((await waitForOperation(client, control.operationId!, 'completed')).result).toEqual(stopped.result)
+    unblockModel?.()
+    await expect.poll(async () => (await invoke(client, 'motion_task_get', { runId: inFlight.id })).result?.respondedAttempts,
+      { timeout: 20_000 }).toBe(1)
+    const after = (await invoke(client, 'motion_task_get', { runId: inFlight.id })).result!
+    expect(after).toMatchObject({ stoppedWaiting: true, requestedAttempts: 1 })
+    expect(calls).toBe(9)
+    expect((await invoke(client, 'work_release_list')).result?.releases).toEqual([expect.objectContaining({ releaseHash: published.result?.releaseHash })])
+  } finally {
+    unblockModel?.()
+    await client.close()
+  }
 })
 
 test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {

@@ -96,6 +96,8 @@ const motionDramaStage = z.enum(['series-bible', 'asset-bible', 'episode-outline
   'shot-design', 'image-prompts', 'video-prompts', 'quality-review'])
 const motionEpisode = z.number().int().min(1).max(200)
 const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
+const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEpisode).min(1).max(200),
+  providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
@@ -334,6 +336,9 @@ const registry = Object.freeze({
   storyforge_motion_task_get: tool(workspace, 'Read one motion-drama task',
     'Inspect the actual run prefix, pending native candidate, response references, and available stop or recovery states without any model send.',
     { runId: id }, { readOnlyHint: true }),
+  storyforge_motion_task_stop_waiting: tool(author, 'Stop waiting on the exact native motion-drama task',
+    'After author approval, record the original stop-waiting choice on the exact run sequence and prevent further model sends from that attempt. Already dispatched provider requests may still return.',
+    { requestKey, runId: id, generation: id, lastSequence: id }),
   storyforge_motion_candidate_read: tool(workspace, 'Read the selected native motion-drama candidate',
     'Ask the author to disclose the exact validated stage candidate or the frozen edited payload from its original native run.',
     { requestKey, ...screenplayCandidate }, { readOnlyHint: true }),
@@ -350,6 +355,12 @@ const registry = Object.freeze({
   storyforge_motion_prompt_pack_read: tool(workspace, 'Read a verified native motion-drama provider pack',
     'After author approval, return the exact saved prompt pack bytes with the selected provider, episode and content hash.',
     { requestKey, packId: id, contentHash: hash }, { readOnlyHint: true }),
+  storyforge_motion_release_preview: tool(workspace, 'Preview the native motion-drama material release',
+    'Run the native quality and reference checks for those episodes, providers and delivery tier, then read the next release fingerprint.',
+    motionRelease, { readOnlyHint: true }),
+  storyforge_motion_release_publish: tool(author, 'Publish an immutable motion-drama material package',
+    'After author approval, publish the exact native release preview with the selected episode/provider packs and any selected references. Export uses the app’s original delivery bundle.',
+    { requestKey, ...motionRelease, previewHash: hash }),
   storyforge_work_text_replace_targets: tool(workspace, 'List native registered text replacement targets',
     'Read the sets of fields offered in the long novel’s registered find-and-replace panel.',
     {}, { readOnlyHint: true }),

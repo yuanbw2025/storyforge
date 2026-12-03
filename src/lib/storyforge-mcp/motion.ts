@@ -8,8 +8,10 @@ import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { parseMotionDramaCandidatePayloadV1 } from '../motion-drama/contracts'
 import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1, listMotionMaterialTasks,
   previewMotionDramaGenerationV1, readMotionDramaTaskV1, rejectMotionDramaProfessionalCandidateV1,
+  stopWaitingMotionDramaTaskV1,
 } from '../motion-drama/durable-production'
 import { compileMotionDramaPromptPackV1, verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
+import { listMotionDramaReleasesV1, previewMotionDramaReleaseV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../motion-drama/release'
 import { loadMotionDramaStudioV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1 } from '../motion-drama/service'
 import type { MotionDramaTargetSpecV1 } from '../types'
 import { MOTION_DRAMA_PROVIDER_TARGETS_V1 } from '../types/motion-drama'
@@ -28,6 +30,9 @@ type Decide = McpToolArguments['storyforge_motion_candidate_decide']
 type Response = McpToolArguments['storyforge_motion_response_read']
 type Compile = McpToolArguments['storyforge_motion_prompt_pack_compile']
 type Pack = Pick<McpToolArguments['storyforge_motion_prompt_pack_read'], 'packId' | 'contentHash'>
+type Stop = McpToolArguments['storyforge_motion_task_stop_waiting']
+type ReleasePreview = McpToolArguments['storyforge_motion_release_preview']
+type Publish = McpToolArguments['storyforge_motion_release_publish']
 
 async function motionRoot(owner: Owner) {
   if ((await readMcpAdaptationRoot(owner)).medium !== 'motion-drama') throw mcpUnavailable()
@@ -128,6 +133,27 @@ async function nativeMotionTask(owner: Owner, runId: number) {
 
 export async function readMcpMotionTask(owner: Owner, runId: number) {
   return (await nativeMotionTask(owner, runId)).metadata
+}
+
+export async function previewMcpMotionStop(owner: Owner, args: Stop) {
+  const current = await nativeMotionTask(owner, args.runId)
+  if (!current.task.canStopWaiting || current.task.generation !== args.generation || current.task.lastSequence !== args.lastSequence) {
+    throw new McpActionError('conflict', 'This native task advanced or cannot stop waiting. Read its current sequence.')
+  }
+  return current.metadata
+}
+
+export async function recoverMcpMotionStop(owner: Owner, runId: number, operationId: string) {
+  const current = await nativeMotionTask(owner, runId)
+  return current.metadata.stoppedWaiting && current.stopWaitingOperationId === operationId ? current.metadata : undefined
+}
+
+export async function stopMcpMotionTask(owner: Owner, auth: McpAuthorization, args: Stop, operationId: string) {
+  await previewMcpMotionStop(owner, args)
+  await stopWaitingMotionDramaTaskV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const outcome = await recoverMcpMotionStop(owner, args.runId, operationId)
+  if (!outcome) throw Error('The native decision to stop waiting could not be verified.')
+  return outcome
 }
 
 export async function generateMcpMotion(
@@ -274,5 +300,54 @@ export async function compileMcpMotionPack(owner: Owner, auth: McpAuthorization,
   })
   const result = await recoverMcpMotionPack(owner, operationId)
   if (!result || result.snapshotId !== snapshotId) throw Error('The native compiled motion-drama pack could not be verified.')
+  return result
+}
+
+function motionReleaseInput(owner: Owner, args: ReleasePreview) {
+  return { scope: owner.scope, episodeNumbers: args.episodeNumbers, providers: args.providers, tier: args.tier,
+    label: args.label, expectedProductionRevision: args.productionRevision }
+}
+
+export async function previewMcpMotionRelease(owner: Owner, args: ReleasePreview) {
+  const roots = await motionRoot(owner)
+  const count = (roots.adaptation.targetSpec as MotionDramaTargetSpecV1).episodeCount
+  if (args.episodeNumbers.some(episode => episode > count) || args.episodeNumbers.length !== new Set(args.episodeNumbers).size
+    || args.providers.length !== new Set(args.providers).size) throw new McpActionError('invalid_input', 'Choose distinct saved episodes and provider packs.')
+  if (roots.production.revision !== args.productionRevision) throw new McpActionError('conflict', 'Read the current native motion-drama production revision first.')
+  return previewMotionDramaReleaseV1(motionReleaseInput(owner, args))
+    .catch(() => { throw new McpActionError('conflict', 'The selected episodes, provider packs or references do not pass native release checks.') })
+}
+
+export async function checkMcpMotionRelease(owner: Owner, args: Publish) {
+  const draft = await previewMcpMotionRelease(owner, args)
+  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', 'Review the current motion-drama material release preview.')
+  return draft
+}
+
+export async function recoverMcpMotionRelease(owner: Owner, operationId: string) {
+  await motionRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const release = proof?.receipt.motionDramaRelease
+  if (!proof || !release) return undefined
+  const row = (await listMotionDramaReleasesV1(owner.scope)).find(item => item.id === release.releaseId)
+  if (!row || row.contentHash !== release.releaseHash || proof.receipt.postStateHash !== release.releaseHash) return undefined
+  const manifest = await readMotionDramaReleaseManifestV1(owner.scope, release.releaseId)
+  return { ...release, version: row.version, label: row.label, sourceRevision: row.sourceRevision, snapshotId: proof.snapshotId,
+    tier: manifest.tier, episodes: manifest.releaseScope.episodeNumbers, providers: manifest.releaseScope.providers,
+  }
+}
+
+export async function publishMcpMotion(owner: Owner, auth: McpAuthorization, args: Publish, operationId: string) {
+  await checkMcpMotionRelease(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '发布漫剧前期交付包前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await publishMotionDramaReleaseV1({ ...motionReleaseInput(owner, args), expectedPreviewHash: args.previewHash,
+    recordRelease: release => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+      operationId, changedRecords: 1, changeCount: 1, postStateHash: release.contentHash,
+      motionDramaRelease: { releaseId: release.id, releaseHash: release.contentHash, previewHash: args.previewHash },
+    }),
+  })
+  const result = await recoverMcpMotionRelease(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The native motion-drama publication could not be verified.')
   return result
 }

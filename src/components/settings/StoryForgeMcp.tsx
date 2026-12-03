@@ -77,11 +77,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
   storyforge_motion_episode_set: '选择漫剧制作集',
   storyforge_motion_generate: '启动选定的漫剧制作阶段',
+  storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
   storyforge_motion_candidate_read: '披露漫剧制作候选',
   storyforge_motion_response_read: '披露漫剧制作的模型原答',
   storyforge_motion_candidate_decide: '处理选定的漫剧制作候选',
   storyforge_motion_prompt_pack_compile: '编译选定工具的漫剧制作包',
   storyforge_motion_prompt_pack_read: '披露选定的漫剧制作包',
+  storyforge_motion_release_publish: '发布确认的漫剧前期交付包',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
@@ -360,6 +362,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {productionReview.promptVersionHash && <p className="break-all">{zh ? '提示词版本校验值' : 'Prompt version hash'} · {productionReview.promptVersionHash}</p>}
       {approval.model && <p>{zh ? '所列模型将读取下面的冻结来源，可能产生费用。格式有误时，原生流程最多尝试修复一次。'
         : 'The listed model receives the frozen source below and may incur charges. The native workflow may make one format repair attempt.'}</p>}
+      {approval.name === 'storyforge_motion_task_stop_waiting' && <p>{zh ? '应用将停止等待，并阻止任务继续调用模型。供应方已经收到的请求仍可能返回。'
+        : 'StoryForge will stop waiting and prevent any further model calls for this task. A request already sent to the provider may still return.'}</p>}
       {productionReview.instruction && <p>{productionReview.instruction}</p>}
       {productionReview.manifestHash && <p className="break-all">{zh ? '冻结来源校验值' : 'Frozen source hash'} · {productionReview.manifestHash}</p>}
       {!!productionReview.sourceUnits?.length && <ul>{productionReview.sourceUnits.map(unit =>

@@ -433,6 +433,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpMotionTask(owner!, command.args.runId) }
           break
         }
+        case 'storyforge_motion_release_preview': {
+          const { previewMcpMotionRelease } = await import('./motion')
+          result = { state: 'available', result: await previewMcpMotionRelease(owner!, command.args) }
+          break
+        }
         case 'storyforge_work_text_replace_targets': {
           const { listMcpTextReplacementTargets } = await import('./author-text')
           result = { state: 'available', result: listMcpTextReplacementTargets(owner!) }
@@ -703,6 +708,16 @@ export class McpApplication {
       const outcome = await recoverMcpMotionDecision(await readAuthorizedWorkspace(this.auth), row.nativeRunId,
         row.nativeMotionRecoveryOperationId ?? row.id)
       if (outcome) return { ...outcome, operationId: row.id }
+    }
+    if (row.name === 'storyforge_motion_task_stop_waiting' && row.nativeRunId) {
+      const { recoverMcpMotionStop } = await import('./motion')
+      const result = await recoverMcpMotionStop(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+      if (result) return { state: 'completed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_motion_release_publish') {
+      const { recoverMcpMotionRelease } = await import('./motion')
+      const result = await recoverMcpMotionRelease(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_project_snapshot_create') {
       const { readMcpCreatedSnapshot } = await import('./snapshots')
@@ -1105,6 +1120,11 @@ export class McpApplication {
       const { stage } = await readMcpMotionResponse(await readAuthorizedWorkspace(this.auth), command.args)
       pending.motion = { stage: stage! }
     }
+    if (command.name === 'storyforge_motion_task_stop_waiting') {
+      const { previewMcpMotionStop } = await import('./motion')
+      const task = await previewMcpMotionStop(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: 'stop-waiting', targets: [task.stage!, '#' + task.runId], episodeNumber: task.candidate?.episodeNumber }
+    }
     if (command.name === 'storyforge_motion_candidate_decide') {
       const { previewMcpMotionDecision } = await import('./motion')
       const { current, payload } = await previewMcpMotionDecision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1122,6 +1142,12 @@ export class McpApplication {
       const { readMcpMotionPack } = await import('./motion')
       const { metadata } = await readMcpMotionPack(await readAuthorizedWorkspace(this.auth), command.args)
       pending.motion = { stage: 'read-prompt-pack', episodeNumber: metadata.episodeNumber, provider: metadata.provider }
+    }
+    if (command.name === 'storyforge_motion_release_publish') {
+      const { checkMcpMotionRelease } = await import('./motion')
+      const preview = await checkMcpMotionRelease(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: 'publish', manifestHash: preview.sourceManifestHash, publication: preview,
+        targets: preview.episodes.map(episode => String(episode)), provider: preview.providers.join(' / '), instruction: preview.tier }
     }
     if ('worldNodeId' in command.args) {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -1453,9 +1479,9 @@ export class McpApplication {
       this.pending.delete(id)
       this.publishApprovals()
       if (!started) return
-      const { state, result, message } = command.name === 'storyforge_product_production_run'
-        // Author edits must be flushed before execution. Release the window lock for
-        // the long-running native scheduler so an author can still pause or stop it.
+      const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate'
+        // Flush author edits before execution and release the window lock so
+        // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started))
         : await this.window.withSavedAuthorState(() => this.execute(pending, started))
       await update({ state, result, message })
@@ -1470,6 +1496,7 @@ export class McpApplication {
         || command.name === 'storyforge_screenplay_start'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
+        || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
@@ -1687,6 +1714,10 @@ export class McpApplication {
       })
       return { state: 'candidate_ready', result }
     }
+    if (command.name === 'storyforge_motion_task_stop_waiting') {
+      const { stopMcpMotionTask } = await import('./motion')
+      return { state: 'completed', result: await stopMcpMotionTask(owner, this.auth, command.args, row.id) }
+    }
     if (command.name === 'storyforge_motion_candidate_read') {
       const { requireMcpMotionCandidate } = await import('./motion')
       const { metadata, candidate, authorPayload } = await requireMcpMotionCandidate(owner, command.args)
@@ -1720,6 +1751,10 @@ export class McpApplication {
       return { state: 'completed', result: { ...metadata,
         attachment: await this.attachments.add(blob, 'storyforge-motion-pack-' + metadata.packId + '.json', this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_motion_release_publish') {
+      const { publishMcpMotion } = await import('./motion')
+      return { state: 'committed', result: await publishMcpMotion(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')

@@ -14,6 +14,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   screenplayRelease?: { releaseId: number; previewHash: string; releaseHash: string }
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
+  motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }
 }
 
 /** 项目快照 — 自动/手动备份 */

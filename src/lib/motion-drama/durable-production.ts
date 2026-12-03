@@ -133,6 +133,7 @@ interface TaskWaitControlV1 {
   generation: number
   throughSequence: number
   stepId: string
+  operationId?: string
 }
 
 function taskStage(snapshot: AgentRunSnapshotV1): MotionDramaPromptStageV1 {
@@ -159,12 +160,15 @@ function taskWaitControl(snapshot: AgentRunSnapshotV1, events: readonly AgentEve
     try { value = JSON.parse(event.payload) } catch { throw new Error('[motion-drama-task] 停止等待记录损坏，不能据此自动推进') }
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[motion-drama-task] 停止等待记录结构无效')
     const row = value as Record<string, unknown>
-    const keys = ['version', 'kind', 'action', 'generation', 'throughSequence', 'stepId']
+    const keys = ['version', 'kind', 'action', 'generation', 'throughSequence', 'stepId', ...(row.operationId === undefined ? [] : ['operationId'])]
     if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))
       || event.role !== 'user' || row.version !== 1 || row.kind !== 'motion-drama-task-control' || row.action !== 'stop-waiting'
       || !Number.isSafeInteger(row.generation) || Number(row.generation) < 1 || Number(row.generation) > snapshot.projection.generation
       || !Number.isSafeInteger(row.throughSequence) || Number(row.throughSequence) < 1 || Number(row.throughSequence) > snapshot.projection.lastSequence
-      || typeof row.stepId !== 'string' || !row.stepId.startsWith('motion-drama:')) throw new Error('[motion-drama-task] 停止等待记录字段无效')
+      || typeof row.stepId !== 'string' || !row.stepId.startsWith('motion-drama:')
+      || (row.operationId !== undefined && (typeof row.operationId !== 'string' || !/^op_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(row.operationId)))) {
+      throw new Error('[motion-drama-task] 停止等待记录字段无效')
+    }
     const prefix = snapshot.events.find(item => item.sequence === row.throughSequence)
     if (!prefix || prefix.generation !== row.generation) throw new Error('[motion-drama-task] 停止等待记录没有对应运行前缀')
     if (row.generation !== snapshot.projection.generation) continue
@@ -190,13 +194,19 @@ async function assertTaskHasNoFrozenAdoption(scope: WorkspaceScope, snapshot: Ag
 }
 
 /** Product UI policy only. Does not claim remote cancellation or mutate the Run. */
-export async function stopWaitingMotionDramaTaskV1(scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number }): Promise<AgentEvent> {
+export async function stopWaitingMotionDramaTaskV1(scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number }, authority?: {
+  operationId: string; assertCommitAuthority: () => Promise<void>
+}): Promise<AgentEvent> {
   const captured = { scope: { ...scope }, runId, generation: expected.generation, lastSequence: expected.lastSequence }
   if (!Number.isSafeInteger(captured.generation) || captured.generation < 1 || !Number.isSafeInteger(captured.lastSequence) || captured.lastSequence < 1) throw new Error('[motion-drama-task] 停止等待缺少准确运行前缀')
   const initial = await readAgentRunV1(captured.scope, captured.runId)
   taskStage(initial)
   const existing = taskWaitControl(initial, await taskChannelEvents(captured.scope))
-  if (existing?.payload.generation === captured.generation) return existing.event
+  const readExisting = (record: NonNullable<typeof existing>) => {
+    if (authority && record.payload.operationId !== authority.operationId) throw new Error('[motion-drama-task] 原任务已由另一项作者确认停止等待')
+    return record.event
+  }
+  if (existing?.payload.generation === captured.generation) return readExisting(existing)
   await assertTaskHasNoFrozenAdoption(captured.scope, initial)
   return withAgentRunMutationLockV1(captured.runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(captured.runId,
     db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentConversations, db.agentEvents,
@@ -204,13 +214,17 @@ export async function stopWaitingMotionDramaTaskV1(scope: WorkspaceScope, runId:
     const current = await readVerifiedAgentRunInTransactionV1(captured.scope, captured.runId)
     const stage = taskStage(current)
     const prior = taskWaitControl(current, await taskChannelEvents(captured.scope))
-    if (prior?.payload.generation === captured.generation) return prior.event
+    if (prior?.payload.generation === captured.generation) return readExisting(prior)
     if (current.projection.generation !== captured.generation || current.projection.lastSequence !== captured.lastSequence) throw new Error('[motion-drama-task] 任务已推进，请刷新后明确操作')
     if (!['planned', 'running', 'paused', 'awaiting_confirmation'].includes(current.projection.state)) throw new Error('[motion-drama-task] 任务已结束或不能停止等待')
     await assertTaskHasNoFrozenAdoption(captured.scope, current)
-    const payload: TaskWaitControlV1 = { version: 1, kind: 'motion-drama-task-control', action: 'stop-waiting', generation: current.projection.generation, throughSequence: current.projection.lastSequence, stepId: `motion-drama:${stage}` }
+    await authority?.assertCommitAuthority()
+    const payload: TaskWaitControlV1 = { version: 1, kind: 'motion-drama-task-control', action: 'stop-waiting', generation: current.projection.generation,
+      throughSequence: current.projection.lastSequence, stepId: `motion-drama:${stage}`, ...(authority ? { operationId: authority.operationId } : {}) }
     const conversation = await getOrCreateAgentConversation({ projectId: captured.scope.projectId, scope: captured.scope, worldGroupId: null, purpose: 'motion-drama-tasks', title: '漫剧素材任务记录' })
-    return appendAgentEvent({ projectId: captured.scope.projectId, scope: captured.scope, conversationId: conversation.id!, durableRunId: captured.runId, kind: 'task', role: 'user', content: '作者停止等待并禁止后续自动模型调用；无法撤销已经派发的供应商请求，原运行和晚到证据继续保留。', payload })
+    const recorded = await appendAgentEvent({ projectId: captured.scope.projectId, scope: captured.scope, conversationId: conversation.id!, durableRunId: captured.runId, kind: 'task', role: 'user', content: '作者停止等待并禁止后续自动模型调用；无法撤销已经派发的供应商请求，原运行和晚到证据继续保留。', payload })
+    await authority?.assertCommitAuthority()
+    return recorded
   }))
 }
 
@@ -480,6 +494,7 @@ interface MotionDramaTaskDetailV1 {
   candidate?: MotionDramaProfessionalCandidateV1
   authorPayload?: MotionDramaCandidatePayloadV1
   decisionOperationId?: string
+  stopWaitingOperationId?: string
 }
 
 async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, channelEvents: readonly AgentEvent[], verifyCandidate = true): Promise<MotionDramaTaskDetailV1> {
@@ -494,7 +509,12 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
     resuming: false, canStopWaiting: false, canRecoverCandidate: false, diagnostics: [],
     rawResponseReferences: snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response' ? [event.payload.contentHash] : []),
   }
-  try { task.stoppedWaiting = Boolean(taskWaitControl(snapshot, channelEvents)) }
+  let stopWaitingOperationId: string | undefined
+  try {
+    const control = taskWaitControl(snapshot, channelEvents)
+    task.stoppedWaiting = !!control
+    stopWaitingOperationId = control?.payload.operationId
+  }
   catch (error) { task.controlVerified = false; task.diagnostics.push(error instanceof Error ? error.message : String(error)) }
   for (const event of channelEvents) {
     if (event.durableRunId !== snapshot.run.id || event.kind !== 'error') continue
@@ -508,7 +528,7 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
     if (failure?.type === 'run.paused') task.diagnostics.push(failure.payload.reason)
     else if (failure?.type === 'run.failed' || failure?.type === 'step.failed') task.diagnostics.push(failure.payload.code)
   }
-  const detail: MotionDramaTaskDetailV1 = { task, snapshot }
+  const detail: MotionDramaTaskDetailV1 = { task, snapshot, stopWaitingOperationId }
   const hasAdoption = snapshot.events.some(event => event.generation === snapshot.projection.generation && (
     event.type === 'adoption.started' || event.type === 'adoption.committed' || (event.type === 'confirmation.recorded' && event.payload.decision === 'adopt')
   ))

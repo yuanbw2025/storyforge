@@ -137,11 +137,14 @@ export interface McpToolArguments {
   storyforge_motion_generate: RequestKey & { stage: MotionStage; episodeNumber: number; adaptationRevision: number;
     productionRevision: number; manifestHash: string; authorInstruction?: string }
   storyforge_motion_task_get: { runId: number }
+  storyforge_motion_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
   storyforge_motion_candidate_read: RequestKey & { runId: number; candidateHash: string }
   storyforge_motion_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
   storyforge_motion_candidate_decide: McpToolArguments['storyforge_motion_candidate_read'] & { decision: 'adopt' | 'reject'; authorPayload?: string; recoverOperationId?: string }
   storyforge_motion_prompt_pack_compile: McpToolArguments['storyforge_motion_episode_set'] & { provider: MotionProvider }
   storyforge_motion_prompt_pack_read: RequestKey & { packId: number; contentHash: string }
+  storyforge_motion_release_preview: { productionRevision: number; episodeNumbers: number[]; providers: MotionProvider[]; tier: 'prompt-only' | 'reference-ready'; label?: string }
+  storyforge_motion_release_publish: RequestKey & McpToolArguments['storyforge_motion_release_preview'] & { previewHash: string }
   storyforge_work_text_replace_targets: Record<string, never>
   storyforge_work_text_replace_preview: RequestKey & TextReplacement
   storyforge_work_text_replace_apply: RequestKey & TextReplacement & { previewHash: string }
