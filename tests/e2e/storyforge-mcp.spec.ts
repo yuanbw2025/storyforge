@@ -3610,6 +3610,120 @@ test('MCP saves original character records and rejects outdated or foreign chara
   } finally { await client.close() }
 })
 
+test('MCP writes native Work story arcs and detaches a removed stage from verified progress', async ({ page }) => {
+  test.setTimeout(80_000)
+  await openHome(page)
+  const current = await createFixture(page, 'independent-work', '潮港长篇')
+  const other = await createFixture(page, 'independent-work', '另一部作品')
+  const foreignId = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/stores/story-arc.ts'
+    const { useStoryArcStore } = await import(path) as typeof import('../../src/stores/story-arc')
+    return useStoryArcStore.getState().addArc({ projectId, name: '外部作品线', type: 'sub', stages: '[]' }, projectId)
+  }, other.projectId)
+  await page.goto('./home/settings?project=' + current.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = async () => (await invoke(client, 'story_arc_list')).result as { expectedRevision: string;
+    arcs: { arcId: number; name: string; expectedRevision: string; progress: { currentStageId?: string | null } | null }[] }
+  try {
+    const original = await status()
+    expect(original.arcs).toEqual([])
+    expect((await invoke(client, 'story_arc_read', { arcId: foreignId, expectedRevision: '0'.repeat(64), requestKey: 'foreign-story-arc' })).state).toBe('not_available')
+    const description = ' 潮汐倒转以后，行船人要找回真相。\n  留一格。 '
+    const creating = await invoke(client, 'story_arc_create', { requestKey: 'fresh-native-story-arc', expectedRevision: original.expectedRevision,
+      fields: { name: '潜入灯塔', type: 'main', description } })
+    expect(creating.state).toBe('awaiting_author')
+    await approve()
+    const created = await waitForOperation(client, creating.operationId!, 'committed')
+    const arcId = created.result?.arcId as number
+    const stage = { title: '开门前', description: ' 潮从窗缝起。\n ', keyEvents: [' 留下原话。 ', '取出船牌'], startVolume: 1 }
+    const add = await invoke(client, 'story_arc_stage_edit', { requestKey: 'add-native-stage-exact', arcId,
+      expectedRevision: created.result?.expectedRevision, edit: { kind: 'add', stage } })
+    expect(add.state).toBe('awaiting_author')
+    await approve()
+    const added = await waitForOperation(client, add.operationId!, 'committed')
+    const stageId = added.result?.stageId as string
+    await page.evaluate(async ({ projectId, arcId, stageId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { resolveScopeLike, stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const scope = await resolveScopeLike(projectId)
+      const now = Date.now()
+      await db.storylineProgress.add(stampNewRecord(scope, 'storylineProgress', { projectId, arcId, currentStageId: stageId,
+        status: 'active' as const, progressNote: '仅拆除阶段引用，完整保留进度原文。', involvedEntities: '[]', createdAt: now, updatedAt: now }, { owner: 'work' }))
+    }, { projectId: current.projectId, arcId, stageId })
+    const reference = { arcId, expectedRevision: (await status()).arcs[0].expectedRevision }
+    const showing = await invoke(client, 'story_arc_read', { ...reference, requestKey: 'show-native-stage-original' })
+    expect(showing.state).toBe('awaiting_author')
+    await approve()
+    const shown = await waitForOperation(client, showing.operationId!, 'completed')
+    const saved = JSON.parse((await readMcpAttachment(client, shown.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(saved.arc).toMatchObject({ id: arcId, projectId: current.projectId, name: '潜入灯塔', description, origin: 'manual' })
+    expect(JSON.parse(saved.arc.stages)).toEqual([{ ...stage, id: stageId }])
+    expect(saved.progress.currentStageId).toBe(stageId)
+    const removing = await invoke(client, 'story_arc_stage_edit', { ...reference, requestKey: 'stale-native-stage-removal', edit: { kind: 'remove', stageId } })
+    expect(removing.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('保存时清除原进度的当前阶段引用。')
+    await page.evaluate(async ({ projectId, arcId }) => {
+      const path = '/storyforge/src/stores/story-arc.ts'
+      const { useStoryArcStore } = await import(path) as typeof import('../../src/stores/story-arc')
+      await useStoryArcStore.getState().updateArc(arcId, { name: '深夜潜入灯塔' }, projectId)
+    }, { projectId: current.projectId, arcId })
+    await approve()
+    await waitForOperation(client, removing.operationId!, 'conflict')
+    const [{ expectedRevision, progress }] = (await status()).arcs
+    expect(progress?.currentStageId).toBe(stageId)
+    const removal = await invoke(client, 'story_arc_stage_edit', { arcId, expectedRevision, requestKey: 'approved-native-stage-removal', edit: { kind: 'remove', stageId } })
+    expect(removal.state).toBe('awaiting_author')
+    await approve()
+    const removed = await waitForOperation(client, removal.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ arcId, stageId, action: 'stage-remove' })
+    await simulateMcpReplyLoss(page, removal.operationId!)
+    expect((await waitForOperation(client, removal.operationId!, 'committed')).result).toEqual(removed.result)
+    const reread = await invoke(client, 'story_arc_read', { arcId, expectedRevision: removed.result?.expectedRevision, requestKey: 'read-native-stage-detached' })
+    await approve()
+    const refreshed = await waitForOperation(client, reread.operationId!, 'completed')
+    const actual = JSON.parse((await readMcpAttachment(client, refreshed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(actual).toMatchObject({ arc: { name: '深夜潜入灯塔', stages: '[]', description }, progress: { currentStageId: null, progressNote: saved.progress.progressNote } })
+    const updating = await invoke(client, 'story_arc_update', { arcId, expectedRevision: removed.result?.expectedRevision,
+      requestKey: 'native-story-arc-metadata', fields: { type: 'sub', description } })
+    expect(updating.state).toBe('awaiting_author')
+    await approve()
+    const updated = await waitForOperation(client, updating.operationId!, 'committed')
+    expect(updated.result).toMatchObject({ arcId, action: 'update' })
+    const malformed = '{\n  "遗留数据":"破损的原始阶段"'
+    await page.evaluate(async ({ arcId, malformed }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.storyArcs.update(arcId, { stages: malformed })
+    }, { arcId, malformed })
+    const damaged = (await status()).arcs[0]
+    const fixedStage = { ...stage, id: 'restored-stable-stage', privateExtension: { beats: ['保留作者扩展'] } }
+    const repair = await invoke(client, 'story_arc_stage_edit', { arcId, expectedRevision: damaged.expectedRevision,
+      requestKey: 'repair-malformed-native-stage', edit: { kind: 'repair', stageJson: JSON.stringify([fixedStage]) } })
+    expect(repair.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('破损的原始阶段')
+    await approve()
+    const repaired = await waitForOperation(client, repair.operationId!, 'committed')
+    expect(repaired.result).toMatchObject({ arcId, action: 'stage-repair' })
+    const patch = await invoke(client, 'story_arc_stage_edit', { arcId, expectedRevision: repaired.result?.expectedRevision,
+      requestKey: 'patch-repaired-native-stage', edit: { kind: 'patch', stageId: fixedStage.id, patch: { startVolume: null } } })
+    expect(patch.state).toBe('awaiting_author')
+    await approve()
+    const patched = await waitForOperation(client, patch.operationId!, 'committed')
+    expect(patched.result).toMatchObject({ arcId, stageId: fixedStage.id, action: 'stage-patch' })
+    const afterRepair = await invoke(client, 'story_arc_read', { arcId, expectedRevision: patched.result?.expectedRevision, requestKey: 'read-repaired-native-story-arc' })
+    expect(afterRepair.state).toBe('awaiting_author')
+    await approve()
+    const repairedOriginal = await waitForOperation(client, afterRepair.operationId!, 'completed')
+    const repairedData = JSON.parse((await readMcpAttachment(client, repairedOriginal.result?.attachment as McpTestAttachment)).toString('utf8'))
+    const { startVolume: _cleared, ...otherwiseExact } = fixedStage
+    expect(repairedData.arc.type).toBe('sub')
+    expect(JSON.parse(repairedData.arc.stages)).toEqual([otherwiseExact])
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

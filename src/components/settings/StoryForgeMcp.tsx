@@ -79,6 +79,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_read: '披露选定的角色主档',
   storyforge_character_create: '核对并新建角色',
   storyforge_character_update: '核对并保存角色主档',
+  storyforge_story_arc_read: '披露选定故事线、进度和交汇',
+  storyforge_story_arc_create: '核对并新建故事线',
+  storyforge_story_arc_update: '核对并保存故事线',
+  storyforge_story_arc_stage_edit: '核对并保存故事阶段变更',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',
@@ -499,6 +503,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.after, null, 2)}</pre></div>}
       {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
+    </div>}
+    {approval.storyArc && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.storyArc.label}</p>
+      {approval.storyArc.worldGroup && <p>{zh ? '所属世界分组' : 'World group'} · {approval.storyArc.worldGroup}</p>}
+      {approval.storyArc.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.before, null, 2)}</pre></div>}
+      {approval.storyArc.malformedStageJson !== undefined && <div><p>{zh ? '待修复的原始阶段数据' : 'Original stage data to repair'}</p>
+        <pre className="whitespace-pre-wrap">{approval.storyArc.malformedStageJson}</pre></div>}
+      {approval.storyArc.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.after, null, 2)}</pre></div>}
+      {approval.storyArc.removeProgressStage && <p>{zh ? '保存时清除原进度的当前阶段引用。' : 'Saving clears the current stage reference from native progress.'}</p>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}

@@ -13,18 +13,24 @@ import Dexie from 'dexie'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../lib/authoring/local-save-evidence'
 import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequestV1 } from '../lib/authoring/record-text-save-evidence'
 
-type ArcPatch = Partial<Pick<StoryArc, 'name' | 'description' | 'type'>>
+export type ArcPatch = Partial<Pick<StoryArc, 'name' | 'description' | 'type'>>
 type StagePatch = Partial<Omit<StoryStage, 'id'>>
+export interface StoryArcWriteAuthority {
+  assertCurrent: () => Promise<void>
+  record: (row: StoryArc) => Promise<void>
+}
 export type StoryStageEditV1 =
   | { kind: 'patch'; stageId: string; patch: StagePatch; expected?: StagePatch }
   | { kind: 'add'; stage: StoryStage }
   | { kind: 'remove'; stageId: string; expected?: StoryStage }
 interface ArcAuthorUpdateV1 {
   (id: number, data: ArcPatch, scope?: WorkspaceScopeLike, expected?: ArcPatch): Promise<void>
+  (id: number, data: ArcPatch, scope: WorkspaceScope, expected: ArcPatch | undefined, confirmation: undefined, authority: StoryArcWriteAuthority): Promise<void>
   (id: number, data: ArcPatch, scope: WorkspaceScopeLike | undefined, expected: ArcPatch | undefined, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
 }
 interface StageAuthorUpdateV1 {
   (id: number, edit: StoryStageEditV1, scope?: WorkspaceScopeLike): Promise<void>
+  (id: number, edit: StoryStageEditV1, scope: WorkspaceScope, confirmation: undefined, authority: StoryArcWriteAuthority): Promise<void>
   (id: number, edit: StoryStageEditV1, scope: WorkspaceScopeLike | undefined, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
 }
 interface StoryArcStore {
@@ -36,11 +42,11 @@ interface StoryArcStore {
   loadError: string | null
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   setActiveArc: (id: number | null) => void
-  addArc: (arc: Omit<StoryArc, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScopeLike) => Promise<number>
+  addArc: (arc: Omit<StoryArc, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScopeLike, authority?: StoryArcWriteAuthority) => Promise<number>
   updateArc: ArcAuthorUpdateV1
   deleteArc: (id: number, scope?: WorkspaceScopeLike) => Promise<void>
   getActiveStages: () => StoryStage[]
-  updateStages: (arcId: number, stages: StoryStage[], scopeOrExpected?: WorkspaceScopeLike | string, expected?: string) => Promise<void>
+  updateStages: (arcId: number, stages: StoryStage[], scopeOrExpected?: WorkspaceScopeLike | string, expected?: string, authority?: StoryArcWriteAuthority) => Promise<void>
   editStage: StageAuthorUpdateV1
   buildStoryArcContext: (currentChapterOrder?: number) => string
 }
@@ -49,7 +55,7 @@ const sameWork = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId =
 const authorFields = new Map((FIELD_BY_TARGET.get('storyArcs') ?? []).filter(field => ['name', 'description', 'type'].includes(field.field)).map(field => [field.field, field]))
 const stageFields = new Set(['title', 'description', 'startVolume', 'endVolume', 'keyEvents', 'turningPoint'])
 let loadSequence = 0, writeRevision = 0
-function validatePatch(patch: ArcPatch): void {
+export function assertStoryArcAuthorFieldsV1(patch: ArcPatch): void {
   for (const [key, value] of Object.entries(patch)) {
     const spec = authorFields.get(key)
     if (!spec) throw new Error('故事线更新包含身份、归属或未登记的作者字段。')
@@ -58,7 +64,7 @@ function validatePatch(patch: ArcPatch): void {
 }
 function stagesOf(row: StoryArc): StoryStage[] { return parseAuthorStoryStagesV1(row.stages) }
 function validateRow(row: StoryArc): StoryArc {
-  validatePatch({ name: row.name, type: row.type, ...(row.description === undefined ? {} : { description: row.description }) })
+  assertStoryArcAuthorFieldsV1({ name: row.name, type: row.type, ...(row.description === undefined ? {} : { description: row.description }) })
   return row
 }
 function captureScope(input: WorkspaceScopeLike | undefined, displayed: WorkspaceScope | null, id: number): Promise<WorkspaceScope> {
@@ -85,6 +91,27 @@ async function persistStages(scope: WorkspaceScope, row: StoryArc, stages: Story
   await updateStoryArcStagesLifecycle({ arcId: row.id!, stages: stringifyStages(stages), validStageIds: stages.map(stage => stage.id), expectedStagesJson: row.stages })
   return ownedRow(scope, row.id!)
 }
+
+export function previewStoryStageEditV1(row: StoryArc, edit: StoryStageEditV1): StoryStage[] {
+  const stages = stagesOf(row)
+  if (edit.kind === 'add') {
+    if (stages.some(stage => stage.id === edit.stage.id)) throw new Error('故事阶段标识已存在。')
+    return [...stages, edit.stage]
+  }
+  const current = stages.find(stage => stage.id === edit.stageId)
+  if (!current) throw new Error('故事阶段已删除，输入未保存。')
+  if (edit.kind === 'remove') {
+    if (edit.expected && !equal(current, edit.expected)) throw new Error('故事阶段已被修改，删除未执行。')
+    return stages.filter(stage => stage.id !== edit.stageId)
+  }
+  for (const key of Object.keys(edit.patch)) {
+    if (!stageFields.has(key)) throw new Error('故事阶段包含身份或未知作者字段。')
+    if (edit.expected && Object.prototype.hasOwnProperty.call(edit.expected, key) && !equal(current[key as keyof StoryStage], edit.expected[key as keyof StagePatch])) throw new Error('故事阶段字段已被另一页面修改，输入已保留。')
+  }
+  return stages.map(stage => stage.id === current.id ? { ...stage, ...edit.patch } : stage)
+}
+
+const authorityTables = () => [db.snapshots, db.worldGroups, db.storylineProgress, db.storylineCrossings]
 export const useStoryArcStore = create<StoryArcStore>((set, get) => {
   const publish = (scope: WorkspaceScope, row: StoryArc) => {
     if (!sameWork(get().loadedScope, scope) && (get().loading || get().loadedScope || get().arcs.some(arc => arc.workId !== scope.workId))) return
@@ -122,7 +149,7 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
       if (id != null && !get().arcs.some(arc => arc.id === id)) return
       set({ activeArcId: id })
     },
-    addArc: async (input, scopeInput) => {
+    addArc: async (input, scopeInput, authority) => {
       const data = structuredClone(input)
       const selected = scopeInput ?? get().loadedScope ?? data.projectId
       const scope = await resolveScopeLike(typeof selected === 'number' ? selected : { ...selected })
@@ -130,17 +157,20 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
       const now = Date.now()
       const row = stampNewRecord(scope, 'storyArcs', { ...data, origin: 'manual', status: 'active', createdAt: now, updatedAt: now }, { owner: 'work' }) as StoryArc
       validateRow(row)
-      const id = await db.transaction('rw', scopeTransactionTables(db.storyArcs, db.worldGroups), async () => {
+      const id = await db.transaction('rw', scopeTransactionTables(db.storyArcs, db.worldGroups, ...(authority ? authorityTables() : [])), async () => {
         await resolveScopeLike(scope)
+        await authority?.assertCurrent()
         if (data.worldGroupId != null) {
           const group = await db.worldGroups.get(data.worldGroupId)
           if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) throw new Error('故事线的世界分组已删除或不属于原世界。')
         }
-        return db.storyArcs.add(row) as Promise<number>
+        const inserted = await db.storyArcs.add(row) as number
+        if (authority) await Dexie.Promise.resolve(authority.record(await ownedRow(scope, inserted)))
+        return inserted
       })
       publish(scope, { ...row, id }); return id
     },
-    updateArc: ((id: number, input: ArcPatch, scopeInput?: WorkspaceScopeLike, inputExpected?: ArcPatch, inputConfirmation?: LocalSaveIntentV1) => {
+    updateArc: ((id: number, input: ArcPatch, scopeInput?: WorkspaceScopeLike, inputExpected?: ArcPatch, inputConfirmation?: LocalSaveIntentV1, authority?: StoryArcWriteAuthority) => {
       const patch = structuredClone(input)
       const confirmation = inputConfirmation ? structuredClone(inputConfirmation) : undefined
       if (confirmation && Dexie.currentTransaction) return Promise.reject(new Error('故事线保存确认需要独立提交。'))
@@ -148,17 +178,19 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
       const expected = structuredClone(inputExpected ?? (cached ? Object.fromEntries(Object.keys(patch).map(key => [key, cached[key as keyof StoryArc]])) : {}))
       const captured = captureScope(scopeInput, get().loadedScope, id)
       return coordinatePendingEditV1({ key: `story-arc:${id}`, persist: async () => {
-        const scope = await captured; validatePatch(patch)
+        const scope = await captured; assertStoryArcAuthorFieldsV1(patch)
         const proof = confirmation ? recordTextSaveRequestV1('storyArcs', id, patch, scope, confirmation) : undefined
         if (proof?.identity.entryId !== undefined) throw new Error('故事线保存凭据与目标不符。')
-        let saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs), async transaction => {
+        let saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs, ...(authority ? authorityTables() : [])), async transaction => {
           const table = transaction.table<StoryArc, number>('storyArcs'), update = db.storyArcs.update.bind(table)
           const row = await ownedRow(scope, id)
+          await authority?.assertCurrent()
           for (const key of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(expected, key) && !equal(row[key as keyof StoryArc], expected[key as keyof typeof expected])) throw new Error('故事线已被另一页面修改，输入已保留。')
           if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(row, confirmation, transaction))
           if (await update(id, { ...patch, updatedAt: Math.max(Date.now(), row.updatedAt + 1) }) !== 1) throw new Error('故事线写入0行，输入未保存。')
           const next = await table.get(id)
           if (!next || !await assertRecordInScope(scope, 'storyArcs', next, { owner: 'work' })) throw new Error('故事线已删除或不属于原作品，输入未保存。')
+          if (authority) await Dexie.Promise.resolve(authority.record(next))
           if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(next, confirmation, proof.raw))
           return validateRow(next)
         })
@@ -189,7 +221,7 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
       } })
     },
     getActiveStages: () => { const arc = get().arcs.find(row => row.id === get().activeArcId); return arc ? parseStages(arc.stages) : [] },
-    updateStages: (id, input, scopeOrExpected, rawExpected) => {
+    updateStages: (id, input, scopeOrExpected, rawExpected, authority) => {
       const scopeInput = typeof scopeOrExpected === 'string' ? undefined : scopeOrExpected
       const expectedInput = typeof scopeOrExpected === 'string' ? scopeOrExpected : rawExpected
       const stages = structuredClone(input)
@@ -197,20 +229,23 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
       const captured = captureScope(scopeInput, get().loadedScope, id)
       return coordinatePendingEditV1({ key: `story-arc:${id}`, persist: async () => {
         const scope = await captured
-        const saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs, db.storylineProgress), async () => {
+        const saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs, db.storylineProgress, ...(authority ? authorityTables() : [])), async () => {
           const row = await ownedRow(scope, id)
+          await authority?.assertCurrent()
           if (!inspectStages(row.stages).valid) {
             if (expectedInput === undefined) throw new Error('原阶段数据格式异常，请先检查原始数据并显式保存修复。')
             const activeScope = await resolveScopeLike(scope.projectId)
             if (activeScope.workId !== scope.workId || activeScope.worldId !== scope.worldId) throw new Error('故事线不属于当前作品，修复尚未保存。')
           }
           if (expected !== undefined && row.stages !== expected) throw new Error('故事线阶段已变化，请刷新页面后检查，当前修复尚未保存。')
-          return persistStages(scope, row, stages)
+          const next = await persistStages(scope, row, stages)
+          if (authority) await Dexie.Promise.resolve(authority.record(next))
+          return next
         })
         publish(scope, saved)
       } })
     },
-    editStage: ((id: number, input: StoryStageEditV1, scopeInput?: WorkspaceScopeLike, inputConfirmation?: LocalSaveIntentV1) => {
+    editStage: ((id: number, input: StoryStageEditV1, scopeInput?: WorkspaceScopeLike, inputConfirmation?: LocalSaveIntentV1, authority?: StoryArcWriteAuthority) => {
       const edit = structuredClone(input); const captured = captureScope(scopeInput, get().loadedScope, id)
       const confirmation = inputConfirmation ? structuredClone(inputConfirmation) : undefined
       if (confirmation && Dexie.currentTransaction) return Promise.reject(new Error('故事阶段保存确认需要独立提交。'))
@@ -218,27 +253,12 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
         const scope = await captured
         const proof = confirmation ? recordTextSaveRequestV1('storyArcs', id, edit.kind === 'patch' ? edit.patch : {}, scope, confirmation) : undefined
         if (proof && (edit.kind !== 'patch' || proof.identity.entryId !== edit.stageId || !proof.identity.field.startsWith('stages.'))) throw new Error('故事阶段保存凭据与目标不符。')
-        let saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs, db.storylineProgress), async transaction => {
-          const row = await ownedRow(scope, id); let stages = stagesOf(row)
+        let saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs, db.storylineProgress, ...(authority ? authorityTables() : [])), async transaction => {
+          const row = await ownedRow(scope, id)
+          await authority?.assertCurrent()
           if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(row, confirmation, transaction))
-          if (edit.kind === 'add') {
-            if (stages.some(stage => stage.id === edit.stage.id)) throw new Error('故事阶段标识已存在。')
-            stages.push(edit.stage)
-          } else {
-            const current = stages.find(stage => stage.id === edit.stageId)
-            if (!current) throw new Error('故事阶段已删除，输入未保存。')
-            if (edit.kind === 'remove') {
-              if (edit.expected && !equal(current, edit.expected)) throw new Error('故事阶段已被修改，删除未执行。')
-              stages = stages.filter(stage => stage.id !== edit.stageId)
-            } else {
-              for (const key of Object.keys(edit.patch)) {
-                if (!stageFields.has(key)) throw new Error('故事阶段包含身份或未知作者字段。')
-                if (edit.expected && Object.prototype.hasOwnProperty.call(edit.expected, key) && !equal(current[key as keyof StoryStage], edit.expected[key as keyof StagePatch])) throw new Error('故事阶段字段已被另一页面修改，输入已保留。')
-              }
-              stages = stages.map(stage => stage.id === current.id ? { ...stage, ...edit.patch } : stage)
-            }
-          }
-          const next = await persistStages(scope, row, stages)
+          const next = await persistStages(scope, row, previewStoryStageEditV1(row, edit))
+          if (authority) await Dexie.Promise.resolve(authority.record(next))
           if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(next, confirmation, proof.raw))
           return next
         })

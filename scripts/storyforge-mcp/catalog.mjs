@@ -83,6 +83,21 @@ const characterFields = z.record(z.string().regex(/^[a-z][a-zA-Z0-9]{0,79}$/),
   z.union([z.string().max(100_000), z.boolean(), id, z.null()])).refine(fields => Object.keys(fields).length > 0 && Object.keys(fields).length <= 45)
 const characterAxes = z.strictObject({ roleWeight: z.enum(['main', 'secondary', 'npc', 'extra']),
   moralAxis: z.enum(['good', 'neutral', 'evil']), orderAxis: z.enum(['lawful', 'neutral', 'chaotic']) })
+const storyArcFields = z.strictObject({ name: z.string().max(300).refine(name => !!name.trim()),
+  type: z.enum(['main', 'sub']), description: z.string().max(80_000) })
+const storyStageId = z.string().min(1).max(180)
+const storyStageFields = z.strictObject({ title: z.string().max(300), description: z.string().max(80_000),
+  startVolume: id.optional(), endVolume: id.optional(), keyEvents: z.array(z.string().max(10_000)).max(1_000),
+  turningPoint: z.string().max(30_000).optional() })
+const storyStagePatch = storyStageFields.partial().extend({ startVolume: id.nullable().optional(), endVolume: id.nullable().optional(),
+  turningPoint: z.string().max(30_000).nullable().optional() })
+const storyStageEdit = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('add'), stage: storyStageFields }),
+  z.strictObject({ kind: z.literal('patch'), stageId: storyStageId,
+    patch: storyStagePatch.refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ kind: z.literal('remove'), stageId: storyStageId }),
+  z.strictObject({ kind: z.literal('repair'), stageJson: z.string().min(1).max(300_000) }),
+])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -359,6 +374,21 @@ const registry = Object.freeze({
   storyforge_character_update: tool(author, 'Edit author-controlled fields on one native character',
     'Review the exact old and proposed fields. Confirm the original character revision and verify the native saved record. Lifecycle status uses a separate authoring action.',
     { requestKey, characterId: id, expectedRevision: hash, fields: characterFields }, { destructiveHint: true }),
+  storyforge_story_arc_list: tool(workspace, 'List story arcs for the authorized Work',
+    'Read native main and side arcs, their revisions, World groups and current progress summaries. Use the original record tool to read full text or malformed stage JSON.',
+    { afterArcId: id.optional() }, { readOnlyHint: true }),
+  storyforge_story_arc_read: tool(workspace, 'Disclose a native story arc and its progress',
+    'The author selects disclosure of the exact stored arc, its stage JSON, progress and crossings. Read the returned attachment.',
+    { requestKey, arcId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_story_arc_create: tool(author, 'Create an author-owned story arc',
+    'Use the native roster revision. Creates an empty main or side arc in the authorized Work after the author reviews its fields and optional World group.',
+    { requestKey, expectedRevision: hash, worldGroupId: id.optional(), fields: storyArcFields.partial({ description: true }) }, { destructiveHint: false }),
+  storyforge_story_arc_update: tool(author, 'Edit a native story arc’s title, description or type',
+    'Use the native arc revision and author approval. Updates the selected fields while retaining stage text, source lineage and progress.',
+    { requestKey, arcId: id, expectedRevision: hash, fields: storyArcFields.partial().refine(fields => Object.keys(fields).length > 0) }, { destructiveHint: true }),
+  storyforge_story_arc_stage_edit: tool(author, 'Add, edit or remove a native story arc stage',
+    'Use the native arc revision and author approval. Add, patch or remove a stable stage. Null clears an optional field. Choose repair only for malformed saved stages and submit the full corrected JSON. Removing the current stage clears its progress link in the same transaction.',
+    { requestKey, arcId: id, expectedRevision: hash, edit: storyStageEdit }, { destructiveHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),
@@ -873,6 +903,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_location_extraction_', ['independent.longform']],
   ['storyforge_location_', mapProducts],
   ['storyforge_character_', mapProducts],
+  ['storyforge_story_arc_', mapProducts],
   ['storyforge_work_chapter_', novelProducts],
   ['storyforge_work_export_text', novelProducts],
   ['storyforge_work_world_', novelProducts],

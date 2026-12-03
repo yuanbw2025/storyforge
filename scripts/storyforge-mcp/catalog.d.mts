@@ -7,6 +7,7 @@ import type { AdaptationSourceSelectionV1, ComicTargetSpecV1, MotionDramaTargetS
 import type { TemporalFact } from '../../src/lib/types/temporal-fact'
 import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
+import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -29,6 +30,15 @@ type LocationRun = { runId: number; expectedLastSequence: number }
 type LocationCandidate = LocationRun & { candidateHash: string }
 type CharacterFields = Record<string, string | number | boolean | null>
 type CharacterAxes = Pick<import('../../src/lib/types/character').Character, 'roleWeight' | 'moralAxis' | 'orderAxis'>
+type StoryArcFields = Pick<StoryArc, 'name' | 'type' | 'description'>
+type StoryStageFields = Omit<StoryStage, 'id'>
+type StoryStagePatch = Partial<Omit<StoryStageFields, 'startVolume' | 'endVolume' | 'turningPoint'> & {
+  startVolume: number | null; endVolume: number | null; turningPoint: string | null
+}>
+type StoryStageEdit = { kind: 'add'; stage: StoryStageFields }
+  | { kind: 'patch'; stageId: string; patch: StoryStagePatch }
+  | { kind: 'remove'; stageId: string }
+  | { kind: 'repair'; stageJson: string }
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -151,6 +161,11 @@ export interface McpToolArguments {
   storyforge_character_read: RequestKey & ExpectedRevision & { characterId: number }
   storyforge_character_create: RequestKey & ExpectedRevision & { name: string; axes: CharacterAxes; fields?: CharacterFields }
   storyforge_character_update: McpToolArguments['storyforge_character_read'] & { fields: CharacterFields }
+  storyforge_story_arc_list: { afterArcId?: number }
+  storyforge_story_arc_read: RequestKey & ExpectedRevision & { arcId: number }
+  storyforge_story_arc_create: RequestKey & ExpectedRevision & { fields: StoryArcFields; worldGroupId?: number }
+  storyforge_story_arc_update: McpToolArguments['storyforge_story_arc_read'] & { fields: Partial<StoryArcFields> }
+  storyforge_story_arc_stage_edit: McpToolArguments['storyforge_story_arc_read'] & { edit: StoryStageEdit }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }

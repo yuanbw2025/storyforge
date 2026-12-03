@@ -10,6 +10,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
   characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }
+  storyArcChange?: { arcId: number; action: 'create' | 'update' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }
