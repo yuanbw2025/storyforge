@@ -10,8 +10,8 @@ import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
 import { transactionTablesFor, cascadeDeleteProject } from '../registry/lifecycle'
 import { resolveWorkspaceOwnership, resolveWorldAuthoringOwnershipV1 } from './ownership'
 import { markAndSweepAgentRunArtifactsV1 } from '../memory/artifact-retention-store'
-import { remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
-import { clearRegisteredArrayReferences, registeredArrayReferencesTo } from '../registry/array-references'
+import { previewNarrativeReferenceRemovalV1, remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
+import { clearRegisteredArrayReferences, registeredArrayReferencesTo, visitRegisteredArrayReferenceRemovalV1 } from '../registry/array-references'
 import type { Work } from '../types'
 
 function ownerField(spec: typeof PROJECT_TABLES[number]): { owner: 'world' | 'work'; field: string } | null {
@@ -46,13 +46,52 @@ export async function cascadeRegisteredReferences(
   sourceId: number,
   visited = new Set<string>(),
 ): Promise<void> {
+  await walkRegisteredReferenceRemoval(sourceTableName, sourceId, visited)
+}
+
+type ReferenceAffectedRow = {
+  table: string
+  key: number
+  row: Record<string, unknown>
+  action: 'detach' | 'delete'
+  fields: string[]
+  fieldsSetNull: string[]
+}
+
+export async function previewRegisteredReferenceCascade(sourceTableName: string, sourceId: number): Promise<ReferenceAffectedRow[]> {
+  const changes = new Map<string, ReferenceAffectedRow>()
+  await walkRegisteredReferenceRemoval(sourceTableName, sourceId, new Set(), change => {
+    const id = `${change.table}:${change.key}`
+    const prior = changes.get(id)
+    if (!prior || change.action === 'delete') changes.set(id, change)
+    else if (prior.action === 'detach') {
+      prior.fields = [...new Set([...prior.fields, ...change.fields])].sort()
+      prior.fieldsSetNull = [...new Set([...prior.fieldsSetNull, ...change.fieldsSetNull])].sort()
+    }
+  })
+  changes.delete(`${sourceTableName}:${sourceId}`)
+  return [...changes.values()].sort((left, right) => left.table.localeCompare(right.table) || left.key - right.key)
+}
+
+async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId: number, visited: Set<string>,
+  preview?: (change: ReferenceAffectedRow) => void,
+): Promise<void> {
   const visitKey = `${sourceTableName}:${sourceId}`
   if (visited.has(visitKey)) return
   visited.add(visitKey)
   const source = REGISTRY_BY_NAME.get(sourceTableName)
   if (!source) throw new Error(`[workspace-lifecycle] 未登记表 ${sourceTableName}`)
-  if (registeredArrayReferencesTo(sourceTableName).length) await clearRegisteredArrayReferences(sourceTableName, sourceId)
-  await remapNarrativeDomainReferencesV1({ table: sourceTableName, fromId: sourceId })
+  if (preview) {
+    await visitRegisteredArrayReferenceRemovalV1(sourceTableName, sourceId, ({ table, key, row, patch }) => {
+      preview({ table, key, row, action: 'detach', fields: Object.keys(patch).sort(), fieldsSetNull: Object.keys(patch).filter(field => patch[field] === null).sort() })
+    })
+    for (const { table, row, patch } of await previewNarrativeReferenceRemovalV1({ table: sourceTableName, fromId: sourceId })) {
+      preview({ table, key: row.id as number, row, action: 'detach', fields: Object.keys(patch).sort(), fieldsSetNull: [] })
+    }
+  } else {
+    if (registeredArrayReferencesTo(sourceTableName).length) await clearRegisteredArrayReferences(sourceTableName, sourceId)
+    await remapNarrativeDomainReferencesV1({ table: sourceTableName, fromId: sourceId })
+  }
   for (const ref of source.refs ?? []) {
     if (ref.kind !== 'simple' || ref.onDelete === 'keep') continue
     const target = parseSimpleTarget(ref.target)
@@ -61,10 +100,19 @@ export async function cascadeRegisteredReferences(
     if (!targetSpec) throw new Error(`[workspace-lifecycle] 引用目标未登记 ${target.tableName}`)
     const keys = await keysReferencingField(targetSpec.table, target.field, sourceId)
     for (const key of keys) {
+      if (preview) {
+        const row = await targetSpec.table.get(key)
+        if (!row) continue
+        const detaches = ref.onDelete === 'setNull'
+        preview({ table: target.tableName, key, row, action: detaches ? 'detach' : 'delete',
+          fields: detaches ? [target.field] : [], fieldsSetNull: detaches ? [target.field] : [] })
+        if (!detaches) await walkRegisteredReferenceRemoval(target.tableName, key, visited, preview)
+        continue
+      }
       if (ref.onDelete === 'setNull') {
         await targetSpec.table.update(key, { [target.field]: null })
       } else {
-        await cascadeRegisteredReferences(target.tableName, key, visited)
+        await walkRegisteredReferenceRemoval(target.tableName, key, visited)
         await targetSpec.table.delete(key)
       }
     }

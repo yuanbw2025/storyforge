@@ -71,6 +71,16 @@ async function sameReferenceOwner(source: ReferenceOwner, holder: ReferenceOwner
 /** Inside the caller's native rw transaction. Never change other owners or
  * normalize retained members, author text or an unrelated JSON string. */
 export async function clearRegisteredArrayReferences(sourceTableName: string, sourceId: number): Promise<void> {
+  await visitRegisteredArrayReferenceRemovalV1(sourceTableName, sourceId, async ({ table, key, row, patch }) => {
+    await REGISTRY_BY_NAME.get(table)!.table.update(key, { ...patch,
+      updatedAt: Math.max(Date.now(), typeof row.updatedAt === 'number' && Number.isFinite(row.updatedAt) ? row.updatedAt + 1 : 0),
+    })
+  })
+}
+
+export async function visitRegisteredArrayReferenceRemovalV1(sourceTableName: string, sourceId: number,
+  visit: (change: { table: string; key: number; row: Record<string, unknown>; patch: Record<string, unknown> }) => void | Promise<void>,
+): Promise<void> {
   const incoming = registeredArrayReferencesTo(sourceTableName)
   if (!incoming.length) return
   const sourceSpec = REGISTRY_BY_NAME.get(sourceTableName)!
@@ -120,9 +130,7 @@ export async function clearRegisteredArrayReferences(sourceTableName: string, so
           : values.filter(value => value !== sourceId)
         patch[ref.field] = typeof current === 'string' ? JSON.stringify(next) : next
       }
-      if (Object.keys(patch).length) await holder.table.update(key, { ...patch,
-        updatedAt: Math.max(Date.now(), typeof row.updatedAt === 'number' && Number.isFinite(row.updatedAt) ? row.updatedAt + 1 : 0),
-      })
+      if (Object.keys(patch).length) await visit({ table: holder.name, key, row, patch })
     }
   }
 }
