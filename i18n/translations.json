@@ -237416,11 +237416,11 @@
       "domain:project-source",
       "/source_19b5fb088cb3f13277ef8c87",
       "| 作品或工具 | 具体可观察的做法 | 对 StoryForge 的取舍 |\n|---|---|---|\n| Inkarnate | 编辑器把陆地遮罩、纹理笔刷、对象层、印章和文字分开。教程先做陆地，再铺纹理与山林城市。作品中完整的山脉走势还依赖作者选材和摆放。 | 用同一语义草图驱动这些层，并把关键的构图选择交给模型和作者核对。没有公开证据支持对其私有渲染实现作进一步断言。[官方制图教程](https://help.inkarnate.com/articles/5374358-create-your-first-map) · [图层](https://help.inkarnate.com/articles/4641701-layer-panel) · [陆地工具](https://help.inkarnate.com/articles/3883631-land-tool) |\n| Wonderdraft | 自动美化画出的海岸、成组绘制山与树、少数点击形成河路，并用整套风格控制字体。 | 自动化的基本单位应是一条山脊、一片树林、一段海岸。一个城市点换一张图标对世界级构图帮助有限。[官方功能与演示](https://www.wonderdraft.net/) |\n| Red Blob Games · Mapgen4 | 作者把俯视河岸与侧视山体作为单独的设计问题，交互样例能直接比较地形与山体褶皱。 | 同一张高度场既可提供地理条件，也可提供光照与符号方向。下一版应让山群随脊线旋转、分叉并遮挡，而不只是更换材质。[作者演示与制作说明](https://www.redblobgames.com/maps/mapgen4/) |\n| Hatchlas | 将高度图转成有山体明暗面、排线、林地和河岸线的浏览器地图。画面证明一部分手绘感可以由地形分析驱动。 | 这是本轮找到的、比通用关卡编辑器更接近目标的参考，尤其值得用同一高度场对照山地局部。此次未移植项目代码。[源码与作品示例](https://github.com/timvandingenen1993/Hatchlas) |\n| Azgaar Fantasy Map Generator | 以可改造、可交互的程序化世界为起点，开放代码可以检查地理与政治要素如何组织。 | StoryForge 已拥有类似的网格、气候和聚落基础。优先利用其结构数据做表现层试验，再决定何处替换算法。[官方源码与演示](https://github.com/Azgaar/Fantasy-Map-Generator) |\n| Jonathan Roberts 的《冰与火之歌》出版地图 | 自由贸易城邦虽小，作者仍分别绘制其城市轮廓，同时按照实际印刷尺度取舍细节。 | 首屏看大形，局部才有必要辨认城堡特色。素材使用原型自制资源，出版图只用于地理校对。[制图师图文](https://www.fantasticmaps.com/2013/03/the-free-cities/) |\n| Quartermaester | 公开说明底图来自手绘地图的切片，地点信息、角色行程和章节控制叠加其上。 | 游戏式世界大地图可以保有绘画品质与独立信息层；附加剧情信息时可以按读者进度披露。这属于后续产品选择。[交互地图与作者说明](https://quartermaester.info/) |\n| 高德 LabelsLayer 与 MapLibre | 标注可设置优先级、显示缩放范围与碰撞策略。中文城市密集区需要对文字实际宽度排布。 | 原型在缩放时重新测量文字，试放多个候选位置，对次要标注设显示门槛。下一步需测低分辨率、竖排和沿河文字。[高德中文示例](https://developer.amap.com/demo/javascript-api-v2/example/mass-markers/labelmarker) · [MapLibre 图层规范](https://maplibre.org/maplibre-style-spec/layers/) |\n| ControlNet | 公开实现支持以边缘、深度、涂鸦或语义分割条件引导图像生成。 | 可实验把已确认的河岸和山体分区送入图像模型生成纹理。条件图并不证明地名、港口或河道交会能精确保持，需以实际重叠误差验收。[作者项目与示例](https://github.com/lllyasviel/ControlNet) |",
-      null,
-      null,
-      null,
-      null,
-      null
+      "| Work or tool | Specific observable practices | Takeaways for StoryForge |\n|---|---|---|\n| Inkarnate | The editor separates land masks, texture brushes, object layers, stamps, and text. The tutorial starts with land, then adds textures, mountains, forests, and cities. The overall course of mountain ranges in finished maps still depends on the assets the author selects and how they are placed. | Use the same semantic sketch to drive these layers and have the model and the author review key composition choices. There is no public evidence to support further claims about its proprietary rendering implementation. [Official mapmaking tutorial](https://help.inkarnate.com/articles/5374358-create-your-first-map) · [Layers](https://help.inkarnate.com/articles/4641701-layer-panel) · [Land tool](https://help.inkarnate.com/articles/3883631-land-tool) |\n| Wonderdraft | It automatically refines drawn coastlines, draws mountains and trees in groups, creates rivers and roads in a few clicks, and uses an overall style to control fonts. | The basic unit of automation should be a ridge, a patch of woodland, or a stretch of coastline. Swapping one icon for a city marker does little for composition at world scale. [Official features and demos](https://www.wonderdraft.net/) |\n| Red Blob Games · Mapgen4 | The author treats riverbanks viewed from above and mountains viewed from the side as separate design problems. The interactive examples let you compare the terrain directly with the folds of the mountains. | The same height field can provide both geographic constraints and cues for lighting and symbol orientation. The next version should let mountain groups rotate, branch, and occlude one another along ridgelines rather than just change their materials. [Author’s demos and implementation notes](https://www.redblobgames.com/maps/mapgen4/) |\n| Hatchlas | It turns a heightmap into a browser map with lit and shaded mountain faces, hatching, woodland, and riverbank lines. The results show that terrain analysis can produce some of the look of a hand-drawn map. | Of the references found in this round, this one is closer to the goal than a general-purpose level editor. It is especially worth using the same height field to compare mountain details. No project code was ported in this round. [Source code and sample maps](https://github.com/timvandingenen1993/Hatchlas) |\n| Azgaar Fantasy Map Generator | Starts from customizable, interactive procedural worlds. Its open source lets you inspect how geographic and political elements are organized. | StoryForge already has comparable foundations for grids, climate, and settlements. First use this structured data to experiment with the presentation layer, then decide where to replace algorithms. [Official source and demo](https://github.com/Azgaar/Fantasy-Map-Generator) |\n| Jonathan Roberts’s published maps for A Song of Ice and Fire | Although the free-trading city-states are small, the cartographer draws each city’s outline separately and chooses which details to keep based on the actual print scale. | The initial view should show the major shapes; individual castle features only need to be recognizable up close. The prototype uses its own original assets; the published maps are used only to check geography. [Cartographer’s illustrated notes](https://www.fantasticmaps.com/2013/03/the-free-cities/) |\n| Quartermaester | The public documentation explains that the base map is made from tiles of a hand-drawn map, with location information, character journeys, and chapter controls layered on top. | A game-style world map can retain its painterly quality while keeping information in separate layers. Additional story information can be revealed according to the reader’s progress. This is a product decision for later. [Interactive map and author’s notes](https://quartermaester.info/) |\n| Amap LabelsLayer and MapLibre | Labels can have priorities, zoom ranges for visibility, and collision strategies. In dense clusters of Chinese city labels, placement needs to account for actual text width. | The prototype measures text again when zooming, tries several candidate positions, and sets a visibility threshold for secondary labels. The next step is to test low resolutions, vertical text, and text along rivers. [Amap example in Chinese](https://developer.amap.com/demo/javascript-api-v2/example/mass-markers/labelmarker) · [MapLibre layer specification](https://maplibre.org/maplibre-style-spec/layers/) |\n| ControlNet | The public implementation supports guiding image generation with edges, depth, scribbles, or semantic segmentation. | One experiment would be to feed confirmed riverbanks and mountain regions into an image model to generate textures. A conditioning image does not prove that place names, ports, or river junctions will be preserved exactly; acceptance should be based on measured overlay error. [Author’s project and examples](https://github.com/lllyasviel/ControlNet) |",
+      "| Œuvre ou outil | Pratiques concrètes observables | Choix pour StoryForge |\n|---|---|---|\n| Inkarnate | L’éditeur sépare les masques terrestres, les pinceaux de texture, les calques d’objets, les tampons et le texte. Le tutoriel commence par les terres, puis ajoute les textures, les montagnes, les forêts et les villes. Dans les cartes terminées, le tracé d’ensemble des chaînes de montagnes dépend encore du choix et du placement des éléments par l’auteur. | Piloter ces calques à partir d’une même esquisse sémantique et faire vérifier les choix de composition essentiels par le modèle et l’auteur. Aucun élément public ne permet d’en dire davantage sur son implémentation propriétaire du rendu. [Tutoriel officiel de cartographie](https://help.inkarnate.com/articles/5374358-create-your-first-map) · [Calques](https://help.inkarnate.com/articles/4641701-layer-panel) · [Outil de création des terres](https://help.inkarnate.com/articles/3883631-land-tool) |\n| Wonderdraft | L’outil embellit automatiquement les côtes tracées, dessine les montagnes et les arbres par groupes, crée des cours d’eau et des routes en quelques clics et règle les polices au moyen d’un style d’ensemble. | L’unité de base de l’automatisation devrait être une crête, une zone boisée ou un tronçon de côte. Remplacer l’icône d’un seul repère de ville apporte peu à la composition à l’échelle du monde. [Fonctionnalités et démonstrations officielles](https://www.wonderdraft.net/) |\n| Red Blob Games · Mapgen4 | L’auteur traite les berges vues de dessus et les montagnes vues de profil comme deux problèmes de conception distincts. Les exemples interactifs permettent de comparer directement le terrain aux plissements des montagnes. | Un même champ d’altitude peut fournir à la fois des contraintes géographiques et des indications pour l’éclairage et l’orientation des symboles. Dans la prochaine version, les massifs devraient pouvoir pivoter, se ramifier et se masquer les uns les autres en suivant les lignes de crête, au lieu de simplement changer de matériau. [Démonstrations et notes de réalisation de l’auteur](https://www.redblobgames.com/maps/mapgen4/) |\n| Hatchlas | L’outil transforme une carte d’altitude en une carte consultable dans le navigateur, avec des versants éclairés et ombragés, des hachures, des zones boisées et des lignes de berge. Le résultat montre que l’analyse du terrain peut restituer une partie de l’aspect dessiné à la main. | Parmi les références trouvées lors de cette phase, celle-ci se rapproche davantage de l’objectif qu’un éditeur de niveaux généraliste. Il vaut notamment la peine de comparer les détails montagneux à partir d’un même champ d’altitude. Aucun code du projet n’a été porté lors de cette phase. [Code source et exemples de cartes](https://github.com/timvandingenen1993/Hatchlas) |\n| Azgaar Fantasy Map Generator | Part de mondes procéduraux modifiables et interactifs. Le code ouvert permet d’examiner l’organisation des éléments géographiques et politiques. | StoryForge dispose déjà de bases comparables pour la grille, le climat et les peuplements. Exploiter d’abord ces données structurées pour expérimenter la couche de représentation, puis décider où remplacer les algorithmes. [Code source officiel et démonstration](https://github.com/Azgaar/Fantasy-Map-Generator) |\n| Cartes publiées de Jonathan Roberts pour Le Trône de fer | Malgré la petite taille des cités-États de libre-échange, le cartographe dessine séparément les contours de chacune et adapte le niveau de détail à l’échelle réelle d’impression. | La vue initiale doit faire ressortir les grandes formes ; les particularités des châteaux n’ont besoin d’être reconnaissables qu’en vue rapprochée. Le prototype utilise ses propres ressources originales ; les cartes publiées ne servent qu’à vérifier la géographie. [Notes illustrées du cartographe](https://www.fantasticmaps.com/2013/03/the-free-cities/) |\n| Quartermaester | La documentation publique indique que le fond est constitué de tuiles d’une carte dessinée à la main, sur lesquelles se superposent les informations sur les lieux, les parcours des personnages et les commandes liées aux chapitres. | Une carte du monde de style jeu vidéo peut conserver sa qualité picturale tout en séparant ses calques d’information. Les informations narratives supplémentaires peuvent être révélées en fonction de la progression du lecteur. Ce choix de produit est à faire ultérieurement. [Carte interactive et notes de l’auteur](https://quartermaester.info/) |\n| LabelsLayer d’Amap et MapLibre | Les libellés peuvent avoir une priorité, une plage de zoom où ils sont visibles et une stratégie de gestion des collisions. Dans les zones où les noms de villes en chinois sont denses, il faut tenir compte de la largeur réelle du texte pour les placer. | Le prototype mesure de nouveau le texte lors du zoom, essaie plusieurs emplacements possibles et définit un seuil d’affichage pour les libellés secondaires. Il reste à tester les faibles résolutions, la composition verticale et le texte le long des cours d’eau. [Exemple d’Amap en chinois](https://developer.amap.com/demo/javascript-api-v2/example/mass-markers/labelmarker) · [Spécification des calques MapLibre](https://maplibre.org/maplibre-style-spec/layers/) |\n| ControlNet | L’implémentation publique permet de guider la génération d’images à l’aide de contours, de cartes de profondeur, de gribouillis ou d’une segmentation sémantique. | On peut essayer de fournir à un modèle d’image les berges et zones montagneuses validées pour générer des textures. Une image de conditionnement ne garantit pas la conservation exacte des noms de lieux, des ports ou des jonctions de cours d’eau ; la validation doit se fonder sur l’écart mesuré lors de la superposition. [Projet et exemples de l’auteur](https://github.com/lllyasviel/ControlNet) |",
+      "| Werk oder Werkzeug | Konkret beobachtbare Vorgehensweisen | Schlussfolgerungen für StoryForge |\n|---|---|---|\n| Inkarnate | Der Editor trennt Landmasken, Texturpinsel, Objektebenen, Stempel und Text. Das Tutorial beginnt mit dem Land und fügt anschließend Texturen, Berge, Wälder und Städte hinzu. Der Gesamtverlauf der Gebirgsketten auf fertigen Karten hängt weiterhin davon ab, welche Elemente der Autor auswählt und wie er sie platziert. | Diese Ebenen aus derselben semantischen Skizze ableiten und wichtige Kompositionsentscheidungen vom Modell und vom Autor prüfen lassen. Für weitergehende Aussagen über die proprietäre Rendering-Implementierung gibt es keine öffentlich zugänglichen Belege. [Offizielles Kartentutorial](https://help.inkarnate.com/articles/5374358-create-your-first-map) · [Ebenen](https://help.inkarnate.com/articles/4641701-layer-panel) · [Landwerkzeug](https://help.inkarnate.com/articles/3883631-land-tool) |\n| Wonderdraft | Das Werkzeug verschönert gezeichnete Küsten automatisch, zeichnet Berge und Bäume in Gruppen, erstellt Flüsse und Straßen mit wenigen Klicks und steuert die Schriftarten über einen übergreifenden Stil. | Die Grundeinheit der Automatisierung sollte ein Gebirgskamm, ein Waldstück oder ein Küstenabschnitt sein. Das Symbol einer einzelnen Stadtmarkierung auszutauschen, hilft der Komposition auf Weltkartenebene wenig. [Offizielle Funktionsübersicht und Demos](https://www.wonderdraft.net/) |\n| Red Blob Games · Mapgen4 | Der Autor behandelt Flussufer in der Draufsicht und Berge in der Seitenansicht als getrennte Gestaltungsprobleme. Anhand interaktiver Beispiele lassen sich Gelände und Gebirgsfalten direkt vergleichen. | Dasselbe Höhenfeld kann sowohl geografische Vorgaben als auch Anhaltspunkte für Beleuchtung und Symbolausrichtung liefern. In der nächsten Version sollten sich Gebirgsgruppen entlang der Kammlinien drehen, verzweigen und gegenseitig verdecken können, statt lediglich ihr Material zu wechseln. [Demos und Erläuterungen zur Umsetzung vom Autor](https://www.redblobgames.com/maps/mapgen4/) |\n| Hatchlas | Das Werkzeug wandelt eine Höhenkarte in eine Browserkarte mit beleuchteten und schattigen Bergflanken, Schraffuren, Waldflächen und Uferlinien um. Das Ergebnis zeigt, dass Geländeanalysen einen Teil der handgezeichneten Anmutung erzeugen können. | Unter den in dieser Runde gefundenen Referenzen kommt diese dem Ziel näher als ein allgemeiner Leveleditor. Besonders lohnend ist ein Vergleich von Gebirgsdetails auf Grundlage desselben Höhenfelds. In dieser Runde wurde kein Projektcode portiert. [Quellcode und Kartenbeispiele](https://github.com/timvandingenen1993/Hatchlas) |\n| Azgaar Fantasy Map Generator | Ausgangspunkt sind anpassbare, interaktive prozedurale Welten. Im offenen Quellcode lässt sich untersuchen, wie geografische und politische Elemente organisiert sind. | StoryForge verfügt bereits über ähnliche Grundlagen für Raster, Klima und Siedlungen. Zuerst mit diesen Strukturdaten in der Darstellungsebene experimentieren und danach entscheiden, wo Algorithmen ersetzt werden sollen. [Offizieller Quellcode und Demo](https://github.com/Azgaar/Fantasy-Map-Generator) |\n| Jonathan Roberts’ veröffentlichte Karten zu Das Lied von Eis und Feuer | Obwohl die Freihandelsstadtstaaten klein sind, zeichnet der Kartograf die Umrisse jeder Stadt einzeln und wählt die Details nach dem tatsächlichen Druckmaßstab aus. | In der ersten Ansicht kommt es auf die großen Formen an; die Eigenheiten einzelner Burgen müssen erst im Detail erkennbar sein. Der Prototyp verwendet eigens erstellte Materialien; die veröffentlichten Karten dienen nur der geografischen Überprüfung. [Illustrierte Erläuterungen des Kartografen](https://www.fantasticmaps.com/2013/03/the-free-cities/) |\n| Quartermaester | Laut öffentlicher Dokumentation besteht die Basiskarte aus Kacheln einer handgezeichneten Karte. Ortsinformationen, Figurenrouten und Kapitelsteuerung liegen darüber. | Eine Weltkarte im Stil eines Spiels kann ihre malerische Qualität bewahren und zugleich getrennte Informationsebenen bieten. Zusätzliche Handlungsinformationen können je nach Lesefortschritt eingeblendet werden. Das ist eine spätere Produktentscheidung. [Interaktive Karte und Erläuterungen des Autors](https://quartermaester.info/) |\n| Amap LabelsLayer und MapLibre | Für Beschriftungen lassen sich Prioritäten, Zoomstufen für die Sichtbarkeit und Strategien zur Kollisionsvermeidung festlegen. Wo chinesische Städtenamen dicht beieinanderliegen, muss bei der Platzierung die tatsächliche Textbreite berücksichtigt werden. | Der Prototyp misst den Text beim Zoomen erneut, probiert mehrere mögliche Positionen aus und legt für nachrangige Beschriftungen eine Anzeigeschwelle fest. Als Nächstes sind niedrige Auflösungen, vertikaler Schriftsatz und Text entlang von Flüssen zu testen. [Chinesisches Beispiel von Amap](https://developer.amap.com/demo/javascript-api-v2/example/mass-markers/labelmarker) · [Ebenenspezifikation von MapLibre](https://maplibre.org/maplibre-style-spec/layers/) |\n| ControlNet | Die öffentliche Implementierung unterstützt die Steuerung der Bildgenerierung anhand von Kanten, Tiefe, Freihandskizzen oder semantischer Segmentierung. | Versuchsweise lassen sich bestätigte Flussufer und Gebirgsbereiche an ein Bildmodell übergeben, um Texturen zu erzeugen. Ein Konditionierungsbild belegt nicht, dass Ortsnamen, Häfen oder Flusszusammenflüsse exakt erhalten bleiben; für die Abnahme ist die tatsächlich gemessene Abweichung bei der Überlagerung maßgeblich. [Projekt und Beispiele des Autors](https://github.com/lllyasviel/ControlNet) |",
+      "| Opera o strumento | Pratiche concrete osservabili | Scelte per StoryForge |\n|---|---|---|\n| Inkarnate | L’editor separa le maschere delle terre emerse, i pennelli per le texture, i livelli degli oggetti, i timbri e il testo. Il tutorial parte dalle terre emerse, poi aggiunge texture, montagne, foreste e città. Nelle mappe finite, l’andamento complessivo delle catene montuose dipende ancora dagli elementi scelti dall’autore e da come li dispone. | Usare lo stesso schizzo semantico per guidare questi livelli e far verificare le scelte compositive principali al modello e all’autore. Non ci sono evidenze pubbliche che consentano ulteriori affermazioni sulla sua implementazione proprietaria del rendering. [Tutorial ufficiale di cartografia](https://help.inkarnate.com/articles/5374358-create-your-first-map) · [Livelli](https://help.inkarnate.com/articles/4641701-layer-panel) · [Strumento per le terre emerse](https://help.inkarnate.com/articles/3883631-land-tool) |\n| Wonderdraft | Rifinisce automaticamente le coste tracciate, disegna montagne e alberi in gruppi, crea fiumi e strade con pochi clic e gestisce i caratteri tipografici attraverso uno stile complessivo. | L’unità di base dell’automazione dovrebbe essere una cresta, una zona boschiva o un tratto di costa. Sostituire l’icona di un singolo indicatore di città serve a poco per la composizione su scala mondiale. [Funzionalità e dimostrazioni ufficiali](https://www.wonderdraft.net/) |\n| Red Blob Games · Mapgen4 | L’autore tratta le rive viste dall’alto e le montagne viste di profilo come problemi di progettazione distinti. Gli esempi interattivi permettono di confrontare direttamente il terreno con le pieghe delle montagne. | Lo stesso campo di altezze può fornire sia vincoli geografici sia indicazioni per l’illuminazione e l’orientamento dei simboli. Nella prossima versione, i gruppi montuosi dovrebbero poter ruotare, diramarsi e coprirsi a vicenda seguendo le linee di cresta, anziché limitarsi a cambiare materiale. [Dimostrazioni e note di realizzazione dell’autore](https://www.redblobgames.com/maps/mapgen4/) |\n| Hatchlas | Converte una mappa altimetrica in una mappa consultabile nel browser, con versanti in luce e in ombra, tratteggi, aree boschive e linee di sponda. Il risultato dimostra che l’analisi del terreno può riprodurre in parte l’aspetto del disegno a mano. | Tra i riferimenti trovati in questa fase, è più vicino all’obiettivo di un editor di livelli generico. Vale soprattutto la pena confrontare i dettagli delle aree montuose usando lo stesso campo di altezze. In questa fase non è stato portato alcun codice del progetto. [Codice sorgente ed esempi di mappe](https://github.com/timvandingenen1993/Hatchlas) |\n| Azgaar Fantasy Map Generator | Parte da mondi procedurali modificabili e interattivi. Il codice aperto permette di esaminare come sono organizzati gli elementi geografici e politici. | StoryForge dispone già di basi simili per griglia, clima e insediamenti. Usare prima questi dati strutturati per sperimentare il livello di rappresentazione, poi decidere dove sostituire gli algoritmi. [Codice sorgente ufficiale e demo](https://github.com/Azgaar/Fantasy-Map-Generator) |\n| Mappe di Jonathan Roberts pubblicate per Cronache del ghiaccio e del fuoco | Per quanto piccole siano le città-stato dedite al libero scambio, il cartografo disegna separatamente il profilo di ciascuna città e seleziona i dettagli in base alla scala effettiva di stampa. | Nella vista iniziale devono risaltare le forme principali; i tratti distintivi dei castelli devono essere riconoscibili solo da vicino. Il prototipo impiega risorse originali create appositamente; le mappe pubblicate servono solo per verificare la geografia. [Note illustrate del cartografo](https://www.fantasticmaps.com/2013/03/the-free-cities/) |\n| Quartermaester | La documentazione pubblica indica che la mappa di base è composta da tasselli ricavati da una mappa disegnata a mano, con informazioni sui luoghi, itinerari dei personaggi e controlli dei capitoli sovrapposti. | Una mappa del mondo in stile videogioco può mantenere la propria qualità pittorica e avere livelli informativi indipendenti. Le informazioni aggiuntive sulla trama possono essere rivelate in base al progresso del lettore. È una scelta di prodotto da prendere in seguito. [Mappa interattiva e note dell’autore](https://quartermaester.info/) |\n| LabelsLayer di Amap e MapLibre | Per le etichette si possono impostare priorità, intervalli di zoom per la visibilità e strategie di gestione delle collisioni. Nelle aree con molti nomi di città in cinese ravvicinati, il posizionamento deve tenere conto della larghezza effettiva del testo. | Il prototipo misura di nuovo il testo quando cambia lo zoom, prova più posizioni candidate e imposta una soglia di visibilità per le etichette secondarie. Il passo successivo è testare le basse risoluzioni, il testo verticale e il testo lungo i fiumi. [Esempio di Amap in cinese](https://developer.amap.com/demo/javascript-api-v2/example/mass-markers/labelmarker) · [Specifica dei livelli di MapLibre](https://maplibre.org/maplibre-style-spec/layers/) |\n| ControlNet | L’implementazione pubblica consente di guidare la generazione di immagini usando contorni, profondità, schizzi a mano libera o segmentazione semantica. | Si può sperimentare l’invio delle rive e delle aree montuose già confermate a un modello di generazione di immagini per produrre texture. Un’immagine di condizionamento non dimostra che toponimi, porti o confluenze fluviali restino esattamente al loro posto; l’accettazione deve basarsi sull’errore effettivo misurato in sovrapposizione. [Progetto ed esempi dell’autore](https://github.com/lllyasviel/ControlNet) |",
+      "| Obra o herramienta | Prácticas concretas observables | Decisiones para StoryForge |\n|---|---|---|\n| Inkarnate | El editor separa las máscaras de tierra, los pinceles de textura, las capas de objetos, los sellos y el texto. El tutorial empieza por la tierra y después añade texturas, montañas, bosques y ciudades. En los mapas terminados, el trazado general de las cordilleras sigue dependiendo de los recursos que el autor elija y de cómo los coloque. | Usar el mismo boceto semántico para guiar estas capas y dejar que el modelo y el autor revisen las decisiones clave de composición. No hay pruebas públicas que permitan hacer más afirmaciones sobre su implementación privada del renderizado. [Tutorial oficial de cartografía](https://help.inkarnate.com/articles/5374358-create-your-first-map) · [Capas](https://help.inkarnate.com/articles/4641701-layer-panel) · [Herramienta de tierra](https://help.inkarnate.com/articles/3883631-land-tool) |\n| Wonderdraft | Embellece automáticamente las costas dibujadas, dibuja montañas y árboles en grupos, crea ríos y caminos con unos pocos clics y controla las tipografías mediante un estilo general. | La unidad básica de automatización debería ser una cresta, una zona boscosa o un tramo de costa. Cambiar el icono de un solo marcador de ciudad apenas aporta a la composición a escala mundial. [Funciones y demostraciones oficiales](https://www.wonderdraft.net/) |\n| Red Blob Games · Mapgen4 | El autor aborda las riberas vistas desde arriba y las montañas vistas de perfil como problemas de diseño distintos. Los ejemplos interactivos permiten comparar directamente el terreno con los pliegues de las montañas. | Un mismo campo de alturas puede proporcionar tanto condicionantes geográficos como indicaciones para la iluminación y la orientación de los símbolos. En la próxima versión, los grupos montañosos deberían poder girar, ramificarse y ocultarse entre sí siguiendo las líneas de cresta, en vez de limitarse a cambiar de material. [Demostraciones y notas de realización del autor](https://www.redblobgames.com/maps/mapgen4/) |\n| Hatchlas | Convierte un mapa de alturas en un mapa para el navegador con laderas iluminadas y en sombra, tramas de líneas, zonas boscosas y líneas de ribera. El resultado demuestra que el análisis del terreno puede recrear parte del aspecto de un dibujo a mano. | Entre las referencias encontradas en esta ronda, esta se acerca más al objetivo que un editor de niveles genérico. Merece especialmente la pena comparar detalles de montaña a partir del mismo campo de alturas. En esta ronda no se portó código del proyecto. [Código fuente y ejemplos de mapas](https://github.com/timvandingenen1993/Hatchlas) |\n| Azgaar Fantasy Map Generator | Parte de mundos procedurales modificables e interactivos. El código abierto permite examinar cómo se organizan los elementos geográficos y políticos. | StoryForge ya dispone de bases similares para la cuadrícula, el clima y los asentamientos. Usar primero estos datos estructurados para experimentar con la capa de representación y después decidir dónde sustituir algoritmos. [Código fuente oficial y demostración](https://github.com/Azgaar/Fantasy-Map-Generator) |\n| Mapas de Jonathan Roberts publicados para Canción de hielo y fuego | Aunque las ciudades-estado de libre comercio son pequeñas, el cartógrafo dibuja por separado el contorno de cada ciudad y elige qué detalles conservar según la escala real de impresión. | En la vista inicial deben apreciarse las formas principales; los rasgos propios de cada castillo solo tienen que distinguirse de cerca. El prototipo utiliza recursos originales creados para él; los mapas publicados solo sirven para verificar la geografía. [Notas ilustradas del cartógrafo](https://www.fantasticmaps.com/2013/03/the-free-cities/) |\n| Quartermaester | La documentación pública explica que el mapa base está hecho de teselas de un mapa dibujado a mano. Encima se superponen la información de los lugares, los recorridos de los personajes y los controles de capítulos. | Un mapamundi al estilo de un videojuego puede conservar su calidad pictórica y tener capas de información independientes. La información adicional de la trama puede revelarse según el progreso del lector. Es una decisión de producto para más adelante. [Mapa interactivo y notas del autor](https://quartermaester.info/) |\n| LabelsLayer de Amap y MapLibre | Las etiquetas admiten prioridades, rangos de zoom para controlar su visibilidad y estrategias de gestión de colisiones. En zonas con mucha densidad de nombres de ciudades en chino, la colocación debe tener en cuenta el ancho real del texto. | El prototipo vuelve a medir el texto al cambiar el zoom, prueba varias posiciones candidatas y fija un umbral de visibilidad para las etiquetas secundarias. El siguiente paso es probar resoluciones bajas, texto vertical y texto a lo largo de los ríos. [Ejemplo de Amap en chino](https://developer.amap.com/demo/javascript-api-v2/example/mass-markers/labelmarker) · [Especificación de capas de MapLibre](https://maplibre.org/maplibre-style-spec/layers/) |\n| ControlNet | La implementación pública permite guiar la generación de imágenes mediante bordes, profundidad, garabatos o segmentación semántica. | Se puede probar a enviar las riberas y zonas montañosas ya confirmadas a un modelo de imágenes para generar texturas. Una imagen de condicionamiento no demuestra que se puedan conservar con exactitud los topónimos, los puertos o las confluencias fluviales; la aceptación debe basarse en el error real medido al superponer las imágenes. [Proyecto y ejemplos del autor](https://github.com/lllyasviel/ControlNet) |"
     ],
     [
       "domain:project-source",
@@ -299256,7 +299256,7 @@
       "domain:project-source",
       "/source_19bd3afcd074178024ec6d41",
       "章节大纲/摘要(可手动编辑,失焦自动保存)",
-      null,
+      "Chapter outline or summary (editable manually, saves automatically when the field loses focus)",
       "Plan/résumé du chapitre (modifiable manuellement, enregistré automatiquement à la sortie du champ)",
       "Kapitelgliederung/-zusammenfassung (manuell bearbeitbar, wird beim Verlassen des Felds automatisch gespeichert)",
       "Scaletta/riassunto del capitolo (modificabile manualmente, salvataggio automatico all’uscita dal campo)",
@@ -318016,11 +318016,11 @@
       "domain:project-source",
       "/source_1e62911bdbbc9f43b3ba1956",
       "{p0}属性、技能、生命/法力/体力、经验与技能点、货币、世界时间、背包、装备槽、任务、storylet、存档/分支/重放和因果结局均纳入第一版。调查证据盘、法庭、生存、政治、恋爱阶段等专用机制不进入通用内核。",
-      null,
-      null,
+      "{p0}Attributes, skills, health, mana, and stamina, experience and skill points, currency, world time, inventory, equipment slots, quests, storylets, saves, branches, and replays, and endings driven by cause and effect are all included in the first version. Specialized mechanics such as investigation evidence boards, trials, survival, politics, and relationship stages are not part of the shared core.",
+      "{p0}Les attributs, les compétences, la santé, le mana et l’endurance, l’expérience et les points de compétence, la monnaie, le temps du monde, l’inventaire, les emplacements d’équipement, les quêtes, les fragments narratifs, les sauvegardes, branches et relectures et les dénouements découlant des événements sont tous inclus dans la première version. Les mécaniques spécialisées, comme les tableaux d’indices d’enquête, les procès, la survie, la politique et les étapes d’une relation amoureuse, n’entrent pas dans le noyau commun.",
       "{p0}Attribute, Fertigkeiten, Lebensenergie/Mana/Ausdauer, Erfahrung und Fertigkeitspunkte, Währung, Weltzeit, Inventar, Ausrüstungsplätze, Quests, Storylets, Spielstände/Verzweigungen/Wiedergaben und kausal bedingte Enden sind alle in der ersten Version enthalten. Spezielle Mechaniken wie Ermittlungsübersichten mit Beweismitteln, Gerichtsverfahren, Überleben, Politik und Phasen einer Liebesbeziehung gehören nicht zum gemeinsamen Kern.",
-      null,
-      null
+      "{p0}Attributi, abilità, salute, mana e resistenza, esperienza e punti abilità, valuta, tempo del mondo, inventario, slot di equipaggiamento, missioni, frammenti narrativi, salvataggi, ramificazioni e riproduzioni e finali determinati da rapporti di causa ed effetto sono tutti inclusi nella prima versione. Le meccaniche specialistiche, come le bacheche delle prove investigative, i processi, la sopravvivenza, la politica e le fasi delle relazioni sentimentali, non fanno parte del nucleo comune.",
+      "{p0}La primera versión incluye atributos, habilidades, salud, maná y resistencia, experiencia y puntos de habilidad, moneda, tiempo del mundo, inventario, ranuras de equipo, misiones, fragmentos narrativos, partidas guardadas, ramas y reproducciones y desenlaces determinados por causas y efectos. Las mecánicas especializadas, como los paneles de pruebas de investigación, los juicios, la supervivencia, la política y las etapas de una relación romántica, no forman parte del núcleo común."
     ],
     [
       "domain:project-source",
@@ -397017,7 +397017,7 @@
       "/source_1d0e1932febd9fb486d3e79a",
       "细纲生成 FormalAIEntry 与 operation/Skill/采纳目标不匹配。",
       "The FormalAIEntry for detailed outline generation does not match the operation/Skill/adoption target.",
-      null,
+      "Le FormalAIEntry de génération du plan détaillé ne correspond pas à l’operation, au Skill ou à la cible d’adoption.",
       "Der FormalAIEntry für die Erstellung der detaillierten Gliederung stimmt nicht mit operation/Skill/Übernahmeziel überein.",
       "Il FormalAIEntry per la generazione della scaletta dettagliata non corrisponde a operation/Skill/destinazione dell’adozione.",
       "El FormalAIEntry de la generación del esquema detallado no coincide con operation/Skill/destino de la adopción."
@@ -416266,7 +416266,7 @@
       "domain:project-source",
       "/source_19908b875975ec43814c09b5",
       "逐项编写人物小传、演绎、势力和日常语义；代码固定Agent/规则分层、保护/死亡、日程、三档关系、服务替代、稳定键及未绑定运行槽。",
-      null,
+      "Write the character bios, portrayals, factions, and everyday semantics item by item; the code fixes the layering of agents and rules, protection and death, schedules, three relationship tiers, service substitution, stable keys, and unbound runtime slots.",
       "Rédigez point par point les notices biographiques des personnages, leur interprétation, les factions et la sémantique du quotidien ; le code fixe la séparation en couches entre agents et règles, la protection et la mort, les emplois du temps, les trois niveaux de relation, la substitution de services, les clés stables et les emplacements d’exécution non liés.",
       "Verfassen Sie Punkt für Punkt die Kurzbiografien der Figuren, ihre Darstellung, die Fraktionen und die Alltagssemantik; der Code legt die Schichtung von Agenten und Regeln, Schutz und Tod, Zeitpläne, drei Beziehungsstufen, den Ersatz von Diensten, stabile Schlüssel und ungebundene Laufzeit-Slots fest.",
       "Scrivi voce per voce le brevi biografie dei personaggi, le interpretazioni, le fazioni e la semantica della vita quotidiana; il codice fissa la separazione in livelli tra agenti e regole, la protezione e la morte, le agende, i tre livelli di relazione, la sostituzione dei servizi, le chiavi stabili e gli slot di esecuzione non associati.",
@@ -559816,7 +559816,7 @@
       "domain:project-source",
       "/source_1987d2eec00ee6c6f325ccee",
       "敌人/遭遇需求必须至少服务一个Quest Objective:{p0}",
-      null,
+      "Each enemy or encounter requirement must support at least one quest objective: {p0}",
       "Chaque exigence d’ennemi ou de rencontre doit contribuer à au moins un objectif de quête : {p0}",
       "Jede Gegner- oder Begegnungsanforderung muss mindestens einem Questziel dienen: {p0}",
       "Ogni requisito relativo a nemici o incontri deve servire almeno un obiettivo di missione: {p0}",
@@ -628716,7 +628716,7 @@
       "domain:project-source",
       "/source_18c8f70a590d8f2daf873b6d",
       "原/当前 Run 引用无效",
-      null,
+      "Invalid reference to the original or current run",
       "Référence à l’exécution d’origine ou en cours non valide",
       "Ungültiger Verweis auf den ursprünglichen bzw. aktuellen Lauf",
       "Riferimento all’esecuzione originale o corrente non valido",
@@ -635925,12 +635925,12 @@
     [
       "domain:project-source",
       "/source_1d819d7fc721e1293e1f7e83",
-      null,
+      "预算台账 ledger.tasks.{p0}.attempt",
       "budget ledger.tasks.{p0}.attempt",
-      null,
-      null,
-      null,
-      null
+      "Registre budgétaire : ledger.tasks.{p0}.attempt",
+      "Budgetregister: ledger.tasks.{p0}.attempt",
+      "Registro di budget: ledger.tasks.{p0}.attempt",
+      "Registro presupuestario: ledger.tasks.{p0}.attempt"
     ],
     [
       "domain:project-source",
@@ -651486,7 +651486,7 @@
       "domain:project-source",
       "/source_1d45f36a92019dfaf935a735",
       "领域节点模式的项目级可视编排文档；与分步骤长篇共享正式读写契约",
-      null,
+      "Project-level visual orchestration document for domain node mode; shares the formal read and write contract with step-by-step long fiction",
       "Document d’orchestration visuelle à l’échelle du projet pour le mode à nœuds de domaine ; partage le contrat formel de lecture et d’écriture avec la fiction longue par étapes",
       "Dokument zur visuellen Ablaufgestaltung auf Projektebene für den Domänenknotenmodus; nutzt denselben formalen Lese- und Schreibvertrag wie die schrittweise lange Erzählung",
       "Documento di orchestrazione visiva a livello di progetto per la modalità a nodi di dominio; condivide il contratto formale di lettura e scrittura con la narrativa lunga per fasi",
@@ -695976,11 +695976,11 @@
       "domain:project-source",
       "/source_1d20fe7c9cb2fc4b33486323",
       "规则裁定没有绑定真实计划/来源/规则",
-      null,
-      null,
+      "The rules ruling is not linked to an actual plan, source, and rule",
+      "La décision d’arbitrage n’est pas liée à un plan, une source et une règle réels",
       "Die Regelentscheidung ist nicht mit einem tatsächlichen Plan/einer tatsächlichen Quelle/einer tatsächlichen Regel verknüpft",
-      null,
-      null
+      "L’arbitraggio delle regole non è collegato a un piano, una fonte e una regola effettivi",
+      "La resolución de reglas no está vinculada a un plan, una fuente y una regla reales"
     ],
     [
       "domain:project-source",
@@ -707256,7 +707256,7 @@
       "domain:project-source",
       "/source_1c432ffe8002c43efe0db221",
       "[ttrpg-open-provider] cursor 已 stale 或不属于此角色/查询",
-      null,
+      "[ttrpg-open-provider] cursor is stale or does not belong to this character or query",
       "[ttrpg-open-provider] cursor est obsolète ou n’appartient pas à ce personnage ou à cette requête",
       "[ttrpg-open-provider] cursor ist veraltet oder gehört nicht zu dieser Figur bzw. Abfrage",
       "[ttrpg-open-provider] cursor non è più aggiornato o non appartiene a questo personaggio o a questa query",
@@ -727498,7 +727498,7 @@
       "[ttrpg] 补员席位尚未在 Session Zero 中确认。",
       "[ttrpg] The replacement seat has not yet been confirmed in Session Zero.",
       "[ttrpg] La place de remplacement n’a pas encore été confirmée lors de la session zéro.",
-      null,
+      "[ttrpg] Der Platz für die Ersatzbesetzung wurde in Session Zero noch nicht bestätigt.",
       "[ttrpg] Il posto per la sostituzione non è ancora stato confermato nella sessione zero.",
       "[ttrpg] La plaza de sustitución aún no se ha confirmado en la sesión cero."
     ],
@@ -730368,7 +730368,7 @@
       "角色只能在正式战役 Session Zero 完成前定制。",
       "Characters can only be customized before the campaign’s formal Session Zero is complete.",
       "Les personnages ne peuvent être personnalisés qu’avant la fin de la séance zéro formelle de la campagne.",
-      null,
+      "Figuren können nur vor dem Abschluss von Session Zero der formellen Kampagne angepasst werden.",
       "I personaggi possono essere personalizzati solo prima che si concluda la sessione zero formale della campagna.",
       "Los personajes solo se pueden personalizar antes de que concluya la sesión cero formal de la campaña."
     ],
@@ -739856,11 +739856,11 @@
       "domain:project-source",
       "/source_1c26596ba3f4d3a5c9a51f0b",
       "物质文化（器物/科技）",
-      null,
-      null,
+      "Material culture (objects and technology)",
+      "Culture matérielle (objets et technologie)",
       "Materielle Kultur (Gegenstände/Technologie)",
-      null,
-      null
+      "Cultura materiale (oggetti e tecnologia)",
+      "Cultura material (objetos y tecnología)"
     ],
     [
       "domain:project-source",
@@ -741606,7 +741606,7 @@
       "domain:project-source",
       "/source_19925b2a24d5f4a7a2984c53",
       "[works] 当前 World/Work 根无效",
-      null,
+      "[works] The current World or Work root is invalid",
       "[works] La racine actuelle du monde ou de l’œuvre est invalide",
       "[works] Die aktuelle Wurzel der Welt oder des Werks ist ungültig",
       "[works] La radice attuale del mondo o dell’opera non è valida",
@@ -746546,7 +746546,7 @@
       "domain:project-source",
       "/source_203c6088cd680fc4d8ee45eb",
       "领域投影 owner/来源作品与当前作用域不一致",
-      null,
+      "The domain projection’s owning record or source work does not match the current scope",
       "L’owner ou l’œuvre source de la projection de domaine ne correspond pas à la portée actuelle",
       "Der owner oder das Quellwerk der Domänenprojektion stimmt nicht mit dem aktuellen Geltungsbereich überein",
       "L’owner o l’opera di origine della proiezione di dominio non corrisponde all’ambito corrente",
@@ -747757,10 +747757,10 @@
       "/source_1f3a79b1b724e4038b25484a",
       "观察/通信必须提供对应 typed payload",
       "Observation/communication requires the corresponding typed payload",
-      null,
+      "L’observation ou la communication exige la charge utile typée correspondante",
       "Für Beobachtung/Kommunikation ist die entsprechende typisierte Nutzlast erforderlich",
-      null,
-      null
+      "L’osservazione o la comunicazione richiede il payload tipizzato corrispondente",
+      "La observación o la comunicación requiere la carga útil tipada correspondiente"
     ],
     [
       "domain:project-source",
@@ -802466,11 +802466,11 @@
       "domain:project-source",
       "/source_2092dce10feca8c55b36a227",
       "12. 物质文化（器物/科技）",
-      null,
-      null,
+      "12. Material culture (artifacts and technology)",
+      "12. Culture matérielle (objets et technologie)",
       "12. Materielle Kultur (Gegenstände/Technologie)",
-      null,
-      null
+      "12. Cultura materiale (manufatti e tecnologia)",
+      "12. Cultura material (objetos y tecnología)"
     ],
     [
       "domain:project-source",
@@ -802816,11 +802816,11 @@
       "domain:project-source",
       "/source_1aeca1feb842b9efd52ed7cd",
       "- 自然资源（矿物/植物/灵气分布）",
-      null,
-      null,
+      "- Natural resources (distribution of minerals, plants, and spiritual energy)",
+      "- Ressources naturelles (répartition des minéraux, des plantes et de l’énergie spirituelle)",
       "- Natürliche Ressourcen (Verteilung von Mineralien/Pflanzen/spiritueller Energie)",
-      null,
-      null
+      "- Risorse naturali (distribuzione di minerali, piante ed energia spirituale)",
+      "- Recursos naturales (distribución de minerales, plantas y energía espiritual)"
     ],
     [
       "domain:project-source",
@@ -805846,11 +805846,11 @@
       "domain:project-source",
       "/source_1b3745bb5a550043001956c0",
       "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr class=\"header\">\n<th><strong>价格说明：<br />\n单位为人民币元/百万 Token，海外平台按 1 USD ≈ 7.2 CNY 折算<br />\n数据来源均为各平台官方定价页面，核实日期 2026 年 5 月 27 日<br />\n各平台价格调整频繁，请以官方最新公告为准<br />\nPoe 按积分制（非 Token 直接计费），不列具体单价<br />\nOllama 为本地部署，不产生 API 费用</strong></th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>",
-      null,
-      null,
-      null,
-      null,
-      null
+      "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr class=\"header\">\n<th><strong>Pricing notes:<br />\nPrices are in Chinese yuan per million tokens; prices for overseas platforms are converted at 1 USD ≈ 7.2 CNY<br />\nAll data comes from the platforms’ official pricing pages and was verified on May 27, 2026<br />\nPlatform prices change frequently; refer to the latest official announcements<br />\nPoe uses a points system (not direct per-token billing), so no specific unit price is listed<br />\nOllama is deployed locally and incurs no API fees</strong></th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>",
+      "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr class=\"header\">\n<th><strong>Notes sur les prix :<br />\nLes prix sont exprimés en yuans chinois par million de tokens ; ceux des plateformes étrangères sont convertis au taux de 1 USD ≈ 7.2 CNY<br />\nToutes les données proviennent des pages tarifaires officielles des plateformes et ont été vérifiées le 27 mai 2026<br />\nLes prix des plateformes changent fréquemment ; reportez-vous aux dernières annonces officielles<br />\nPoe utilise un système de points (sans facturation directe au token) ; aucun prix unitaire précis n’est indiqué<br />\nOllama est déployé localement et n’entraîne aucuns frais d’API</strong></th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>",
+      "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr class=\"header\">\n<th><strong>Preishinweise:<br />\nDie Preise sind in chinesischen Yuan pro Million Token angegeben; Preise ausländischer Plattformen werden mit 1 USD ≈ 7.2 CNY umgerechnet<br />\nAlle Daten stammen von den offiziellen Preisseiten der Plattformen und wurden am 27. Mai 2026 überprüft<br />\nDie Preise der Plattformen ändern sich häufig; maßgeblich sind die neuesten offiziellen Mitteilungen<br />\nPoe rechnet über ein Punktesystem ab (nicht direkt pro Token); daher wird kein konkreter Stückpreis angegeben<br />\nOllama wird lokal betrieben und verursacht keine API-Kosten</strong></th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>",
+      "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr class=\"header\">\n<th><strong>Note sui prezzi:<br />\nI prezzi sono espressi in yuan cinesi per milione di token; per le piattaforme estere si usa il tasso di cambio 1 USD ≈ 7.2 CNY<br />\nTutti i dati provengono dalle pagine ufficiali dei prezzi delle piattaforme e sono stati verificati il 27 maggio 2026<br />\nI prezzi delle piattaforme cambiano spesso; fai riferimento agli ultimi annunci ufficiali<br />\nPoe usa un sistema a punti (senza addebito diretto per token), quindi non è indicato un prezzo unitario specifico<br />\nOllama è eseguito in locale e non comporta costi per l’API</strong></th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>",
+      "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr class=\"header\">\n<th><strong>Notas sobre los precios:<br />\nLos precios se expresan en yuanes chinos por millón de tokens; los de las plataformas extranjeras se convierten al tipo de cambio de 1 USD ≈ 7.2 CNY<br />\nTodos los datos proceden de las páginas oficiales de precios de las plataformas y se verificaron el 27 de mayo de 2026<br />\nLos precios de las plataformas cambian con frecuencia; consulta los últimos anuncios oficiales<br />\nPoe utiliza un sistema de puntos (sin cobro directo por token), por lo que no se indica un precio unitario concreto<br />\nOllama se ejecuta en local y no genera costes de API</strong></th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>"
     ],
     [
       "domain:project-source",
@@ -813766,8 +813766,8 @@
       "domain:project-source",
       "/source_1f430129e97666c2154a428d",
       "Markdown 实时预览/源码下的生成、续写候选会先通过原有版本核对与采纳事务写入，再同步当前会话；不会因没有富文本引用而无响应。失败保留原稿和候选，先处理提示再重试。长章输入缓存未变化片段，减少逐键重解析全篇；保存、撤销/重做和正文格式沿用原规则。依据 #671/#677。",
-      null,
-      null,
+      "In Markdown live preview and source modes, candidates for generated text and continuations are first written through the existing version check and adoption transaction, then synced to the current session. The action still responds when no rich-text reference is available. If it fails, the original draft and candidate are retained; address the issue shown before retrying. When typing in long chapters, unchanged segments are cached to avoid reparsing the entire text on every keystroke. Saving, undo and redo, and body formatting follow the existing rules. Based on #671/#677.",
+      "Dans l’aperçu en direct et le mode source de Markdown, les propositions de génération et de continuation sont d’abord écrites via la vérification de version et la transaction d’adoption existantes, puis synchronisées avec la session en cours. L’action répond même en l’absence de référence de texte enrichi. En cas d’échec, le brouillon d’origine et la proposition sont conservés ; traitez le problème signalé avant de réessayer. Lors de la saisie dans les chapitres longs, les segments inchangés sont mis en cache pour éviter de réanalyser tout le texte à chaque frappe. L’enregistrement, l’annulation et le rétablissement et la mise en forme du corps du texte suivent les règles existantes. D’après #671/#677.",
       "In der Markdown-Livevorschau und in der Quelltextansicht werden Vorschläge für generierten Text und Fortsetzungen zuerst über die bestehende Versionsprüfung und Übernahmetransaktion geschrieben und anschließend mit der aktuellen Sitzung synchronisiert. Die Aktion reagiert auch ohne Rich-Text-Referenz. Bei einem Fehler bleiben der ursprüngliche Entwurf und der Vorschlag erhalten. Behebe zuerst das gemeldete Problem und versuche es dann erneut. Beim Schreiben langer Kapitel werden unveränderte Abschnitte zwischengespeichert, damit nicht bei jedem Tastendruck der gesamte Text neu analysiert wird. Für Speichern, Rückgängig/Wiederholen und die Formatierung des Haupttexts gelten weiterhin die bisherigen Regeln. Grundlage: #671/#677.",
       "Nell’anteprima in tempo reale e nella modalità sorgente di Markdown, le proposte di generazione e continuazione vengono prima scritte tramite il controllo di versione e la transazione di adozione già esistenti, poi sincronizzate con la sessione corrente. L’operazione risponde anche in assenza di un riferimento al testo formattato. In caso di errore, la bozza originale e la proposta vengono conservate: risolvi il problema segnalato prima di riprovare. Durante la scrittura di capitoli lunghi, i segmenti invariati vengono memorizzati nella cache per evitare di rianalizzare l’intero testo a ogni tasto premuto. Il salvataggio, l’annullamento e il ripristino delle modifiche e la formattazione del corpo del testo seguono le regole esistenti. In base a #671/#677.",
       "En la vista previa en directo y el modo de código fuente de Markdown, las propuestas de generación y continuación se escriben primero mediante la comprobación de versión y la transacción de adopción existentes y luego se sincronizan con la sesión actual. La acción responde incluso sin una referencia de texto enriquecido. Si falla, se conservan el borrador original y la propuesta; resuelve el problema indicado antes de volver a intentarlo. Al escribir en capítulos largos, los fragmentos que no cambian se guardan en caché para evitar volver a analizar todo el texto con cada pulsación. El guardado, las acciones de deshacer y rehacer y el formato del cuerpo del texto siguen las reglas existentes. Según #671/#677."
@@ -814666,11 +814666,11 @@
       "domain:project-source",
       "/source_1e18ea18fb53bce0ec98135d",
       "## 11月25日：从正文节点打开章节",
-      null,
-      null,
-      null,
-      null,
-      null
+      "## November 25: Open a chapter from a main text node",
+      "## 25 novembre : ouvrir un chapitre depuis un nœud du texte principal",
+      "## 25. November: Ein Kapitel aus einem Haupttextknoten öffnen",
+      "## 25 novembre: aprire un capitolo da un nodo del testo principale",
+      "## 25 de noviembre: abrir un capítulo desde un nodo del texto principal"
     ],
     [
       "domain:project-source",
@@ -823176,11 +823176,11 @@
       "domain:project-source",
       "/source_2188980268978faf07e50190",
       "## 12月1日：背景可读性与桌面诊断边界",
-      null,
-      null,
-      null,
-      null,
-      null
+      "## December 1: Background readability and desktop diagnostics boundaries",
+      "## 1 décembre : lisibilité des arrière-plans et limites du diagnostic sur ordinateur",
+      "## 1. Dezember: Lesbarkeit von Hintergründen und Grenzen der Desktop-Diagnose",
+      "## 1 dicembre: leggibilità degli sfondi e limiti della diagnostica desktop",
+      "## 1 de diciembre: legibilidad de los fondos y límites del diagnóstico de escritorio"
     ],
     [
       "domain:project-source",
@@ -824266,7 +824266,7 @@
       "domain:project-source",
       "/source_22abcab4134f8dc4212995f4",
       "临时文字也会在本作品/模块草稿中保留，但不自动成为新的全局模板；明确“另存为我的版本”才保存并使用新版本。换模板留下的不匹配草稿须作者处理，不会静默应用或删除。配置保存失败会提示，生成等待保存完成；候选恢复仍读取原冻结请求。其它页面与准备动作的模板规则没有一并改变。依据 #581/#682。",
-      null,
+      "Temporary text is also retained in the draft for this work or module, but it does not automatically become a new global template. Only explicitly selecting “Save as my version” saves and uses the new version. The author must resolve any incompatible drafts left after switching templates; they are not silently applied or deleted. If saving the configuration fails, a notice appears, and generation waits for saving to finish. Candidate recovery still uses the original frozen request. Template rules for other pages and preparation actions have not changed as part of this update. Based on #581/#682.",
       "Le texte temporaire est aussi conservé dans le brouillon de cette œuvre ou de ce module, mais il ne devient pas automatiquement un nouveau modèle global. Il faut sélectionner explicitement « Enregistrer comme ma version » pour enregistrer et utiliser la nouvelle version. L’auteur doit traiter les brouillons devenus incompatibles après un changement de modèle ; ils ne sont ni appliqués ni supprimés silencieusement. Un message s’affiche si l’enregistrement de la configuration échoue, et la génération attend la fin de l’enregistrement. La récupération des propositions utilise toujours la requête d’origine figée. Les règles de gestion des modèles pour les autres pages et les actions de préparation n’ont pas été modifiées par ce changement. D’après #581/#682.",
       "Temporärer Text bleibt auch im Entwurf dieses Werks oder Moduls erhalten, wird aber nicht automatisch zu einer neuen globalen Vorlage. Erst wenn ausdrücklich „Als meine Version speichern“ gewählt wird, wird die neue Version gespeichert und verwendet. Nach einem Vorlagenwechsel muss der Autor nicht mehr passende Entwürfe selbst bearbeiten; sie werden nicht stillschweigend angewendet oder gelöscht. Schlägt das Speichern der Konfiguration fehl, erscheint ein Hinweis. Die Generierung wartet, bis der Speichervorgang abgeschlossen ist. Bei der Wiederherstellung von Kandidaten wird weiterhin die ursprüngliche eingefrorene Anfrage verwendet. Die Vorlagenregeln für andere Seiten und vorbereitende Aktionen wurden dabei nicht geändert. Grundlage: #581/#682.",
       "Il testo temporaneo viene mantenuto anche nella bozza di quest’opera o di questo modulo, ma non diventa automaticamente un nuovo modello globale. La nuova versione viene salvata e usata solo selezionando esplicitamente «Salva come mia versione». L’autore deve gestire le bozze rimaste incompatibili dopo il cambio di modello: non vengono applicate né eliminate senza avviso. Se il salvataggio della configurazione non riesce, compare un avviso; la generazione attende che il salvataggio sia completato. Il ripristino dei candidati usa ancora la richiesta originale congelata. Le regole dei modelli per le altre pagine e le azioni preparatorie non sono cambiate con questo aggiornamento. In base a #581/#682.",
@@ -842636,11 +842636,11 @@
       "domain:project-source",
       "/source_221963500763786e7ac4e9f8",
       "7.  输出每个角色的独立目标、不可替代视角、对共同局面的影响、与其他线交换的信息/资源/后果、进入和退出阶段、预期权重。识别功能重复、只旁观不改变局面的角色和伪主角。给核心群、次核心群、环境人物分层，不要求平均戏份。",
-      null,
-      null,
+      "7.  For each character, output their independent goal, irreplaceable perspective, impact on the shared situation, information, resources, and consequences exchanged with other storylines, entry and exit stages, and expected narrative weight. Identify characters with redundant functions, characters who only watch without changing the situation, and false protagonists. Group characters into a core cast, a secondary core cast, and background characters; equal page time is not required.",
+      "7.  Pour chaque personnage, indiquez son objectif propre, son point de vue irremplaçable, son effet sur la situation commune, les informations, ressources et conséquences échangées avec les autres fils narratifs, ses phases d’entrée et de sortie et son poids narratif attendu. Repérez les personnages aux fonctions redondantes, ceux qui ne font qu’observer sans changer la situation et les faux protagonistes. Distinguez le noyau principal, le noyau secondaire et les personnages d’arrière-plan, sans exiger un temps de présence égal.",
       "7.  Gib für jede Figur ihr eigenes Ziel, ihre unersetzliche Perspektive, ihren Einfluss auf die gemeinsame Lage, die mit anderen Handlungssträngen ausgetauschten Informationen/Ressourcen/Konsequenzen, die Phasen ihres Ein- und Ausstiegs sowie ihr erwartetes erzählerisches Gewicht aus. Erkenne Figuren mit überschneidenden Funktionen, reine Beobachter, die die Lage nicht verändern, und Scheinprotagonisten. Gliedere die Figuren in eine Kerngruppe, eine zweite Kerngruppe und Hintergrundfiguren, ohne für alle gleich viel Raum zu verlangen.",
-      null,
-      null
+      "7.  Indica per ogni personaggio l’obiettivo autonomo, il punto di vista insostituibile, l’impatto sulla situazione comune, le informazioni, risorse e conseguenze scambiate con gli altri filoni narrativi, le fasi di ingresso e di uscita e il peso narrativo previsto. Individua i personaggi con funzioni ridondanti, quelli che si limitano a osservare senza cambiare la situazione e i falsi protagonisti. Distingui il gruppo centrale, il gruppo centrale secondario e i personaggi di sfondo, senza richiedere che abbiano tutti lo stesso spazio narrativo.",
+      "7.  Indica, para cada personaje, su objetivo propio, su perspectiva insustituible, su impacto en la situación compartida, la información, los recursos y las consecuencias que intercambia con otras líneas narrativas, sus etapas de entrada y salida y su peso narrativo previsto. Identifica a los personajes con funciones redundantes, a quienes solo observan sin cambiar la situación y a los falsos protagonistas. Clasifica a los personajes en el grupo central, el grupo central secundario y los personajes de fondo, sin exigir que todos tengan el mismo espacio narrativo."
     ],
     [
       "domain:project-source",
@@ -842676,10 +842676,10 @@
       "domain:project-source",
       "/source_1c9f9daf82b27c336639843b",
       "10. 检查切换过频、同一事件重复无新解释、关键行动者反而不在场、为保悬念而选择不自然视角。每次切换需有明确时间/空间/声音锚点。",
-      null,
-      null,
+      "10. Check for too-frequent viewpoint changes, repetitions of the same event without a new interpretation, the unexpected absence of a key actor, and unnatural viewpoints chosen to preserve suspense. Each switch needs a clear time, space, or sound anchor.",
+      "10. Repérez les changements de point de vue trop fréquents, les répétitions du même événement sans interprétation nouvelle, l’absence inattendue d’un acteur clé et les points de vue peu naturels choisis pour préserver le suspense. Chaque changement doit avoir un repère temporel, spatial ou sonore clair.",
       "10. Prüfe, ob die Perspektive zu häufig wechselt, dasselbe Ereignis ohne neue Deutung wiederholt wird, eine zentrale handelnde Figur ausgerechnet nicht anwesend ist oder zur Wahrung der Spannung eine unnatürliche Perspektive gewählt wird. Jeder Wechsel braucht einen klaren Zeit-/Raum-/Klanganker.",
-      null,
+      "10. Controlla se i cambi di punto di vista sono troppo frequenti, se lo stesso evento si ripete senza una nuova interpretazione, se un personaggio chiave è inaspettatamente assente o se è stato scelto un punto di vista innaturale per mantenere la suspense. Ogni cambio richiede un riferimento temporale, spaziale o sonoro chiaro.",
       "10. Comprueba si los cambios de punto de vista son demasiado frecuentes, si se repite el mismo suceso sin ofrecer una nueva interpretación, si falta inesperadamente un actor clave o si se elige un punto de vista poco natural para mantener el suspense. Cada cambio necesita un anclaje claro de tiempo/espacio/sonido."
     ],
     [
@@ -847936,11 +847936,11 @@
       "domain:project-source",
       "/source_1bb87df0323c36e4510f608c",
       "- 目标总时长：&#123;&#123;秒&#125;&#125;",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- Target total duration: &#123;&#123;seconds&#125;&#125;",
+      "- Durée totale cible : &#123;&#123;secondes&#125;&#125;",
+      "- Angestrebte Gesamtdauer: &#123;&#123;Sekunden&#125;&#125;",
+      "- Durata totale prevista: &#123;&#123;secondi&#125;&#125;",
+      "- Duración total objetivo: &#123;&#123;segundos&#125;&#125;"
     ],
     [
       "domain:project-source",
