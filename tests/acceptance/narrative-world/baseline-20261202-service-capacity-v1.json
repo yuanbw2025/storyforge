@@ -7513,11 +7513,11 @@
       "tests/regression/R-NW-1B-projection.test.ts": "e493e5db07b5db842500c7a4188aa0bf6db5563b035674a7a40ca014773c638c",
       "tests/regression/R-NW-1B-v3-compatibility.test.ts": "3adbf8940d0a05b2b432dba5f10d598e1a1c6e7de9fd1975350d8e01d728bbe7",
       "tests/regression/R-NW-1C-adoption.test.ts": "8c80a0f5a013a1a0e82255e27aa60ec78f84ffa265e6a32db9844d42c9f3b565",
-      "tests/regression/R-NW-1C-candidate-protocol.test.ts": "462c03bccdcd6f7e85c64b2ce16e699ebed667ae79389a607b4c5e8a048f4bac",
+      "tests/regression/R-NW-1C-candidate-protocol.test.ts": "968c2b71b23b45fb89538e78d1b521af8081021f1234bdcde390298866e98f1c",
       "tests/regression/R-NW-1C-context.test.ts": "325d8dc0dc290885aa53fe252a96e28bb5ca24b7b98780790d79f2466aad2eb5",
       "tests/regression/R-NW-1C-source-coverage.test.ts": "d4baa746ce2ce4eb59403909ce9dc468a9ce74f4112b001198e8003b52ce09b5",
       "tests/regression/R-NW-1C-story-evaluation-contract.test.ts": "a2d01c719bc905e1df7a57c125470d4e9790df58783214301f7cf4878869014b",
-      "tests/regression/R-NW-1C-target-state.test.ts": "ff9538a55cc71ad0e15a286c84c5d8730495a36a3f740ce6571f5e9f67c084c5",
+      "tests/regression/R-NW-1C-target-state.test.ts": "e6ed42cbd82978d3af07b1f78a62ad60f38a4ed763e7a644d3b9f0faf11eec62",
       "tests/regression/R-NW-2A-codec-dispatch.test.ts": "47a18e3423fcf8235a37a26d780bc89a7b86a2ed43a2e12c4829e696e2ca9699",
       "tests/regression/R-NW-2A-compilation-task.test.ts": "2c796053b56e0f9bf630004ef3fafc745d968bdc6fee7ae1ef0bc4b4f58d6848",
       "tests/regression/R-NW-2A-index-cache.test.ts": "51070a83863a4f8e00fb90d204bbdde4b8bed7e79ba59bc33b7f6d6d8eff3031",
@@ -7580,11 +7580,11 @@
       "tests/setup.ts": "33e223c8c3ae15a23248d206b2bc910c3a23f22a4411d7f3c63b71269d87fe71",
       "vitest.config.ts": "d95877f7130bf751d07761303dde21b8d82625a6e6bc4d418a85e9f7edf7ecd5"
     },
-    "sha256": "3dc20346f552bd57997474ba2f55b6f818d46481eb5090e1c0c85bce0a05f4ad"
+    "sha256": "5b380b928f4c790d7625aa510d3591854763670eaf45a618083a6f250568bcc8"
   },
   "run": {
-    "evaluatedCommit": "18b98d6c38fcc8f427b828584c8d083d47ebc4c2",
-    "generatedAt": "2026-12-02T15:03:21.969Z",
+    "evaluatedCommit": "a1d2d279d63b35b198918defc4e31b70bc5535af",
+    "generatedAt": "2026-12-03T07:34:43.945Z",
     "node": "v24.16.0",
     "platform": "darwin",
     "architecture": "arm64",
