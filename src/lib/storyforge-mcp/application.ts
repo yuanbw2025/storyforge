@@ -21,13 +21,15 @@ import type { PreparedMcpDocument } from './document-import'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { PreparedMcpOriginal } from './original-import'
 import type { PreparedMcpWorldPackage } from './world-sharing'
+import type { PreparedMcpWorkspacePackage } from './workspace-package'
 import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
 } from './world-map'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
-type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference | PreparedMcpDocument | PreparedMcpAtlasPaint
+type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
+  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -82,7 +84,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
   return name === 'storyforge_project_import_backup' || name === 'storyforge_project_import_original'
     || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
-    || name === 'storyforge_document_import_prepare'
+    || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
     || name === 'storyforge_world_map_paint_import'
 }
 
@@ -134,6 +136,7 @@ export interface McpApproval {
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
+    | Omit<PreparedMcpWorkspacePackage, 'pkg'>
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -156,6 +159,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   if (file.kind === 'atlas-paint') {
     const { art, oldArtHash: _oldArtHash, ...preview } = file
     return { ...preview, image: art.image }
+  }
+  if (file.kind === 'workspace-package') {
+    const { pkg: _pkg, ...preview } = file
+    return preview
   }
   const { original: _original, ...preview } = file
   return preview
@@ -489,7 +496,14 @@ export class McpApplication {
       const native = await recoverMcpShortNovelDecision(await readAuthorizedWorkspace(this.auth), { ...row, nativeRunId: row.nativeRunId })
       if (native) return { ...native, operationId: row.id }
     }
-    if (row.nativeWorkspaceUid && row.name === 'storyforge_work_world_derive') {
+    if (row.name === 'storyforge_project_import_workspace_package') {
+      if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
+        const { readMcpWorkspacePackageImport } = await import('./workspace-package')
+        const actual = await readMcpWorkspacePackageImport(row.nativeWorkspaceUid, row.nativeWorkspacePackageHash,
+          row.nativeSourceSha256, row.id).catch(() => undefined)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      }
+    } else if (row.nativeWorkspaceUid && row.name === 'storyforge_work_world_derive') {
       const { readMcpDerivedWorld } = await import('./derivation')
       const owner = await readAuthorizedWorkspace(this.auth)
       const actual = await readMcpDerivedWorld(owner, row.nativeWorkspaceUid, row.nativeDerivedRelease === true).catch(() => undefined)
@@ -841,6 +855,9 @@ export class McpApplication {
       case 'storyforge_project_import_backup':
         prepared = await prepareMcpBackup(file)
         break
+      case 'storyforge_project_import_workspace_package':
+        prepared = await (await import('./workspace-package')).prepareMcpWorkspacePackage(file, this.auth.signal)
+        break
       case 'storyforge_project_import_world_package':
       case 'storyforge_world_source_attach':
         prepared = await (await import('./world-sharing')).prepareMcpWorldPackage(file, name === 'storyforge_project_import_world_package')
@@ -884,6 +901,9 @@ export class McpApplication {
         || command.name === 'storyforge_project_snapshot_restore'
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
+      ...(file?.kind === 'workspace-package' ? {
+        nativeWorkspaceUid: file.preview.workspaceUid, nativeWorkspacePackageHash: file.preview.packageHash,
+      } : {}),
       ...(command.name === 'storyforge_project_snapshot_restore' ? {
         nativeSnapshotId: command.args.snapshotId, nativeSourceSha256: command.args.sourceSha256,
       } : {}),
@@ -958,6 +978,11 @@ export class McpApplication {
       return { state: 'committed', result: {
         workspace, sourceSha256: file.digest, path: '/home/data?project=' + workspace.projectId,
       } }
+    }
+    if (command.name === 'storyforge_project_import_workspace_package') {
+      if (file?.kind !== 'workspace-package') throw mcpUnavailable()
+      const { importMcpWorkspacePackage } = await import('./workspace-package')
+      return { state: 'committed', result: await importMcpWorkspacePackage(this.auth, file, row.id) }
     }
     if (command.name === 'storyforge_project_import_original') {
       if (file?.kind !== 'original' || !row.nativeWorkspaceUid) throw mcpUnavailable()

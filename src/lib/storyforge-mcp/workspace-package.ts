@@ -1,0 +1,47 @@
+import { db } from '../db/schema'
+import { readProjectJSONFile } from '../export/json-file'
+import { importWorkspacePackageV1, inspectWorkspacePackageImportV1 } from '../memory/workspace-projection'
+import { createNarrativeSha256V1 } from '../narrative-domain/sha256'
+import { assertMcpAuthorization, McpActionError, type McpAuthorization } from './authorization'
+import { readMcpWorkspaceByUid } from './backup'
+
+export async function prepareMcpWorkspacePackage(file: File, signal: AbortSignal) {
+  const hash = createNarrativeSha256V1()
+  try {
+    const wire = await readProjectJSONFile(file, bytes => {
+      signal.throwIfAborted()
+      hash.update(bytes)
+    })
+    const { pkg, preview } = await inspectWorkspacePackageImportV1(wire)
+    signal.throwIfAborted()
+    return { kind: 'workspace-package' as const, pkg, preview, digest: hash.digestHex(), fileName: file.name, byteSize: file.size }
+  } finally { hash.destroy() }
+}
+
+export type PreparedMcpWorkspacePackage = Awaited<ReturnType<typeof prepareMcpWorkspacePackage>>
+
+export async function readMcpWorkspacePackageImport(
+  workspaceUid: string, packageHash: string, sourceSha256: string, operationId: string,
+) {
+  const workspace = await readMcpWorkspaceByUid(workspaceUid)
+  if (!workspace) return undefined
+  const binding = await db.workspaceDocuments.where('[projectId+relativePath]')
+    .equals([workspace.projectId, '.storyforge/recovery/project.json']).first()
+  const proof = binding?.restoreReceipt
+  if (binding?.workspaceUid !== workspaceUid || !proof || proof.operationId !== operationId ||
+    proof.packageHash !== packageHash || proof.sourceSha256 !== sourceSha256) return undefined
+  const { planHash, cleanDocuments, reboundHarnessRunCount } = proof
+  return { workspace, packageHash, sourceSha256, planHash, cleanDocuments, reboundHarnessRunCount,
+    path: '/home/data?project=' + workspace.projectId }
+}
+
+export async function importMcpWorkspacePackage(auth: McpAuthorization, file: PreparedMcpWorkspacePackage, operationId: string) {
+  assertMcpAuthorization(auth)
+  if (file.preview.alreadyExists) throw new McpActionError('conflict', 'This workspace already exists in StoryForge.')
+  const restored = await importWorkspacePackageV1(file.pkg, {
+    operationId, sourceSha256: file.digest, assertCommitAuthority: () => assertMcpAuthorization(auth),
+  })
+  const actual = await readMcpWorkspacePackageImport(file.pkg.workspaceUid, file.pkg.packageHash, file.digest, operationId)
+  if (actual?.workspace.projectId !== restored.projectId) throw Error('The native workspace package restoration could not be verified.')
+  return actual
+}

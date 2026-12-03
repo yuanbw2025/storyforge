@@ -50,6 +50,7 @@ export interface McpToolArguments {
     targetWordCount?: number
   }
   storyforge_project_import_backup: RequestKey
+  storyforge_project_import_workspace_package: RequestKey
   storyforge_project_import_original: RequestKey
   storyforge_project_import_world_package: RequestKey
   storyforge_work_append_original: RequestKey

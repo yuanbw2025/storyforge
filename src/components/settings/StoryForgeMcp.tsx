@@ -39,6 +39,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
   storyforge_workspace_update_metadata: '修改作品或世界资料',
   storyforge_project_import_backup: '导入完整项目备份',
+  storyforge_project_import_workspace_package: '从工作区包恢复原工作区',
   storyforge_project_import_original: '将原文导入为独立长篇',
   storyforge_project_import_world_package: '导入可编辑的独立世界副本',
   storyforge_work_append_original: '将原文追加到当前长篇',
@@ -121,6 +122,11 @@ const FILE_CHOOSERS = {
   backup: {
     zh: ['选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
     en: ['Choose the StoryForge JSON backup to import', 'Choose MCP import backup'],
+    accept: '.json,application/json',
+  },
+  'workspace-package': {
+    zh: ['选择可校验的 StoryForge 工作区包', '选择 MCP 工作区包'],
+    en: ['Choose the native StoryForge workspace package', 'Choose MCP workspace package'],
     accept: '.json,application/json',
   },
   original: {
@@ -216,6 +222,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const zh = lang === 'zh-CN'
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
+  const recoveringPackage = approval.name === 'storyforge_project_import_workspace_package'
   const appending = approval.name === 'storyforge_work_append_original'
   const attachingSource = approval.name === 'storyforge_world_source_attach'
   const choosingWorldPackage = approval.name === 'storyforge_project_import_world_package' || attachingSource
@@ -223,7 +230,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
   const choosingAtlasPaint = approval.name === 'storyforge_world_map_paint_import'
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
-  const filePicker = importingBackup ? FILE_CHOOSERS.backup : importingOriginal ? FILE_CHOOSERS.original
+  const filePicker = importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
@@ -373,6 +380,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.recordCount.toLocaleString()} {zh ? '条记录' : 'records'}</p>
         <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
         {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
+      </> : approval.file.kind === 'workspace-package' ? <>
+        <p>{approval.file.preview.fileCount.toLocaleString()} {zh ? '个文件' : 'files'} · {approval.file.preview.recordCount.toLocaleString()} {zh ? '份绑定文档' : 'bound documents'}</p>
+        <p className="break-all">{zh ? '工作区身份' : 'Workspace identity'} · <code>{approval.file.preview.workspaceUid}</code></p>
+        {approval.file.preview.alreadyExists && <p role="alert">{zh ? '此工作区已存在。可在工作区列表打开原作品。' : 'This workspace already exists. Open it from the workspace list.'}</p>}
       </> : approval.file.kind === 'world-package' ? <>
         <p>{attachingSource
           ? (zh ? '保存原始分享包和来源回执。' : 'Store the original package and its source receipt.')
@@ -415,7 +426,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
-      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file)}
+      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
+        (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists)}
         onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}

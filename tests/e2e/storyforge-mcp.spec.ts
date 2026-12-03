@@ -220,7 +220,8 @@ test('MCP imports a user-selected native backup once and recovers its real works
   try {
     const { tools } = await client.listTools()
     expect(tools.map(tool => tool.name)).toEqual([
-      'storyforge_project_import_backup', 'storyforge_project_import_original', 'storyforge_project_import_world_package',
+      'storyforge_project_import_backup', 'storyforge_project_import_workspace_package',
+      'storyforge_project_import_original', 'storyforge_project_import_world_package',
       'storyforge_operation_get', 'storyforge_operation_cancel',
     ])
     const requestKey = 'mcp-import-fixture-1'
@@ -259,6 +260,77 @@ test('MCP imports a user-selected native backup once and recovers its real works
   } finally {
     await client.close()
   }
+})
+
+test('MCP restores the verified portable workspace package only for its missing native identity', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const native = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const projectionPath = '/storyforge/src/lib/memory/workspace-projection.ts'
+    const [{ createWorkspace }, { exportWorkspacePackageFromProjectV1 }] = await Promise.all([import(path), import(projectionPath)]) as
+      [typeof import('../../src/lib/workspace/create-workspace'), typeof import('../../src/lib/memory/workspace-projection')]
+    const source = await createWorkspace({ name: '封装的雨岛', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 蓝墨\n作者把暗号刻在船艏。' })
+    const workspacePackage = await exportWorkspacePackageFromProjectV1(source.scope.projectId)
+    return { projectId: source.scope.projectId, workspaceUid: source.project.workspaceUid, package: workspacePackage }
+  })
+  const unrelated = await createFixture(page, 'independent-work', '其他保留的工作区')
+  let client = await connect(page, '授权导入新工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const input = dialog.getByLabel('选择 MCP 工作区包')
+    const approve = dialog.getByRole('button', { name: '确认导入', exact: true })
+    const file = { name: '雨岛.storyforge.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(native.package)) }
+    const blocked = await invoke(client, 'project_import_workspace_package', { requestKey: 'package-denied-existing' })
+    expect(blocked.state).toBe('awaiting_author')
+    await input.setInputFiles(file)
+    await expect(dialog.getByRole('alert')).toContainText('此工作区已存在')
+    await expect(approve).toBeDisabled()
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, blocked.operationId!, 'cancelled')
+    await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/registry/lifecycle.ts'
+      const { cascadeDeleteProject } = await import(path) as typeof import('../../src/lib/registry/lifecycle')
+      await cascadeDeleteProject(projectId)
+    }, native.projectId)
+
+    const requestKey = 'restore-exact-native-workspace-package'
+    const requested = await invoke(client, 'project_import_workspace_package', { requestKey })
+    expect(requested.state).toBe('awaiting_author')
+    const invalid = structuredClone(native.package)
+    invalid.files[0].text += ' changed outside the digest'
+    await input.setInputFiles({ ...file, buffer: Buffer.from(JSON.stringify(invalid)) })
+    await expect(dialog.getByRole('alert')).toContainText('hash')
+    await expect(approve).toBeDisabled()
+    await input.setInputFiles(file)
+    await expect(approve).toBeEnabled()
+    const digest = createHash('sha256').update(file.buffer).digest('hex')
+    const preview = await invoke(client, 'operation_get', { operationId: requested.operationId })
+    expect(preview.result).toMatchObject({ workspaceUid: native.workspaceUid, packageHash: native.package.packageHash,
+      alreadyExists: false, sha256: digest, size: file.buffer.length })
+    await approve.click()
+    const committed = await waitForOperation(client, requested.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ workspace: { workspaceUid: native.workspaceUid }, packageHash: native.package.packageHash,
+      sourceSha256: digest, planHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const restored = committed.result?.workspace as { projectId: number }
+    expect(restored.projectId).not.toBe(native.projectId)
+    const reloaded = await page.evaluate(async ({ restored, unrelated }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const chapter = await db.chapters.where('projectId').equals(restored).first()
+      const other = await db.projects.get(unrelated)
+      return { chapter: chapter?.content, other: Boolean(other) }
+    }, { restored: restored.projectId, unrelated: unrelated.projectId })
+    expect(reloaded).toMatchObject({ chapter: expect.stringContaining('作者把暗号刻在船艏。'), other: true })
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权导入新工作区')
+    expect(await invoke(client, 'project_import_workspace_package', { requestKey })).toMatchObject({
+      operationId: requested.operationId, state: 'committed', result: committed.result,
+    })
+  } finally { await client.close() }
 })
 
 test('MCP creates and appends author-selected manuscripts and exports the native workspace package', async ({ page }) => {

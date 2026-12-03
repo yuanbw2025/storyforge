@@ -14,6 +14,7 @@ import {
   recoverPendingWorkspaceSyncV1,
   exportWorkspacePackageV1,
   importWorkspacePackageV1,
+  inspectWorkspacePackageImportV1,
   synchronizeProjectChangesToFolderV1,
   workspaceMarkdownToChapterHtmlV1,
 } from '../../src/lib/memory/workspace-projection'
@@ -482,5 +483,29 @@ describe('MEMORY-2～4 · registered projection and author-triggered sync', () =
     const restored = await importWorkspacePackageV1(pkg)
     expect((await db.projects.get(restored.projectId))?.name).toBe('磁盘记忆')
     expect(restored.report.summary.clean).toBe(6)
+  })
+
+  it('records the verified package on its recovery binding and removes a newly restored workspace if authority is revoked', async () => {
+    const seeded = await seedWorkspace()
+    const fake = makeFakeWorkspaceDirectory()
+    const initial = await buildWorkspaceSelfCheckReportV1(seeded.projectId, fake.handle)
+    await synchronizeProjectChangesToFolderV1({ projectId: seeded.projectId, root: fake.handle, expectedPlanHash: initial.plan.planHash })
+    const pkg = await exportWorkspacePackageV1(seeded.projectId, fake.handle)
+    expect((await inspectWorkspacePackageImportV1(pkg)).preview).toMatchObject({ alreadyExists: true, workspaceUid: pkg.workspaceUid, packageHash: pkg.packageHash })
+    await db.delete()
+    await db.open()
+    const operationId = 'op_7b775788-a3dd-4344-90ad-1579db16f616', sourceSha256 = '4'.repeat(64)
+    let assertions = 0
+    await expect(importWorkspacePackageV1(pkg, { operationId, sourceSha256, assertCommitAuthority: () => {
+      assertions++
+      if (assertions === 3) throw Error('revoked after readback')
+    } })).rejects.toThrow('revoked after readback')
+    expect(await db.projects.count()).toBe(0)
+    expect(await db.workspaceDocuments.count()).toBe(0)
+    const restored = await importWorkspacePackageV1(pkg, { operationId, sourceSha256, assertCommitAuthority: () => {} })
+    expect(restored.report.summary.clean).toBe(6)
+    const actual = await db.workspaceDocuments.where('[projectId+relativePath]')
+      .equals([restored.projectId, '.storyforge/recovery/project.json']).first()
+    expect(actual?.restoreReceipt).toMatchObject({ operationId, sourceSha256, packageHash: pkg.packageHash, cleanDocuments: 6 })
   })
 })

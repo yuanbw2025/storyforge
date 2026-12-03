@@ -43,6 +43,7 @@ import type {
   WorkspaceSyncReceiptV1,
   World,
 } from '../types'
+import type { WorkspacePackageRestoreReceiptV1 } from '../types/memory-engineering'
 import type { WorkspaceScope } from '../types/world-ownership'
 import { resolveWorkspaceOwnership } from '../workspace/ownership'
 import {
@@ -1869,10 +1870,7 @@ export async function restoreWorkspaceFromFolderV1(
   return restoreWorkspaceFromSourceV1(root, true)
 }
 
-async function restoreWorkspaceFromSourceV1(
-  root: FileSystemDirectoryHandle, commitHarnessRebindToDirectory: boolean,
-): Promise<{ projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }> {
-  const startedAt = Date.now()
+async function prepareWorkspaceRestoreSourceV1(root: FileSystemDirectoryHandle, expectedWorkspaceUid?: string) {
   const [recoveryRaw, bindingsRaw] = await Promise.all([
     readTextAt(root, '.storyforge/recovery/project.json'),
     readTextAt(root, '.storyforge/bindings.json'),
@@ -1883,13 +1881,10 @@ async function restoreWorkspaceFromSourceV1(
   const recovery = JSON.parse(recoveryRaw) as Partial<StoryforgeRecoveryEnvelopeV1>
   assertTrustedProjectBackup(recovery.backup)
   const workspaceUid = (recovery.backup.project as Project).workspaceUid
-  if (!isWorkspaceUid(workspaceUid)
+  if (!isWorkspaceUid(workspaceUid) || (expectedWorkspaceUid !== undefined && expectedWorkspaceUid !== workspaceUid)
     || recovery.storyforge?.workspaceUid !== workspaceUid
     || recovery.storyforge?.tableName !== '__recovery__') {
     throw new Error('[memory-workspace] 恢复胶囊稳定身份不匹配')
-  }
-  if (await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
-    throw new Error('[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
   }
   const manifest = await readManifest(root)
   if (!manifest || manifest.workspaceUid !== workspaceUid) {
@@ -1900,10 +1895,27 @@ async function restoreWorkspaceFromSourceV1(
     throw new Error('[memory-workspace] 恢复胶囊与 manifest hash 不一致')
   }
   const portableBindings = parsePortableBindingsV1(bindingsRaw, workspaceUid)
-  const originalProject = recovery.backup.project as Project
-  let projectId: number | null = null
-  try {
-    projectId = await importProjectJSON(recovery.backup)
+  return { backup: recovery.backup, workspaceUid, manifest, portableBindings }
+}
+
+type RestoredWorkspaceV1 = { projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }
+interface WorkspacePackageCommitV1 {
+  operationId: string
+  sourceSha256: string
+  assertCommitAuthority: () => void
+}
+
+async function restoreWorkspaceFromSourceV1(
+  root: FileSystemDirectoryHandle, commitHarnessRebindToDirectory: boolean,
+  options?: { packageHash: string; workspaceUid: string; authority?: WorkspacePackageCommitV1 },
+): Promise<RestoredWorkspaceV1> {
+  const startedAt = Date.now()
+  const { backup, workspaceUid, manifest, portableBindings } = await prepareWorkspaceRestoreSourceV1(root, options?.workspaceUid)
+  if (await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
+    throw new Error('[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
+  }
+  const originalProject = backup.project as Project
+  const finalizeRestore = async (projectId: number): Promise<RestoredWorkspaceV1> => {
     await db.projects.update(projectId, {
       name: originalProject.name,
       createdAt: originalProject.createdAt,
@@ -1957,7 +1969,7 @@ async function restoreWorkspaceFromSourceV1(
       const details = divergent.slice(0, 5).map(item => `${item.relativePath}:${item.changeKind}`).join('；')
       const currentBackup = await exportProjectJSON(projectId)
       currentBackup.exportedAt = 0
-      const recoveryBackup = recovery.backup as unknown as Record<string, unknown>
+      const recoveryBackup = backup as unknown as Record<string, unknown>
       const currentRecord = currentBackup as unknown as Record<string, unknown>
       const changedSections: string[] = []
       const changedSectionNames: string[] = []
@@ -2002,6 +2014,7 @@ async function restoreWorkspaceFromSourceV1(
         if (verifiedNodeCount !== null && !commitHarnessRebindToDirectory) {
           return { projectId, report, reboundHarnessRunCount: verifiedNodeCount }
         }
+        if (!commitHarnessRebindToDirectory) throw new Error('[memory-workspace] 无法在只读工作区包中同步重绑定的旧目录证据')
         // A general project import cannot trust a completed receipt whose
         // contract was rebound to new local IDs. The ledger finalizer appends
         // an explicit stale/cancel event. Workspace restore is already an
@@ -2035,6 +2048,36 @@ async function restoreWorkspaceFromSourceV1(
       throw new Error(`[memory-workspace] 恢复后回读核对未收敛，已撤销新项目${details ? `（${details}${sectionDetails}）` : ''}`)
     }
     return { projectId, report, reboundHarnessRunCount: 0 }
+  }
+  const authority = options?.authority
+  let projectId: number | null = null
+  try {
+    projectId = await importProjectJSON(backup, {
+      finalizeInTransaction: authority ? async id => {
+        if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) {
+          throw new Error('[memory-workspace] 恢复期间出现相同工作区身份，未创建项目')
+        }
+        authority.assertCommitAuthority()
+      } : undefined,
+    })
+    authority?.assertCommitAuthority()
+    const actual = await finalizeRestore(projectId)
+    if (options && authority) {
+      const id = projectId
+      await db.transaction('rw', db.projects, db.workspaceDocuments, async () => {
+        if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 工作区身份已改变')
+        const recoveryBinding = await db.workspaceDocuments.where('[projectId+relativePath]')
+          .equals([id, '.storyforge/recovery/project.json']).first()
+        if (!recoveryBinding?.id || recoveryBinding.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 未找到本次恢复后的原生绑定')
+        const restoreReceipt: WorkspacePackageRestoreReceiptV1 = {
+          operationId: authority.operationId, sourceSha256: authority.sourceSha256, packageHash: options.packageHash,
+          planHash: actual.report.plan.planHash, cleanDocuments: actual.report.summary.clean, reboundHarnessRunCount: actual.reboundHarnessRunCount,
+        }
+        if (await db.workspaceDocuments.update(recoveryBinding.id, { restoreReceipt }) !== 1) throw new Error('[memory-workspace] 恢复凭据未写入')
+        authority.assertCommitAuthority()
+      })
+    }
+    return actual
   } catch (error) {
     if (projectId != null) await cascadeDeleteProject(projectId)
     throw error
@@ -2233,8 +2276,21 @@ function packageDirectoryHandleV1(pkg: WorkspacePackageV1): FileSystemDirectoryH
 
 /** Validate and restore an explicit package without requiring FSA support. */
 export async function importWorkspacePackageV1(
-  input: unknown,
+  input: unknown, authority?: WorkspacePackageCommitV1,
 ): Promise<{ projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }> {
   const pkg = await validateWorkspacePackageV1(input)
-  return restoreWorkspaceFromSourceV1(packageDirectoryHandleV1(pkg), false)
+  return restoreWorkspaceFromSourceV1(packageDirectoryHandleV1(pkg), false, {
+    workspaceUid: pkg.workspaceUid, packageHash: pkg.packageHash, authority,
+  })
+}
+
+/** A read-only preflight for the package and its native recovery capsule. */
+export async function inspectWorkspacePackageImportV1(input: unknown) {
+  const pkg = await validateWorkspacePackageV1(input)
+  const source = await prepareWorkspaceRestoreSourceV1(packageDirectoryHandleV1(pkg), pkg.workspaceUid)
+  const existing = await db.projects.where('workspaceUid').equals(pkg.workspaceUid).first()
+  return { pkg, preview: {
+    projectName: (source.backup.project as Project).name, workspaceUid: pkg.workspaceUid, packageHash: pkg.packageHash,
+    recordCount: source.portableBindings.length, fileCount: pkg.files.length, alreadyExists: Boolean(existing),
+  } }
 }

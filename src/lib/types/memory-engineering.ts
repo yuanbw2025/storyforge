@@ -73,8 +73,19 @@ export interface WorkspaceDocumentBindingV1 extends WorkspaceDocumentHashTripleV
   fileLastModified?: number
   lastSyncRevision: number
   lastSyncRunId?: number
+  /** Local receipt on the recovery binding, written only when the restore verifies. */
+  restoreReceipt?: WorkspacePackageRestoreReceiptV1
   createdAt: number
   updatedAt: number
+}
+
+export interface WorkspacePackageRestoreReceiptV1 {
+  operationId: string
+  sourceSha256: string
+  packageHash: string
+  planHash: string
+  cleanDocuments: number
+  reboundHarnessRunCount: number
 }
 
 export interface WorkspaceSelfCheckItemV1 extends WorkspaceDocumentHashTripleV1 {
