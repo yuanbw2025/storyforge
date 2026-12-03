@@ -138,6 +138,8 @@ export interface McpToolArguments {
   storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' }
   storyforge_screenplay_candidate_decide: RequestKey & { runId: number; candidateHash: string; decision: 'adopt' | 'reject';
     authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
+  storyforge_comic_media_generate: RequestKey & { target: ComicMediaTarget; rights: ComicMediaRights; imageModel?: string;
+    allowLimitedConsistency?: boolean; regenerate?: boolean }
   storyforge_comic_media_list: Record<string, never>
   storyforge_comic_media_upload: RequestKey & { target: ComicMediaTarget; rights: ComicMediaRights }
   storyforge_comic_media_select: RequestKey & ComicMediaAsset & { target: ComicMediaTarget }

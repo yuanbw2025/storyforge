@@ -75,6 +75,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
+  storyforge_comic_media_generate: '为选定漫画目标生成图片候选',
   storyforge_comic_media_upload: '将作者选取的原图导入漫画',
   storyforge_comic_media_select: '采用选定的漫画图片',
   storyforge_comic_media_read: '披露选定的漫画原件',
@@ -407,6 +408,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {productionReview.decision && <p>{productionReview.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
       {productionReview.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
       {productionReview.image && <ComicImageApprovalPreview image={productionReview.image} zh={zh} />}
+      {productionReview.imageGeneration && <div>
+        <p>{productionReview.imageGeneration.count} {zh ? '张候选' : 'image candidates'} · {productionReview.imageGeneration.width} × {productionReview.imageGeneration.height}</p>
+        <p>{zh ? '本次实际发送的参考图' : 'Reference images in this request'} · {productionReview.imageGeneration.sentReferences}</p>
+        {productionReview.imageGeneration.regenerate && <p>{zh ? '本次明确发起新请求，可能产生新费用。' : 'This starts a new provider request that can incur charges.'}</p>}
+        {productionReview.imageGeneration.warnings.map(warning => <p key={warning} className="font-medium">{warning}</p>)}
+      </div>}
       {productionReview.rights && <div>
         <p>{zh ? '作者声明' : 'Author declaration'} · {productionReview.rights.declaration}</p>
         {productionReview.rights.attribution && <p>{zh ? '署名' : 'Attribution'} · {productionReview.rights.attribution}</p>}

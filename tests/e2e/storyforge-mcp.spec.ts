@@ -1489,6 +1489,47 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     const [{ panels: [panel] }] = withoutArt.pages as { panels: { panelId: number; revision: number }[] }[]
     const target = { kind: 'panel', id: panel.panelId, revision: panel.revision }
     const rights = { commercialUse: 'allowed', redistribution: 'allowed', attribution: '验收作者', declaration: '仅用于后台验收的画布。' }
+    let imageCalls = 0
+    await page.route(baseUrl + '/images/generations', async route => {
+      const request = route.request().postDataJSON() as { model: string; n: number; prompt: string; size: string }
+      imageCalls++
+      expect(request).toMatchObject({ model: 'comic-image-test', n: 3, size: expect.stringMatching(/^\d+x\d+$/) })
+      expect(request.prompt).toContain(imageCalls === 1 ? '转动手腕' : '林岚')
+      expect(Object.keys(request).sort()).toEqual(['model', 'n', 'prompt', 'response_format', 'size'])
+      await route.fulfill({ json: { id: 'comic-fixture-' + imageCalls,
+        data: Array.from({ length: request.n }, () => ({ b64_json: png.toString('base64') })) } })
+    })
+    const imageRequest = { target, rights, imageModel: 'comic-image-test' }
+    expect((await invoke(client, 'comic_media_generate', { ...imageRequest, requestKey: 'comic-image-without-capability' })).state).toBe('conflict')
+    expect(imageCalls).toBe(0)
+    const requestImages = async (requestKey: string, selectedTarget = target) => {
+      const requested = await invoke(client, 'comic_media_generate', {
+        ...imageRequest, requestKey, target: selectedTarget, allowLimitedConsistency: true,
+      })
+      expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+      await expect(dialog.getByText(/本次实际发送的参考图 · 0/)).toBeVisible()
+      await expect(dialog.getByText(/当前 provider 未声明参考图能力/)).toBeVisible()
+      await approveButton.click()
+      const ready = await waitForOperation(client, requested.operationId!, 'candidate_ready')
+      await simulateMcpReplyLoss(page, requested.operationId!)
+      expect((await waitForOperation(client, requested.operationId!, 'candidate_ready')).result).toEqual(ready.result)
+      expect(ready.result?.assets).toHaveLength(3)
+      expect(ready.result?.assets).toEqual(expect.arrayContaining([expect.objectContaining({
+        provider: 'openai-compatible', model: 'comic-image-test', referenceAssetKeys: [],
+        contentHash: createHash('sha256').update(png).digest('hex'),
+      })]))
+      return ready
+    }
+    const panelGeneration = await requestImages('comic-generate-panel')
+    expect(imageCalls).toBe(1)
+    const reusedGeneration = await requestImages('comic-generate-panel-existing')
+    expect(reusedGeneration.result).toEqual(panelGeneration.result)
+    expect(imageCalls).toBe(1)
+    const subjects = (await invoke(client, 'comic_media_list')).result?.subjects as { kind: string; id: number; revision: number }[]
+    const { id: subjectId, revision: subjectRevision } = subjects[0]
+    const generatedReference = await requestImages('comic-generate-reference', { kind: 'subject', id: subjectId, revision: subjectRevision })
+    expect(imageCalls).toBe(2)
+    expect(generatedReference.result?.assets).toEqual(expect.arrayContaining([expect.objectContaining({ role: 'character-sheet' })]))
     expect((await invoke(client, 'comic_media_upload', { requestKey: 'comic-media-stale-target',
       target: { ...target, revision: target.revision - 1 }, rights })).state).toBe('conflict')
     const upload = await invoke(client, 'comic_media_upload', { requestKey: 'comic-media-upload', target, rights })
@@ -1509,7 +1550,7 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     await simulateMcpReplyLoss(page, upload.operationId!)
     expect((await waitForOperation(client, upload.operationId!, 'committed')).result).toEqual(storedArt.result)
     const bookArt = await invoke(client, 'comic_media_list')
-    expect(bookArt.result?.assets).toEqual([expect.objectContaining({ ...art, selected: false, target: expect.objectContaining(target) })])
+    expect(bookArt.result?.assets).toEqual(expect.arrayContaining([expect.objectContaining({ ...art, selected: false, target: expect.objectContaining(target) })]))
     const [subjectTarget] = bookArt.result?.subjects as { kind: 'subject'; id: number; revision: number; key: string; label: string }[]
     expect((await invoke(client, 'comic_media_select', { requestKey: 'comic-wrong-art-owner', ...art,
       target: { kind: subjectTarget.kind, id: subjectTarget.id, revision: subjectTarget.revision } })).state).toBe('not_available')

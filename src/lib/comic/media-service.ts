@@ -216,10 +216,8 @@ export async function commitUploadedComicAssetV1(input: {
   })
 }
 
-export async function generateComicPanelCandidatesV1(input: {
+interface ComicImageGenerationInputV1 {
   scope: WorkspaceScope
-  panelId: number
-  expectedPanelRevision: number
   aiConfig: AIConfig
   imageModel?: string
   count: 2 | 3 | 4
@@ -227,7 +225,21 @@ export async function generateComicPanelCandidatesV1(input: {
   allowLimitedConsistency?: boolean
   regenerateNonce?: string
   signal?: AbortSignal
-}): Promise<{ assets: ComicMediaAsset[]; requestHash: string; reused: boolean; capabilityWarnings: string[] }> {
+  expectedRequestHash?: string
+  bindRightsToRequest?: boolean
+  assertMayDispatch?: () => Promise<void>
+  assertCommitAuthority?: () => Promise<void>
+}
+type ComicPanelImageInputV1 = ComicImageGenerationInputV1 & { panelId: number; expectedPanelRevision: number }
+type ComicSubjectImageInputV1 = ComicImageGenerationInputV1 & { subjectId: number; expectedSubjectRevision: number }
+type ComicImageGenerationResultV1 = {
+  assets: ComicMediaAsset[]
+  requestHash: string
+  reused: boolean
+  capabilityWarnings: string[]
+}
+
+async function prepareComicPanelImage(input: ComicPanelImageInputV1) {
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'provider-generated') throw new Error('[media] 生成图片 rights.source 必须是 provider-generated')
   const scope = await resolveScope({ scope: input.scope })
@@ -262,17 +274,30 @@ export async function generateComicPanelCandidatesV1(input: {
     sourceManifestVersion: root.activeSourceManifestVersion, visualBibleHash, requestedReferenceAssetKeys, transmittedReferenceAssetKeys,
     provider: binding.provider, model: binding.model, count: input.count, promptHash,
     regenerateNonce: input.regenerateNonce?.trim() || null,
+    ...(input.bindRightsToRequest ? { delivery: binding.baseUrl, rights: {
+      attribution: input.rights.attribution, declaration: input.rights.declaration,
+      commercialUse: input.rights.commercialUse, redistribution: input.rights.redistribution,
+    } } : {}),
   })
+  const width = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.width * panel.frame.width)))
+  const height = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.height * panel.frame.height)))
+  const providerSize = resolveOpenAICompatibleImageSizeV1(width, height)
+
+  return { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash }
+}
+
+export async function generateComicPanelCandidatesV1(input: ComicPanelImageInputV1): Promise<ComicImageGenerationResultV1> {
+  const { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash } = await prepareComicPanelImage(input)
+  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
   const existing = await db.comicMediaAssets.where('requestHash').equals(requestHash).toArray()
   if (existing.length) {
     const available = existing.filter(asset => asset.disposition === 'available').sort((left, right) => left.candidateIndex - right.candidateIndex)
     if (available.length !== input.count || available.some(asset => asset.panelId !== panel.id || asset.workId !== scope.workId)) throw new Error('[media] 同 requestHash 候选集不完整或越界')
     return { assets: available, requestHash, reused: true, capabilityWarnings }
   }
-  const width = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.width * panel.frame.width)))
-  const height = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.height * panel.frame.height)))
-  const providerSize = resolveOpenAICompatibleImageSizeV1(width, height)
-  await claimComicImageRequestV1(scope, requestHash)
+  await input.assertMayDispatch?.()
+  await claimComicImageRequestV1(scope, requestHash, input.assertCommitAuthority)
+  input.signal?.throwIfAborted()
   const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...providerSize, signal: input.signal })
   const prepared = await Promise.all(response.images.map(prepareMediaBlobV1))
   if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new Error('[media] provider 图片低于目标规格最小尺寸，候选不落库')
@@ -296,23 +321,13 @@ export async function generateComicPanelCandidatesV1(input: {
       assertComicMediaAssetV1(asset); rows.push(asset)
     }
     const ids = await db.comicMediaAssets.bulkAdd(rows, { allKeys: true }) as number[]
+    await input.assertCommitAuthority?.()
     return rows.map((row, index) => ({ ...row, id: ids[index] }))
   })
   return { assets, requestHash, reused: false, capabilityWarnings }
 }
 
-export async function generateComicSubjectCandidatesV1(input: {
-  scope: WorkspaceScope
-  subjectId: number
-  expectedSubjectRevision: number
-  aiConfig: AIConfig
-  imageModel?: string
-  count: 2 | 3 | 4
-  rights: MediaRightsV1
-  allowLimitedConsistency?: boolean
-  regenerateNonce?: string
-  signal?: AbortSignal
-}): Promise<{ assets: ComicMediaAsset[]; requestHash: string; reused: boolean; capabilityWarnings: string[] }> {
+async function prepareComicSubjectImage(input: ComicSubjectImageInputV1) {
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'provider-generated') throw new Error('[media] 生成图片 rights.source 必须是 provider-generated')
   const scope = await resolveScope({ scope: input.scope })
@@ -337,15 +352,29 @@ export async function generateComicSubjectCandidatesV1(input: {
     sourceManifestVersion: root.activeSourceManifestVersion, visualBibleHash: await hashCanonicalValue(root.visualBible), requestedReferenceAssetKeys, transmittedReferenceAssetKeys,
     provider: binding.provider, model: binding.model, count: input.count, promptHash,
     regenerateNonce: input.regenerateNonce?.trim() || null,
+    ...(input.bindRightsToRequest ? { delivery: binding.baseUrl, rights: {
+      attribution: input.rights.attribution, declaration: input.rights.declaration,
+      commercialUse: input.rights.commercialUse, redistribution: input.rights.redistribution,
+    } } : {}),
   })
+  const providerSize = subjectCandidateSize(subject.kind)
+
+  return { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash }
+}
+
+export async function generateComicSubjectCandidatesV1(input: ComicSubjectImageInputV1): Promise<ComicImageGenerationResultV1> {
+  const { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash } = await prepareComicSubjectImage(input)
+  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
   const existing = await db.comicMediaAssets.where('requestHash').equals(requestHash).toArray()
   if (existing.length) {
     const available = existing.filter(asset => asset.disposition === 'available').sort((left, right) => left.candidateIndex - right.candidateIndex)
     if (available.length !== input.count || available.some(asset => asset.subjectKey !== subject.stableKey || asset.workId !== scope.workId)) throw new Error('[media] 同 requestHash 设定图候选集不完整或越界')
     return { assets: available, requestHash, reused: true, capabilityWarnings }
   }
-  await claimComicImageRequestV1(scope, requestHash)
-  const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...subjectCandidateSize(subject.kind), signal: input.signal })
+  await input.assertMayDispatch?.()
+  await claimComicImageRequestV1(scope, requestHash, input.assertCommitAuthority)
+  input.signal?.throwIfAborted()
+  const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...providerSize, signal: input.signal })
   const prepared = await Promise.all(response.images.map(prepareMediaBlobV1))
   if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new Error('[media] provider 设定图低于目标规格最小尺寸，候选不落库')
   const receipt = await createMediaProviderReceiptV1({ binding, requestId: response.requestId })
@@ -368,9 +397,17 @@ export async function generateComicSubjectCandidatesV1(input: {
       assertComicMediaAssetV1(asset); rows.push(asset)
     }
     const ids = await db.comicMediaAssets.bulkAdd(rows, { allKeys: true }) as number[]
+    await input.assertCommitAuthority?.()
     return rows.map((row, index) => ({ ...row, id: ids[index] }))
   })
   return { assets, requestHash, reused: false, capabilityWarnings }
+}
+
+export async function previewComicImageGenerationV1(input: ComicPanelImageInputV1 | ComicSubjectImageInputV1) {
+  const prepared = await ('panelId' in input ? prepareComicPanelImage(input) : prepareComicSubjectImage(input))
+  const { requestHash, capabilityWarnings, requestedReferenceAssetKeys, transmittedReferenceAssetKeys, providerSize } = prepared
+  return { requestHash, targetKey: 'panel' in prepared ? prepared.panel.stableKey : prepared.subject.stableKey,
+    capabilityWarnings, requestedReferenceAssetKeys, transmittedReferenceAssetKeys, providerSize }
 }
 
 export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; panelId?: number; subjectId?: number; expectedRevision: number; expectedContentHash?: string

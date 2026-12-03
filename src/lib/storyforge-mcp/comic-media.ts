@@ -1,17 +1,22 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
-import { commitUploadedComicAssetV1, listComicMediaAssets, selectComicMediaAssetV1 } from '../comic/media-service'
+import { commitUploadedComicAssetV1, generateComicPanelCandidatesV1, generateComicSubjectCandidatesV1,
+  listComicMediaAssets, previewComicImageGenerationV1, selectComicMediaAssetV1 } from '../comic/media-service'
 import { listComicPages, listComicVisualSubjects } from '../comic/service'
+import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { prepareMediaBlobV1, readVerifiedMediaBlobV1 } from '../media/blob-store'
+import { imageBindingFromAIConfigV1 } from '../media/capability'
 import { MAX_RASTER_IMAGE_BYTES_V1 } from '../media/raster-image'
-import type { ComicMediaAsset } from '../types'
+import type { ComicMediaAsset, ComicTargetSpecV1, MediaRightsV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
+type Generate = McpToolArguments['storyforge_comic_media_generate']
 type Upload = McpToolArguments['storyforge_comic_media_upload']
 type Select = McpToolArguments['storyforge_comic_media_select']
 type AssetRef = Pick<McpToolArguments['storyforge_comic_media_read'], 'assetKey' | 'contentHash'>
@@ -85,6 +90,67 @@ export async function readMcpComicMedia(owner: Owner, args: AssetRef) {
     metadata: { assetKey: asset.stableKey, contentHash: original.contentHash, role: asset.role, origin: asset.origin,
       mimeType, width: original.width, height: original.height, rights: asset.rights, providerReceipt: asset.providerReceipt,
       referenceAssetKeys: asset.referenceAssetKeys } }
+}
+
+async function prepareComicImageCall(owner: Owner, args: Generate, operationId: string) {
+  const root = await mediaRoot(owner, true)
+  const aiConfig = useAIConfigStore.getState().config
+  let binding
+  try { binding = imageBindingFromAIConfigV1(aiConfig, args.imageModel) }
+  catch { throw new McpActionError('conflict', 'The currently configured StoryForge provider has no native comic image connection.') }
+  const modelHash = await hashCanonicalValue(binding)
+  const rights: MediaRightsV1 = { ...args.rights, source: 'provider-generated', version: 1, declaredAt: Date.now() }
+  const common = { scope: owner.scope, aiConfig, imageModel: binding.model, rights,
+    count: (root.targetSpec as ComicTargetSpecV1).renderCandidatesPerPanel, allowLimitedConsistency: args.allowLimitedConsistency,
+    regenerateNonce: args.regenerate ? operationId : undefined, bindRightsToRequest: true }
+  const input: Parameters<typeof previewComicImageGenerationV1>[0] = args.target.kind === 'panel'
+    ? { ...common, panelId: args.target.id, expectedPanelRevision: args.target.revision }
+    : { ...common, subjectId: args.target.id, expectedSubjectRevision: args.target.revision }
+  const preview = await previewComicImageGenerationV1(input).catch(() => {
+    throw new McpActionError('conflict', 'Check the native image target, frozen source, confirmed visual bible and image provider capabilities. Reference images, seed and inpainting depend on the registered provider.')
+  })
+  const destination = new URL(binding.baseUrl).origin
+  return { input, preview, modelHash, model: { model: binding.model, provider: binding.provider, destination } }
+}
+
+export async function previewMcpComicImageGeneration(owner: Owner, args: Generate, operationId: string) {
+  const { preview, modelHash, model, input } = await prepareComicImageCall(owner, args, operationId)
+  return { ...preview, modelHash, model, count: input.count }
+}
+
+export async function readMcpComicGeneratedImages(owner: Owner, requestHash: string, expectedCount: number) {
+  const root = await mediaRoot(owner)
+  const native = await db.comicMediaAssets.where('requestHash').equals(requestHash)
+    .filter(asset => asset.workId === owner.scope.workId && asset.projectId === owner.scope.projectId
+      && asset.adaptationProjectId === root.id && asset.origin === 'generated' && asset.disposition === 'available').sortBy('candidateIndex')
+  if (native.length !== expectedCount) return undefined
+  const assets = await Promise.all(native.map(async asset => {
+    const original = await readVerifiedMediaBlobV1({ scope: owner.scope, blobObjectId: asset.blobObjectId })
+    if (original.mimeType !== asset.quality.mimeType || original.width !== asset.quality.width || original.height !== asset.quality.height) throw mcpUnavailable()
+    return { assetKey: asset.stableKey, contentHash: original.contentHash, role: asset.role, mimeType: original.mimeType,
+      width: original.width, height: original.height, referenceAssetKeys: asset.referenceAssetKeys,
+      provider: asset.providerReceipt?.provider, model: asset.providerReceipt?.model }
+  }))
+  return { requestHash, assets, capabilityWarnings: native[0].quality.continuityWarnings }
+}
+
+export async function generateMcpComicImages(
+  owner: Owner, auth: McpAuthorization, args: Generate, operationId: string, approvedRequestHash: string, approvedModelHash: string,
+) {
+  const assertCurrentRequest = async (currentOwner: Owner) => {
+    const current = await prepareComicImageCall(currentOwner, args, operationId)
+    if (current.preview.requestHash !== approvedRequestHash || current.modelHash !== approvedModelHash) {
+      throw new McpActionError('conflict', 'The approved image target, prompt or provider connection changed.')
+    }
+    return current.input
+  }
+  const input = { ...await assertCurrentRequest(owner), signal: auth.signal, expectedRequestHash: approvedRequestHash,
+    assertMayDispatch: async () => { await assertCurrentRequest(await readAuthorizedWorkspace(auth)) },
+    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
+  const native = 'panelId' in input ? await generateComicPanelCandidatesV1(input) : await generateComicSubjectCandidatesV1(input)
+  const saved = await readMcpComicGeneratedImages(owner, native.requestHash, input.count)
+  if (!saved) throw Error('The original native image candidates could not be read back.')
+  return saved
 }
 
 export async function prepareMcpComicMediaFile(owner: Owner, args: Upload, file: File) {
