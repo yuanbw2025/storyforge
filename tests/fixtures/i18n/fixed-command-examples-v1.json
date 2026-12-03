@@ -1,0 +1,393 @@
+{
+  "schema": "storyforge.i18n.fixed-command-examples-review.v1",
+  "scope": "Exact manually inspected shell-command fences only, including byte-verified built-in archive members. Commands are not translated or executed by this review.",
+  "sourceKeys": [
+    "/source_0237393f059139e6dacf8c76",
+    "/source_080132ae34b72d9d4107caf3",
+    "/source_1df5eccd554418704c041c91",
+    "/source_35c2176bce37d6022d2407f0",
+    "/source_44f691672ecdb8c677b405ec",
+    "/source_4aeb5310cb765d33fae43e30",
+    "/source_55475216b092dc3a33cfb481",
+    "/source_66d7c924a73e91884af7b75b",
+    "/source_7fda62caf3a96731a125c622",
+    "/source_8c90e2f7f95a50c13ad4ae7b",
+    "/source_9fbc59b4a894d16749553fe8",
+    "/source_a1beebe8f1f33088d6494976",
+    "/source_a809812549fc26ede8811b0d",
+    "/source_ae9d04308560be795c4065a8",
+    "/source_af9185048d3575694f3efdce",
+    "/source_b354d3988e78e5f5c42def0f",
+    "/source_b4720ebf81af1499a5633d5d",
+    "/source_b4dfc42f751b953d5fff30c9",
+    "/source_b5791129e354b91e36b94008",
+    "/source_bbbf00a8a3140f3df2031ac6",
+    "/source_c632afcd30bc7291f6fe712a",
+    "/source_c973b4e6f213a7a4615950a6",
+    "/source_ca17397fb8821cf80ca30018",
+    "/source_cfffb5ab0583e372adff1227",
+    "/source_deba4553b764323422757462",
+    "/source_ef9e07cdf27f999726bf18e2",
+    "/source_fcdcfef575aceb2122087130"
+  ],
+  "occurrences": [
+    {
+      "file": ".github/release-notes/v4.0.8.md",
+      "contentHash": "a347d94648b2193d13f9aaf890828939187ff7a1f508b12e94664abb1b34e223",
+      "key": "/source_44f691672ecdb8c677b405ec",
+      "literalHash": "44f691672ecdb8c677b405ec466e4fa56d448f9a8f8a71cab72ab0f3584adae2",
+      "start": 565,
+      "end": 629
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contentHash": "5cb5b38f2de2465505fd1523508c53409d8bda4803deae466df2a14ea736f442",
+      "key": "/source_66d7c924a73e91884af7b75b",
+      "literalHash": "66d7c924a73e91884af7b75b35b5dd111a628e5470f8a2a63a865a5bd498538b",
+      "start": 511,
+      "end": 546
+    },
+    {
+      "file": "README.md",
+      "contentHash": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+      "key": "/source_35c2176bce37d6022d2407f0",
+      "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
+      "start": 9878,
+      "end": 10000
+    },
+    {
+      "file": "README.md",
+      "contentHash": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+      "key": "/source_7fda62caf3a96731a125c622",
+      "literalHash": "7fda62caf3a96731a125c62256b7b923e79782d77cbf66a62631ee289bc4aeab",
+      "start": 26528,
+      "end": 26569
+    },
+    {
+      "file": "scripts/avg-local-audio/README.md",
+      "contentHash": "8490b79e4323feacf03b921745543cb02063d1d34c0b1e6a255c9e142b233f16",
+      "key": "/source_b4720ebf81af1499a5633d5d",
+      "literalHash": "b4720ebf81af1499a5633d5d0a807e405e143e9cbe89cd608ea8cf0c14166a4a",
+      "start": 490,
+      "end": 647
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "key": "/source_55475216b092dc3a33cfb481",
+      "literalHash": "55475216b092dc3a33cfb481191cb53b44a4cd32a444a55245d5b119696ca01b",
+      "start": 944,
+      "end": 1697
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "key": "/source_4aeb5310cb765d33fae43e30",
+      "literalHash": "4aeb5310cb765d33fae43e308350b92f86f4d91d607c27d9b50edc66284e1214",
+      "start": 5099,
+      "end": 5151
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "key": "/source_8c90e2f7f95a50c13ad4ae7b",
+      "literalHash": "8c90e2f7f95a50c13ad4ae7b6c4b9b6c20b9329dbbfbed1e1a96587b84e1ac0f",
+      "start": 5408,
+      "end": 5491
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "key": "/source_ca17397fb8821cf80ca30018",
+      "literalHash": "ca17397fb8821cf80ca30018bef536286cacd29c6350a1b83227deb7c305714d",
+      "start": 6888,
+      "end": 6976
+    },
+    {
+      "file": "scripts/avg-local-music/README.md",
+      "contentHash": "e9fa7ca0cb3297ecff40e0a26551fe6c14b7ad27805981554a2ec9b70ed689a0",
+      "key": "/source_b4dfc42f751b953d5fff30c9",
+      "literalHash": "b4dfc42f751b953d5fff30c945e4637f8c8e8777c9edd6b0e7a5f80563453e28",
+      "start": 1247,
+      "end": 1382
+    },
+    {
+      "file": "scripts/avg-local-music/README.md",
+      "contentHash": "e9fa7ca0cb3297ecff40e0a26551fe6c14b7ad27805981554a2ec9b70ed689a0",
+      "key": "/source_bbbf00a8a3140f3df2031ac6",
+      "literalHash": "bbbf00a8a3140f3df2031ac65d55f50777d35757fac38bd302cc1e6acc6e6c75",
+      "start": 2316,
+      "end": 2648
+    },
+    {
+      "file": "scripts/avg-local-music/README.md",
+      "contentHash": "e9fa7ca0cb3297ecff40e0a26551fe6c14b7ad27805981554a2ec9b70ed689a0",
+      "key": "/source_9fbc59b4a894d16749553fe8",
+      "literalHash": "9fbc59b4a894d16749553fe8ab65d1547c7a8cf86b8d35824654d7abc9d6aa57",
+      "start": 3228,
+      "end": 3478
+    },
+    {
+      "file": "scripts/avg-local-voice/README.md",
+      "contentHash": "395e08595e86c9094f027ff8ea5660e5ec0abe31fbb361e776ff15182e2a251f",
+      "key": "/source_0237393f059139e6dacf8c76",
+      "literalHash": "0237393f059139e6dacf8c76ff25bfb120354cf8b03b0c38da6f5aa93f3b7287",
+      "start": 2066,
+      "end": 2536
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/README.md",
+      "contentHash": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+      "key": "/source_c973b4e6f213a7a4615950a6",
+      "literalHash": "c973b4e6f213a7a4615950a668dcaa018ea8178e413148d875bd424d7db78b80",
+      "start": 555,
+      "end": 891
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/README.md",
+      "contentHash": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+      "key": "/source_ae9d04308560be795c4065a8",
+      "literalHash": "ae9d04308560be795c4065a848bf7e045c95e0f32b9c09275e5b778ee109c399",
+      "start": 7147,
+      "end": 7386
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/README.md",
+      "contentHash": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+      "key": "/source_a809812549fc26ede8811b0d",
+      "literalHash": "a809812549fc26ede8811b0d6a05293fb17708522c6dbcd2411929a8e44b9e4a",
+      "start": 9268,
+      "end": 9533
+    },
+    {
+      "file": "examples/ttrpg/README.md",
+      "contentHash": "5dbcb74dee50198861c1708492744f106693b36ba302dd38bbc974ad5b424233",
+      "key": "/source_b354d3988e78e5f5c42def0f",
+      "literalHash": "b354d3988e78e5f5c42def0f2a83158b7e9cf549305c818ec84584fb63b1b9b2",
+      "start": 340,
+      "end": 388
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "key": "/source_a1beebe8f1f33088d6494976",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "start": 512,
+      "end": 660
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "key": "/source_ef9e07cdf27f999726bf18e2",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "start": 768,
+      "end": 835
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "key": "/source_cfffb5ab0583e372adff1227",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "start": 1575,
+      "end": 1742
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "key": "/source_a1beebe8f1f33088d6494976",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "start": 977,
+      "end": 1125
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "key": "/source_ef9e07cdf27f999726bf18e2",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "start": 1387,
+      "end": 1454
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "key": "/source_cfffb5ab0583e372adff1227",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "start": 2971,
+      "end": 3138
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "key": "/source_080132ae34b72d9d4107caf3",
+      "literalHash": "080132ae34b72d9d4107caf3151dfcb8382617496accfe28f067586d1d98fb10",
+      "start": 899,
+      "end": 1084
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "key": "/source_c632afcd30bc7291f6fe712a",
+      "literalHash": "c632afcd30bc7291f6fe712af64c61eb880c6b71b8d7e8a0f212adb451d774ed",
+      "start": 8245,
+      "end": 8295
+    },
+    {
+      "file": "docs/DATA-GOVERNANCE.md",
+      "contentHash": "e6bd59f64521d2c21b74528a0ff4c8a5521df56013c9aad7dbf03d5540b73dd6",
+      "key": "/source_b5791129e354b91e36b94008",
+      "literalHash": "b5791129e354b91e36b94008f6e4743e6e1d6d1a36e8b7b8ec544c0c77546273",
+      "start": 11980,
+      "end": 12092
+    },
+    {
+      "file": "docs/guides/CLIENT-DISTRIBUTION.md",
+      "contentHash": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+      "key": "/source_af9185048d3575694f3efdce",
+      "literalHash": "af9185048d3575694f3efdce47f285a2b592462447602951caa92a18c454e678",
+      "start": 691,
+      "end": 750
+    },
+    {
+      "file": "docs/guides/CLIENT-DISTRIBUTION.md",
+      "contentHash": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+      "key": "/source_fcdcfef575aceb2122087130",
+      "literalHash": "fcdcfef575aceb21220871303e59998370c64d651c232c9fae36ec4750e98b87",
+      "start": 1131,
+      "end": 1162
+    },
+    {
+      "file": "docs/guides/CLIENT-DISTRIBUTION.md",
+      "contentHash": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+      "key": "/source_deba4553b764323422757462",
+      "literalHash": "deba4553b76432342275746242ba6f6f3e926bb85d77a1e2859e207c17e9a2f0",
+      "start": 1322,
+      "end": 1411
+    },
+    {
+      "file": "docs/guides/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "key": "/source_080132ae34b72d9d4107caf3",
+      "literalHash": "080132ae34b72d9d4107caf3151dfcb8382617496accfe28f067586d1d98fb10",
+      "start": 899,
+      "end": 1084
+    },
+    {
+      "file": "docs/guides/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "key": "/source_c632afcd30bc7291f6fe712a",
+      "literalHash": "c632afcd30bc7291f6fe712af64c61eb880c6b71b8d7e8a0f212adb451d774ed",
+      "start": 8245,
+      "end": 8295
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "05572c5391e17f5276952c325c0f0684b0b0a7b3857c5653beea531510a138ad",
+      "key": "/source_35c2176bce37d6022d2407f0",
+      "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
+      "start": 4367,
+      "end": 4489
+    },
+    {
+      "file": "website-docs/updates/plugin-workshop-v1.md",
+      "contentHash": "5b17258d8316798636e02a55224b56d484c365d4c8e1abe84e6a91c462660575",
+      "key": "/source_1df5eccd554418704c041c91",
+      "literalHash": "1df5eccd554418704c041c91c0c0b6134bb38cae50b9412ea89849b7b9ade3f3",
+      "start": 1578,
+      "end": 1756
+    },
+    {
+      "file": "website-docs/workshop/develop.md",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
+      "key": "/source_a1beebe8f1f33088d6494976",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "start": 512,
+      "end": 660
+    },
+    {
+      "file": "website-docs/workshop/develop.md",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
+      "key": "/source_ef9e07cdf27f999726bf18e2",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "start": 771,
+      "end": 838
+    },
+    {
+      "file": "website-docs/workshop/develop.md",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
+      "key": "/source_cfffb5ab0583e372adff1227",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "start": 1578,
+      "end": 1745
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "key": "/source_a1beebe8f1f33088d6494976",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "start": 512,
+      "end": 660
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "key": "/source_ef9e07cdf27f999726bf18e2",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "start": 768,
+      "end": 835
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "key": "/source_cfffb5ab0583e372adff1227",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "start": 1575,
+      "end": 1742
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "key": "/source_a1beebe8f1f33088d6494976",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "start": 977,
+      "end": 1125
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "key": "/source_ef9e07cdf27f999726bf18e2",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "start": 1387,
+      "end": 1454
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "key": "/source_cfffb5ab0583e372adff1227",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "start": 2971,
+      "end": 3138
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "key": "/source_080132ae34b72d9d4107caf3",
+      "literalHash": "080132ae34b72d9d4107caf3151dfcb8382617496accfe28f067586d1d98fb10",
+      "start": 899,
+      "end": 1084
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "key": "/source_c632afcd30bc7291f6fe712a",
+      "literalHash": "c632afcd30bc7291f6fe712af64c61eb880c6b71b8d7e8a0f212adb451d774ed",
+      "start": 8245,
+      "end": 8295
+    }
+  ],
+  "constraints": [
+    "Only exact current file and literal hashes plus complete occurrence counts are retained.",
+    "Fences containing explanatory comments remain translatable project text.",
+    "Mermaid labels, plaintext diagrams, prose, errors and other examples remain in the source table.",
+    "Original documents, package bytes and runtime behavior are unchanged."
+  ]
+}

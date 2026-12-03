@@ -221594,16 +221594,6 @@
     ],
     [
       "domain:project-source",
-      "/source_44f691672ecdb8c677b405ec",
-      null,
-      "```sh\nsudo pacman -U ./StoryForge-4.0.8-arch-x64.pkg.tar.zst\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_9ff15d3c3137ffb036a1ae82",
       "安装后从应用菜单打开 StoryForge，也可运行 `storyforge`。覆盖安装使用相同命令；卸载用 `sudo pacman -R storyforge`。作品保存在自己的用户目录中，不随卸载删除。此包面向 Arch x86_64；不等同于 AUR 上架，也不适用于 Ubuntu/Debian 的 apt 安装。",
       null,
@@ -222874,16 +222864,6 @@
     ],
     [
       "domain:project-source",
-      "/source_66d7c924a73e91884af7b75b",
-      null,
-      "```bash\nnpm install\nnpm run dev\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_c8ecd9d7e6d9c4f0c16b814c",
       "使用 Node.js 20+。不要提交 API Key、真实手稿、localStorage/IndexedDB dump、用户目录或构建缓存。",
       null,
@@ -223917,16 +223897,6 @@
       "/source_6ee19782370ec4181adc8a75",
       "推荐 **Node.js 24**（与 CI 一致）和 npm。Windows、macOS、Linux 都可通过源码运行。",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_35c2176bce37d6022d2407f0",
-      null,
-      "```bash\ngit clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git\ncd storyforge\nnpm ci\nnpm run dev\n```",
       null,
       null,
       null,
@@ -225157,16 +225127,6 @@
       "/source_a519ba2d1827079bc3dbe97a",
       "单独构建并预览：",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_7fda62caf3a96731a125c622",
-      null,
-      "```bash\nnpm run build\nnpm run preview\n```",
       null,
       null,
       null,
@@ -228341,16 +228301,6 @@
       "Nach Abschluss der Datenänderungen müssen zusätzlich zu den gezielten Tests folgende Prüfungen bestanden werden:",
       "Al termine delle modifiche ai dati, oltre ai test mirati devono essere superati anche i seguenti controlli:",
       "Una vez finalizados los cambios en los datos, además de las pruebas específicas, deben superarse las siguientes comprobaciones:"
-    ],
-    [
-      "domain:project-source",
-      "/source_b5791129e354b91e36b94008",
-      null,
-      "```bash\nnpm run check:required-tables\nnpm run check:architecture\nnpx tsc --noEmit\nnpm run test\nnpm run build\n```",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -232804,16 +232754,6 @@
     ],
     [
       "domain:project-source",
-      "/source_af9185048d3575694f3efdce",
-      null,
-      "```sh\nnpm ci\nnpm run test:clients\nnpm run build:windows\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_b28055a0eb0f248f6690ff7e",
       "Windows 推荐在 Windows 机器或 `Build Windows and Android Clients` Actions 上构建，输出 `release/windows/StoryForge-<version>-windows-x64-setup.exe`、`latest.yml` 与 `.blockmap`。macOS 交叉构建还依赖 electron-builder 的 Windows 工具运行环境。`npm run desktop:dev` 可启动本机开发窗口。",
       null,
@@ -232834,16 +232774,6 @@
     ],
     [
       "domain:project-source",
-      "/source_fcdcfef575aceb2122087130",
-      null,
-      "```sh\nnpm run build:android\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_199aa21f04533cd22335dff5",
       "默认得到 `release/android/StoryForge-<version>-android-debug.apk`。测试包的应用 ID 为 `com.storyforge.client.dev`，不参与正式更新。正式包使用固定 `com.storyforge.client`，先提供下列环境变量，再运行：",
       "By default, the build produces `release/android/StoryForge-<version>-android-debug.apk`. The test package has the application ID `com.storyforge.client.dev` and is not included in production updates. The production package uses the fixed ID `com.storyforge.client`. Set the following environment variables first, then run:",
@@ -232851,16 +232781,6 @@
       "Standardmäßig erzeugt der Build `release/android/StoryForge-<version>-android-debug.apk`. Das Testpaket hat die Anwendungs-ID `com.storyforge.client.dev` und erhält keine Produktionsupdates. Das Produktionspaket verwendet die feste ID `com.storyforge.client`. Setzen Sie zuerst die folgenden Umgebungsvariablen und führen Sie dann Folgendes aus:",
       "Per impostazione predefinita, la compilazione produce `release/android/StoryForge-<version>-android-debug.apk`. Il pacchetto di test ha ID applicazione `com.storyforge.client.dev` e non è incluso negli aggiornamenti di produzione. Il pacchetto di produzione usa l’ID fisso `com.storyforge.client`. Imposta prima le seguenti variabili d’ambiente, quindi esegui:",
       "Por defecto, la compilación genera `release/android/StoryForge-<version>-android-debug.apk`. El paquete de prueba tiene el ID de aplicación `com.storyforge.client.dev` y no se incluye en las actualizaciones de producción. El paquete de producción usa el ID fijo `com.storyforge.client`. Define primero las siguientes variables de entorno y luego ejecuta:"
-    ],
-    [
-      "domain:project-source",
-      "/source_deba4553b764323422757462",
-      null,
-      "```sh\nnpm run build:android:web\nnode scripts/distribution/build-android.mjs --release\n```",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -233714,16 +233634,6 @@
     ],
     [
       "domain:project-source",
-      "/source_080132ae34b72d9d4107caf3",
-      null,
-      "```sh\nnpm ci\nnode tools/plugin-sdk/cli.mjs create ../my-plugin\nnode tools/plugin-sdk/cli.mjs check ../my-plugin\nnode tools/plugin-sdk/cli.mjs pack ../my-plugin ../my-plugin.sfplugin\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_8473720287124f00935ba659",
       "先编辑生成的 `manifest.json`，将 `id` 改为自己的命名空间，例如 `yourname.writing-notes`；名称、作者和许可也应改为自己的。代码位于 `src/index.tsx`；样例类型通过 `@storyforge/plugin-sdk` 导入。`check` 使用宿主相同的声明校验器并执行严格 TypeScript 检查；`pack` 将依赖捆绑成一个包内 ESM 工厂，复用宿主 React 和 JSX runtime，不打包第二份 React。",
       null,
@@ -234077,16 +233987,6 @@
       "/source_3166e269c07d593088a66930",
       "参考 `public/workshop/catalog.json`。目录包含 `format: 1`、name、entries；每项包含包 id/version/name/description/author/kind/owner/url/digest/dependencies。URL 可以相对目录地址，网络托管须提供正确 CORS。SHA-256 必须与下载的 `.sfplugin` 字节完全相同；所有依赖也应在目录中出现。",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_c632afcd30bc7291f6fe712a",
-      null,
-      "```sh\nnode tools/plugin-sdk/build-examples.mjs\n```",
       null,
       null,
       null,
@@ -235907,16 +235807,6 @@
       "/source_b8ca13e14cbf796eafe278a0",
       "使用 Node.js 24，进入仓库后运行：",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_b354d3988e78e5f5c42def0f",
-      null,
-      "```sh\nnpm ci\nnpm run dev -- --host 127.0.0.1\n```",
       null,
       null,
       null,
@@ -241354,16 +241244,6 @@
     ],
     [
       "domain:project-source",
-      "/source_b4720ebf81af1499a5633d5d",
-      null,
-      "```sh\npython3 -m unittest discover -s scripts/avg-local-audio -p 'test_*.py' -v\npython3 -m unittest discover -s scripts/avg-local-voice -p 'test_*.py' -v\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_8db4d2f4f73c1e55d038f6b4",
       "当前验证环境为本机macOS；其他系统的锁/运行时仍须单独验证。构建缓存可重建，模型权重、原始图声、失败与用户备份不由此安装器清理。\n",
       null,
@@ -241594,16 +241474,6 @@
     ],
     [
       "domain:project-source",
-      "/source_55475216b092dc3a33cfb481",
-      null,
-      "```sh\nBASE=\"$HOME/.local/share/storyforge/avg-local-foreground\"\nmkdir -p \"$BASE/models\"\npython3.12 -m venv \"$BASE/venv\"\n\"$BASE/venv/bin/python\" -m pip install -r scripts/avg-local-foreground/requirements.txt\ngit clone https://github.com/facebookresearch/sam2.git \"$BASE/sam2-source\"\ngit -C \"$BASE/sam2-source\" fetch --depth 1 origin 2b90b9f5ceec907a1c18123530e92e794ad901a4\ngit -C \"$BASE/sam2-source\" checkout --detach 2b90b9f5ceec907a1c18123530e92e794ad901a4\nSAM2_BUILD_CUDA=0 \"$BASE/venv/bin/python\" -m pip install -e \"$BASE/sam2-source\" --no-deps\ncurl --fail --location --output \"$BASE/models/sam2.1_hiera_tiny.pt\" \\\n  https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt\nshasum -a 256 \"$BASE/models/sam2.1_hiera_tiny.pt\"\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_9f49a8e3a49a0648a4b4f4ba",
       null,
       "Before importing SAM or PyTorch, the service checks the pinned Git commit, the tracked `sam2/` package and configuration bytes, and the checkpoint SHA-256. Use a clean checkout of that commit and point the editable installation at that same checkout. If Python resolves SAM from a different installation, SAM is already loaded in the process, or the checked package contains modified, extra or cached files, startup fails. Existing `__pycache__` files are left intact; use a separate clean checkout if needed. The service copies verified package bytes to a process-private temporary directory and reads Python modules and configuration from that snapshot for its lifetime. SAM bytecode caches are neither read nor produced. Capability and segment replies report the verified code revision. The expected checkpoint digest is recorded in `model-source.json`.",
@@ -241664,29 +241534,9 @@
     ],
     [
       "domain:project-source",
-      "/source_4aeb5310cb765d33fae43e30",
-      null,
-      "```sh\nbash scripts/avg-local-foreground/start.sh\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_d34ad4d5cf1ac1b69fac944f",
       null,
       "The server uses `127.0.0.1:5278`. By default it accepts `localhost`/`127.0.0.1` on StoryForge's local ports 5196 and 1111. To use another local development port, explicitly add its loopback origin; the start script forwards these options to the service:",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_8c90e2f7f95a50c13ad4ae7b",
-      null,
-      "```sh\nbash scripts/avg-local-foreground/start.sh --origin http://127.0.0.1:5206\n```",
       null,
       null,
       null,
@@ -241721,16 +241571,6 @@
       "Die Tests für das Protokoll und die Quellidentität verwenden synthetische Modelle und temporäre Git-Checkouts. Führe sie so aus:",
       "I test del protocollo e dell’identità della fonte usano modelli sintetici e copie di lavoro Git usa e getta. Eseguili con:",
       "Las pruebas del protocolo y de la identidad de origen usan modelos sintéticos y copias de trabajo desechables de Git. Ejecútalas con:"
-    ],
-    [
-      "domain:project-source",
-      "/source_ca17397fb8821cf80ca30018",
-      null,
-      "```sh\npython3.12 -m unittest discover -s scripts/avg-local-foreground -p 'test_*.py'\n```",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -242514,16 +242354,6 @@
     ],
     [
       "domain:project-source",
-      "/source_b4dfc42f751b953d5fff30c9",
-      null,
-      "```sh\npython -m pip install --require-hashes --no-deps --only-binary=:all: -r scripts/avg-local-music/requirements-macos-arm64.lock\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_bda833f5b3864222d59e0645",
       "实际运行代码必须来自`ca1e85fe9430179831e6bc6be790c332190a3866`准确Git checkout；`runtime_guard.py`逐项核对代码与模型原字节，拒绝改写、错revision、未登记导入包/缓存字节码及坏seal。专用子进程在导入运行时前禁用Python网络连接/解析，另配离线加载标记；这不是通用操作系统沙箱。`offline_handler.py`直接加载该代码中的固定类和本地权重，不调用上游自动下载/源码同步，也不改写模型包内原Python。LM、参考音频、翻唱、LoRA和训练均不进入该评测配置；本轮仅开放已实际校准的CPU配置，拒绝其它设备，不自动切换。",
       null,
@@ -242547,16 +242377,6 @@
       "/source_74441cb44d036cdd86d554d6",
       "请求JSON只允许`caption/durationSeconds/seed/bpm/keyscale`，纯器乐10～30秒、固定8步、每次评测一个片段；`keyscale`如`A Minor`。输出必须是全新的仓库外目录，保留原float32、48kHz双声道PCM16 WAV、参数/来源/实际执行次数、运行日志及失败。float32是公开API按回执所列归一化/淡入淡出参数返回的准确张量，不是VAE原latent；本地只作声明的PCM16量化。30～900秒超时只终止本次子进程；无终态或遗失/非法回执亦保留结果未知状态，不重新生成。运行中调用次数为未知，终态才报告实际计数，不能用旧初始化的0次代替。父进程重验原请求、单次调用、代码/模型版本、实际WAV和float32原件hash及WAV格式/时长，运行中适配源码变化则拒绝成功。输出的听感、权利和作者采用始终待审。",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_bbbf00a8a3140f3df2031ac6",
-      null,
-      "```sh\npython scripts/avg-local-music/calibrate.py --source /absolute/pinned-code-checkout --model /absolute/evaluation/model-directory --request /absolute/original-request.json --output /absolute/new-evaluation-directory --device cpu --timeout-seconds 900\npython -m unittest discover -s scripts/avg-local-music -p 'test_*.py' -v\n```",
       null,
       null,
       null,
@@ -242601,16 +242421,6 @@
       "Verwenden Sie genau die oben angegebene Laufzeitumgebung und die installierten Originale, und wählen Sie ausdrücklich ein eigenes Verzeichnis für die Dienstdatensätze außerhalb des Repositorys aus. Verwenden Sie beim Neustart dasselbe Verzeichnis weiter. Die ursprüngliche Anfrage darf nicht durch den Wechsel zu einem leeren Verzeichnis zurückgesetzt werden. Der Dienst lädt weder Modellgewichte noch Soundeffekte herunter, liest oder schreibt keine Werke und ist nicht befugt, Vorschläge im Namen des Autors anzunehmen:",
       "Usa esattamente l’ambiente di esecuzione e gli originali installati indicati sopra e seleziona esplicitamente una directory riservata ai registri del servizio, esterna al repository. Al riavvio riutilizza la stessa directory: non passare a una directory vuota per reimpostare la richiesta originale. Il servizio non scarica pesi del modello né effetti sonori, non legge né scrive opere e non ha l’autorità di accettare proposte per conto dell’autore:",
       "Usa exactamente el entorno de ejecución y los originales instalados indicados arriba, y selecciona explícitamente un directorio exclusivo para los registros del servicio fuera del repositorio. Al reiniciar, reutiliza ese mismo directorio; no cambies a uno vacío para restablecer la solicitud original. El servicio no descarga pesos del modelo ni efectos de sonido, no lee ni escribe obras y no tiene autoridad para aceptar propuestas en nombre del autor:"
-    ],
-    [
-      "domain:project-source",
-      "/source_9fbc59b4a894d16749553fe8",
-      null,
-      "```sh\npython scripts/avg-local-music/server.py --model /absolute/model-directory --source /absolute/pinned-code-checkout --data /absolute/new-provider-journal --library /absolute/original-kenney-archives --port 5298 --origin http://127.0.0.1:5196\n```",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -244091,16 +243901,6 @@
       "Verwende eine eigene virtuelle Python-3.12-Umgebung. Installiere nichts in der System-Python-Umgebung oder in der Umgebung eines anderen Produkts. Die folgenden Pfade werden bei der Bereitstellung lokal festgelegt. Die Modelle gelangen weder ins Repository noch in Browser-Sicherungen oder in die Cloud. Die Modelle sind insgesamt etwa 4,52 GB groß. Das Downloadprogramm hält zusätzlich 8 GiB Speicherplatz frei und legt keinen doppelten Hub-Cache an.",
       "Usa un ambiente virtuale Python 3.12 dedicato; non eseguire l’installazione nell’ambiente Python di sistema o in quello di un altro prodotto. I percorsi seguenti vengono scelti in locale da chi esegue la distribuzione. I modelli non vengono inclusi nel repository, nei backup del browser o nel cloud. Le dimensioni complessive dei modelli sono di circa 4,52 GB. Lo strumento di download mantiene liberi altri 8 GiB di spazio su disco e non crea una cache Hub duplicata.",
       "Usa un entorno virtual de Python 3.12 dedicado; no instales nada en el entorno de Python del sistema ni en el de otro producto. La persona encargada del despliegue elige localmente las rutas siguientes. Los modelos no se incluyen en el repositorio, las copias de seguridad del navegador ni la nube. Los modelos ocupan unos 4,52 GB en total. La herramienta de descarga mantiene libres 8 GiB adicionales de espacio en disco y no crea una caché duplicada de Hub."
-    ],
-    [
-      "domain:project-source",
-      "/source_0237393f059139e6dacf8c76",
-      null,
-      "```sh\npython3.12 -m venv /absolute/local/avg-voice/runtime\n/absolute/local/avg-voice/runtime/bin/python -m pip install -r scripts/avg-local-voice/runtime-pins.txt\n/absolute/local/avg-voice/runtime/bin/python -m pip install --no-deps qwen-tts==0.1.1\npython3 scripts/avg-local-voice/download_model.py /absolute/local/avg-voice/model\n/absolute/local/avg-voice/runtime/bin/python scripts/avg-local-voice/server.py --model-dir /absolute/local/avg-voice/model --device cpu\n```",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -250404,16 +250204,6 @@
     ],
     [
       "domain:project-source",
-      "/source_c973b4e6f213a7a4615950a6",
-      null,
-      "```sh\npython3.12 scripts/ttrpg-local-tts/prepare.py --runtime-dir \"$HOME/.local/share/storyforge-ttrpg-tts/melo-zh-eval-v1\"\nnode scripts/ttrpg-local-tts/evaluate.mjs --check-only --case narration-zh\nnode scripts/ttrpg-local-tts/evaluate.mjs --runtime-dir \"$HOME/.local/share/storyforge-ttrpg-tts/melo-zh-eval-v1\" --case narration-zh\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_9b98193fb9a1a1db1e396a1b",
       "`prepare.py` 安装固定平台的哈希依赖，下载固定版本的 MIT 内核与模型文件，不调用模型。它保留原 MIT 许可和源码；依赖中的原许可由各安装包保留。安装前预留 4 GiB 预算，并要求安装后至少剩余 8 GiB；两组模型文件合计约 883 MB，Python 运行库另计。模型与源码须通过固定 SHA-256 或 Git blob 核验。中断的权重保留为 `.part`，再次明确运行安装命令时可续传，完整核验后才转为正式文件。",
       null,
@@ -250734,16 +250524,6 @@
     ],
     [
       "domain:project-source",
-      "/source_ae9d04308560be795c4065a8",
-      null,
-      "```bash\nnode scripts/ttrpg-local-tts/native-voice-evaluate.mjs --check-only\nnode scripts/ttrpg-local-tts/native-voice-evaluate.mjs --melo-runtime-dir /absolute/existing-melo-runtime --native-runtime-dir /absolute/prepared-native-assets\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_1cb8719f088b82aaee22a0a1",
       "两份运行库共用原 `.eval.lock` 物理槽位；保留已有/未知任务，失败只释放本次准确 claim。四次推理、CPU 两线程、整次 240 秒及每段 60 秒上限，加载和推理均禁网络/子进程，逐次调用留证，不截断文本或丢弃未知音素。最新上游为 ONNX 导出新增的 affine InstanceNorm 与此权重不符，评测导数明确还原为非 affine 的 eager 结构，完整严格加载所有权重；没有使用 `strict=False` 或放开 pickle。下载超时和首轮零推理加载失败均保留，核明原因后才显式开始新评测，不隐藏重试。",
       "The two runtime libraries share the original physical `.eval.lock` slot. Retain existing or unknown tasks; on failure, release only the exact claim made by this run. Run four inferences with two CPU threads, with limits of 240 seconds for the entire run and 60 seconds per segment. Disable network and subprocess access during both loading and inference, retain evidence for each call, and do not truncate text or discard unknown phonemes. The affine InstanceNorm added upstream for ONNX export in the latest version does not match these weights. The evaluation derivative explicitly restores the non-affine eager architecture and loads all weights in full and in strict mode. It does not use `strict=False` or relax pickle restrictions. The download timeout and the first run’s loading failure with zero inferences are both retained. A new evaluation is explicitly started only after the cause has been verified; no retries are hidden.",
@@ -250807,16 +250587,6 @@
       "/source_ed080cdcdca9e1efe7aa620e",
       "每次最多两个完整语音生成、每个最多 512 个 codec token，必须实际观察 EOS；耗尽 token 上限不能把截断语音当成功。Metal 分配目标 6 GiB、逐阶段实际峰值准入阈值 6 GiB（不是操作系统硬上限）、整次 300 秒、每段最多 60 秒，禁网络、嵌套进程、自动重试、播放与采用。语音按原生速度生成，Qwen 0.6B 不支持 instruct；个人试听语速继续是独立播放器偏好，不通过后期升降调给同一人声改名。设备、最小导入与固定中文真实生成已执行；听感和正式接入仍需独立证据。",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_a809812549fc26ede8811b0d",
-      null,
-      "```bash\nnode scripts/ttrpg-local-tts/native-voice-evaluate.mjs --engine qwen --check-only\nnode scripts/ttrpg-local-tts/native-voice-evaluate.mjs --engine qwen --melo-runtime-dir /absolute/existing-melo-runtime --native-runtime-dir /absolute/prepared-qwen-assets\n```",
       null,
       null,
       null,
@@ -845984,16 +845754,6 @@
     ],
     [
       "domain:project-source",
-      "/source_1df5eccd554418704c041c91",
-      null,
-      "```sh\nnode tools/plugin-sdk/cli.mjs create ../my-plugin\nnode tools/plugin-sdk/cli.mjs check ../my-plugin\nnode tools/plugin-sdk/cli.mjs pack ../my-plugin ../my-plugin.sfplugin\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_43fc9409eb16be277570d0cc",
       "社区可分发文件或维护静态 HTTPS 目录，官方目录通过 PR 收录。专业模块替换仍需逐项设计接口；插件不得直接依赖宿主私有组件、Store、数据库或内部 AI 模块。接口细节与完整示例见文末固定版本开发指南。",
       "The community can distribute files or maintain a static HTTPS directory. Entries are added to the official directory through PRs. Replacing specialized modules still requires designing an interface for each one. Plugins must not depend directly on the host’s private components, Store, database, or internal AI modules. See the version-pinned development guide at the end of this document for interface details and complete examples.",
@@ -846404,16 +846164,6 @@
     ],
     [
       "domain:project-source",
-      "/source_a1beebe8f1f33088d6494976",
-      null,
-      "```sh\ngit clone --branch main --single-branch https://github.com/yuanbw2025/storyforge.git storyforge-plugin-dev\ncd storyforge-plugin-dev\nnpm ci\n```",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_784f7c9f43ef5c6b4ebe9937",
       "这里克隆的是主干；工坊能力仍为开发预览。取代码后记录 `git rev-parse HEAD`，让宿主、SDK 与资料包匹配；不要混用不同版本的类型和实现。",
       null,
@@ -846437,16 +846187,6 @@
       "/source_efd84719d5470d2ee5ae2a81",
       "在熔炉仓库根目录运行：",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_ef9e07cdf27f999726bf18e2",
-      null,
-      "```sh\nnode tools/plugin-sdk/cli.mjs create ../chapter-checklist\n```",
       null,
       null,
       null,
@@ -846541,16 +846281,6 @@
       "Zum Stammverzeichnis des StoryForge-Repositorys zurückkehren:",
       "Torna alla radice del repository di StoryForge:",
       "Vuelve a la raíz del repositorio de StoryForge:"
-    ],
-    [
-      "domain:project-source",
-      "/source_cfffb5ab0583e372adff1227",
-      null,
-      "```sh\nnode tools/plugin-sdk/cli.mjs check ../chapter-checklist\nnode tools/plugin-sdk/cli.mjs pack ../chapter-checklist ../yourname.chapter-checklist-0.1.0.sfplugin\n```",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",

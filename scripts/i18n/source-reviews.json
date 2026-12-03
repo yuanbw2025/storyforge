@@ -18252,6 +18252,622 @@
           "sha256": "2db685252bd54547b3e6a03c80d056d5534a20510f3a9d6adcf2c39fcdc8801d"
         }
       ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.8.md",
+      "contentHash": "a347d94648b2193d13f9aaf890828939187ff7a1f508b12e94664abb1b34e223",
+      "literalHash": "44f691672ecdb8c677b405ec466e4fa56d448f9a8f8a71cab72ab0f3584adae2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contentHash": "5cb5b38f2de2465505fd1523508c53409d8bda4803deae466df2a14ea736f442",
+      "literalHash": "66d7c924a73e91884af7b75b35b5dd111a628e5470f8a2a63a865a5bd498538b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "contentHash": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+      "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "contentHash": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+      "literalHash": "7fda62caf3a96731a125c62256b7b923e79782d77cbf66a62631ee289bc4aeab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-audio/README.md",
+      "contentHash": "8490b79e4323feacf03b921745543cb02063d1d34c0b1e6a255c9e142b233f16",
+      "literalHash": "b4720ebf81af1499a5633d5d0a807e405e143e9cbe89cd608ea8cf0c14166a4a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "literalHash": "55475216b092dc3a33cfb481191cb53b44a4cd32a444a55245d5b119696ca01b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "literalHash": "4aeb5310cb765d33fae43e308350b92f86f4d91d607c27d9b50edc66284e1214",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "literalHash": "8c90e2f7f95a50c13ad4ae7b6c4b9b6c20b9329dbbfbed1e1a96587b84e1ac0f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-foreground/README.md",
+      "contentHash": "b5efb7f62626b661938717f68f6ea33078550331471ee2ba8f80369355a650d2",
+      "literalHash": "ca17397fb8821cf80ca30018bef536286cacd29c6350a1b83227deb7c305714d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/README.md",
+      "contentHash": "e9fa7ca0cb3297ecff40e0a26551fe6c14b7ad27805981554a2ec9b70ed689a0",
+      "literalHash": "b4dfc42f751b953d5fff30c945e4637f8c8e8777c9edd6b0e7a5f80563453e28",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/README.md",
+      "contentHash": "e9fa7ca0cb3297ecff40e0a26551fe6c14b7ad27805981554a2ec9b70ed689a0",
+      "literalHash": "bbbf00a8a3140f3df2031ac65d55f50777d35757fac38bd302cc1e6acc6e6c75",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/README.md",
+      "contentHash": "e9fa7ca0cb3297ecff40e0a26551fe6c14b7ad27805981554a2ec9b70ed689a0",
+      "literalHash": "9fbc59b4a894d16749553fe8ab65d1547c7a8cf86b8d35824654d7abc9d6aa57",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-voice/README.md",
+      "contentHash": "395e08595e86c9094f027ff8ea5660e5ec0abe31fbb361e776ff15182e2a251f",
+      "literalHash": "0237393f059139e6dacf8c76ff25bfb120354cf8b03b0c38da6f5aa93f3b7287",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/README.md",
+      "contentHash": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+      "literalHash": "c973b4e6f213a7a4615950a668dcaa018ea8178e413148d875bd424d7db78b80",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/README.md",
+      "contentHash": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+      "literalHash": "ae9d04308560be795c4065a848bf7e045c95e0f32b9c09275e5b778ee109c399",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/README.md",
+      "contentHash": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+      "literalHash": "a809812549fc26ede8811b0d6a05293fb17708522c6dbcd2411929a8e44b9e4a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "examples/ttrpg/README.md",
+      "contentHash": "5dbcb74dee50198861c1708492744f106693b36ba302dd38bbc974ad5b424233",
+      "literalHash": "b354d3988e78e5f5c42def0f2a83158b7e9cf549305c818ec84584fb63b1b9b2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "literalHash": "080132ae34b72d9d4107caf3151dfcb8382617496accfe28f067586d1d98fb10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "literalHash": "c632afcd30bc7291f6fe712af64c61eb880c6b71b8d7e8a0f212adb451d774ed",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "docs/DATA-GOVERNANCE.md",
+      "contentHash": "e6bd59f64521d2c21b74528a0ff4c8a5521df56013c9aad7dbf03d5540b73dd6",
+      "literalHash": "b5791129e354b91e36b94008f6e4743e6e1d6d1a36e8b7b8ec544c0c77546273",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "docs/guides/CLIENT-DISTRIBUTION.md",
+      "contentHash": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+      "literalHash": "af9185048d3575694f3efdce47f285a2b592462447602951caa92a18c454e678",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "docs/guides/CLIENT-DISTRIBUTION.md",
+      "contentHash": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+      "literalHash": "fcdcfef575aceb21220871303e59998370c64d651c232c9fae36ec4750e98b87",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "docs/guides/CLIENT-DISTRIBUTION.md",
+      "contentHash": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+      "literalHash": "deba4553b76432342275746242ba6f6f3e926bb85d77a1e2859e207c17e9a2f0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "docs/guides/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "literalHash": "080132ae34b72d9d4107caf3151dfcb8382617496accfe28f067586d1d98fb10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "docs/guides/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "literalHash": "c632afcd30bc7291f6fe712af64c61eb880c6b71b8d7e8a0f212adb451d774ed",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "05572c5391e17f5276952c325c0f0684b0b0a7b3857c5653beea531510a138ad",
+      "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/plugin-workshop-v1.md",
+      "contentHash": "5b17258d8316798636e02a55224b56d484c365d4c8e1abe84e6a91c462660575",
+      "literalHash": "1df5eccd554418704c041c91c0c0b6134bb38cae50b9412ea89849b7b9ade3f3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/workshop/develop.md",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/workshop/develop.md",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/workshop/develop.md",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
+      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+      "contentHash": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+      "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "literalHash": "080132ae34b72d9d4107caf3151dfcb8382617496accfe28f067586d1d98fb10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+      "contentHash": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "literalHash": "c632afcd30bc7291f6fe712af64c61eb880c6b71b8d7e8a0f212adb451d774ed",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+        }
+      ]
     }
   ]
 }
