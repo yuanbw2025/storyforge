@@ -19030,6 +19030,20 @@
           "sha256": "43a42758b3fdbec8bf02b1248f7b7969425035113ddce29c9bfa1cb2a3943260"
         }
       ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "literalHash": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only the exact reviewed table body. The complete visible header stays translatable; no arbitrary ASCII table, other prose, changed source version or duplicate-count mismatch is exempt.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/provenance-table-body-review-v1.json",
+          "sha256": "66cb57205c8d1c522c3d4297408e92995e2a78df666c84abc93093625853944a"
+        }
+      ]
     }
   ]
 }

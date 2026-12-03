@@ -1,6 +1,6 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "9f0cc7e85e9a0df20214fe543c554f87a2d2bb60",
+  "head": "91baa75c6e2624229dbc302991bed0fface34715",
   "sourceState": "working-copy-content-hashes",
   "inventoryBaseHead": "0b9ff1f1afab5657c43c579e48298901bbf7a966",
   "phase": "translating-unbound-source-table",
@@ -8,7 +8,7 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 24601,
+    "files": 24602,
     "chineseFiles": 13444,
     "projectFilesWithOccurrences": 2696,
     "occurrences": 78154,
@@ -17,7 +17,7 @@
     "parseErrorFiles": 0,
     "bindingReviewOccurrences": 78154,
     "englishSourceOccurrences": 8187,
-    "retainedCodeTokens": 9047,
+    "retainedCodeTokens": 9048,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -27,7 +27,7 @@
     "classifiedMediaFiles": 188,
     "mediaRequiringLocalizedResources": 42,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 67,
+    "reusedSourceReviewFiles": 68,
     "mediaOrArchiveReviewFiles": 202
   },
   "areas": [

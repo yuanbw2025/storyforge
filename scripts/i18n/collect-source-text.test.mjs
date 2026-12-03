@@ -29,6 +29,33 @@ test('exact source-owner reviews retain original data without exempting other co
   assert.ok(collect(duplicate, oneUse).rows.some(row => row[2] === '同文'))
 })
 
+test('separates a translated Markdown table header from only its exact reviewed machine body', () => {
+  const sha = value => createHash('sha256').update(value).digest('hex')
+  const header = '| PR / head | 代码区域 |', body = '| --- | --- |\n| [#1](https://example.invalid/pull/1) · `123abcde` | `src/test.ts` |'
+  const source = '😀 前导说明\n\n' + header + '\n' + body + '\n\n后续帮助'
+  const review = { category: 'machine-contract', contentHash: sha(source), literalHash: sha(body), count: 1 }
+  const collect = (text, entry = review) => collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: [{ path: 'docs/table.md', area: 'engineering-documents', status: 'text-scanned', sha256: sha(text), han: findHan(text) }],
+    reviews: new Map([['docs/table.md', [entry]]]), readFile: () => text })
+  const result = collect(source), file = result.indexed[0]
+  assert.deepEqual(result.rows.map(row => row[2]), ['😀 前导说明', header, '后续帮助'])
+  const occurrence = file.occurrences.find(row => row.textHash === sha(header))
+  assert.equal(source.slice(occurrence.start, occurrence.end), header)
+  const retained = file.retainedTokens.find(row => row.kind === 'reviewed-machine-contract')
+  assert.equal(source.slice(retained.start, retained.end), body)
+  assert.deepEqual(file.uncollectedHanSpans, [])
+  assert.ok(collect(source + '\n\n新增说明').rows.some(row => row[2]?.includes(header + '\n' + body)))
+  const duplicate = source + '\n\n' + header + '\n' + body
+  const repeated = collect(duplicate, { ...review, contentHash: sha(duplicate) })
+  assert.equal(repeated.indexed[0].retainedTokens.filter(row => row.kind === 'reviewed-machine-contract').length, 0)
+  const prose = source.replace('`src/test.ts`', 'Visible prose that still needs translation')
+  assert.ok(collect(prose).rows.some(row => row[2]?.includes('Visible prose that still needs translation')))
+  const crlf = source.replaceAll('\n', '\r\n'), reviewedCrlf = collect(crlf, { ...review, contentHash: sha(crlf), literalHash: sha(body.replaceAll('\n', '\r\n')) })
+  assert.ok(reviewedCrlf.rows.some(row => row[2] === header))
+  const crlfHeader = reviewedCrlf.indexed[0].occurrences.find(row => row.textHash === sha(header))
+  assert.equal(crlf.slice(crlfHeader.start, crlfHeader.end), header)
+})
+
 test('retains standalone empty Markdown anchors while still collecting visible text and accessible labels', () => {
   const source = ['<span id="保留锚点"></span>', '', '<a name="旧锚点"></a>', '',
     '<span id="内容锚点">可见内容</span>', '', '<span id="说明锚点" title="可见提示"></span>'].join('\n')

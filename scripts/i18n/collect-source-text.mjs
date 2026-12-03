@@ -855,6 +855,29 @@ function gitFiles() {
   return [...new Set([...list(['--cached']), ...list(['--others', '--exclude-standard'])])].sort()
 }
 
+function splitReviewedMarkdownTableHeaders(records, source, reviews, contentHash) {
+  const machineReviews = new Map(reviews.filter(review => review.category === 'machine-contract'
+    && review.contentHash === contentHash).map(review => [review.literalHash, review]))
+  const candidates = new Map(), counts = new Map()
+  for (const record of records) {
+    if (record.kind !== 'text-block' || record.params?.length || source.slice(record.start, record.end) !== record.text) continue
+    const newline = record.text.indexOf('\n')
+    if (newline < 0) continue
+    const header = record.text.slice(0, newline).replace(/\r$/, ''), body = record.text.slice(newline + 1)
+    if (!/^\s*\|.+\|\s*$/.test(header) || !/^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/.test(body.split('\n')[0]) || han.test(body)) continue
+    const hash = sha(body.trim())
+    if (!machineReviews.has(hash)) continue
+    candidates.set(record, { header, body, newline, hash })
+    counts.set(hash, (counts.get(hash) ?? 0) + 1)
+  }
+  return records.flatMap(record => {
+    const candidate = candidates.get(record)
+    if (!candidate || machineReviews.get(candidate.hash).count !== counts.get(candidate.hash)) return [record]
+    return [{ ...record, text: candidate.header, end: record.start + candidate.header.length },
+      { ...record, text: candidate.body, start: record.start + candidate.newline + 1, line: record.line + 1, sourceLanguage: 'en' }]
+  })
+}
+
 export function collectRepositorySource({ table, files, readFile, reviews = new Map(), includeEnglish = false }) {
   const known = new Map(), newRows = new Map(), indexed = []
   const promptPairs = registeredPromptPairs(table)
@@ -964,6 +987,10 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     file.parseErrors = result.parseErrors
     if (result.diagnostics?.length) file.diagnostics = result.diagnostics
     if (result.unsupported?.length) file.unsupported = result.unsupported
+    // Only a checksum/count-bound machine-body review permits this split.
+    // The visible header stays project copy; neither ASCII tables in general
+    // nor changed bodies receive an exemption.
+    if (entry.path.endsWith('.md')) result.records = splitReviewedMarkdownTableHeaders(result.records, source, previousReviews, entry.sha256)
     const covered = new Set(), ranges = []
     file.retainedTokens = result.retained ?? []
     for (const token of file.retainedTokens) if (token.start !== undefined) {
