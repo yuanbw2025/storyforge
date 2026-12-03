@@ -1,5 +1,6 @@
 /** 当前多世界创作域 Store。 */
 import { create } from 'zustand'
+import Dexie from 'dexie'
 import { isPortableResourceUidV1 } from '../lib/context-gateway/resource-uid'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { db } from '../lib/db/schema'
@@ -14,10 +15,16 @@ const now = () => Date.now()
 let groupReadRequest = 0, groupWriteRevision = 0
 const GROUP_AUTHOR_FIELDS = ['name', 'description', 'type', 'icon', 'color', 'entryCondition', 'exitCondition', 'plannedChapterCount', 'powerRestriction', 'takeawayRules', 'order'] as const
 type GroupAuthorPatch = Partial<Pick<WorldGroup, typeof GROUP_AUTHOR_FIELDS[number]>>
-interface GroupSaveOptions { scope?: WorkspaceScope; expected?: WorldGroup }
+export interface WorldStructureWriteAuthority {
+  assertCurrent: () => Promise<void>
+  record: (ids: number[]) => Promise<void>
+}
+interface GroupSaveOptions { scope?: WorkspaceScope; expected?: WorldGroup; authority?: WorldStructureWriteAuthority }
 const LINK_AUTHOR_FIELDS = ['fromGroupId', 'toGroupId', 'linkType', 'name', 'description', 'bidirectional'] as const
 type LinkAuthorPatch = Partial<Pick<WorldGroupLink, typeof LINK_AUTHOR_FIELDS[number]>>
-interface LinkSaveOptions { scope?: WorkspaceScope; expected?: WorldGroupLink }
+interface LinkSaveOptions { scope?: WorkspaceScope; expected?: WorldGroupLink; authority?: WorldStructureWriteAuthority }
+const authorityTables = (authority?: WorldStructureWriteAuthority) =>
+  authority ? [db.projects, db.worldGroups, db.worldGroupLinks, db.snapshots] : []
 function validateLinkPatch(patch: LinkAuthorPatch) {
   if (Object.keys(patch).some(key => !LINK_AUTHOR_FIELDS.includes(key as typeof LINK_AUTHOR_FIELDS[number]))) throw new Error('世界关系更新包含身份或非作者字段。')
   for (const field of ['fromGroupId', 'toGroupId'] as const) if (field in patch && (!Number.isSafeInteger(patch[field]) || patch[field]! < 1)) throw new Error('世界关系端点必须是有效ID。')
@@ -53,21 +60,21 @@ interface WorldGroupStore {
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
 
   // 世界组 CRUD
-  createGroup: (data: Omit<WorldGroup, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope) => Promise<number>
+  createGroup: (data: Omit<WorldGroup, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, authority?: WorldStructureWriteAuthority) => Promise<number>
   updateGroup: (id: number, patch: GroupAuthorPatch, options?: GroupSaveOptions) => Promise<WorldGroup>
   deleteGroup: (id: number) => Promise<void>
-  reorderGroups: (scope: WorkspaceScopeLike, orderedIds: number[]) => Promise<void>
+  reorderGroups: (scope: WorkspaceScopeLike, orderedIds: number[], authority?: WorldStructureWriteAuthority) => Promise<void>
 
   // 世界间关系
-  createLink: (data: Omit<WorldGroupLink, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope) => Promise<number>
+  createLink: (data: Omit<WorldGroupLink, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, authority?: WorldStructureWriteAuthority) => Promise<number>
   updateLink: (id: number, patch: LinkAuthorPatch, options?: LinkSaveOptions) => Promise<WorldGroupLink>
-  deleteLink: (id: number) => Promise<void>
+  deleteLink: (id: number, scope?: WorkspaceScope, authority?: WorldStructureWriteAuthority) => Promise<void>
 
   // 确保默认主世界组存在
   ensurePrimaryGroup: (scope: WorkspaceScopeLike) => Promise<number>
 
   // 开启多世界：确保主世界组 + 把现有项目级数据归属到主世界组
-  enableMultiWorld: (scope: WorkspaceScopeLike) => Promise<boolean>
+  enableMultiWorld: (scope: WorkspaceScopeLike, authority?: WorldStructureWriteAuthority) => Promise<boolean>
 
   // 切换活跃世界
   setActiveGroup: (id: number | null) => void
@@ -104,14 +111,21 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     } finally { if (request === groupReadRequest) set({ loading: false }) }
   },
 
-  createGroup: async (data, frozenScope) => {
+  createGroup: async (data, frozenScope, authority) => {
     const scope = await resolveScopeLike(frozenScope ?? data.projectId)
     if (scope.projectId !== data.projectId) throw new Error('世界创建作用域不匹配。')
-    const id = await db.worldGroups.add(stampNewRecord(scope, 'worldGroups', {
-      ...data,
-      createdAt: now(),
-      updatedAt: now(),
-    } as WorldGroup, { owner: 'world' })) as number
+    const id = await db.transaction('rw', scopeTransactionTables(db.worldGroups, ...authorityTables(authority)), async () => {
+      await resolveScopeLike(scope)
+      await authority?.assertCurrent()
+      const id = await db.worldGroups.add(stampNewRecord(scope, 'worldGroups', {
+        ...data,
+        createdAt: now(),
+        updatedAt: now(),
+      } as WorldGroup, { owner: 'world' })) as number
+      if (authority) await Dexie.Promise.resolve(authority.record([id]))
+      return id
+    })
+    groupWriteRevision++
     const groups = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).sort((a, b) => a.order - b.order)
     if (sameWorld(get().loadedScope, scope)) set({ groups })
     return id
@@ -127,9 +141,11 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
       return resolveScopeLike(row.projectId)
     })
     const scope = await selected
-    const committed = await db.transaction('rw', scopeTransactionTables(db.worldGroups), async transaction => {
+    const authority = options?.authority
+    const committed = await db.transaction('rw', scopeTransactionTables(db.worldGroups, ...authorityTables(authority)), async transaction => {
       const table = transaction.table<WorldGroup, number>('worldGroups'), update = db.worldGroups.update.bind(table)
       await resolveScopeLike(scope)
+      await authority?.assertCurrent()
       const current = await db.worldGroups.get(id)
       if (!current || !await assertRecordInScope(scope, 'worldGroups', current, { owner: 'world' })) throw new Error('世界已删除或作用域发生变化；草稿尚未保存。')
       if (expected && GROUP_AUTHOR_FIELDS.some(field => JSON.stringify(current[field]) !== JSON.stringify(expected[field]))) throw new Error('世界信息已被其他页面修改；草稿已保留，请核对后再保存。')
@@ -143,6 +159,7 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
       const actual = await table.get(id)
       if (!actual || actual.ragDocumentId !== current.ragDocumentId || !await assertRecordInScope(scope, 'worldGroups', actual, { owner: 'world' })
         || Object.entries(patch).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new Error('保存后未读到相同世界身份与输入原文，草稿已保留。')
+      if (authority) await Dexie.Promise.resolve(authority.record([id]))
       return actual
     })
     const revision = ++groupWriteRevision
@@ -182,31 +199,36 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     set({ groups, links, activeGroupId })
   },
 
-  reorderGroups: async (scopeInput, orderedIds) => {
+  reorderGroups: async (scopeInput, orderedIds, authority) => {
     const scope = await resolveScopeLike(scopeInput)
-    for (const id of orderedIds) {
-      const group = await db.worldGroups.get(id)
-      if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-        throw new Error('[WorldGroup] 排序包含其它 World 的节点')
+    await db.transaction('rw', scopeTransactionTables(db.worldGroups, ...authorityTables(authority)), async () => {
+      await resolveScopeLike(scope)
+      await authority?.assertCurrent()
+      for (const [order, id] of orderedIds.entries()) {
+        const group = await db.worldGroups.get(id)
+        if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
+          throw new Error('[WorldGroup] 排序包含其它 World 的节点')
+        }
+        await db.worldGroups.update(id, { order, updatedAt: Math.max(now(), group.updatedAt + 1) })
       }
-    }
-    for (let i = 0; i < orderedIds.length; i++) {
-      await db.worldGroups.update(orderedIds[i], { order: i, updatedAt: now() })
-    }
+      if (authority) await Dexie.Promise.resolve(authority.record(orderedIds))
+    })
+    groupWriteRevision++
     const groups = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).sort((a, b) => a.order - b.order)
-    set({ groups })
+    if (sameWorld(get().loadedScope, scope)) set({ groups })
   },
 
-  createLink: async (input, frozenScope) => {
+  createLink: async (input, frozenScope, authority) => {
     const data = structuredClone(input), target = frozenScope ? { ...frozenScope } : data.projectId
     const { projectId, ...patch } = data
     validateLinkPatch(patch)
     if (['fromGroupId', 'toGroupId', 'linkType', 'bidirectional'].some(field => !Object.prototype.hasOwnProperty.call(patch, field))) throw new Error('世界关系缺少端点、类型或方向。')
     const scope = await resolveScopeLike(target)
     if (scope.projectId !== projectId) throw new Error('世界关系创建作用域不匹配。')
-    const created = await db.transaction('rw', scopeTransactionTables(db.worldGroupLinks, db.worldGroups), async transaction => {
+    const created = await db.transaction('rw', scopeTransactionTables(db.worldGroupLinks, db.worldGroups, ...authorityTables(authority)), async transaction => {
       const table = transaction.table<WorldGroupLink, number>('worldGroupLinks'), groups = transaction.table<WorldGroup, number>('worldGroups')
       await resolveScopeLike(scope)
+      await authority?.assertCurrent()
       if (data.fromGroupId === data.toGroupId) throw new Error('[WorldGroup] 世界关系不能连接同一世界')
       const [from, to] = await Promise.all([groups.get(data.fromGroupId), groups.get(data.toGroupId)])
       if (!from || !to || !await assertRecordInScope(scope, 'worldGroups', from, { owner: 'world' })
@@ -216,6 +238,7 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
       const actual = await table.get(id)
       if (!actual || !isPortableResourceUidV1(actual.ragDocumentId, 'world-group-link') || !await assertRecordInScope(scope, 'worldGroupLinks', actual, { owner: 'world' })
         || !linkFieldsMatch(actual, patch)) throw new Error('世界关系创建后未能确认相同身份与原文。')
+      if (authority) await Dexie.Promise.resolve(authority.record([id]))
       return actual
     })
     groupWriteRevision++
@@ -232,7 +255,9 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
   },
 
   updateLink: async (id, input, options) => {
-    const patch = structuredClone(input), config = options ? structuredClone(options) : undefined
+    const patch = structuredClone(input)
+    const config = options ? structuredClone({ scope: options.scope, expected: options.expected }) : undefined
+    const authority = options?.authority
     validateLinkPatch(patch)
     const initialRead = db.worldGroupLinks.get(id)
     void initialRead.catch(() => undefined)
@@ -243,10 +268,11 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     void selected.catch(() => undefined)
     return coordinatePendingEditV1({ key: `world-link:${id}`, persist: async () => {
       const scope = await selected, initial = await initialRead
-      const updated = await db.transaction('rw', scopeTransactionTables(db.worldGroupLinks, db.worldGroups), async transaction => {
+      const updated = await db.transaction('rw', scopeTransactionTables(db.worldGroupLinks, db.worldGroups, ...authorityTables(authority)), async transaction => {
         const table = transaction.table<WorldGroupLink, number>('worldGroupLinks'), groups = transaction.table<WorldGroup, number>('worldGroups')
         const update = db.worldGroupLinks.update.bind(table)
         await resolveScopeLike(scope)
+        await authority?.assertCurrent()
         const current = await table.get(id)
         if (!current || !initial || current.ragDocumentId !== initial.ragDocumentId || !await assertRecordInScope(scope, 'worldGroupLinks', current, { owner: 'world' })) throw new Error('世界关系已不存在或不属于当前 World，输入已保留。')
         if (config?.expected && (current.id !== config.expected.id || current.ragDocumentId !== config.expected.ragDocumentId
@@ -259,6 +285,7 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
         if (await update(id, { ...patch, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('世界关系更新0行，输入已保留。')
         const actual = await table.get(id)
         if (!actual || actual.ragDocumentId !== current.ragDocumentId || !await assertRecordInScope(scope, 'worldGroupLinks', actual, { owner: 'world' }) || !linkFieldsMatch(actual, patch)) throw new Error('世界关系精确保存校验失败，输入已保留。')
+        if (authority) await Dexie.Promise.resolve(authority.record([id]))
         return actual
       })
       groupWriteRevision++
@@ -277,11 +304,20 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     } })
   },
 
-  deleteLink: async (id) => {
-    const current = get().links.find(l => l.id === id) ?? await db.worldGroupLinks.get(id)
-    if (!current || !await assertRecordInScope(await resolveScopeLike(current.projectId), 'worldGroupLinks', current, { owner: 'world' })) return
-    await db.worldGroupLinks.delete(id)
-    set({ links: get().links.filter(l => l.id !== id) })
+  deleteLink: async (id, frozenScope, authority) => {
+    const current = await db.worldGroupLinks.get(id)
+    if (!current) return
+    const scope = await resolveScopeLike(frozenScope ?? current.projectId)
+    await db.transaction('rw', scopeTransactionTables(db.worldGroupLinks, ...authorityTables(authority)), async () => {
+      await resolveScopeLike(scope)
+      await authority?.assertCurrent()
+      const latest = await db.worldGroupLinks.get(id)
+      if (!latest || !await assertRecordInScope(scope, 'worldGroupLinks', latest, { owner: 'world' })) return
+      await db.worldGroupLinks.delete(id)
+      if (authority) await Dexie.Promise.resolve(authority.record([id]))
+    })
+    groupWriteRevision++
+    if (sameWorld(get().loadedScope, scope)) set({ links: get().links.filter(l => l.id !== id) })
   },
 
   ensurePrimaryGroup: async (scopeInput: WorkspaceScopeLike) => {
@@ -294,12 +330,12 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     return id
   },
 
-  enableMultiWorld: async (scopeInput: WorkspaceScopeLike) => {
+  enableMultiWorld: async (scopeInput: WorkspaceScopeLike, authority?: WorldStructureWriteAuthority) => {
     const scope = await resolveScopeLike(scopeInput)
     const projectId = scope.projectId
     // 从单世界创作切换到多世界创作会批量重分配语义记录的 worldGroupId，
     // 因此即使不删除数据，也必须先经过显式备份确认。
-    const proceed = await requireBackupBefore({
+    const proceed = authority || await requireBackupBefore({
       operation: '启用多世界模式',
       projectId,
       details: '此操作将把现有项目数据(世界观、力量体系、大纲、词条等)迁移到「主世界」归属。建议先导出备份。',
@@ -309,8 +345,9 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     // 整个工作区的开关只提交一次；每个 World 使用自己的主世界。
     // 在事务确认前，不把临时主世界发布进全局缓存。
     let primaryId: number | null = null
-    await db.transaction('rw', transactionTablesFor('assignPrimaryWorld'), async () => {
+    await db.transaction('rw', [...new Set([...transactionTablesFor('assignPrimaryWorld'), ...authorityTables(authority)])], async () => {
       await resolveScopeLike(scope)
+      await authority?.assertCurrent()
       const works = await db.works.where('projectId').equals(projectId).toArray()
       const worlds = new Map(works.map(work => [work.worldId, work]))
       for (const work of worlds.values()) {
@@ -324,7 +361,9 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
         if ((await spec.table.where('projectId').equals(projectId).toArray()).some(row => row[field] == null)) throw new Error(`有未能确认归属的 ${spec.name} 记录；已撤销本次调整，请先备份并检查数据。`)
       }
       await updateWorkspace(projectId, { enableMultiWorld: true })
+      if (authority) await Dexie.Promise.resolve(authority.record(primaryId === null ? [] : [primaryId]))
     })
+    groupWriteRevision++
     const groups = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).sort((a, b) => a.order - b.order)
     if (sameWorld(get().loadedScope, scope)) set({ groups, activeGroupId: primaryId })
     return true

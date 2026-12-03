@@ -149,6 +149,28 @@ const historyEdit = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('event'), fields: historyEventFields.partial().refine(fields => Object.keys(fields).length > 0) }),
   z.strictObject({ kind: z.literal('keyword'), fields: historyKeywordFields.partial().refine(fields => Object.keys(fields).length > 0) }),
 ])
+const worldStructureKind = z.enum(['group', 'link'])
+const worldGroupFields = z.strictObject({
+  name: z.string().max(300).refine(name => !!name.trim()), description: historyText,
+  type: z.enum(['traversal', 'instance', 'parallel', 'ascension', 'custom']),
+  icon: z.string().max(32).optional(), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  entryCondition: historyText.optional(), exitCondition: historyText.optional(),
+  plannedChapterCount: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
+  powerRestriction: historyText.optional(), takeawayRules: historyText.optional(),
+})
+const worldLinkFields = z.strictObject({
+  fromGroupId: id, toGroupId: id, linkType: z.enum(['portal', 'ascension', 'summon', 'branch', 'return', 'custom']),
+  name: z.string().max(300).optional(), description: historyText.optional(), bidirectional: z.boolean(),
+})
+const worldStructureChange = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('enable') }),
+  z.strictObject({ action: z.literal('create-group'), fields: worldGroupFields }),
+  z.strictObject({ action: z.literal('edit-group'), itemId: id, fields: worldGroupFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ action: z.literal('reorder-groups'), groupIds: z.array(id).min(1).max(5000).refine(ids => new Set(ids).size === ids.length) }),
+  z.strictObject({ action: z.literal('create-link'), fields: worldLinkFields }),
+  z.strictObject({ action: z.literal('edit-link'), itemId: id, fields: worldLinkFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ action: z.literal('remove-link'), itemId: id }),
+])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -541,6 +563,15 @@ const registry = Object.freeze({
   storyforge_history_remove: tool(author, 'Remove a World history record with its reviewed references',
     'Review the actual World history record and the affected references before native deletion.',
     { requestKey, kind: historyItem, itemId: id, expectedRevision: hash }, { destructiveHint: true }),
+  storyforge_world_structure_list: tool(workspace, 'List the editable World groups and connections',
+    'Read the multi-world switch, current roster revision, group names and topology in the authorized World. Specify group or link to paginate.',
+    { kind: worldStructureKind, afterItemId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_structure_read: tool(workspace, 'Disclose an original World group or connection',
+    'Ask the author to disclose the native saved record at its exact revision, including the author’s original descriptions and rules.',
+    { requestKey, kind: worldStructureKind, itemId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_world_structure_change: tool(author, 'Review a native World group or connection change',
+    'Enable multi-world mode with a backup, manage groups and order, or manage directional connections between groups in the same World. Read the current roster before enabling, creating or reordering. Use the selected record revision when editing or removing a saved connection.',
+    { requestKey, expectedRevision: hash, change: worldStructureChange }, { destructiveHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),
@@ -1058,6 +1089,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_story_arc_', mapProducts],
   ['storyforge_node_', mapProducts],
   ['storyforge_history_', mapProducts],
+  ['storyforge_world_structure_', mapProducts],
   ['storyforge_work_chapter_', novelProducts],
   ['storyforge_work_export_text', novelProducts],
   ['storyforge_work_world_', novelProducts],

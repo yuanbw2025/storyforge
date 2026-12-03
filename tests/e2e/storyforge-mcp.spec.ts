@@ -4277,6 +4277,101 @@ test('MCP edits original history records in a longform World and an independent 
   } finally { await independent.close() }
 })
 
+test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const world = await createFixture(page, 'world-engine', '双潮海岸')
+  const foreign = await createFixture(page, 'independent-work', '外部世界')
+  const native = await page.evaluate(async ({ projectId, otherProjectId }) => {
+    const worldGroupPath = '/storyforge/src/stores/world-group.ts'
+    const historyPath = '/storyforge/src/stores/historical.ts'
+    const { useWorldGroupStore } = await import(worldGroupPath) as typeof import('../../src/stores/world-group')
+    const { useHistoricalStore } = await import(historyPath) as typeof import('../../src/stores/historical')
+    const other = await useWorldGroupStore.getState().ensurePrimaryGroup(otherProjectId)
+    const historyId = await useHistoricalStore.getState().addEvent({ projectId, title: '归档潮汐', era: 'custom',
+      date: '潮落后', year: null, description: '第一任记录员登岸。', isHistorical: false }, projectId)
+    return { other, historyId }
+  }, { projectId: world.projectId, otherProjectId: foreign.projectId })
+  await page.goto('./home/settings?project=' + world.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = (kind: 'group' | 'link') => invoke(client, 'world_structure_list', { kind })
+  const submit = (requestKey: string, expectedRevision: unknown, change: object) =>
+    invoke(client, 'world_structure_change', { requestKey, expectedRevision, change })
+  const save = async (requestKey: string, expectedRevision: unknown, change: object) => {
+    const pending = await submit(requestKey, expectedRevision, change)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'committed')
+  }
+  try {
+    const initial = await list('group')
+    expect(initial.result).toMatchObject({ enabled: false, items: [] })
+    const enabling = await submit('enable-native-multi-world', initial.result?.expectedRevision, { action: 'enable' })
+    expect(enabling.state, JSON.stringify(enabling)).toBe('awaiting_author')
+    await expect(dialog).toContainText('historicalTimelineEvents')
+    await approve()
+    const enabled = await waitForOperation(client, enabling.operationId!, 'committed')
+    const [primary] = enabled.result?.itemIds as number[]
+    const events = await invoke(client, 'history_list', { kind: 'event' })
+    expect(events.result?.items).toMatchObject([{ itemId: native.historyId, worldGroupId: primary, name: '归档潮汐' }])
+    const afterEnable = await list('group')
+    expect(afterEnable.result?.items).toMatchObject([{ itemId: primary, type: 'primary', order: 0 }])
+    expect(afterEnable.result?.path).toBe('/world/multiverse?project=' + world.projectId + '&module=world-overview')
+    const group = await save('create-other-tide-group', afterEnable.result?.expectedRevision,
+      { action: 'create-group', fields: { name: '另一侧海岸', description: '  同一种潮水，两道海岸。\n  ', type: 'parallel', entryCondition: '接受船家的邀请。' } })
+    const [secondary] = group.result?.itemIds as number[]
+    const updateGroup = { action: 'edit-group', itemId: secondary, fields: { powerRestriction: '  涨潮前不能驱动罗盘。\n' } }
+    await save('edit-native-group-rule', group.result?.expectedRevision, updateGroup)
+    const ordered = await list('group')
+    const reordered = await save('reorder-native-world-groups', ordered.result?.expectedRevision,
+      { action: 'reorder-groups', groupIds: [secondary, primary] })
+    expect(reordered.result?.itemIds).toEqual([secondary, primary])
+    expect((await list('group')).result?.items).toMatchObject([{ itemId: primary, order: 1 }, { itemId: secondary, order: 0 }])
+    const noLinks = await list('link')
+    const connection = { fromGroupId: primary, toGroupId: secondary, name: '潮音桥',
+      linkType: 'portal', description: '  退潮时，水里有通道。\n  ', bidirectional: false }
+    const foreignLink = await submit('reject-foreign-group-link', noLinks.result?.expectedRevision,
+      { action: 'create-link', fields: { ...connection, toGroupId: native.other } })
+    expect(foreignLink.state).toBe('not_available')
+    const saved = await save('create-native-tide-link', noLinks.result?.expectedRevision,
+      { action: 'create-link', fields: connection })
+    const [itemId] = saved.result?.itemIds as number[]
+    const change = { action: 'edit-link', itemId, fields: { fromGroupId: secondary, toGroupId: primary, bidirectional: true } }
+    const stale = await submit('stale-link-endpoint', saved.result?.expectedRevision, change)
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('另一侧海岸')
+    await page.evaluate(async secondary => {
+      const path = '/storyforge/src/stores/world-group.ts'
+      const { useWorldGroupStore } = await import(path) as typeof import('../../src/stores/world-group')
+      await useWorldGroupStore.getState().updateGroup(secondary, { name: '没有天黑的海岸' })
+    }, secondary)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const edited = await save('approve-current-link-endpoints', saved.result?.expectedRevision, change)
+    const blockedWrites = await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/authoring/pending-edit-coordinator.ts'
+      const { pendingEditDiagnosticsV1 } = await import(path) as typeof import('../../src/lib/authoring/pending-edit-coordinator')
+      return pendingEditDiagnosticsV1().failedKeys
+    })
+    expect(blockedWrites).toEqual([])
+    await simulateMcpReplyLoss(page, edited.operationId!)
+    expect((await waitForOperation(client, edited.operationId!, 'committed')).result).toEqual(edited.result)
+    const reading = await invoke(client, 'world_structure_read', { kind: 'link', itemId, expectedRevision: edited.result?.expectedRevision,
+      requestKey: 'read-tide-link-original' })
+    expect(reading.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('没有天黑的海岸')
+    await approve()
+    const disclosed = await waitForOperation(client, reading.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original).toMatchObject({ ...connection, ...change.fields, projectId: world.projectId, ragDocumentId: expect.any(String) })
+    await save('remove-tide-link', edited.result?.expectedRevision, { action: 'remove-link', itemId })
+    expect((await list('link')).result?.items).toEqual([])
+    expect((await list('group')).result?.items).toMatchObject([{ itemId: primary }, { itemId: secondary }])
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

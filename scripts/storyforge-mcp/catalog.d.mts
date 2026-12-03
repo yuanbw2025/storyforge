@@ -10,6 +10,7 @@ import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-p
 import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 import type { CharacterRelation } from '../../src/lib/types/character-relation'
 import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/types/history'
+import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -64,6 +65,17 @@ type HistoryEventFields = Pick<HistoricalTimelineEvent, CommonHistoryField | 'ti
 type HistoryKeywordFields = Pick<HistoricalKeyword, CommonHistoryField | 'keyword' | 'category'>
 type HistoryFields = { kind: 'event'; fields: HistoryEventFields } | { kind: 'keyword'; fields: HistoryKeywordFields }
 type HistoryFieldChanges = { kind: 'event'; fields: Partial<HistoryEventFields> } | { kind: 'keyword'; fields: Partial<HistoryKeywordFields> }
+type WorldStructureKind = 'group' | 'link'
+type WorldGroupFields = Pick<WorldGroup, 'name' | 'description' | 'icon' | 'color' | 'entryCondition' | 'exitCondition'
+  | 'plannedChapterCount' | 'powerRestriction' | 'takeawayRules'> & { type: Exclude<WorldGroup['type'], 'primary'> }
+type WorldLinkFields = Pick<WorldGroupLink, 'fromGroupId' | 'toGroupId' | 'linkType' | 'name' | 'description' | 'bidirectional'>
+type WorldStructureChange = { action: 'enable' }
+  | { action: 'create-group'; fields: WorldGroupFields }
+  | { action: 'edit-group'; itemId: number; fields: Partial<WorldGroupFields> }
+  | { action: 'reorder-groups'; groupIds: number[] }
+  | { action: 'create-link'; fields: WorldLinkFields }
+  | { action: 'edit-link'; itemId: number; fields: Partial<WorldLinkFields> }
+  | { action: 'remove-link'; itemId: number }
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -224,6 +236,9 @@ export interface McpToolArguments {
   storyforge_history_create: RequestKey & ExpectedRevision & { worldGroupId?: number; entry: HistoryFields }
   storyforge_history_edit: RequestKey & ExpectedRevision & { itemId: number; entry: HistoryFieldChanges }
   storyforge_history_remove: McpToolArguments['storyforge_history_read']
+  storyforge_world_structure_list: { kind: WorldStructureKind; afterItemId?: number }
+  storyforge_world_structure_read: RequestKey & ExpectedRevision & { kind: WorldStructureKind; itemId: number }
+  storyforge_world_structure_change: RequestKey & ExpectedRevision & { change: WorldStructureChange }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }
