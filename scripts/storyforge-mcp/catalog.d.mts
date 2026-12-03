@@ -336,6 +336,8 @@ export interface McpToolArguments {
   storyforge_work_memory_review: McpToolArguments['storyforge_work_memory_read'] & { selections: Array<{
     section: 'completedGoals' | 'unfinishedGoals' | 'deviations' | 'newConstraints' | 'nextChapterImpacts' | 'foreshadowingRevealed' | 'delayedPlot';
     index: number; action: 'confirm' | 'apply' | 'dismiss' }> }
+  storyforge_work_memory_foreshadow: McpToolArguments['storyforge_work_memory_read'] &
+    Pick<McpToolArguments['storyforge_work_memory_review']['selections'][number], 'section' | 'index'>
   storyforge_work_memory_source: { chapterId: number }
   storyforge_work_memory_generate: RequestKey & { chapterId: number; sourceHash: string }
   storyforge_work_memory_run_get: { chapterId: number; runId: number }

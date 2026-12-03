@@ -28,7 +28,7 @@ import {
   buildImpactHandoffV2,
 } from '../../lib/consistency/impact-handoff'
 import { runChapterMemoryTask } from '../../lib/ai/chapter-memory/run-chapter-memory'
-import { isPlanReconciliationReviewCurrent, saveChapterPlanReconciliationReview } from '../../lib/ai/chapter-memory/plan-reconciliation'
+import { chapterReconciliationForeshadowDraftV1, isPlanReconciliationReviewCurrent, saveChapterPlanReconciliationReview } from '../../lib/ai/chapter-memory/plan-reconciliation'
 import { findNextCanonicalChapter, findPreviousCanonicalChapter } from '../../lib/ai/chapter-memory/canonical-chapter-sequence'
 import { resolveRequestConfig, describeResolvedAIRequestSettingsV1, type AIRequestConfigResolution, type StreamResult } from '../../lib/ai/client'
 import { observeSeparatedProseFrameV1 } from '../../lib/prose/provider-frame-observation'
@@ -2821,18 +2821,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const handleForeshadowReconciliation = async (item: { section: string; index: number; text: string }) => {
     try {
       const foreshadowStore = useForeshadowStore.getState()
-      await foreshadowStore.addForeshadow({
-        projectId: project.id!,
-        name: item.text.slice(0, 80) || '对账伏笔',
-        type: 'callback',
-        status: 'planned',
-        description: item.text,
-        plantChapterId: currentChapter?.id ?? null,
-        echoChapterIds: '[]',
-        resolveChapterId: null,
-        notes: `来源：计划—正文对账 ${item.section}#${item.index + 1}`,
-        importance: 5,
-      })
+      await foreshadowStore.addForeshadow(chapterReconciliationForeshadowDraftV1(project.id!, currentChapter?.id ?? null, item))
 
       console.log('[Reconciliation] Added foreshadow:', item.text)
     } catch (err) {

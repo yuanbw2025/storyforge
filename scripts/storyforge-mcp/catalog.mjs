@@ -242,6 +242,8 @@ const inventoryExtractionRange = z.union([
 const sceneVerificationGroup = { worldGroupId: id.nullable().optional() }
 const sceneVerificationInput = { ...sceneVerificationGroup, scene: z.string().refine(value => value.trim().length > 0),
   researchMode: z.enum(['scene', 'plan', 'sources']), sceneEra: z.string().optional(), sceneLocation: z.string().optional(), sources: z.string().optional() }
+const reconciliationSection = z.enum(['completedGoals', 'unfinishedGoals', 'deviations', 'newConstraints', 'nextChapterImpacts', 'foreshadowingRevealed', 'delayedPlot'])
+const reconciliationIndex = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 const organizationSelection = z.strictObject({
   stateDiffs: selectedCandidateRows.optional(), facts: selectedCandidateRows.optional(), inventoryEvents: selectedCandidateRows.optional(),
   storyEvents: selectedCandidateRows.optional(), relations: selectedCandidateRows.optional(), foreshadowUpdates: selectedCandidateRows.optional(),
@@ -832,9 +834,11 @@ const registry = Object.freeze({
   storyforge_work_memory_review: tool(author, 'Review selected native plan-to-manuscript reconciliation rows',
     'Confirm the exact rows to accept, sync to the outline or dismiss. Existing decisions on other rows are retained.',
     { requestKey, chapterId: id, expectedRevision: hash, selections: z.array(z.strictObject({
-      section: z.enum(['completedGoals', 'unfinishedGoals', 'deviations', 'newConstraints', 'nextChapterImpacts', 'foreshadowingRevealed', 'delayedPlot']),
-      index: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), action: z.enum(['confirm', 'apply', 'dismiss']),
+      section: reconciliationSection, index: reconciliationIndex, action: z.enum(['confirm', 'apply', 'dismiss']),
     })).min(1).max(500) }, { destructiveHint: false }),
+  storyforge_work_memory_foreshadow: tool(author, 'Save an exact native reconciliation row as a foreshadowing record',
+    'Confirm the original text, source chapter and destination. Save the native foreshadowing record and reconciliation decision together.',
+    { requestKey, chapterId: id, expectedRevision: hash, section: reconciliationSection, index: reconciliationIndex }, { destructiveHint: false }),
   storyforge_work_memory_source: tool(workspace, 'Read the original source for independent native chapter memory',
     'Read the saved chapter, original plan and memory fingerprints, native sources and unresolved run IDs.',
     { chapterId: id }, { readOnlyHint: true }),

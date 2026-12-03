@@ -227,6 +227,7 @@ interface PendingRequest {
   impactPatch?: ImpactPatchConsent
   impactRebuild?: ImpactRebuildConsent
   chapterMemory?: ChapterMemoryConsent
+  chapterMemoryForeshadowHash?: string
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
   nativeImpactAuthorReview?: McpReceipt['nativeImpactAuthorReview']
   locationApprovalHash?: string
@@ -1177,7 +1178,7 @@ export class McpApplication {
       const result = await recoverMcpImpactStale(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
-    if (row.name === 'storyforge_work_memory_review') {
+    if (row.name === 'storyforge_work_memory_review' || row.name === 'storyforge_work_memory_foreshadow') {
       const { recoverMcpChapterReconciliation } = await import('./chapter-memory')
       const result = await recoverMcpChapterReconciliation(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
@@ -2221,6 +2222,12 @@ export class McpApplication {
       pending.chapterMemory = command.name === 'storyforge_work_memory_read' ? (await native.previewMcpChapterMemory(owner, command.args)).review
         : (await native.previewMcpChapterReconciliation(owner, command.args)).review
     }
+    if (command.name === 'storyforge_work_memory_foreshadow') {
+      const { previewMcpChapterReconciliationForeshadow } = await import('./chapter-memory')
+      const preview = await previewMcpChapterReconciliationForeshadow(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.chapterMemory = preview.review
+      pending.chapterMemoryForeshadowHash = preview.approvalHash
+    }
     if (command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_memory_response_read' ||
       command.name === 'storyforge_work_memory_candidate_read' || command.name === 'storyforge_work_memory_decide' || command.name === 'storyforge_work_memory_abandon') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -3020,6 +3027,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_state_write'
         || command.name === 'storyforge_work_impact_stale_apply'
         || command.name === 'storyforge_work_memory_review'
+        || command.name === 'storyforge_work_memory_foreshadow'
         || command.name === 'storyforge_work_emotion_write'
         || command.name === 'storyforge_work_emotion_generate' || command.name === 'storyforge_work_emotion_decide' || command.name === 'storyforge_work_emotion_abandon'
         || command.name === 'storyforge_scene_verify_generate' || command.name === 'storyforge_scene_verify_stop'
@@ -3662,6 +3670,11 @@ export class McpApplication {
     if (command.name === 'storyforge_work_memory_review') {
       const { saveMcpChapterReconciliation } = await import('./chapter-memory')
       const result = await saveMcpChapterReconciliation(owner, this.auth, command.args, row.id)
+      return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_work_memory_foreshadow') {
+      const { saveMcpChapterReconciliationForeshadow } = await import('./chapter-memory')
+      const result = await saveMcpChapterReconciliationForeshadow(owner, this.auth, command.args, row.id, pending.chapterMemoryForeshadowHash)
       return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_work_memory_generate') {

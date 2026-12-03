@@ -109,6 +109,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_impact_rebuild_resume: '核对并继续原来的检索与摘要重建',
   storyforge_work_memory_read: '披露原生章节记忆和证据',
   storyforge_work_memory_review: '核对并保存所选计划正文对账决定',
+  storyforge_work_memory_foreshadow: '核对对账条目并保存为伏笔',
   storyforge_work_memory_generate: '核对来源与连接后生成章节记忆候选',
   storyforge_work_memory_candidate_read: '披露原生章节记忆候选',
   storyforge_work_memory_response_read: '披露章节记忆逐字模型原答',
@@ -824,12 +825,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.chapterMemory && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.chapterMemory.title}</p>
       {approval.chapterMemory.selections ? <>
+        {approval.chapterMemory.existingForeshadow && <p>{zh ? '当前作品已有同一条目的伏笔，将沿用原记录。' : 'The existing foreshadowing record for this item will be reused.'}</p>}
         {approval.chapterMemory.selections.some(row => row.action === 'apply') && <div>
           <p>{zh ? '当前章纲摘要' : 'Current outline summary'}</p>
           <p className="whitespace-pre-wrap">{approval.chapterMemory.outlineSummary}</p>
         </div>}
         <ul className="space-y-2">{approval.chapterMemory.selections.map(row => <li key={`${row.section}:${row.index}`}>
-          <p>{{ apply: zh ? '同步到章纲' : 'Sync to outline', confirm: zh ? '接受' : 'Accept', dismiss: zh ? '排除' : 'Dismiss' }[row.action]}</p>
+          <p>{{ apply: zh ? '同步到章纲' : 'Sync to outline', confirm: zh ? '接受' : 'Accept', dismiss: zh ? '排除' : 'Dismiss',
+            foreshadow: zh ? '设为伏笔' : 'Save as foreshadowing' }[row.action]}</p>
           <p className="whitespace-pre-wrap">{row.text}</p>
         </li>)}</ul>
       </> : <ul>

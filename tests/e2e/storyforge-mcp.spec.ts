@@ -5887,6 +5887,62 @@ test('MCP discloses native chapter memory and saves selected reconciliation with
     expect(written.planReconciliation).toMatchObject({ actions: {
       'completedGoals:confirm': { action: 'confirm', indices: [0] }, 'unfinishedGoals:apply': { action: 'apply', indices: [0] },
     }, outlineSync: { appliedItemKeys: ['unfinishedGoals:0'] } })
+    const saveForeshadow = (expectedRevision: unknown, requestKey: string) => invoke(client, 'work_memory_foreshadow', {
+      chapterId, expectedRevision, requestKey, section: 'completedGoals', index: 0,
+    })
+    const firstForeshadow = await saveForeshadow(after.result?.expectedRevision, 'atomic-native-reconciliation-foreshadow-failure')
+    expect(firstForeshadow.state).toBe('awaiting_author')
+    await page.evaluate(async chapterId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const refuse = (_changes: Record<string, unknown>, id: unknown) => {
+        if (id === chapterId) throw Error('MCP QA reconciliation decision interrupted')
+      }
+      db.chapters.hook('updating', refuse)
+      ;(window as Window & { clearReconciliationFault?: () => void }).clearReconciliationFault = () => db.chapters.hook('updating').unsubscribe(refuse)
+    }, chapterId)
+    try {
+      await approve()
+      await waitForOperation(client, firstForeshadow.operationId!, 'needs_verification')
+      expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toEqual([])
+      expect((await status()).result?.expectedRevision).toBe(after.result?.expectedRevision)
+    } finally { await page.evaluate(() => (window as Window & { clearReconciliationFault?: () => void }).clearReconciliationFault?.()) }
+    const receiptFault = await saveForeshadow(after.result?.expectedRevision, 'atomic-native-reconciliation-foreshadow-receipt-failure')
+    expect(receiptFault.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const refuse = (changes: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(changes, 'authorEditReceipt')) throw Error('MCP QA reconciliation receipt interrupted')
+      }
+      db.snapshots.hook('updating', refuse)
+      ;(window as Window & { clearReconciliationFault?: () => void }).clearReconciliationFault = () => db.snapshots.hook('updating').unsubscribe(refuse)
+    })
+    try {
+      await approve()
+      await waitForOperation(client, receiptFault.operationId!, 'needs_verification')
+      expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toEqual([])
+      expect((await status()).result?.expectedRevision).toBe(after.result?.expectedRevision)
+    } finally { await page.evaluate(() => (window as Window & { clearReconciliationFault?: () => void }).clearReconciliationFault?.()) }
+    const foreshadowRequest = await saveForeshadow(after.result?.expectedRevision, 'author-creates-exact-reconciliation-foreshadow')
+    expect(foreshadowRequest.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('守桥人已经收起锡哨。')
+    await approve()
+    const foreshadow = await waitForOperation(client, foreshadowRequest.operationId!, 'committed')
+    expect(foreshadow.result).toMatchObject({ foreshadowCreated: true, foreshadowId: expect.any(Number), outlineChanged: false })
+    const list = (await invoke(client, 'work_foreshadow_list')).result?.foreshadows
+    expect(list).toMatchObject([{ foreshadowId: foreshadow.result?.foreshadowId, type: 'callback', status: 'planned', name: '守桥人已经收起锡哨。' }])
+    const newDecision = await status()
+    const recorded = await read(newDecision.result?.expectedRevision, 'read-original-foreshadow-reconciliation-decision')
+    expect(recorded.planReconciliation.actions).toEqual({ 'completedGoals:foreshadow': { action: 'foreshadow', indices: [0] },
+      'unfinishedGoals:apply': { action: 'apply', indices: [0] } })
+    const repeat = await saveForeshadow(newDecision.result?.expectedRevision, 'reuse-original-reconciliation-foreshadow')
+    expect(repeat.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, repeat.operationId!, 'completed')).result).toMatchObject({ changed: false, foreshadowId: foreshadow.result?.foreshadowId })
+    expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toEqual(list)
+    await simulateMcpReplyLoss(page, foreshadowRequest.operationId!)
+    expect((await waitForOperation(client, foreshadowRequest.operationId!, 'committed')).result).toEqual(foreshadow.result)
     const saved = await page.evaluate(async ({ chapterId, outlineNodeId }) => {
       const dbPath = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')

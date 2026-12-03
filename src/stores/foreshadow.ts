@@ -5,7 +5,7 @@ import { db } from '../lib/db/schema'
 import { buildForeshadowTaskContext } from '../lib/foreshadow/context'
 import type { Chapter, Foreshadow, ForeshadowStatus, OutlineNode, WorkspaceScope } from '../lib/types'
 import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { FIELD_BY_TARGET } from '../lib/registry/field-registry'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../lib/authoring/local-save-evidence'
@@ -74,6 +74,32 @@ interface ForeshadowStore {
 
 const now = () => Date.now()
 
+export async function persistForeshadowCreationV1(scope: WorkspaceScope, draft: Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'>,
+  transaction?: Transaction): Promise<Foreshadow & { id: number }> {
+  if (draft.projectId !== scope.projectId) throw new Error('伏笔创建作用域不匹配。')
+  const data = structuredClone(draft)
+  if (transaction) {
+    const { projectId: _projectId, ...fields } = data
+    await verifyForeshadowChapters(scope, chapterReferencesFromAuthorPatch(fields))
+  }
+  const row = stampNewRecord(scope, 'foreshadows', { ...data, createdAt: now(), updatedAt: now() } as Foreshadow, { owner: 'work' }) as Foreshadow
+  const table = transaction ? transaction.table<Foreshadow, number>(db.foreshadows.name) : db.foreshadows
+  const id = await table.add(row)
+  if (!transaction) return { ...row, id }
+  const actual = await table.get(id)
+  if (!actual || !await assertRecordInScope(scope, 'foreshadows', actual, { owner: 'work' })) throw new Error('未读到原作品的新伏笔。')
+  return { ...actual, id }
+}
+
+export function publishForeshadowCreationV1(scope: WorkspaceScope, row: Foreshadow & { id: number }) {
+  writeRevision++
+  useForeshadowStore.setState(state => {
+    if (state.loadedScope && !sameWork(state.loadedScope, scope)) return state
+    if (state.foreshadows.some(item => item.id === row.id)) return state
+    return { foreshadows: [...state.foreshadows, row], loadedScope: scope }
+  })
+}
+
 export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
   foreshadows: [],
   loading: false,
@@ -106,21 +132,14 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
     f = structuredClone(f)
     const requested = authority?.scope ?? explicitScope
     const scope = await resolveScopeLike(requested ? { ...requested } : f.projectId)
-    if (f.projectId !== scope.projectId) throw new Error('伏笔创建作用域不匹配。')
-    const newF = stampNewRecord(scope, 'foreshadows', { ...f, createdAt: now(), updatedAt: now() } as Foreshadow, { owner: 'work' }) as Foreshadow
-    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.foreshadows, db.chapters, db.snapshots), async () => {
-      const { projectId: _projectId, ...fields } = f
-      await authority.assertCurrent()
-      await verifyForeshadowChapters(scope, chapterReferencesFromAuthorPatch(fields))
-      const savedId = await db.foreshadows.add(newF)
-      const actual = await db.foreshadows.get(savedId)
-      if (!actual || !await assertRecordInScope(scope, 'foreshadows', actual, { owner: 'work' })) throw new Error('未读到原作品的新伏笔。')
-      await authority.record({ ...actual, id: savedId })
-      return savedId
-    }) : await db.foreshadows.add(newF)
-    writeRevision++
-    if (!get().loadedScope || sameWork(get().loadedScope, scope)) set({ foreshadows: [...get().foreshadows, { ...newF, id }], loadedScope: scope })
-    return id
+    const row = authority ? await db.transaction('rw', scopeTransactionTables(db.foreshadows, db.chapters, db.snapshots), async transaction => {
+      await Dexie.Promise.resolve(authority.assertCurrent())
+      const actual = await Dexie.Promise.resolve(persistForeshadowCreationV1(scope, f, transaction))
+      await Dexie.Promise.resolve(authority.record(actual))
+      return actual
+    }) : await persistForeshadowCreationV1(scope, f)
+    publishForeshadowCreationV1(scope, row)
+    return row.id
   },
 
   updateForeshadow: ((id: number, input: Partial<Foreshadow>, options?: AuthorOptions & { confirmation?: LocalSaveIntentV1 }) => {

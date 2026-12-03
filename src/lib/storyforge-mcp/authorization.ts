@@ -1,4 +1,6 @@
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { Transaction } from 'dexie'
+import type { Project } from '../types'
 import { db } from '../db/schema'
 import { readClientAccount } from '../account/client-account'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -95,10 +97,11 @@ export async function readAuthorizedWorkspace(auth: McpAuthorization): Promise<W
 
 /** Use the transaction's project read for guarded native writes, without a
  * cached or out-of-transaction ownership lookup. */
-export async function assertWorkspaceCommitAuthority(auth: McpAuthorization): Promise<void> {
+export async function assertWorkspaceCommitAuthority(auth: McpAuthorization, transaction?: Transaction): Promise<void> {
   assertMcpAuthorization(auth)
   if (!auth.workspace) throw mcpUnavailable()
-  const project = await db.projects.get(auth.workspace.projectId)
+  const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
+  const project = await projects.get(auth.workspace.projectId)
   if (project?.workspaceUid !== auth.workspace.workspaceUid
     || project.activeWorldId !== auth.workspace.worldId || project.activeWorkId !== auth.workspace.workId) throw mcpUnavailable()
   assertMcpAuthorization(auth)

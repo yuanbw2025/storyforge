@@ -1,4 +1,5 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
 import { useChapterStore } from '../../stores/chapter'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -14,7 +15,7 @@ import { workPath } from '../home/catalog'
 import { FIELD_REGISTRY } from '../registry/field-registry'
 import { countWords, htmlToPlainText, importedNovelTextToHtmlV1 } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import type { SnapshotAuthorEditReceiptV1 } from '../types/snapshot'
+import type { Snapshot, SnapshotAuthorEditReceiptV1 } from '../types/snapshot'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { describeMcpChapter, readMcpChapter } from './chapters'
 import { assertMcpOriginalAppendOwner } from './original-import'
@@ -62,16 +63,18 @@ export async function readMcpCommittedTextEdit(owner: Owner, operationId: string
 
 export async function writeMcpSnapshotEditReceipt(
   owner: Owner, auth: McpAuthorization, snapshotId: number, proof: Omit<SnapshotAuthorEditReceiptV1, 'worldId' | 'workId'>,
+  transaction?: Transaction,
 ) {
   const { projectId, worldId, workId } = owner.scope
-  const snapshot = await db.snapshots.get(snapshotId)
+  const snapshots = transaction ? transaction.table<Snapshot, number>(db.snapshots.name) : db.snapshots
+  const snapshot = await snapshots.get(snapshotId)
   if (snapshot?.projectId !== projectId || snapshot.type !== 'manual' || snapshot.authorEditReceipt) {
     throw Error('The original native snapshot could not be verified.')
   }
-  if (await db.snapshots.update(snapshotId, { authorEditReceipt: { ...proof, worldId, workId } }) !== 1) {
+  if (await snapshots.update(snapshotId, { authorEditReceipt: { ...proof, worldId, workId } }) !== 1) {
     throw Error('The native edit receipt could not be saved.')
   }
-  await assertWorkspaceCommitAuthority(auth)
+  await assertWorkspaceCommitAuthority(auth, transaction)
 }
 
 export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, operationId: string, input: SaveChapter) {

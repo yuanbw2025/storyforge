@@ -1,9 +1,9 @@
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
 import type { AdoptResult } from '../../registry/types'
 import { canonicalStringify } from '../../agent/run/hash'
-import type { Chapter, ChapterPlanReconciliation, DetailedOutline, OutlineNode, WorkspaceScope } from '../../types'
+import type { Chapter, ChapterPlanReconciliation, DetailedOutline, Foreshadow, OutlineNode, WorkspaceScope } from '../../types'
 import { assertRecordInScope, readOwnedRows, resolveReadScopeLike, resolveScopeLike, scopeTransactionTables } from '../../workspace/scope'
 import { hashChapterText, sha256Text } from './text-normalization'
 import { resolveCanonicalChapterSequence } from './canonical-chapter-sequence'
@@ -81,6 +81,13 @@ export const CHAPTER_RECONCILIATION_SECTIONS_V1 = [
 ] as const
 export type ChapterReconciliationSectionV1 = typeof CHAPTER_RECONCILIATION_SECTIONS_V1[number]
 
+export function chapterReconciliationForeshadowDraftV1(projectId: number, chapterId: number | null,
+  item: { section: string; index: number; text: string }): Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'> {
+  return { projectId, name: item.text.slice(0, 80) || '对账伏笔', type: 'callback', status: 'planned', description: item.text,
+    plantChapterId: chapterId, echoChapterIds: '[]', resolveChapterId: null, notes: `来源：计划—正文对账 ${item.section}#${item.index + 1}`,
+    importance: 5 }
+}
+
 function hasLegacyOutlineClaim(report: ChapterPlanReconciliation): boolean {
   return !report.outlineSync && (report.reviewStatus === 'applied-outline'
     || Object.values(report.actions ?? {}).some(action => action.action === 'apply'))
@@ -118,8 +125,9 @@ export async function saveChapterPlanReconciliationReview(input: {
   outline: Pick<OutlineNode, 'id' | 'summary' | 'updatedAt'>
   actions: NonNullable<ChapterPlanReconciliation['actions']>
   authority?: {
+    tables?: Table[]
     assertCommitAuthority: () => Promise<void>
-    record: (result: { chapter: Chapter; outline: OutlineNode; outlineChanged: boolean }) => Promise<void>
+    record: (result: { chapter: Chapter; outline: OutlineNode; outlineChanged: boolean }, transaction: Transaction) => Promise<void>
   }
 }): Promise<{ chapter: Chapter; outline: OutlineNode }> {
   const { authority, ...request } = input
@@ -127,10 +135,10 @@ export async function saveChapterPlanReconciliationReview(input: {
   if (!outline.id) throw new Error('原章纲已不存在，对账未保存。')
   return db.transaction('rw', scopeTransactionTables(
     ...adoptionTransactionTablesV1('outlineNodes', { summary: '' }),
-    ...adoptionTransactionTablesV1('chapters', { planReconciliation: expected }),
-    db.detailedOutlines,
-    ...(authority ? [db.snapshots] : []),
-  ), async () => {
+    ...adoptionTransactionTablesV1('chapters', { planReconciliation: expected }), db.detailedOutlines,
+    ...(authority ? [db.snapshots, ...(authority.tables ?? [])] : []),
+  ), async transaction => {
+    const adoptionOwner = authority ? { transaction } : undefined
     await resolveScopeLike(scope)
     if (authority) await Dexie.Promise.resolve(authority.assertCommitAuthority())
     const [chapter, target] = await Promise.all([db.chapters.get(expected.chapterId), db.outlineNodes.get(outline.id!)])
@@ -143,7 +151,7 @@ export async function saveChapterPlanReconciliationReview(input: {
     if (hasLegacyOutlineClaim(current)) throw new Error('旧对账缺少同步凭证，请先重新生成并复核。')
     if (!sameReconciliationReport(current, expected)) throw new Error('对账报告已更新，请核对当前报告。')
     const bodyHash = await Dexie.waitFor(hashChapterText(chapter.content))
-    const plan = await loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope)
+    const plan = await Dexie.Promise.resolve(loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope))
     if (bodyHash !== current.sourceTextHash || plan.planSourceHash !== (current.outlineSync?.planSourceHash ?? current.planSourceHash)) {
       throw new Error('正文或章纲已变化，请刷新对账并复核，输入尚未保存。')
     }
@@ -188,22 +196,22 @@ export async function saveChapterPlanReconciliationReview(input: {
       // summary bytes instead of normalizing the whole prior manuscript.
       const summary = target.summary ? `[基于对账更新]\n${additionsText}` : additionsText
       const result = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope, target: 'outlineNodes',
-        recordId: target.id!, data: { summary }, mode: 'append' }))
+        recordId: target.id!, data: { summary }, mode: 'append' }, adoptionOwner))
       assertReviewFieldWritten(result, target.id!, 'summary')
       const saved = await db.outlineNodes.get(target.id!)
       if (!saved) throw new Error('章纲已删除，对账未保存。')
       savedOutline = saved
-      planSourceHash = (await loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope)).planSourceHash
+      planSourceHash = (await Dexie.Promise.resolve(loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope))).planSourceHash
     }
     const planReconciliation: ChapterPlanReconciliation = { ...current, actions, reviewedAt,
       reviewStatus: hasApply ? 'applied-outline' : hasAccept ? 'confirmed-constraint' : 'dismissed',
       outlineSync: { appliedItemKeys: [...applied], planSourceHash } }
     const result = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope, target: 'chapters',
-      recordId: chapter.id!, data: { planReconciliation }, mode: 'replace' }))
+      recordId: chapter.id!, data: { planReconciliation }, mode: 'replace' }, adoptionOwner))
     assertReviewFieldWritten(result, chapter.id!, 'planReconciliation')
     const savedChapter = await db.chapters.get(chapter.id!)
     if (!savedChapter) throw new Error('章节已删除，对账未保存。')
-    if (authority) await Dexie.Promise.resolve(authority.record({ chapter: savedChapter, outline: savedOutline, outlineChanged: additions.length > 0 }))
+    if (authority) await Dexie.Promise.resolve(authority.record({ chapter: savedChapter, outline: savedOutline, outlineChanged: additions.length > 0 }, transaction))
     return { chapter: savedChapter, outline: savedOutline }
   })
 }
