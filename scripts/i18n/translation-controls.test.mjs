@@ -260,6 +260,49 @@ test('reviewed download and preview basenames preserve extension, slots and flat
   assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en', sourceRole: 'anything' }).valid, false)
 })
 
+test('reviewed illustrative project folders translate only the example leaf and retain real resource paths', () => {
+  const guide = readFileSync(new URL('../../docs/MEMORY-WORKSPACE-GUIDE.md', import.meta.url), 'utf8')
+  const path = guide.match(/`D:[^`\r\n]*我的小说[^`\r\n]*`/)?.[0]
+  assert.ok(path)
+  const source = '示例 ' + path + '；字段 `sourceKey`，资源 `./assets/fixed.json`，值 {p0}。'
+  const english = source.replace('示例', 'Example').replace('；字段', '; field').replace('，资源', ', resource').replace('，值', ', value').replace('。', '.')
+  for (const [targetLocale, leaf] of [['en', 'My Novel'], ['fr', 'Mon roman'], ['de', 'Mein Roman'], ['it', 'Il mio romanzo'], ['es', 'Mi novela']]) {
+    const target = english.replace('我的小说', leaf), options = { targetLocale, sourceRole: 'example-project-directory' }
+    assert.equal(validateSourceTranslation(source, target).valid, false)
+    assert.equal(validateSourceTranslation(source, target, options).valid, true)
+    for (const changed of [target.replace('D:', 'C:'), target.replace('StoryForge', 'Other'), target.replace(leaf, '../other'), target.replace(leaf, '我的小说'), target.replace('sourceKey', 'sourceName'), target.replace('fixed.json', 'other.json'), target.replace('{p0}', '{p1}'), target + ' 未译']) {
+      assert.equal(validateSourceTranslation(source, changed, options).valid, false)
+    }
+    assert.equal(validateSourceTranslation(source, target + ' ' + path.replace('我的小说', leaf), options).valid, false)
+  }
+})
+
+test('reviewed baseline command examples translate placeholders while preserving executable tokens and other code', () => {
+  const guide = readFileSync(new URL('../../docs/ENGINEERING-QUALITY-STANDARD.md', import.meta.url), 'utf8')
+  const command = guide.match(/`npm run check:engineering -- --capture-baseline [^`\r\n]+`/)?.[0]
+  assert.ok(command)
+  const source = '运行 ' + command + '；保留 `scripts/quality/engineering-debt-baseline.json` 和 {p0}。'
+  const target = 'Run ' + command.replace('/绝对路径/待审基线.json', '/absolute-path/pending-baseline.json').replace('/绝对路径/实际结果.json', '/absolute-path/actual-results.json') + '; retain `scripts/quality/engineering-debt-baseline.json` and {p0}.'
+  const options = { targetLocale: 'en', sourceRole: 'engineering-baseline-command-example' }
+  assert.equal(validateSourceTranslation(source, target).valid, false)
+  assert.equal(validateSourceTranslation(source, target, options).valid, true)
+  for (const changed of [target.replace('check:engineering', 'check:other'), target.replace('--capture-baseline', '--capture'), target.replace('--report', '--output'), target.replace('/absolute-path/pending-baseline.json', '../baseline.json'), target.replace('/absolute-path/pending-baseline.json', '/absolute-path/../baseline.json'), target.replace('pending-baseline.json', 'pending-baseline.txt'), target.replace('actual-results.json`', 'actual-results.json; execute`'), target.replace('engineering-debt-baseline.json', 'other-baseline.json'), target.replace('{p0}', '{p1}'), target + ' 未译']) {
+    assert.equal(validateSourceTranslation(source, changed, options).valid, false)
+  }
+})
+
+test('reviewed preview document rows retain extension and character count without renaming real files', () => {
+  const source = '旧稿.txt · 28,432 字', options = { sourceRole: 'preview-document-description', targetLocale: 'en' }
+  assert.ok(readFileSync(new URL('../../ui-preview/src/workspaces.tsx', import.meta.url), 'utf8').includes(source))
+  for (const target of ['Old Draft.txt · 28,432 characters', 'Ancien brouillon.txt · 28 432 caractères', 'Alter Entwurf.txt · 28.432 Zeichen', 'Vecchia bozza.txt · 28.432 caratteri', 'Borrador anterior.txt · 28.432 caracteres']) {
+    assert.equal(validateSourceTranslation(source, target, options).valid, true)
+    for (const changed of [target.replace('.txt', '.md'), target.replace('28', '29'), '../' + target, target + '\n', target.replace(' · ', ' / ')]) {
+      assert.equal(validateSourceTranslation(source, changed, options).valid, false)
+    }
+  }
+  assert.equal(validateSourceTranslation(source, source, options).valid, false)
+})
+
 test('preserves bare protocol identifiers, paths, assignments and state choices without freezing ordinary English prose', () => {
   const source = 'goalKey 通常引用自己的 active/paused 目标；下述 followupGoal 可提出目标；trigger.kind=player-response、actionSequences 为空，此时 goalStatus=null、goalUpdates=[]、threadUpdates=[]、nextPossibilities=null；situationRequest 仅 player-followup 例外。'
   const translated = 'Use situationRequest only for player-followup. Keep goalStatus=null, goalUpdates=[], threadUpdates=[], nextPossibilities=null; actionSequences is empty when trigger.kind=player-response. A followupGoal may propose a goal; goalKey references paused/active goals.'

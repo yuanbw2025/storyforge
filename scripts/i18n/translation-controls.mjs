@@ -410,6 +410,41 @@ function inspectTargetHan(source, translated, expected, actual, errors, reviews)
   }
 }
 
+function reviewedExampleViews(source, translated, role) {
+  const spans = value => [...value.matchAll(/(?<!`)(`{1,2})([^`\r\n]+)\1(?!`)/g)]
+  const normalize = (value, span) => value.slice(0, span.index) + span[1] + 'REVIEWED_EXAMPLE' + span[1] + value.slice(span.index + span[0].length)
+  if (role === 'example-project-directory') {
+    const parse = value => value.match(/^([A-Za-z]:)(\\{1,2})StoryForge\2([^\\/\r\n`]+)\2$/u)
+    const before = spans(source).filter(span => parse(span[2])), after = spans(translated).filter(span => parse(span[2]))
+    if (before.length !== 1 || after.length !== 1) return null
+    const a = parse(before[0][2]), b = parse(after[0][2])
+    if (a[1] !== b[1] || a[2] !== b[2] || before[0][1] !== after[0][1]
+      || !/\p{Script=Han}/u.test(a[3]) || /\p{Script=Han}/u.test(b[3])
+      || !/^[\p{Letter}\p{Number}][\p{Letter}\p{Mark}\p{Number} _'’-]*[\p{Letter}\p{Number}]$/u.test(b[3])) return null
+    return { source: normalize(source, before[0]), translated: normalize(translated, after[0]) }
+  }
+  if (role === 'engineering-baseline-command-example') {
+    const parse = value => {
+      const match = value.match(/^npm run check:engineering -- --capture-baseline (\/[\p{Letter}\p{Mark}\p{Number}_./-]+\.json) --report (\/[\p{Letter}\p{Mark}\p{Number}_./-]+\.json)$/u)
+      return match && match.slice(1).every(path => path.split('/').slice(1).every(part => part && part !== '.' && part !== '..')) ? match : null
+    }
+    const before = spans(source).filter(span => parse(span[2])), after = spans(translated).filter(span => parse(span[2]))
+    if (before.length !== 1 || after.length !== 1 || before[0][1] !== after[0][1]
+      || !/\p{Script=Han}/u.test(before[0][2]) || /\p{Script=Han}/u.test(after[0][2])) return null
+    return { source: normalize(source, before[0]), translated: normalize(translated, after[0]) }
+  }
+  if (role === 'preview-document-description') {
+    const parse = value => value.match(/^([\p{Letter}\p{Mark}\p{Number} _'’-]+)\.([A-Za-z0-9]{1,12}) · (\d[\d,. \u00a0\u202f]*) ([\p{Letter}\p{Mark} ]+)$/u)
+    const a = parse(source), b = parse(translated)
+    const digits = value => value.replace(/[,. \u00a0\u202f]/g, '')
+    if (!a || !b || a[2] !== b[2] || digits(a[3]) !== digits(b[3])
+      || !/\p{Script=Han}/u.test(a[1]) || /\p{Script=Han}/u.test(b[1])) return null
+    return { source: source.replace(a[1] + '.' + a[2], 'PREVIEW.' + a[2]),
+      translated: translated.replace(b[1] + '.' + b[2], 'PREVIEW.' + b[2]) }
+  }
+  return null
+}
+
 /** A result can pass only when exact known controls agree and neither side has
  * unresolved syntax/ownership. Optional targetLocale additionally rejects Han
  * leakage in project translations; this does not detect or constrain author input.
@@ -419,23 +454,32 @@ export function validateSourceTranslation(source, translated, options = {}) {
   const actualReviews = actual.reviews.filter(issue => issue.code !== 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW')
   const errors = [...expected.errors.map(issue => ({ ...issue, side: 'source' })), ...actual.errors.map(issue => ({ ...issue, side: 'translation' }))]
   const reviews = [...expected.reviews.map(issue => ({ ...issue, side: 'source' })), ...actualReviews.map(issue => ({ ...issue, side: 'translation' }))]
-  let filename = false
+  let filename = false, exampleViews
   if (options?.sourceRole !== undefined) {
-    if (!['download-filename', 'preview-filename'].includes(options.sourceRole)) errors.push({ code: 'MESSAGE_TRANSLATION_SOURCE_ROLE_INVALID' })
-    else {
+    if (['example-project-directory', 'engineering-baseline-command-example', 'preview-document-description'].includes(options.sourceRole)) {
+      exampleViews = reviewedExampleViews(source, translated, options.sourceRole)
+      if (!exampleViews) errors.push({ code: 'MESSAGE_REVIEWED_EXAMPLE_CHANGED' })
+    } else if (['download-filename', 'preview-filename'].includes(options.sourceRole)) {
       const flat = value => typeof value === 'string' && !/[\p{Cc}<>:"/\\|?*]/u.test(value)
         && /[\p{Letter}\p{Number}]/u.test(value.replace(/\.[A-Za-z0-9]{1,12}$/, ''))
         && value.match(/\.([A-Za-z0-9]{1,12})$/)?.[1]
       const extension = flat(source)
       filename = Boolean(extension && flat(translated) === extension)
       if (!filename) errors.push({ code: 'MESSAGE_DOWNLOAD_FILENAME_CHANGED' })
-    }
+    } else errors.push({ code: 'MESSAGE_TRANSLATION_SOURCE_ROLE_INVALID' })
   }
+  const comparedSource = exampleViews ? inspectSourceMessage(exampleViews.source) : expected
+  const comparedTarget = exampleViews ? inspectSourceMessage(exampleViews.translated) : actual
   for (const [field, code] of [['slots', 'MESSAGE_SLOTS_CHANGED'], ['escapedBraces', 'MESSAGE_LITERAL_BRACES_CHANGED'], ['templates', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED'], ['json', 'MESSAGE_JSON_CONTROLS_CHANGED'], ['code', 'MESSAGE_CODE_CONTROLS_CHANGED'], ['printf', 'MESSAGE_FORMAT_CONTROLS_CHANGED'], ['bare', 'MESSAGE_BARE_CONTROLS_CHANGED'], ['indexedFields', 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED'], ['links', 'MESSAGE_URL_CONTROLS_CHANGED'], ['headingAnchors', 'MESSAGE_HEADING_ANCHOR_CONTROLS_CHANGED']]) {
     // Only an explicitly reviewed download or static preview basename has a human stem. Its
     // extension, dynamic slots, markup and format controls remain protected.
     if (field === 'bare' && filename) continue
-    if (!same(expected.controls[field], actual.controls[field])) errors.push({ code, control: field })
+    // An explicitly reviewed example has a human path/basename, not a real
+    // resource identity. Normalize only its parsed code/bare view; every other
+    // code span, field, slot, URL and template remains under the ordinary gate.
+    const before = exampleViews && ['code', 'bare'].includes(field) ? comparedSource : expected
+    const after = exampleViews && ['code', 'bare'].includes(field) ? comparedTarget : actual
+    if (!same(before.controls[field], after.controls[field])) errors.push({ code, control: field })
   }
   if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(key => !['targetLocale', 'sourceRole'].includes(key))) errors.push({ code: 'MESSAGE_TRANSLATION_OPTIONS_INVALID' })
   else if (options.targetLocale !== undefined) {

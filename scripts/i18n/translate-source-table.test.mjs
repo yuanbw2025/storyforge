@@ -180,6 +180,31 @@ test('static preview filename reviews require their own purpose and exact previe
   assert.equal(table.rows[0][3], null)
 })
 
+test('documented examples require exact owner purpose and result-bound role evidence', () => {
+  const examples = [
+    ['example-project-directory', 'docs/MEMORY-WORKSPACE-GUIDE.md', 'localized-illustrative-project-directory', '示例 `D:\\StoryForge\\我的小说\\`', 'Example `D:\\StoryForge\\My Novel\\`'],
+    ['engineering-baseline-command-example', 'docs/ENGINEERING-QUALITY-STANDARD.md', 'localized-engineering-command-placeholders', '运行 `npm run check:engineering -- --capture-baseline /绝对路径/待审基线.json --report /绝对路径/实际结果.json`', 'Run `npm run check:engineering -- --capture-baseline /absolute-path/pending-baseline.json --report /absolute-path/actual-results.json`'],
+    ['preview-document-description', 'ui-preview/src/workspaces.tsx', 'localized-static-preview-document-description', '旧稿.txt · 28,432 字', 'Old Draft.txt · 28,432 characters'],
+  ]
+  for (const [role, path, purpose, source, translation] of examples) {
+    const table = { ...fixture(), rows: [row('zh-CN', source)] }, { plan } = prepareSourceTranslationPlan(table)
+    assert.equal(plan.tasks.length, 5)
+    const result = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
+      results: plan.tasks.map(task => ({ taskId: task.id, sourceHash: task.sourceHash, targetLocale: task.targetLocale, translation })) }
+    const reviews = result.results.map(item => ({ taskId: item.taskId, sourceHash: item.sourceHash, translationHash: sha(item.translation), role,
+      sourceEvidence: { path, sha256: '1'.repeat(64), purpose } }))
+    assert.throws(() => importSourceTranslationResults(table, plan, result), /translation controls failed/)
+    assert.equal(importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: reviews }).receipt.importedCells, 5)
+    for (const mutate of [values => { values[0].sourceEvidence.path = 'src/saved-user-data.ts' },
+      values => { values[0].sourceEvidence.purpose = 'ordinary-file-path' }, values => { values[0].translationHash = '0'.repeat(64) },
+      values => { values[0].sourceHash = '0'.repeat(64) }, values => { values[0].role = 'download-filename' }]) {
+      const changed = structuredClone(reviews); mutate(changed)
+      assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed filename or example/)
+    }
+    assert.equal(table.rows[0][3], null)
+  }
+})
+
 test('rejects incomplete, duplicate, unexpected and malformed results instead of applying a partial batch', () => {
   const table = fixture(), { plan } = prepareSourceTranslationPlan(table), before = structuredClone(table)
   const mutations = [
