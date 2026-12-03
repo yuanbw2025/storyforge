@@ -217,13 +217,15 @@ test('treats a percentage followed by the as prose while retaining standalone ti
   }
 })
 
-test('reviewed download basenames translate their stems while preserving extension, slots and flat-file boundaries', () => {
+test('reviewed download and preview basenames preserve extension, slots and flat-file boundaries', () => {
   const source = '开放设计草稿-{p0}-导出.json', value = 'Open design draft-{p0}-export.json'
   assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
-  const options = { targetLocale: 'en', sourceRole: 'download-filename' }
-  assert.equal(validateSourceTranslation(source, value, options).valid, true)
-  for (const value of ['../draft-{p0}.json', 'folder/draft-{p0}.json', 'draft-{p0}.txt', 'draft.json', 'draft-{p1}.json', 'draft-{p0}\n.json', '草稿-{p0}.json']) {
-    assert.equal(validateSourceTranslation(source, value, options).valid, false)
+  for (const sourceRole of ['download-filename', 'preview-filename']) {
+    const options = { targetLocale: 'en', sourceRole }
+    assert.equal(validateSourceTranslation(source, value, options).valid, true)
+    for (const value of ['../draft-{p0}.json', 'folder/draft-{p0}.json', 'draft-{p0}.txt', 'draft.json', 'draft-{p1}.json', 'draft-{p0}\n.json', '草稿-{p0}.json']) {
+      assert.equal(validateSourceTranslation(source, value, options).valid, false)
+    }
   }
   assert.equal(validateSourceTranslation('schema.version', 'schema.revision', { targetLocale: 'en' }).valid, false)
   assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en', sourceRole: 'anything' }).valid, false)

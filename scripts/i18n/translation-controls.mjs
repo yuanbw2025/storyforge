@@ -398,7 +398,7 @@ export function validateSourceTranslation(source, translated, options = {}) {
   const reviews = [...expected.reviews.map(issue => ({ ...issue, side: 'source' })), ...actualReviews.map(issue => ({ ...issue, side: 'translation' }))]
   let filename = false
   if (options?.sourceRole !== undefined) {
-    if (options.sourceRole !== 'download-filename') errors.push({ code: 'MESSAGE_TRANSLATION_SOURCE_ROLE_INVALID' })
+    if (!['download-filename', 'preview-filename'].includes(options.sourceRole)) errors.push({ code: 'MESSAGE_TRANSLATION_SOURCE_ROLE_INVALID' })
     else {
       const flat = value => typeof value === 'string' && !/[\p{Cc}<>:"/\\|?*]/u.test(value)
         && /[\p{Letter}\p{Number}]/u.test(value.replace(/\.[A-Za-z0-9]{1,12}$/, ''))
@@ -409,7 +409,7 @@ export function validateSourceTranslation(source, translated, options = {}) {
     }
   }
   for (const [field, code] of [['slots', 'MESSAGE_SLOTS_CHANGED'], ['escapedBraces', 'MESSAGE_LITERAL_BRACES_CHANGED'], ['templates', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED'], ['json', 'MESSAGE_JSON_CONTROLS_CHANGED'], ['code', 'MESSAGE_CODE_CONTROLS_CHANGED'], ['printf', 'MESSAGE_FORMAT_CONTROLS_CHANGED'], ['bare', 'MESSAGE_BARE_CONTROLS_CHANGED'], ['indexedFields', 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED'], ['links', 'MESSAGE_URL_CONTROLS_CHANGED'], ['headingAnchors', 'MESSAGE_HEADING_ANCHOR_CONTROLS_CHANGED']]) {
-    // Only an explicitly reviewed download basename has a human stem. Its
+    // Only an explicitly reviewed download or static preview basename has a human stem. Its
     // extension, dynamic slots, markup and format controls remain protected.
     if (field === 'bare' && filename) continue
     if (!same(expected.controls[field], actual.controls[field])) errors.push({ code, control: field })

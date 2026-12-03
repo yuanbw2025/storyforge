@@ -150,10 +150,34 @@ test('download filename imports require explicit source and translation bound ro
     values => { values.push(values[0]) },
   ]) {
     const changed = structuredClone(reviews); mutate(changed)
-    assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed download filename/)
+    assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed filename/)
   }
   const changed = structuredClone(result); changed.results[0].translation = 'Different name.json'
-  assert.throws(() => importSourceTranslationResults(table, plan, changed, { reviewedSourceRoles: reviews }), /reviewed download filename/)
+  assert.throws(() => importSourceTranslationResults(table, plan, changed, { reviewedSourceRoles: reviews }), /reviewed filename/)
+})
+
+test('static preview filename reviews require their own purpose and exact preview consumer', () => {
+  const source = '第三章 · 海水退去以后.md', table = { ...fixture(), rows: [row('zh-CN', source)] }
+  const { plan } = prepareSourceTranslationPlan(table)
+  const names = { en: 'Chapter Three · After the Tide Recedes.md', fr: 'Chapitre trois · Après le retrait de la mer.md', de: 'Kapitel drei · Nachdem das Meer zurückgewichen ist.md', it: 'Capitolo tre · Dopo il ritiro del mare.md', es: 'Capítulo tres · Después de la retirada del mar.md' }
+  const result = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
+    results: plan.tasks.map(task => ({ taskId: task.id, sourceHash: task.sourceHash, targetLocale: task.targetLocale, translation: names[task.targetLocale] })) }
+  const reviews = result.results.map(item => ({ taskId: item.taskId, sourceHash: item.sourceHash, translationHash: sha(item.translation),
+    role: 'preview-filename', sourceEvidence: { path: 'ui-preview/src/workspaces.tsx', sha256: '1'.repeat(64), purpose: 'localized-static-preview-filename' } }))
+  assert.throws(() => importSourceTranslationResults(table, plan, result), /translation controls failed/)
+  assert.equal(importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: reviews }).receipt.importedCells, result.results.length)
+  for (const mutate of [
+    values => { values[0].sourceEvidence.path = 'src/works/saved-name.ts' },
+    values => { values[0].sourceEvidence.path = 'ui-preview/src/../src/workspaces.tsx' },
+    values => { values[0].sourceEvidence.purpose = 'localized-download-filename' },
+    values => { values[0].role = 'download-filename' },
+    values => { values[0].sourceHash = '0'.repeat(64) },
+    values => { values[0].translationHash = '0'.repeat(64) },
+  ]) {
+    const changed = structuredClone(reviews); mutate(changed)
+    assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed filename/)
+  }
+  assert.equal(table.rows[0][3], null)
 })
 
 test('rejects incomplete, duplicate, unexpected and malformed results instead of applying a partial batch', () => {

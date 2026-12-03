@@ -278,12 +278,17 @@ export function importSourceTranslationResults(table, plan, result, options = {}
     exact(review, ['taskId', 'sourceHash', 'translationHash', 'role', 'sourceEvidence'], 'reviewed source role')
     exact(review.sourceEvidence, ['path', 'sha256', 'purpose'], 'reviewed source role evidence')
     const task = tasks.get(review.taskId), translation = received.get(review.taskId)?.translation
+    const reviewedFilename = review.role === 'download-filename'
+      && review.sourceEvidence.purpose === 'localized-download-filename'
+      && typeof review.sourceEvidence.path === 'string' && review.sourceEvidence.path.startsWith('src/')
+      || review.role === 'preview-filename'
+      && review.sourceEvidence.purpose === 'localized-static-preview-filename'
+      && review.sourceEvidence.path === 'ui-preview/src/workspaces.tsx'
     if (!task || reviewedRoles.has(task.id) || review.sourceHash !== task.sourceHash
       || typeof translation !== 'string' || review.translationHash !== sha(translation)
-      || review.role !== 'download-filename' || review.sourceEvidence.purpose !== 'localized-download-filename'
-      || typeof review.sourceEvidence.path !== 'string' || !review.sourceEvidence.path.startsWith('src/')
+      || !reviewedFilename
       || review.sourceEvidence.path.split('/').some(part => !part || part === '.' || part === '..')
-      || !/^[a-f0-9]{64}$/.test(review.sourceEvidence.sha256)) fail('Invalid reviewed download filename role')
+      || !/^[a-f0-9]{64}$/.test(review.sourceEvidence.sha256)) fail('Invalid reviewed filename role')
     reviewedRoles.set(task.id, review)
   }
   const rows = new Map(sources.map(source => [source.key, source])), errors = []
