@@ -145,6 +145,35 @@ test('preserves JSON keys, enums, numeric spellings and container types while pe
   assert.equal(validateSourceTranslation('```json\n{"description":"说明","type":"object"}\n```', '```json\n{"description":"Details","type":"object"}\n```').valid, true)
 })
 
+test('translates actual narrative options review reasons without unfreezing check identities or schema literals', () => {
+  const prompt = readFileSync(new URL('../../src/lib/character-interaction/narrative-action-prompt.ts', import.meta.url), 'utf8')
+  const source = prompt.match(/仅输出 JSON (\{"options":\[\{"optionKey":"option-1","checks":\[\{"check":"[^"]+","passed":true,"reason":"[^"]+"\}\]\},\{"optionKey":"option-2","checks":\[\]\}\]\})/)?.[1]
+  assert.ok(source, 'the real prompt contains the options review example')
+  const parser = readFileSync(new URL('../../src/lib/character-interaction/narrative-actions.ts', import.meta.url), 'utf8')
+  assert.ok(parser.includes("object(value, 'check,passed,reason')"))
+  assert.ok(parser.includes('text(item.reason, 2000)'))
+  const example = JSON.parse(source), original = example.options[0].checks[0].reason
+  for (const [targetLocale, reason] of [['en', 'Explain the actual content'], ['fr', 'Justifier avec le contenu réel'], ['de', 'Anhand des tatsächlichen Inhalts begründen'], ['it', 'Motivare in base al contenuto effettivo'], ['es', 'Justificar con el contenido real']]) {
+    const target = source.replace(original, reason)
+    assert.equal(validateSourceTranslation(source, target, { targetLocale }).valid, true)
+    for (const changed of [target.replace('option-1', 'other-option'), target.replace('permissions|', ''), target.replace('"passed":true', '"passed":false'), target.replace('"reason":', '"explanation":'), target.replace(reason, ''), target.replace(reason, original)]) {
+      assert.equal(validateSourceTranslation(source, changed, { targetLocale }).valid, false)
+    }
+  }
+  for (const wrapper of ['enum', 'const', 'required']) {
+    const fixed = JSON.stringify({ [wrapper]: example })
+    fails(fixed, fixed.replace(original, 'Explanation'), 'MESSAGE_JSON_CONTROLS_CHANGED')
+    const nested = JSON.stringify({ options: [{ [wrapper]: example }] })
+    fails(nested, nested.replace(original, 'Explanation'), 'MESSAGE_JSON_CONTROLS_CHANGED')
+  }
+  for (const value of [{ options: ['原值'] }, { options: [{ reason: '原值' }] },
+    { options: [{ checks: [{ check: 'unknown-check', passed: true, reason: '原值' }] }] },
+    { options: [{ checks: [{ check: 'visibility', passed: true, reason: '原值', code: 'fixed' }] }] }]) {
+    const fixed = JSON.stringify(value)
+    fails(fixed, fixed.replace('原值', 'Text'), 'MESSAGE_JSON_CONTROLS_CHANGED')
+  }
+})
+
 test('keeps machine fields and paths in backticks but allows prose without a language-based exemption', () => {
   const source = '字段 `sourceKey`，文件 `src/data.json`；提示 `please save the file`。'
   assert.equal(validateSourceTranslation(source, 'Field `sourceKey`, file `src/data.json`; hint `veuillez sauvegarder le fichier`.').valid, true)

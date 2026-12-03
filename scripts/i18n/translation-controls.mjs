@@ -167,7 +167,26 @@ function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
   return examples
 }
 
+function jsonFixedScope(fixed, field) {
+  // enum/const/required remain immutable even inside an options example.
+  if (fixed && fixed !== 'options') return fixed
+  return fixedSubtrees.has(field) ? field : fixed
+}
+
+function optionsReviewReason(field, fixed, parent) {
+  if (field !== 'reason' || fixed !== 'options' || parent?.kind !== 'object'
+    || !same(parent.properties.map(property => property.key).sort(), ['check', 'passed', 'reason'])) return false
+  const fields = Object.fromEntries(parent.properties.map(property => [property.key, property.value]))
+  // narrative-options binds these records through parseChatNarrativeActionReviewV1:
+  // check is an identity, passed is boolean, and reason is free human text.
+  // Other options, arbitrary reason fields and schema literals stay frozen.
+  const checks = ['continuity', 'permissions', 'player-agency', 'visibility', 'consequences', 'meaningful-direction']
+  return fields.check.kind === 'string' && (checks.includes(fields.check.value) || fields.check.value === checks.join('|'))
+    && fields.passed.kind === 'scalar' && ['true', 'false'].includes(fields.passed.value) && fields.reason.kind === 'string'
+}
+
 function jsonStringRole(field, fixed, parent) {
+  if (optionsReviewReason(field, fixed, parent)) return 'text'
   if (fixed || machineFields.has(field) || field === 'default' && parent?.properties.some(property => property.key === 'enum')) return 'machine'
   return textFields.has(field) ? 'text' : 'review'
 }
@@ -177,7 +196,7 @@ function jsonShape(node, errors, reviews, path = '', field = '', fixed = false, 
     const keys = node.properties.map(property => property.key)
     if (new Set(keys).size !== keys.length) errors.push({ code: 'JSON_DUPLICATE_KEY', path })
     return { kind: 'object', properties: node.properties.map(property => [property.key,
-      jsonShape(property.value, errors, reviews, path + '/' + pointer(property.key), property.key, fixed || fixedSubtrees.has(property.key), node)]).sort(([a], [b]) => a.localeCompare(b)) }
+      jsonShape(property.value, errors, reviews, path + '/' + pointer(property.key), property.key, jsonFixedScope(fixed, property.key), node)]).sort(([a], [b]) => a.localeCompare(b)) }
   }
   if (node.kind === 'array') return { kind: 'array', elements: node.elements.map((item, index) => jsonShape(item, errors, reviews, path + '/' + index, field, fixed, parent)) }
   if (node.kind === 'scalar') return { kind: 'scalar', value: node.value }
@@ -351,7 +370,7 @@ function inspectTargetHan(source, translated, expected, actual, errors, reviews)
           const original = before.properties.find(item => item.key === property.key)
           if (!original) continue
           permit(example, property.keyNode)
-          visit(original.value, property.value, property.key, fixed || fixedSubtrees.has(property.key), before)
+          visit(original.value, property.value, property.key, jsonFixedScope(fixed, property.key), before)
         }
       } else if (before.kind === 'array' && after.kind === 'array') before.elements.forEach((item, i) => visit(item, after.elements[i], field, fixed, parent))
       else if (before.kind === 'string' && after.kind === 'string' && before.value === after.value && jsonStringRole(field, fixed, parent) === 'machine') permit(example, after)
