@@ -13,7 +13,7 @@ import type {ChatControlHandoffV1, ChatControlHandoffReviewV1} from './control-h
 import type { ProductRuntimeCommandEnvelopeV1 } from "../product/runtime-command-id";
 import { JsonObject, applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, stableJson, updateProductRuntimeSessionHeadV1, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { assertTextOpenWorldRuntimeNewWorkV1 } from '../open-world/source-admission';
-import type { ProductRuntimeEventType, ProductRuntimeEvent, InteractionMemoryKind } from "../types";
+import type { ProductRuntimeEventType, ProductRuntimeEvent, ProductRuntimeSession, InteractionMemoryKind } from "../types";
 import type { ChatNarrativeActionV1, ChatNarrativeActionReviewV1, ChatNarrativeTriggerV1, ChatSituationDraftV1, ChatSituationReviewV1 } from "../types/chat-narrative";
 
 export interface ChatComposerSendBindingV1 {scope: WorkspaceScope; sessionId: number; revision: number; text: string; audienceKeys?: string[] | null}
@@ -41,6 +41,7 @@ async function appendInteractionCommand(
     harnessRun?: {id: number; lastSequence: number};
     composerDraft?: ChatComposerSendBindingV1;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   input = structuredClone(input)
   const commandId = normalizeCommandId(input.commandId);
@@ -129,11 +130,12 @@ async function appendInteractionCommand(
   }
   return db.transaction(
     "rw",
-    input.composerDraft ? scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns, ...sourceTables)
+    input.composerDraft || assertCommitAuthority ? scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns, ...sourceTables)
       : [db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns, ...sourceTables],
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session) throw new Error("角色互动会话不存在。");
+      if (assertCommitAuthority) await assertCommitAuthority(session);
       if (input.composerDraft) {
         if (input.type !== 'interaction.player.message.committed' || input.composerDraft.sessionId !== input.sessionId) throw new Error('草稿只能由对应存档的玩家发送。');
         await readChatComposerSessionV1(input.composerDraft.scope, input.sessionId);
@@ -250,6 +252,7 @@ async function appendInteractionCommand(
         updatedAt: event.createdAt,
         ...(consumedDraft ? {chatComposerDraft: consumedDraft} : {}),
       });
+      if (assertCommitAuthority) await assertCommitAuthority(session);
       return event;
     },
   );
@@ -367,6 +370,7 @@ export async function commitInteractionPlayerMessage(
     audienceKeys?: string[] | null;
     composerDraft?: ChatComposerSendBindingV1;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -378,7 +382,7 @@ export async function commitInteractionPlayerMessage(
       text: input.text.trim(),
       audienceKeys: input.audienceKeys == null ? null : [...input.audienceKeys],
     },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function commitInteractionCharacterReply(

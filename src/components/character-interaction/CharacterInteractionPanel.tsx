@@ -7,7 +7,7 @@ import ReleaseStartCard from './ReleaseStartCard'
 import ExperiencePackages from './ExperiencePackages'
 import ReleaseUpgrade from './ReleaseUpgrade'
 import MemoryPanel from './MemoryPanel'
-import {chatInquiryRepliesV1} from '../../lib/character-interaction/narrative-inquiry'
+import {projectChatPlayerMessages} from '../../lib/character-interaction/player-messages'
 import CommitmentPanel from './CommitmentPanel'
 import RelationshipPanel from './RelationshipPanel'
 import type {ChatSchedulingModeV1} from '../../lib/character-interaction/narrative-scheduling'
@@ -82,16 +82,7 @@ export default function CharacterInteractionPanel(props: {
   const interaction = store.runtimeState.interaction
   const scene = interaction?.activeScene ?? null
   const media = useChatMedia({scope: props.workspaceScope, session: selected, interaction: interaction ?? null, busy: store.busy, enabled: !store.loading && props.view !== 'memory' && props.view !== 'history'})
-  const visibleMessages = useMemo(() => {
-    if (!interaction) return []
-    const messages = interaction.messages.filter(item => item.supersededBySequence == null && (item.role === 'player' || item.audienceKeys == null || item.audienceKeys.includes(interaction.playerKey)))
-      .map(item => ({...item, inquiryReply: false}))
-    const replies = (interaction.chatNarrative ? chatInquiryRepliesV1(interaction.chatNarrative, interaction.playerKey) : []).map(reply => ({
-      messageId: `inquiry:${reply.sequence}`, eventSequence: reply.sequence, role: 'character' as const, speakerKey: reply.respondentName, text: reply.answerText,
-      audienceKeys: [interaction.playerKey], replyToSequence: reply.questionSequence, supersededBySequence: null, inquiryReply: true,
-    }))
-    return [...messages, ...replies].sort((a, b) => a.eventSequence - b.eventSequence)
-  }, [interaction])
+  const visibleMessages = useMemo(() => interaction ? projectChatPlayerMessages(interaction) : [], [interaction])
   const lastVisibleSequence = visibleMessages[visibleMessages.length - 1]?.eventSequence
   const jumpToLatest = () => {
     if (messageList.current) messageList.current.scrollTop = messageList.current.scrollHeight

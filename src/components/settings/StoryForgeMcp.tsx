@@ -188,6 +188,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_publish: '发布核对通过的本机产品版本',
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
+  storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',
+  storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -741,6 +743,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{approval.avgAction.scene}</p>
       <p>{approval.avgAction.action === 'choose' ? (zh ? '选择剧情分支' : 'Choose this branch') : (zh ? '读完并继续' : 'Advance after reading')} · #{approval.avgAction.baseSequence}</p>
       <p>{approval.avgAction.text}</p>
+    </div>}
+    {approval.chatPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.chatPlayer.scene} · #{approval.chatPlayer.baseSequence}</p>
+      {approval.chatPlayer.action === 'history' ? <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p> : <>
+        <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
+          : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
+        <p>{approval.chatPlayer.text}</p>
+      </>}
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>

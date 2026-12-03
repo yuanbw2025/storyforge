@@ -372,6 +372,10 @@ export interface McpToolArguments {
   storyforge_avg_player_view: { sessionId: number }
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } }
+  storyforge_chat_player_view: { sessionId: number }
+  storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
+  storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
+    text: string; audienceKeys: string[] | null }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

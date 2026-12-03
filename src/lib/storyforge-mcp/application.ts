@@ -120,6 +120,7 @@ type ProductStartConsent = {
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
+type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
 type FactConsent = {
   subject: string; predicate: string; value: string; quote?: string;
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
@@ -204,6 +205,7 @@ interface PendingRequest {
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
   avgAction?: AvgActionConsent
+  chatPlayer?: ChatPlayerConsent
   productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
@@ -255,6 +257,7 @@ export interface McpApproval {
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
   avgAction?: AvgActionConsent
+  chatPlayer?: ChatPlayerConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -340,7 +343,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -375,6 +378,7 @@ export class McpApplication {
       productPublish,
       productRuntime,
       avgAction,
+      chatPlayer,
       outline,
       detailedScene,
       sceneGeneration,
@@ -721,6 +725,11 @@ export class McpApplication {
         case 'storyforge_avg_player_view': {
           const { readMcpAvgPlayback } = await import('./avg-player')
           result = { state: 'available', result: await readMcpAvgPlayback(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_chat_player_view': {
+          const { readMcpChatPlayer } = await import('./chat-player')
+          result = { state: 'available', result: await readMcpChatPlayer(owner!, command.args.sessionId) }
           break
         }
         case 'storyforge_product_production_list': {
@@ -1148,6 +1157,11 @@ export class McpApplication {
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
       const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_send') {
+      const { recoverMcpChatSend } = await import('./chat-player')
+      const native = await recoverMcpChatSend(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
@@ -2012,6 +2026,14 @@ export class McpApplication {
       pending.target = view.title
       pending.avgAction = { text, scene: view.scene?.title, baseSequence: view.baseSequence, action: command.args.action.type }
     }
+    if (command.name === 'storyforge_chat_player_history' || command.name === 'storyforge_chat_player_send') {
+      const { readMcpChatHistory, checkMcpChatSend } = await import('./chat-player')
+      const { view, review } = command.name === 'storyforge_chat_player_history'
+        ? await readMcpChatHistory(await readAuthorizedWorkspace(this.auth), command.args)
+        : await checkMcpChatSend(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2153,7 +2175,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
-      ...(command.name === 'storyforge_avg_player_action' ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_chat_player_send'
+        ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
       ...(command.name === 'storyforge_comic_candidate_decide' ? { nativeComicRecoveryOperationId: command.args.recoverOperationId } : {}),
@@ -3153,6 +3176,17 @@ export class McpApplication {
     if (command.name === 'storyforge_avg_player_action') {
       const { applyMcpAvgAction } = await import('./avg-player')
       return { state: 'committed', result: await applyMcpAvgAction(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_history') {
+      const { view, messages, nextBeforeSequence } = await (await import('./chat-player')).readMcpChatHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(messages)], { type: 'application/json' })
+      return { state: 'completed', result: { ...view, nextBeforeSequence, count: messages.length,
+        attachment: await this.attachments.add(blob, `storyforge-chat-history-${view.sessionId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_send') {
+      const { applyMcpChatSend } = await import('./chat-player')
+      return { state: 'committed', result: await applyMcpChatSend(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

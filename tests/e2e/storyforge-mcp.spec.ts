@@ -4372,6 +4372,74 @@ test('MCP enables native multi-world mode and manages its groups and connections
   } finally { await client.close() }
 })
 
+test('MCP reads player-visible character chat and sends a native message with exact audience approval', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { seedChatRuntimeFixture } = await load<typeof import('../helpers/character-chat-fixture')>('/storyforge/tests/helpers/character-chat-fixture.ts')
+    const chat = await load<typeof import('../../src/lib/character-interaction/runtime-commands')>('/storyforge/src/lib/character-interaction/runtime-commands.ts')
+    const { readProductRuntimeStateVersion } = await load<typeof import('../../src/lib/product/runtime-core')>('/storyforge/src/lib/product/runtime-core.ts')
+    const fixture = await seedChatRuntimeFixture(true)
+    const { sessionId } = fixture
+    const version = await readProductRuntimeStateVersion(sessionId)
+    const hidden = await chat.commitInteractionCharacterReply({ sessionId, baseSequence: version.sequence, baseStateHash: version.stateHash,
+      commandId: 'native-player-hidden-message', messageId: 'private-aria', text: '只有阿莉娅能看见的秘密',
+      speakerKey: 'aria', replyToSequence: fixture.playerSequence, audienceKeys: ['aria'], budgetCost: 1 })
+    await chat.saveChatComposerDraftV1({ scope: fixture.scope, sessionId, expectedRevision: 0,
+      text: '本地没有发出的草稿', audienceKeys: ['bob'] })
+    return { ...fixture, hiddenSequence: hidden.sequence }
+  })
+  const foreign = await createFixture(page, 'world-engine', '第二个聊天之外的世界')
+  await page.goto('./home/settings?project=' + foreign.projectId)
+  const outsider = await connect(page, '授权操作当前工作区')
+  try { expect((await invoke(outsider, 'chat_player_view', { sessionId: fixture.sessionId })).state).toBe('not_available') }
+  finally { await outsider.close() }
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const getView = () => invoke(client, 'chat_player_view', { sessionId: fixture.sessionId })
+  const head = (view: ToolResponse) => ({ sessionId: fixture.sessionId, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash })
+  try {
+    const first = await getView()
+    expect(first.state, JSON.stringify(first)).toBe('available')
+    expect(first.result).toMatchObject({ canSend: true, messageCount: 1, participants: expect.arrayContaining([{ key: 'aria', name: '阿莉娅' }, { key: 'bob', name: '鲍勃' }]) })
+    const hiddenCursor = await invoke(client, 'chat_player_history', { ...head(first), beforeSequence: fixture.hiddenSequence,
+      requestKey: 'reject-hidden-chat-cursor' })
+    expect(hiddenCursor.state).toBe('not_available')
+    const absent = await invoke(client, 'chat_player_send', { ...head(first), requestKey: 'absent-chat-recipient', text: '可以听见我吗？', audienceKeys: ['unavailable'] })
+    expect(absent.state).toBe('invalid_input')
+    const text = '请看看钟楼里的信。\n  暂时只告诉你。'
+    const write = await invoke(client, 'chat_player_send', { ...head(first), requestKey: 'author-approved-chat-player', text, audienceKeys: ['aria'] })
+    expect(write.state, JSON.stringify(write)).toBe('awaiting_author')
+    await expect(dialog).toContainText('指定在场角色')
+    await expect(dialog).toContainText('阿莉娅')
+    expect(await getView()).toEqual(first)
+    await approve()
+    const sent = await waitForOperation(client, write.operationId!, 'committed')
+    expect(sent.result?.message).toMatchObject({ role: 'player', text, audienceKeys: ['aria'] })
+    await simulateMcpReplyLoss(page, write.operationId!)
+    expect((await waitForOperation(client, write.operationId!, 'committed')).result).toEqual(sent.result)
+    const stale = await invoke(client, 'chat_player_send', { ...head(first), requestKey: 'reject-old-chat-save', text, audienceKeys: null })
+    expect(stale.state).toBe('conflict')
+    const current = await getView()
+    const disclosure = await invoke(client, 'chat_player_history', { ...head(current), requestKey: 'player-visible-chat-history' })
+    expect(disclosure.state, JSON.stringify(disclosure)).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const messages = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(messages).toHaveLength(2)
+    expect(messages[1]).toMatchObject({ text, role: 'player' })
+    expect(JSON.stringify(messages)).not.toContain('只有阿莉娅能看见的秘密')
+    expect(await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.productRuntimeSessions.get(sessionId))?.chatComposerDraft?.text
+    }, fixture.sessionId)).toBe('本地没有发出的草稿')
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)
