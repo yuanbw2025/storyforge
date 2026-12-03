@@ -611,6 +611,13 @@ test('MCP reads and controls a native product production without crossing into a
 
 test('MCP compiles and saves the authorized native product Brief before creating any Build', async ({ page }) => {
   test.setTimeout(120_000)
+  await page.addInitScript(() => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({
+      provider: 'custom', apiKey: 'mcp-production-synthetic', model: 'mcp-production-synthetic',
+      baseUrl: 'https://mcp-production.invalid/v1', temperature: 0, maxTokens: 2000,
+    }))
+  })
   await openHome(page)
   const own = await createFixture(page, 'world-engine', '雾港来源')
   const neighbor = await createFixture(page, 'world-engine', '邻域来源')
@@ -688,6 +695,37 @@ test('MCP compiles and saves the authorized native product Brief before creating
     expect(after.result).toMatchObject({ build: null, brief: { state: 'draft', briefHash: saved.result?.briefHash,
       sourcePlanHash: saved.result?.sourcePlanHash } })
     expect((await invoke(client, 'world_release_list')).result?.releases).toMatchObject([releases[0]])
+
+    const productionId = saved.result?.productionId
+    const starting = { productionId, expectedStateRevision: saved.result?.stateRevision, briefHash: saved.result?.briefHash, sourcePlanHash: saved.result?.sourcePlanHash }
+    expect((await invoke(client, 'product_production_start_preview', { productionId })).result).toMatchObject({
+      ready: false, blockers: expect.arrayContaining(['workspace-automation-disabled']),
+    })
+    expect(await invoke(client, 'product_production_authorize', { ...starting, requestKey: 'product-authorize-disabled-workspace' }))
+      .toMatchObject({ state: 'conflict' })
+    await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { updateWorkspace } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await updateWorkspace(projectId, { productPlatformOptIns: { productProductionV3: true } })
+    }, own.projectId)
+    expect((await invoke(client, 'product_production_start_preview', { productionId })).result).toMatchObject({
+      ready: true, blockers: [],
+    })
+    expect(await invoke(client, 'product_production_authorize', { ...starting, briefHash: '0'.repeat(64), requestKey: 'product-authorize-old-brief' }))
+      .toMatchObject({ state: 'conflict' })
+    const begin = await invoke(client, 'product_production_authorize', { ...starting, requestKey: 'product-authorize-native-start' })
+    expect(begin).toMatchObject({ state: 'awaiting_author' })
+    expect((await invoke(client, 'product_production_get', { productionId })).result?.build).toBeNull()
+    await approve()
+    const authorized = await waitForOperation(client, begin.operationId!, 'committed')
+    expect(authorized.result).toMatchObject({
+      verifiedBriefHash: starting.briefHash, sourcePlanHash: starting.sourcePlanHash, state: 'producing',
+      confirmedBriefHash: expect.stringMatching(/^[a-f0-9]{64}$/), build: { state: 'authorized', buildId: expect.any(Number) },
+    })
+    await simulateMcpReplyLoss(page, begin.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: begin.operationId })).toMatchObject({
+      state: 'committed', result: { confirmedBriefHash: authorized.result?.confirmedBriefHash, build: authorized.result?.build },
+    })
   } finally {
     await client.close()
   }

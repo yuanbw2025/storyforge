@@ -9,6 +9,7 @@ import { PRODUCTION_PRODUCT_KINDS_V1 } from '../types/product-identity'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 import type { McpResult } from './receipts'
 
 const PAGE_SIZE = 25
@@ -29,6 +30,7 @@ type ProductSources = McpToolArguments['storyforge_product_production_source_lis
 type ProductSource = Omit<McpToolArguments['storyforge_product_production_consult'], 'requestKey'>
 type ProductBrief = McpToolArguments['storyforge_product_production_brief_preview']
 type ProductBriefSave = McpToolArguments['storyforge_product_production_brief_save']
+type ProductStart = McpToolArguments['storyforge_product_production_authorize']
 
 async function readProductSourceChoices(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, productType: ProductSources['productType']) {
   if (!productEnterable(productType)) throw mcpUnavailable()
@@ -179,6 +181,86 @@ export async function saveMcpProductionBrief(owner: WorkspaceOwnershipResolution
   })
   const result = await recoverMcpProductionBrief(owner, operationId, production.id)
   if (!result) throw new Error('The saved native Brief and SourcePlan could not be verified.')
+  return result
+}
+
+export async function inspectMcpProductionStart(owner: WorkspaceOwnershipResolution, id: number) {
+  const row = await requireMcpProduction(owner, id)
+  if (row.productType === 'text-open-world') throw mcpUnavailable()
+  const details = await readProductProductionDetailsV1(owner.scope, id, [row.productType])
+  if (!details.brief) return { details, start: { ready: false, blockers: ['missing-brief'] } as const }
+  const { parseProductProductionBriefV3 } = await import('../product-production/contracts')
+  const brief = parseProductProductionBriefV3(details.brief.briefJson)
+  const { evaluateProductProductionAuthorizationReadinessV1, inspectProductProductionCapabilityReadinessV1 } = await import('../product-production/service')
+  const readiness = evaluateProductProductionAuthorizationReadinessV1({
+    brief, readiness: inspectProductProductionCapabilityReadinessV1({ projectId: owner.scope.projectId }),
+  })
+  const blockers = [
+    ...(!owner.project.productPlatformOptIns?.productProductionV3 ? ['workspace-automation-disabled'] : []),
+    ...(details.production.status !== 'brief-ready' || details.brief.status !== 'draft' ? ['state-not-ready'] : []),
+    ...(!details.brief.sourcePlanHash ? ['missing-source-plan'] : []), ...brief.unresolvedDecisionKeys,
+    ...(readiness.blockerCode ? [readiness.blockerCode] : []),
+  ]
+  return { details, start: {
+    ready: blockers.length === 0, blockers, capabilityMessages: readiness.blockerMessages,
+    briefHash: details.brief.briefHash, sourcePlanHash: details.brief.sourcePlanHash,
+    sourceWorldHash: details.brief.sourceWorldContentHash, briefRevision: details.brief.revision,
+    requiredMedia: readiness.requiredMediaRequirementKeys, productionBudget: brief.productionBudget,
+  } }
+}
+
+export async function readMcpProductionStart(owner: WorkspaceOwnershipResolution, id: number) {
+  const { details, start } = await inspectMcpProductionStart(owner, id)
+  return { ...productionSummary({ ...details.production, id }), ...start }
+}
+
+export async function checkMcpProductionStart(owner: WorkspaceOwnershipResolution, input: ProductStart) {
+  const { details, start } = await inspectMcpProductionStart(owner, input.productionId)
+  if (!details.brief || !start.ready || details.production.stateRevision !== input.expectedStateRevision
+    || details.brief.briefHash !== input.briefHash || details.brief.sourcePlanHash !== input.sourcePlanHash) {
+    throw new McpActionError('conflict', 'Read the current native production eligibility, revision, Brief and SourcePlan before starting.')
+  }
+  return { details, start }
+}
+
+export async function recoverMcpProductionStart(owner: WorkspaceOwnershipResolution, productionId: number, operationId: string) {
+  const row = await requireMcpProduction(owner, productionId)
+  const command = await db.productProductionCommands.where('[productionId+commandId]').equals([productionId, operationId]).first()
+  if (!command || command.type !== 'authorize-start'
+    || !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
+  if (command.status === 'failed') return { state: 'conflict' as const, result: { ...productionSummary(row), errorCode: command.errorCode } }
+  if (command.status !== 'succeeded') return undefined
+  const { buildId, briefRevision, briefHash } = JSON.parse(command.resultJson)
+  const [build, brief] = await Promise.all([
+    db.productBuilds.get(buildId), db.productProductionBriefs.where('[productionId+revision]').equals([productionId, briefRevision]).first(),
+  ])
+  if (build?.productionId !== productionId || build.briefHash !== briefHash || brief?.briefHash !== briefHash || !brief?.confirmedBriefHash
+    || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })
+    || !await assertRecordInScope(owner.scope, 'productProductionBriefs', brief, { owner: 'work' })) return undefined
+  return { state: 'committed' as const, result: {
+    ...productionSummary(row), build: buildSummary(build), verifiedBriefHash: brief.briefHash, sourcePlanHash: brief.sourcePlanHash,
+    confirmedBriefHash: brief.confirmedBriefHash, nativeCommandId: command.commandId,
+  } }
+}
+
+export async function authorizeMcpProductionStart(
+  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ProductStart, operationId: string,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined,
+) {
+  const { details } = await checkMcpProductionStart(owner, input)
+  await assertMcpModelUnchanged(model)
+  const { authorizeProductProductionStartV1 } = await import('../product-production/service')
+  await authorizeProductProductionStartV1({ scope: owner.scope, details, authority: {
+    commandId: operationId,
+    assertMayCommit: async () => {
+      await assertWorkspaceCommitAuthority(auth)
+      if (!(await db.projects.get(owner.scope.projectId))?.productPlatformOptIns?.productProductionV3) {
+        throw new McpActionError('conflict', 'The authoring workspace disabled native production automation.')
+      }
+    },
+  } })
+  const result = await recoverMcpProductionStart(owner, input.productionId, operationId)
+  if (!result) throw new Error('The authorized native Build could not be verified.')
   return result
 }
 

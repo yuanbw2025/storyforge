@@ -1294,6 +1294,7 @@ export async function saveStoppedProductProductionBriefRevisionV1(input: {
 export async function authorizeProductProductionStartV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
+  authority?: { commandId: string; assertMayCommit: () => Promise<void> }
 }): Promise<void> {
   const brief = input.details.brief
   if (!brief) throw new Error('[product-production-service] 缺少当前 Brief')
@@ -1312,8 +1313,9 @@ export async function authorizeProductProductionStartV1(input: {
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: input.authority?.assertMayCommit,
     command: {
-      type: 'authorize-start', commandId: commandId('authorize'),
+      type: 'authorize-start', commandId: input.authority?.commandId ?? commandId('authorize'),
       expectedStateRevision: input.details.production.stateRevision,
       briefRevision: brief.revision, briefHash: brief.briefHash,
       authorizationNonce: `author.${crypto.randomUUID()}`,
