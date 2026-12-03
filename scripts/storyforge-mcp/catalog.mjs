@@ -110,6 +110,25 @@ const storyArcModelAction = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('append-events'), arcId: id, expectedRevision: hash, stageId: storyStageId }),
   z.strictObject({ operation: z.literal('sort-events'), arcId: id, expectedRevision: hash, stageId: storyStageId }),
 ])
+const nativeNodeKey = z.string().min(1).max(180)
+const canvasPosition = z.strictObject({ x: z.number().finite(), y: z.number().finite() })
+const nodeGraphPreset = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('blank') }), z.strictObject({ kind: z.literal('overview') }), z.strictObject({ kind: z.literal('creation-chain') }),
+  z.strictObject({ kind: z.literal('official'), templateId: nativeNodeKey }),
+])
+const nodeGraphEdit = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('rename'), name: z.string().min(1).max(300), description: z.string().max(30_000).optional() }),
+  z.strictObject({ kind: z.literal('add-node'), templateId: nativeNodeKey, position: canvasPosition.optional() }),
+  z.strictObject({ kind: z.literal('move-node'), nodeId: nativeNodeKey, position: canvasPosition }),
+  z.strictObject({ kind: z.literal('remove-node'), nodeId: nativeNodeKey }),
+  z.strictObject({ kind: z.literal('rename-node'), nodeId: nativeNodeKey, title: z.string().max(300) }),
+  z.strictObject({ kind: z.literal('set-parameter'), nodeId: nativeNodeKey, parameter: nativeNodeKey,
+    value: z.union([z.string().max(200_000), z.number().finite(), z.boolean()]) }),
+  z.strictObject({ kind: z.literal('connect'), sourceNodeId: nativeNodeKey, sourcePortId: nativeNodeKey, targetNodeId: nativeNodeKey, targetPortId: nativeNodeKey }),
+  z.strictObject({ kind: z.literal('disconnect'), edgeId: nativeNodeKey }),
+  z.strictObject({ kind: z.literal('viewport'), position: canvasPosition, zoom: z.number().min(0.1).max(5) }),
+])
+const nativeNodeRunPart = z.enum(['inputs', 'results', 'plan', 'graph'])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -441,6 +460,27 @@ const registry = Object.freeze({
   storyforge_story_arc_candidate_decide: tool(author, 'Adopt or reject a native story arc candidate',
     'Confirm the exact current draft in StoryForge. Adoption uses the registered author workflow and returns original Work identities.',
     { requestKey, ...storyArcCandidate, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
+  storyforge_node_catalog: tool(workspace, 'Find registered StoryForge node templates and ports',
+    'Read official graph templates and the native node catalog, with ports, parameters, and the formal or draft execution boundary.',
+    { afterTemplateId: nativeNodeKey.optional() }, { readOnlyHint: true }),
+  storyforge_node_flow_list: tool(workspace, 'List node graphs stored in the selected Work',
+    'Read current node graph identities and revisions for the authorized Work.',
+    { afterFlowId: id.optional() }, { readOnlyHint: true }),
+  storyforge_node_flow_read: tool(workspace, 'Disclose a native node graph',
+    'Review and disclose the saved graph at its original Work revision. Provider secrets are excluded by StoryForge’s native export contract.',
+    { requestKey, flowId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_node_flow_create: tool(author, 'Create a native node graph',
+    'Create a blank, official, project overview or native creation-chain graph in the current Work after review. The graph stays a draft and this action dispatches no model call.',
+    { requestKey, expectedRevision: hash, worldGroupId: id.optional(), preset: nodeGraphPreset }, { destructiveHint: false }),
+  storyforge_node_flow_edit: tool(author, 'Edit the node graph canvas',
+    'Review the current graph and edit one native canvas operation. Structural checks reject invalid new ports or cycles. This action changes the graph draft.',
+    { requestKey, flowId: id, expectedRevision: hash, edit: nodeGraphEdit }, { destructiveHint: true }),
+  storyforge_node_run_list: tool(workspace, 'List saved native node runs and their versions',
+    'Read the native history for the selected flow. Original run parts are disclosed separately after exact approval.',
+    { flowId: id, afterRunId: id.optional() }, { readOnlyHint: true }),
+  storyforge_node_run_read: tool(workspace, 'Disclose an original part of a saved native node run',
+    'Select the original inputs, results, execution plan or frozen graph of the exact run revision. Provider secrets are excluded.',
+    { requestKey, flowId: id, runId: id, expectedRevision: hash, part: nativeNodeRunPart }, { readOnlyHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),
@@ -956,6 +996,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_location_', mapProducts],
   ['storyforge_character_', mapProducts],
   ['storyforge_story_arc_', mapProducts],
+  ['storyforge_node_', mapProducts],
   ['storyforge_work_chapter_', novelProducts],
   ['storyforge_work_export_text', novelProducts],
   ['storyforge_work_world_', novelProducts],

@@ -40,7 +40,7 @@ import type { Project, NodeFlow, NodeRunRecord } from '../../lib/types'
 import {
   AUTHORING_NODE_CATALOG,
   AUTHORING_NODE_BY_ID,
-  defaultConfigForTemplate,
+  instantiateAuthoringNode,
 } from '../../lib/node-authoring/catalog'
 import {
   emptyAuthoringGraph,
@@ -123,21 +123,6 @@ function portPosition(node: AuthoringNodeInstance, direction: 'input' | 'output'
     y: node.y + HEADER_HEIGHT + index * PORT_HEIGHT + 16,
     screenX: (node.x + (direction === 'output' ? NODE_WIDTH : 0)) * zoom,
     screenY: (node.y + HEADER_HEIGHT + index * PORT_HEIGHT + 16) * zoom,
-  }
-}
-
-function nodeFromTemplate(template: AuthoringNodeTemplate, index: number): AuthoringNodeInstance {
-  const config = defaultConfigForTemplate(template)
-  if (template.id === 'source.project-context') {
-    config.sourceKeys = ['worldview', 'storyCore']
-    config.ragEntryKeys = []
-    config.contextBudget = 12_000
-  }
-  if (template.id === 'input.manual-text') config.text = ''
-  return {
-    id: nanoid(), templateId: template.id, templateVersion: template.version,
-    title: template.label, x: 80 + (index % 3) * 330, y: 80 + Math.floor(index / 3) * 240,
-    config, inputs: structuredClone(template.inputs), outputs: structuredClone(template.outputs),
   }
 }
 
@@ -802,7 +787,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     setSelectedNodeIds([id])
     changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, lastOpenedAt: Date.now() } : node) })
   }
-  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = nodeFromTemplate(template, graph.nodes.length); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
+  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = instantiateAuthoringNode(template, graph.nodes.length); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
   const removeNode = (id: string) => { changeGraph({ ...graph, nodes: graph.nodes.filter(node => node.id !== id), edges: graph.edges.filter(edge => edge.sourceNodeId !== id && edge.targetNodeId !== id) }); if (selectedNodeId === id) setSelectedNodeId(null); setSelectedNodeIds(current => current.filter(item => item !== id)) }
   const toggleFavorite = (id: string) => changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, favorite: !node.favorite } : node) })
   const applyOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
@@ -839,7 +824,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!connection) { addTemplate(template, { x: Math.max(20, menu?.nodeX ?? 30), y: Math.max(20, menu?.nodeY ?? 30) }); setMenu(null); return }
     const anchorNode = graph.nodes.find(node => node.id === connection.nodeId)
     if (!anchorNode) return
-    const node = nodeFromTemplate(template, graph.nodes.length)
+    const node = instantiateAuthoringNode(template, graph.nodes.length)
     node.x = Math.max(20, menu?.nodeX ?? anchorNode.x + (connection.direction === 'output' ? 330 : -330))
     node.y = Math.max(20, menu?.nodeY ?? anchorNode.y)
     const anchorPort = (connection.direction === 'output' ? anchorNode.outputs : anchorNode.inputs).find(port => port.id === connection.portId)

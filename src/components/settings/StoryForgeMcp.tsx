@@ -93,6 +93,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_story_arc_response_read: '披露故事线模型原答',
   storyforge_story_arc_candidate_revise: '核对并修订故事线候选',
   storyforge_story_arc_candidate_decide: '采纳或拒绝故事线候选',
+  storyforge_node_flow_read: '披露选定节点图',
+  storyforge_node_flow_create: '核对并创建节点图',
+  storyforge_node_flow_edit: '核对并保存节点画布操作',
+  storyforge_node_run_read: '披露选定节点运行原件',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',
@@ -543,6 +547,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
+    </div>}
+    {approval.nodeFlow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.nodeFlow.label}</p>
+      {approval.nodeFlow.action && <p>{zh ? '动作' : 'Action'} · {approval.nodeFlow.action}</p>}
+      {approval.nodeFlow.group && <p>{zh ? '所属世界分组' : 'World group'} · {approval.nodeFlow.group}</p>}
+      {approval.nodeFlow.before !== undefined && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.before, null, 2)}</pre></div>}
+      {approval.nodeFlow.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.after, null, 2)}</pre></div>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}

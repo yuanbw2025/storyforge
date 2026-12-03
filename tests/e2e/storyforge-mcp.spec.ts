@@ -3982,6 +3982,84 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP saves the native node canvas and discloses the original scoped node run', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const owner = await createFixture(page, 'independent-work', '节点工作台')
+  const parallel = await createFixture(page, 'independent-work', '另一个工作台')
+  const foreignFlow = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/stores/node-flow.ts'
+    const { useNodeFlowStore } = await import(path) as typeof import('../../src/stores/node-flow')
+    return useNodeFlowStore.getState().createFlow(projectId, null)
+  }, parallel.projectId)
+  await page.goto('./home/settings?project=' + owner.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = async () => (await invoke(client, 'node_flow_list')).result as { expectedRevision: string; flows: { flowId: number; expectedRevision: string }[] }
+  try {
+    expect((await invoke(client, 'node_catalog')).result?.official).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'long-novel' })]))
+    expect((await invoke(client, 'node_flow_read', { flowId: foreignFlow, expectedRevision: '0'.repeat(64), requestKey: 'foreign-node-flow' })).state).toBe('not_available')
+    const start = await invoke(client, 'node_flow_create', { requestKey: 'create-native-node-flow', expectedRevision: (await list()).expectedRevision, preset: { kind: 'blank' } })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    await approve()
+    const created = await waitForOperation(client, start.operationId!, 'committed')
+    const flowId = created.result?.flowId as number
+    const update = async (requestKey: string, edit: object) => {
+      const { expectedRevision } = (await list()).flows.find(row => row.flowId === flowId)!
+      const op = await invoke(client, 'node_flow_edit', { flowId, expectedRevision, requestKey, edit })
+      expect(op.state, JSON.stringify(op)).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, op.operationId!, 'committed')
+    }
+    const manual = await update('add-native-input-node', { kind: 'add-node', templateId: 'input.manual-text', position: { x: 33, y: 44 } })
+    const nodeId = manual.result?.nodeId as string
+    const story = await update('add-native-story-node', { kind: 'add-node', templateId: 'story.theme' })
+    const storyId = story.result?.nodeId as string
+    const original = ' 只保留原字。\n 手稿里没有增加其他段落。 '
+    await update('write-native-node-text', { kind: 'set-parameter', nodeId, parameter: 'text', value: original })
+    const edge = await update('save-native-node-edge', { kind: 'connect', sourceNodeId: nodeId, sourcePortId: 'text', targetNodeId: storyId, targetPortId: 'context' })
+    await simulateMcpReplyLoss(page, edge.operationId!)
+    expect((await waitForOperation(client, edge.operationId!, 'committed')).result).toEqual(edge.result)
+    const expectedRevision = (await list()).flows.find(row => row.flowId === flowId)!.expectedRevision
+    const invalid = await invoke(client, 'node_flow_edit', { flowId, expectedRevision, requestKey: 'reject-invalid-node-port',
+      edit: { kind: 'connect', sourceNodeId: storyId, sourcePortId: 'candidate', targetNodeId: nodeId, targetPortId: 'missing' } })
+    expect(invalid.state).toBe('invalid_input')
+    const reading = await invoke(client, 'node_flow_read', { flowId, expectedRevision, requestKey: 'disclose-native-node-graph' })
+    expect(reading.state).toBe('awaiting_author')
+    await approve()
+    const read = await waitForOperation(client, reading.operationId!, 'completed')
+    const flow = JSON.parse((await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toString('utf8'))
+    const graph = JSON.parse(flow.graphJson)
+    expect(graph.nodes[0]).toMatchObject({ id: nodeId, x: 33, y: 44, config: { text: original } })
+    expect(graph.edges).toMatchObject([{ id: edge.result?.edgeId, sourceNodeId: nodeId, targetNodeId: storyId }])
+    const runId = await page.evaluate(async ({ flowId, nodeId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { runAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/executor')>('/storyforge/src/lib/node-authoring/executor.ts')
+      const actual = await db.nodeFlows.get(flowId)
+      if (!actual) throw new Error('missing node fixture')
+      return (await runAuthoringGraph({ flow: actual, targetNodeId: nodeId })).run.id
+    }, { flowId, nodeId })
+    const history = await invoke(client, 'node_run_list', { flowId })
+    const [saved] = (history.result?.runs as { runId: number; expectedRevision: string; status: string }[])
+    expect(saved).toMatchObject({ runId, status: 'completed' })
+    const evidence = await invoke(client, 'node_run_read', { runId, flowId, expectedRevision: saved.expectedRevision, requestKey: 'native-node-run-evidence', part: 'results' })
+    expect(evidence.state).toBe('awaiting_author')
+    await approve()
+    const done = await waitForOperation(client, evidence.operationId!, 'completed')
+    const results = JSON.parse((await readMcpAttachment(client, done.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(results[nodeId]).toMatchObject({ nodeId, output: original })
+    expect(results[storyId]).toBeUndefined()
+    const official = await invoke(client, 'node_flow_create', { requestKey: 'create-native-official-node-graph', expectedRevision: (await list()).expectedRevision,
+      preset: { kind: 'official', templateId: 'long-novel' } })
+    expect(official.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, official.operationId!, 'committed')
+    expect((await list()).flows).toHaveLength(2)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

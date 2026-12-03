@@ -1,7 +1,8 @@
 import { create } from 'zustand'
+import Dexie from 'dexie'
 import { assertCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { db } from '../lib/db/schema'
-import type { NodeFlow, NodeRunRecord } from '../lib/types'
+import type { NodeFlow, NodeRunRecord, WorkspaceScope } from '../lib/types'
 import { parseAuthoringGraph } from '../lib/node-authoring/graph-codec'
 import { emptyAuthoringGraph, safeAuthoringGraphJson } from '../lib/node-authoring/contracts'
 import type { AuthoringNodeGraph } from '../lib/node-authoring/contracts'
@@ -12,9 +13,16 @@ import {
   readOwnedRows,
   resolveReadScopeLike,
   resolveScopeLike,
+  scopeTransactionTables,
   stampNewRecord,
   type WorkspaceScopeLike,
 } from '../lib/workspace/scope'
+
+export interface NodeFlowWriteAuthority {
+  scope: WorkspaceScope
+  assertCurrent: () => Promise<void>
+  record: (row: NodeFlow) => Promise<void>
+}
 
 interface NodeFlowStore {
   projectId: number | null
@@ -23,8 +31,8 @@ interface NodeFlowStore {
   runs: NodeRunRecord[]
   loading: boolean
   load(scope: WorkspaceScopeLike): Promise<void>
-  createFlow(projectId: number, worldGroupId: number | null, options?: { name?: string; description?: string; graph?: AuthoringNodeGraph }): Promise<number>
-  saveFlow(flow: NodeFlow): Promise<number>
+  createFlow(projectId: number, worldGroupId: number | null, options?: { name?: string; description?: string; graph?: AuthoringNodeGraph }, authority?: NodeFlowWriteAuthority): Promise<number>
+  saveFlow(flow: NodeFlow, authority?: NodeFlowWriteAuthority): Promise<number>
   removeFlow(flowId: number): Promise<void>
   loadRuns(scope: WorkspaceScopeLike, flowId?: number): Promise<void>
 }
@@ -52,10 +60,10 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
     }
   },
 
-  createFlow: async (projectId, worldGroupId, options) => {
+  createFlow: async (projectId, worldGroupId, options, authority) => {
     assertCurrentProductEntryV1('authoring.nodes')
     options = options == null ? options : structuredClone(options)
-    const scope = await resolveScopeLike(projectId)
+    const scope = await resolveScopeLike(authority?.scope ?? projectId)
     const now = Date.now()
     const row = stampNewRecord(scope, 'nodeFlows', {
       projectId,
@@ -67,18 +75,26 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
       updatedAt: now,
     } as NodeFlow, { owner: 'work' }) as NodeFlow
     assertCurrentProductEntryV1('authoring.nodes')
-    const id = await db.nodeFlows.add(row) as number
+    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.worldGroups, db.snapshots), async () => {
+      await resolveScopeLike(scope)
+      await authority.assertCurrent()
+      const inserted = await db.nodeFlows.add(row) as number
+      const actual = await db.nodeFlows.get(inserted)
+      if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw Error('原生节点图未能回读。')
+      await Dexie.Promise.resolve(authority.record(actual))
+      return inserted
+    }) : await db.nodeFlows.add(row) as number
     await get().load(scope)
     return id
   },
 
-  saveFlow: async flow => {
+  saveFlow: async (flow, authority) => {
     assertCurrentProductEntryV1('authoring.nodes')
     flow = structuredClone(flow)
     // 草稿阶段允许缺少连线、必需输入或暂时存在循环；运行前会进行完整图校验。
     // 这里只验证 JSON 外壳，避免作者尚未完成的节点图无法被持久化。
     parseAuthoringGraph(flow.graphJson)
-    const scope = await resolveScopeLike(flow.projectId)
+    const scope = await resolveScopeLike(authority?.scope ?? flow.projectId)
     if (flow.id != null) {
       const current = await db.nodeFlows.get(flow.id)
       if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })) {
@@ -92,7 +108,16 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
       updatedAt: now,
     }, { owner: 'work' })
     assertCurrentProductEntryV1('authoring.nodes')
-    const id = await db.nodeFlows.put(row) as number
+    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.worldGroups, db.snapshots), async () => {
+      await resolveScopeLike(scope)
+      await authority.assertCurrent()
+      if (flow.id === undefined) throw Error('已授权的节点图保存需要原生记录 ID。')
+      const saved = await db.nodeFlows.put(row) as number
+      const actual = await db.nodeFlows.get(saved)
+      if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw Error('原生节点图变更未能回读。')
+      await Dexie.Promise.resolve(authority.record(actual))
+      return saved
+    }) : await db.nodeFlows.put(row) as number
     if (get().projectId === scope.projectId && get().workId === scope.workId) await get().load(scope)
     return id
   },

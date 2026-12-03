@@ -1,7 +1,9 @@
+import { nanoid } from 'nanoid'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { getAgentSkillV1, resolveAgentSkillContextSourceKeysV1 } from '../agent/skill-registry'
 import type { PromptModuleKey } from '../types/prompt'
 import type {
+  AuthoringNodeInstance,
   AuthoringNodeTemplate,
   AuthoringParameterDefinition,
   AuthoringPortDefinition,
@@ -653,4 +655,19 @@ export function defaultConfigForTemplate(template: AuthoringNodeTemplate): Recor
     parameter.key,
     parameter.defaultValue ?? (parameter.type === 'number' ? 0 : parameter.type === 'boolean' ? false : ''),
   ]))
+}
+
+export function instantiateAuthoringNode(template: AuthoringNodeTemplate, index: number, id = nanoid()): AuthoringNodeInstance {
+  const config = defaultConfigForTemplate(template)
+  if (template.id === 'source.project-context') {
+    config.sourceKeys = ['worldview', 'storyCore']
+    config.ragEntryKeys = []
+    config.contextBudget = 12_000
+  }
+  if (template.id === 'input.manual-text') config.text = ''
+  return {
+    id, templateId: template.id, templateVersion: template.version,
+    title: template.label, x: 80 + (index % 3) * 330, y: 80 + Math.floor(index / 3) * 240,
+    config, inputs: structuredClone(template.inputs), outputs: structuredClone(template.outputs),
+  }
 }

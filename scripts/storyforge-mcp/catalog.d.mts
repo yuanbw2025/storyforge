@@ -46,6 +46,17 @@ type StoryArcModelAction = { operation: 'create' } | (ExpectedRevision & { arcId
   | { operation: 'append-events' | 'sort-events'; stageId: string }))
 type StoryArcRun = { runId: number; expectedLastSequence: number }
 type StoryArcCandidate = StoryArcRun & { candidateHash: string }
+type NodePosition = { x: number; y: number }
+type NodeGraphPreset = { kind: 'blank' | 'overview' | 'creation-chain' } | { kind: 'official'; templateId: string }
+type NodeGraphEdit = { kind: 'rename'; name: string; description?: string }
+  | { kind: 'add-node'; templateId: string; position?: NodePosition }
+  | { kind: 'move-node'; nodeId: string; position: NodePosition }
+  | { kind: 'remove-node'; nodeId: string }
+  | { kind: 'rename-node'; nodeId: string; title: string }
+  | { kind: 'set-parameter'; nodeId: string; parameter: string; value: string | number | boolean }
+  | { kind: 'connect'; sourceNodeId: string; sourcePortId: string; targetNodeId: string; targetPortId: string }
+  | { kind: 'disconnect'; edgeId: string }
+  | { kind: 'viewport'; position: NodePosition; zoom: number }
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -186,6 +197,13 @@ export interface McpToolArguments {
   storyforge_story_arc_response_read: RequestKey & StoryArcRun & { responseHash: string }
   storyforge_story_arc_candidate_revise: RequestKey & StoryArcCandidate & { draft: string }
   storyforge_story_arc_candidate_decide: RequestKey & StoryArcCandidate & { decision: 'adopt' | 'reject' }
+  storyforge_node_catalog: { afterTemplateId?: string }
+  storyforge_node_flow_list: { afterFlowId?: number }
+  storyforge_node_flow_read: RequestKey & ExpectedRevision & { flowId: number }
+  storyforge_node_flow_create: RequestKey & ExpectedRevision & { worldGroupId?: number; preset: NodeGraphPreset }
+  storyforge_node_flow_edit: McpToolArguments['storyforge_node_flow_read'] & { edit: NodeGraphEdit }
+  storyforge_node_run_list: { flowId: number; afterRunId?: number }
+  storyforge_node_run_read: RequestKey & ExpectedRevision & { flowId: number; runId: number; part: 'inputs' | 'results' | 'plan' | 'graph' }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }

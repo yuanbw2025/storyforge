@@ -1,0 +1,279 @@
+import Dexie from 'dexie'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useAIConfigStore } from '../../stores/ai-config'
+import { useBackupStore } from '../../stores/backup'
+import { useNodeFlowStore, type NodeFlowWriteAuthority } from '../../stores/node-flow'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { db } from '../db/schema'
+import { workPath } from '../home/catalog'
+import { AUTHORING_NODE_BY_ID, AUTHORING_NODE_CATALOG, instantiateAuthoringNode } from '../node-authoring/catalog'
+import { emptyAuthoringGraph, redactAuthoringSecrets, safeAuthoringGraphJson, type AuthoringNodeGraph } from '../node-authoring/contracts'
+import { buildAuthoringCreationChainGraph } from '../node-authoring/creation-chain'
+import { authoringDomainActionBindingV1 } from '../node-authoring/domain-action-registry'
+import { addAuthoringEdge, removeAuthoringNode, validateAuthoringGraph } from '../node-authoring/graph'
+import { parseAuthoringGraph } from '../node-authoring/graph-codec'
+import { buildAuthoringOverviewGraph } from '../node-authoring/overview'
+import { AUTHORING_OFFICIAL_TEMPLATES, buildOfficialAuthoringTemplate } from '../node-authoring/templates'
+import { assertCurrentProductEntryV1 } from '../product/product-catalog'
+import type { NodeFlow, NodeRunRecord } from '../types'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpOriginalAppendOwner } from './original-import'
+
+type Owner = WorkspaceOwnershipResolution
+type Read = McpToolArguments['storyforge_node_flow_read']
+type Create = McpToolArguments['storyforge_node_flow_create']
+type Edit = McpToolArguments['storyforge_node_flow_edit']
+type RunRead = McpToolArguments['storyforge_node_run_read']
+type SavedFlow = NodeFlow & { id: number }
+
+export type NodeFlowReview = { label: string; action?: string; group?: string; before?: unknown; after?: unknown }
+
+function assertNodeOwner(owner: Owner) {
+  if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
+  assertCurrentProductEntryV1('authoring.nodes')
+}
+
+export function listMcpNodeCatalog(owner: Owner, afterTemplateId?: string) {
+  assertNodeOwner(owner)
+  const ordered = [...AUTHORING_NODE_CATALOG].sort((left, right) => left.id.localeCompare(right.id))
+  const cursor = afterTemplateId === undefined ? -1 : ordered.findIndex(template => template.id === afterTemplateId)
+  if (afterTemplateId !== undefined && cursor < 0) throw mcpUnavailable()
+  const page = ordered.slice(cursor + 1, cursor + 26)
+  return { official: AUTHORING_OFFICIAL_TEMPLATES.map(({ id, name, description }) => ({ id, name, description })),
+    templates: page.map(template => ({ ...template, action: authoringDomainActionBindingV1(template) })),
+    nextAfterTemplateId: ordered.length > cursor + 1 + page.length ? page[page.length - 1].id : null }
+}
+
+async function readFlows(owner: Owner) {
+  assertNodeOwner(owner)
+  return (await readOwnedRows<NodeFlow>(owner.scope, 'nodeFlows', { owner: 'work' }))
+    .filter((row): row is SavedFlow => row.id !== undefined).sort((left, right) => left.id - right.id)
+}
+
+export async function listMcpNodeFlows(owner: Owner, afterFlowId?: number) {
+  const flows = await readFlows(owner)
+  if (afterFlowId !== undefined && !flows.some(flow => flow.id === afterFlowId)) throw mcpUnavailable()
+  const remainder = flows.filter(flow => afterFlowId === undefined || flow.id > afterFlowId)
+  const page = remainder.slice(0, 30)
+  return { expectedRevision: await hashCanonicalValue(flows), nextAfterFlowId: remainder.length > page.length ? page[page.length - 1].id : null,
+    flows: await Promise.all(page.map(async row => ({ flowId: row.id, name: row.name, worldGroupId: row.worldGroupId ?? null, updatedAt: row.updatedAt,
+      expectedRevision: await hashCanonicalValue(row) }))) }
+}
+
+async function requireFlow(owner: Owner, flowId: number) {
+  assertNodeOwner(owner)
+  const row = await db.nodeFlows.get(flowId) as SavedFlow | undefined
+  if (!row || !await assertRecordInScope(owner.scope, 'nodeFlows', row, { owner: 'work' })) throw mcpUnavailable()
+  return row
+}
+
+export async function readMcpNodeFlow(owner: Owner, input: Read) {
+  const row = await requireFlow(owner, input.flowId)
+  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native node graph revision.')
+  return row
+}
+
+export function nativeNodeJsonForDisclosure(value: string) {
+  if (!value) return value
+  try {
+    const parsed = JSON.parse(value)
+    const safe = redactAuthoringSecrets(parsed)
+    return canonicalStringify(parsed) === canonicalStringify(safe) ? value : JSON.stringify(safe)
+  } catch {
+    throw new McpActionError('conflict', 'The saved document is malformed. Inspect the original repair in StoryForge.')
+  }
+}
+
+async function readGroup(owner: Owner, worldGroupId?: number | null) {
+  if (worldGroupId == null) return null
+  const group = await db.worldGroups.get(worldGroupId)
+  if (!owner.project.enableMultiWorld || !group || !await assertRecordInScope(owner.scope, 'worldGroups', group, { owner: 'world' })) throw mcpUnavailable()
+  return { id: worldGroupId, name: group.name }
+}
+
+async function nativeGraphTemplate(owner: Owner, preset: Create['preset'], worldGroupId: number | null) {
+  if (preset.kind === 'blank') return { name: '未命名节点图', description: '', graph: emptyAuthoringGraph() }
+  if (preset.kind === 'creation-chain') return { name: '完整创作链',
+    description: '世界与故事 → 角色 → 卷纲 → 章纲 → 细纲 → 正文；每一步都需作者确认后写回。', graph: buildAuthoringCreationChainGraph().graph }
+  if (preset.kind === 'overview') {
+    const overview = await buildAuthoringOverviewGraph({ projectId: owner.scope.projectId, worldGroupId })
+    return { name: '项目资料概览', description: `从当前项目生成的实时绑定概览：${overview.entryCount} 个资料字段。`, graph: overview.graph }
+  }
+  if (!('templateId' in preset)) throw mcpUnavailable()
+  const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === preset.templateId)
+  if (!template) throw mcpUnavailable()
+  const wordCount = owner.work.targetWordCount
+  return { name: template.name, description: template.description, graph: buildOfficialAuthoringTemplate(template.id,
+    { targetWordCount: wordCount >= 5_000 && wordCount <= 25_000 ? wordCount : undefined }) }
+}
+
+export async function previewMcpNodeFlowCreate(owner: Owner, input: Create) {
+  if (await hashCanonicalValue(await readFlows(owner)) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native node graph roster.')
+  const group = await readGroup(owner, input.worldGroupId)
+  const overviewSource = async () => input.preset.kind === 'overview'
+    ? (await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: group?.id ?? null })).vectorHash : null
+  const source = await overviewSource()
+  const built = await nativeGraphTemplate(owner, input.preset, group?.id ?? null)
+  if (source !== await overviewSource()) throw new McpActionError('conflict', 'The native overview sources changed.')
+  const review: NodeFlowReview = { label: built.name, action: input.preset.kind, group: group?.name,
+    after: { description: built.description, nodes: built.graph.nodes.length, edges: built.graph.edges.length } }
+  return { review, built, group, source, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group, source, wordCount: owner.work.targetWordCount }) }
+}
+
+function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' }>, operationId: string) {
+  const nodeId = 'nodeId' in edit ? edit.nodeId : undefined
+  const node = graph.nodes.find(item => item.id === nodeId)
+  if (nodeId !== undefined && !node) throw mcpUnavailable()
+  if (edit.kind === 'add-node') {
+    const template = AUTHORING_NODE_BY_ID.get(edit.templateId)
+    if (!template) throw mcpUnavailable()
+    const added = { ...instantiateAuthoringNode(template, graph.nodes.length, operationId.slice(3)), ...edit.position }
+    return { graph: { ...graph, nodes: [...graph.nodes, added] }, nodeId: added.id, after: { title: added.title, templateId: added.templateId, x: added.x, y: added.y } }
+  }
+  if (edit.kind === 'connect') {
+    const { sourceNodeId, sourcePortId, targetNodeId, targetPortId } = edit
+    const edge = { id: operationId.slice(3), sourceNodeId, sourcePortId, targetNodeId, targetPortId,
+      mapping: { mode: 'full', missingPolicy: 'block', refreshPolicy: 'live' } as const }
+    const next = addAuthoringEdge(graph, edge)
+    const prior = new Set(validateAuthoringGraph(graph).map(issue => canonicalStringify(issue)))
+    const issue = validateAuthoringGraph(next).find(item => item.code !== 'required-port' && !prior.has(canonicalStringify(item)))
+    if (issue) throw new McpActionError('invalid_input', issue.message)
+    const endpoint = (id: string, portId: string, side: 'inputs' | 'outputs') => {
+      const node = graph.nodes.find(item => item.id === id)
+      return { title: node?.title, port: node?.[side].find(port => port.id === portId)?.label }
+    }
+    return { graph: next, edgeId: edge.id, after: { from: endpoint(sourceNodeId, sourcePortId, 'outputs'), to: endpoint(targetNodeId, targetPortId, 'inputs') } }
+  }
+  if (edit.kind === 'disconnect') {
+    const edge = graph.edges.find(edge => edge.id === edit.edgeId)
+    if (!edge) throw mcpUnavailable()
+    return { graph: { ...graph, edges: graph.edges.filter(row => row.id !== edit.edgeId) }, edgeId: edit.edgeId, before: edge }
+  }
+  if (edit.kind === 'viewport') {
+    const viewport = { ...edit.position, zoom: edit.zoom }
+    return { graph: { ...graph, viewport }, before: graph.viewport, after: viewport }
+  }
+  if (!node) throw mcpUnavailable()
+  if (edit.kind === 'remove-node') return { graph: removeAuthoringNode(graph, node.id), nodeId: node.id,
+    before: { title: node.title, edges: graph.edges.filter(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id) } }
+  let before: unknown = node.title
+  let after: unknown
+  let updated = node
+  if (edit.kind === 'rename-node') { after = edit.title; updated = { ...node, title: edit.title } }
+  if (edit.kind === 'move-node') { before = { x: node.x, y: node.y }; after = edit.position; updated = { ...node, ...edit.position } }
+  if (edit.kind === 'set-parameter') {
+    const parameter = AUTHORING_NODE_BY_ID.get(node.templateId)?.parameters?.find(item => item.key === edit.parameter)
+    if (!parameter) throw new McpActionError('invalid_input', 'Select a parameter registered for this node.')
+    const { value } = edit
+    const allowed = parameter.key === 'presetId' ? value === '' || useAIConfigStore.getState().presets.some(preset => preset.id === value)
+      : parameter.type === 'select' ? typeof value === 'string' && !!parameter.options?.includes(value)
+      : typeof value === (parameter.type === 'text' ? 'string' : parameter.type)
+    if (!allowed || (typeof value === 'number' && ((parameter.min != null && value < parameter.min) || (parameter.max != null && value > parameter.max)))) {
+      throw new McpActionError('invalid_input', 'The value is invalid for this native node parameter.')
+    }
+    before = { [parameter.label]: node.config[parameter.key] }; after = { [parameter.label]: value }
+    updated = { ...node, config: { ...node.config, [parameter.key]: value } }
+  }
+  return { graph: { ...graph, nodes: graph.nodes.map(item => item.id === node.id ? updated : item) }, nodeId: node.id, before, after }
+}
+
+export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operationId: string) {
+  const row = await readMcpNodeFlow(owner, input)
+  const group = await readGroup(owner, row.worldGroupId)
+  const edit = input.edit
+  if (edit.kind === 'rename') {
+    const next = { ...row, name: edit.name, description: edit.description ?? row.description }
+    const review: NodeFlowReview = { label: row.name, group: group?.name, action: edit.kind,
+      before: { name: row.name, description: row.description }, after: { name: next.name, description: next.description } }
+    return { row, group, next, review, changed: next.name !== row.name || next.description !== row.description }
+  }
+  let graph: AuthoringNodeGraph
+  try { graph = parseAuthoringGraph(row.graphJson) }
+  catch { throw new McpActionError('conflict', 'Open the original malformed node graph in StoryForge.') }
+  const edited = graphEdit(graph, edit, operationId)
+  const review: NodeFlowReview = { label: row.name, group: group?.name, action: edit.kind, before: edited.before, after: edited.after }
+  const changed = canonicalStringify(graph) !== canonicalStringify(edited.graph)
+  const graphJson = changed ? JSON.stringify({ ...JSON.parse(row.graphJson.trim() || '{}'), ...edited.graph }) : row.graphJson
+  return { row, group, next: { ...row, graphJson }, review, changed, nodeId: edited.nodeId, edgeId: edited.edgeId }
+}
+
+export async function recoverMcpNodeFlowChange(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const data = proof?.receipt.nodeFlowChange
+  if (!proof || !data) return undefined
+  return { ...data, changed: true, expectedRevision: proof.receipt.postStateHash, snapshotId: proof.snapshotId, path: workPath(owner, 'visual-workflows') }
+}
+
+export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: Create | Edit, operationId: string, approvalHash: string) {
+  const creating = 'preset' in input ? await previewMcpNodeFlowCreate(owner, input) : undefined
+  const editing = 'flowId' in input ? await previewMcpNodeFlowEdit(owner, input, operationId) : undefined
+  const group = creating?.group ?? editing?.group
+  const conflict = () => new McpActionError('conflict', 'The original graph, Work or World group changed after review.')
+  const hash = creating?.approvalHash ?? await hashCanonicalValue({ revision: input.expectedRevision, group })
+  if (hash !== approvalHash) throw conflict()
+  if (editing && !editing.changed) return { flowId: editing.row.id, changed: false, expectedRevision: input.expectedRevision }
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const scope = owner.scope
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '保存节点图前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  if (creating?.source && creating.source !== (await captureWorkspaceContentRevisionV1({ scope, worldGroupId: group?.id ?? null })).vectorHash) throw conflict()
+  const authority: NodeFlowWriteAuthority = {
+    scope,
+    assertCurrent: async () => {
+      await assertCommitAuthority()
+      const baseline = editing ? await db.nodeFlows.get(editing.row.id) : await readFlows(owner)
+      const currentGroup = await readGroup(owner, group?.id)
+      const revision = await Dexie.waitFor(hashCanonicalValue(baseline))
+      const work = creating ? await db.works.get(scope.workId) : undefined
+      const current = { revision, group: creating ? currentGroup : (currentGroup ?? null), ...(creating && { source: creating.source, wordCount: work?.targetWordCount }) }
+      if (await Dexie.waitFor(hashCanonicalValue(current)) !== approvalHash) throw conflict()
+    },
+    record: async saved => {
+      const expected = editing?.next
+      const expectedGraph = expected?.graphJson ?? JSON.stringify(creating?.built.graph)
+      if (saved.id === undefined || (saved.worldGroupId ?? null) !== (group?.id ?? null) || saved.name !== (expected?.name ?? creating?.built.name)
+        || saved.description !== (expected?.description ?? creating?.built.description)
+        || saved.graphJson !== (creating ? expectedGraph : safeAuthoringGraphJson(expectedGraph))) throw Error('The original node graph could not be verified.')
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue(saved))
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash,
+        nodeFlowChange: { flowId: saved.id, action: creating ? 'create' : 'edit', nodeId: editing?.nodeId, edgeId: editing?.edgeId } })
+    },
+  }
+  const store = useNodeFlowStore.getState()
+  if (creating) await store.createFlow(scope.projectId, group?.id ?? null, creating.built, authority)
+  else if (editing) await store.saveFlow(editing.next, authority)
+  const result = await recoverMcpNodeFlowChange(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The original node graph receipt could not be verified.')
+  return result
+}
+
+export async function getMcpNodeFlowEditApproval(owner: Owner, input: Edit, operationId: string) {
+  const plan = await previewMcpNodeFlowEdit(owner, input, operationId)
+  return { review: plan.review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group: plan.group }) }
+}
+
+export async function listMcpNodeRuns(owner: Owner, flowId: number, afterRunId?: number) {
+  await requireFlow(owner, flowId)
+  const rows = (await readOwnedRows<NodeRunRecord>(owner.scope, 'nodeRuns', { owner: 'work' }))
+    .filter((row): row is NodeRunRecord & { id: number } => row.flowId === flowId && row.id !== undefined).sort((left, right) => left.id - right.id)
+  if (afterRunId !== undefined && !rows.some(row => row.id === afterRunId)) throw mcpUnavailable()
+  const remaining = rows.filter(row => afterRunId === undefined || row.id > afterRunId)
+  const page = remaining.slice(0, 30)
+  return { flowId, nextAfterRunId: remaining.length > page.length ? page[page.length - 1].id : null,
+    runs: await Promise.all(page.map(async row => ({ runId: row.id, status: row.status, startedAt: row.startedAt, updatedAt: row.updatedAt,
+      expectedRevision: await hashCanonicalValue(row) }))) }
+}
+
+export async function readMcpNodeRunPart(owner: Owner, input: RunRead) {
+  const flow = await requireFlow(owner, input.flowId)
+  const row = await db.nodeRuns.get(input.runId)
+  if (!row || row.flowId !== flow.id || !await assertRecordInScope(owner.scope, 'nodeRuns', row, { owner: 'work' })) throw mcpUnavailable()
+  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the original node run revision.')
+  const parts = { inputs: row.inputSnapshotsJson, results: row.nodeResultsJson, plan: row.executionPlanJson, graph: row.graphSnapshotJson }
+  const selected = parts[input.part]
+  if (!selected) throw mcpUnavailable()
+  return { flow, row, part: input.part, content: nativeNodeJsonForDisclosure(selected) }
+}

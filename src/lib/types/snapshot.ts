@@ -14,6 +14,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   storyArcChange?: { arcId: number; action: 'create' | 'update' | 'remove' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string;
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyArcCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
+  nodeFlowChange?: { flowId: number; action: 'create' | 'edit'; nodeId?: string; edgeId?: string }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }
