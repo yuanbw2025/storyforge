@@ -31,6 +31,7 @@ type ProductSource = Omit<McpToolArguments['storyforge_product_production_consul
 type ProductBrief = McpToolArguments['storyforge_product_production_brief_preview']
 type ProductBriefSave = McpToolArguments['storyforge_product_production_brief_save']
 type ProductStart = McpToolArguments['storyforge_product_production_authorize']
+type ProductRun = McpToolArguments['storyforge_product_production_run']
 
 async function readProductSourceChoices(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, productType: ProductSources['productType']) {
   if (!productEnterable(productType)) throw mcpUnavailable()
@@ -262,6 +263,66 @@ export async function authorizeMcpProductionStart(
   const result = await recoverMcpProductionStart(owner, input.productionId, operationId)
   if (!result) throw new Error('The authorized native Build could not be verified.')
   return result
+}
+
+export async function readMcpProductionProgress(
+  owner: WorkspaceOwnershipResolution, args: McpToolArguments['storyforge_product_production_progress'],
+) {
+  await requireMcpProduction(owner, args.productionId)
+  const { readProductProductionProgressV1 } = await import('../product-production/service')
+  const { tasks, ...progress } = await readProductProductionProgressV1({ scope: owner.scope, productionId: args.productionId })
+    .catch(() => { throw mcpUnavailable() })
+  if (progress.buildId !== args.buildId) throw mcpUnavailable()
+  const offset = args.offset ?? 0
+  const items = tasks.slice(offset, offset + PAGE_SIZE)
+    .map(({ steps: _steps, ...task }) => task)
+  return { ...progress, tasks: items, taskCount: tasks.length,
+    nextOffset: offset + items.length < tasks.length ? offset + items.length : null }
+}
+
+export async function checkMcpProductionRun(owner: WorkspaceOwnershipResolution, args: ProductRun) {
+  const row = await requireMcpProduction(owner, args.productionId)
+  if (row.productType === 'text-open-world') throw mcpUnavailable()
+  const { production, brief, build, executionBrief } = await readProductProductionDetailsV1(owner.scope, args.productionId, [row.productType])
+  if (!owner.project.productPlatformOptIns?.productProductionV3 || production.status !== 'producing'
+    || production.stateRevision !== args.expectedStateRevision || brief?.status !== 'authorized'
+    || !brief?.confirmedBriefHash || brief.briefHash !== args.briefHash || build?.id !== args.buildId
+    || !executionBrief || executionBrief.avgSoundPlanning || executionBrief.avgRevision || executionBrief.avgAssembly) {
+    throw new McpActionError('conflict', 'Choose the current author-authorized Build and its exact revision in StoryForge.')
+  }
+  const { inspectProductProductionCapabilityReadinessV1 } = await import('../product-production/service')
+  const capabilities = inspectProductProductionCapabilityReadinessV1({ projectId: owner.scope.projectId })
+  const { image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath } = capabilities
+  const publicProviders = { image: image.ready ? { model: image.model, destination: image.endpointOrigin } : null,
+    relay: mediaRelayReady ? mediaRelayOrigin : null }
+  return {
+    title: production.title, briefHash: brief.briefHash, sourcePlanHash: brief.sourcePlanHash,
+    budget: executionBrief.productionBudget, publicProviders,
+    providerHash: await hashProductProductionValueV2({ image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath }),
+  }
+}
+
+export async function runMcpProduction(
+  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductRun,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, confirmedProviderHash?: string,
+) {
+  const prior = await checkMcpProductionRun(owner, args)
+  if (prior.providerHash !== confirmedProviderHash) throw new McpActionError('conflict', 'The production media configuration changed after approval.')
+  const { inspectProductProductionCapabilityReadinessV1, runAuthorizedProductProductionV1 } = await import('../product-production/service')
+  const assertMayRunTask = async () => {
+    const authorized = await readAuthorizedWorkspace(auth)
+    if (!authorized.project.productPlatformOptIns?.productProductionV3) throw mcpUnavailable()
+    await assertMcpModelUnchanged(model)
+    const { image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath } =
+      inspectProductProductionCapabilityReadinessV1({ projectId: authorized.scope.projectId })
+    if (await hashProductProductionValueV2({ image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath }) !== prior.providerHash) {
+      throw new McpActionError('conflict', 'The production media configuration changed after approval.')
+    }
+  }
+  await assertMayRunTask()
+  await runAuthorizedProductProductionV1({ scope: owner.scope, productionId: args.productionId, signal: auth.signal, assertMayRunTask })
+  await readAuthorizedWorkspace(auth)
+  return readMcpProductionProgress(owner, args)
 }
 
 function productionSummary(row: ProductProductionRecordV1 & { id: number }) {

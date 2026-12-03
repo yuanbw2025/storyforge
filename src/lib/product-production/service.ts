@@ -1729,9 +1729,11 @@ export async function runAuthorizedProductProductionV1(input: {
   productionId: number
   signal?: AbortSignal
   onProgress?: (projection: ProductProductionSchedulerProjectionV1) => void | Promise<void>
+  assertMayRunTask?: () => Promise<void>
 }): Promise<ProductProductionSchedulerProjectionV1> {
   input = { ...input, scope: structuredClone(input.scope) }
   const scope = await resolveScope({ scope: input.scope })
+  await input.assertMayRunTask?.()
   const details = await readProductProductionDetailsV1(scope, input.productionId)
   if (!details.brief || !details.build) throw new Error('[product-production-service] Production 尚未授权 Build')
   if (details.executionBrief?.avgSoundPlanning) {
@@ -1881,8 +1883,29 @@ export async function runAuthorizedProductProductionV1(input: {
       ...(authoredWithoutText ? { runText: async () => { throw new Error('[product-production-service] 作者确认的兼容开局不允许文本模型调用，请保留当前制作证据') } } : {}),
       sourcePlan: await parseProductProductionSourcePlanV1(details.brief),
     })
+  const assertMayRunTask = input.assertMayRunTask
   const projection = await runProductProductionUntilBlockedV1({
-    scope, productionId: input.productionId, executor, capabilityBindings, signal: input.signal,
+    scope, productionId: input.productionId, capabilityBindings, signal: input.signal,
+    executor: assertMayRunTask ? async task => {
+      try {
+        await assertMayRunTask()
+        task.signal.throwIfAborted()
+      } catch {
+        // No executor has run. The scheduler can settle this exact attempt as zero usage.
+        const { ProductProductionDraftRejectedErrorV1 } = await import('./scheduler')
+        throw new ProductProductionDraftRejectedErrorV1('制作连接的授权或模型配置已变化，未发送此任务。', {
+          modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: 0, storageBytes: 0,
+        })
+      }
+      return executor({
+        ...task,
+        beforeAdditionalModelRequest: async () => {
+          await assertMayRunTask()
+          task.signal.throwIfAborted()
+          return task.beforeAdditionalModelRequest?.()
+        },
+      })
+    } : executor,
     async onDurableBoundary() {
       if (input.onProgress) await input.onProgress(await projectProductProductionSchedulerV1({
         scope, productionId: input.productionId,

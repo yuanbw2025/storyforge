@@ -131,6 +131,8 @@ export interface McpToolArguments {
   storyforge_product_production_brief_save: RequestKey & ProductBriefRequest & { previewHash: string; existing?: { productionId: number; expectedStateRevision: number } }
   storyforge_product_production_start_preview: { productionId: number }
   storyforge_product_production_authorize: RequestKey & { productionId: number; briefHash: string; sourcePlanHash: string; expectedStateRevision: number }
+  storyforge_product_production_progress: { productionId: number; buildId: number; offset?: number }
+  storyforge_product_production_run: RequestKey & { productionId: number; buildId: number; briefHash: string; expectedStateRevision: number }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

@@ -647,6 +647,11 @@ test('MCP reads and controls a native product production without crossing into a
 
 test('MCP compiles and saves the authorized native product Brief before creating any Build', async ({ page }) => {
   test.setTimeout(120_000)
+  let productionRequests = 0
+  await page.route('https://mcp-production.invalid/v1/chat/completions', async route => {
+    productionRequests++
+    await route.fulfill({ status: 400, json: { error: { message: 'Synthetic native provider rejection' } } })
+  })
   await page.addInitScript(() => {
     localStorage.setItem('storyforge-ai-api-key-remember', 'true')
     localStorage.setItem('storyforge-ai-config', JSON.stringify({
@@ -654,6 +659,9 @@ test('MCP compiles and saves the authorized native product Brief before creating
       baseUrl: 'https://mcp-production.invalid/v1', temperature: 0, maxTokens: 2000,
     }))
   })
+  await installBrowserServiceCapacityFixtureV1(page, {
+    provider: 'custom', baseUrl: 'https://mcp-production.invalid/v1', model: 'mcp-production-synthetic',
+  }, 64000)
   await openHome(page)
   const own = await createFixture(page, 'world-engine', '雾港来源')
   const neighbor = await createFixture(page, 'world-engine', '邻域来源')
@@ -762,6 +770,23 @@ test('MCP compiles and saves the authorized native product Brief before creating
     expect(await invoke(client, 'operation_get', { operationId: begin.operationId })).toMatchObject({
       state: 'committed', result: { confirmedBriefHash: authorized.result?.confirmedBriefHash, build: authorized.result?.build },
     })
+    const buildId = (authorized.result?.build as { buildId: number }).buildId
+    const execution = { productionId, buildId, briefHash: starting.briefHash, expectedStateRevision: authorized.result?.stateRevision }
+    expect(await invoke(client, 'product_production_progress', { productionId, buildId })).toMatchObject({
+      state: 'available', result: { buildId, buildStatus: 'authorized' },
+    })
+    expect(await invoke(client, 'product_production_run', { ...execution, expectedStateRevision: 0, requestKey: 'stale-production-execution' }))
+      .toMatchObject({ state: 'conflict' })
+    const run = await invoke(client, 'product_production_run', { ...execution, requestKey: 'execute-native-authorized-build' })
+    expect(run.state).toBe('awaiting_author')
+    expect(productionRequests).toBe(0)
+    await approve()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: run.operationId })).state,
+      { timeout: 45_000 }).toMatch(/^(completed|needs_verification)$/)
+    const progress = await invoke(client, 'product_production_progress', { productionId, buildId })
+    expect(progress.result).toMatchObject({ buildId, rootRunId: expect.any(Number), taskCount: expect.any(Number) })
+    expect(progress.result?.buildStatus).not.toBe('authorized')
+    expect(productionRequests).toBeGreaterThan(0)
   } finally {
     await client.close()
   }

@@ -103,7 +103,12 @@ type ProductBriefConsent = {
   brief?: object
   previewHash?: string
 }
-type ProductStartConsent = { briefHash: string; sourcePlanHash: string; budget?: object }
+type ProductStartConsent = {
+  briefHash: string
+  sourcePlanHash: string
+  budget?: object
+  publicProviders?: { image: { model: string; destination: string | null } | null; relay: string | null }
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -133,6 +138,7 @@ interface PendingRequest {
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
   productStart?: ProductStartConsent
+  productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -410,6 +416,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpProductionStart(owner!, command.args.productionId) }
           break
         }
+        case 'storyforge_product_production_progress': {
+          const { readMcpProductionProgress } = await import('./production')
+          result = { state: 'available', result: await readMcpProductionProgress(owner!, command.args) }
+          break
+        }
         case 'storyforge_product_production_list': {
           const { listMcpProductions } = await import('./production')
           result = { state: 'available', result: await listMcpProductions(owner!, command.args) }
@@ -503,6 +514,17 @@ export class McpApplication {
       if (current) return {
         state: current.status.candidateHash ? 'candidate_ready' : current.status.runState === 'cancelled' ? 'cancelled' : 'needs_verification',
         result: current.status, operationId: row.id,
+      }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_product_production_run'
+      && ['running', 'needs_verification'].includes(row.state)) {
+      const { readMcpProductionProgress } = await import('./production')
+      const native = await readMcpProductionProgress(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }).catch(() => undefined)
+      if (native) return this.executing.has(row.id) ? { ...result, result: native } : {
+        state: 'needs_verification', operationId: row.id, result: native,
+        message: 'Read the native Build projection before requesting any continuation.',
       }
     }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
@@ -940,6 +962,15 @@ export class McpApplication {
         budget: 'productionBudget' in start ? start.productionBudget : undefined,
       }
     }
+    if (command.name === 'storyforge_product_production_run') {
+      const { checkMcpProductionRun } = await import('./production')
+      const proposal = await checkMcpProductionRun(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = proposal.title
+      pending.model = await captureMcpModel('product-production')
+      pending.productProviderHash = proposal.providerHash
+      const { briefHash, sourcePlanHash, budget, publicProviders } = proposal
+      pending.productStart = { briefHash, sourcePlanHash, budget, publicProviders }
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1073,6 +1104,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_parse_next' ? { nativeDocumentSourceTextHash: command.args.sourceTextHash } : {}),
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
+      ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_product_production_brief_save' && command.args.existing
         ? { nativeProductionId: command.args.existing.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
@@ -1088,7 +1120,11 @@ export class McpApplication {
       this.pending.delete(id)
       this.publishApprovals()
       if (!started) return
-      const { state, result, message } = await this.window.withSavedAuthorState(() => this.execute(pending, started))
+      const { state, result, message } = command.name === 'storyforge_product_production_run'
+        // Author edits must be flushed before execution. Release the window lock for
+        // the long-running native scheduler so an author can still pause or stop it.
+        ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started))
+        : await this.window.withSavedAuthorState(() => this.execute(pending, started))
       await update({ state, result, message })
     } catch (error) {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
@@ -1459,6 +1495,11 @@ export class McpApplication {
     if (command.name === 'storyforge_product_production_authorize') {
       const { authorizeMcpProductionStart } = await import('./production')
       return authorizeMcpProductionStart(owner, this.auth, command.args, row.id, pending.model)
+    }
+    if (command.name === 'storyforge_product_production_run') {
+      const { runMcpProduction } = await import('./production')
+      const result = await runMcpProduction(owner, this.auth, command.args, pending.model, pending.productProviderHash)
+      return { state: 'completed', result }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

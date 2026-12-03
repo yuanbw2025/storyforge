@@ -84,6 +84,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_brief_preview: '披露当前产品的原生 Brief',
   storyforge_product_production_brief_save: '保存所核对的产品 Brief 和来源计划',
   storyforge_product_production_authorize: '授权开始此产品制作',
+  storyforge_product_production_run: '执行此已授权的产品 Build',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -298,10 +299,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.productBrief.brief && <pre className="whitespace-pre-wrap break-words">{JSON.stringify(approval.productBrief.brief, null, 2)}</pre>}
     </div>}
     {approval.productStart && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? '确认后会生成正式 Build，并允许产品制作使用所列预算。模型及媒资服务可能收费。'
-        : 'Confirmation creates the production Build and permits the stated production budget. Model and media services may incur charges.'}</p>
+      <p>{approval.name === 'storyforge_product_production_run'
+        ? (zh ? '确认后会执行当前 Build，直到原生调度器停止或需要作者处理。模型及媒资服务可能收费。'
+          : 'Confirmation runs this Build until the native scheduler stops or needs author input. Model and media services may incur charges.')
+        : (zh ? '确认后会生成正式 Build，并允许产品制作使用所列预算。模型及媒资服务可能收费。'
+          : 'Confirmation creates the production Build and permits the stated production budget. Model and media services may incur charges.')}</p>
       <p className="break-all">Brief · <code>{approval.productStart.briefHash}</code></p>
       <p className="break-all">{zh ? '来源计划' : 'Source plan'} · <code>{approval.productStart.sourcePlanHash}</code></p>
+      {approval.productStart.publicProviders?.image && <p>{approval.productStart.publicProviders.image.model} · {approval.productStart.publicProviders.image.destination}</p>}
+      {approval.productStart.publicProviders?.relay && <p>{zh ? '媒资中继' : 'Media relay'} · {approval.productStart.publicProviders.relay}</p>}
       {approval.productStart.budget && <pre className="whitespace-pre-wrap break-words">{JSON.stringify(approval.productStart.budget, null, 2)}</pre>}
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
