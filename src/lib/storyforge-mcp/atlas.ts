@@ -16,7 +16,7 @@ type AtlasView = McpToolArguments['storyforge_world_map_atlas_describe']
 type AtlasPng = McpToolArguments['storyforge_world_map_atlas_png']
 type AtlasBasemap = McpToolArguments['storyforge_world_map_basemap_export']
 
-async function readMcpAtlas(owner: WorkspaceOwnershipResolution, input: AtlasView) {
+export async function readMcpAtlas(owner: WorkspaceOwnershipResolution, input: AtlasView) {
   const node = await readMcpMapNode(owner, input.worldNodeId)
   await ensureMapRevision(node, input.expectedRevision)
   if (!node.mapConfigJSON) throw mcpUnavailable()

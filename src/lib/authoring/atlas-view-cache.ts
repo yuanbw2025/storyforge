@@ -6,12 +6,24 @@ import { authorViewCache } from '../storage/author-view-cache'
 /** Browser-owned, disposable author-view cache. Never a world semantic table or a
  * portable project asset. Explicit paint packages remain the portable backup. */
 const prefix = '/__storyforge_atlas_author_view__/'
-interface Entry { owner: string; art: AtlasPaintPackageV2; error?: string }
+interface Entry { owner: string; art: AtlasPaintPackageV2; error?: string; operationId?: string }
+interface AtlasCacheAuthority {
+  assertCurrent: (current: AtlasPaintPackageV2 | undefined) => void
+  operationId?: string
+}
 const memory = new Map<string, Entry>()
 const queues = new Map<string, Promise<unknown>>()
 
 export function atlasViewOwnerKey(workspaceUid: string, worldNodeId: number) {
   return workspaceUid + ':map:' + worldNodeId
+}
+
+export function atlasViewModeKey(owner: string | undefined, style: AtlasViewStyle, symbols: AtlasSymbolStyle) {
+  return 'storyforge-atlas-view-mode:' + owner + ':' + style + ':' + symbols
+}
+
+export function rememberAtlasViewMode(owner: string | undefined, style: AtlasViewStyle, symbols: AtlasSymbolStyle, enhanced: boolean) {
+  try { localStorage.setItem(atlasViewModeKey(owner, style, symbols), enhanced ? 'ai' : 'native') } catch { /* The image cache has its own error state. */ }
 }
 
 function cacheKey(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle) {
@@ -37,12 +49,18 @@ export async function readAtlasView(
   if (!options.persistedOnly) memory.set(key, value)
   return structuredClone(value)
 }
-export function saveAtlasView(owner: string, art: AtlasPaintPackageV2): Promise<void> {
+export function saveAtlasView(owner: string, art: AtlasPaintPackageV2, authority?: AtlasCacheAuthority): Promise<void> {
   const snapshot = structuredClone(art)
   assertAtlasPaintPackageV2(snapshot)
   const key = cacheKey(owner, snapshot.style, snapshot.symbols), entry: Entry = { owner, art: snapshot }
-  memory.set(key, entry)
+  if (authority?.operationId) entry.operationId = authority.operationId
+  if (!authority) memory.set(key, entry)
   return serial(key, async () => {
+    if (authority) {
+      await authorViewCache.compareAndUpdate(key, entry, current => authority.assertCurrent((current as Entry | undefined)?.art))
+      memory.set(key, entry)
+      return
+    }
     try {
       await authorViewCache.put(key, { owner, art: snapshot })
       delete entry.error
@@ -52,10 +70,11 @@ export function saveAtlasView(owner: string, art: AtlasPaintPackageV2): Promise<
     }
   })
 }
-export function removeAtlasView(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle): Promise<void> {
+export function removeAtlasView(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle, authority?: AtlasCacheAuthority): Promise<void> {
   const key = cacheKey(owner, style, symbols)
   return serial(key, async () => {
-    await authorViewCache.remove(key)
+    if (authority) await authorViewCache.compareAndUpdate(key, undefined, current => authority.assertCurrent((current as Entry | undefined)?.art))
+    else await authorViewCache.remove(key)
     memory.delete(key)
   })
 }

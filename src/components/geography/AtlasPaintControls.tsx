@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { resolveAIConfigPresetV1, useAIConfigStore } from '../../stores/ai-config'
+import { useAIConfigStore } from '../../stores/ai-config'
 import type { AtlasGeometry } from '../../lib/world-map/atlas/geometry'
 import { DEFAULT_ATLAS_LAYERS } from '../../lib/world-map/atlas/layers'
 import { drawLabels, drawTerrain } from '../../lib/world-map/atlas/paint'
 import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
-import { atlasPaintGeometryHash, generateAtlasPaintPreview, readAtlasPaintFile, type AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
-import { ATLAS_PAINT_REVISION, atlasTerrainHash, createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../../lib/world-map/atlas/paint-package'
+import { generateAtlasPaintPreview, readAtlasPaintFile, readAtlasPaintFileForStyleV1, renderAtlasPaintReferenceV1,
+  type AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
+import { atlasTerrainHash, createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../../lib/world-map/atlas/paint-package'
 import { atlasImageConfig, atlasImageConnectionProblem, defaultAtlasImageConnection, readAtlasImageConnection,
-  saveAtlasImageConnection, type AtlasImageConnection } from '../../lib/world-map/atlas/image-connection'
-import { readAtlasView, removeAtlasView, saveAtlasView } from '../../lib/authoring/atlas-view-cache'
+  resolveAtlasImagePresetV1, saveAtlasImageConnection, type AtlasImageConnection } from '../../lib/world-map/atlas/image-connection'
+import { atlasViewModeKey, readAtlasView, rememberAtlasViewMode, removeAtlasView, saveAtlasView } from '../../lib/authoring/atlas-view-cache'
 import type { AtlasViewStyle } from '../../lib/world-map/atlas/view-style'
 import type { AtlasSymbolStyle } from '../../lib/world-map/atlas/symbols'
 
@@ -30,11 +31,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const currentKey = useRef(key); currentKey.current = key
   const globalConfig = useAIConfigStore(s => s.config), presets = useAIConfigStore(s => s.presets)
   const [connection, setConnection] = useState(readAtlasImageConnection)
-  const config = useMemo(() => {
-    if (connection.presetId === '$current') return globalConfig
-    const preset = presets.find(p => p.id === connection.presetId)
-    return preset ? resolveAIConfigPresetV1(preset, globalConfig) : undefined
-  }, [connection.presetId, globalConfig, presets])
+  const config = useMemo(() => resolveAtlasImagePresetV1(connection, presets, globalConfig), [connection, globalConfig, presets])
   const aspect = geometry.width / geometry.height
   const problem = atlasImageConnectionProblem(connection, config)
     || (aspect < 1 / 3 || aspect > 6 ? '此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。' : '')
@@ -49,8 +46,8 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const accepted = acceptedState?.key === key ? acceptedState : undefined
   const controller = useRef<AbortController | null>(null), epoch = useRef(0)
   const invalidate = useCallback(() => { epoch.current++; controller.current?.abort(); controller.current = null }, [])
-  const modeKey = 'storyforge-atlas-view-mode:' + ownerKey + ':' + style + ':' + symbols
-  const rememberMode = (value: boolean) => { try { localStorage.setItem(modeKey, value ? 'ai' : 'native') } catch { /* Image saving reports its own error. */ } }
+  const modeKey = atlasViewModeKey(ownerKey, style, symbols)
+  const rememberMode = (value: boolean) => rememberAtlasViewMode(ownerKey, style, symbols, value)
   useEffect(() => {
     invalidate(); const ticket = epoch.current
     setBusy(false); setCandidate(undefined); setAccepted(undefined); setStale(undefined); setError(''); setSaved(false); setEnabled(false)
@@ -104,16 +101,10 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     controller.current = abort; setBusy(true); setError('')
     const timer = window.setTimeout(() => abort.abort(Error('已等待 90 秒，已停止等待。服务端可能仍在处理，请核对结果后再决定是否重试。')), 90_000)
     try {
-      const terrain = drawTerrain(geometry, seed, sheet, { ...DEFAULT_ATLAS_LAYERS, rivers: false, roads: false,
-        borders: false, provinces: false, walls: false, rifts: false, passages: false }, undefined, style, false)
-      const ratio = 1536 / Math.max(geometry.width, geometry.height)
-      const width = Math.round(geometry.width * ratio), height = Math.round(geometry.height * ratio)
-      const reference = document.createElement('canvas'); reference.width = width; reference.height = height
-      reference.getContext('2d')!.drawImage(terrain, 0, 0, width, height)
-      const blob = await new Promise<Blob>((resolve, reject) => reference.toBlob(b => b ? resolve(b) : reject(Error('参考图导出失败。')), 'image/png'))
+      const frame = await renderAtlasPaintReferenceV1({ geometry, seed, sheet, style })
       if (epoch.current !== ticket) return
-      const art = await generateAtlasPaintPreview({ geometry, seed, reference: blob, aiConfig: atlasImageConfig(connection, config),
-        imageModel: connection.model, protocol: connection.protocol, style, symbols, width, height, signal: abort.signal })
+      const art = await generateAtlasPaintPreview({ geometry, seed, ...frame, aiConfig: atlasImageConfig(connection, config),
+        imageModel: connection.model, protocol: connection.protocol, style, symbols, signal: abort.signal })
       await prepare(art, ticket)
     } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
     finally {
@@ -182,10 +173,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         const file = event.target.files?.[0]; event.target.value = ''; if (!file || busy || fingerprint?.key !== key) return
         const ticket = ++epoch.current; setError(''); setBusy(true)
         try {
-          const legacyHash = await atlasPaintGeometryHash(geometry, seed)
-          let art = await readAtlasPaintFile(file, legacyHash, geometry, { terrainHash: fingerprint.hash, style, symbols })
-          if (art.version === 1 && !file.name.toLowerCase().endsWith('.json')) art = { ...art, version: 2, geometryHash: fingerprint.hash, style, symbols, rendering: 'masked-v2',
-            source: { provider: 'import', model: '本地图片', createdAt: Date.now(), promptRevision: ATLAS_PAINT_REVISION } }
+          const art = await readAtlasPaintFileForStyleV1(file, geometry, seed, { terrainHash: fingerprint.hash, style, symbols })
           await prepare(art, ticket)
         } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
         finally { if (epoch.current === ticket) setBusy(false) }

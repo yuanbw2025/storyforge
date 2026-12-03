@@ -4,6 +4,8 @@ import { requestAgnesReferenceImageV1, requestOpenAICompatibleImageEditV1 } from
 import { referenceImageBindingFromAIConfigV1 } from '../../src/lib/media/capability'
 import { atlasPaintFrame } from '../../src/lib/world-map/atlas/paint-frame'
 import { parseAtlasReference } from '../../src/lib/world-map/atlas/geometry'
+import { readAtlasView, removeAtlasView, saveAtlasView } from '../../src/lib/authoring/atlas-view-cache'
+import { ATLAS_PAINT_REVISION, type AtlasPaintPackageV2 } from '../../src/lib/world-map/atlas/paint-package'
 
 const decoder = vi.hoisted(() => vi.fn(async () => ({ width: 1200, height: 700, mimeType: 'image/png' })))
 vi.mock('../../src/lib/media/raster-image', () => ({ decodeRasterImageV1: decoder, MAX_RASTER_IMAGE_BYTES_V1: 25 * 1024 * 1024 }))
@@ -13,6 +15,24 @@ const binding = { provider: 'openai-compatible' as const, baseUrl: 'https://prov
 afterEach(() => { vi.unstubAllGlobals(); decoder.mockResolvedValue({ width: 1200, height: 700, mimeType: 'image/png' }) })
 
 describe('地图绘画底图属于显式视图候选', () => {
+  it('keeps the original cached artwork when its revision or final authorization changes', async () => {
+    const owner = 'isolated-atlas-authority:map:42'
+    const geometryHash = await atlasPaintGeometryHash(geometry, 'authoritative atlas')
+    const initial = await prepareAtlasPaintPreview(new TextEncoder().encode('original raster').buffer, geometryHash, geometry)
+    const art: AtlasPaintPackageV2 = { ...initial, version: 2, style: 'painted', symbols: 'ink', rendering: 'masked-v2',
+      source: { provider: 'fixture', model: 'fixture', createdAt: 1, promptRevision: ATLAS_PAINT_REVISION } }
+    await saveAtlasView(owner, art)
+    const next = { ...art, source: { ...art.source, createdAt: 2 } }
+    const stale = { assertCurrent: () => { throw new Error('changed or revoked') }, operationId: 'stale-operation' }
+    await expect(saveAtlasView(owner, next, stale)).rejects.toThrow('changed or revoked')
+    await expect(removeAtlasView(owner, art.style, art.symbols, stale)).rejects.toThrow('changed or revoked')
+    expect(await readAtlasView(owner, art.style, art.symbols, { persistedOnly: true })).toMatchObject({ owner, art })
+    await saveAtlasView(owner, next, { operationId: 'accepted-operation', assertCurrent: current => expect(current).toEqual(art) })
+    expect(await readAtlasView(owner, art.style, art.symbols, { persistedOnly: true })).toMatchObject({
+      owner, art: next, operationId: 'accepted-operation',
+    })
+    await removeAtlasView(owner, art.style, art.symbols)
+  })
   it('只发一次参考图编辑请求，保留模型和真实参考，不降级成无约束文生图', async () => {
     const fetcher = vi.fn(async () => new Response(JSON.stringify({ data: [{ b64_json: btoa('image-bytes') }] })))
     vi.stubGlobal('fetch', fetcher)

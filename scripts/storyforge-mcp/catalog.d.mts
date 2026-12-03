@@ -14,6 +14,7 @@ type Candidate = WorldNode & { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
+type AtlasPaintCandidate = { candidateId: string; candidateHash: string }
 type AtlasView = WorldNode & ExpectedRevision & {
   style: AtlasViewStyle
   symbols: AtlasSymbolStyle
@@ -113,6 +114,13 @@ export interface McpToolArguments {
   storyforge_world_map_atlas_describe: AtlasView
   storyforge_world_map_atlas_png: RequestKey & AtlasView & { layers?: Partial<AtlasLayers>; textScale?: number; artHash?: string }
   storyforge_world_map_basemap_export: RequestKey & AtlasView & { artHash: string }
+  storyforge_world_map_paint_state: AtlasView
+  storyforge_world_map_paint_generate: RequestKey & AtlasView
+  storyforge_world_map_paint_import: RequestKey & AtlasView
+  storyforge_world_map_paint_read: RequestKey & AtlasPaintCandidate
+  storyforge_world_map_paint_adopt: RequestKey & AtlasPaintCandidate
+  storyforge_world_map_paint_reject: RequestKey & AtlasPaintCandidate
+  storyforge_world_map_paint_remove: RequestKey & AtlasView & { artHash: string }
   storyforge_world_map_reference_import: RequestKey & WorldNode & ExpectedRevision
   storyforge_world_release_list: { beforeVersion?: number }
   storyforge_world_release_describe: Release

@@ -77,6 +77,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_export_native: '导出已保存的世界地图',
   storyforge_world_map_atlas_png: '导出所选画风和图层的地图 PNG',
   storyforge_world_map_basemap_export: '导出已采纳的地图底图包',
+  storyforge_world_map_paint_generate: '生成地图美术增强候选',
+  storyforge_world_map_paint_import: '选择地图美术底图或底图包',
+  storyforge_world_map_paint_read: '向连接的客户端披露地图美术候选',
+  storyforge_world_map_paint_adopt: '采纳选定的地图底图',
+  storyforge_world_map_paint_reject: '丢弃选定的地图底图候选',
+  storyforge_world_map_paint_remove: '移除已保存的本机地图底图',
   storyforge_world_map_reference_import: '导入地图参考布局',
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
@@ -136,6 +142,11 @@ const FILE_CHOOSERS = {
     zh: ['选择地图参考布局 JSON', '选择 MCP 地图参考布局'],
     en: ['Choose the atlas reference layout JSON', 'Choose MCP atlas reference layout'],
     accept: '.json,application/json',
+  },
+  'atlas-paint': {
+    zh: ['选择绘画底图或底图包', '选择 MCP 地图底图'],
+    en: ['Choose the local atlas artwork or basemap package', 'Choose MCP atlas artwork'],
+    accept: 'image/png,image/jpeg,image/webp,.json',
   },
 }
 
@@ -210,10 +221,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorldPackage = approval.name === 'storyforge_project_import_world_package' || attachingSource
   const importingOriginal = approval.name === 'storyforge_project_import_original' || appending
   const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
+  const choosingAtlasPaint = approval.name === 'storyforge_world_map_paint_import'
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
   const filePicker = importingBackup ? FILE_CHOOSERS.backup : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
-      : choosingDocument ? FILE_CHOOSERS.document : undefined
+      : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
@@ -322,6 +334,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.sharing && <WorldPackageConsent declaration={approval.sharing} zh={zh} />}
     {approval.atlas && <AtlasConsent atlas={approval.atlas} zh={zh} />}
+    {approval.atlasPaint && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{zh ? ATLAS_STYLES[approval.atlasPaint.style] : approval.atlasPaint.style} · {zh ? ATLAS_SYMBOL_STYLES[approval.atlasPaint.symbols] : approval.atlasPaint.symbols}
+        {' · '}{approval.atlasPaint.geometry === 'saved-reference' ? (zh ? '已保存的参考布局' : 'Saved reference') : (zh ? '程序地图布局' : 'Procedural layout')}</p>
+      {approval.atlasPaint.candidateHash && <p className="break-all">{zh ? '候选校验' : 'Candidate hash'} <code>{approval.atlasPaint.candidateHash}</code></p>}
+      {approval.name === 'storyforge_world_map_paint_generate' && <p>{zh
+        ? '应用会向所列图片连接发送一张由选定布局渲染的地形参考图，可能产生费用。结果等待作者核对。'
+        : 'The listed image provider receives a rendered terrain reference and may charge for one request. The result awaits author review.'}</p>}
+      {approval.name === 'storyforge_world_map_paint_adopt' && approval.atlasPaint.oldArtHash && <p>{zh ? '当前画风已有底图，确认后会替换它。' : 'Approval replaces the cached artwork for this style.'}</p>}
+      {approval.atlasPaint.image && <img className="max-h-48 w-full object-contain"
+        alt={zh ? '拟采纳的地图底图' : 'Proposed atlas artwork'} src={approval.atlasPaint.image} />}
+    </div>}
     {(approval.name === 'storyforge_project_export_backup' || approval.name === 'storyforge_project_export_workspace_package') && <p className="mt-2 text-sm text-text-secondary">
       {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
         : 'After approval, the connected client can read the manuscripts and project data in the export.'}
@@ -358,6 +381,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'atlas-reference' ? <>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.features} {zh ? '个地图要素' : 'map features'}</p>
         <p className="break-all">{zh ? '布局校验' : 'Layout hash'} <code>{approval.file.preview.referenceHash}</code></p>
+      </> : approval.file.kind === 'atlas-paint' ? <>
+        <img className="max-h-48 w-full object-contain"
+          alt={zh ? '从选定文件读取的底图' : 'Atlas artwork from the selected file'} src={approval.file.image} />
+        <p className="break-all">{zh ? '当前地形校验' : 'Current terrain hash'} <code>{approval.file.preview.terrainHash}</code></p>
+        {approval.file.preview.packageVersion === 1 && <p>{zh ? '旧版底图包可在地图页面临时查看。' : 'The map page can display this legacy package temporarily.'}</p>}
       </> : approval.file.kind === 'document' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}

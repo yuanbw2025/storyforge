@@ -7,6 +7,7 @@ import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-con
 
 interface ToolResponse {
   state: string
+  message?: string
   operationId?: string
   result?: Record<string, unknown>
 }
@@ -1510,6 +1511,129 @@ test('MCP renders requested atlas layers and exports only the exact valid local 
     await waitForOperation(client, pending.operationId!, 'conflict')
   } finally {
     await client.close()
+  }
+})
+
+test('MCP adopts generated longform artwork and imported independent-world artwork into the native view cache', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'http://localhost:1234/v1'
+  const model = 'isolated-atlas-image-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({
+      provider: 'custom', apiKey: 'isolated-synthetic-fixture', model: 'writing-fixture', baseUrl, temperature: 0, maxTokens: 0,
+    }))
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-atlas-image-connection-v1', JSON.stringify({ presetId: '$current', model, protocol: 'openai-edit', capability: 'reference-image' }))
+  }, { baseUrl, model })
+  await openHome(page)
+  const long = await createFixture(page, 'independent-work', '长篇美术底图')
+  const world = await createFixture(page, 'world-engine', '独立世界美术底图')
+  const upload = await page.evaluate(async nodeIds => {
+    const path = '/storyforge/src/stores/world-node.ts'
+    const { useWorldNodeStore } = await import(path) as typeof import('../../src/stores/world-node')
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#60442e'; context.fillRect(0, 0, 1024, 1024)
+    context.fillStyle = '#799b84'; context.fillRect(256, 256, 512, 512)
+    const geometry = {
+      version: 1, width: 1024, height: 1024, features: [
+        { kind: 'land', name: '远屿', rank: 0, points: [[125, 200], [610, 100], [906, 500], [450, 872], [175, 710]] },
+        { kind: 'city', name: '渔灯港', rank: 1, points: [[315, 484]] },
+      ],
+    }
+    for (const worldNodeId of nodeIds) await useWorldNodeStore.getState().updateNode(worldNodeId, {
+      mapConfigJSON: JSON.stringify({ seed: 'atlas-' + worldNodeId, mapName: '远屿', atlasDraft: geometry }),
+    })
+    return canvas.toDataURL('image/png').split(',')[1]
+  }, [long.worldNodeId, world.worldNodeId])
+  let requests = 0
+  await page.route(baseUrl + '/images/edits', async route => {
+    requests++
+    const sent = route.request().postDataBuffer()
+    expect(sent?.includes('map-reference.png')).toBe(true)
+    expect(sent?.includes(model)).toBe(true)
+    await route.fulfill({ json: { data: [{ b64_json: upload }] } })
+  })
+  for (const [index, source] of [long, world].entries()) {
+    await page.goto('./home/settings?project=' + source.projectId)
+    let client = await connect(page, '授权操作当前工作区')
+    try {
+      const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const initialMap = await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })
+      const target = { worldNodeId: source.worldNodeId, expectedRevision: initialMap.result?.revision, style: 'painted', symbols: 'ink' }
+      let operationId: string
+      expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject({ artwork: 'unavailable', artHash: null })
+      if (index === 0) {
+        const selectImageModel = async (name: string) => {
+          await page.evaluate(name => {
+            const key = 'storyforge-atlas-image-connection-v1'
+            localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), model: name }))
+          }, name)
+        }
+        const old = await invoke(client, 'world_map_paint_generate', { ...target, requestKey: 'atlas-old-image-model-approval' })
+        expect(old).toMatchObject({ state: 'awaiting_author' })
+        await selectImageModel('different-isolated-image-model')
+        await approve()
+        await waitForOperation(client, old.operationId!, 'conflict')
+        expect(requests).toBe(0)
+        await selectImageModel(model)
+        const request = await invoke(client, 'world_map_paint_generate', { ...target, requestKey: 'atlas-native-image-model' })
+        expect(request.state).toBe('awaiting_author')
+        await expect(dialog.getByText(new RegExp(model))).toBeVisible()
+        expect(requests).toBe(0)
+        await approve()
+        operationId = request.operationId!
+      } else {
+        const request = await invoke(client, 'world_map_paint_import', { ...target, requestKey: 'atlas-user-artwork-import' })
+        expect(request.state).toBe('awaiting_author')
+        const input = dialog.getByLabel('选择 MCP 地图底图')
+        const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+        await input.setInputFiles({ name: '损坏.png', mimeType: 'image/png', buffer: Buffer.from('not a raster') })
+        await expect(dialog.getByRole('alert')).toBeVisible()
+        await expect(confirm).toBeDisabled()
+        const bytes = Buffer.from(upload, 'base64')
+        await input.setInputFiles({ name: '原始候选.png', mimeType: 'image/png', buffer: bytes })
+        await expect(dialog.getByRole('img', { name: '从选定文件读取的底图' })).toBeVisible()
+        expect((await invoke(client, 'operation_get', { operationId: request.operationId })).result).toMatchObject({
+          sha256: createHash('sha256').update(bytes).digest('hex'), size: bytes.length, packageVersion: 2,
+        })
+        await confirm.click()
+        operationId = request.operationId!
+      }
+      const generated = await waitForOperation(client, operationId, 'candidate_ready')
+      expect(requests).toBe(1)
+      expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject({ artwork: 'unavailable' })
+      const candidate = { candidateId: generated.result?.candidateId, candidateHash: generated.result?.candidateHash }
+      const read = await invoke(client, 'world_map_paint_read', { ...candidate, requestKey: 'atlas-candidate-disclosure' })
+      expect(read.state).toBe('awaiting_author')
+      expect(read.result).toBeUndefined()
+      await approve()
+      const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+      const nativePackage = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+      expect(JSON.parse(nativePackage.toString())).toMatchObject({ kind: 'storyforge.atlas-paint', version: 2, style: 'painted' })
+      const adopt = await invoke(client, 'world_map_paint_adopt', { ...candidate, requestKey: 'atlas-candidate-adopt' })
+      expect(adopt.state).toBe('awaiting_author')
+      await expect(dialog.getByRole('img', { name: '拟采纳的地图底图' })).toBeVisible()
+      await approve()
+      const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
+      expect(adopted.result).toMatchObject({ artwork: 'adopted', artHash: expect.stringMatching(/^[0-9a-f]{64}$/) })
+      await simulateMcpReplyLoss(page, adopt.operationId!)
+      expect(await invoke(client, 'operation_get', { operationId: adopt.operationId })).toMatchObject({ state: 'committed', result: adopted.result })
+      expect((await invoke(client, 'operation_get', { operationId })).state).toBe('not_available')
+      await client.close()
+      await page.reload()
+      client = await connect(page, '授权操作当前工作区')
+      expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject(adopted.result!)
+      const exportCommand = await invoke(client, 'world_map_basemap_export', { ...target, artHash: adopted.result?.artHash, requestKey: 'atlas-verified-adopted-package' })
+      await approve()
+      const exported = await waitForOperation(client, exportCommand.operationId!, 'completed')
+      expect(await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)).toEqual(nativePackage)
+      const removal = await invoke(client, 'world_map_paint_remove', { ...target, artHash: adopted.result?.artHash, requestKey: 'atlas-remove-exact-artwork' })
+      await approve()
+      expect((await waitForOperation(client, removal.operationId!, 'committed')).result).toMatchObject({ artwork: 'unavailable', artHash: null })
+    } finally { await client.close() }
   }
 })
 

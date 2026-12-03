@@ -9,6 +9,7 @@ import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
+import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError, mcpUnavailable,
@@ -26,7 +27,7 @@ import {
 } from './world-map'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
-type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference | PreparedMcpDocument
+type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference | PreparedMcpDocument | PreparedMcpAtlasPaint
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -69,6 +70,11 @@ type SnapshotConsent = {
   createdAt?: number
   sourceSha256?: string
 }
+type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & {
+  oldArtHash?: string | null
+  candidateHash?: string
+  image?: string
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -77,6 +83,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
     || name === 'storyforge_document_import_prepare'
+    || name === 'storyforge_world_map_paint_import'
 }
 
 interface PendingRequest {
@@ -92,6 +99,7 @@ interface PendingRequest {
   document?: DocumentConsent
   authorText?: AuthorTextConsent
   snapshot?: SnapshotConsent
+  atlasPaint?: AtlasPaintConsent
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -120,10 +128,12 @@ export interface McpApproval {
   document?: DocumentConsent
   authorText?: AuthorTextConsent
   snapshot?: SnapshotConsent
+  atlasPaint?: AtlasPaintConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
+    | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -143,6 +153,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
     const { file: _file, extracted: _extracted, ...preview } = file
     return preview
   }
+  if (file.kind === 'atlas-paint') {
+    const { art, oldArtHash: _oldArtHash, ...preview } = file
+    return { ...preview, image: art.image }
+  }
   const { original: _original, ...preview } = file
   return preview
 }
@@ -157,6 +171,12 @@ export class McpApplication {
   private readonly pending = new Map<string, PendingRequest>()
   private readonly executing = new Set<string>()
   private readonly attachments = new McpAttachments()
+  private atlasPaintCandidates?: McpAtlasPaintCandidates
+
+  private async atlasPaintSession() {
+    const { McpAtlasPaintCandidates } = await import('./atlas-paint')
+    return this.atlasPaintCandidates ??= new McpAtlasPaintCandidates()
+  }
 
   constructor(
     readonly auth: McpAuthorization,
@@ -169,11 +189,12 @@ export class McpApplication {
   dispose() {
     this.pending.clear()
     this.attachments.clear()
+    this.atlasPaintCandidates?.clear()
     this.publishApprovals()
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, authorText, snapshot, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, authorText, snapshot, atlasPaint, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -201,6 +222,7 @@ export class McpApplication {
       document,
       authorText,
       snapshot,
+      atlasPaint,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -232,6 +254,11 @@ export class McpApplication {
         case 'storyforge_world_map_atlas_describe': {
           const { describeMcpAtlas } = await import('./atlas')
           result = { state: 'available', result: await describeMcpAtlas(owner!, command.args) }
+          break
+        }
+        case 'storyforge_world_map_paint_state': {
+          const { describeMcpPaintState } = await import('./atlas-paint')
+          result = { state: 'available', result: await describeMcpPaintState(owner!, command.args) }
           break
         }
         case 'storyforge_work_release_list': {
@@ -383,6 +410,10 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.state === 'candidate_ready' && (row.name === 'storyforge_world_map_paint_generate' || row.name === 'storyforge_world_map_paint_import')
+      && !this.atlasPaintCandidates?.has(row.id)) {
+      return { state: 'not_available', operationId: row.id, message: 'The authoring session’s map art candidate is unavailable.' }
+    }
     if (row.state === 'awaiting_author') {
       const file = this.pending.get(row.id)?.file
       if (file) result.result = { ...file.preview, sha256: file.digest, size: file.byteSize }
@@ -402,6 +433,12 @@ export class McpApplication {
       if (native) return { ...native, operationId: row.id }
     }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
+    if (row.name === 'storyforge_world_map_paint_adopt' && row.nativeAtlasPaintTarget) {
+      const { readMcpAdoptedPaint } = await import('./atlas-paint')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpAdoptedPaint(owner, row.nativeAtlasPaintTarget, row.id).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_work_chapter_save' || row.name === 'storyforge_work_text_replace_apply') {
       const { readMcpCommittedTextEdit } = await import('./author-text')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -663,6 +700,34 @@ export class McpApplication {
       const { checkMcpAtlasArtifact } = await import('./atlas')
       await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.args)
     }
+    if (command.name === 'storyforge_world_map_paint_import' || command.name === 'storyforge_world_map_paint_generate'
+      || command.name === 'storyforge_world_map_paint_remove') {
+      const api = await import('./atlas-paint')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const target = api.mcpPaintTarget(command.args)
+      const current = await api.describeMcpPaintState(owner, target)
+      if (command.name === 'storyforge_world_map_paint_remove' && current.artHash !== command.args.artHash) {
+        throw new McpActionError('conflict', 'The cached artwork changed. Read the atlas again.')
+      }
+      pending.atlasPaint = { ...target, oldArtHash: current.artHash }
+      if (command.name === 'storyforge_world_map_paint_generate') pending.model = await api.captureMcpAtlasImageModel()
+    }
+    if (command.name === 'storyforge_world_map_paint_read' || command.name === 'storyforge_world_map_paint_adopt'
+      || command.name === 'storyforge_world_map_paint_reject') {
+      const candidate = (await this.atlasPaintSession()).get(command.args)
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const node = await readMcpMapNode(owner, candidate.target.worldNodeId)
+      pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
+      pending.mapPath = worldMapMcpPath(owner)
+      pending.atlasPaint = { ...candidate.target, candidateHash: candidate.candidateHash, oldArtHash: candidate.oldArtHash,
+        image: command.name === 'storyforge_world_map_paint_adopt' ? candidate.art.image : undefined }
+      if (command.name === 'storyforge_world_map_paint_adopt') {
+        if (candidate.staleAtReceipt) throw new McpActionError('conflict', 'The original map changed while the image provider was generating.')
+        if (candidate.art.version !== 2) throw new McpActionError('not_available', 'Use the native map view to display a legacy package temporarily.')
+        const { checkMcpPaintBasis } = await import('./atlas-paint')
+        await checkMcpPaintBasis(owner, candidate.target, candidate.oldArtHash)
+      }
+    }
     if (command.name === 'storyforge_world_release_read') {
       const { describeMcpWorldRelease } = await import('./world-release')
       const description = await describeMcpWorldRelease(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
@@ -767,6 +832,12 @@ export class McpApplication {
     const name = pending.command.name
     let prepared: PreparedImport
     switch (name) {
+      case 'storyforge_world_map_paint_import': {
+        if (pending.command.name !== 'storyforge_world_map_paint_import') throw mcpUnavailable()
+        const { prepareMcpAtlasPaintFile } = await import('./atlas-paint')
+        prepared = await prepareMcpAtlasPaintFile(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
+        break
+      }
       case 'storyforge_project_import_backup':
         prepared = await prepareMcpBackup(file)
         break
@@ -816,6 +887,12 @@ export class McpApplication {
       ...(command.name === 'storyforge_project_snapshot_restore' ? {
         nativeSnapshotId: command.args.snapshotId, nativeSourceSha256: command.args.sourceSha256,
       } : {}),
+      ...(command.name === 'storyforge_world_map_paint_adopt' && pending.atlasPaint ? {
+        nativeAtlasPaintTarget: {
+          worldNodeId: pending.atlasPaint.worldNodeId, expectedRevision: pending.atlasPaint.expectedRevision,
+          style: pending.atlasPaint.style, symbols: pending.atlasPaint.symbols, geometry: pending.atlasPaint.geometry,
+        },
+      } : {}),
       ...(file?.kind === 'world-package' ? { nativeSourceDeclarationHash: file.preview.declaration.declarationHash } : {}),
       ...(file?.kind === 'atlas-reference' ? { nativeLayoutHash: file.preview.referenceHash } : {}),
       ...(file?.kind === 'original' ? { nativeOriginalChapterCount: file.preview.chapterCount } : {}),
@@ -850,7 +927,8 @@ export class McpApplication {
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
-        || command.name === 'storyforge_project_snapshot_delete'
+        || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
+        || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
@@ -906,6 +984,35 @@ export class McpApplication {
       return { state: 'committed', result: await setMcpAppearance(this.auth, command.args) }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
+    if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {
+      const { mcpPaintTarget } = await import('./atlas-paint')
+      const session = await this.atlasPaintSession()
+      const target = mcpPaintTarget(command.args)
+      if (command.name === 'storyforge_world_map_paint_import') {
+        if (file?.kind !== 'atlas-paint') throw mcpUnavailable()
+        return { state: 'candidate_ready', result: await session.import(this.auth, owner, target, row.id, file) }
+      }
+      if (pending.atlasPaint?.oldArtHash === undefined) throw mcpUnavailable()
+      return { state: 'candidate_ready', result: await session.generate(this.auth, owner, target, row.id, pending.atlasPaint.oldArtHash, pending.model) }
+    }
+    if (command.name === 'storyforge_world_map_paint_read') {
+      const { describeMcpPaintCandidate, exportMcpAtlasPaintCandidate } = await import('./atlas-paint')
+      const candidate = (await this.atlasPaintSession()).get(command.args)
+      const { blob, filename } = exportMcpAtlasPaintCandidate(candidate)
+      return { state: 'completed', result: { ...describeMcpPaintCandidate(candidate),
+        attachment: await this.attachments.add(blob, filename, this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_world_map_paint_adopt') {
+      return { state: 'committed', result: await (await this.atlasPaintSession()).adopt(this.auth, owner, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_world_map_paint_reject') {
+      return { state: 'cancelled', result: (await this.atlasPaintSession()).reject(command.args) }
+    }
+    if (command.name === 'storyforge_world_map_paint_remove') {
+      const { removeMcpAtlasPaint } = await import('./atlas-paint')
+      return { state: 'committed', result: await removeMcpAtlasPaint(owner, this.auth, command.args) }
+    }
     if (command.name === 'storyforge_work_append_original') {
       if (file?.kind !== 'original' || !row.nativeVolumeUid) throw mcpUnavailable()
       const { appendMcpOriginal } = await import('./original-import')

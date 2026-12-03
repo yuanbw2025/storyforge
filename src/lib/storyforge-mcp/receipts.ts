@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 
 const RETENTION_MS = 24 * 60 * 60 * 1000
 
@@ -42,6 +43,7 @@ export interface McpReceipt {
   nativeDocumentChunkIndex?: number
   nativeDocumentCandidateHash?: string
   nativeDocumentSourceTextHash?: string
+  nativeAtlasPaintTarget?: McpToolArguments['storyforge_world_map_paint_state']
 }
 
 // These are local operation records. They contain no credentials, backup
@@ -79,7 +81,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeSourceSha256' | 'nativeSnapshotId' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' |
   'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
-  'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash'>>
+  'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget'>>
 
 export async function updateMcpReceipt(input: {
   id: string

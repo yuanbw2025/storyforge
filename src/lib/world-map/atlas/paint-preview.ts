@@ -7,6 +7,8 @@ import { decodeRasterImageV1, MAX_RASTER_IMAGE_BYTES_V1 } from '../../media/rast
 import type { AIConfig } from '../../types'
 import { parseAtlasReference, type AtlasGeometry } from './geometry'
 import { atlasPaintFrame, cropAtlasPaintFrame, frameAtlasPaintReference } from './paint-frame'
+import { DEFAULT_ATLAS_LAYERS } from './layers'
+import { drawTerrain } from './paint'
 import { ATLAS_PAINT_REVISION, assertAtlasPaintPackageV2, atlasTerrainHash, type AtlasPaintPackageV2 } from './paint-package'
 import type { AtlasSymbolStyle } from './symbols'
 import type { AtlasImageProtocol } from './image-connection'
@@ -68,6 +70,31 @@ export async function readAtlasPaintFile(file: File, geometryHash: string, geome
   return prepareAtlasPaintPreview(await file.arrayBuffer(), geometryHash, geometry)
 }
 
+export async function readAtlasPaintFileForStyleV1(file: File, geometry: AtlasGeometry, seed: string,
+  target: { terrainHash: string; style: keyof typeof ATLAS_STYLE_PAINT_PROMPTS; symbols: AtlasSymbolStyle }): Promise<AtlasPaintPreview> {
+  const art = await readAtlasPaintFile(file, await atlasPaintGeometryHash(geometry, seed), geometry, target)
+  if (art.version === 2 || file.name.toLowerCase().endsWith('.json')) return art
+  return { ...art, version: 2, geometryHash: target.terrainHash, style: target.style, symbols: target.symbols, rendering: 'masked-v2',
+    source: { provider: 'import', model: '本地图片', createdAt: Date.now(), promptRevision: ATLAS_PAINT_REVISION } }
+}
+
+export async function renderAtlasPaintReferenceV1(input: {
+  geometry: AtlasGeometry; seed: string; sheet?: HTMLImageElement; style: keyof typeof ATLAS_STYLE_PAINT_PROMPTS
+}) {
+  const { geometry, seed, sheet, style } = input
+  const terrain = drawTerrain(geometry, seed, sheet, { ...DEFAULT_ATLAS_LAYERS, rivers: false, roads: false,
+    borders: false, provinces: false, walls: false, rifts: false, passages: false }, undefined, style, false)
+  const scale = 1536 / Math.max(geometry.width, geometry.height)
+  const width = Math.round(geometry.width * scale), height = Math.round(geometry.height * scale)
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  canvas.getContext('2d')!.drawImage(terrain, 0, 0, width, height)
+  const reference = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('参考图导出失败。')), 'image/png'))
+  return { reference, width, height }
+}
+
 /** Explicit canvas input only; no DB/context lookup, formal write or hidden retry. */
 export async function generateAtlasPaintPreview(input: {
   geometry: AtlasGeometry
@@ -81,6 +108,7 @@ export async function generateAtlasPaintPreview(input: {
   width: number
   height: number
   signal?: AbortSignal
+  assertBeforeDispatch?: () => Promise<void>
 }): Promise<AtlasPaintPackageV2> {
   const geometry = parseAtlasReference(structuredClone(input.geometry))
   if (geometry.width / geometry.height < 1 / 3 || geometry.width / geometry.height > 6) throw Error('此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。')
@@ -99,14 +127,20 @@ export async function generateAtlasPaintPreview(input: {
   const entry = await freezeFormalAIEntryBindingV1('world.map.paint-preview')
   const data = await executeFrozenFormalImagePreviewV1('world.map.paint-preview', entry,
     getAgentSkillV1('world-origin.map-config'), 'src/lib/world-map/atlas/paint-preview.ts',
-    () => binding.provider === 'gemini'
-      ? requestGeminiReferenceImageV1({ binding, prompt, reference, ratio: frame.ratio, signal: input.signal })
-      : binding.provider === 'agnes'
-      ? requestAgnesReferenceImageV1({ binding, prompt: prompt
-        + ' Preserve the entire reference frame, including narrow sea padding at the edges. Do not crop or zoom.',
-        reference, ratio: frame.ratio, signal: input.signal })
-      : requestOpenAICompatibleImageEditV1({ binding, prompt,
-        reference, width: frame.width, height: frame.height, signal: input.signal }),
+    async () => {
+      if (input.assertBeforeDispatch) await input.assertBeforeDispatch()
+      input.signal?.throwIfAborted()
+      if (binding.provider === 'gemini') {
+        return requestGeminiReferenceImageV1({ binding, prompt, reference, ratio: frame.ratio, signal: input.signal })
+      }
+      if (binding.provider === 'agnes') {
+        return requestAgnesReferenceImageV1({ binding, prompt: prompt
+          + ' Preserve the entire reference frame, including narrow sea padding at the edges. Do not crop or zoom.',
+          reference, ratio: frame.ratio, signal: input.signal })
+      }
+      return requestOpenAICompatibleImageEditV1({ binding, prompt,
+        reference, width: frame.width, height: frame.height, signal: input.signal })
+    },
     { category: 'geography.world-map-paint' }, input.signal)
   input.signal?.throwIfAborted()
   const normalized = await cropAtlasPaintFrame(data, frame)
