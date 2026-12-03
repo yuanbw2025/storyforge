@@ -125,6 +125,9 @@ export interface McpToolArguments {
   storyforge_work_prose_generate: RequestKey & { chapterId: number; expectedRevision: string; operation: 'generate' | 'continue';
     length?: ProseLength; authorInstruction?: string }
   storyforge_work_prose_task_get: { chapterId: number; runId?: number }
+  storyforge_work_prose_task_stop: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number }
+  storyforge_work_prose_task_end: McpToolArguments['storyforge_work_prose_task_stop']
+  storyforge_work_prose_task_resume: McpToolArguments['storyforge_work_prose_task_stop']
   storyforge_work_prose_candidate_read: RequestKey & { chapterId: number; runId: number; candidateHash: string }
   storyforge_work_prose_response_read: RequestKey & { chapterId: number; runId: number; responseHash: string; expectedLastSequence: number }
   storyforge_work_prose_candidate_revise: McpToolArguments['storyforge_work_prose_candidate_read'] & { draft: string }

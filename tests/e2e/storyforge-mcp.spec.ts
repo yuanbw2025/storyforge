@@ -2825,8 +2825,10 @@ test('MCP uses the native longform chapter task for generation, continuation and
   const drafts = ['甲'.repeat(100), '乙'.repeat(100), '丙'.repeat(100)]
   const finalContinuation = '戊' + '乙'.repeat(99)
   let dispatches = 0
+  let waitForStop: Promise<void> | undefined
   await page.route(baseUrl + '/chat/completions', async route => {
     const raw = drafts[dispatches++]
+    if (waitForStop) { await waitForStop; return route.abort('aborted').catch(() => {}) }
     expect(raw).toBeTruthy()
     const request = route.request().postDataJSON()
     expect(request).toMatchObject({ model, stream: true })
@@ -2934,6 +2936,36 @@ test('MCP uses the native longform chapter task for generation, continuation and
     await run('generate', drafts[0], 'adopt')
     await run('continue', drafts[1], 'adopt', finalContinuation)
     await run('continue', drafts[2], 'reject')
+    const beforeStop = await status()
+    let finishStoppedRequest: (() => void) | undefined
+    waitForStop = new Promise<void>(resolve => { finishStoppedRequest = resolve })
+    const sending = await invoke(client, 'work_prose_generate', { requestKey: 'prose-stoppable', chapterId: seeded.chapterId,
+      expectedRevision: beforeStop.chapter.expectedRevision, operation: 'continue', length: { mode: 'exact', words: 100 } })
+    expect(sending.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => dispatches).toBe(4)
+    const active = ((await status()).task as { runId: number; executingInWindow: boolean; lastSequence: number })
+    expect(active.executingInWindow).toBe(true)
+    const args = { chapterId: seeded.chapterId, runId: active.runId, expectedLastSequence: active.lastSequence }
+    expect((await invoke(client, 'work_prose_task_end', { ...args, requestKey: 'prose-no-end-while-running' })).state).toBe('conflict')
+    const stopping = await invoke(client, 'work_prose_task_stop', { ...args, requestKey: 'prose-stop-active' })
+    expect(stopping.state, JSON.stringify(stopping)).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, stopping.operationId!, 'completed')).result).toMatchObject({ stopRequested: true, runId: active.runId })
+    finishStoppedRequest!()
+    waitForStop = undefined
+    const paused = await waitForOperation(client, sending.operationId!, 'needs_verification')
+    expect(paused.result?.task).toMatchObject({ runId: active.runId, state: 'paused', executingInWindow: false, candidate: null })
+    const current = { ...args, expectedLastSequence: (paused.result?.task as { lastSequence: number }).lastSequence }
+    expect((await invoke(client, 'work_prose_task_resume', { ...current, requestKey: 'prose-no-restart-stopped' })).state).toBe('conflict')
+    const ending = await invoke(client, 'work_prose_task_end', { ...current, requestKey: 'prose-end-paused' })
+    expect(ending.state, JSON.stringify(ending)).toBe('awaiting_author')
+    await approve()
+    const ended = await waitForOperation(client, ending.operationId!, 'cancelled')
+    expect(ended.result?.task).toMatchObject({ runId: active.runId, state: 'cancelled', candidate: null })
+    await simulateMcpReplyLoss(page, ending.operationId!)
+    expect((await waitForOperation(client, ending.operationId!, 'cancelled')).result).toEqual(ended.result)
+    expect(dispatches).toBe(4)
     const manuscript = await page.evaluate(async chapterId => {
       const dbPath = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')

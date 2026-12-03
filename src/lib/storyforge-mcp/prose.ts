@@ -10,7 +10,8 @@ import {
   commitProseGenerationAdoptionV1, isProseGenerationRunV4, PROSE_GENERATION_STEP_ID_V1, readLatestProseGenerationCandidateV1,
   rejectProseGenerationCandidateV1, reviseProseGenerationCandidateV1, type ProseTaskRawResponseV2,
 } from '../agent/run/prose-generation-durable'
-import { assertProseTaskCandidateEvidenceV2, findLatestProseLengthTaskV2, publishProseLengthTaskCandidateV2,
+import { assertProseTaskCandidateEvidenceV2, endProseLengthTaskV2, findLatestProseLengthTaskV2, isProseLengthTaskExecutingV2,
+  publishProseLengthTaskCandidateV2, readProseLengthTaskV2, stopProseLengthTaskV2,
   runProseLengthTaskV2 } from '../agent/run/prose-length-task-v2'
 import { buildChapterTaskRequestV2 } from '../ai/adapters/chapter-adapter'
 import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveTaskLengthPlanV1 } from '../ai/author-length-intent'
@@ -34,6 +35,7 @@ import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_work_prose_generate']
 type Task = McpToolArguments['storyforge_work_prose_task_get']
+type Control = McpToolArguments['storyforge_work_prose_task_stop']
 type Revise = McpToolArguments['storyforge_work_prose_candidate_revise']
 type Decide = McpToolArguments['storyforge_work_prose_candidate_decide']
 type CandidateRef = McpToolArguments['storyforge_work_prose_candidate_read']
@@ -152,9 +154,67 @@ export async function getMcpProseTask(owner: Owner, args: Task) {
   const candidate = step?.candidateHash ? await readLatestProseGenerationCandidateV1({ scope: owner.scope, chapterId: args.chapterId, runId }) : null
   return { chapter: detail, task: { runId, generation: snapshot.projection.generation,
     lastSequence: snapshot.projection.lastSequence, state: snapshot.projection.state, receiptHash: snapshot.projection.terminalReceiptHash ?? null,
-    originalResponses: nativeResponses(snapshot), candidate: candidate?.durable.candidateHash === step?.candidateHash && candidate
+    originalResponses: nativeResponses(snapshot), executingInWindow: isProseLengthTaskExecutingV2(owner.scope, runId), candidate: candidate?.durable.candidateHash === step?.candidateHash && candidate
       ? { candidateHash: candidate.durable.candidateHash, operation: candidate.operation, disposition: candidate.taskLengthV2?.disposition,
         observedWords: candidate.taskLengthV2?.observation.measuredWords, manifestHash: candidate.durable.contextManifestHash } : null } }
+}
+
+export async function previewMcpProseControl(owner: Owner, args: Control, action: 'stop' | 'end' | 'resume') {
+  const chapter = await chapterFor(owner, args.chapterId)
+  const snapshot = await proseRun(owner, args)
+  if (snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the exact current native chapter run sequence.')
+  const active = isProseLengthTaskExecutingV2(owner.scope, args.runId)
+  if (action === 'stop' && !active) throw new McpActionError('conflict', 'This window has no active execution to stop.')
+  if (action !== 'stop' && active) throw new McpActionError('conflict', 'The native chapter task is currently running.')
+  const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
+  if (action === 'end' && (step?.status === 'awaiting_confirmation' || ['completed', 'failed', 'cancelled'].includes(snapshot.projection.state))) {
+    throw new McpActionError('conflict', 'Decide any pending candidate separately. A terminal task cannot be ended again.')
+  }
+  if (action === 'resume') {
+    const stored = await readProseLengthTaskV2(owner.scope, args.runId).catch(() => { throw mcpUnavailable() })
+    if (stored.snapshot.projection.lastSequence !== args.expectedLastSequence || !['planned', 'running'].includes(snapshot.projection.state)
+      || step?.status === 'awaiting_confirmation') throw new McpActionError('conflict', 'The native chapter checkpoint cannot resume at this sequence.')
+    return { chapter, operation: stored.root.operation }
+  }
+  return { chapter }
+}
+
+export async function stopMcpProse(owner: Owner, auth: McpAuthorization, args: Control) {
+  await previewMcpProseControl(await readAuthorizedWorkspace(auth), args, 'stop')
+  if (!stopProseLengthTaskV2(owner.scope, args.runId)) throw new McpActionError('conflict', 'The active task already advanced.')
+  return { chapterId: args.chapterId, runId: args.runId, stopRequested: true }
+}
+
+export async function recoverMcpProseEnd(owner: Owner, args: { chapterId: number; runId: number }, operationId: string) {
+  const snapshot = await proseRun(owner, args)
+  if (snapshot.projection.state !== 'cancelled' || !snapshot.events.some(event => event.type === 'run.cancelled'
+    && event.payload.reason === 'author-ended-prose-length-v2:' + operationId)) return undefined
+  return getMcpProseTask(owner, args)
+}
+
+export async function endMcpProse(owner: Owner, auth: McpAuthorization, args: Control, operationId: string) {
+  await previewMcpProseControl(owner, args, 'end')
+  await endProseLengthTaskV2({ scope: owner.scope, runId: args.runId, expectedLastSequence: args.expectedLastSequence,
+    authority: { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) } })
+  const result = await recoverMcpProseEnd(owner, args, operationId)
+  if (!result) throw Error('The native chapter task closure could not be verified.')
+  return result
+}
+
+export async function resumeMcpProse(owner: Owner, auth: McpAuthorization, args: Control,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, ai: Pick<UseAIStreamReturn, 'start'>) {
+  await previewMcpProseControl(owner, args, 'resume')
+  const assertMayDispatch = async () => {
+    await readAuthorizedWorkspace(auth)
+    await assertMcpModelUnchanged(model)
+  }
+  await assertMayDispatch()
+  const task = await runProseLengthTaskV2({ scope: owner.scope, runId: args.runId, ai, signal: auth.signal, assertMayDispatch })
+  if (task.disposition !== 'raw-only') {
+    await readAuthorizedWorkspace(auth)
+    await publishProseLengthTaskCandidateV2({ scope: owner.scope, result: task })
+  }
+  return recoverMcpProseGeneration(owner, args.chapterId, args.runId)
 }
 
 export async function recoverMcpProseGeneration(owner: Owner, chapterId: number, runId: number) {

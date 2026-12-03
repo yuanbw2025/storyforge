@@ -66,6 +66,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
   storyforge_work_prose_generate: '为选定长篇章节生成正文候选',
+  storyforge_work_prose_task_stop: '停止当前窗口的正文任务',
+  storyforge_work_prose_task_end: '结束选定的正文任务并保留证据',
+  storyforge_work_prose_task_resume: '恢复选定的正文任务',
   storyforge_work_prose_candidate_read: '披露选定章节的正文候选',
   storyforge_work_prose_response_read: '披露选定章节的模型原答',
   storyforge_work_prose_candidate_revise: '核对并修订正文候选',
@@ -394,6 +397,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.prose && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.prose.title}</p>
       {approval.prose.operation && <p>{approval.prose.operation === 'continue' ? (zh ? '续写' : 'Continue') : (zh ? '生成本章' : 'Generate chapter')}</p>}
+      {approval.prose.control === 'stop' && <p>{zh ? '应用会向正在运行的任务发出停止信号，并保留已收到的内容。'
+        : 'StoryForge signals the active task to stop and retains the response already received.'}</p>}
+      {approval.prose.control === 'resume' && <p>{zh ? '从原检查点恢复。尚未发送的原请求可能会调用模型。'
+        : 'Resume the verified checkpoint. A request that has not yet been sent can invoke the model.'}</p>}
       {approval.prose.replacing && <p>{zh ? '采纳生成结果时会替换本章正文。' : 'Adopting a generated draft replaces this chapter’s manuscript.'}</p>}
       {approval.prose.lengthPlan?.mode === 'explicit' && <p>{zh
         ? describeTaskLengthPlanV1(approval.prose.lengthPlan)

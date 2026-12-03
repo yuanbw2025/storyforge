@@ -93,6 +93,7 @@ const proseLength = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('range'), minWords: id, maxWords: id }),
   z.strictObject({ mode: z.literal('at-least'), minWords: id }), z.strictObject({ mode: z.literal('at-most'), maxWords: id }),
 ])
+const proseRun = { requestKey, chapterId: id, runId: id, expectedLastSequence: id }
 const proseCandidate = { chapterId: id, runId: id, candidateHash: hash }
 const sceneOutlineCandidate = { nodeId: id, runId: id, candidateHash: hash }
 const screenplayStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-brief', 'decision-pass', 'beat-sheet',
@@ -296,6 +297,15 @@ const registry = Object.freeze({
   storyforge_work_prose_task_get: tool(workspace, 'Read a native longform chapter task',
     'Read the verified run, candidate identity and original response identities without disclosing the draft or triggering a model request.',
     { chapterId: id, runId: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_prose_task_stop: tool(author, 'Stop this window’s active chapter task',
+    'After author approval, send the native stop signal for the exact active task. The provider may already have received its request. Saved partial output remains available.',
+    proseRun),
+  storyforge_work_prose_task_end: tool(author, 'End the exact inactive chapter task',
+    'After the author approves the exact task sequence, end it and retain its running records. An open candidate must be rejected separately.',
+    proseRun),
+  storyforge_work_prose_task_resume: tool(author, 'Resume the exact saved chapter task',
+    'After author approval, use the original task checkpoint. The native runner preserves uncertain submissions and only dispatches a verified unsent request or an approved native continuation.',
+    proseRun),
   storyforge_work_prose_candidate_read: tool(workspace, 'Disclose a native longform draft',
     'After separate author approval, read the exact retained chapter candidate and its adoption evidence.',
     { requestKey, ...proseCandidate }, { readOnlyHint: true }),

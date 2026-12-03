@@ -118,7 +118,7 @@ type ProductPublishConsent = { buildNumber: number; releaseVersion: number; pack
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
-  instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise';
+  instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
   lengthPlan?: Awaited<ReturnType<typeof import('./prose').previewMcpProseGeneration>>['lengthPlan']; replacing?: boolean }
 type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; draft?: string; revisedDraft?: string; decision?: 'adopt' | 'reject' }
 type AdaptationActionConsent = { stage: string; instruction?: string; manifestHash?: string; sourceUnits?: { key: string; label: string }[];
@@ -266,6 +266,15 @@ export class McpApplication {
   private readonly pending = new Map<string, PendingRequest>()
   private readonly executing = new Set<string>()
   private readonly attachments = new McpAttachments()
+  private proseStreamActive = false
+
+  private async withProseStream(action: (stream: Pick<UseAIStreamReturn, 'start'>) => Promise<McpResult>) {
+    if (this.proseStreamActive) throw new McpActionError('conflict', 'This authorized window already has an active chapter task.')
+    this.proseStreamActive = true
+    try { return await action(this.proseStream) }
+    finally { this.proseStreamActive = false }
+  }
+
   private atlasPaintCandidates?: McpAtlasPaintCandidates
 
   private async atlasPaintSession() {
@@ -678,10 +687,16 @@ export class McpApplication {
       const native = await recoverMcpScreenplayGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (native) return { ...native, operationId: row.id }
     }
-    if (row.name === 'storyforge_work_prose_generate' && row.nativeRunId && row.nativeProseChapterId
+    if ((row.name === 'storyforge_work_prose_generate' || row.name === 'storyforge_work_prose_task_resume') && row.nativeRunId && row.nativeProseChapterId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpProseGeneration } = await import('./prose')
       return { ...await recoverMcpProseGeneration(await readAuthorizedWorkspace(this.auth), row.nativeProseChapterId, row.nativeRunId), operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_prose_task_end' && row.nativeProseChapterId && row.nativeRunId) {
+      const { recoverMcpProseEnd } = await import('./prose')
+      const result = await recoverMcpProseEnd(await readAuthorizedWorkspace(this.auth),
+        { chapterId: row.nativeProseChapterId, runId: row.nativeRunId }, row.id)
+      if (result) return { state: 'cancelled', result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_prose_candidate_revise') {
       const { recoverMcpProseRevision } = await import('./prose')
@@ -1200,6 +1215,14 @@ export class McpApplication {
       pending.proseApprovalHash = review.approvalHash
       pending.model = await captureMcpModel(proseModelCategory(command.args.operation))
     }
+    if (command.name === 'storyforge_work_prose_task_stop' || command.name === 'storyforge_work_prose_task_resume'
+      || command.name === 'storyforge_work_prose_task_end') {
+      const { previewMcpProseControl, proseModelCategory } = await import('./prose')
+      const action = command.name === 'storyforge_work_prose_task_stop' ? 'stop' : command.name === 'storyforge_work_prose_task_end' ? 'end' : 'resume'
+      const review = await previewMcpProseControl(await readAuthorizedWorkspace(this.auth), command.args, action)
+      pending.prose = { title: review.chapter.title, control: action }
+      if (action === 'resume' && review.operation) pending.model = await captureMcpModel(proseModelCategory(review.operation))
+    }
     if (command.name === 'storyforge_work_prose_candidate_read') {
       const { requireMcpProseCandidate } = await import('./prose')
       const { chapter } = await requireMcpProseCandidate(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1670,7 +1693,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_motion_candidate_decide' ? { nativeMotionRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(command.name === 'storyforge_product_production_brief_save' && command.args.existing
         ? { nativeProductionId: command.args.existing.productionId } : {}),
-      ...(command.name === 'storyforge_work_prose_generate' ? { nativeProseChapterId: command.args.chapterId } : {}),
+      ...((command.name === 'storyforge_work_prose_generate' || command.name === 'storyforge_work_prose_task_resume'
+        || command.name === 'storyforge_work_prose_task_end') ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
     }
@@ -1685,6 +1709,7 @@ export class McpApplication {
       this.publishApprovals()
       if (!started) return
       const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
+        || command.name === 'storyforge_work_prose_task_resume'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed))
@@ -1915,10 +1940,23 @@ export class McpApplication {
     if (command.name === 'storyforge_work_prose_generate') {
       if (!pending.proseApprovalHash) throw mcpUnavailable()
       const { generateMcpProse } = await import('./prose')
-      return generateMcpProse(owner, this.auth, command.args, pending.proseApprovalHash, pending.model, this.proseStream, async nativeRunId => {
+      const approvalHash = pending.proseApprovalHash
+      return this.withProseStream(stream => generateMcpProse(owner, this.auth, command.args, approvalHash, pending.model, stream, async nativeRunId => {
         const updated = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!updated) throw mcpUnavailable()
-      })
+      }))
+    }
+    if (command.name === 'storyforge_work_prose_task_stop') {
+      const { stopMcpProse } = await import('./prose')
+      return { state: 'completed', result: await stopMcpProse(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_work_prose_task_end') {
+      const { endMcpProse } = await import('./prose')
+      return { state: 'cancelled', result: await endMcpProse(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_work_prose_task_resume') {
+      const { resumeMcpProse } = await import('./prose')
+      return this.withProseStream(stream => resumeMcpProse(owner, this.auth, command.args, pending.model, stream))
     }
     if (command.name === 'storyforge_work_prose_candidate_read') {
       const { requireMcpProseCandidate } = await import('./prose')
