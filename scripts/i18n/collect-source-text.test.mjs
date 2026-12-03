@@ -329,6 +329,15 @@ test('retains explicit existing lexical profiles without exempting UI copy or or
   assert.ok(other.records.some(row => row.text === "not never no didn't"))
 })
 
+test('projects identifier ancestry for translation context without copying surrounding code or data', () => {
+  const source = `const CAST = { li: { name: '砾', description: '提供意见的角色' } }; const SYSTEM_PROMPT = '完整指令'; const rows = { [dynamic]: { label: '普通标签' } };`
+  const result = collectCodeText('src/Context.ts', source)
+  assert.deepEqual(result.records.map(row => [row.text, row.context]), [
+    ['砾', 'CAST.li.name'], ['提供意见的角色', 'CAST.li.description'], ['完整指令', 'SYSTEM_PROMPT'], ['普通标签', 'label'],
+  ])
+  assert.deepEqual(result.records.map(row => source.slice(row.start, row.end)), ["'砾'", "'提供意见的角色'", "'完整指令'", "'普通标签'"])
+})
+
 test('retains absolute UTF16 parameter locations in Vue expressions and marks encoded ranges explicitly', () => {
   const source = `<template><p>😀 {{ "第 " + count + " 页" }}</p><button :title="&quot;页 &quot; + current" /></template>`
   const result = collectRepositorySource({ table: { rows: [] }, files: [{ path: 'website-docs/Parameters.vue', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })

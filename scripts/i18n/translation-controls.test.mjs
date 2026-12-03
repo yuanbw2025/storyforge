@@ -4,6 +4,28 @@ import { inspectSourceMessage, validateSourceTranslation } from './translation-c
 
 const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
 
+test('preserves only the exact documented account code identity while rejecting copied surrounding Han', () => {
+  const source = '请选择 `@故事熔炉bot`，复制名字不会触发。'
+  const translated = 'Select `@故事熔炉bot`; copying the name does not trigger it.'
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+  fails(source, translated.replace('@故事熔炉bot', '@StoryForgebot'), 'MESSAGE_CODE_CONTROLS_CHANGED')
+  assert.equal(validateSourceTranslation(source, translated + '复制名字', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('选择 `@其它中文bot`', 'Select `@其它中文bot`', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('选择 @故事熔炉bot', 'Select @故事熔炉bot', { targetLocale: 'en' }).valid, false)
+})
+
+test('distinguishes percentage prose from real space-flagged and positional format directives', () => {
+  for (const translated of ['The union exceeds 12% of the canvas', 'Mehr als 12 % der Fläche', 'Plus de 12% de la surface', 'Oltre il 12% della superficie', 'Supera el 12% del lienzo']) {
+    assert.equal(validateSourceTranslation('并集超过画布 12%', translated).valid, true)
+    assert.deepEqual(inspectSourceMessage(translated).controls.printf, [])
+  }
+  assert.equal(validateSourceTranslation('超过 {p0}%', 'Exceeds {p0}% of the canvas').valid, true)
+  for (const format of ['% d', '%02d', '%1$s', '12% d', '% of']) {
+    assert.equal(inspectSourceMessage(format).controls.printf.length, 1, format)
+    fails(format, format.replace('%', ''), 'MESSAGE_FORMAT_CONTROLS_CHANGED')
+  }
+})
+
 test('keeps every dynamic slot occurrence separate from escaped literal braces and freezes inspected controls', () => {
   const source = '第 {p0} 页，引用 {{p0}}，再次 {p0}，用户 {name}；{{{p1}}}'
   const inspected = inspectSourceMessage(source)

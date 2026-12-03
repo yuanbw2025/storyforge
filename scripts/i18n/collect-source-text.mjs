@@ -181,6 +181,21 @@ function inlineLocaleMessage(node, tree) {
   }
 }
 
+function propertyContext(property, tree) {
+  const names = []
+  for (let current = property; current; current = current.parent) {
+    if (ts.isPropertyAssignment(current)) {
+      if (!ts.isIdentifier(current.name)) return property.name.getText(tree)
+      names.unshift(current.name.text)
+    } else if (ts.isVariableDeclaration(current)) {
+      if (ts.isIdentifier(current.name)) names.unshift(current.name.text)
+      break
+    }
+  }
+  const result = names.join('.')
+  return result.length <= 80 ? result : property.name.getText(tree)
+}
+
 /** Syntactic identities are retained; this never inspects user input at runtime. */
 function literalPurpose(node, tree, roles) {
   for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
@@ -253,8 +268,9 @@ function literalPurpose(node, tree, roles) {
   if (ts.isJsxText(node)) return { purpose: 'ui-text' }
   if (ts.isPropertyAssignment(parent)) {
     const name = parent.name.getText(tree)
-    return { purpose: /prompt|instruction|userHint|systemPrompt/i.test(name) ? 'built-in-instruction' : 'project-fixed-metadata', context: name }
+    return { purpose: /prompt|instruction|userHint|systemPrompt/i.test(name) ? 'built-in-instruction' : 'project-fixed-metadata', context: propertyContext(parent, tree) }
   }
+  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) return { purpose: 'project-fixed-text', context: parent.name.text }
   return { purpose: 'project-fixed-text', context: ts.SyntaxKind[parent.kind] }
 }
 

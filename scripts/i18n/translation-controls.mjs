@@ -4,7 +4,21 @@ import { findHan } from './inventory.mjs'
 const textFields = new Set(['title', 'description', 'label', 'text', 'content', 'message', 'summary', 'instruction', 'prompt', 'systemPrompt', 'userPromptTemplate', 'note', 'placeholder', 'helpText'])
 const machineFields = new Set(['id', 'key', 'type', 'kind', 'status', 'mode', 'action', 'format', 'path', 'url', 'uri', 'href', 'src', 'mime', 'role', 'method', 'operation', 'event', 'code', 'locale', 'language', 'field', 'sourceKey', 'moduleKey', 'assetId', '$id', '$ref', '$schema'])
 const fixedSubtrees = new Set(['enum', 'const', 'required', 'options'])
+// External account identity documented by guides/qqbot.md. Renaming this token
+// would invent a different account; only its exact source-bound code span is kept.
+const serviceIdentities = new Set(['@故事熔炉bot'])
 const printf = /%(?:\d+\$)?[-#+ 0,(<]*(?:\d+)?(?:\.\d+)?(?:[tT][A-Za-z]|[bBhHsScCdoxXeEfgGaAn%])/g
+
+function printfControls(source) {
+  return bag([...source.matchAll(printf)].filter(match => {
+    // In prose, "12% of" / "12% der" is a quantity followed by a word,
+    // not a space-flagged octal/decimal formatter. Keep actual standalone,
+    // positional, width and precision directives under the exact-token gate.
+    const quantity = /(?:\d|\{[A-Za-z_]\w*\})[ \t]*$/.test(source.slice(0, match.index))
+    const wordTail = /^(?:\p{Letter}|['’]\p{Letter})/u.test(source.slice(match.index + match[0].length))
+    return !(quantity && wordTail && /^%[ \t]+[A-Za-z]$/.test(match[0]))
+  }).map(match => match[0]))
+}
 const freeze = value => {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.values(value).forEach(freeze); Object.freeze(value) }
   return value
@@ -179,7 +193,7 @@ function inlineCode(source, reviews, examples) {
       // freeze its human values just because braces appear inside backticks.
       const json = examples.some(item => item.start >= i && item.end <= end
         && !source.slice(i, item.start).trim() && !source.slice(item.end, end).trim())
-      const machine = machineFields.has(value) || textFields.has(value)
+      const machine = machineFields.has(value) || textFields.has(value) || serviceIdentities.has(value)
         || /(?:^[^\s]+[/\\][^\s]+$|[A-Za-z_$][\w$]*[.[(]|^[A-Z][A-Z\d_]+$|^[a-z]+[A-Z][A-Za-z\d]*$|^[\w$]+[-_][\w$-]+$|[{}=<>]|\B--[\w-]+|^[\w-]+(?:\s*\|\s*[\w-]+)+$|^-?\d+(?:\.\d+)?$|^(?:true|false|null)$)/.test(value)
       if (!json && machine) immutable.push({ marker, text })
       else if (!json && (/^[\p{Letter}\p{Number}_$]+$/u.test(value) || /^["'][\s\S]*["']$/.test(value))) reviews.push({ code: 'INLINE_CODE_ROLE_UNRESOLVED', start })
@@ -269,7 +283,7 @@ export function inspectSourceMessage(source) {
     }
   }
   if (blocks.length) reviews.push({ code: 'TEMPLATE_BLOCK_UNBALANCED' })
-  controls.printf = bag([...source.matchAll(printf)].map(match => match[0]))
+  controls.printf = printfControls(source)
   controls.code = inlineCode(source, reviews, examples)
   controls.bare = bareMachineControls(source, reviews, links)
   // Source-only project instructions that require Chinese need semantic review;
@@ -313,7 +327,7 @@ function inspectTargetHan(source, translated, expected, actual, errors, reviews)
   for (const [encoded] of actual.controls.code.immutable ?? []) {
     const item = JSON.parse(encoded)
     if (!(expected.controls.code.immutable ?? []).some(([value]) => value === encoded)) continue
-    const path = /^(?:\.{0,2}\/|[A-Za-z]:\\)[^\s]+$/.test(item.text)
+    const path = serviceIdentities.has(item.text) || /^(?:\.{0,2}\/|[A-Za-z]:\\)[^\s]+$/.test(item.text)
       || /^[^\s]+[/\\][^\s]+\.[A-Za-z0-9]{1,10}$/.test(item.text) || fieldPath.test(item.text)
     const raw = item.marker + item.text + item.marker
     for (let start = translated.indexOf(raw); start >= 0; start = translated.indexOf(raw, start + raw.length)) {
