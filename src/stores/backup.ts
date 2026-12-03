@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import Dexie from 'dexie'
 import { db } from '../lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../lib/export/json-export'
 import type { Snapshot } from '../lib/types'
@@ -68,7 +69,8 @@ interface BackupStore {
   loadSnapshots: (projectId: number) => Promise<void>
 
   /** 创建快照 */
-  createSnapshot: (projectId: number, label: string, type: 'auto' | 'manual', expectedWorkspaceUid?: string) => Promise<number>
+  createSnapshot: (projectId: number, label: string, type: 'auto' | 'manual', expectedWorkspaceUid?: string,
+    assertCommitAuthority?: () => Promise<void>) => Promise<number>
 
   /** 删除快照 */
   deleteSnapshot: (id: number) => Promise<void>
@@ -155,7 +157,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     }
   },
 
-  createSnapshot: async (projectId, label, type, expectedWorkspaceUid) => {
+  createSnapshot: async (projectId, label, type, expectedWorkspaceUid, assertCommitAuthority) => {
     let owner: BackupOwner
     try { owner = await readOwner(projectId) }
     catch (error) {
@@ -191,7 +193,9 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
         createdAt = Date.now()
         id = await db.transaction('rw', db.projects, db.snapshots, async () => {
           if (!sameOwner(await readOwner(projectId), owner)) throw new Error('工作区身份已改变，未创建快照。')
-          return await db.snapshots.add({ projectId, label, type, data, size, createdAt }) as number
+          const snapshotId = await db.snapshots.add({ projectId, label, type, data, size, createdAt }) as number
+          if (assertCommitAuthority) await Dexie.waitFor(assertCommitAuthority())
+          return snapshotId
         })
       } catch (error) {
         updateStatus({ state: 'failed', problem: error instanceof Error && error.name === 'QuotaExceededError' ? 'quota' : phase })

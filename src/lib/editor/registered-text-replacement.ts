@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { FIELD_REGISTRY } from '../registry/field-registry'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
@@ -7,7 +8,8 @@ import { assertRecordInScope, readOwnedRows, resolveScope } from '../workspace/s
 import type { WorkspaceScope } from '../types'
 import type { FieldSpec } from '../registry/types'
 import type { CodexCategory, CodexFieldDef } from '../types/codex'
-import { canonicalStringify } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import type { SnapshotAuthorEditReceiptV1 } from '../types/snapshot'
 import { replaceChapterContent, replacePlainTextV1, type FindReplaceOptions } from './find-replace'
 
 type RecordData = Record<string, unknown>
@@ -28,6 +30,11 @@ export interface TextReplacementPreviewV1 {
 }
 export interface AuthorTextEditReceiptV1 {
   scope: WorkspaceScope; worldGroupId: number | null; snapshotId: number; changes: AuthorTextChangeV1[]
+  verification?: SnapshotAuthorEditReceiptV1
+}
+interface TextEditCommitAuthorityV1 {
+  operationId: string
+  assertCommitAuthority: () => Promise<void>
 }
 
 function replaceField(value: unknown, spec: FieldSpec, options: FindReplaceOptions & { replacement: string }, textKeys: string[] = []) {
@@ -141,6 +148,7 @@ async function writeChanges(scope: WorkspaceScope, worldGroupId: number | null, 
 export async function commitAuthorTextChangesV1(args: {
   scope: WorkspaceScope; worldGroupId: number | null; changes: AuthorTextChangeV1[]
   createSnapshot: (id: number, label: string, type: 'manual') => Promise<number>; label: string
+  authorization?: TextEditCommitAuthorityV1
 }): Promise<AuthorTextEditReceiptV1> {
   if (!args.changes.length) throw new Error('没有可替换的内容。')
   const snapshotId = await args.createSnapshot(args.scope.projectId, args.label, 'manual')
@@ -153,13 +161,30 @@ export async function commitAuthorTextChangesV1(args: {
         || canonicalStringify(row) !== change.baseline) throw new Error('资料已变化，请重新预览；没有写入任何修改。')
     }
     await writeChanges(args.scope, args.worldGroupId, args.changes, 'after')
-    return { scope: args.scope, worldGroupId: args.worldGroupId, snapshotId, changes: args.changes }
+    let verification: SnapshotAuthorEditReceiptV1 | undefined
+    if (args.authorization) {
+      const snapshot = await db.snapshots.get(snapshotId)
+      if (snapshot?.projectId !== args.scope.projectId || snapshot.type !== 'manual' || snapshot.authorEditReceipt) {
+        throw new Error('未找到本次编辑的原生备份快照。')
+      }
+      verification = {
+        operationId: args.authorization.operationId, worldId: args.scope.worldId, workId: args.scope.workId,
+        changedRecords: args.changes.length, changeCount: args.changes.reduce((sum, change) => sum + change.count, 0),
+        postStateHash: await Dexie.waitFor(hashCanonicalValue(args.changes.map(({ target, id, after }) => ({ target, id, after })))),
+      }
+      if (await db.snapshots.update(snapshotId, { authorEditReceipt: verification }) !== 1) throw new Error('没有保存本次编辑凭据。')
+      await Dexie.waitFor(args.authorization.assertCommitAuthority())
+    }
+    return { scope: args.scope, worldGroupId: args.worldGroupId, snapshotId, changes: args.changes, verification }
   })
 }
 
-export async function commitTextReplacementV1(preview: TextReplacementPreviewV1, createSnapshot: (id: number, label: string, type: 'manual') => Promise<number>): Promise<AuthorTextEditReceiptV1> {
+export async function commitTextReplacementV1(
+  preview: TextReplacementPreviewV1, createSnapshot: (id: number, label: string, type: 'manual') => Promise<number>,
+  authorization?: TextEditCommitAuthorityV1,
+): Promise<AuthorTextEditReceiptV1> {
   return commitAuthorTextChangesV1({ scope: preview.scope, worldGroupId: preview.request.worldGroupId,
-    changes: preview.changes, createSnapshot, label: `批量替换「${preview.request.query}」前` })
+    changes: preview.changes, createSnapshot, label: `批量替换「${preview.request.query}」前`, authorization })
 }
 
 export async function undoTextReplacementV1(receipt: AuthorTextEditReceiptV1): Promise<void> {

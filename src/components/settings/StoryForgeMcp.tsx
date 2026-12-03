@@ -53,6 +53,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
+  storyforge_work_chapter_save: '保存作者确认的长篇正文',
+  storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
+  storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_adaptation_create: '冻结原作范围并创建改编作品',
@@ -164,6 +167,31 @@ function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<Mcp
   </div>
 }
 
+function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorText']>; zh: boolean }) {
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    {edit.query !== undefined && <dl className="space-y-1">
+      <div><dt className="inline font-medium">{zh ? '查找' : 'Find'} · </dt><dd className="inline whitespace-pre-wrap">{edit.query}</dd></div>
+      <div><dt className="inline font-medium">{zh ? '替换为' : 'Replace with'} · </dt>
+        <dd className="inline whitespace-pre-wrap">{edit.replacement || (zh ? '删除命中文字' : 'Delete matching text')}</dd></div>
+      <div><dt className="inline font-medium">{zh ? '范围' : 'Scope'} · </dt>
+        <dd className="inline">{edit.targets?.join(' · ')}{edit.worldGroupName && <> · {edit.worldGroupName}</>}</dd></div>
+      {edit.caseSensitive && <div>{zh ? '区分大小写' : 'Case sensitive'}</div>}
+    </dl>}
+    {edit.unchanged && <p>{zh ? '拟保存内容与当前正文一致。' : 'The proposed text matches the saved chapter.'}</p>}
+    {edit.changes && <p>{zh ? '确认后先保存项目快照，再写入以下改动。' : 'Approval saves a workspace snapshot before committing these changes.'}</p>}
+    {edit.changes?.map((change, index) => <details key={change.target + ':' + change.id} open={index === 0}>
+      <summary>{change.label} · {change.fields.join(' · ')}</summary>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div><p>{zh ? '当前内容' : 'Current text'}</p>
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(change.before, null, 2)}</pre></div>
+        <div><p>{zh ? '拟保存内容' : 'Proposed text'}</p>
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(change.after, null, 2)}</pre></div>
+      </div>
+    </details>)}
+    {!!edit.protectedNames?.length && <ul>{edit.protectedNames.map(name => <li key={name}>{name}</li>)}</ul>}
+  </div>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -267,6 +295,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.document.candidateResult, null, 2)}</pre>
       </details>}
     </div>}
+    {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
     {approval.production && <p className="mt-2 text-sm">
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
       {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}

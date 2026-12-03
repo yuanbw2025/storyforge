@@ -1,3 +1,12 @@
+export interface SnapshotAuthorEditReceiptV1 {
+  operationId: string
+  worldId: number
+  workId: number
+  changedRecords: number
+  changeCount: number
+  postStateHash: string
+}
+
 /** 项目快照 — 自动/手动备份 */
 export interface Snapshot {
   id?: number
@@ -11,4 +20,5 @@ export interface Snapshot {
   /** 数据大小（字节） */
   size: number
   createdAt: number
+  authorEditReceipt?: SnapshotAuthorEditReceiptV1
 }

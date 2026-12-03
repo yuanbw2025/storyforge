@@ -16,11 +16,11 @@ function assertNovel(owner: WorkspaceOwnershipResolution) {
 function revisionHash(chapter: Chapter) {
   return hashCanonicalValue({
     id: chapter.id, outlineNodeId: chapter.outlineNodeId, title: chapter.title, content: chapter.content,
-    notes: chapter.notes, order: chapter.order, status: chapter.status, updatedAt: chapter.updatedAt,
+    notes: chapter.notes, order: chapter.order, status: chapter.status, wordCount: chapter.wordCount, updatedAt: chapter.updatedAt,
   })
 }
 
-async function chapterMetadata(chapter: Chapter) {
+export async function describeMcpChapter(chapter: Chapter) {
   return {
     chapterId: chapter.id, title: chapter.title, words: chapter.wordCount, status: chapter.status,
     updatedAt: chapter.updatedAt, expectedRevision: await revisionHash(chapter),
@@ -39,16 +39,17 @@ export async function listMcpChapters(owner: WorkspaceOwnershipResolution, after
   if (afterChapterId !== undefined && afterIndex === -1) throw mcpUnavailable()
   const page = canonical.slice(afterIndex + 1, afterIndex + 26)
   return {
-    chapters: await Promise.all(page.map(item => chapterMetadata(item.chapter))),
+    chapters: await Promise.all(page.map(item => describeMcpChapter(item.chapter))),
     nextAfterChapterId: afterIndex + 1 + page.length < canonical.length ? page[page.length - 1]?.chapter.id : null,
   }
 }
 
-export async function readMcpChapter(owner: WorkspaceOwnershipResolution, args: McpToolArguments['storyforge_work_chapter_read']) {
+export async function readMcpChapter(owner: WorkspaceOwnershipResolution,
+  args: Pick<McpToolArguments['storyforge_work_chapter_read'], 'chapterId' | 'expectedRevision'>) {
   assertNovel(owner)
   const chapter = await db.chapters.get(args.chapterId)
   if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
-  const detail = await chapterMetadata(chapter)
+  const detail = await describeMcpChapter(chapter)
   if (detail.expectedRevision !== args.expectedRevision) {
     throw new McpActionError('conflict', 'The chapter changed. Read its current revision before requesting the manuscript.')
   }

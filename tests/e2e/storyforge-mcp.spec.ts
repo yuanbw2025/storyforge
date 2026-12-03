@@ -66,6 +66,26 @@ async function waitForOperation(client: Client, operationId: string, state: stri
   return result!
 }
 
+async function simulateMcpReplyLoss(page: Page, operationId: string) {
+  await page.evaluate(async operationId => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const opening = indexedDB.open('storyforge-external-mcp')
+      opening.onsuccess = () => resolve(opening.result)
+      opening.onerror = () => reject(opening.error)
+    })
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = database.transaction('receipts', 'readwrite')
+        tx.oncomplete = () => resolve()
+        tx.onabort = () => reject(tx.error)
+        const store = tx.objectStore('receipts')
+        const existing = store.get(operationId)
+        existing.onsuccess = () => store.put({ ...existing.result, state: 'running', result: undefined, message: undefined })
+      })
+    } finally { database.close() }
+  }, operationId)
+}
+
 async function createFixture(page: Page, purpose: 'independent-work' | 'world-engine', title: string) {
   return page.evaluate(async ({ purpose, title }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
@@ -807,23 +827,7 @@ test('MCP short-novel candidates require separate author approval for the model,
     await approve()
     const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
     expect(adopted.result).toMatchObject({ candidateHash: candidate.candidateHash, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
-    await page.evaluate(async operationId => {
-      const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const opening = indexedDB.open('storyforge-external-mcp')
-        opening.onsuccess = () => resolve(opening.result)
-        opening.onerror = () => reject(opening.error)
-      })
-      try {
-        await new Promise<void>((resolve, reject) => {
-          const tx = database.transaction('receipts', 'readwrite')
-          tx.oncomplete = () => resolve()
-          tx.onabort = () => reject(tx.error)
-          const store = tx.objectStore('receipts')
-          const existing = store.get(operationId)
-          existing.onsuccess = () => store.put({ ...existing.result, state: 'running', result: undefined, message: undefined })
-        })
-      } finally { database.close() }
-    }, adoption.operationId!)
+    await simulateMcpReplyLoss(page, adoption.operationId!)
     expect(await invoke(client, 'operation_get', { operationId: adoption.operationId })).toMatchObject({
       state: 'committed', result: { candidateHash: candidate.candidateHash, receiptHash: adopted.result?.receiptHash },
     })
@@ -1166,6 +1170,102 @@ test('MCP exports the native text of the authorized manuscript after disclosure 
   } finally {
     await client.close()
   }
+})
+
+test('MCP saves reviewed chapter formatting and exact registered text replacement with native recovery evidence', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const projectIds = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    return Promise.all(['原稿', '相邻作品'].map(async name => {
+      const { scope } = await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+        { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+          importedNovelText: '第一章 夜渡\n北堤的旧路灯。\n第二章 回信\n北堤的潮水。' })
+      return scope.projectId
+    }))
+  })
+  await page.goto('./home/settings?project=' + projectIds[0])
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const chapters = async () => {
+    const result = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; expectedRevision: string }[]
+    return result.map(({ chapterId, expectedRevision }) => ({ chapterId, expectedRevision }))
+  }
+  try {
+    const [original] = await chapters()
+    const desired = { body: { format: 'markdown', content: '**北堤**之上照起一盏灯。\n灯光穿过薄雾。' } }
+    const staleSave = await invoke(client, 'work_chapter_save', { ...original, ...desired, requestKey: 'chapter-stale-save' })
+    expect(staleSave.state).toBe('awaiting_author')
+    await expect(dialog.getByText('拟保存内容')).toBeVisible()
+    await page.evaluate(async chapterId => {
+      const path = '/storyforge/src/stores/chapter.ts'
+      const { useChapterStore } = await import(path) as typeof import('../../src/stores/chapter')
+      await useChapterStore.getState().updateChapter(chapterId, { content: '<p>作者已写：北堤潮汐。</p>' })
+    }, original.chapterId)
+    await approve()
+    await waitForOperation(client, staleSave.operationId!, 'conflict')
+
+    const [current] = await chapters()
+    const save = await invoke(client, 'work_chapter_save', { ...current, ...desired, requestKey: 'chapter-save-author-body' })
+    expect(save.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/作者已写：北堤潮汐/)).toBeVisible()
+    await expect(dialog.getByText(/<strong>北堤<\/strong>/)).toBeVisible()
+    await approve()
+    const saved = await waitForOperation(client, save.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ changed: true, changedRecords: 1, chapter: { chapterId: current.chapterId },
+      snapshotId: expect.any(Number), postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const savedChapter = (await chapters())[0]
+    expect(savedChapter.expectedRevision).not.toBe(current.expectedRevision)
+    const read = await invoke(client, 'work_chapter_read', { ...savedChapter, format: 'markdown', requestKey: 'chapter-read-saved-author-text' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const exact = await waitForOperation(client, read.operationId!, 'completed')
+    expect((await readMcpAttachment(client, exact.result?.attachment as McpTestAttachment)).toString()).toContain('**北堤**之上照起一盏灯。')
+
+    const targetSet = await invoke(client, 'work_text_replace_targets')
+    expect(targetSet.result?.targets).toEqual(expect.arrayContaining([expect.objectContaining({ target: 'chapters' })]))
+    const replace = { query: '北堤', replacement: '南浦', targets: ['chapters'] }
+    const preview = await invoke(client, 'work_text_replace_preview', { ...replace, requestKey: 'registered-replacement-preview' })
+    expect(preview.state).toBe('awaiting_author')
+    await approve()
+    const reviewed = await waitForOperation(client, preview.operationId!, 'completed')
+    expect(reviewed.result).toMatchObject({ changedRecords: 2, changeCount: 2 })
+    const previewArtifact = JSON.parse((await readMcpAttachment(client, reviewed.result?.attachment as McpTestAttachment)).toString()) as { changes: { before: object; after: object; baseline?: string }[] }
+    expect(previewArtifact.changes).toHaveLength(2)
+    expect(previewArtifact.changes[0]).toMatchObject({
+      before: { content: expect.stringContaining('<strong>北堤</strong>') },
+      after: { content: expect.stringContaining('<strong>南浦</strong>') },
+    })
+    expect(previewArtifact.changes[0].baseline).toBeUndefined()
+
+    const apply = await invoke(client, 'work_text_replace_apply', {
+      ...replace, previewHash: reviewed.result?.previewHash, requestKey: 'registered-replacement-apply',
+    })
+    expect(apply.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/<strong>南浦<\/strong>/)).toBeVisible()
+    await approve()
+    const applied = await waitForOperation(client, apply.operationId!, 'committed')
+    expect(applied.result).toMatchObject({ changedRecords: 2, changeCount: 2 })
+    await simulateMcpReplyLoss(page, apply.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: apply.operationId })).toMatchObject({ state: 'committed', result: applied.result })
+    expect((await invoke(client, 'work_text_replace_apply', {
+      ...replace, previewHash: reviewed.result?.previewHash, requestKey: 'registered-replacement-stale',
+    })).state).toBe('conflict')
+
+    const actual = await page.evaluate(async ({ ids, snapshotId, operationId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const [mine, foreign, snapshot] = await Promise.all([
+        db.chapters.where('projectId').equals(ids[0]).toArray(), db.chapters.where('projectId').equals(ids[1]).toArray(), db.snapshots.get(snapshotId),
+      ])
+      return { mine: mine.map(chapter => chapter.content).join(''), foreign: foreign.map(chapter => chapter.content).join(''),
+        backupWasOriginal: snapshot?.data.includes('北堤'), receiptWasNative: snapshot?.authorEditReceipt?.operationId === operationId }
+    }, { ids: projectIds, snapshotId: applied.result?.snapshotId as number, operationId: apply.operationId })
+    expect(actual).toMatchObject({ mine: expect.stringContaining('<strong>南浦</strong>'),
+      foreign: expect.stringContaining('北堤的旧路灯。'), backupWasOriginal: true, receiptWasNative: true })
+  } finally { await client.close() }
 })
 
 test('MCP updates native metadata using the exact work or world owner and rejects an intervening edit', async ({ page }) => {

@@ -2,13 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { FIELD_REGISTRY } from '../../lib/registry/field-registry'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { previewTextReplacementV1, commitTextReplacementV1, undoTextReplacementV1, TEXT_REPLACEMENT_TARGETS, type TextReplacementPreviewV1, type AuthorTextEditReceiptV1 } from '../../lib/editor/registered-text-replacement'
+import { refreshRegisteredTextReplacementStoresV1 } from '../../lib/editor/registered-text-replacement-stores'
 import { useBackupStore } from '../../stores/backup'
-import { useWorldviewStore } from '../../stores/worldview'
-import { useCharacterStore } from '../../stores/character'
-import { useCodexStore } from '../../stores/codex'
-import { useChapterStore } from '../../stores/chapter'
-import { useStoryArcStore } from '../../stores/story-arc'
-import { useWorldRulesStore } from '../../stores/world-rules'
 import { useDialog } from '../shared/Dialog'
 
 const LABELS: Record<string, string> = { worldviews: '世界观', storyCores: '故事核心', powerSystems: '力量体系', characters: '角色描述', codexEntries: '设定词条', chapters: '章节标题、摘要与正文', storyArcs: '故事线', worldRulesProfiles: '真实与幻想' }
@@ -29,11 +24,7 @@ export default function RegisteredTextReplacePanel({ projectId, worldGroupId, on
   const locked = useRef(false)
   useEffect(() => { active.current = true; return () => { active.current = false } }, [])
   useEffect(() => { setPreview(null); setMessage('') }, [query, replacement, targets, caseSensitive])
-  const refresh = () => Promise.all([
-    useWorldviewStore.getState().loadAll(projectId, worldGroupId), useCharacterStore.getState().loadAll(projectId),
-    useCodexStore.getState().loadExisting(projectId), useChapterStore.getState().loadAll(projectId),
-    useStoryArcStore.getState().loadAll(projectId), useWorldRulesStore.getState().loadProfile(projectId, worldGroupId),
-  ])
+  const refresh = () => refreshRegisteredTextReplacementStoresV1(projectId, worldGroupId)
   const run = async (operation: () => Promise<void>) => {
     if (locked.current) return
     locked.current = true; setBusy(true); setMessage('')

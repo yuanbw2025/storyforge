@@ -7,6 +7,7 @@ import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
+import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -51,6 +52,16 @@ type DocumentConsent = {
   hash?: string
   candidateResult?: object
 }
+type AuthorTextConsent = {
+  query?: string
+  replacement?: string
+  targets?: string[]
+  worldGroupName?: string
+  caseSensitive?: boolean
+  changes?: ReturnType<typeof describeMcpTextChanges>
+  protectedNames?: string[]
+  unchanged?: boolean
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -72,6 +83,7 @@ interface PendingRequest {
   shortNovel?: ShortNovelConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
+  authorText?: AuthorTextConsent
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -98,6 +110,7 @@ export interface McpApproval {
   shortNovel?: ShortNovelConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
+  authorText?: AuthorTextConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -151,7 +164,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, authorText, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -177,6 +190,7 @@ export class McpApplication {
       shortNovel,
       adaptation,
       document,
+      authorText,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -243,6 +257,11 @@ export class McpApplication {
         case 'storyforge_work_chapter_list': {
           const { listMcpChapters } = await import('./chapters')
           result = { state: 'available', result: await listMcpChapters(owner!, command.args.afterChapterId) }
+          break
+        }
+        case 'storyforge_work_text_replace_targets': {
+          const { listMcpTextReplacementTargets } = await import('./author-text')
+          result = { state: 'available', result: listMcpTextReplacementTargets(owner!) }
           break
         }
         case 'storyforge_document_import_list': {
@@ -363,6 +382,12 @@ export class McpApplication {
       if (native) return { ...native, operationId: row.id }
     }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
+    if (row.name === 'storyforge_work_chapter_save' || row.name === 'storyforge_work_text_replace_apply') {
+      const { readMcpCommittedTextEdit } = await import('./author-text')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpCommittedTextEdit(owner, row.id).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_document_import_prepare' && row.nativeSourceSha256) {
       const { readMcpPreparedDocument } = await import('./document-import')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -519,6 +544,24 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       assertMcpOriginalAppendOwner(owner)
       pending.target = owner.work.title
+    }
+    if (command.name === 'storyforge_work_chapter_save') {
+      const { describeMcpTextChanges, previewMcpChapterSave } = await import('./author-text')
+      const { detail, change, unchanged } = await previewMcpChapterSave(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, detail.title].filter(Boolean).join(' / ')
+      pending.authorText = unchanged ? { unchanged } : { changes: describeMcpTextChanges([change]) }
+    }
+    if (command.name === 'storyforge_work_text_replace_preview' || command.name === 'storyforge_work_text_replace_apply') {
+      const api = await import('./author-text')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { query, replacement, targets, caseSensitive } = command.args
+      const worldGroupName = await api.checkMcpReplacementTarget(owner, command.args)
+      pending.authorText = { query, replacement, targets, worldGroupName, caseSensitive }
+      if (command.name === 'storyforge_work_text_replace_apply') {
+        const { preview } = await api.checkMcpTextReplacement(owner, command.args)
+        pending.authorText.changes = api.describeMcpTextChanges(preview.changes)
+        pending.authorText.protectedNames = preview.protectedNames
+      }
     }
     if (command.name === 'storyforge_document_import_prepare') {
       const { checkMcpDocumentTarget } = await import('./document-import')
@@ -763,7 +806,8 @@ export class McpApplication {
       const direct = issue(error)
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId
-        || command.name === 'storyforge_document_import_prepare'
+        || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
+        || command.name === 'storyforge_work_text_replace_apply'
         || command.name === 'storyforge_short_novel_release_publish')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
@@ -823,6 +867,25 @@ export class McpApplication {
       if (file?.kind !== 'original' || !row.nativeVolumeUid) throw mcpUnavailable()
       const { appendMcpOriginal } = await import('./original-import')
       return { state: 'committed', result: await appendMcpOriginal(this.auth, owner, file, row.nativeVolumeUid) }
+    }
+    if (command.name === 'storyforge_work_chapter_save') {
+      const { saveMcpChapter } = await import('./author-text')
+      return { state: 'committed', result: await saveMcpChapter(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_work_text_replace_preview') {
+      const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')
+      const { preview, ...details } = await previewMcpTextReplacement(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify({
+        ...details, changes: describeMcpTextChanges(preview.changes), protectedNames: preview.protectedNames,
+      })], { type: 'application/json' })
+      return { state: 'completed', result: { ...details,
+        attachment: await this.attachments.add(blob, 'storyforge-replacement-preview.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_work_text_replace_apply') {
+      const { applyMcpTextReplacement } = await import('./author-text')
+      return { state: 'committed', result: await applyMcpTextReplacement(owner, this.auth, row.id, command.args) }
     }
     if (command.name === 'storyforge_document_import_prepare') {
       if (file?.kind !== 'document') throw mcpUnavailable()

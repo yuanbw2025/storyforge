@@ -53,6 +53,25 @@ describe('统一文字替换 · 事务与作用域', () => {
     expect((await db.codexEntries.get(entryId))?.summary).toBe('旧印记')
     expect((await db.chapters.get(chapterId))?.content).toBe('<p>apple 旧</p>')
   })
+  it('writes the edit proof only with the committed content and rolls both back on revocation', async () => {
+    const { scope, chapterId, entryId, request } = await fixture()
+    const preview = await previewTextReplacementV1(request)
+    const snapshot = () => db.snapshots.add({ projectId: scope.projectId, label: 'before edit', type: 'manual',
+      data: '{}', size: 2, createdAt: Date.now() }) as Promise<number>
+    const operationId = 'op_7b775788-a3dd-4344-90ad-1579db16f616'
+    await expect(commitTextReplacementV1(preview, snapshot, { operationId,
+      assertCommitAuthority: async () => { throw new Error('approval revoked') },
+    })).rejects.toThrow('approval revoked')
+    expect((await db.chapters.get(chapterId))?.content).toBe('<p>apple 旧</p>')
+    expect((await db.codexEntries.get(entryId))?.summary).toBe('旧印记')
+    const [backup] = await db.snapshots.toArray()
+    expect(backup.authorEditReceipt).toBeUndefined()
+    const receipt = await commitTextReplacementV1(preview, snapshot, { operationId, assertCommitAuthority: async () => {} })
+    expect((await db.snapshots.get(receipt.snapshotId))?.authorEditReceipt).toMatchObject({
+      operationId, worldId: scope.worldId, workId: scope.workId, changedRecords: 2, postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+    })
+    expect((await db.chapters.get(chapterId))?.content).toBe('<p>apple 新</p>')
+  })
   it('撤销拒绝覆盖后续手稿；无关字段编辑不被撤销', async () => {
     const { entryId, chapterId, request } = await fixture()
     const receipt = await commitTextReplacementV1(await previewTextReplacementV1(request), async () => 1)

@@ -1700,7 +1700,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
   // ───────────────────── 全局 / 本地态 ─────────────────────
   { table: db.snapshots, name: 'snapshots', owner: 'project', exportable: false,
     domainOwner: WORKSPACE_DOMAIN_OWNER,
-    note: '本地版本历史;不导出(避免循环嵌套)' },
+    note: '本地版本历史和已保存编辑的本机凭据；不导出，避免循环嵌套' },
 
   { table: db.promptTemplates, name: 'promptTemplates', owner: 'global', exportable: false,
     note: '全局 scope=system|user' },
