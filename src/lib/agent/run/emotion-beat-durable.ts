@@ -1,11 +1,15 @@
 import { db } from '../../db/schema'
+import Dexie from 'dexie'
 import type { AIConfig, Chapter, ChatMessage, EmotionBeat, OutlineNode, WorkspaceScope } from '../../types'
-import { chat } from '../../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
+import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
+import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
+import { resolveCanonicalOutlineAncestry } from '../../outline/canonical-outline-walk'
 import { buildEmotionBeatPromptFromContext } from '../../ai/adapters/emotion-beat-adapter'
 import { prepareContinuityContext } from '../../ai/chapter-memory/continuity-context'
 import { assembleContext } from '../../registry/assemble-context'
-import { adopt } from '../../registry/adopt'
-import { assertRecordInScope, readOwnedRows } from '../../workspace/scope'
+import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
+import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
 import { getAgentSkillV1 } from '../skill-registry'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import {
@@ -18,7 +22,8 @@ import {
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { createVerificationReceiptV1 } from './verification-receipt'
-import { hashCanonicalValue } from './hash'
+import { acceptExtractionReceiptV1, ExtractionEvidenceStaleError, hashExtractionValueV1 as hashCanonicalValue,
+  withExtractionSourceTransactionV1 } from './extraction-adoption'
 
 export const EMOTION_BEAT_STEP_ID_V1 = 'prose:emotion-beats' as const
 export const EMOTION_BEAT_VERIFIER_SET_V1 = 'prose-emotion-beats-terminal-v1' as const
@@ -27,6 +32,23 @@ const SOURCE_KEYS = [
   'worldview', 'storyCore', 'characters', 'creativeRules',
 ] as const
 const BEAT_KEYS = ['label', 'sceneGoal', 'emotionTone', 'readerFeeling', 'characterGrowth'] as const
+type EmotionBeatDispatchAuthority = { sourceHash: string; assertDispatch: (actual: AIConfig) => Promise<void> }
+type EmotionBeatDecisionAuthority = { lastSequence: number; candidateHash: string; assertCommitAuthority: () => Promise<void> }
+
+const emotionContextTables = [
+  { table: db.chapters, owner: 'work' }, { table: db.outlineNodes, owner: 'work' }, { table: db.detailedOutlines, owner: 'work' },
+  { table: db.storyCores, owner: 'work' }, { table: db.creativeRules, owner: 'work' }, { table: db.worldGroups, owner: 'world' },
+  { table: db.worldviews, owner: 'world' }, { table: db.characters, owner: 'world' },
+] as const
+
+function emotionContextWriteTables() {
+  return scopeTransactionTables(...adoptionTransactionTablesV1('emotionBeatCards'), ...emotionContextTables.map(item => item.table))
+}
+
+async function emotionSourceRevision(scope: WorkspaceScope) {
+  const sources = await Promise.all(emotionContextTables.map(({ table, owner }) => readOwnedRows(scope, table.name, { owner })))
+  return hashCanonicalValue(sources)
+}
 
 export interface EmotionBeatCandidateV1 {
   version: 1
@@ -123,23 +145,36 @@ function storedCardBody(row: Record<string, any> | null) {
   } : null
 }
 
-async function baseline(scope: WorkspaceScope, chapterId: number, worldGroupId: number | null) {
+export async function readEmotionBeatChapterTargetV1(scope: WorkspaceScope, chapterId: number) {
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
     throw new Error('情感节拍目标章节不存在或越界。')
   }
   const outline = await db.outlineNodes.get(chapter.outlineNodeId)
-  if (
-    !outline || !await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' })
-    || (outline.worldGroupId ?? null) !== worldGroupId
-  ) throw new Error('情感节拍目标章纲不存在、越界或世界不匹配。')
-  const card = (await readOwnedRows<any>(scope, 'emotionBeatCards', { owner: 'work' }))
-    .find(row => row.chapterId === chapterId) ?? null
+  if (!outline || !await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' }))
+    throw new Error('情感节拍目标章纲不存在或越界。')
+  let worldGroupId = outline.worldGroupId ?? null
+  if (outline.parentId != null && worldGroupId === null) {
+    const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+    worldGroupId = resolveCanonicalOutlineAncestry(chapter.outlineNodeId, new Map(nodes.flatMap(node => node.id == null ? [] : [[node.id, node]]))).worldGroupId
+  }
+  if (worldGroupId !== null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(worldGroupId), { owner: 'world' }))
+    throw new Error('情感节拍目标的世界分组已失效。')
+  return { chapter, outline: outline as OutlineNode, worldGroupId }
+}
+
+async function baseline(scope: WorkspaceScope, chapterId: number, worldGroupId: number | null) {
+  const target = await readEmotionBeatChapterTargetV1(scope, chapterId)
+  if (target.worldGroupId !== worldGroupId) throw new Error('情感节拍目标章纲不存在、越界或世界不匹配。')
+  const { chapter, outline } = target
+  const cards = (await readOwnedRows<any>(scope, 'emotionBeatCards', { owner: 'work' })).filter(row => row.chapterId === chapterId)
+  if (cards.length > 1) throw Error('同一章存在多张情感节拍卡，请先核对。')
+  const card = cards[0] ?? null
   const sourceBaseline = {
     chapter: { id: chapter.id, outlineNodeId: chapter.outlineNodeId, title: chapter.title },
     outline: {
       id: outline.id, title: outline.title, summary: outline.summary,
-      worldGroupId: outline.worldGroupId ?? null,
+      worldGroupId,
     },
   }
   return {
@@ -158,10 +193,12 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ) {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    ...(assertCommitAuthority && { assertCommitAuthority }),
   } as any)
 }
 
@@ -187,13 +224,10 @@ async function parseCandidate(value: unknown): Promise<EmotionBeatCandidateV1> {
   return { ...row, ...parsed } as EmotionBeatCandidateV1
 }
 
-async function latestState(scope: WorkspaceScope, runId: number): Promise<{
+async function parseEmotionCheckpoint(value: unknown): Promise<{
   candidate: EmotionBeatCandidateV1
   intent: EmotionBeatAdoptionIntentV1 | null
 }> {
-  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('情感节拍候选缺少可验证检查点。')
-  const value = checkpoint.resumePayload
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'emotion-beat-adoption-intent') {
     const row = value as Record<string, any>
@@ -205,6 +239,26 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
     return { candidate, intent: row as EmotionBeatAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
+}
+
+async function latestState(scope: WorkspaceScope, runId: number) {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  if (!checkpoint) throw new Error('情感节拍候选缺少可验证检查点。')
+  return parseEmotionCheckpoint(checkpoint.resumePayload)
+}
+
+function isEmotionBeatRun(snapshot: AgentRunSnapshotV1) {
+  return snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.emotion-beats' && binding.stepId === EMOTION_BEAT_STEP_ID_V1)
+}
+
+export async function readEmotionBeatRunV1(scope: WorkspaceScope, runId: number) {
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const snapshot = checkpoint?.snapshot ?? await readAgentRunV1(scope, runId)
+  if (!isEmotionBeatRun(snapshot) || snapshot.contract.scope.chapterIds?.length !== 1) throw Error('运行不属于原生情感节拍。')
+  const chapterId = snapshot.contract.scope.chapterIds[0]
+  const state = checkpoint ? await parseEmotionCheckpoint(checkpoint.resumePayload) : undefined
+  if (state) assertCandidateRunTarget(scope, snapshot, state.candidate)
+  return { snapshot, chapterId, candidate: state?.candidate, intent: state?.intent }
 }
 
 function contract(input: { scope: WorkspaceScope; worldGroupId: number | null; chapter: Chapter }) {
@@ -290,6 +344,32 @@ async function contextInputHash(assembled: Awaited<ReturnType<typeof assembleEmo
   })
 }
 
+async function unfinishedEmotionBeatRuns(scope: WorkspaceScope, chapterId: number) {
+  const rows = await readOwnedRows<{ id?: number; status: string; contractJson: string }>(scope, 'agentRuns', { owner: 'work' })
+  const pending = rows.filter(row => ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status) &&
+    row.contractJson?.includes('prose.emotion-beats'))
+  const ids: number[] = []
+  for (const row of pending) {
+    if (!row.id) continue
+    const native = await readAgentRunV1(scope, row.id)
+    if (isEmotionBeatRun(native) && native.contract.scope.chapterIds?.[0] === chapterId) ids.push(row.id)
+  }
+  return ids
+}
+
+async function emotionSourceFingerprint(baselineHash: string, assembled: Awaited<ReturnType<typeof assembleEmotionBeatContext>>, messages: ChatMessage[]) {
+  return hashCanonicalValue({ baselineHash, contextHash: await contextInputHash(assembled), messages })
+}
+
+export async function readEmotionBeatSourceV1(input: { scope: WorkspaceScope; chapterId: number; worldGroupId: number | null }) {
+  const current = await baseline(input.scope, input.chapterId, input.worldGroupId)
+  const assembled = await assembleEmotionBeatContext({ ...input, outlineNodeId: current.chapter.outlineNodeId })
+  if (!assembled.included.includes('chapterOutline')) throw new ExtractionEvidenceStaleError('当前章纲为空，不能生成情感节拍。')
+  const messages = buildEmotionBeatPromptFromContext(assembled.text)
+  return { sourceHash: await emotionSourceFingerprint(current.baselineHash, assembled, messages),
+    contextSources: assembled.included, unfinishedRunIds: await unfinishedEmotionBeatRuns(input.scope, input.chapterId) }
+}
+
 function formalCardMatches(candidate: EmotionBeatCandidateV1, card: Record<string, any> | null | undefined): boolean {
   return !!card?.id
     && card.chapterId === candidate.chapterId
@@ -363,6 +443,9 @@ export async function generateEmotionBeatCandidateV1(input: {
   worldGroupId: number | null
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: EmotionBeatDispatchAuthority
+  onDurableRun?: (runId: number) => Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: EmotionBeatCandidateV1 }> {
   const before = await baseline(input.scope, input.chapterId, input.worldGroupId)
   let snapshot = await createAgentRunV1({
@@ -371,12 +454,19 @@ export async function generateEmotionBeatCandidateV1(input: {
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: EMOTION_BEAT_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1 })
+  const authority = input.authority
+  let waitingForModel = false
+  let dispatch: ChatResult | undefined
   try {
     const assembled = await assembleEmotionBeatContext({
       scope: input.scope, worldGroupId: input.worldGroupId,
       chapterId: input.chapterId, outlineNodeId: before.chapter.outlineNodeId,
     })
     if (!assembled.included.includes('chapterOutline')) throw new Error('当前章纲为空，不能生成情感节拍。')
+    const messages = buildEmotionBeatPromptFromContext(assembled.text)
+    if (authority && (!input.aiConfig || input.runAI ||
+      await emotionSourceFingerprint(before.baselineHash, assembled, messages) !== authority.sourceHash))
+      throw new ExtractionEvidenceStaleError('情感节拍审批后来源或模型已变化。')
     const manifest = await createContextManifestFromAssemblyV1({
       runId: snapshot.run.id, stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1,
       projectId: input.scope.projectId, worldGroupId: input.worldGroupId,
@@ -391,11 +481,26 @@ export async function generateEmotionBeatCandidateV1(input: {
       stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1,
       bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
     })
+    await input.onDurableRun?.(snapshot.run.id)
+    const meta = { category: 'emotion.beat' as const, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const }
+    const route = authority && input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : undefined
+    if (authority && route) dispatch = { beforeModelDispatch: async () => {
+      await authority.assertDispatch(route.config)
+      const currentSource = await readEmotionBeatSourceV1(input)
+      if (currentSource.sourceHash !== authority.sourceHash || currentSource.unfinishedRunIds.some(id => id < snapshot.run.id))
+        throw new ExtractionEvidenceStaleError('情感节拍来源已变化，或本章已有未处理的运行。')
+      const currentRun = await readAgentRunV1(input.scope, snapshot.run.id)
+      if (currentRun.projection.state !== 'running' || currentRun.projection.lastSequence !== snapshot.projection.lastSequence)
+        throw new ExtractionEvidenceStaleError('情感节拍运行已暂停或推进。')
+      await authority.assertDispatch(route.config)
+    } }
+    waitingForModel = true
     const raw = await (input.runAI
-      ? input.runAI(buildEmotionBeatPromptFromContext(assembled.text))
-      : chat(buildEmotionBeatPromptFromContext(assembled.text), input.aiConfig!, {
-          category: 'emotion.beat', projectId: input.scope.projectId, contextOverflowPolicy: 'reject',
-        }))
+      ? input.runAI(messages)
+      : chat(messages, input.aiConfig!, meta, input.signal, dispatch, undefined, route))
+    waitingForModel = false
+    snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
+      stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1, artifactKind: 'raw-response', content: raw })).snapshot
     snapshot = await append(input.scope, snapshot, 'model.responded', {
       stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1, outputHash: await hashCanonicalValue({ raw }),
     })
@@ -416,6 +521,10 @@ export async function generateEmotionBeatCandidateV1(input: {
     const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: candidate })
     return { snapshot: saved.snapshot, candidate }
   } catch (error) {
+    if (authority && waitingForModel && !(error instanceof ModelDispatchGuardRejectedV1) && !modelDispatchWasCancelledV1(dispatch)) {
+      await append(input.scope, snapshot, 'run.paused', { reason: 'emotion-beat-model-outcome-unknown', recoverable: false })
+      throw error
+    }
     if (snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.status === 'running') {
       snapshot = await append(input.scope, snapshot, 'step.failed', {
         stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1,
@@ -463,6 +572,7 @@ export async function readPendingEmotionBeatCandidateV1(input: {
 export async function adoptEmotionBeatCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: EmotionBeatDecisionAuthority
   onDurableBoundary?: (
     boundary: EmotionBeatAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -471,6 +581,12 @@ export async function adoptEmotionBeatCandidateV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate, intent: savedIntent } = await latestState(input.scope, input.runId)
   assertCandidateRunTarget(input.scope, snapshot, candidate)
+  const authority = input.authority
+  if (authority) {
+    if (!isEmotionBeatRun(snapshot) || authority.lastSequence !== snapshot.projection.lastSequence || authority.candidateHash !== candidate.candidateHash)
+      throw new ExtractionEvidenceStaleError('情感节拍候选确认后已变化。')
+    await authority.assertCommitAuthority()
+  }
   let intent = savedIntent
   const step = snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]
   const completedCard = (await readOwnedRows<any>(input.scope, 'emotionBeatCards', { owner: 'work' }))
@@ -513,7 +629,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
     }
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: EMOTION_BEAT_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'adopt',
-    })
+    }, authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: EMOTION_BEAT_STEP_ID_V1, candidateHash: candidate.candidateHash, intentHash: intent.intentHash,
@@ -531,25 +647,44 @@ export async function adoptEmotionBeatCandidateV1(input: {
     // Otherwise repeat the CAS immediately before the first formal mutation so
     // a crash after adoption.started cannot write a now-stale candidate.
     if (!formalCardMatches(candidate, card)) {
+      const sourceRevision = authority ? await emotionSourceRevision(input.scope) : undefined
       snapshot = await assertCandidateFreshBeforeWrite({ scope: input.scope, snapshot, candidate })
-      const adopted = await adopt({
-        projectId: input.scope.projectId, scope: input.scope,
-        target: 'emotionBeatCards', mode: 'add',
-        data: {
-          chapterId: candidate.chapterId, chapterTitle: candidate.chapterTitle,
-          overallArc: candidate.overallArc, beats: candidate.beats, source: 'ai',
-        },
-      })
-      if (adopted.unknown.length || adopted.typeErrors.length || adopted.fkErrors.length || adopted.skipped.length) {
-        throw new Error('情感节拍采纳未完整通过注册表校验。')
+      const writeCard = () => {
+        const pending = adopt({
+          projectId: input.scope.projectId, scope: input.scope,
+          target: 'emotionBeatCards', mode: 'add',
+          data: {
+            chapterId: candidate.chapterId, chapterTitle: candidate.chapterTitle,
+            overallArc: candidate.overallArc, beats: candidate.beats, source: 'ai',
+          },
+        }, authority ? { transaction: Dexie.currentTransaction! } : undefined)
+        // The registered collection writer may finish on a native Promise.
+        // Resume its readback in the caller's Dexie zone without double waitFor.
+        return (authority ? Dexie.Promise.resolve(pending) : pending).then(adopted => {
+          if (adopted.unknown.length || adopted.typeErrors.length || adopted.fkErrors.length || adopted.skipped.length) {
+            throw new Error('情感节拍采纳未完整通过注册表校验。')
+          }
+          return readOwnedRows<any>(input.scope, 'emotionBeatCards', { owner: 'work' }).then(rows => {
+            const actual = rows.find(row => row.chapterId === candidate.chapterId)
+            assertFormalCardMatches(candidate, actual)
+            return authority ? Dexie.Promise.resolve(authority.assertCommitAuthority()).then(() => actual) : actual
+          })
+        })
       }
-      card = (await readOwnedRows<any>(input.scope, 'emotionBeatCards', { owner: 'work' }))
-        .find(row => row.chapterId === candidate.chapterId)
-      assertFormalCardMatches(candidate, card)
+      card = authority ? await withExtractionSourceTransactionV1([...emotionContextWriteTables(), db.agentRuns], async () => {
+        await authority.assertCommitAuthority()
+        const baselineNow = await baseline(input.scope, candidate.chapterId, candidate.worldGroupId)
+        const currentRun = await db.agentRuns.get(snapshot.run.id)
+        if (!currentRun || currentRun.lastSequence !== snapshot.projection.lastSequence || currentRun.contractHash !== snapshot.projection.contractHash ||
+          baselineNow.baselineHash !== candidate.baselineHash || await emotionSourceRevision(input.scope) !== sourceRevision)
+          throw new ExtractionEvidenceStaleError('正式写入前原情感节拍来源已变化。')
+        await authority.assertCommitAuthority()
+      }, writeCard) : await writeCard()
     }
     assertFormalCardMatches(candidate, card)
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, recordId: card.id, card: storedCardBody(card) })
+    if (authority) await authority.assertCommitAuthority()
     snapshot = await append(input.scope, snapshot, 'adoption.committed', {
       stepId: EMOTION_BEAT_STEP_ID_V1, candidateHash: candidate.candidateHash, adoptionHash,
     })
@@ -563,6 +698,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
     })
     throw Object.assign(new Error('情感节拍正式卡在采纳后、终验前发生变化。'), { snapshot })
   }
+  const terminalSourceRevision = authority ? await emotionSourceRevision(input.scope) : undefined
   snapshot = await assertCandidateSourceFreshAfterWrite({ scope: input.scope, snapshot, candidate })
   if (snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -592,7 +728,19 @@ export async function adoptEmotionBeatCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  if (authority) {
+    snapshot = await acceptExtractionReceiptV1({ scope: input.scope, snapshot, receiptHash: receipt.receiptHash, tables: emotionContextWriteTables(),
+      verifySources: async () => {
+        await authority.assertCommitAuthority()
+        if (await emotionSourceRevision(input.scope) !== terminalSourceRevision)
+          throw new ExtractionEvidenceStaleError('签发回执前原情感节拍来源已变化。')
+      }, verifyPostState: async () => {
+        const current = await baseline(input.scope, candidate.chapterId, candidate.worldGroupId)
+        if (await hashCanonicalValue(storedCardBody(current.card)) !== postStateHash)
+          throw new ExtractionEvidenceStaleError('签发回执前原情感节拍已变化。')
+        await authority.assertCommitAuthority()
+      } })
+  } else snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, receiptHash: receipt.receiptHash, recordId: card.id }
 }
@@ -600,13 +748,29 @@ export async function adoptEmotionBeatCandidateV1(input: {
 export async function rejectEmotionBeatCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: EmotionBeatDecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate } = await latestState(input.scope, input.runId)
   assertCandidateRunTarget(input.scope, snapshot, candidate)
-  if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('情感节拍候选不在等待确认状态。')
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-    stepId: EMOTION_BEAT_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-emotion-beats' })
+  if (input.authority && (!isEmotionBeatRun(snapshot) || snapshot.projection.lastSequence !== input.authority.lastSequence ||
+    input.authority.candidateHash !== candidate.candidateHash)) throw new ExtractionEvidenceStaleError('情感节拍候选确认后已变化。')
+  const confirmation = snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.confirmation
+  if (confirmation !== 'reject') {
+    if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('情感节拍候选不在等待确认状态。')
+    snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
+      stepId: EMOTION_BEAT_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
+    }, input.authority?.assertCommitAuthority)
+  } else if (snapshot.projection.state === 'cancelled') return snapshot
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-emotion-beats' }, input.authority?.assertCommitAuthority)
+}
+
+export async function abandonEmotionBeatRunV1(input: {
+  scope: WorkspaceScope; runId: number; lastSequence: number; assertCommitAuthority: () => Promise<void>
+}) {
+  const { snapshot, candidate } = await readEmotionBeatRunV1(input.scope, input.runId)
+  if (candidate || !['paused', 'running'].includes(snapshot.projection.state) || snapshot.projection.lastSequence !== input.lastSequence ||
+    snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.confirmation === 'adopt')
+    throw new ExtractionEvidenceStaleError('情感节拍运行已经推进，请重新读取。')
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-emotion-beats' }, input.assertCommitAuthority)
 }

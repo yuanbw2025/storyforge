@@ -676,6 +676,16 @@ export class McpApplication {
           result = { state: 'available', result: (await readMcpEmotionBeatStatus(owner!, command.args.chapterId)).summary }
           break
         }
+        case 'storyforge_work_emotion_source': {
+          const { getMcpEmotionGenerationSource } = await import('./emotion-beat-generation')
+          result = { state: 'available', result: await getMcpEmotionGenerationSource(owner!, command.args.chapterId) }
+          break
+        }
+        case 'storyforge_work_emotion_run_get': {
+          const { getMcpEmotionRun } = await import('./emotion-beat-generation')
+          result = { state: 'available', result: (await getMcpEmotionRun(owner!, command.args.runId)).summary }
+          break
+        }
         case 'storyforge_work_state_list': {
           const { listMcpStateCards } = await import('./state-cards')
           result = { state: 'available', result: await listMcpStateCards(owner!, command.args.afterCardId) }
@@ -1068,6 +1078,13 @@ export class McpApplication {
       const action = row.name === 'storyforge_work_inventory_adopt' ? 'adopt' : row.name === 'storyforge_work_inventory_abandon' ? 'abandon' : 'extract'
       return { ...await recoverMcpInventoryExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
         row.nativeInventorySelection), operationId: row.id }
+    }
+    if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_work_emotion_generate' || row.name === 'storyforge_work_emotion_decide' || row.name === 'storyforge_work_emotion_abandon')) {
+      const { recoverMcpEmotionGeneration } = await import('./emotion-beat-generation')
+      const action = row.name === 'storyforge_work_emotion_generate' ? 'generate' : row.name === 'storyforge_work_emotion_decide' ? 'decide' : 'abandon'
+      return { ...await recoverMcpEmotionGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
+        row.nativeEmotionDecision), operationId: row.id }
     }
     if (row.name === 'storyforge_work_emotion_write') {
       const { recoverMcpEmotionBeatChange } = await import('./emotion-beats')
@@ -2042,6 +2059,29 @@ export class McpApplication {
       const { readMcpInventoryMovement } = await import('./inventory')
       pending.inventory = (await readMcpInventoryMovement(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_work_emotion_generate') {
+      const { EMOTION_BEAT_MODEL_CATEGORY, previewMcpEmotionGeneration } = await import('./emotion-beat-generation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const source = await previewMcpEmotionGeneration(owner, command.args)
+      pending.emotionBeat = { title: source.title, action: 'generate', sources: source.contextSources }
+      pending.model = await captureMcpModel(EMOTION_BEAT_MODEL_CATEGORY, owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_work_emotion_candidate_read' || command.name === 'storyforge_work_emotion_response_read' ||
+      command.name === 'storyforge_work_emotion_decide' || command.name === 'storyforge_work_emotion_abandon') {
+      const native = await import('./emotion-beat-generation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_emotion_decide') pending.emotionBeat = await native.previewMcpEmotionDecision(owner, command.args)
+      else if (command.name === 'storyforge_work_emotion_abandon') {
+        const { title } = await native.previewMcpEmotionAbandon(owner, command.args)
+        pending.emotionBeat = { title, action: 'abandon' }
+      } else if (command.name === 'storyforge_work_emotion_candidate_read') {
+        const { summary } = await native.readMcpEmotionCandidate(owner, command.args)
+        pending.emotionBeat = { title: summary.title, action: 'read', revision: command.args.candidateHash }
+      } else {
+        const { summary } = await native.readMcpEmotionResponse(owner, command.args)
+        pending.emotionBeat = { title: summary.title, action: 'read', revision: command.args.responseHash }
+      }
+    }
     if (command.name === 'storyforge_work_emotion_read' || command.name === 'storyforge_work_emotion_write') {
       const { readMcpEmotionBeat, previewMcpEmotionBeatChange } = await import('./emotion-beats')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2732,6 +2772,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_inventory_adopt' ? { nativeInventorySelection: {
         candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
       } } : {}),
+      ...(command.name === 'storyforge_work_emotion_decide' ? { nativeEmotionDecision: { candidateHash: command.args.candidateHash,
+        decision: command.args.decision } } : {}),
       ...(command.name === 'storyforge_work_chapter_after_run' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
@@ -2753,6 +2795,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_foreshadow_generate'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
+        || command.name === 'storyforge_work_emotion_generate'
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         // Flush author edits before execution and release the window lock so
@@ -2775,6 +2818,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inventory_write'
         || command.name === 'storyforge_work_state_write'
         || command.name === 'storyforge_work_emotion_write'
+        || command.name === 'storyforge_work_emotion_generate' || command.name === 'storyforge_work_emotion_decide' || command.name === 'storyforge_work_emotion_abandon'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_inventory_adopt' || command.name === 'storyforge_work_inventory_abandon'
         || command.name === 'storyforge_location_write'
@@ -3360,6 +3404,26 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       return { state: 'completed', result: { ...meta, attachment: await this.attachments.add(blob,
         `storyforge-item-movement-${movement.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_emotion_generate') {
+      const { generateMcpEmotionBeats } = await import('./emotion-beat-generation')
+      return generateMcpEmotionBeats(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_emotion_decide') return (await import('./emotion-beat-generation')).decideMcpEmotionCandidate(owner, this.auth, command.args)
+    if (command.name === 'storyforge_work_emotion_abandon') return (await import('./emotion-beat-generation')).abandonMcpEmotionRun(owner, this.auth, command.args)
+    if (command.name === 'storyforge_work_emotion_candidate_read' || command.name === 'storyforge_work_emotion_response_read') {
+      const { readMcpEmotionCandidate, readMcpEmotionResponse } = await import('./emotion-beat-generation')
+      const native = command.name === 'storyforge_work_emotion_candidate_read'
+        ? await readMcpEmotionCandidate(owner, command.args) : await readMcpEmotionResponse(owner, command.args)
+      const isOriginal = 'original' in native
+      const blob = new Blob([isOriginal ? native.original : JSON.stringify(native.candidate)],
+        { type: isOriginal ? 'text/plain;charset=utf-8' : 'application/json' })
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...native.summary, attachment: await this.attachments.add(blob,
+        isOriginal ? 'storyforge-emotion-beat-response.txt' : 'storyforge-emotion-beat-candidate.json', this.auth.signal) } }
     }
     if (command.name === 'storyforge_work_emotion_read') {
       const { readMcpEmotionBeat } = await import('./emotion-beats')

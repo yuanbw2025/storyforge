@@ -87,7 +87,7 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
       }, { owner: 'work' })
 
       const saved = await db.transaction('rw', scopeTransactionTables(db.emotionBeatCards, db.chapters,
-        ...(authority ? [db.outlineNodes, db.snapshots] : [])), async () => {
+        ...(authority ? [db.outlineNodes, db.worldGroups, db.snapshots] : [])), async () => {
         if (authority) await authority.assertCurrent()
         const chapter = await db.chapters.get(card.chapterId)
         if (scope.projectId !== card.projectId || !chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))
@@ -122,7 +122,7 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
       if (!existingRecord && !authority) return
       const scope = authority?.scope ?? await resolveScopeLike(existingRecord!.projectId)
       const saved = await db.transaction('rw', scopeTransactionTables(db.emotionBeatCards,
-        ...(authority ? [db.outlineNodes, db.chapters, db.snapshots] : [])), async () => {
+        ...(authority ? [db.outlineNodes, db.chapters, db.worldGroups, db.snapshots] : [])), async () => {
         if (authority) {
           if (Object.keys(data).some(key => key !== 'beats' && key !== 'overallArc')) throw Error('只能保存情感节拍字段。')
           await authority.assertCurrent()
@@ -152,7 +152,7 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
       if (!existingRecord && !authority) return
       const scope = authority?.scope ?? await resolveScopeLike(existingRecord!.projectId)
       const removed = await db.transaction('rw', scopeTransactionTables(db.emotionBeatCards,
-        ...(authority ? [db.outlineNodes, db.chapters, db.snapshots] : [])), async () => {
+        ...(authority ? [db.outlineNodes, db.chapters, db.worldGroups, db.snapshots] : [])), async () => {
         if (authority) await authority.assertCurrent()
         const current = await db.emotionBeatCards.get(id) as unknown as DBEmotionBeatCard | undefined
         if (!current || !await assertRecordInScope(scope, 'emotionBeatCards', current, { owner: 'work' })) {

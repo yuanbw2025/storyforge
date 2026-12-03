@@ -2,11 +2,12 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useBackupStore } from '../../stores/backup'
 import { useEmotionBeatStore, type DBEmotionBeatCard, type EmotionBeatWriteAuthority } from '../../stores/emotion-beat'
 import { hashExtractionValueV1 as hashRevision } from '../agent/run/extraction-adoption'
+import { readEmotionBeatChapterTargetV1 } from '../agent/run/emotion-beat-durable'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { prepareAuthoredEmotionBeats, stringifyBeats } from '../types/emotion-beat'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
+import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
@@ -14,26 +15,25 @@ import { assertMcpOriginalAppendOwner } from './original-import'
 type Owner = WorkspaceOwnershipResolution
 type Read = Pick<McpToolArguments['storyforge_work_emotion_read'], 'chapterId' | 'expectedRevision'>
 type Write = McpToolArguments['storyforge_work_emotion_write']
-export type EmotionBeatReview = { title: string; action: 'read' | 'create' | 'edit' | 'remove'; before?: object; after?: object }
+export type EmotionBeatReview = { title: string; action: 'read' | 'create' | 'edit' | 'remove' | 'generate' | 'adopt' | 'reject' | 'abandon';
+  before?: object; after?: object; sources?: string[]; revision?: string }
 
 const changed = () => new McpActionError('conflict', 'The saved chapter or native emotion beat card changed. Read its current revision.')
 
 async function chapterAndCard(owner: Owner, chapterId: number) {
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
-  const outline = await db.outlineNodes.get(chapter.outlineNodeId)
-  if (!outline || !await assertRecordInScope(owner.scope, 'outlineNodes', outline, { owner: 'work' })) throw mcpUnavailable()
+  const { outline, worldGroupId } = await readEmotionBeatChapterTargetV1(owner.scope, chapterId)
   const cards = (await readOwnedRows<DBEmotionBeatCard>(owner.scope, 'emotionBeatCards', { owner: 'work' })).filter(row => row.chapterId === chapterId)
   if (cards.length > 1 || (cards.length === 1 && cards[0].id === undefined)) throw changed()
   const card = cards[0] ? { ...cards[0], id: cards[0].id! } : null
-  const source = { id: chapterId, title: outline.title || chapter.title, outlineNodeId: chapter.outlineNodeId, worldGroupId: outline.worldGroupId ?? null }
+  const source = { id: chapterId, title: outline.title || chapter.title, outlineNodeId: chapter.outlineNodeId, worldGroupId }
   return { source, card }
 }
 
 export async function readMcpEmotionBeatStatus(owner: Owner, chapterId: number) {
   assertMcpOriginalAppendOwner(owner)
-  const { source, card } = await db.transaction('r', scopeTransactionTables(db.chapters, db.outlineNodes, db.emotionBeatCards),
-    () => chapterAndCard(owner, chapterId))
+  const { source, card } = await chapterAndCard(owner, chapterId)
   return { source, card, summary: { chapterId, chapterTitle: source.title, outlineNodeId: source.outlineNodeId, worldGroupId: source.worldGroupId,
     cardId: card?.id ?? null, origin: card?.source ?? null, expectedRevision: await hashRevision({ source, card }),
     path: `${workPath(owner, 'chapters-list')}&chapter=${source.outlineNodeId}` } }

@@ -5236,6 +5236,121 @@ test('MCP saves and removes exact native emotion beats for the authorized chapte
   } finally { await client.close() }
 })
 
+test('MCP uses the native emotion beat model, preserves its answer and waits for author adoption', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://emotion-beat-mcp.invalid/v1', model = 'native-emotion-beat-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'emotion-mcp-test-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const draft = { overallArc: '从疑惑到信任', beats: ['问路', '交换钥匙', '开启钟楼'].map((label, number) => ({
+    label, sceneGoal: `当前目标 ${number + 1}`, emotionTone: ['冷静', '迟疑', '信任'][number],
+    readerFeeling: `读者能看到第 ${number + 1} 步`, characterGrowth: `人物开始第 ${number + 1} 个选择`,
+  })) }
+  const raw = JSON.stringify(draft, null, 2)
+  let calls = 0
+  let fail = false
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const body = route.request().postDataJSON()
+    expect(body).toMatchObject({ model, stream: false })
+    const messages = JSON.stringify(body.messages)
+    expect(messages).toContain('目标章的铜钟')
+    expect(messages).toContain('前一章交出的银钥匙')
+    calls++
+    if (fail) return route.abort('failed')
+    return route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 75, completion_tokens: 92, total_tokens: 167 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { scope } = await createWorkspace({ name: '交钥匙的人', description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 港区\n前一章交出的银钥匙留在盐工手里。\n\n第二章 钟楼\n守门人摇响了铜钟。' })
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    await db.outlineNodes.update(chapters[1].outlineNodeId, { summary: '听见目标章的铜钟之后，两人去找原钥匙。' })
+    return { scope, chapterId: chapters[1].id }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const source = () => invoke(client, 'work_emotion_source', { chapterId: fixture.chapterId })
+  const state = () => invoke(client, 'work_emotion_status', { chapterId: fixture.chapterId })
+  const generate = async (requestKey: string) => invoke(client, 'work_emotion_generate', {
+    requestKey, chapterId: fixture.chapterId, sourceHash: (await source()).result?.sourceHash,
+  })
+  const setModel = (name: string) => page.evaluate(async model => {
+    const configPath = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model })
+  }, name)
+  try {
+    expect((await source()).result).toMatchObject({ contextSources: expect.arrayContaining(['chapterOutline', 'previousChapterEnding']), unfinishedRunIds: [] })
+    const outdated = await generate('approve-emotion-before-route-change')
+    expect(outdated.state, JSON.stringify(outdated)).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    await setModel('switched-model')
+    await approve()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    expect(calls).toBe(0)
+    await setModel(model)
+    const start = await generate('start-native-emotion-beat-skill')
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    await approve()
+    const proposed = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    expect(proposed.result).toMatchObject({ chapterId: fixture.chapterId, candidateReady: true, cardId: null })
+    expect(calls).toBe(1)
+    expect((await state()).result?.cardId).toBeNull()
+    const target = { runId: proposed.result?.runId, expectedLastSequence: proposed.result?.lastSequence }
+    const candidate = { ...target, candidateHash: proposed.result?.candidateHash }
+    const original = await invoke(client, 'work_emotion_response_read', { ...target, responseHash: (proposed.result?.responses as string[])[0],
+      requestKey: 'disclose-exact-native-emotion-beat-answer' })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const originalFile = (await waitForOperation(client, original.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, originalFile)).toString('utf8')).toBe(raw)
+    await invoke(client, 'attachment_release', { attachmentId: originalFile.id })
+    const show = await invoke(client, 'work_emotion_candidate_read', { ...candidate, requestKey: 'disclose-native-emotion-candidate' })
+    expect(show.state).toBe('awaiting_author')
+    await approve()
+    const file = (await waitForOperation(client, show.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))).toMatchObject(draft)
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    const accept = await invoke(client, 'work_emotion_decide', { ...candidate, decision: 'adopt', requestKey: 'author-adopts-native-emotion-beats' })
+    expect(accept.state, JSON.stringify(accept)).toBe('awaiting_author')
+    await expect(dialog).toContainText(draft.overallArc)
+    await approve()
+    const saved = await waitForOperation(client, accept.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ currentCardMatches: true, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), cardId: expect.any(Number) })
+    await simulateMcpReplyLoss(page, accept.operationId!)
+    expect((await waitForOperation(client, accept.operationId!, 'committed')).result).toEqual(saved.result)
+    expect((await state()).result).toMatchObject({ cardId: saved.result?.cardId, origin: 'ai' })
+    fail = true
+    const unclear = await generate('lost-native-emotion-model-answer')
+    expect(unclear.state).toBe('awaiting_author')
+    await approve()
+    let paused: Record<string, unknown> | undefined
+    await expect.poll(async () => {
+      const [runId] = (await source()).result?.unfinishedRunIds as number[]
+      if (runId) paused = (await invoke(client, 'work_emotion_run_get', { runId })).result
+      return paused?.runState
+    }, { timeout: 20_000 }).toBe('paused')
+    expect((await generate('prevent-second-call-after-unclear-emotion-result')).state).toBe('conflict')
+    const abandon = await invoke(client, 'work_emotion_abandon', { runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
+      requestKey: 'end-native-emotion-run-after-unclear-result' })
+    expect(abandon.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, abandon.operationId!, 'cancelled')
+    expect(calls).toBe(2)
+    expect((await state()).result).toMatchObject({ cardId: saved.result?.cardId, origin: 'ai' })
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

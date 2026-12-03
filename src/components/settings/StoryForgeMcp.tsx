@@ -91,6 +91,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_state_export: '确认导出作品状态文本',
   storyforge_work_emotion_read: '披露本章的情感节拍卡原件',
   storyforge_work_emotion_write: '核对本章情感节拍与修改',
+  storyforge_work_emotion_generate: '核对本章来源与连接后生成情感节拍',
+  storyforge_work_emotion_candidate_read: '披露所选原生情感节拍候选',
+  storyforge_work_emotion_response_read: '披露情感节拍逐字模型原答',
+  storyforge_work_emotion_decide: '核对并决定情感节拍候选',
+  storyforge_work_emotion_abandon: '确认结束本章尚无候选的情感节拍运行',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -732,6 +737,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
     {approval.emotionBeat && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.emotionBeat.title}</p>
+      {approval.emotionBeat.sources && <p>{zh ? '本次读取的登记来源' : 'Registered sources for this request'} · {approval.emotionBeat.sources.join('、')}</p>}
+      {approval.emotionBeat.revision && <p className="break-all">{zh ? '原件版本' : 'Original revision'} · {approval.emotionBeat.revision}</p>}
+      {approval.emotionBeat.action === 'adopt' && <p>{zh ? '将此候选写入本章情感节拍卡。' : 'Save this proposal to the chapter’s emotion beat card.'}</p>}
+      {approval.emotionBeat.action === 'reject' && <p>{zh ? '拒绝所选情感节拍候选。' : 'Reject the selected proposal.'}</p>}
+      {approval.emotionBeat.action === 'abandon' && <p>{zh ? '结束此次运行并保留已保存的证据。已发出的模型调用仍可能计费。'
+        : 'End this run and keep its saved evidence. Model calls already sent may still be billed.'}</p>}
       {approval.emotionBeat.action === 'remove' && <p>{zh ? '删除本章的情感节拍卡。' : 'Remove this chapter’s emotion beat card.'}</p>}
       {approval.emotionBeat.before && <div><p>{zh ? '已保存节拍卡' : 'Saved emotion beat card'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.emotionBeat.before, null, 2)}</pre></div>}

@@ -302,6 +302,13 @@ export interface McpToolArguments {
   storyforge_work_emotion_read: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_emotion_write: McpToolArguments['storyforge_work_emotion_read'] & { change:
     | { action: 'save'; overallArc: string; beats: EmotionBeat[] } | { action: 'remove' } }
+  storyforge_work_emotion_source: { chapterId: number }
+  storyforge_work_emotion_generate: RequestKey & { chapterId: number; sourceHash: string }
+  storyforge_work_emotion_run_get: { runId: number }
+  storyforge_work_emotion_candidate_read: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_work_emotion_response_read: RequestKey & { runId: number; expectedLastSequence: number; responseHash: string }
+  storyforge_work_emotion_decide: McpToolArguments['storyforge_work_emotion_candidate_read'] & { decision: 'adopt' | 'reject' }
+  storyforge_work_emotion_abandon: RequestKey & { runId: number; expectedLastSequence: number }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }
