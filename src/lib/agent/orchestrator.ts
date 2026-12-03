@@ -1145,6 +1145,7 @@ export interface ExecuteMasterAgentPlanInput {
   /** Ephemeral, caller-authorized connection freeze; never persisted in the plan or RunContract. */
   taskConfigOverrides?: Readonly<Record<string, AIConfig>>
   storyCoreModelAuthority?: import('./story-core-copilot').StoryCoreCopilotInput['modelAuthority']
+  storyArcModelAuthority?: import('./story-arc-copilot').StoryArcModelAuthorityV1
   executionTrace?: MasterAgentExecutionTrace
   onTask?: (
     task: MasterAgentTask,
@@ -1961,6 +1962,7 @@ async function executeSequentialMasterAgentPlan(
           })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'story-arcs') {
+          await input.storyArcModelAuthority?.assertMayDispatch()
           const prepared = await prepareStoryArcCopilot({
             projectId: input.projectId,
             scope,
@@ -1974,6 +1976,7 @@ async function executeSequentialMasterAgentPlan(
             inheritedAssumptions,
             mutationRequest: task.storyArcMutationRequest,
             signal: input.signal,
+            modelAuthority: input.storyArcModelAuthority,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           if (prepared.contextGatewayExecution) {
@@ -2472,6 +2475,7 @@ export async function adoptMasterCandidate(input: {
   draft: string
   runtime?: ExecutedMasterCandidate
   assertStoryCoreCommitAuthority?: () => Promise<void>
+  assertStoryArcCommitAuthority?: () => Promise<void>
 }): Promise<string> {
   assertMasterCreativeArtifactAdoptableV1(input.payload)
   const scope = await resolveCandidateScope(input)
@@ -2502,6 +2506,7 @@ export async function adoptMasterCandidate(input: {
       producerRunId: input.payload.runId,
       producerCandidateHash: input.payload.candidateHash,
       mutation: input.payload.storyArcMutationRequest,
+      assertCommitAuthority: input.assertStoryArcCommitAuthority,
     })
   } else if (input.payload.skillId === 'world-origin.power-authoring') {
     await adoptRestoredPowerAuthoringCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: input.draft })

@@ -2,30 +2,25 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
 import { readStoryCoreTextWitnessV1 } from '../../stores/worldview'
-import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
+import { appendAgentEvent, getOrCreateAgentConversation } from '../agent/conversation-channel'
 import { updateAgentEventCandidate } from '../agent/conversations'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
 import { createMasterAgentPlan } from '../agent/orchestrator'
-import { readAgentRunV1 } from '../agent/run/event-store'
 import { commitMasterAgentCandidateAdoptionV1, rejectMasterAgentCandidateV1 } from '../agent/run/master-adoption'
-import { findResumableMasterAgentRunV1, restoreMasterAgentCandidatesV1, runDurableMasterAgentPlanV1 } from '../agent/run/master-durable'
+import { findResumableMasterAgentRunV1, runDurableMasterAgentPlanV1 } from '../agent/run/master-durable'
 import { formatStoryCoreGenerationRequestV1, parseStoryCoreCandidateDraft, resolveStoryCoreFieldV1 } from '../agent/story-core-copilot'
 import { resolveRequestConfig } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
-import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
-import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
-import { parseAgentEventPayload, type WorldGroup } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { MCP_MASTER_CONVERSATION, readMcpMasterAuthoringRun, readMcpMasterAuthoringSource } from './master-authoring'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { assertMcpOriginalAppendOwner } from './original-import'
 import { readMcpStoryCoreField } from './story-core'
 
 const SKILL = 'world-origin.story-core' as const
-const CONVERSATION = 'master-authoring'
 export const STORY_CORE_MCP_MODEL = AGENT_ROLE_CATEGORIES['world-origin'] + '.story-core'
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_story_core_generate']
@@ -33,32 +28,9 @@ type Read = McpToolArguments['storyforge_story_core_candidate_read']
 type Revise = McpToolArguments['storyforge_story_core_candidate_revise']
 type Decide = McpToolArguments['storyforge_story_core_candidate_decide']
 
-async function storyGroup(owner: Owner, requested?: number) {
-  assertMcpOriginalAppendOwner(owner)
-  const groups = owner.project.enableMultiWorld
-    ? (await readOwnedRows<WorldGroup>(owner.scope, 'worldGroups', { owner: 'world' })).map(({ id, name }) => ({ id, name })) : []
-  const group = requested === undefined ? undefined : groups.find(group => group.id === requested)
-  if (requested !== undefined && !group) throw mcpUnavailable()
-  return { groups, group, requiresGroup: !!owner.project.enableMultiWorld && !group }
-}
-
 export async function getMcpStoryCoreSource(owner: Owner, requested?: number) {
-  const { groups, group, requiresGroup } = await storyGroup(owner, requested)
-  if (requiresGroup) return { groups, requiresGroup, sourceHash: null, pendingRunId: null }
-  const worldGroupId = group?.id ?? null
-  const revision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
-  const conversation = await readActiveAgentConversationV1(owner.scope, CONVERSATION, worldGroupId)
-  const events = conversation?.id == null ? [] : await readAgentEvents(conversation.id, owner.scope)
-  const decisions = new Set(events.flatMap(event => {
-    if (event.kind !== 'confirmation') return []
-    const { candidateEventId } = parseAgentEventPayload<{ candidateEventId?: number }>(event, {})
-    return candidateEventId === undefined ? [] : [candidateEventId]
-  }))
-  const pending = [...events].reverse().find(event => event.kind === 'candidate' && event.id != null
-    && event.durableRunId != null && !decisions.has(event.id))
-  const pendingStory = pending && parseAgentEventPayload<{ skillId?: string }>(pending, {}).skillId === SKILL
-  return { groups, group, requiresGroup, sourceHash: revision.vectorHash,
-    pendingRunId: pendingStory ? pending.durableRunId ?? null : null, pendingOtherCandidate: !!pending && !pendingStory }
+  assertMcpOriginalAppendOwner(owner)
+  return readMcpMasterAuthoringSource(owner, SKILL, requested)
 }
 
 export async function previewMcpStoryCoreGeneration(owner: Owner, input: Generate) {
@@ -85,7 +57,7 @@ export async function generateMcpStoryCore(owner: Owner, auth: McpAuthorization,
     }
     await assertMayDispatch()
     const request = formatStoryCoreGenerationRequestV1({ field: before.field, mode: input.mode, hint: input.authorInstruction })
-    const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId, purpose: CONVERSATION, title: '创作总控' })
+    const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
     const conversationId = conversation.id!
     if (await findResumableMasterAgentRunV1({ scope, conversationId })) throw new McpActionError('conflict', 'Resolve the original native authoring run first.')
     const plan = await createMasterAgentPlan({ projectId: scope.projectId, scope, worldGroupId, request,
@@ -105,45 +77,10 @@ export async function generateMcpStoryCore(owner: Owner, auth: McpAuthorization,
   })
 }
 
-async function exactStoryResponses(owner: Owner, snapshot: Awaited<ReturnType<typeof readAgentRunV1>>, stepId: string) {
-  const responses: { responseHash: string; attempt: number; raw: string }[] = []
-  for (const event of snapshot.events) {
-    if (event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'raw-response' || event.payload.stepId !== stepId) continue
-    const original = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: event.payload.contentHash }).catch(() => undefined)
-    if (original === undefined) continue
-    const parsed = readStoryResponseBody(original)
-    if (parsed?.version === 'creation-model-response-v1' && typeof parsed.raw === 'string') {
-      responses.push({ responseHash: event.payload.contentHash, attempt: event.payload.attempt!, raw: parsed.raw })
-    }
-  }
-  return responses
-}
-
-function readStoryResponseBody(original: string): { version?: string; raw?: string } | undefined {
-  try { return JSON.parse(original) } catch { return undefined }
-}
-
 export async function getMcpStoryCoreRun(owner: Owner, runId: number, expectedLastSequence?: number) {
   assertMcpOriginalAppendOwner(owner)
-  const snapshot = await readAgentRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
-  if (snapshot.contract.executionBindings?.length !== 1 || snapshot.contract.executionBindings[0].skillId !== SKILL
-    || snapshot.run.conversationId == null) throw mcpUnavailable()
-  if (expectedLastSequence !== undefined && snapshot.projection.lastSequence !== expectedLastSequence) {
-    throw new McpActionError('conflict', 'Read the current native story core run sequence.')
-  }
-  const master = await restoreMasterAgentCandidatesV1({ scope: owner.scope, runId })
-  const task = master.plan.tasks[0]
-  if (master.plan.tasks.length !== 1 || task?.skillId !== SKILL) throw mcpUnavailable()
-  const stepId = 'master:' + task.id
-  const step = snapshot.projection.steps[stepId]
-  if (!step || master.snapshot.projection.lastSequence !== snapshot.projection.lastSequence) throw new McpActionError('conflict', 'Read the current native story core run sequence.')
-  const candidate = master.candidates.find(candidate => candidate.payload.runStepId === stepId)
-  const field = resolveStoryCoreFieldV1(task.instruction)
-  const responses = await exactStoryResponses(owner, snapshot, stepId)
-  const summary = { runId, field, runState: snapshot.projection.state, stepState: step.status, lastSequence: snapshot.projection.lastSequence,
-    candidateHash: step.candidateHash ?? null, adoptionHash: step.adoptionHash ?? null, confirmation: step.confirmation ?? null,
-    originalResponses: responses.map(({ responseHash, attempt }) => ({ responseHash, attempt })) }
-  return { snapshot, summary, step, candidate, responses }
+  const run = await readMcpMasterAuthoringRun(owner, SKILL, runId, expectedLastSequence)
+  return { ...run, summary: { ...run.summary, field: resolveStoryCoreFieldV1(run.task.instruction) } }
 }
 
 export async function readMcpStoryCoreCandidate(owner: Owner, input: Read) {

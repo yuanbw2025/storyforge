@@ -98,6 +98,15 @@ const storyStageEdit = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('remove'), stageId: storyStageId }),
   z.strictObject({ kind: z.literal('repair'), stageJson: z.string().min(1).max(300_000) }),
 ])
+const storyArcRun = { runId: id, expectedLastSequence: id }
+const storyArcCandidate = { ...storyArcRun, candidateHash: hash }
+const storyArcModelAction = z.discriminatedUnion('operation', [
+  z.strictObject({ operation: z.literal('create') }),
+  ...['expand', 'rewrite', 'polish', 'replan'].map(operation => z.strictObject({ operation: z.literal(operation),
+    arcId: id, expectedRevision: hash })),
+  z.strictObject({ operation: z.literal('append-events'), arcId: id, expectedRevision: hash, stageId: storyStageId }),
+  z.strictObject({ operation: z.literal('sort-events'), arcId: id, expectedRevision: hash, stageId: storyStageId }),
+])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -389,6 +398,28 @@ const registry = Object.freeze({
   storyforge_story_arc_stage_edit: tool(author, 'Add, edit or remove a native story arc stage',
     'Use the native arc revision and author approval. Add, patch or remove a stable stage. Null clears an optional field. Choose repair only for malformed saved stages and submit the full corrected JSON. Removing the current stage clears its progress link in the same transaction.',
     { requestKey, arcId: id, expectedRevision: hash, edit: storyStageEdit }, { destructiveHint: true }),
+  storyforge_story_arc_source: tool(workspace, 'Read the source revision for native story arc generation',
+    'Read the saved Work source revision, selectable World groups and whether the native authoring conversation has a candidate to resolve.',
+    { worldGroupId: id.optional() }, { readOnlyHint: true }),
+  storyforge_story_arc_generate: tool(author, 'Generate or transform a native story arc candidate',
+    'Run the registered story arc Skill with the approved StoryForge model and exact Work revision. Choose a current arc for transforms or one stable stage for event-only work.',
+    { requestKey, sourceHash: hash, worldGroupId: id.optional(), action: storyArcModelAction,
+      authorInstruction: z.string().min(2).max(20_000).refine(value => value.trim().length >= 2) }, { destructiveHint: false }),
+  storyforge_story_arc_run_get: tool(workspace, 'Read a native story arc run and evidence identities',
+    'Read the original Run and candidate/response identities. Candidate text and provider responses require separate author approval.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_story_arc_candidate_read: tool(workspace, 'Disclose the exact native story arc candidate',
+    'Disclose the current draft and native review status after author approval. Saved provider replies have their own disclosure action.',
+    { requestKey, ...storyArcCandidate }, { readOnlyHint: true }),
+  storyforge_story_arc_response_read: tool(workspace, 'Disclose the exact provider reply for a native story arc run',
+    'Disclose one saved raw model response by the run’s native artifact identity after author approval.',
+    { requestKey, ...storyArcRun, responseHash: hash }, { readOnlyHint: true }),
+  storyforge_story_arc_candidate_revise: tool(author, 'Save an author revision to a native story arc candidate',
+    'Review a replacement draft and preserve the original provider evidence. The native structural and stage-specific validators run before saving.',
+    { requestKey, ...storyArcCandidate, draft: z.string().min(1).max(300_000) }, { destructiveHint: true }),
+  storyforge_story_arc_candidate_decide: tool(author, 'Adopt or reject a native story arc candidate',
+    'Confirm the exact current draft in StoryForge. Adoption uses the registered author workflow and returns original Work identities.',
+    { requestKey, ...storyArcCandidate, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),

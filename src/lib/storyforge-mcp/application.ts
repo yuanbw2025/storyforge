@@ -517,6 +517,16 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpStoryArcs(owner!, command.args.afterArcId) }
           break
         }
+        case 'storyforge_story_arc_source': {
+          const { getMcpStoryArcSource } = await import('./story-arc-generation')
+          result = { state: 'available', result: await getMcpStoryArcSource(owner!, command.args.worldGroupId) }
+          break
+        }
+        case 'storyforge_story_arc_run_get': {
+          const { getMcpStoryArcRun } = await import('./story-arc-generation')
+          result = { state: 'available', result: (await getMcpStoryArcRun(owner!, command.args.runId)).summary }
+          break
+        }
         case 'storyforge_location_extraction_status': {
           const { getMcpLocationExtraction } = await import('./location-extraction')
           result = { state: 'available', result: await getMcpLocationExtraction(owner!, command.args.runId) }
@@ -863,6 +873,16 @@ export class McpApplication {
     if (row.name === 'storyforge_story_core_candidate_revise') {
       const { recoverMcpStoryCoreRevision } = await import('./story-core-generation')
       const result = await recoverMcpStoryCoreRevision(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_story_arc_generate' || row.name === 'storyforge_story_arc_candidate_decide')) {
+      const { recoverMcpStoryArcRun } = await import('./story-arc-generation')
+      const result = await recoverMcpStoryArcRun(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.name === 'storyforge_story_arc_candidate_decide')
+      if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_story_arc_candidate_revise') {
+      const { recoverMcpStoryArcRevision } = await import('./story-arc-generation')
+      const result = await recoverMcpStoryArcRevision(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_story_core_field_save') {
@@ -1391,6 +1411,29 @@ export class McpApplication {
       const { review, approvalHash } = await previewMcpStoryArcChange(await readAuthorizedWorkspace(this.auth), command.args, row.id)
       pending.storyArc = review
       pending.storyArcApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_story_arc_generate') {
+      const { previewMcpStoryArcGeneration, STORY_ARC_MCP_MODEL } = await import('./story-arc-generation')
+      const target = await previewMcpStoryArcGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.storyArc = { label: target.label, worldGroup: target.source.group?.name, generation: {
+        operation: command.args.action.operation, stage: target.stage, instruction: command.args.authorInstruction,
+      } }
+      pending.model = await captureMcpModel(STORY_ARC_MCP_MODEL)
+    }
+    if (command.name === 'storyforge_story_arc_candidate_read' || command.name === 'storyforge_story_arc_candidate_revise'
+      || command.name === 'storyforge_story_arc_candidate_decide') {
+      const { readMcpStoryArcCandidate, previewMcpStoryArcCandidateChange } = await import('./story-arc-generation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { candidate } = command.name === 'storyforge_story_arc_candidate_read' ? await readMcpStoryArcCandidate(owner, command.args)
+        : await previewMcpStoryArcCandidateChange(owner, command.args)
+      pending.storyArc = { label: candidate.payload.label, draft: candidate.draft,
+        revisedDraft: command.name === 'storyforge_story_arc_candidate_revise' ? command.args.draft : undefined,
+        decision: command.name === 'storyforge_story_arc_candidate_decide' ? command.args.decision : undefined }
+    }
+    if (command.name === 'storyforge_story_arc_response_read') {
+      const { readMcpStoryArcResponse } = await import('./story-arc-generation')
+      await readMcpStoryArcResponse(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.storyArc = { label: 'Run #' + command.args.runId + ' · ' + command.args.responseHash }
     }
     if (command.name === 'storyforge_location_read') {
       const { readMcpLocation } = await import('./locations')
@@ -1968,6 +2011,7 @@ export class McpApplication {
       if (!started) return
       const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
+        || command.name === 'storyforge_story_arc_generate'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed))
@@ -1987,6 +2031,7 @@ export class McpApplication {
         || command.name === 'storyforge_location_write'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit'
+        || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
@@ -2275,6 +2320,39 @@ export class McpApplication {
       if (!pending.storyArcApprovalHash) throw mcpUnavailable()
       const result = await writeMcpStoryArc(owner, this.auth, command.args, row.id, pending.storyArcApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_story_arc_generate') {
+      const { generateMcpStoryArc } = await import('./story-arc-generation')
+      return generateMcpStoryArc(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_story_arc_candidate_read') {
+      const { readMcpStoryArcCandidate } = await import('./story-arc-generation')
+      const { candidate } = await readMcpStoryArcCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const artifact = candidate.payload.creativeArtifact
+      const review = artifact && { status: artifact.status, issueCodes: artifact.issues.map(issue => issue.code) }
+      const blob = new Blob([JSON.stringify({ draft: candidate.draft, review })], { type: 'application/json' })
+      return { state: 'completed', result: { runId: command.args.runId, candidateHash: command.args.candidateHash,
+        attachment: await this.attachments.add(blob, 'storyforge-arc-candidate-' + command.args.runId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_story_arc_response_read') {
+      const { readMcpStoryArcResponse } = await import('./story-arc-generation')
+      const { raw, responseHash, attempt } = await readMcpStoryArcResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { runId: command.args.runId, responseHash, attempt,
+        attachment: await this.attachments.add(blob, 'storyforge-arc-original-' + command.args.runId + '.txt', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_story_arc_candidate_revise') {
+      const { reviseMcpStoryArcCandidate } = await import('./story-arc-generation')
+      return { state: 'committed', result: await reviseMcpStoryArcCandidate(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_story_arc_candidate_decide') {
+      const { decideMcpStoryArcCandidate } = await import('./story-arc-generation')
+      return decideMcpStoryArcCandidate(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_location_read') {
       const { readMcpLocation } = await import('./locations')

@@ -3724,6 +3724,129 @@ test('MCP writes native Work story arcs and detaches a removed stage from verifi
   } finally { await client.close() }
 })
 
+test('MCP runs the native story arc Skill for one stage and preserves its original response', async ({ page }) => {
+  test.setTimeout(105_000)
+  const baseUrl = 'https://story-arc-mcp.invalid/v1'
+  const model = 'story-arc-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'story-arc-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const firstEvent = ' 守灯人记下换班时间。 '
+  const raw = '\n ' + JSON.stringify({ keyEvents: [firstEvent, '他沿着退潮的水线找到一页轮值表。'] }, null, 2) + '\n'
+  const corrected = JSON.stringify({ keyEvents: [firstEvent, '守灯人照着被划去的名字找到遗留的雨衣。'] })
+  const sorted = JSON.stringify({ keyEvents: JSON.parse(corrected).keyEvents.toReversed() })
+  const plannedArc = { name: '返潮前的消息', type: 'sub', description: '信使循着一份过期潮汐表寻找回港的人。', stages: [
+    { title: '收到错信', description: '她从封条后看见两个不同时辰。', keyEvents: ['信使抄下两个时辰。'] },
+    { title: '辨明暗号', description: '她对照在仓库里发现的手册。', keyEvents: ['信使标出改动的页码。'] },
+    { title: '沿旧路送信', description: '她随船沿废弃的航道寻找回港的人。', keyEvents: ['信使在头灯下认出旧船。'] },
+  ] }
+  const providerReplies = [raw, sorted, JSON.stringify({ storyArcs: [plannedArc] })]
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    expect(route.request().postDataJSON()).toMatchObject({ model })
+    await route.fulfill({ json: { choices: [{ message: { content: providerReplies[calls++] }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 55, completion_tokens: 40, total_tokens: 95 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '城里最后一班灯')
+  const stage = { id: 'first-watch', title: '第一班', description: '开门之前的换班', keyEvents: [firstEvent] }
+  const nextStage = { id: 'last-watch', title: '末班', description: '他从雨衣口袋里取出纸条。', keyEvents: ['他关灯。'] }
+  const arcId = await page.evaluate(async ({ projectId, stage, nextStage }) => {
+    const path = '/storyforge/src/stores/story-arc.ts'
+    const { useStoryArcStore } = await import(path) as typeof import('../../src/stores/story-arc')
+    return useStoryArcStore.getState().addArc({ projectId, name: '寻找轮值表', type: 'main', description: '追查失踪者。',
+      stages: JSON.stringify([stage, nextStage]) }, projectId)
+  }, { projectId, stage, nextStage })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const arc = async () => {
+    const [row] = (await invoke(client, 'story_arc_list')).result?.arcs as { arcId: number; expectedRevision: string }[]
+    return { arcId: row.arcId, expectedRevision: row.expectedRevision }
+  }
+  try {
+    const baseline = await arc()
+    const source = await invoke(client, 'story_arc_source')
+    const input = { sourceHash: source.result?.sourceHash, action: { operation: 'append-events', ...baseline, stageId: stage.id },
+      authorInstruction: '只扩写第一班的关键事件，沿用原事件。' }
+    const start = await invoke(client, 'story_arc_generate', { ...input, requestKey: 'native-story-arc-candidate' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    const { runId, candidateHash, lastSequence: expectedLastSequence, originalResponses } = generated.result!
+    expect(await arc()).toEqual(baseline)
+    const candidate = await invoke(client, 'story_arc_candidate_read', { runId, candidateHash, expectedLastSequence, requestKey: 'native-story-arc-draft' })
+    expect(candidate.state).toBe('awaiting_author')
+    await approve()
+    const draftFile = await waitForOperation(client, candidate.operationId!, 'completed')
+    const currentDraft = JSON.parse((await readMcpAttachment(client, draftFile.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(Object.keys(currentDraft).sort()).toEqual(['draft', 'review'])
+    expect(JSON.parse(currentDraft.draft)).toEqual(JSON.parse(raw))
+    const hash = (originalResponses as { responseHash: string }[])[0].responseHash
+    const original = await invoke(client, 'story_arc_response_read', { runId, expectedLastSequence, requestKey: 'native-story-arc-raw', responseHash: hash })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, original.operationId!, 'completed')
+    expect((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const revise = await invoke(client, 'story_arc_candidate_revise', { runId, expectedLastSequence, candidateHash,
+      requestKey: 'native-story-arc-author-revised', draft: corrected })
+    expect(revise.state).toBe('awaiting_author')
+    await approve()
+    const revised = await waitForOperation(client, revise.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, revise.operationId!)
+    expect((await waitForOperation(client, revise.operationId!, 'committed')).result).toEqual(revised.result)
+    const run = (await invoke(client, 'story_arc_run_get', { runId })).result!
+    expect(run.originalResponses).toEqual(originalResponses)
+    const adopt = await invoke(client, 'story_arc_candidate_decide', { runId, expectedLastSequence: run.lastSequence,
+      candidateHash: revised.result?.candidateHash, requestKey: 'native-story-arc-adoption', decision: 'adopt' })
+    expect(adopt.state).toBe('awaiting_author')
+    await approve()
+    const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(adopted.result?.arcs).toEqual([{ arcId, name: '寻找轮值表' }])
+    await simulateMcpReplyLoss(page, adopt.operationId!)
+    expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(adopted.result)
+    const read = await invoke(client, 'story_arc_read', { ...(await arc()), requestKey: 'native-story-arc-post-adoption' })
+    await approve()
+    const full = await waitForOperation(client, read.operationId!, 'completed')
+    const actual = JSON.parse((await readMcpAttachment(client, full.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(JSON.parse(actual.arc.stages)).toEqual([{ ...stage, ...JSON.parse(corrected) }, nextStage])
+    const afterAdoption = await arc()
+    const sortSource = (await invoke(client, 'story_arc_source')).result?.sourceHash
+    const sort = await invoke(client, 'story_arc_generate', { requestKey: 'sort-native-story-events', sourceHash: sortSource,
+      action: { operation: 'sort-events', ...afterAdoption, stageId: stage.id }, authorInstruction: '只按因果重排第一班已有的两个关键事件。' })
+    expect(sort.state).toBe('awaiting_author')
+    await approve()
+    const sortedCandidate = await waitForOperation(client, sort.operationId!, 'candidate_ready')
+    const reject = await invoke(client, 'story_arc_candidate_decide', { requestKey: 'reject-native-event-sort',
+      runId: sortedCandidate.result?.runId, expectedLastSequence: sortedCandidate.result?.lastSequence,
+      candidateHash: sortedCandidate.result?.candidateHash, decision: 'reject' })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, reject.operationId!, 'cancelled')
+    expect(await arc()).toEqual(afterAdoption)
+    const create = await invoke(client, 'story_arc_generate', { requestKey: 'generate-native-story-subplot', sourceHash: sortSource,
+      action: { operation: 'create' }, authorInstruction: '创作一条单独的信使支线，围绕过期的潮汐表。' })
+    expect(create.state).toBe('awaiting_author')
+    await approve()
+    const createdCandidate = await waitForOperation(client, create.operationId!, 'candidate_ready')
+    expect((await invoke(client, 'story_arc_list')).result?.arcs).toHaveLength(1)
+    const newArc = await invoke(client, 'story_arc_candidate_decide', { requestKey: 'adopt-native-story-subplot',
+      runId: createdCandidate.result?.runId, expectedLastSequence: createdCandidate.result?.lastSequence,
+      candidateHash: createdCandidate.result?.candidateHash, decision: 'adopt' })
+    expect(newArc.state).toBe('awaiting_author')
+    await approve()
+    const savedArc = await waitForOperation(client, newArc.operationId!, 'committed')
+    expect(savedArc.result?.arcs).toEqual([{ arcId: expect.any(Number), name: plannedArc.name }])
+    expect((await invoke(client, 'story_arc_list')).result?.arcs).toHaveLength(2)
+    expect(calls).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

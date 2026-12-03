@@ -90,6 +90,11 @@ export interface StoryArcMutationRequestV1 {
   stageEvents?: StoryArcStageEventRequestV1
 }
 
+export interface StoryArcModelAuthorityV1 {
+  config: AIConfig
+  assertMayDispatch: () => Promise<void>
+}
+
 export interface StoryArcCopilotStageCandidate {
   /** ARC-1: retained/modified stages bind the stable Canon stage identity. New stages omit it. */
   stageId?: string
@@ -1322,6 +1327,7 @@ async function adoptCandidates(input: {
   mutation?: StoryArcMutationRequestV1
   producerRunId?: number
   producerCandidateHash?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<{ writtenCount: number; ids: number[] }> {
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const mutation = input.mutation ?? { operation: 'create' }
@@ -1332,6 +1338,7 @@ async function adoptCandidates(input: {
     db.storylineCrossings,
     db.agentRuns,
   ), async () => {
+    await input.assertCommitAuthority?.()
     // Do not run WebCrypto in the IndexedDB write transaction. The transactional
     // reader compares the exact intent identity/values and then reuses the
     // already verified frozen hash, keeping stale validation and adoption atomic.
@@ -1375,6 +1382,7 @@ async function adoptCandidates(input: {
         stages: stringifyStages(storedStages),
         validStageIds: storedStages.map(stage => stage.id),
       })
+      await input.assertCommitAuthority?.()
       return { writtenCount: 1, ids: [target.id] }
     }
     const result = await adopt({
@@ -1398,6 +1406,7 @@ async function adoptCandidates(input: {
       || result.fkErrors.length
       || result.skipped.length
     ) throw new Error(`故事线候选只写入 ${result.written.length}/${input.candidates.length} 项，已回滚。`)
+    await input.assertCommitAuthority?.()
     return { writtenCount: result.written.length, ids: result.written.map(row => row.id) }
   })
 }
@@ -1411,6 +1420,7 @@ export async function adoptRestoredStoryArcCandidate(input: {
   producerRunId?: number
   producerCandidateHash?: string
   mutation?: StoryArcMutationRequestV1
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<{ writtenCount: number; ids: number[] }> {
   return adoptCandidates({
     ...input,
@@ -1453,6 +1463,7 @@ export async function prepareStoryArcCopilot(
     routingCategory?: string
     contextProfile?: AgentContextProfile
     configOverride?: AIConfig
+    modelAuthority?: StoryArcModelAuthorityV1
     generationOverrides?: { temperature?: number; maxTokens?: number }
     contextCompressionRuntime?: AgentContextCompressionRuntimeV1
     inheritedAssumptions?: readonly CreativeAssumptionV1[]
@@ -1486,7 +1497,7 @@ export async function prepareStoryArcCopilot(
   }
   if (mutation.stageEvents) readStoryArcStageEventTargetV1(before, mutation)
   const routingCategory = input.routingCategory ?? 'agent.outline.story-arcs'
-  const config = input.configOverride ?? resolveRequestConfig(
+  const config = input.modelAuthority?.config ?? input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
     { category: routingCategory },
   ).config
@@ -1619,6 +1630,7 @@ export async function prepareStoryArcCopilot(
   }
   const runRaw = async (messages: ChatMessage[], result: ChatResult = {}): Promise<StoryArcRawModelResultV1> => {
     const startedAt = Date.now()
+    if (input.modelAuthority) result.beforeModelDispatch = input.modelAuthority.assertMayDispatch
     const output = dependencies.runAI
       ? await dependencies.runAI(messages)
       : await chat(messages, config, {

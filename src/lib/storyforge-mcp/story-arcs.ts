@@ -26,9 +26,13 @@ export type StoryArcReview = {
   after?: object
   malformedStageJson?: string
   removeProgressStage?: string
+  generation?: { operation: string; stage?: string; instruction: string }
+  draft?: string
+  revisedDraft?: string
+  decision?: 'adopt' | 'reject'
 }
 
-function assertStoryArcOwner(owner: Owner) {
+export function assertStoryArcOwner(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
 }
 

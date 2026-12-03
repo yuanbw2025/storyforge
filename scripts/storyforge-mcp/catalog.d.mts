@@ -39,6 +39,11 @@ type StoryStageEdit = { kind: 'add'; stage: StoryStageFields }
   | { kind: 'patch'; stageId: string; patch: StoryStagePatch }
   | { kind: 'remove'; stageId: string }
   | { kind: 'repair'; stageJson: string }
+type StoryArcModelAction = { operation: 'create' } | (ExpectedRevision & { arcId: number } & (
+  { operation: 'expand' | 'rewrite' | 'polish' | 'replan' }
+  | { operation: 'append-events' | 'sort-events'; stageId: string }))
+type StoryArcRun = { runId: number; expectedLastSequence: number }
+type StoryArcCandidate = StoryArcRun & { candidateHash: string }
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -166,6 +171,13 @@ export interface McpToolArguments {
   storyforge_story_arc_create: RequestKey & ExpectedRevision & { fields: StoryArcFields; worldGroupId?: number }
   storyforge_story_arc_update: McpToolArguments['storyforge_story_arc_read'] & { fields: Partial<StoryArcFields> }
   storyforge_story_arc_stage_edit: McpToolArguments['storyforge_story_arc_read'] & { edit: StoryStageEdit }
+  storyforge_story_arc_source: { worldGroupId?: number }
+  storyforge_story_arc_generate: RequestKey & { worldGroupId?: number; sourceHash: string; action: StoryArcModelAction; authorInstruction: string }
+  storyforge_story_arc_run_get: Pick<StoryArcRun, 'runId'>
+  storyforge_story_arc_candidate_read: RequestKey & StoryArcCandidate
+  storyforge_story_arc_response_read: RequestKey & StoryArcRun & { responseHash: string }
+  storyforge_story_arc_candidate_revise: RequestKey & StoryArcCandidate & { draft: string }
+  storyforge_story_arc_candidate_decide: RequestKey & StoryArcCandidate & { decision: 'adopt' | 'reject' }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }

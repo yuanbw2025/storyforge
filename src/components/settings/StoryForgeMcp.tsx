@@ -83,6 +83,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_story_arc_create: '核对并新建故事线',
   storyforge_story_arc_update: '核对并保存故事线',
   storyforge_story_arc_stage_edit: '核对并保存故事阶段变更',
+  storyforge_story_arc_generate: '生成主支线候选',
+  storyforge_story_arc_candidate_read: '披露故事线原生候选',
+  storyforge_story_arc_response_read: '披露故事线模型原答',
+  storyforge_story_arc_candidate_revise: '核对并修订故事线候选',
+  storyforge_story_arc_candidate_decide: '采纳或拒绝故事线候选',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',
@@ -507,6 +512,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.storyArc && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.storyArc.label}</p>
       {approval.storyArc.worldGroup && <p>{zh ? '所属世界分组' : 'World group'} · {approval.storyArc.worldGroup}</p>}
+      {approval.storyArc.generation && <div>
+        <p>{zh ? '生成操作' : 'Generation action'} · {approval.storyArc.generation.operation}{approval.storyArc.generation.stage && ' · ' + approval.storyArc.generation.stage}</p>
+        <pre className="whitespace-pre-wrap">{approval.storyArc.generation.instruction}</pre>
+      </div>}
+      {approval.storyArc.decision && <p>{approval.storyArc.decision === 'adopt' ? (zh ? '采纳当前候选' : 'Adopt the current candidate') : (zh ? '拒绝当前候选' : 'Reject the current candidate')}</p>}
+      {approval.storyArc.draft !== undefined && <div><p>{zh ? '当前候选' : 'Current candidate'}</p>
+        <pre className="whitespace-pre-wrap">{approval.storyArc.draft}</pre></div>}
+      {approval.storyArc.revisedDraft !== undefined && <div><p>{zh ? '拟保存候选' : 'Proposed current candidate'}</p>
+        <pre className="whitespace-pre-wrap">{approval.storyArc.revisedDraft}</pre></div>}
       {approval.storyArc.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.before, null, 2)}</pre></div>}
       {approval.storyArc.malformedStageJson !== undefined && <div><p>{zh ? '待修复的原始阶段数据' : 'Original stage data to repair'}</p>

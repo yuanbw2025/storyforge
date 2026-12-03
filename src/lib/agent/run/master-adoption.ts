@@ -104,6 +104,7 @@ export interface MasterAgentCandidateAdoptionRefV1 {
   runtime?: ExecutedMasterCandidate
   worldGroupId?: number | null
   assertStoryCoreCommitAuthority?: () => Promise<void>
+  assertStoryArcCommitAuthority?: () => Promise<void>
 }
 export interface MasterAgentCandidateAdoptionResultV1 {
   message: string
@@ -223,6 +224,8 @@ export async function beginMasterAgentCandidateAdoptionV1(
 ): Promise<ResolvedMasterCandidateV1> {
   const resolved = await resolveCandidate(input)
   if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw Error('原作者确认不适用于该领域候选。')
+  if (input.assertStoryArcCommitAuthority && resolved.candidate.payload.skillId !== 'outline.story-arcs') throw Error('原作者确认不适用于该领域候选。')
+  const assertCommitAuthority = input.assertStoryCoreCommitAuthority ?? input.assertStoryArcCommitAuthority
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-refine') await assertHistoryKeywordRefineReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-content') await assertHistoryKeywordContentReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
@@ -287,7 +290,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
     'rw',
     scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
     async () => {
-      await input.assertStoryCoreCommitAuthority?.()
+      await assertCommitAuthority?.()
       const snapshot = await appendAgentRunEventV1({
         scope: input.scope,
         runId: input.runId,
@@ -323,7 +326,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
         },
         scope: input.scope,
       })
-      await input.assertStoryCoreCommitAuthority?.()
+      await assertCommitAuthority?.()
     },
   )
   return resolveCandidate(input)
@@ -455,6 +458,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
     draft: resolved.candidate.draft,
     runtime: input.runtime,
     assertStoryCoreCommitAuthority: input.assertStoryCoreCommitAuthority,
+    assertStoryArcCommitAuthority: input.assertStoryArcCommitAuthority,
   })
   await dependencies.afterBusinessAdoption?.()
   maybeInjectHarnessFaultV1('adoption.after-write')
@@ -533,6 +537,8 @@ export async function rejectMasterAgentCandidateV1(
 ): Promise<AgentRunSnapshotV1> {
   const resolved = await resolveCandidate(input)
   if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw Error('原作者确认不适用于该领域候选。')
+  if (input.assertStoryArcCommitAuthority && resolved.candidate.payload.skillId !== 'outline.story-arcs') throw Error('原作者确认不适用于该领域候选。')
+  const assertCommitAuthority = input.assertStoryCoreCommitAuthority ?? input.assertStoryArcCommitAuthority
   const step = resolved.snapshot.projection.steps[resolved.stepId]
   if (step.status === 'failed' && step.confirmation === 'reject') return resolved.snapshot
   const stale = step.status === 'stale'
@@ -546,7 +552,7 @@ export async function rejectMasterAgentCandidateV1(
     'rw',
     scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
     async () => {
-      await input.assertStoryCoreCommitAuthority?.()
+      await assertCommitAuthority?.()
       snapshot = stale
         ? await appendAgentRunEventV1({
             scope: input.scope,
@@ -593,7 +599,7 @@ export async function rejectMasterAgentCandidateV1(
         },
         scope: input.scope,
       })
-      await input.assertStoryCoreCommitAuthority?.()
+      await assertCommitAuthority?.()
     },
   )
   return snapshot

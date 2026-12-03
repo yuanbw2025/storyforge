@@ -206,6 +206,7 @@ export interface RunDurableMasterAgentInputV1 {
   candidateSemanticReview?: 'required' | 'disabled'
   signal?: AbortSignal
   storyCoreModelAuthority?: import('../story-core-copilot').StoryCoreCopilotInput['modelAuthority']
+  storyArcModelAuthority?: import('../story-arc-copilot').StoryArcModelAuthorityV1
   onDurableBoundary?: (boundary: MasterAgentDurableBoundaryV1) => void | Promise<void>
   onTask?: (
     task: MasterAgentTask,
@@ -2028,7 +2029,7 @@ export async function runDurableMasterAgentPlanV1(
   if (dependencies.disableAutomaticReplanForTest && import.meta.env.MODE !== 'test') {
     fail('disableAutomaticReplanForTest 仅允许隔离测试环境')
   }
-  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest && !input.storyCoreModelAuthority
+  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest && !input.storyCoreModelAuthority && !input.storyArcModelAuthority
   let snapshot: AgentRunSnapshotV1
   let plan: MasterAgentPlan
   let budget: AgentTeamBudgetTracker
@@ -2040,6 +2041,9 @@ export async function runDurableMasterAgentPlanV1(
     plan = parseMasterAgentPlanV1(input.plan)
     if (input.storyCoreModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'world-origin.story-core')) {
       fail('受作者授权的故事核心运行必须固定为单字段任务。')
+    }
+    if (input.storyArcModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'outline.story-arcs')) {
+      fail('受作者授权的故事线运行必须固定为单个故事线任务。')
     }
     if (plan.tasks.some(task => resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-core' && !task.promptExecution) && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
     // Freeze defaults for newly started story-core tasks before creating the run.
@@ -2946,6 +2950,7 @@ export async function runDurableMasterAgentPlanV1(
       budget,
       signal: input.signal,
       storyCoreModelAuthority: input.storyCoreModelAuthority,
+      storyArcModelAuthority: input.storyArcModelAuthority,
       completedTaskOutputs: restored.outputs,
       authorConfirmedTaskIds: plan.tasks
         .filter(task => snapshot.projection.steps[taskStepId(task.id)]?.status === 'succeeded')
