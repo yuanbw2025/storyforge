@@ -310,6 +310,7 @@ test('retains font families, stable step identities, source boundaries and origi
   assert.deepEqual(result.records.map(row => row.text), ['Font family', 'Causal graph', 'Explicit common archive decision'])
   assert.equal(result.retained.filter(row => row.kind === 'font-family-identity').length, 2)
   assert.equal(result.retained.filter(row => row.kind === 'local-matching-rule').length, 2)
+  assert.ok(result.retained.some(row => row.kind === 'step-identity-value'))
   assert.equal(sourceDisposition('src/assets/fonts/lxgw-wenkai-tc-regular-OFL.txt', 'text-scanned'), 'third-party-license-retained')
   assert.equal(sourceDisposition('LICENSE.md', 'text-scanned'), 'project-source')
   assert.equal(sourceDisposition('package-lock.json', 'text-scanned'), 'generated-or-lock-retained')
@@ -330,12 +331,12 @@ test('retains explicit existing lexical profiles without exempting UI copy or or
 })
 
 test('projects identifier ancestry for translation context without copying surrounding code or data', () => {
-  const source = `const CAST = { li: { name: '砾', description: '提供意见的角色' } }; const SYSTEM_PROMPT = '完整指令'; const rows = { [dynamic]: { label: '普通标签' } };`
-  const result = collectCodeText('src/Context.ts', source)
+  const source = `const CAST = { li: { name: '砾', description: '提供意见的角色' } }; const SYSTEM_PROMPT = '完整指令'; const rows = { [dynamic]: { label: '普通标签' } }; const DEFAULTS = { name: 'quartz', label: 'ready' };`
+  const result = collectCodeText('src/Context.ts', source, { includeEnglish: true })
   assert.deepEqual(result.records.map(row => [row.text, row.context]), [
-    ['砾', 'CAST.li.name'], ['提供意见的角色', 'CAST.li.description'], ['完整指令', 'SYSTEM_PROMPT'], ['普通标签', 'label'],
+    ['砾', 'CAST.li.name'], ['提供意见的角色', 'CAST.li.description'], ['完整指令', 'SYSTEM_PROMPT'], ['普通标签', 'label'], ['quartz', 'DEFAULTS.name'], ['ready', 'DEFAULTS.label'],
   ])
-  assert.deepEqual(result.records.map(row => source.slice(row.start, row.end)), ["'砾'", "'提供意见的角色'", "'完整指令'", "'普通标签'"])
+  assert.deepEqual(result.records.map(row => source.slice(row.start, row.end)), ["'砾'", "'提供意见的角色'", "'完整指令'", "'普通标签'", "'quartz'", "'ready'"])
 })
 
 test('retains absolute UTF16 parameter locations in Vue expressions and marks encoded ranges explicitly', () => {

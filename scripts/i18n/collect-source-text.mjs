@@ -28,7 +28,7 @@ const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
 const code = /\.[cm]?[jt]sx?$/i
 const englishSource = /\.(?:[cm]?[jt]sx?|java|py|json|css|ya?ml|md|html|vue|xml|svg|fountain|fdx|txt|desktop)$/i
 const sourceMap = /(?:\.(?:map|lock)|(?:^|\/)(?:package-lock|npm-shrinkwrap)\.json)$/i
-const identityProperties = new Set(['id', 'key', 'code', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName', 'stepId'])
+const identityProperties = new Set(['id', 'key', 'code', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName'])
 const displayProperties = new Set(['type', 'kind', 'status', 'mode'])
 const comparisons = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword])
@@ -38,6 +38,7 @@ const styleCalls = new Set(['cn', 'clsx', 'classNames', 'twMerge', 'cva'])
 
 function projectEnglish(text, purpose, kind) {
   const value = text.replace(/\{p\d+\}/g, '').trim()
+  const contextField = purpose.context?.split('.').at(-1)?.replace(/^["']|["']$/g, '')
   if (!/\p{Letter}/u.test(value) || technicalNames.has(value) || /^\d+[KkMmGg]$/.test(value)) return false
   if (/^[A-Z][A-Z\d]*_[A-Z\d_]+$/.test(value)) return false
   if (/^[a-z]+(?:[A-Z][A-Za-z\d]*)+$/.test(value) || /^[A-Za-z]\w*_[A-Za-z\d_]+$/.test(value) || /^[\w$]+(?:[.:/][\w$.-]+)+$/.test(value)) return false
@@ -48,7 +49,7 @@ function projectEnglish(text, purpose, kind) {
   return sentence || ['jsx-text', 'jsx-message'].includes(kind)
     || purpose.purpose === 'validation-or-error-message'
     || purpose.purpose === 'protocol-display-label'
-    || ['project-fixed-metadata', 'ui-attribute'].includes(purpose.purpose) && visibleProperties.has(purpose.context)
+    || ['project-fixed-metadata', 'ui-attribute'].includes(purpose.purpose) && visibleProperties.has(contextField)
     || purpose.purpose === 'ui-attribute' && purpose.context === 'value'
     || /^set(?:Error|Notice|Message|Status|Title|Label|Name|Description|Summary)$/.test(purpose.context ?? '')
     || /^[A-Z][a-z]+$/.test(value)
@@ -229,6 +230,7 @@ function literalPurpose(node, tree, roles) {
           && statement.importClause.namedBindings.elements.some(binding => (binding.propertyName ?? binding.name).text === 'MarkdownConfig'
             && binding.name.text === declaration.type.typeName.text))) return { retain: 'markdown-parser-rule-identity' }
     }
+    if (name === 'stepId') return { retain: 'step-identity-value' }
     if (identityProperties.has(name)) return { retain: 'protocol-identity-value' }
     if (['fontFamily', 'font-family', 'stateLabelFont', 'burgLabelFont'].includes(name)) return { retain: 'font-family-identity' }
     if (displayProperties.has(name)) {
@@ -312,7 +314,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const roles = createSourceCodeRoles(tree)
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind, extra = {}) {
-    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
+    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
   }
   function add(node, text, kind, params = [], extra = {}) {
     const existingLocale = inlineLocaleMessage(node, tree)
