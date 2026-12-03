@@ -1,0 +1,120 @@
+{
+  "schema": "storyforge.i18n.fixed-evaluation-source-review.v1",
+  "decisions": [
+    {
+      "file": "src/lib/evals/open-world-runtime/fixtures.ts",
+      "sha256": "22c8e88ec24258b9b9bfc0f1a6caab7ecf55e4532a362313d567d2e2c1922c44",
+      "scope": "complete exact source version",
+      "owner": "fixed-original-evaluation-corpus",
+      "exports": [
+        "TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_FIXTURES_V1"
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "typeOnly": true
+        }
+      ],
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons."
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/fixtures.ts",
+      "sha256": "f9f784fa061f1fa15f4648fa6724f808e61ef04fa936a420b3e1d119eb6c4f6f",
+      "scope": "complete exact source version",
+      "owner": "fixed-original-evaluation-corpus",
+      "exports": [
+        "CREATIVE_RELIABILITY_FIXTURE_SET_VERSION_V1",
+        "CREATIVE_RELIABILITY_DEVELOPMENT_FIXTURES_V1",
+        "CREATIVE_RELIABILITY_HELDOUT_FIXTURES_V1",
+        "getCreativeReliabilityFixturesV1"
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "typeOnly": true
+        }
+      ],
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons."
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-fixtures.ts",
+      "sha256": "d9932f829f8e54bab41c5f38652454c87c7b79ba20f6adffe7f8e0ab69107d30",
+      "scope": "complete exact source version",
+      "owner": "fixed-original-evaluation-corpus",
+      "exports": [
+        "H4_LONG_CONSISTENCY_FIXTURE_VERSION_V1",
+        "H4_LONG_CONSISTENCY_MIN_CHARS_V1",
+        "H4_LONG_CONSISTENCY_MAX_CHARS_V1",
+        "H4_LONG_CONSISTENCY_FIXTURES_V1",
+        "getH4LongConsistencyFixturesV1",
+        "toH4ModelVisibleFixtureV1"
+      ],
+      "imports": [
+        {
+          "source": "./report-types",
+          "typeOnly": true
+        },
+        {
+          "source": "./taxonomy",
+          "typeOnly": false
+        },
+        {
+          "source": "./types",
+          "typeOnly": true
+        }
+      ],
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons."
+    },
+    {
+      "file": "src/lib/evals/long-consistency/fixtures.ts",
+      "sha256": "57e738c0531c05909918e0099c5d65384a91bd421456d2955265a6d34b9a3042",
+      "scope": "complete exact source version",
+      "owner": "fixed-original-evaluation-corpus",
+      "exports": [
+        "LONG_CONSISTENCY_FIXTURES",
+        "getFixtures"
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "typeOnly": true
+        }
+      ],
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons."
+    },
+    {
+      "file": "src/lib/evals/races-gateway/fixtures.ts",
+      "sha256": "a01321706dc20b80a68d212f5877b286dc4f00236facd7daad6be240707ab074",
+      "scope": "complete exact source version",
+      "owner": "fixed-original-evaluation-corpus",
+      "exports": [
+        "RACES_GATEWAY_EVAL_FIXTURES_V1"
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "typeOnly": true
+        }
+      ],
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons."
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path-fixtures.ts",
+      "sha256": "f989e871fa5915f5182ccddbf306c53ad0bddb110e7ac2ad3a5966895ac69c87",
+      "scope": "complete exact source version",
+      "owner": "fixed-original-evaluation-corpus",
+      "exports": [
+        "H86_STORY_ARC_FIXTURE_SET_VERSION_V1",
+        "H86_STORY_ARC_DEVELOPMENT_FIXTURES_V1"
+      ],
+      "imports": [],
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons."
+    }
+  ],
+  "limits": [
+    "Only these six exact source hashes are covered, not the eval directory or current/future runner/UI prompts.",
+    "User-facing evaluation controls, progress, errors, commentary and original-corpus language labels still require all six locales.",
+    "Original sample content is shown as source evidence, not presented as translated interface copy.",
+    "New or modified source bytes invalidate the review; no original file, user content, fixture version or evaluation behavior is changed."
+  ]
+}

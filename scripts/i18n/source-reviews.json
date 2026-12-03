@@ -18946,6 +18946,90 @@
           "sha256": "7f61bebf10826fb42ac8ed1f4ea8d558edc5bc690a6a4dc29e2f11af1f83f799"
         }
       ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/fixtures.ts",
+      "contentHash": "22c8e88ec24258b9b9bfc0f1a6caab7ecf55e4532a362313d567d2e2c1922c44",
+      "literalHash": "22c8e88ec24258b9b9bfc0f1a6caab7ecf55e4532a362313d567d2e2c1922c44",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-evaluation-source-review-v1.json",
+          "sha256": "43a42758b3fdbec8bf02b1248f7b7969425035113ddce29c9bfa1cb2a3943260"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/fixtures.ts",
+      "contentHash": "f9f784fa061f1fa15f4648fa6724f808e61ef04fa936a420b3e1d119eb6c4f6f",
+      "literalHash": "f9f784fa061f1fa15f4648fa6724f808e61ef04fa936a420b3e1d119eb6c4f6f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-evaluation-source-review-v1.json",
+          "sha256": "43a42758b3fdbec8bf02b1248f7b7969425035113ddce29c9bfa1cb2a3943260"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-fixtures.ts",
+      "contentHash": "d9932f829f8e54bab41c5f38652454c87c7b79ba20f6adffe7f8e0ab69107d30",
+      "literalHash": "d9932f829f8e54bab41c5f38652454c87c7b79ba20f6adffe7f8e0ab69107d30",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-evaluation-source-review-v1.json",
+          "sha256": "43a42758b3fdbec8bf02b1248f7b7969425035113ddce29c9bfa1cb2a3943260"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/fixtures.ts",
+      "contentHash": "57e738c0531c05909918e0099c5d65384a91bd421456d2955265a6d34b9a3042",
+      "literalHash": "57e738c0531c05909918e0099c5d65384a91bd421456d2955265a6d34b9a3042",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-evaluation-source-review-v1.json",
+          "sha256": "43a42758b3fdbec8bf02b1248f7b7969425035113ddce29c9bfa1cb2a3943260"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/fixtures.ts",
+      "contentHash": "a01321706dc20b80a68d212f5877b286dc4f00236facd7daad6be240707ab074",
+      "literalHash": "a01321706dc20b80a68d212f5877b286dc4f00236facd7daad6be240707ab074",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-evaluation-source-review-v1.json",
+          "sha256": "43a42758b3fdbec8bf02b1248f7b7969425035113ddce29c9bfa1cb2a3943260"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path-fixtures.ts",
+      "contentHash": "f989e871fa5915f5182ccddbf306c53ad0bddb110e7ac2ad3a5966895ac69c87",
+      "literalHash": "f989e871fa5915f5182ccddbf306c53ad0bddb110e7ac2ad3a5966895ac69c87",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original benchmark scenarios, sample author requests, narratives, hidden expected labels and fixed evaluation instructions. These catalog factories create read-only evaluation inputs, not locale-selectable project instructions, interface messages or author Work data. Translating the frozen corpus would invalidate exact evidence quotes, Chinese-length targets and baseline comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/fixed-evaluation-source-review-v1.json",
+          "sha256": "43a42758b3fdbec8bf02b1248f7b7969425035113ddce29c9bfa1cb2a3943260"
+        }
+      ]
     }
   ]
 }
