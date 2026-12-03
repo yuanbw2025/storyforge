@@ -1,0 +1,293 @@
+import Dexie from 'dexie'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { UseAIStreamReturn } from '../../hooks/useAIStream'
+import { useAIConfigStore } from '../../stores/ai-config'
+import { useBackupStore } from '../../stores/backup'
+import { buildChapterInformationBoundaryV1, buildInformationBoundaryInstructionV1 } from '../agent/information-boundary'
+import { readAgentRunV1 } from '../agent/run/event-store'
+import { hashCanonicalValue } from '../agent/run/hash'
+import {
+  commitProseGenerationAdoptionV1, isProseGenerationRunV4, PROSE_GENERATION_STEP_ID_V1, readLatestProseGenerationCandidateV1,
+  rejectProseGenerationCandidateV1, reviseProseGenerationCandidateV1, type ProseTaskRawResponseV2,
+} from '../agent/run/prose-generation-durable'
+import { assertProseTaskCandidateEvidenceV2, findLatestProseLengthTaskV2, publishProseLengthTaskCandidateV2,
+  runProseLengthTaskV2 } from '../agent/run/prose-length-task-v2'
+import { buildChapterTaskRequestV2 } from '../ai/adapters/chapter-adapter'
+import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveTaskLengthPlanV1 } from '../ai/author-length-intent'
+import { hashChapterText } from '../ai/chapter-memory/text-normalization'
+import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { db } from '../db/schema'
+import { workPath } from '../home/catalog'
+import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import { resolveCanonicalOutlineAncestry } from '../outline/canonical-outline-walk'
+import { prepareProseGatewayAssemblyV1 } from '../prose/gateway-context'
+import type { Character, CreativeRules, OutlineNode } from '../types'
+import { countWords, htmlToPlainText, normalizeProseForEditorV1, plainTextToHtml } from '../utils/html'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { effectiveNovelProfile } from '../workspace/work-kind'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { describeMcpChapter, readMcpChapter } from './chapters'
+import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+
+type Owner = WorkspaceOwnershipResolution
+type Generate = McpToolArguments['storyforge_work_prose_generate']
+type Task = McpToolArguments['storyforge_work_prose_task_get']
+type Revise = McpToolArguments['storyforge_work_prose_candidate_revise']
+type Decide = McpToolArguments['storyforge_work_prose_candidate_decide']
+type CandidateRef = McpToolArguments['storyforge_work_prose_candidate_read']
+type Response = McpToolArguments['storyforge_work_prose_response_read']
+
+async function chapterFor(owner: Owner, chapterId: number) {
+  if (owner.project.workspacePurpose !== 'independent-work' || effectiveNovelProfile(owner.work) !== 'long') throw mcpUnavailable()
+  const chapter = await db.chapters.get(chapterId)
+  if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
+  return chapter
+}
+
+function resolveProseLength(input: Generate) {
+  const requested = input.length ?? { mode: 'automatic' as const }
+  const basis = input.operation === 'continue' ? 'additional-text' : 'final-text'
+  return resolveTaskLengthPlanV1({
+    taskKind: 'chapter', operation: input.operation === 'continue' ? 'continue' : 'create', basis,
+    control: { ...AUTOMATIC_AUTHOR_LENGTH_V1, mode: requested.mode, basis,
+      ...('words' in requested ? { targetWords: requested.words } : {}),
+      ...('minWords' in requested ? { minWords: requested.minWords } : {}),
+      ...('maxWords' in requested ? { maxWords: requested.maxWords } : {}) },
+    instruction: input.authorInstruction ?? '', arrangement: { version: 1, basis: 'confirmed-outline', sourceKeys: ['ragSelection'] },
+  })
+}
+
+export async function previewMcpProseGeneration(owner: Owner, args: Generate) {
+  await chapterFor(owner, args.chapterId)
+  const { chapter, detail } = await readMcpChapter(owner, args)
+  const nodes = await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' })
+  const byId = new Map(nodes.flatMap(node => node.id == null ? [] : [[node.id, node] as const]))
+  const outline = byId.get(chapter.outlineNodeId)
+  if (!outline?.id || outline.type !== 'chapter') throw new McpActionError('conflict', 'The native chapter requires its saved outline.')
+  const existing = htmlToPlainText(chapter.content)
+  if (args.operation === 'continue' && !existing.trim()) throw new McpActionError('invalid_input', 'The native continuation requires an existing manuscript.')
+  const worldGroupId = owner.project.enableMultiWorld ? resolveCanonicalOutlineAncestry(outline.id, byId).worldGroupId : null
+  const contentRevision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
+  const lengthPlan = resolveProseLength(args)
+  const approvalHash = await hashCanonicalValue({ expectedRevision: detail.expectedRevision, outline, contentRevision, lengthPlan })
+  return { chapter, title: outline.title || detail.title, outline, worldGroupId, contentRevision, lengthPlan, approvalHash, existing,
+    path: workPath(owner, 'chapters-list') + '&chapter=' + outline.id }
+}
+
+export function proseModelCategory(operation: Generate['operation']) {
+  return operation === 'continue' ? 'chapter.continue' : 'chapter.content'
+}
+
+export async function generateMcpProse(
+  owner: Owner, auth: McpAuthorization, args: Generate, expectedHash: string,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, ai: Pick<UseAIStreamReturn, 'start'>,
+  onRunPrepared: (runId: number) => Promise<void>,
+) {
+  const approved = await previewMcpProseGeneration(owner, args)
+  if (approved.approvalHash !== expectedHash) throw new McpActionError('conflict', 'The saved chapter or registered context changed after approval.')
+  const assertMayDispatch = async () => {
+    await readAuthorizedWorkspace(auth)
+    await assertMcpModelUnchanged(model)
+  }
+  await assertMayDispatch()
+  const { scope } = owner
+  const [rules, characters] = await Promise.all([
+    readOwnedRows<CreativeRules>(scope, 'creativeRules', { owner: 'work' }),
+    readOwnedRows<Character>(scope, 'characters', { owner: 'world' }),
+  ])
+  const perspective = characters.find(row => row.id === approved.chapter.perspectiveCharacterId)
+  const perspectiveCharacterId = perspective?.id && (!owner.project.enableMultiWorld || perspective.isCrossWorld
+    || (perspective.homeWorldGroupId ?? null) === approved.worldGroupId) ? perspective.id : null
+  let citedReferenceIds: number[] = []
+  try {
+    const value: unknown = JSON.parse(rules[0]?.citedReferenceIds || '[]')
+    if (Array.isArray(value)) citedReferenceIds = value.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
+  } catch { /* Matches the editor when an older rule record has no readable explicit selection. */ }
+  const authorInstruction = args.authorInstruction?.trim() ?? ''
+  const chapterId = args.chapterId
+  const outlineNodeId = approved.outline.id!
+  const worldGroupId = approved.worldGroupId
+  const assembly = await prepareProseGatewayAssemblyV1({ projectId: scope.projectId, scope, worldGroupId, chapterId, outlineNodeId,
+    operation: args.operation, taskRequestV2: true, citedReferenceIds, perspectiveCharacterId, config: useAIConfigStore.getState().config,
+    authorRequest: [authorInstruction, approved.outline.title, approved.outline.summary, approved.existing.slice(-2_000)].filter(Boolean).join('\n'),
+    signal: auth.signal })
+  await assertWorkspaceContentRevisionFreshV1(approved.contentRevision, { scope, worldGroupId })
+  const informationBoundary = await buildChapterInformationBoundaryV1({ scope, chapterId, outlineNodeId, worldGroupId, perspectiveCharacterId })
+  const request = buildChapterTaskRequestV2({ operation: args.operation, lengthPlan: approved.lengthPlan, chapterTitle: approved.outline.title,
+    chapterSummary: approved.outline.summary, gatewayContext: assembly.text,
+    existingContent: args.operation === 'continue' ? approved.existing : undefined,
+    userHint: [buildInformationBoundaryInstructionV1(informationBoundary), authorInstruction].filter(Boolean).join('\n') })
+  await assertMayDispatch()
+  const task = await runProseLengthTaskV2({ scope, ai, onRunPrepared, assertMayDispatch, signal: auth.signal,
+    task: { chapterId, chapterTitle: approved.title, worldGroupId, operation: args.operation, messages: request.messages, assembled: assembly,
+      lengthPlan: approved.lengthPlan, contentRevision: approved.contentRevision, informationBoundary, temperature: request.modelOverride?.temperature,
+      perspectiveFromChapter: true } })
+  if (task.disposition !== 'raw-only') {
+    await readAuthorizedWorkspace(auth)
+    await publishProseLengthTaskCandidateV2({ scope, result: task })
+  }
+  return recoverMcpProseGeneration(owner, chapterId, task.runId)
+}
+
+async function proseRun(owner: Owner, args: { chapterId: number; runId: number }) {
+  const snapshot = await readAgentRunV1(owner.scope, args.runId).catch(() => { throw mcpUnavailable() })
+  if (!isProseGenerationRunV4(snapshot) || snapshot.contract.scope.chapterIds?.[0] !== args.chapterId) throw mcpUnavailable()
+  return snapshot
+}
+
+function nativeResponses(snapshot: Awaited<ReturnType<typeof proseRun>>) {
+  return snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
+    && event.payload.stepId === PROSE_GENERATION_STEP_ID_V1 ? [event.payload.contentHash] : [])
+}
+
+export async function getMcpProseTask(owner: Owner, args: Task) {
+  const chapter = await chapterFor(owner, args.chapterId)
+  const runId = args.runId ?? await findLatestProseLengthTaskV2(owner.scope, args.chapterId)
+  const detail = await describeMcpChapter(chapter)
+  if (!runId) return { chapter: detail, task: null }
+  const snapshot = await proseRun(owner, { chapterId: args.chapterId, runId })
+  const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
+  const candidate = step?.candidateHash ? await readLatestProseGenerationCandidateV1({ scope: owner.scope, chapterId: args.chapterId, runId }) : null
+  return { chapter: detail, task: { runId, generation: snapshot.projection.generation,
+    lastSequence: snapshot.projection.lastSequence, state: snapshot.projection.state, receiptHash: snapshot.projection.terminalReceiptHash ?? null,
+    originalResponses: nativeResponses(snapshot), candidate: candidate?.durable.candidateHash === step?.candidateHash && candidate
+      ? { candidateHash: candidate.durable.candidateHash, operation: candidate.operation, disposition: candidate.taskLengthV2?.disposition,
+        observedWords: candidate.taskLengthV2?.observation.measuredWords, manifestHash: candidate.durable.contextManifestHash } : null } }
+}
+
+export async function recoverMcpProseGeneration(owner: Owner, chapterId: number, runId: number) {
+  const result = await getMcpProseTask(owner, { chapterId, runId })
+  const status = result.task?.state
+  const state = status === 'awaiting_confirmation' && result.task?.candidate ? 'candidate_ready'
+    : status === 'failed' ? 'failed' : status === 'cancelled' ? 'cancelled' : 'needs_verification'
+  return { state, result } as const
+}
+
+export async function requireMcpProseCandidate(owner: Owner, args: CandidateRef) {
+  const chapter = await chapterFor(owner, args.chapterId)
+  const snapshot = await proseRun(owner, args)
+  const candidate = await readLatestProseGenerationCandidateV1({ scope: owner.scope, chapterId: args.chapterId, runId: args.runId })
+  if (!candidate?.taskLengthV2 || candidate.durable.candidateHash !== args.candidateHash
+    || candidate.durable.candidateHash !== snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]?.candidateHash
+    || await hashCanonicalValue(candidate.outputText) !== candidate.outputTextHash) {
+    throw new McpActionError('conflict', 'Read the exact current native chapter candidate before requesting disclosure or a decision.')
+  }
+  await assertProseTaskCandidateEvidenceV2({ scope: owner.scope, runId: args.runId, text: candidate.outputText, evidence: candidate.taskLengthV2 })
+  return { candidate, chapter, snapshot }
+}
+
+export async function readMcpProseResponse(owner: Owner, args: Response) {
+  const chapter = await chapterFor(owner, args.chapterId)
+  const snapshot = await proseRun(owner, args)
+  if (snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current chapter run sequence.')
+  if (!nativeResponses(snapshot).includes(args.responseHash)) throw mcpUnavailable()
+  const body = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: args.responseHash })
+  const row = JSON.parse(body) as Partial<ProseTaskRawResponseV2>
+  if (row.version !== 'prose-task-response-v2' || row.runId !== args.runId || typeof row.response?.text !== 'string') throw mcpUnavailable()
+  return { chapterId: args.chapterId, title: chapter.title, runId: args.runId, responseHash: args.responseHash, text: row.response.text,
+    completion: row.response.completion }
+}
+
+export async function previewMcpProseRevision(owner: Owner, args: Revise) {
+  const current = await requireMcpProseCandidate(owner, args)
+  if (current.snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]?.status !== 'awaiting_confirmation'
+    || args.draft === current.candidate.outputText || !normalizeProseForEditorV1(args.draft).trim()) {
+    throw new McpActionError('conflict', 'Provide a changed draft while the original native candidate is awaiting confirmation.')
+  }
+  await assertWorkspaceContentRevisionFreshV1(current.candidate.contentRevision,
+    { scope: owner.scope, worldGroupId: current.candidate.worldGroupId })
+    .catch(() => { throw new McpActionError('conflict', 'The chapter context changed after this candidate was generated.') })
+  return current
+}
+
+export async function recoverMcpProseRevision(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const revision = proof?.receipt.proseRevision
+  if (!proof || !revision) return undefined
+  await chapterFor(owner, revision.chapterId)
+  const original = await proseRun(owner, revision)
+  if (!original.events.some(event => event.type === 'candidate.revised' && event.payload.stepId === PROSE_GENERATION_STEP_ID_V1
+    && event.payload.previousCandidateHash === revision.previousCandidateHash && event.payload.candidateHash === revision.candidateHash)) return undefined
+  return { ...revision, snapshotId: proof.snapshotId }
+}
+
+export async function reviseMcpProse(owner: Owner, auth: McpAuthorization, args: Revise, operationId: string) {
+  const { candidate } = await previewMcpProseRevision(owner, args)
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修订正文候选前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority })
+  const revised = await reviseProseGenerationCandidateV1({ scope: owner.scope, candidate, outputText: args.draft, authority: {
+    assertCommitAuthority, recordRevision: candidateHash => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+      operationId, changedRecords: 0, changeCount: 1, postStateHash: candidateHash,
+      proseRevision: { chapterId: args.chapterId, runId: args.runId, previousCandidateHash: args.candidateHash, candidateHash },
+    }),
+  } })
+  const proof = await recoverMcpProseRevision(owner, operationId)
+  if (!proof || revised.outputText !== args.draft || proof.candidateHash !== revised.durable.candidateHash) throw Error('The native chapter revision could not be verified.')
+  return proof
+}
+
+export async function previewMcpProseDecision(owner: Owner, args: Decide) {
+  const found = await requireMcpProseCandidate(owner, args)
+  const step = found.snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
+  if (args.decision === 'reject') {
+    if (step.status !== 'awaiting_confirmation' && step.status !== 'stale') throw new McpActionError('conflict', 'The draft has already been decided.')
+    return { ...found, contentHtml: null }
+  }
+  if (step.status !== 'awaiting_confirmation' || found.candidate.taskLengthV2?.disposition === 'needs-attention') {
+    throw new McpActionError('conflict', 'Review the native author draft or repair its length in the chapter editor.')
+  }
+  const draft = plainTextToHtml(normalizeProseForEditorV1(found.candidate.outputText))
+  const contentHtml = found.candidate.operation === 'continue' ? found.chapter.content + draft : draft
+  if (await hashChapterText(contentHtml) !== found.candidate.expectedContentHash
+    || await hashChapterText(found.chapter.content) !== found.candidate.sourceTextHash) {
+    throw new McpActionError('conflict', 'The saved manuscript changed after this native candidate was generated.')
+  }
+  return { ...found, contentHtml }
+}
+
+export async function recoverMcpProseDecision(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const decision = proof?.receipt.proseDecision
+  if (!proof || !decision) return undefined
+  await chapterFor(owner, decision.chapterId)
+  const snapshot = await proseRun(owner, decision)
+  if (decision.decision === 'adopt') {
+    return decision.receiptHash && snapshot.projection.terminalReceiptHash === decision.receiptHash
+      ? { state: 'committed' as const, result: { ...decision, snapshotId: proof.snapshotId } } : undefined
+  }
+  if (snapshot.projection.state === 'failed' || snapshot.projection.state === 'cancelled') {
+    return { state: 'cancelled' as const, result: { ...decision, snapshotId: proof.snapshotId } }
+  }
+  return undefined
+}
+
+export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args: Decide, operationId: string) {
+  const { candidate, contentHtml } = await previewMcpProseDecision(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '审核正文候选前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const record = async (receiptHash: string | null) => {
+    const decision = { chapterId: args.chapterId, runId: args.runId, candidateHash: args.candidateHash, decision: args.decision, receiptHash }
+    await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+      operationId, changedRecords: receiptHash ? 1 : 0, changeCount: 1,
+      postStateHash: await Dexie.waitFor(hashCanonicalValue(decision)), proseDecision: decision,
+    })
+  }
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  if (contentHtml !== null) {
+    await commitProseGenerationAdoptionV1({ scope: owner.scope, candidate, runId: args.runId, contentHtml,
+      wordCount: countWords(htmlToPlainText(contentHtml)),
+      authority: { operationId, assertCommitAuthority, recordDecision: verification => record(verification.receiptHash) } })
+  } else {
+    await rejectProseGenerationCandidateV1({ scope: owner.scope, candidate, runId: args.runId, authority: { assertCommitAuthority,
+      recordDecision: snapshot => {
+        if (snapshot.projection.state !== 'failed' && snapshot.projection.state !== 'cancelled') throw Error('The native rejection did not settle.')
+        return record(null)
+      } } })
+  }
+  const outcome = await recoverMcpProseDecision(owner, operationId)
+  if (!outcome) throw Error('The native chapter decision could not be verified.')
+  return outcome
+}

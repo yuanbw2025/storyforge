@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { describeTaskLengthPlanV1 } from '../../lib/ai/author-length-intent'
+import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
@@ -63,6 +65,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
+  storyforge_work_prose_generate: '为选定长篇章节生成正文候选',
+  storyforge_work_prose_candidate_read: '披露选定章节的正文候选',
+  storyforge_work_prose_response_read: '披露选定章节的模型原答',
+  storyforge_work_prose_candidate_revise: '核对并修订正文候选',
+  storyforge_work_prose_candidate_decide: '处理选定章节的正文候选',
   storyforge_work_scene_outline_generate: '生成场景细纲候选',
   storyforge_work_scene_outline_candidate_read: '披露场景细纲候选',
   storyforge_work_scene_outline_candidate_revise: '保存作者修订后的场景细纲候选',
@@ -384,6 +391,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
     </div>}
+    {approval.prose && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.prose.title}</p>
+      {approval.prose.operation && <p>{approval.prose.operation === 'continue' ? (zh ? '续写' : 'Continue') : (zh ? '生成本章' : 'Generate chapter')}</p>}
+      {approval.prose.replacing && <p>{zh ? '采纳生成结果时会替换本章正文。' : 'Adopting a generated draft replaces this chapter’s manuscript.'}</p>}
+      {approval.prose.lengthPlan?.mode === 'explicit' && <p>{zh
+        ? describeTaskLengthPlanV1(approval.prose.lengthPlan)
+        : [approval.prose.lengthPlan.basis === 'additional-text' ? 'New text' : 'Final text',
+          approval.prose.lengthPlan.intent.acceptance.minWords ?? '–', approval.prose.lengthPlan.intent.acceptance.maxWords ?? '–'].join(' · ')}</p>}
+      {approval.prose.instruction && <p>{approval.prose.instruction}</p>}
+      {approval.prose.action && <p>{approval.prose.action === 'adopt' ? (zh ? '采纳下列候选' : 'Adopt this draft')
+        : approval.prose.action === 'revise' ? (zh ? '保存下列候选修改' : 'Save the edited draft') : (zh ? '拒绝下列候选' : 'Reject this draft')}</p>}
+      {approval.prose.draft && <pre className="whitespace-pre-wrap">{approval.prose.draft}</pre>}
+    </div>}
     {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {zh ? '集号' : 'Episode'} {productionReview.episodeNumber}</>}
         {productionReview.provider && <> · {productionReview.provider}</>}</p>
@@ -643,6 +663,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate(approval.mapPath!)
       }}>{zh ? '打开地图查看' : 'Open the map to review'}</button>}
+      {approval.prose?.path && <button type="button" className="lf-action" onClick={() => {
+        dialog.current?.close()
+        onReview()
+        navigate(approval.prose!.path!)
+      }}>{zh ? '打开正文查看' : 'Open chapter to review'}</button>}
       {productionReview?.visualReviewPath && <button type="button" className="lf-action" onClick={() => {
         dialog.current?.close()
         onReview()
@@ -674,6 +699,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
   const authorWindow = useRef<McpAuthorWindow>(null)
   const opening = useRef(false)
   const [reviewing, setReviewing] = useState<string | null>(null)
+  const proseStream = useAIStream()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
 
@@ -738,7 +764,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
       const controller = new AbortController()
       const app = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
-      }, actor, setApprovals, setNotice, navigate)
+      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start })
       const authorized = { app, window: connection, controller }
       current.current = authorized
       setActive(authorized)

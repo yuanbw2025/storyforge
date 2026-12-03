@@ -42,6 +42,7 @@ export interface McpReceipt {
   nativeMotionRecoveryOperationId?: string
   nativeComicRecoveryOperationId?: string
   nativeComicImageRequest?: { hash: string; count: number }
+  nativeProseChapterId?: number
   nativeRunId?: number
   nativeNodeId?: number
   nativeLayoutHash?: string
@@ -88,7 +89,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' |
   'nativeSourceSha256' | 'nativeSnapshotId' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
-  'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
+  'nativeProseChapterId' | 'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
   'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget'>>
 
 export async function updateMcpReceipt(input: {

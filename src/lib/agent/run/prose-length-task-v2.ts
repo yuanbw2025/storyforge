@@ -80,6 +80,8 @@ export interface StartProseLengthTaskV2 {
 }
 export interface RunProseLengthTaskV2 {
   scope: WorkspaceScope; task?: StartProseLengthTaskV2; runId?: number; ai: Pick<UseAIStreamReturn, 'start'>; signal?: AbortSignal
+  onRunPrepared?: (runId: number) => Promise<void>
+  assertMayDispatch?: () => Promise<void>
   onProgress?: (value: { runId: number; rounds: number; words: number; status: string }) => void
 }
 function exact(value: unknown, keys: string[], label: string): asserts value is Record<string, unknown> {
@@ -322,6 +324,7 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
         let attempt: ProseGatewayAttemptV1 | undefined, deltaHead: string | null = null
         const bound = bindPreparedRequestObserversV2(prepared.prepared.handle, {
           beforeDispatch: async () => {
+            await input.assertMayDispatch?.()
             input.signal?.throwIfAborted(); prepared!.assertCurrent(); await assertFresh(root, context); prepared!.assertCurrent()
             const actual = await readAgentRunV1(input.scope, cursor.snapshot.run.id)
             if (actual.projection.lastSequence !== cursor.snapshot.projection.lastSequence || !['planned', 'running'].includes(actual.projection.state)) throw new Error('正文运行已变化，不派发原请求。')
@@ -334,6 +337,7 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
             })
             state.callRef = await cursor.record('tool-result', canonicalStringify({ planHash: plan.planHash, generation: cursor.snapshot.projection.generation, attempt }))
             await cursor.checkpoint(state)
+            await input.assertMayDispatch?.()
             input.signal?.throwIfAborted(); prepared!.assertCurrent(); await assertFresh(root, context); prepared!.assertCurrent()
           },
           onPublicDelta: async delta => { const ref = await cursor.record('raw-response', canonicalStringify({ version: 'prose-task-delta-v2',
@@ -506,6 +510,7 @@ async function runProseLengthTaskCoreV2(input: RunProseLengthTaskV2): Promise<Pr
       await cursor.record('source-snapshot', contextText); await cursor.record('rendered-request', messagesText)
       await cursor.record('source-snapshot', baselineText)
       const state = await savePrepared(cursor, root, rootRef, prepared)
+      await input.onRunPrepared?.(cursor.snapshot.run.id)
       input.onProgress?.({ runId: cursor.snapshot.run.id, rounds: 0, words: 0, status: 'prepared' })
       return execute(input, cursor, root, context, task.messages, state, prepared)
     })

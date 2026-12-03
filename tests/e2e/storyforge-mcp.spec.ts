@@ -2812,6 +2812,141 @@ test('MCP generates an exact scene outline candidate through the shared native H
   } finally { await client.close() }
 })
 
+test('MCP uses the native longform chapter task for generation, continuation and author decisions', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://prose-mcp.invalid/v1'
+  const model = 'prose-mcp-english-and-chinese'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'prose-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const drafts = ['甲'.repeat(100), '乙'.repeat(100), '丙'.repeat(100)]
+  const finalContinuation = '戊' + '乙'.repeat(99)
+  let dispatches = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const raw = drafts[dispatches++]
+    expect(raw).toBeTruthy()
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: true })
+    expect(JSON.stringify(request)).toContain('检查名单')
+    const chunk = { choices: [{ delta: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 32, completion_tokens: 100, total_tokens: 132 } }
+    await route.fulfill({ contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(chunk) + '\n\ndata: [DONE]\n\n' })
+  })
+  await openHome(page)
+  const seeded = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { scope } = await createWorkspace({ name: '正文｜盐门', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 盐门\n检查名单后停笔。' })
+    const chapter = await db.chapters.where('projectId').equals(scope.projectId).filter(row => row.workId === scope.workId).first()
+    if (!chapter?.id || !chapter.outlineNodeId) throw Error('The native longform chapter was not created.')
+    await db.outlineNodes.update(chapter.outlineNodeId, { title: '盐门', summary: '检查名单后停笔。', updatedAt: Date.now() })
+    await db.chapters.update(chapter.id, { title: '盐门', content: '', wordCount: 0, updatedAt: Date.now() })
+    await db.detailedOutlines.add(stampNewRecord(scope, 'detailedOutlines', { projectId: scope.projectId,
+      outlineNodeId: chapter.outlineNodeId, scenes: [{ sceneId: 's1', title: '查门', summary: '检查名单后停笔。',
+        conflict: '', location: '盐门', characterIds: [], pace: 'slow', estimatedWords: 100, notes: '' }],
+      createdAt: Date.now(), updatedAt: Date.now() }, { owner: 'work' }))
+    return { chapterId: chapter.id, projectId: scope.projectId, nodeId: chapter.outlineNodeId }
+  })
+  await page.goto('./home/settings?project=' + seeded.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = async () => {
+    const current = await invoke(client, 'work_prose_task_get', { chapterId: seeded.chapterId })
+    expect(current.state, JSON.stringify(current)).toBe('available')
+    return current.result as { chapter: { expectedRevision: string; words: number }; task: null | { runId: number } }
+  }
+  try {
+    const initial = await status()
+    expect(initial).toMatchObject({ task: null, chapter: { words: 0 } })
+    expect((await invoke(client, 'work_prose_generate', { requestKey: 'prose-empty-continuation', chapterId: seeded.chapterId,
+      expectedRevision: initial.chapter.expectedRevision, operation: 'continue' })).state).toBe('invalid_input')
+    const run = async (operation: 'generate' | 'continue', answer: string, decision: 'adopt' | 'reject', edit?: string) => {
+      const before = await status()
+      const sent = dispatches
+      const requested = await invoke(client, 'work_prose_generate', { requestKey: 'prose-request-' + sent, chapterId: seeded.chapterId,
+        expectedRevision: before.chapter.expectedRevision, operation, length: { mode: 'exact', words: 100 }, authorInstruction: '检查名单后停笔。' })
+      expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+      await expect(dialog.getByText(/恰好100字/)).toBeVisible()
+      await expect(dialog.getByText(model, { exact: false })).toBeVisible()
+      expect(dispatches).toBe(sent)
+      await approve()
+      const ready = await waitForOperation(client, requested.operationId!, 'candidate_ready')
+      expect((await status()).chapter).toEqual(before.chapter)
+      await simulateMcpReplyLoss(page, requested.operationId!)
+      expect((await waitForOperation(client, requested.operationId!, 'candidate_ready')).result).toEqual(ready.result)
+      const task = ready.result?.task as { runId: number; lastSequence: number; originalResponses: string[];
+        candidate: { candidateHash: string; operation: string; observedWords: number } }
+      expect(task.candidate).toMatchObject({ operation, observedWords: 100 })
+      const reference = { chapterId: seeded.chapterId, runId: task.runId, candidateHash: task.candidate.candidateHash }
+      const candidateRequest = await invoke(client, 'work_prose_candidate_read', { requestKey: 'prose-draft-' + sent, ...reference })
+      expect(candidateRequest.state).toBe('awaiting_author')
+      await approve()
+      const disclosed = await waitForOperation(client, candidateRequest.operationId!, 'completed')
+      const file = disclosed.result?.attachment as McpTestAttachment
+      expect((await readMcpAttachment(client, file)).toString('utf8')).toBe(answer)
+      await invoke(client, 'attachment_release', { attachmentId: file.id })
+      let responseSequence = task.lastSequence
+      if (edit) {
+        const oldHash = reference.candidateHash
+        const revise = await invoke(client, 'work_prose_candidate_revise', { requestKey: 'prose-revision-' + sent, ...reference, draft: edit })
+        expect(revise.state, JSON.stringify(revise)).toBe('awaiting_author')
+        await expect(dialog.getByText(edit, { exact: true })).toBeVisible()
+        await approve()
+        const saved = await waitForOperation(client, revise.operationId!, 'candidate_ready')
+        expect(saved.result).toMatchObject({ chapterId: seeded.chapterId, runId: task.runId, previousCandidateHash: oldHash,
+          candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+        await simulateMcpReplyLoss(page, revise.operationId!)
+        expect((await waitForOperation(client, revise.operationId!, 'candidate_ready')).result).toEqual(saved.result)
+        expect((await status()).chapter).toEqual(before.chapter)
+        expect((await invoke(client, 'work_prose_candidate_decide',
+          { requestKey: 'prose-stale-candidate-' + sent, ...reference, decision: 'adopt' })).state).toBe('conflict')
+        reference.candidateHash = saved.result?.candidateHash as string
+        const fresh = await invoke(client, 'work_prose_task_get', { chapterId: seeded.chapterId, runId: task.runId })
+        responseSequence = (fresh.result?.task as { lastSequence: number }).lastSequence
+      }
+      const original = await invoke(client, 'work_prose_response_read', { requestKey: 'prose-original-' + sent,
+        chapterId: seeded.chapterId, runId: task.runId, expectedLastSequence: responseSequence, responseHash: task.originalResponses.at(-1) })
+      expect(original.state, JSON.stringify(original)).toBe('awaiting_author')
+      await approve()
+      const received = await waitForOperation(client, original.operationId!, 'completed')
+      const originalFile = received.result?.attachment as McpTestAttachment
+      expect((await readMcpAttachment(client, originalFile)).toString('utf8')).toBe(answer)
+      await invoke(client, 'attachment_release', { attachmentId: originalFile.id })
+      const choosing = await invoke(client, 'work_prose_candidate_decide', { requestKey: 'prose-decision-' + sent, ...reference, decision })
+      expect(choosing.state, JSON.stringify(choosing)).toBe('awaiting_author')
+      await approve()
+      const resultState = decision === 'adopt' ? 'committed' : 'cancelled'
+      const native = await waitForOperation(client, choosing.operationId!, resultState)
+      expect(native.result).toMatchObject({ ...reference, decision, receiptHash: decision === 'adopt' ? expect.stringMatching(/^[a-f0-9]{64}$/) : null })
+      await simulateMcpReplyLoss(page, choosing.operationId!)
+      expect((await waitForOperation(client, choosing.operationId!, resultState)).result).toEqual(native.result)
+      expect(dispatches).toBe(sent + 1)
+    }
+    await run('generate', drafts[0], 'adopt')
+    await run('continue', drafts[1], 'adopt', finalContinuation)
+    await run('continue', drafts[2], 'reject')
+    const manuscript = await page.evaluate(async chapterId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(chapterId))?.content
+    }, seeded.chapterId)
+    expect(manuscript).toContain(drafts[0])
+    expect(manuscript).toContain(finalContinuation)
+    expect(manuscript).not.toContain(drafts[1])
+    expect(manuscript).not.toContain(drafts[2])
+    expect((await status()).chapter.words).toBe(200)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

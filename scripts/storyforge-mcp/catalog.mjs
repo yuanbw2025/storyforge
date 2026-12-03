@@ -87,6 +87,13 @@ const sceneChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('edit'), sceneId, fields: sceneFields.partial().refine(fields => Object.keys(fields).length > 0) }),
   z.strictObject({ type: z.literal('remove'), sceneId }),
 ])
+const proseLength = z.discriminatedUnion('mode', [
+  z.strictObject({ mode: z.literal('automatic') }),
+  z.strictObject({ mode: z.literal('exact'), words: id }), z.strictObject({ mode: z.literal('approximate'), words: id }),
+  z.strictObject({ mode: z.literal('range'), minWords: id, maxWords: id }),
+  z.strictObject({ mode: z.literal('at-least'), minWords: id }), z.strictObject({ mode: z.literal('at-most'), maxWords: id }),
+])
+const proseCandidate = { chapterId: id, runId: id, candidateHash: hash }
 const sceneOutlineCandidate = { nodeId: id, runId: id, candidateHash: hash }
 const screenplayStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-brief', 'decision-pass', 'beat-sheet',
   'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'])
@@ -282,6 +289,25 @@ const registry = Object.freeze({
   storyforge_work_scene_outline_write: tool(author, 'Apply an author-reviewed change to the native scene outline',
     'Ask the author to approve an exact scene addition, field edit or removal. Preserve the scene’s identity and verify the chapter revision, linked roles and native snapshot.',
     { requestKey, nodeId: id, expectedRevision: hash, change: sceneChange }, { destructiveHint: true }),
+  storyforge_work_prose_generate: tool(author, 'Generate or continue the selected longform chapter',
+    'Ask the author to confirm the native chapter, saved revision, length, model and any instruction. StoryForge runs the same durable chapter task used in the editor and retains its author candidate.',
+    { requestKey, chapterId: id, expectedRevision: hash, operation: z.enum(['generate', 'continue']),
+      length: proseLength.optional(), authorInstruction: productionText.optional() }),
+  storyforge_work_prose_task_get: tool(workspace, 'Read a native longform chapter task',
+    'Read the verified run, candidate identity and original response identities without disclosing the draft or triggering a model request.',
+    { chapterId: id, runId: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_prose_candidate_read: tool(workspace, 'Disclose a native longform draft',
+    'After separate author approval, read the exact retained chapter candidate and its adoption evidence.',
+    { requestKey, ...proseCandidate }, { readOnlyHint: true }),
+  storyforge_work_prose_response_read: tool(workspace, 'Disclose the native original longform reply',
+    'After separate author approval, read the exact original response saved by the selected chapter task.',
+    { requestKey, chapterId: id, runId: id, responseHash: hash, expectedLastSequence: id }, { readOnlyHint: true }),
+  storyforge_work_prose_candidate_revise: tool(author, 'Save an author-approved chapter candidate edit',
+    'Review the replacement candidate text. Saving the edit preserves the original model reply and leaves manuscript adoption as a separate decision.',
+    { requestKey, ...proseCandidate, draft: z.string().min(1).max(700_000) }),
+  storyforge_work_prose_candidate_decide: tool(author, 'Confirm or reject the native longform candidate',
+    'Apply the selected native chapter candidate only after author approval. The existing chapter CAS guard and adoption verification own the saved manuscript.',
+    { requestKey, ...proseCandidate, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
   storyforge_work_scene_outline_generate: tool(author, 'Generate a native longform scene outline candidate',
     'After author approval of the exact chapter revision and model, run StoryForge’s existing scene-outline Skill. Generation creates a candidate and leaves the saved outline untouched.',
     { requestKey, nodeId: id, expectedRevision: hash, mode: z.enum(['scenes', 'enhanced']) }),

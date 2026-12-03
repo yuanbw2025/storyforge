@@ -9,6 +9,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }
   detailedOutlineDecision?: { outlineNodeId: number; runId: number; candidateHash: string; action: 'adopt' | 'reject'; receiptHash: string | null }
   detailedOutlineRevision?: { outlineNodeId: number; runId: number; previousCandidateHash: string; candidateHash: string }
+  proseRevision?: { chapterId: number; runId: number; previousCandidateHash: string; candidateHash: string }
+  proseDecision?: { chapterId: number; runId: number; candidateHash: string; decision: 'adopt' | 'reject'; receiptHash: string | null }
   comicStart?: { adaptationId: number; revision: number; manifestHash: string }
   comicMedia?: { assetKey: string; contentHash: string; target: { kind: 'panel' | 'subject'; id: number; revision: number };
     action: 'upload' | 'select' }
