@@ -5,13 +5,14 @@ import { commitInteractionPlayerMessage } from '../character-interaction/runtime
 import { db } from '../db/schema'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import {
-  branchProductRuntimeSession, createProductRuntimeCheckpoint, hashProductRuntimeStateV1, parseProductRuntimeCheckpointV1,
+  branchProductRuntimeSession, createProductRuntimeCheckpoint, hashProductRuntimeStateV1,
   readLatestSessionEventSequenceV1, readProductRuntimeState, verifyProductRuntimeCheckpoint,
 } from '../product/runtime-core'
 import { assertInstanceBinding } from '../product/runtime-instances'
-import type { ProductRuntimeCheckpoint, ProductRuntimeSession } from '../types'
+import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { listMcpRuntimeCheckpoints, recoverMcpRuntimeCheckpoint, summarizeMcpCheckpoint } from './runtime-checkpoints'
 
 type Owner = WorkspaceOwnershipResolution
 type ChatHistory = McpToolArguments['storyforge_chat_player_history']
@@ -124,21 +125,9 @@ export async function applyMcpChatSend(owner: Owner, auth: McpAuthorization, inp
   return result
 }
 
-function summarizeCheckpoint(row: ProductRuntimeCheckpoint) {
-  const { id, sessionId, throughSequence, name, purpose, stateHash, createdAt } = parseProductRuntimeCheckpointV1(row)
-  return { checkpointId: id, sessionId, throughSequence, name, purpose, checkpointHash: stateHash, createdAt }
-}
-
 export async function listMcpChatCheckpoints(owner: Owner, input: McpToolArguments['storyforge_chat_player_checkpoint_list']) {
-  const { view } = await readChat(owner, input.sessionId)
-  const all = await db.productRuntimeCheckpoints.where('sessionId').equals(input.sessionId)
-    .filter(row => row.projectId === owner.scope.projectId && row.id !== undefined).toArray()
-  if (input.beforeCheckpointId !== undefined && !all.some(row => row.id === input.beforeCheckpointId)) throw mcpUnavailable()
-  const matching = all.filter(row => input.beforeCheckpointId === undefined || row.id! < input.beforeCheckpointId)
-    .sort((left, right) => right.id! - left.id!)
-  const checkpoints = matching.slice(0, 40).map(summarizeCheckpoint)
-  return { sessionId: view.sessionId, checkpoints, nextBeforeCheckpointId: matching.length > checkpoints.length
-    ? checkpoints[checkpoints.length - 1].checkpointId : null }
+  const { session } = await readChat(owner, input.sessionId)
+  return listMcpRuntimeCheckpoints(session, input.beforeCheckpointId)
 }
 
 export async function checkMcpChatCheckpoint(owner: Owner, input: CheckpointSave) {
@@ -148,11 +137,8 @@ export async function checkMcpChatCheckpoint(owner: Owner, input: CheckpointSave
 }
 
 export async function recoverMcpChatCheckpoint(owner: Owner, sessionId: number, operationId: string) {
-  await readChat(owner, sessionId)
-  const rows = await db.productRuntimeCheckpoints.where('sessionId').equals(sessionId)
-    .filter(row => row.projectId === owner.scope.projectId && row.originCommandId === operationId).toArray()
-  if (rows.length !== 1 || rows[0].id === undefined || !await verifyProductRuntimeCheckpoint(rows[0].id)) return undefined
-  return summarizeCheckpoint(rows[0])
+  const { session } = await readChat(owner, sessionId)
+  return recoverMcpRuntimeCheckpoint(session, operationId)
 }
 
 export async function saveMcpChatCheckpoint(owner: Owner, auth: McpAuthorization, input: CheckpointSave, operationId: string) {
@@ -180,7 +166,7 @@ export async function checkMcpChatFork(owner: Owner, input: Fork) {
   const { view, session } = await readChat(owner, input.sessionId)
   const native = await db.productRuntimeCheckpoints.get(source.checkpointId)
   if (!native || native.sessionId !== view.sessionId || native.projectId !== owner.scope.projectId) throw mcpUnavailable()
-  const checkpoint = summarizeCheckpoint(native)
+  const checkpoint = summarizeMcpCheckpoint(native)
   if (checkpoint.checkpointHash !== source.checkpointHash || !await verifyProductRuntimeCheckpoint(source.checkpointId)) throw moved()
   const review: ChatPlayerReview = { action: 'fork', scene: checkpoint.name, baseSequence: checkpoint.throughSequence, saveName: input.title }
   return { session, view, review, throughSequence: checkpoint.throughSequence, checkpoint: native }

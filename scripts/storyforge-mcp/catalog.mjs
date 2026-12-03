@@ -174,10 +174,14 @@ const worldStructureChange = z.discriminatedUnion('action', [
 const tabletopCoordinate = z.string().min(1).max(200)
 const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinate, tabletopCoordinate.nullable())
   .refine(fields => Object.keys(fields).length <= 32)).refine(plans => Object.keys(plans).length <= 7)
-const tabletopReadHead = {
-  sessionId: id, baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
-  baseStateHash: hash, viewerKey: tabletopCoordinate,
-}
+const runtimeSaveHead = { baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), baseStateHash: hash }
+const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
+const checkpointListInput = { sessionId: id, beforeCheckpointId: id.optional() }
+const checkpointSaveInput = { requestKey, sessionId: id, ...runtimeSaveHead, name: z.string().trim().min(1).max(200) }
+const branchSource = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('checkpoint'), checkpointId: id, checkpointHash: hash }),
+  z.strictObject({ kind: z.literal('head'), ...runtimeSaveHead }),
+])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -968,17 +972,13 @@ const registry = Object.freeze({
       audienceKeys: z.array(z.string().min(1).max(200)).min(1).max(160).refine(keys => keys.length === new Set(keys).size).nullable() }, { destructiveHint: false }),
   storyforge_chat_player_checkpoint_list: tool(workspace, 'List native character chat checkpoints',
     'Read checkpoint metadata for an authorized chat save without disclosing its hidden runtime state.',
-    { sessionId: id, beforeCheckpointId: id.optional() }, { readOnlyHint: true }),
+    checkpointListInput, { readOnlyHint: true }),
   storyforge_chat_player_checkpoint_save: tool(author, 'Save the current character chat checkpoint',
     'Record an exact checkpoint of the current authorized chat save after author approval.',
-    { requestKey, sessionId: id, baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
-      baseStateHash: hash, name: z.string().trim().min(1).max(200) }, { destructiveHint: false }),
+    checkpointSaveInput, { destructiveHint: false }),
   storyforge_chat_player_fork: tool(author, 'Fork the selected character chat save',
     'Ask the author to create a separate save from a verified checkpoint or the exact current head. The original chat retains its own events.',
-    { requestKey, sessionId: id, title: z.string().trim().min(1).max(160), source: z.discriminatedUnion('kind', [
-      z.strictObject({ kind: z.literal('checkpoint'), checkpointId: id, checkpointHash: hash }),
-      z.strictObject({ kind: z.literal('head'), baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), baseStateHash: hash }),
-    ]) }, { destructiveHint: false }),
+    { requestKey, sessionId: id, title: z.string().trim().min(1).max(160), source: branchSource }, { destructiveHint: false }),
   storyforge_chat_player_reply_generate: tool(author, 'Generate a native reply candidate for one character',
     'Ask the author to authorize one model call for the selected present character and exact original player message. Read the saved candidate before deciding whether to use it.',
     { requestKey, sessionId: id, baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
@@ -1003,6 +1003,15 @@ const registry = Object.freeze({
   storyforge_ttrpg_open_start: tool(author, 'Start or finish opening an authorized native tabletop',
     'Confirm the exact frozen opening agreement and save head after every human has individually consented. Continues from the existing Session Zero or opening events after interruption.',
     { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), acceptedItemKeys: z.array(tabletopCoordinate).min(1) }, { destructiveHint: false }),
+  storyforge_ttrpg_open_checkpoint_list: tool(workspace, 'List native open tabletop checkpoints',
+    'Read the authorized tabletop save’s checkpoint metadata. Private runtime state and player material stay in the native save.',
+    checkpointListInput, { readOnlyHint: true }),
+  storyforge_ttrpg_open_checkpoint_save: tool(author, 'Save an open tabletop checkpoint',
+    'After author confirmation, save an original checkpoint at the exact current tabletop head.',
+    checkpointSaveInput, { destructiveHint: false }),
+  storyforge_ttrpg_open_fork: tool(author, 'Create a new tabletop save from a verified cut point',
+    'Start a separate native branch from the current head or an original verified checkpoint. Supply a title for the current head or use the original checkpoint-based title. The new human seats must reconfirm the agreement.',
+    { requestKey, sessionId: id, title: z.string().trim().min(1).max(160).optional(), source: branchSource }, { destructiveHint: false }),
   storyforge_ttrpg_open_table_read: tool(workspace, 'Disclose the table view for one approved native seat',
     'Ask the local StoryForge user to approve the exact claimed human player or host seat at the current save head. Returns the original role-filtered table view.',
     { requestKey, sessionId: id, baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),

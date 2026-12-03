@@ -198,6 +198,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
+  storyforge_ttrpg_open_checkpoint_save: '保存跑团当前进度的原生检查点',
+  storyforge_ttrpg_open_fork: '从核实的进度建立跑团分支',
   storyforge_ttrpg_open_discussion_read: '核对本人实际席位并披露可见讨论',
   storyforge_ttrpg_open_discussion_send: '核对本人实际席位、受众和讨论消息',
   storyforge_ttrpg_open_manual_catalog: '核对席位并披露玩家可见的行动规则',
@@ -756,6 +758,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all">{zh ? '产品发布' : 'Product release'} · <code>{approval.productRuntime.releaseHash}</code></p>
       <p className="break-all">{zh ? '存档来源' : 'Save source'} · <code>{approval.productRuntime.runtimeSourceHash}</code></p>
       {approval.productRuntime.worldGroupId && <p>{zh ? '世界分组' : 'World group'} · #{approval.productRuntime.worldGroupId}</p>}
+    </div>}
+    {approval.ttrpgSave && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.ttrpgSave.title} · #{approval.ttrpgSave.sequence}</p>
+      {approval.ttrpgSave.source && <p>{zh ? '源检查点' : 'Source checkpoint'} · {approval.ttrpgSave.source}</p>}
+      <p>{approval.ttrpgSave.name}</p>
+      {approval.ttrpgSave.action === 'fork' && <p>{zh ? '新分支将重新确认开局约定和席位授权。' : 'The new branch requires fresh agreement and seat consent.'}</p>}
     </div>}
     {approval.avgAction && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.avgAction.scene}</p>

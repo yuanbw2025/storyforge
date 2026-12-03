@@ -1990,12 +1990,14 @@ function runtimeBranchParentBindingV1(parent: ProductRuntimeSession): string {
 
 async function branchProductRuntimeSessionInternal(
   input: BranchProductRuntimeSessionInputV1,
-  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>,
+  authority?: { kind: 'generic' | 'ttrpg-open'; assertCurrent: (parent: ProductRuntimeSession) => Promise<void> },
 ): Promise<ProductRuntimeSession> {
   input = structuredClone(input);
   const parent = await db.productRuntimeSessions.get(input.parentSessionId);
   if (!parent) throw new Error("父产品运行会话不存在。");
-  if (assertCommitAuthority && parent.kind === 'ttrpg') throw new Error('跑团分支须经原生主持人授权入口。');
+  if (authority?.kind === 'generic' && parent.kind === 'ttrpg') throw new Error('跑团分支须经原生存档授权入口。');
+  if (authority?.kind === 'ttrpg-open' && parent.kind !== 'ttrpg') throw new Error('当前实例不属于开放跑团。');
+  const assertCommitAuthority = authority?.assertCurrent;
   const parentBinding = runtimeBranchParentBindingV1(parent);
   const source = await captureFormalRuntimeSourceRecordsV1(parent);
   await verifyProductRuntimeSessionSourceV1({ scope: {
@@ -2035,8 +2037,10 @@ async function branchProductRuntimeSessionInternal(
     canonSnapshot: await createProductOwnedBranchOriginV1({ parent, state, events, throughSequence: input.throughSequence }),
     initialState: state,
   };
-  const ownedBranch = await createProductOwnedRuntimeBranchV1({ parent, state, childInput, events, throughSequence: input.throughSequence });
+  const ownedBranch = await createProductOwnedRuntimeBranchV1({ parent, state, childInput, events, throughSequence: input.throughSequence,
+    ...(authority?.kind === 'ttrpg-open' && { assertCommitAuthority }) });
   if (ownedBranch) return ownedBranch;
+  if (authority?.kind === 'ttrpg-open') throw new Error('当前存档不具有开放跑团分支能力。');
   const lineage = { parentSessionId: parent.id!, parentThroughSequence: input.throughSequence };
   let prepared: ProductRuntimeSession;
   if (parent.productReleaseId != null) {
@@ -2101,7 +2105,14 @@ export async function branchProductRuntimeSession(
   input: BranchProductRuntimeSessionInputV1,
   assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeSession> {
-  return branchProductRuntimeSessionInternal(input, assertCommitAuthority);
+  return branchProductRuntimeSessionInternal(input, assertCommitAuthority && { kind: 'generic', assertCurrent: assertCommitAuthority });
+}
+
+export async function branchTtrpgOpenRuntimeSessionV1(
+  input: BranchProductRuntimeSessionInputV1,
+  assertCommitAuthority: (parent: ProductRuntimeSession) => Promise<void>,
+): Promise<ProductRuntimeSession> {
+  return branchProductRuntimeSessionInternal(input, { kind: 'ttrpg-open', assertCurrent: assertCommitAuthority });
 }
 
 export async function deleteProductRuntimeSession(

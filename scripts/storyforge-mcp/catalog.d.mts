@@ -18,6 +18,11 @@ export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'w
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
+type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
+type CheckpointList = { sessionId: number; beforeCheckpointId?: number }
+type CheckpointSave = RequestKey & RuntimeSaveHead & { sessionId: number; name: string }
+type RuntimeSaveBranch = RequestKey & { sessionId: number; source:
+  { kind: 'checkpoint'; checkpointId: number; checkpointHash: string } | ({ kind: 'head' } & RuntimeSaveHead) }
 type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type WorldviewField = { field: string; worldGroupId?: number }
@@ -378,10 +383,9 @@ export interface McpToolArguments {
   storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
   storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     text: string; audienceKeys: string[] | null }
-  storyforge_chat_player_checkpoint_list: { sessionId: number; beforeCheckpointId?: number }
-  storyforge_chat_player_checkpoint_save: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; name: string }
-  storyforge_chat_player_fork: RequestKey & { sessionId: number; title: string; source:
-    { kind: 'checkpoint'; checkpointId: number; checkpointHash: string } | { kind: 'head'; baseSequence: number; baseStateHash: string } }
+  storyforge_chat_player_checkpoint_list: CheckpointList
+  storyforge_chat_player_checkpoint_save: CheckpointSave
+  storyforge_chat_player_fork: RuntimeSaveBranch & { title: string }
   storyforge_chat_player_reply_generate: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     replyToSequence: number; participantKey: string }
   storyforge_chat_player_reply_get: { sessionId: number; runId: number }
@@ -392,6 +396,9 @@ export interface McpToolArguments {
     viewerKey: string; role: 'player' | 'host' }
   storyforge_ttrpg_open_seat_claim: McpToolArguments['storyforge_ttrpg_open_table_read'] & { seatRevision: number; aiAdviceAllowed: boolean }
   storyforge_ttrpg_open_start: McpToolArguments['storyforge_ttrpg_open_table_read'] & { acceptedItemKeys: string[] }
+  storyforge_ttrpg_open_checkpoint_list: CheckpointList
+  storyforge_ttrpg_open_checkpoint_save: CheckpointSave
+  storyforge_ttrpg_open_fork: RuntimeSaveBranch & { title?: string }
   storyforge_ttrpg_open_discussion_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & { beforeMessageKey?: string }
   storyforge_ttrpg_open_discussion_send: McpToolArguments['storyforge_ttrpg_open_table_read'] & { message: TtrpgOpenTableMessageRequestV1 }
   storyforge_ttrpg_open_manual_catalog: Omit<McpToolArguments['storyforge_ttrpg_open_table_read'], 'role'>

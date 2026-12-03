@@ -122,6 +122,7 @@ type ProductRuntimeConsent = { productType: string; releaseLabel: string; releas
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
 type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
 type TtrpgOpenConsent = import('./ttrpg-open').TtrpgOpenReview
+type TtrpgSaveConsent = import('./ttrpg-saves').TtrpgSaveReview
 type FactConsent = {
   subject: string; predicate: string; value: string; quote?: string;
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
@@ -208,6 +209,7 @@ interface PendingRequest {
   avgAction?: AvgActionConsent
   chatPlayer?: ChatPlayerConsent
   ttrpgOpen?: TtrpgOpenConsent
+  ttrpgSave?: TtrpgSaveConsent
   productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
@@ -261,6 +263,7 @@ export interface McpApproval {
   avgAction?: AvgActionConsent
   chatPlayer?: ChatPlayerConsent
   ttrpgOpen?: TtrpgOpenConsent
+  ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -346,7 +349,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -383,6 +386,7 @@ export class McpApplication {
       avgAction,
       chatPlayer,
       ttrpgOpen,
+      ttrpgSave,
       outline,
       detailedScene,
       sceneGeneration,
@@ -749,6 +753,11 @@ export class McpApplication {
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_ttrpg_open_checkpoint_list': {
+          const { listMcpTtrpgCheckpoints } = await import('./ttrpg-saves')
+          result = { state: 'available', result: await listMcpTtrpgCheckpoints(owner!, command.args) }
           break
         }
         case 'storyforge_product_production_list': {
@@ -1268,6 +1277,13 @@ export class McpApplication {
       const native = await recoverMcpTtrpgTableStart(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer,
         { submissionKey: row.id, baseSequence: row.nativeTtrpgStartBaseSequence })
       if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_ttrpg_open_checkpoint_save' || row.name === 'storyforge_ttrpg_open_fork')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgCheckpoint, recoverMcpTtrpgFork } = await import('./ttrpg-saves')
+      const recover = row.name === 'storyforge_ttrpg_open_checkpoint_save' ? recoverMcpTtrpgCheckpoint : recoverMcpTtrpgFork
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
@@ -2174,6 +2190,14 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork') {
+      const { previewMcpTtrpgCheckpoint, previewMcpTtrpgFork } = await import('./ttrpg-saves')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_checkpoint_save'
+        ? await previewMcpTtrpgCheckpoint(owner, command.args) : await previewMcpTtrpgFork(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgSave = review
+    }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2381,6 +2405,7 @@ export class McpApplication {
         || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
         || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
         || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim' || command.name === 'storyforge_ttrpg_open_start'
+        || command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -3538,6 +3563,14 @@ export class McpApplication {
         patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgStartBaseSequence: baseSequence } })
       if (!saved) throw mcpUnavailable()
       return startMcpTtrpgTable(owner, this.auth, command.args, row.id, pending.ttrpgOpen)
+    }
+    if (command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork') {
+      const { saveMcpTtrpgCheckpoint, forkMcpTtrpgSave } = await import('./ttrpg-saves')
+      if (!pending.ttrpgSave) throw mcpUnavailable()
+      const result = command.name === 'storyforge_ttrpg_open_checkpoint_save'
+        ? await saveMcpTtrpgCheckpoint(owner, this.auth, command.args, row.id, pending.ttrpgSave)
+        : await forkMcpTtrpgSave(owner, this.auth, command.args, row.id, pending.ttrpgSave)
+      return { state: 'committed', result }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

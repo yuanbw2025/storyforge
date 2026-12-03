@@ -4592,7 +4592,7 @@ test('MCP confirms a character reply model, then discloses and adopts the origin
   } finally { await client.close() }
 })
 
-test('MCP records independent human tabletop seat consent against the original agreement', async ({ page }) => {
+test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
   await openHome(page)
@@ -4600,7 +4600,8 @@ test('MCP records independent human tabletop seat consent against the original a
     const path = '/storyforge/tests/helpers/open-ttrpg-session.ts'
     const { seedOpenTtrpgSessionV1, OPEN_HUMAN_VIEWER } = await import(path) as typeof import('../helpers/open-ttrpg-session')
     const table = await seedOpenTtrpgSessionV1('开团约定', runtime => { runtime.ttrpg!.campaign.gmMode = 'human' })
-    return { scope: table.scope, sessionId: table.sessionId, player: OPEN_HUMAN_VIEWER, host: 'viewer.gm', agreement: table.campaign.sessionZero }
+    return { scope: table.scope, sessionId: table.sessionId, title: table.session.title, player: OPEN_HUMAN_VIEWER,
+      host: 'viewer.gm', agreement: table.campaign.sessionZero }
   })
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -4694,6 +4695,50 @@ test('MCP records independent human tabletop seat consent against the original a
     expect((await waitForOperation(client, first.operationId!, 'committed')).result).toEqual(opened.result)
     expect((await lobby()).result).toMatchObject({ started: true, sessionZeroComplete: true })
     expect((await invoke(client, 'ttrpg_open_start', { ...await openingArgs('host', fixture.host), requestKey: 'decline-already-open-tabletop' })).state).toBe('conflict')
+    const current = await lobby()
+    const currentHead = { baseSequence: current.result?.baseSequence, baseStateHash: current.result?.baseStateHash }
+    const save = await invoke(client, 'ttrpg_open_checkpoint_save', { sessionId: fixture.sessionId, ...currentHead,
+      name: '原生开局检查点', requestKey: 'save-tabletop-opening-checkpoint' })
+    expect(save.state, JSON.stringify(save)).toBe('awaiting_author')
+    await expect(dialog).toContainText('原生开局检查点')
+    await approve()
+    const checkpoint = await waitForOperation(client, save.operationId!, 'committed')
+    expect(checkpoint.result).toMatchObject({ name: '原生开局检查点', throughSequence: currentHead.baseSequence,
+      checkpointHash: currentHead.baseStateHash, sessionId: fixture.sessionId })
+    await simulateMcpReplyLoss(page, save.operationId!)
+    expect((await waitForOperation(client, save.operationId!, 'committed')).result).toEqual(checkpoint.result)
+    const saved = await invoke(client, 'ttrpg_open_checkpoint_list', { sessionId: fixture.sessionId })
+    expect(saved.result?.checkpoints).toEqual([checkpoint.result])
+    expect(checkpoint.result?.stateJson).toBeUndefined()
+    await page.evaluate(async input => {
+      const path = '/storyforge/src/lib/ttrpg/open-table-service.ts'
+      const { sendTtrpgOpenTableMessageV1 } = await import(path) as typeof import('../../src/lib/ttrpg/open-table-service')
+      await sendTtrpgOpenTableMessageV1({ ...input, submissionKey: 'mcp.parent.table.after-checkpoint',
+        request: { kind: 'rules-question', audience: 'party', text: '原团局检查点之后的留言。' } })
+    }, { scope: fixture.scope, sessionId: fixture.sessionId, viewerKey: fixture.player })
+    const staleFork = await invoke(client, 'ttrpg_open_fork', { sessionId: fixture.sessionId, title: '过期的当前存档',
+      source: { kind: 'head', ...currentHead }, requestKey: 'reject-outdated-current-tabletop-head' })
+    expect(staleFork.state).toBe('conflict')
+    const source = { kind: 'checkpoint', checkpointId: checkpoint.result?.checkpointId, checkpointHash: checkpoint.result?.checkpointHash }
+    expect((await invoke(client, 'ttrpg_open_fork', { sessionId: fixture.sessionId, title: '未核验的恢复分支',
+      source: { ...source, checkpointHash: '0'.repeat(64) }, requestKey: 'reject-mismatched-tabletop-checkpoint' })).state).toBe('conflict')
+    const fork = await invoke(client, 'ttrpg_open_fork', { sessionId: fixture.sessionId, source,
+      requestKey: 'continue-from-exact-original-tabletop-checkpoint' })
+    expect(fork.state, JSON.stringify(fork)).toBe('awaiting_author')
+    await expect(dialog).toContainText('新分支将重新确认开局约定和席位授权')
+    await approve()
+    const branch = await waitForOperation(client, fork.operationId!, 'committed')
+    expect(branch.result).toMatchObject({ title: fixture.title + ' · 原生开局检查点', parentSessionId: fixture.sessionId,
+      parentThroughSequence: currentHead.baseSequence, requiresSessionZero: true })
+    const child = Number(branch.result?.sessionId)
+    expect(child).toBeGreaterThan(fixture.sessionId)
+    await simulateMcpReplyLoss(page, fork.operationId!)
+    expect((await waitForOperation(client, fork.operationId!, 'committed')).result).toEqual(branch.result)
+    const childView = await invoke(client, 'ttrpg_open_table_catalog', { sessionId: child })
+    expect(childView.result).toMatchObject({ started: false, sessionZeroComplete: false })
+    expect((await lobby()).result).toMatchObject({ started: true, sessionZeroComplete: true, baseSequence: Number(currentHead.baseSequence) + 1 })
+    expect((await invoke(client, 'ttrpg_open_checkpoint_list', { sessionId: child,
+      beforeCheckpointId: source.checkpointId })).state).toBe('not_available')
   } finally { await client.close() }
 })
 
