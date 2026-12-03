@@ -267,6 +267,14 @@ export interface McpToolArguments {
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }
   storyforge_work_foreshadow_write: RequestKey & { expectedRevision: string; change:
     { action: 'create'; fields: ForeshadowFields } | { action: 'edit'; foreshadowId: number; fields: ForeshadowFields } | { action: 'remove'; foreshadowId: number } }
+  storyforge_work_foreshadow_source: Record<string, never>
+  storyforge_work_foreshadow_generate: RequestKey & { sourceHash: string }
+  storyforge_work_foreshadow_run_get: { runId: number }
+  storyforge_work_foreshadow_candidate_read: RequestKey & StoryCoreRun & { candidateHash: string }
+  storyforge_work_foreshadow_response_read: RequestKey & StoryCoreRun & { responseHash: string }
+  storyforge_work_foreshadow_candidate_decide: McpToolArguments['storyforge_work_foreshadow_candidate_read'] & { decision:
+    { action: 'adopt'; selectedIndexes: number[] } | { action: 'reject' } }
+  storyforge_work_foreshadow_abandon: RequestKey & StoryCoreRun
   storyforge_work_chapter_after_candidate_read: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
     childRunId: number; candidateHash: string }
   storyforge_work_chapter_after_candidate_adopt: McpToolArguments['storyforge_work_chapter_after_candidate_read'] & {

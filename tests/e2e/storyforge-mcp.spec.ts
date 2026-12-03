@@ -4382,6 +4382,115 @@ test('MCP preserves native longform foreshadowing and verifies the original chap
   } finally { await client.close() }
 })
 
+test('MCP uses the native foreshadowing Skill, discloses the original answer and adopts selected suggestions', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://foreshadow-mcp.invalid/v1', model = 'foreshadow-original-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'foreshadow-fixture-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const suggestions = [
+    { name: '反照的空椅', type: 'symbol', description: '椅子在开局没有主人，中途的肖像让作者确认它属于守夜人。' },
+    { name: '没有落款的潮信', type: 'dialogue', description: '潮信前后两次写法相同，第三次露出缺失的字。' },
+  ]
+  const second = { name: '窗台上的方石', type: 'environment', description: '方石藏起一把用过的钥匙。' }
+  const raw = JSON.stringify({ foreshadows: suggestions }, null, 2)
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    expect(JSON.stringify(request.messages)).toContain('镜台的伏笔')
+    const content = calls++ === 0 ? raw : JSON.stringify({ foreshadows: [second] })
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 80, completion_tokens: 80, total_tokens: 160 } } })
+  })
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({ name: '镜台的伏笔', description: '原创的镜台调查', genres: ['幻想'], status: 'drafting', targetWordCount: 15000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 反照\n灯墙在冬天留下痕迹。' })).scope
+  })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const setModel = (modelName: string) => page.evaluate(async name => {
+    const path = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model: name })
+  }, modelName)
+  const generate = async (requestKey: string) => {
+    const source = await invoke(client, 'work_foreshadow_source')
+    expect(source.state, JSON.stringify(source)).toBe('available')
+    return invoke(client, 'work_foreshadow_generate', { sourceHash: source.result?.sourceHash, requestKey })
+  }
+  try {
+    const outdated = await generate('review-foreshadow-before-route-change')
+    expect(outdated.state, JSON.stringify(outdated)).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    await setModel('changed-model-after-author-review')
+    await approve()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    expect(calls).toBe(0)
+    await setModel(model)
+    const initial = await generate('generate-native-foreshadowing-suggestions')
+    expect(initial.state, JSON.stringify(initial)).toBe('awaiting_author')
+    await approve()
+    const candidate = await waitForOperation(client, initial.operationId!, 'candidate_ready')
+    expect(candidate.result).toMatchObject({ count: 2, candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/), candidateReady: true })
+    expect(calls).toBe(1)
+    await simulateMcpReplyLoss(page, initial.operationId!)
+    expect((await waitForOperation(client, initial.operationId!, 'candidate_ready')).result).toEqual(candidate.result)
+    expect((await generate('block-unresolved-native-foreshadow-run')).state).toBe('conflict')
+    expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toEqual([])
+    const target = { runId: candidate.result?.runId, expectedLastSequence: candidate.result?.lastSequence, candidateHash: candidate.result?.candidateHash }
+    const read = await invoke(client, 'work_foreshadow_candidate_read', { ...target, requestKey: 'disclose-native-foreshadowing-candidate' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    const candidateFile = disclosed.result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, candidateFile)).toString('utf8')).suggestions).toEqual(suggestions)
+    await invoke(client, 'attachment_release', { attachmentId: candidateFile.id })
+    const responses = candidate.result?.responses as string[]
+    expect(responses).toHaveLength(1)
+    const original = await invoke(client, 'work_foreshadow_response_read', { runId: target.runId, expectedLastSequence: target.expectedLastSequence,
+      responseHash: responses[0], requestKey: 'disclose-original-foreshadowing-answer' })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const response = await waitForOperation(client, original.operationId!, 'completed')
+    const rawFile = response.result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, rawFile)).toString('utf8')).toBe(raw)
+    await invoke(client, 'attachment_release', { attachmentId: rawFile.id })
+    const invalid = await invoke(client, 'work_foreshadow_candidate_decide', { ...target, decision: { action: 'adopt', selectedIndexes: [2] },
+      requestKey: 'reject-invalid-foreshadowing-selection' })
+    expect(invalid.state).toBe('invalid_input')
+    const adoption = await invoke(client, 'work_foreshadow_candidate_decide', { ...target, decision: { action: 'adopt', selectedIndexes: [1] },
+      requestKey: 'adopt-only-selected-native-foreshadowing-row' })
+    expect(adoption.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(suggestions[1].name)
+    await approve()
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ written: 1, selectedIndexes: [1], receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toMatchObject([{ name: suggestions[1].name, status: 'planned' }])
+    const again = await generate('generate-foreshadowing-for-author-rejection')
+    expect(again.state).toBe('awaiting_author')
+    await approve()
+    const pending = await waitForOperation(client, again.operationId!, 'candidate_ready')
+    const rejected = await invoke(client, 'work_foreshadow_candidate_decide', { runId: pending.result?.runId,
+      expectedLastSequence: pending.result?.lastSequence, candidateHash: pending.result?.candidateHash, decision: { action: 'reject' },
+      requestKey: 'author-rejects-native-foreshadowing-batch' })
+    expect(rejected.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, rejected.operationId!, 'cancelled')).result?.confirmation).toBe('reject')
+    expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toMatchObject([{ name: suggestions[1].name }])
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

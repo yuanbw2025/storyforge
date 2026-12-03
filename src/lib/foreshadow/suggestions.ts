@@ -165,8 +165,10 @@ export async function adoptForeshadowSuggestionsAtomicV1(input: {
   baseline: ForeshadowSuggestionBaselineV1
   formalItems: readonly ForeshadowSuggestionFormalItemV1[]
   assertFrozenUpstream: () => Promise<void>
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<void> {
   await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), async () => {
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     await input.assertFrozenUpstream()
     const current = await readForeshadowSuggestionBaselineV1({
       scope: input.scope,
@@ -186,5 +188,6 @@ export async function adoptForeshadowSuggestionsAtomicV1(input: {
       || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
       throw new Error('伏笔冻结候选未完整通过注册表校验，事务已回滚。')
     }
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
   })
 }

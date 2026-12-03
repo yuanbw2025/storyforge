@@ -109,6 +109,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_history_remove: '核对并删除历史条目',
   storyforge_work_foreshadow_read: '披露当前作品的所选伏笔原件',
   storyforge_work_foreshadow_write: '核对伏笔原文、章节引用和变更',
+  storyforge_work_foreshadow_generate: '核对模型和登记来源后生成伏笔建议',
+  storyforge_work_foreshadow_candidate_read: '披露原生伏笔建议候选',
+  storyforge_work_foreshadow_response_read: '披露伏笔建议的原始模型回答',
+  storyforge_work_foreshadow_candidate_decide: '核对并决定是否采纳所选伏笔建议',
+  storyforge_work_foreshadow_abandon: '放弃已暂停的伏笔建议运行',
   storyforge_world_structure_read: '披露选定世界分组或通道',
   storyforge_world_structure_change: '核对世界分组或通道变更',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
@@ -604,6 +609,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
+    </div>}
+    {approval.foreshadowSuggestion && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.foreshadowSuggestion.title}</p>
+      {approval.foreshadowSuggestion.sources && <p>{zh ? '本次读取的登记来源' : 'Registered sources for this request'} · {approval.foreshadowSuggestion.sources.join('、')}</p>}
+      {approval.foreshadowSuggestion.decision === 'reject' && <p>{zh ? '拒绝本批伏笔建议。' : 'Reject this batch of suggestions.'}</p>}
+      {approval.foreshadowSuggestion.decision === 'abandon' && <p>{zh ? '放弃已暂停的运行并保留其记录。' : 'Abandon the paused run and retain its evidence.'}</p>}
+      {approval.foreshadowSuggestion.decision === 'adopt' && <p>{zh ? '将以下所选候选正式写入作品伏笔。' : 'Write the selected suggestions to the work’s foreshadowing records.'}</p>}
+      {approval.foreshadowSuggestion.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadowSuggestion.rows, null, 2)}</pre>}
     </div>}
     {approval.foreshadow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadow.name}</p>
