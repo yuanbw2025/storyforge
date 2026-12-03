@@ -17,6 +17,7 @@ import { hashChapterText } from '../ai/chapter-memory/text-normalization'
 import { readWorkPostAdoptionSettingsV1 } from '../prose/post-adoption-policy'
 import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1 } from '../prose/post-adoption-runner'
 import type { AgentEvent } from '../types'
+import type { AgentRunProjectionV1 } from '../types/agent-run'
 import { readOwnedRows } from '../workspace/scope'
 import { htmlToPlainText } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -31,6 +32,10 @@ type Response = McpToolArguments['storyforge_work_chapter_after_response_read']
 type Adopt = McpToolArguments['storyforge_work_chapter_after_candidate_adopt']
 type CandidateRef = McpToolArguments['storyforge_work_chapter_after_candidate_read']
 type Run = McpToolArguments['storyforge_work_chapter_after_run']
+
+function chapterAfterStepsSucceeded(projection: AgentRunProjectionV1) {
+  return Object.values(projection.steps).every(step => step.status === 'succeeded')
+}
 
 async function readChain(owner: Owner, args: Status) {
   const chapter = await chapterFor(owner, args.chapterId)
@@ -103,10 +108,12 @@ export async function recoverMcpChapterAfterAdoption(owner: Owner, args: Status 
   }
   const failedDomains = Object.entries(domainStatus).filter(([, status]) => status === 'failed').map(([domain]) => domain)
   const succeeded = !failedDomains.length && step.status === 'succeeded' && step.candidateHash === run.candidate.durable.candidateHash
-  return { state: succeeded ? 'committed' as const : 'needs_verification' as const, result: {
+  const receiptHash = succeeded ? chain.child.projection.terminalReceiptHash ?? null : null
+  const awaitingReceipt = succeeded && chapterAfterStepsSucceeded(chain.child.projection) && !receiptHash
+  return { state: succeeded && !awaitingReceipt ? 'committed' as const : 'needs_verification' as const, result: {
     chapterId: args.chapterId, parentRunId: args.parentRunId, childRunId: args.childRunId,
     candidateHash: run.candidate.durable.candidateHash, written, domainStatus, failedDomains,
-    receiptHash: succeeded ? chain.child.projection.terminalReceiptHash ?? null : null,
+    receiptHash,
   } }
 }
 
@@ -130,8 +137,7 @@ export async function adoptMcpChapterAfter(owner: Owner, auth: McpAuthorization,
   } else {
     const candidate = result.run.candidate as ChapterOrganizationCandidate & { durable: ChapterPostAdoptionDurableEvidenceV1 }
     const accepted = await commitChapterPostAdoptionOrganizationV1({ scope: owner.scope, runId: args.childRunId, candidate, written: result.written })
-    const selectedTaskIncomplete = Object.values(accepted.projection.steps).some(step => step.status !== 'succeeded')
-    if (!selectedTaskIncomplete) await verifyChapterPostAdoptionRunV1({ scope: owner.scope, runId: args.childRunId })
+    if (chapterAfterStepsSucceeded(accepted.projection)) await verifyChapterPostAdoptionRunV1({ scope: owner.scope, runId: args.childRunId })
   }
   const outcome = await recoverMcpChapterAfterAdoption(owner, args, operationId)
   if (!outcome) throw Error('The native organization decision needs verification.')

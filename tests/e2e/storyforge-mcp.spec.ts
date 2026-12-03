@@ -3038,7 +3038,27 @@ test('MCP uses the native longform chapter task for generation, continuation and
       selection: { facts: [0] } })
     expect(adopt.state, JSON.stringify(adopt)).toBe('awaiting_author')
     await expect(dialog.getByText(/店主在盐门检查名单/)).toBeVisible()
-    await approve()
+    await page.evaluate(() => {
+      const fixture = window as Window & { waitingForChapterAfterReceipt?: boolean; finishChapterAfterReceipt?: () => void }
+      const digest = crypto.subtle.digest
+      const resume = new Promise<void>(resolve => { fixture.finishChapterAfterReceipt = resolve })
+      crypto.subtle.digest = async (algorithm, data) => {
+        const input = new TextDecoder().decode(data)
+        if (input.includes('"acceptedAt":') && input.includes('"verifierSetVersion":"chapter-post-adoption-terminal-')) {
+          crypto.subtle.digest = digest
+          fixture.waitingForChapterAfterReceipt = true
+          await resume
+        }
+        return digest.call(crypto.subtle, algorithm, data)
+      }
+    })
+    try {
+      await approve()
+      await expect.poll(() => page.evaluate(() => Boolean((window as Window & { waitingForChapterAfterReceipt?: boolean }).waitingForChapterAfterReceipt))).toBe(true)
+      expect((await invoke(client, 'operation_get', { operationId: adopt.operationId })).state).toBe('running')
+    } finally {
+      await page.evaluate(() => (window as Window & { finishChapterAfterReceipt?: () => void }).finishChapterAfterReceipt?.())
+    }
     const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
     expect(adopted.result).toMatchObject({ ...orgTarget, written: { facts: 1 }, domainStatus: { facts: 'adopted' },
       receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })

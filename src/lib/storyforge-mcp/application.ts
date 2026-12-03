@@ -916,7 +916,8 @@ export class McpApplication {
       const outcome = await recoverMcpFactDecision(await readAuthorizedWorkspace(this.auth), row.id)
       if (outcome) return { ...outcome, operationId: row.id }
     }
-    if (row.name === 'storyforge_work_chapter_after_candidate_adopt' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId) {
+    if (row.name === 'storyforge_work_chapter_after_candidate_adopt' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpChapterAfterAdoption } = await import('./chapter-after')
       const result = await recoverMcpChapterAfterAdoption(await readAuthorizedWorkspace(this.auth),
         { chapterId: row.nativeProseChapterId, parentRunId: row.nativeParentRunId, childRunId: row.nativeRunId }, row.id)
