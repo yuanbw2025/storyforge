@@ -1,0 +1,93 @@
+{
+  "schema": "storyforge.i18n.source-content-ownership-review.v1",
+  "scope": "Only checksum-bound authored payloads, original feedback tables and the exact matching operand; no author data or runtime behavior is changed.",
+  "decisions": [
+    {
+      "file": "src/content/mist-harbor/story.ts",
+      "scope": "complete exact source version",
+      "owner": "authored-source-content",
+      "reason": "Authored Mist Harbor roadshow nodes, dialogue and choices consumed by the built-in compiler and world preset; no project UI or error strings."
+    },
+    {
+      "file": "src/content/salt-ridge/showcase-package.ts",
+      "scope": "complete exact source version",
+      "owner": "authored-source-content",
+      "reason": "Authored Salt Ridge frozen runtime payload, including story, actions and presentation; consumed as a Work/ProductRelease, not as interface translations."
+    },
+    {
+      "file": "src/lib/world-map/engine/name-pool.ts",
+      "scope": "complete exact source version",
+      "owner": "authored-source-content",
+      "reason": "Original culture-specific naming lexicons selected by NamingStyle. Pool words remain authored source data; the generic initial naming-style choice still requires locale review."
+    },
+    {
+      "file": "src/lib/world-engine/mist-harbor-preset.ts",
+      "scope": "exact reviewed literals only",
+      "reviewedRecords": 417,
+      "retainedProjectRecords": 6,
+      "owner": "world-work-or-product-release-content"
+    },
+    {
+      "file": "src/lib/world-engine/salt-ridge-preset.ts",
+      "scope": "exact reviewed literals only",
+      "reviewedRecords": 151,
+      "retainedProjectRecords": 5,
+      "owner": "world-work-or-product-release-content"
+    },
+    {
+      "file": "src/lib/mist-harbor/compiler.ts",
+      "scope": "exact reviewed literals only",
+      "reviewedRecords": 42,
+      "retainedProjectRecords": 1,
+      "owner": "world-work-or-product-release-content"
+    },
+    {
+      "file": "src/content/salt-ridge/showcase-journey.ts",
+      "scope": "exact reviewed literals only",
+      "reviewedRecords": 18,
+      "retainedProjectRecords": 10,
+      "owner": "world-work-or-product-release-content"
+    },
+    {
+      "file": "website-docs/archive/legacy-bugs.md",
+      "scope": "original feedback table only",
+      "records": 1,
+      "owner": "historical-original-feedback",
+      "projectPageExplanationsStillCollected": true
+    },
+    {
+      "file": "website-docs/archive/legacy-feature-ideas.md",
+      "scope": "original feedback table only",
+      "records": 1,
+      "owner": "historical-original-feedback",
+      "projectPageExplanationsStillCollected": true
+    },
+    {
+      "file": "src/lib/agent/workflow-catalog.ts",
+      "scope": "worldObject pattern operand only",
+      "owner": "existing-language-specific-matching-rule",
+      "requestLanguageCoverageStillPending": true
+    }
+  ],
+  "wholeFiles": [
+    {
+      "file": "src/content/mist-harbor/story.ts",
+      "sha256": "8503050b4d72c706198d3481d5e90e093fc8c7ecb4e54119bb77833f5bd301fc"
+    },
+    {
+      "file": "src/content/salt-ridge/showcase-package.ts",
+      "sha256": "06aa253ee6b4e69329eb55db35a112b95b5e9ca918ad38ff8b1464085f2dfa37"
+    },
+    {
+      "file": "src/lib/world-map/engine/name-pool.ts",
+      "sha256": "12a803c01b2b61ae98e5c4bc3de97813f35882660c6c547f03138c41e7c7840b"
+    }
+  ],
+  "constraints": [
+    "An edited source version invalidates its old review.",
+    "Literal-count mismatch does not exempt any duplicate occurrence.",
+    "Errors, failure recovery, UI labels and generation instructions outside the declared source-owned values remain project text.",
+    "Foreign archive navigation links to original records rather than silently presenting raw Chinese tables as translated pages.",
+    "Naming-style default initialization and multilingual request matching remain open integration work."
+  ]
+}

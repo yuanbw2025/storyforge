@@ -6,6 +6,29 @@ import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 
+test('exact source-owner reviews retain original data without exempting other copy, duplicate uses or changed files', () => {
+  const sha = value => createHash('sha256').update(value).digest('hex')
+  const story = 'export const STORY = { title: "原作标题", text: "原作正文" }', ui = 'const label = "界面说明"'
+  const collect = (source, reviews) => collectRepositorySource({ table: { rows: [] },
+    files: [{ path: 'src/content/story.ts', area: 'application', status: 'text-scanned', sha256: sha(source), han: findHan(source) },
+      { path: 'src/Panel.tsx', area: 'application', status: 'text-scanned', sha256: sha(ui), han: findHan(ui) }],
+    readFile: file => file === 'src/content/story.ts' ? source : ui, reviews })
+  const review = { category: 'author-original', count: 1, contentHash: sha(story), literalHash: sha(story) }
+  const full = new Map([['src/content/story.ts', [review]]])
+  const result = collect(story, full)
+  assert.deepEqual(result.rows.map(row => row[2]), ['界面说明'])
+  assert.equal(result.indexed[0].disposition, 'reviewed-author-original-retained')
+  assert.ok(collect(story + ';const view = "新增界面"', full).rows.some(row => row[2] === '新增界面'))
+  const partial = new Map([['src/content/story.ts', [{ ...review, literalHash: sha('原作正文') }]]])
+  const partialResult = collect(story, partial)
+  assert.deepEqual(partialResult.rows.map(row => row[2]), ['原作标题', '界面说明'])
+  assert.equal(partialResult.indexed[0].retainedTokens.filter(row => row.kind === 'reviewed-author-original').length, 1)
+  assert.deepEqual(partialResult.indexed[0].uncollectedHanSpans, [])
+  const duplicate = 'const story = "同文"; const label = "同文"'
+  const oneUse = new Map([['src/content/story.ts', [{ ...review, contentHash: sha(duplicate), literalHash: sha('同文') }]]])
+  assert.ok(collect(duplicate, oneUse).rows.some(row => row[2] === '同文'))
+})
+
 test('retains standalone empty Markdown anchors while still collecting visible text and accessible labels', () => {
   const source = ['<span id="保留锚点"></span>', '', '<a name="旧锚点"></a>', '',
     '<span id="内容锚点">可见内容</span>', '', '<span id="说明锚点" title="可见提示"></span>'].join('\n')

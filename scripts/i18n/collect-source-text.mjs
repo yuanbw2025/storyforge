@@ -931,6 +931,13 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     const source = readFile(entry.path)
     const previousReviews = reviews.get(entry.path) ?? []
     if (previousReviews.length) file.existingReviews = previousReviews
+    if (previousReviews.some(review => review.category === 'author-original' && review.count === 1
+      && review.contentHash === entry.sha256 && review.literalHash === entry.sha256)) {
+      file.disposition = 'reviewed-author-original-retained'
+      file.hanLineCount = file.hanLines.length
+      delete file.hanLines; delete file.hanSpans
+      continue
+    }
     const machineLines = new Map()
     for (const review of previousReviews.filter(review => review.category === 'machine-contract')) {
       machineLines.set(review.literalHash, (machineLines.get(review.literalHash) ?? 0) + review.count)
@@ -966,10 +973,23 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       for (let line = first; line <= last; line++) covered.add(line)
     }
     const projectPrompt = promptDocumentProjection(file.path, source, promptPairs)
+    const recordCounts = new Map()
     for (const record of result.records) {
-      const projected = projectPrompt(record)
-      register(file, projected ? { ...record, projection: projected.projection, binding: 'requires-document-projection' } : record,
-        projected?.reference)
+      const hash = sha(record.text.trim())
+      recordCounts.set(hash, (recordCounts.get(hash) ?? 0) + 1)
+    }
+    const reviewedRecords = new Map(previousReviews.filter(review => review.contentHash === entry.sha256
+      && ['author-original', 'machine-contract'].includes(review.category)
+      && recordCounts.get(review.literalHash) === review.count).map(review => [review.literalHash, review]))
+    for (const record of result.records) {
+      const review = reviewedRecords.get(sha(record.text.trim()))
+      if (review) file.retainedTokens.push({ start: record.start, end: record.end,
+        kind: 'reviewed-' + review.category, literalHash: review.literalHash })
+      else {
+        const projected = projectPrompt(record)
+        register(file, projected ? { ...record, projection: projected.projection, binding: 'requires-document-projection' } : record,
+          projected?.reference)
+      }
       if (record.start !== undefined) {
         ranges.push([record.start, record.end])
         const start = source.slice(0, record.start).split('\n').length
