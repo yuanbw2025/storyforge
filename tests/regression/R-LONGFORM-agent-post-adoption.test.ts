@@ -143,7 +143,8 @@ describe.sequential('longform main Agent chapter post-adoption handoff', () => {
     const chapter = (await db.chapters.toArray())[0]
     const child = (await readLatestChapterPostAdoptionRunV1({ scope: fixture.scope, chapterId: chapter.id! }))!
     await authorizeChapterPostAdoptionV1({ scope: fixture.scope, snapshot: child, source: 'author-click' })
-    const model = vi.spyOn(entries, 'executeRegisteredAIEntryV1').mockResolvedValue(JSON.stringify({ summary: '守灯人在邮局查验旧信，发现邮戳异常。', handoff: { finalScene: { location: '邮局', activeCharacters: ['守灯人'], lastAction: '听见敲门声' }, stateChanges: [], knowledgeChanges: [], commitments: [], openLoops: ['旧信是谁寄的'], immediateNextIntent: '查明敲门声', evidenceQuotes: [{ quote: '门外的钟声骤然中断，守灯人听见失踪亲人的敲门声。' }] } }))
+    const original = JSON.stringify({ summary: '守灯人在邮局查验旧信，发现邮戳异常。', handoff: { finalScene: { location: '邮局', activeCharacters: ['守灯人'], lastAction: '听见敲门声' }, stateChanges: [], knowledgeChanges: [], commitments: [], openLoops: ['旧信是谁寄的'], immediateNextIntent: '查明敲门声', evidenceQuotes: [{ quote: '门外的钟声骤然中断，守灯人听见失踪亲人的敲门声。' }] } })
+    const model = vi.spyOn(entries, 'executeRegisteredAIEntryV1').mockResolvedValue(original)
     const errors: string[] = []
     const task = { chapterId: chapter.id!, chapterTitle: chapter.title, chapterContent: chapter.content, chapterPlainText: htmlToPlainText(chapter.content), resumeRunId: child.run.id }
     await runChapterPostAdoptionV1({ project: fixture.project, aiConfig: useAIConfigStore.getState().config, task, callbacks: { onError: error => errors.push(error) } })
@@ -151,11 +152,17 @@ describe.sequential('longform main Agent chapter post-adoption handoff', () => {
     expect(model).toHaveBeenCalledOnce()
     expect(model.mock.calls[0]).toEqual([
       'prose.chapter.memory.v2', expect.any(Array), useAIConfigStore.getState().config,
-      { category: 'chapter.memory', projectId: fixture.project.id!, contextOverflowPolicy: 'reject' },
-      undefined, undefined, { responseFormat: 'json_object' },
+      { category: 'chapter.memory', projectId: fixture.project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' },
+      undefined, expect.any(Object), { responseFormat: 'json_object' }, expect.objectContaining({
+        config: expect.objectContaining({ model: useAIConfigStore.getState().config.model }),
+      }),
     ])
     expect((await db.chapters.get(chapter.id!))?.summary).toContain('查验旧信')
-    expect((await readAgentRunV1(fixture.scope, child.run.id)).projection.state).toBe('completed')
+    const saved = await readAgentRunV1(fixture.scope, child.run.id)
+    expect(saved.projection.state).toBe('completed')
+    expect(saved.events).toContainEqual(expect.objectContaining({ type: 'evidence.artifact.recorded', payload: expect.objectContaining({
+      artifactKind: 'raw-response', stepId: 'chapter-post-adoption:memory',
+    }) }))
     await runChapterPostAdoptionV1({ project: fixture.project, aiConfig: useAIConfigStore.getState().config, task })
     expect(model).toHaveBeenCalledOnce()
   })

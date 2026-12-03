@@ -2824,13 +2824,24 @@ test('MCP uses the native longform chapter task for generation, continuation and
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
   const drafts = ['甲'.repeat(100), '乙'.repeat(100), '丙'.repeat(100)]
   const finalContinuation = '店主在盐门检查名单' + '乙'.repeat(91)
+  const memoryReply = JSON.stringify({ summary: '店主在盐门核对名单。', handoff: {
+    finalScene: { activeCharacters: ['店主'], location: '盐门', lastAction: '检查名单' },
+    stateChanges: [], knowledgeChanges: [], commitments: [], openLoops: [], evidenceQuotes: [{ quote: '店主在盐门检查名单' }],
+  } }, null, 2)
   let dispatches = 0
   let afterCalls = 0
+  let memoryCalls = 0
   let waitForStop: Promise<void> | undefined
   await page.route(baseUrl + '/chat/completions', async route => {
     if (!route.request().postDataJSON().stream) {
+      const request = JSON.stringify(route.request().postDataJSON())
+      expect(request).toContain('店主在盐门检查名单')
+      if (request.includes('planReconciliation')) {
+        memoryCalls++
+        return route.fulfill({ json: { choices: [{ message: { content: memoryReply }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 48, completion_tokens: 72, total_tokens: 120 } } })
+      }
       afterCalls++
-      expect(JSON.stringify(route.request().postDataJSON())).toContain('店主在盐门检查名单')
       const organization = { stateDiffs: [], facts: [{ subject: '店主', predicate: 'location', value: '盐门', quote: '店主在盐门检查名单' }],
         inventoryEvents: [], storyEvents: [], relations: [], foreshadowUpdates: [], storyline: { progress: [], crossings: [], newArcs: [] } }
       return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(organization) }, finish_reason: 'stop' }],
@@ -2867,7 +2878,7 @@ test('MCP uses the native longform chapter task for generation, continuation and
     await db.characters.add(stampNewRecord(scope, 'characters', { projectId: scope.projectId, name: '店主', roleWeight: 'main',
       moralAxis: 'neutral', orderAxis: 'neutral', shortDescription: '盐门店主', appearance: '', personality: '', background: '',
       motivation: '', abilities: '', relationships: '[]', arc: '', createdAt: Date.now(), updatedAt: Date.now() }, { owner: 'world' }))
-    await db.works.update(scope.workId, { postAdoptionPolicy: 'suggest', postAdoptionTaskTypes: ['organization'] })
+    await db.works.update(scope.workId, { postAdoptionPolicy: 'suggest', postAdoptionTaskTypes: ['organization', 'memory'] })
     return { chapterId: chapter.id, projectId: scope.projectId, workId: scope.workId }
 
   })
@@ -2992,7 +3003,7 @@ test('MCP uses the native longform chapter task for generation, continuation and
     expect(manuscript).not.toContain(drafts[2])
     const clause = { chapterId: seeded.chapterId, parentRunId: adoptedParent.runId }
     expect((await invoke(client, 'work_chapter_after_status', clause)).result).toMatchObject({
-      state: 'prose-completed', policy: 'suggest', taskTypes: ['organization'], childRunId: null })
+      state: 'prose-completed', policy: 'suggest', taskTypes: ['organization', 'memory'], childRunId: null })
     const afterArgs = { ...clause, expectedRevision: (await status()).chapter.expectedRevision }
     expect((await invoke(client, 'work_chapter_after_run', { ...afterArgs, requestKey: 'prose-invalid-parent',
       parentReceiptHash: '0'.repeat(64) })).state).toBe('conflict')
@@ -3001,6 +3012,7 @@ test('MCP uses the native longform chapter task for generation, continuation and
     expect(chapterAfter.state, JSON.stringify(chapterAfter)).toBe('awaiting_author')
     await expect(dialog.getByText(/当前作品的章后任务/)).toBeVisible()
     expect(afterCalls).toBe(0)
+    expect(memoryCalls).toBe(0)
     await approve()
     const organized = await waitForOperation(client, chapterAfter.operationId!, 'candidate_ready')
     expect(organized.result).toMatchObject({ parentRunId: adoptedParent.runId, parentReceiptHash: adoptedParent.receiptHash,
@@ -3008,6 +3020,8 @@ test('MCP uses the native longform chapter task for generation, continuation and
     await simulateMcpReplyLoss(page, chapterAfter.operationId!)
     expect((await waitForOperation(client, chapterAfter.operationId!, 'candidate_ready')).result).toEqual(organized.result)
     expect(afterCalls).toBe(1)
+    expect(memoryCalls).toBe(1)
+    expect((await invoke(client, 'work_memory_status', { chapterId: seeded.chapterId })).result).toMatchObject({ summaryState: 'verified', handoffState: 'verified' })
     const steps = organized.result?.steps as { stepId: string; candidateHash: string }[]
     const organizationRef = steps.find(step => step.stepId === 'chapter-post-adoption:organization')!
     const disclose = await invoke(client, 'work_chapter_after_candidate_read', { ...clause, requestKey: 'prose-after-organization-original',
@@ -3031,6 +3045,14 @@ test('MCP uses the native longform chapter task for generation, continuation and
     const rawOrganization = await waitForOperation(client, rawRequest.operationId!, 'completed')
     const rawJSON = JSON.parse((await readMcpAttachment(client, rawOrganization.result?.attachment as McpTestAttachment)).toString('utf8'))
     expect(rawJSON).toMatchObject({ facts: [{ subject: '店主', predicate: 'location', value: '盐门', quote: '店主在盐门检查名单' }] })
+    const originalMemory = responses.find(row => row.stepId === 'chapter-post-adoption:memory')!
+    const memoryRequest = await invoke(client, 'work_chapter_after_response_read', { ...clause, requestKey: 'chapter-after-exact-memory-reply',
+      childRunId: organized.result?.childRunId, expectedLastSequence: organized.result?.lastSequence, responseHash: originalMemory.responseHash })
+    expect(memoryRequest.state, JSON.stringify(memoryRequest)).toBe('awaiting_author')
+    await approve()
+    const memoryFile = (await waitForOperation(client, memoryRequest.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, memoryFile)).toString('utf8')).toBe(memoryReply)
+    await invoke(client, 'attachment_release', { attachmentId: memoryFile.id })
     const orgTarget = { ...clause, childRunId: organized.result?.childRunId, candidateHash: organizationRef.candidateHash }
     expect((await invoke(client, 'work_chapter_after_candidate_adopt', { ...orgTarget, requestKey: 'prose-organization-bad-row',
       selection: { facts: [1] } })).state).toBe('invalid_input')

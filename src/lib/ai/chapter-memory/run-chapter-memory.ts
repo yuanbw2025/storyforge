@@ -1,5 +1,6 @@
+import Dexie from 'dexie'
 import type { ChatMessage } from '../../types'
-import { adopt } from '../../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
 import {
   parseChapterMemoryOutput,
   prepareChapterMemoryRequest,
@@ -7,7 +8,7 @@ import {
 } from '../adapters/chapter-memory-adapter'
 import { CHAPTER_TEXT_NORMALIZATION_VERSION } from './text-normalization'
 import { loadChapterPlanSnapshot } from './plan-reconciliation'
-import { assertRecordInScope, resolveScopeLike } from '../../workspace/scope'
+import { assertRecordInScope, resolveScopeLike, scopeTransactionTables } from '../../workspace/scope'
 import { db } from '../../db/schema'
 
 export interface ChapterMemoryTaskResult {
@@ -26,6 +27,7 @@ export async function runChapterMemoryTask(args: {
   chapterContent: string
   signal?: AbortSignal
   call: (messages: ChatMessage[]) => Promise<string>
+  assertMayCommit?: () => Promise<void>
 }): Promise<ChapterMemoryTaskResult> {
   const scope = await resolveScopeLike(args.projectId)
   const chapter = await db.chapters.get(args.chapterId)
@@ -52,7 +54,14 @@ export async function runChapterMemoryTask(args: {
   const latestPlan = await loadChapterPlanSnapshot(args.projectId, args.chapterId, scope)
   const planStillCurrent = latestPlan.planSourceHash === planSnapshot.planSourceHash
 
-  const result = await adopt({
+  const data = {
+    summary: memory.summary,
+    summarySourceTextHash: prepared.sourceTextHash,
+    summaryTextNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
+    continuityHandoff: memory.handoff,
+    ...(planStillCurrent && memory.planReconciliation ? { planReconciliation: memory.planReconciliation } : {}),
+  }
+  const write = () => adopt({
     projectId: args.projectId,
     scope,
     recordId: args.chapterId,
@@ -63,16 +72,18 @@ export async function runChapterMemoryTask(args: {
       expectedHash: prepared.sourceTextHash,
       textNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
     },
-    data: {
-      summary: memory.summary,
-      summarySourceTextHash: prepared.sourceTextHash,
-      summaryTextNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
-      continuityHandoff: memory.handoff,
-      ...(planStillCurrent && memory.planReconciliation
-        ? { planReconciliation: memory.planReconciliation }
-        : {}),
-    },
+    data,
   })
+  const result = args.assertMayCommit
+    ? await db.transaction('rw', scopeTransactionTables(...adoptionTransactionTablesV1('chapters', data), db.outlineNodes, db.detailedOutlines), async () => {
+      await Dexie.Promise.resolve(args.assertMayCommit!())
+      if ((await loadChapterPlanSnapshot(args.projectId, args.chapterId, scope)).planSourceHash !== planSnapshot.planSourceHash)
+        throw Error('计划或章纲已变化，请重新核对章节记忆。')
+      const result = await Dexie.Promise.resolve(write())
+      await Dexie.Promise.resolve(args.assertMayCommit!())
+      return result
+    })
+    : await write()
 
   return result.written.length > 0
     ? { status: 'written', memory }

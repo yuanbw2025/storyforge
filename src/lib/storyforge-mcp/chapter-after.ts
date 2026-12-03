@@ -227,6 +227,6 @@ export async function runMcpChapterAfter(owner: Owner, auth: McpAuthorization, a
   await guard()
   const authorized = await authorizeChapterPostAdoptionV1({ scope: owner.scope, snapshot: child, source: 'author-click' })
   await runChapterPostAdoptionV1({ project: owner.project, aiConfig, task: { ...task, resumeRunId: authorized.run.id },
-    signal: auth.signal, assertMayDispatch: guard })
+    signal: auth.signal, assertMayDispatch: guard, assertMayCommitMemory: () => assertWorkspaceCommitAuthority(auth) })
   return recoverMcpChapterAfter(owner, args, child.run.id)
 }

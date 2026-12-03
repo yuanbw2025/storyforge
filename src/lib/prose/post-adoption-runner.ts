@@ -4,7 +4,7 @@ import type { Project, AIConfig, Character, CharacterRelation, Foreshadow, Story
 import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../workspace/scope'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { assembleContext } from '../registry/assemble-context'
-import { resolveRequestConfig, describeResolvedAIRequestSettingsV1 } from '../ai/client'
+import { resolveRequestConfig, describeResolvedAIRequestSettingsV1, type ChatResult } from '../ai/client'
 import { chapterOrganizationRequestOptionsV1, CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4 } from '../agent/chapter-organization-model'
 import { recordAgentRunArtifactV1 } from '../memory/artifact-store'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
@@ -47,6 +47,7 @@ export async function runChapterPostAdoptionV1(input: {
   extraStateIds?: number[]
   signal?: AbortSignal
   assertMayDispatch?: () => Promise<void>
+  assertMayCommitMemory?: () => Promise<void>
   callbacks?: ChapterPostAdoptionCallbacksV1
 }): Promise<void> {
   const { project, aiConfig, task, signal, extraStateIds = [], callbacks = {} } = input
@@ -68,7 +69,10 @@ export async function runChapterPostAdoptionV1(input: {
     const organizationRequestConfig = organizationResolution.config
     const organizationOptions = chapterOrganizationRequestOptionsV1(organizationRequestConfig)
     const organizationRequestSettings = describeResolvedAIRequestSettingsV1(organizationResolution, false, organizationOptions)
-    const memoryRequestConfig = resolveRequestConfig(aiConfig, { category: 'chapter.memory' }).config
+    const memoryResolution = resolveRequestConfig(aiConfig, { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
+    const memoryRequestConfig = memoryResolution.config
+    const memoryOptions = { responseFormat: 'json_object' } as const
+    const memoryRequestSettings = describeResolvedAIRequestSettingsV1(memoryResolution, false, memoryOptions)
     let snapshot = task.resumeRunId != null
       ? await readAgentRunV1(scope, task.resumeRunId)
       : await createChapterPostAdoptionDurableRunV1({
@@ -260,6 +264,8 @@ export async function runChapterPostAdoptionV1(input: {
     }
 
     // 2. summary + handoff 仍只调用一次模型，并由原子 CAS 写回 chapters。
+    const memoryTransport: ChatResult = { beforeModelDispatch: input.assertMayDispatch }
+    let memoryAnswerStored = false
     if (shouldRunStep(CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory)) try {
       callbacks.onPhase?.('memory')
       await ensureFresh()
@@ -285,10 +291,21 @@ export async function runChapterPostAdoptionV1(input: {
       const memoryResult = await runChapterMemoryTask({
         signal,
         projectId: project.id!,
+        assertMayCommit: input.assertMayCommitMemory,
         call: async messages => {
+          const stepId = CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory
+          const attempt = snapshot.projection.steps[stepId].attempt
+          const rendered = await recordAgentRunArtifactV1({ scope, runId: snapshot.run.id, stepId, attempt,
+            expectedLastSequence: snapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ messages, requestSettings: memoryRequestSettings }) })
+          updateSnapshot(rendered.snapshot)
           await input.assertMayDispatch?.()
-          return executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig,
-            { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject' }, signal, undefined, { responseFormat: 'json_object' })
+          const raw = await executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig,
+            { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' }, signal, memoryTransport, memoryOptions, memoryResolution)
+          const original = await recordAgentRunArtifactV1({ scope, runId: snapshot.run.id, stepId, attempt,
+            expectedLastSequence: snapshot.projection.lastSequence, artifactKind: 'raw-response', content: raw })
+          updateSnapshot(original.snapshot)
+          memoryAnswerStored = true
+          return raw
         },
         chapterId: task.chapterId,
         chapterTitle: task.chapterTitle,
@@ -310,7 +327,11 @@ export async function runChapterPostAdoptionV1(input: {
         output: { status: result, sourceTextHash: expectedSourceTextHash },
       }))
     } catch (error) {
-      const failure = await classifyAgentRunFailureV1(error)
+      const status = memoryTransport.requestLifecycle?.responseStatus ?? 0
+      const replyUnrecoverable = !memoryAnswerStored && (memoryTransport.requestLifecycle?.phase === 'request-dispatched' || (status >= 200 && status < 300))
+      const failure = { ...await classifyAgentRunFailureV1(error), ...(replyUnrecoverable && {
+        code: 'memory_response_not_recoverable', retryable: false, category: 'unknown' as const, action: 'pause-for-author' as const,
+      }) }
       updateSnapshot(await failChapterPostAdoptionStepV1({
         scope,
         snapshot,
