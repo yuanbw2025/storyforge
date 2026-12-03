@@ -192,6 +192,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
   storyforge_chat_player_checkpoint_save: '核对并保存角色聊天检查点',
   storyforge_chat_player_fork: '核对并建立独立角色聊天存档分支',
+  storyforge_chat_player_reply_generate: '核对模型后生成指定角色的回复候选',
+  storyforge_chat_player_reply_read: '披露玩家可见的角色回复候选',
+  storyforge_chat_player_reply_decide: '核对并决定是否采用角色回复',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -751,6 +754,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.chatPlayer.action === 'history' && <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p>}
       {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? '检查点名称' : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
       {approval.chatPlayer.action === 'fork' && <p>{zh ? '新存档名称' : 'New save title'} · {approval.chatPlayer.saveName}</p>}
+      {approval.chatPlayer.action === 'generate-reply' && <>
+        <p>{zh ? '回复角色' : 'Speaking character'} · {approval.chatPlayer.audience?.join('、')}</p>
+        <p>{zh ? '最多调用一次，输出上限' : 'One model call, output limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>
+        <p>{approval.chatPlayer.text}</p>
+      </>}
+      {approval.chatPlayer.action === 'review-reply' && <>
+        <p>{approval.chatPlayer.decision === 'adopt' ? (zh ? '采用此回复' : 'Adopt this reply')
+          : approval.chatPlayer.decision === 'discard' ? (zh ? '放弃此回复' : 'Discard this reply')
+            : (zh ? '读取此回复候选' : 'Read this reply candidate')} · {approval.chatPlayer.audience?.join('、')}</p>
+        <p>{approval.chatPlayer.text}</p>
+      </>}
       {approval.chatPlayer.action === 'send' && <>
         <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
           : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>

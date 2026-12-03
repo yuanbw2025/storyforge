@@ -88,6 +88,7 @@ import type {
   ChatMessage,
   InteractionMemoryKind,
   ProductRuntimeEvent,
+  ProductRuntimeSession,
   WorkspaceScope,
 } from '../types'
 
@@ -521,6 +522,8 @@ export interface InteractionRuntimeGenerationInputV1 {
   /** The exact saved history-edit request, if this call reconciles an edit. */
   narrativeEditSequence?: number
   aiConfig?: AIConfig
+  expectedSaveHead?: { sequence: number; stateHash: string }
+  assertModelDispatchAuthority?: (actual: AIConfig) => Promise<void>
   runAI?: RunAI
   runReviewAI?: RunAI
   signal?: AbortSignal
@@ -731,6 +734,8 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
     participantKey,
     ...(situation ? {view: 'chat-situation' as const} : {}),
   })
+  if (input.expectedSaveHead && (boundary.scope.runtime?.baseSequence !== input.expectedSaveHead.sequence ||
+    boundary.scope.runtime?.stateHash !== input.expectedSaveHead.stateHash)) fail('角色聊天存档在确认后已推进')
   const initialState = await readProductRuntimeState(input.productRuntimeSessionId)
   const revision = input.skillId === CHAT_ACTION_REVISION_SKILL ? await readChatActionRevisionSourceV1({scope: input.scope, sessionId: input.productRuntimeSessionId, actorKey: participantKey}) : null
   if (input.skillId === CHAT_ACTION_REVISION_SKILL && !revision) fail('当前未通过回复不能修订')
@@ -929,9 +934,14 @@ async function executeRuntimeExpressionV1(args: {
   if (input.signal?.aborted) fail('运行已取消')
   const result: ChatResult = {}
   const callConfig = input.aiConfig ? {...input.aiConfig, maxTokens: boundedChatOutputTokensV1(input.aiConfig.maxTokens, maxOutputTokens)} : undefined
+  const meta = { category: `runtime.${input.skillId}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const }
+  const frozen = callConfig && input.assertModelDispatchAuthority ? resolveRequestConfig(callConfig, meta) : undefined
+  if (frozen && input.assertModelDispatchAuthority) {
+    const assertAuthority = input.assertModelDispatchAuthority
+    result.beforeModelDispatch = () => assertAuthority(frozen.config)
+  }
   const output = input.runAI ? await input.runAI(messages, input.signal)
-    : await chat(messages, callConfig!,
-      {category: `runtime.${input.skillId}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject'}, input.signal, result, requestOptions)
+    : await chat(messages, callConfig!, meta, input.signal, result, requestOptions, frozen)
   snapshot = await append(input.scope, snapshot, 'model.responded', {stepId, attempt: 1, outputHash: await hashCanonicalValue(output)})
   snapshot = (await recordAgentRunArtifactV1({scope: input.scope, runId: snapshot.run.id, productRuntimeSessionId: input.productRuntimeSessionId,
     artifactKind: 'raw-response', content: output, stepId, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence})).snapshot
@@ -1066,7 +1076,8 @@ export async function readInteractionRuntimeCandidateV1(scope: WorkspaceScope, r
   return { snapshot: saved.snapshot, candidate }
 }
 
-async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSequence: number, optionKey?: string, evidenceVersions: {factEvidenceVersion?: 1; resolutionEvidenceVersion?: 1; actionChoiceVersion?: 1; inquiryEvidenceVersion?: 1 | 2 | 3 | 4 | 5} = {}): Promise<ProductRuntimeEvent | null> {
+async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSequence: number, optionKey?: string, evidenceVersions: {factEvidenceVersion?: 1; resolutionEvidenceVersion?: 1; actionChoiceVersion?: 1; inquiryEvidenceVersion?: 1 | 2 | 3 | 4 | 5} = {},
+  assertReplyCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent | null> {
   if (candidate.kind === 'scene-director-candidate') return null
   const envelope = {
     sessionId: candidate.productRuntimeSessionId,
@@ -1104,7 +1115,7 @@ async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSeque
       audienceKeys: candidate.audienceKeys,
       budgetCost: candidate.budgetCost,
       disclosures: candidate.disclosures,
-    })
+    }, assertReplyCommitAuthority)
   }
   return proposeInteractionMemory({
     ...envelope,
@@ -1123,6 +1134,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   optionKey?: string
+  assertReplyCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
   /** Test/host crash-injection boundary; the durable event is already committed. */
   onDurableBoundary?: (eventType: string, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; event: ProductRuntimeEvent | null; receiptHash: string }> {
@@ -1130,6 +1142,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   const loaded = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
   let { snapshot } = loaded
   const { candidate } = loaded
+  if (input.assertReplyCommitAuthority && candidate.kind !== 'character-reply-candidate') fail('该授权只适用于角色回复候选。')
   const options = candidate.kind === 'chat-narrative-options-candidate'
   const confirmation = options ? snapshot.events.find(e => e.type === 'confirmation.recorded' && e.payload.stepId === INTERACTION_RUNTIME_STEP_ID_V1 && e.payload.decision === 'adopt') : null
   const recordedOption = confirmation?.type === 'confirmation.recorded' ? confirmation.payload.reviewItemId : undefined
@@ -1240,7 +1253,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   }
   const event = adopted
     ? priorCommand
-    : await applyCandidate(candidate, snapshot.projection.lastSequence, optionKey, evidenceVersions)
+    : await applyCandidate(candidate, snapshot.projection.lastSequence, optionKey, evidenceVersions, input.assertReplyCommitAuthority)
   let version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (adopted?.type === 'runtime.candidate.adopted') {
     if (

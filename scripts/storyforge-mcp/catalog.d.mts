@@ -380,6 +380,11 @@ export interface McpToolArguments {
   storyforge_chat_player_checkpoint_save: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; name: string }
   storyforge_chat_player_fork: RequestKey & { sessionId: number; title: string; source:
     { kind: 'checkpoint'; checkpointId: number; checkpointHash: string } | { kind: 'head'; baseSequence: number; baseStateHash: string } }
+  storyforge_chat_player_reply_generate: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
+    replyToSequence: number; participantKey: string }
+  storyforge_chat_player_reply_get: { sessionId: number; runId: number }
+  storyforge_chat_player_reply_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_chat_player_reply_decide: McpToolArguments['storyforge_chat_player_reply_read'] & { decision: 'adopt' | 'discard' }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

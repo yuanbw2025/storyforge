@@ -21,7 +21,7 @@ type CheckpointSave = McpToolArguments['storyforge_chat_player_checkpoint_save']
 type Fork = McpToolArguments['storyforge_chat_player_fork']
 
 export type ChatPlayerReview = {
-  action: 'history' | 'send' | 'checkpoint' | 'fork'
+  action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply'
   scene?: string
   baseSequence: number
   text?: string
@@ -29,6 +29,8 @@ export type ChatPlayerReview = {
   privateConversation?: boolean
   messageCount?: number
   saveName?: string
+  maxOutputTokens?: number
+  decision?: 'adopt' | 'discard'
 }
 
 async function readChat(owner: Owner, sessionId: number) {
@@ -59,7 +61,7 @@ export async function readMcpChatPlayer(owner: Owner, sessionId: number) {
 
 const moved = () => new McpActionError('conflict', 'This character chat save advanced. Read its current player screen first.')
 
-async function checkSaveHead(owner: Owner, input: SaveHead) {
+export async function checkMcpChatSaveHead(owner: Owner, input: SaveHead) {
   const current = await readChat(owner, input.sessionId)
   if (current.view.baseSequence !== input.baseSequence || current.view.baseStateHash !== input.baseStateHash) throw moved()
   return current
@@ -73,7 +75,7 @@ function assertSameChatSave(current: ProductRuntimeSession, approved: ProductRun
 }
 
 export async function readMcpChatHistory(owner: Owner, input: ChatHistory) {
-  const { view, messages } = await checkSaveHead(owner, input)
+  const { view, messages } = await checkMcpChatSaveHead(owner, input)
   if (input.beforeSequence !== undefined &&
     !messages.some(message => message.eventSequence === input.beforeSequence)) throw mcpUnavailable()
   const matching = messages.filter(item => input.beforeSequence === undefined || item.eventSequence < input.beforeSequence)
@@ -83,7 +85,7 @@ export async function readMcpChatHistory(owner: Owner, input: ChatHistory) {
 }
 
 export async function checkMcpChatSend(owner: Owner, input: ChatSend) {
-  const { session, view, interaction } = await checkSaveHead(owner, input)
+  const { session, view, interaction } = await checkMcpChatSaveHead(owner, input)
   if (!view.canSend) throw new McpActionError('conflict', 'This player cannot send a new message in the current scene.')
   if (input.audienceKeys?.some(key => !view.participants.some(participant => participant.key === key))) {
     throw new McpActionError('invalid_input', 'Select recipients present in the current scene.')
@@ -140,7 +142,7 @@ export async function listMcpChatCheckpoints(owner: Owner, input: McpToolArgumen
 }
 
 export async function checkMcpChatCheckpoint(owner: Owner, input: CheckpointSave) {
-  const { view, session } = await checkSaveHead(owner, input)
+  const { view, session } = await checkMcpChatSaveHead(owner, input)
   const review: ChatPlayerReview = { action: 'checkpoint', scene: view.scene?.title, baseSequence: view.baseSequence, saveName: input.name }
   return { view, session, review }
 }
@@ -171,7 +173,7 @@ export async function saveMcpChatCheckpoint(owner: Owner, auth: McpAuthorization
 export async function checkMcpChatFork(owner: Owner, input: Fork) {
   const { source } = input
   if (source.kind === 'head') {
-    const { view, session } = await checkSaveHead(owner, { sessionId: input.sessionId, ...source })
+    const { view, session } = await checkMcpChatSaveHead(owner, { sessionId: input.sessionId, ...source })
     const review: ChatPlayerReview = { action: 'fork', scene: view.scene?.title, baseSequence: view.baseSequence, saveName: input.title }
     return { session, view, review, throughSequence: view.baseSequence, checkpoint: undefined }
   }

@@ -38,6 +38,7 @@ export interface McpReceipt {
   nativeProductionId?: number
   nativeBuildId?: number
   nativeRuntimeSessionId?: number
+  nativeChatReplyDecision?: 'adopt' | 'discard'
   nativeScreenplayRecoveryOperationId?: string
   nativeMotionRecoveryOperationId?: string
   nativeComicRecoveryOperationId?: string

@@ -400,6 +400,7 @@ export async function commitInteractionCharacterReply(
       evidenceExcerpt: string;
     }>;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -416,7 +417,7 @@ export async function commitInteractionCharacterReply(
       budgetCost: input.budgetCost ?? 0,
       disclosures: input.disclosures ?? [],
     },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function proposeInteractionMemory(

@@ -4479,6 +4479,99 @@ test('MCP reads player-visible character chat and sends a native message with ex
   } finally { await client.close() }
 })
 
+test('MCP confirms a character reply model, then discloses and adopts the original native candidate', async ({ page }) => {
+  test.setTimeout(135_000)
+  const baseUrl = 'https://storyforge-chat-reply.invalid/v1'
+  const model = 'storyforge-chat-reply-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'chat-fixture-only',
+      model, baseUrl, maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let calls = 0
+  const replyText = '钟楼在晴夜也会鸣响。\n但今晚只响了一次。'
+  let replyToSequence: number
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect(route.request().postDataJSON()).toMatchObject({ model })
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({
+      kind: 'character-reply', text: replyText, replyToSequence, audienceKeys: ['player'], budgetCost: 0, disclosures: [],
+    }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 42, completion_tokens: 20, total_tokens: 62 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/character-chat-fixture.ts'
+    const { seedChatRuntimeFixture } = await import(path) as typeof import('../helpers/character-chat-fixture')
+    return seedChatRuntimeFixture()
+  })
+  replyToSequence = fixture.playerSequence
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const changeModel = (name: string) => page.evaluate(async name => {
+    const path = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model: name })
+  }, name)
+  try {
+    const before = await invoke(client, 'chat_player_view', { sessionId: fixture.sessionId })
+    const args = { sessionId: fixture.sessionId, baseSequence: before.result?.baseSequence, baseStateHash: before.result?.baseStateHash,
+      replyToSequence, participantKey: 'aria' }
+    const stale = await invoke(client, 'chat_player_reply_generate', { ...args, requestKey: 'expired-chat-model-confirmation' })
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    await expect(dialog).toContainText('阿莉娅')
+    await changeModel('different-fixture-model')
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(calls).toBe(0)
+    await changeModel(model)
+    const pending = await invoke(client, 'chat_player_reply_generate', { ...args, requestKey: 'approved-exact-chat-reply' })
+    expect(pending.state).toBe('awaiting_author')
+    await approve()
+    const generated = await waitForOperation(client, pending.operationId!, 'candidate_ready')
+    expect(generated.result).toMatchObject({ playerVisible: true, runId: expect.any(Number), candidateHash: expect.any(String) })
+    const candidate = { sessionId: fixture.sessionId, runId: generated.result?.runId, candidateHash: generated.result?.candidateHash,
+      expectedLastSequence: generated.result?.lastSequence }
+    expect((await invoke(client, 'chat_player_reply_generate', { ...args, requestKey: 'reject-duplicate-unsettled-chat-reply' })).state).toBe('conflict')
+    expect((await invoke(client, 'chat_player_view', { sessionId: fixture.sessionId })).result?.messageCount).toBe(before.result?.messageCount)
+    const read = await invoke(client, 'chat_player_reply_read', { ...candidate, requestKey: 'disclose-original-chat-reply' })
+    expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+    await approve()
+    const revealed = await waitForOperation(client, read.operationId!, 'completed')
+    expect((await readMcpAttachment(client, revealed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(replyText)
+    const adopting = await invoke(client, 'chat_player_reply_decide', { ...candidate, requestKey: 'adopt-exact-chat-reply', decision: 'adopt' })
+    expect(adopting.state).toBe('awaiting_author')
+    await approve()
+    const adopted = await waitForOperation(client, adopting.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ status: 'completed', eventSequence: expect.any(Number), receiptHash: expect.any(String) })
+    await simulateMcpReplyLoss(page, adopting.operationId!)
+    expect((await waitForOperation(client, adopting.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect((await invoke(client, 'chat_player_view', { sessionId: fixture.sessionId })).result?.messageCount).toBe(2)
+    const current = await invoke(client, 'chat_player_view', { sessionId: fixture.sessionId })
+    const newMessage = await invoke(client, 'chat_player_send', { sessionId: fixture.sessionId,
+      baseSequence: current.result?.baseSequence, baseStateHash: current.result?.baseStateHash, text: '为什么只响了一次？',
+      audienceKeys: null, requestKey: 'chat-message-for-discarded-reply' })
+    await approve()
+    const withNew = await waitForOperation(client, newMessage.operationId!, 'committed')
+    replyToSequence = Number(withNew.result?.eventSequence)
+    const second = await invoke(client, 'chat_player_reply_generate', { ...args, baseSequence: withNew.result?.baseSequence,
+      baseStateHash: withNew.result?.baseStateHash, replyToSequence, requestKey: 'generate-reply-for-discard' })
+    await approve()
+    const secondCandidate = await waitForOperation(client, second.operationId!, 'candidate_ready')
+    const discard = await invoke(client, 'chat_player_reply_decide', { sessionId: fixture.sessionId, runId: secondCandidate.result?.runId,
+      candidateHash: secondCandidate.result?.candidateHash, expectedLastSequence: secondCandidate.result?.lastSequence,
+      decision: 'discard', requestKey: 'discard-second-chat-reply' })
+    expect(discard.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, discard.operationId!, 'cancelled')
+    expect((await invoke(client, 'chat_player_view', { sessionId: fixture.sessionId })).result?.messageCount).toBe(3)
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)
