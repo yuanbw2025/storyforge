@@ -4717,6 +4717,87 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
   finally { await outsider.close() }
 })
 
+test('MCP settles an authorized open tabletop check and resumes its original dice result after interruption', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const manual = await load<typeof import('../helpers/open-ttrpg-manual')>('/storyforge/tests/helpers/open-ttrpg-manual.ts')
+    const table = await load<typeof import('../../src/lib/ttrpg/open-table-service')>('/storyforge/src/lib/ttrpg/open-table-service.ts')
+    const x = await manual.seedManualTableV1()
+    const { request } = manual.firstManualRequestV1(x.catalog, 'generic-check')
+    const submitted = await table.proposeTtrpgOpenManualActionV1({ ...x.input, request, rawInput: '我检查眼前可见的线索。',
+      basisHash: x.catalog.basisHash, submissionKey: 'mcp-check-with-real-dice' })
+    const host = (await table.readTtrpgOpenHostTableV1(x.host)).host?.operation
+    if (host?.status === 'awaiting-approval' && host.risk.reviewable) {
+      for (const { actorKey } of host.approvals) await table.confirmTtrpgOpenHostRiskV1({ ...x.host, operationKey: submitted.operationKey,
+        actorKey, decision: 'approve', riskHash: host.riskHash })
+    }
+    const player = (await table.readTtrpgOpenTableV1(x.input)).player?.operation
+    if (!player) throw Error('Fixture did not reach the native risk review.')
+    return { projectId: x.f.scope.projectId, sessionId: x.f.sessionId, viewerKey: x.input.viewerKey,
+      operationKey: submitted.operationKey, planHash: player.frozenPlanHash, riskHash: player.riskHash, approvals: player.approvals }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const head = async () => {
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+    expect(lobby.state).toBe('available')
+    return { sessionId: fixture.sessionId, role: 'player', viewerKey: fixture.viewerKey,
+      baseSequence: lobby.result?.baseSequence, baseStateHash: lobby.result?.baseStateHash }
+  }
+  try {
+    expect(fixture.approvals.length).toBeGreaterThan(0)
+    const initial = await invoke(client, 'ttrpg_open_settle', { ...await head(), operationKey: fixture.operationKey,
+      frozenPlanHash: fixture.planHash, requestKey: 'deny-unapproved-native-check' })
+    expect(initial.state).toBe('conflict')
+    for (const approval of fixture.approvals) {
+      const risking = await invoke(client, 'ttrpg_open_risk_decide', { ...await head(), operationKey: fixture.operationKey,
+        actorKey: approval.actorKey, riskHash: fixture.riskHash, decision: 'approve', requestKey: 'approve-check-' + approval.actorKey })
+      expect(risking.state, JSON.stringify(risking)).toBe('awaiting_author')
+      await approve()
+      await waitForOperation(client, risking.operationId!, 'committed')
+    }
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const original = db.productRuntimeEvents.add.bind(db.productRuntimeEvents)
+      db.productRuntimeEvents.add = async row => {
+        if (row.type === 'ttrpg.open.operation.step.completed' && JSON.parse(row.payloadJson).stepKey === 'rule') {
+          db.productRuntimeEvents.add = original
+          throw Error('fixture interrupted after the real dice event')
+        }
+        return original(row)
+      }
+    })
+    const first = await invoke(client, 'ttrpg_open_settle', { ...await head(), operationKey: fixture.operationKey,
+      frozenPlanHash: fixture.planHash, requestKey: 'first-native-check-attempt' })
+    expect(first.state, JSON.stringify(first)).toBe('awaiting_author')
+    await approve()
+    const partial = await waitForOperation(client, first.operationId!, 'needs_verification')
+    expect(partial.result).toMatchObject({ operationKey: fixture.operationKey, status: 'executing', advanced: true, nextStepKind: 'rule' })
+    const recovering = await invoke(client, 'ttrpg_open_settle', { ...await head(), operationKey: fixture.operationKey,
+      frozenPlanHash: fixture.planHash, requestKey: 'resume-existing-native-check' })
+    expect(recovering.state, JSON.stringify(recovering)).toBe('awaiting_author')
+    await approve()
+    const recovered = await waitForOperation(client, recovering.operationId!, 'committed')
+    expect(recovered.result).toMatchObject({ operationKey: fixture.operationKey, status: 'executing', advanced: true, nextStepKind: 'narration' })
+    await simulateMcpReplyLoss(page, recovering.operationId!)
+    expect((await waitForOperation(client, recovering.operationId!, 'committed')).result).toEqual(recovered.result)
+    const dice = await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray())
+        .filter(row => row.type === 'ttrpg.rule.action.resolved').map(row => JSON.parse(row.payloadJson).receipt.result.check)
+    }, fixture.sessionId)
+    expect(dice).toHaveLength(1)
+    expect(dice[0].dice).toEqual(expect.arrayContaining([expect.any(Number)]))
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

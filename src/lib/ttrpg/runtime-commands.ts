@@ -156,6 +156,8 @@ export interface FormalTtrpgCommandEnvelope {
   commandId: string;
   baseSequence: number;
   baseStateHash: string;
+  /** Host authority checked in each original event's commit transaction. */
+  assertCurrentCommit?: (session: ProductRuntimeSession) => Promise<void>;
 }
 
 type FormalTtrpgEventType = Extract<
@@ -428,7 +430,7 @@ async function appendFormalTtrpgCommand(
       ttrpgContent: TtrpgRuntimeContentV2 | import("../types").TtrpgRuntimeContentV1;
     }) => Promise<void>;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
+  assertCommitAuthority = input.assertCurrentCommit,
 ): Promise<ProductRuntimeEvent> {
   const commandId = normalizeCommandId(input.commandId);
   const baseStateHash = input.baseStateHash.trim();
@@ -1579,7 +1581,8 @@ export interface TtrpgOpenOperationCommandV1 extends FormalTtrpgCommandEnvelope 
   operationKey: string; frozenPlanHash: string; viewerKey: string;
   hostingDelegationRef?: import('./open-coordination').TtrpgOpenSourceRefV1;
 }
-export type TtrpgOpenOperationResumeV1 = Pick<TtrpgOpenOperationCommandV1, 'sessionId' | 'operationKey' | 'frozenPlanHash' | 'viewerKey' | 'hostingDelegationRef'>;
+export type TtrpgOpenOperationResumeV1 = Pick<TtrpgOpenOperationCommandV1,
+  'sessionId' | 'operationKey' | 'frozenPlanHash' | 'viewerKey' | 'hostingDelegationRef' | 'assertCurrentCommit'>;
 
 export async function ttrpgOpenOperationCommandIdV1(sessionKey: string, operationKey: string, stepKey: string): Promise<string> {
   return ttrpgOpenScopedKeyV1(sessionKey, "op", [operationKey, stepKey]);
@@ -1594,7 +1597,8 @@ async function openOperationEnvelopeV1(input: TtrpgOpenOperationCommandV1, stepK
   const commandId = await ttrpgOpenOperationCommandIdV1(runtime.sessionKey, input.operationKey, stepKey);
   if (input.commandId !== commandId) throw new Error("[ttrpg] operation 命令必须使用内核生成的步骤 key。");
   const prior = await db.productRuntimeEvents.where("[sessionId+commandId]").equals([input.sessionId, commandId]).first();
-  return prior ? { sessionId: input.sessionId, commandId, baseSequence: prior.baseSequence!, baseStateHash: prior.baseStateHash! } : input;
+  return prior ? { sessionId: input.sessionId, commandId, baseSequence: prior.baseSequence!, baseStateHash: prior.baseStateHash!,
+    ...(input.assertCurrentCommit && { assertCurrentCommit: input.assertCurrentCommit }) } : input;
 }
 
 async function openOperationCallerV1(context: Parameters<Parameters<typeof appendFormalTtrpgCommand>[0]["build"]>[0],

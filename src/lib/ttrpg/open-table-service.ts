@@ -49,7 +49,7 @@ import { listTtrpgOpenHumanDirectionsV1 } from './open-human-directions'
 import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 import { assertInstanceBinding } from '../product/runtime-instances'
 import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
-import { readProductRuntimeState, readProductRuntimeStateVersion } from '../product/runtime-core'
+import { readLatestSessionEventSequenceV1, readProductRuntimeState, readProductRuntimeStateVersion } from '../product/runtime-core'
 import { stableProductRuntimeJsonV1 } from '../product/runtime-values'
 import { parseTtrpgRuntimeStateV2 } from './open-runtime-contract'
 import { verifyTtrpgOpenSessionSituationHashesV1 } from './open-session-situation-proof'
@@ -690,9 +690,31 @@ export async function preauthorizeTtrpgOpenTableCompanionV1(input: TtrpgOpenTabl
   if (!operation?.intentEvidence || !call || !run?.id) throw new Error('此行动没有原队友候选依据')
   return preauthorizeTtrpgOpenCompanionV1({ ...await operationCommand(input, 'preauthorization'), runId: run.id, requestKey: call.requestKey, candidateHash: operation.intentEvidence.candidateHash })
 }
-export async function resumeTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { operationKey: string }) {
+export async function resumeTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { operationKey: string }, authority?: TableHeadAuthority) {
   const f = await humanDesk(input), command = await hostOperationCommand(input,f,'resume')
-  return resumeTtrpgOpenPlayV1(command)
+  verifyTableCommandHead(command, authority)
+  let firstWrite = true
+  return resumeTtrpgOpenPlayV1({ ...command, ...(authority && { assertCurrentCommit: async (session: ProductRuntimeSession) => {
+    await authority.assertCurrent(session)
+    if (firstWrite && await readLatestSessionEventSequenceV1(input.sessionId) !== authority.expectedHead.sequence)
+      throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+    firstWrite = false
+  } }) })
+}
+export async function readTtrpgOpenTableSettlementV1(input: TtrpgOpenTableInputV1 & { operationKey: string; frozenPlanHash: string }) {
+  const f = await humanDesk(input), run = f.runtime.openRun
+  const operation = run?.operations.find(row => row.operationKey === input.operationKey && row.planHash === input.frozenPlanHash)
+  const epoch = run?.coordination.epochs.find(row => row.epochKey === operation?.authorizationEpochKey)
+  if (!operation || !epoch || epoch.viewerKey !== f.seat.viewerKey) throw new Error('此席位没有当前行动的原始结算权限')
+  const next = nextTtrpgOpenOperationStepV1(operation)
+  const references = [...operation.businessRefs.map(row => row.sourceRef), ...operation.receipts.map(row => row.completedRef),
+    ...(operation.completedRef ? [operation.completedRef] : [])].filter(row => row.sessionKey === f.runtime.sessionKey)
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取结算期间进度已变化，请重新读取')
+  return { operationKey: operation.operationKey, frozenPlanHash: operation.planHash, status: operation.status,
+    nextStepKey: next?.stepKey ?? null, nextStepKind: next?.kind ?? null, worldTurn: run!.worldTime.worldTurn,
+    baseSequence: head.sequence, baseStateHash: head.stateHash, latestSettlementSequence: references.reduce((last, row) => Math.max(last, row.sequence), 0),
+    safetyStatus: f.runtime.product.safety.status }
 }
 export async function recoverTtrpgOpenTableGatesV1(input: TtrpgOpenTableInputV1 & { operationKey: string; proof: NonNullable<ReturnType<typeof tableGateRecoveryV1>>['proof'] }) {
   const f = await humanDesk(input), view = tableGateRecoveryV1(f)

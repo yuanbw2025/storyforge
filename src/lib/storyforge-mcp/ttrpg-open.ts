@@ -5,7 +5,8 @@ import {
   confirmTtrpgOpenHostRiskV1, confirmTtrpgOpenTableRiskV1,
   previewTtrpgOpenTableMessageV1, readTtrpgOpenHostTableV1, readTtrpgOpenTableConversationV1,
   previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
-  readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
+  readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableSettlementV1, readTtrpgOpenTableV1,
+  resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -21,6 +22,7 @@ type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
 type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
 type ManualPropose = McpToolArguments['storyforge_ttrpg_open_manual_propose']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
+type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
 type SeatIdentity = Pick<TableRead, 'viewerKey' | 'role'>
 const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
@@ -31,13 +33,14 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision'
+  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision' | 'settle'
   count?: number
   text?: string
   audience?: string
   question?: string
   action?: { label: string; target: string; bindings: object }
   risk?: { name: string; rule: string; decision: RiskDecision['decision']; lines: string[] }
+  nextStep?: string | null
 }
 
 async function nativeRead<T>(read: () => Promise<T>) {
@@ -219,4 +222,38 @@ export async function decideMcpTtrpgRisk(owner: Owner, auth: McpAuthorization, i
   const result = await recoverMcpTtrpgRiskDecision(await readAuthorizedWorkspace(auth), sessionId, input, identity)
   if (!result || result.eventSequence !== event.sequence) throw Error('The original tabletop risk decision could not be verified.')
   return result
+}
+
+export async function previewMcpTtrpgOpenSettlement(owner: Owner, input: Settle) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, input)
+  const operation = await nativeRead(() => readTtrpgOpenTableSettlementV1({ ...nativeInput, operationKey: input.operationKey,
+    frozenPlanHash: input.frozenPlanHash }))
+  if (operation.baseSequence !== input.baseSequence || operation.baseStateHash !== input.baseStateHash) throw changed()
+  if (operation.status !== 'executing' || operation.safetyStatus !== 'active')
+    throw new McpActionError('conflict', 'The native tabletop action still needs approvals or the table is paused.')
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'settle', nextStep: operation.nextStepKey }
+  return { review, nativeInput }
+}
+
+type SettlementIdentity = SeatIdentity & Pick<Settle, 'operationKey' | 'frozenPlanHash' | 'baseSequence'>
+export async function recoverMcpTtrpgOpenSettlement(owner: Owner, sessionId: number, input: SettlementIdentity) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === input.role && seat.viewerKey === input.viewerKey && seat.human && seat.claimed)) throw mcpUnavailable()
+  const progress = await nativeRead(() => readTtrpgOpenTableSettlementV1({ scope: owner.scope, sessionId, viewerKey: input.viewerKey,
+    operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash }))
+  return { ...progress, advanced: progress.latestSettlementSequence > input.baseSequence }
+}
+
+export async function settleMcpTtrpgOpenAction(owner: Owner, auth: McpAuthorization, input: Settle, approved: TtrpgOpenReview) {
+  const { review, nativeInput } = await previewMcpTtrpgOpenSettlement(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  await resumeTtrpgOpenTableV1({ ...nativeInput, operationKey: input.operationKey }, {
+    expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
+    assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId),
+  }).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  return recoverMcpTtrpgOpenSettlement(await readAuthorizedWorkspace(auth), input.sessionId, input)
 }
