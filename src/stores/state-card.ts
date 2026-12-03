@@ -2,16 +2,23 @@
  * 状态表 Store — 管理角色/地点/物品/势力的状态卡 CRUD
  */
 import { create } from 'zustand'
+import Dexie from 'dexie'
 import { db } from '../lib/db/schema'
 import type { StateCard, StateCategory, StateDiffItem, StateField, Character, WorkspaceScope } from '../lib/types'
-import { readStateCardFields, stringifyFields } from '../lib/types/state-card'
-import { adopt, hashAdoptRecordFieldsV1 } from '../lib/registry/adopt'
+import { formatStateCardContext, readStateCardFields, stringifyFields } from '../lib/types/state-card'
+import { adopt, adoptionTransactionTablesV1, hashAdoptRecordFieldsV1 } from '../lib/registry/adopt'
 import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 
 const now = () => Date.now()
 let loadRequest = 0, writeRevision = 0
 const sameScope = (left: WorkspaceScope | null, right: WorkspaceScope) =>
   left?.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId
+
+export interface StateCardWriteAuthority {
+  scope: WorkspaceScope
+  assertCurrent: () => Promise<void>
+  record: (card: StateCard & { id: number }) => Promise<void>
+}
 
 interface StateCardStore {
   cards: StateCard[]
@@ -22,10 +29,10 @@ interface StateCardStore {
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
 
   /** 新增一张状态卡 */
-  addCard: (card: Omit<StateCard, 'id' | 'createdAt' | 'updatedAt'>, options?: { scope?: WorkspaceScopeLike }) => Promise<number>
+  addCard: (card: Omit<StateCard, 'id' | 'createdAt' | 'updatedAt'>, options?: { scope?: WorkspaceScopeLike; authority?: StateCardWriteAuthority }) => Promise<number>
 
   /** 更新一张状态卡 */
-  updateCard: (id: number, data: Partial<StateCard>, options?: { expectedFields?: unknown; scope?: WorkspaceScopeLike }) => Promise<void>
+  updateCard: (id: number, data: Partial<StateCard>, options?: { expectedFields?: unknown; scope?: WorkspaceScopeLike; authority?: StateCardWriteAuthority }) => Promise<void>
 
   /** 删除一张状态卡 */
   deleteCard: (id: number) => Promise<void>
@@ -73,7 +80,8 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
   addCard: async (card, options) => {
     try {
       card = structuredClone(card)
-      const target = typeof options?.scope === 'object' ? { ...options.scope } : options?.scope ?? card.projectId
+      const authority = options?.authority
+      const target = authority?.scope ?? (typeof options?.scope === 'object' ? { ...options.scope } : options?.scope ?? card.projectId)
       readStateCardFields(card)
       const scope = await resolveScopeLike(target)
       if (scope.projectId !== card.projectId) throw new Error('状态卡与指定作品不属于同一工作区，未保存。')
@@ -83,11 +91,13 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
         { ...card, createdAt: now(), updatedAt: now() } as StateCard,
         { owner: 'work' },
       ) as StateCard
-      const id = await db.transaction('rw', scopeTransactionTables(db.stateCards), async () => {
+      const id = await db.transaction('rw', scopeTransactionTables(db.stateCards, ...(authority ? [db.characters, db.snapshots] : [])), async () => {
+        if (authority) await authority.assertCurrent()
         const created = await db.stateCards.add(newCard) as number
         const actual = await db.stateCards.get(created)
         if (!actual || !await assertRecordInScope(scope, 'stateCards', actual, { owner: 'work' })
           || Object.entries(newCard).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new Error('状态卡创建后未读到相同原文，输入已保留。')
+        if (authority) await authority.record({ ...actual, id: created })
         return created
       })
       const saved = await db.stateCards.get(id)
@@ -112,32 +122,46 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
 
   updateCard: async (id, data, options) => {
     data = structuredClone(data)
+    const authority = options?.authority
     const expectedFields = options && 'expectedFields' in options ? structuredClone(options.expectedFields) : undefined
     const hasExpected = options != null && 'expectedFields' in options
-    const target = typeof options?.scope === 'object' ? { ...options.scope } : options?.scope
+    const target = authority?.scope ?? (typeof options?.scope === 'object' ? { ...options.scope } : options?.scope)
     const initial = await db.stateCards.get(id)
     if (!initial) throw new Error('状态卡已不存在，未保存。')
     const scope = await resolveScopeLike(target ?? initial.projectId)
-    const current = await db.stateCards.get(id)
-    if (!current || Reflect.get(current, 'ragDocumentId') !== Reflect.get(initial, 'ragDocumentId')
-      || !await assertRecordInScope(scope, 'stateCards', current, { owner: 'work' })) throw new Error('状态卡不属于当前作品或身份已变化，未保存。')
-    const result = await adopt({
-      projectId: current.projectId, scope, target: 'stateCards', recordId: id,
-      mode: 'replace', data,
-      ...(hasExpected ? { compareAndSet: {
-        kind: 'record-fields-value-hash' as const, fields: ['fields'],
-        expectedHash: await hashAdoptRecordFieldsV1({ fields: expectedFields }, ['fields']),
-      } } : {}),
-    })
-    if (!result.written.some(row => row.id === id)) {
-      const reason = result.typeErrors[0]?.got || result.skipped[0]?.reason || '状态卡未保存，输入已保留。'
-      throw new Error(reason.startsWith('CAS 失败') ? '状态字段已被另一页面修改，请重新打开后修复。当前输入已保留。' : reason)
+    const commit = async () => {
+      if (authority) {
+        if (Object.keys(data).length !== 1 || typeof data.fields !== 'string' || hasExpected) throw Error('审批后的状态卡仅允许按原记录修改状态字段。')
+        await authority.assertCurrent()
+      }
+      const current = await db.stateCards.get(id)
+      if (!current || Reflect.get(current, 'ragDocumentId') !== Reflect.get(initial, 'ragDocumentId')
+        || !await assertRecordInScope(scope, 'stateCards', current, { owner: 'work' })) throw new Error('状态卡不属于当前作品或身份已变化，未保存。')
+      const result = await adopt({
+        projectId: current.projectId, scope, target: 'stateCards', recordId: id,
+        mode: 'replace', data,
+        ...(hasExpected ? { compareAndSet: {
+          kind: 'record-fields-value-hash' as const, fields: ['fields'],
+          expectedHash: await hashAdoptRecordFieldsV1({ fields: expectedFields }, ['fields']),
+        } } : {}),
+      }, authority ? { transaction: Dexie.currentTransaction! } : undefined)
+      if (!result.written.some(row => row.id === id)) {
+        const reason = result.typeErrors[0]?.got || result.skipped[0]?.reason || '状态卡未保存，输入已保留。'
+        throw new Error(reason.startsWith('CAS 失败') ? '状态字段已被另一页面修改，请重新打开后修复。当前输入已保留。' : reason)
+      }
+      const revision = authority ? null : ++writeRevision
+      const saved = await db.stateCards.get(id)
+      if (!saved || Reflect.get(saved, 'ragDocumentId') !== Reflect.get(current, 'ragDocumentId')
+        || !await assertRecordInScope(scope, 'stateCards', saved, { owner: 'work' })
+        || Object.entries(data).some(([field, value]) => JSON.stringify(Reflect.get(saved, field)) !== JSON.stringify(field === 'lastChapterId' && value == null ? null : value)))
+        throw new Error('状态卡精确保存校验失败，输入已保留。')
+      if (authority) await authority.record({ ...saved, id })
+      return { saved, revision }
     }
-    const revision = ++writeRevision, saved = await db.stateCards.get(id)
-    if (!saved || Reflect.get(saved, 'ragDocumentId') !== Reflect.get(current, 'ragDocumentId')
-      || !await assertRecordInScope(scope, 'stateCards', saved, { owner: 'work' })
-      || Object.entries(data).some(([field, value]) => JSON.stringify(Reflect.get(saved, field)) !== JSON.stringify(field === 'lastChapterId' && value == null ? null : value)))
-      throw new Error('状态卡精确保存校验失败，输入已保留。')
+    const applied = authority ? await db.transaction('rw', scopeTransactionTables(...adoptionTransactionTablesV1('stateCards', data), db.snapshots), commit)
+      : await commit()
+    const { saved } = applied
+    const revision = applied.revision ?? ++writeRevision
     if (revision === writeRevision && (sameScope(get().loadedScope, scope)
       || (get().loadedScope == null && !get().loading && get().cards.some(card => card.id === id && Reflect.get(card, 'ragDocumentId') === Reflect.get(saved, 'ragDocumentId'))))) set({ cards: get().cards.map(card => card.id === id ? saved : card) })
   },
@@ -202,33 +226,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     if (sameScope(get().loadedScope, scope)) set({ cards: refreshed })
   },
 
-  buildStateContext: () => {
-    const { cards } = get()
-    if (!cards.length) return ''
-
-    const grouped = new Map<StateCategory, StateCard[]>()
-    for (const c of cards) {
-      const list = grouped.get(c.category) || []
-      list.push(c)
-      grouped.set(c.category, list)
-    }
-
-    const LABELS: Record<StateCategory, string> = {
-      character: '角色', location: '地点', item: '物品', faction: '势力', event: '事件',
-    }
-
-    const parts: string[] = ['【当前状态表】']
-    for (const [cat, catCards] of grouped) {
-      parts.push(`\n[${LABELS[cat]}]`)
-      for (const card of catCards) {
-        const fields = readStateCardFields(card)
-        const fieldStr = fields.map(f => `${f.key}：${f.value}`).join(' | ')
-        parts.push(`- ${card.entityName} | ${fieldStr}`)
-      }
-    }
-
-    return parts.join('\n')
-  },
+  buildStateContext: () => formatStateCardContext(get().cards),
 
   buildSelectiveStateContext: (referenceText: string, extraIds?: number[]) => {
     const { cards } = get()

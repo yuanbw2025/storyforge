@@ -86,6 +86,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_inventory_response_read: '披露物品提取的逐字模型原答',
   storyforge_work_inventory_adopt: '核对并采纳所选物品流水',
   storyforge_work_inventory_abandon: '拒绝候选或放弃尚未采纳的物品提取',
+  storyforge_work_state_read: '披露原生状态卡或字段原件',
+  storyforge_work_state_write: '核对状态字段并确认保存',
+  storyforge_work_state_export: '确认导出作品状态文本',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -725,6 +728,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
+    {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}
+      {approval.stateCard.problem && <p className="text-warning">{approval.stateCard.problem}</p>}
+      {approval.stateCard.action === 'repair' && <p>{zh ? '以核对后的原文修复这张状态卡。' : 'Repair this state card with the reviewed field text.'}</p>}
+      {approval.stateCard.count !== undefined && <p>{zh ? '导出的状态卡' : 'State cards to export'} · {approval.stateCard.count}</p>}
+      {approval.stateCard.original !== undefined && <div><p>{zh ? '原始字段' : 'Original fields'}</p>
+        <pre className="whitespace-pre-wrap">{approval.stateCard.original}</pre></div>}
+      {approval.stateCard.proposed !== undefined && <div><p>{zh ? '拟保存字段' : 'Proposed fields'}</p>
+        <pre className="whitespace-pre-wrap">{approval.stateCard.proposed}</pre></div>}
+    </div>}
     {approval.inventory && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.inventory.before && <div><p>{zh ? '已保存流水' : 'Saved movement'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.inventory.before, null, 2)}</pre></div>}

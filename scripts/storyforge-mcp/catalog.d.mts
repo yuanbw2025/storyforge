@@ -15,6 +15,7 @@ import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-ta
 import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
 import type { Foreshadow } from '../../src/lib/types/foreshadow'
 import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/knowledge-ledger'
+import type { StateField } from '../../src/lib/types/state-card'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -288,6 +289,14 @@ export interface McpToolArguments {
   storyforge_work_inventory_response_read: RequestKey & { runId: number; expectedLastSequence: number; responseHash: string }
   storyforge_work_inventory_adopt: McpToolArguments['storyforge_work_inventory_candidate_read'] & { selectedIndexes: number[] }
   storyforge_work_inventory_abandon: RequestKey & { runId: number; expectedLastSequence: number }
+  storyforge_work_state_list: { afterCardId?: number }
+  storyforge_work_state_read: RequestKey & { cardId: number; expectedRevision: string; view?: 'record' | 'fields-original' }
+  storyforge_work_state_write: RequestKey & { change:
+    | { action: 'create'; characterId: number; fields: StateField[] }
+    | { action: 'edit'; cardId: number; expectedRevision: string; fields: StateField[] }
+    | { action: 'repair'; cardId: number; expectedRevision: string; fieldsJson: string } }
+  storyforge_work_state_export_status: Record<string, never>
+  storyforge_work_state_export: RequestKey & { expectedRevision: string }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

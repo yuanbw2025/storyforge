@@ -29,6 +29,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   knowledgeChange?: { eventId: number; action: 'create' | 'confirm' | 'reject'; status: 'candidate' | 'confirmed' | 'rejected' }
   itemLedgerChange?: { entryId: number; action: 'create' | 'edit' | 'remove';
     totals: { characterId: number | null; heldByName: string; itemName: string; quantity: number }[] }
+  stateCardChange?: { cardId: number; action: 'create' | 'edit' | 'repair' }
   worldStructureChange?: { action: 'enable' | 'create-group' | 'edit-group' | 'reorder-groups' | 'create-link' | 'edit-link' | 'remove-link';
     itemIds: number[] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }

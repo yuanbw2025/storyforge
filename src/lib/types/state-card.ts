@@ -107,3 +107,28 @@ export function readStateCardFields(card: { entityName?: unknown; fields?: unkno
 export function stringifyFields(fields: StateField[]): string {
   return JSON.stringify(fields)
 }
+
+export function prepareAuthoredStateFields(fields: StateField[]): StateField[] | null {
+  const active = fields.filter(field => field.key.trim() || field.value.trim())
+  return active.some(field => !field.key.trim()) ? null : active
+}
+
+export function stateFieldsOriginalText(fields: unknown): string {
+  return typeof fields === 'string' ? fields : JSON.stringify(fields, null, 2) ?? ''
+}
+
+export function formatStateCardContext(cards: StateCard[]): string {
+  if (!cards.length) return ''
+  const grouped = new Map<StateCategory, StateCard[]>()
+  for (const card of cards) {
+    const group = grouped.get(card.category) ?? []
+    group.push(card)
+    grouped.set(card.category, group)
+  }
+  const parts = ['【当前状态表】']
+  for (const [category, group] of grouped) {
+    parts.push(`\n[${STATE_CATEGORY_LABELS[category]}]`)
+    for (const card of group) parts.push(`- ${card.entityName} | ${readStateCardFields(card).map(field => `${field.key}：${field.value}`).join(' | ')}`)
+  }
+  return parts.join('\n')
+}

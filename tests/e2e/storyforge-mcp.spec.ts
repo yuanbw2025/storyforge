@@ -5052,6 +5052,113 @@ test('MCP extracts inventory from an exact native chapter range and applies only
   } finally { await client.close() }
 })
 
+test('MCP repairs the exact native state card fields and returns the same export as the StoryForge panel', async ({ page }) => {
+  test.setTimeout(135_000)
+  await openHome(page)
+  const damaged = '[ { "key" : "体力", "value" : "走了一天" }, null ]'
+  const repaired = '[\n  { "key": "体力", "value": "仍可继续    " }\n]'
+  const fixture = await page.evaluate(async damagedFields => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const characterPath = '/storyforge/src/stores/character.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { addCharacter } = (await import(characterPath) as typeof import('../../src/stores/character')).useCharacterStore.getState()
+    const add = (projectId: number, name: string) => addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
+      homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
+    const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 山路\n石阶保存着路上的记忆。' })).scope
+    const scope = await make('山路传灯'), other = await make('别的作品')
+    await add(scope.projectId, '问路人')
+    const newCharacterId = await add(scope.projectId, '信使')
+    const foreignCharacterId = await add(other.projectId, '外来人')
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
+    const row = stampNewRecord(scope, 'stateCards', { projectId: scope.projectId, entityName: '问路人', category: 'character',
+      fields: damagedFields, lastChapterId: chapter.id, createdAt: 10, updatedAt: 10 }, { owner: 'work' }) as import('../../src/lib/types').StateCard
+    const cardId = await db.stateCards.add(row)
+    return { scope, cardId, newCharacterId, foreignCharacterId, chapterId: chapter.id, originalContent: chapter.content,
+      originalUid: Reflect.get(row, 'ragDocumentId') }
+  }, damaged)
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const readiness = () => invoke(client, 'work_state_export_status')
+  const write = (change: object, requestKey: string) => invoke(client, 'work_state_write', { change, requestKey })
+  try {
+    const initial = await invoke(client, 'work_state_list')
+    const cards = initial.result?.cards as Record<string, unknown>[]
+    expect(cards).toMatchObject([{ cardId: fixture.cardId, entityName: '问路人', fieldsValid: false, lastChapterId: fixture.chapterId }])
+    const blocked = await readiness()
+    expect(blocked.result).toMatchObject({ count: 1, ready: false, damagedCardIds: [fixture.cardId] })
+    expect((await invoke(client, 'work_state_export', { expectedRevision: blocked.result?.expectedRevision,
+      requestKey: 'deny-export-of-damaged-state-cards' })).state).toBe('conflict')
+    const target = { cardId: fixture.cardId, expectedRevision: cards[0].expectedRevision }
+    const disclose = await invoke(client, 'work_state_read', { ...target, view: 'fields-original', requestKey: 'read-exact-damaged-field-file' })
+    expect(disclose.state).toBe('awaiting_author')
+    await approve()
+    const attachment = (await waitForOperation(client, disclose.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, attachment)).toString('utf8')).toBe(damaged)
+    await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+    expect((await write({ action: 'edit', ...target, fields: [{ key: '体力', value: '良好' }] }, 'deny-silent-replacement-of-damaged-state')).state).toBe('conflict')
+    expect((await write({ action: 'repair', ...target, fieldsJson: '[null]' }, 'reject-invalid-state-repair')).state).toBe('invalid_input')
+    const repair = await write({ action: 'repair', ...target, fieldsJson: repaired }, 'approve-exact-native-state-repair')
+    expect(repair.state, JSON.stringify(repair)).toBe('awaiting_author')
+    await expect(dialog).toContainText('以核对后的原文修复这张状态卡')
+    await approve()
+    const fixed = await waitForOperation(client, repair.operationId!, 'committed')
+    expect(fixed.result).toMatchObject({ cardId: fixture.cardId, action: 'repair' })
+    await simulateMcpReplyLoss(page, repair.operationId!)
+    expect((await waitForOperation(client, repair.operationId!, 'committed')).result).toEqual(fixed.result)
+    expect(await page.evaluate(async ({ cardId, chapterId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const card = await db.stateCards.get(cardId)
+      const chapter = await db.chapters.get(chapterId!)
+      return { fields: card?.fields, lastChapterId: card?.lastChapterId, uid: card && Reflect.get(card, 'ragDocumentId'), chapter: chapter?.content }
+    }, fixture)).toEqual({ fields: repaired, lastChapterId: fixture.chapterId, uid: fixture.originalUid, chapter: fixture.originalContent })
+    expect((await write({ action: 'create', characterId: fixture.foreignCharacterId, fields: [] }, 'reject-foreign-state-card-character')).state).toBe('not_available')
+    const create = await write({ action: 'create', characterId: fixture.newCharacterId,
+      fields: [{ key: '位置', value: ' 石桥 ' }, { key: ' ', value: ' ' }] }, 'create-original-character-state-card')
+    expect(create.state).toBe('awaiting_author')
+    await approve()
+    const created = await waitForOperation(client, create.operationId!, 'committed')
+    expect(created.result).toMatchObject({ action: 'create' })
+    const staleExport = await invoke(client, 'work_state_export', { expectedRevision: (await readiness()).result?.expectedRevision,
+      requestKey: 'state-export-before-another-save' })
+    expect(staleExport.state).toBe('awaiting_author')
+    await page.evaluate(async ({ scope, cardId }) => {
+      const path = '/storyforge/src/stores/state-card.ts'
+      const { useStateCardStore } = await import(path) as typeof import('../../src/stores/state-card')
+      await useStateCardStore.getState().updateCard(cardId, { fields: '[{"key":"体力","value":"恢复"}]' }, { scope })
+    }, fixture)
+    await approve()
+    await waitForOperation(client, staleExport.operationId!, 'conflict')
+    const fresh = await readiness()
+    expect(fresh.result).toMatchObject({ count: 2, ready: true, damagedCardIds: [] })
+    const outgoing = await invoke(client, 'work_state_export', { expectedRevision: fresh.result?.expectedRevision,
+      requestKey: 'disclose-original-native-state-text' })
+    expect(outgoing.state).toBe('awaiting_author')
+    await approve()
+    const result = await waitForOperation(client, outgoing.operationId!, 'completed')
+    const stateFile = result.result?.attachment as McpTestAttachment
+    const exported = await readMcpAttachment(client, stateFile)
+    await invoke(client, 'attachment_release', { attachmentId: stateFile.id })
+    const nativePath = String(result.result?.path)
+    await page.goto('.' + nativePath)
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: '导出', exact: true }).click(),
+    ])
+    const reader = await download.createReadStream()
+    const chunks: Buffer[] = []
+    for await (const chunk of reader) chunks.push(Buffer.from(chunk))
+    expect(Buffer.concat(chunks)).toEqual(exported)
+    expect(download.suggestedFilename()).toBe('山路传灯_角色状态卡.txt')
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
