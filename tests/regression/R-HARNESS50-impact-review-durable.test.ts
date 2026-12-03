@@ -47,6 +47,29 @@ describe.sequential('R-HARNESS50 · 作者确认项复核 durable run', () => {
     expect(result.snapshot.events.some(event => event.type === 'adoption.committed')).toBe(false)
   })
 
+  it('终态写入期间撤销授权会回滚验收事件', async () => {
+    const fixture = await seed()
+    const plan = await buildImpactRemediationPlanV1(await buildEditImpactGraphV1(fixture.scope, fixture.chapterId))
+    const item = plan.items.find(candidate => candidate.mode === 'author-confirmed')!
+    let allowed = true
+    let originalRun: number | undefined
+    const revokeAtTerminal = (_key: unknown, event: { type: string }) => {
+      if (event.type === 'verification.accepted') allowed = false
+    }
+    db.agentRunEvents.hook('creating', revokeAtTerminal)
+    try {
+      await expect(executeImpactAuthorReviewV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, plan,
+        itemId: item.id, decision: 'acknowledged', note: '核对撤权后的实际凭据。',
+        onRunPrepared: async runId => { originalRun = runId },
+        assertCommitAuthority: async () => { if (!allowed) throw Error('授权已撤销') },
+      })).rejects.toThrow('授权已撤销')
+    } finally { db.agentRunEvents.hook('creating').unsubscribe(revokeAtTerminal) }
+    expect(originalRun).toBeDefined()
+    expect((await db.agentRuns.get(originalRun!))?.terminalReceiptHash).toBeNull()
+    expect((await db.agentRunEvents.where('runId').equals(originalRun!).toArray()).some(event => event.type === 'verification.accepted')).toBe(false)
+    expect(await readImpactAuthorReviewsV1({ scope: fixture.scope, plan })).toHaveLength(0)
+  })
+
   it('相同计划、项目和决定幂等复用 review run', async () => {
     const fixture = await seed()
     const graph = await buildEditImpactGraphV1(fixture.scope, fixture.chapterId)

@@ -20,11 +20,8 @@ import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { runProseLengthTaskV2, publishProseLengthTaskCandidateV2, readProseLengthTaskV2,
   findLatestProseLengthTaskV2, isProseLengthTaskExecutingV2, stopProseLengthTaskV2, endProseLengthTaskV2,
   type ProseLengthTaskResultV2 } from '../../lib/agent/run/prose-length-task-v2'
-import { propagateChapterEditStale, buildEditImpactGraphV1, type EditImpactGraphV1 } from '../../lib/consistency/impact-analysis'
-import {
-  buildImpactRemediationPlanV1,
-  type ImpactRemediationPlanV1,
-} from '../../lib/consistency/impact-remediation-plan'
+import { propagateChapterEditStale, type EditImpactGraphV1 } from '../../lib/consistency/impact-analysis'
+import type { ImpactRemediationPlanV1 } from '../../lib/consistency/impact-remediation-plan'
 import {
   buildImpactHandoffUrlV2,
   buildImpactHandoffV2,
@@ -171,6 +168,7 @@ import {
 } from '../../lib/agent/run/impact-downstream-schedule'
 import {
   executeImpactAuthorReviewV1,
+  readChapterImpactPlanV1,
   readCurrentImpactAuthorReviewStateV1,
   readImpactAuthorReviewsV1,
   type ImpactAuthorReviewRecordV1,
@@ -2248,11 +2246,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       // 先把当前正文真正落盘，再据落盘正文判断证据是否失效
       await persistCurrentEditorContent()
       const { demotedFacts } = await propagateChapterEditStale(project.id, currentChapter.id)
-      const graph = await buildEditImpactGraphV1(project.id, currentChapter.id)
-      const remediationPlan = await buildImpactRemediationPlanV1(graph)
       const impactScope = await resolveScopeLike(project.id)
-      const [reviewRecords, futurePlan] = await Promise.all([
-        readImpactAuthorReviewsV1({ scope: impactScope, plan: remediationPlan }),
+      const [{ graph, plan: remediationPlan, reviews: reviewRecords }, futurePlan] = await Promise.all([
+        readChapterImpactPlanV1({ scope: impactScope, chapterId: currentChapter.id }),
         buildFutureEvolutionPlanV1({
           scope: impactScope,
           worldGroupId: chapterWorldGroupId ?? null,

@@ -5486,6 +5486,98 @@ test('MCP shares the native scene research report, exact disclosure and cancella
   } finally { await worldClient.close() }
 })
 
+test('MCP discloses chapter impact evidence and verifies the exact native author review', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const factsPath = '/storyforge/src/lib/fact-ledger/fact-ledger.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { adoptFactCandidates, confirmFactCandidate, listFacts } = await import(factsPath) as typeof import('../../src/lib/fact-ledger/fact-ledger')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 石阶\n钟工在北墙挂着蓝布。\n\n第二章 河岸\n钟工没有回河岸。' })
+    const { scope } = await create('钟工的北墙')
+    const foreign = await create('另一份手稿')
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    const foreignChapter = await db.chapters.where('projectId').equals(foreign.scope.projectId).first()
+    const chapterId = chapters[0].id!
+    const quote = '钟工在北墙挂着蓝布'
+    const adopted = await adoptFactCandidates({ projectId: scope.projectId, scope, sourceChapterId: chapterId,
+      candidates: [{ subjectName: '钟工', predicate: 'location', factKind: 'state', value: '北墙', sourceQuote: quote }] })
+    if (adopted.written !== 1) throw Error('Test source fact was not written.')
+    const factId = (await listFacts(scope))[0].id!
+    if (!(await confirmFactCandidate(factId)).confirmed) throw Error('Test fact was not confirmed.')
+    return { scope, chapterId, nextChapterId: chapters[1].id, foreignChapterId: foreignChapter!.id, quote, factId }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = () => invoke(client, 'work_impact_status', { chapterId: fixture.chapterId })
+  const reviseSource = (content: string) => page.evaluate(async ({ content, chapterId }) => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    await db.chapters.update(chapterId, { content, updatedAt: Date.now() })
+  }, { chapterId: fixture.chapterId, content })
+  const readPlan = async (expectedRevision: unknown, requestKey: string) => {
+    const requested = await invoke(client, 'work_impact_read', { chapterId: fixture.chapterId, expectedRevision, requestKey })
+    expect(requested.state).toBe('awaiting_author')
+    await approve()
+    const file = (await waitForOperation(client, requested.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const original = JSON.parse((await readMcpAttachment(client, file)).toString('utf8')) as Awaited<ReturnType<
+      typeof import('../../src/lib/agent/run/impact-review-durable').readChapterImpactPlanV1>>
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    return original
+  }
+  try {
+    expect((await invoke(client, 'work_impact_status', { chapterId: fixture.foreignChapterId })).state).toBe('not_available')
+    const start = await status()
+    expect(start.result).toMatchObject({ chapterId: fixture.chapterId, title: expect.stringContaining('石阶'), downstreamChapters: 1, verifiedAuthorReviews: 0 })
+    expect(JSON.stringify(start.result)).not.toContain(fixture.quote)
+    const original = await readPlan(start.result?.expectedRevision, 'author-discloses-current-native-impact-plan')
+    expect(original.graph.downstreamChapterIds).toEqual([fixture.nextChapterId])
+    expect(original.graph.edges).toContainEqual(expect.objectContaining({ relation: 'source-fact', evidence: fixture.quote }))
+    const factItem = original.plan.items.find(item => item.action === 'review-fact')!
+    expect(factItem.recordId).toBe(fixture.factId)
+    const note = '作者复核了蓝布的来源，请人工核对后续章节。'
+    const record = (expectedRevision: unknown, requestKey: string) => invoke(client, 'work_impact_review', {
+      chapterId: fixture.chapterId, expectedRevision, requestKey, itemId: factItem.id, decision: 'needs-manual-action', note,
+    })
+    const outdated = await record(start.result?.expectedRevision, 'impact-review-before-new-writing')
+    expect(outdated.state).toBe('awaiting_author')
+    await reviseSource(`<p>${fixture.quote}。港口的夜钟提前响起。</p>`)
+    await approve()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    const newSource = await status()
+    expect(newSource.result?.verifiedAuthorReviews).toBe(0)
+    expect(newSource.result?.planHash).not.toBe(start.result?.planHash)
+    const reviewed = await record(newSource.result?.expectedRevision, 'author-records-native-impact-review')
+    expect(reviewed.state, JSON.stringify(reviewed)).toBe('awaiting_author')
+    await expect(dialog).toContainText(note)
+    await approve()
+    const completed = await waitForOperation(client, reviewed.operationId!, 'committed')
+    expect(completed.result).toMatchObject({ planHash: newSource.result?.planHash, itemId: factItem.id,
+      decision: 'needs-manual-action', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const current = await status()
+    expect(current.result?.verifiedAuthorReviews).toBe(1)
+    expect(JSON.stringify(current.result)).not.toContain(note)
+    const persisted = await readPlan(current.result?.expectedRevision, 'author-discloses-saved-impact-review')
+    expect(persisted.reviews).toHaveLength(1)
+    expect(persisted.reviews[0]).toMatchObject({ runId: completed.result?.runId, receiptHash: completed.result?.receiptHash, output: { note } })
+    expect((await invoke(client, 'work_impact_review', { chapterId: fixture.chapterId, expectedRevision: current.result?.expectedRevision,
+      requestKey: 'reject-a-different-note-for-the-same-native-review', itemId: factItem.id,
+      decision: 'needs-manual-action', note: '另一条备注，不能借用前次的回执。' })).state).toBe('conflict')
+    expect((await invoke(client, 'fact_list', { status: 'confirmed' })).result?.facts).toMatchObject([{ factId: fixture.factId }])
+    await reviseSource('<p>钟工在港口敲了两次夜钟。</p>')
+    expect((await status()).result?.verifiedAuthorReviews).toBe(0)
+    await simulateMcpReplyLoss(page, reviewed.operationId!)
+    expect((await waitForOperation(client, reviewed.operationId!, 'committed')).result).toEqual(completed.result)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

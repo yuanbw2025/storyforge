@@ -315,6 +315,10 @@ export interface McpToolArguments {
   storyforge_scene_verify_generate: RequestKey & McpToolArguments['storyforge_scene_verify_source'] & { sourceHash: string }
   storyforge_scene_verify_report_read: RequestKey & McpToolArguments['storyforge_scene_verify_report_status'] & { reportId: string; expectedRevision: string }
   storyforge_scene_verify_stop: RequestKey & McpToolArguments['storyforge_scene_verify_report_status'] & { reportId: string }
+  storyforge_work_impact_status: { chapterId: number }
+  storyforge_work_impact_read: RequestKey & { chapterId: number; expectedRevision: string }
+  storyforge_work_impact_review: McpToolArguments['storyforge_work_impact_read'] & {
+    itemId: string; decision: 'acknowledged' | 'needs-manual-action'; note: string }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

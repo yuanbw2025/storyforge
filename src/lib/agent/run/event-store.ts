@@ -1077,9 +1077,10 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
       const append = () => appendAgentRunEventWithSettlementInTransactionV1({ snapshot, event, scope: input.scope, workspaceDirty: true })
       if (!input.assertCommitAuthority) return append()
       await Dexie.waitFor(input.assertCommitAuthority())
-      const updated = await append()
-      await Dexie.waitFor(input.assertCommitAuthority())
-      return updated
+      return Dexie.Promise.resolve(append()).then(async updated => {
+        await Dexie.waitFor(input.assertCommitAuthority!())
+        return updated
+      })
     },
   ))
 }

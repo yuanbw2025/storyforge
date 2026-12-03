@@ -99,6 +99,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_scene_verify_generate: '核对场景和资料后执行场景考证',
   storyforge_scene_verify_report_read: '披露所选场景考证报告原文',
   storyforge_scene_verify_stop: '停止所选场景考证',
+  storyforge_work_impact_read: '披露本章的影响图、处理计划和作者复核记录',
+  storyforge_work_impact_review: '核对并记录本章影响项的作者决定',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -771,6 +773,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.sceneVerification.sources?.length && <p>{zh ? '本次读取的登记来源' : 'Registered sources for this request'} · {approval.sceneVerification.sources.join('、')}</p>}
       {approval.sceneVerification.action === 'read' && approval.sceneVerification.reportState !== 'complete' && <p className="text-warning">
         {zh ? '本次运行只留下了部分报告。' : 'Only a partial report is available for this run.'}</p>}
+    </div>}
+    {approval.chapterImpact && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.chapterImpact.title}</p>
+      {approval.chapterImpact.item ? <>
+        <p>{approval.chapterImpact.item.reason}</p>
+        <p>{zh ? '影响项' : 'Impact item'} · {approval.chapterImpact.item.id}</p>
+        <p>{approval.chapterImpact.decision === 'needs-manual-action'
+          ? zh ? '需要人工修正' : 'Needs manual correction'
+          : zh ? '确认已复核' : 'Acknowledge the review'}</p>
+        {approval.chapterImpact.previousNote && <p className="whitespace-pre-wrap">
+          {zh ? '原有复核备注' : 'Previous review note'} · {approval.chapterImpact.previousNote}</p>}
+        <p className="whitespace-pre-wrap">{approval.chapterImpact.note}</p>
+      </> : <p>{zh ? '影响项' : 'Impact items'} · {approval.chapterImpact.count}</p>}
     </div>}
     {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}
