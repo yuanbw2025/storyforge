@@ -255,6 +255,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_publish: '发布核对通过的本机产品版本',
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
+  storyforge_town_player_action: '确认 AI 小镇存档操作',
+  storyforge_town_player_history: '向客户端披露小镇公开档案',
+  storyforge_town_player_checkpoint_save: '为 AI 小镇保存当前检查点',
+  storyforge_town_player_fork: '从原存档创建独立小镇分支',
   storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',
   storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
   storyforge_chat_player_checkpoint_save: '核对并保存角色聊天检查点',
@@ -1045,6 +1049,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{approval.avgAction.scene}</p>
       <p>{approval.avgAction.action === 'choose' ? (zh ? '选择剧情分支' : 'Choose this branch') : (zh ? '读完并继续' : 'Advance after reading')} · #{approval.avgAction.baseSequence}</p>
       <p>{approval.avgAction.text}</p>
+    </div>}
+    {approval.townPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.townPlayer.title}</p>
+      <p>{zh ? `第 ${approval.townPlayer.day} 天` : `Day ${approval.townPlayer.day}`} · {approval.townPlayer.slot} · #{approval.townPlayer.baseSequence}</p>
+      <p>{(zh && ({ enter: '进入小镇', move: '前往地点', act: '执行行动', wait: '等待或休息', event: '触发生活事件',
+        offline: '推进离线演化', 'major-change': '决定重大变化', history: '披露公开档案', checkpoint: '保存检查点',
+        fork: '创建存档分支' } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
+        {approval.townPlayer.target && ` · ${approval.townPlayer.target}`}{approval.townPlayer.detail && ` · ${approval.townPlayer.detail}`}</p>
+      {approval.townPlayer.days != null && <p>{zh ? `推进 ${approval.townPlayer.days} 个游戏日` : `Advance ${approval.townPlayer.days} in-game days`}</p>}
+      {approval.townPlayer.note && <p>{approval.townPlayer.note}</p>}
+      {approval.townPlayer.digestCount != null && <p>{zh ? `${approval.townPlayer.digestCount} 份日记 · ${approval.townPlayer.messageCount} 条可见消息` : `${approval.townPlayer.digestCount} daily records · ${approval.townPlayer.messageCount} visible messages`}</p>}
     </div>}
     {approval.chatPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.chatPlayer.scene} · #{approval.chatPlayer.baseSequence}</p>

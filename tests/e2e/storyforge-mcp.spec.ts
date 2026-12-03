@@ -6552,6 +6552,136 @@ test('MCP enables native multi-world mode and manages its groups and connections
   } finally { await client.close() }
 })
 
+test('MCP applies real AI town actions, public archives and independent checkpoint branches', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/current-ai-town-runtime.ts'
+    const { seedCurrentAiTownRuntimeV1 } = await import(fixturePath) as typeof import('../helpers/current-ai-town-runtime')
+    const own = await seedCurrentAiTownRuntimeV1()
+    const foreign = await seedCurrentAiTownRuntimeV1()
+    return { projectId: own.scope.projectId, sessionId: own.session.id!, foreignSessionId: foreign.session.id! }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = () => invoke(client, 'town_player_view', { sessionId: fixture.sessionId })
+  const head = (value: ToolResponse) => ({ sessionId: fixture.sessionId, baseSequence: value.result?.baseSequence, baseStateHash: value.result?.baseStateHash })
+  const request = (value: ToolResponse, action: object, requestKey: string) => invoke(client, 'town_player_action', { ...head(value), action, requestKey })
+  const act = async (value: ToolResponse, action: object, requestKey: string) => {
+    const pending = await request(value, action, requestKey)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'committed')
+  }
+  try {
+    expect((await invoke(client, 'town_player_view', { sessionId: fixture.foreignSessionId })).state).toBe('not_available')
+    const initial = await view()
+    expect(initial.state, JSON.stringify(initial)).toBe('available')
+    expect(initial.result).toMatchObject({ day: 1, slot: 'morning', scene: null, player: { locationKey: 'town.location.1' }, residents: [{ residentKey: 'town.resident.1' }] })
+    expect(JSON.stringify(initial.result)).not.toContain('只有居民')
+    const entered = await act(initial, { type: 'enter' }, 'enter-exact-native-town')
+    expect(entered.result).toMatchObject({ eventType: 'interaction.scene.started', scene: { key: 'town.arrival' } })
+    expect((await request(initial, { type: 'move', locationKey: 'town.location.2' }, 'block-stale-town-head')).state).toBe('conflict')
+    const event = await act(entered, { type: 'event', seedKey: 'town.event.1' }, 'trigger-native-eligible-town-event')
+    expect(event.result?.eventType).toBe('town.event.resolved')
+    expect((await request(event, { type: 'event', seedKey: 'town.event.1' }, 'block-native-town-event-cooldown')).state).toBe('conflict')
+    const firstMove = await request(event, { type: 'move', locationKey: 'town.location.2' }, 'interrupt-native-town-move')
+    expect(firstMove.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('广场')
+    await page.evaluate(async sessionId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const refuse = (_changes: Record<string, unknown>, id: unknown) => {
+        if (id === sessionId) throw Error('MCP QA interrupted the town session update')
+      }
+      db.productRuntimeSessions.hook('updating', refuse)
+      ;(window as Window & { clearTownFault?: () => void }).clearTownFault = () => db.productRuntimeSessions.hook('updating').unsubscribe(refuse)
+    }, fixture.sessionId)
+    try {
+      await approve()
+      await waitForOperation(client, firstMove.operationId!, 'needs_verification')
+      expect((await view()).result?.baseStateHash).toBe(event.result?.baseStateHash)
+    } finally { await page.evaluate(() => (window as Window & { clearTownFault?: () => void }).clearTownFault?.()) }
+    const moved = await act(event, { type: 'move', locationKey: 'town.location.2' }, 'save-native-town-move')
+    expect(moved.result).toMatchObject({ player: { locationKey: 'town.location.2' }, residents: [{ name: '陆遥' }], eventType: 'town.player.moved' })
+    const helped = await act(moved, { type: 'act', kind: 'help', residentKey: 'town.resident.2', note: '先修好漏雨的屋顶。' }, 'native-town-help-resource-and-progress')
+    expect(helped.result).toMatchObject({ sharedProject: { progress: 3 }, player: { resources: { materials: 4 } }, actionsRemaining: 3 })
+    const checkpoint = await invoke(client, 'town_player_checkpoint_save', { ...head(helped), name: '广场修缮', requestKey: 'save-native-town-checkpoint' })
+    expect(checkpoint.state).toBe('awaiting_author')
+    await approve()
+    const saved = await waitForOperation(client, checkpoint.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ throughSequence: helped.result?.baseSequence, name: '广场修缮' })
+    const checkpoints = await invoke(client, 'town_player_checkpoint_list', { sessionId: fixture.sessionId })
+    expect(checkpoints.result?.checkpoints).toEqual(expect.arrayContaining([saved.result]))
+    await simulateMcpReplyLoss(page, checkpoint.operationId!)
+    expect((await waitForOperation(client, checkpoint.operationId!, 'committed')).result).toEqual(saved.result)
+    expect((await request(helped, { type: 'offline', days: 3 }, 'block-frozen-town-offline-limit')).state).toBe('invalid_input')
+    const evolved = await act(helped, { type: 'offline', days: 2 }, 'apply-exact-native-town-offline-batch')
+    expect(evolved.result).toMatchObject({ day: 3, slot: 'morning', offlineDaysSimulated: 2, eventType: 'town.offline-batch.completed' })
+    expect((await request(helped, { type: 'offline', days: 2 }, 'block-native-town-double-advance')).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, evolved.operationId!)
+    expect((await waitForOperation(client, evolved.operationId!, 'committed')).result).toEqual(evolved.result)
+    const disclosure = await invoke(client, 'town_player_history', { ...head(evolved), requestKey: 'disclose-only-native-town-player-records' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const file = (await waitForOperation(client, disclosure.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const archive = (await readMcpAttachment(client, file)).toString('utf8')
+    expect(JSON.parse(archive)).toMatchObject({ publicDigests: [{ day: 1 }, { day: 2 }],
+      relationships: expect.arrayContaining([expect.objectContaining({ fromResidentKey: 'town.resident.2', toResidentKey: 'player' })]), playerMessages: [] })
+    expect(archive).not.toContain('只有居民')
+    expect(archive).not.toContain('activeGoal')
+    const replay = await invoke(client, 'town_player_history', { ...head(evolved), throughSequence: entered.result?.baseSequence,
+      requestKey: 'read-original-town-archive-before-offline-batch' })
+    expect(replay.state).toBe('awaiting_author')
+    await approve()
+    const replayFile = (await waitForOperation(client, replay.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, replayFile)).toString('utf8'))).toMatchObject({ day: 1,
+      throughSequence: entered.result?.baseSequence, publicDigests: [] })
+    const fork = await invoke(client, 'town_player_fork', { sessionId: fixture.sessionId, title: '修缮岔路', requestKey: 'fork-original-town-checkpoint',
+      source: { kind: 'checkpoint', checkpointId: saved.result?.checkpointId, checkpointHash: saved.result?.checkpointHash } })
+    expect(fork.state).toBe('awaiting_author')
+    await approve()
+    const branch = await waitForOperation(client, fork.operationId!, 'committed')
+    expect(branch.result).toMatchObject({ parentSessionId: fixture.sessionId, parentThroughSequence: helped.result?.baseSequence, title: '修缮岔路' })
+    expect(branch.result?.sessionId).not.toBe(fixture.sessionId)
+    expect((await invoke(client, 'town_player_view', { sessionId: branch.result?.sessionId })).result).toMatchObject({ day: 1, offlineDaysSimulated: 0, sharedProject: { progress: 3 } })
+    expect((await view()).result).toMatchObject({ day: 3, offlineDaysSimulated: 2 })
+    await simulateMcpReplyLoss(page, fork.operationId!)
+    expect((await waitForOperation(client, fork.operationId!, 'committed')).result).toEqual(branch.result)
+    const dayFive = await act(evolved, { type: 'offline', days: 2 }, 'simulate-day-five-in-native-town')
+    const daySeven = await act(dayFive, { type: 'offline', days: 2 }, 'simulate-day-seven-in-native-town')
+    expect(daySeven.result).toMatchObject({ day: 7, pendingMajorChanges: [] })
+    const propose = (candidateKey: string) => page.evaluate(async ({ sessionId, candidateKey }) => {
+      const path = '/storyforge/src/lib/ai-town/runtime-api.ts'
+      const { readProductRuntimeStateVersion, proposeAiTownMajorChangeV1 } = await import(path) as typeof import('../../src/lib/ai-town/runtime-api')
+      const version = await readProductRuntimeStateVersion(sessionId)
+      await proposeAiTownMajorChangeV1({ sessionId, candidateKey, commandId: 'test.' + candidateKey, baseSequence: version.sequence,
+        baseStateHash: version.stateHash, kind: 'permanent-departure', title: '陆遥的远行', summary: '陆遥请求离开小镇履行一份旧日约定。',
+        residentKeys: ['town.resident.2'] })
+    }, { sessionId: fixture.sessionId, candidateKey })
+    await propose('town.major.qa.reject')
+    const rejected = await act(await view(), { type: 'major-change', candidateKey: 'town.major.qa.reject', decision: 'rejected' }, 'reject-native-town-frozen-change')
+    expect(rejected.result).toMatchObject({ pendingMajorChanges: [], eventType: 'town.major-change.rejected' })
+    await propose('town.major.qa.accept')
+    const pendingMajor = await view()
+    expect(pendingMajor.result?.pendingMajorChanges).toMatchObject([{ candidateKey: 'town.major.qa.accept', residentKeys: ['town.resident.2'] }])
+    const agree = await request(pendingMajor, { type: 'major-change', candidateKey: 'town.major.qa.accept', decision: 'accepted' }, 'accept-native-town-frozen-change')
+    expect(agree.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('陆遥请求离开小镇履行一份旧日约定。')
+    await approve()
+    const accepted = await waitForOperation(client, agree.operationId!, 'committed')
+    expect(accepted.result).toMatchObject({ eventType: 'town.major-change.accepted', pendingMajorChanges: [] })
+    const departure = await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/ai-town/runtime-api.ts'
+      const { readProductRuntimeState } = await import(path) as typeof import('../../src/lib/ai-town/runtime-api')
+      return (await readProductRuntimeState(sessionId)).town?.residents['town.resident.2'].residencyStatus
+    }, fixture.sessionId)
+    expect(departure).toBe('departed')
+  } finally { await client.close() }
+})
+
 test('MCP reads player-visible character chat and sends a native message with exact audience approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

@@ -7,7 +7,6 @@ import {
   deleteProductRuntimeSession,
   moveAiTownPlayerV1,
   performAiTownActionV1,
-  readProductRuntimeState,
   readProductRuntimeStateVersion,
   recordAiTownConversationV1,
   resolveAiTownEventSeedV1,
@@ -21,8 +20,8 @@ import {
   parseAiTownProductReleaseManifest,
   parseAnyProductReleaseManifest,
 } from '../lib/product/releases'
-import { assertInstanceBinding, createAiTownInstance } from '../lib/product/runtime-instances'
-import { verifyProductRuntimeSessionSourceV1 } from '../lib/product-production/preview-source'
+import { createAiTownInstance } from '../lib/product/runtime-instances'
+import { readAiTownInstanceV1 } from '../lib/ai-town/runtime-view'
 import { commitInteractionPlayerMessage } from '../lib/character-interaction/runtime-api'
 import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1 } from '../lib/character-interaction/harness'
 import { adoptAiTownDirectorCandidateV1, generateAiTownDirectorCandidateV1 } from '../lib/ai-town/director-harness'
@@ -102,20 +101,9 @@ async function readSessions(scope: WorkspaceScope, worldGroupId: number | null) 
     .sort((left, right) => right.updatedAt - left.updatedAt)
 }
 
-async function assertTownSession(scope: WorkspaceScope, sessionId: number) {
-  const session = await assertInstanceBinding(sessionId, scope)
-  if (session.kind !== 'ai-town') throw new Error('[ai-town] 该存档不是 AI 小镇')
-  const source = await verifyProductRuntimeSessionSourceV1({ scope, session })
-  if (source.runtimePackage.productType !== 'ai-town' || !source.runtimePackage.town) throw new Error('[ai-town] 存档没有绑定有效的小镇 Build/Release')
-  const state = await readProductRuntimeState(sessionId)
-  if (!state.town) throw new Error('[ai-town] 存档状态不符合小镇协议')
-  return session
-}
-
 async function details(scope: WorkspaceScope, sessionId: number) {
-  await assertTownSession(scope, sessionId)
-  const [runtimeState, events, checkpoints] = await Promise.all([
-    readProductRuntimeState(sessionId),
+  const { state: runtimeState } = await readAiTownInstanceV1(scope, sessionId)
+  const [events, checkpoints] = await Promise.all([
     db.productRuntimeEvents.where('sessionId').equals(sessionId).sortBy('sequence'),
     db.productRuntimeCheckpoints.where('sessionId').equals(sessionId).toArray(),
   ])
@@ -156,7 +144,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     const scope = get().scope
     const sessionId = get().selectedSessionId
     if (!scope || sessionId == null) throw new Error('[ai-town] 请先选择存档')
-    await assertTownSession(scope, sessionId)
+    await readAiTownInstanceV1(scope, sessionId)
     return { sessionId, ...await readProductRuntimeStateVersion(sessionId) }
   }
   return {

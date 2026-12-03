@@ -312,13 +312,14 @@ export async function startInteractionScene(
     sceneId: string;
     sceneKey: string;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
     type: "interaction.scene.started",
     targetKey: input.sceneKey.trim(),
     payload: { sceneId: input.sceneId.trim(), sceneKey: input.sceneKey.trim() },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function endInteractionScene(

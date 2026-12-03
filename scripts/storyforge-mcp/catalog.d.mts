@@ -506,6 +506,16 @@ export interface McpToolArguments {
   storyforge_avg_player_view: { sessionId: number }
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } }
+  storyforge_town_player_view: { sessionId: number }
+  storyforge_town_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeDay?: number; throughSequence?: number }
+  storyforge_town_player_checkpoint_list: CheckpointList
+  storyforge_town_player_checkpoint_save: CheckpointSave
+  storyforge_town_player_fork: RuntimeSaveBranch & { title: string }
+  storyforge_town_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; action:
+    { type: 'enter' } | { type: 'move'; locationKey: string } |
+    { type: 'act'; kind: 'talk' | 'help' | 'work' | 'gift' | 'cook' | 'care' | 'observe'; residentKey?: string; note?: string } |
+    { type: 'wait' } | { type: 'event'; seedKey: string } | { type: 'offline'; days: number } |
+    { type: 'major-change'; candidateKey: string; decision: 'accepted' | 'rejected' } }
   storyforge_chat_player_view: { sessionId: number }
   storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
   storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;

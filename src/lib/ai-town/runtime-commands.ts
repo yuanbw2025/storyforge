@@ -1,3 +1,4 @@
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { ProductRuntimeCommandEnvelopeV1 } from '../product/runtime-command-id'
 import {
@@ -11,7 +12,7 @@ import {
   stableJson,
   type JsonObject,
 } from '../product/runtime-core'
-import type { AiTownMajorChangeKindV1, AiTownRuntimeStateV1, ProductRuntimeEvent, ProductRuntimeEventType, ProductRuntimeState } from '../types'
+import type { AiTownMajorChangeKindV1, AiTownRuntimeStateV1, ProductRuntimeEvent, ProductRuntimeEventType, ProductRuntimeSession, ProductRuntimeState } from '../types'
 import {
   aiTownMajorChangeEligibilityV1,
   availableAiTownEventSeedsV1,
@@ -20,6 +21,7 @@ import {
 } from './runtime'
 
 export type AiTownPlayerActionKindV1 = 'talk' | 'help' | 'work' | 'gift' | 'cook' | 'care' | 'observe'
+export type AiTownCommitAuthorityV1 = (session: ProductRuntimeSession, transaction: Transaction) => Promise<void>
 
 async function appendAiTownCommand(
   input: ProductRuntimeCommandEnvelopeV1 & {
@@ -28,6 +30,7 @@ async function appendAiTownCommand(
     targetKey?: string | null
     buildPayload(state: AiTownRuntimeStateV1, sequence: number, events: ProductRuntimeEvent[], runtimeState: ProductRuntimeState): JsonObject
   },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   const commandId = normalizeCommandId(input.commandId)
   const baseStateHash = input.baseStateHash.trim()
@@ -38,9 +41,12 @@ async function appendAiTownCommand(
   const previewEvents = await readSessionEvents(previewSession)
   const previewState = replayProductRuntimeEvents(parseProductRuntimeState(previewSession.initialStateJson), previewEvents)
   const previewStateHash = await hashStateJson(JSON.stringify(previewState))
-  return db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, async () => {
-    const session = await db.productRuntimeSessions.get(input.sessionId)
+  return db.transaction('rw', [db.productRuntimeSessions, db.productRuntimeEvents, ...(assertCommitAuthority ? [db.projects] : [])], async transaction => {
+    const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name)
+    const eventsTable = transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name)
+    const session = await sessions.get(input.sessionId)
     if (!session || session.kind !== 'ai-town') throw new Error('[ai-town] 正式 AI 小镇会话不存在')
+    if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(session, transaction))
     const events = await readSessionEvents(session)
     const prior = events.find(event => event.commandId === commandId)
     const state = replayProductRuntimeEvents(parseProductRuntimeState(session.initialStateJson), events)
@@ -90,10 +96,11 @@ async function appendAiTownCommand(
       createdAt: Date.now(),
     }
     applyProductRuntimeEvent(state, event)
-    event.id = await db.productRuntimeEvents.add(event) as number
-    await db.productRuntimeSessions.update(input.sessionId, {
+    event.id = await eventsTable.add(event)
+    if (await sessions.update(input.sessionId, {
       updatedAt: event.createdAt,
-    })
+    }) !== 1) throw new Error('[ai-town] 原存档未保存命令')
+    if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(session, transaction))
     return event
   })
 }
@@ -119,6 +126,7 @@ function publicDigest(state: AiTownRuntimeStateV1, day = state.day) {
 
 export async function moveAiTownPlayerV1(
   input: ProductRuntimeCommandEnvelopeV1 & { locationKey: string },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   const locationKey = input.locationKey.trim()
   return appendAiTownCommand({
@@ -136,7 +144,7 @@ export async function moveAiTownPlayerV1(
       if (residentsAtTarget + 1 > location.capacity) throw new Error('[ai-town] 目标地点容量已满')
       return { locationKey, summary: `你来到${location.title}。` }
     },
-  })
+  }, assertCommitAuthority)
 }
 
 const ACTION_COSTS: Record<AiTownPlayerActionKindV1, number> = {
@@ -155,6 +163,7 @@ export async function performAiTownActionV1(
     targetResidentKey?: string | null
     note?: string
   },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   return appendAiTownCommand({
     ...input,
@@ -225,11 +234,12 @@ export async function performAiTownActionV1(
         ...(digest ? { digest } : {}),
       }
     },
-  })
+  }, assertCommitAuthority)
 }
 
 export async function advanceAiTownTimeV1(
   input: ProductRuntimeCommandEnvelopeV1,
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   return appendAiTownCommand({
     ...input,
@@ -244,11 +254,12 @@ export async function advanceAiTownTimeV1(
         ...(toSlot === 'morning' ? { digest: publicDigest(state) } : {}),
       }
     },
-  })
+  }, assertCommitAuthority)
 }
 
 export async function resolveAiTownEventSeedV1(
   input: ProductRuntimeCommandEnvelopeV1 & { seedKey: string; summary?: string },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   const seedKey = input.seedKey.trim()
   return appendAiTownCommand({
@@ -267,7 +278,7 @@ export async function resolveAiTownEventSeedV1(
         summary: authoredSummary ? authoredSummary.slice(0, 4_000) : `${availability.seed.title}：${availability.seed.summary}`,
       }
     },
-  })
+  }, assertCommitAuthority)
 }
 
 export async function recordAiTownConversationV1(
@@ -276,6 +287,7 @@ export async function recordAiTownConversationV1(
     participantKey: string
     sourceSequences: number[]
   },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   const residentKey = input.residentKey.trim()
   const participantKey = input.participantKey.trim()
@@ -339,11 +351,12 @@ export async function recordAiTownConversationV1(
         salience: reply ? 60 : 45,
       }
     },
-  })
+  }, assertCommitAuthority)
 }
 
 export async function runAiTownOfflineBatchV1(
   input: ProductRuntimeCommandEnvelopeV1 & { days: number },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   return appendAiTownCommand({
     ...input,
@@ -367,11 +380,12 @@ export async function runAiTownOfflineBatchV1(
       })
       return { days: input.days, digests, maximumModelCalls: 0, degraded: true, reason: '确定性离线演化；未授权重大变化不会生效' }
     },
-  })
+  }, assertCommitAuthority)
 }
 
 export async function resolveAiTownMajorChangeV1(
   input: ProductRuntimeCommandEnvelopeV1 & { candidateKey: string; resolution: 'accepted' | 'rejected' },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   const candidateKey = input.candidateKey.trim()
   return appendAiTownCommand({
@@ -379,7 +393,7 @@ export async function resolveAiTownMajorChangeV1(
     type: input.resolution === 'accepted' ? 'town.major-change.accepted' : 'town.major-change.rejected',
     targetKey: candidateKey,
     buildPayload: () => ({ candidateKey }),
-  })
+  }, assertCommitAuthority)
 }
 
 export async function proposeAiTownMajorChangeV1(
