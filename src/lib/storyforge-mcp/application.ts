@@ -552,6 +552,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpNodeRuns(owner!, command.args.flowId, command.args.afterRunId) }
           break
         }
+        case 'storyforge_node_run_plan': {
+          const { getMcpNodeRunPlan } = await import('./node-runs')
+          result = { state: 'available', result: (await getMcpNodeRunPlan(owner!, command.args)).detail }
+          break
+        }
         case 'storyforge_location_extraction_status': {
           const { getMcpLocationExtraction } = await import('./location-extraction')
           result = { state: 'available', result: await getMcpLocationExtraction(owner!, command.args.runId) }
@@ -826,6 +831,11 @@ export class McpApplication {
       const { recoverMcpNodeFlowChange } = await import('./node-flows')
       const result = await recoverMcpNodeFlowChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_node_run_start') {
+      const { recoverMcpLocalNodeRun } = await import('./node-runs')
+      const result = await recoverMcpLocalNodeRun(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_location_write') {
       const { recoverMcpLocationChange } = await import('./locations')
@@ -1488,6 +1498,11 @@ export class McpApplication {
       const result = await readMcpNodeRunPart(await readAuthorizedWorkspace(this.auth), command.args)
       pending.nodeFlow = { label: result.flow.name, action: result.part }
     }
+    if (command.name === 'storyforge_node_run_start') {
+      const { previewMcpLocalNodeRun } = await import('./node-runs')
+      const result = await previewMcpLocalNodeRun(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.nodeFlow = result.review
+    }
     if (command.name === 'storyforge_story_arc_generate') {
       const { previewMcpStoryArcGeneration, STORY_ARC_MCP_MODEL } = await import('./story-arc-generation')
       const target = await previewMcpStoryArcGeneration(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2088,6 +2103,7 @@ export class McpApplication {
       const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
         || command.name === 'storyforge_story_arc_generate'
+        || command.name === 'storyforge_node_run_start'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed))
@@ -2108,7 +2124,7 @@ export class McpApplication {
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
-        || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit'
+        || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_run_start'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
@@ -2444,6 +2460,10 @@ export class McpApplication {
       const blob = new Blob([result.content], { type: 'application/json' })
       return { state: 'completed', result: { runId: result.row.id, part: result.part, expectedRevision: command.args.expectedRevision,
         attachment: await this.attachments.add(blob, `storyforge-node-run-${result.row.id}-${result.part}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_node_run_start') {
+      const { startMcpLocalNodeRun } = await import('./node-runs')
+      return startMcpLocalNodeRun(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_story_arc_generate') {
       const { generateMcpStoryArc } = await import('./story-arc-generation')

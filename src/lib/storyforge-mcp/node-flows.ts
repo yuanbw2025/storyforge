@@ -71,7 +71,7 @@ async function requireFlow(owner: Owner, flowId: number) {
   return row
 }
 
-export async function readMcpNodeFlow(owner: Owner, input: Read) {
+export async function readMcpNodeFlow(owner: Owner, input: Pick<Read, 'flowId' | 'expectedRevision'>) {
   const row = await requireFlow(owner, input.flowId)
   if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native node graph revision.')
   return row

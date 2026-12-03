@@ -4033,15 +4033,24 @@ test('MCP saves the native node canvas and discloses the original scoped node ru
     const graph = JSON.parse(flow.graphJson)
     expect(graph.nodes[0]).toMatchObject({ id: nodeId, x: 33, y: 44, config: { text: original } })
     expect(graph.edges).toMatchObject([{ id: edge.result?.edgeId, sourceNodeId: nodeId, targetNodeId: storyId }])
-    const runId = await page.evaluate(async ({ flowId, nodeId }) => {
-      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
-      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
-      const { runAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/executor')>('/storyforge/src/lib/node-authoring/executor.ts')
-      const actual = await db.nodeFlows.get(flowId)
-      if (!actual) throw new Error('missing node fixture')
-      return (await runAuthoringGraph({ flow: actual, targetNodeId: nodeId })).run.id
-    }, { flowId, nodeId })
+    const wholePlan = await invoke(client, 'node_run_plan', { flowId, expectedRevision })
+    expect(wholePlan.result).toMatchObject({ localExecution: false, modelNodes: [storyId] })
+    const blocked = await invoke(client, 'node_run_start', { flowId, expectedRevision, planHash: wholePlan.result?.planHash, requestKey: 'reject-model-branch-with-local-approval' })
+    expect(blocked.state).toBe('conflict')
+    const selectedPlan = await invoke(client, 'node_run_plan', { flowId, expectedRevision, targetNodeId: nodeId })
+    expect(selectedPlan.result).toMatchObject({ localExecution: true, estimatedAiCalls: 0, nodes: [{ id: nodeId, templateId: 'input.manual-text' }] })
+    const runInput = { flowId, expectedRevision, targetNodeId: nodeId, planHash: selectedPlan.result?.planHash, requestKey: 'native-local-node-execution' }
+    const executing = await invoke(client, 'node_run_start', runInput)
+    expect(executing.state).toBe('awaiting_author')
+    expect((await invoke(client, 'node_run_list', { flowId })).result?.runs).toEqual([])
+    await approve()
+    const execution = await waitForOperation(client, executing.operationId!, 'completed')
+    const runId = execution.result?.runId
+    await simulateMcpReplyLoss(page, executing.operationId!)
+    expect((await waitForOperation(client, executing.operationId!, 'completed')).result).toEqual(execution.result)
+    expect(await invoke(client, 'node_run_start', runInput)).toMatchObject({ operationId: executing.operationId, result: execution.result })
     const history = await invoke(client, 'node_run_list', { flowId })
+    expect(history.result?.runs).toHaveLength(1)
     const [saved] = (history.result?.runs as { runId: number; expectedRevision: string; status: string }[])
     expect(saved).toMatchObject({ runId, status: 'completed' })
     const evidence = await invoke(client, 'node_run_read', { runId, flowId, expectedRevision: saved.expectedRevision, requestKey: 'native-node-run-evidence', part: 'results' })

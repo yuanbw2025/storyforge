@@ -69,6 +69,13 @@ export function canRefreshAuthoringNodeLocally(node: AuthoringNodeInstance): boo
     || template?.class === 'control' || node.templateId === 'processor.compose'
 }
 
+export function authoringNodeRequiresModel(node: AuthoringNodeInstance): boolean {
+  if (node.binding?.mode === 'live' && node.binding.ref) return false
+  const capability = AUTHORING_NODE_BY_ID.get(node.templateId)?.capability
+  return capability === 'generate-field' || capability === 'generate-collection'
+    || (capability === 'transform' && node.templateId !== 'processor.compose')
+}
+
 export interface AuthoringRunUpdate {
   run: NodeRunRecord
   snapshots: AuthoringRunSnapshotMap
@@ -1193,6 +1200,10 @@ export async function runAuthoringGraph(input: {
   runNodeIds?: ReadonlySet<string>
   signal?: AbortSignal
   onUpdate?: (update: AuthoringRunUpdate) => void
+  localStartAuthority?: {
+    assertCurrent: (flow: NodeFlow) => Promise<void>
+    recordStarted: (run: NodeRunRecord) => Promise<void>
+  }
 }): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => runOwnedAuthoringGraph(input))
@@ -1200,6 +1211,8 @@ export async function runAuthoringGraph(input: {
 
 async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0]): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
+  const localStartAuthority = input.localStartAuthority
+  if (localStartAuthority && (input.resumeRunId != null || input.baseRunId != null)) throw new Error('本地运行授权仅用于新建运行。')
   const scope = await resolveScopeLike(input.flow.projectId)
   const storedFlow = await db.nodeFlows.get(input.flow.id)
   if (!storedFlow || !await assertRecordInScope(scope, 'nodeFlows', storedFlow, { owner: 'work' })) {
@@ -1213,6 +1226,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   let ordered = topologicalAuthoringOrder(graph, targetNodeId)
   if (input.runNodeIds) ordered = ordered.filter(node => input.runNodeIds?.has(node.id))
   if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
+  if (localStartAuthority && ordered.some(authoringNodeRequiresModel)) throw new Error('所选节点需要模型授权。')
   await assertAuthoringWorkProductEntryV1(scope)
   const now = Date.now()
   let plan = buildAuthoringExecutionPlan({
@@ -1340,7 +1354,17 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       updatedAt: now,
       completedAt: null,
     } as NodeRunRecord, { owner: 'work' }) as NodeRunRecord
-    runId = await db.nodeRuns.add(row) as number
+    runId = localStartAuthority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.nodeRuns, db.snapshots), async () => {
+      const current = await db.nodeFlows.get(input.flow.id!)
+      if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })
+        || input.signal?.aborted) throw new Error('原生节点图或运行授权已变化。')
+      await localStartAuthority.assertCurrent(current)
+      const id = await db.nodeRuns.add(row) as number
+      const saved = await db.nodeRuns.get(id)
+      if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new Error('原生节点运行未能回读。')
+      await Dexie.Promise.resolve(localStartAuthority.recordStarted(saved))
+      return id
+    }) : await db.nodeRuns.add(row) as number
     run = { ...row, id: runId }
   }
   const emit = (nextRun: NodeRunRecord) => input.onUpdate?.({ run: nextRun, snapshots: { ...snapshots }, candidates: { ...candidates } })

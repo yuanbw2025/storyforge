@@ -97,6 +97,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_flow_create: '核对并创建节点图',
   storyforge_node_flow_edit: '核对并保存节点画布操作',
   storyforge_node_run_read: '披露选定节点运行原件',
+  storyforge_node_run_start: '核对并运行所选本地节点',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',

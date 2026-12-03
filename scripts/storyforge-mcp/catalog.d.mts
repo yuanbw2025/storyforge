@@ -203,6 +203,8 @@ export interface McpToolArguments {
   storyforge_node_flow_create: RequestKey & ExpectedRevision & { worldGroupId?: number; preset: NodeGraphPreset }
   storyforge_node_flow_edit: McpToolArguments['storyforge_node_flow_read'] & { edit: NodeGraphEdit }
   storyforge_node_run_list: { flowId: number; afterRunId?: number }
+  storyforge_node_run_plan: ExpectedRevision & { flowId: number; targetNodeId?: string }
+  storyforge_node_run_start: RequestKey & McpToolArguments['storyforge_node_run_plan'] & { planHash: string }
   storyforge_node_run_read: RequestKey & ExpectedRevision & { flowId: number; runId: number; part: 'inputs' | 'results' | 'plan' | 'graph' }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
