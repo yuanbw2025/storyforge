@@ -117,6 +117,10 @@ type ProductStartConsent = {
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
+type FactConsent = {
+  subject: string; predicate: string; value: string; quote?: string;
+  decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
+}
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
   instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
   lengthPlan?: Awaited<ReturnType<typeof import('./prose').previewMcpProseGeneration>>['lengthPlan']; replacing?: boolean;
@@ -158,9 +162,11 @@ interface PendingRequest {
   detailedScene?: DetailedSceneReview
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
+  fact?: FactConsent
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
   proseApprovalHash?: string
+  factApprovalHash?: string
   chapterAfterApprovalHash?: string
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
@@ -207,6 +213,7 @@ export interface McpApproval {
   detailedScene?: DetailedSceneReview
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
+  fact?: FactConsent
   screenplay?: AdaptationActionConsent
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
@@ -302,7 +309,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -341,6 +348,7 @@ export class McpApplication {
       detailedScene,
       sceneGeneration,
       prose,
+      fact,
       screenplay,
       comic,
       motion,
@@ -455,6 +463,11 @@ export class McpApplication {
         case 'storyforge_screenplay_release_preview': {
           const { previewMcpScreenplayRelease } = await import('./screenplay')
           result = { state: 'available', result: await previewMcpScreenplayRelease(owner!, command.args) }
+          break
+        }
+        case 'storyforge_fact_list': {
+          const { listMcpFacts } = await import('./facts')
+          result = { state: 'available', result: await listMcpFacts(owner!, command.args) }
           break
         }
         case 'storyforge_work_chapter_after_status': {
@@ -694,6 +707,11 @@ export class McpApplication {
       const { recoverMcpScreenplayGeneration } = await import('./screenplay')
       const native = await recoverMcpScreenplayGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (native) return { ...native, operationId: row.id }
+    }
+    if (row.name === 'storyforge_fact_decide') {
+      const { recoverMcpFactDecision } = await import('./facts')
+      const outcome = await recoverMcpFactDecision(await readAuthorizedWorkspace(this.auth), row.id)
+      if (outcome) return { ...outcome, operationId: row.id }
     }
     if (row.name === 'storyforge_work_chapter_after_candidate_adopt' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId) {
       const { recoverMcpChapterAfterAdoption } = await import('./chapter-after')
@@ -1225,6 +1243,18 @@ export class McpApplication {
       pending.screenplay = { stage: reviewed.current.candidate.stage, manifestHash: reviewed.current.candidate.sourceManifestHash,
         decision: command.args.decision, draft: JSON.stringify(reviewed.payload, null, 2), replaceDownstream: reviewed.replaceDownstream,
         recovery: command.args.recoverOperationId !== undefined,
+      }
+    }
+    if (command.name === 'storyforge_fact_read' || command.name === 'storyforge_fact_decide') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { previewMcpFactDecision, readMcpFact } = await import('./facts')
+      const read = await readMcpFact(owner, command.args)
+      pending.fact = { subject: read.fact.subjectName, predicate: read.fact.predicate, value: read.fact.value, quote: read.fact.sourceQuote }
+      if (command.name === 'storyforge_fact_decide') {
+        const verified = await previewMcpFactDecision(owner, command.args)
+        pending.factApprovalHash = verified.approvalHash
+        pending.fact.decision = command.args.decision
+        pending.fact.conflicts = verified.conflicts.map(fact => ({ factId: fact.id, value: fact.value, locked: fact.locked }))
       }
     }
     if (command.name === 'storyforge_work_chapter_after_candidate_adopt') {
@@ -1771,6 +1801,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
+        || command.name === 'storyforge_fact_decide'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
@@ -1984,6 +2015,19 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_episode_set') {
       const { setMcpMotionEpisode } = await import('./motion')
       return { state: 'committed', result: await setMcpMotionEpisode(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_fact_read') {
+      const { readMcpFact } = await import('./facts')
+      const { fact, metadata } = await readMcpFact(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(fact)], { type: 'application/json' })
+      return { state: 'completed', result: { ...metadata,
+        attachment: await this.attachments.add(blob, 'storyforge-fact-' + command.args.factId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_fact_decide') {
+      const { decideMcpFact } = await import('./facts')
+      if (!pending.factApprovalHash) throw mcpUnavailable()
+      return decideMcpFact(owner, this.auth, command.args, row.id, pending.factApprovalHash)
     }
     if (command.name === 'storyforge_work_chapter_after_candidate_adopt') {
       const { adoptMcpChapterAfter } = await import('./chapter-after')

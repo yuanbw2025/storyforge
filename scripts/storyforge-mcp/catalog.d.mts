@@ -4,6 +4,7 @@ import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
 import type { AdaptationSourceSelectionV1, ComicTargetSpecV1, MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
+import type { TemporalFact } from '../../src/lib/types/temporal-fact'
 import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
 
@@ -123,6 +124,9 @@ export interface McpToolArguments {
     | { type: 'add'; scene: Partial<SceneFields> & Pick<SceneFields, 'title'> }
     | { type: 'edit'; sceneId: string; fields: Partial<SceneFields> }
     | { type: 'remove'; sceneId: string } }
+  storyforge_fact_list: { status?: TemporalFact['status']; afterFactId?: number }
+  storyforge_fact_read: RequestKey & { factId: number; expectedRevision: string }
+  storyforge_fact_decide: McpToolArguments['storyforge_fact_read'] & { decision: 'confirm' | 'reject' | 'replace-constitution' }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_chapter_after_candidate_read: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
     childRunId: number; candidateHash: string }

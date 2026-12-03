@@ -65,6 +65,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
+  storyforge_fact_read: '披露选定事实和来源证据',
+  storyforge_fact_decide: '核对并处理选定的事实',
   storyforge_work_chapter_after_candidate_adopt: '核对并采纳选定的章后整理条目',
   storyforge_work_chapter_after_response_read: '披露章后任务的模型原答',
   storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
@@ -397,6 +399,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.sceneGeneration.revisedDraft && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
+    </div>}
+    {approval.fact && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p>{approval.fact.subject} · {approval.fact.predicate} · {approval.fact.value}</p>
+      {approval.fact.quote && <blockquote className="whitespace-pre-wrap">{approval.fact.quote}</blockquote>}
+      {approval.fact.decision === 'confirm' && <p>{zh ? '确认此项事实的证据和时序。' : 'Confirm this fact’s evidence and timeline.'}</p>}
+      {approval.fact.decision === 'reject' && <p>{zh ? '否决此项事实。' : 'Reject this fact.'}</p>}
+      {approval.fact.decision === 'replace-constitution' && <p>{zh ? '确认替换下列现有设定。' : 'Confirm replacement of these existing settings.'}</p>}
+      {!!approval.fact.conflicts?.length && <ul>{approval.fact.conflicts.map(row =>
+        <li key={row.factId}>#{row.factId} · {row.value}{row.locked && <> · {zh ? '已锁定' : 'Locked'}</>}</li>)}</ul>}
     </div>}
     {approval.prose && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.prose.title}</p>

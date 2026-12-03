@@ -3052,7 +3052,117 @@ test('MCP uses the native longform chapter task for generation, continuation and
     expect(savedFactCandidate).toEqual([expect.objectContaining({ workId: seeded.workId, sourceChapterId: seeded.chapterId,
       predicate: 'location', value: '盐门', status: 'candidate' })])
     expect((await invoke(client, 'work_chapter_after_status', clause)).result).toMatchObject({ state: 'downstream-completed', receiptHash: adopted.result?.receiptHash })
+    const factList = await invoke(client, 'fact_list', { status: 'candidate' })
+    const [fact] = factList.result?.facts as { factId: number; expectedRevision: string; subject: string }[]
+    expect(fact).toMatchObject({ subject: '店主', predicate: 'location', status: 'candidate' })
+    const factRef = { factId: fact.factId, expectedRevision: fact.expectedRevision }
+    const readingFact = await invoke(client, 'fact_read', { ...factRef, requestKey: 'native-fact-evidence' })
+    expect(readingFact.state).toBe('awaiting_author')
+    await approve()
+    const disclosedFact = await waitForOperation(client, readingFact.operationId!, 'completed')
+    const exactFact = JSON.parse((await readMcpAttachment(client, disclosedFact.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(exactFact).toMatchObject({ id: fact.factId, workId: seeded.workId, value: '盐门',
+      sourceQuote: '店主在盐门检查名单', sourceChapterId: seeded.chapterId, status: 'candidate' })
+    expect((await invoke(client, 'fact_decide', { ...factRef, expectedRevision: '0'.repeat(64),
+      requestKey: 'native-fact-wrong-revision', decision: 'confirm' })).state).toBe('conflict')
+    expect((await invoke(client, 'fact_decide', { ...factRef, requestKey: 'native-fact-not-constitution',
+      decision: 'replace-constitution' })).state).toBe('invalid_input')
+    const factDecision = await invoke(client, 'fact_decide', { ...factRef, requestKey: 'native-fact-confirm', decision: 'confirm' })
+    expect(factDecision.state).toBe('awaiting_author')
+    expect((await invoke(client, 'fact_list', { status: 'candidate' })).result?.facts).toHaveLength(1)
+    await approve()
+    const factCommit = await waitForOperation(client, factDecision.operationId!, 'committed')
+    expect(factCommit.result).toMatchObject({ factId: fact.factId, savedStatus: 'confirmed',
+      affectedFactIds: [fact.factId], savedRevision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, factDecision.operationId!)
+    expect((await waitForOperation(client, factDecision.operationId!, 'committed')).result).toEqual(factCommit.result)
+    expect((await invoke(client, 'fact_list', { status: 'confirmed' })).result?.facts).toEqual([expect.objectContaining({
+      factId: fact.factId, status: 'confirmed', expectedRevision: factCommit.result?.savedRevision,
+    })])
     expect((await status()).chapter.words).toBe(200)
+  } finally { await client.close() }
+})
+
+test('MCP requires a separate author decision for native constitution conflicts', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const seeded = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { adopt } = await load<typeof import('../../src/lib/registry/adopt')>('/storyforge/src/lib/registry/adopt.ts')
+    const { confirmFactCandidate, listFacts } = await load<typeof import('../../src/lib/fact-ledger/fact-ledger')>('/storyforge/src/lib/fact-ledger/fact-ledger.ts')
+    const { adoptSettingAssertionCandidates, listSettingAssertionSources, listSettingAssertionSubjects, parseSettingAssertionCandidatesStrictV1 } =
+      await load<typeof import('../../src/lib/fact-ledger/setting-assertions')>('/storyforge/src/lib/fact-ledger/setting-assertions.ts')
+    const { scope } = await createWorkspace({ name: '月门宪法', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const worldview = await adopt({ projectId: scope.projectId, scope, target: 'worldviews', mode: 'replace',
+      data: { worldOrigin: '本地魔法源于月亮潮汐。', powerHierarchy: '本地魔法源于血脉觉醒。' } })
+    if (!worldview.written.length) throw Error('Native constitution sources did not persist.')
+    const sources = await listSettingAssertionSources(scope.projectId, undefined, scope)
+    const subjects = await listSettingAssertionSubjects(scope)
+    const subject = subjects.worldGroups[0]
+    const supplied = [
+      { field: 'worldOrigin', value: '月亮潮汐', quote: '魔法源于月亮潮汐' },
+      { field: 'powerHierarchy', value: '血脉觉醒', quote: '魔法源于血脉觉醒' },
+      { field: 'powerHierarchy', value: '血脉觉醒', quote: '本地魔法源于血脉觉醒' },
+    ].map(({ field, value, quote }) => ({ subjectType: 'worldGroup', subjectId: subject.id, predicate: 'magicSource', value, quote,
+      sourceKey: sources.find(source => source.field === field)!.sourceKey }))
+    const candidates = parseSettingAssertionCandidatesStrictV1(JSON.stringify({ assertions: supplied }), sources, subjects)
+    const adopted = await adoptSettingAssertionCandidates({ projectId: scope.projectId, scope, candidates, sources, subjects })
+    if (adopted.written !== 3) throw Error('Native constitution candidates did not persist.')
+    const rows = await listFacts(scope)
+    const old = rows.find(fact => fact.value === '月亮潮汐')!
+    if (!(await confirmFactCandidate(old.id!)).confirmed) throw Error('Initial constitution could not be confirmed.')
+    return { projectId: scope.projectId, oldId: old.id!, replacementId: rows.find(fact => fact.sourceQuote === supplied[1].quote)!.id!,
+      rejectId: rows.find(fact => fact.sourceQuote === supplied[2].quote)!.id! }
+  })
+  await page.goto('./home/settings?project=' + seeded.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const facts = async () => (await invoke(client, 'fact_list')).result?.facts as { factId: number; expectedRevision: string; status: string }[]
+    const decis = async (factId: number, decision: string, requestKey: string) => {
+      const { expectedRevision } = (await facts()).find(fact => fact.factId === factId)!
+      return invoke(client, 'fact_decide', { factId, expectedRevision, decision, requestKey })
+    }
+    const normal = await decis(seeded.replacementId, 'confirm', 'constitution-normal')
+    expect(normal.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, normal.operationId!, 'conflict')).result).toMatchObject({ reason: 'constitution-clash',
+      conflicts: [{ factId: seeded.oldId, status: 'confirmed' }] })
+
+    const changeLock = (locked: boolean) => page.evaluate(async ({ id, locked }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      await db.temporalFacts.update(id, { locked })
+    }, { id: seeded.oldId, locked })
+    const stale = await decis(seeded.replacementId, 'replace-constitution', 'constitution-stale')
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/月亮潮汐/)).toBeVisible()
+    await changeLock(true)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect((await facts()).find(fact => fact.factId === seeded.oldId)?.status).toBe('confirmed')
+    expect((await decis(seeded.replacementId, 'replace-constitution', 'constitution-locked')).state).toBe('conflict')
+
+    await changeLock(false)
+    const replace = await decis(seeded.replacementId, 'replace-constitution', 'constitution-approved')
+    expect(replace.state).toBe('awaiting_author')
+    await approve()
+    const saved = await waitForOperation(client, replace.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ savedStatus: 'confirmed', affectedFactIds: [seeded.replacementId, seeded.oldId] })
+    await simulateMcpReplyLoss(page, replace.operationId!)
+    expect((await waitForOperation(client, replace.operationId!, 'committed')).result).toEqual(saved.result)
+    expect(await facts()).toEqual(expect.arrayContaining([
+      expect.objectContaining({ factId: seeded.oldId, status: 'superseded' }),
+      expect.objectContaining({ factId: seeded.replacementId, status: 'confirmed', supersedesFactId: seeded.oldId }),
+    ]))
+    const reject = await decis(seeded.rejectId, 'reject', 'constitution-reject')
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, reject.operationId!, 'committed')).result).toMatchObject({ savedStatus: 'rejected', affectedFactIds: [seeded.rejectId] })
+    expect((await facts()).find(fact => fact.factId === seeded.rejectId)?.status).toBe('rejected')
   } finally { await client.close() }
 })
 
