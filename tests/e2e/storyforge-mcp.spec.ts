@@ -6558,6 +6558,84 @@ test('MCP enables native multi-world mode and manages its groups and connections
   } finally { await client.close() }
 })
 
+test('MCP uses native AVG evidence and recovers the original historical player result', async ({ page }) => {
+  test.setTimeout(170_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const nativePath = '/storyforge/tests/helpers/avg-native-fixture.ts', inventoryPath = '/storyforge/tests/helpers/avg-inventory-fixture.ts'
+    const runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
+    const { seedAvgNativePreview } = await import(nativePath) as typeof import('../helpers/avg-native-fixture')
+    const { avgInventoryFixture } = await import(inventoryPath) as typeof import('../helpers/avg-inventory-fixture')
+    const { createProductRuntimeInstance } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-instances')
+    const createSave = async (title: string) => {
+      const native = await seedAvgNativePreview(avgInventoryFixture())
+      const save = await createProductRuntimeInstance({ scope: native.scope, kind: 'avg', title,
+        productSource: { kind: 'build', productBuildId: native.buildId, expectedPreviewHash: native.preview.previewHash } })
+      return { projectId: native.scope.projectId, sessionId: save.id! }
+    }
+    return { own: await createSave('证物原生 AVG'), other: await createSave('另一作品的 AVG') }
+  })
+  const { projectId, sessionId } = fixture.own
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = () => invoke(client, 'avg_player_view', { sessionId })
+  const head = (value: ToolResponse) => ({ sessionId, baseSequence: value.result?.baseSequence, baseStateHash: value.result?.baseStateHash })
+  const act = (value: ToolResponse, action: Record<string, unknown>, requestKey: string) => invoke(client, 'avg_player_action', { ...head(value), action, requestKey })
+  const confirm = async (value: ToolResponse, action: Record<string, unknown>, requestKey: string, expected: string, label?: string) => {
+    const pending = await act(value, action, requestKey)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    if (label) await expect(dialog).toContainText(label)
+    await approve()
+    return waitForOperation(client, pending.operationId!, expected)
+  }
+  try {
+    expect((await invoke(client, 'avg_player_view', { sessionId: fixture.other.sessionId })).state).toBe('not_available')
+    const initial = await view()
+    expect(initial.state, JSON.stringify(initial)).toBe('available')
+    expect(initial.result).toMatchObject({ title: '证物原生 AVG', beat: { key: 'line.desk' }, inventory: { entries: [
+      expect.objectContaining({ name: '封好的信封', inspected: false, actions: expect.arrayContaining([expect.objectContaining({ key: 'presentLetter', enabled: false })]) }),
+      expect.objectContaining({ name: '通行票', quantity: 3 }),
+    ] } })
+    expect(JSON.stringify(initial.result)).not.toMatch(/旧缺口|不应泄露|knowledge|feedback/)
+    expect((await act(initial, { type: 'item', actionKey: 'presentLetter' }, 'reject-avg-evidence-before-player-knows-it')).state).toBe('conflict')
+    const read = await confirm(initial, { type: 'reach-beat', beatKey: 'line.desk' }, 'advance-original-avg-reading-event', 'committed')
+    const inspect = { type: 'item', actionKey: 'inspectLetter' }
+    await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (_patch: Record<string, unknown>, id: number) => { if (id === sessionId) throw Error('MCP QA interrupted the AVG session after inventory event insertion') }
+      db.productRuntimeSessions.hook('updating', fail)
+      ;(window as Window & { clearAvgInventoryFault?: () => void }).clearAvgInventoryFault = () => db.productRuntimeSessions.hook('updating').unsubscribe(fail)
+    }, sessionId)
+    try {
+      await confirm(read, inspect, 'interrupt-avg-evidence-before-the-native-save-commits', 'needs_verification', '操作当前证物')
+      expect((await view()).result).toMatchObject({ ...head(read), inventory: { entries: [expect.objectContaining({ name: '封好的信封', inspected: false }), expect.any(Object)] } })
+    } finally { await page.evaluate(() => (window as Window & { clearAvgInventoryFault?: () => void }).clearAvgInventoryFault?.()) }
+    const inspected = await confirm(read, inspect, 'inspect-the-frozen-avg-evidence-for-this-save', 'committed', '封好的信封')
+    expect(inspected.result).toMatchObject({ eventType: 'avg.inventory.action.committed', feedback: expect.any(String), inventory: { entries: [
+      expect.objectContaining({ name: '带缺口的封印信', inspected: true }), expect.objectContaining({ name: '通行票', quantity: 3 }),
+    ] } })
+    expect((await act(inspected, inspect, 'reject-the-already-settled-avg-evidence-action')).state).toBe('conflict')
+    expect((await act(read, { type: 'item', actionKey: 'useToken' }, 'reject-an-avg-item-command-from-a-stale-view')).state).toBe('conflict')
+    const token = await confirm(inspected, { type: 'item', actionKey: 'useToken' }, 'spend-one-real-avg-token-after-inspection', 'committed')
+    expect(token.result).toMatchObject({ inventory: { entries: [expect.any(Object), expect.objectContaining({ quantity: 2 })] } })
+    await simulateMcpReplyLoss(page, inspected.operationId!)
+    expect((await waitForOperation(client, inspected.operationId!, 'committed')).result).toEqual(inspected.result)
+    const branch = await confirm(token, { type: 'choose', choiceKey: 'share' }, 'branch-after-the-native-avg-evidence-action', 'committed')
+    expect(branch.result).toMatchObject({ eventType: 'narrative.choice.committed' })
+    expect(Number(branch.result?.baseSequence)).toBeGreaterThan(Number(branch.result?.eventSequence))
+    const archive = await invoke(client, 'avg_player_history', { ...head(branch), throughSequence: read.result?.baseSequence, requestKey: 'read-avg-history-from-the-original-past-save-head' })
+    expect(archive.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('历史条数 1')
+    await approve()
+    const disclosed = await waitForOperation(client, archive.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')))
+      .toMatchObject([{ kind: 'line', beatKey: 'line.desk', speaker: expect.any(String), text: initial.result?.beat && (initial.result.beat as { text: string }).text }])
+  } finally { await client.close() }
+})
+
 test('MCP plays the native text adventure through rule outcomes, exact recovery and its original ending', async ({ page }) => {
   test.setTimeout(185_000)
   await openHome(page)

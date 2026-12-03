@@ -1,11 +1,18 @@
 import { db } from '../db/schema'
-import { createProductRuntimeCheckpoint, readProductRuntimeState } from '../product/runtime-core'
+import { createProductRuntimeCheckpoint, hashProductRuntimeStateV1, readProductRuntimeState } from '../product/runtime-core'
+import type { ProductRuntimeSession } from '../types'
 
-export async function ensureAvgAutomaticCheckpointV1(sessionId: number): Promise<void> {
+export async function ensureAvgAutomaticCheckpointV1(sessionId: number, authority?: {
+  throughSequence: number; commandId: string; assertCurrent: (session: ProductRuntimeSession) => Promise<void>
+}): Promise<void> {
   const state = await readProductRuntimeState(sessionId)
+  if (authority && authority.throughSequence !== state.lastSequence) return
   const node = state.narrative?.nodes.find(item => item.key === state.narrative?.currentNodeKey)
   if (!node) return
   const existing = await db.productRuntimeCheckpoints.where('sessionId').equals(sessionId)
     .filter(item => item.throughSequence === state.lastSequence && item.name.startsWith('自动 · ')).first()
-  if (!existing) await createProductRuntimeCheckpoint({ sessionId, name: `自动 · ${node.title}`, throughSequence: state.lastSequence })
+  if (existing) return
+  const authorization = authority && { commandId: authority.commandId, assertCurrent: authority.assertCurrent,
+    expectedStateHash: await hashProductRuntimeStateV1(state) }
+  await createProductRuntimeCheckpoint({ sessionId, name: `自动 · ${node.title}`, throughSequence: state.lastSequence }, authorization)
 }

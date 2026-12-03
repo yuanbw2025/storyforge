@@ -2,7 +2,7 @@
 import type { Transaction } from "dexie";
 import { adventureNarrativeActionContext, availableAdventureActions, applyAdventureEffects, adventureEffectiveAbilityValue, adventureNarrativeProjection, adventureProgressionLevel } from "./runtime";
 import { db } from "../db/schema";
-import { applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, commitNarrativeChoice, commitNarrativeChoiceWithStateV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
+import { applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, commitNarrativeChoice, commitNarrativeChoiceWithStateV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readNarrativeChoiceThroughSequenceV1, readProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { buildProductRuntimeDiceResolutionV1, parseProductRuntimeDiceExpressionV1 } from "../product/runtime-dice";
 import { adventureNarrativeActionCommandIdV1 } from "./command-identity";
 import { assertTextOpenWorldRuntimeNewWorkV1 } from '../open-world/source-admission';
@@ -16,14 +16,9 @@ export function adventureNarrativeActionCommandId(
 
 export async function readAdventureCommandThroughSequenceV1(event: ProductRuntimeEvent): Promise<number> {
   if (event.type === 'adventure.action.committed') return event.sequence;
-  const [next, final] = await db.productRuntimeEvents.where('[sessionId+sequence]')
-    .between([event.sessionId, event.sequence + 1], [event.sessionId, event.sequence + 2], true, true).toArray();
-  if (next?.sequence === event.sequence + 1) {
-    if (event.type === 'adventure.skill-point.allocated' && next.type === 'adventure.narrative.synced') return next.sequence;
-    if (event.type === 'narrative.choice.committed' && next.type === 'narrative.node.entered' && parseEventPayload(next).causeSequence === event.sequence) {
-      return final?.type === 'narrative.ending.reached' && parseEventPayload(final).enteredSequence === next.sequence ? final.sequence : next.sequence;
-    }
-  }
+  if (event.type === 'narrative.choice.committed') return readNarrativeChoiceThroughSequenceV1(event);
+  const next = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([event.sessionId, event.sequence + 1]).first();
+  if (event.type === 'adventure.skill-point.allocated' && next?.type === 'adventure.narrative.synced') return next.sequence;
   throw new Error('[adventure] 找不到原生行动的完整事件边界。');
 }
 

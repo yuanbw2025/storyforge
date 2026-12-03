@@ -1,4 +1,5 @@
 /** Product-owned deterministic runtime commands: avg. */
+import type { Transaction } from 'dexie';
 import { applyProductRuntimeEvent, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readSessionEvents, replayProductRuntimeEvents } from "../product/runtime-core";
 import { db } from "../db/schema";
 import type { ProductRuntimeEvent } from "../types";
@@ -9,7 +10,7 @@ export async function reachAvgPresentationBeat(input: {
   baseSequence: number;
   baseStateHash: string;
   snapshotKey?: string | null;
-}, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (tx: Transaction) => Promise<void>): Promise<ProductRuntimeEvent> {
   const commandId = normalizeCommandId(input.commandId);
   const beatKey = input.beatKey.trim();
   const baseStateHash = input.baseStateHash.trim();
@@ -38,8 +39,8 @@ export async function reachAvgPresentationBeat(input: {
   return db.transaction(
     "rw",
     [db.productRuntimeSessions, db.productRuntimeEvents, ...(assertCommitAuthority ? [db.projects] : [])],
-    async () => {
-      if (assertCommitAuthority) await assertCommitAuthority();
+    async tx => {
+      if (assertCommitAuthority) await assertCommitAuthority(tx);
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (
         !session ||
@@ -96,7 +97,7 @@ export async function reachAvgPresentationBeat(input: {
       await db.productRuntimeSessions.update(session.id!, {
         updatedAt: event.createdAt,
       });
-      if (assertCommitAuthority) await assertCommitAuthority();
+      if (assertCommitAuthority) await assertCommitAuthority(tx);
       return event;
     },
   );

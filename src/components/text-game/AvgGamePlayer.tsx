@@ -18,7 +18,7 @@ import { avgCueTimeline } from '../../lib/avg/cue-timeline'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, BriefcaseBusiness, ChevronRight, Eye, EyeOff, FastForward, Gauge, GitBranch, History, ImageOff, Maximize2, Play, Plus, RotateCcw, Save, Settings2, SkipForward, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import type { Project, WorkspaceScope, ProductMediaResolverV1 } from '../../lib/types'
-import { projectAvgPlaybackV1 } from '../../lib/avg/player-projection'
+import { projectAvgLegacyHistoryV1, projectAvgPlaybackV1, splitAttributedText } from '../../lib/avg/player-projection'
 import { useAvgGamePlayerStore } from '../../stores/avg-game-player'
 import { applyAvgCue } from '../../lib/avg/runtime'
 import { currentPlayerReleases } from '../../lib/text-game/player-library'
@@ -47,11 +47,6 @@ export async function loadAvgPlayerInitialSelectionV1(input: {
   if (input.initialSessionId != null && !input.cancelled?.()) {
     await input.select(input.initialSessionId)
   }
-}
-
-function splitAttributedText(text: string): { speaker: string; text: string } | null {
-  const match = text.match(/^【([^】]+)】\s*([\s\S]*)$/)
-  return match ? { speaker: match[1].trim(), text: match[2].trimStart() } : null
 }
 
 function currentBrowserEnvironment() {
@@ -231,7 +226,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
   const background = prefs.images && visualStage?.backgroundAssetKey ? visualStage.backgroundAssetKey : null
   const textComplete = !currentBeat || visibleCharacters >= dialogueText.length
   const visibleText = dialogueText.slice(0, visibleCharacters)
-  const historyBeats = (narrative?.beats ?? []).filter(beat => presentation?.readBeatKeys.includes(beat.beatKey))
+  const historyBeats = projectAvgLegacyHistoryV1(store.runtimeState, store.speakerNames)
   const run = async (fn: () => Promise<unknown>) => { try { await fn() } catch { /* store exposes error */ } }
 
   useEffect(() => {
@@ -450,7 +445,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
         <section className="avg-panel" role="dialog" aria-modal="true" aria-label={panel === 'inventory' ? '物品与证据' : panel === 'history' ? '历史回看' : '存读档'} onMouseDown={event => event.stopPropagation()}>
           <header><div><small>{panel === 'inventory' ? 'INVENTORY & EVIDENCE' : panel === 'history' ? 'DIALOGUE LOG' : 'SAVE & LOAD'}</small><h2>{panel === 'inventory' ? '物品与证据' : panel === 'history' ? '历史回看' : '存档与时间线'}</h2></div><button aria-label="关闭" onClick={() => setPanel(null)}><X /></button></header>
           {panel === 'inventory' ? <InventoryPanel entries={inventory.entries} mediaUrls={prefs.images ? mediaUrls : {}} busy={store.busy} onAction={async action => { await store.actOnItem(action.key, action.target); const plan = store.runtimeState.avgRules?.systemPlan; return (plan?.version === 2 ? plan.inventory.actions.find(a => a.key === action.key)?.feedback : '') || '操作完成' }} /> : panel === 'history' && nativeReading ? <ReadingHistory key={store.selectedSessionId} entries={nativeReading.history} urls={mediaUrls} volume={prefs.muted ? 0 : prefs.volume * prefs.voiceVolume} paused={!foreground}
-            failedAssetKeys={mediaFailures.map(failure=>failure.assetKey)} onReplayRequested={assetKey=>setHistoryRequest(previous=>assetKey&&store.selectedSessionId?{sessionId:store.selectedSessionId,assetKey,attempt:(previous?.attempt??0)+1}:null)}/> : panel === 'history' ? <div className="avg-history">{historyBeats.map(beat => { const attributed = splitAttributedText(beat.text); return <article key={beat.beatKey}><strong>{beat.kind === 'dialogue' ? store.speakerNames[beat.speakerKey ?? ''] ?? attributed?.speaker ?? '未知角色' : attributed?.speaker ?? '旁白'}</strong><p>{attributed?.text ?? beat.text}</p></article> })}{historyBeats.length === 0 && <p>还没有可以回看的对白。</p>}</div> : <div className="avg-saves">
+            failedAssetKeys={mediaFailures.map(failure=>failure.assetKey)} onReplayRequested={assetKey=>setHistoryRequest(previous=>assetKey&&store.selectedSessionId?{sessionId:store.selectedSessionId,assetKey,attempt:(previous?.attempt??0)+1}:null)}/> : panel === 'history' ? <div className="avg-history">{historyBeats.map(beat => <article key={beat.beatKey}><strong>{beat.speaker}</strong><p>{beat.text}</p></article>)}{historyBeats.length === 0 && <p>还没有可以回看的对白。</p>}</div> : <div className="avg-saves">
             <div className="avg-save-actions"><button disabled={!checkpointReady || savingCheckpoint} onClick={() => void quickSave()}><Save />保存当前进度</button></div>
             <h3>时间线检查点</h3>
             {store.checkpoints.map(checkpoint => <article key={checkpoint.id}><div><strong>{checkpoint.name}</strong><small>事件 #{checkpoint.throughSequence}</small></div><button disabled={store.busy} onClick={() => void run(async () => { await store.forkCheckpoint(checkpoint.id!); setPanel(null) })}><GitBranch />从这里开始新分支</button></article>)}

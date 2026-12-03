@@ -1742,6 +1742,16 @@ export interface NarrativeChoiceCommitResultV1 {
   appendedEvents: ProductRuntimeEvent[];
 }
 
+export async function readNarrativeChoiceThroughSequenceV1(event: ProductRuntimeEvent): Promise<number> {
+  if (event.type !== 'narrative.choice.committed') throw new Error('该事件不是原生叙事选择。');
+  const [entered, ending] = await db.productRuntimeEvents.where('[sessionId+sequence]')
+    .between([event.sessionId, event.sequence + 1], [event.sessionId, event.sequence + 2], true, true).toArray();
+  if (entered?.sequence !== event.sequence + 1 || entered.type !== 'narrative.node.entered' || parseEventPayload(entered).causeSequence !== event.sequence) {
+    throw new Error('无法核实叙事选择的原生场景进入事件。');
+  }
+  return ending?.type === 'narrative.ending.reached' && parseEventPayload(ending).enteredSequence === entered.sequence ? ending.sequence : entered.sequence;
+}
+
 async function commitNarrativeChoiceWithState(input: {
   sessionId: number;
   choiceKey: string;

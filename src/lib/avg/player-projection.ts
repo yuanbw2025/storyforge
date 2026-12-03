@@ -1,5 +1,18 @@
 import type { FrozenNarrativeChoice, ProductRuntimeState } from '../types'
 
+export function splitAttributedText(text: string): { speaker: string; text: string } | null {
+  const match = text.match(/^【([^】]+)】\s*([\s\S]*)$/)
+  return match ? { speaker: match[1].trim(), text: match[2].trimStart() } : null
+}
+
+export function projectAvgLegacyHistoryV1(state: ProductRuntimeState, speakerNames: Record<string, string>) {
+  return (state.narrative?.beats ?? []).filter(beat => state.presentation?.readBeatKeys.includes(beat.beatKey)).map((beat, index) => {
+    const attributed = splitAttributedText(beat.text)
+    const speaker = beat.kind === 'dialogue' ? speakerNames[beat.speakerKey ?? ''] ?? attributed?.speaker ?? '未知角色' : attributed?.speaker ?? '旁白'
+    return { index, kind: 'line' as const, beatKey: beat.beatKey, speaker, text: attributed?.text ?? beat.text }
+  })
+}
+
 /** Shared by the in-app player and other author-authorized player views. */
 export function projectAvgPlaybackV1(narrative: ProductRuntimeState['narrative'], presentation: ProductRuntimeState['presentation']) {
   const currentNode = narrative?.nodes.find(item => item.key === narrative.currentNodeKey)
