@@ -13,6 +13,25 @@ function checkpointRows(session: ProductRuntimeSession) {
     .filter(row => row.projectId === session.projectId && (row.worldGroupId ?? null) === (session.worldGroupId ?? null) && row.id !== undefined)
 }
 
+export async function readMcpRuntimeCheckpoint(session: ProductRuntimeSession, checkpointId: number) {
+  const row = await db.productRuntimeCheckpoints.get(checkpointId)
+  if (!row || row.sessionId !== session.id || row.projectId !== session.projectId ||
+    (row.worldGroupId ?? null) !== (session.worldGroupId ?? null)) throw mcpUnavailable()
+  return row
+}
+
+export function summarizeMcpCheckpointLocator(row: ProductRuntimeCheckpoint) {
+  const { id: checkpointId, sessionId, throughSequence, name } = row
+  if (!checkpointId || !Number.isSafeInteger(throughSequence) || throughSequence < 0 || typeof name !== 'string' || !name.trim() || name.length > 200)
+    throw mcpUnavailable()
+  return { checkpointId, sessionId, throughSequence, name }
+}
+
+export function summarizeMcpCheckpointForList(row: ProductRuntimeCheckpoint) {
+  try { return { ...summarizeMcpCheckpoint(row), malformed: false } }
+  catch { return { ...summarizeMcpCheckpointLocator(row), checkpointHash: null, purpose: null, createdAt: null, malformed: true } }
+}
+
 export async function listMcpRuntimeCheckpoints<T extends { checkpointId?: number }>(session: ProductRuntimeSession, beforeCheckpointId?: number,
   summarize?: (row: ProductRuntimeCheckpoint) => T) {
   const all = await checkpointRows(session).toArray()

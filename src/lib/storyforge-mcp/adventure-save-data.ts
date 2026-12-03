@@ -8,13 +8,14 @@ import { resolveProductRuntimeSource } from '../product-production/preview-sourc
 import { recoverProductRuntimeCheckpointFromEventsV1 } from '../product/runtime-checkpoints'
 import { branchProductRuntimeSession, createProductRuntimeCheckpoint, deleteProductRuntimeSession,
   readLatestSessionEventSequenceV1, verifyProductRuntimeCheckpoint } from '../product/runtime-core'
-import type { ProductRuntimeCheckpoint, ProductRuntimeSession } from '../types'
+import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertSameAdventureSave, isSameAdventureHead, readAdventurePlayer, sameAdventureOwnerAndSource, type AdventurePlayerConsent } from './adventure-player'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { productMediaFilename } from './attachments'
-import { listMcpRuntimeCheckpoints, recoverMcpRuntimeCheckpoint, summarizeMcpCheckpoint } from './runtime-checkpoints'
+import { listMcpRuntimeCheckpoints, readMcpRuntimeCheckpoint, recoverMcpRuntimeCheckpoint,
+  summarizeMcpCheckpointForList, summarizeMcpCheckpointLocator } from './runtime-checkpoints'
 
 type Owner = WorkspaceOwnershipResolution
 type Native = Awaited<ReturnType<typeof readAdventurePlayer>>
@@ -77,36 +78,17 @@ export async function readMcpAdventureMedia(owner: Owner, auth: McpAuthorization
   } finally { lease.mediaResolver.dispose() }
 }
 
-function checkpointLocator(row: ProductRuntimeCheckpoint) {
-  const { id: checkpointId, sessionId, throughSequence, name } = row
-  if (!checkpointId || !Number.isSafeInteger(throughSequence) || throughSequence < 0 || typeof name !== 'string' || !name.trim() || name.length > 200)
-    throw mcpUnavailable()
-  return { checkpointId, sessionId, throughSequence, name }
-}
-
-function listCheckpoint(row: ProductRuntimeCheckpoint) {
-  try { return { ...summarizeMcpCheckpoint(row), malformed: false } }
-  catch { return { ...checkpointLocator(row), checkpointHash: null, purpose: null, createdAt: null, malformed: true } }
-}
-
 export async function listMcpAdventureCheckpoints(owner: Owner, input: McpToolArguments['storyforge_adventure_player_checkpoint_list']) {
   const { session } = await readAdventurePlayer(owner, input.sessionId)
-  return listMcpRuntimeCheckpoints(session, input.beforeCheckpointId, listCheckpoint)
-}
-
-async function readCheckpoint(session: ProductRuntimeSession, checkpointId: number) {
-  const row = await db.productRuntimeCheckpoints.get(checkpointId)
-  if (!row || row.sessionId !== session.id || row.projectId !== session.projectId ||
-    (row.worldGroupId ?? null) !== (session.worldGroupId ?? null)) throw mcpUnavailable()
-  return row
+  return listMcpRuntimeCheckpoints(session, input.beforeCheckpointId, summarizeMcpCheckpointForList)
 }
 
 export async function inspectMcpAdventureCheckpoint(owner: Owner, input: McpToolArguments['storyforge_adventure_player_checkpoint_inspect']) {
   const native = await readAdventurePlayer(owner, input.sessionId)
-  const checkpoint = await readCheckpoint(native.session, input.checkpointId)
+  const checkpoint = await readMcpRuntimeCheckpoint(native.session, input.checkpointId)
   const verified = await verifyProductRuntimeCheckpoint(input.checkpointId)
-  const locator = checkpointLocator(checkpoint)
-  if (canonicalStringify(await readCheckpoint(native.session, input.checkpointId)) !== canonicalStringify(checkpoint)) throw changed()
+  const locator = summarizeMcpCheckpointLocator(checkpoint)
+  if (canonicalStringify(await readMcpRuntimeCheckpoint(native.session, input.checkpointId)) !== canonicalStringify(checkpoint)) throw changed()
   return { native, checkpoint, summary: { ...locator, verified, recoverable: !verified && locator.throughSequence <= native.state.lastSequence,
     expectedRevision: await hashCanonicalValue(checkpoint) } }
 }
@@ -156,9 +138,9 @@ export async function previewMcpAdventureFork(owner: Owner, input: Branch) {
     return { native, through: native.summary.baseSequence, checkpoint: undefined, review: review(native, { target: input.title }) }
   }
   const native = await readAdventurePlayer(owner, input.sessionId)
-  const checkpoint = await readCheckpoint(native.session, source.checkpointId)
+  const checkpoint = await readMcpRuntimeCheckpoint(native.session, source.checkpointId)
   if (checkpoint.stateHash !== source.checkpointHash || !await verifyProductRuntimeCheckpoint(source.checkpointId) ||
-    canonicalStringify(await readCheckpoint(native.session, source.checkpointId)) !== canonicalStringify(checkpoint)) throw changed()
+    canonicalStringify(await readMcpRuntimeCheckpoint(native.session, source.checkpointId)) !== canonicalStringify(checkpoint)) throw changed()
   return { native, checkpoint, through: checkpoint.throughSequence,
     review: review(native, { target: input.title, baseSequence: checkpoint.throughSequence, detail: checkpoint.name }) }
 }
@@ -183,7 +165,7 @@ export async function forkMcpAdventureSave(owner: Owner, auth: McpAuthorization,
     assertSameAdventureSave(current, native.session)
     await assertWorkspaceCommitAuthority(auth)
     if (checkpoint) {
-      if (canonicalStringify(await readCheckpoint(current, checkpoint.id!)) !== canonicalStringify(checkpoint)) throw changed()
+      if (canonicalStringify(await readMcpRuntimeCheckpoint(current, checkpoint.id!)) !== canonicalStringify(checkpoint)) throw changed()
     } else if (await readLatestSessionEventSequenceV1(input.sessionId) !== through) throw changed()
   })
   const result = await recoverMcpAdventureFork(await readAuthorizedWorkspace(auth), input.sessionId, operationId)

@@ -2142,9 +2142,7 @@ export async function deleteProductRuntimeSession(
   await db.transaction(
     "rw",
     authority ? scopeTransactionTables(...tables, db.snapshots) : tables,
-    // Branch proofs and author receipts hash bytes asynchronously. Keep the
-    // same transaction alive and bind every registered write to it.
-    transaction => Dexie.waitFor((async () => {
+    async transaction => {
       const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name);
       // Preserve child ids before the registered parentSessionId setNull runs;
       // parentThroughSequence is the companion provenance field and must be
@@ -2156,7 +2154,9 @@ export async function deleteProductRuntimeSession(
       if (authority) {
         const current = await sessions.get(sessionId);
         if (!current) throw new Error('原产品存档不存在，删除已停止');
-        await authority.verify(current, children, transaction);
+        // Author callbacks may hash outside IndexedDB. Native branch proofs
+        // keep their own digest alive without nesting these waits.
+        await Dexie.waitFor(authority.verify(current, children, transaction));
       }
       // A nullable parent locator cannot be the only branch admission evidence.
       // Materialize old native AVG branches from the real parent/event prefix
@@ -2202,8 +2202,8 @@ export async function deleteProductRuntimeSession(
         if (detached.some(child => !child || child.parentSessionId != null || child.parentThroughSequence != null)) {
           throw new Error('原存档的独立分支未完整解除父级关联');
         }
-        await authority.record(detachedSessionIds, transaction);
+        await Dexie.waitFor(authority.record(detachedSessionIds, transaction));
       }
-    })()),
+    },
   );
 }

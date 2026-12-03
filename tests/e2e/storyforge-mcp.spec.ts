@@ -6717,6 +6717,94 @@ test('MCP reads the original AVG voice clip after the native browser player actu
   } finally { await client.close() }
 })
 
+test('MCP resumes an independent native AVG branch after deleting its original save', async ({ page }) => {
+  test.setTimeout(160_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const nativePath = '/storyforge/tests/helpers/avg-native-fixture.ts', inventoryPath = '/storyforge/tests/helpers/avg-inventory-fixture.ts'
+    const runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
+    const { seedAvgNativePreview } = await import(nativePath) as typeof import('../helpers/avg-native-fixture')
+    const { avgInventoryFixture } = await import(inventoryPath) as typeof import('../helpers/avg-inventory-fixture')
+    const { createProductRuntimeInstance } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-instances')
+    const native = await seedAvgNativePreview(avgInventoryFixture())
+    const createSave = (title: string) => createProductRuntimeInstance({ scope: native.scope, kind: 'avg', title,
+      productSource: { kind: 'build', productBuildId: native.buildId, expectedPreviewHash: native.preview.previewHash } })
+    return { projectId: native.scope.projectId, sessionId: (await createSave('封印信原生存档')).id!, otherId: (await createSave('同作品的另一存档')).id! }
+  })
+  const { sessionId } = fixture
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const view = (id = sessionId) => invoke(client, 'avg_player_view', { sessionId: id })
+  const head = (row: ToolResponse) => ({ sessionId: row.result?.sessionId, baseSequence: row.result?.baseSequence, baseStateHash: row.result?.baseStateHash })
+  const confirm = async (name: string, input: object, expected: Parameters<typeof waitForOperation>[2], label: string) => {
+    const pending = await invoke(client, name, input)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(label)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, expected)
+  }
+  const act = (value: ToolResponse, action: object, requestKey: string, label: string) =>
+    confirm('avg_player_action', { ...head(value), action, requestKey }, 'committed', label)
+  const checkpoints = (id = sessionId) => invoke(client, 'avg_player_checkpoint_list', { sessionId: id })
+  const previewRemoval = () => invoke(client, 'avg_player_save_delete_preview', { sessionId })
+  try {
+    const initial = await view()
+    const reached = await act(initial, { type: 'reach-beat', beatKey: 'line.desk' }, 'read-avg-line-before-saving-native-checkpoint', '读完并继续')
+    expect((await invoke(client, 'avg_player_checkpoint_save', { ...head(initial), name: '过旧坐标', requestKey: 'reject-save-from-old-avg-head' })).state).toBe('conflict')
+    const saved = await confirm('avg_player_checkpoint_save', { ...head(reached), name: '开信前的读档', requestKey: 'create-avg-native-reading-checkpoint' }, 'committed', '开信前的读档')
+    expect(saved.result).toMatchObject({ sessionId, throughSequence: reached.result?.baseSequence, checkpointHash: reached.result?.baseStateHash })
+    expect((await checkpoints()).result?.checkpoints).toEqual(expect.arrayContaining([expect.objectContaining(saved.result!)]))
+    const spent = await act(reached, { type: 'item', actionKey: 'useToken' }, 'settle-parent-only-avg-token', '使用一枚票')
+    expect(spent.result).toMatchObject({ inventory: { entries: [expect.any(Object), expect.objectContaining({ quantity: 2 })] } })
+    await simulateMcpReplyLoss(page, saved.operationId!)
+    expect((await waitForOperation(client, saved.operationId!, 'committed')).result).toEqual(saved.result)
+    const beforeFork = await previewRemoval()
+    const checkpoint = { checkpointId: saved.result?.checkpointId, checkpointHash: saved.result?.checkpointHash }
+    expect((await invoke(client, 'avg_player_fork', { ...checkpoint, sessionId: fixture.otherId, title: '无权使用此检查点', requestKey: 'reject-another-avg-saves-checkpoint' })).state)
+      .toBe('not_available')
+    expect((await invoke(client, 'avg_player_fork', { ...checkpoint, checkpointHash: '0'.repeat(64), sessionId, title: '过期的检查点', requestKey: 'reject-avg-fork-wrong-checkpoint-hash' })).state)
+      .toBe('conflict')
+    const forked = await confirm('avg_player_fork', { ...checkpoint, sessionId, title: '封印信独立分支', requestKey: 'fork-native-avg-checkpoint' }, 'committed', '封印信独立分支')
+    const child = Number(forked.result?.sessionId)
+    expect(forked.result).toMatchObject({ parentSessionId: sessionId, parentThroughSequence: saved.result?.throughSequence, runtimeSourceHash: reached.result?.runtimeSourceHash })
+    expect((await view(child)).result).toMatchObject({ title: '封印信独立分支', baseSequence: 0,
+      inventory: { entries: [expect.any(Object), expect.objectContaining({ quantity: 3 })] } })
+    expect((await invoke(client, 'avg_player_save_delete', { sessionId, expectedRevision: beforeFork.result?.expectedRevision, requestKey: 'reject-avg-delete-preview-before-fork' })).state)
+      .toBe('conflict')
+    const fresh = await previewRemoval()
+    expect(fresh.result).toMatchObject({ childCount: 1 })
+    const remove = (requestKey: string, expected: Parameters<typeof waitForOperation>[2]) => confirm('avg_player_save_delete',
+      { sessionId, requestKey, expectedRevision: fresh.result?.expectedRevision }, expected, '保留的独立分支数 1')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (patch: Record<string, unknown>) => {
+        if (Object.hasOwn(patch, 'authorEditReceipt')) throw Error('MCP QA interrupted the native AVG removal receipt')
+      }
+      db.snapshots.hook('updating', fail)
+      ;(window as Window & { clearAvgRemovalFault?: () => void }).clearAvgRemovalFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await remove('interrupt-avg-deletion-at-native-receipt', 'needs_verification')
+      expect((await previewRemoval()).result).toEqual(fresh.result)
+      expect((await checkpoints()).result?.checkpoints).toEqual(expect.arrayContaining([expect.objectContaining(saved.result!)]))
+    } finally { await page.evaluate(() => (window as Window & { clearAvgRemovalFault?: () => void }).clearAvgRemovalFault?.()) }
+    const deleted = await remove('delete-native-avg-parent-after-revision-and-backup', 'committed')
+    expect(deleted.result).toMatchObject({ sessionId, detachedSessionIds: [child], snapshotId: expect.any(Number) })
+    expect((await view()).state).toBe('not_available')
+    expect((await view(fixture.otherId)).state).toBe('available')
+    const savedChild = await view(child)
+    expect(savedChild.result).toMatchObject({ baseSequence: 0, inventory: { entries: [expect.any(Object), expect.objectContaining({ quantity: 3 })] } })
+    const resumed = await act(savedChild, { type: 'item', actionKey: 'inspectLetter' }, 'continue-avg-evidence-after-parent-deletion', '检查信封')
+    expect(resumed.result).toMatchObject({ inventory: { entries: [expect.objectContaining({ name: '带缺口的封印信', inspected: true }), expect.any(Object)] } })
+    await simulateMcpReplyLoss(page, deleted.operationId!)
+    expect((await waitForOperation(client, deleted.operationId!, 'committed')).result).toEqual(deleted.result)
+    await simulateMcpReplyLoss(page, forked.operationId!)
+    expect((await waitForOperation(client, forked.operationId!, 'committed')).result).toEqual(forked.result)
+  } finally { await client.close() }
+})
+
 test('MCP plays the native text adventure through rule outcomes, exact recovery and its original ending', async ({ page }) => {
   test.setTimeout(185_000)
   await openHome(page)

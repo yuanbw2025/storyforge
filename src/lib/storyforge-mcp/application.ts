@@ -128,7 +128,8 @@ type ProductStartConsent = {
 }
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
-type AvgActionConsent = { scene?: string; text?: string; baseSequence: number; action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media'; entryCount?: number }
+type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
+  action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
 type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
 type TtrpgOpenConsent = import('./ttrpg-open').TtrpgOpenReview
 type TtrpgSaveConsent = import('./ttrpg-saves').TtrpgSaveReview
@@ -1007,6 +1008,16 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpAvgMedia(owner!, command.args) }
           break
         }
+        case 'storyforge_avg_player_checkpoint_list': {
+          const { listMcpAvgCheckpoints } = await import('./avg-save-data')
+          result = { state: 'available', result: await listMcpAvgCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_player_save_delete_preview': {
+          const { getMcpAvgSaveRemoval } = await import('./avg-save-data')
+          result = { state: 'available', result: (await getMcpAvgSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
         case 'storyforge_adventure_player_view': {
           const { getMcpAdventurePlayer } = await import('./adventure-player')
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
@@ -1684,6 +1695,18 @@ export class McpApplication {
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
       const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_avg_player_checkpoint_save' || row.name === 'storyforge_avg_player_fork') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgCheckpoint, recoverMcpAvgFork } = await import('./avg-save-data')
+      const recover = row.name === 'storyforge_avg_player_fork' ? recoverMcpAvgFork : recoverMcpAvgCheckpoint
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_avg_player_save_delete' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgSaveRemoval } = await import('./avg-save-data')
+      const native = await recoverMcpAvgSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_adventure_player_action') {
@@ -3041,6 +3064,15 @@ export class McpApplication {
       pending.target = title
       pending.avgAction = { ...review, action: 'media' }
     }
+    if (command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./avg-save-data')
+      switch (command.name) {
+        case 'storyforge_avg_player_checkpoint_save': pending.avgAction = (await native.previewMcpAvgCheckpoint(owner, command.args)).review; break
+        case 'storyforge_avg_player_fork': pending.avgAction = (await native.previewMcpAvgFork(owner, command.args)).review; break
+        case 'storyforge_avg_player_save_delete': pending.avgAction = (await native.previewMcpAvgSaveRemoval(owner, command.args)).review; break
+      }
+    }
     if (command.name === 'storyforge_town_player_action' || command.name === 'storyforge_town_player_history') {
       const { checkMcpTownAction, readMcpTownHistory } = await import('./town-player')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -3435,6 +3467,7 @@ export class McpApplication {
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
+        || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork'
         || command.name === 'storyforge_adventure_player_model_start' || command.name === 'storyforge_adventure_player_model_decide'
@@ -3583,6 +3616,7 @@ export class McpApplication {
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
+        || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
         || command.name === 'storyforge_adventure_package_delete'
@@ -4896,6 +4930,14 @@ export class McpApplication {
       const { blob, asset, filename } = await readMcpAvgMedia(owner, this.auth, command.args)
       return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
         attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
+    }
+    if (command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete') {
+      const native = await import('./avg-save-data')
+      switch (command.name) {
+        case 'storyforge_avg_player_checkpoint_save': return { state: 'committed', result: await native.saveMcpAvgCheckpoint(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_player_fork': return { state: 'committed', result: await native.forkMcpAvgSave(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_player_save_delete': return { state: 'committed', result: await native.removeMcpAvgSave(owner, this.auth, command.args, row.id) }
+      }
     }
     if (command.name === 'storyforge_town_authoring_read') {
       const { discloseMcpTownDraft } = await import('./town-authoring')

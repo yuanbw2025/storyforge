@@ -509,6 +509,11 @@ export interface McpToolArguments {
   storyforge_avg_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeIndex?: number }
   storyforge_avg_player_media_list: { sessionId: number; historyIndex?: number }
   storyforge_avg_player_media_read: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; assetKey: string; assetHash: string; historyIndex?: number }
+  storyforge_avg_player_checkpoint_list: CheckpointList
+  storyforge_avg_player_checkpoint_save: CheckpointSave
+  storyforge_avg_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
+  storyforge_avg_player_save_delete_preview: { sessionId: number }
+  storyforge_avg_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
