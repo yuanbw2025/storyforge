@@ -44,7 +44,7 @@ interface StoryArcStore {
   setActiveArc: (id: number | null) => void
   addArc: (arc: Omit<StoryArc, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScopeLike, authority?: StoryArcWriteAuthority) => Promise<number>
   updateArc: ArcAuthorUpdateV1
-  deleteArc: (id: number, scope?: WorkspaceScopeLike) => Promise<void>
+  deleteArc: (id: number, scope?: WorkspaceScopeLike, authority?: StoryArcWriteAuthority) => Promise<void>
   getActiveStages: () => StoryStage[]
   updateStages: (arcId: number, stages: StoryStage[], scopeOrExpected?: WorkspaceScopeLike | string, expected?: string, authority?: StoryArcWriteAuthority) => Promise<void>
   editStage: StageAuthorUpdateV1
@@ -204,17 +204,20 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
         return ack
       } })
     }) as ArcAuthorUpdateV1,
-    deleteArc: (id, scopeInput) => {
+    deleteArc: (id, scopeInput, authority) => {
       const expected = structuredClone(get().arcs.find(arc => arc.id === id))
       const captured = captureScope(scopeInput, get().loadedScope, id)
       return coordinatePendingEditV1({ key: `story-arc:${id}`, persist: async () => {
         const scope = await captured
-        await db.transaction('rw', scopeTransactionTables(...transactionTablesForReferenceCascade('storyArcs')), async () => {
+        await db.transaction('rw', scopeTransactionTables(...transactionTablesForReferenceCascade('storyArcs'), ...(authority ? [db.snapshots] : [])), async () => {
           const row = await ownedRow(scope, id)
+          await authority?.assertCurrent()
           if (expected && !equal(row, expected)) throw new Error('故事线已被另一页面修改，删除未执行；请重新读取后确认。')
           await deleteStoryArcLifecycle(id)
           if (await db.storyArcs.get(id)) throw new Error('故事线删除未生效，原数据已保留。')
+          if (authority) await Dexie.Promise.resolve(authority.record(row))
         })
+        ++writeRevision
         if (!sameWork(get().loadedScope, scope)) return
         const arcs = get().arcs.filter(arc => arc.id !== id)
         set({ arcs, activeArcId: get().activeArcId === id ? (arcs[0]?.id ?? null) : get().activeArcId })

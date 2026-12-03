@@ -177,6 +177,7 @@ export interface McpToolArguments {
   storyforge_story_arc_read: RequestKey & ExpectedRevision & { arcId: number }
   storyforge_story_arc_create: RequestKey & ExpectedRevision & { fields: StoryArcFields; worldGroupId?: number }
   storyforge_story_arc_update: McpToolArguments['storyforge_story_arc_read'] & { fields: Partial<StoryArcFields> }
+  storyforge_story_arc_remove: McpToolArguments['storyforge_story_arc_read']
   storyforge_story_arc_stage_edit: McpToolArguments['storyforge_story_arc_read'] & { edit: StoryStageEdit }
   storyforge_story_arc_source: { worldGroupId?: number }
   storyforge_story_arc_generate: RequestKey & { worldGroupId?: number; sourceHash: string; action: StoryArcModelAction; authorInstruction: string }

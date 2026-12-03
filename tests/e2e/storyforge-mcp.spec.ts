@@ -3810,6 +3810,52 @@ test('MCP writes native Work story arcs and detaches a removed stage from verifi
     const { startVolume: _cleared, ...otherwiseExact } = fixedStage
     expect(repairedData.arc.type).toBe('sub')
     expect(JSON.parse(repairedData.arc.stages)).toEqual([otherwiseExact])
+    const references = await page.evaluate(async ({ projectId, arcId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { useCharacterStore } = await load<typeof import('../../src/stores/character')>('/storyforge/src/stores/character.ts')
+      const { useStoryArcStore } = await load<typeof import('../../src/stores/story-arc')>('/storyforge/src/stores/story-arc.ts')
+      const { resolveScopeLike, stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const scope = await resolveScopeLike(projectId)
+      const otherArc = await useStoryArcStore.getState().addArc({ projectId, name: '保留的主线', type: 'main', stages: '[]' }, scope)
+      const characterId = await useCharacterStore.getState().addCharacter({ projectId, name: '船童', roleWeight: 'secondary', moralAxis: 'neutral', orderAxis: 'neutral',
+        homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '这里保留角色原档。',
+        motivation: '', abilities: '', relationships: '', arc: '' })
+      await db.characters.update(characterId, { statusEvidenceStoryArcId: arcId })
+      const now = Date.now()
+      const crossingId = await db.storylineCrossings.add(stampNewRecord(scope, 'storylineCrossings', { projectId, arcIdA: arcId, arcIdB: otherArc,
+        note: '原交汇。', evidenceQuote: '听见船笛', createdAt: now, updatedAt: now }, { owner: 'work' }))
+      return { otherArc, characterId, crossingId, progressId: (await db.storylineProgress.where('arcId').equals(arcId).first())?.id }
+    }, { projectId: current.projectId, arcId })
+    const removingArc = { arcId, expectedRevision: (await status()).arcs.find(row => row.arcId === arcId)!.expectedRevision }
+    const deletionPreview = await invoke(client, 'story_arc_remove', { ...removingArc, requestKey: 'story-arc-delete-stale-affects' })
+    expect(deletionPreview.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('将随故事线变更的原生记录 · 3')
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+      await useCharacterStore.getState().updateCharacter(id, { appearance: '船帽被风吹歪了。' })
+    }, references.characterId)
+    await approve()
+    await waitForOperation(client, deletionPreview.operationId!, 'conflict')
+    const deleting = await invoke(client, 'story_arc_remove', { ...removingArc, requestKey: 'story-arc-delete-with-exact-effects' })
+    expect(deleting.state).toBe('awaiting_author')
+    await approve()
+    const deleted = await waitForOperation(client, deleting.operationId!, 'committed')
+    expect(deleted.result?.affected).toEqual(expect.arrayContaining([{ table: 'storylineProgress', id: references.progressId, action: 'delete' },
+      { table: 'storylineCrossings', id: references.crossingId, action: 'delete' }, { table: 'characters', id: references.characterId, action: 'detach' }]))
+    await simulateMcpReplyLoss(page, deleting.operationId!)
+    expect((await waitForOperation(client, deleting.operationId!, 'committed')).result).toEqual(deleted.result)
+    expect((await status()).arcs.map(row => row.arcId)).toEqual([references.otherArc])
+    const post = await page.evaluate(async ({ characterId, crossingId, progressId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { character: await db.characters.get(characterId), crossing: await db.storylineCrossings.get(crossingId),
+        progress: progressId === undefined ? undefined : await db.storylineProgress.get(progressId) }
+    }, references)
+    expect(post.character).toMatchObject({ statusEvidenceStoryArcId: null, background: '这里保留角色原档。', appearance: '船帽被风吹歪了。' })
+    expect(post.crossing).toBeUndefined()
+    expect(post.progress).toBeUndefined()
   } finally { await client.close() }
 })
 

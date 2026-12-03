@@ -86,6 +86,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_story_arc_read: '披露选定故事线、进度和交汇',
   storyforge_story_arc_create: '核对并新建故事线',
   storyforge_story_arc_update: '核对并保存故事线',
+  storyforge_story_arc_remove: '核对并删除整条故事线',
   storyforge_story_arc_stage_edit: '核对并保存故事阶段变更',
   storyforge_story_arc_generate: '生成主支线候选',
   storyforge_story_arc_candidate_read: '披露故事线原生候选',
@@ -536,6 +537,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.storyArc.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.after, null, 2)}</pre></div>}
       {approval.storyArc.removeProgressStage && <p>{zh ? '保存时清除原进度的当前阶段引用。' : 'Saving clears the current stage reference from native progress.'}</p>}
+      {approval.storyArc.affected && <div>
+        <p>{zh ? '将随故事线变更的原生记录' : 'Native records affected by this removal'} · {approval.storyArc.affected.length}</p>
+        <ul>{approval.storyArc.affected.map(item => <li key={`${item.table}:${item.id}`}>
+          {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+        </li>)}</ul>
+      </div>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}

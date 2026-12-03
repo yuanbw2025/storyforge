@@ -797,7 +797,7 @@ export class McpApplication {
       const result = await recoverMcpRelationChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
-    if (row.name === 'storyforge_story_arc_create' || row.name === 'storyforge_story_arc_update' || row.name === 'storyforge_story_arc_stage_edit') {
+    if (row.name === 'storyforge_story_arc_create' || row.name === 'storyforge_story_arc_update' || row.name === 'storyforge_story_arc_stage_edit' || row.name === 'storyforge_story_arc_remove') {
       const { recoverMcpStoryArcChange } = await import('./story-arcs')
       const result = await recoverMcpStoryArcChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
@@ -1439,6 +1439,12 @@ export class McpApplication {
       pending.storyArc = review
       pending.storyArcApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_story_arc_remove') {
+      const { previewMcpStoryArcRemoval } = await import('./story-arcs')
+      const { review, approvalHash } = await previewMcpStoryArcRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.storyArc = review
+      pending.storyArcApprovalHash = approvalHash
+    }
     if (command.name === 'storyforge_story_arc_generate') {
       const { previewMcpStoryArcGeneration, STORY_ARC_MCP_MODEL } = await import('./story-arc-generation')
       const target = await previewMcpStoryArcGeneration(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2058,7 +2064,7 @@ export class McpApplication {
         || command.name === 'storyforge_location_write'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
-        || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit'
+        || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
@@ -2367,6 +2373,11 @@ export class McpApplication {
       if (!pending.storyArcApprovalHash) throw mcpUnavailable()
       const result = await writeMcpStoryArc(owner, this.auth, command.args, row.id, pending.storyArcApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_story_arc_remove') {
+      const { removeMcpStoryArc } = await import('./story-arcs')
+      if (!pending.storyArcApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await removeMcpStoryArc(owner, this.auth, command.args, row.id, pending.storyArcApprovalHash) }
     }
     if (command.name === 'storyforge_story_arc_generate') {
       const { generateMcpStoryArc } = await import('./story-arc-generation')

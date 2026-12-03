@@ -11,7 +11,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   locationChange?: { locationId: number; removedLocationIds: number[] }
   characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }
   characterRelationChange?: { relationId: number; action: 'create' | 'update' | 'remove' }
-  storyArcChange?: { arcId: number; action: 'create' | 'update' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string }
+  storyArcChange?: { arcId: number; action: 'create' | 'update' | 'remove' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string;
+    affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyArcCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }

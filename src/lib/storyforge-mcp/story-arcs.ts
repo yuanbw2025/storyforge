@@ -5,8 +5,10 @@ import { assertStoryArcAuthorFieldsV1, previewStoryStageEditV1, useStoryArcStore
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
+import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import { inspectStages, parseAuthorStoryStagesV1, stringifyStages, validateAuthorStoryStagesV1, type StoryArc, type StoryStage } from '../types/story-arc'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { previewRegisteredReferenceCascade } from '../workspace/lifecycle'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -30,6 +32,7 @@ export type StoryArcReview = {
   draft?: string
   revisedDraft?: string
   decision?: 'adopt' | 'reject'
+  affected?: { table: string; id: number; action: 'delete' | 'detach'; title: string }[]
 }
 
 export function assertStoryArcOwner(owner: Owner) {
@@ -184,4 +187,59 @@ export async function writeMcpStoryArc(owner: Owner, auth: McpAuthorization, inp
   const saved = await recoverMcpStoryArcChange(owner, operationId)
   if (!saved || saved.snapshotId !== snapshotId) throw Error('The original story arc result could not be verified.')
   return saved
+}
+
+async function storyArcRemovalChanges(owner: Owner, arcId: number) {
+  const changes = await previewRegisteredReferenceCascade('storyArcs', arcId)
+  for (const change of changes) {
+    if (!await assertRecordInScope(owner.scope, change.table, change.row)) {
+      throw new McpActionError('conflict', 'A registered dependency is outside this authorized Work or World.')
+    }
+  }
+  return changes
+}
+
+export async function previewMcpStoryArcRemoval(owner: Owner, input: Read) {
+  const { arc } = await readMcpStoryArc(owner, input)
+  const changes = await storyArcRemovalChanges(owner, arc.id)
+  const affected = changes.map(change => ({ table: change.table, id: change.key, action: change.action,
+    title: String(change.row.name ?? change.row.label ?? change.row.title ?? '') }))
+  const review: StoryArcReview = { label: arc.name, before: { type: arc.type, description: arc.description, stages: arc.stages }, affected }
+  return { review, changes, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, changes }) }
+}
+
+export async function removeMcpStoryArc(owner: Owner, auth: McpAuthorization, input: Read, operationId: string, approvalHash: string) {
+  const preview = await previewMcpStoryArcRemoval(owner, input)
+  const conflict = () => new McpActionError('conflict', 'The approved story arc or its registered references changed.')
+  if (preview.approvalHash !== approvalHash) throw conflict()
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除故事线前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const authority: StoryArcWriteAuthority = {
+    assertCurrent: async () => {
+      await assertCommitAuthority()
+      const state = await readStoryArcState(owner, input.arcId)
+      const revision = await Dexie.waitFor(hashCanonicalValue(state))
+      const changes = await storyArcRemovalChanges(owner, input.arcId)
+      if (await Dexie.waitFor(hashCanonicalValue({ revision, changes })) !== approvalHash) throw conflict()
+    },
+    record: async () => {
+      const observed = []
+      for (const change of preview.changes) {
+        const actual = await REGISTRY_BY_NAME.get(change.table)!.table.get(change.key)
+        if (change.action === 'delete' ? actual !== undefined : !actual
+          || change.fieldsSetNull.some(field => actual[field] !== null)
+          || change.fields.some(field => canonicalStringify(actual[field]) === canonicalStringify(change.row[field]))) {
+          throw Error('The original story arc cascade could not be verified.')
+        }
+        observed.push({ table: change.table, id: change.key, action: change.action, row: actual ?? null })
+      }
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue({ removedArcId: input.arcId, observed }))
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1 + observed.length, changeCount: 1, postStateHash,
+        storyArcChange: { arcId: input.arcId, action: 'remove', affected: observed.map(({ table, id, action }) => ({ table, id, action })) } })
+    },
+  }
+  await useStoryArcStore.getState().deleteArc(input.arcId, owner.scope, authority)
+  const result = await recoverMcpStoryArcChange(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The original story arc removal could not be verified.')
+  return result
 }
