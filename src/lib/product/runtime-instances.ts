@@ -365,6 +365,7 @@ async function addInitialNarrativeEvents(input: {
 
 export async function createProductRuntimeInstance(
   input: CreateProductRuntimeInstanceInput,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<ProductRuntimeSession> {
   input = structuredClone(input)
   const scope = await resolveScope({ scope: input.scope })
@@ -597,6 +598,7 @@ export async function createProductRuntimeInstance(
     db.productRuntimeEvents,
     ...(chatUpgrade ? [db.agentRuns] : []),
   ), async () => {
+    if (assertCommitAuthority) await assertCommitAuthority()
     const currentScope = await resolveScope({ scope })
     if (chatUpgrade) {
       const completed = await readCompletedChatReleaseUpgradeV1(currentScope, chatRequest!)
@@ -687,6 +689,7 @@ export async function createProductRuntimeInstance(
     if (openContinuation && continuationParent) await cloneTtrpgRuntimePreservedExtensionsV1({ parent: continuationParent, child: boundSession,
       throughSequence: openContinuation.expectedParentSequence, state: initialState,
       events: await db.productRuntimeEvents.where('sessionId').equals(continuationParent.id!).sortBy('sequence') })
+    if (assertCommitAuthority) await assertCommitAuthority()
     return boundSession
   })
 }
@@ -698,7 +701,7 @@ export async function createProductRuntimeInstanceFromSource(input: {
   title: string
   worldGroupId?: number | null
   seed?: string
-}): Promise<ProductRuntimeSession> {
+}, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeSession> {
   const playable = await verifyProductRuntimeSource({
     scope: input.scope,
     source: input.source,
@@ -711,7 +714,7 @@ export async function createProductRuntimeInstanceFromSource(input: {
     title: input.title,
     worldGroupId: input.worldGroupId,
     seed: input.seed,
-  })
+  }, assertCommitAuthority)
 }
 
 export async function createContinuedTtrpgRuntimeInstanceV2(input: {

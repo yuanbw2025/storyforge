@@ -86,6 +86,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_authorize: '授权开始此产品制作',
   storyforge_product_production_run: '执行此已授权的产品 Build',
   storyforge_product_production_publish: '发布核对通过的本机产品版本',
+  storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -316,6 +317,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.productPublish.label && <p>{approval.productPublish.label}</p>}
       <p className="break-all">{zh ? '运行包' : 'Runtime package'} · <code>{approval.productPublish.packageHash}</code></p>
       <p className="break-all">{zh ? '发布确认' : 'Release intent'} · <code>{approval.productPublish.adoptionIntentHash}</code></p>
+    </div>}
+    {approval.productRuntime && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.productRuntime.productType} · {approval.productRuntime.releaseLabel}</p>
+      <p className="break-all">{zh ? '产品发布' : 'Product release'} · <code>{approval.productRuntime.releaseHash}</code></p>
+      <p className="break-all">{zh ? '存档来源' : 'Save source'} · <code>{approval.productRuntime.runtimeSourceHash}</code></p>
+      {approval.productRuntime.worldGroupId && <p>{zh ? '世界分组' : 'World group'} · #{approval.productRuntime.worldGroupId}</p>}
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>

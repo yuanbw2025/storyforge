@@ -860,6 +860,27 @@ test('MCP publishes the verified native product Build and exports its real relea
     const exported = await waitForOperation(client, exportRequest.operationId!, 'completed')
     const original = JSON.parse((await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)).toString())
     expect(JSON.stringify(original)).toContain(publishArgs.expectedPackageHash)
+    expect((await invoke(client, 'product_runtime_list')).result?.sessions).toEqual([])
+    expect(await invoke(client, 'product_runtime_create', { releaseId, releaseHash: '0'.repeat(64),
+      title: '遭拒绝的存档', requestKey: 'stale-native-runtime-release' })).toMatchObject({ state: 'conflict' })
+    const create = await invoke(client, 'product_runtime_create', { releaseId, releaseHash,
+      title: '雾港隔离存档', requestKey: 'create-native-published-runtime' })
+    expect(create.state).toBe('awaiting_author')
+    expect((await invoke(client, 'product_runtime_list')).result?.sessions).toEqual([])
+    await approve()
+    const instance = await waitForOperation(client, create.operationId!, 'committed')
+    expect(instance.result).toMatchObject({
+      kind: 'avg', status: 'active', title: '雾港隔离存档', source: { releaseId }, runtimeSourceHash: publishArgs.expectedPackageHash,
+      sequence: expect.any(Number), stateHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+    })
+    expect(await invoke(client, 'product_runtime_get', { sessionId: instance.result?.sessionId })).toMatchObject({
+      state: 'available', result: instance.result,
+    })
+    await simulateMcpReplyLoss(page, create.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: create.operationId })).toMatchObject({
+      state: 'committed', operationId: create.operationId, result: instance.result,
+    })
+    expect((await invoke(client, 'product_runtime_list')).result?.sessions).toMatchObject([{ sessionId: instance.result?.sessionId, source: { releaseId } }])
   } finally {
     await client.close()
   }

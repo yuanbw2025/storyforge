@@ -110,6 +110,7 @@ type ProductStartConsent = {
   publicProviders?: { image: { model: string; destination: string | null } | null; relay: string | null }
 }
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
+type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -140,6 +141,7 @@ interface PendingRequest {
   productBrief?: ProductBriefConsent
   productStart?: ProductStartConsent
   productPublish?: ProductPublishConsent
+  productRuntime?: ProductRuntimeConsent
   productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
@@ -174,6 +176,7 @@ export interface McpApproval {
   productBrief?: ProductBriefConsent
   productStart?: ProductStartConsent
   productPublish?: ProductPublishConsent
+  productRuntime?: ProductRuntimeConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -244,7 +247,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, productStart, productPublish, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -277,6 +280,7 @@ export class McpApplication {
       productBrief,
       productStart,
       productPublish,
+      productRuntime,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -428,6 +432,16 @@ export class McpApplication {
         case 'storyforge_product_production_release_preview': {
           const { previewMcpProductPublication } = await import('./production')
           result = { state: 'available', result: await previewMcpProductPublication(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_runtime_list': {
+          const { listMcpRuntimes } = await import('./runtime')
+          result = { state: 'available', result: await listMcpRuntimes(owner!, command.args.beforeSessionId) }
+          break
+        }
+        case 'storyforge_product_runtime_get': {
+          const { readMcpRuntime } = await import('./runtime')
+          result = { state: 'available', result: await readMcpRuntime(owner!, command.args.sessionId) }
           break
         }
         case 'storyforge_product_production_list': {
@@ -618,6 +632,11 @@ export class McpApplication {
       const { recoverMcpProductPublication } = await import('./production')
       const native = await recoverMcpProductPublication(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
       if (native) return { ...native, operationId: row.id }
+    }
+    if (row.name === 'storyforge_product_runtime_create') {
+      const { recoverMcpRuntimeCreation } = await import('./runtime')
+      const native = await recoverMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
@@ -992,6 +1011,13 @@ export class McpApplication {
       const { buildNumber, releaseVersion, packageHash, adoptionIntentHash } = preview
       pending.productPublish = { buildNumber, releaseVersion, packageHash, adoptionIntentHash, label: command.args.label }
     }
+    if (command.name === 'storyforge_product_runtime_create') {
+      const { checkMcpRuntimeCreation } = await import('./runtime')
+      const { release, runtimeSourceHash } = await checkMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = command.args.title
+      pending.productRuntime = { productType: release.productType, releaseLabel: release.label, releaseHash: release.contentHash,
+        runtimeSourceHash, worldGroupId: command.args.worldGroupId }
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1156,7 +1182,8 @@ export class McpApplication {
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
-        || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save')
+        || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
+        || command.name === 'storyforge_product_runtime_create')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
@@ -1525,6 +1552,10 @@ export class McpApplication {
     if (command.name === 'storyforge_product_production_publish') {
       const { publishMcpProduct } = await import('./production')
       return publishMcpProduct(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_product_runtime_create') {
+      const { createMcpRuntime } = await import('./runtime')
+      return { state: 'committed', result: await createMcpRuntime(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')
