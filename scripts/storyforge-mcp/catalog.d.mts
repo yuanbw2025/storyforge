@@ -4,6 +4,7 @@ import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
 import type { AdaptationSourceSelectionV1, ComicTargetSpecV1, MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
+import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -27,6 +28,18 @@ type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
 type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'material-zip'
 type ProductType = 'ttrpg' | 'character-interaction' | 'ai-town' | 'text-adventure' | 'avg' | 'text-open-world'
+type StudioProduct = Exclude<ProductType, 'text-open-world'>
+type SelectedProductSource = Release & { productType: StudioProduct; sourceDeclarationHash?: string }
+type NativeProductSetup = { product: 'ttrpg'; confirmDefaultMappings: boolean }
+  | { product: 'character-interaction' | 'ai-town' | 'avg'; useSavedSettings: true }
+  | { product: 'text-adventure'; confirmDesign: boolean }
+type ProductBriefRequest = SelectedProductSource & Pick<ProductProductionBriefDraftInputV3, 'suggestionKey' | 'scale' |
+  'qualityProfile' | 'visualLevel' | 'audioLevel' | 'playerRole' | 'openingSituation' | 'requiredFacts' |
+  'forbiddenChanges' | 'contentBoundaries'> & {
+    title: string
+    sourceSelection: NonNullable<ProductProductionBriefDraftInputV3['sourceSelection']>
+    setup: NativeProductSetup
+  }
 type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic' | 'motion-drama' | 'ttrpg' | 'character-interaction' | 'ai-town' | 'avg'
 export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
   | { setting: 'theme'; value: string }
@@ -112,6 +125,10 @@ export interface McpToolArguments {
   storyforge_adaptation_get: { offset?: number }
   storyforge_adaptation_source_read: RequestKey & { manifestVersion: number; manifestHash: string; sourceUnitKeys: string[] }
   storyforge_product_catalog_list: Record<string, never>
+  storyforge_product_production_source_list: { productType: StudioProduct; offset?: number }
+  storyforge_product_production_consult: RequestKey & SelectedProductSource
+  storyforge_product_production_brief_preview: RequestKey & ProductBriefRequest
+  storyforge_product_production_brief_save: RequestKey & ProductBriefRequest & { previewHash: string; existing?: { productionId: number; expectedStateRevision: number } }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

@@ -609,6 +609,90 @@ test('MCP reads and controls a native product production without crossing into a
   }
 })
 
+test('MCP compiles and saves the authorized native product Brief before creating any Build', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const own = await createFixture(page, 'world-engine', '雾港来源')
+  const neighbor = await createFixture(page, 'world-engine', '邻域来源')
+  const releases = await page.evaluate(async projectIds => {
+    const moduleAt = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { resolveWorkspaceOwnership } = await moduleAt<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+    const { createWorldRevision, publishWorldRevision } = await moduleAt<typeof import('../../src/lib/world-engine/releases')>('/storyforge/src/lib/world-engine/releases.ts')
+    const { db } = await moduleAt<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const items = []
+    for (const projectId of projectIds) {
+      const { scope } = await resolveWorkspaceOwnership(projectId)
+      if (projectId === projectIds[0]) await db.worldviews.add({
+        projectId, worldId: scope.worldId, worldGroupId: null, worldOrigin: '港口粮船必须在春汛之前通过盐门。',
+        createdAt: Date.now(), updatedAt: Date.now(),
+      } as Parameters<typeof db.worldviews.add>[0])
+      const revision = await createWorldRevision({ scope, label: '雾港冻结语义' })
+      const release = await publishWorldRevision(revision.id!)
+      items.push({ releaseId: release.id, releaseHash: release.contentHash })
+    }
+    return items
+  }, [own.projectId, neighbor.projectId])
+  await page.goto('./home/settings?project=' + own.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const productType = 'text-adventure'
+    const origin = { ...releases[0], productType }
+    expect((await invoke(client, 'product_production_source_list', { productType })).result?.choices).toMatchObject([
+      { ...releases[0], purposeAllowed: true },
+    ])
+    expect(await invoke(client, 'product_production_consult', { ...releases[1], productType, requestKey: 'foreign-production-source' }))
+      .toMatchObject({ state: 'not_available' })
+    const consult = await invoke(client, 'product_production_consult', { ...origin, requestKey: 'exact-product-consult' })
+    expect(consult).toMatchObject({ state: 'awaiting_author' })
+    expect(consult.result).toBeUndefined()
+    await approve()
+    const options = await waitForOperation(client, consult.operationId!, 'completed')
+    expect(options.result).toMatchObject({ worldContentHash: origin.releaseHash, sourcePurposeHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const source = JSON.parse((await readMcpAttachment(client, options.result?.attachment as McpTestAttachment)).toString())
+    const suggestionKey = source.suggestions[0]?.suggestionKey
+    const draft = { ...origin, title: '盐门救援', suggestionKey, sourceSelection: source.selectionDefaults[suggestionKey],
+      setup: { product: productType, confirmDesign: true }, scale: 'scene', qualityProfile: 'prototype', visualLevel: 'none', audioLevel: 'none',
+      playerRole: '值夜的渡船人', openingSituation: '春汛前需要找回运粮船。' }
+    expect(await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'wrong-product-setup', setup: { product: 'ttrpg', confirmDefaultMappings: true } }))
+      .toMatchObject({ state: 'invalid_input' })
+    const emptySelection = Object.fromEntries(Object.keys(draft.sourceSelection).map(key => [key, []]))
+    expect(await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'empty-production-source', sourceSelection: emptySelection }))
+      .toMatchObject({ state: 'invalid_input' })
+    const preview = await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'compile-native-product-brief' })
+    expect(preview).toMatchObject({ state: 'awaiting_author' })
+    await expect(dialog.getByText('春汛前需要找回运粮船。', { exact: false })).toBeVisible()
+    await approve()
+    const reviewed = await waitForOperation(client, preview.operationId!, 'completed')
+    const wire = JSON.parse((await readMcpAttachment(client, reviewed.result?.attachment as McpTestAttachment)).toString())
+    expect(wire).toMatchObject({
+      source: { worldReleaseId: origin.releaseId, worldContentHash: origin.releaseHash },
+      intent: { productType, playerRole: draft.playerRole, openingSituation: draft.openingSituation },
+    })
+    expect((await invoke(client, 'product_production_list', { productType })).result?.productions).toEqual([])
+    const saveArgs = { ...draft, previewHash: reviewed.result?.previewHash }
+    expect(await invoke(client, 'product_production_brief_save', { ...saveArgs, title: '另一标题', requestKey: 'old-brief-preview-hash' }))
+      .toMatchObject({ state: 'conflict' })
+    const save = await invoke(client, 'product_production_brief_save', { ...saveArgs, requestKey: 'save-native-product-brief' })
+    expect(save).toMatchObject({ state: 'awaiting_author' })
+    await approve()
+    const saved = await waitForOperation(client, save.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ briefRevision: 1, briefHash: reviewed.result?.briefHash,
+      sourceWorldHash: origin.releaseHash, sourcePlanHash: expect.stringMatching(/^[a-f0-9]{64}$/), nativeCommandId: save.operationId })
+    await simulateMcpReplyLoss(page, save.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: save.operationId })).toMatchObject({
+      state: 'committed', result: { productionId: saved.result?.productionId, sourcePlanHash: saved.result?.sourcePlanHash },
+    })
+    const after = await invoke(client, 'product_production_get', { productionId: saved.result?.productionId })
+    expect(after.result).toMatchObject({ build: null, brief: { state: 'draft', briefHash: saved.result?.briefHash,
+      sourcePlanHash: saved.result?.sourcePlanHash } })
+    expect((await invoke(client, 'world_release_list')).result?.releases).toMatchObject([releases[0]])
+  } finally {
+    await client.close()
+  }
+})
+
 test('MCP reads the immutable world outlet and its original evidence for the authorized world', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

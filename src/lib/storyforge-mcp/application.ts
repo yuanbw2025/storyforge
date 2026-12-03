@@ -92,6 +92,17 @@ type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & 
   candidateHash?: string
   image?: string
 }
+type ProductBriefConsent = {
+  productType: string
+  source: string
+  releaseHash: string
+  license?: string
+  authorName?: string
+  attribution?: string
+  contentWarnings?: string[]
+  brief?: object
+  previewHash?: string
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -119,6 +130,7 @@ interface PendingRequest {
   authorText?: AuthorTextConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
+  productBrief?: ProductBriefConsent
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -149,6 +161,7 @@ export interface McpApproval {
   authorText?: AuthorTextConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
+  productBrief?: ProductBriefConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -219,7 +232,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -249,6 +262,7 @@ export class McpApplication {
       authorText,
       snapshot,
       atlasPaint,
+      productBrief,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -380,6 +394,11 @@ export class McpApplication {
         case 'storyforge_product_catalog_list': {
           const { listMcpProductCatalog } = await import('./production')
           result = { state: 'available', result: listMcpProductCatalog() }
+          break
+        }
+        case 'storyforge_product_production_source_list': {
+          const { listMcpProductSources } = await import('./production')
+          result = { state: 'available', result: await listMcpProductSources(owner!, this.auth, command.args) }
           break
         }
         case 'storyforge_product_production_list': {
@@ -543,6 +562,11 @@ export class McpApplication {
     if (row.nativeRunId && row.name === 'storyforge_worldview_run_end') {
       const { recoverMcpWorldviewEnd } = await import('./worldview')
       const native = await recoverMcpWorldviewEnd(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.name === 'storyforge_product_production_brief_save') {
+      const { recoverMcpProductionBrief } = await import('./production')
+      const native = await recoverMcpProductionBrief(await readAuthorizedWorkspace(this.auth), row.id, row.nativeProductionId)
       if (native) return { ...native, operationId: row.id }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
@@ -873,6 +897,22 @@ export class McpApplication {
       const release = await checkMcpProductRelease(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, release.label + ' (v' + release.version + ')'].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_product_production_consult' || command.name === 'storyforge_product_production_brief_preview'
+      || command.name === 'storyforge_product_production_brief_save') {
+      const api = await import('./production')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const draft = command.name === 'storyforge_product_production_brief_save'
+        ? (await api.checkMcpProductionBriefSave(owner, this.auth, command.args)).draft
+        : command.name === 'storyforge_product_production_brief_preview'
+          ? await api.previewMcpProductionBrief(owner, this.auth, command.args) : undefined
+      const selected = draft?.selected ?? (await api.checkMcpProductSource(owner, this.auth, command.args)).selected
+      pending.productBrief = {
+        productType: command.args.productType, source: selected.label, releaseHash: selected.hash, license: selected.license,
+        authorName: selected.authorName, attribution: selected.attribution, contentWarnings: selected.contentWarnings,
+        brief: draft?.brief, previewHash: draft?.previewHash,
+      }
+      if ('title' in command.args) pending.target = command.args.title
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1005,6 +1045,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_parse_next' ? { nativeDocumentSourceTextHash: command.args.sourceTextHash } : {}),
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
+      ...(command.name === 'storyforge_product_production_brief_save' && command.args.existing
+        ? { nativeProductionId: command.args.existing.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
     }
@@ -1029,7 +1071,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
-        || command.name === 'storyforge_short_novel_release_publish')
+        || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
@@ -1364,6 +1406,27 @@ export class McpApplication {
       return { state: 'completed', result: {
         ...release, attachment: await this.attachments.add(blob, filename, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_product_production_consult') {
+      const { consultMcpProduction } = await import('./production')
+      const { suggestionSetHash, worldContentHash, sourcePurposeHash, ...selection } = await consultMcpProduction(owner, this.auth, command.args)
+      const published = { ...selection, suggestionSetHash, worldContentHash, sourcePurposeHash }
+      const blob = new Blob([JSON.stringify(published, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { suggestionSetHash, worldContentHash, sourcePurposeHash,
+        attachment: await this.attachments.add(blob, 'storyforge-product-source-options.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_product_production_brief_preview') {
+      const { previewMcpProductionBrief } = await import('./production')
+      const { brief, briefHash, previewHash } = await previewMcpProductionBrief(owner, this.auth, command.args)
+      if (previewHash !== pending.productBrief?.previewHash) throw new McpActionError('conflict', 'The native Brief changed after review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(brief, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { briefHash, previewHash,
+        attachment: await this.attachments.add(blob, 'storyforge-product-brief.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_product_production_brief_save') {
+      const { saveMcpProductionBrief } = await import('./production')
+      return saveMcpProductionBrief(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

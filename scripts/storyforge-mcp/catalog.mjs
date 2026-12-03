@@ -20,6 +20,32 @@ const revision = { revisionId: id, revisionHash: hash }
 const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outline'])).min(1).max(4).optional()
 const releaseExportFormat = z.enum(['json', 'markdown', 'text', 'fountain', 'fdx', 'print-html', 'png-zip', 'webp-zip', 'cbz', 'material-zip'])
 const productType = z.enum(['ttrpg', 'character-interaction', 'ai-town', 'text-adventure', 'avg', 'text-open-world'])
+const studioProduct = z.enum(['ttrpg', 'character-interaction', 'ai-town', 'text-adventure', 'avg'])
+const selectedProductSource = { ...release, productType: studioProduct, sourceDeclarationHash: hash.optional() }
+const productionText = z.string().trim().min(1).max(12_000)
+const productionSourceKeys = z.array(z.string().min(1).max(360)).max(2_000)
+const productionSourceSelection = z.strictObject({
+  storyResourceKeys: productionSourceKeys, characterResourceKeys: productionSourceKeys, importantLocationResourceKeys: productionSourceKeys,
+  artifactResourceKeys: productionSourceKeys, codexEntryResourceKeys: productionSourceKeys, storyArcResourceKeys: productionSourceKeys,
+})
+const nativeProductSetup = z.discriminatedUnion('product', [
+  z.strictObject({ product: z.literal('ttrpg'), confirmDefaultMappings: z.boolean() }),
+  z.strictObject({ product: z.literal('character-interaction'), useSavedSettings: z.literal(true) }),
+  z.strictObject({ product: z.literal('ai-town'), useSavedSettings: z.literal(true) }),
+  z.strictObject({ product: z.literal('avg'), useSavedSettings: z.literal(true) }),
+  z.strictObject({ product: z.literal('text-adventure'), confirmDesign: z.boolean() }),
+])
+const productBriefRequest = {
+  ...selectedProductSource, title: z.string().trim().min(1).max(120), suggestionKey: z.string().min(1).max(360),
+  sourceSelection: productionSourceSelection, setup: nativeProductSetup,
+  scale: z.enum(['scene', 'short-arc', 'chapter', 'multi-chapter', 'campaign']).optional(),
+  qualityProfile: z.enum(['prototype', 'internal', 'commercial-candidate']).optional(),
+  visualLevel: z.enum(['none', 'key-scenes', 'illustrated']).optional(),
+  audioLevel: z.enum(['none', 'music-sfx', 'full']).optional(),
+  playerRole: productionText.optional(), openingSituation: productionText.optional(),
+  requiredFacts: z.array(productionText).max(100).optional(), forbiddenChanges: z.array(productionText).max(100).optional(),
+  contentBoundaries: z.array(productionText).max(100).optional(),
+}
 const libraryKind = z.enum(['world', 'longform', 'short-novel', 'screenplay', 'comic', 'motion-drama', 'ttrpg', 'character-interaction', 'ai-town', 'avg'])
 const worldPackageUses = z.strictObject(Object.fromEntries(['world-remix', ...productType.options].map(use => [use, z.boolean()])))
   .refine(uses => Object.values(uses).some(Boolean))
@@ -294,6 +320,20 @@ const registry = Object.freeze({
   storyforge_product_catalog_list: tool(workspace, 'List StoryForge product entry permissions',
     'Read the native product catalog, source policies, preview states and whether each product can be entered in this StoryForge installation.',
     {}, { readOnlyHint: true }),
+  storyforge_product_production_source_list: tool(workspace, 'List the authorized product’s compatible frozen world sources',
+    'Read native source choices for a specific product in the authorized workspace. Where a source declaration is required, use its exact hash and permitted purpose.',
+    { productType: studioProduct, offset }, { readOnlyHint: true }),
+  storyforge_product_production_consult: tool(workspace, 'Review native starting points and source options for a product',
+    'After author approval, read StoryForge’s deterministic suggestions and resource selections for this exact frozen source. This does not call a model or create a Build.',
+    { requestKey, ...selectedProductSource }, { readOnlyHint: true }),
+  storyforge_product_production_brief_preview: tool(workspace, 'Compile and review the specific product’s native Brief',
+    'Compile the native Brief from the chosen starting point, explicit source selections, and product settings. After author approval, return the draft for review.',
+    { requestKey, ...productBriefRequest }, { readOnlyHint: true }),
+  storyforge_product_production_brief_save: tool(author, 'Save the approved native product Brief',
+    'Ask the author to save the exact reviewed Brief hash. Creates a native consulting intent if needed, or saves the next revision of the specified production. Starting a Build requires separate authorization.',
+    { requestKey, ...productBriefRequest, previewHash: hash,
+      existing: z.strictObject({ productionId: id, expectedStateRevision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }).optional() },
+    { destructiveHint: true }),
   storyforge_product_production_list: tool(workspace, 'List product productions for the authorized work',
     'Read the existing product-specific productions, optionally filtered by product type. Continue with nextBeforeProductionId.',
     { productType: productType.optional(), beforeProductionId: id.optional() }, { readOnlyHint: true }),

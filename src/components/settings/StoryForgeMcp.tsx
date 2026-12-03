@@ -80,6 +80,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_short_novel_candidate_reject: '放弃选定的短篇创作候选',
   storyforge_product_release_export: '导出产品发布游戏包',
   storyforge_product_production_control: '更改产品制作状态',
+  storyforge_product_production_consult: '披露冻结世界的产品起点与来源',
+  storyforge_product_production_brief_preview: '披露当前产品的原生 Brief',
+  storyforge_product_production_brief_save: '保存所核对的产品 Brief 和来源计划',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -284,6 +287,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.worldview.sourceHash && <p className="break-all">{zh ? '来源校验' : 'Source hash'} <code>{approval.worldview.sourceHash}</code></p>}
       {approval.worldview.draft && <p>{zh ? '当前候选' : 'Current candidate'}<br />{approval.worldview.draft}</p>}
       {approval.worldview.revisedDraft && <p>{zh ? '修改后的候选' : 'Revised candidate'}<br />{approval.worldview.revisedDraft}</p>}
+    </div>}
+    {approval.productBrief && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.productBrief.productType} · {approval.productBrief.source}</p>
+      <p className="break-all">{zh ? '冻结来源' : 'Frozen source'} <code>{approval.productBrief.releaseHash}</code></p>
+      <p>{[approval.productBrief.authorName, approval.productBrief.license, approval.productBrief.attribution].filter(Boolean).join(' · ')}</p>
+      {approval.productBrief.contentWarnings?.length ? <p>{approval.productBrief.contentWarnings.join('；')}</p> : null}
+      {approval.productBrief.previewHash && <p className="break-all">{zh ? 'Brief 校验' : 'Brief hash'} <code>{approval.productBrief.previewHash}</code></p>}
+      {approval.productBrief.brief && <pre className="whitespace-pre-wrap break-words">{JSON.stringify(approval.productBrief.brief, null, 2)}</pre>}
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>

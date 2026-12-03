@@ -1,12 +1,14 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { readProductProductionDetailsV1 } from '../product-production/read-details'
+import { hashProductProductionValueV2 } from '../product-production/hash'
+import type { ProductProductionBriefDraftInputV3 } from '../product-production/consultation'
 import { evaluateCurrentProductEntryV1, PRODUCT_CATALOG_V1, productCatalogIdForProductionV1 } from '../product/product-catalog'
 import type { ProductBuildRecordV1, ProductionProductKindV1, ProductProductionCommandV1, ProductProductionRecordV1, ProductRelease } from '../types'
 import { PRODUCTION_PRODUCT_KINDS_V1 } from '../types/product-identity'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import type { McpResult } from './receipts'
 
 const PAGE_SIZE = 25
@@ -21,6 +23,163 @@ export function listMcpProductCatalog() {
       id, label, family, status, sourcePolicy, enterable: evaluateCurrentProductEntryV1(id).enterable,
     })),
   }
+}
+
+type ProductSources = McpToolArguments['storyforge_product_production_source_list']
+type ProductSource = Omit<McpToolArguments['storyforge_product_production_consult'], 'requestKey'>
+type ProductBrief = McpToolArguments['storyforge_product_production_brief_preview']
+type ProductBriefSave = McpToolArguments['storyforge_product_production_brief_save']
+
+async function readProductSourceChoices(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, productType: ProductSources['productType']) {
+  if (!productEnterable(productType)) throw mcpUnavailable()
+  const { listLocalWorldReferenceChoicesV1 } = await import('../world-engine/reference-cache')
+  const narrativeProductType = auth.narrativePreview && (productType === 'avg' || productType === 'character-interaction') ? productType : undefined
+  return listLocalWorldReferenceChoicesV1({ purpose: productType, narrativeProductType, scope: owner.scope })
+}
+
+export async function listMcpProductSources(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductSources) {
+  const available = await readProductSourceChoices(owner, auth, args.productType)
+  const offset = args.offset ?? 0
+  const choices = available.slice(offset, offset + PAGE_SIZE).map(({ id, hash, ...info }) => ({ ...info, releaseId: id, releaseHash: hash }))
+  return { choices, nextOffset: offset + choices.length < available.length ? offset + choices.length : null }
+}
+
+export async function checkMcpProductSource(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductSource) {
+  const choices = await readProductSourceChoices(owner, auth, args.productType)
+  const selected = choices.find(item => item.id === args.releaseId && item.hash === args.releaseHash
+    && item.sourceDeclarationHash === args.sourceDeclarationHash && item.purposeAllowed)
+  if (!selected) throw mcpUnavailable()
+  const { freezeWorldSourcePurposeV1 } = await import('../world-engine/source-purpose')
+  const proof = await freezeWorldSourcePurposeV1({
+    worldReleaseId: args.releaseId, expectedProjectId: owner.scope.projectId, expectedWorldId: owner.scope.worldId,
+    purpose: args.productType, sourceDeclarationHash: args.sourceDeclarationHash,
+  })
+  if (proof.selectedRelease.releaseHash !== args.releaseHash) throw new McpActionError('conflict', 'The native frozen source changed.')
+  return { selected, proof }
+}
+
+export async function consultMcpProduction(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductSource) {
+  const { proof } = await checkMcpProductSource(owner, auth, args)
+  const { consultProductProductionStartV1 } = await import('../product-production/service')
+  const result = await consultProductProductionStartV1({
+    scope: owner.scope, worldReleaseId: args.releaseId, productType: args.productType,
+  })
+  if (result.worldContentHash !== args.releaseHash) throw new McpActionError('conflict', 'The native suggestions belong to a different source.')
+  await readAuthorizedWorkspace(auth)
+  return { ...result, sourcePurposeHash: proof.evidenceHash }
+}
+
+async function readProductSetup(owner: WorkspaceOwnershipResolution, args: ProductBrief): Promise<Partial<ProductProductionBriefDraftInputV3>> {
+  const { setup } = args
+  if (setup.product !== args.productType) throw new McpActionError('invalid_input', 'Select the setting form for this product.')
+  if (setup.product === 'ttrpg') return { confirmTtrpgDefaultMappings: setup.confirmDefaultMappings }
+  if (setup.product === 'text-adventure') return { textAdventure: { confirmAll: setup.confirmDesign } }
+  const badDraft = () => new McpActionError('conflict', 'Save this product’s setup for the authorized work in StoryForge first.')
+  if (setup.product === 'character-interaction') {
+    const { readChatDraftV1 } = await import('../character-interaction/draft-service')
+    const { parseChatAuthoringSettings } = await import('../character-interaction/authoring-contract')
+    const row = await readChatDraftV1(owner.scope).catch(() => { throw badDraft() })
+    if (row.worldReleaseId !== args.releaseId) throw badDraft()
+    const settings = parseChatAuthoringSettings(JSON.parse(row.settingsJson))
+    return { characterChat: settings, qualityProfile: settings.qualityProfile, playerRole: settings.playerRole, openingSituation: settings.openingSituation }
+  }
+  if (setup.product === 'avg') {
+    const { readAvgDraftV1 } = await import('../avg/draft-service')
+    const { parseAvgAuthoringSettingsV1 } = await import('../avg/authoring-contract')
+    const row = await readAvgDraftV1(owner.scope).catch(() => { throw badDraft() })
+    if (row.worldReleaseId !== args.releaseId) throw badDraft()
+    const settings = parseAvgAuthoringSettingsV1(JSON.parse(row.settingsJson))
+    return { avg: settings, qualityProfile: settings.qualityProfile, playerRole: settings.playerRole, openingSituation: settings.openingSituation,
+      visualLevel: settings.visualLevel, audioLevel: settings.audioLevel }
+  }
+  const { readAiTownDraft } = await import('../ai-town/authoring-service')
+  const { settingsFromAiTownDraft } = await import('../ai-town/authoring-contract')
+  const row = await readAiTownDraft(owner.scope).catch(() => { throw badDraft() })
+  if (row.worldReleaseId !== args.releaseId) throw badDraft()
+  const { town, openingSituation, qualityProfile } = settingsFromAiTownDraft(row)
+  return { aiTown: { ...town, townTitle: args.title }, playerRole: town.playerRole, openingSituation, qualityProfile }
+}
+
+export async function previewMcpProductionBrief(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductBrief) {
+  const { selected, proof } = await checkMcpProductSource(owner, auth, args)
+  const settings = await readProductSetup(owner, args)
+  const { compileProductProductionBriefV3 } = await import('../product-production/service')
+  const brief = await compileProductProductionBriefV3({
+    ...settings, scope: owner.scope, sourcePurpose: proof, worldReleaseId: args.releaseId, suggestionKey: args.suggestionKey,
+    productType: args.productType, sourceSelection: args.sourceSelection, scale: args.scale,
+    qualityProfile: args.qualityProfile ?? settings.qualityProfile,
+    visualLevel: args.visualLevel ?? settings.visualLevel, audioLevel: args.audioLevel ?? settings.audioLevel,
+    playerRole: args.playerRole ?? settings.playerRole, openingSituation: args.openingSituation ?? settings.openingSituation,
+    requiredFacts: args.requiredFacts, forbiddenChanges: args.forbiddenChanges, contentBoundaries: args.contentBoundaries,
+  }).catch(() => { throw new McpActionError('invalid_input', 'The selected source and settings do not satisfy this product’s native Brief.') })
+  const { createProductProductionSourcePlanV1 } = await import('../product-production/source-contracts')
+  await createProductProductionSourcePlanV1({ scope: owner.scope, productionKey: 'productprod.mcp-preview', brief }).catch(() => {
+    throw new McpActionError('invalid_input', 'The native SourcePlan cannot be built from these exact selections.')
+  })
+  const briefHash = await hashProductProductionValueV2(brief)
+  const previewHash = await hashProductProductionValueV2({ title: args.title, briefHash })
+  return { selected, brief, briefHash, previewHash }
+}
+
+export async function checkMcpProductionBriefSave(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductBriefSave) {
+  const draft = await previewMcpProductionBrief(owner, auth, args)
+  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', 'Review the current native Brief and title again.')
+  if (!args.existing) return { draft }
+  const { productionId, expectedStateRevision } = args.existing
+  const production = await requireMcpProduction(owner, productionId)
+  if (production.stateRevision !== expectedStateRevision || production.productType !== args.productType || production.title !== args.title) {
+    throw new McpActionError('conflict', 'The current production, product, title or revision changed.')
+  }
+  return { draft, production }
+}
+
+function briefProductionKey(operationId: string) {
+  return 'productprod.mcp.' + operationId.slice(3)
+}
+
+export async function recoverMcpProductionBrief(owner: WorkspaceOwnershipResolution, operationId: string, explicitProductionId?: number) {
+  const productionId = explicitProductionId ?? (await db.productProductions.where('[workId+productionKey]')
+    .equals([owner.scope.workId, briefProductionKey(operationId)]).first())?.id
+  if (productionId == null) return undefined
+  const production = await requireMcpProduction(owner, productionId)
+  const command = await db.productProductionCommands.where('[productionId+commandId]').equals([productionId, operationId]).first()
+  if (!command || !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
+  if (command.status === 'failed') return { state: 'conflict' as const, result: { ...productionSummary(production), errorCode: command.errorCode } }
+  if (command.status !== 'succeeded' || command.type !== 'save-brief-revision') return undefined
+  const { briefRevision, briefHash } = JSON.parse(command.resultJson)
+  const brief = await db.productProductionBriefs.where('[productionId+revision]').equals([productionId, briefRevision]).first()
+  if (!brief || brief.briefHash !== briefHash || !brief.sourcePlanHash
+    || !await assertRecordInScope(owner.scope, 'productProductionBriefs', brief, { owner: 'work' })) return undefined
+  return { state: 'committed' as const, result: {
+    ...productionSummary(production), briefRevision, briefHash, sourcePlanHash: brief.sourcePlanHash,
+    sourceWorldHash: brief.sourceWorldContentHash, nativeCommandId: command.commandId,
+  } }
+}
+
+export async function saveMcpProductionBrief(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductBriefSave, operationId: string) {
+  const checked = await checkMcpProductionBriefSave(owner, auth, args)
+  const { executeProductProductionCommand } = await import('../product-production/commands')
+  const authority = { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
+  const { scope } = owner
+  let production = checked.production
+  if (!production) {
+    const intent = await executeProductProductionCommand({ scope, ...authority, command: {
+      type: 'create-intent', productType: args.productType, worldReleaseId: args.releaseId, userText: args.title,
+      productionKey: briefProductionKey(operationId), commandId: operationId + '.intent',
+    } })
+    if (!intent.ok) throw new McpActionError('conflict', 'The native production intent could not be created.')
+    production = await requireMcpProduction(owner, intent.productionId)
+  }
+  const { draft } = await checkMcpProductionBriefSave(await readAuthorizedWorkspace(auth), auth, args)
+  await executeProductProductionCommand({
+    scope, ...authority, productionId: production.id, command: {
+      type: 'save-brief-revision', commandId: operationId, expectedStateRevision: production.stateRevision,
+      parentRevision: production.currentBriefRevision, brief: draft.brief,
+    },
+  })
+  const result = await recoverMcpProductionBrief(owner, operationId, production.id)
+  if (!result) throw new Error('The saved native Brief and SourcePlan could not be verified.')
+  return result
 }
 
 function productionSummary(row: ProductProductionRecordV1 & { id: number }) {
