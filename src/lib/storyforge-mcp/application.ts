@@ -558,6 +558,11 @@ export class McpApplication {
           result = { state: 'available', result: (await getMcpNodeRunPlan(owner!, command.args)).detail }
           break
         }
+        case 'storyforge_node_candidate_get': {
+          const { getMcpNodeCandidate } = await import('./node-candidates')
+          result = { state: 'available', result: (await getMcpNodeCandidate(owner!, command.args)).summary }
+          break
+        }
         case 'storyforge_location_extraction_status': {
           const { getMcpLocationExtraction } = await import('./location-extraction')
           result = { state: 'available', result: await getMcpLocationExtraction(owner!, command.args.runId) }
@@ -836,6 +841,11 @@ export class McpApplication {
     if (row.name === 'storyforge_node_run_start' || row.name === 'storyforge_node_run_model_start') {
       const { recoverMcpLocalNodeRun } = await import('./node-runs')
       const result = await recoverMcpLocalNodeRun(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_node_candidate_revise' || row.name === 'storyforge_node_candidate_decide') {
+      const { recoverMcpNodeCandidateChange } = await import('./node-candidates')
+      const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_location_write') {
@@ -1506,6 +1516,17 @@ export class McpApplication {
       pending.nodeFlow = result.review
       if (modelExecution) pending.nodeRunModels = result.models
     }
+    if (command.name === 'storyforge_node_candidate_read') {
+      const { readMcpNodeCandidate } = await import('./node-candidates')
+      const { node, candidate } = await readMcpNodeCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.nodeFlow = { label: node.title, draft: candidate.output }
+    }
+    if (command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide') {
+      const { previewMcpNodeCandidateChange } = await import('./node-candidates')
+      const { review, approvalHash } = await previewMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.nodeFlow = review
+      pending.nodeFlowApprovalHash = approvalHash
+    }
     if (command.name === 'storyforge_story_arc_generate') {
       const { previewMcpStoryArcGeneration, STORY_ARC_MCP_MODEL } = await import('./story-arc-generation')
       const target = await previewMcpStoryArcGeneration(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2128,6 +2149,7 @@ export class McpApplication {
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
+        || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
@@ -2468,6 +2490,19 @@ export class McpApplication {
       const { startMcpNodeRun } = await import('./node-runs')
       if (command.name === 'storyforge_node_run_model_start' && !pending.nodeRunModels?.length) throw mcpUnavailable()
       return startMcpNodeRun(owner, this.auth, command.args, row.id, pending.nodeRunModels)
+    }
+    if (command.name === 'storyforge_node_candidate_read') {
+      const { readMcpNodeCandidate } = await import('./node-candidates')
+      const { candidate, summary } = await readMcpNodeCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([candidate.output], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { ...summary,
+        attachment: await this.attachments.add(blob, 'storyforge-node-candidate-' + summary.runId + '.txt', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide') {
+      const { applyMcpNodeCandidateChange } = await import('./node-candidates')
+      if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
+      return applyMcpNodeCandidateChange(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash)
     }
     if (command.name === 'storyforge_story_arc_generate') {
       const { generateMcpStoryArc } = await import('./story-arc-generation')

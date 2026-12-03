@@ -129,6 +129,7 @@ const nodeGraphEdit = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('viewport'), position: canvasPosition, zoom: z.number().min(0.1).max(5) }),
 ])
 const nativeNodeRunPart = z.enum(['inputs', 'results', 'plan', 'graph'])
+const nativeNodeCandidate = { flowId: id, runId: id, nodeId: nativeNodeKey, expectedRevision: hash }
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -490,6 +491,19 @@ const registry = Object.freeze({
   storyforge_node_run_read: tool(workspace, 'Disclose an original part of a saved native node run',
     'Select the original inputs, results, execution plan or frozen graph of the exact run revision. Provider secrets are excluded.',
     { requestKey, flowId: id, runId: id, expectedRevision: hash, part: nativeNodeRunPart }, { readOnlyHint: true }),
+  storyforge_node_candidate_get: tool(workspace, 'Read native node candidate identity and state',
+    'Read the candidate hash, variants and current state from the original run. Use the disclosure action to read the selected text.',
+    nativeNodeCandidate, { readOnlyHint: true }),
+  storyforge_node_candidate_read: tool(workspace, 'Disclose one native node candidate',
+    'Disclose the exact editable output and selected variant after author approval. Other run artifacts can be requested separately.',
+    { requestKey, ...nativeNodeCandidate, candidateHash: hash }, { readOnlyHint: true }),
+  storyforge_node_candidate_revise: tool(author, 'Save a revision to a native field node candidate',
+    'After review, save the exact replacement draft or select one saved variant of a registered field producer. The original model output stays in the run.',
+    { requestKey, ...nativeNodeCandidate, candidateHash: hash, draft: z.string().max(300_000).optional(),
+      variantIndex: z.number().int().min(0).max(7).optional() }, { destructiveHint: true }),
+  storyforge_node_candidate_decide: tool(author, 'Adopt or reject a native field node candidate',
+    'Review the exact candidate and owner. Adoption reuses the registered field producer’s original author decision and writes the same records used by the field editor.',
+    { requestKey, ...nativeNodeCandidate, candidateHash: hash, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),

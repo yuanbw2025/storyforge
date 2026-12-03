@@ -99,6 +99,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_run_read: '披露选定节点运行原件',
   storyforge_node_run_start: '核对并运行所选本地节点',
   storyforge_node_run_model_start: '核对模型与调用预算后运行节点',
+  storyforge_node_candidate_read: '披露单个节点候选',
+  storyforge_node_candidate_revise: '核对并保存节点候选修订',
+  storyforge_node_candidate_decide: '采纳或拒绝节点候选',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',
@@ -556,6 +559,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.nodeFlow.group && <p>{zh ? '所属世界分组' : 'World group'} · {approval.nodeFlow.group}</p>}
       {!!approval.nodeFlow.models?.length && <ul>{approval.nodeFlow.models.map((entry, index) =>
         <li key={`${entry.node}:${index}`}>{entry.node} · {entry.provider} · {entry.model} · {entry.destination}</li>)}</ul>}
+      {approval.nodeFlow.draft !== undefined && <div><p>{zh ? '当前候选' : 'Current candidate'}</p>
+        <pre className="whitespace-pre-wrap">{approval.nodeFlow.draft}</pre></div>}
+      {approval.nodeFlow.proposedDraft !== undefined && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
+        <pre className="whitespace-pre-wrap">{approval.nodeFlow.proposedDraft}</pre></div>}
       {approval.nodeFlow.before !== undefined && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.before, null, 2)}</pre></div>}
       {approval.nodeFlow.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>

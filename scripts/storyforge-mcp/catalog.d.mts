@@ -207,6 +207,10 @@ export interface McpToolArguments {
   storyforge_node_run_start: RequestKey & McpToolArguments['storyforge_node_run_plan'] & { planHash: string }
   storyforge_node_run_model_start: McpToolArguments['storyforge_node_run_start']
   storyforge_node_run_read: RequestKey & ExpectedRevision & { flowId: number; runId: number; part: 'inputs' | 'results' | 'plan' | 'graph' }
+  storyforge_node_candidate_get: ExpectedRevision & { flowId: number; runId: number; nodeId: string }
+  storyforge_node_candidate_read: RequestKey & McpToolArguments['storyforge_node_candidate_get'] & { candidateHash: string }
+  storyforge_node_candidate_revise: McpToolArguments['storyforge_node_candidate_read'] & { draft?: string; variantIndex?: number }
+  storyforge_node_candidate_decide: McpToolArguments['storyforge_node_candidate_read'] & { decision: 'adopt' | 'reject' }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }

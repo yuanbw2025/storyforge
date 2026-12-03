@@ -31,7 +31,7 @@ type RunRead = McpToolArguments['storyforge_node_run_read']
 type SavedFlow = NodeFlow & { id: number }
 
 export type NodeFlowReview = { label: string; action?: string; group?: string; before?: unknown; after?: unknown;
-  models?: { node: string; provider: string; destination: string; model: string }[] }
+  models?: { node: string; provider: string; destination: string; model: string }[]; draft?: string; proposedDraft?: string }
 
 function assertNodeOwner(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
@@ -268,11 +268,16 @@ export async function listMcpNodeRuns(owner: Owner, flowId: number, afterRunId?:
       expectedRevision: await hashCanonicalValue(row) }))) }
 }
 
-export async function readMcpNodeRunPart(owner: Owner, input: RunRead) {
+export async function readMcpNodeRun(owner: Owner, input: Pick<RunRead, 'flowId' | 'runId' | 'expectedRevision'>) {
   const flow = await requireFlow(owner, input.flowId)
   const row = await db.nodeRuns.get(input.runId)
   if (!row || row.flowId !== flow.id || !await assertRecordInScope(owner.scope, 'nodeRuns', row, { owner: 'work' })) throw mcpUnavailable()
   if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the original node run revision.')
+  return { flow, row }
+}
+
+export async function readMcpNodeRunPart(owner: Owner, input: RunRead) {
+  const { flow, row } = await readMcpNodeRun(owner, input)
   const parts = { inputs: row.inputSnapshotsJson, results: row.nodeResultsJson, plan: row.executionPlanJson, graph: row.graphSnapshotJson }
   const selected = parts[input.part]
   if (!selected) throw mcpUnavailable()

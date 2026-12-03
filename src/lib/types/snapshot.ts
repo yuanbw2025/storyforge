@@ -1,4 +1,5 @@
 import type { CharacterRoleWeight } from './character'
+import type { AuthoringCandidate } from '../node-authoring/contracts'
 
 export interface SnapshotAuthorEditReceiptV1 {
   operationId: string
@@ -16,6 +17,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   storyArcCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit'; nodeId?: string; edgeId?: string }
   nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean }
+  nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;
+    canonReceipt?: AuthoringCandidate['canonReceipt'] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }

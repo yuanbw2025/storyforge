@@ -315,6 +315,11 @@ function parseRunMaps(run: NodeRunRecord): {
   }
 }
 
+export function readAuthoringRunCandidate(run: NodeRunRecord, nodeId: string): AuthoringCandidate | undefined {
+  const { candidates } = parseRunMaps(run)
+  return Object.prototype.hasOwnProperty.call(candidates, nodeId) ? candidates[nodeId] : undefined
+}
+
 /** The shared engine serves released longform as well as other Work owners.
  * Node UI maturity is checked at its own creation/interaction entry. */
 async function assertAuthoringWorkProductEntryV1(scope: Awaited<ReturnType<typeof resolveReadScope>>): Promise<void> {
@@ -529,17 +534,19 @@ async function executeNode(input: {
   return { output: composeInputs(inputs), semantic: template.outputs[0]?.semantic ?? 'any' }
 }
 
-/**
- * Explicit author confirmation boundary for generated node candidates.
- * The executor never writes Canon automatically; this helper is called by the UI
- * only after the author has reviewed the candidate output.
- */
+export interface NodeCandidateWriteAuthority {
+  assertCurrent: () => Promise<void>
+  record: (run: NodeRunRecord) => Promise<void>
+}
+
+/** Explicit author confirmation boundary for generated node candidates. */
 export async function adoptAuthoringCandidate(input: {
   flow: NodeFlow
   nodeId: string
   output: string
   runId?: number
   scope?: WorkspaceScope
+  authority?: NodeCandidateWriteAuthority
 }): Promise<AdoptResult & { recovered?: boolean }> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => adoptIdleAuthoringCandidate(input))
@@ -558,6 +565,7 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
   if (node.binding?.mode === 'live') throw new Error('实时 Canon 绑定节点只读，不能重复采纳；请采纳它的下游候选节点。')
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
   const actionBinding = template ? authoringDomainActionBindingV1(template) : null
+  if (input.authority && !fieldProducerNodeV1(node)) throw new Error('所选授权需要正式字段节点。')
   const latestRuns = (await readOwnedRows<NodeRunRecord>(scope, 'nodeRuns', { owner: 'work' }))
     .filter(run => run.flowId === input.flow.id && (input.runId == null || run.id === input.runId))
   latestRuns.sort((left, right) => right.startedAt - left.startedAt)
@@ -568,14 +576,17 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
       throw new Error('缺少原封存候选的签名或最新作者稿；保留原文只读核对，不能重新签名后采纳。')
     }
     const choice: NodeFieldAdoptionInputV1 = { scope, flow: input.flow, runId: run.id,
-      nodeId: node.id, selectedVariantIndex: candidate.selectedVariantIndex ?? 0, draft: input.output }
+      nodeId: node.id, selectedVariantIndex: candidate.selectedVariantIndex ?? 0, draft: input.output,
+      assertCommitAuthority: input.authority?.assertCurrent }
     const existing = await readNodeFieldAdoptionProofV1(choice)
     if (existing.state !== 'committed') await assertAuthoringWorkProductEntryV1(scope)
     if (existing.state === 'unconfirmed') await confirmNodeFieldAdoptionIntentV1(choice)
     if (existing.state !== 'committed') await assertAuthoringWorkProductEntryV1(scope)
     const business = await commitNodeFieldBusinessV1(choice)
     const terminal = await prepareNodeFieldAdoptionCompletionV1(choice)
-    await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminal.tables, async () => {
+    const terminalTables = input.authority ? [...terminal.tables, db.snapshots] : terminal.tables
+    await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminalTables, async () => {
+      await input.authority?.assertCurrent()
       await Dexie.Promise.resolve(terminal.commitInTransaction())
       const current = await db.nodeRuns.get(run.id!)
       const saved = current ? parseRunMaps(current).candidates[node.id] : undefined
@@ -585,8 +596,9 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
         }
         return
       }
-      await Dexie.Promise.resolve(recordAdoptedAuthoringCandidate({ flow: input.flow, scope,
+      const updated = await Dexie.Promise.resolve(recordAdoptedAuthoringCandidate({ flow: input.flow, scope,
         runId: run.id!, nodeId: node.id, output: input.output, canonReceipt: terminal.canonReceipt }))
+      if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated))
     }))
     return { ...(business.result ?? { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }),
       recovered: !business.writtenNow }
@@ -1061,6 +1073,7 @@ export async function reviseAuthoringCandidate(input: {
   selectedVariantIndex?: number
   reject?: boolean
   scope?: WorkspaceScope
+  authority?: NodeCandidateWriteAuthority
 }): Promise<NodeRunRecord> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => reviseIdleAuthoringCandidate(input))
@@ -1074,6 +1087,7 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
   if (!original || original.flowId !== input.flow.id || !await assertRecordInScope(scope, 'nodeRuns', original, { owner: 'work' })) throw new Error('候选运行不存在或不属于当前作品。')
   const frozen = parseRunMaps(original).candidates[input.nodeId]
   const originalNode = parseAuthoringGraph(original.graphSnapshotJson ?? flow.graphJson).nodes.find(row => row.id === input.nodeId)
+  if (input.authority && (!originalNode || !fieldProducerNodeV1(originalNode))) throw new Error('所选授权需要正式字段节点。')
   let fieldRead: FieldPrefixReadV1 | null = null
   if (originalNode && fieldProducerNodeV1(originalNode)) {
     const savedInput = parseRunMaps(original).snapshots[input.nodeId]
@@ -1095,7 +1109,8 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     await rejectQualityAuthoringRevisionV1({ projectId: input.flow.projectId, worldGroupId: input.flow.worldGroupId ?? null, node, domain: frozen.domain })
   }
   return db.transaction('rw', fieldRead ? scopeTransactionTables(db.nodeRuns, db.nodeFlows,
-    db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints) : [db.nodeRuns, db.works], async () => {
+    db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints, ...(input.authority ? [db.snapshots] : [])) : [db.nodeRuns, db.works], async () => {
+    await input.authority?.assertCurrent()
     if (fieldRead) await fieldRead.assertCurrent()
     const run = await db.nodeRuns.get(input.runId)
     if (!run || run.flowId !== input.flow.id || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) throw new Error('候选运行不存在或不属于当前作品。')
@@ -1119,6 +1134,7 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     const updated = { ...run, nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
     await assertAuthoringWorkProductEntryV1(scope)
     await db.nodeRuns.put(updated)
+    if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated))
     return updated
   })
 }
