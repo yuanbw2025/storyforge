@@ -44,6 +44,7 @@ interface AnalysisAdoptionInput<T> {
   items: ReviewedAdaptationCandidateV1<T>[]
   /** Defaults to true. Screenplay long-source analysis may merge one reviewed chunk at a time. */
   replaceExisting?: boolean
+  commitTables?: Parameters<typeof scopeTransactionTables>
   assertCommitAuthority?: () => Promise<void>
 }
 
@@ -108,6 +109,7 @@ export async function adoptAdaptationSourceFactsV1(
     db.adaptationSourceFacts,
     db.adaptationCausalEdges,
     db.adaptationDecisions,
+    ...input.commitTables ?? [],
   ), async () => {
     const current = await db.adaptationProjects.get(root.id!)
     assertCurrentRoot(current, root)
@@ -164,7 +166,7 @@ export async function adoptAdaptationCausalEdgesV1(
   input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ['stableKey', 'fromFactKey', 'toFactKey', 'relation', 'rationale', 'sourceUnitKeys'], '因果边'))
   const { scope, root } = await requireWritableAnalysis(input)
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationCausalEdges), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationCausalEdges, ...input.commitTables ?? []), async () => {
     const current = await db.adaptationProjects.get(root.id!)
     assertCurrentRoot(current, root)
     const key = [root.id!, input.sourceManifestVersion] as [number, number]
@@ -210,7 +212,7 @@ export async function adoptAdaptationDecisionsV1(
   input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ['stableKey', 'action', 'sourceFactKeys', 'targetKeys', 'rationale'], '改编决策'))
   const { scope, root } = await requireWritableAnalysis(input)
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceFacts, db.adaptationDecisions), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceFacts, db.adaptationDecisions, ...input.commitTables ?? []), async () => {
     const current = await db.adaptationProjects.get(root.id!)
     assertCurrentRoot(current, root)
     const key = [root.id!, input.sourceManifestVersion] as [number, number]

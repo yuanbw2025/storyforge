@@ -501,11 +501,11 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/character-interaction/harness.ts:933 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:74 · chat`
 - `src/lib/character-interaction/situation-harness.ts:190 · chat`
-- `src/lib/comic/durable-production.ts:517 · chat`
+- `src/lib/comic/durable-production.ts:566 · chat`
 - `src/lib/evals/agent-harness/story-arc-main-path-browser.ts:99 · chat`
 - `src/lib/evals/creative-reliability/browser.ts:89 · chat`
 - `src/lib/generation/workflow-generation-node.ts:22 · ai.start`
-- `src/lib/motion-drama/durable-production.ts:392 · chat`
+- `src/lib/motion-drama/durable-production.ts:407 · chat`
 - `src/lib/node-authoring/executor.ts:472 · chat`
 - `src/lib/open-world/evolution-harness.ts:282 · chat`
 - `src/lib/open-world/harness.ts:180 · chat`
@@ -620,4 +620,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `fc01db7d8`
+生成时间基准:commit `a312ac8b7`

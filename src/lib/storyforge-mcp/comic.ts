@@ -1,0 +1,320 @@
+import Dexie from 'dexie'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useAIConfigStore } from '../../stores/ai-config'
+import { useBackupStore } from '../../stores/backup'
+import { listAdaptationAnalysisV1 } from '../adaptation/analysis'
+import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { adoptComicProfessionalCandidateV1, generateComicProfessionalCandidateV1, listComicProfessionalTasksV1,
+  parseComicProfessionalPayloadV1, previewComicProfessionalGenerationV1, readComicProfessionalTaskV1,
+  rejectComicProfessionalCandidateV1, stopWaitingComicProfessionalTaskV1,
+} from '../comic/durable-production'
+import { listComicProductionV1, requireComicProductionStartV1, startComicProductionV1 } from '../comic/production'
+import { listComicReleasesV1, previewComicReleaseV1, publishComicReleaseV1, readComicReleaseManifestV1 } from '../comic/release'
+import { listComicPages, listComicVisualSubjects } from '../comic/service'
+import { db } from '../db/schema'
+import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+
+type Owner = WorkspaceOwnershipResolution
+type Generate = McpToolArguments['storyforge_comic_generate']
+type Candidate = Pick<McpToolArguments['storyforge_comic_candidate_read'], 'runId' | 'candidateHash'>
+type Decide = McpToolArguments['storyforge_comic_candidate_decide']
+type Response = McpToolArguments['storyforge_comic_response_read']
+type Stop = McpToolArguments['storyforge_comic_task_stop_waiting']
+type Start = McpToolArguments['storyforge_comic_start']
+type ReleasePreview = McpToolArguments['storyforge_comic_release_preview']
+type Publish = McpToolArguments['storyforge_comic_release_publish']
+
+async function comicRoot(owner: Owner) {
+  const root = await readMcpAdaptationRoot(owner)
+  if (root.medium !== 'comic') throw mcpUnavailable()
+  return root
+}
+
+function taskMetadata(task: Awaited<ReturnType<typeof listComicProfessionalTasksV1>>[number]) {
+  const { diagnostics, ...metadata } = task
+  return { ...metadata, hasDiagnostics: diagnostics.length > 0 }
+}
+
+export async function readMcpComicStatus(owner: Owner) {
+  const root = await comicRoot(owner)
+  const [source, freshness, analysis, production, pages, subjects, tasks, releases] = await Promise.all([
+    readMcpAdaptation(owner), inspectAdaptationFreshness(root.id),
+    listAdaptationAnalysisV1({ scope: owner.scope, adaptationProjectId: root.id, manifestVersion: root.activeSourceManifestVersion }),
+    listComicProductionV1(owner.scope), listComicPages(owner.scope), listComicVisualSubjects(owner.scope),
+    listComicProfessionalTasksV1(owner.scope), listComicReleasesV1(owner.scope),
+  ])
+  if ((await comicRoot(owner)).revision !== root.revision) throw new McpActionError('conflict', 'The comic changed during the native read.')
+  return { ...source, sourceFreshness: freshness.status, tasks: tasks.slice(0, 40).map(taskMetadata),
+    releases: releases.map(release => ({ releaseId: release.id, version: release.version, label: release.label, releaseHash: release.contentHash })),
+    counts: { facts: analysis.facts.filter(row => row.authorStatus === 'confirmed').length,
+      causalEdges: analysis.edges.filter(row => row.authorStatus === 'confirmed').length,
+      decisions: analysis.decisions.filter(row => row.authorStatus === 'confirmed').length,
+      beats: production.scriptBeats.length, pagePlans: production.pagePlans.length, pages: pages.length, visualSubjects: subjects.length },
+    pagePlans: production.pagePlans.map(row => ({ key: row.stableKey, revision: row.revision, pageNumber: row.pageNumber })),
+    pages: pages.map(({ page, panels }) => ({ pageId: page.id, key: page.stableKey, revision: page.revision, status: page.status,
+      panels: panels.map(panel => ({ panelId: panel.id, key: panel.stableKey, revision: panel.revision, status: panel.status,
+        order: panel.order, selectedMediaAssetKey: panel.selectedMediaAssetKey, hasImagePrompt: Boolean(panel.visualPrompt),
+        narrativeReviewRevision: panel.narrativeReviewRevision, visualReviewRevision: panel.visualReviewRevision })) })),
+    issues: production.reviewIssues.map(row => ({ key: row.stableKey, category: row.category, pageKey: row.pageKey, panelKey: row.panelKey, status: row.status })),
+  }
+}
+
+export async function prepareMcpComicStart(owner: Owner, args: Start) {
+  const root = await comicRoot(owner)
+  if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash
+    || root.status !== 'planning' || (await inspectAdaptationFreshness(root.id)).status !== 'unchanged') {
+    throw new McpActionError('conflict', 'Confirm the current comic plan and frozen source before starting production.')
+  }
+  return requireComicProductionStartV1({ scope: owner.scope, expectedAdaptationRevision: root.revision })
+    .catch(() => { throw new McpActionError('conflict', 'Confirm the native comic page layouts and visual bible first.') })
+}
+
+export async function recoverMcpComicStart(owner: Owner, operationId: string) {
+  const root = await comicRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const started = proof?.receipt.comicStart
+  if (!proof || !started || started.adaptationId !== root.id) return undefined
+  return { ...started, snapshotId: proof.snapshotId, postStateHash: proof.receipt.postStateHash, status: 'producing' }
+}
+
+async function snapshotComicAction(owner: Owner, auth: McpAuthorization, label: string) {
+  return useBackupStore.getState().createSnapshot(owner.scope.projectId, label, 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+}
+
+export async function startMcpComic(owner: Owner, auth: McpAuthorization, args: Start, operationId: string) {
+  const { root } = await prepareMcpComicStart(owner, args)
+  const snapshotId = await snapshotComicAction(owner, auth, '漫画开始制作前')
+  await startComicProductionV1({ scope: owner.scope, expectedAdaptationRevision: root.revision, recordStart: async actual => {
+    if (actual.id !== root.id || actual.status !== 'producing' || actual.activeSourceManifestHash !== args.manifestHash
+      || actual.revision !== root.revision + 1) throw Error('The native comic production transition could not be verified.')
+    await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+      operationId, changedRecords: 1, changeCount: 1, postStateHash: await Dexie.waitFor(hashCanonicalValue(actual)),
+      comicStart: { adaptationId: actual.id, revision: actual.revision, manifestHash: actual.activeSourceManifestHash },
+    })
+  } })
+  const result = await recoverMcpComicStart(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The native comic start could not be verified.')
+  return result
+}
+
+function nativeReleaseInput(owner: Owner, args: ReleasePreview) {
+  return { scope: owner.scope, expectedAdaptationRevision: args.adaptationRevision, tier: args.tier, label: args.label }
+}
+
+export async function previewMcpComicRelease(owner: Owner, args: ReleasePreview) {
+  const root = await comicRoot(owner)
+  if (root.revision !== args.adaptationRevision || root.status === 'complete') {
+    throw new McpActionError('conflict', 'The current editable native comic revision is required for publication.')
+  }
+  const tasks = await listComicProfessionalTasksV1(owner.scope)
+  if (tasks.some(task => task.resuming || (!task.stoppedWaiting && ['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused', 'recovering'].includes(task.status)))) {
+    throw new McpActionError('conflict', 'Resolve the open native comic task before reviewing publication.')
+  }
+  return previewComicReleaseV1(nativeReleaseInput(owner, args))
+    .catch(() => { throw new McpActionError('conflict', 'The requested comic tier has unmet native acceptance requirements or stale source.') })
+}
+
+export async function checkMcpComicRelease(owner: Owner, args: Publish) {
+  const draft = await previewMcpComicRelease(owner, args)
+  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', 'Review the current native comic publication preview.')
+  return draft
+}
+
+export async function recoverMcpComicRelease(owner: Owner, operationId: string) {
+  await comicRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const issued = proof?.receipt.comicRelease
+  if (!proof || !issued) return undefined
+  const row = await db.creationReleases.get(issued.releaseId)
+  if (!row || row.workId !== owner.scope.workId || row.productKind !== 'comic' || row.contentHash !== issued.releaseHash) return undefined
+  const manifest = await readComicReleaseManifestV1(owner.scope, issued.releaseId)
+  return { ...issued, label: row.label, version: row.version, tier: manifest.tier, pageCount: manifest.pages.length,
+    snapshotId: proof.snapshotId, sourceManifestHash: manifest.adaptation.sourceManifestHash }
+}
+
+export async function publishMcpComic(owner: Owner, auth: McpAuthorization, args: Publish, operationId: string) {
+  await checkMcpComicRelease(owner, args)
+  const snapshotId = await snapshotComicAction(owner, auth, '漫画发布前')
+  await publishComicReleaseV1({ ...nativeReleaseInput(owner, args), expectedPreviewHash: args.previewHash,
+    recordPublication: release => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+      operationId, changedRecords: 1, changeCount: 1, postStateHash: release.contentHash,
+      comicRelease: { releaseId: release.id, releaseHash: release.contentHash, previewHash: args.previewHash },
+    }),
+  })
+  const result = await recoverMcpComicRelease(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The published native comic release could not be verified.')
+  return result
+}
+
+export async function prepareMcpComicGeneration(owner: Owner, args: Generate) {
+  const root = await comicRoot(owner)
+  if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash) {
+    throw new McpActionError('conflict', 'Read the current comic revision and frozen source before generating.')
+  }
+  const native = await previewComicProfessionalGenerationV1({ ...args, scope: owner.scope, adaptationProjectId: root.id })
+    .catch(() => { throw new McpActionError('conflict', 'The native comic stage prerequisites or exact selected targets are unavailable.') })
+  if (native.root.revision !== root.revision || native.root.activeSourceManifestHash !== args.manifestHash) {
+    throw new McpActionError('conflict', 'The comic source changed while reviewing the action.')
+  }
+  return { readbackHash: native.stamp, adaptationProjectId: root.id,
+    sourceUnits: native.sourceUnitKeys.map(key => ({ key, label: key })),
+    targets: [...native.targetPageKeys, ...native.targetPanelKeys, ...native.targetIssueKeys] }
+}
+
+async function comicTask(owner: Owner, runId: number) {
+  const root = await comicRoot(owner)
+  const detail = await readComicProfessionalTaskV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
+  const candidate = detail.candidate
+  if (!detail.task.stage || (candidate && candidate.adaptationProjectId !== root.id)) throw mcpUnavailable()
+  return { ...detail, metadata: { ...taskMetadata(detail.task), runId, receiptHash: detail.snapshot.projection.terminalReceiptHash ?? null,
+    candidate: candidate ? { candidateHash: candidate.candidateHash, contextManifestHash: candidate.contextManifestHash,
+      manifestHash: candidate.sourceManifestHash, adaptationRevision: candidate.adaptationRevision,
+      sourceUnitKeys: candidate.sourceUnitKeys, targetPageKeys: candidate.targetPageKeys, targetPanelKeys: candidate.targetPanelKeys,
+      targetIssueKeys: candidate.targetIssueKeys } : null } }
+}
+
+export async function readMcpComicTask(owner: Owner, runId: number) {
+  return (await comicTask(owner, runId)).metadata
+}
+
+export async function previewMcpComicStop(owner: Owner, args: Stop) {
+  const task = await readMcpComicTask(owner, args.runId)
+  if (!task.canStopWaiting || task.generation !== args.generation || task.lastSequence !== args.lastSequence) {
+    throw new McpActionError('conflict', 'The native comic task advanced or cannot stop waiting. Read its current sequence.')
+  }
+  return task
+}
+
+export async function recoverMcpComicStop(owner: Owner, runId: number, operationId: string) {
+  const current = await comicTask(owner, runId)
+  return current.metadata.stoppedWaiting && current.stopWaitingOperationId === operationId ? current.metadata : undefined
+}
+
+export async function stopMcpComicTask(owner: Owner, auth: McpAuthorization, args: Stop, operationId: string) {
+  await previewMcpComicStop(owner, args)
+  await stopWaitingComicProfessionalTaskV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const outcome = await recoverMcpComicStop(owner, args.runId, operationId)
+  if (!outcome) throw Error('The native comic decision to stop waiting could not be verified.')
+  return outcome
+}
+
+export async function generateMcpComic(
+  owner: Owner, auth: McpAuthorization, args: Generate, expectedHash: string,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunPrepared: (runId: number) => Promise<void>,
+) {
+  const tasks = await listComicProfessionalTasksV1(owner.scope)
+  if (tasks.some(task => task.resuming || (!task.stoppedWaiting && ['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused', 'recovering'].includes(task.status)))) {
+    throw new McpActionError('conflict', 'Resolve the open native comic task before sending another model request.')
+  }
+  const confirmDispatch = async () => {
+    const selection = await prepareMcpComicGeneration(await readAuthorizedWorkspace(auth), args)
+    if (selection.readbackHash !== expectedHash) throw new McpActionError('conflict', 'The approved comic source or selected targets changed.')
+    await assertMcpModelUnchanged(model)
+    return selection.adaptationProjectId
+  }
+  const adaptationProjectId = await confirmDispatch()
+  const result = await generateComicProfessionalCandidateV1({ ...args, scope: owner.scope, adaptationProjectId,
+    aiConfig: useAIConfigStore.getState().config, signal: auth.signal,
+    onTaskCreated: ({ runId }) => onRunPrepared(runId), assertMayDispatch: async () => { await confirmDispatch() },
+  })
+  return readMcpComicTask(owner, result.snapshot.run.id)
+}
+
+export async function recoverMcpComicGeneration(owner: Owner, runId: number) {
+  const result = await readMcpComicTask(owner, runId)
+  if (result.candidate && result.status === 'awaiting_confirmation') return { state: 'candidate_ready' as const, result }
+  if (result.status === 'failed') return { state: 'failed' as const, result }
+  if (result.status === 'cancelled') return { state: 'cancelled' as const, result }
+  return { state: 'needs_verification' as const, result }
+}
+
+export async function requireMcpComicCandidate(owner: Owner, args: Candidate) {
+  const detail = await comicTask(owner, args.runId)
+  if (!detail.candidate) throw mcpUnavailable()
+  if (detail.candidate.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'Read the current native comic candidate identity.')
+  return { ...detail, candidate: detail.candidate }
+}
+
+export async function readMcpComicResponse(owner: Owner, args: Response) {
+  const { task, snapshot } = await comicTask(owner, args.runId)
+  if (task.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current native comic run sequence.')
+  const stepId = 'comic-professional:' + task.stage
+  const refs = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
+    && event.payload.stepId === stepId && event.payload.attempt === args.attempt)
+  if (refs.length !== 1 || refs[0].type !== 'evidence.artifact.recorded') throw mcpUnavailable()
+  const body = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: refs[0].payload.contentHash })
+  const value: unknown = JSON.parse(body)
+  if (!value || typeof value !== 'object' || !('raw' in value) || typeof value.raw !== 'string') throw mcpUnavailable()
+  const outputHash = await hashCanonicalValue({ raw: value.raw })
+  const response = snapshot.events.find(event => event.type === 'model.responded' && event.payload.stepId === stepId && event.payload.attempt === args.attempt)
+  if (response?.type === 'model.responded' && response.payload.outputHash !== outputHash) throw mcpUnavailable()
+  return { content: value.raw, outputHash, runId: args.runId, attempt: args.attempt, stage: task.stage, lastSequence: task.lastSequence }
+}
+
+export async function previewMcpComicDecision(owner: Owner, args: Decide) {
+  const current = await requireMcpComicCandidate(owner, args)
+  if (args.decision === 'reject' && (args.authorPayload !== undefined || args.allowReplaceDownstream || args.recoverOperationId)) {
+    throw new McpActionError('invalid_input', 'Reject a candidate without changing its payload or author intent.')
+  }
+  if (args.recoverOperationId) {
+    if (current.decisionOperationId !== args.recoverOperationId) throw mcpUnavailable()
+    if (args.authorPayload !== undefined || args.allowReplaceDownstream !== undefined) {
+      throw new McpActionError('invalid_input', 'Recovery reuses the original frozen author intent.')
+    }
+  } else if (!current.task.controlVerified || current.task.status !== 'awaiting_confirmation' || current.task.candidateState === 'intent') {
+    throw new McpActionError('conflict', 'The native candidate advanced or requires recovery.')
+  }
+  if (args.decision === 'adopt' && !args.recoverOperationId) {
+    const root = await comicRoot(owner)
+    if (root.revision !== current.candidate.adaptationRevision || root.activeSourceManifestHash !== current.candidate.sourceManifestHash
+      || (await inspectAdaptationFreshness(root.id)).status !== 'unchanged') {
+      throw new McpActionError('conflict', 'The saved comic or source changed since this candidate was generated.')
+    }
+  }
+  if (args.allowReplaceDownstream && !['script-adaptation', 'page-rhythm', 'panel-plan', 'visual-bible'].includes(current.candidate.stage)) {
+    throw new McpActionError('invalid_input', 'This native stage has no downstream replacement option.')
+  }
+  let payload = current.authorPayload ?? current.candidate.payload
+  if (args.authorPayload !== undefined) {
+    try { payload = parseComicProfessionalPayloadV1(current.candidate.stage, JSON.parse(args.authorPayload)) }
+    catch { throw new McpActionError('invalid_input', 'The edited JSON does not satisfy the original comic stage contract.') }
+  }
+  return { current, payload, visualInspection: args.decision === 'adopt' && !args.recoverOperationId && current.candidate.stage === 'visual-continuity-review' }
+}
+
+export async function recoverMcpComicDecision(owner: Owner, runId: number, operationId: string) {
+  const detail = await comicTask(owner, runId)
+  if (detail.metadata.status === 'completed' && detail.metadata.receiptHash && detail.decisionOperationId === operationId) {
+    return { state: 'committed' as const, result: detail.metadata }
+  }
+  if (detail.metadata.status === 'cancelled' && detail.snapshot.events.some(event => event.type === 'run.cancelled'
+    && event.payload.reason === 'author-rejected-comic:' + operationId)) {
+    return { state: 'cancelled' as const, result: detail.metadata }
+  }
+  return undefined
+}
+
+export async function decideMcpComic(owner: Owner, auth: McpAuthorization, args: Decide, id: string, visualInspectionConfirmed: boolean) {
+  const reviewed = await previewMcpComicDecision(owner, args)
+  if (reviewed.visualInspection && !visualInspectionConfirmed) throw new McpActionError('invalid_input', 'The author must confirm that they inspected the original comic art.')
+  const operationId = args.recoverOperationId ?? id
+  const authority = { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
+  if (args.decision === 'adopt' && args.allowReplaceDownstream && !args.recoverOperationId) {
+    await snapshotComicAction(owner, auth, '漫画下游草稿替换前')
+  }
+  if (args.decision === 'adopt') await adoptComicProfessionalCandidateV1({
+    scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload, allowReplaceDownstream: args.allowReplaceDownstream,
+    authorVisualInspectionConfirmed: reviewed.visualInspection && visualInspectionConfirmed, authority,
+  })
+  else await rejectComicProfessionalCandidateV1(owner.scope, args.runId, { ...authority, candidateHash: args.candidateHash })
+  const result = await recoverMcpComicDecision(owner, args.runId, operationId)
+  if (!result) throw Error('The native comic author decision could not be verified.')
+  return result
+}

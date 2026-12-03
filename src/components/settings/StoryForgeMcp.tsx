@@ -75,6 +75,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
+  storyforge_comic_start: '开始漫画制作',
+  storyforge_comic_release_publish: '发布已核对的漫画版本',
+  storyforge_comic_generate: '启动选定的漫画制作阶段',
+  storyforge_comic_task_stop_waiting: '停止等待选定的漫画任务',
+  storyforge_comic_candidate_read: '披露漫画制作候选',
+  storyforge_comic_response_read: '披露漫画制作的模型原答',
+  storyforge_comic_candidate_decide: '处理选定的漫画制作候选',
   storyforge_motion_episode_set: '选择漫剧制作集',
   storyforge_motion_generate: '启动选定的漫剧制作阶段',
   storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
@@ -297,6 +304,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
+  const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
@@ -314,7 +322,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
-  const productionReview = approval.screenplay ?? approval.motion
+  const productionReview = approval.screenplay ?? approval.comic ?? approval.motion
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
     ref={dialog}
@@ -362,15 +370,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {productionReview.promptVersionHash && <p className="break-all">{zh ? '提示词版本校验值' : 'Prompt version hash'} · {productionReview.promptVersionHash}</p>}
       {approval.model && <p>{zh ? '所列模型将读取下面的冻结来源，可能产生费用。格式有误时，原生流程最多尝试修复一次。'
         : 'The listed model receives the frozen source below and may incur charges. The native workflow may make one format repair attempt.'}</p>}
-      {approval.name === 'storyforge_motion_task_stop_waiting' && <p>{zh ? '应用将停止等待，并阻止任务继续调用模型。供应方已经收到的请求仍可能返回。'
+      {(approval.name === 'storyforge_motion_task_stop_waiting' || approval.name === 'storyforge_comic_task_stop_waiting') && <p>{zh ? '应用将停止等待，并阻止任务继续调用模型。供应方已经收到的请求仍可能返回。'
         : 'StoryForge will stop waiting and prevent any further model calls for this task. A request already sent to the provider may still return.'}</p>}
       {productionReview.instruction && <p>{productionReview.instruction}</p>}
       {productionReview.manifestHash && <p className="break-all">{zh ? '冻结来源校验值' : 'Frozen source hash'} · {productionReview.manifestHash}</p>}
       {!!productionReview.sourceUnits?.length && <ul>{productionReview.sourceUnits.map(unit =>
         <li key={unit.key}>{unit.label} · {unit.key}</li>)}</ul>}
-      {!!productionReview.targets?.length && <p>{zh ? '目标场景或问题' : 'Target scenes or issues'} · {productionReview.targets.join('，')}</p>}
+      {!!productionReview.targets?.length && <p>{zh ? '本次操作目标' : 'Selected targets'} · {productionReview.targets.join('，')}</p>}
       {productionReview.publication && <div>
-        <p>{productionReview.publication.label} · v{productionReview.publication.version} · {productionReview.publication.sceneCount} {zh ? '场' : 'scenes'}</p>
+        <p>{productionReview.publication.label} · v{productionReview.publication.version}
+          {productionReview.publication.sceneCount !== undefined && <> · {productionReview.publication.sceneCount} {zh ? '场' : 'scenes'}</>}
+          {productionReview.publication.pageCount !== undefined && <> · {productionReview.publication.pageCount} {zh ? '页' : 'pages'}</>}</p>
         {!!productionReview.publication.warnings.length && <ul>{productionReview.publication.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
       </div>}
       {productionReview.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
@@ -583,6 +593,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         : `${appending ? 'Appends one new volume with' : 'Creates a new long novel with'} ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
       <details><summary>SHA-256</summary><code className="break-all">{approval.file.digest}</code></details>
     </div>}
+    {productionReview?.visualInspection && <label className="mt-3 flex items-start gap-2 text-sm">
+      <input type="checkbox" className="mt-1" checked={visualInspectionConfirmed}
+        onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
+      {zh ? '我已在漫画制作台查看目标页的每一张实际成图。' : 'I inspected every selected panel image on the target pages in the comic studio.'}
+    </label>}
     {reading && <p role="status" className="mt-3 text-sm">{zh ? '正在校验文件…' : 'Validating file…'}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
     <div className="mt-5 flex flex-wrap gap-2">
@@ -592,14 +607,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate(approval.mapPath!)
       }}>{zh ? '打开地图查看' : 'Open the map to review'}</button>}
+      {productionReview?.visualReviewPath && <button type="button" className="lf-action" onClick={() => {
+        dialog.current?.close()
+        onReview()
+        navigate(productionReview.visualReviewPath!)
+      }}>{zh ? '在漫画预览查看实际成图' : 'Inspect the original art in comic preview'}</button>}
       {approval.shortNovel && <button type="button" className="lf-action" onClick={() => {
         dialog.current?.close()
         onReview()
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
-      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
+      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) || (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
-        onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
+        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>

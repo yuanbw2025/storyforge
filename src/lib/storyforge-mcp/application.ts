@@ -117,8 +117,8 @@ type AvgActionConsent = { scene?: string; text: string; baseSequence: number; ac
 type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; draft?: string; revisedDraft?: string; decision?: 'adopt' | 'reject' }
 type AdaptationActionConsent = { stage: string; instruction?: string; manifestHash?: string; sourceUnits?: { key: string; label: string }[];
   targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean;
-  publication?: { label: string; version: number; sceneCount: number; warnings: string[] }; episodeNumber?: number;
-  sourceCount?: number; promptVersionHash?: string; provider?: string }
+  publication?: { label: string; version: number; sceneCount?: number; pageCount?: number; warnings: string[] }; episodeNumber?: number;
+  sourceCount?: number; promptVersionHash?: string; provider?: string; visualInspection?: boolean; visualReviewPath?: string }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -150,8 +150,10 @@ interface PendingRequest {
   sceneGeneration?: SceneGenerationConsent
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
+  comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
   motionReviewHash?: string
+  comicReviewHash?: string
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
@@ -192,6 +194,7 @@ export interface McpApproval {
   detailedScene?: DetailedSceneReview
   sceneGeneration?: SceneGenerationConsent
   screenplay?: AdaptationActionConsent
+  comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
@@ -270,7 +273,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, screenplay, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, screenplay, comic, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -309,6 +312,7 @@ export class McpApplication {
       detailedScene,
       sceneGeneration,
       screenplay,
+      comic,
       motion,
       appearance,
       sharing,
@@ -421,6 +425,21 @@ export class McpApplication {
         case 'storyforge_screenplay_release_preview': {
           const { previewMcpScreenplayRelease } = await import('./screenplay')
           result = { state: 'available', result: await previewMcpScreenplayRelease(owner!, command.args) }
+          break
+        }
+        case 'storyforge_comic_status': {
+          const { readMcpComicStatus } = await import('./comic')
+          result = { state: 'available', result: await readMcpComicStatus(owner!) }
+          break
+        }
+        case 'storyforge_comic_release_preview': {
+          const { previewMcpComicRelease } = await import('./comic')
+          result = { state: 'available', result: await previewMcpComicRelease(owner!, command.args) }
+          break
+        }
+        case 'storyforge_comic_task_get': {
+          const { readMcpComicTask } = await import('./comic')
+          result = { state: 'available', result: await readMcpComicTask(owner!, command.args.runId) }
           break
         }
         case 'storyforge_motion_status': {
@@ -630,6 +649,11 @@ export class McpApplication {
       const native = await recoverMcpScreenplayGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (native) return { ...native, operationId: row.id }
     }
+    if (row.name === 'storyforge_comic_generate' && row.nativeRunId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpComicGeneration } = await import('./comic')
+      return { ...await recoverMcpComicGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId), operationId: row.id }
+    }
     if (row.name === 'storyforge_motion_generate' && row.nativeRunId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpMotionGeneration } = await import('./motion')
@@ -702,6 +726,23 @@ export class McpApplication {
       const recover = row.name === 'storyforge_motion_episode_set' ? api.recoverMcpMotionEpisode : api.recoverMcpMotionPack
       const result = await recover(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_comic_start' || row.name === 'storyforge_comic_release_publish') {
+      const api = await import('./comic')
+      const recover = row.name === 'storyforge_comic_start' ? api.recoverMcpComicStart : api.recoverMcpComicRelease
+      const result = await recover(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_comic_task_stop_waiting' && row.nativeRunId) {
+      const { recoverMcpComicStop } = await import('./comic')
+      const result = await recoverMcpComicStop(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+      if (result) return { state: 'completed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_comic_candidate_decide' && row.nativeRunId) {
+      const { recoverMcpComicDecision } = await import('./comic')
+      const outcome = await recoverMcpComicDecision(await readAuthorizedWorkspace(this.auth), row.nativeRunId,
+        row.nativeComicRecoveryOperationId ?? row.id)
+      if (outcome) return { ...outcome, operationId: row.id }
     }
     if (row.name === 'storyforge_motion_candidate_decide' && row.nativeRunId) {
       const { recoverMcpMotionDecision } = await import('./motion')
@@ -1095,6 +1136,49 @@ export class McpApplication {
         recovery: command.args.recoverOperationId !== undefined,
       }
     }
+    if (command.name === 'storyforge_comic_start') {
+      const { prepareMcpComicStart } = await import('./comic')
+      const ready = await prepareMcpComicStart(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: 'start-production', manifestHash: ready.root.activeSourceManifestHash, targets: ready.targetPageKeys }
+    }
+    if (command.name === 'storyforge_comic_release_publish') {
+      const { checkMcpComicRelease } = await import('./comic')
+      const review = await checkMcpComicRelease(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: review.tier, manifestHash: review.sourceManifestHash, publication: review }
+    }
+    if (command.name === 'storyforge_comic_generate') {
+      const { prepareMcpComicGeneration } = await import('./comic')
+      const prepared = await prepareMcpComicGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: command.args.stage, manifestHash: command.args.manifestHash, instruction: command.args.authorInstruction,
+        sourceUnits: prepared.sourceUnits, targets: prepared.targets }
+      pending.comicReviewHash = prepared.readbackHash
+      pending.model = await captureMcpModel('comic.' + command.args.stage)
+    }
+    if (command.name === 'storyforge_comic_task_stop_waiting') {
+      const { previewMcpComicStop } = await import('./comic')
+      const task = await previewMcpComicStop(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: 'stop-waiting', targets: [task.stage!, '#' + task.runId] }
+    }
+    if (command.name === 'storyforge_comic_candidate_read') {
+      const { requireMcpComicCandidate } = await import('./comic')
+      const { candidate } = await requireMcpComicCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash }
+    }
+    if (command.name === 'storyforge_comic_response_read') {
+      const { readMcpComicResponse } = await import('./comic')
+      const response = await readMcpComicResponse(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: response.stage! }
+    }
+    if (command.name === 'storyforge_comic_candidate_decide') {
+      const { previewMcpComicDecision } = await import('./comic')
+      const comicOwner = await readAuthorizedWorkspace(this.auth)
+      const { current, payload, visualInspection } = await previewMcpComicDecision(comicOwner, command.args)
+      pending.comic = { stage: current.candidate.stage, manifestHash: current.candidate.sourceManifestHash,
+        decision: command.args.decision, draft: JSON.stringify(payload, null, 2), recovery: !!command.args.recoverOperationId,
+        targets: [...current.candidate.targetPageKeys, ...current.candidate.targetPanelKeys, ...current.candidate.targetIssueKeys],
+        replaceDownstream: command.args.allowReplaceDownstream, visualInspection,
+        visualReviewPath: visualInspection ? '/comic/preview?work=' + comicOwner.scope.workId : undefined }
+    }
     if (command.name === 'storyforge_motion_episode_set') {
       const { prepareMcpMotionEpisode } = await import('./motion')
       await prepareMcpMotionEpisode(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1422,13 +1506,14 @@ export class McpApplication {
     return mcpReceiptResult(row)
   }
 
-  async approve(id: string): Promise<void> {
+  async approve(id: string, visualInspectionConfirmed = false): Promise<void> {
     assertMcpAuthorization(this.auth)
     const pending = this.pending.get(id)
     if (!pending || this.executing.has(id)) return
     const { command, file } = pending
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command.name) && !file) return
+    if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
     this.executing.add(id)
     const identify = {
       ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original' || command.name === 'storyforge_project_import_world_package'
@@ -1463,6 +1548,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_player_action' ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
+      ...(command.name === 'storyforge_comic_candidate_decide' ? { nativeComicRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(command.name === 'storyforge_motion_candidate_decide' ? { nativeMotionRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(command.name === 'storyforge_product_production_brief_save' && command.args.existing
         ? { nativeProductionId: command.args.existing.productionId } : {}),
@@ -1479,11 +1565,11 @@ export class McpApplication {
       this.pending.delete(id)
       this.publishApprovals()
       if (!started) return
-      const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate'
+      const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
-        ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started))
-        : await this.window.withSavedAuthorState(() => this.execute(pending, started))
+        ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed))
+        : await this.window.withSavedAuthorState(() => this.execute(pending, started, visualInspectionConfirmed))
       await update({ state, result, message })
     } catch (error) {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
@@ -1493,6 +1579,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
+        || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
@@ -1521,7 +1608,7 @@ export class McpApplication {
     }
   }
 
-  private async execute(pending: PendingRequest, row: McpReceipt): Promise<McpResult> {
+  private async execute(pending: PendingRequest, row: McpReceipt, visualInspectionConfirmed: boolean): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
     const { command, file } = pending
     if (command.name === 'storyforge_project_import_backup') {
@@ -1704,6 +1791,48 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_episode_set') {
       const { setMcpMotionEpisode } = await import('./motion')
       return { state: 'committed', result: await setMcpMotionEpisode(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_comic_start') {
+      const { startMcpComic } = await import('./comic')
+      return { state: 'committed', result: await startMcpComic(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_comic_release_publish') {
+      const { publishMcpComic } = await import('./comic')
+      return { state: 'committed', result: await publishMcpComic(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_comic_generate') {
+      const { generateMcpComic } = await import('./comic')
+      if (!pending.comicReviewHash) throw mcpUnavailable()
+      const result = await generateMcpComic(owner, this.auth, command.args, pending.comicReviewHash, pending.model, async nativeRunId => {
+        const started = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!started) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_comic_task_stop_waiting') {
+      const { stopMcpComicTask } = await import('./comic')
+      return { state: 'completed', result: await stopMcpComicTask(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_comic_candidate_read') {
+      const { requireMcpComicCandidate } = await import('./comic')
+      const { metadata, candidate, authorPayload } = await requireMcpComicCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify({ candidate, authorPayload })], { type: 'application/json' })
+      return { state: 'completed', result: { ...metadata,
+        attachment: await this.attachments.add(blob, 'storyforge-comic-candidate-' + metadata.runId + '.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_comic_response_read') {
+      const { readMcpComicResponse } = await import('./comic')
+      const { content, ...metadata } = await readMcpComicResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { ...metadata,
+        attachment: await this.attachments.add(blob, 'storyforge-comic-model-response-' + metadata.runId + '.txt', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_comic_candidate_decide') {
+      return (await import('./comic')).decideMcpComic(owner, this.auth, command.args, row.id, visualInspectionConfirmed)
     }
     if (command.name === 'storyforge_motion_generate') {
       const { generateMcpMotion } = await import('./motion')

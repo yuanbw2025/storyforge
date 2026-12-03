@@ -22,6 +22,8 @@ type SceneFields = {
 }
 type ScreenplayStage = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'decision-pass' | 'beat-sheet'
   | 'scene-card' | 'scene-draft' | 'grounding-review' | 'dramaturgy-review' | 'targeted-rewrite'
+type ComicStage = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'decision-pass' | 'script-adaptation'
+  | 'page-rhythm' | 'panel-plan' | 'visual-bible' | 'image-request' | 'visual-continuity-review' | 'targeted-repair' | 'page-review'
 type MotionStage = 'series-bible' | 'asset-bible' | 'episode-outline' | 'episode-script' | 'shot-design' | 'image-prompts' | 'video-prompts' | 'quality-review'
 type MotionProvider = 'seedance' | 'runway' | 'ltx' | 'generic'
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
@@ -132,6 +134,18 @@ export interface McpToolArguments {
   storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' }
   storyforge_screenplay_candidate_decide: RequestKey & { runId: number; candidateHash: string; decision: 'adopt' | 'reject';
     authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
+  storyforge_comic_status: Record<string, never>
+  storyforge_comic_start: RequestKey & { adaptationRevision: number; manifestHash: string }
+  storyforge_comic_release_preview: { adaptationRevision: number; tier: 'storyboard' | 'visual'; label?: string }
+  storyforge_comic_release_publish: RequestKey & McpToolArguments['storyforge_comic_release_preview'] & { previewHash: string }
+  storyforge_comic_generate: RequestKey & { stage: ComicStage; adaptationRevision: number; manifestHash: string;
+    sourceUnitKeys?: string[]; targetPageKeys?: string[]; targetPanelKeys?: string[]; targetIssueKeys?: string[]; authorInstruction?: string }
+  storyforge_comic_task_get: { runId: number }
+  storyforge_comic_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
+  storyforge_comic_candidate_read: RequestKey & { runId: number; candidateHash: string }
+  storyforge_comic_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
+  storyforge_comic_candidate_decide: McpToolArguments['storyforge_comic_candidate_read'] & {
+    decision: 'adopt' | 'reject'; authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
   storyforge_motion_status: Record<string, never>
   storyforge_motion_episode_set: RequestKey & { episodeNumber: number; productionRevision: number }
   storyforge_motion_generate: RequestKey & { stage: MotionStage; episodeNumber: number; adaptationRevision: number;

@@ -47,6 +47,7 @@ import {
   adoptComicReviewIssuesV1,
   adoptComicScriptBeatsV1,
   adoptComicVisualBibleV1,
+  type ComicFormalCommitV1,
 } from './production'
 import {
   assertComicCandidateBatchV1,
@@ -94,6 +95,7 @@ export interface ComicProfessionalCandidateV1 {
 }
 
 interface ComicProfessionalIntentV1 {
+  operationId?: string
   allowReplaceDownstream?: boolean
   version: 1
   kind: 'comic-professional-intent'
@@ -198,7 +200,17 @@ async function rootFor(scope: WorkspaceScope, adaptationProjectId: number) {
   if (!root?.id || root.medium !== 'comic' || root.projectId !== scope.projectId || root.worldId !== scope.worldId || root.workId !== scope.workId) throw new Error('[comic-run] 漫画改编不存在或越界')
   return root
 }
-async function selectTargets(input: { scope: WorkspaceScope; adaptationProjectId: number; sourceUnitKeys?: string[]; targetPageKeys?: string[]; targetPanelKeys?: string[]; targetIssueKeys?: string[] }) {
+type ComicStageSelectionV1 = {
+  scope: WorkspaceScope
+  adaptationProjectId: number
+  stage: ComicProfessionalStageV1
+  sourceUnitKeys?: string[]
+  targetPageKeys?: string[]
+  targetPanelKeys?: string[]
+  targetIssueKeys?: string[]
+}
+
+async function selectTargets(input: ComicStageSelectionV1) {
   const root = await rootFor(input.scope, input.adaptationProjectId)
   const units = await db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
   const unitKeys = new Set(units.map(row => row.sourceUnitKey)); const sourceUnitKeys = [...new Set(input.sourceUnitKeys?.length ? input.sourceUnitKeys : units.map(row => row.sourceUnitKey))]
@@ -209,7 +221,7 @@ async function selectTargets(input: { scope: WorkspaceScope; adaptationProjectId
   const panelKeys = [...new Set(input.targetPanelKeys ?? [])]; const targetPanels = panels.filter(row => panelKeys.includes(row.stableKey)); if (targetPanels.length !== panelKeys.length) throw new Error('[comic-run] 目标格不存在或重复')
   const issues = await db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).toArray(); const issueKeys = [...new Set(input.targetIssueKeys ?? [])]
   const targetIssues = issues.filter(row => issueKeys.includes(row.stableKey) && row.status === 'open'); if (targetIssues.length !== issueKeys.length) throw new Error('[comic-run] 目标开放问题不存在或重复')
-  return { root, sourceUnitKeys, pages, panels, targetPages, targetPanels, targetIssues }
+  return { root, sourceUnitKeys, units, pages, panels, targetPages, targetPanels, targetIssues }
 }
 
 function requireStage(stage: ComicProfessionalStageV1, root: Awaited<ReturnType<typeof rootFor>>, counts: Record<string, number>, target: { pages: number; panels: number; issues: number }) {
@@ -261,13 +273,14 @@ function runContract(scope: WorkspaceScope, stage: ComicProfessionalStageV1, inp
     failurePolicy: { onProtocolError: 'retry' as const, onVerificationFailure: 'fail' as const, onStaleInput: 'pause-for-author' as const },
   }
 }
-async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: any) {
-  return appendAgentRunEventV1({ scope, runId: snapshot.run.id, type, payload, expectedLastSequence: snapshot.projection.lastSequence } as any)
+async function append<T extends AgentRunEventTypeV1>(
+  scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T],
+): Promise<AgentRunSnapshotV1> {
+  return appendAgentRunEventV1({ scope, runId: snapshot.run.id, type, payload, expectedLastSequence: snapshot.projection.lastSequence })
 }
 
-
-/** Only the Brief caller owns the surrounding native transaction and Run lock. */
-function appendBriefEvent<T extends AgentRunEventTypeV1>(
+/** The caller owns the surrounding native transaction and Run lock. */
+function appendComicEventInTransaction<T extends AgentRunEventTypeV1>(
   scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T],
 ) {
   const event = parseAgentRunEventV1({ version: 1, runId: snapshot.run.id,
@@ -284,6 +297,7 @@ class TaskSourceChangedError extends Error {
   constructor() { super('来源、目标或当前生产版本已变化，本次调用未派发，请检查后重新明确开始。'); this.name = 'TaskSourceChangedError' }
 }
 interface TaskWaitControlV1 {
+  operationId?: string
   version: 1
   kind: 'comic-professional-task-control'
   action: 'stop-waiting'
@@ -316,12 +330,13 @@ function taskWaitControl(snapshot: AgentRunSnapshotV1, events: readonly AgentEve
     try { value = JSON.parse(event.payload) } catch { throw new Error('[comic-task] 停止等待记录损坏，不能据此自动推进') }
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[comic-task] 停止等待记录结构无效')
     const row = value as Record<string, unknown>
-    const keys = ['version', 'kind', 'action', 'generation', 'throughSequence', 'stepId']
+    const keys = ['version', 'kind', 'action', 'generation', 'throughSequence', 'stepId', ...(row.operationId === undefined ? [] : ['operationId'])]
     if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))
       || event.role !== 'user' || row.version !== 1 || row.kind !== 'comic-professional-task-control' || row.action !== 'stop-waiting'
       || !Number.isSafeInteger(row.generation) || Number(row.generation) < 1 || Number(row.generation) > snapshot.projection.generation
       || !Number.isSafeInteger(row.throughSequence) || Number(row.throughSequence) < 1 || Number(row.throughSequence) > snapshot.projection.lastSequence
-      || typeof row.stepId !== 'string' || !row.stepId.startsWith('comic-professional:')) throw new Error('[comic-task] 停止等待记录字段无效')
+      || typeof row.stepId !== 'string' || !row.stepId.startsWith('comic-professional:')
+      || (row.operationId !== undefined && !validComicAuthorOperation(row.operationId))) throw new Error('[comic-task] 停止等待记录字段无效')
     const prefix = snapshot.events.find(item => item.sequence === row.throughSequence)
     if (!prefix || prefix.generation !== row.generation) throw new Error('[comic-task] 停止等待记录没有对应运行前缀')
     if (row.generation !== snapshot.projection.generation) continue
@@ -347,13 +362,19 @@ async function assertTaskHasNoFrozenAdoption(scope: WorkspaceScope, snapshot: Ag
 }
 
 /** Product UI policy only. Does not claim remote cancellation or mutate the Run. */
-export async function stopWaitingComicProfessionalTaskV1(scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number }): Promise<AgentEvent> {
+export async function stopWaitingComicProfessionalTaskV1(
+  scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number }, authority?: ComicAuthorAuthorityV1,
+): Promise<AgentEvent> {
   const captured = { scope: { ...scope }, runId, generation: expected.generation, lastSequence: expected.lastSequence }
   if (!Number.isSafeInteger(captured.generation) || captured.generation < 1 || !Number.isSafeInteger(captured.lastSequence) || captured.lastSequence < 1) throw new Error('[comic-task] 停止等待缺少准确运行前缀')
   const initial = await readAgentRunV1(captured.scope, captured.runId)
   taskStage(initial)
   const existing = taskWaitControl(initial, await taskChannelEvents(captured.scope))
-  if (existing?.payload.generation === captured.generation) return existing.event
+  const readExisting = (record: NonNullable<typeof existing>) => {
+    if (authority && record.payload.operationId !== authority.operationId) throw new Error('[comic-task] 当前任务已由另一项作者确认停止等待')
+    return record.event
+  }
+  if (existing?.payload.generation === captured.generation) return readExisting(existing)
   await assertTaskHasNoFrozenAdoption(captured.scope, initial)
   return withAgentRunMutationLockV1(captured.runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(captured.runId,
     db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentConversations, db.agentEvents,
@@ -361,13 +382,16 @@ export async function stopWaitingComicProfessionalTaskV1(scope: WorkspaceScope, 
     const current = await readVerifiedAgentRunInTransactionV1(captured.scope, captured.runId)
     const stage = taskStage(current)
     const prior = taskWaitControl(current, await taskChannelEvents(captured.scope))
-    if (prior?.payload.generation === captured.generation) return prior.event
+    if (prior?.payload.generation === captured.generation) return readExisting(prior)
     if (current.projection.generation !== captured.generation || current.projection.lastSequence !== captured.lastSequence) throw new Error('[comic-task] 任务已推进，请刷新后明确操作')
     if (!['planned', 'running', 'paused', 'awaiting_confirmation'].includes(current.projection.state)) throw new Error('[comic-task] 任务已结束或不能停止等待')
     await assertTaskHasNoFrozenAdoption(captured.scope, current)
-    const payload: TaskWaitControlV1 = { version: 1, kind: 'comic-professional-task-control', action: 'stop-waiting', generation: current.projection.generation, throughSequence: current.projection.lastSequence, stepId: `comic-professional:${stage}` }
+    await authority?.assertCommitAuthority()
+    const payload: TaskWaitControlV1 = { version: 1, kind: 'comic-professional-task-control', action: 'stop-waiting', generation: current.projection.generation, throughSequence: current.projection.lastSequence, stepId: `comic-professional:${stage}`, ...(authority ? { operationId: authority.operationId } : {}) }
     const conversation = await getOrCreateAgentConversation({ projectId: captured.scope.projectId, scope: captured.scope, worldGroupId: null, purpose: 'comic-professional-tasks', title: '漫画专业任务记录' })
-    return appendAgentEvent({ projectId: captured.scope.projectId, scope: captured.scope, conversationId: conversation.id!, durableRunId: captured.runId, kind: 'task', role: 'user', content: '作者停止等待并禁止后续自动模型调用；无法撤销已经派发的供应商请求，原运行和晚到证据继续保留。', payload })
+    const recorded = await appendAgentEvent({ projectId: captured.scope.projectId, scope: captured.scope, conversationId: conversation.id!, durableRunId: captured.runId, kind: 'task', role: 'user', content: '作者停止等待并禁止后续自动模型调用；无法撤销已经派发的供应商请求，原运行和晚到证据继续保留。', payload })
+    await authority?.assertCommitAuthority()
+    return recorded
   }))
 }
 
@@ -458,12 +482,7 @@ async function recordComicGenerationFailure(scope: WorkspaceScope, runId: number
   return detailOmitted ? Object.assign(new Error(message), { name, cause: error }) : error
 }
 
-export async function generateComicProfessionalCandidateV1(input: { scope: WorkspaceScope; adaptationProjectId: number; stage: ComicProfessionalStageV1; sourceUnitKeys?: string[]; targetPageKeys?: string[]; targetPanelKeys?: string[]; targetIssueKeys?: string[]; authorInstruction?: string; aiConfig?: AIConfig; runAI?: (messages: ChatMessage[]) => Promise<string>; onTaskCreated?: (task: Readonly<{ runId: number; generation: number; lastSequence: number }>) => void | Promise<void> }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ComicProfessionalCandidateV1 }> {
-  const callbackReceiver = input
-  const runAI = input.runAI
-  const onTaskCreated = input.onTaskCreated
-  input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined, sourceUnitKeys: input.sourceUnitKeys?.slice(), targetPageKeys: input.targetPageKeys?.slice(), targetPanelKeys: input.targetPanelKeys?.slice(), targetIssueKeys: input.targetIssueKeys?.slice() }
-  if (!input.aiConfig && !input.runAI) throw new Error('[comic-run] 缺少 AI 配置')
+async function prepareComicStage(input: ComicStageSelectionV1) {
   const selected = await selectTargets(input); if ((await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new Error('[comic-run] 来源已变化或缺失，请先同步')
   const key = [selected.root.id!, selected.root.activeSourceManifestVersion] as [number, number]
   const [factRows, edgeRows, decisionRows, beatRows, planRows, pageCount, subjectRows, assetRows] = await Promise.all([
@@ -475,6 +494,30 @@ export async function generateComicProfessionalCandidateV1(input: { scope: Works
     db.comicMediaAssets.where('adaptationProjectId').equals(selected.root.id!).toArray(),
   ])
   requireStage(input.stage, selected.root, { facts: factRows.length, edges: edgeRows.length, decisions: decisionRows.length, beats: beatRows.length, plans: planRows.length, pages: pageCount, subjects: subjectRows.length }, { pages: selected.targetPages.length, panels: selected.targetPanels.length, issues: selected.targetIssues.length })
+  return { selected, factRows, edgeRows, decisionRows, beatRows, planRows, subjectRows, assetRows }
+}
+
+export async function previewComicProfessionalGenerationV1(input: ComicStageSelectionV1) {
+  const { selected, ...prerequisites } = await prepareComicStage(input)
+  const source = selected.units.filter(unit => selected.sourceUnitKeys.includes(unit.sourceUnitKey))
+  const stamp = await hashCanonicalValue({
+    stage: input.stage, source: source.map(unit => unit.sourceUnitKey), root: selected.root,
+    pages: selected.pages, panels: selected.panels, targetIssues: selected.targetIssues, ...prerequisites,
+  })
+  return { root: selected.root, stamp, sourceUnitKeys: selected.sourceUnitKeys,
+    targetPageKeys: selected.targetPages.map(row => row.stableKey),
+    targetPanelKeys: selected.targetPanels.map(row => row.stableKey),
+    targetIssueKeys: selected.targetIssues.map(row => row.stableKey),
+  }
+}
+
+export async function generateComicProfessionalCandidateV1(input: ComicStageSelectionV1 & { signal?: AbortSignal; assertMayDispatch?: () => Promise<void>; authorInstruction?: string; aiConfig?: AIConfig; runAI?: (messages: ChatMessage[]) => Promise<string>; onTaskCreated?: (task: Readonly<{ runId: number; generation: number; lastSequence: number }>) => void | Promise<void> }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ComicProfessionalCandidateV1 }> {
+  const callbackReceiver = input
+  const runAI = input.runAI
+  const onTaskCreated = input.onTaskCreated
+  input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined, sourceUnitKeys: input.sourceUnitKeys?.slice(), targetPageKeys: input.targetPageKeys?.slice(), targetPanelKeys: input.targetPanelKeys?.slice(), targetIssueKeys: input.targetIssueKeys?.slice() }
+  if (!input.aiConfig && !input.runAI) throw new Error('[comic-run] 缺少 AI 配置')
+  const { selected, factRows, decisionRows, beatRows, planRows, subjectRows, assetRows } = await prepareComicStage(input)
   const config = STAGES[input.stage]; const skill = getAgentSkillV1(config.skillId); const stepId = `comic-professional:${input.stage}`
   const inputBudgetTokens = await comicStageInputBudgetV1({
     aiConfig: input.aiConfig, projectId: input.scope.projectId, category: 'comic.professional',
@@ -508,13 +551,20 @@ export async function generateComicProfessionalCandidateV1(input: { scope: Works
   const attemptedMessages: ChatMessage[][] = [messages]
   const invoke = async (attemptMessages: ChatMessage[], attempt: number): Promise<string> => {
     phase = 'request'; responseObserved = false
+    input.signal?.throwIfAborted()
+    await input.assertMayDispatch?.()
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId, attempt,
       contextManifestHash: activeContextManifest.manifestHash, messages: attemptMessages })
     snapshot = prepared.snapshot
     snapshot = await authorizeComicModelRequest(input.scope, snapshot, input.stage, attempt, activeContextManifest.manifestHash, selected.root)
     const result: ChatResult = {}
     let output: string
-    try { output = await (runAI ? runAI.call(callbackReceiver, attemptMessages) : chat(attemptMessages, input.aiConfig!, { category: `comic.${input.stage}`, projectId: input.scope.projectId, configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' }, AbortSignal.timeout(COMIC_MODEL_TIMEOUT_MS), result)) }
+    const deadline = AbortSignal.timeout(COMIC_MODEL_TIMEOUT_MS)
+    const signal = input.signal ? AbortSignal.any([deadline, input.signal]) : deadline
+    try {
+      output = await (runAI ? runAI.call(callbackReceiver, attemptMessages)
+        : chat(attemptMessages, input.aiConfig!, { category: `comic.${input.stage}`, projectId: input.scope.projectId, configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' }, signal, result))
+    }
     catch (error) {
       const failed = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
       unavailableResponse = failed
@@ -627,7 +677,7 @@ async function latest(scope: WorkspaceScope, runId: number): Promise<{ candidate
 
 async function parseProfessionalCheckpointV1(payload: unknown): Promise<{ candidate: ComicProfessionalCandidateV1; intent: ComicProfessionalIntentV1 | null }> {
   const value = payload as any
-  if (value?.kind === 'comic-professional-intent') { const candidate = await parseCandidate(value.candidate); const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, value.authorPayload); if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new Error('[comic-run] 作者 payload hash 不匹配'); if (value.allowReplaceDownstream != null && typeof value.allowReplaceDownstream !== 'boolean') throw new Error('[comic-run] 替换授权格式非法'); if (typeof value.authorVisualInspectionConfirmed !== 'boolean') throw new Error('[comic-run] 作者视觉确认依据缺失'); const { intentHash: _intentHash, ...body } = value; if (await hashCanonicalValue(body) !== value.intentHash) throw new Error('[comic-run] 采纳意图 hash 不匹配'); return { candidate, intent: value as ComicProfessionalIntentV1 } }
+  if (value?.kind === 'comic-professional-intent') { const candidate = await parseCandidate(value.candidate); const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, value.authorPayload); if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new Error('[comic-run] 作者 payload hash 不匹配'); if (value.allowReplaceDownstream != null && typeof value.allowReplaceDownstream !== 'boolean') throw new Error('[comic-run] 替换授权格式非法'); if (value.operationId !== undefined && !validComicAuthorOperation(value.operationId)) throw new Error('[comic-run] 作者操作标识无效'); if (typeof value.authorVisualInspectionConfirmed !== 'boolean') throw new Error('[comic-run] 作者视觉确认依据缺失'); const { intentHash: _intentHash, ...body } = value; if (await hashCanonicalValue(body) !== value.intentHash) throw new Error('[comic-run] 采纳意图 hash 不匹配'); return { candidate, intent: value as ComicProfessionalIntentV1 } }
   return { candidate: await parseCandidate(value), intent: null }
 }
 
@@ -656,6 +706,8 @@ interface ComicProfessionalTaskDetailV1 {
   snapshot: AgentRunSnapshotV1
   candidate?: ComicProfessionalCandidateV1
   authorPayload?: ComicProfessionalPayloadV1
+  decisionOperationId?: string
+  stopWaitingOperationId?: string
 }
 
 async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, channelEvents: readonly AgentEvent[], verifyCandidate = true): Promise<ComicProfessionalTaskDetailV1> {
@@ -670,7 +722,12 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
     resuming: false, canStopWaiting: false, canRecoverCandidate: false, diagnostics: [],
     rawResponseReferences: snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response' ? [event.payload.contentHash] : []),
   }
-  try { task.stoppedWaiting = Boolean(taskWaitControl(snapshot, channelEvents)) }
+  let stopWaitingOperationId: string | undefined
+  try {
+    const control = taskWaitControl(snapshot, channelEvents)
+    task.stoppedWaiting = Boolean(control)
+    stopWaitingOperationId = control?.payload.operationId
+  }
   catch (error) { task.controlVerified = false; task.diagnostics.push(error instanceof Error ? error.message : String(error)) }
   for (const event of channelEvents) {
     if (event.durableRunId !== snapshot.run.id || event.kind !== 'error') continue
@@ -684,7 +741,7 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
     if (failure?.type === 'run.paused') task.diagnostics.push(failure.payload.reason)
     else if (failure?.type === 'run.failed' || failure?.type === 'step.failed') task.diagnostics.push(failure.payload.code)
   }
-  const detail: ComicProfessionalTaskDetailV1 = { task, snapshot }
+  const detail: ComicProfessionalTaskDetailV1 = { task, snapshot, stopWaitingOperationId }
   const hasAdoption = snapshot.events.some(event => event.generation === snapshot.projection.generation && (
     event.type === 'adoption.started' || event.type === 'adoption.committed' || (event.type === 'confirmation.recorded' && event.payload.decision === 'adopt')
   ))
@@ -696,7 +753,10 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
       if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('[comic-task] 运行证据已推进，请刷新后查看候选')
       if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId || candidate.stage !== stage) throw new Error('[comic-task] 候选越过当前 Work 或岗位')
       detail.candidate = candidate
-      if (state.intent) detail.authorPayload = state.intent.authorPayload
+      if (state.intent) {
+        detail.authorPayload = state.intent.authorPayload
+        detail.decisionOperationId = state.intent.operationId
+      }
       task.candidateState = state.intent ? 'intent' : 'available'
       task.resuming = Boolean(state.intent) && ['running', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)
       const step = snapshot.projection.steps[`comic-professional:${stage}`]
@@ -724,31 +784,37 @@ async function assertFresh(scope: WorkspaceScope, candidate: ComicProfessionalCa
   if (panels.length !== candidate.targetPanelKeys.length || panels.some(row => candidate.targetPanelRevisions[row.stableKey] !== row.revision)) throw new Error('[comic-run] 目标格已变化，候选 stale')
   return root
 }
-async function writeFormal(scope: WorkspaceScope, intent: ComicProfessionalIntentV1) {
+async function writeFormal(scope: WorkspaceScope, intent: ComicProfessionalIntentV1, commit: ComicFormalCommitV1 = {}) {
   const candidate = intent.candidate; const root = await assertFresh(scope, candidate); const payload = intent.authorPayload
-  if (candidate.stage === 'source-analysis') return adoptAdaptationSourceFactsV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationSourceFactCandidateV1[]).map(row => ({ candidate: row, authorStatus: 'confirmed' })), replaceExisting: false })
-  if (candidate.stage === 'causal-graph') return adoptAdaptationCausalEdgesV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationCausalEdgeCandidateV1[]).map(row => ({ candidate: row, authorStatus: 'confirmed' })) })
+  if (candidate.stage === 'source-analysis') return adoptAdaptationSourceFactsV1({ ...commit, scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationSourceFactCandidateV1[]).map(row => ({ candidate: row, authorStatus: 'confirmed' })), replaceExisting: false })
+  if (candidate.stage === 'causal-graph') return adoptAdaptationCausalEdgesV1({ ...commit, scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationCausalEdgeCandidateV1[]).map(row => ({ candidate: row, authorStatus: 'confirmed' })) })
   if (candidate.stage === 'adaptation-brief') { const saved = await saveAdaptationBriefDraft({ adaptationProjectId: root.id!, brief: payload as AdaptationBriefV1, expectedRevision: root.revision }); return confirmAdaptationBrief({ adaptationProjectId: root.id!, expectedRevision: saved.revision }) }
-  if (candidate.stage === 'decision-pass') return adoptAdaptationDecisionsV1({ scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationDecisionCandidateV1[]).map(row => ({ candidate: row, authorStatus: 'confirmed' })) })
-  if (candidate.stage === 'script-adaptation') return adoptComicScriptBeatsV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidates: payload as ComicScriptBeatCandidateV1[], allowReplaceDownstream:intent.allowReplaceDownstream })
-  if (candidate.stage === 'page-rhythm') return adoptComicPagePlansV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidates: payload as ComicPagePlanCandidateV1[], allowReplaceDownstream:intent.allowReplaceDownstream })
-  if (candidate.stage === 'panel-plan') return adoptComicPanelPlansV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidates: payload as ComicPanelPlanCandidateV1[], allowReplaceExisting:intent.allowReplaceDownstream })
-  if (candidate.stage === 'visual-bible') return adoptComicVisualBibleV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidate: payload as ComicVisualBibleCandidateV1, allowReplaceExisting:intent.allowReplaceDownstream })
-  if (candidate.stage === 'image-request') return adoptComicImageRequestV1({ scope, expectedAdaptationRevision: root.revision, candidate: payload as ComicImageRequestCandidateV1 })
-  if (candidate.stage === 'targeted-repair') return adoptComicRepairRequestV1({ scope, expectedAdaptationRevision: root.revision, candidate: payload as ComicRepairRequestCandidateV1 })
-  return adoptComicReviewIssuesV1({ scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, reviewKind: candidate.stage === 'page-review' ? 'page' : 'visual', targetPageKeys: candidate.targetPageKeys, expectedPanelRevisions: candidate.targetPanelRevisions, candidates: payload as ComicReviewIssueCandidateV1[], visualInspectionConfirmed: intent.authorVisualInspectionConfirmed })
+  if (candidate.stage === 'decision-pass') return adoptAdaptationDecisionsV1({ ...commit, scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, items: (payload as AdaptationDecisionCandidateV1[]).map(row => ({ candidate: row, authorStatus: 'confirmed' })) })
+  if (candidate.stage === 'script-adaptation') return adoptComicScriptBeatsV1({ ...commit, scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidates: payload as ComicScriptBeatCandidateV1[], allowReplaceDownstream:intent.allowReplaceDownstream })
+  if (candidate.stage === 'page-rhythm') return adoptComicPagePlansV1({ ...commit, scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidates: payload as ComicPagePlanCandidateV1[], allowReplaceDownstream:intent.allowReplaceDownstream })
+  if (candidate.stage === 'panel-plan') return adoptComicPanelPlansV1({ ...commit, scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidates: payload as ComicPanelPlanCandidateV1[], allowReplaceExisting:intent.allowReplaceDownstream })
+  if (candidate.stage === 'visual-bible') return adoptComicVisualBibleV1({ ...commit, scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, candidate: payload as ComicVisualBibleCandidateV1, allowReplaceExisting:intent.allowReplaceDownstream })
+  if (candidate.stage === 'image-request') return adoptComicImageRequestV1({ ...commit, scope, expectedAdaptationRevision: root.revision, candidate: payload as ComicImageRequestCandidateV1 })
+  if (candidate.stage === 'targeted-repair') return adoptComicRepairRequestV1({ ...commit, scope, expectedAdaptationRevision: root.revision, candidate: payload as ComicRepairRequestCandidateV1 })
+  return adoptComicReviewIssuesV1({ ...commit, scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion, reviewKind: candidate.stage === 'page-review' ? 'page' : 'visual', targetPageKeys: candidate.targetPageKeys, expectedPanelRevisions: candidate.targetPanelRevisions, candidates: payload as ComicReviewIssueCandidateV1[], visualInspectionConfirmed: intent.authorVisualInspectionConfirmed })
 }
 async function postStateHash(candidate: ComicProfessionalCandidateV1): Promise<string> {
+  const hash = (value: unknown) => Dexie.waitFor(hashCanonicalValue(value))
   const key = [candidate.adaptationProjectId, candidate.sourceManifestVersion] as [number, number]
-  if (candidate.stage === 'source-analysis') return hashCanonicalValue(await db.adaptationSourceFacts.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
-  if (candidate.stage === 'causal-graph') return hashCanonicalValue(await db.adaptationCausalEdges.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
-  if (candidate.stage === 'decision-pass') return hashCanonicalValue(await db.adaptationDecisions.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
-  if (candidate.stage === 'script-adaptation') return hashCanonicalValue(await db.comicScriptBeats.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
-  if (candidate.stage === 'page-rhythm') return hashCanonicalValue(await db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
-  if (candidate.stage === 'panel-plan' || candidate.stage === 'image-request' || candidate.stage === 'targeted-repair') return hashCanonicalValue(await db.comicPanels.where('workId').equals(candidate.workId).toArray())
-  if (candidate.stage === 'visual-bible') return hashCanonicalValue({ root: await db.adaptationProjects.get(candidate.adaptationProjectId), subjects: await db.comicVisualSubjects.where('adaptationProjectId').equals(candidate.adaptationProjectId).toArray() })
-  if (candidate.stage === 'adaptation-brief') return hashCanonicalValue((await db.adaptationProjects.get(candidate.adaptationProjectId))?.brief)
-  return hashCanonicalValue(await db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
+  if (candidate.stage === 'source-analysis') return hash(await db.adaptationSourceFacts.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
+  if (candidate.stage === 'causal-graph') return hash(await db.adaptationCausalEdges.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
+  if (candidate.stage === 'decision-pass') return hash(await db.adaptationDecisions.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
+  if (candidate.stage === 'script-adaptation') return hash(await db.comicScriptBeats.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
+  if (candidate.stage === 'page-rhythm') return hash(await db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals(key).toArray())
+  if (candidate.stage === 'panel-plan' || candidate.stage === 'image-request' || candidate.stage === 'targeted-repair') return hash(await db.comicPanels.where('workId').equals(candidate.workId).toArray())
+  if (candidate.stage === 'visual-bible') return hash({ root: await db.adaptationProjects.get(candidate.adaptationProjectId), subjects: await db.comicVisualSubjects.where('adaptationProjectId').equals(candidate.adaptationProjectId).toArray() })
+  if (candidate.stage === 'adaptation-brief') return hash((await db.adaptationProjects.get(candidate.adaptationProjectId))?.brief)
+  const pages = await db.comicPages.where('adaptationProjectId').equals(candidate.adaptationProjectId)
+    .filter(page => candidate.targetPageKeys.includes(page.stableKey)).toArray()
+  const panels = pages.length ? await db.comicPanels.where('pageId').anyOf(pages.map(page => page.id!)).toArray() : []
+  const issues = await db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key)
+    .filter(issue => candidate.targetPageKeys.includes(issue.pageKey)).toArray()
+  return hash({ pages, panels, issues })
 }
 
 function fields(row: Record<string, any>, keys: readonly string[]): Record<string, unknown> {
@@ -799,6 +865,7 @@ async function adoptComicBriefAtomically(
   const stepId = `comic-professional:${candidate.stage}`
   let intent = initial.intent
   if (intent) {
+    if (input.authority && input.authority.operationId !== intent.operationId) throw new Error('[comic-run] 恢复操作与冻结的作者意图不一致')
     if (input.authorPayload !== undefined
       && await hashCanonicalValue(parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload)) !== intent.authorPayloadHash) {
       throw new Error('[comic-run] 已冻结的作者 Brief 不能由恢复输入替换')
@@ -811,6 +878,7 @@ async function adoptComicBriefAtomically(
     await assertFresh(input.scope, candidate)
     const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload ?? candidate.payload)
     const body = { version: 1 as const, kind: 'comic-professional-intent' as const, allowReplaceDownstream: input.allowReplaceDownstream === true, authorVisualInspectionConfirmed: false,
+      ...(input.authority ? { operationId: input.authority.operationId } : {}),
       candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
     loaded = (await createAgentRunCheckpointV1({ scope: input.scope, runId: loaded.run.id,
@@ -838,9 +906,10 @@ async function adoptComicBriefAtomically(
         || snapshot.projection.steps[stepId]?.candidateHash !== candidate.candidateHash) {
         throw new Error('[comic-run] Brief 当前运行前缀不可继续采纳')
       }
+      await input.authority?.assertCommitAuthority()
       if (snapshot.projection.state === 'awaiting_confirmation') {
         await assertFresh(input.scope, candidate)
-        snapshot = await appendBriefEvent(input.scope, snapshot, 'confirmation.recorded',
+        snapshot = await appendComicEventInTransaction(input.scope, snapshot, 'confirmation.recorded',
           { stepId, candidateHash: candidate.candidateHash, decision: 'adopt' })
       }
       if (snapshot.projection.steps[stepId]?.confirmation !== 'adopt') throw new Error('[comic-run] Brief 缺少原作者确认')
@@ -852,7 +921,7 @@ async function adoptComicBriefAtomically(
         throw new Error('[comic-run] Brief 开始事件与冻结意图不匹配')
       }
       if (!starts.length) {
-        snapshot = await appendBriefEvent(input.scope, snapshot, 'adoption.started',
+        snapshot = await appendComicEventInTransaction(input.scope, snapshot, 'adoption.started',
           { stepId, candidateHash: candidate.candidateHash, intentHash: frozen.intentHash })
         await Dexie.waitFor(Promise.resolve(input.onDurableBoundary?.('adoption.started', structuredClone(snapshot))))
       }
@@ -877,16 +946,16 @@ async function adoptComicBriefAtomically(
       if (adoptionHash && adoptionHash !== expectedAdoption) throw new Error('[comic-run] Brief 后态与原采纳证据不匹配')
       if (!adoptionHash) {
         adoptionHash = expectedAdoption
-        snapshot = await appendBriefEvent(input.scope, snapshot, 'adoption.committed',
+        snapshot = await appendComicEventInTransaction(input.scope, snapshot, 'adoption.committed',
           { stepId, candidateHash: candidate.candidateHash, adoptionHash })
         await Dexie.waitFor(Promise.resolve(input.onDurableBoundary?.('adoption.committed', structuredClone(snapshot))))
       }
       if (snapshot.projection.steps[stepId]?.status === 'running') {
-        snapshot = await appendBriefEvent(input.scope, snapshot, 'step.succeeded',
+        snapshot = await appendComicEventInTransaction(input.scope, snapshot, 'step.succeeded',
           { stepId, attempt: snapshot.projection.steps[stepId]?.attempt ?? 1, outputHash: adoptionHash })
       }
       if (snapshot.projection.state === 'running') {
-        snapshot = await appendBriefEvent(input.scope, snapshot, 'verification.started',
+        snapshot = await appendComicEventInTransaction(input.scope, snapshot, 'verification.started',
           { verifierSetVersion: `comic-adaptation-brief-terminal-v1` })
       }
       const receipt = await Dexie.waitFor(createVerificationReceiptV1({
@@ -898,7 +967,8 @@ async function adoptComicBriefAtomically(
           { id: `${stepId}.post-state`, status: 'passed', evidenceRefs: [`post-state:${stateHash}`] },
         ], acceptedAt: Date.now(),
       }))
-      snapshot = await appendBriefEvent(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+      snapshot = await appendComicEventInTransaction(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+      await input.authority?.assertCommitAuthority()
       return { snapshot, candidate, receiptHash: receipt.receiptHash }
     }))
   // This callback observes a committed terminal, so a host failure here cannot
@@ -907,7 +977,16 @@ async function adoptComicBriefAtomically(
   return result
 }
 
-export async function adoptComicProfessionalCandidateV1(input: { scope: WorkspaceScope; runId: number; allowReplaceDownstream?: boolean; authorPayload?: ComicProfessionalPayloadV1; authorVisualInspectionConfirmed?: boolean; onDurableBoundary?: (boundary: 'adoption.started' | 'formal.written' | 'adoption.committed' | 'verification.accepted', snapshot: AgentRunSnapshotV1) => void | Promise<void> }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ComicProfessionalCandidateV1; receiptHash: string }> {
+function validComicAuthorOperation(value: unknown): value is string {
+  return typeof value === 'string' && /^op_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value)
+}
+
+interface ComicAuthorAuthorityV1 {
+  operationId: string
+  assertCommitAuthority: () => Promise<void>
+}
+
+export async function adoptComicProfessionalCandidateV1(input: { scope: WorkspaceScope; runId: number; allowReplaceDownstream?: boolean; authorPayload?: ComicProfessionalPayloadV1; authorVisualInspectionConfirmed?: boolean; authority?: ComicAuthorAuthorityV1; onDurableBoundary?: (boundary: 'adoption.started' | 'formal.written' | 'adoption.committed' | 'verification.accepted', snapshot: AgentRunSnapshotV1) => void | Promise<void> }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ComicProfessionalCandidateV1; receiptHash: string }> {
   input = { ...input, scope: { ...input.scope },
     authorPayload: input.authorPayload === undefined ? undefined : structuredClone(input.authorPayload) }
   const scope = { ...input.scope }; const runId = input.runId
@@ -922,10 +1001,65 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
   if (!['awaiting_confirmation', 'running', 'verifying'].includes(snapshot.projection.state)) throw new Error('[comic-run] 当前运行已结束或不可执行，保留原意图仅供核验')
   await rootFor(scope, candidate.adaptationProjectId)
   if (candidate.stage === 'adaptation-brief') return adoptComicBriefAtomically(input, snapshot, state)
-  if (snapshot.projection.state === 'awaiting_confirmation') { await assertFresh(scope, candidate); if (candidate.stage === 'visual-continuity-review' && !input.authorVisualInspectionConfirmed && !intent?.authorVisualInspectionConfirmed) throw new Error('[comic-run] 请先查看目标页实际成图并明确确认视觉检查'); const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload ?? intent?.authorPayload ?? candidate.payload); const body = { version: 1 as const, kind: 'comic-professional-intent' as const, allowReplaceDownstream: input.allowReplaceDownstream === true || intent?.allowReplaceDownstream === true, candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload), authorVisualInspectionConfirmed: candidate.stage === 'visual-continuity-review' && (input.authorVisualInspectionConfirmed === true || intent?.authorVisualInspectionConfirmed === true) }; intent = { ...body, intentHash: await hashCanonicalValue(body) }; const saved = await createAgentRunCheckpointV1({ scope: scope, runId: snapshot.run.id, resumePayload: intent }); snapshot = saved.snapshot; snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: candidate.candidateHash, decision: 'adopt' }); snapshot = await append(scope, snapshot, 'adoption.started', { stepId, candidateHash: candidate.candidateHash, intentHash: intent.intentHash }); await input.onDurableBoundary?.('adoption.started', snapshot) }
-  if (!intent) throw new Error('[comic-run] 候选不在可采纳状态')
+  if (intent) {
+    if (input.authority && input.authority.operationId !== intent.operationId) throw new Error('[comic-run] 恢复操作与冻结的作者意图不一致')
+    if (input.authorPayload !== undefined && await hashCanonicalValue(parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload)) !== intent.authorPayloadHash) {
+      throw new Error('[comic-run] 恢复不能改写已冻结的作者候选')
+    }
+  } else {
+    if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[comic-run] 候选不在可采纳状态')
+    await assertFresh(scope, candidate)
+    if (candidate.stage === 'visual-continuity-review' && !input.authorVisualInspectionConfirmed) {
+      throw new Error('[comic-run] 请先查看目标页实际成图并明确确认视觉检查')
+    }
+    const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload ?? candidate.payload)
+    const body = { version: 1 as const, kind: 'comic-professional-intent' as const,
+      ...(input.authority ? { operationId: input.authority.operationId } : {}),
+      allowReplaceDownstream: input.allowReplaceDownstream === true, candidate, authorPayload,
+      authorPayloadHash: await hashCanonicalValue(authorPayload),
+      authorVisualInspectionConfirmed: candidate.stage === 'visual-continuity-review' && input.authorVisualInspectionConfirmed === true,
+    }
+    intent = { ...body, intentHash: await hashCanonicalValue(body) }
+    const saved = await createAgentRunCheckpointV1({ scope, runId, expectedLastSequence: snapshot.projection.lastSequence, resumePayload: intent })
+    snapshot = saved.snapshot
+  }
+  if (snapshot.projection.state === 'awaiting_confirmation') {
+    await input.authority?.assertCommitAuthority()
+    snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: candidate.candidateHash, decision: 'adopt' })
+  }
+  if (snapshot.projection.steps[stepId]?.confirmation !== 'adopt') throw new Error('[comic-run] 缺少原作者确认')
+  const start = snapshot.events.find(event => event.type === 'adoption.started' && event.generation === snapshot.projection.generation && event.payload.stepId === stepId)
+  if (start?.type === 'adoption.started' && start.payload.intentHash && start.payload.intentHash !== intent.intentHash) throw new Error('[comic-run] 冻结的采纳意图已变化')
+  if (!start) {
+    snapshot = await append(scope, snapshot, 'adoption.started', { stepId, candidateHash: candidate.candidateHash, intentHash: intent.intentHash })
+    await input.onDurableBoundary?.('adoption.started', snapshot)
+  }
   let adoptionHash = snapshot.projection.steps[stepId]?.adoptionHash
-  if (!adoptionHash) {
+  if (!adoptionHash && intent.operationId) {
+    const authority = input.authority
+    const frozen = intent
+    const expectedSequence = snapshot.projection.lastSequence
+    let receiptHash: string | undefined
+    await withAgentRunMutationLockV1(runId, () => writeFormal(scope, frozen, {
+      commitTables: agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents),
+      assertCommitAuthority: async () => {
+        await authority?.assertCommitAuthority()
+        const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
+        if (current.projection.lastSequence !== expectedSequence) throw new Error('[comic-run] 采纳期间原任务已变化')
+        const stateHash = await postStateHash(candidate)
+        const outputHash = await Dexie.waitFor(hashCanonicalValue({ intentHash: frozen.intentHash, stateHash }))
+        const committed = await appendComicEventInTransaction(scope, current, 'adoption.committed',
+          { stepId, candidateHash: candidate.candidateHash, adoptionHash: outputHash })
+        const verified = await finishComicAdoption(scope, committed, frozen, outputHash, stateHash, appendComicEventInTransaction)
+        snapshot = verified.snapshot
+        receiptHash = verified.receiptHash
+        await authority?.assertCommitAuthority()
+      },
+    }))
+    if (!receiptHash) throw new Error('[comic-run] 未保存正式采纳凭据')
+    await input.onDurableBoundary?.('verification.accepted', snapshot)
+    return { snapshot, candidate, receiptHash }
+  } else if (!adoptionHash) {
     if (!await formalAlreadyApplied(candidate, intent.authorPayload)) {
       try { await writeFormal(scope, intent) }
       catch (error) {
@@ -937,9 +1071,37 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
     }
     await input.onDurableBoundary?.('formal.written', snapshot); const stateHash = await postStateHash(candidate); adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, stateHash }); snapshot = await append(scope, snapshot, 'adoption.committed', { stepId, candidateHash: candidate.candidateHash, adoptionHash }); await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
-  const stateHash = await postStateHash(candidate); if (snapshot.projection.steps[stepId]?.status === 'running') snapshot = await append(scope, snapshot, 'step.succeeded', { stepId, attempt: snapshot.projection.steps[stepId].attempt, outputHash: adoptionHash }); if (snapshot.projection.state === 'running') snapshot = await append(scope, snapshot, 'verification.started', { verifierSetVersion: `comic-${candidate.stage}-terminal-v1` })
-  const receipt = await createVerificationReceiptV1({ version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation, contractHash: snapshot.projection.contractHash, contextManifestHashes: [candidate.contextManifestHash], candidateHashes: [candidate.candidateHash], adoptionEventIds: [], postStateHash: stateHash, verifierSetVersion: `comic-${candidate.stage}-terminal-v1`, criteria: [{ id: `${stepId}.candidate`, status: 'passed', evidenceRefs: [`candidate:${candidate.candidateHash}`] }, { id: `${stepId}.author`, status: 'passed', evidenceRefs: [`intent:${intent.intentHash}`] }, { id: `${stepId}.post-state`, status: 'passed', evidenceRefs: [`post-state:${stateHash}`] }], acceptedAt: Date.now() })
-  snapshot = await append(scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }); await input.onDurableBoundary?.('verification.accepted', snapshot); return { snapshot, candidate, receiptHash: receipt.receiptHash }
+  const stateHash = await postStateHash(candidate)
+  if (input.authority && await hashCanonicalValue({ intentHash: intent.intentHash, stateHash }) !== adoptionHash) {
+    throw new Error('[comic-run] 正式采纳后态与原凭据不一致')
+  }
+  const result = await finishComicAdoption(scope, snapshot, intent, adoptionHash, stateHash, append)
+  await input.onDurableBoundary?.('verification.accepted', result.snapshot)
+  return { ...result, candidate }
+}
+
+async function finishComicAdoption(
+  scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, intent: ComicProfessionalIntentV1, adoptionHash: string,
+  stateHash: string, record: typeof append,
+) {
+  const { candidate } = intent
+  const stepId = `comic-professional:${candidate.stage}`
+  if (snapshot.projection.steps[stepId]?.status === 'running') {
+    snapshot = await record(scope, snapshot, 'step.succeeded', { stepId, attempt: snapshot.projection.steps[stepId].attempt, outputHash: adoptionHash })
+  }
+  const verifierSetVersion = `comic-${candidate.stage}-terminal-v1`
+  if (snapshot.projection.state === 'running') snapshot = await record(scope, snapshot, 'verification.started', { verifierSetVersion })
+  const receipt = await Dexie.waitFor(createVerificationReceiptV1({
+    version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation, contractHash: snapshot.projection.contractHash,
+    contextManifestHashes: [candidate.contextManifestHash], candidateHashes: [candidate.candidateHash], adoptionEventIds: [],
+    postStateHash: stateHash, verifierSetVersion, criteria: [
+      { id: `${stepId}.candidate`, status: 'passed', evidenceRefs: [`candidate:${candidate.candidateHash}`] },
+      { id: `${stepId}.author`, status: 'passed', evidenceRefs: [`intent:${intent.intentHash}`] },
+      { id: `${stepId}.post-state`, status: 'passed', evidenceRefs: [`post-state:${stateHash}`] },
+    ], acceptedAt: Date.now(),
+  }))
+  snapshot = await record(scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  return { snapshot, receiptHash: receipt.receiptHash }
 }
 
 export async function readPendingComicProfessionalCandidateV1(scope: WorkspaceScope): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ComicProfessionalCandidateV1; recovering?: boolean; authorPayload?: ComicProfessionalPayloadV1 } | null> {
@@ -958,8 +1120,29 @@ export async function readPendingComicProfessionalCandidateV1(scope: WorkspaceSc
   return null
 }
 
-export async function rejectComicProfessionalCandidateV1(scope: WorkspaceScope, runId: number): Promise<void> {
-  let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId); if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[comic-run] 候选不在等待确认状态'); const stepId = `comic-professional:${state.candidate.stage}`; snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: state.candidate.candidateHash, decision: 'reject' }); await append(scope, snapshot, 'run.cancelled', { reason: `author-rejected-comic-${state.candidate.stage}` })
+export async function rejectComicProfessionalCandidateV1(
+  scope: WorkspaceScope, runId: number, authority?: ComicAuthorAuthorityV1 & { candidateHash: string },
+): Promise<void> {
+  let snapshot = await readAgentRunV1(scope, runId)
+  const state = await latest(scope, runId)
+  if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[comic-run] 候选不在等待确认状态')
+  const stepId = `comic-professional:${state.candidate.stage}`
+  if (authority) {
+    await withAgentRunMutationLockV1(runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents), async () => {
+      const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
+      if (taskStage(current) !== state.candidate.stage || current.projection.steps[stepId]?.candidateHash !== authority.candidateHash
+        || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.state !== 'awaiting_confirmation') {
+        throw new Error('[comic-run] 当前候选已变化')
+      }
+      await authority.assertCommitAuthority()
+      const confirmed = await appendComicEventInTransaction(scope, current, 'confirmation.recorded', { stepId, candidateHash: authority.candidateHash, decision: 'reject' })
+      await appendComicEventInTransaction(scope, confirmed, 'run.cancelled', { reason: 'author-rejected-comic:' + authority.operationId })
+      await authority.assertCommitAuthority()
+    }))
+    return
+  }
+  snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: state.candidate.candidateHash, decision: 'reject' })
+  await append(scope, snapshot, 'run.cancelled', { reason: `author-rejected-comic-${state.candidate.stage}` })
 }
 
 /** Task history does not depend on the existence or validity of a candidate. */

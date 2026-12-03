@@ -1310,6 +1310,238 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
   } finally { await client.close() }
 })
 
+test('MCP confirms native comic stage candidates and preserves the original model answer', async ({ page }) => {
+  test.setTimeout(230_000)
+  const baseUrl = 'https://comic-mcp.invalid/v1'
+  const model = 'comic-mcp-test'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'comic-mcp-fixture',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let modelBody: unknown
+  let waitForLateReply: Promise<void> | undefined
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('旧车站')
+    if (waitForLateReply) await waitForLateReply
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(modelBody) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 120, completion_tokens: 80, total_tokens: 200 } } })
+  })
+  await openHome(page)
+  const seeded = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const adaptationPath = '/storyforge/src/lib/adaptation/source-manifest.ts'
+    const targetPath = '/storyforge/src/lib/adaptation/target-defaults.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createAdaptation } = await import(adaptationPath) as typeof import('../../src/lib/adaptation/source-manifest')
+    const { defaultComicTargetSpec } = await import(targetPath) as typeof import('../../src/lib/adaptation/target-defaults')
+    const source = await createWorkspace({ name: '原作｜旧车站', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 雨夜\n雨夜，林岚赶到旧车站。广播催促末班车，她在车门前停下，没有登车。' })
+    const created = await createAdaptation({ sourceScope: source.scope, sourceWorkId: source.scope.workId, title: '漫画｜未乘末班车',
+      medium: 'comic', targetSpec: { ...defaultComicTargetSpec(), chapterCount: 1, targetPagesPerChapter: 1 },
+      sourceSelection: { mode: 'entire-work' } })
+    return { scope: created.scope, sourceScope: source.scope }
+  })
+  await page.goto('./home/settings?project=' + seeded.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approveButton = dialog.getByRole('button', { name: '确认执行', exact: true })
+  const status = async () => {
+    const result = await invoke(client, 'comic_status')
+    expect(result.state).toBe('available')
+    return result.result!
+  }
+  try {
+    const initial = await status()
+    expect(initial).toMatchObject({ workId: seeded.scope.workId, counts: { facts: 0, pages: 0 } })
+    const unit = (initial.sourceUnits as { sourceUnitKey: string; sourceKind: string }[]).find(row => row.sourceKind === 'chapter')!.sourceUnitKey
+    const early = await invoke(client, 'comic_generate', { requestKey: 'comic-early-panels', stage: 'panel-plan',
+      adaptationRevision: initial.revision, manifestHash: initial.manifestHash })
+    expect(early.state).toBe('conflict')
+    expect(calls).toBe(0)
+    let releaseLateReply: (() => void) | undefined
+    waitForLateReply = new Promise<void>(resolve => { releaseLateReply = resolve })
+    modelBody = 'not a native candidate'
+    const waiting = await invoke(client, 'comic_generate', { requestKey: 'comic-waiting-generation', stage: 'source-analysis',
+      adaptationRevision: initial.revision, manifestHash: initial.manifestHash, sourceUnitKeys: [unit] })
+    expect(waiting.state).toBe('awaiting_author')
+    await approveButton.click()
+    await expect.poll(() => calls).toBe(1)
+    const [running] = (await status()).tasks as { id: number; generation: number; lastSequence: number }[]
+    const stop = await invoke(client, 'comic_task_stop_waiting', { requestKey: 'comic-stop-existing-task',
+      runId: running.id, generation: running.generation, lastSequence: running.lastSequence })
+    expect(stop.state).toBe('awaiting_author')
+    await approveButton.click()
+    const stopped = await waitForOperation(client, stop.operationId!, 'completed')
+    await simulateMcpReplyLoss(page, stop.operationId!)
+    expect((await waitForOperation(client, stop.operationId!, 'completed')).result).toEqual(stopped.result)
+    waitForLateReply = undefined
+    releaseLateReply!()
+    await expect.poll(async () => (await invoke(client, 'comic_task_get', { runId: running.id })).result?.respondedAttempts).toBe(1)
+    const settled = await waitForOperation(client, waiting.operationId!, 'needs_verification')
+    expect(settled.result).toMatchObject({ stoppedWaiting: true, requestedAttempts: 1, respondedAttempts: 1 })
+    expect(calls).toBe(1)
+    const runStage = async (stage: string, payload: unknown, options: Record<string, unknown> = {}, edited?: unknown, decision = 'adopt') => {
+      modelBody = payload
+      const current = await status()
+      const before = calls
+      const requestKey = 'comic-' + stage + '-' + before
+      const generate = await invoke(client, 'comic_generate', { requestKey, stage, adaptationRevision: current.revision,
+        manifestHash: current.manifestHash, ...options })
+      expect(generate.state, JSON.stringify(generate)).toBe('awaiting_author')
+      expect(calls).toBe(before)
+      await approveButton.click()
+      const outcome = await waitForOperation(client, generate.operationId!, 'candidate_ready')
+      expect(outcome.result).toMatchObject({ stage, status: 'awaiting_confirmation', candidate: { manifestHash: initial.manifestHash } })
+      const ref = { runId: outcome.result?.runId, candidateHash: (outcome.result?.candidate as { candidateHash: string }).candidateHash }
+      if (stage === 'source-analysis') {
+        await simulateMcpReplyLoss(page, generate.operationId!)
+        expect((await waitForOperation(client, generate.operationId!, 'candidate_ready')).result).toEqual(outcome.result)
+        expect((await status()).counts).toMatchObject({ facts: 0 })
+        const original = await invoke(client, 'comic_response_read', { requestKey: requestKey + '-original', runId: ref.runId,
+          expectedLastSequence: outcome.result?.lastSequence, attempt: 1 })
+        expect(original.state).toBe('awaiting_author')
+        await approveButton.click()
+        const received = await waitForOperation(client, original.operationId!, 'completed')
+        expect((await readMcpAttachment(client, received.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(JSON.stringify(payload))
+      }
+      const decide = await invoke(client, 'comic_candidate_decide', { ...ref, requestKey: requestKey + '-decide', decision,
+        ...(edited === undefined ? {} : { authorPayload: JSON.stringify(edited) }) })
+      expect(decide.state, JSON.stringify(decide)).toBe('awaiting_author')
+      if (stage === 'visual-continuity-review' && decision === 'adopt') {
+        await expect(approveButton).toBeDisabled()
+        await dialog.getByRole('checkbox', { name: /我已在漫画制作台查看/ }).check()
+      }
+      await approveButton.click()
+      const state = decision === 'adopt' ? 'committed' : 'cancelled'
+      const done = await waitForOperation(client, decide.operationId!, state)
+      expect(done.result).toMatchObject(decision === 'adopt'
+        ? { status: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) } : { status: 'cancelled' })
+      await simulateMcpReplyLoss(page, decide.operationId!)
+      expect((await waitForOperation(client, decide.operationId!, state)).result).toEqual(done.result)
+      expect(calls).toBe(before + 1)
+    }
+    const facts = [
+      { stableKey: 'fact_arrival', kind: 'event', statement: '雨夜，林岚赶到旧车站。', subjectKeys: ['hero'], sourceUnitKeys: [unit], confidence: 1 },
+      { stableKey: 'fact_choice', kind: 'event', statement: '她在车门前停下，没有登车。', subjectKeys: ['hero'], sourceUnitKeys: [unit], confidence: 1 },
+    ]
+    await runStage('source-analysis', facts, { sourceUnitKeys: [unit] }, [{ ...facts[0], statement: '风雨中，林岚赶到旧车站。' }, facts[1]])
+    await runStage('causal-graph', [{ stableKey: 'edge_choice', fromFactKey: 'fact_arrival', toFactKey: 'fact_choice',
+      relation: 'enables', rationale: '到站使她能够选择是否登车。', sourceUnitKeys: [unit] }])
+    await runStage('adaptation-brief', { version: 1, coreTheme: '选择与代价', dominantEmotion: '克制',
+      mustKeep: ['主角最后停下'], mayCut: [], mayMerge: [], mayReorder: [], allowedAdditions: [],
+      audience: '成年读者', rating: 'PG-13', targetScale: '一章一页', narrativePerspective: '林岚',
+      timeBudget: '', costLimit: '', deviationNotes: '', unresolvedQuestions: [], assumptions: [] })
+    await runStage('decision-pass', [{ stableKey: 'decision_keep', action: 'keep', sourceFactKeys: ['fact_arrival', 'fact_choice'],
+      targetKeys: ['beat_choice'], rationale: '保留到站与选择的因果链。' }])
+    await runStage('script-adaptation', [{ stableKey: 'beat_choice', sectionKey: 'chapter_1', chapterNumber: 1, order: 0,
+      narrativeFunction: 'turn', visualAction: '她在旧车站放下车票。', dialogueIntent: '不用对白。',
+      emotion: '迟疑转为坚定', causalFactKeys: ['fact_arrival', 'fact_choice'], decisionKeys: ['decision_keep'], sourceUnitKeys: [unit], estimatedPanels: 1 }])
+    await runStage('page-rhythm', [{ stableKey: 'plan_1', chapterNumber: 1, pageNumber: 1, order: 0, goal: '呈现选择。',
+      beatKeys: ['beat_choice'], endReveal: '她放下车票。', pageTurn: 'cliffhanger', expectedPanelCount: 1, textBudget: 30 }])
+    await runStage('panel-plan', [{ pagePlanKey: 'plan_1', stableKey: 'panel_1', order: 0, nextPanelKey: null, frame: { x: 0, y: 0, width: 1, height: 1 },
+      narrativeFunction: 'turn', moment: '她放下车票。', shot: { size: 'close-up', angle: 'eye-level', movement: 'static', composition: '车票在画面中央。' },
+      subjectStates: [{ subjectKey: 'hero', costume: '风衣', condition: '湿透', props: ['车票'], position: '画面中央' }],
+      protectedAreas: [], continuityRefs: [], lettering: [], sourceUnitKeys: [unit] }])
+    await runStage('visual-bible', { global: { version: 1, artDirection: '冷蓝色', linework: '重墨线', palette: ['蓝'],
+      lighting: '逆光', periodAndMaterials: '当代旧车站与湿润混凝土', cameraLanguage: ['固定镜头'], prohibitedDepictions: [] },
+      subjects: [{ stableKey: 'hero', kind: 'character', label: '林岚', design: { description: '短发', silhouette: '长风衣',
+        facialFeatures: '直眉', hairAndCostume: '黑发与旧风衣', palette: ['蓝'], materials: ['湿呢料'],
+        distinguishingMarks: ['车票夹'], prohibitedChanges: ['发型'] }, sourceUnitKeys: [unit] }] })
+    const planned = await status()
+    const start = await invoke(client, 'comic_start', { requestKey: 'comic-native-start', adaptationRevision: planned.revision, manifestHash: planned.manifestHash })
+    expect(start.state).toBe('awaiting_author')
+    await approveButton.click()
+    const started = await waitForOperation(client, start.operationId!, 'committed')
+    expect(started.result).toMatchObject({ status: 'producing', manifestHash: initial.manifestHash })
+    await simulateMcpReplyLoss(page, start.operationId!)
+    expect((await waitForOperation(client, start.operationId!, 'committed')).result).toEqual(started.result)
+    const initialPrompt = { panelKey: 'panel_1', expectedPanelRevision: 1, visualPrompt: '在旧车站放下车票。',
+      negativePrompt: 'no text, no speech balloons, no watermark', referenceSubjectKeys: ['hero'], protectedAreas: [] }
+    await runStage('image-request', initialPrompt, { targetPanelKeys: ['panel_1'] }, undefined, 'reject')
+    await runStage('image-request', initialPrompt, { targetPanelKeys: ['panel_1'] })
+    await runStage('page-review', [{ stableKey: 'issue_turn', category: 'narrative', severity: 'minor', pageKey: 'page_1', panelKey: 'panel_1',
+      subjectKey: null, assetKey: null, evidence: '道具处于画面中心。', problem: '手部动作可以更清晰。',
+      suggestion: '稍微转动手腕。', sourceUnitKeys: [unit] }], { targetPageKeys: ['page_1'] })
+    await runStage('targeted-repair', { ...initialPrompt, visualPrompt: '在旧车站放下车票，转动手腕。',
+      issueKeys: ['issue_turn'], preserveSubjectKeys: ['hero'], repairMode: 'full-regenerate' },
+      { targetPanelKeys: ['panel_1'], targetIssueKeys: ['issue_turn'] })
+    const withoutArt = await status()
+    expect((await invoke(client, 'comic_release_preview', { adaptationRevision: withoutArt.revision, tier: 'visual' })).state).toBe('conflict')
+    await page.evaluate(async scope => {
+      const assetPath = '/storyforge/src/lib/comic/media-service.ts'
+      const pagePath = '/storyforge/src/lib/comic/service.ts'
+      const { commitUploadedComicAssetV1, selectComicMediaAssetV1 } = await import(assetPath) as typeof import('../../src/lib/comic/media-service')
+      const { listComicPages } = await import(pagePath) as typeof import('../../src/lib/comic/service')
+      const [{ panels: [panel] }] = await listComicPages(scope)
+      const canvas = document.createElement('canvas')
+      canvas.width = 1024
+      canvas.height = 1536
+      const context = canvas.getContext('2d')!
+      context.fillStyle = '#2d4f6e'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), 'image/png'))
+      const item = await commitUploadedComicAssetV1({ scope, panelId: panel.id!, data: await blob.arrayBuffer(),
+        rights: { version: 1, source: 'author-upload', commercialUse: 'allowed', redistribution: 'allowed', attribution: '',
+          declaration: '仅用于后台验收的画布。', declaredAt: Date.now() } })
+      await selectComicMediaAssetV1({ scope, panelId: panel.id!, assetKey: item.stableKey, expectedRevision: panel.revision })
+    }, seeded.scope)
+    await runStage('visual-continuity-review', [], { targetPageKeys: ['page_1'] })
+    const final = await status()
+    expect(final).toMatchObject({ counts: { facts: 2, causalEdges: 1, decisions: 1, beats: 1, pages: 1, visualSubjects: 1 },
+      pages: [{ key: 'page_1', panels: [{ key: 'panel_1', hasImagePrompt: true, selectedMediaAssetKey: expect.any(String), visualReviewRevision: expect.any(Number) }] }] })
+    const releaseInput = { adaptationRevision: final.revision, tier: 'visual', label: '旧车站视觉验收稿' }
+    const preview = await invoke(client, 'comic_release_preview', releaseInput)
+    expect(preview).toMatchObject({ state: 'available', result: { tier: 'visual', pageCount: 1, sourceManifestHash: initial.manifestHash, version: 1 } })
+    expect((await invoke(client, 'comic_release_publish', { ...releaseInput, requestKey: 'comic-invalid-release', previewHash: '0'.repeat(64) })).state).toBe('conflict')
+    const publish = await invoke(client, 'comic_release_publish', { ...releaseInput, requestKey: 'comic-publish', previewHash: preview.result?.previewHash })
+    expect(publish.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/旧车站视觉验收稿/)).toBeVisible()
+    await approveButton.click()
+    const release = await waitForOperation(client, publish.operationId!, 'committed')
+    expect(release.result).toMatchObject({ tier: 'visual', pageCount: 1, releaseHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, publish.operationId!)
+    expect((await waitForOperation(client, publish.operationId!, 'committed')).result).toEqual(release.result)
+    const { default: JSZip } = await import('jszip')
+    for (const format of ['json', 'markdown', 'png-zip', 'webp-zip', 'cbz', 'print-html']) {
+      const file = await invoke(client, 'work_release_export', { requestKey: 'comic-export-' + format, format,
+        releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash })
+      expect(file.state, JSON.stringify(file)).toBe('awaiting_author')
+      await approveButton.click()
+      const done = await waitForOperation(client, file.operationId!, 'completed')
+      const bytes = await readMcpAttachment(client, done.result?.attachment as McpTestAttachment)
+      if (format === 'json') {
+        const manifest = JSON.parse(bytes.toString('utf8'))
+        expect(manifest).toMatchObject({ schema: 'storyforge.comic-release', tier: 'visual',
+          pages: [{ stableKey: 'page_1', panels: [{ stableKey: 'panel_1', visualPrompt: '在旧车站放下车票，转动手腕。' }] }],
+          assets: [{ mimeType: 'image/png', contentHash: expect.stringMatching(/^[a-f0-9]{64}$/) }] })
+      } else if (format === 'print-html') expect(bytes.toString('utf8')).toContain('data:image/png;base64,')
+      else if (format === 'markdown') expect(bytes.toString('utf8')).toContain('她放下车票')
+      else {
+        const zip = await JSZip.loadAsync(bytes, { checkCRC32: true })
+        const pages = zip.file(format === 'webp-zip' ? /\.webp$/ : /\.png$/)
+        expect(pages).toHaveLength(1)
+        const image = await pages[0].async('nodebuffer')
+        expect(format === 'webp-zip' ? image.subarray(8, 12).toString('ascii') : image.subarray(1, 4).toString('ascii'))
+          .toBe(format === 'webp-zip' ? 'WEBP' : 'PNG')
+      }
+    }
+    expect(calls).toBe(14)
+    const sources = await page.evaluate(async ({ sourceScope, scope }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      return { manuscript: (await db.chapters.where('projectId').equals(sourceScope.projectId).filter(row => row.workId === sourceScope.workId).first())?.content,
+        adopted: (await db.adaptationSourceFacts.where('projectId').equals(scope.projectId).filter(row => row.workId === scope.workId).toArray()).map(row => row.statement) }
+    }, seeded)
+    expect(sources.manuscript).toContain('雨夜，林岚赶到旧车站。')
+    expect(sources.adopted).toContain('风雨中，林岚赶到旧车站。')
+  } finally { await client.close() }
+})
+
 test('MCP runs native motion-drama preproduction, delivers provider packs and stops waiting on a late response', async ({ page }) => {
   test.setTimeout(240_000)
   const baseUrl = 'https://motion-mcp.invalid/v1'

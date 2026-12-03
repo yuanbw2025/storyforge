@@ -90,12 +90,17 @@ async function sweepReplacedBlobs(scope: WorkspaceScope, garbage: Set<number>): 
   }
 }
 
-export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicScriptBeatCandidateV1[]; allowReplaceDownstream?: boolean }): Promise<ComicScriptBeatV1[]> {
+export interface ComicFormalCommitV1 {
+  commitTables?: Parameters<typeof scopeTransactionTables>
+  assertCommitAuthority?: () => Promise<void>
+}
+
+export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicScriptBeatCandidateV1[]; allowReplaceDownstream?: boolean } & ComicFormalCommitV1): Promise<ComicScriptBeatV1[]> {
   assertComicCandidateBatchV1(input.candidates, assertComicScriptBeatCandidateV1, 'script beat', 1_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   if (root.briefSourceManifestVersion !== input.sourceManifestVersion || root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[comic-production] 当前来源版本的 Brief 尚未确认')
   const garbage = new Set<number>()
-  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationDecisions, db.comicScriptBeats, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues), async () => {
+  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationDecisions, db.comicScriptBeats, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues, ...input.commitTables ?? []), async () => {
     assertRootCas(await db.adaptationProjects.get(root.id), root)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [units, facts, decisions, plans, pages] = await Promise.all([
@@ -115,19 +120,20 @@ export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; ex
     await clearReplacedPanels(scope, pages, garbage)
     await Promise.all([db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).delete(), db.comicPages.where('adaptationProjectId').equals(root.id).delete(), db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals(key).delete(), db.comicScriptBeats.where('[adaptationProjectId+manifestVersion]').equals(key).delete()])
     await db.comicScriptBeats.bulkAdd(rows); await db.adaptationProjects.update(root.id, { plan: null, planSourceManifestVersion: null, status: 'planning', revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.comicScriptBeats.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order')
   })
   await sweepReplacedBlobs(scope, garbage)
   return result
 }
 
-export async function adoptComicPagePlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPagePlanCandidateV1[]; allowReplaceDownstream?: boolean }): Promise<ComicPagePlanV1[]> {
+export async function adoptComicPagePlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPagePlanCandidateV1[]; allowReplaceDownstream?: boolean } & ComicFormalCommitV1): Promise<ComicPagePlanV1[]> {
   assertComicCandidateBatchV1(input.candidates, assertComicPagePlanCandidateV1, 'page plan', 5_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   const expectedPages = root.targetSpec.chapterCount * root.targetSpec.targetPagesPerChapter
   if (input.candidates.length !== expectedPages) throw new Error(`[comic-production] 分页必须覆盖目标 ${expectedPages} 页`)
   const garbage = new Set<number>()
-  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.comicScriptBeats, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues), async () => {
+  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.comicScriptBeats, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues, ...input.commitTables ?? []), async () => {
     assertRootCas(await db.adaptationProjects.get(root.id), root)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [beats, pages] = await Promise.all([db.comicScriptBeats.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(), db.comicPages.where('adaptationProjectId').equals(root.id).toArray()])
@@ -144,6 +150,7 @@ export async function adoptComicPagePlansV1(input: { scope: WorkspaceScope; expe
     await db.comicPagePlans.bulkAdd(rows)
     const plan = { version: 1 as const, premise: root.brief?.coreTheme ?? '漫画改编', sections: rows.map(row => ({ stableKey: row.stableKey, title: `第 ${row.pageNumber} 页`, summary: row.goal, order: row.order, episodeNumber: row.chapterNumber, sourceUnitKeys: [...new Set(beats.filter(beat => row.beatKeys.includes(beat.stableKey)).flatMap(beat => beat.sourceUnitKeys))] })), globalAssumptions: root.plan?.globalAssumptions ?? [] }
     await db.adaptationProjects.update(root.id, { plan, planSourceManifestVersion: input.sourceManifestVersion, status: 'planning', revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order')
   })
   await sweepReplacedBlobs(scope, garbage)
@@ -187,11 +194,11 @@ export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { scope
   return adoptComicPanelPlansV1({ scope: input.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: input.sourceManifestVersion, candidates })
 }
 
-export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean }): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
+export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean } & ComicFormalCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
   assertComicCandidateBatchV1(input.candidates, assertComicPanelPlanCandidateV1, 'panel plan', 20_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   const garbage = new Set<number>()
-  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.adaptationSourceUnits, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues), async () => {
+  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.adaptationSourceUnits, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues, ...input.commitTables ?? []), async () => {
     assertRootCas(await db.adaptationProjects.get(root.id), root)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [units, plans, existingPages] = await Promise.all([db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(), db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order'), db.comicPages.where('adaptationProjectId').equals(root.id).toArray()])
@@ -216,17 +223,18 @@ export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; exp
       saved.push({ page: savedPage, panels: panels.map((panel, index) => ({ ...panel, id: ids[index] })) })
     }
     await db.adaptationProjects.update(root.id, { revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return saved
   })
   await sweepReplacedBlobs(scope, garbage)
   return result
 }
 
-export async function adoptComicVisualBibleV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidate: ComicVisualBibleCandidateV1; allowReplaceExisting?: boolean }): Promise<void> {
-  input = structuredClone(input)
+export async function adoptComicVisualBibleV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidate: ComicVisualBibleCandidateV1; allowReplaceExisting?: boolean } & ComicFormalCommitV1): Promise<void> {
+  input = { ...input, scope: { ...input.scope }, candidate: structuredClone(input.candidate) }
   assertComicVisualBibleCandidateV1(input.candidate)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.comicVisualSubjects, db.comicPages, db.comicPanels, db.comicMediaAssets, db.workCharacterBindings, db.characters, db.geographies), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.comicVisualSubjects, db.comicPages, db.comicPanels, db.comicMediaAssets, db.workCharacterBindings, db.characters, db.geographies, ...input.commitTables ?? []), async () => {
     assertRootCas(await db.adaptationProjects.get(root.id), root)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [units, existing, workBindings, characters] = await Promise.all([
@@ -286,19 +294,27 @@ export async function adoptComicVisualBibleV1(input: { scope: WorkspaceScope; ex
         || root.visualBibleSourceManifestVersion !== input.sourceManifestVersion })
     await db.comicVisualSubjects.where('adaptationProjectId').equals(root.id).delete(); await db.comicVisualSubjects.bulkAdd(subjects)
     await db.adaptationProjects.update(root.id, { visualBible: structuredClone(input.candidate.global), visualBibleSourceManifestVersion: input.sourceManifestVersion, revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
   })
 }
 
-export async function startComicProductionV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number }): Promise<AdaptationProject> {
+export async function requireComicProductionStartV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number }) {
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision); const key = [root.id, root.activeSourceManifestVersion] as [number, number]
   const [plans, pages, subjects] = await Promise.all([db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(), db.comicPages.where('adaptationProjectId').equals(root.id).toArray(), db.comicVisualSubjects.where('adaptationProjectId').equals(root.id).toArray()])
   if (!plans.length || plans.length !== pages.length || !subjects.length || root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[comic-production] 完整分页、页格与视觉圣经尚未确认')
-  return startAdaptationProduction({ adaptationProjectId: root.id, expectedRevision: root.revision })
+  return { root, targetPageKeys: pages.map(page => page.stableKey) }
 }
 
-async function applyImageRequest(scopeInput: WorkspaceScope, expectedAdaptationRevision: number, candidate: ComicImageRequestCandidateV1): Promise<ComicPanel> {
+export async function startComicProductionV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number;
+  recordStart?: (next: AdaptationProject) => Promise<void> }): Promise<AdaptationProject> {
+  const { root } = await requireComicProductionStartV1(input)
+  return startAdaptationProduction({ adaptationProjectId: root.id, expectedRevision: root.revision, recordStart: input.recordStart })
+}
+
+async function applyImageRequest(scopeInput: WorkspaceScope, expectedAdaptationRevision: number, candidate: ComicImageRequestCandidateV1, commit: ComicFormalCommitV1): Promise<ComicPanel> {
   assertComicImageRequestCandidateV1(candidate); const { scope, root } = await requireRoot(scopeInput, expectedAdaptationRevision); await requireFresh(root)
-  return db.transaction('rw', db.comicPanels, db.comicVisualSubjects, async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicPanels, db.comicVisualSubjects, ...commit.commitTables ?? []), async () => {
+    assertRootCas(await db.adaptationProjects.get(root.id), root)
     const panel = await db.comicPanels.where('[workId+stableKey]').equals([scope.workId, candidate.panelKey]).first()
     if (!panel || panel.revision !== candidate.expectedPanelRevision || panel.status === 'locked') throw new Error('[comic-production] 图片请求目标格不存在、已变化或已锁定')
     const expectedFrames = (panel.protectedAreas ?? []).map(row => [row.x, row.y, row.width, row.height]); const actualFrames = candidate.protectedAreas.map(row => [row.x, row.y, row.width, row.height])
@@ -308,26 +324,30 @@ async function applyImageRequest(scopeInput: WorkspaceScope, expectedAdaptationR
     const refs = candidate.referenceSubjectKeys.map(subjectKey => ({ subjectKey, note: '图片请求必须实际使用已选参考图；缺失能力时阻断 visual release。' }))
     const nextRevision = panel.revision + 1
     const next: ComicPanel = { ...panel, visualPrompt: candidate.visualPrompt.trim(), negativePrompt: candidate.negativePrompt.trim(), continuityRefs: refs, protectedAreas: structuredClone(candidate.protectedAreas), narrativeReviewRevision: panel.narrativeReviewRevision === panel.revision ? nextRevision : panel.narrativeReviewRevision, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null, status: 'draft', revision: nextRevision, updatedAt: Date.now() }
-    await db.comicPanels.put(next); return next
+    await db.comicPanels.put(next)
+    await commit.assertCommitAuthority?.()
+    return next
   })
 }
 
-export async function adoptComicImageRequestV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ComicImageRequestCandidateV1 }): Promise<ComicPanel> {
-  return applyImageRequest(input.scope, input.expectedAdaptationRevision, input.candidate)
+export async function adoptComicImageRequestV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ComicImageRequestCandidateV1 } & ComicFormalCommitV1): Promise<ComicPanel> {
+  return applyImageRequest(input.scope, input.expectedAdaptationRevision, input.candidate, input)
 }
 
-export async function adoptComicRepairRequestV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ComicRepairRequestCandidateV1 }): Promise<ComicPanel> {
+export async function adoptComicRepairRequestV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ComicRepairRequestCandidateV1 } & ComicFormalCommitV1): Promise<ComicPanel> {
   assertComicRepairRequestCandidateV1(input.candidate)
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision); const issues = await db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals([root.id, root.activeSourceManifestVersion]).toArray()
   if (input.candidate.issueKeys.some(key => !issues.some(issue => issue.stableKey === key && issue.status === 'open' && issue.panelKey === input.candidate.panelKey))) throw new Error('[comic-production] 修复请求包含不存在、非开放或跨格问题')
   if (input.candidate.repairMode !== 'full-regenerate') throw new Error('[comic-production] 当前图片 provider 未登记 image edit/inpainting；只能显式降级为 full-regenerate')
-  return applyImageRequest(input.scope, input.expectedAdaptationRevision, input.candidate)
+  const { panelKey, expectedPanelRevision, visualPrompt, negativePrompt, referenceSubjectKeys, protectedAreas } = input.candidate
+  return applyImageRequest(input.scope, input.expectedAdaptationRevision,
+    { panelKey, expectedPanelRevision, visualPrompt, negativePrompt, referenceSubjectKeys, protectedAreas }, input)
 }
 
-export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; reviewKind: 'page' | 'visual'; targetPageKeys: string[]; expectedPanelRevisions: Record<string, number>; candidates: ComicReviewIssueCandidateV1[]; visualInspectionConfirmed?: boolean }): Promise<ComicReviewIssueV1[]> {
+export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; reviewKind: 'page' | 'visual'; targetPageKeys: string[]; expectedPanelRevisions: Record<string, number>; candidates: ComicReviewIssueCandidateV1[]; visualInspectionConfirmed?: boolean } & ComicFormalCommitV1): Promise<ComicReviewIssueV1[]> {
   assertComicCandidateBatchV1(input.candidates, assertComicReviewIssueCandidateV1, 'review issue', 2_000, true)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicMediaAssets, db.comicReviewIssues), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicMediaAssets, db.comicReviewIssues, ...input.commitTables ?? []), async () => {
     assertRootCas(await db.adaptationProjects.get(root.id), root); const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [pages, subjects, assets] = await Promise.all([db.comicPages.where('adaptationProjectId').equals(root.id).toArray(), db.comicVisualSubjects.where('adaptationProjectId').equals(root.id).toArray(), db.comicMediaAssets.where('adaptationProjectId').equals(root.id).toArray()])
     const targetPages = pages.filter(page => input.targetPageKeys.includes(page.stableKey)); if (targetPages.length !== new Set(input.targetPageKeys).size) throw new Error('[comic-production] 审查页面不存在')
@@ -351,6 +371,7 @@ export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; e
     await db.comicPanels.bulkPut(panels.map(panel => ({ ...panel, [input.reviewKind === 'page' ? 'narrativeReviewRevision' : 'visualReviewRevision']: panel.revision, ...(input.reviewKind === 'visual' ? { visualReviewBasis: 'author-visual' as const, visualReviewedAt: now } : {}), status: input.reviewKind === 'page' ? 'reviewed' as const : panel.status, updatedAt: now })))
     if (input.reviewKind === 'page') await db.comicPages.bulkPut(targetPages.map(page => ({ ...page, status: 'reviewed' as const, revision: page.revision + 1, updatedAt: now })))
     await db.adaptationProjects.update(root.id, { status: 'review', revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
     return db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).toArray()
   })
 }
