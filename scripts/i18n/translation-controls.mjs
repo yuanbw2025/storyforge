@@ -259,7 +259,11 @@ function bareMachineControls(source, reviews, links) {
   const states = new Set(['active', 'paused', 'fulfilled', 'abandoned', 'pending', 'running', 'completed', 'failed', 'cancelled', 'canceled', 'draft', 'ready', 'idle', 'error', 'done', 'accepted', 'rejected'])
   for (const match of source.matchAll(/\b[a-z][a-z-]*(?:\/[a-z][a-z-]*)+\b/g)) {
     const values = match[0].split('/')
-    if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
+    // The paired schema/version diagnostic names the actual envelope fields.
+    // Longer groups may contain human shorthand (policy, product, sequence),
+    // so they still require their own role review rather than a prefix waiver.
+    if (match[0] === 'schema/version') tokens.push('field-names:schema/version')
+    else if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
     else if (!codeRanges.some(([start, end]) => match.index >= start && match.index + match[0].length <= end)
       && !links.some(link => match.index >= link.start && match.index + match[0].length <= link.end)
       && !/[./\\]/.test(source[match.index + match[0].length] ?? '')) reviews.push({ code: 'BARE_CHOICE_REQUIRES_REVIEW', start: match.index })

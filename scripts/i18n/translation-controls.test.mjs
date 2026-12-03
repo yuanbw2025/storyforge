@@ -239,6 +239,18 @@ test('preserves bare protocol identifiers, paths, assignments and state choices 
   assert.equal(validateSourceTranslation('Read-only descriptions explain ordinary English prose.', 'Les descriptions en lecture seule expliquent le texte courant.', { targetLocale: 'fr' }).valid, true)
 })
 
+test('keeps the exact schema/version envelope field pair without exempting arbitrary slash prose', () => {
+  const source = 'dialoguePass schema/version 无效', translated = 'La paire schema/version de dialoguePass est invalide'
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'fr' }).valid, true)
+  for (const value of [translated.replace('schema/version', 'schema/revision'), translated.replace('schema/version', 'version/schema'),
+    translated.replace('schema/version', ''), translated + ' schema/version']) {
+    assert.equal(validateSourceTranslation(source, value, { targetLocale: 'fr' }).valid, false)
+  }
+  for (const value of ['schema/version/policy 无效', 'schema/version/product 无效', 'work/world configuration', 'shot/reverse shot']) {
+    assert.ok(inspectSourceMessage(value).reviews.some(issue => issue.code === 'BARE_CHOICE_REQUIRES_REVIEW'))
+  }
+})
+
 test('defers explicit project Chinese-output requirements without changing their semantics or blocking language choices', () => {
   for (const source of ['必须使用中文输出结果。', '一律用中文回答。', '只能返回中文。', '使用中文写作。']) assert.ok(inspectSourceMessage(source).reviews.some(issue => issue.code === 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW'))
   assert.equal(inspectSourceMessage('选择界面语言：中文、English、Français。').reviewRequired, false)
