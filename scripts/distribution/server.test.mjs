@@ -24,19 +24,33 @@ test('embedding the server tolerates packaged-app debug and post-update argument
 test('portable MCP uses the packaged standalone Node entry and authorized browser endpoint', async t => {
   const root = mkdtempSync(join(tmpdir(), 'StoryForge portable 工程 '))
   const runtime = join(root, 'scripts', 'storyforge-mcp')
+  const webRoot = join(root, 'web')
   t.after(() => rmSync(root, { recursive: true, force: true }))
+  mkdirSync(webRoot)
+  writeFileSync(join(webRoot, 'index.html'), '<script type="module" src="/storyforge/assets/entry.js"></script>')
   const builder = fileURLToPath(new URL('../storyforge-mcp/build-portable.mjs', import.meta.url))
   const built = spawnSync(process.execPath, [builder, runtime], { encoding: 'utf8', timeout: 10_000 })
   assert.equal(built.status, 0, built.stderr)
   const launch = { command: process.execPath, args: [join(runtime, 'stdio.mjs')], env: {} }
   const { installStoryForgeBrowserMcp } = await import(pathToFileURL(join(runtime, 'browser-host.mjs')).href)
-  const server = createPortableServer({ browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch) })
+  const serviceOrigin = 'https://storyforge-accounts.fixture.invalid'
+  const server = createPortableServer({ webRoot, accountOptions: { directory: join(root, 'account'), serviceOrigin },
+    browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch) })
   t.after(() => { server.closeAllConnections(); server.close() })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const address = server.address()
   assert.ok(address && typeof address !== 'string')
   const origin = 'http://127.0.0.1:' + address.port
+  const html = await (await fetch(origin + '/storyforge/')).text()
+  assert.match(html, /data-storyforge-local-account/)
+  assert.match(html, /await import\('\/storyforge\/local-account\/v1\/bootstrap.js'\)/)
+  const identity = await fetch(origin + '/storyforge/local-account/v1/session', { method: 'POST', body: JSON.stringify({ op: 'read' }),
+    headers: { 'Content-Type': 'application/json', Origin: origin, 'Sec-Fetch-Site': 'same-origin', 'X-StoryForge-Account': '1' } })
+  assert.equal(identity.status, 200)
+  const cachedAccount = await identity.json()
+  assert.equal(cachedAccount.serviceOrigin, serviceOrigin)
+  assert.equal(cachedAccount.state.account, null)
   const endpoint = origin + '/storyforge/__storyforge_mcp/v1'
   /** @param {string} verb @param {object} body @param {string} [token] */
   const requestBrowser = (verb, body, token, sender = origin) => fetch(endpoint + '/browser/' + verb, {

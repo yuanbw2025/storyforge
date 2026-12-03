@@ -48,7 +48,7 @@ def build(target):
     node = staging / 'runtime' / ('node.exe' if target.startswith('windows') else 'node')
     node.write_bytes(binary); node.chmod(0o755)
     (staging / 'runtime/NODE-LICENSE.txt').write_bytes(license_text)
-    for folder in ['distribution', 'local-codex']:
+    for folder in ['distribution', 'local-codex', 'local-account']:
         destination = staging / 'scripts' / folder; destination.mkdir(parents=True)
         for path in (ROOT / 'scripts' / folder).glob('*.mjs'):
             if not path.name.endswith('.test.mjs'):
