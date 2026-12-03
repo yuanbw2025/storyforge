@@ -190,5 +190,13 @@ export type ParsedMcpTool = {
 }[keyof McpToolArguments]
 export type McpToolIssue = { ok: false; state: 'not_available' | 'invalid_input'; message: string }
 
+// eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
 export function parseMcpTool(scope: McpGrantScope, name: string, input: unknown): ParsedMcpTool | McpToolIssue
-export function listMcpTools(scope: McpGrantScope): { name: keyof McpToolArguments; title: string; description: string }[]
+// eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
+export function listMcpTools(scope: McpGrantScope): {
+  name: keyof McpToolArguments
+  title: string
+  description: string
+  inputSchema: Record<string, unknown> & { type: 'object' }
+  annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean }
+}[]

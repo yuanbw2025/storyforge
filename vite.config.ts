@@ -178,6 +178,7 @@ function installBaseRedirect(server: ViteDevServer | PreviewServer) {
 
 export default defineConfig(({ mode }) => {
   const showcase = mode === 'showcase'
+  const buildInputs: Record<string, string> = showcase ? { main: 'index.html' } : { main: 'index.html', 'ui-preview': 'ui-preview/index.html' }
   return {
   // 冻结 E2E 工作区通过符号链接复用 node_modules，但必须使用自己的
   // Vite optimizer 缓存，避免与作者正在运行的预览互相改写预构建依赖。
@@ -280,7 +281,7 @@ export default defineConfig(({ mode }) => {
     outDir: showcase ? 'dist-showcase' : mode === 'android' ? 'dist-android/storyforge' : 'dist',
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
-      input: showcase ? { main: 'index.html' } : { main: 'index.html', 'ui-preview': 'ui-preview/index.html' },
+      input: buildInputs,
       output: {
         // 只把 react 固定成独立 vendor chunk（便于缓存）。
         // pdfjs / mammoth / three / jszip 均已通过「动态 import() 按需加载」自然分块，

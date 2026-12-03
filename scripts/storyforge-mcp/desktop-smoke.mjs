@@ -20,6 +20,7 @@ const profile = await mkdtemp(join(tmpdir(), 'storyforge-mcp-installed-'))
 let mapName = ''
 let modelCalls = 0
 const modelServer = createServer((request, response) => {
+  /** @param {object} value */
   const send = value => response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(value))
   if (request.url === '/api/ps') return send({ models: [{ name: model, model, context_length: 64000 }] })
   if (request.url === '/v1/models') return send({ data: [{ id: model }] })
@@ -42,7 +43,13 @@ modelServer.listen(0, '127.0.0.1')
 await once(modelServer, 'listening')
 
 let app
+/** @type {Client | undefined} */
 let client
+async function closeClient() { await client?.close() }
+function activeClient() {
+  if (!client) throw new Error('The packaged test client is not connected.')
+  return client
+}
 try {
   app = await electron.launch({
     executablePath, args: [], timeout: 60_000,
@@ -56,30 +63,47 @@ try {
     && url.port !== '17831' && url.pathname.startsWith('/storyforge/'))
   const origin = new URL('/storyforge/', page.url()).href
   await signInTestAccount(page, origin)
-  const baseUrl = 'http://127.0.0.1:' + modelServer.address().port + '/v1'
+  const modelAddress = modelServer.address()
+  assert.ok(modelAddress && typeof modelAddress !== 'string')
+  const baseUrl = 'http://127.0.0.1:' + modelAddress.port + '/v1'
   await page.addInitScript(({ baseUrl, model }) => {
     localStorage.setItem('sf_lang', 'zh-CN')
     localStorage.setItem('storyforge_guide_completed', 'mcp-installed-smoke')
     localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
-    Object.defineProperty(navigator.clipboard, 'writeText', { value: async text => { window.storyforgeMcpSmokeClipboard = text } })
+    const documentWindow = /** @type {Window & {storyforgeMcpSmokeClipboard?: string}} */ (window)
+    Object.defineProperty(navigator.clipboard, 'writeText', { value: async (/** @type {string} */ text) => { documentWindow.storyforgeMcpSmokeClipboard = text } })
   }, { baseUrl, model })
+  /** @param {number} [id] */
   const settings = id => origin + 'home/settings' + (id == null ? '' : '?project=' + id)
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认', exact: true })
+  /** @param {string} button @param {number} [projectId] */
   async function chooseGrant(button, projectId) {
-    await client?.close()
+    await closeClient()
     await page.goto(settings(projectId))
     await page.getByRole('button', { name: button, exact: true }).click({ timeout: 30_000 })
     await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
-    const config = await page.evaluate(() => JSON.parse(window.storyforgeMcpSmokeClipboard).mcpServers.storyforge)
+    const config = await page.evaluate(() => {
+      const documentWindow = /** @type {Window & {storyforgeMcpSmokeClipboard?: string}} */ (window)
+      return JSON.parse(documentWindow.storyforgeMcpSmokeClipboard ?? '').mcpServers.storyforge
+    })
     assert.ok(config.args[0].includes('.app/Contents/Resources/'))
-    client = new Client({ name: 'storyforge-packaged-macos-smoke', version: '1.0' })
-    await client.connect(new StdioClientTransport({ ...config, cwd: profile, stderr: 'pipe' }))
+    const next = new Client({ name: 'storyforge-packaged-macos-smoke', version: '1.0' })
+    client = next
+    await next.connect(new StdioClientTransport({ ...config, cwd: profile, stderr: 'pipe' }))
   }
+  /** @param {Awaited<ReturnType<Client['callTool']>>} reply */
   function responseValue(reply) {
-    return reply.structuredContent ?? JSON.parse(reply.content[0].text)
+    if (!reply.structuredContent) {
+      const [first] = reply.content
+      if (first?.type !== 'text') throw new Error('The packaged tool did not return a result.')
+      return JSON.parse(first.text)
+    }
+    return reply.structuredContent
   }
-  const invoke = async (name, args = {}) => responseValue(await client.callTool({ name: 'storyforge_' + name, arguments: args }))
+  /** @param {string} name @param {Record<string, unknown>} [args] */
+  const invoke = async (name, args = {}) => responseValue(await activeClient().callTool({ name: 'storyforge_' + name, arguments: args }))
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  /** @param {string} id @param {string} expected */
   async function settled(id, expected) {
     const deadline = Date.now() + 35_000
     while (Date.now() < deadline) {
@@ -93,6 +117,7 @@ try {
     }
     throw Error('Packaged operation did not finish.')
   }
+  /** @param {{id: string, size: number, sha256: string}} attachment */
   async function bytes(attachment) {
     const chunks = []
     let offset = 0
@@ -120,7 +145,7 @@ try {
   for (const entry of cases) {
     const { product, workspace } = entry
     await chooseGrant('授权操作当前工作区', workspace.projectId)
-    const { tools } = await client.listTools()
+    const { tools } = await activeClient().listTools()
     assert.ok(tools.some(tool => tool.name === 'storyforge_attachment_read'))
     const navigation = await invoke('workspace_open', { requestKey: 'desktop-open-map-' + product, page: 'map' })
     await approve()
@@ -160,6 +185,7 @@ try {
   await chooseGrant('授权导入新工作区')
   const requestKey = 'desktop-import-native-full-backup'
   const imported = await invoke('project_import_backup', { requestKey })
+  assert.ok(backup)
   await dialog.getByLabel('选择 MCP 导入备份', { exact: true }).setInputFiles({
     name: 'desktop-native-backup.json', mimeType: 'application/json', buffer: backup,
   })
@@ -174,7 +200,7 @@ try {
   console.log(JSON.stringify({ packagedApp: true, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true }))
 } finally {
-  await client?.close()
+  await closeClient()
   if (app) {
     await app.evaluate(({ app }) => app.exit()).catch(() => {})
     await app.close().catch(() => {})

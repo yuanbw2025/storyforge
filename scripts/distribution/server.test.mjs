@@ -8,6 +8,7 @@ import { createPortableServer } from './server.mjs'
 import { providerProxies } from './proxies.mjs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { once } from 'node:events'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
@@ -31,9 +32,13 @@ test('portable MCP uses the packaged standalone Node entry and authorized browse
   const { installStoryForgeBrowserMcp } = await import(pathToFileURL(join(runtime, 'browser-host.mjs')).href)
   const server = createPortableServer({ browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch) })
   t.after(() => { server.closeAllConnections(); server.close() })
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  const origin = 'http://127.0.0.1:' + server.address().port
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const origin = 'http://127.0.0.1:' + address.port
   const endpoint = origin + '/storyforge/__storyforge_mcp/v1'
+  /** @param {string} verb @param {object} body @param {string} [token] */
   const requestBrowser = (verb, body, token, sender = origin) => fetch(endpoint + '/browser/' + verb, {
     method: 'POST', body: JSON.stringify(body),
     headers: { 'Content-Type': 'application/json', Origin: sender, 'Sec-Fetch-Site': 'same-origin',

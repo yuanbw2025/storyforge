@@ -90,11 +90,13 @@ const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('workspaceOpacity'), value: z.number().int().min(0).max(100).nullable() }),
 ])
 
+/** @param {readonly string[]} scopes @param {string} title @param {string} description
+ * @param {Record<string, import('zod').ZodType>} fields */
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
   return {
     scopes, title, description, schema,
-    inputSchema: z.toJSONSchema(schema, { target: 'draft-2020-12' }),
+    inputSchema: { ...z.toJSONSchema(schema, { target: 'draft-2020-12' }), type: /** @type {const} */ ('object') },
     annotations: { readOnlyHint, destructiveHint, idempotentHint, openWorldHint: false },
   }
 }
@@ -490,6 +492,7 @@ const registry = Object.freeze({
     { readOnlyHint: true }),
 })
 
+/** @param {string} scope */
 export function listMcpTools(scope) {
   return Object.entries(registry).flatMap(([name, tool]) => {
     if (!tool.scopes.includes(scope)) return []
@@ -498,13 +501,15 @@ export function listMcpTools(scope) {
   })
 }
 
+/** @param {string} scope @param {string} name @param {unknown} input */
 export function parseMcpTool(scope, name, input) {
-  if (!Object.hasOwn(registry, name) || !registry[name].scopes.includes(scope)) {
-    return { ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' }
+  const registered = Object.hasOwn(registry, name) ? registry[/** @type {keyof typeof registry} */ (name)] : undefined
+  if (!registered?.scopes.includes(scope)) {
+    return /** @type {const} */ ({ ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' })
   }
-  const parsed = registry[name].schema.safeParse(input)
+  const parsed = registered.schema.safeParse(input)
   if (!parsed.success) {
-    return { ok: false, state: 'invalid_input', message: 'Arguments do not match the published tool schema.' }
+    return /** @type {const} */ ({ ok: false, state: 'invalid_input', message: 'Arguments do not match the published tool schema.' })
   }
-  return { ok: true, name, args: parsed.data }
+  return /** @type {const} */ ({ ok: true, name, args: parsed.data })
 }

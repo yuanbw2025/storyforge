@@ -15,6 +15,9 @@ function finish(res, status, text) {
   res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
   res.end(text)
 }
+/** @param {{webRoot?: string, proxies?: typeof providerProxies, requestProvider?: typeof httpsRequest,
+ * readDiagnostics?: typeof readLauncherFailure, localTtsRoot?: string,
+ * browserMcp?: (server: import('node:http').Server) => import('../storyforge-mcp/http.mjs').HttpHandler}} [options] */
 export function createPortableServer({ webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../web'), proxies = providerProxies, requestProvider = httpsRequest, readDiagnostics = readLauncherFailure,
   localTtsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), browserMcp } = {}) {
   const codexMiddleware = []

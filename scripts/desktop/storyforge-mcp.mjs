@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { createStoryForgeMcpBroker } from '../storyforge-mcp/broker.mjs'
 import { browserOperation, createStoryForgeMcpHttpHandler, DESKTOP_MCP_PATH } from '../storyforge-mcp/http.mjs'
 
+/** @param {{window: import('electron').BrowserWindow, ipcMain: import('electron').IpcMain, origin: string, stdio: string}} config */
 export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio }) {
   const broker = createStoryForgeMcpBroker()
   const owner = window.webContents
@@ -10,16 +11,22 @@ export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio }) 
   const server = createServer((request, response) => handle(request, response, () => {
     response.writeHead(404).end()
   }))
+  /** @type {Promise<string> | undefined} */
   let listening
   let closed = false
 
   function endpoint() {
     if (closed) throw new Error('StoryForge window has closed.')
-    return listening ??= new Promise((resolve, reject) => {
+    return listening ??= new Promise(/** @param {(value: string) => void} resolve */ (resolve, reject) => {
       server.once('error', reject)
       server.listen(0, '127.0.0.1', () => {
         server.removeListener('error', reject)
-        resolve('http://127.0.0.1:' + server.address().port + DESKTOP_MCP_PATH)
+        const address = server.address()
+        if (!address || typeof address === 'string') {
+          reject(new Error('Expected the isolated MCP server address.'))
+          return
+        }
+        resolve('http://127.0.0.1:' + address.port + DESKTOP_MCP_PATH)
       })
     }).catch(error => {
       listening = undefined
@@ -27,19 +34,25 @@ export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio }) 
     })
   }
 
+  /** @param {import('electron').IpcMainInvokeEvent} event */
   function assertWindow(event) {
     const frame = event.senderFrame
     if (!frame || event.sender !== owner || frame !== owner.mainFrame
       || !frame.url.startsWith(origin + '/storyforge/')) throw new Error('Invalid StoryForge MCP caller.')
   }
 
-  ipcMain.handle('storyforge-mcp:window', async (event, message) => {
+  ipcMain.handle('storyforge-mcp:window', async (event, /** @type {unknown} */ message) => {
     assertWindow(event)
+    if (!message || typeof message !== 'object' || !('operation' in message) || typeof message.operation !== 'string'
+      || !('input' in message) || !message.input || typeof message.input !== 'object' || Array.isArray(message.input)) {
+      throw new Error('Invalid StoryForge MCP message.')
+    }
     const clientEndpoint = await endpoint()
     assertWindow(event)
     return browserOperation({
-      broker, owner, operation: message.operation, browserToken: message.browserToken,
-      input: message.input, endpoint: clientEndpoint, launch,
+      broker, owner, operation: message.operation,
+      browserToken: 'browserToken' in message && typeof message.browserToken === 'string' ? message.browserToken : undefined,
+      input: /** @type {Record<string, unknown>} */ (message.input), endpoint: clientEndpoint, launch,
     })
   })
   owner.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {

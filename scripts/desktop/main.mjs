@@ -21,7 +21,9 @@ app.setAppUserModelId('com.storyforge.client')
 if (backgroundSmoke && process.platform === 'darwin') app.setActivationPolicy('accessory')
 /** @type {import('electron').BrowserWindow | undefined} */
 let window
+/** @type {ReturnType<typeof createPortableServer> | undefined} */
 let server
+/** @type {ReturnType<typeof installDesktopStoryForgeMcp> | undefined} */
 let closeMcp
 let exitApproved = false
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -42,13 +44,14 @@ else {
   })
   app.whenReady().then(async () => {
     if (backgroundSmoke) app.dock?.hide()
-    server = createPortableServer({ webRoot: join(root, '../../dist'),
+    const desktopServer = createPortableServer({ webRoot: join(root, '../../dist'),
       ...(app.isPackaged ? { localTtsRoot: join(process.resourcesPath, 'local-tts') } : {}) })
+    server = desktopServer
     await new Promise((resolve, reject) => {
-      server.once('error', reject)
-      server.listen(backgroundSmoke ? 0 : desktopPort, '127.0.0.1', resolve)
+      desktopServer.once('error', reject)
+      desktopServer.listen(backgroundSmoke ? 0 : desktopPort, '127.0.0.1', () => resolve(undefined))
     })
-    const address = server.address()
+    const address = desktopServer.address()
     if (!address || typeof address === 'string') throw new Error('Unexpected desktop server address')
     const origin = 'http://localhost:' + address.port
     const mainWindow = new BrowserWindow({

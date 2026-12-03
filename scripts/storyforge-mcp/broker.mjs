@@ -9,7 +9,15 @@ const MAX_PENDING_CALLS = 16
 const newToken = () => randomBytes(32).toString('base64url')
 const unavailable = () => ({ state: 'application_unavailable', message: 'The authorized StoryForge window is unavailable.' })
 
+/** @typedef {import('./catalog.mjs').McpGrantScope} McpGrantScope */
+/** @typedef {string | object | symbol} WindowOwner */
+/** @typedef {{deliveryId: string, name: string, args: object}} Delivery */
+/** @typedef {{request: Delivery, claimed: boolean, finish: (result: object) => void}} Call */
+/** @typedef {{owner: WindowOwner, scope: McpGrantScope, browserToken: string, accessToken: string,
+ * expiresAt: number, lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null}} Session */
+
 export class McpHostError extends Error {
+  /** @param {number} status @param {string} message */
   constructor(status, message) {
     super(message)
     this.status = status
@@ -21,9 +29,12 @@ export class McpHostError extends Error {
  * and all persistent operation state belong to the authenticated application.
  */
 export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
+  /** @type {Map<string, Session>} */
   const sessions = new Map()
+  /** @type {Map<string, Session>} */
   const access = new Map()
 
+  /** @param {Session} session */
   function end(session) {
     sessions.delete(session.browserToken)
     access.delete(session.accessToken)
@@ -37,14 +48,16 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     }
   }
 
+  /** @param {string | undefined} token @param {WindowOwner} owner */
   function browser(token, owner) {
     prune()
-    const session = sessions.get(token)
+    const session = token && sessions.get(token)
     if (!session || session.owner !== owner) throw new McpHostError(403, 'StoryForge window authorization is unavailable.')
     session.lastSeen = now()
     return session
   }
 
+  /** @param {string} token */
   function client(token) {
     prune()
     const session = access.get(token)
@@ -52,6 +65,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     return session
   }
 
+  /** @param {Session} session */
   function claim(session) {
     for (const call of session.calls.values()) {
       if (call.claimed) continue
@@ -62,13 +76,16 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
   }
 
   return {
+    /** @param {WindowOwner} owner @param {unknown} scope */
     open(owner, scope) {
       prune()
-      if (!MCP_GRANT_SCOPES.includes(scope)) throw new McpHostError(400, 'Invalid authorization scope.')
+      const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
+      if (!selected) throw new McpHostError(400, 'Invalid authorization scope.')
       if (sessions.size >= MAX_SESSIONS) throw new McpHostError(429, 'Too many active StoryForge connections.')
+      /** @type {Session} */
       const session = {
         owner,
-        scope,
+        scope: selected,
         browserToken: newToken(),
         accessToken: newToken(),
         expiresAt: now() + MCP_GRANT_DURATION_MS,
@@ -81,12 +98,14 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       const { browserToken, accessToken, expiresAt } = session
       return { browserToken, accessToken, expiresAt }
     },
+    /** @param {string | undefined} token @param {WindowOwner} owner @param {AbortSignal} [signal] */
     receive(token, owner, signal) {
       const session = browser(token, owner)
       const ready = claim(session)
       if (ready || signal?.aborted) return ready
       if (session.poll) throw new McpHostError(409, 'This StoryForge window already has a receiver.')
-      return new Promise(resolve => {
+      return new Promise(/** @param {(value: Delivery | null) => void} resolve */ resolve => {
+        /** @param {Delivery | null} value */
         const finish = value => {
           clearTimeout(timer)
           signal?.removeEventListener('abort', abort)
@@ -99,15 +118,19 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
         signal?.addEventListener('abort', abort, { once: true })
       })
     },
+    /** @param {string | undefined} token @param {WindowOwner} owner
+     * @param {{deliveryId: string, result: object}} response */
     reply(token, owner, { deliveryId, result }) {
       const call = browser(token, owner).calls.get(deliveryId)
       if (!call?.claimed) return false
       call.finish(result)
       return true
     },
+    /** @param {string | undefined} token @param {WindowOwner} owner */
     revoke(token, owner) {
       end(browser(token, owner))
     },
+    /** @param {WindowOwner} owner */
     revokeOwner(owner) {
       for (const session of sessions.values()) {
         if (session.owner === owner) end(session)
@@ -116,16 +139,18 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     close() {
       for (const session of sessions.values()) end(session)
     },
+    /** @param {string} token */
     getScope(token) {
       return client(token).scope
     },
+    /** @param {string} token @param {string} name @param {object} args @param {AbortSignal} [signal] */
     invoke(token, name, args, signal) {
       const session = client(token)
       if (signal?.aborted) return unavailable()
       if (session.calls.size >= MAX_PENDING_CALLS) throw new McpHostError(429, 'Too many pending StoryForge requests.')
       const deliveryId = newToken()
       return new Promise(resolve => {
-        const finish = result => {
+        const finish = (/** @type {object} */ result) => {
           clearTimeout(timer)
           signal?.removeEventListener('abort', abort)
           session.calls.delete(deliveryId)

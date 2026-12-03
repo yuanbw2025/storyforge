@@ -17,8 +17,11 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   t.after(() => { broker.close(); server.closeAllConnections(); server.close() })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
-  const origin = 'http://127.0.0.1:' + server.address().port
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const origin = 'http://127.0.0.1:' + address.port
   const endpoint = origin + SOURCE_MCP_PATH
+  /** @param {string} peer @param {string} operation @param {object} body @param {Record<string, string>} [headers] */
   const post = (peer, operation, body, headers = {}) => fetch(endpoint + '/' + peer + '/' + operation, {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
   })
@@ -62,7 +65,9 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.deepEqual(result.structuredContent, observed)
   await post('browser', 'revoke', {}, authorizeBrowser)
   const revoked = await client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
-  assert.equal(revoked.structuredContent.state, 'application_unavailable')
+  const structured = revoked.structuredContent
+  assert.ok(structured && typeof structured === 'object' && 'state' in structured)
+  assert.equal(structured.state, 'application_unavailable')
 })
 
 test('expired sessions and unrelated window owners cannot receive a pending operation', async () => {
@@ -72,8 +77,11 @@ test('expired sessions and unrelated window owners cannot receive a pending oper
   const call = broker.invoke(grant.accessToken, 'storyforge_project_import_backup', { requestKey: 'import-once' })
   assert.throws(() => broker.receive(grant.browserToken, 'another-origin'), { status: 403 })
   const owned = await broker.receive(grant.browserToken, 'author-origin')
+  assert.ok(owned)
   assert.equal(owned.name, 'storyforge_project_import_backup')
   now = grant.expiresAt
   assert.throws(() => broker.getScope(grant.accessToken), { status: 403 })
-  assert.equal((await call).state, 'application_unavailable')
+  const revoked = await call
+  assert.ok('state' in revoked)
+  assert.equal(revoked.state, 'application_unavailable')
 })
