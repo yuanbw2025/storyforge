@@ -1,22 +1,30 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { Transaction } from 'dexie'
+import { useBackupStore } from '../../stores/backup'
 import { exportTextAdventureCommunityPackageV1, importTextAdventureCommunityPackageV1, MAXIMUM_TEXT_ADVENTURE_COMMUNITY_PACKAGE_FILE_BYTES_V1,
   TEXT_ADVENTURE_COMMUNITY_PACKAGE_FILE_EXTENSION_V1, textAdventureCommunityPackageFileNameV1, verifyTextAdventureCommunityPackageV1 } from '../adventure/community-package'
 import { db } from '../db/schema'
-import { listImportedProductReleasesV1 } from '../product-platform/distribution-bundle'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1, deleteImportedProductReleaseV1, listImportedProductReleasesV1,
+  previewImportedProductReleaseRemovalV1 } from '../product-platform/distribution-bundle'
 import { readProductReleaseMediaBytes } from '../product-production/release-media'
 import { verifyProductReleaseManifestV1 } from '../product-production/runtime-package'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { assertProductReleaseUnchanged } from '../product/releases'
+import { readLatestSessionEventSequenceV1 } from '../product/runtime-core'
 import type { ProductRelease } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { hashMcpFile } from './attachments'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { checkMcpProductRelease } from './production'
 
 type Owner = WorkspaceOwnershipResolution
 type Export = McpToolArguments['storyforge_adventure_package_export']
 type Import = McpToolArguments['storyforge_adventure_package_import']
 type List = McpToolArguments['storyforge_adventure_package_list']
+type Delete = McpToolArguments['storyforge_adventure_package_delete']
+type Removal = Awaited<ReturnType<typeof previewImportedProductReleaseRemovalV1>>
 
 type PackageIdentity = { releaseHash: string; candidateHash: string }
 
@@ -117,5 +125,79 @@ export async function importMcpAdventurePackage(owner: Owner, auth: McpAuthoriza
     installationOperationId: operationId, assertCommitAuthority: tx => assertWorkspaceCommitAuthority(auth, tx) })
   const result = await readInstalledPackage(await readAuthorizedWorkspace(auth), prepared.preview, operationId, false)
   if (!result || result.releaseId !== release.id) throw Error('The original local adventure package installation could not be verified.')
+  return result
+}
+
+async function describeRemoval(owner: Owner, current: Removal, tx?: Transaction) {
+  const { projectId, worldId, workId } = owner.scope
+  const { release, sessions, mediaAssetIds, mediaBindingIds, blobObjectIds } = current
+  if (release.productType !== 'text-adventure' || release.projectId !== projectId || release.worldId !== worldId || release.workId !== workId)
+    throw mcpUnavailable()
+  const saves = []
+  for (const row of [...sessions].sort((a, b) => a.id! - b.id!)) {
+    if (row.id == null || row.projectId !== projectId || row.worldId !== worldId || row.workId !== workId || row.kind !== 'text-adventure')
+      throw mcpUnavailable()
+    saves.push({ id: row.id, updatedAt: row.updatedAt, status: row.status, title: row.title, parentSessionId: row.parentSessionId,
+      through: await readLatestSessionEventSequenceV1(row.id, tx) })
+  }
+  return { ...releaseSummary(release), saveCount: saves.length, mediaCount: mediaAssetIds.length,
+    expectedRevision: await hashCanonicalValue({ release, saves, mediaAssetIds, mediaBindingIds, blobObjectIds }) }
+}
+
+export async function getMcpAdventurePackageRemoval(owner: Owner, releaseId: number) {
+  assertAdventureOwner(owner)
+  const current = await previewImportedProductReleaseRemovalV1({ scope: owner.scope, productReleaseId: releaseId }).catch(() => { throw mcpUnavailable() })
+  return describeRemoval(owner, current)
+}
+
+const removalChanged = () => new McpActionError('conflict', 'The selected local adventure release, saves or frozen media bindings changed.')
+
+export async function previewMcpAdventurePackageRemoval(owner: Owner, input: Delete) {
+  const current = await getMcpAdventurePackageRemoval(owner, input.releaseId)
+  if (current.expectedRevision !== input.expectedRevision) throw removalChanged()
+  return current
+}
+
+export async function recoverMcpAdventurePackageRemoval(owner: Owner, operationId: string) {
+  assertAdventureOwner(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const removed = proof?.receipt.adventurePackageRemoval
+  if (!proof || !removed) return undefined
+  const { blobObjectIds, ...deleted } = removed
+  const remainingBlobs = await db.mediaBlobObjects.bulkGet(blobObjectIds)
+  const retainedBlobObjectIds = remainingBlobs.flatMap(row => row?.id == null ? [] : [row.id])
+  const retained = new Set(retainedBlobObjectIds)
+  return { ...deleted, deletedSessionCount: deleted.sessionIds.length, snapshotId: proof.snapshotId, postStateHash: proof.receipt.postStateHash,
+    retainedBlobObjectIds, reclaimedBlobObjectIds: blobObjectIds.filter(id => !retained.has(id)) }
+}
+
+export async function removeMcpAdventurePackage(owner: Owner, auth: McpAuthorization, input: Delete, operationId: string) {
+  await previewMcpAdventurePackageRemoval(owner, input)
+  let snapshotId: number
+  try {
+    snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除文字冒险导入副本前', 'manual', owner.project.workspaceUid,
+      { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  } catch {
+    await readAuthorizedWorkspace(auth)
+    throw new McpActionError('conflict', 'StoryForge could not create a verified workspace backup. The local adventure package is intact.')
+  }
+  await deleteImportedProductReleaseV1({ scope: owner.scope, productReleaseId: input.releaseId,
+    confirmation: DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1, authority: {
+      verify: async (current, tx) => {
+        await assertWorkspaceCommitAuthority(auth, tx)
+        if ((await describeRemoval(owner, current, tx)).expectedRevision !== input.expectedRevision) throw removalChanged()
+      },
+      record: async (current, tx) => {
+        const actual = { releaseId: current.release.id, releaseHash: current.release.contentHash, title: current.release.label,
+          sessionIds: current.sessions.map(row => row.id!).sort((a, b) => a - b), deletedMediaAssetCount: current.mediaAssetIds.length,
+          deletedMediaBindingCount: current.mediaBindingIds.length, blobObjectIds: current.blobObjectIds }
+        await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash: await hashCanonicalValue(actual), changeCount: 1,
+          changedRecords: 1 + actual.sessionIds.length + actual.deletedMediaAssetCount + actual.deletedMediaBindingCount,
+          adventurePackageRemoval: actual }, tx)
+      },
+    },
+  })
+  const result = await recoverMcpAdventurePackageRemoval(await readAuthorizedWorkspace(auth), operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The original adventure package removal could not be verified.')
   return result
 }

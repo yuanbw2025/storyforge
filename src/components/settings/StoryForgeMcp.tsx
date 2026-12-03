@@ -273,6 +273,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_adventure_player_model_cancel: '结束待核对的文字冒险模型运行',
   storyforge_adventure_package_export: '导出所选文字冒险发布版本',
   storyforge_adventure_package_import: '在当前作品安装文字冒险社区包',
+  storyforge_adventure_package_delete: '备份并删除本地文字冒险副本与所属存档',
   storyforge_town_authoring_read: '披露小镇当前定向设置',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
@@ -1115,10 +1116,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.adventurePackage && <div className="mt-2 space-y-1 text-sm">
       <p className="font-medium">{approval.adventurePackage.title} · v{approval.adventurePackage.releaseVersion}</p>
-      <p>{approval.adventurePackage.format === 'web-zip'
-        ? (zh ? '独立网页游戏 ZIP' : 'Standalone web game ZIP')
-        : (zh ? '文字冒险社区包 JSON' : 'Text adventure community JSON')}</p>
-      <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.adventurePackage.candidateHash}</code></p>
+      {'format' in approval.adventurePackage ? <>
+        <p>{approval.adventurePackage.format === 'web-zip'
+          ? (zh ? '独立网页游戏 ZIP' : 'Standalone web game ZIP')
+          : (zh ? '文字冒险社区包 JSON' : 'Text adventure community JSON')}</p>
+        <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.adventurePackage.candidateHash}</code></p>
+      </> : <>
+        <p>{zh ? '将删除的本地存档' : 'Local saves to remove'} {approval.adventurePackage.saveCount}</p>
+        <p>{zh ? '受影响的媒资引用' : 'Affected media assets'} {approval.adventurePackage.mediaCount}</p>
+      </>}
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>

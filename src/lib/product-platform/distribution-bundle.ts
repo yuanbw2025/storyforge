@@ -1,4 +1,4 @@
-import type { Transaction } from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   canonicalProductProductionJsonV2,
@@ -22,6 +22,7 @@ import type {
   ProductMediaBlob,
   ProductReleaseDistributionProvenanceV1,
   ProductReleaseMarketplaceProvenanceV1,
+  ProductRuntimeSession,
   WorkspaceScope,
 } from '../types'
 import { assertProductReleaseUnchanged } from '../product/releases'
@@ -82,6 +83,14 @@ export interface DeleteImportedProductReleaseResultV1 {
   deletedMediaBindingCount: number
   reclaimedBlobObjectIds: number[]
   retainedBlobObjectIds: number[]
+}
+
+interface ImportedProductReleaseRemovalV1 {
+  release: ProductRelease & { id: number; distributionProvenance: ProductReleaseDistributionProvenanceV1 }
+  sessions: ProductRuntimeSession[]
+  mediaAssetIds: number[]
+  mediaBindingIds: number[]
+  blobObjectIds: number[]
 }
 
 const MAXIMUM_DISTRIBUTION_BYTES = 256 * 1024 * 1024
@@ -468,6 +477,40 @@ export async function listImportedProductReleasesV1(input: {
   return imported.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
 }
 
+async function readImportedProductReleaseRemovalV1(scope: WorkspaceScope, productReleaseId: number, tx?: Transaction): Promise<ImportedProductReleaseRemovalV1> {
+  const releases = tx?.table<ProductRelease, number>(db.productReleases.name) ?? db.productReleases
+  const release = await releases.get(productReleaseId)
+  if (!release?.id || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
+    throw new Error('[distribution] 导入 ProductRelease 不存在或跨 Work')
+  }
+  if (!release.distributionProvenance) throw new Error('[distribution] 原创 ProductRelease 不允许通过导入副本入口删除')
+  const [releasedBuild, sourceBuild, currentProduction] = await Promise.all([
+    (tx?.table(db.productBuilds.name) ?? db.productBuilds).where('releasedProductReleaseId').equals(release.id).first(),
+    (tx?.table(db.productBuilds.name) ?? db.productBuilds).where('sourceProductReleaseId').equals(release.id).first(),
+    (tx?.table(db.productProductions.name) ?? db.productProductions).where('currentProductReleaseId').equals(release.id).first(),
+  ])
+  if (releasedBuild || sourceBuild || currentProduction) {
+    throw new Error('[distribution] ProductRelease 已进入本地生产血缘，必须先处理引用它的 Production/Build')
+  }
+  const instances = tx?.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name) ?? db.productRuntimeSessions
+  const assets = tx?.table<ProductMediaAsset, number>(db.productMediaAssets.name) ?? db.productMediaAssets
+  const bindings = tx?.table<ProductMediaBlob, number>(db.productMediaBlobs.name) ?? db.productMediaBlobs
+  const sessions = await instances.where('productReleaseId').equals(release.id).toArray()
+  const sessionIds = sessions.map(row => row.id).filter((id): id is number => id != null)
+  const releaseAssets = await assets.where('productReleaseId').equals(release.id).toArray()
+  const sessionAssets = sessionIds.length ? await assets.where('productRuntimeSessionId').anyOf(sessionIds).toArray() : []
+  const mediaAssetIds = [...new Set([...releaseAssets, ...sessionAssets].flatMap(row => row.id == null ? [] : [row.id]))].sort((a, b) => a - b)
+  const mediaBindings = mediaAssetIds.length ? await bindings.where('mediaAssetId').anyOf(mediaAssetIds).toArray() : []
+  return { release: { ...release, id: release.id, distributionProvenance: release.distributionProvenance }, sessions,
+    mediaAssetIds, mediaBindingIds: mediaBindings.flatMap(row => row.id == null ? [] : [row.id]).sort((a, b) => a - b),
+    blobObjectIds: [...new Set(mediaBindings.map(row => row.blobObjectId))].sort((a, b) => a - b) }
+}
+
+export async function previewImportedProductReleaseRemovalV1(input: { scope: WorkspaceScope; productReleaseId: number }) {
+  const scope = await resolveScope({ scope: input.scope })
+  return readImportedProductReleaseRemovalV1(scope, input.productReleaseId)
+}
+
 /**
  * Remove one imported local copy and the product-private runtime state that was
  * created from it. The cascade topology is derived from PROJECT_TABLES; the
@@ -478,6 +521,10 @@ export async function deleteImportedProductReleaseV1(input: {
   scope: WorkspaceScope
   productReleaseId: number
   confirmation: typeof DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1
+  authority?: {
+    verify: (current: ImportedProductReleaseRemovalV1, tx: Transaction) => Promise<void>
+    record: (current: ImportedProductReleaseRemovalV1, tx: Transaction) => Promise<void>
+  }
 }): Promise<DeleteImportedProductReleaseResultV1> {
   if (input.confirmation !== DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1) {
     throw new Error('[distribution] 删除导入副本需要明确确认')
@@ -491,45 +538,30 @@ export async function deleteImportedProductReleaseV1(input: {
     ...cascadeTables,
     db.productBuilds,
     db.productProductions,
-  ), async () => {
-    const release = await db.productReleases.get(input.productReleaseId)
-    if (!release || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-      throw new Error('[distribution] 导入 ProductRelease 不存在或跨 Work')
+    ...(input.authority ? [db.snapshots] : []),
+  ), tx => {
+    const remove = async () => {
+      const current = await readImportedProductReleaseRemovalV1(scope, input.productReleaseId, tx)
+      if (input.authority) await input.authority.verify(current, tx)
+      await cascadeRegisteredReferences('productReleases', current.release.id, tx)
+      const releases = tx.table<ProductRelease, number>(db.productReleases.name)
+      await releases.delete(current.release.id)
+      if (input.authority) {
+        const remaining = await Promise.all([
+          releases.get(current.release.id),
+          tx.table(db.productRuntimeSessions.name).bulkGet(current.sessions.flatMap(row => row.id == null ? [] : [row.id])),
+          tx.table(db.productMediaAssets.name).bulkGet(current.mediaAssetIds),
+          tx.table(db.productMediaBlobs.name).bulkGet(current.mediaBindingIds),
+        ])
+        if (remaining[0] || remaining[1].some(Boolean) || remaining[2].some(Boolean) || remaining[3].some(Boolean)) {
+          throw new Error('[distribution] 导入副本或其支配记录未完成删除')
+        }
+        await input.authority.record(current, tx)
+      }
+      return { source: current.release.distributionProvenance.source, deletedSessionCount: current.sessions.length,
+        deletedMediaAssetCount: current.mediaAssetIds.length, deletedMediaBindingCount: current.mediaBindingIds.length, blobObjectIds: current.blobObjectIds }
     }
-    if (!release.distributionProvenance) {
-      throw new Error('[distribution] 原创 ProductRelease 不允许通过导入副本入口删除')
-    }
-    const [releasedBuild, sourceBuild, currentProduction] = await Promise.all([
-      db.productBuilds.where('releasedProductReleaseId').equals(release.id!).first(),
-      db.productBuilds.where('sourceProductReleaseId').equals(release.id!).first(),
-      db.productProductions.where('currentProductReleaseId').equals(release.id!).first(),
-    ])
-    if (releasedBuild || sourceBuild || currentProduction) {
-      throw new Error('[distribution] ProductRelease 已进入本地生产血缘，必须先处理引用它的 Production/Build')
-    }
-
-    const sessions = await db.productRuntimeSessions.where('productReleaseId').equals(release.id!).toArray()
-    const sessionIds = sessions.map(row => row.id).filter((id): id is number => id != null)
-    const releaseAssets = await db.productMediaAssets.where('productReleaseId').equals(release.id!).toArray()
-    const sessionAssets = sessionIds.length
-      ? await db.productMediaAssets.where('productRuntimeSessionId').anyOf(sessionIds).toArray()
-      : []
-    const mediaAssets = [...releaseAssets, ...sessionAssets]
-    const mediaAssetIds = [...new Set(mediaAssets.map(row => row.id).filter((id): id is number => id != null))]
-    const mediaBindings = mediaAssetIds.length
-      ? await db.productMediaBlobs.where('mediaAssetId').anyOf(mediaAssetIds).toArray()
-      : []
-    const blobObjectIds = [...new Set(mediaBindings.map(row => row.blobObjectId))]
-
-    await cascadeRegisteredReferences('productReleases', release.id!)
-    await db.productReleases.delete(release.id!)
-    return {
-      source: release.distributionProvenance.source,
-      deletedSessionCount: sessions.length,
-      deletedMediaAssetCount: mediaAssetIds.length,
-      deletedMediaBindingCount: mediaBindings.length,
-      blobObjectIds,
-    }
+    return input.authority ? Dexie.waitFor(remove()) : remove()
   })
   const reclaimedBlobObjectIds = await discardUnreferencedMediaBlobObjectsV1({
     scope,

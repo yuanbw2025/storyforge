@@ -36,7 +36,7 @@ import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
 import type { TownPlayerConsent } from './town-player'
 import type { AdventurePlayerConsent } from './adventure-player'
-import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport } from './adventure-package'
+import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport, previewMcpAdventurePackageRemoval } from './adventure-package'
 import type { TownAuthoringConsent } from './town-authoring'
 import type { TownBuildConsent } from './town-author-build'
 
@@ -44,6 +44,7 @@ type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
   | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage
 type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
+  | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -1046,6 +1047,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpAdventurePackages(owner!, command.args) }
           break
         }
+        case 'storyforge_adventure_package_delete_preview': {
+          const { getMcpAdventurePackageRemoval } = await import('./adventure-package')
+          result = { state: 'available', result: await getMcpAdventurePackageRemoval(owner!, command.args.releaseId) }
+          break
+        }
         case 'storyforge_town_authoring_get': {
           const { readMcpTownDraft } = await import('./town-authoring')
           result = { state: 'available', result: (await readMcpTownDraft(owner!)).summary }
@@ -1695,6 +1701,11 @@ export class McpApplication {
     if (row.name === 'storyforge_adventure_package_import' && row.nativeAdventurePackage && !this.executing.has(row.id)) {
       const { recoverMcpAdventurePackageImport } = await import('./adventure-package')
       const native = await recoverMcpAdventurePackageImport(await readAuthorizedWorkspace(this.auth), row.nativeAdventurePackage, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_adventure_package_delete' && !this.executing.has(row.id)) {
+      const { recoverMcpAdventurePackageRemoval } = await import('./adventure-package')
+      const native = await recoverMcpAdventurePackageRemoval(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
@@ -2954,6 +2965,10 @@ export class McpApplication {
       const { prepareMcpAdventurePackageExport } = await import('./adventure-package')
       pending.adventurePackage = (await prepareMcpAdventurePackageExport(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_adventure_package_delete') {
+      const { previewMcpAdventurePackageRemoval } = await import('./adventure-package')
+      pending.adventurePackage = await previewMcpAdventurePackageRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+    }
     if (command.name === 'storyforge_product_production_consult' || command.name === 'storyforge_product_production_brief_preview'
       || command.name === 'storyforge_product_production_brief_save') {
       const api = await import('./production')
@@ -3553,6 +3568,7 @@ export class McpApplication {
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
+        || command.name === 'storyforge_adventure_package_delete'
         || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
         || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
         || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
@@ -4795,7 +4811,7 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_adventure_package_export') {
       const { exportMcpAdventurePackage } = await import('./adventure-package')
-      const { blob, filename, ...release } = await exportMcpAdventurePackage(owner, this.auth, command.args, pending.adventurePackage?.candidateHash)
+      const { blob, filename, ...release } = await exportMcpAdventurePackage(owner, this.auth, command.args, pending.adventurePackage?.candidateHash ?? undefined)
       await readAuthorizedWorkspace(this.auth)
       return { state: 'completed', result: { ...release, attachment: await this.attachments.add(blob, filename, this.auth.signal) } }
     }
@@ -4803,6 +4819,10 @@ export class McpApplication {
       if (file?.kind !== 'adventure-package') throw mcpUnavailable()
       const { importMcpAdventurePackage } = await import('./adventure-package')
       return { state: 'committed', result: await importMcpAdventurePackage(owner, this.auth, file, row.id) }
+    }
+    if (command.name === 'storyforge_adventure_package_delete') {
+      const { removeMcpAdventurePackage } = await import('./adventure-package')
+      return { state: 'committed', result: await removeMcpAdventurePackage(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_product_production_consult') {
       const { consultMcpProduction } = await import('./production')

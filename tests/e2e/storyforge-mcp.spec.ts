@@ -7017,6 +7017,7 @@ test('MCP exports the original text adventure packages and installs the exact co
   try {
     expect((await invoke(client, 'adventure_package_export', { ...exportInput, releaseHash: '0'.repeat(64), format: 'community-json',
       requestKey: 'reject-wrong-original-adventure-release-hash' })).state).toBe('conflict')
+    expect((await invoke(client, 'adventure_package_delete_preview', { releaseId: fixture.productReleaseId })).state).toBe('not_available')
     const json = await exportPackage('community-json', 'export-exact-adventure-community-candidate-file')
     expect(JSON.parse(json.toString('utf8'))).toMatchObject({ candidatePackageHash: fixture.candidateHash,
       distributionBundle: { bundleHash: fixture.bundleHash, productRelease: { contentHash: fixture.releaseHash } }, dossier: { title: fixture.title } })
@@ -7071,13 +7072,56 @@ test('MCP exports the original text adventure packages and installs the exact co
     await simulateMcpReplyLoss(page, requested.operationId!)
     expect((await waitForOperation(client, requested.operationId!, 'committed')).result).toEqual(installed.result)
     expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).state).toBe('needs_verification')
+    const removalInput = { releaseId: installed.result?.releaseId }
+    const previewRemoval = () => invoke(client, 'adventure_package_delete_preview', removalInput)
+    const beforeSave = await previewRemoval()
+    expect(beforeSave.result).toMatchObject({ releaseHash: fixture.releaseHash, saveCount: 0 })
     const play = await invoke(client, 'product_runtime_create', { requestKey: 'play-imported-exact-adventure-package', releaseId: installed.result?.releaseId,
       releaseHash: fixture.releaseHash, title: '导入副本的实际游戏' })
     expect(play.state, JSON.stringify(play)).toBe('awaiting_author')
     await approve()
     const native = await waitForOperation(client, play.operationId!, 'committed')
-    expect((await invoke(client, 'adventure_player_view', { sessionId: native.result?.sessionId })).result)
+    const readSave = () => invoke(client, 'adventure_player_view', { sessionId: native.result?.sessionId })
+    expect((await readSave()).result)
       .toMatchObject({ title: '导入副本的实际游戏', location: { key: 'location.harbor' } })
+    expect((await invoke(client, 'adventure_package_delete', { ...removalInput, expectedRevision: beforeSave.result?.expectedRevision,
+      requestKey: 'reject-package-removal-before-the-new-save-was-included' })).state).toBe('conflict')
+    const current = await previewRemoval()
+    expect(current.result).toMatchObject({ releaseHash: fixture.releaseHash, saveCount: 1 })
+    const remove = async (requestKey: string, state: string) => {
+      const removal = await invoke(client, 'adventure_package_delete', { ...removalInput, expectedRevision: current.result?.expectedRevision, requestKey })
+      expect(removal.state, JSON.stringify(removal)).toBe('awaiting_author')
+      await expect(dialog).toContainText('将删除的本地存档 1')
+      await approve()
+      return waitForOperation(client, removal.operationId!, state)
+    }
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (Object.hasOwn(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted the package removal receipt')
+      }
+      db.snapshots.hook('updating', fail)
+      ;(window as Window & { undoAdventurePackageFault?: () => void }).undoAdventurePackageFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await remove('interrupt-cascading-adventure-package-removal-at-the-native-receipt', 'needs_verification')
+      expect((await previewRemoval()).result).toEqual(current.result)
+      expect((await readSave()).state).toBe('available')
+    } finally { await page.evaluate(() => (window as Window & { undoAdventurePackageFault?: () => void }).undoAdventurePackageFault?.()) }
+    const removed = await remove('remove-exact-adventure-package-and-its-confirmed-local-save', 'committed')
+    expect(removed.result).toMatchObject({ releaseId: installed.result?.releaseId, releaseHash: fixture.releaseHash,
+      sessionIds: [native.result?.sessionId], deletedSessionCount: 1, snapshotId: expect.any(Number) })
+    expect((await readSave()).state).toBe('not_available')
+    expect((await list()).result).toMatchObject({ releases: [] })
+    await simulateMcpReplyLoss(page, removed.operationId!)
+    expect((await waitForOperation(client, removed.operationId!, 'committed')).result).toEqual(removed.result)
+    expect(await page.evaluate(async releaseId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const release = await db.productReleases.get(releaseId)
+      return { projectId: release?.projectId, hash: release?.contentHash }
+    }, fixture.productReleaseId)).toEqual({ projectId: fixture.sourceProjectId, hash: fixture.releaseHash })
   } finally { await client.close() }
 })
 

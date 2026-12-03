@@ -12,6 +12,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   cultivationProgressContext?: { enabled: boolean; updatedAt: number }
   townSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   adventureSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
+  adventurePackageRemoval?: { releaseId: number; releaseHash: string; title: string; sessionIds: number[];
+    deletedMediaAssetCount: number; deletedMediaBindingCount: number; blobObjectIds: number[] }
   townDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string;
     worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; suggestionKey: string | null;
     productionId: number | null; preparedRevision: number | null }
