@@ -233836,11 +233836,11 @@
       "domain:project-source",
       "/source_6c0493748b2c4d4dd93ac139",
       "`aiTasks` 声明 `id/title/instruction/outputSchema/contextSources`。例如 `examples/plugins/idea-cards` 的任务生成一张灵感卡片；插件使用 `ctx.ai.propose('brainstorm', 'idea_1', '作者要求')` 打开宿主面板，作者点击开始后才调用模型。任务读取自己的当前记录与明确选中的 `worldview/storyCore/characters/historical/storyTimeline` 注册源；不能指定任意表或文件。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "`aiTasks` declares `id/title/instruction/outputSchema/contextSources`. For example, the task in `examples/plugins/idea-cards` generates an idea card. The plugin uses `ctx.ai.propose('brainstorm', 'idea_1', 'Author request')` to open the host panel. The model is called only after the author clicks Start. The task reads its own current record and explicitly selected registered sources from `worldview/storyCore/characters/historical/storyTimeline`; it cannot specify arbitrary tables or files.",
+      "`aiTasks` déclare `id/title/instruction/outputSchema/contextSources`. Par exemple, la tâche de `examples/plugins/idea-cards` génère une carte d’inspiration. Le module d’extension utilise `ctx.ai.propose('brainstorm', 'idea_1', 'Demande de l’auteur')` pour ouvrir le panneau de l’application hôte. Le modèle n’est appelé qu’après que l’auteur a cliqué sur Démarrer. La tâche lit son propre enregistrement actuel et les sources enregistrées explicitement sélectionnées parmi `worldview/storyCore/characters/historical/storyTimeline` ; elle ne peut pas désigner des tables ou des fichiers arbitraires.",
+      "`aiTasks` deklariert `id/title/instruction/outputSchema/contextSources`. Die Aufgabe in `examples/plugins/idea-cards` erstellt beispielsweise eine Ideenkarte. Das Plugin öffnet mit `ctx.ai.propose('brainstorm', 'idea_1', 'Anforderung des Autors')` das Panel der Host-Anwendung. Das Modell wird erst aufgerufen, wenn der Autor auf Starten klickt. Die Aufgabe liest ihren eigenen aktuellen Datensatz sowie ausdrücklich ausgewählte registrierte Quellen aus `worldview/storyCore/characters/historical/storyTimeline`; beliebige Tabellen oder Dateien können nicht angegeben werden.",
+      "`aiTasks` dichiara `id/title/instruction/outputSchema/contextSources`. Ad esempio, l’attività in `examples/plugins/idea-cards` genera una scheda di ispirazione. Il plugin usa `ctx.ai.propose('brainstorm', 'idea_1', 'Richiesta dell’autore')` per aprire il pannello dell’applicazione host. Il modello viene chiamato solo dopo che l’autore fa clic su Avvia. L’attività legge il proprio record corrente e le fonti registrate selezionate esplicitamente tra `worldview/storyCore/characters/historical/storyTimeline`; non può specificare tabelle o file arbitrari.",
+      "`aiTasks` declara `id/title/instruction/outputSchema/contextSources`. Por ejemplo, la tarea de `examples/plugins/idea-cards` genera una tarjeta de inspiración. El complemento usa `ctx.ai.propose('brainstorm', 'idea_1', 'Solicitud del autor')` para abrir el panel de la aplicación anfitriona. El modelo solo se invoca después de que el autor haga clic en Iniciar. La tarea lee su propio registro actual y las fuentes registradas seleccionadas explícitamente entre `worldview/storyCore/characters/historical/storyTimeline`; no puede especificar tablas ni archivos arbitrarios."
     ],
     [
       "domain:project-source",

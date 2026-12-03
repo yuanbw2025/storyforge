@@ -1,5 +1,6 @@
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { findHan } from './inventory.mjs'
+import ts from 'typescript'
 
 const textFields = new Set(['title', 'description', 'label', 'text', 'content', 'message', 'summary', 'instruction', 'prompt', 'systemPrompt', 'userPromptTemplate', 'note', 'placeholder', 'helpText'])
 const machineFields = new Set(['id', 'key', 'type', 'kind', 'status', 'mode', 'action', 'format', 'path', 'url', 'uri', 'href', 'src', 'mime', 'role', 'method', 'operation', 'event', 'code', 'locale', 'language', 'field', 'sourceKey', 'moduleKey', 'assetId', '$id', '$ref', '$schema'])
@@ -187,8 +188,24 @@ function jsonShape(node, errors, reviews, path = '', field = '', fixed = false, 
   return { kind: 'string', role: 'review' }
 }
 
+function pluginInstructionExample(text) {
+  if (!text.startsWith('ctx.ai.propose(')) return null
+  const tree = ts.createSourceFile('plugin-example.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  if (tree.parseDiagnostics.length || tree.statements.length !== 1 || !ts.isExpressionStatement(tree.statements[0])) return null
+  const call = tree.statements[0].expression
+  if (!ts.isCallExpression(call) || call.questionDotToken || call.typeArguments?.length
+    || call.expression.getText(tree) !== 'ctx.ai.propose' || call.arguments.length !== 3
+    || !call.arguments.every(ts.isStringLiteral)) return null
+  const [task, record, instruction] = call.arguments
+  if (![task, record].every(arg => /^[A-Za-z0-9_-]{1,100}$/.test(arg.text))) return null
+  // Public ExtensionContext and runtime agree: only argument3 is human text.
+  // Task/record identities and call shape remain exact; no code is evaluated.
+  return { callee: 'ctx.ai.propose', taskId: task.text, recordKey: record.text,
+    instruction: { role: 'text', blank: !instruction.text.trim() } }
+}
+
 function inlineCode(source, reviews, examples) {
-  const immutable = [], fences = []; let spans = 0
+  const immutable = [], fences = [], instructionExamples = []; let spans = 0
   for (let i = 0; i < source.length;) {
     if (source[i] !== '`' || source[i - 1] === '\\') { i++; continue }
     const start = i
@@ -207,6 +224,7 @@ function inlineCode(source, reviews, examples) {
     } else {
       spans++
       const value = text.trim()
+      const instructionExample = pluginInstructionExample(value)
       // Inline JSON has the same prose/machine boundary as fenced JSON. Do not
       // freeze its human values just because braces appear inside backticks.
       const json = examples.some(item => item.start >= i && item.end <= end
@@ -214,13 +232,15 @@ function inlineCode(source, reviews, examples) {
       const commandPrefix = documentedCommandExamples.get(value)
       const machine = machineFields.has(value) || textFields.has(value) || serviceIdentities.has(value) || hexFingerprint.test(value)
         || /(?:^[^\s]+[/\\][^\s]+$|[A-Za-z_$][\w$]*[.[(]|^[A-Z][A-Z\d_]+$|^[a-z]+[A-Z][A-Za-z\d]*$|^[\w$]+[-_][\w$-]+$|[{}=<>]|\B--[\w-]+|^[\w-]+(?:\s*\|\s*[\w-]+)+$|^-?\d+(?:\.\d+)?$|^(?:true|false|null)$)/.test(value)
-      if (!json && commandPrefix) immutable.push({ marker, text: commandPrefix })
+      if (instructionExample) instructionExamples.push({ marker, ...instructionExample })
+      else if (!json && commandPrefix) immutable.push({ marker, text: commandPrefix })
       else if (!json && machine) immutable.push({ marker, text })
       else if (!json && (/^[\p{Letter}\p{Number}_$]+$/u.test(value) || /^["'][\s\S]*["']$/.test(value))) reviews.push({ code: 'INLINE_CODE_ROLE_UNRESOLVED', start })
     }
     i = end + marker.length
   }
-  return { immutable: bag(immutable.map(item => JSON.stringify(item))), spans, fences }
+  return { immutable: bag(immutable.map(item => JSON.stringify(item))), spans, fences,
+    ...(instructionExamples.length ? { instructionExamples: bag(instructionExamples.map(item => JSON.stringify(item))) } : {}) }
 }
 
 function bareMachineControls(source, reviews, links) {

@@ -5,6 +5,25 @@ import { inspectSourceMessage, validateSourceTranslation } from './translation-c
 
 const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
 
+test('translates only the human instruction in a parsed public plugin propose example', () => {
+  const signature = 'propose(taskId: string, recordKey: string, instruction?: string): void'
+  for (const file of ['../../tools/plugin-sdk/index.d.ts', '../../src/lib/extensions/types.ts']) {
+    assert.ok(readFileSync(new URL(file, import.meta.url), 'utf8').includes(signature))
+  }
+  const source = "插件使用 `ctx.ai.propose('brainstorm', 'idea_1', '作者要求')`，作者确认后才调用模型。"
+  for (const [targetLocale, instruction] of [['en', 'Author request'], ['fr', 'Demande de l’auteur'], ['de', 'Anforderung des Autors'], ['it', 'Richiesta dell’autore'], ['es', 'Solicitud del autor']]) {
+    const translated = `Use \`ctx.ai.propose('brainstorm', 'idea_1', '${instruction}')\`; call the model only after author confirmation.`
+    assert.equal(validateSourceTranslation(source, translated, { targetLocale }).valid, true)
+    for (const value of [translated.replace("'brainstorm'", "'other'"), translated.replace("'idea_1'", "'idea_2'"), translated.replace('ctx.ai.propose(', 'ctx.ai.execute('), translated.replace('ctx.ai.propose(', 'ctx.ai.propose?.('), translated.replace('ctx.ai.propose(', 'ctx.ai.propose<string>('), translated.replace(`'${instruction}')`, `'${instruction}', 'extra')`), translated.replace(`'${instruction}')`, `getInstruction())`), translated.replace(`'${instruction}')`, `'${instruction}' + 'extra')`), translated.replace(`'${instruction}')`, `'${instruction}'); execute()`), translated.replace(instruction, ''), translated.replace(instruction, '作者要求')]) {
+      assert.equal(validateSourceTranslation(source, value, { targetLocale }).valid, false, value)
+    }
+  }
+  const broken = "Use `ctx.ai.propose('brainstorm', 'idea_1', 'l'auteur')`."
+  assert.equal(validateSourceTranslation(source, broken, { targetLocale: 'fr' }).valid, false)
+  const unknown = "例子 `other.propose('brainstorm', 'idea_1', '作者要求')`"
+  assert.equal(validateSourceTranslation(unknown, "Example `other.propose('brainstorm', 'idea_1', 'Author request')`", { targetLocale: 'en' }).valid, false)
+})
+
 test('retains documented discontinued-service command identities while translating human arguments', () => {
   const guide = readFileSync(new URL('../../website-docs/guides/qqbot.md', import.meta.url), 'utf8')
   assert.ok(guide.includes('已停用的历史功能'))
