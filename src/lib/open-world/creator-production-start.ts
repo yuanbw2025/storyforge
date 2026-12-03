@@ -53,7 +53,6 @@ import {
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 // Read immutable source bounds from the leaf contract. The production plan
 // imports Creator parsers transitively and may still be initializing here.
-const MAX_SOURCE_UNITS = TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1.maximumUnits
 const MAX_SOURCE_TOTAL_CHARS = TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1.maximumTotalChars
 
 function fail(message: string): never {
@@ -148,8 +147,8 @@ export function textOpenWorldCreatorProductionSourceTransactionTablesV1(
 }
 
 function sourceUnitArtifactKeys(count: number): string[] {
-  if (!Number.isSafeInteger(count) || count < 1 || count > MAX_SOURCE_UNITS) {
-    fail('来源单元数量必须在 1 到 ' + MAX_SOURCE_UNITS + ' 之间')
+  if (!Number.isSafeInteger(count) || count < 1) {
+    fail('来源单元数量必须为正整数')
   }
   return Array.from({ length: count }, (_, index) => index === 0
     ? 'text-open-world.source-pin-unit'
@@ -293,7 +292,7 @@ export async function parseTextOpenWorldCreatorProductionSourcePlanV1(
   if (selection.kind === 'world-release') {
     exactKeys(selection, ['kind', 'mode', 'resourceKeys'], 'sourcePlan.selection')
     if (selection.mode !== 'entire-release' || !Array.isArray(selection.resourceKeys)
-      || selection.resourceKeys.length < 1 || selection.resourceKeys.length > MAX_SOURCE_UNITS) {
+      || selection.resourceKeys.length < 1) {
       fail('WorldRelease selection 无效')
     }
     const resourceKeys = selection.resourceKeys.map((item, index) => stableKey(item, 'resourceKeys[' + index + ']'))

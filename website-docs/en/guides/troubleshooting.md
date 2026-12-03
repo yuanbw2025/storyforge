@@ -1,35 +1,5 @@
 # Troubleshooting
 
-## December 1: Background readability and desktop diagnostics
-
-If a scene reduces readability, set surface opacity to 100% under General settings → Theme appearance or switch themes, without restoring work data. Transparent decoration should not erase home work images, overlay backgrounds or high-contrast formal game tutorials; these boundaries are fixed (#891/#900/#906). See [quick start](/en/getting-started/quick-start) for themes/fonts.
-
-Desktop local diagnostic writes retry transient permission/lock failures a bounded number of times. New context, consent withdrawal, exit or a new session invalidates old retries. Collection fields/upload scope do not expand. This repairs operation-record writing, not every user crash cause or historical missing event (#909).
-
-
-## November 29: Handling failed saves and desktop faults
-
-For Unsaved/Save failed, keep the source and page, finish composition, explicitly retry and wait for Saved locally. Blocked navigation protects drafts; do not clear site data to bypass it. Use Edit source from reading mode; selection/double-click is not necessarily editing.
-
-Windows native diagnostics waits briefly for tiny renderer/main clock differences while retaining existing consent, redacted fields, withdrawal and exit handling (#813). This does not establish one cause or a fix for all crashes/missing historical trails. One legal bridge-edge floating-point substep stall in shared built-in 3D navigation is fixed (#867); continue reporting other intermittent stalls with their actual scene.
-
-
-## November 23: ordinary feedback remains available
-
-Settings removes Creative reliability experience feedback and its scoring/save/export/clear controls. No rescoring or history clearing is required: existing local score records remain untouched and are not read/rewritten when opening settings. Bug reports, feature suggestions, formal quality checks and Harness retain their separate entries/boundaries. Continue providing diagnostics, versions and reproduction steps below. Based on #579.
-
-## November 21: feedback drafts, diagnostics and entry points
-
-Bug and Feature drafts independently retain follow-up choices and unknown requests. Success clears only the current draft; the next feedback starts without follow-up selected. A successful feature submission does not clear another pending bug's diagnostic preview. Retrying preserves the original ID, credential and request content. Based on #550.
-
-See [bug reports](/en/feedback/bug) for My feedback, progress alerts, offline catch-up and stopping follow-up. Explicitly disabled trace preferences remain respected; bounded local diagnostics do not enable automatic reporting. Ordinary settings hide developer logs/Harness tools while retaining connection tests, proxy, feedback and storage. The former onboarding link is now labelled Example library without changing its target. The Ember theme adds matching charcoal/engraved materials without changing work data. Based on #527/#532/#535/#545/#560.
-
-## November 19: feedback forms and screenshot drafts
-
-Problems and suggestions provides complete Bug / Feature forms with screenshot selection/paste, preview and removal. Limits are three images, 2 MiB each and 4 MiB total. Check images for private manuscripts, keys and account data. Cancellation retains the page draft; failure/unknown outcomes retain the ID, text and image bytes. Check the receipt before explicitly retrying; no automatic resend under a new ID. Unsupported older backends block new fields/images rather than reporting success. Based on #488.
-
-The ordinary Clear local error records control is removed; bounded internal retention and expiry continue. Linux abnormal-exit diagnostics retain the exit code without treating normal exits or deliberate termination as crashes. Based on #476/#487. See [compatibility](/en/updates/compatibility) for release scope.
-
 ## Desktop folder selection does not create a binding
 
 Record the version, operating system, selected location and error. Retain the existing binding and a complete backup; do not clear app data or automatically move works. The mainline directory-permission fix [#462](https://github.com/yuanbw2025/storyforge/pull/462) displays a folder-permission confirmation for valid requests from the trusted current desktop window. Check the folder and choose Allow, or cancel. Protected locations permit only selecting an ordinary project subfolder or cancelling, without bypassing system protection. Verify the first write in data management after granting permission.
@@ -105,3 +75,33 @@ The browser retains at most twenty errors from the last seven days, including ac
 When error reporting is enabled, the same native failure is not requeued merely because the local summary rotates or the page refreshes. A new occurrence at a different time remains separate. Turning error reporting off or deleting the records clears the corresponding local deduplication history. This prevents duplicate reports; it does not establish that the native crash itself is fixed.
 
 The portable launcher keeps one recent failure and session state under `.storyforge/diagnostics/` in the user directory. If it cannot start, manually open the official form and optionally attach `last-failure.json`. Port conflicts, permission errors, and catchable process exceptions leave bounded type records. A prior session that did not end normally is marked only as an interruption requiring review. Forced termination, power loss, browser-native crashes, and failures before diagnostics load are not guaranteed to be captured; interruptions are not proof of program crashes. Diagnostics do not replace work backups.
+
+## December 1: Background readability and desktop diagnostics
+
+If a scene reduces readability, set surface opacity to 100% under General settings → Theme appearance or switch themes, without restoring work data. Transparent decoration should not erase home work images, overlay backgrounds or high-contrast formal game tutorials; these boundaries are fixed (#891/#900/#906). See [quick start](/en/getting-started/quick-start) for themes/fonts.
+
+Desktop local diagnostic writes retry transient permission/lock failures a bounded number of times. New context, consent withdrawal, exit or a new session invalidates old retries. Collection fields/upload scope do not expand. This repairs operation-record writing, not every user crash cause or historical missing event (#909).
+
+
+## November 29: Handling failed saves and desktop faults
+
+For Unsaved/Save failed, keep the source and page, finish composition, explicitly retry and wait for Saved locally. Blocked navigation protects drafts; do not clear site data to bypass it. Use Edit source from reading mode; selection/double-click is not necessarily editing.
+
+Windows native diagnostics waits briefly for tiny renderer/main clock differences while retaining existing consent, redacted fields, withdrawal and exit handling (#813). This does not establish one cause or a fix for all crashes/missing historical trails. One legal bridge-edge floating-point substep stall in shared built-in 3D navigation is fixed (#867); continue reporting other intermittent stalls with their actual scene.
+
+
+## November 23: ordinary feedback remains available
+
+Settings removes Creative reliability experience feedback and its scoring/save/export/clear controls. No rescoring or history clearing is required: existing local score records remain untouched and are not read/rewritten when opening settings. Bug reports, feature suggestions, formal quality checks and Harness retain their separate entries/boundaries. Continue providing diagnostics, versions and reproduction steps below. Based on #579.
+
+## November 21: feedback drafts, diagnostics and entry points
+
+Bug and Feature drafts independently retain follow-up choices and unknown requests. Success clears only the current draft; the next feedback starts without follow-up selected. A successful feature submission does not clear another pending bug's diagnostic preview. Retrying preserves the original ID, credential and request content. Based on #550.
+
+See [bug reports](/en/feedback/bug) for My feedback, progress alerts, offline catch-up and stopping follow-up. Explicitly disabled trace preferences remain respected; bounded local diagnostics do not enable automatic reporting. Ordinary settings hide developer logs/Harness tools while retaining connection tests, proxy, feedback and storage. The former onboarding link is now labelled Example library without changing its target. The Ember theme adds matching charcoal/engraved materials without changing work data. Based on #527/#532/#535/#545/#560.
+
+## November 19: feedback forms and screenshot drafts
+
+Problems and suggestions provides complete Bug / Feature forms with screenshot selection/paste, preview and removal. Limits are three images, 2 MiB each and 4 MiB total. Check images for private manuscripts, keys and account data. Cancellation retains the page draft; failure/unknown outcomes retain the ID, text and image bytes. Check the receipt before explicitly retrying; no automatic resend under a new ID. Unsupported older backends block new fields/images rather than reporting success. Based on #488.
+
+The ordinary Clear local error records control is removed; bounded internal retention and expiry continue. Linux abnormal-exit diagnostics retain the exit code without treating normal exits or deliberate termination as crashes. Based on #476/#487. See [compatibility](/en/updates/compatibility) for release scope.

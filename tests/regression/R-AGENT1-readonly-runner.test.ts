@@ -107,8 +107,8 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
     expect(buildAgentProtocolSystemPrompt(ALL_READ_TOOL_NAMES)).toContain('不可信数据')
   })
 
-  it('协议型客户端在物理窗口不足时拒绝静默裁掉目标或工具证据', async () => {
-    const fetchMock = vi.fn()
+  it('协议型客户端保留完整目标，由服务端处理窗口', async () => {
+    const fetchMock = vi.fn(async (_url: unknown, _init?: RequestInit) => Response.json({ choices: [{ message: { content: '完整响应' }, finish_reason: 'stop' }] }))
     vi.stubGlobal('fetch', fetchMock)
     const config = await finiteServiceConfigFixtureV1(256, 64)
 
@@ -123,8 +123,9 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
         projectId: 1,
         contextOverflowPolicy: 'reject',
       },
-    )).rejects.toThrow('拒绝静默裁剪')
-    expect(fetchMock).not.toHaveBeenCalled()
+    )).resolves.toBe('完整响应')
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).messages[1].content).toBe(`【用户目标】\n${'检查项目。'.repeat(500)}`)
   })
 
   it('真实客户端锁定只读分类和项目归属，只允许标准消耗统计增长', async () => {
@@ -240,7 +241,7 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
     expect(result.toolCalls).toBe(1)
   })
 
-  it('模型轮次、工具数、模型 token 和工具结果预算均由代码停止', async () => {
+  it('轮次与工具调用保护仍生效，旧 token 配额不再停止执行', async () => {
     const projectId = await addProject()
     const chapterId = await addChapter(projectId, '汉'.repeat(60_000))
 
@@ -252,9 +253,9 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
       model: noModel,
       limits: { maxTotalTokens: 1 },
     })
-    expect(preflight.status).toBe('token_budget')
-    expect(preflight.steps).toBe(0)
-    expect(noModel.complete).not.toHaveBeenCalled()
+    expect(preflight.status).toBe('completed')
+    expect(preflight.steps).toBe(1)
+    expect(noModel.complete).toHaveBeenCalledOnce()
 
     const usageOverflow = await runReadOnlyAgent({
       goal: '真实 usage 超限',
@@ -266,8 +267,8 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
       }]),
       limits: { maxTotalTokens: 5_000 },
     })
-    expect(usageOverflow.status).toBe('token_budget')
-    expect(usageOverflow.answer).toBe('')
+    expect(usageOverflow.status).toBe('completed')
+    expect(usageOverflow.answer).toBe('不会采用')
 
     const underreportedUsage = await runReadOnlyAgent({
       goal: '不能相信零用量',
@@ -302,7 +303,7 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
       ]),
       limits: { maxToolResultTokens: 100 },
     })
-    expect(resultOverflow.status).toBe('tool_result_budget')
+    expect(resultOverflow.status).not.toBe('tool_result_budget')
     expect(resultOverflow.toolCalls).toBe(1)
 
     const stopBeforeSecondTool = await runReadOnlyAgent({
@@ -314,11 +315,11 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
       ]),
       limits: { maxToolResultTokens: 100 },
     })
-    expect(stopBeforeSecondTool.status).toBe('tool_result_budget')
-    expect(stopBeforeSecondTool.toolCalls).toBe(1)
+    expect(stopBeforeSecondTool.status).not.toBe('tool_result_budget')
+    expect(stopBeforeSecondTool.toolCalls).toBe(2)
     expect(stopBeforeSecondTool.events.some(
       event => event.type === 'tool' && event.name === 'read_work_status',
-    )).toBe(false)
+    )).toBe(true)
   })
 
   it('跨项目工具失败只作为证据回传，模型可基于失败给出诚实结论', async () => {

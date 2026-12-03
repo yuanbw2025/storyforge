@@ -339,7 +339,7 @@ describe('NW-2C · exact SourcePlan / actual evidence / two product compiler sea
     await expect(assertExactProductSourceCatalogV2(f.sourcePlan, missing)).rejects.toThrow(/选择|闭包|selection/)
     const small = structuredClone(f.brief); small.productionBudget.maximumInputTokens = 1
     await expect(createProductProductionSourcePlanV1({ scope: f.scope, productionKey: f.productionKey, brief: small }))
-      .rejects.toThrow(/预算/)
+      .resolves.toBeDefined()
   }, 30000)
 
   it('V2 计划通过现有表生命周期往返，locator 重绑不改变闭包/计划身份', async () => {

@@ -603,7 +603,7 @@ export async function generateComicProfessionalCandidateV1(input: { locale?: Lan
     snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId, attempt, manifestHash: activeContextManifest.manifestHash })
     const repairMessages: ChatMessage[] = [
       { role: 'system', content: comicGenerationTextV1(locale, 'msg_c173530fab') },
-      { role: 'user', content: comicGenerationTextV1(locale, 'msg_98d9431c32', { p0: String(input.stage), p1: String(comicProfessionalInstructionV1(input.stage, locale)), p2: String(input.locale !== undefined && firstError instanceof LocalizedDomainError ? firstError.formatNative(locale) : firstError instanceof Error ? firstError.message : String(firstError)), p3: String(raw.slice(0, 160_000)) }) },
+      { role: 'user', content: comicGenerationTextV1(locale, 'msg_98d9431c32', { p0: String(input.stage), p1: String(comicProfessionalInstructionV1(input.stage, locale)), p2: String(input.locale !== undefined && firstError instanceof LocalizedDomainError ? firstError.formatNative(locale) : firstError instanceof Error ? firstError.message : String(firstError)), p3: String(raw) }) },
     ]
     attemptedMessages.push(repairMessages); raw = await invoke(repairMessages, attempt)
     try { payload = parseForRun(raw) }

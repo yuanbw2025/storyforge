@@ -84,19 +84,15 @@ function finding(input: Omit<ConsistencyDossierFindingV1, 'findingId'>): Consist
 
 function capLines(
   groups: Array<{ key: keyof Pick<LongTermConsistencyDossierV1, 'structuredFacts' | 'characterKnowledge' | 'currentStates' | 'inventory' | 'timeline' | 'keywordEvidence'>; lines: string[] }>,
-  maxTokens: number,
+  _maxTokens: number,
 ): { values: Record<string, string[]>; estimatedTokens: number; truncated: boolean; selectedIndexes: Record<string, number[]> } {
   const values: Record<string, string[]> = Object.fromEntries(groups.map(group => [group.key, []]))
   const selectedIndexes: Record<string, number[]> = Object.fromEntries(groups.map(group => [group.key, []]))
   let estimatedTokens = 0
-  let truncated = false
+  const truncated = false
   for (const group of groups) {
     for (const [index, line] of group.lines.entries()) {
       const tokens = estimateTokens(line)
-      if (estimatedTokens + tokens > maxTokens) {
-        truncated = true
-        continue
-      }
       values[group.key].push(line)
       selectedIndexes[group.key].push(index)
       estimatedTokens += tokens

@@ -47,8 +47,8 @@ describe('R-TTRPGOPEN7 retained context inspection', { timeout: 60000 }, () => {
   it('distinguishes actual budget omission from delivered triggers without listing omitted secret metadata', async () => {
     const f = await setup(true), trace = await readTtrpgOpenTableContextTraceV1(f.input)
     if (trace?.generation !== 'p7') throw new Error('missing modern receipt')
-    expect(trace.inspection.injections).toEqual([])
-    expect(trace.inspection.omissions).toContainEqual({ category: '情境指引', reason: '正文预算上限' })
+    expect(trace.inspection.injections).toHaveLength(1)
+    expect(trace.inspection.omissions).not.toContainEqual({ category: '情境指引', reason: '正文预算上限' })
     expect(JSON.stringify(trace)).not.toMatch(/SECRET-AUTHORED-KEY|SECRET-INJECTION-TEXT/)
     expect(trace.inspection.resources.some(row => row.category === '规则')).toBe(true)
   })

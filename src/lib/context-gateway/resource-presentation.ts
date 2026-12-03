@@ -46,20 +46,10 @@ export async function verifiedResourcePresentationMetadataV1(descriptor: Context
   return p
 }
 
-/** Native truncation always fits, including budgets smaller than the marker.
- * Array.from prevents cutting an author's supplementary character in half. */
-export function capResourcePresentationV1(content: string, maxTokens: number, marker: string): string {
+/** Legacy token hints remain valid parameters; selected native bodies are complete. */
+export function capResourcePresentationV1(content: string, maxTokens: number, _marker: string): string {
   if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) fail()
-  if (estimateTokens(content) <= maxTokens) return content
-  if (estimateTokens(marker) > maxTokens) return ''
-  const units = Array.from(content)
-  let low = 0, high = units.length
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2)
-    if (estimateTokens(units.slice(0, middle).join('') + marker) <= maxTokens) low = middle
-    else high = middle - 1
-  }
-  return units.slice(0, low).join('') + marker
+  return content
 }
 
 export async function createResourcePresentationReadV1(read: ContextResourceReadV1, bodies: ResourcePresentationBodiesV1, marker: string, maxTokens: number): Promise<ContextResourcePresentationReadV1> {

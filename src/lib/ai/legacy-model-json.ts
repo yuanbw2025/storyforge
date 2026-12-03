@@ -116,7 +116,7 @@ function singleJsonSpan(source: string): string | null {
  */
 export function parseLegacyModelJsonV1(raw: string, errorPrefix: string): unknown {
   const normalized = raw.trim().replace(/^\uFEFF/, '')
-  if (!normalized || normalized.length > 2_000_000) throw new Error(errorPrefix + ' 模型输出为空或过长')
+  if (!normalized) throw new Error(errorPrefix + ' 模型输出为空')
   const candidates = [normalized]
   const extracted = singleJsonSpan(normalized)
   if (extracted && extracted !== normalized) candidates.push(extracted)

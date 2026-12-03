@@ -53,7 +53,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
     const STEP = port.step, VERIFIER = port.verifier;
     const readDraft = port.read, saveConversation = port.save, parseSettings = port.parse;
     const question = input.question.trim();
-    if (!question || question.length > 5000)
+    if (!question)
         throw new ProductProductionUiError(notice('direction54'));
     const initial = await readDraft(input.scope);
     const skill = getAgentSkillV1(port.skillId);
@@ -64,8 +64,6 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         inputBudgetMaxTokens: 20000,
         locale,
     });
-    if (assembled.overBudgetAfterTrim)
-        throw new ProductProductionUiError(notice('direction55'));
     const binding = createAgentSkillExecutionBindingV1(skill);
     const resolved = input.config
         ? resolveRequestConfig({ ...input.config }, {
@@ -91,7 +89,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         worldGroupId: null,
         contract: {
             version: 1,
-            objective: question.slice(0, 4000),
+            objective: question,
             failurePolicy: {
                 onProtocolError: "fail",
                 onVerificationFailure: "fail",
@@ -193,8 +191,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         const parsed = JSON.parse(output);
         if (Object.keys(parsed).some((key) => !["answer", "settings"].includes(key)) ||
             typeof parsed.answer !== "string" ||
-            !parsed.answer.trim() ||
-            parsed.answer.length > 12000)
+            !parsed.answer.trim())
             throw new ProductProductionUiError(notice('direction58'));
         const candidate = {
             ...turn,

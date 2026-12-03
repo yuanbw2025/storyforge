@@ -35,7 +35,6 @@ import { assertRecordInScope } from '../workspace/scope'
 
 const SKILL_ID = 'text-open-world.production.significant-threads.v1'
 const MAX_SELECTED_CLAIMS = 300
-const MAX_CONTEXT_CHARS = 300_000
 const OWNER_KINDS = ['character', 'faction', 'region'] as const
 const GAMEPLAY_FOCUS = ['dialogue', 'investigation', 'exploration', 'combat', 'preparation', 'choice'] as const
 const CONSEQUENCE_KINDS = ['morality', 'faction-affinity', 'regional-state', 'npc-attitude', 'resource'] as const
@@ -380,7 +379,7 @@ async function loadSignificantThreadsInput(input: {
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('重要故事Context超过硬上限')
+
   return context
 }
 
@@ -413,7 +412,7 @@ async function parseContext(value: string): Promise<TextOpenWorldSignificantThre
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash)
     || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

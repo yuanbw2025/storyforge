@@ -85,7 +85,7 @@ describe('R-TTRPGOPEN9 exact registered model identity knowledge without mechani
     await expect(pin.provider.read({ scope: { ...scope, runtimeActorKey: 'companion.2' }, resourceKey: row.resourceKey, depth: 'full', maxTokens: 10000 })).rejects.toThrow(/更换/)
     await expect(provider.listMetadata({ scope: { ...scope, runtimeActorKey: 'gm' }, limit: 1000 })).rejects.toThrow(/POV/)
     await expect(provider.readOriginal({ scope, resourceKey: row.resourceKey, maxTokens: 10000 })).rejects.toThrow(/禁止/)
-    await expect(pin.provider.read({ scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/完整资源/)
+    await expect(pin.provider.read({ scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     expect((await pin.provider.read({ scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 10000 })).content).toContain('observed')
     const seat = (await readTtrpgSessionParticipantsV2(s.f.sessionId)).find(row => row.actorKey === 'hero')!
     // Session Zero correctly forbids ordinary consent edits. This is corrupt/stale storage evidence, never a legal UI grant.

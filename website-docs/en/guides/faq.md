@@ -26,7 +26,7 @@ Games reference sealed versions; existing products and saves preserve their evid
 
 ## Does publishing automatically upload to a community?
 
-Usually not. Product publishing primarily preserves immutable versions for export or play. Public communities, accounts, and cloud sync must not be assumed live.
+Usually no. Product publishing preserves an immutable local version. Community submission separately requires choosing public content, generating a public preview, signing in and submitting for review. Signing in does not upload all works or provide cross-device cloud synchronization. See [public sharing](/en/features/longform/references).
 
 ## Why can a task fail after a successful model test?
 

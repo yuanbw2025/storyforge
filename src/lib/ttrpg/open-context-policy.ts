@@ -38,6 +38,6 @@ export function parseTtrpgOpenContextPolicyV1(value: unknown): TtrpgOpenContextP
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-context-policy', 'contextPolicy.schema'),
     version: p.literal(r.version, 1, 'contextPolicy.version'),
     normalization: p.literal(r.normalization, TTRPG_CONTEXT_TEXT_NORMALIZATION_V1, 'contextPolicy.normalization'),
-    maximumContextTokens: p.integer(r.maximumContextTokens, 'contextPolicy.maximumContextTokens', 256, 16000),
+    maximumContextTokens: p.integer(r.maximumContextTokens, 'contextPolicy.maximumContextTokens', 256, Number.MAX_SAFE_INTEGER),
     cjkTextMatching, triggers }
 }

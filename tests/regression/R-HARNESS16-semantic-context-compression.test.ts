@@ -369,32 +369,14 @@ describe('R-HARNESS16 · 语义压缩、锚点保真与单来源回退', () => {
       modelConfig: await finiteServiceConfigFixtureV1(inputBudgetTokens),
       sourceTransformer: compression.sourceTransformer,
     })
-    expect(assembled.sourceEvidence?.[0]).toMatchObject({
-      status: 'included',
-      delivery: 'compressed',
-      compression: { outcome: 'verified' },
-    })
-
-    const forged = session({
-      content,
-      targetTokens: inputBudgetTokens,
-      complete: async () => validResponse(anchors),
-      policy,
-    })
-    await expect(assembleContext({
-      projectId,
-      sourceKeys: ['manualText'],
-      manualSourceText: content,
-      inputBudgetTokens,
-      modelConfig: await finiteServiceConfigFixtureV1(inputBudgetTokens),
-      sourceTransformer: async source => {
-        const result = await forged.sourceTransformer(source)
-        return result ? {
-          ...result,
-          compression: { ...result.compression, sourceHash: '0'.repeat(64) },
-        } : result
-      },
-    })).rejects.toThrow('转换证据无效')
+    expect(assembled.sourceEvidence?.[0]).toMatchObject({ status: 'included', delivery: 'full' })
+    expect(assembled.sourceEvidence?.[0].compression).toBeUndefined()
+    expect(assembled.text).toContain(content)
+    const unused = vi.fn(async () => { throw new Error('must not compress to satisfy a retired quota') })
+    const complete = await assembleContext({ projectId, sourceKeys: ['manualText'], manualSourceText: content,
+      inputBudgetTokens: 1, modelConfig: await finiteServiceConfigFixtureV1(1), sourceTransformer: unused })
+    expect(complete.text).toContain(content)
+    expect(unused).not.toHaveBeenCalled()
     db.close()
   })
 })

@@ -141,7 +141,7 @@
   "msg_1cf885049c": "[motion-drama-pack] El manifiesto no es JSON",
   "msg_5b67cbb1a5": "[motion-drama-pack] La identidad del manifiesto no coincide",
   "msg_8a7449b4f6": "[motion-drama-pack] El hash del manifiesto no coincide",
-  "msg_27f48783ce": "[motion-drama-prompt] El prompt de sustitución debe contener entre 1 y 40000 caracteres",
+  "msg_27f48783ce": "[motion-drama-prompt] El prompt de sustitución no debe estar vacío.",
   "msg_741e67f6ad": "[motion-drama-prompt] Número de episodio no válido",
   "msg_3f35e32d49": "[motion-drama-prompt] No existe la raíz de producción de la serie animada",
   "msg_6812282f07": "La fuente fijada de la novela ha cambiado o falta",

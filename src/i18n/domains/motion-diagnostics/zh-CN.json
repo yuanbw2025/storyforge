@@ -141,7 +141,7 @@
   "msg_1cf885049c": "[motion-drama-pack] manifest 不是 JSON",
   "msg_5b67cbb1a5": "[motion-drama-pack] manifest 身份不匹配",
   "msg_8a7449b4f6": "[motion-drama-pack] manifest hash 不匹配",
-  "msg_27f48783ce": "[motion-drama-prompt] 覆盖提示词必须为 1～40000 字符",
+  "msg_27f48783ce": "[motion-drama-prompt] 覆盖提示词不能为空",
   "msg_741e67f6ad": "[motion-drama-prompt] 集号非法",
   "msg_3f35e32d49": "[motion-drama-prompt] 漫剧生产根不存在",
   "msg_6812282f07": "冻结小说来源已变化或缺失",

@@ -292,7 +292,7 @@ describe('Phase 1.3a · 统一上下文装配层', () => {
     expect(assembled.text).not.toContain('雾钟')
   })
 
-  it('assembleContext 真裁剪:预算不足时 L3 从最终文本移除', async () => {
+  it('assembleContext 完整交付各层来源，不按旧预算裁剪', async () => {
     const now = Date.now()
     const scope = await createProject()
     const { projectId } = scope
@@ -336,14 +336,14 @@ describe('Phase 1.3a · 统一上下文装配层', () => {
       modelConfig: await finiteServiceConfigFixtureV1(60), inputBudgetTokens: 60,
     })
 
-    expect(assembled.overBudgetBeforeTrim).toBe(true)
-    expect(assembled.included).toEqual(['previousChapterEnding'])
-    expect(assembled.trimmed).toContain('references')
+    expect(assembled.overBudgetBeforeTrim).toBe(false)
+    expect(assembled.included).toEqual(['previousChapterEnding', 'references'])
+    expect(assembled.trimmed).toEqual([])
     expect(assembled.sourceEvidence?.find(row => row.key === 'references')).toMatchObject({
-      status: 'trimmed', delivery: 'none', inputCharacters: 0, inputTokens: 0,
+      status: 'included', delivery: 'full',
     })
     expect(assembled.text).toContain('旧王印记')
-    expect(assembled.text).not.toContain('非常长的叙事手法分析')
+    expect(assembled.text).toContain('非常长的叙事手法分析')
     const scaled = await assembleContext({
       projectId, sourceKeys: ['previousChapterEnding', 'references'],
       previousChapterEnding: '主角在城门前发现旧王印记。', citedReferenceIds: [refId],
@@ -355,7 +355,7 @@ describe('Phase 1.3a · 统一上下文装配层', () => {
 
   })
 
-  it('确定性截断时保留可验签的回退证据和瞬时 exact snapshot', async () => {
+  it('完整交付时记录来源 hash 且不生成截断或压缩回退', async () => {
     const scope = await createProject()
     const exact = `主角在潮门前发现旧王印记，并听见远海警钟。${'潮声仍在逼近。'.repeat(600)}`
     const assembled = await assembleContext({
@@ -367,22 +367,10 @@ describe('Phase 1.3a · 统一上下文装配层', () => {
     })
 
     expect(assembled.included).toEqual(['previousChapterEnding'])
-    expect(assembled.sourceEvidence?.[0]).toMatchObject({
-      key: 'previousChapterEnding',
-      status: 'included',
-      delivery: 'truncated',
-      compression: {
-        outcome: 'fallback',
-        fallback: 'deterministic-truncation',
-        attempts: 0,
-        failureCode: 'source-budget-exceeded-without-semantic-transformer',
-      },
-    })
-    expect(assembled.sourceEvidence?.[0]?.compression?.sourceHash)
-      .toBe(assembled.sourceEvidence?.[0]?.sourceHash)
-    expect(assembled.sourceSnapshots).toHaveLength(1)
-    expect(assembled.sourceSnapshots?.[0]).toMatchObject({ key: 'previousChapterEnding' })
-    expect(assembled.sourceSnapshots?.[0].content).toContain(exact)
-    expect(assembled.text.length).toBeLessThan(assembled.sourceSnapshots![0].content.length)
+    expect(assembled.sourceEvidence?.[0]).toMatchObject({key: 'previousChapterEnding', status: 'included', delivery: 'full'})
+    expect(assembled.sourceEvidence?.[0]?.compression).toBeUndefined()
+    expect(assembled.sourceSnapshots).toEqual([])
+    expect(assembled.text).toContain(exact)
+
   })
 })

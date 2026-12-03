@@ -1,5 +1,25 @@
 # Style learning and interactive calibration
 
+## Choosing samples and evaluating the result
+
+Prepare a short before-and-after pair for the same writing task. For example, change “She was furious and felt betrayed” to “She put the key on the corner of the table and did not look at him again,” with the note “Express emotion through action and pauses; preserve the event and add no new motive.” This illustrates a decision, not a required style for every work.
+
+Check the current work, save representative chapters or edit pairs, then learn. If a pending profile turns “less explanation” into “no interior thought,” correct it before confirmation. Verify the formal profile and enable injection separately. Calibrate with comparable subject matter and length rather than judging a battle scene against dialogue samples.
+
+When results disappoint, record specific deviations and improve samples before relearning. Disable injection to compare while preserving the profile. Deletion also removes this work’s samples and calibration feedback; retain a backup first.
+
+
+## Run one learning and calibration cycle
+
+1. Save representative polished chapters/edit pairs with reasons rather than unreviewed AI output.
+
+2. Check available material in Style learning, then Learn/relearn my style. Wait for a pending profile; it has not replaced the formal profile.
+
+3. Read/edit and explicitly confirm the profile. Enable injection where wanted; profile existence does not guarantee every call reads it.
+
+4. Enter a short text in Interactive calibration, compare the rewrite and record closer/still needs adjustment with reasons. Save approved pairs and decide whether to relearn; calibration does not overwrite chapters.
+
+
 Entry: Longform workbench → Style learning (文风学习). It summarizes writing habits you approve into a style profile for the current work, which later generation can reference. It does not train or fine-tune a model, and does not automatically rewrite completed prose.
 
 ## What it learns from

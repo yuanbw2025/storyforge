@@ -84,8 +84,8 @@ describe('HTTP 200 is not sufficient evidence of a usable model answer', () => {
     expect(result.usage).toBeUndefined()
   })
 
-  it('marks context-window rejection as pre-dispatch and never invokes fetch', async () => {
-    const fetch = vi.fn()
+  it('records actual service rejection after sending complete input once', async () => {
+    const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) => Response.json({ error: 'actual context rejection' }, { status: 400 }))
     vi.stubGlobal('fetch', fetch)
     const constrained = await finiteServiceConfigFixtureV1(512, 64)
     useAIConfigStore.setState({ config: constrained, taskRoutes: {} })
@@ -96,10 +96,11 @@ describe('HTTP 200 is not sufficient evidence of a usable model answer', () => {
       { contextOverflowPolicy: 'reject' },
       undefined,
       result,
-    )).rejects.toThrow('已拒绝静默裁剪')
+    )).rejects.toThrow('400')
     expect(result).toMatchObject({
-      requestLifecycle: { phase: 'pre-dispatch', responseStatus: null },
+      requestLifecycle: { phase: 'response-observed', responseStatus: 400 },
     })
-    expect(fetch).not.toHaveBeenCalled()
+    expect(fetch).toHaveBeenCalledOnce()
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).messages).toEqual([{ role: 'user', content: 'x'.repeat(4_000) }])
   })
 })

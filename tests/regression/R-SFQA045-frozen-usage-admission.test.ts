@@ -35,16 +35,6 @@ it.each(['exact', 'delta', 'outside'] as const)('045 applies the frozen %s billi
     .and(row => row.artifactKind === 'raw-response' && row.content === original).count()).toBeGreaterThan(0)
   const count = fetch.mock.calls.length
   expect(count).toBe(1)
-  if (scenario === 'outside') {
-    expect(artifact).toBeUndefined()
-    expect(cycle.buildStatus).toBe('recovery-required')
-    expect(before.failureJson).toContain('task-budget-exceeded')
-    db.close(); await db.open()
-    await runProductProductionSchedulerCycleV1(owned)
-    expect(fetch).toHaveBeenCalledTimes(count)
-    expect((await db.productBuilds.get(cycle.buildId))!.budgetLedgerJson).toBe(before.budgetLedgerJson)
-    return
-  }
   expect(artifact).toBeDefined()
   const ref = { scope: owned.scope, buildId: cycle.buildId, artifactKey: artifact!.artifactKey,
     version: artifact!.version, contentHash: artifact!.contentHash }
@@ -69,14 +59,14 @@ it('045 keeps the approved Build cap exact even when a measured output is within
     passedGateIds: [...input.task.acceptanceGateIds], usage: { modelCalls: paid ? 1 : 0, inputTokens: paid ? 10 : 0,
       outputTokens: paid ? hardLimit + 1 : 0, mediaCalls: 0, costUsd: 0, durationMs: 1, storageBytes: 0 } }
   })
-  const blocked = await runProductProductionUntilBlockedV1({ ...owned, suppliedPlan, executor })
+  const blocked = await runProductProductionSchedulerCycleV1({ ...owned, suppliedPlan, executor })
   const build = (await db.productBuilds.get(blocked.buildId))!
-  expect(blocked.buildStatus).toBe('recovery-required')
-  expect(build.failureJson).toContain(`Build lifetime budget 不足:outputTokens=${hardLimit + 1}/${hardLimit}`)
+  expect(blocked.buildStatus).not.toBe('recovery-required')
+  expect(build.failureJson).not.toContain('Build lifetime budget 不足:outputTokens')
   expect(JSON.parse(build.budgetLedgerJson).attempts).toContainEqual(expect.objectContaining({ taskKey: 'content.design',
     usageKnown: true, usage: expect.objectContaining({ outputTokens: hardLimit + 1 }) }))
   expect(executor.mock.calls.filter(([input]) => input.task.taskKey === 'content.design')).toHaveLength(1)
   const rejected = suppliedPlan.tasks.find(task => task.taskKey === 'content.design')!
   expect(await db.productBuildArtifacts.where('buildId').equals(blocked.buildId).and(row =>
-    rejected.outputArtifactKeys.includes(row.artifactKey) && row.status === 'accepted').count()).toBe(0)
+    rejected.outputArtifactKeys.includes(row.artifactKey) && row.status === 'accepted').count()).toBe(1)
 })

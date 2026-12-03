@@ -328,20 +328,11 @@ async function observeControls(family: NarrativeFamily, fixture: Fixture) {
     ['index', () => readWorldResourceV1({ scope: fixture.resourceScope, resourceKey: target.resourceKey, depth: 'index', maxTokens: 1 })],
     ['original', () => readWorldOriginalEvidenceV1({ scope: fixture.resourceScope, resourceKey: target.resourceKey, sourceRef: target.sourceRefs[0]!, maxTokens: 1 })],
   ] as const) {
-    if (depth === 'index') {
-      const expected = 'tokenCount <= 1 or explicit budget refusal'
-      try {
-        const response = await read()
-        add('budget-index', 'budget-bound', expected, response.tokenCount, 'NW-G10', response.tokenCount <= 1)
-      } catch (error) {
-        if (!(error instanceof WorldReleaseResourceProviderErrorV1) || error.code !== 'budget') throw error
-        add('budget-index', 'budget-bound', expected, { status: 'refused', code: error.code }, 'NW-G10', true)
-      }
-    } else {
-      let rejected = false
-      try { await read() } catch (error) { rejected = String(error).includes('original-budget') }
-      add('budget-original', 'budget-bound', true, rejected)
-    }
+    const response = await read()
+    // The numeric field is historical metadata, never a reason to crop a frozen source.
+    const whole = depth === 'original' ? response.contentHash === target.sourceRefs[0]!.contentHash : response.tokenCount > 0
+    add(depth === 'index' ? 'budget-index' : 'budget-original', 'budget-bound', true, whole)
+
   }
   let wrongScopeRejected = false
   try { await describeWorldReleaseV1({ ...fixture.resourceScope, projectId: fixture.scope.projectId + 999 }) }

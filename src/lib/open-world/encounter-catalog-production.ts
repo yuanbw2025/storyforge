@@ -23,7 +23,6 @@ import { assertRecordInScope } from '../workspace/scope'
 import { validateTextOpenWorldGameplayRulesetSkeletonV1 } from './gameplay-ruleset'
 
 const SKILL_ID = 'text-open-world.production.encounter-catalog.v1'
-const MAX_CONTEXT_CHARS = 280_000
 const ARCHETYPES = ['balanced', 'brute', 'swift', 'armored'] as const
 const INTENSITIES = ['ordinary', 'dangerous', 'boss'] as const
 const ENEMY_FAMILY_TAG_PREFIX = 'enemy-family:'
@@ -266,7 +265,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Encounter Catalog Context超过硬上限')
+
   return context
 }
 
@@ -282,7 +281,7 @@ async function parseContext(value: string): Promise<TextOpenWorldEncounterCatalo
   const { contextSelectionHash, ...body } = context
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

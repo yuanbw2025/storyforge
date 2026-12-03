@@ -365,18 +365,18 @@ describe('R-OPEN-WORLD3 · product production contract and P0-P10 DAG', () => {
       brief: parsedBrief,
       sourceUnitArtifactKeys,
       sourceTotalChars: 4_000_001,
-    })).rejects.toThrow(/4000000/)
+    })).resolves.toBeDefined()
     await expect(createTextOpenWorldProductionPlanV1({
       buildNumber: 1,
       briefHash,
       brief: parsedBrief,
       sourceUnitArtifactKeys: [...sourceUnitArtifactKeys, 'text-open-world.source-pin-unit.00513'],
       sourceTotalChars: 4_000_000,
-    })).rejects.toThrow(/512/)
+    })).resolves.toBeDefined()
     expect(() => estimateTextOpenWorldSourceLockCheckpointBytesV1({
       sourceUnitCount: 513,
       sourceTotalChars: 4_000_000,
-    })).toThrow(/512/)
+    })).not.toThrow()
   })
 
   it('从严格Plan任务统一裁决作者修复能力，不把P1、评审、确定性或媒资任务伪装成可编辑', async () => {

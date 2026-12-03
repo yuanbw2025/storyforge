@@ -5,23 +5,10 @@ import { renderPrompt } from '../prompt-engine'
 
 export type ImportParseType = 'character' | 'worldview' | 'outline' | 'all'
 
-/**
- * 针对不同解析类型推荐的 maxTokens 上限。
- *
- * 背景：默认 maxTokens=4096 对整部小说统一解析远远不够——
- * 一部成品长篇的世界观 + 全角色 + 章节大纲，AI 输出 JSON 很容易 8K~16K tokens。
- * 截断后 ```json fence 没关闭，前端 extractJSON 直接报 "Unexpected token"。
- */
-export const IMPORT_MAX_TOKENS: Record<ImportParseType, number> = {
-  all:       16384, // 统一解析（世界观 + 角色 + 大纲）—— 最吃 tokens
-  character:  8192, // 仅角色列表
-  worldview:  6144, // 仅世界观 12 个字段
-  outline:   10240, // 整部大纲树可能章节很多
-}
-
-/** 导入解析时临时覆盖的 AI 配置 */
-export function buildImportAIConfigOverride(type: ImportParseType): Partial<AIConfig> {
-  return { maxTokens: IMPORT_MAX_TOKENS[type] }
+/** Retained export for compatibility; zero leaves output capacity with the service. */
+export const IMPORT_MAX_TOKENS: Record<ImportParseType, number> = {all: 0, character: 0, worldview: 0, outline: 0}
+export function buildImportAIConfigOverride(_type: ImportParseType): Partial<AIConfig> {
+  return {maxTokens: 0}
 }
 
 
@@ -39,12 +26,7 @@ export function buildImportParsePrompt(
   rawDocument: string,
 ): ChatMessage[] {
   const tpl = usePromptStore.getState().getActive(KEY_MAP[type])
-  // 文档过长会爆 token — 截断到 60000 字（粗估 15K tokens），统一解析经常吃成品小说
-  const MAX = type === 'all' ? 60000 : 30000
-  const trimmed = rawDocument.length > MAX
-    ? rawDocument.slice(0, MAX) + '\n\n...（文档过长，已截断后半部分）'
-    : rawDocument
-  const { messages } = renderPrompt(tpl, { rawDocument: trimmed })
+  const { messages } = renderPrompt(tpl, { rawDocument })
   return messages
 }
 
@@ -107,8 +89,8 @@ function tryParseWithRepair(jsonStr: string, mightBeTruncated = false): unknown 
       }
       throw new Error(
         `AI 输出的 JSON 被截断（${(err as Error).message}）。` +
-        `原因通常是 AI 单次输出 token 上限不够——建议：` +
-        `1) 缩短上传文档；2) 在设置里把 maxTokens 调到 16384 或更大；3) 改用更强的模型。`,
+        `请核对模型服务返回的截断或格式错误。` +
+        `原文未在本地缩短；确认服务能力或选择其他连接后由作者重新开始。`,
       )
     }
     throw err

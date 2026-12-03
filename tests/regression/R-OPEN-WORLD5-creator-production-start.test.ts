@@ -622,7 +622,7 @@ describe('TOW-G5-04 · Creator 正式启动链路', () => {
     await expect(parseTextOpenWorldCreatorProductionSourcePlanV1({
       ...overLimitBody,
       planHash: await hashProductProductionValueV2(overLimitBody),
-    })).rejects.toThrow(/512|selection/)
+    })).resolves.toMatchObject({sourceUnitArtifactKeys: overLimitBody.sourceUnitArtifactKeys})
   })
 
   it('Creator Start 只冻结非定位 compatibility 占位值，项目导入后仍由重映射行 locator 驱动', async () => {

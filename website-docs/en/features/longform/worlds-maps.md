@@ -1,5 +1,46 @@
 # Multiple worlds, locations, and maps
 
+## Walkthrough: define places before checking a map
+
+1. Confirm the active world under **Work overview → Multiple worlds**. A single-world story does not need extra worlds just to draw a map.
+2. Under **Locations and maps**, describe places needed for the scene with terrain, adjacency and travel constraints: “The old port is on the east bank at the river mouth; salt fields lie north; the lighthouse is reached along the causeway.” Adjectives such as “grand” do not specify geography.
+3. Check each location’s world and name against the manuscript. Inspect records when names repeat across different planes.
+4. Save settings before using map tools. Configure an image connection if generation requires it. Check rivers, routes, adjacency and scale in the resulting preview; attractive artwork alone does not establish correctness.
+5. A map is a visual reference. Editing it does not automatically revise location entries, travel in prose or a frozen world. Update affected content explicitly, then save and back up.
+
+For a shareable world, continue through **Derive world → Review in world engine → Seal**. A map image is not a world version, and a world’s semantic sharing scope is not a bundle of every product image.
+
+
+## When multiple worlds help
+
+If worlds, planes, or eras have different rules, locations, and character affiliations, manage their scopes and passages under Work overview → Multi-world settings (作品概况 → 多世界设置).
+
+Check the current world before editing a module. Identical character names do not imply the same entity; different worlds' power rules must not be mixed automatically. A cross-world passage is an explicit relationship, not universal interoperability.
+
+## Location library, geography, and maps
+
+Open Worlds and settings → Locations and maps (世界与设定 → 地点与地图) to switch between the location library, geography, world map, city entries, and association preview. Old geography and map links still open their corresponding views. Location entities, geographic trees, and map layouts keep their original data; equal names do not trigger automatic merges. City entries can explicitly link to existing locations, and the preview distinguishes those references from unmapped records.
+
+| Entry | Main content |
+| --- | --- |
+| Location library | Identifiable places and their narrative purpose |
+| Geography settings | Environments, regions, and spatial relations |
+| World map | Visual geography and entity positions |
+
+A map does not replace location descriptions. Plausible travel also depends on distance, transport, rules, and story time.
+
+## After generating a map
+
+Generation produces a candidate first. Preview its configuration, named entities, and spatial relations. Only Confirm this map (确认使用此地图) replaces the official map; discarding the candidate preserves the original.
+
+Check geography before generation and important locations, adjacency, and connectivity afterward—not just visual appeal. The 3D map remains a Labs feature marked unavailable in the UI.
+
+## When to derive a world
+
+To provide confirmed novel settings to other products, use Derive world (派生世界), specify scope, and inspect the result. Both sides are maintained separately afterward; map, character, or rule changes do not automatically synchronize back to the source work.
+
+Related: [World engine](/en/features/world-engine) · [Sealing and references](/en/concepts/versions).
+
 ## December 1: Markdown reading for resource overviews
 
 Saved overviews in Natural environment → Natural resources now render safe Markdown like the other long fields. Use Edit source and the original save flow before returning to reading. Reading does not rewrite source, line breaks or other resource categories and makes no model call (#904).
@@ -69,33 +110,3 @@ Wait for worldview/geography drafts to save before switching worlds, works or gr
 
 
 Longform settings serve the current work; independent worlds in the world engine support sealing and reuse. Editing longform settings does not require converting the novel into a separate world.
-
-## When multiple worlds help
-
-If worlds, planes, or eras have different rules, locations, and character affiliations, manage their scopes and passages under Work overview → Multi-world settings (作品概况 → 多世界设置).
-
-Check the current world before editing a module. Identical character names do not imply the same entity; different worlds' power rules must not be mixed automatically. A cross-world passage is an explicit relationship, not universal interoperability.
-
-## Location library, geography, and maps
-
-Open Worlds and settings → Locations and maps (世界与设定 → 地点与地图) to switch between the location library, geography, world map, city entries, and association preview. Old geography and map links still open their corresponding views. Location entities, geographic trees, and map layouts keep their original data; equal names do not trigger automatic merges. City entries can explicitly link to existing locations, and the preview distinguishes those references from unmapped records.
-
-| Entry | Main content |
-| --- | --- |
-| Location library | Identifiable places and their narrative purpose |
-| Geography settings | Environments, regions, and spatial relations |
-| World map | Visual geography and entity positions |
-
-A map does not replace location descriptions. Plausible travel also depends on distance, transport, rules, and story time.
-
-## After generating a map
-
-Generation produces a candidate first. Preview its configuration, named entities, and spatial relations. Only Confirm this map (确认使用此地图) replaces the official map; discarding the candidate preserves the original.
-
-Check geography before generation and important locations, adjacency, and connectivity afterward—not just visual appeal. The 3D map remains a Labs feature marked unavailable in the UI.
-
-## When to derive a world
-
-To provide confirmed novel settings to other products, use Derive world (派生世界), specify scope, and inspect the result. Both sides are maintained separately afterward; map, character, or rule changes do not automatically synchronize back to the source work.
-
-Related: [World engine](/en/features/world-engine) · [Sealing and references](/en/concepts/versions).

@@ -1,5 +1,20 @@
 # Install and launch
 
+## Choose a run method before downloading
+
+- **Use it directly:** choose an installer or portable ZIP for your device. Extract the complete portable folder and run its launcher; do not run source-install commands.
+- **Update with Git or develop:** use the source route below with Node.js 24. A Source code ZIP is not a portable package with a bundled runtime.
+- **Explore the interface:** use the experience page below, checking capability and data-location limits before real writing.
+
+Compare the exact downloaded filename and digest against release `SHA256SUMS.txt`. Windows: `Get-FileHash "downloaded-file" -Algorithm SHA256`; macOS: `shasum -a 256 "downloaded-file"`; Linux: `sha256sum "downloaded-file"`. Investigate mismatches before installing.
+
+## Update an existing Git checkout
+
+Save work and export a complete backup, then run `git status --short --branch` in the source folder. Preserve local edits/custom branches and inspect differences with your Agent before updating. For a clean checkout tracking the intended remote branch, run `git fetch --all --prune`, then `git pull --ff-only`. If fast-forward is refused, inspect divergence rather than resetting or force-pushing. Run `npm ci` after dependency changes and restart at the original address.
+
+Package upgrades must retain application data. Moving from browser to client requires explicit export/import; the same account does not migrate manuscripts automatically.
+
+
 ## Email login in new clients
 
 Source and packaged versions containing this feature require email verification on first use. Existing community accounts work; verifying a new email creates an account. Downloads and Git clones remain public, and older packages are unchanged.
@@ -11,9 +26,9 @@ Source and packaged versions containing this feature require email verification 
 Use **StoryForge account** in settings to switch accounts or sign out. Accounts do not automatically sync, separate or erase local work. Use separate operating-system accounts on shared devices. If login is unavailable, **Open existing local work** gives access to saved projects for continued saving and export. Do not clear app data to troubleshoot login.
 
 
-## Current stable version: v4.0.11
+## Current stable version: v4.0.12
 
-Download [v4.0.11](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11) and verify `SHA256SUMS.txt`. Arch x86_64 uses `sudo pacman -U StoryForge-4.0.11-arch-x64.pkg.tar.zst`; other Linux systems can use the portable ZIP. Save edits, export a complete backup, and retain the existing user directory when replacing the app. See [version compatibility](/en/updates/compatibility).
+Download [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) and verify `SHA256SUMS.txt`. Arch x86_64 uses `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; other Linux systems can use the portable ZIP. Save edits, export a complete backup, and retain the existing user directory when replacing the app. See [version compatibility](/en/updates/compatibility).
 
 <details>
 <summary>Earlier installation notes (historical)</summary>
@@ -37,14 +52,14 @@ Choose an installer or portable ZIP from the [latest release page](https://githu
 
 ## Windows / macOS / Android clients {#windows-android-clients-in-development}
 
-[v4.0.9](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9) provides desktop installers, an Arch desktop package, an Android APK, and four portable ZIP targets. iOS is deferred. Before upgrading from v4.0.5, save edits and export a complete backup; see [version compatibility](/en/updates/compatibility).
+[v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) provides desktop installers, an Arch desktop package, an Android APK, and four portable ZIP targets. iOS is deferred. Before upgrading, save edits and export a complete backup; see [version compatibility](/en/updates/compatibility).
 
 | Device | File | Installation |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.9-windows-x64-setup.exe` | Run the installer |
-| Apple Silicon Mac | `StoryForge-4.0.9-macos-arm64.dmg` | Drag StoryForge into Applications |
-| Intel Mac | `StoryForge-4.0.9-macos-x64.dmg` | Drag StoryForge into Applications |
-| Android | `StoryForge-4.0.9-android.apk` | Allow installation from the download source and confirm |
+| Windows x64 | `StoryForge-4.0.12-windows-x64-setup.exe` | Run the installer |
+| Apple Silicon Mac | `StoryForge-4.0.12-macos-arm64.dmg` | Drag StoryForge into Applications |
+| Intel Mac | `StoryForge-4.0.12-macos-x64.dmg` | Drag StoryForge into Applications |
+| Android | `StoryForge-4.0.12-android.apk` | Allow installation from the download source and confirm |
 
 The Windows installer has no publisher certificate; macOS uses an ad-hoc signature without Apple notarization. The operating system may ask you to explicitly allow opening. Obtain the package from the official release and verify its checksum first; do not disable system-wide protections.
 

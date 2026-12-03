@@ -27,19 +27,25 @@ const worldview = full.worldview as unknown as Worldview, storyCore = full.story
 const source = (key: 'worldview' | 'storyCore') => CONTEXT_SOURCES.find(item => item.key === key)!
 async function exportHash(projectId: number) { const data = await exportProjectJSON(projectId); data.exportedAt = 0; return hashCanonicalValue(data) }
 
-it.each(gold.cases)('$id: original no-argument API and Chinese translator retain independently captured old bytes and values', item => {
+it.each(gold.cases)('$id: original API preserves captured framing and delivers all resource fields in full', item => {
   const before = JSON.stringify(item), w = item.worldview as unknown as Worldview | null, s = item.storyCore as unknown as StoryCore | null
-  expect(formatWorldviewBlock(w)).toBe(item.expected.worldview); expect(formatStoryCoreBlock(s)).toBe(item.expected.storyCore)
-  expect(compatibleWorldview(w)).toBe(item.expected.worldview); expect(compatibleStoryCore(s)).toBe(item.expected.storyCore)
+  let expected = item.expected.worldview
+  // The historical fixture stays immutable; main now delivers these fields in full.
+  for (const [key, label, limit] of [['rareCreatures', '珍禽异兽：', 80], ['herbs', '灵药草药：', 80], ['minerals', '矿石矿料：', 80], ['others', '其他物产：', 60]] as const) {
+    const value = w?.naturalResources?.[key]
+    if (value) expected = expected.replace(label + value.slice(0, limit), label + value)
+  }
+  expect(formatWorldviewBlock(w)).toBe(expected); expect(formatStoryCoreBlock(s)).toBe(item.expected.storyCore)
+  expect(compatibleWorldview(w)).toBe(expected); expect(compatibleStoryCore(s)).toBe(item.expected.storyCore)
   const t = registeredContextTranslator('zh-CN')
-  expect(formatWorldviewBlock(w, t)).toBe(item.expected.worldview); expect(formatStoryCoreBlock(s, t)).toBe(item.expected.storyCore)
+  expect(formatWorldviewBlock(w, t)).toBe(expected); expect(formatStoryCoreBlock(s, t)).toBe(item.expected.storyCore)
   expect(JSON.stringify(item)).toBe(before)
 })
 it.each(SUPPORTED_LOCALES)('%s: every populated owned field and heading is native while original markup, braces and excerpt boundaries remain exact', locale => {
   const before = JSON.stringify(full), t = registeredContextTranslator(locale), w = formatWorldviewBlock(worldview, t), s = formatStoryCoreBlock(storyCore, t)
   for (const key of ['worldOrigin', 'powerHierarchy', 'worldStructure', 'worldDimensions', 'continentLayout', 'regionDimensions', 'mountainsRivers', 'climateByRegion', 'naturalResourceOverview', 'races', 'factionLayout', 'politicsOverview', 'economyOverview', 'cultureOverview', 'internalConflicts', 'itemDesign'] as const) expect(w).toContain(worldview[key])
   for (const value of [worldview.divineDesign!.divineRank, worldview.divineDesign!.divineNames, worldview.divineDesign!.divineRules]) expect(w).toContain(value)
-  for (const [key, limit] of [['rareCreatures', 80], ['herbs', 80], ['minerals', 80], ['others', 60]] as const) expect(w).toContain(worldview.naturalResources![key].slice(0, limit))
+  for (const key of ['rareCreatures', 'herbs', 'minerals', 'others'] as const) expect(w).toContain(worldview.naturalResources![key])
   for (const key of ['logline', 'concept', 'theme', 'centralConflict', 'plotPattern', 'mainPlot', 'subPlots'] as const) expect(s).toContain(storyCore[key])
   expect(w.startsWith(t('worldviewHeading') + '\n')).toBe(true); expect(s.startsWith(t('storyCoreHeading') + '\n')).toBe(true)
   expect(w + s).not.toContain('DO_NOT_OUTPUT_UNKNOWN_FIELD'); expect(JSON.stringify(full)).toBe(before)
@@ -51,11 +57,11 @@ it.each(SUPPORTED_LOCALES)('%s: controlled Latin author material leaves no syste
   if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u)
   expect(text).toContain('{value}'); expect(text).toContain('*Original markdown*')
   const edge = gold.cases.find(item => item.id === 'resource-boundaries')!.worldview as unknown as Worldview
-  const clipped = formatWorldviewBlock(edge, t)
-  expect(clipped).toContain('a'.repeat(79) + '\ud83d'); expect(clipped).not.toContain('a'.repeat(79) + '😀Z')
-  expect(clipped).toContain('b'.repeat(80)); expect(clipped).not.toContain('b'.repeat(80) + 'Z')
-  expect(clipped).toContain('c'.repeat(80)); expect(clipped).not.toContain('c'.repeat(81))
-  expect(clipped).toContain('d'.repeat(59) + '\ud83d'); expect(clipped).not.toContain('d'.repeat(59) + '😀Z')
+  const complete = formatWorldviewBlock(edge, t)
+  expect(complete).toContain('a'.repeat(79) + '😀Z')
+  expect(complete).toContain('b'.repeat(80) + 'Z')
+  expect(complete).toContain('c'.repeat(81))
+  expect(complete).toContain('d'.repeat(59) + '😀Z')
 })
 async function fixture() {
   const f = await seedCurrentWorkspace('Author Work')

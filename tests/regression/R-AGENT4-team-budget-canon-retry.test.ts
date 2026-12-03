@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 import type { GenerationNode } from '../../src/lib/generation/generation-node'
 import { prepareGenerationNode } from '../../src/lib/generation/generation-node'
 import {
-  AgentTeamBudgetExceededError,
   AgentTeamBudgetTracker,
   resolveAgentTeamBudgetPolicy,
   sanitizeAgentTeamBudgetProfile,
@@ -22,7 +21,7 @@ describe('AGENT-1 27.1-e · 跨调用团队预算与 Canon 受控打回', () => 
     expect(resolveAgentTeamBudgetPolicy('expanded').maxCanonRetries).toBe(1)
   })
 
-  it('跨调用累计输入与真实输出估算，并在下一次调用前阻止最坏预算超限', () => {
+  it('跨调用累计输入与真实输出估算，不会再按旧软件配额拦截下一次调用', () => {
     const tracker = new AgentTeamBudgetTracker('economy')
     const first = tracker.reserveCall({
       label: '角色 Agent',
@@ -37,11 +36,11 @@ describe('AGENT-1 27.1-e · 跨调用团队预算与 Canon 受控打回', () => 
       label: '超长正文 Agent',
       messages: [{ role: 'user', content: '文'.repeat(300_000) }],
       maxOutputTokens: 16_000,
-    })).toThrow(AgentTeamBudgetExceededError)
-    expect(tracker.snapshot().calls).toBe(1)
+    })).not.toThrow()
+    expect(tracker.snapshot().calls).toBe(2)
   })
 
-  it('并发调用把未结算预留计入总预算，且同一预留只能结算一次', () => {
+  it('并发调用不因旧配额停止，且同一预留只能结算一次', () => {
     const tracker = new AgentTeamBudgetTracker('economy')
     const first = tracker.reserveCall({
       label: '并行叶一',
@@ -52,8 +51,8 @@ describe('AGENT-1 27.1-e · 跨调用团队预算与 Canon 受控打回', () => 
       label: '并行叶二',
       messages: [{ role: 'user', content: '二'.repeat(35_000) }],
       maxOutputTokens: 10_000,
-    })).toThrow('预算不足')
-    expect(tracker.snapshot().calls).toBe(1)
+    })).not.toThrow()
+    expect(tracker.snapshot().calls).toBe(2)
 
     tracker.settleCall(first, '完成')
     expect(() => tracker.settleFailedCall(first)).toThrow('已经结算')

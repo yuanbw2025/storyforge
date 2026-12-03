@@ -49,7 +49,6 @@ export async function loadTtrpgOpenVoiceJobReadStateForKernelV1(request: TtrpgOp
     && e.payload.stepId === stepId && e.payload.attempt === 1 && e.payload.contentHash === inputArtifactHash)
   if (!recorded) p.fail('原准确输入尚未持久保存；查询不会重新拼装或修复')
   const sourceContent = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash: inputArtifactHash })
-  if (new TextEncoder().encode(sourceContent).byteLength > 65536) p.fail('原语音输入超出物理封装预算')
   const body = p.record(p.json(sourceContent), ['schema','version','requestKey','decision','intent','source','reading','profile','profileHash'], 'original frozen voice input')
   const row = original.request, source = { text: row.script.text.slice(row.part.textOffset, row.part.textOffset + row.part.textLength), textHash: row.part.textHash,
     scriptHash: row.scriptHash, part: row.part, narrationSourceRef: row.script.narrationSourceRef, reservationSourceRef: row.sourceRef, scope: row.script.scope }

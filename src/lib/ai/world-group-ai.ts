@@ -126,9 +126,9 @@ export function parseWorldSuggestOutputStrictV1(output: string, locale: LangCode
     if (!SUGGESTED_TYPES.includes(row.type as WorldGroupType)) {
       throw new WorldGenerationError(locale, 'errorSuggestType', { name })
     }
-    if (description.length < 2 || description.length > 2_000) throw new WorldGenerationError(locale, 'errorSuggestDescription', { name })
-    if (entryCondition.length < 2 || entryCondition.length > 1_000) throw new WorldGenerationError(locale, 'errorSuggestEntry', { name })
-    if (powerRestriction.length < 2 || powerRestriction.length > 1_000) throw new WorldGenerationError(locale, 'errorSuggestPower', { name })
+    if (description.length < 2) throw new WorldGenerationError(locale, 'errorSuggestDescription', { name })
+    if (entryCondition.length < 2) throw new WorldGenerationError(locale, 'errorSuggestEntry', { name })
+    if (powerRestriction.length < 2) throw new WorldGenerationError(locale, 'errorSuggestPower', { name })
     if (!Number.isInteger(row.plannedChapterCount) || Number(row.plannedChapterCount) < 1 || Number(row.plannedChapterCount) > 10_000) {
       throw new WorldGenerationError(locale, 'errorSuggestChapterCount', { name })
     }
@@ -221,7 +221,7 @@ export function parseWorldExpandOutputStrictV1(output: string, locale: LangCode 
   const result = {} as Record<(typeof WORLDVIEW_EXPAND_FIELDS_V1)[number], string>
   for (const field of WORLDVIEW_EXPAND_FIELDS_V1) {
     const value = source[field]
-    if (typeof value !== 'string' || value.trim().length < 2 || value.length > 30_000) {
+    if (typeof value !== 'string' || value.trim().length < 2) {
       throw new WorldGenerationError(locale, 'errorExpandValue', { field })
     }
     result[field] = value.trim()

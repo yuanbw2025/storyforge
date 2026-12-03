@@ -2381,7 +2381,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     expect(() => parseProductionModelJsonObjectV1('[{"ok":true}]', 'array')).toThrow('array 必须是对象')
     expect(() => parseProductionModelJsonObjectV1('{"a":1}\n{"b":2}', 'multiple')).toThrow('必须只包含一个完整 JSON 对象')
     expect(() => parseProductionModelJsonObjectV1('```json\n{"a":"unterminated}\n```', 'broken')).toThrow('必须只包含一个完整 JSON 对象')
-    expect(() => parseProductionModelJsonObjectV1('x'.repeat(2_000_001), 'large')).toThrow('模型输出为空或过长')
+    const long = {text: 'x'.repeat(2_000_001)}
+    expect(parseProductionModelJsonObjectV1(JSON.stringify(long), 'large')).toEqual(long)
   })
 
   it('仅补全有确定空语义的叙事协议字段，并保留未知字段供严格解析器拒绝', () => {
@@ -7474,7 +7475,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         }] }),
       })
       await expect(readTextAdventureVisualDirectionInputsV1(visualContextInput))
-        .rejects.toThrow('完整正文未截断，未调用模型')
+        .resolves.toContain('完整末尾不能被截断'.repeat(30_000))
     } finally {
       await db.productBuildArtifacts.update(narrativeRow.id!, { payloadJson: narrativeRow.payloadJson })
     }

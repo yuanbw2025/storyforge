@@ -1138,7 +1138,7 @@
   "direction51": "世界中的行动者",
   "direction52": "有后果的选择",
   "direction53": "基于冻结世界事实的叙事",
-  "direction54": "请填写 1～5000 字的问题",
+  "direction54": "请填写问题",
   "direction55": "会谈超过上下文容量，请先保存当前方案并开始新会谈",
   "direction56": "请先配置全局 AI",
   "direction57": "登记上下文：\n{p0}\n作者本轮问题：\n{p1}",

@@ -1,24 +1,20 @@
 ---
 productId: upper.text-open-world
 status: preview
-lastVerified: 2026-11-25
+lastVerified: 2026-12-02
 ---
+
 # Text open world
 
-## November 25: filtering and runtime capacity
+For your first work, follow the [complete text open world walkthrough](/en/guides/open-world-first-game): sealed source, brief, production, pre-release quality/graybox checks, publication and post-release human acceptance.
 
-Open-world libraries offer title filtering/Clear search. Creator, source, launch, detail and save areas are more compact; the selected work/runtime precedes independent built-in examples while examples remain available. Journey, version, save and explicit-start rules are unchanged. Based on #590.
+## Where to begin checking your own work
 
-Runtime/private-evolution input follows evidenced connection capacity with conservative unknown-capacity references. Release calibration uses the registered Skill output value without an extra small cap. Calibration remains read-only and does not establish player, model-quality or commercial acceptance. Based on #639/#641.
+Start with a bounded region, cast and goal. “Open world” does not mean the model produces unlimited content automatically. Prepare input through explicit novel-to-world derivation, world review/sealing and this product’s direction, then authorize production with a clear scope.
 
-## November 13: saving, recovery and usage checks
+Inspect actual regions, relationships, rules and quest candidates before media and runtime conditions. Play a checked production version and verify allowed movement, interaction and state changes. Read rejected or unknown-action feedback instead of forcing settlement by editing saves.
 
-Before formal production, check the selected sealed protagonist and ending count. Old single-ending plans remain readable/exportable and their existing tasks can be stopped. New editing, budget or media operations require the current 2–12 endings and explicit reconfirmation. NPC edits match original demand identities rather than list positions; ambiguous mappings are rejected. Long character replies remain available to the next dialogue and explicit memory saves. Late results after switching saves do not interrupt the new save's input. Interrupted confirmed commands recover within their original save. Sources: [#308](https://github.com/yuanbw2025/storyforge/pull/308), [#354](https://github.com/yuanbw2025/storyforge/pull/354), [#364](https://github.com/yuanbw2025/storyforge/pull/364), [#417](https://github.com/yuanbw2025/storyforge/pull/417), [#431](https://github.com/yuanbw2025/storyforge/pull/431).
-
-
-> Preview. Dedicated production, player UI, and runtime AI are connected; general production still requires real-provider calibration and human acceptance of both ending paths.
-
-Text open world combines regional exploration, character schedules, quests, combat, inventory, and ongoing change. New production reads an author-confirmed, sealed world version. Product assets and play results belong to the product and do not automatically update the world or original work.
+Perform an interruption check: retain a save, return to the library, reopen that save and verify location, quest progress and items. New production versions, local revisions and player saves are separate; a generated version does not automatically upgrade an old save. Judge 3D demonstrations and general authoring capability against their respective limits below.
 
 
 ## Starting production from a novel
@@ -52,7 +48,7 @@ The main stories use frozen scripts supplied with the repository, without free-f
 3. Confirm the goal, gameplay, scale, budget, and production brief; resolve required inputs and model configuration.
 4. Explicitly authorize production. Inspect progress and pending artifacts; use the current task's recovery guidance after interruptions.
 5. Review the story, protagonist, map, quests, gameplay, and assets. Edit or repair the relevant artifacts and recheck affected dependencies.
-6. Complete quality checks and playtest evidence, then freeze a publishable product version. Production previews remain separate from the formal game library.
+6. Complete pre-release hard gates, independent calibration, graybox play and the final quality conclusion, then publish the frozen product version. Use actual sessions of that release for subsequent human dual-ending acceptance. Production previews remain separate from the formal game library.
 
 Production may use your model and image services. Budget, failure, and quality gates must not be bypassed by editing stored data.
 
@@ -61,7 +57,7 @@ Production may use your model and image services. Budget, failure, and quality g
 Save a [full backup](/en/guides/backup-restore) of the work you actually produced, and note the current build, published release, and saves to retest. Progress in a showcase cannot replace acceptance records for your own build.
 
 1. In AI settings, assign an independent preset to **Review and validation (审查校验)**. Its provider/model combination must differ from the production generator; changing only the API key does not establish independence. Check both identities under **Independent model and data calibration (独立模型与数据校准)** in the production workspace. After explicitly accepting the cost of this call, select **Run one independent calibration and freeze the receipt (运行一次独立校准并冻结回执)**. Inspect scores, repetition, authored duration, usage, and costs. Record frozen-price estimates separately from actual provider charges.
-2. After calibration passes, the author personally completes two to six routes in the current build, reaching at least two different endings and covering actions, exploration, combat, progression, and recovery. Actually use free input and obtain at least one runtime AI response. Under **Complete human playtest with two endings (真人双结局完整试玩)**, select the relevant saves and enter active play time excluding idle time, all ten ratings and observations, costs, and waiting experience. Confirm the four human declarations and freeze the receipt. If provider charges are unavailable, select **The provider did not supply attributable costs (服务商未提供可归因费用)**.
+2. First complete pre-release quality and graybox checks and publish the initial release. After calibration passes, the author personally completes two to six routes in that published release, reaching at least two different endings and covering actions, exploration, combat, progression, and recovery. Actually use free input and obtain at least one runtime AI response. Under **Complete human playtest with two endings (真人双结局完整试玩)**, select the relevant saves and enter active play time excluding idle time, all ten ratings and observations, costs, and waiting experience. Confirm the four human declarations and freeze the receipt. If provider charges are unavailable, select **The provider did not supply attributable costs (服务商未提供可归因费用)**.
 3. Update acceptance starts with a problem actually observed in a published release. Register the issue, save the complete playtest receipt indicating that repair is required, and create a successor build through the existing local repair entry. Recheck affected artifacts and publication requirements, then explicitly publish a direct successor to that source release. Preserve the original release and saves.
 4. Complete the two-ending playtest again in the repaired release, retesting every original issue and low-rated criterion. Open **Human update verification for the repaired release (修复版真人更新验证)**, enter observations, and link the routes actually completed. Open the old save to verify that it still runs its original release, or, when the system confirms compatibility, test an explicitly created migration child save. Confirm the four update declarations and freeze the update receipt.
 
@@ -92,3 +88,18 @@ Historical Salt Ridge browser evidence was not obtained in this development envi
 The catalog still marks this product as a preview. Engineering checks, automated play, and a showcase do not replace real-service calibration, long sessions, or independent human acceptance. [Back up](/en/guides/backup-restore) important work.
 
 Evidence: [Dedicated entry](https://github.com/yuanbw2025/storyforge/commit/541c9d04) · [Salt Ridge showcase](https://github.com/yuanbw2025/storyforge/commit/a4bc3f62).
+
+## November 25: filtering and runtime capacity
+
+Open-world libraries offer title filtering/Clear search. Creator, source, launch, detail and save areas are more compact; the selected work/runtime precedes independent built-in examples while examples remain available. Journey, version, save and explicit-start rules are unchanged. Based on #590.
+
+Runtime/private-evolution input follows evidenced connection capacity with conservative unknown-capacity references. Release calibration uses the registered Skill output value without an extra small cap. Calibration remains read-only and does not establish player, model-quality or commercial acceptance. Based on #639/#641.
+
+## November 13: saving, recovery and usage checks
+
+Before formal production, check the selected sealed protagonist and ending count. Old single-ending plans remain readable/exportable and their existing tasks can be stopped. New editing, budget or media operations require the current 2–12 endings and explicit reconfirmation. NPC edits match original demand identities rather than list positions; ambiguous mappings are rejected. Long character replies remain available to the next dialogue and explicit memory saves. Late results after switching saves do not interrupt the new save's input. Interrupted confirmed commands recover within their original save. Sources: [#308](https://github.com/yuanbw2025/storyforge/pull/308), [#354](https://github.com/yuanbw2025/storyforge/pull/354), [#364](https://github.com/yuanbw2025/storyforge/pull/364), [#417](https://github.com/yuanbw2025/storyforge/pull/417), [#431](https://github.com/yuanbw2025/storyforge/pull/431).
+
+
+> Preview. Dedicated production, player UI, and runtime AI are connected; general production still requires real-provider calibration and human acceptance of both ending paths.
+
+Text open world combines regional exploration, character schedules, quests, combat, inventory, and ongoing change. New production reads an author-confirmed, sealed world version. Product assets and play results belong to the product and do not automatically update the world or original work.

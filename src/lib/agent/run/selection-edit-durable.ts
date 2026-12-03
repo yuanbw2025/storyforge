@@ -232,11 +232,9 @@ export function parseSelectionModelOutputV1(
   const outputLength = countWords(output)
   if (!outputLength) throw new SelectionEditError('outputNoText')
   if (action === 'check') {
-    if (output.length > 8_000) throw new SelectionEditError('reportLimit')
     return output
   }
   if (output === sourceText.trim()) throw new SelectionEditError('outputUnchanged')
-  if (output.length > 20_000) throw new SelectionEditError('outputLimit')
   if (action === 'condense' && (outputLength >= sourceLength || outputLength < Math.max(1, Math.floor(sourceLength * 0.2)))) {
     throw new SelectionEditError('condenseBounds')
   }

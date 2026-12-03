@@ -63,7 +63,7 @@ export class ChapterReviewError extends Error {
 const DIAGNOSE_PROMPT = (chapters: ReviewChapter[], worldContext?: string, userQuestion?: string): string => `
 你是一位专业的小说编辑。请仔细阅读以下章节大纲，结合设定背景，诊断潜在问题。
 
-${worldContext ? `【设定背景（用于检查设定一致性）】\n${worldContext.slice(0, 2000)}\n\n` : ''}
+${worldContext ? `【设定背景（用于检查设定一致性）】\n${worldContext}\n\n` : ''}
 
 【章节大纲】
 ${chapters.map(ch => `第${ch.index + 1}章：${ch.title}\n${ch.summary}`).join('\n\n')}
@@ -152,7 +152,7 @@ const REWRITE_PROMPT = (
 ): string => `
 你是一位精准的小说编辑。请针对以下问题，对目标章节的摘要进行最小化修改。
 
-${worldContext ? `【设定背景】\n${worldContext.slice(0, 1500)}\n\n` : ''}
+${worldContext ? `【设定背景】\n${worldContext}\n\n` : ''}
 
 【问题详情】
 - 问题类型：${issue.issueType}（${issue.severity}）

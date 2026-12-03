@@ -12,12 +12,12 @@ export const CHAT_SOURCE_UNIT_CONFIRMATION_PROMPT_V1 = `${CHAT_SOURCE_UNITS_REVI
 export function createChatSourceUnitConfirmationArtifactV1(raw: string, context: ChatSourceUnitConfirmationContextV1, call: CreativeCallEvidenceV1) {
   let report: ChatSourceUnitAuthorizationReviewV1 | null = null, error = ''
   try {
-    if (raw.length > 120_000) throw new Error('事实确认复核回复超过容量')
+
     report = parseChatSourceUnitAuthorizationReviewV1(JSON.parse(raw.replace(/^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/, '$1')), context.candidate, context.permissions)
   } catch (cause) {error = cause instanceof Error ? cause.message : String(cause)}
   const passed = !!report && chatSourceUnitAuthorizationPassedV1(report)
   const artifact = parseCreativeArtifactV1({version: 1, policyVersion: 'creative-reliability-v1', status: passed ? 'usable-with-warnings' : 'blocked', qualityMode: 'economy',
-    originalText: raw.slice(0, 120_000), editableText: report ? JSON.stringify(report) : '', validFragments: [], rejectedFragments: [], assumptions: [],
+    originalText: raw, editableText: report ? JSON.stringify(report) : '', validFragments: [], rejectedFragments: [], assumptions: [],
     issues: [createCreativeIssueV1({code: passed ? 'source-unit-confirmation-required' : 'source-unit-confirmation-rejected', path: '$',
       message: error || (passed ? '事实、初知范围与发现条件已获独立复核通过；仍须作者核对并明确确认。' : '事实或权限未通过独立复核，没有保存或自动重发。'),
       severity: passed ? 'warning' : 'error', disposition: passed ? 'advisory' : 'blocking', action: passed ? 'none' : 'edit'})],

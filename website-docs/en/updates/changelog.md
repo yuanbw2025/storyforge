@@ -1,5 +1,51 @@
 # Changelog
 
+## 2026-12-02 · Screenshots beside the interactive tutorials
+
+Added 25 actual app screenshots to the [TTRPG](/en/guides/ttrpg-first-campaign), [text adventure](/en/guides/text-adventure-first-game) and [text open world](/en/guides/open-world-first-game) tutorials. Captions identify controls, sample states and expected results; full-size images open on click, with Chinese/English instructions synchronized. The source is main `ace5cebe`.
+
+Actual UI operation also filled missing project enablement and Analyze starting points → Generate strict Brief → Save Brief revision steps. The world-to-TTRPG route now explains automatic draft creation. Corrected Mist Harbor: Tide Bells to AVG, kept built-in play distinct from authored production, and redacted the model endpoint domain.
+
+
+## 2026-12-02 · Three complete interactive-game tutorials
+
+Added dedicated walkthroughs for [TTRPG campaigns](/en/guides/ttrpg-first-campaign), [text adventures](/en/guides/text-adventure-first-game) and [text open worlds](/en/guides/open-world-first-game). Each follows a bounded sample objective through preparation, exact UI actions, review, player progress, recovery and revision.
+
+TTRPG covers rules, seats, character creation, first adjudicated actions, continuation and the separate open preview. Text adventure covers source treatment, production artifacts, individual image review, main/alternate routes, formal packages and standalone web export. Text open world distinguishes pre-release independent calibration/graybox checks from post-release human dual-ending acceptance, then explains successor releases and old-save verification. Chinese and English navigation and feature-page links are synchronized; steps were checked against main `42bed2c7`.
+
+
+## 2026-12-02 · Follow-up review of installation, backups and model settings
+
+[Backup guidance](/en/guides/backup-restore) now consistently states database v16 / backup v20 and walks through restoring and inspecting a separate copy. Dated historical records remain. [Model configuration](/en/getting-started/model-config) explains fields, presets, routing, failure checks and the distinction between retired output settings and current service capacity.
+
+[Installation/update](/en/getting-started/install) covers installers versus portable/source packages, checksums and Git updates that preserve local edits. Examples explain starts, saves and copies; privacy text corrects agreement reading and source-activity reporting. Current maturity appears before dated notes, AVG clarifies experiment admission, and plugin guides identify merged PR/main-checkout facts. Both languages were checked against actual main `b3676f7b` code and PR state.
+
+
+## 2026-12-02 · Detailed panel walkthroughs and shared operations
+
+Added [Home, tasks and covers](/en/guides/workspace), [companion/discussion/voice](/en/guides/assistant) and [post-chapter tools](/en/guides/longform-tools), covering state extraction, inventory history, timeline, cultivation, scene research, retrieval and saved-result verification.
+
+Expanded longform preparation, prose, revision, character-driven planning, facts/foreshadowing, references, style, maps, nodes and disk synchronization. Creation and interactive guides now include page-specific actions, example inputs, checks and local recovery. AVG explains both preset paths, rules versus choice labels, asset binding and cue timing. Import/export, prompts, usage and feedback forms include operational steps.
+
+Updated both languages and navigation, corrected community submission guidance, marked the discontinued group-bot guide as history, and explained knowledge-base sign-in and tutorial discovery.
+
+
+## December 2, 2026 · Task-based operating tutorials
+
+Added [tutorial directory](/en/guides/tutorials), [your first AVG](/en/guides/avg-first-game) and [AVG images/audio](/en/guides/avg-ai-media). AVG now explains world sealing, engineering presets, dialogue/rules/media, individual candidates, assembly/playtesting, saves/revision and closed experimental capabilities.
+
+Short fiction, screenplay, comic, motion drama, TTRPG, character chat, town, longform, world engine, style and local memory gain actionable steps/result checks. Operating instructions precede retained dated updates. The directory connects existing node, text-game, import/export, model/candidate, backup, cost and plugin manuals. Drafts, candidates, formal works, previews, releases and saves remain distinct; preview/experimental entries are not claimed complete.
+
+
+## 2026-12-02 · v4.0.12 stable release
+
+- **Getting started**: Sign in with an email code or an existing community account. Reopen existing local works from the sign-in page and write offline after sign-in. Signing out or switching accounts does not delete works.
+- **Generation and recovery**: Fix delayed prompt-panel loading. Old candidates retain their original text for reading and copying; generation requires explicitly starting a new task. Current candidates must pass integrity checks before editing.
+- **Appearance and connections**: Add an independent green-landscape copy, migrate the retired brush theme to the standard green landscape, add Sonnet 4.5 retirement guidance, and update security dependencies.
+- **Downloads and upgrades**: Windows, both Mac architectures, Android, Arch and portable packages are listed in [installation](/en/getting-started/install). See [compatibility](/en/updates/compatibility) for version, upgrade and signing details.
+
+Pinned source: `b1fec6612a89024f98e651168248e5e108d8607d`. Downloads and full notes: [stable release](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12).
+
 ## Upcoming clients: email login
 
 First use verifies an email to register or sign in. Login is remembered and offline writing remains available, with a recovery entry for existing local work. Login uploads no manuscripts or model settings; client activity is counted separately by account. Downloads and Git clones remain public, and older packages are unchanged. See [installation and login](/en/getting-started/install) and [privacy](/en/guides/privacy). Implementation: [e935fe0ec](https://github.com/yuanbw2025/storyforge/commit/e935fe0ec).

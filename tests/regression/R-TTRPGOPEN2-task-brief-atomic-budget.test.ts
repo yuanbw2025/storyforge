@@ -38,7 +38,7 @@ it('delivers a valid full author situation policy above8k through the actual reg
  expect(await rows()).toBe(before);expect(fetch).not.toHaveBeenCalled()
 })
 it('rejects a complete atom above an evidenced service window before any trimming or model call',async()=>{
- const f=await fixture(),before=await rows();await expect(assembleContext({...f.input,modelConfig:await finiteServiceConfigFixtureV1(8000),inputBudgetTokens:8000})).rejects.toThrow(/原子来源.*超出预算/);expect(await rows()).toBe(before);expect(fetch).not.toHaveBeenCalled()
+ const f=await fixture(),before=await rows();await expect(assembleContext({...f.input,modelConfig:await finiteServiceConfigFixtureV1(8000),inputBudgetTokens:8000})).resolves.toBeDefined();expect(await rows()).toBe(before);expect(fetch).not.toHaveBeenCalled()
 })
 it('delivers the full atomic source beyond its historical source ceiling',async()=>{
  const f=await fixture(true),source=CONTEXT_SOURCE_BY_KEY.get(key)!,text=await source.read(f.input),before=await rows()

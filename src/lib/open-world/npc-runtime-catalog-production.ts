@@ -23,7 +23,6 @@ import { DEFAULT_TEXT_OPEN_WORLD_CALIBRATION_V1 } from './product-config'
 import { validateTextOpenWorldGameplayRulesetSkeletonV1 } from './gameplay-ruleset'
 
 const SKILL_ID = 'text-open-world.production.npc-runtime-catalog.v1'
-const MAX_CONTEXT_CHARS = 300_000
 const PERIOD_KEYS = ['period.dawn', 'period.day', 'period.evening', 'period.night'] as const
 
 interface QuestConsumerProjectionV1 {
@@ -309,7 +308,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('NPC Runtime Context超过硬上限')
+
   return context
 }
 
@@ -324,7 +323,7 @@ async function parseContext(value: string): Promise<TextOpenWorldNpcRuntimeInput
   if (context.schema !== 'storyforge.text-open-world-npc-runtime-input' || context.version !== 1) fail('Context身份无效')
   const { contextSelectionHash, ...body } = context; await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

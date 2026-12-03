@@ -203,7 +203,7 @@ export async function updateAgentEventCandidate(
 /** Explicit author summary replaces earlier dialogue only in planning context; original events remain intact. */
 export async function saveLongformPlanningSummaryV1(input: { projectId: number; conversationId: number; scope: WorkspaceScope; summary: string }) {
   const summary = input.summary.trim()
-  if (!summary || summary.length > 8000) throw new Error('请填写 1–8000 字的需求摘要。')
+  if (!summary) throw new Error('请填写需求摘要。')
   return appendAgentEvent({ ...input, kind: 'message', role: 'user', content: summary, payload: { type: 'longform-planning-summary-v1', authorConfirmed: true } })
 }
 export function buildLongformPlanningDialogueV1(events: AgentEvent[], locale?: LangCode): string {
@@ -222,11 +222,8 @@ export function buildPendingCandidateDiscussionV1(events: AgentEvent[], locale?:
   const resolved = new Set(events.filter(event => event.kind === 'confirmation').map(event => {
     try { return JSON.parse(event.payload).candidateEventId as number } catch { return undefined }
   }))
-  let remaining = 12000
   return events.filter(event => event.kind === 'candidate' && !resolved.has(event.id))
     .map(event => {
-      const excerpt = event.content.slice(0, remaining)
-      remaining = Math.max(0, remaining - excerpt.length)
-      return t('pendingCandidateHeader', { id: String(event.id) }) + excerpt + (excerpt.length < event.content.length ? t('pendingCandidateOmitted') : '')
+      return t('pendingCandidateHeader', { id: String(event.id) }) + event.content
     }).join('\n')
 }

@@ -19,9 +19,9 @@ function stableKey(value: string, label: string): string {
   return normalized
 }
 
-function boundedJson(value: unknown, label: string): string {
+function boundedJson(value: unknown, _label: string): string {
   const json = canonicalProductProductionJsonV2(value)
-  if (json.length > 2_000_000) throw new Error(`[product-production-artifact] ${label} 超出 2MB 上限`)
+
   return json
 }
 

@@ -408,9 +408,8 @@ export function getContextSelectorPolicyV1(taskKind: AgentContextTaskKind): Cont
 }
 
 export async function selectContextResourcesV1(input: ContextSelectorInputV1): Promise<ContextSelectorResultV1> {
-  if (!Number.isSafeInteger(input.budgetTokens) || input.budgetTokens < 1
-    || input.budgetTokens > input.accessPolicy.maxRetrievedTokens) {
-    fail('invalid-budget', 'selector budget 必须为正整数且不超过 ContextAccessPolicy.maxRetrievedTokens')
+  if (!Number.isSafeInteger(input.budgetTokens) || input.budgetTokens < 1) {
+    fail('invalid-budget', 'selector 计数必须为正整数')
   }
   if (input.accessPolicy.selectorPolicyId !== getContextSelectorPolicyV1(input.taskKind).selectorPolicyId) {
     fail('selector-policy-mismatch', 'ContextAccessPolicy.selectorPolicyId 与 task kind 冻结策略不一致')
@@ -607,11 +606,8 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
       current.reasons.add(reason)
       return true
     }
-    const automaticCount = [...selected.values()].filter(entry => !entry.hard).length
-    if (!proseTask && automaticCount >= selectorPolicy.maxAutomaticResources) return false
     const depth = depthFor(descriptor)
     const tokens = readTokens(descriptor, depth)
-    if (selectedTokens + tokens > input.budgetTokens) return false
     mark(descriptor, reason, false)
     selectedTokens += tokens
     return true
@@ -668,7 +664,6 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
   }
 
   for (const descriptor of available) {
-    if (selectedTokens >= input.budgetTokens) break
     if (selected.has(descriptor.resourceKey)) continue
     if (query && queryScore(descriptor, query) === 0 && taskRank(descriptor, selectorPolicy) === 0) continue
     tryMark(descriptor, 'task-relevance')
@@ -838,16 +833,6 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
           : 'category-quota-budget-exhausted',
     })
   }
-  if (selectedTokens > input.budgetTokens) {
-    obligations.push({
-      id: 'hard-selection-budget',
-      kind: 'conflict-check',
-      required: true,
-      status: 'conflicted',
-      evidenceResourceKeys: decisions.filter(decision => decision.hardRequirement).map(decision => decision.resourceKey),
-      reasonCode: 'mandatory-selection-exceeds-budget',
-    })
-  }
   const titleGroups = new Map<string, ContextResourceDescriptorV1[]>()
   for (const descriptor of available.filter(item => selectedKeys.has(item.resourceKey))) {
     const title = `${descriptor.kind}:${normalizedTitle(descriptor.title)}`
@@ -889,7 +874,7 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
       sourceKey: descriptor.sourceKey,
       kind: descriptor.kind,
       estimatedTokens: readTokens(descriptor, depthFor(descriptor)),
-      reasonCode: selectedTokens >= input.budgetTokens ? 'budget-exhausted' as const : 'lower-relevance' as const,
+      reasonCode: 'lower-relevance' as const,
     })),
   ].sort((left, right) => left.resourceKey.localeCompare(right.resourceKey))
   const inventory = available.map(descriptor => ({
@@ -919,7 +904,7 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
     taskKind: input.taskKind,
     budgetTokens: input.budgetTokens,
     selectedTokens,
-    overBudget: selectedTokens > input.budgetTokens,
+    overBudget: false,
     selected: decisions,
     omitted,
     categoryBudgets,

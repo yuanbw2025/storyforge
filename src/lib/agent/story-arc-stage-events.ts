@@ -34,7 +34,7 @@ function validateEvents(value: unknown, before: string[], request: StoryArcStage
     const normalize = (text: string) => text.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
     const seen = new Set(before.map(normalize))
     for (const event of added) {
-      if (!event.trim() || event.length > STORY_ARC_STAGE_EVENT_LIMITS_V1.eventChars) throw new Error(`新增阶段事件须为非空文本且不超过${STORY_ARC_STAGE_EVENT_LIMITS_V1.eventChars}字符。`)
+      if (!event.trim()) throw new Error(`新增阶段事件须为非空文本。`)
       const identity = normalize(event)
       if (seen.has(identity)) throw new Error('新增阶段事件不得重复既有或本轮新增事件。')
       seen.add(identity)

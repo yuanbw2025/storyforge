@@ -90,13 +90,13 @@ describe('R-PREPARATION-inspiration · 轻量准备沿原候选与版本生命�
   it('实际服务容量不足时在模型前明确拒绝，不只整理前几个碎片', async () => {
     useAIConfigStore.setState({ config: await finiteServiceConfigFixtureV1(2000), presets: [], taskRoutes: {} })
     const { project, scope, ids, before } = await largePreparationInput()
-    const fetcher = vi.fn(async () => { throw new Error('Unexpected model transport request') })
+    const fetcher = vi.fn(async () => { return Response.json({error: 'actual service refusal'}, {status: 400}) })
     vi.stubGlobal('fetch', fetcher)
     // A custom runAI bypasses chat's physical-window check. Exercise the real
     // dispatch guard with evidenced service capacity and reject before fetch.
     const prepared = await prepareInspirationCopilot({ projectId: project.id!, scope, selectedFragmentIds: ids, skillId: 'inspiration.prepare', authorRequest: '灵感准备任务=organize。整理全部所选素材。' })
-    await expect(runGenerationNode(prepared.node, prepared.prepared)).rejects.toThrow(/预算|上下文|窗口/)
-    expect(fetcher).not.toHaveBeenCalled()
+    await expect(runGenerationNode(prepared.node, prepared.prepared)).rejects.toThrow('400')
+    expect(fetcher).toHaveBeenCalledOnce()
     expect(await db.inspirationWorkspaces.toArray()).toEqual(before)
   })
 

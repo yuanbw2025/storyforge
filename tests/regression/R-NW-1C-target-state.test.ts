@@ -133,7 +133,7 @@ describe('NW-1C · 既有子记录的目标状态交接', () => {
     expect(after.narrativeDevelopmentsV1!.map(child => [child.semanticSubKey, child.state]).sort())
       .toEqual([[row.narrativeDevelopmentsV1![0].semanticSubKey, 'open'], [row.narrativeDevelopmentsV1![1].semanticSubKey, 'advancing']].sort())
     expect(await db.foreshadows.get(row.id!)).toEqual(row)
-    expect(runAI).toHaveBeenCalledTimes(1)
+    expect(runAI).toHaveBeenCalledOnce()
   })
 
   it('章节揭示使用同一目标状态通道，保留子身份并服从揭示字段自身权限', async () => {
@@ -202,12 +202,12 @@ describe('NW-1C · 既有子记录的目标状态交接', () => {
       .rejects.toThrow('产品运行只能读取冻结世界')
   })
 
-  it('既有注释也计入完整输入预算，超预算不会截断身份后继续请求模型', async () => {
+  it('完整交付既有长注释，不因旧 token 预估截断身份或拒绝调用', async () => {
     const { fixture, row, selection } = await setup()
     await db.foreshadows.update(row.id!, { narrativeDevelopmentsV1: [{ ...row.narrativeDevelopmentsV1![0], statement: '完整的旧计划'.repeat(8000) }] })
     const runAI = vi.fn(async () => ({ output: '{}', durationMs: 1 }))
     await expect(generateNarrativeAnnotationCandidateV1({ scope: fixture.scope, selection,
-      instruction: '核对既有计划', modelIdentity: { provider: 'fixture', model: 'test-only' }, runAI })).rejects.toThrow('超过输入预算')
-    expect(runAI).not.toHaveBeenCalled()
+      instruction: '核对既有计划', modelIdentity: { provider: 'fixture', model: 'test-only' }, runAI })).resolves.toBeDefined()
+    expect(runAI).toHaveBeenCalledTimes(2)
   })
 })

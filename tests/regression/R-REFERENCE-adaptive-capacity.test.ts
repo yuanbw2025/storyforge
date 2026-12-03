@@ -86,12 +86,12 @@ describe('拆书按实际服务容量完整处理', () => {
     })).rejects.toThrow('不匹配')
   })
 
-  it('已证实独立输出限制和共享剩余空间决定实际输出参数，忽略应用旧4096值', () => {
+  it('已证实容量仅作描述，不注入应用输入或输出上限', () => {
     const config = { provider: 'custom', model: 'verified-test', baseUrl: 'https://example.invalid/v1', apiKey: '', maxTokens: 4096, temperature: 0 } as AIConfig
     const identity = getModelCapacityV1(config)
     const capacity: AIConfig = { ...config, modelCapacity: { ...identity, confidence: 'service', totalWindow: null, inputLimit: 50000,
       outputLimit: 18000, outputLimitSource: 'service' } }
-    expect(referenceServiceInputLimit(capacity)).toBe(50000)
-    expect(referenceServiceOutputLimit(capacity, messages({ part: '完整材料' }))).toBe(18000)
+    expect(referenceServiceInputLimit(capacity)).toBeNull()
+    expect(referenceServiceOutputLimit(capacity, messages({ part: '完整材料' }))).toBeNull()
   })
 })

@@ -1,5 +1,8 @@
 # Feature guides
 
+Use [tutorials by task](/en/guides/tutorials) to choose a product and follow prerequisites, actual actions, result checks and recovery. AVG has separate [author assembly](/en/guides/avg-first-game) and [image/audio](/en/guides/avg-ai-media) walkthroughs.
+
+
 Choose a product by your goal, then read its guide. Each covers entry points, preparation, workflow, outputs, and current boundaries.
 
 ## Independent creation

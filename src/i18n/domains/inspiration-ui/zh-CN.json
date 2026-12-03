@@ -14,7 +14,7 @@
   "source_other": "其他",
   "fragmentTitle": "碎片标题（可选）",
   "addFragment": "加入素材库",
-  "libraryCapacity": "素材库：{count} / {limit} 条。达到上限后，请先删除未被确认版本引用的片段；已有来源不会自动移除。",
+  "libraryCapacity": "素材库：{count} 条。已选素材会完整交付，确认版本保留全部来源。",
   "inputTooLong": "当前输入 {count} 字，超过单碎片 {limit} 字上限。请拆成多个碎片；系统不会静默截断。",
   "inputLong": "⚠️ 当前输入约 {count} 字，偏长。灵感反推面向短灵感设计；长篇正文请改用「文档解析 / 项目参考导入」。",
   "task": "本轮想做什么",

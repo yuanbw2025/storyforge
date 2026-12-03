@@ -1237,9 +1237,7 @@ export async function authorizeTtrpgOpenPublicSituationV1(input: FormalTtrpgComm
       if (!runtime?.authorization || !runtime.openRun || !content.campaign.runtimePolicy.enabled
         || runtime.openRun.coordination.activeEpochKey !== null) throw new Error('[ttrpg-public-situation] 需要当前已授权团局和独立空闲窗口')
       const budget = ttrpgOpenEpochBudgetForTriggerV1(frozenTtrpgOpenEpochBudgetV1(content.campaign), TTRPG_OPEN_PUBLIC_SITUATION_TRIGGER_V1)
-      if (grant.budget.maximumInputTokens + grant.budget.maximumOutputTokens > budget.maximumTokens
-        || grant.budget.maximumOutputTokens > content.campaign.runtimePolicy.maximumOutputTokens
-        || grant.budget.maximumCostUsd > budget.maximumCostUsd) throw new Error('[ttrpg-public-situation] 本次输入、输出或费用预算超过冻结作品策略')
+      if ((grant.budget.maximumCostUsd > budget.maximumCostUsd)) throw new Error('[ttrpg-public-situation] 本次输入、输出或费用预算超过冻结作品策略')
       assertTtrpgOpenSituationEpochAuthorityV1(runtime, viewerKey)
       const seat = assertTtrpgOpenAuthorizationCurrentV1({ authorization: runtime.authorization, participants, viewerKey })
       const scope = await resolveScope({ scope: { projectId: session.projectId, worldId: session.worldId, workId: session.workId } })
@@ -1465,7 +1463,7 @@ export async function reserveTtrpgOpenModelCallV1(input: FormalTtrpgCommandEnvel
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.open.call.reserved', intent: { viewerKey, ...metadata },
     build: async context => {
       const content = requireTtrpgOpenContent(context.ttrpgContent);
-      if (!content.campaign.runtimePolicy.enabled || metadata.reservedOutputTokens > content.campaign.runtimePolicy.maximumOutputTokens) {
+      if (!content.campaign.runtimePolicy.enabled) {
         throw new Error('[ttrpg-open-call] 冻结运行策略未启用 AI 或输出超过授权上限');
       }
       const { runtime, epoch, scope } = await openModelCallCallerV1(context, viewerKey, true, metadata);

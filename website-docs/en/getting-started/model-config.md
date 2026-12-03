@@ -1,5 +1,89 @@
 # Models and APIs
 
+## Connect one text service, then route tasks
+
+1. Open model configuration in **General settings**. Choose a provider you can access, or first ensure your local compatible service is running.
+2. Check **API key, Base URL and model ID**. Use an API base, not a console webpage or `/models`/`/chat/completions` endpoint. Use an ID your account actually supports.
+3. Save a preset and test the connection. After loading models, verify the current address/model; a failed model-list request does not prove every service operation is unavailable.
+4. Under **Task model routing**, bind saved presets to creation, extraction, analysis, review or Agent roles. Unbound tasks generally use the global model; missing/deleted cloud presets may also fall back. Check the actual connection before running. Codex login/connection failure stops instead of falling back to a paid API.
+5. Try a small non-private sample in the intended task. Inspect output, actual model and usage before long work. Connection testing does not establish structured-output, image or speech support.
+
+| Setting | Supply/check |
+| --- | --- |
+| Base URL | Provider API base or the local service’s actual listening address |
+| Model | An accessible exact ID; a preserved old value may be retired |
+| Task preset | The saved connection for that task, not merely its display name |
+| Context input profile | Controls task preparation, not the provider’s real window |
+| Output | New requests use service capacity; the old `maxTokens` slider is removed |
+| Image/speech/embedding | Configure their own entries; text access does not grant them |
+
+Inspect actual errors and the original task after authentication, permission, balance, rate-limit or unknown-outcome failures. Increasing numbers, cycling services or repeatedly generating is not diagnosis. Keep keys only in settings.
+
+
+## Custom relay connections in the desktop client
+
+After configuring a custom model service, check the original endpoint and parameters separately for model lists, streaming chat and embeddings. Mainline desktop clients now provide a restricted HTTP connection path for CORS-blocked requests in these three categories. Web clients follow browser connection restrictions. Authentication failures, cancellation and rejected redirects retain their actual results. Correct the configuration based on the error before explicitly retrying. New Doubao configurations also have an updated default model and official retirement notices; authors continue to review existing configurations. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
+
+## Configuration identity and embedding results
+
+Credentials follow the saved provider-configuration identity. Recheck the selected provider and model after switching or updating a configuration. Embedding responses with invalid indices or vector shapes are rejected before caching, with an error available for inspection. Check the embedding configuration and service response before continuing retrieval. See [#255](https://github.com/yuanbw2025/storyforge/pull/255) and [#256](https://github.com/yuanbw2025/storyforge/pull/256).
+
+## First configuration
+
+1. Open “Models and local settings” (模型与本地设置) at the top right of Home, or “General settings” (通用设置) within a product.
+2. Select a provider. For API services, enter the API key, base URL, and model supported by your account; for local Codex, follow the subscription steps below.
+3. Check automatically discovered capacity and current task settings; the old output-limit slider is removed.
+4. Test the connection, then run a small generation task.
+5. Inspect the actual model, output, and usage before starting long production tasks.
+
+A successful connection test only confirms that particular test. Balance, permissions, model formats, and output limits can still cause failures.
+
+## Codex with a local ChatGPT login
+
+This feature is delivered in the Codex provider development branch; see [development status](/en/updates/development-status) for merge and deployment status. It provides local text generation and cannot run directly on a hosted static site.
+
+1. Install a Codex CLI that supports the isolation protocol (minimum 0.162.0; currently tested with 0.162.0-alpha.2), and sign in locally with ChatGPT. An existing login can usually be reused; opening the repository in Codex does not replace connection detection.
+2. Run `npm run dev` in the StoryForge project directory, or run `npm run build` followed by `npm run preview`. The service must find `codex` on PATH. Otherwise install the CLI or set `STORYFORGE_CODEX_BIN` to its executable path.
+3. Select **Codex（本机 ChatGPT 登录）** in settings and wait for the detected account status. No API key or base URL is required.
+4. Select a model from the local catalog and run the minimal connection test. The test consumes a small amount of plan usage. Save a preset and assign it to writing, extraction, or other task routes as needed.
+5. Only when no login is detected, choose “Sign in with ChatGPT” and open the official OpenAI login page, or run `codex login` in a local terminal. Click connection detection after signing in. Signing in may change the account currently used by local Codex.
+
+Codex manages authentication; StoryForge does not save login tokens. API-key authentication is rejected. Quota exhaustion or connection failure never switches to a paid API automatically. Stopping the connection does not sign out of Codex; the next detection or generation can reconnect.
+
+Subscriptions have usage limits and model permissions; they are not free or unlimited. This channel supports text and structured output only; evaluations that require API cost accounting are not supported yet. Images, audio, and embeddings require separate configuration. Temperature and API output-token limits do not apply; local context budgeting still applies. Long tasks, batch production, and literary quality require separate validation, and subscription selection does not remove monetary budget requirements.
+
+After a reload or disconnection, inspect recent requests before retrying. The local service retains at most 100 request statuses and returned texts for up to 24 hours, without input prompts or credentials. Copied text still requires review and the original adoption workflow. Unfinished requests become “result unknown” after a service restart and are never automatically resubmitted. Transport recovery records are not included in work backups.
+
+Keep the original browser address and port. Changing addresses does not migrate data: IndexedDB manuscripts are separate across origins. Follow the [backup guide](/en/guides/backup-restore) before switching. This integration is limited to local personal/open-source applications, not commercial hosted APIs or shared subscription pools; see [OpenAI app-server documentation](https://learn.chatgpt.com/docs/app-server).
+
+## Local and custom services
+
+A local model or custom OpenAI-compatible service requires a running endpoint and an available model. Try the settings page's model-list lookup; if it fails, enter the name provided by the service.
+
+Local services without authentication and cloud providers have different key requirements. A cloud authentication error does not necessarily mean the software is unsupported. Do not expose a local service to unrelated visitors.
+
+## Custom model IDs, retirement notices, and usage
+
+A manually entered model ID outside the list is preserved across loading, saving, and list refreshes. A blank ID remains incomplete instead of silently becoming a preset. After applying a provider preset, check the exact model and task routing. Confirmed retired official model IDs display a notice; private endpoints do not automatically inherit official lifecycle judgments.
+
+Older Poe requests sent a positive output limit or used service defaults for zero. Current new requests no longer use that old setting; service capacity applies, while historical runs retain their frozen parameters. Official Poe/Gemini streaming requests ask for usage, but missing usage remains unknown rather than zero. Check configuration after authentication, permission, or 400/404 failures instead of repeatedly resending. Source: [PR #217](https://github.com/yuanbw2025/storyforge/pull/217).
+
+## Task models and media models
+
+Configure writing, extraction, analysis, and review routes where offered in settings. Check the model used by the actual task, not only the global default.
+
+Text settings do not automatically configure images, audio, or external video tools. See the relevant [product guide](/en/features/) for comic and motion-comic services.
+
+## Cross-origin access and proxies
+
+Browsers may restrict direct calls to third-party APIs. When running locally through `npm run dev` or the v4.0.0 portable launcher, supported providers can use a local proxy through settings. The launcher listens only on the local machine and limits supported routes in code. Ordinary hosted deployments do not include these proxies and do not show the switch-to-local-proxy button.
+
+Semantic retrieval presets in deployed builds use the provider's direct endpoint, which still requires the provider to allow browser cross-origin requests. If your deployment supplies a same-origin reverse proxy, enter its Base URL manually. Saved proxy addresses are preserved, and you can explicitly switch back to direct access; opening settings never automatically rewrites saved configuration.
+
+Never put API keys in work descriptions, Prompts, or public feedback. Your model provider determines billing.
+
+Continue: [Costs and tokens](/en/guides/token-cost) · [Troubleshooting](/en/guides/troubleshooting).
+
 ## December 1: Legacy Sonnet notices follow the exact connection
 
 Exact official legacy Sonnet 4.5 connections now show retirement notices, without applying the same status indiscriminately to private compatible endpoints, other providers or Bedrock. Saved models, addresses, credentials, defaults and transport are not automatically replaced. Check the actual service/original request rather than implicitly switching or regenerating. This #910 mainline follow-up is outside fixed v4.0.11 and does not establish availability of a real connection (#886/#910).
@@ -45,69 +129,3 @@ After changing a service endpoint, a late model list from the old endpoint does 
 
 
 AI generation requires your own model service. You can begin with manual writing and built-in works that need no API.
-
-
-
-## Custom relay connections in the desktop client
-
-After configuring a custom model service, check the original endpoint and parameters separately for model lists, streaming chat and embeddings. Mainline desktop clients now provide a restricted HTTP connection path for CORS-blocked requests in these three categories. Web clients follow browser connection restrictions. Authentication failures, cancellation and rejected redirects retain their actual results. Correct the configuration based on the error before explicitly retrying. New Doubao configurations also have an updated default model and official retirement notices; authors continue to review existing configurations. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
-
-## Configuration identity and embedding results
-
-Credentials follow the saved provider-configuration identity. Recheck the selected provider and model after switching or updating a configuration. Embedding responses with invalid indices or vector shapes are rejected before caching, with an error available for inspection. Check the embedding configuration and service response before continuing retrieval. See [#255](https://github.com/yuanbw2025/storyforge/pull/255) and [#256](https://github.com/yuanbw2025/storyforge/pull/256).
-
-## First configuration
-
-1. Open “Models and local settings” (模型与本地设置) at the top right of Home, or “General settings” (通用设置) within a product.
-2. Select a provider. For API services, enter the API key, base URL, and model supported by your account; for local Codex, follow the subscription steps below.
-3. Check automatically discovered capacity and output settings rather than copying another model's parameters unchanged.
-4. Test the connection, then run a small generation task.
-5. Inspect the actual model, output, and usage before starting long production tasks.
-
-A successful connection test only confirms that particular test. Balance, permissions, model formats, and output limits can still cause failures.
-
-## Codex with a local ChatGPT login
-
-This feature is delivered in the Codex provider development branch; see [development status](/en/updates/development-status) for merge and deployment status. It provides local text generation and cannot run directly on a hosted static site.
-
-1. Install a Codex CLI that supports the isolation protocol (minimum 0.162.0; currently tested with 0.162.0-alpha.2), and sign in locally with ChatGPT. An existing login can usually be reused; opening the repository in Codex does not replace connection detection.
-2. Run `npm run dev` in the StoryForge project directory, or run `npm run build` followed by `npm run preview`. The service must find `codex` on PATH. Otherwise install the CLI or set `STORYFORGE_CODEX_BIN` to its executable path.
-3. Select **Codex（本机 ChatGPT 登录）** in settings and wait for the detected account status. No API key or base URL is required.
-4. Select a model from the local catalog and run the minimal connection test. The test consumes a small amount of plan usage. Save a preset and assign it to writing, extraction, or other task routes as needed.
-5. Only when no login is detected, choose “Sign in with ChatGPT” and open the official OpenAI login page, or run `codex login` in a local terminal. Click connection detection after signing in. Signing in may change the account currently used by local Codex.
-
-Codex manages authentication; StoryForge does not save login tokens. API-key authentication is rejected. Quota exhaustion or connection failure never switches to a paid API automatically. Stopping the connection does not sign out of Codex; the next detection or generation can reconnect.
-
-Subscriptions have usage limits and model permissions; they are not free or unlimited. This channel supports text and structured output only; evaluations that require API cost accounting are not supported yet. Images, audio, and embeddings require separate configuration. Temperature and API output-token limits do not apply; local context budgeting still applies. Long tasks, batch production, and literary quality require separate validation, and subscription selection does not remove monetary budget requirements.
-
-After a reload or disconnection, inspect recent requests before retrying. The local service retains at most 100 request statuses and returned texts for up to 24 hours, without input prompts or credentials. Copied text still requires review and the original adoption workflow. Unfinished requests become “result unknown” after a service restart and are never automatically resubmitted. Transport recovery records are not included in work backups.
-
-Keep the original browser address and port. Changing addresses does not migrate data: IndexedDB manuscripts are separate across origins. Follow the [backup guide](/en/guides/backup-restore) before switching. This integration is limited to local personal/open-source applications, not commercial hosted APIs or shared subscription pools; see [OpenAI app-server documentation](https://learn.chatgpt.com/docs/app-server).
-
-## Local and custom services
-
-A local model or custom OpenAI-compatible service requires a running endpoint and an available model. Try the settings page's model-list lookup; if it fails, enter the name provided by the service.
-
-Local services without authentication and cloud providers have different key requirements. A cloud authentication error does not necessarily mean the software is unsupported. Do not expose a local service to unrelated visitors.
-
-## Custom model IDs, retirement notices, and usage
-
-A manually entered model ID outside the list is preserved across loading, saving, and list refreshes. A blank ID remains incomplete instead of silently becoming a preset. After applying a provider preset, check the exact model and task routing. Confirmed retired official model IDs display a notice; private endpoints do not automatically inherit official lifecycle judgments.
-
-For official Poe, a positive output limit is sent with the request; zero uses the service default. Actual output remains subject to service and context limits. Official Poe/Gemini streaming requests ask for usage, but missing usage remains unknown rather than zero. Check configuration after authentication, permission, or 400/404 failures instead of repeatedly resending. Source: [PR #217](https://github.com/yuanbw2025/storyforge/pull/217).
-
-## Task models and media models
-
-Configure writing, extraction, analysis, and review routes where offered in settings. Check the model used by the actual task, not only the global default.
-
-Text settings do not automatically configure images, audio, or external video tools. See the relevant [product guide](/en/features/) for comic and motion-comic services.
-
-## Cross-origin access and proxies
-
-Browsers may restrict direct calls to third-party APIs. When running locally through `npm run dev` or the v4.0.0 portable launcher, supported providers can use a local proxy through settings. The launcher listens only on the local machine and limits supported routes in code. Ordinary hosted deployments do not include these proxies and do not show the switch-to-local-proxy button.
-
-Semantic retrieval presets in deployed builds use the provider's direct endpoint, which still requires the provider to allow browser cross-origin requests. If your deployment supplies a same-origin reverse proxy, enter its Base URL manually. Saved proxy addresses are preserved, and you can explicitly switch back to direct access; opening settings never automatically rewrites saved configuration.
-
-Never put API keys in work descriptions, Prompts, or public feedback. Your model provider determines billing.
-
-Continue: [Costs and tokens](/en/guides/token-cost) · [Troubleshooting](/en/guides/troubleshooting).

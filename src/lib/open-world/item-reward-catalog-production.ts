@@ -5,7 +5,6 @@ import { db } from '../db/schema'
 import { readAcceptedBuildArtifacts } from '../product-production/artifact-store'
 import { runConfiguredProductionTextV1, type ProviderBindingReceiptV1 } from '../product-production/capabilities'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
-import { ProductProductionContextBudgetErrorV1 } from '../product-production/context'
 import { parseProductionModelJsonObjectV1 } from '../product-production/production-executor'
 import type { ProductProductionTaskExecutionResultV1, ProductProductionTaskExecutorV1 } from '../product-production/scheduler'
 import type { AssembleContextInput } from '../registry/types'
@@ -40,7 +39,6 @@ import { ITEM_DISPOSITION_CONTRACT_V1, buildTextOpenWorldOrdinaryDeliveryCandida
   type TextOpenWorldOrdinaryDeliveryCandidateV1 } from './ordinary-delivery-production'
 
 const SKILL_ID = 'text-open-world.production.item-reward-catalog.v1'
-const MAX_CONTEXT_CHARS = 320_000
 type ItemKindV1 = 'equipment' | 'consumable' | 'material' | 'quest' | 'misc'
 const EQUIPMENT_SLOTS = ['weapon', 'armor', 'accessory'] as const
 /**
@@ -357,7 +355,6 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   body.ordinaryDeliveryCandidates = buildTextOpenWorldOrdinaryDeliveryCandidatesV1(body, unpackTextOpenWorldItemSourceChoicesV1(body.itemSourceChoices))
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('ItemReward Catalog Context超过硬上限')
   return context
 }
 
@@ -365,11 +362,6 @@ export async function readTextOpenWorldItemRewardCatalogInputContextV1(input: As
   if (!input.scope || !Number.isSafeInteger(input.productProductionId) || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
   const context = await loadContext({ scope: input.scope, productionId: input.productProductionId!, buildId: input.productBuildId! })
   const text = canonicalProductProductionJsonV2(context)
-  const budget = input.inputBudgetTokens ?? input.inputBudgetMaxTokens
-  const tokens = estimateTokens(systemPrompt(context) + modelInput(text))
-  if (budget !== undefined && tokens > budget) {
-    throw new ProductProductionContextBudgetErrorV1(`[text-open-world-item-reward-catalog] 完整输入含提示词需要 ${tokens} tokens，超过本任务输入预算 ${budget}；未调用模型。`)
-  }
   return text
 }
 
@@ -379,7 +371,6 @@ async function parseContext(value: string): Promise<TextOpenWorldItemRewardCatal
   if (context.schema !== 'storyforge.text-open-world-item-reward-catalog-input' || context.version !== 1) fail('Context身份无效')
   const { contextSelectionHash, ...body } = context; await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
   return context
 }
 

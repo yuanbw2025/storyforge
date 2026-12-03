@@ -1,5 +1,15 @@
 // Keep navigation structure in config.mts; this dictionary only translates labels.
 export const enLabels: Record<string, string> = {
+  '首页、任务与封面': 'Home, tasks and covers',
+  '炉娘、讨论与语音': 'Companion, discussion and voice',
+  '章后工具逐步操作': 'Post-chapter tools walkthrough',
+  '群机器人历史说明（已停用）': 'Group bot history (discontinued)',
+  '按任务查操作教程': 'Find tutorials by task',
+  '制作第一个AVG': 'Make your first AVG',
+  'AVG图像与声音': 'AVG images and audio',
+  '制作并跑完第一次跑团': 'Make and play your first TTRPG campaign',
+  '制作第一款文字冒险': 'Make your first text adventure',
+  '制作第一个文字开放世界': 'Make your first text open world',
   '插件与创意工坊': 'Plugins and Workshop',
   '工坊能力与入口': 'Capabilities and entry points',
   '安装与使用插件': 'Install and use plugins',

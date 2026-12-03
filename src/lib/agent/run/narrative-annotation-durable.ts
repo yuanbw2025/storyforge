@@ -173,7 +173,7 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
   input = { ...input, scope: { ...input.scope }, selection: JSON.parse(canonicalNarrativeJsonV1(input.selection)),
     ...(input.aiConfig ? { aiConfig: { ...input.aiConfig } } : {}) }
   if (!input.runAI && !input.aiConfig) fail('缺少模型通道')
-  if (!input.instruction.trim() || input.instruction.length > 4000) fail('请提供不超过 4000 字的抽取要求')
+  if (!input.instruction.trim()) fail('请提供不超过 4000 字的抽取要求')
   const prepared = await prepareNarrativeCandidateV1(input)
   const config = input.aiConfig ? resolveRequestConfig(input.aiConfig, { category: 'canon.narrative.extract' }).config : null
   if (input.aiConfig?.provider === 'codex' && config?.provider !== 'codex') fail('本次已选择 Codex 订阅通道，任务路由不能改用其他提供商')
@@ -219,7 +219,7 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
             configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' }, undefined, result),
           usage: result.usage, durationMs: Math.round(performance.now() - started),
         }
-        if (response.output.length > 120_000) fail('模型响应超过完整保存上限，已停止')
+
         call.output = response.output; call.durationMs = response.durationMs; call.usage = response.usage
         snapshot = await append(input.scope, snapshot, 'model.responded', { stepId: NARRATIVE_ANNOTATION_STEP_V1, attempt: 1, outputHash: await hashCanonicalValue(response.output) })
         await checkpoint()

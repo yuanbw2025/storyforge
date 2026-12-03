@@ -32,7 +32,6 @@ import { assertRecordInScope } from '../workspace/scope'
 import { validateTextOpenWorldGameplayRulesetSkeletonV1 } from './gameplay-ruleset'
 
 const SKILL_ID = 'text-open-world.production.mainline.v1'
-const MAX_CONTEXT_CHARS = 300_000
 const GAMEPLAY_FOCUS = ['dialogue', 'investigation', 'exploration', 'combat', 'preparation', 'choice'] as const
 const REQUIRED_MAINLINE_FOCUS = ['dialogue', 'investigation', 'exploration', 'combat', 'choice'] as const
 
@@ -287,7 +286,7 @@ async function loadMainlineInput(input: {
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Mainline上下文超过硬上限')
+
   return context
 }
 
@@ -314,7 +313,7 @@ async function parseContext(value: string): Promise<TextOpenWorldMainlineInputCo
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash)
     || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

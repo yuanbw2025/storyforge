@@ -36,7 +36,7 @@ it('rejects changed active owners, foreign scope and invalid source before creat
   await expect(appendOriginalNovelToWorkV1({ scope: { ...f.scope, workId: other.work.id! }, text: incoming, filename: 'a.txt' })).rejects.toThrow()
   await db.projects.update(f.project.id!, { activeWorkId: other.work.id! })
   await expect(appendOriginalNovelToWorkV1({ scope: f.scope, text: incoming, filename: 'a.txt' })).rejects.toThrow('当前独立长篇')
-  await expect(appendOriginalNovelToWorkV1({ scope: other.scope, text: '字'.repeat(5_000_001), filename: 'a.txt' })).rejects.toThrow('最多 500 万字符')
+  await expect(appendOriginalNovelToWorkV1({ scope: other.scope, text: ' ', filename: 'a.txt' })).rejects.toThrow('非空长篇文本')
   await expect(writeOriginalNovelChaptersV1({ scope: other.scope, text: incoming, now: 1 })).rejects.toThrow('原生事务')
   expect(await db.outlineNodes.count()).toBe(nodes); expect(await db.chapters.count()).toBe(chapters)
 })

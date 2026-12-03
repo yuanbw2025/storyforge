@@ -107,19 +107,19 @@ describe('010 automatic capacity decisions', () => {
     vi.spyOn(source,'read').mockImplementation(input=>{expect(input.modelConfig).toBeUndefined();return read(input)})
     const assembled=await assembleContext({projectId:scope.projectId,scope,sourceKeys:['manualText'],manualSourceText:'字'.repeat(4000),modelConfig:cfg})
     const capacity=getModelCapacityV1(cfg)
-    expect(assembled.inputBudget).toBe(serviceInputBudgetV1(capacity))
+    expect(serviceInputBudgetV1(capacity)).toBeNull()
     expect(assembled.totalInputTokens).toBeLessThanOrEqual(assembled.inputBudget)
     const narrowed=await assembleContext({projectId:scope.projectId,scope,sourceKeys:['manualText'],manualSourceText:'作者选材',modelConfig:cfg,inputBudgetTokens:1024})
-    expect(narrowed.inputBudget).toBe(assembled.inputBudget)
+    expect(narrowed.text).toContain('作者选材')
     expect(await chat([{role:'user',content:assembled.text}],cfg,{contextOverflowPolicy:'reject'})).toBe('合成结果')
     expect(output).toBeUndefined();expect(sends).toBe(1)
-    await expect(chat([{role:'user',content:assembled.text}],cfg,{contextOverflowPolicy:'reject'},undefined,undefined,{tools:[{type:'function',function:{name:'big',description:'字'.repeat(16000),parameters:{type:'object'}}}]})).rejects.toThrow('拒绝静默裁剪')
-    expect(sends).toBe(1)
+    await expect(chat([{role:'user',content:assembled.text}],cfg,{contextOverflowPolicy:'reject'},undefined,undefined,{tools:[{type:'function',function:{name:'big',description:'字'.repeat(16000),parameters:{type:'object'}}}]})).resolves.toBe('合成结果')
+    expect(sends).toBe(2)
     db.close()
   })
 })
 
-it.each(['missing-metadata', 'small-allocation'] as const)('only an evidenced small window rejects before POST (%s); unknown capacity preserves service errors', async mode => {
+it.each(['missing-metadata', 'small-allocation'] as const)('small and unknown local capacity both preserve service errors (%s)', async mode => {
   const cfg = config({ maxTokens: 1024, contextWindow: 1_000_000 })
   const metadata = vi.fn(async () => mode === 'small-allocation' ? lm(4096) : Response.json({}, { status: 503 }))
   let posts = 0
@@ -130,12 +130,11 @@ it.each(['missing-metadata', 'small-allocation'] as const)('only an evidenced sm
   }))
   const result: import('../../src/lib/ai/client').ChatResult = {}
   const request = () => chat([{role: 'user', content: '完整原文不允许静默裁剪。'.repeat(600)}], cfg, {contextOverflowPolicy: 'reject'}, undefined, result)
-  await expect(request()).rejects.toThrow(mode === 'small-allocation' ? '拒绝静默裁剪' : '401')
-  expect(result.requestLifecycle).toEqual(mode === 'small-allocation'
-    ? {phase: 'pre-dispatch', responseStatus: null} : {phase: 'response-observed', responseStatus: 401})
+  await expect(request()).rejects.toThrow('401')
+  expect(result.requestLifecycle).toEqual({phase: 'response-observed', responseStatus: 401})
   expect(getModelCapacityV1(cfg)).toMatchObject({totalWindow: 4096, confidence: mode === 'small-allocation' ? 'service' : 'fallback'})
-  await expect(request()).rejects.toThrow(mode === 'small-allocation' ? '拒绝静默裁剪' : '401')
+  await expect(request()).rejects.toThrow('401')
   expect(metadata).toHaveBeenCalledTimes(1)
-  expect(posts).toBe(mode === 'small-allocation' ? 0 : 2)
+  expect(posts).toBe(2)
   expect(cfg.maxTokens).toBe(1024)
 })

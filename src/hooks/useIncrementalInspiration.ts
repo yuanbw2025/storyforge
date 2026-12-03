@@ -22,7 +22,6 @@ import {
 import {
   diffInspirationResults,
   latestInspirationVersion,
-  MAX_INSPIRATION_FRAGMENT_CHARS,
   type InspirationResultDiff,
 } from '../lib/inspiration/workspace'
 import { useMasterCopilot } from '../components/agent/useMasterCopilot'
@@ -242,10 +241,6 @@ export function useIncrementalInspiration(
 
   const addCurrentFragment = async () => {
     const operationView = viewKey
-    if (inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS) {
-      setFusionError(new InspirationUIErrorV1('errorFragmentTooLong', { limit: MAX_INSPIRATION_FRAGMENT_CHARS }))
-      return null
-    }
     try {
       const fragment = await workspace.addFragment(scopeInput, {
         text: inspiration,
@@ -268,10 +263,6 @@ export function useIncrementalInspiration(
     if (workspace.loading || copilot.busy || generation.current) return
     if (!isLangCode(locale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
     const operationView = viewKey
-    if (inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS) {
-      setFusionError(new InspirationUIErrorV1('errorFragmentTooLong', { limit: MAX_INSPIRATION_FRAGMENT_CHARS }))
-      return
-    }
     const moduleKey = isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_MODULES[mode]
       : mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
     // Capture actual instructions before fragment persistence or catalog loading

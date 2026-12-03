@@ -11,7 +11,7 @@ describe('LFQ8 · 评审输出跟随服务容量', () => {
     expect(bound.config.maxTokens).toBe(0)
     expect(bound.config.temperature).toBe(0)
     expect(saved.maxTokens).toBe(0)
-    expect(describeResolvedAIRequestSettingsV1(bound, false, { responseFormat: 'json_object' }).parameters.max_tokens).toBe(65_500)
+    expect(describeResolvedAIRequestSettingsV1(bound, false, { responseFormat: 'json_object' }).parameters).not.toHaveProperty('max_tokens')
     const local = { ...saved, provider: 'ollama' as const, model: 'local-budget-fixture', baseUrl: 'http://127.0.0.1:9/v1', apiKey: '' }
     await seedModelAllocationFixtureV1(local, 8192)
     expect(boundedQualityResolutionV1(resolveRequestConfig(local)).config.maxTokens).toBe(0)

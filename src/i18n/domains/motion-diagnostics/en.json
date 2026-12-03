@@ -141,7 +141,7 @@
   "msg_1cf885049c": "[motion-drama-pack] Manifest is not JSON",
   "msg_5b67cbb1a5": "[motion-drama-pack] Manifest identity mismatch",
   "msg_8a7449b4f6": "[motion-drama-pack] Manifest hash mismatch",
-  "msg_27f48783ce": "[motion-drama-prompt] Override prompts must be 1–40,000 characters.",
+  "msg_27f48783ce": "[motion-drama-prompt] The override prompt must not be empty.",
   "msg_741e67f6ad": "[motion-drama-prompt] Invalid episode number.",
   "msg_3f35e32d49": "[motion-drama-prompt] Motion-drama production root does not exist.",
   "msg_6812282f07": "Frozen novel source has changed or is missing.",

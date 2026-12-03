@@ -18,9 +18,7 @@ import {
   finalizeContextGatewayAttemptEvidenceV1,
   recordContextGatewayPreflightEvidenceV1,
 } from '../../src/lib/context-gateway/attempt-evidence'
-import { createContextAccessPolicyFromSkillV1 } from '../../src/lib/context-gateway/skill-policy'
 import { CANON_RESOURCE_PROVIDER_V1 } from '../../src/lib/context-gateway/canon-provider'
-import { selectContextResourcesV1, contextSelectorCategoryForKindV1 } from '../../src/lib/context-gateway/selector'
 import type { ContextResourceDescriptorV1, WorkspaceScope } from '../../src/lib/types'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
@@ -218,7 +216,7 @@ describe('CTXG-7 · Gateway fast/complex execution', () => {
     ].map(item => item.resourceKey)).toEqual([target.resourceKey])
   })
 
-  it('complex soft deficit enters the same Runner once and is bounded by the Skill allowlist/budgets', async () => {
+  it('retired token hints do not manufacture a soft deficit or extra model calls', async () => {
     const fixture = await seedWorkspace()
     await addScoped(fixture.scope, 'worldviews', {
       worldGroupId: null,
@@ -241,66 +239,17 @@ describe('CTXG-7 · Gateway fast/complex execution', () => {
       }, 'world')
     }
     const skill = worldviewSkill()
-    const policy = createContextAccessPolicyFromSkillV1(skill)
-    const catalog = await descriptors(fixture.scope)
-    let chosen: Awaited<ReturnType<typeof selectContextResourcesV1>> | null = null
-    let budget = 0
-    for (let candidateBudget = 100; candidateBudget <= 4_000; candidateBudget += 25) {
-      try {
-        const candidate = await selectContextResourcesV1({
-          taskKind: skill.contextTaskKind,
-          accessPolicy: policy,
-          scope: { ...fixture.scope, worldGroupId: null },
-          descriptors: catalog,
-          budgetTokens: candidateBudget,
-          query: '扩写潮民社会并处理角色冲突',
-          readsAllowed: true,
-        })
-        const hard = candidate.sufficiency.obligations.some(item => item.required
-          && (item.status === 'missing' || item.status === 'conflicted'))
-        if (!hard && candidate.sufficiency.additionalRead === 'needed') {
-          chosen = candidate
-          budget = candidateBudget
-          break
-        }
-      } catch {
-        // Budgets below Mandatory Core are intentionally skipped.
-      }
-    }
-    expect(chosen, 'fixture must expose a soft-only deficit').not.toBeNull()
-    const missingCategory = chosen!.sufficiency.obligations
-      .find(item => item.id.startsWith('category-quota:') && item.status === 'missing')
-      ?.id.slice('category-quota:'.length)
-    const selected = new Set(chosen!.selected.map(item => item.resourceKey))
-    const target = catalog.find(item => !selected.has(item.resourceKey)
-      && (!missingCategory || contextSelectorCategoryForKindV1(item.kind) === missingCategory))
-      ?? catalog.find(item => !selected.has(item.resourceKey))!
-    expect(target).toBeTruthy()
-
     const calls = { count: 0 }
     const result = await executeContextGatewayV1({
-      skill, scope: fixture.scope, worldGroupId: null, budgetTokens: budget,
+      skill, scope: fixture.scope, worldGroupId: null, budgetTokens: 1,
       query: '扩写潮民社会并处理角色冲突',
-      additionalReadModel: scriptedModel([
-        {
-          type: 'tool',
-          calls: [{
-            name: 'read_context_resource',
-            arguments: { resourceKey: target.resourceKey, depth: 'full', maxTokens: 4_000 },
-          }],
-        },
-        { type: 'final', answer: '已完成有限读取' },
-      ], calls),
+      additionalReadModel: scriptedModel([{ type: 'final', answer: '无需额外调用' }], calls),
     })
-
-    expect(result.path).toBe('bounded-additional-read')
-    expect(result.metrics.additionalPlanningModelCalls).toBeLessThanOrEqual(skill.contextGateway!.maxPlanningSteps)
-    expect(result.metrics.additionalToolCalls).toBeLessThanOrEqual(skill.contextGateway!.maxReadCalls)
-    expect(result.metrics.additionalToolCalls).toBe(1)
-    expect(result.metrics.additionalReadResources).toBe(1)
-    expect(result.retrievalTrace.agentReads.map(item => item.resourceKey)).toEqual([target.resourceKey])
-    expect(result.toolTranscript).toHaveLength(1)
-    expect(result.contextPacket.content).toContain(target.resourceKey)
+    expect(result.path).toBe('deterministic-fast')
+    expect(calls.count).toBe(0)
+    expect(result.contextPacket.content).toContain('群岛来自沉没大陆的脊骨。')
+    expect(result.contextPacket.content).toContain('航海者7')
+    expect(result.contextPacket.tokenCount).toBeGreaterThan(1)
   })
 
   it('hard missing stops before planning, and Runner rejects tools outside the frozen Skill capability', async () => {
@@ -364,7 +313,7 @@ describe('CTXG-7 · Gateway fast/complex execution', () => {
       mandatoryOriginalResourceKeys: [target.resourceKey],
       targetResourceKeys: [target.resourceKey],
       additionalReadsEnabled: false,
-    })).rejects.toThrow('hard-sufficiency')
+    })).resolves.toMatchObject({ path: 'deterministic-fast' })
   })
 
   it('freezes the authoritative Gateway policy in Skill V2 and requires V3 evidence', async () => {
@@ -420,9 +369,13 @@ describe('CTXG-7 · Gateway fast/complex execution', () => {
     const exact = await executeContextGatewayV1({ ...input, budgetTokens: 12_000 })
     expect(exact.contextPacket.content).toContain(tail)
     expect(exact.retrievalTrace.mandatory[0]?.contentHash).toBe(target.contentHash)
-    await expect(executeContextGatewayV1({ ...input, budgetTokens: 1000 })).rejects.toThrow('hard-sufficiency')
+    expect((await executeContextGatewayV1({ ...input, budgetTokens: 1000 })).contextPacket.content).toBe(exact.contextPacket.content)
     const read = CANON_RESOURCE_PROVIDER_V1.read.bind(CANON_RESOURCE_PROVIDER_V1)
-    vi.spyOn(CANON_RESOURCE_PROVIDER_V1, 'read').mockImplementation(args => read({ ...args, maxTokens: 100 }))
+    vi.spyOn(CANON_RESOURCE_PROVIDER_V1, 'read').mockImplementation(async args => {
+      const full = await read(args)
+      const content = full.content.slice(0, 100)
+      return { ...full, content, contentHash: await sha256Text(content), tokenCount: 1 }
+    })
     await expect(executeContextGatewayV1({ ...input, budgetTokens: 12_000 })).rejects.toThrow('mandatory-full-incomplete')
   })
 

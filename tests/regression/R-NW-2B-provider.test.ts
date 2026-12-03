@@ -163,7 +163,7 @@ describe('NW-2B · registered v4 provider and Gateway capability', () => {
   it('legacy time requests are explicitly unsupported and a frozen request cannot increase its budget', async () => {
     const { access, provider } = await setup()
     await expect(provider.searchMetadata({ scope: access.scope, query: '守渡', limit: 20, timeRange: { start: '1' } })).rejects.toThrow('unsupported')
-    await expect(queryWorldReleaseV1(access, { ...authorWorldQueryV1(access), budget: { maxTokens: 100001, maxRecords: 1, maxEvidenceBytes: 0 } })).rejects.toThrow('range')
+    await expect(queryWorldReleaseV1(access, { ...authorWorldQueryV1(access), budget: { maxTokens: 100001, maxRecords: 1, maxEvidenceBytes: 0 } })).resolves.toHaveProperty('receiptRef')
     const fake: WorldQueryAccessV1 = { ...access, perspective: { kind: 'author' } }
     await expect(queryWorldReleaseV1(fake, authorWorldQueryV1(fake))).rejects.toThrow('access-unavailable')
   })

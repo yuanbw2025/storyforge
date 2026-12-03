@@ -31,7 +31,7 @@ describe('CREL-7 · NarrativeBrief 运行时叙事任务合同', () => {
     const request = '只准备一个章节。' + '场景约束。'.repeat(410) + '结尾停在灯熄灭。'
     const brief = buildNarrativeBriefV1({ authorRequest: request, assembled: assembled([]) })
     expect(parseNarrativeBriefV1(brief).creativeGoal).toBe(request)
-    expect(() => parseNarrativeBriefV1({ ...brief, creativeGoal: '字'.repeat(8001) })).toThrow('8000')
+    expect(parseNarrativeBriefV1({ ...brief, creativeGoal: '字'.repeat(8001) }).creativeGoal).toHaveLength(8001)
   })
   it('只从已装配注册来源提取已知驱动力，缺失项保持显式开放', () => {
     const brief = buildNarrativeBriefV1({

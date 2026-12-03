@@ -1,26 +1,46 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-11-25
+lastVerified: 2026-12-02
 ---
 # Novel to comic
 
-## November 25: workspace-first layout and stage sources
+## What to do in each comic tab
 
-Comic library, source, planning, candidate, canvas, QA and version pages reduce repeated layers. Known short metadata share rows; narrative/unknown fields keep full width. Canvas/workspace precede production tools, and mobile places canvas before the page directory. Zoom, aspect ratio, hitboxes and existing save/image/adoption paths remain. Based on #586.
+| Tabs | Operation and result to inspect |
+| --- | --- |
+| Source/goal, source facts, causality | Select passages, reading direction and length; check evidence and motives |
+| Adaptation brief and decisions | Confirm what to retain, remove, merge, reorder or add, with reasons |
+| Comic script and pagination | Express drawable action/dialogue intent, then assign page goals, panel count, text budget and page-turn reveals |
+| Panel layout | Specify framing, subject states, reading order and event changes; inspect spatial continuity |
+| Dialogue and lettering | Edit dialogue, narration, balloons and sound effects in text layers instead of solving text overflow through image prompts |
+| Visual design and subject references | Fix character, clothing, location and prop features with provenance and allowed uses |
+| Panel art and candidates | Generate/upload for specific panels and inspect identity, props and composition before selecting |
+| Quality review and reading preview | Check missing art, covered text, reading order and continuity; read the whole sequence in its intended direction |
+| Version history | Choose storyboard or visual edition and the formats supported by that version |
 
-Stage input follows evidenced capacity of the actual bound connection, with 48k retained as a conservative unknown-capacity reference rather than a universal ceiling. Full requests, author limits, page/panel structure, Skill output and adoption/recovery remain checked. Based on #630.
+Start with one short scene: “A character spots a red umbrella → runs to the exit → finds nobody beneath it.” Assign distinct visual functions before adding pages. A **storyboard edition is not proof that every panel image is finished**.
 
-## November 19: long source titles
-
-Source titles retain their natural height with type and word count in separate columns. The list and original text scroll independently and stack on narrow screens, preventing long titles from overlapping. Source reads retain frozen identities. Based on [#473](https://github.com/yuanbw2025/storyforge/pull/473).
-
-## November 13: saving, recovery and usage checks
-
-Selected images are checked for actual decoding and original bytes during import/publication; a file header alone or corrupt content is not a usable final image. Unselected old damaged images do not block other valid content. Character/location display names can change while stable identity remains. Appearance, binding or visual-setting edits require reviewing affected panels again; renaming alone keeps existing reviews. Switching/reparsing sources preserves the original ownership of author drafts being saved. Sources: [#306](https://github.com/yuanbw2025/storyforge/pull/306), [#345](https://github.com/yuanbw2025/storyforge/pull/345), [#385](https://github.com/yuanbw2025/storyforge/pull/385).
+For wrong appearance inspect visual references; for wrong order inspect layout; for overflowing dialogue shorten text or change layout. After replacing art, reread that page and adjacent pages to check lettering and continuity.
 
 
-Turn a novel into a comic script, pagination, panels, images, and lettering. Entry: Comic → Library (漫画 → 作品库); select or create an adaptation, then enter Comic production (漫画制作台).
+## From source to readable comic pages
+
+1. Create an adaptation in the comic library; freeze source scope and specify reading direction, length and adaptation constraints. Verify extracted text before script planning.
+
+2. After approving the script, inspect page/panel information, shots and reading order. Repair storytelling before spending on image generation.
+
+3. Define characters/scenes/objects in visual assets and verify the image connection. For references check that the adapter actually sends images, not merely the words reference image in a prompt.
+
+4. Generate/select licensed images for a target panel, inspect candidates/decodability and explicitly select. Renaming differs from changing appearance; the latter requires panel re-review.
+
+5. Edit dialogue, captions, balloons and sound lettering on the canvas. Read in order; text is independent, so fix typos in lettering rather than regenerating panels. Save and inspect the reading preview.
+
+6. Run quality review and resolve covered text, broken reading flow, missing images/rights. Freeze storyboard or visual release; a storyboard is not a finished visual comic, which needs approved imagery/lettering.
+
+7. Export the version’s PNG/WebP/CBZ/PDF options and inspect page order/text/images. Recover the original task/candidate on failure; do not clear browser data to remove images still referenced by the work.
+
+After each step, check the actual saved result and distinguish candidates, formal content and release versions.
 
 
 ## After a task fails or the page reloads
@@ -63,3 +83,20 @@ Reference images, fixed seeds, and inpainting depend on the actual adapter. If t
 PNG, WebP, CBZ, and PDF delivery are supported; availability depends on version type and completion state. Frozen versions retain media references. Do not manually clear browser data to free image storage.
 
 The comic and source novel remain separate. Comics do not offer world derivation. Continue: [Export and delivery](/en/guides/export) · [Data and privacy](/en/guides/privacy).
+
+## November 25: workspace-first layout and stage sources
+
+Comic library, source, planning, candidate, canvas, QA and version pages reduce repeated layers. Known short metadata share rows; narrative/unknown fields keep full width. Canvas/workspace precede production tools, and mobile places canvas before the page directory. Zoom, aspect ratio, hitboxes and existing save/image/adoption paths remain. Based on #586.
+
+Stage input follows evidenced capacity of the actual bound connection, with 48k retained as a conservative unknown-capacity reference rather than a universal ceiling. Full requests, author limits, page/panel structure, Skill output and adoption/recovery remain checked. Based on #630.
+
+## November 19: long source titles
+
+Source titles retain their natural height with type and word count in separate columns. The list and original text scroll independently and stack on narrow screens, preventing long titles from overlapping. Source reads retain frozen identities. Based on [#473](https://github.com/yuanbw2025/storyforge/pull/473).
+
+## November 13: saving, recovery and usage checks
+
+Selected images are checked for actual decoding and original bytes during import/publication; a file header alone or corrupt content is not a usable final image. Unselected old damaged images do not block other valid content. Character/location display names can change while stable identity remains. Appearance, binding or visual-setting edits require reviewing affected panels again; renaming alone keeps existing reviews. Switching/reparsing sources preserves the original ownership of author drafts being saved. Sources: [#306](https://github.com/yuanbw2025/storyforge/pull/306), [#345](https://github.com/yuanbw2025/storyforge/pull/345), [#385](https://github.com/yuanbw2025/storyforge/pull/385).
+
+
+Turn a novel into a comic script, pagination, panels, images, and lettering. Entry: Comic → Library (漫画 → 作品库); select or create an adaptation, then enter Comic production (漫画制作台).

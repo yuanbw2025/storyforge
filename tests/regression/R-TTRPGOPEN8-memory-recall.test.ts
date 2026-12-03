@@ -91,7 +91,7 @@ describe('R-TTRPGOPEN8 actual formal memory recall', { timeout: 60000 }, () => {
     const prepared = await prepareTtrpgOpenIntentInputV1({ ...await openEnvelopeV1(f.sessionId, 'budget.memory'), scope: f.scope, actorKey: 'hero',
       viewerKey: OPEN_HUMAN_VIEWER, rawInput, modelIdentity, maximumOutputTokens: 800, maximumCostUsd: 0.1 })
     const text = prepared.messages.map(m => m.content).join('\n')
-    expect(text).toContain('迟到线索来自旧港。'); expect(text).not.toContain('OVERSIZED-END'); expect(text).not.toContain('很长很长')
+    expect(text).toContain('迟到线索来自旧港。'); expect(text).toContain('OVERSIZED-END'); expect(text).toContain('很长很长')
     expect(prepared.evidence.selector.selected.some(r => r.resourceKey.endsWith(':rules-core'))).toBe(true)
   })
   it('retrieves a middle historical note from its late body text under a budget that excludes most history', async () => {

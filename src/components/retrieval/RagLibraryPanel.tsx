@@ -289,22 +289,7 @@ export default function RagLibraryPanel({ project }: { project: Project }) {
                           className="ml-1 w-16 rounded border border-border bg-bg-base px-1.5 py-1 text-[10px] text-text-primary"
                         />
                       </label>
-                      <label className="text-[10px] text-text-muted" onClick={event => event.stopPropagation()}>
-                        字段上限
-                        <input
-                          type="number"
-                          min={100}
-                          step={100}
-                          value={first.documentTokenCap}
-                          onChange={event => void mutate(() => updateRagDocumentPolicy({
-                            projectId,
-                            tableName: group.tableName,
-                            recordId: group.recordId,
-                            patch: { tokenCap: Number(event.target.value) },
-                          }))}
-                          className="ml-1 w-20 rounded border border-border bg-bg-base px-1.5 py-1 text-[10px] text-text-primary"
-                        />
-                      </label>
+
                     </summary>
                     <div className="grid gap-2 bg-bg-base/50 px-10 pb-4 pt-1 lg:grid-cols-2">
                       {group.fields.map(entry => (
@@ -326,7 +311,7 @@ export default function RagLibraryPanel({ project }: { project: Project }) {
                             />
                             <span className="text-[11px] font-medium text-text-secondary">{entry.fieldLabel}</span>
                             <span className="ml-auto text-[9px] text-text-muted">
-                              {entry.tokenEstimate} tokens · 权重 {entry.weight} · 上限 {entry.tokenCap}
+                              {entry.tokenEstimate} tokens · 权重 {entry.weight}
                             </span>
                           </div>
                           <pre className="mt-2 max-h-24 overflow-auto whitespace-pre-wrap text-[10px] leading-4 text-text-muted">

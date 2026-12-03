@@ -14,7 +14,7 @@
   "source_other": "Sonstiges",
   "fragmentTitle": "Fragmenttitel (optional)",
   "addFragment": "Zur Materialsammlung hinzufügen",
-  "libraryCapacity": "Materialsammlung: {count} / {limit} Fragmente. Entferne bei Erreichen der Grenze zuerst Fragmente ohne Verweis aus bestätigten Versionen. Vorhandene Quellen werden nie automatisch entfernt.",
+  "libraryCapacity": "Materialsammlung: {count} Fragmente. Ausgewählte Materialien werden vollständig übergeben; bestätigte Versionen behalten alle Quellen.",
   "inputTooLong": "Die Eingabe enthält {count} Zeichen und überschreitet die Grenze von {limit} pro Fragment. Teile sie auf; sie wird nicht stillschweigend gekürzt.",
   "inputLong": "⚠️ Die Eingabe ist mit {count} Zeichen lang. Dieses Werkzeug ist für kurze Ideen gedacht; nutze für Manuskripte die Dokumentanalyse oder den Import von Projektreferenzen.",
   "task": "Was möchtest du jetzt tun?",

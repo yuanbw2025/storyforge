@@ -106,7 +106,7 @@ describe('R-FB5 · 互动文风校准 UI', () => {
       ))
     })
 
-    const source = host.querySelector<HTMLTextAreaElement>('textarea[placeholder*="待校准短文"]')!
+    const source = host.querySelector<HTMLTextAreaElement>('textarea[placeholder*="待校准的文字"]')!
     await act(async () => setTextareaValue(source, '他很快地跑过长街。'))
     await act(async () => {
       button(host, '生成校准稿').click()

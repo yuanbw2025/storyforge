@@ -145,7 +145,7 @@ export default function AIStreamOutput({
     const tpl = structuredClone(state.templates.find(row => active.id != null && row.id === active.id && row.moduleKey === moduleKey) ?? active)
     const example: PromptExample = {
       id: `ex-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      text: output.trim().slice(0, 2000), // 限制长度
+      text: output.trim(),
       source: 'user-marked',
       rating: kind === 'good' ? 5 : 1,
       createdAt: Date.now(),

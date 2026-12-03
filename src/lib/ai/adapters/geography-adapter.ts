@@ -8,12 +8,12 @@ function getWorldviewGeoContext(): string {
   const wv = useWorldviewStore.getState().worldview
   if (!wv) return ''
   const parts: string[] = []
-  if (wv.worldOrigin)      parts.push(`【世界来源】${wv.worldOrigin.slice(0, 150)}`)
-  if (wv.worldStructure)   parts.push(`【世界结构】${wv.worldStructure.slice(0, 150)}`)
-  if (wv.continentLayout)  parts.push(`【地貌分布】${wv.continentLayout.slice(0, 200)}`)
-  if (wv.mountainsRivers)  parts.push(`【山川水系】${wv.mountainsRivers.slice(0, 150)}`)
-  if (wv.climateByRegion)  parts.push(`【气候环境】${wv.climateByRegion.slice(0, 100)}`)
-  if (wv.regionDimensions) parts.push(`【重镇分布】${wv.regionDimensions.slice(0, 100)}`)
+  if (wv.worldOrigin)      parts.push(`【世界来源】${wv.worldOrigin}`)
+  if (wv.worldStructure)   parts.push(`【世界结构】${wv.worldStructure}`)
+  if (wv.continentLayout)  parts.push(`【地貌分布】${wv.continentLayout}`)
+  if (wv.mountainsRivers)  parts.push(`【山川水系】${wv.mountainsRivers}`)
+  if (wv.climateByRegion)  parts.push(`【气候环境】${wv.climateByRegion}`)
+  if (wv.regionDimensions) parts.push(`【重镇分布】${wv.regionDimensions}`)
   return parts.length ? `\n\n=== 世界观已有设定（请保持一致）===\n${parts.join('\n')}` : ''
 }
 
@@ -46,7 +46,7 @@ export function buildImageMapPrompt(
   overview: string,
   locations: Location[],
 ): string {
-  const locationNames = locations.slice(0, 12).map(l => l.name).join(', ') || 'various kingdoms and cities'
+  const locationNames = locations.map(l => l.name).join(', ') || 'various kingdoms and cities'
   const locationTypes = [...new Set(locations.map(l => l.type))].join(', ')
 
   const hasFantasy = overview.includes('修') || overview.includes('仙') || overview.includes('魔') || overview.includes('武')

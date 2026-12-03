@@ -53,8 +53,8 @@ describe.sequential('RACE-2 · races mode and finite output contract', () => {
       config: agnes, targetField: 'races', skillMaxOutputTokens: 6_000,
     })
     expect(defaultBudget).toMatchObject({
-      source: 'default', requestedTokens: 0, effectiveMaxTokens: 65_500,
-      effectiveCapTokens: 65_500, modelCapTokens: 65_500,
+      source: 'default', requestedTokens: 0, effectiveMaxTokens: 0,
+      effectiveCapTokens: 0, modelCapTokens: 0,
       authorConfigCapTokens: 0, longOutputMode: 'service-capacity',
     })
     expect(parseWorldviewFieldOutputBudgetV1(defaultBudget)).toEqual(defaultBudget)
@@ -62,7 +62,7 @@ describe.sequential('RACE-2 · races mode and finite output contract', () => {
     const custom = resolveWorldviewFieldOutputBudgetV1({
       config: agnes, targetField: 'races', skillMaxOutputTokens: 6_000, requestedMaxTokens: 4_800,
     })
-    expect(custom).toMatchObject({ source: 'default', requestedTokens: 0, effectiveMaxTokens: 65_500 })
+    expect(custom).toMatchObject({ source: 'default', requestedTokens: 0, effectiveMaxTokens: 0 })
 
     const kimi = resolveWorldviewFieldOutputBudgetV1({
       config: { ...agnes, provider: 'kimi', model: 'moonshot-v1-8k' },
@@ -71,7 +71,7 @@ describe.sequential('RACE-2 · races mode and finite output contract', () => {
     expect(kimi).toMatchObject({ effectiveCapTokens: 0, effectiveMaxTokens: 0 })
     expect(resolveWorldviewFieldOutputBudgetV1({
       config: agnes, targetField: 'races', skillMaxOutputTokens: 6_000, requestedMaxTokens: 6_001,
-    }).effectiveMaxTokens).toBe(65_500)
+    }).effectiveMaxTokens).toBe(0)
     expect(() => parseWorldviewFieldOutputBudgetV1({ ...custom, effectiveCapTokens: 99_999 }))
       .toThrow('证据不一致')
   })
@@ -95,7 +95,7 @@ describe.sequential('RACE-2 · races mode and finite output contract', () => {
     })
     expect(empty.input.mode).toBe('create')
     expect(empty.input.outputBudget).toMatchObject({
-      source: 'default', requestedTokens: 0, effectiveMaxTokens: 65_500, longOutputMode: 'service-capacity',
+      source: 'default', requestedTokens: 0, effectiveMaxTokens: 0, longOutputMode: 'service-capacity',
     })
     expect(empty.prepared.messages.map(item => item.content).join('\n')).toContain('尚未采纳的上游候选')
 
@@ -113,7 +113,7 @@ describe.sequential('RACE-2 · races mode and finite output contract', () => {
         configOverride: config,
       })
       expect(prepared.input.mode).toBe(mode)
-      expect(prepared.input.outputBudget?.effectiveMaxTokens).toBe(65_500)
+      expect(prepared.input.outputBudget?.effectiveMaxTokens).toBe(0)
     }
 
     await expect(prepareWorldviewFieldCopilot({
@@ -122,7 +122,7 @@ describe.sequential('RACE-2 · races mode and finite output contract', () => {
       authorRequest: request('expand'),
       configOverride: config,
       generationOverrides: { maxTokens: 6_001 },
-    })).resolves.toMatchObject({ input: { outputBudget: { effectiveMaxTokens: 65_500 } } })
+    })).resolves.toMatchObject({ input: { outputBudget: { effectiveMaxTokens: 0 } } })
   })
 
   it('普通入口和节点旧入口都完整接收长字段', () => {

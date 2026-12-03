@@ -63,7 +63,7 @@ describe('R-TTRPGOPEN10 original local Run before public authorization', { timeo
   })
   it('requires explicit sharing and an exact bounded choice before creating any Run or window', async () => {
     const { f, input } = await setup(), before = await readProductRuntimeState(f.sessionId)
-    for (const patch of [{ sharingDecision: false }, { delegationDecision: 'always-adopt' }, { maximumCostUsd: 1001 }, { maximumOutputTokens: 8001 }, { viewerKey: 'viewer.seat.companion.1' }]) {
+    for (const patch of [{ sharingDecision: false }, { delegationDecision: 'always-adopt' }, { maximumCostUsd: 1001 }, { viewerKey: 'viewer.seat.companion.1' }]) {
       await expect(createTtrpgOpenPublicSituationAuthorizationV1({ ...input, ...patch } as typeof input)).rejects.toThrow()
     }
     expect(await db.agentRuns.count()).toBe(0); expect(await readProductRuntimeState(f.sessionId)).toEqual(before)
@@ -78,7 +78,7 @@ describe('R-TTRPGOPEN10 original local Run before public authorization', { timeo
       if (kind === 'cost-limit') authorization.budget.maximumCostUsd = before.ttrpg!.epochBudget.maximumCostUsd + 0.01
       return real({ ...command, authorization })
     })
-    await expect(createTtrpgOpenPublicSituationAuthorizationV1(input)).rejects.toThrow(/超过冻结作品策略/)
+    await expect(createTtrpgOpenPublicSituationAuthorizationV1(input)).rejects.toThrow(kind === 'cost-limit' ? /超过冻结作品策略/ : /原授权窗口|一次请求身份/)
     expect(await readProductRuntimeState(f.sessionId)).toEqual(before)
     const runs = await db.agentRuns.toArray()
     expect(runs).toHaveLength(1); expect(runs[0].status).toBe('failed')

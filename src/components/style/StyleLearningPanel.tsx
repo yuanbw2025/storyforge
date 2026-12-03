@@ -8,10 +8,6 @@ import {
 } from '../../lib/style/style-learning'
 import { countWords, htmlToPlainText } from '../../lib/utils/html'
 import type { Project, ChapterStatus } from '../../lib/types'
-import {
-  STYLE_LEARNING_CHAPTER_CHARS_V1,
-  STYLE_LEARNING_MAX_CHAPTERS_V1,
-} from '../../lib/style/learning-agent'
 import StyleCalibrationPanel from './StyleCalibrationPanel'
 import StyleRevisionPairsPanel from './StyleRevisionPairsPanel'
 import { useStyleLearningAI } from './useStyleLearningAI'
@@ -24,9 +20,6 @@ interface Props {
 /** 可作为文风语料的章节状态:用户亲手打磨过的 */
 const CORPUS_STATUSES: ChapterStatus[] = ['revised', 'polished', 'final']
 const STATUS_LABEL: Record<string, string> = { revised: '已修改', polished: '已润色', final: '定稿' }
-/** 每章取样上限(控 token);整体也按选中章数自然封顶 */
-const PER_CHAPTER_CHARS = STYLE_LEARNING_CHAPTER_CHARS_V1
-const MAX_CORPUS_CHAPTERS = STYLE_LEARNING_MAX_CHAPTERS_V1
 
 function formatRecordedSampleCount(value: unknown): string {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -64,14 +57,14 @@ export default function StyleLearningPanel({ project }: Props) {
     [chapters],
   )
 
-  // 默认选最近 6 个候选章节，避免一次把全部成稿送进模型。
+  // 默认显示最近章节的选择，作者可以继续勾选全部所需章节。
   useEffect(() => {
-    setSelectedIds(new Set(candidates.slice(-MAX_CORPUS_CHAPTERS).map(c => c.id!)))
+    setSelectedIds(new Set(candidates.slice(-6).map(c => c.id!)))
   }, [candidates])
 
   const selected = candidates.filter(c => selectedIds.has(c.id!))
   const sampleWords = selected.reduce((sum, chapter) => {
-    const sample = htmlToPlainText(chapter.content).trim().slice(0, PER_CHAPTER_CHARS)
+    const sample = htmlToPlainText(chapter.content).trim()
     return sum + countWords(sample)
   }, 0)
   const revisionPairs = useMemo(
@@ -88,10 +81,6 @@ export default function StyleLearningPanel({ project }: Props) {
   })
 
   const toggle = (id: number) => {
-    if (!selectedIds.has(id) && selectedIds.size >= MAX_CORPUS_CHAPTERS) {
-      setError(`为控制输入成本，每次最多选择 ${MAX_CORPUS_CHAPTERS} 章。可取消一章后再选择。`)
-      return
-    }
     setError(null)
     setSelectedIds(prev => {
       const next = new Set(prev)
@@ -168,8 +157,7 @@ export default function StyleLearningPanel({ project }: Props) {
           </button>
 
           <p className="text-[11px] leading-5 text-text-muted">
-            每次最多读取 {MAX_CORPUS_CHAPTERS} 章、每章 {PER_CHAPTER_CHARS.toLocaleString()} 字符；
-            改稿对照最多注入 3 组短片段，不会反复发送整章。
+            完整读取勾选章节与已保存改稿对照，不按固定字符数截断。
           </p>
 
           {error && (

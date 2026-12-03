@@ -14,7 +14,7 @@
   "source_other": "Autre",
   "fragmentTitle": "Titre du fragment (facultatif)",
   "addFragment": "Ajouter aux matériaux",
-  "libraryCapacity": "Matériaux : {count} / {limit} fragments. À la limite, supprimez d'abord les fragments non cités par une version confirmée. Aucune source n'est supprimée automatiquement.",
+  "libraryCapacity": "Bibliothèque de matériaux : {count} fragments. Les matériaux sélectionnés sont transmis intégralement ; les versions confirmées conservent toutes leurs sources.",
   "inputTooLong": "Le texte compte {count} caractères et dépasse la limite de {limit} par fragment. Divisez-le en fragments ; il ne sera pas tronqué sans avertissement.",
   "inputLong": "⚠️ Le texte est long : {count} caractères. Cet outil traite des idées brèves ; pour un manuscrit, utilisez l'analyse de documents ou l'import de références du projet.",
   "task": "Que souhaitez-vous faire ?",

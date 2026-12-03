@@ -121,7 +121,6 @@ function designSignature(value: unknown): string {
 }
 
 export function parseTtrpgOpenAuthoringDesignProposalsV1(input: unknown, context: TtrpgOpenAuthoringDesignContextV1): TtrpgOpenAuthoringDesignProposalsV1 {
-  if (typeof input === 'string' && input.length > MAX_TTRPG_OPEN_AUTHORING_DESIGN_CHARACTERS_V1) p.fail('设计回答过长，原草稿保持不变')
   const row = p.record(p.json(input), ['schema', 'version', 'proposals'], 'authoring design proposals')
   const proposals = p.list(row.proposals, 'design proposals', (v, label) => {
     const item = p.record(v, ['proposalKey', 'title', 'pitch', 'patch'], label)
@@ -132,7 +131,6 @@ export function parseTtrpgOpenAuthoringDesignProposalsV1(input: unknown, context
   if (new Set(proposals.map(item => designSignature(item.patch))).size !== 3) p.fail('三个设计不能只是相同内容或更换标题')
   const result: TtrpgOpenAuthoringDesignProposalsV1 = { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-design-proposals', 'proposals schema'),
     version: p.literal(row.version, 1, 'proposals version'), proposals }
-  if (stable(result).length > MAX_TTRPG_OPEN_AUTHORING_DESIGN_CHARACTERS_V1) p.fail('设计回答过长，原草稿保持不变')
   return result
 }
 

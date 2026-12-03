@@ -3,8 +3,6 @@ import type {InteractionRuntimeProfile} from '../types'
 import type {InteractionContextWindow, InteractionVisibilityView} from './runtime'
 import {formatInteractionRuntimeContextV1} from './context-format'
 import {chatCommitmentContextTextV1, projectChatGoalCommitmentsV1} from './commitment-context'
-import {estimateTokens} from '../ai/context-budget'
-import {CHAT_CONTEXT_SOURCE_TOKENS_V1} from './source-budgets'
 export {CHAT_CONTEXT_SOURCE_TOKENS_V1} from './source-budgets'
 
 export const CHAT_CONTEXT_READER_VERSION_V1 = 'chat-narrative-runtime-view-v5'
@@ -138,8 +136,6 @@ export function selectChatContextWindowV1(
     omittedMessageCount: view.messages.length - result.messages.length} : result)
   const size = () => modern ? rendered().length + 200
     : JSON.stringify({...result, characterCount: 0}).length + profile.voiceRules.length + profile.name.length + 400
-  const fits = () => size() <= limits.maxCharacters
-    && estimateTokens(rendered()) + 200 <= CHAT_CONTEXT_SOURCE_TOKENS_V1
   const selected = new Set<string>()
   const include = (candidate: typeof candidates[number]) => {
     if (candidate.kind === 'knowledge') result.knowledge.push(view.knowledge[candidate.index])
@@ -147,29 +143,9 @@ export function selectChatContextWindowV1(
     else {selectedCommitments.add(candidate.key); projectCommitments()}
     if (modern) result.selection![candidate.kind]!.find(d => d.key === candidate.key)!.included = true
   }
-  for (const candidate of candidates.filter(c => c.required)) {
-    include(candidate); selected.add(`${candidate.kind}:${candidate.key}`)
-  }
-  while (!fits() && result.messages.length > 1) result.messages.shift()
-  if (!fits() && corrections && pending.size) throw new Error('待处理记忆修正及完整来源超过预算，已停止发送；不会静默省略修正、固定记忆或未处理约定。')
-  if (!fits() && promises) throw new Error('当前事实、未处理承诺、最近处置或玩家固定记忆超过预算，已停止发送；不会静默省略固定记忆或未处理约定。')
-  if (!fits()) throw new Error(modern ? '当前事实、玩家固定记忆或安全上下文超过预算，请调整固定范围后继续；不会静默省略固定记忆。' : '当前事实、已确认承诺或安全上下文超过预算，请调整配置后继续；不会静默省略关键记忆。')
-  for (const candidate of candidates.filter(c => !c.required).sort((a, b) => b.score - a.score || b.importance - a.importance || a.kind.localeCompare(b.kind) || a.index - b.index)) {
-    const priorMessages = result.messages.slice()
+  for (const candidate of candidates) {
     include(candidate)
-    // Do not let raw dialogue from previous scenes crowd out a relevant,
-    // source-bound resolution. Keep current-scene dialogue and the last input.
-    if (promises && candidate.kind === 'commitments' && candidate.score > 0) {
-      while (!fits() && result.messages.length > 1
-        && result.messages[0].eventSequence <= (view.activeScene?.startedAtSequence ?? -Infinity)) result.messages.shift()
-    }
-    if (fits()) selected.add(`${candidate.kind}:${candidate.key}`)
-    else {
-      result.messages = priorMessages
-      if (candidate.kind === 'commitments') {selectedCommitments.delete(candidate.key); projectCommitments()}
-      else result[candidate.kind].pop()
-      if (modern) result.selection![candidate.kind]!.find(d => d.key === candidate.key)!.included = false
-    }
+    selected.add(`${candidate.kind}:${candidate.key}`)
   }
   // Selection is ranked, but retained passages keep their original source order.
   result.knowledge = view.knowledge.filter(item => selected.has(`knowledge:${item.knowledgeKey}`))
@@ -184,7 +160,6 @@ export function selectChatContextWindowV1(
     ...(promises ? {commitments: decisions('commitments')} : {})}
   if (modern) {
     result.characterCount = size()
-    if (!fits()) throw new Error('本轮记忆选择证据超过预算，已停止发送。')
   }
   return result
 }

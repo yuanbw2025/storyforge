@@ -1,29 +1,20 @@
 ---
 productId: authoring.nodes
 status: preview
-lastVerified: 2026-11-27
+lastVerified: 2026-12-02
 ---
 # Node authoring
 
-## November 27 follow-up: automatic node output and recovery
+## Walkthrough: generate one field and verify it in step mode
 
-Node output may remain Automatic without rejection by an additional old fixed output value. Complete candidates still require field, work scope, source and version checks, followed by explicit author adoption. With verified sources and matching permissions unchanged, material quantity alone no longer falsely expires a Gateway report; actual source/hash or permission changes still require review. Recovery uses the original request and candidate evidence without regenerating. Based on #681; see [model configuration](/en/getting-started/model-config) for capacity and cost.
+1. Open **Node authoring** for the same longform work. Start with one small official field node, such as a story-core field, and check its target rather than building an entire book graph immediately.
+2. Inspect node settings. Connect registered source nodes through compatible input ports and verify that their content belongs to the intended work. Wire colors alone are insufficient.
+3. State what to preserve and the specific gap to fill in generation requirements. For a custom template, connect a Prompt template node, select the template, complete required variables and save the graph. Local template changes do not change global defaults.
+4. Choose “Run to this node” and inspect actual inputs and output. A connected graph may be structurally executable while narratively wrong.
+5. Read and edit the candidate, wait for it to save, then explicitly adopt it. Return to the same field in step mode to verify formal content. Output on the canvas alone is not evidence of adoption.
+6. If source or target content changed, stop and inspect the stale warning. Presentation-only changes such as coordinates or display titles do not justify overwriting the manuscript.
 
-
-## November 25: open a chapter from a prose node
-
-In independent longform, a node adopted as formal prose or carrying one verified chapter binding offers Open in prose editor for the same work. Save current input and verify the target chapter first. Dangling, cross-work or ambiguous bindings reject navigation rather than guessing, generating or adopting again. See [writing](/en/features/longform/writing) for Markdown admission and controls. Nodes and step mode retain shared formal prose, candidates and recovery evidence. Based on #599.
-
-## November 13: saving, recovery and usage checks
-
-Domain candidates in nodes still require explicit author adoption; reload/interruption recovery does not replace confirmation. Facts, post-chapter organization and chapter source checks share the actual source fingerprint. Changed text or source versions pause old operations for review instead of bypassing checks at a checkpoint. Nodes and step mode continue sharing work data. Sources: [#355](https://github.com/yuanbw2025/storyforge/pull/355), [#369](https://github.com/yuanbw2025/storyforge/pull/369), [#307](https://github.com/yuanbw2025/storyforge/pull/307).
-
-
-> Preview. Full cross-mode interoperability and real user paths are still being validated.
-
-See [writing](/en/features/longform/writing) for whole-chapter review, independent scoped revision and downstream continuation after adoption; unfinished scope is in [development](/en/updates/development-status).
-
-Entry: Longform → Workbench → Node authoring (长篇 → 长篇工作台 → 节点创作). Nodes place inputs, generation steps, and intermediate results on a canvas for inspection and composition.
+When blocked, inspect port semantics, missing variables or the original recoverable run. If conversion of an old prompt workflow reports incompatibilities, preserve the original and configure unsupported parts manually.
 
 
 ## Field versions and recovery
@@ -83,3 +74,23 @@ These operations are node preview improvements in PR #115; the online version de
 6. Temperature, output-token limits and candidate-count controls take effect through their corresponding ports. Rerun after upstream changes; old candidates cannot be adopted over new work.
 
 The picker only lists compatible registered nodes. Experimental drafts require explicit opt-in and cannot write directly into the formal work.
+
+## November 27 follow-up: automatic node output and recovery
+
+Node output may remain Automatic without rejection by an additional old fixed output value. Complete candidates still require field, work scope, source and version checks, followed by explicit author adoption. With verified sources and matching permissions unchanged, material quantity alone no longer falsely expires a Gateway report; actual source/hash or permission changes still require review. Recovery uses the original request and candidate evidence without regenerating. Based on #681; see [model configuration](/en/getting-started/model-config) for capacity and cost.
+
+
+## November 25: open a chapter from a prose node
+
+In independent longform, a node adopted as formal prose or carrying one verified chapter binding offers Open in prose editor for the same work. Save current input and verify the target chapter first. Dangling, cross-work or ambiguous bindings reject navigation rather than guessing, generating or adopting again. See [writing](/en/features/longform/writing) for Markdown admission and controls. Nodes and step mode retain shared formal prose, candidates and recovery evidence. Based on #599.
+
+## November 13: saving, recovery and usage checks
+
+Domain candidates in nodes still require explicit author adoption; reload/interruption recovery does not replace confirmation. Facts, post-chapter organization and chapter source checks share the actual source fingerprint. Changed text or source versions pause old operations for review instead of bypassing checks at a checkpoint. Nodes and step mode continue sharing work data. Sources: [#355](https://github.com/yuanbw2025/storyforge/pull/355), [#369](https://github.com/yuanbw2025/storyforge/pull/369), [#307](https://github.com/yuanbw2025/storyforge/pull/307).
+
+
+> Preview. Full cross-mode interoperability and real user paths are still being validated.
+
+See [writing](/en/features/longform/writing) for whole-chapter review, independent scoped revision and downstream continuation after adoption; unfinished scope is in [development](/en/updates/development-status).
+
+Entry: Longform → Workbench → Node authoring (长篇 → 长篇工作台 → 节点创作). Nodes place inputs, generation steps, and intermediate results on a canvas for inspection and composition.

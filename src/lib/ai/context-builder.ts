@@ -148,7 +148,7 @@ export function buildCharacterContext(characters: Character[], locale: LangCode 
   if (supporting.length) {
     parts.push(t('charactersSupportingHeader'))
     for (const c of supporting) {
-      parts.push(t('supportingCharacter', { name: c.name, description: c.shortDescription || t('characterNoDescription'), relationship: c.relationships ? t('supportingRelationship', { value: c.relationships.slice(0, 80) }) : '' }))
+      parts.push(t('supportingCharacter', { name: c.name, description: c.shortDescription || t('characterNoDescription'), relationship: c.relationships ? t('supportingRelationship', { value: c.relationships }) : '' }))
     }
   }
 
@@ -253,12 +253,10 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
  * 构建历史时间线 + 关键词上下文
  *
  * 从 DB 读取项目的历史事件和关键词，格式化为 AI 可用的上下文。
- * Token 预算控制：最多 2000 字（约上下文窗口的 10%）。
+ * 完整保留所选世界的历史、纪年和关键词。
  */
 export async function buildHistoricalContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
-  const MAX_CHARS = 2000
   const parts: string[] = []
-  let charCount = 0
   const project = await db.projects.get(projectId)
   const resolved = scope ?? await resolveScope({ projectId })
   const filterWorldScope = <T extends { worldGroupId?: number | null }>(rows: T[]): T[] => {
@@ -274,12 +272,12 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
   if (overview) {
     const block = t('stateHistoryOverview', { text: overview })
     parts.push(block)
-    charCount += block.length
+
   }
-  if (eraSystem && charCount < MAX_CHARS) {
+  if (eraSystem) {
     const block = t('stateHistoryCalendar', { text: eraSystem })
     parts.push(block)
-    charCount += block.length
+
   }
 
   // 2. 历史时间线事件（按年份排序，取关键事件）
@@ -290,10 +288,9 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
     const eventLines: string[] = [t('stateHistoryTimeline')]
     for (const e of events) {
       const marker = t(e.isHistorical ? 'stateHistoryReal' : 'stateHistoryFiction')
-      const line = t('stateHistoryEvent', { date: String(e.date), marker, title: String(e.title), description: e.description ? t('stateHistoryDescription', { text: String(e.description.slice(0, 80)) }) : '' })
-      if (charCount + line.length > MAX_CHARS) break
+      const line = t('stateHistoryEvent', { date: String(e.date), marker, title: String(e.title), description: e.description ? t('stateHistoryDescription', { text: String(e.description) }) : '' })
       eventLines.push(line)
-      charCount += line.length
+
     }
     if (eventLines.length > 1) {
       parts.push(eventLines.join('\n'))
@@ -317,13 +314,12 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
       const nativeLabel = Object.prototype.hasOwnProperty.call(KEYWORD_CATEGORY_LABELS, cat)
         ? t(`stateHistoryCategory_${cat}` as RegisteredContextKey) : label
       const items = kws.map(k => {
-        const desc = k.description ? t('stateHistoryKeywordDescription', { text: String(k.description.slice(0, 40)) }) : ''
+        const desc = k.description ? t('stateHistoryKeywordDescription', { text: String(k.description) }) : ''
         return `${k.keyword}${desc}`
       }).join(t('stateListSeparator'))
       const line = t('stateHistoryCategoryLine', { label: String(nativeLabel), items })
-      if (charCount + line.length > MAX_CHARS) break
       kwLines.push(line)
-      charCount += line.length
+
     }
     if (kwLines.length > 1) {
       parts.push(kwLines.join('\n'))
@@ -342,11 +338,11 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
 export async function buildLocationContext(projectId: number, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const locs = await readOwnedRows<any>(scope ?? await resolveScope({ projectId }), 'importantLocations', { owner: 'world' })
   if (!locs.length) return ''
-  const sorted = locs.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).slice(0, 25)
+  const sorted = locs.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
   const lines = sorted.map(l => {
-    const sig = l.significance ? t('stateLocationSignificance', { text: String(l.significance.slice(0, 50)) }) : ''
-    const desc = l.description ? t('stateLocationDescription', { text: String(l.description.slice(0, 60)) }) : ''
+    const sig = l.significance ? t('stateLocationSignificance', { text: String(l.significance) }) : ''
+    const desc = l.description ? t('stateLocationDescription', { text: String(l.description) }) : ''
     return `- ${l.name}${sig}${desc}`
   })
-  return t('stateLocationsHeading', { text: lines.join('\n') }).slice(0, 1200)
+  return t('stateLocationsHeading', { text: lines.join('\n') })
 }

@@ -248,8 +248,7 @@ function parseDraft(output: string, view: TtrpgGmRuntimeViewV1) {
   );
   if (
     typeof source.narration !== "string" ||
-    !source.narration.trim() ||
-    source.narration.trim().length > 20_000
+    !source.narration.trim()
   )
     fail("AI GM 叙事无效");
   const receipt = view.latestAction?.receipt ?? null;
@@ -395,7 +394,7 @@ function repairPrompt(
 ): ChatMessage[] {
   return [
     ...original,
-    { role: "assistant", content: output.slice(0, 24_000) },
+    { role: "assistant", content: output },
     {
       role: "user",
       content: [
@@ -443,7 +442,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
   candidate: TtrpgGmNarrationCandidateV1;
 }> {
   const objective = input.objective.trim();
-  if (!objective || objective.length > 4_000) fail("主持目标无效");
+  if (!objective) fail("主持目标无效");
   if (!input.runAI && !input.aiConfig) fail("缺少 AI 配置");
   const preflightView = await loadTtrpgGmRuntimeViewV1(input);
   if (preflightView.safety.status !== "active")

@@ -37,7 +37,7 @@ export async function planChatRuntimeVisualsV1(design: ChatVisualDesignV1, state
     confirmedChanges: sceneChanges.map(fact => ({key: fact.factKey, text: fact.text}))})
   const requests: ChatRuntimeVisualRequestV1[] = []
   const add = async (request: Omit<ChatRuntimeVisualRequestV1, 'key'>) => {
-    if (request.prompt.length > 8000) throw new Error('当前画面所需资料超过图片输入预算；可继续聊天，未调用图片服务')
+
     requests.push({...request, key: await hashCanonicalValue(request.kind === 'background' ? {kind: request.kind, frameKey} : request)})
   }
   const samePlace = scene.sceneKey === design.scene.sceneKey && scene.location === design.scene.location

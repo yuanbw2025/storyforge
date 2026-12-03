@@ -18,8 +18,8 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url'
 
 /** 各文件类型的本地大小限制（单位字节） */
 export const FILE_SIZE_LIMITS = {
-  txt:  5 * 1024 * 1024,  // 5 MB —— 纯文本，理论可更大，但粘进 textarea 浏览器会卡
-  md:   5 * 1024 * 1024,  // 5 MB
+  txt: null, // No fixed text-size admission quota.
+  md: null,
   csv:  2 * 1024 * 1024,  // 2 MB
   pdf: 20 * 1024 * 1024,  // 20 MB —— pdfjs 能吃更大，但 20M 以上浏览器内抽文本很慢
   docx: 10 * 1024 * 1024, // 10 MB
@@ -35,9 +35,9 @@ export const UNSUPPORTED_EXTS = ['doc'] as const
 export const ACCEPT_ATTR = '.txt,.md,.csv,.pdf,.docx,.xlsx'
 
 /** 人类可读的大小说明（给 UI 用） */
-export const FILE_LIMIT_HINTS: Array<{ ext: string; label: string; mb: number }> = [
-  { ext: 'txt',  label: '纯文本',   mb: FILE_SIZE_LIMITS.txt  / 1024 / 1024 },
-  { ext: 'md',   label: 'Markdown', mb: FILE_SIZE_LIMITS.md   / 1024 / 1024 },
+export const FILE_LIMIT_HINTS: Array<{ ext: string; label: string; mb: number | null }> = [
+  { ext: 'txt',  label: '纯文本',   mb: null },
+  { ext: 'md',   label: 'Markdown', mb: null },
   { ext: 'csv',  label: 'CSV',      mb: FILE_SIZE_LIMITS.csv  / 1024 / 1024 },
   { ext: 'pdf',  label: 'PDF',      mb: FILE_SIZE_LIMITS.pdf  / 1024 / 1024 },
   { ext: 'docx', label: 'Word',     mb: FILE_SIZE_LIMITS.docx / 1024 / 1024 },
@@ -161,7 +161,7 @@ export async function extractTextFromFile(file: File, options: { signal?: AbortS
 
   const ext = extRaw as SupportedExt
   const limit = FILE_SIZE_LIMITS[ext]
-  if (file.size > limit) {
+  if (limit !== null && file.size > limit) {
     const limitMB = (limit / 1024 / 1024).toFixed(1)
     const actualMB = (file.size / 1024 / 1024).toFixed(2)
     throw new Error(

@@ -67,19 +67,35 @@ describe('current AI requests have no project text/output quotas', () => {
     expect(bodies[0].messages).toEqual(messages)
   })
 
-  it('uses an evidenced service output limit rather than a saved small API limit', async () => {
+  it('does not transmit an application output ceiling even when service metadata is available', async () => {
     const cfg: AIConfig = {...config(64), provider: 'agnes', model: 'agnes-2.5-flash', baseUrl: 'https://apihub.agnes-ai.com/v1'}
     const bodies = transport('完整结果')
     await chat([{role: 'user', content: '按任务完成内容'}], cfg)
-    expect(bodies[0].max_tokens).toBe(65_500)
+    expect(bodies[0]).not.toHaveProperty('max_tokens')
     expect(cfg.maxTokens).toBe(64)
   })
 
-  it('still rejects an actually evidenced small service window before a POST', async () => {
-    const bodies = transport('不应派发', 4_096)
-    await expect(chat([{ role: 'user', content: '原文'.repeat(20_000) }], config(), { contextOverflowPolicy: 'reject' }))
-      .rejects.toThrow('实际上下文窗口')
-    expect(bodies).toHaveLength(0)
+  it('sends the complete input even when a descriptor reports a small service window', async () => {
+    const messages: ChatMessage[] = [{ role: 'user', content: '原文'.repeat(20_000) }]
+    const bodies = transport('服务端处理结果', 4_096)
+    await expect(chat(messages, config(), { contextOverflowPolicy: 'reject' })).resolves.toBe('服务端处理结果')
+    expect(bodies).toHaveLength(1)
+    expect(bodies[0].messages).toEqual(messages)
+    expect(bodies[0]).not.toHaveProperty('max_tokens')
+  })
+
+  it('reports a service context rejection after one POST, without silently trimming or retrying', async () => {
+    const messages: ChatMessage[] = [{ role: 'user', content: '完整原文'.repeat(3000) }]
+    const posted: Array<{ messages: ChatMessage[]; max_tokens?: number }> = []
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (_url, init) => {
+      if (init?.method === 'GET') return Response.json({})
+      posted.push(JSON.parse(String(init?.body)))
+      return Response.json({ error: { message: 'service context length exceeded' } }, { status: 400 })
+    }))
+    await expect(chat(messages, config(), { contextOverflowPolicy: 'reject' })).rejects.toThrow('service context length exceeded')
+    expect(posted).toHaveLength(1)
+    expect(posted[0].messages).toEqual(messages)
+    expect(posted[0]).not.toHaveProperty('max_tokens')
   })
 
   it('retains complete registered material despite old source/role quotas', async () => {

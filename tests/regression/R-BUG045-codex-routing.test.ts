@@ -64,24 +64,24 @@ describe('045 actual routed extraction request', () => {
     expect(generated.snapshot.contract.budget.maxOutputTokens).toBe(wire.posts.length * 4000)
   })
 
-  it('refuses a small actual model input budget before POST and preserves original input', async () => {
+  it('delivers original input despite a small discovered capacity', async () => {
     const fixture = await seed(agnes, gemini), wire = transport(200, undefined, raw, 512)
-    await expect(generateCodexExtractionCandidateV1(fixture)).rejects.toThrow('超出本轮冻结预算')
-    expect(wire.posts).toHaveLength(0)
+    await generateCodexExtractionCandidateV1(fixture)
+    expect(wire.posts).toHaveLength(1)
     const row = (await db.agentRuns.toArray())[0], state = await readAgentRunV1(fixture.scope, row.id!)
     expect(state.contract.budget.maxInputTokens).toBeLessThan(512)
-    expect(state.projection.state).toBe('failed')
-    expect(state.events.some(event => event.type === 'model.requested')).toBe(false)
+    expect(state.projection.state).not.toBe('failed')
+    expect(state.events.some(event => event.type === 'model.requested')).toBe(true)
   })
 
-  it('refuses an envelope above 32k before dispatch without truncating source or schema', async () => {
+  it('delivers a complete envelope above the historical 32k forecast', async () => {
     const fixture = await seed(gemini, agnes), wire = transport()
-    vi.spyOn(codexAdapter, 'buildCodexExtractPromptFromRegisteredContextV1').mockReturnValue([{ role: 'user', content: '合成超限外壳'.repeat(5000) }])
-    await expect(generateCodexExtractionCandidateV1(fixture)).rejects.toThrow('超出本轮冻结预算')
-    expect(wire.posts).toHaveLength(0)
+    vi.spyOn(codexAdapter, 'buildCodexExtractPromptFromRegisteredContextV1').mockReturnValue([{ role: 'user', content: sourceText + '合成超限外壳'.repeat(5000) }])
+    await generateCodexExtractionCandidateV1(fixture)
+    expect(wire.posts).toHaveLength(1)
     const row = (await db.agentRuns.toArray())[0], state = await readAgentRunV1(fixture.scope, row.id!)
     expect(state.contract.budget.maxInputTokens).toBe(32_000)
-    expect(state.events.some(event => event.type === 'model.requested')).toBe(false)
+    expect(state.events.some(event => event.type === 'model.requested')).toBe(true)
   })
 
   it.each([{ global: agnes, routed: gemini }, { global: gemini, routed: agnes }])('binds $global.provider → $routed.provider before choosing transport, budget and evidence', async ({ global, routed }) => {
@@ -154,8 +154,8 @@ describe('045 actual routed extraction request', () => {
     const fixture = await seed(agnes, { ...gemini, maxTokens: 512 }), wire = transport()
     const generated = await generateCodexExtractionCandidateV1(fixture)
     const binding = generated.candidate.plan.requestBinding!
-    expect(wire.posts[0].body.max_tokens).toBe(8192)
-    expect(binding.settings.parameters.max_tokens).toBe(8192)
+    expect(wire.posts[0].body).not.toHaveProperty('max_tokens')
+    expect(binding.settings.parameters).not.toHaveProperty('max_tokens')
     expect(binding.settings.modelCapacity?.model).toBe(gemini.model)
     expect(binding.outputBudgetTokens).toBe(4000)
     expect(generated.snapshot.contract.budget.maxInputTokens).toBe(binding.inputBudgetTokens)

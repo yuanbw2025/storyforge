@@ -162,7 +162,7 @@ describe('R-TTRPGOPEN10 source and passive situation authority foundation', { ti
   it('enforces exact actor/work scope, atomic full JSON, original-read denial and query-bound cursors', async () => {
     const f = await setup(); await start(f.f.sessionId)
     const page = await provider.listMetadata({ scope: f.scope, limit: 1 }), key = page.items[0].resourceKey
-    await expect(provider.read({ scope: f.scope, resourceKey: key, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(provider.read({ scope: f.scope, resourceKey: key, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(provider.read({ scope: f.scope, resourceKey: key, depth: 'summary', maxTokens: 16000 })).rejects.toThrow(/完整/)
     await expect(provider.readOriginal({ scope: f.scope, resourceKey: key, maxTokens: 16000 })).rejects.toThrow()
     await expect(provider.listMetadata({ scope: { ...f.scope, runtimeActorKey: 'hero' }, limit: 10 })).rejects.toThrow(/GM/)

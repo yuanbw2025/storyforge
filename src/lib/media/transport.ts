@@ -35,7 +35,7 @@ export async function requestOpenAICompatibleImagesV1(input: {
   signal?: AbortSignal
 }): Promise<{ requestId: string | null; images: ArrayBuffer[] }> {
   assertGenerationAvailable()
-  if (!Number.isInteger(input.count) || input.count < 1 || input.count > 4 || !input.prompt.trim() || input.prompt.length > 16_000) throw new Error('[media] 图片请求数量或 Prompt 非法')
+  if (!Number.isInteger(input.count) || input.count < 1 || input.count > 4 || !input.prompt.trim()) throw new Error('[media] 图片请求数量或 Prompt 非法')
   const response = await fetch(`${input.binding.baseUrl}/images/generations`, {
     method: 'POST', signal: input.signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.binding.apiKey}` },
@@ -65,8 +65,7 @@ export async function requestOpenAICompatibleImageEditV1(input: {
 }): Promise<ArrayBuffer> {
   assertGenerationAvailable()
   if (input.reference.type !== 'image/png' || !input.reference.size || input.reference.size > MAX_BYTES
-    || !input.prompt.trim() || input.prompt.length > 16_000
-    || ![input.width, input.height].every(n => Number.isInteger(n) && n >= 256 && n <= 4096)) {
+    || !input.prompt.trim() || ![input.width, input.height].every(n => Number.isInteger(n) && n >= 256 && n <= 4096)) {
     throw new Error('[media] 地图参考图片或编辑请求无效')
   }
   const body = new FormData()
@@ -93,8 +92,7 @@ export async function requestAgnesReferenceImageV1(input: {
 }): Promise<ArrayBuffer> {
   assertGenerationAvailable()
   if (input.reference.type !== 'image/png' || !input.reference.size || input.reference.size > MAX_BYTES
-    || !input.prompt.trim() || input.prompt.length > 16_000
-    || !['1:1', '3:4', '4:3', '16:9', '9:16', '2:3', '3:2', '21:9'].includes(input.ratio)) {
+    || !input.prompt.trim() || !['1:1', '3:4', '4:3', '16:9', '9:16', '2:3', '3:2', '21:9'].includes(input.ratio)) {
     throw Error('[media] Agnes 地图参考图或画幅无效')
   }
   const bytes = new Uint8Array(await input.reference.arrayBuffer())
@@ -119,8 +117,7 @@ export async function requestGeminiReferenceImageV1(input: {
 }): Promise<ArrayBuffer> {
   assertGenerationAvailable()
   if (input.reference.type !== 'image/png' || !input.reference.size || input.reference.size > MAX_BYTES
-    || !input.prompt.trim() || input.prompt.length > 16_000 || !input.binding.apiKey.trim() || !input.binding.model.trim()
-    || !['1:1', '3:4', '4:3', '16:9', '9:16', '2:3', '3:2', '21:9'].includes(input.ratio)) throw Error('[media] Gemini 地图参考图或连接无效')
+    || !input.prompt.trim() || !input.binding.apiKey.trim() || !input.binding.model.trim() || !['1:1', '3:4', '4:3', '16:9', '9:16', '2:3', '3:2', '21:9'].includes(input.ratio)) throw Error('[media] Gemini 地图参考图或连接无效')
   const url = new URL(input.binding.baseUrl)
   if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:'
     && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)))) throw Error('[media] Gemini 连接地址无效')

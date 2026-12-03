@@ -59,16 +59,8 @@ export async function buildRelationExtractPrompt(
     .filter(c => c.content && c.content.length > 50)
     .sort((a, b) => a.order - b.order)
 
-  // 限制总字符数在 ~8000 字以内（约 5000 token），优先取前面的章节
-  let totalChars = 0
-  const MAX_CHARS = 8000
-  const contentParts: string[] = []
-  for (const ch of sortedChapters) {
-    const snippet = ch.content.slice(0, 2000)
-    if (totalChars + snippet.length > MAX_CHARS) break
-    contentParts.push(`[${ch.title}]\n${snippet}`)
-    totalChars += snippet.length
-  }
+  // Keep every selected chapter intact; the provider handles its actual context window.
+  const contentParts = sortedChapters.map(ch => `[${ch.title}]\n${ch.content}`)
   const chapterContent = contentParts.join('\n\n')
 
   // 4. 作品标题只来自当前 Work；Project.name 只是工作区显示名。

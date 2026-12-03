@@ -149,11 +149,10 @@ function exactKeys(value: Record<string, unknown>, keys: readonly string[], labe
   if (unknown.length) throw new OutlineRulesCopilotErrorV1('unknownFields', { label, fields: unknown })
 }
 
-function text(value: unknown, label: OutlineCopilotLabelInputV1, max = MAX_TEXT_CHARS, allowEmpty = false): string {
+function text(value: unknown, label: OutlineCopilotLabelInputV1, _max = MAX_TEXT_CHARS, allowEmpty = false): string {
   if (typeof value !== 'string') throw new OutlineRulesCopilotErrorV1('string', { label })
   const result = value.trim()
   if (!allowEmpty && !result) throw new OutlineRulesCopilotErrorV1('empty', { label })
-  if (result.length > max) throw new OutlineRulesCopilotErrorV1('maxChars', { label, max })
   return result
 }
 

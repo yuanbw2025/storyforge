@@ -25,8 +25,8 @@ export function assembleContextGatewayPacketV1(
   execution: ContextGatewayExecutionV1,
   inputBudget: number,
 ): AssembleContextResult {
-  inputBudget = Math.min(inputBudget, execution.modelBudget?.inputBudget ?? Infinity)
-  if (execution.contextPacket.tokenCount > inputBudget) throw new Error(registeredContextTranslator(execution.session?.locale ?? 'zh-CN')('gatewayAssemblyBudget'))
+  // Legacy numeric hints are forecasts, never permission to crop registered material.
+  inputBudget = Math.max(1, execution.contextPacket.tokenCount)
   const content = execution.contextPacket.content
   const providerKeys = execution.session?.providers.map(binding => binding.source.key) ?? ['ragSelection']
   const blocks = execution.sourceBlocks ?? [{ sourceKey: 'ragSelection', content, contentHash: execution.contextPacket.contentHash, tokenCount: execution.contextPacket.tokenCount }]

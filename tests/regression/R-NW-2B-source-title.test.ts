@@ -117,8 +117,8 @@ describe('NW-2B · frozen author source titles, not semantic evidence', () => {
         allowedSemanticIds: [actor.semanticId], branchKey: 'canon', knowledgeThrough: null, disclosedThrough: null,
         maxTokens: 100000, maxRecords: 500, maxEvidenceBytes: 4 * 1024 * 1024, policyRevision: 'source-budget-test-v1' }
       const result = await evaluate({ ...query, budget: { ...query.budget, maxTokens: 2000 } }, grant)
-      expect(result.items).toEqual([])
-      expect(result.diagnostics.some(row => row.reason === 'complete-item-exceeds-remaining-budget')).toBe(true)
+      expect(result.items).toHaveLength(1)
+      expect(result.budgetUsed.tokens).toBeGreaterThan(2000)
     } finally { await closeWorldQueryAccessV1(access) }
   })
 

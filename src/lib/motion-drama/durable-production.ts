@@ -403,7 +403,7 @@ export async function generateMotionDramaCandidateV1(input: { locale?: LangCode;
     const issue = input.locale!==undefined&&firstError instanceof LocalizedDomainError?firstError.formatNative(locale):firstError instanceof Error?firstError.message:String(firstError)
     snapshot = await append(roots.scope, snapshot, 'step.failed', { stepId: step, attempt: 1, code: `motion-drama-${input.stage}-repairable-protocol`, retryable: true, category: 'protocol', action: 'retry' })
     snapshot = await append(roots.scope, snapshot, 'step.started', { stepId: step, attempt: 2 }); finalAttempt = 2
-    finalMessages = [...baseMessages, { role: 'user', content: motionGenerationTextV1(locale, 'msg_1778cdb8fa', { p0: issue.slice(0, 1200), p1: raw.slice(0, 120000) }) }]
+    finalMessages = [...baseMessages, { role: 'user', content: motionGenerationTextV1(locale, 'msg_1778cdb8fa', { p0: issue.slice(0, 1200), p1: raw }) }]
     raw = await runModel(finalMessages, 2)
     try { payload = parseMotionDramaCandidatePayloadV1(input.stage, parseScreenplayModelJsonV1(raw)) as MotionDramaCandidatePayloadV1 }
     catch (cause) {

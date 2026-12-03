@@ -44,7 +44,6 @@ export async function readExtensionContext(input: AssembleContextInput): Promise
   if (scope.projectId !== input.scope.projectId || scope.worldId !== input.scope.worldId || scope.workId !== input.scope.workId) throw new Error('插件上下文越界')
   const rows = await listExtensionRecords(profile)
   const content = canonicalStringify({ task: snapshot.manifest.aiTasks!.find(task => task.id === snapshot.taskId), schemas: snapshot.manifest.schemas, records: rows.sort((a,b) => a.key.localeCompare(b.key)).map(row => ({ key: row.key, schemaId: row.schemaId, revision: row.revision, payload: row.payload })) })
-  if (content.length > 64000) throw new Error('插件上下文超过 64000 字符，请在独立作用域拆分任务；不会静默截断')
   return content
 }
 export async function adoptExtensionPayload(input: AdoptInput): Promise<AdoptResult> {

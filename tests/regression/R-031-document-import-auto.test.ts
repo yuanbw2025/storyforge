@@ -39,18 +39,19 @@ it('uses the bound full request capacity for new plans, preserving an entire lar
   const small = await planNewDocumentImportV1({ scope, text, importTarget: 'reference', targetWorldGroupId: null })
   useAIConfigStore.setState({ config: await finiteServiceConfigFixtureV1(262_144) })
   const large = await planNewDocumentImportV1({ scope, text, importTarget: 'reference', targetWorldGroupId: null })
-  expect(small.length).toBeGreaterThan(large.length); expect(large).toHaveLength(1)
+  expect(small).toHaveLength(1); expect(large).toHaveLength(1)
   expect(small.every(plan => plan.text.trim().length > 0)).toBe(true)
   expect(large[0].charCount).toBeGreaterThan(50_000)
   expect(small.map(plan => plan.text).join('')).toBe(text); expect(large[0].text).toBe(text)
   expect(await db.importSessions.count()).toBe(0); expect(await db.agentRuns.count()).toBe(0)
 })
-it('rejects an unfit complete template before creating a session, claim or request', async () => {
+it('does not reject a complete template using a connection capacity descriptor', async () => {
   const { scope } = await seedCurrentWorkspace('031 template frame')
   useAIConfigStore.setState({ config: await finiteServiceConfigFixtureV1(32_768) })
   const active = usePromptStore.getState().getActive('import.parse-chunk')
   vi.spyOn(usePromptStore.getState(), 'getActive').mockReturnValue({ ...active, systemPrompt: '完整系统框架'.repeat(20_000) })
-  await expect(planNewDocumentImportV1({ scope, text: '短原文', importTarget: 'reference', targetWorldGroupId: null })).rejects.toThrow('空请求框架')
+  const plans = await planNewDocumentImportV1({ scope, text: '短原文', importTarget: 'reference', targetWorldGroupId: null })
+  expect(plans.map(plan => plan.text).join('')).toBe('短原文')
   expect(await db.importSessions.count()).toBe(0); expect(await db.agentRuns.count()).toBe(0)
 })
 it('does not admit another owner or a reference with a World-group write target', async () => {
@@ -104,7 +105,7 @@ it('plans the streamed original using complete request budgets and recovers immu
   const text = '第一章 全文\r\n' + '逐字原文🌊e\u0301。'.repeat(19000) + '\r\n最后原文。'
   const blob = new NativeBlob([text]) as unknown as Blob
   const source = await openImportBlobTextSourceV1(blob)
-  const plans = await planNewBlobDocumentImportV1({ scope, source, importTarget: 'reference', targetWorldGroupId: null })
+  const plans = await planNewBlobDocumentImportV1({ scope, source, importTarget: 'reference', targetWorldGroupId: null, manualChunkChars: 50_000 })
   expect(plans.length).toBeGreaterThan(2); expect(plans.every(plan => !('text' in plan))).toBe(true)
   let cursor = 0
   for (const plan of plans) {

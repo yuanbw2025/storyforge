@@ -78,8 +78,8 @@ async function page(input: Parameters<ContextResourceProviderV1['listMetadata']>
   return { version: 1 as const, items, nextCursor: null, scopeFingerprint: await canonScopeFingerprintV1(input.scope, locale) }
 }
 
-function assertBudget(content: string, maxTokens: number, t: RegisteredContextTranslator): void {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || estimateTokens(content) > maxTokens) {
+function assertBudget(_content: string, maxTokens: number, t: RegisteredContextTranslator): void {
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) {
     throw new RegisteredContextError(t, 'errorWorkIntentBudget')
   }
 }
@@ -94,10 +94,8 @@ export const WORK_AUTHORING_INTENT_PROVIDER_V1: ContextResourceProviderV1 = {
     if (input.resourceKey !== descriptor.resourceKey) throw new RegisteredContextError(t, 'errorWorkIntentResource')
     // Canonical bytes retain their historical hashes. Only the actual delivered
     // native body settles the language-specific budget; full reads never truncate.
-    const text = input.depth === 'index' && estimateTokens(descriptor.shortSummary) > input.maxTokens
-      ? '' : ['index', 'summary'].includes(input.depth) ? descriptor.shortSummary : content
-    const bodies = display && input.depth === 'index' && estimateTokens(display.index) > input.maxTokens
-      ? { ...display, index: '' } : display
+    const text = ['index', 'summary'].includes(input.depth) ? descriptor.shortSummary : content
+    const bodies = display
     assertBudget(bodies ? bodies[input.depth] : text, input.maxTokens, t)
     const read = { version: 1 as const, descriptor, depth: input.depth, content: text, contentHash: await keepIntegrityReadAlive(sha256Text(text)), tokenCount: estimateTokens(text), sourceRefs: descriptor.sourceRefs }
     return bodies ? { ...read, presentation: await keepIntegrityReadAlive(createResourcePresentationReadV1(read, bodies, '', input.maxTokens)) } : read

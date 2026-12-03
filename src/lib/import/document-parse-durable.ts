@@ -13,7 +13,7 @@ import { usePromptStore } from '../../stores/prompt'
 import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { modelDispatchWasCancelledV1 } from '../ai/codex-transport'
-import { prepareModelCapacityV1, freezeModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
+import { prepareModelCapacityV1, freezeModelCapacityV1 } from '../ai/model-capacity'
 import { buildDocumentParseFrameV1, assessDocumentParseRequestV1, DOCUMENT_PARSE_KNOWN_CONTEXT_V1 } from './document-parse-request'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { executeFrozenFormalAIEntryV1, freezeFormalAIEntryBindingV1 } from '../agent/formal-ai-entry'
@@ -40,25 +40,11 @@ import { normalizeUnified } from './unified-merge'
 
 const STEP = 'document-import.parse'
 const SKILL = 'inspiration.document-import-parse'
-/** B21a: the per-chunk input budget follows the bound connection's evidenced
- * capacity after reserving the Skill output clamp — not a fixed 100k
- * application ceiling. The result stays an exact positive integer and is still
- * enforced by `assessDocumentParseRequestV1`, so an over-capacity chunk fails
- * deterministically before any paid dispatch. */
-const DOCUMENT_PARSE_DEFAULT_INPUT_TOKENS_V1 = 100_000
-
+/** Compatibility field for old callers. Zero means no application token
+ * ceiling; new Runs declare serviceCapacityOnly and record actual usage. */
 export function documentParseChunkInputBudgetV1(config: import('../types').AIConfig, skillMaxOutputTokens: number): number {
-  const capacity = freezeModelCapacityV1(config)
-  const requestedOutput = Math.min(
-    config.maxTokens > 0 ? config.maxTokens : skillMaxOutputTokens,
-    skillMaxOutputTokens,
-  )
-  const budget = modelInputBudgetV1(capacity, requestedOutput)
-  const value = Math.floor(budget.inputBudget)
-  if (!Number.isSafeInteger(value) || value <= 0) fail('文档解析任务预算无效。')
-  // 已证实容量更大时按容量；未知/保守容量不得低于原参考，避免把既有可用
-  // 分块压回更小窗口（固定值只是下限，不再是上限）。
-  return Math.max(DOCUMENT_PARSE_DEFAULT_INPUT_TOKENS_V1, value)
+  void config; void skillMaxOutputTokens
+  return 0
 }
 /** Same routed request policy for new-plan feasibility and actual dispatch. */
 export async function prepareDocumentParseRequestConfigV1(projectId: number) {
@@ -208,7 +194,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
       permissions: { contextSourceKeys: sourceKeys, writeTargets: [] },
       runtimeBindingHash,
       executionBindings: [{ stepId: STEP, ...createAgentSkillExecutionBindingV1(skill), formalEntry }],
-      budget: { maxModelCalls: 1, maxToolCalls: 0, maxInputTokens: inputBudgetTokens,
+      budget: { serviceCapacityOnly: true, maxModelCalls: 1, maxToolCalls: 0, maxInputTokens: 0,
         maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens), maxAttemptsPerStep: 1 },
       acceptance: [{ id: 'document-import.candidate', kind: 'output-present', required: true },
         { id: 'document-import.author', kind: 'author-confirmed', required: true }],

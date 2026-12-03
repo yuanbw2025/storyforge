@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { planAdaptiveDocumentParseChunksV1, type ChunkPlan } from '../../src/lib/import/chunker'
 import { buildDocumentParseFrameV1, assessDocumentParseRequestV1 } from '../../src/lib/import/document-parse-request'
-import { getModelCapacityV1, modelInputBudgetV1, resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
-import { estimateTokens, trimMessagesToFit } from '../../src/lib/ai/context-budget'
+import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
+import { estimateTokens } from '../../src/lib/ai/context-budget'
 import { estimateChatRequestOptionsTokens } from '../../src/lib/ai/client'
 import type { AIConfig, PromptTemplate } from '../../src/lib/types'
 import { seedModelAllocationFixtureV1, syntheticFrozenAllocationV1 } from '../helpers/model-capacity-fixture'
@@ -41,43 +41,40 @@ function coverage(text: string, chunks: ChunkPlan[]) {
 afterEach(() => { vi.restoreAllMocks(); resetModelCapacityForTestsV1() })
 
 describe('031-F physical complete-request feasibility', () => {
-  it('distinguishes unknown small capacity from a finite service on another connection with the same alias', async () => {
+  it('does not turn fallback or discovered capacity into import admission limits', async () => {
     const small = config(), larger = { ...config(), baseUrl: 'https://other-plan.invalid/v1' }
     const source = '海'.repeat(2500)
-    expect(assess(small, source).fits).toBe(false)
+    expect(assess(small, source).fits).toBe(true)
     const capacity = await seedModelAllocationFixtureV1(larger, 65_536)
     expect(capacity.confidence).toBe('service')
     expect(assess(larger, source).fits).toBe(true)
-    expect(assess(small, source).fits).toBe(false)
+    expect(assess(small, source).fits).toBe(true)
   })
 
-  it('uses the existing task/provider output clamp and the exact client envelope/options checker', () => {
+  it('observes the complete frame without applying Skill, task or provider quotas', () => {
     const cfg = syntheticFrozenAllocationV1(config(), 32_768, 8000), actual = frame('海'.repeat(300))
-    const decision = assessDocumentParseRequestV1({ config: cfg, messages: actual.messages, options: actual.options, maxInputTokens: 100_000, maxOutputTokens: 1200 })
-    const capacity = getModelCapacityV1(cfg), budget = modelInputBudgetV1(capacity, 1200)
-    const sameClientCheck = trimMessagesToFit(actual.messages, cfg.provider, cfg.model, budget.outputBudget,
-      undefined, estimateChatRequestOptionsTokens(actual.options), capacity)
-    expect(decision.outputReservation).toBe(budget.outputBudget)
-    expect(decision.config.maxTokens).toBe(1200)
-    expect(decision.inputBudget).toBe(budget.inputBudget)
-    expect(decision.inputTokens).toBe(sameClientCheck.totalInputTokens)
+    const decision = assessDocumentParseRequestV1({ config: cfg, messages: actual.messages, options: actual.options, maxInputTokens: 20, maxOutputTokens: 1200 })
+    expect(decision.outputReservation).toBe(0)
+    expect(decision.config.maxTokens).toBe(0)
+    expect(decision.inputTokens).toBe(estimateTokens(JSON.stringify(actual.messages)) + estimateChatRequestOptionsTokens(actual.options))
+    expect(decision.inputBudget).toBe(decision.inputTokens)
+    expect(decision.inputTokens).toBeGreaterThan(20)
     expect(decision.fits).toBe(true)
-    const tinyTask = assessDocumentParseRequestV1({ config: cfg, messages: actual.messages, options: actual.options, maxInputTokens: 20, maxOutputTokens: 1200 })
-    expect(tinyTask.fits).toBe(false)
+    expect(decision.wouldTrim).toBe(false)
   })
 
   it('counts current prior context, catalog, system frame and provider options instead of source alone', () => {
     const cfg = config(), source = '短原文'
     expect(estimateTokens(source)).toBeLessThan(assess(cfg, source).inputBudget)
     expect(assess(cfg, source).fits).toBe(true)
-    expect(assess(cfg, source, '动态上文'.repeat(1500)).fits).toBe(false)
+    expect(assess(cfg, source, '动态上文'.repeat(1500)).fits).toBe(true)
     const catalog = buildDocumentParseFrameV1({ template, provider: cfg.provider, sourceText: source, knownContext: '', chunkIndex: 0, totalChunks: 1,
       categories: [{ ref: 'category', label: '动态目录'.repeat(1500), fields: [] }] })
-    expect(assessDocumentParseRequestV1({ config: cfg, messages: catalog.messages, options: catalog.options, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits).toBe(false)
+    expect(assessDocumentParseRequestV1({ config: cfg, messages: catalog.messages, options: catalog.options, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits).toBe(true)
     const hugeSystem = buildDocumentParseFrameV1({ template: { ...template, systemPrompt: '系统'.repeat(5000) }, provider: cfg.provider, sourceText: '', knownContext: '', categories: [], chunkIndex: 0, totalChunks: 1 })
-    expect(assessDocumentParseRequestV1({ config: cfg, messages: hugeSystem.messages, options: hugeSystem.options, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits).toBe(false)
+    expect(assessDocumentParseRequestV1({ config: cfg, messages: hugeSystem.messages, options: hugeSystem.options, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits).toBe(true)
     expect(assessDocumentParseRequestV1({ config: cfg, messages: frame(source).messages,
-      options: { jsonSchema: { name: 'fixture', schema: { description: '原生结构开销'.repeat(1500) } } }, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits).toBe(false)
+      options: { jsonSchema: { name: 'fixture', schema: { description: '原生结构开销'.repeat(1500) } } }, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits).toBe(true)
   })
 
   it('retains exact provider options and complete context in the one shared frame builder', () => {
@@ -118,7 +115,7 @@ describe('031-F opt-in exact UTF-16 range planner', () => {
       return assessDocumentParseRequestV1({ config: cfg, messages: actual.messages, options: actual.options, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits
     })
     coverage(text, chunks)
-    expect(chunks.length).toBeGreaterThan(1)
+    expect(chunks).toHaveLength(1)
     expect(totals.slice(-chunks.length)).toEqual(chunks.map(() => chunks.length))
   })
 

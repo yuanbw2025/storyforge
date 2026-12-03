@@ -1139,7 +1139,7 @@
   "direction51": "Eine handelnde Figur der Welt",
   "direction52": "Folgenreiche Entscheidungen",
   "direction53": "Erzählung auf Grundlage eingefrorener Weltfakten",
-  "direction54": "Geben Sie eine Frage mit 1–5000 Zeichen ein",
+  "direction54": "Geben Sie eine Frage ein",
   "direction55": "Das Gespräch überschreitet die Kontextkapazität. Speichern Sie den aktuellen Plan und beginnen Sie ein neues Gespräch.",
   "direction56": "Zuerst globale KI konfigurieren",
   "direction57": "Registrierter Kontext:\n{p0}\nAktuelle Frage des Autors:\n{p1}",

@@ -70,7 +70,7 @@ export async function readTtrpgOpenProductionReviewDraftV1(input: TtrpgOpenProdu
     ? normalizeTtrpgOpenSourceFactsForReviewV1(value, before.brief)
     : normalizeTtrpgOpenRuleSystemForReviewV1(value, before.brief)
   const text = JSON.stringify(artifact)
-  if (text.length > 120_000) throw new Error('完整待审稿超过修订长度上限；请检查原稿，不会自动截断。')
+
   const after = await current(input)
   if (before.stateRevision !== after.stateRevision) throw new Error('读取期间任务状态已变化，请重新读取。')
   return text

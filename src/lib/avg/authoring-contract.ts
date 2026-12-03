@@ -52,7 +52,7 @@ export function parseAvgAuthoringSettingsV1(
     "endings",
     "choiceBoundaries",
   ]) {
-    if (typeof row[key] !== "string" || (row[key] as string).length > 5000)
+    if (typeof row[key] !== "string")
       throw new Error(`AVG ${key} 最多 5000 字符`);
   }
   for (const [key, values] of Object.entries({

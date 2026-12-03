@@ -1,15 +1,20 @@
 # AI generation, candidate confirmation, and recovery
 
-## November 29: Distinguish saved candidates from formal adoption
+## Track one concrete operation through its states
 
-Copilot, worldview, story-core, character and specialized candidates now show Unsaved/Saving/Failed/Candidate saved locally, not adopted from actual records. Reading mode is not proof of formal writes. Source edits wait for real candidate persistence; finish composition before deciding. Adopt/Reject preserves the click target and executes the original decision flow. World-candidate JSON repair retains the original queue and field checks (#702/#715/#730/#755/#764).
+For “Revise only chapter-one dialogue; preserve events,” save the manuscript, select the correct chapter and specify the dialogue range, characters and facts to preserve. Generate, inspect the candidate, edit incorrect lines and wait for “Candidate saved locally · not adopted.” Explicitly adopt, then return to chapter one to verify the formal text and retain a backup.
 
-Recover unknown outcomes from the original task without calling again merely to read results. Proven service capacity, actual usage and frozen receipts are checked separately; correcting old test quotas does not establish better model quality. Changed sources, scope or field preimages retain candidates for review before adoption.
+| Visible state | What it proves | What to do |
+| --- | --- | --- |
+| Running / receiving text | Processing is ongoing | Wait or explicitly stop; do not duplicate the task |
+| Candidate unsaved / saving | Refresh recovery is not assured | Wait for actual save feedback |
+| Candidate saved · not adopted | Draft output is recoverable | Review, edit or reject |
+| Awaiting author confirmation | A decision is required | Check scope before confirming |
+| Adopted | The decision executed | Verify the actual target field |
+| Failed / unknown / stale | This run cannot be treated as success | Inspect stage, original response and cause before recovery |
 
+Recovering a saved response is not regeneration. “Continue” may also run later, unexecuted model steps; read the action description first. Only actions explicitly restoring existing responses avoid a new request. Resolve authentication, balance, permissions or unknown outcomes before retrying.
 
-## November 25: complete transport and bounded recovery
-
-Desktop/Android bridges advertising the new capability can assemble large bodies internally while sending one complete model POST. Older bridges use their existing path; segments do not authorize multiple model requests. Cancellation, incomplete segments or hash mismatch prevent dispatch. Real network/device/service limits can still fail. For unknown results inspect tasks/original responses before clicking again. This describes merged implementation; real-device/provider large-request performance remains a separate acceptance task. Based on #618.
 
 ## A normal generation cycle
 
@@ -55,3 +60,14 @@ The [Prompt library](/en/prompts/) offers methods. External Prompts do not autom
 Rule and structure checks catch some problems, but cannot guarantee motivation, causality, voice, or literary effect. Validate the model with a small task before scaling up.
 
 Continue: [Cost control](/en/guides/token-cost) · [Troubleshooting](/en/guides/troubleshooting).
+
+## November 29: Distinguish saved candidates from formal adoption
+
+Copilot, worldview, story-core, character and specialized candidates now show Unsaved/Saving/Failed/Candidate saved locally, not adopted from actual records. Reading mode is not proof of formal writes. Source edits wait for real candidate persistence; finish composition before deciding. Adopt/Reject preserves the click target and executes the original decision flow. World-candidate JSON repair retains the original queue and field checks (#702/#715/#730/#755/#764).
+
+Recover unknown outcomes from the original task without calling again merely to read results. Proven service capacity, actual usage and frozen receipts are checked separately; correcting old test quotas does not establish better model quality. Changed sources, scope or field preimages retain candidates for review before adoption.
+
+
+## November 25: complete transport and bounded recovery
+
+Desktop/Android bridges advertising the new capability can assemble large bodies internally while sending one complete model POST. Older bridges use their existing path; segments do not authorize multiple model requests. Cancellation, incomplete segments or hash mismatch prevent dispatch. Real network/device/service limits can still fail. For unknown results inspect tasks/original responses before clicking again. This describes merged implementation; real-device/provider large-request performance remains a separate acceptance task. Based on #618.

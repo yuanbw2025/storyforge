@@ -7,10 +7,6 @@ import type {
 
 export const MAX_STYLE_REVISION_PAIRS = 8
 export const MAX_INJECTED_STYLE_PAIRS = 3
-const MAX_PAIR_EXCERPT_CHARS = 560
-const MAX_CALIBRATION_EXCERPT_CHARS = 700
-const MAX_STYLE_NOTE_CHARS = 240
-const MAX_STYLE_SAMPLE_TITLE_CHARS = 120
 
 function parseArray<T>(value: string | undefined): T[] {
   if (!value) return []
@@ -63,39 +59,6 @@ function stableHash(value: string): string {
   return (hash >>> 0).toString(36)
 }
 
-function commonPrefixLength(left: string, right: string): number {
-  const limit = Math.min(left.length, right.length)
-  let index = 0
-  while (index < limit && left[index] === right[index]) index += 1
-  return index
-}
-
-function commonSuffixLength(left: string, right: string, prefix: number): number {
-  const limit = Math.min(left.length, right.length) - prefix
-  let count = 0
-  while (
-    count < limit
-    && left[left.length - 1 - count] === right[right.length - 1 - count]
-  ) {
-    count += 1
-  }
-  return count
-}
-
-function changedExcerpt(text: string, changeStart: number, changeEnd: number): string {
-  if (text.length <= MAX_PAIR_EXCERPT_CHARS) return text
-  const changedLength = Math.max(0, changeEnd - changeStart)
-  const contextBudget = Math.max(120, MAX_PAIR_EXCERPT_CHARS - Math.min(changedLength, 360))
-  const beforeContext = Math.floor(contextBudget / 2)
-  let start = Math.max(0, changeStart - beforeContext)
-  let end = Math.min(text.length, Math.max(changeEnd, changeStart + 1) + beforeContext)
-  if (end - start > MAX_PAIR_EXCERPT_CHARS) end = start + MAX_PAIR_EXCERPT_CHARS
-  if (end - start < MAX_PAIR_EXCERPT_CHARS && start > 0) {
-    start = Math.max(0, end - MAX_PAIR_EXCERPT_CHARS)
-  }
-  return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`
-}
-
 export function createStyleRevisionPair(input: {
   sourceChapterId?: number | null
   chapterTitle: string
@@ -108,20 +71,16 @@ export function createStyleRevisionPair(input: {
   const after = normalizePlainText(input.afterText)
   if (!before || !after || before === after) return null
 
-  const prefix = commonPrefixLength(before, after)
-  const suffix = commonSuffixLength(before, after, prefix)
-  const beforeEnd = before.length - suffix
-  const afterEnd = after.length - suffix
-  const beforeText = changedExcerpt(before, prefix, beforeEnd)
-  const afterText = changedExcerpt(after, prefix, afterEnd)
+  const beforeText = before
+  const afterText = after
   const capturedAt = input.capturedAt ?? Date.now()
   return {
     id: `${input.sourceChapterId ?? 'manual'}-${stableHash(`${beforeText}\0${afterText}`)}`,
     sourceChapterId: input.sourceChapterId ?? null,
-    chapterTitle: input.chapterTitle.trim().slice(0, MAX_STYLE_SAMPLE_TITLE_CHARS) || '未命名样本',
+    chapterTitle: input.chapterTitle.trim() || '未命名样本',
     beforeText,
     afterText,
-    authorNote: input.authorNote?.trim().slice(0, MAX_STYLE_NOTE_CHARS) || undefined,
+    authorNote: input.authorNote?.trim() || undefined,
     capturedAt,
   }
 }
@@ -135,12 +94,11 @@ export function upsertStyleRevisionPair(
     pair,
   ]
     .sort((left, right) => right.capturedAt - left.capturedAt)
-    .slice(0, MAX_STYLE_REVISION_PAIRS)
 }
 
 export function selectStyleFewShotPairs(
   pairs: readonly StyleRevisionPair[],
-  limit = MAX_INJECTED_STYLE_PAIRS,
+  limit = Number.POSITIVE_INFINITY,
 ): StyleRevisionPair[] {
   return [...pairs]
     .filter(pair => pair.beforeText.trim() && pair.afterText.trim())
@@ -153,16 +111,16 @@ export function selectStyleFewShotPairs(
 
 export function formatStyleFewShotPairs(
   pairs: readonly StyleRevisionPair[],
-  limit = MAX_INJECTED_STYLE_PAIRS,
+  limit = Number.POSITIVE_INFINITY,
 ): string {
   const selected = selectStyleFewShotPairs(pairs, limit)
   if (!selected.length) return ''
   return selected.map((pair, index) => [
-    `【改稿对照 ${index + 1}·${pair.chapterTitle.slice(0, MAX_STYLE_SAMPLE_TITLE_CHARS)}】`,
-    `改前：${pair.beforeText.slice(0, MAX_PAIR_EXCERPT_CHARS)}`,
-    `改后：${pair.afterText.slice(0, MAX_PAIR_EXCERPT_CHARS)}`,
+    `【改稿对照 ${index + 1}·${pair.chapterTitle}】`,
+    `改前：${pair.beforeText}`,
+    `改后：${pair.afterText}`,
     pair.authorNote?.trim()
-      ? `作者说明：${pair.authorNote.trim().slice(0, MAX_STYLE_NOTE_CHARS)}`
+      ? `作者说明：${pair.authorNote.trim()}`
       : '',
   ].filter(Boolean).join('\n')).join('\n\n')
 }
@@ -174,13 +132,13 @@ export function createStyleCalibrationFeedback(input: {
   resultText: string
   createdAt?: number
 }): StyleCalibrationFeedback {
-  const sourceExcerpt = normalizePlainText(input.sourceText).slice(0, MAX_CALIBRATION_EXCERPT_CHARS)
-  const resultExcerpt = normalizePlainText(input.resultText).slice(0, MAX_CALIBRATION_EXCERPT_CHARS)
+  const sourceExcerpt = normalizePlainText(input.sourceText)
+  const resultExcerpt = normalizePlainText(input.resultText)
   const createdAt = input.createdAt ?? Date.now()
   return {
     id: `${createdAt}-${stableHash(`${input.verdict}\0${input.note}\0${sourceExcerpt}\0${resultExcerpt}`)}`,
     verdict: input.verdict,
-    note: input.note.trim().slice(0, MAX_STYLE_NOTE_CHARS),
+    note: input.note.trim(),
     sourceExcerpt,
     resultExcerpt,
     createdAt,
@@ -189,14 +147,14 @@ export function createStyleCalibrationFeedback(input: {
 
 export function formatStyleCalibrationFeedback(
   feedback: readonly StyleCalibrationFeedback[],
-  limit = 5,
+  limit = Number.POSITIVE_INFINITY,
 ): string {
   return [...feedback]
     .sort((left, right) => right.createdAt - left.createdAt)
     .slice(0, Math.max(0, limit))
     .map(item =>
       `- ${item.verdict === 'closer' ? '接近作者风格' : '仍需调整'}：${
-        item.note.trim().slice(0, MAX_STYLE_NOTE_CHARS) || '作者未补充文字说明'
+        item.note.trim() || '作者未补充文字说明'
       }`,
     )
     .join('\n')

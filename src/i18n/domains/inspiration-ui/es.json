@@ -14,7 +14,7 @@
   "source_other": "Otro",
   "fragmentTitle": "Título del fragmento (opcional)",
   "addFragment": "Añadir a materiales",
-  "libraryCapacity": "Materiales: {count} / {limit} fragmentos. Al llegar al límite, elimina primero los que no usen las versiones confirmadas. Las fuentes existentes nunca se eliminan automáticamente.",
+  "libraryCapacity": "Biblioteca de materiales: {count} fragmentos. Los materiales seleccionados se entregan íntegramente; las versiones confirmadas conservan todas las fuentes.",
   "inputTooLong": "El texto tiene {count} caracteres y supera el límite de {limit} por fragmento. Divídelo en varios fragmentos; no se recortará sin avisar.",
   "inputLong": "⚠️ El texto es largo: {count} caracteres. Esta herramienta trabaja con ideas breves; para un manuscrito usa el análisis de documentos o la importación de referencias.",
   "task": "¿Qué quieres hacer?",

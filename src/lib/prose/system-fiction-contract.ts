@@ -27,9 +27,7 @@ export function parseSystemFictionElementsV1(value: unknown): SystemFictionEleme
   if (typeof row.enabled !== 'boolean') throw new OutlineRulesGuardErrorV1('systemEnabled')
   for (const { key } of SYSTEM_FICTION_ELEMENT_FIELDS) {
     if (typeof row[key] !== 'string') throw new OutlineRulesGuardErrorV1('systemText', { label: outlineRulesGuardLabelV1(key) })
-    if ((row[key] as string).length > 8_000) throw new OutlineRulesGuardErrorV1('systemFieldLength', { label: outlineRulesGuardLabelV1(key) })
   }
-  if (JSON.stringify(row).length > 40_000) throw new OutlineRulesGuardErrorV1('systemTotalLength')
   return { version: 1, enabled: row.enabled, ...Object.fromEntries(SYSTEM_FICTION_ELEMENT_FIELDS.map(({ key }) => [key, row[key]])) } as SystemFictionElementsV1
 }
 

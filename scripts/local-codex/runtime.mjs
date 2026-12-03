@@ -115,9 +115,10 @@ function instructionFileHash(path) {
 }
 
 export class CodexRuntime {
-  /** @param {{ executable?: string, spawnProcess?: typeof spawn, declaredInstructionSources?: Array<{path:string,sha256:string}> }} [options] */
-  constructor({ executable = process.env.STORYFORGE_CODEX_BIN || 'codex', spawnProcess = spawn, declaredInstructionSources = [] } = {}) {
+  /** @param {{ executable?: string, spawnProcess?: typeof spawn, useGlobalInstructions?: boolean, declaredInstructionSources?: Array<{path:string,sha256:string}> }} [options] */
+  constructor({ executable = process.env.STORYFORGE_CODEX_BIN || 'codex', spawnProcess = spawn, useGlobalInstructions = process.env.STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS === '1', declaredInstructionSources = [] } = {}) {
     this.executable = executable; this.spawnProcess = spawnProcess
+    this.useGlobalInstructions = useGlobalInstructions === true
     Object.defineProperty(this, 'declaredInstructionSources', { value: declaredInstructions(declaredInstructionSources), writable: false })
     this.pending = new Map(); this.listeners = new Set(); this.sequence = 0
   }
@@ -127,6 +128,14 @@ export class CodexRuntime {
     }
   }
   verifyInstructionSources(actual) {
+    if (!this.declaredInstructionSources.length && this.useGlobalInstructions) {
+      if (!Array.isArray(actual)) throw new Error('Codex 未返回可核验的指令来源列表；未发送生成请求。')
+      if (!actual.length) return Object.freeze([])
+      if (actual.length !== 1 || typeof actual[0] !== 'string' || !isAbsolute(actual[0]) || !this.globalInstructionSources.has(actual[0])) {
+        throw new Error('Codex 会话含有未预期的指令来源；未发送生成请求。')
+      }
+      return Object.freeze([])
+    }
     if (!Array.isArray(actual) || actual.some(path => typeof path !== 'string')
       || actual.length !== this.declaredInstructionSources.length || new Set(actual).size !== actual.length
       || actual.some(path => !this.declaredInstructionSources.some(entry => entry.path === path))) {
@@ -148,6 +157,12 @@ export class CodexRuntime {
     this.cwd = mkdtempSync(join(tmpdir(), 'storyforge-codex-'))
     const overrides = Object.entries({ ...ISOLATION, ...disabledServers }).flatMap(([k, v]) => ['-c', `${k}=${toml(v)}`])
     const env = { ...process.env }
+    // Check the global sources for the same Codex home the child inherits.
+    const codexHome = env.CODEX_HOME ? resolve(this.cwd, env.CODEX_HOME) : join(homedir(), '.codex')
+    this.globalInstructionSources = new Set([
+      join(codexHome, 'AGENTS.md'),
+      join(codexHome, 'AGENTS.override.md'),
+    ])
     // Do not inherit a paid API override or a parent chat's execution identity.
     for (const key of ['OPENAI_API_KEY', 'CODEX_API_KEY', 'CODEX_ACCESS_TOKEN', 'CODEX_THREAD_ID', 'CODEX_INTERNAL_ORIGINATOR_OVERRIDE', 'OPENAI_BASE_URL']) delete env[key]
     this.child = this.spawnProcess(this.executable, ['app-server', '--listen', 'stdio://', ...overrides], {

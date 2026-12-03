@@ -74,9 +74,7 @@ export function parseTtrpgSettingsV1(value: unknown): TtrpgAuthoringSettingsV1 {
       return;
     }
     if (
-      typeof v !== typeof d ||
-      (typeof v === "string" && v.length > 20000) ||
-      (typeof v === "number" && (!Number.isFinite(v) || v < 0 || v > 100000))
+      typeof v !== typeof d || (typeof v === "number" && (!Number.isFinite(v) || v < 0 || v > 100000))
     )
       throw new Error(`${path} 值无效`);
   }

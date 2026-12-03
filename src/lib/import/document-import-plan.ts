@@ -48,9 +48,9 @@ export async function planNewBlobDocumentImportV1(input: PlanTarget & {
   source: ImportBlobTextSourceV1; signal?: AbortSignal; manualChunkChars?: number
   onProgress?: (chars: number, total: number) => void
 }) {
-  const { fits, inputBudgetTokens } = await preparePlan(input)
+  const { fits } = await preparePlan(input)
   // IO window bounds allocation; it never truncates the source or substitutes a summary.
-  const windowChars = Math.max(8, Math.min(1_048_576, Math.floor(inputBudgetTokens * 4), input.manualChunkChars ?? Infinity))
+  const windowChars = Math.max(8, Math.min(1_048_576, input.manualChunkChars ?? Infinity))
   let nextWindowChars = windowChars
   const plans: (Omit<ChunkPlan, 'text'> & { sourceTextHash: string })[] = []
   let start = 0

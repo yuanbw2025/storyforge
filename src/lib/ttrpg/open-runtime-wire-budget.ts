@@ -13,9 +13,10 @@ export class TtrpgOpenInputBudgetErrorV1 extends Error {
   }
 }
 export function assertTtrpgOpenRuntimeInputAllowanceV1(remainingTokens: number, outputTokens: number) {
-  if (remainingTokens <= outputTokens + TTRPG_OPEN_WIRE_OVERHEAD_RESERVE_V3) {
-    throw new TtrpgOpenInputBudgetErrorV1(TTRPG_OPEN_WIRE_OVERHEAD_RESERVE_V3 + 1, outputTokens, remainingTokens)
+  if (!Number.isSafeInteger(remainingTokens) || !Number.isSafeInteger(outputTokens) || outputTokens < 0) {
+    p.fail('runtime token accounting must use safe integers')
   }
+  // A depleted forecast is not a provider capacity limit or extra-call authorization.
 }
 
 /** New requests freeze their estimator; historical rendered bytes retain their

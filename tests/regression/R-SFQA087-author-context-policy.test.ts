@@ -211,3 +211,16 @@ describe('SFQA-087 · author context switches govern every automatic projection'
     expect(closed.content).toBe(hidden)
   })
 })
+
+it('delivers the complete selected field beyond legacy field and node token caps, while honoring disablement', async () => {
+  const f = await fixture(), content = '完整资料'.repeat(9000) + 'SOURCE_TAIL'
+  await db.worldviews.update(f.worldviewId, {worldOrigin: content})
+  await updateRagFieldPolicy({...update(f), fieldKey: 'worldOrigin', patch: {tokenCap: 100}})
+  const entry = (await buildRagLibrary({projectId: f.created.scope.projectId, scope: f.created.scope}))
+    .find(row => row.recordId === f.worldviewId && row.tableName === 'worldviews' && row.fieldKey === 'worldOrigin')!
+  const input = {projectId: f.created.scope.projectId, scope: f.created.scope, entryKeys: [entry.key], inputBudgetTokens: 1}
+  expect(await readRagSelectionContext(input)).toContain(content)
+  await updateRagFieldPolicy({...update(f), fieldKey: 'worldOrigin', patch: {enabled: false}})
+  expect(await readRagSelectionContext(input)).toBe('')
+  expect((await db.worldviews.get(f.worldviewId))!.worldOrigin).toBe(content)
+})

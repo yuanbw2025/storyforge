@@ -217,7 +217,7 @@ describe('R-HARNESS29 · provider-native read tool transport', () => {
     const config: AIConfig = {...OPENAI_CONFIG, maxTokens: 128}
     config.modelCapacity = parseModelCapacityV1({...getModelCapacityV1(config), totalWindow: 512,
       inputLimit: null, outputLimit: 128, confidence: 'service', outputLimitSource: 'service', source: 'https://lmstudio.ai/docs/developer/rest/list'})
-    const fetchMock = vi.fn()
+    const fetchMock = vi.fn(async () => Response.json({error: 'actual service refusal'}, {status: 400}))
     vi.stubGlobal('fetch', fetchMock)
     const result = await runReadOnlyAgentWithClient({
       goal: '核查项目',
@@ -227,7 +227,7 @@ describe('R-HARNESS29 · provider-native read tool transport', () => {
       allowedToolNames: ALL_READ_TOOL_NAMES,
     })
     expect(result.status).toBe('model_error')
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledOnce()
   })
 
   it('records malformed native responses as bounded protocol errors without executing tools', async () => {

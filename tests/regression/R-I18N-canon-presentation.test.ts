@@ -146,16 +146,16 @@ describe('I18N · canonical identity and ephemeral native Canon presentation',()
   expect((await verifiedResourceReadPresentationV1(read,'fr')).content).toBe('Original races {value} 😀')
   await expect(verifiedResourceReadPresentationV1(read,'de')).rejects.toThrow('I18N_RESOURCE_PRESENTATION_INTEGRITY')
  })
- it('fits tiny native budgets and rejects false completeness, content, locale, catalog, source identity and selection metadata',async()=>{
+ it('delivers complete native bodies despite tiny legacy token hints and rejects tampered identity or content',async()=>{
   const f=await seedGatewayLanguageFixture(),scope={...f.scope,worldGroupId:null},key=f.key.replace(':field:races',''),read=await uncached.read({scope,locale:'en',resourceKey:key,depth:'full',maxTokens:100_000})
   for(const mutate of [(r:typeof read)=>{r.presentation!.content+='tampered'},(r:typeof read)=>{r.presentation!.complete=false},(r:typeof read)=>{r.presentation!.canonicalReadHash='0'.repeat(64)},(r:typeof read)=>{r.presentation!.locale='fr'},(r:typeof read)=>{r.descriptor.presentation!.catalogVersion='0'.repeat(64)},(r:typeof read)=>{r.descriptor.policyHash='0'.repeat(64)},(r:typeof read)=>{delete r.presentation}]) {
    const changed=structuredClone(read);mutate(changed);await expect(verifiedResourceReadPresentationV1(changed,'en',read.descriptor)).rejects.toThrow('I18N_RESOURCE_PRESENTATION_INTEGRITY')
   }
   for(const maxTokens of [1,2,Math.max(1,read.presentation!.tokenCount-1)]) {
    const limited=await uncached.read({scope,locale:'en',resourceKey:key,depth:'full',maxTokens}),view=await verifiedResourceReadPresentationV1(limited,'en')
-   expect(view.tokenCount).toBeLessThanOrEqual(maxTokens);expect(view.complete).toBe(false)
+   expect(view.content).toBe(read.presentation!.content);expect(view.complete).toBe(true)
   }
-  expect(capResourcePresentationV1('😀'.repeat(100),1,'a long marker')).toBe('')
+  expect(capResourcePresentationV1('😀'.repeat(100),1,'a long marker')).toBe('😀'.repeat(100))
  })
  it.each(SUPPORTED_LOCALES)('%s rejects a complete summary returned for a requested full read, in both mandatory Gateway and model tools',async locale=>{
   const f=await seedGatewayLanguageFixture(),scope={...f.scope,worldGroupId:null},key=f.key.replace(':field:races','')
@@ -170,7 +170,7 @@ describe('I18N · canonical identity and ephemeral native Canon presentation',()
   const budget=d.presentation!.tokenEstimate.full!
   expect(budget).toBeLessThan(d.tokenEstimate.full!)
   const read=await uncached.read({scope,locale:'en',resourceKey:key,depth:'full',maxTokens:budget})
-  expect(read.contentHash).not.toBe(d.contentHash);expect((await verifiedResourceReadPresentationV1(read,'en',d)).complete).toBe(true)
+  expect(read.contentHash).toBe(d.contentHash);expect((await verifiedResourceReadPresentationV1(read,'en',d)).complete).toBe(true)
   await expect(executeContextGatewayV1({locale:'en',skill:f.skill,scope:f.scope,worldGroupId:null,mandatoryResourceKeys:[key],mandatoryFullResourceKeys:[key],additionalReadsEnabled:false,budgetTokens:budget})).resolves.toMatchObject({version:'context-gateway-execution-v1'})
  })
 })

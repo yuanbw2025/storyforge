@@ -564,7 +564,7 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
         content: [
           screenplayGenerationTextV1(locale, 'msg_da897c2cb5'),
           screenplayGenerationTextV1(locale, 'msg_de4f4c6f78', { p0: String(issue.slice(0, 1_000)) }),
-          screenplayGenerationTextV1(locale, 'msg_d35949dee3', { p0: String(raw.slice(0, 80_000)) }),
+          screenplayGenerationTextV1(locale, 'msg_d35949dee3', { p0: String(raw) }),
           input.stage === 'scene-draft'
             ? screenplayGenerationTextV1(locale, 'msg_ea52f083bc')
             : '',

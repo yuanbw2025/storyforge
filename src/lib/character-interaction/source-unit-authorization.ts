@@ -41,7 +41,7 @@ export function parseChatSourceUnitPermissionsV1(value: unknown, candidate: Chat
       record(item.discovery, 'actorKeys,condition,prerequisiteFragmentKeys')
       strings(item.discovery.actorKeys, 8, 500); strings(item.discovery.prerequisiteFragmentKeys, 200, 1000)
       if (!item.discovery.actorKeys.length || !item.discovery.prerequisiteFragmentKeys.length || item.discovery.actorKeys.some(actor => actor === 'player' || (item.audienceKeys as string[]).includes(actor))
-        || typeof item.discovery.condition !== 'string' || !item.discovery.condition.trim() || item.discovery.condition.length > 2000) fail('发现条件、角色或前提无效')
+        || typeof item.discovery.condition !== 'string' || !item.discovery.condition.trim()) fail('发现条件、角色或前提无效')
     }
   }
   return structuredClone(value) as ChatSourceUnitPermissionV1[]
@@ -55,7 +55,7 @@ export function parseChatSourceUnitAuthorizationReviewV1(value: unknown, candida
     record(row, 'fragmentKey,unitKey,initialKnowledgeFaithful,discoverySupported,reason')
     if (typeof row.fragmentKey !== 'string' || typeof row.unitKey !== 'string' || !permissions.some(p => p.fragmentKey === row.fragmentKey && p.unitKey === row.unitKey)) fail('复核包含未知授权')
     const key = identity(row.fragmentKey, row.unitKey); if (seen.has(key)) fail('授权复核重复'); seen.add(key)
-    if (typeof row.initialKnowledgeFaithful !== 'boolean' || typeof row.discoverySupported !== 'boolean' || typeof row.reason !== 'string' || !row.reason.trim() || row.reason.length > 1200) fail('授权复核结论无效')
+    if (typeof row.initialKnowledgeFaithful !== 'boolean' || typeof row.discoverySupported !== 'boolean' || typeof row.reason !== 'string' || !row.reason.trim()) fail('授权复核结论无效')
   }
   return {interpretation, permissions: structuredClone(value.permissions) as ChatSourceUnitAuthorizationReviewV1['permissions']}
 }
@@ -99,7 +99,7 @@ export function parseChatSourceUnitSetV1(value: unknown): ChatSourceUnitSetV1 {
         + (fragment && typeof fragment === 'object' && Object.prototype.hasOwnProperty.call(fragment, 'origin') ? ',origin' : ''))
       if (typeof fragment.fragmentKey !== 'string' || localKeys.has(fragment.fragmentKey) || source.fragments.includes(fragment) && seen.has(fragment.fragmentKey) || typeof fragment.resourceKey !== 'string' || !fragment.resourceKey || fragment.resourceKey.length > 500
         || typeof fragment.pointer !== 'string' || !fragment.pointer.startsWith('/') || fragment.pointer.length > 1000 || !isSha256Hash(fragment.sourceHash)
-        || typeof fragment.valueJson !== 'string' || !fragment.valueJson || fragment.valueJson.length > 7900 || typeof fragment.resourceKind !== 'string' || !/^[a-z][a-z-]{0,63}$/.test(fragment.resourceKind)
+        || typeof fragment.valueJson !== 'string' || !fragment.valueJson || typeof fragment.resourceKind !== 'string' || !/^[a-z][a-z-]{0,63}$/.test(fragment.resourceKind)
         || fragment.origin !== undefined && fragment.origin !== 'product-private') fail('原文证据重复、缺失或超出容量')
       localKeys.add(fragment.fragmentKey)
       if (source.fragments.includes(fragment)) seen.add(fragment.fragmentKey)

@@ -83,7 +83,7 @@ export async function readTtrpgOpenOriginalResponseDraftV1(input: { owner: Ttrpg
       : input.owner.taskKey === 'ttrpg.open.rule-system' ? normalizeTtrpgOpenRuleSystemForReviewV1(value, before.brief) : value
     authorDraftJson = JSON.stringify(draft)
   }
-  if (authorDraftJson.length > 120_000) throw new Error('完整修订稿超过长度上限；原回答仍保留，不会自动截断。')
+
   const after = await current(input.owner)
   if (before.details.production.stateRevision !== after.details.production.stateRevision) throw new Error('读取期间作者状态已变化，请重新核对。')
   return { authorDraftJson, originalResponseSource: input.source }

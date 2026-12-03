@@ -118,7 +118,7 @@ export async function resolveMotionDramaPromptV1(scopeInput: WorkspaceScope, sta
 export async function saveMotionDramaPromptOverrideV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; overrideScope: 'work' | 'episode'; episodeNumber: number; instruction: string }): Promise<MotionDramaPromptOverrideV1> {
   const scope = await resolveScope({ scope: input.scope })
   const instruction = input.instruction.trim()
-  if (!instruction || instruction.length > 40_000) throw new MotionMessageErrorV1('msg_27f48783ce')
+  if (!instruction) throw new MotionMessageErrorV1('msg_27f48783ce')
   const episodeNumber = input.overrideScope === 'episode' ? input.episodeNumber : null
   if (episodeNumber != null && (!Number.isInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 200)) throw new MotionMessageErrorV1('msg_741e67f6ad')
   return db.transaction('rw', scopeTransactionTables(db.motionDramaPromptOverrides, db.motionDramaPromptPacks, db.motionDramaProductions), async () => {

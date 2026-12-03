@@ -24,7 +24,7 @@ describe('R-TTRPGOPEN14 versioned complete common-fact input budgets',{ timeout:
     const state = await readProductRuntimeState(s.f.sessionId),epoch = state.ttrpg!.openRun!.coordination.epochs.find(e => e.commonOracle)!,basis = epoch.commonOracle!.basis
     expect(basis.version).toBe(2);expect(basis.budget.maximumInputTokens).toBeGreaterThan(18000)
     expect(basis.budget.maximumInputTokens+basis.budget.maximumOutputTokens).toBeLessThanOrEqual(before.ttrpg!.epochBudget.maximumTokens)
-    expect(basis.budget.maximumInputTokens+basis.budget.maximumOutputTokens).toBeLessThanOrEqual(32000)
+    expect(basis.budget.maximumInputTokens+basis.budget.maximumOutputTokens).toBeGreaterThan(32000)
     expect(epoch.budget.maximumCalls).toBe(1);expect(epoch.budget.maximumAiActions).toBe(0)
     expect((await readTtrpgOpenCommonOracleDeskV1({ ...s.owner,requestKey: result!.requestKey }))!.request!.candidate).toBeTruthy()
     expect(state.entities).toEqual(before.entities);expect(state.ttrpg!.openRun!.worldTime).toEqual(before.ttrpg!.openRun!.worldTime)
@@ -37,15 +37,19 @@ describe('R-TTRPGOPEN14 versioned complete common-fact input budgets',{ timeout:
     expect(await hashTtrpgOpenCommonOracleRequestBasisV1(legacy)).toBe(await hashCanonicalValue(legacy))
     expect(() => parseTtrpgOpenCommonOracleRequestBasisV1({ ...legacy,budget: { ...legacy.budget,maximumInputTokens: 16001 } })).toThrow()
     expect(await hashTtrpgOpenCommonOracleRequestBasisV1({ ...legacy,version: 2 })).not.toBe(await hashTtrpgOpenCommonOracleRequestBasisV1(legacy))
-    expect(() => parseTtrpgOpenCommonOracleRequestBasisV1({ ...basis,budget: { ...basis.budget,maximumInputTokens: 1_000_001 } })).toThrow()
+    expect(parseTtrpgOpenCommonOracleRequestBasisV1({ ...basis,budget: { ...basis.budget,maximumInputTokens: 1_000_001 } }).budget.maximumInputTokens).toBe(1_000_001)
     expect(() => parseTtrpgOpenCommonOracleRequestBasisV1({ ...basis,version: 3 })).toThrow()
   })
-  it('rejects a version2 input/output total above the actual frozen work budget before creating a Run or domain window',async () => {
-    const s = await setupCommonOracleDeskV1(),before = await readProductRuntimeState(s.f.sessionId),count = await db.productRuntimeEvents.count()
-    await expect(window.startTtrpgOpenCommonOracleWindowV1({ ...await openEnvelopeV1(s.f.sessionId,'common.budget.overflow'),...s.owner,
+  it('accepts token estimates above the frozen work forecast without changing its one-call authorization',async () => {
+    const s = await setupCommonOracleDeskV1(),before = await readProductRuntimeState(s.f.sessionId)
+    const result = await window.startTtrpgOpenCommonOracleWindowV1({ ...await openEnvelopeV1(s.f.sessionId,'common.budget.overflow'),...s.owner,
       oracleSourceRef: s.selected.oracleSourceRef,oracleInputHash: s.selected.contentHash,snapshotHash: s.selected.snapshotHash,
       decision: s.command.decision,modelIdentity: { provider: 'test-adapter',model: 'injected' },basisVersion: 2,
-      maximumInputTokens: before.ttrpg!.epochBudget.maximumTokens,maximumOutputTokens: 1000,maximumCostUsd: 0.1 })).rejects.toThrow(/预算/)
-    expect(await readProductRuntimeState(s.f.sessionId)).toEqual(before);expect(await db.productRuntimeEvents.count()).toBe(count);expect(await db.agentRuns.count()).toBe(0)
+      maximumInputTokens: before.ttrpg!.epochBudget.maximumTokens,maximumOutputTokens: 1000,maximumCostUsd: 0.1 })
+    expect(result.runId).toBeTruthy()
+    expect(await db.agentRuns.count()).toBe(1)
+    const state = await readProductRuntimeState(s.f.sessionId)
+    expect(state.entities).toEqual(before.entities)
+    expect(state.ttrpg!.openRun!.coordination.epochs.find(e => e.commonOracle)!.budget.maximumCalls).toBe(1)
   })
 })

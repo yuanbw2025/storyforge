@@ -25,7 +25,7 @@ export function parseTtrpgOpenPublicSituationRequestBasisV1(value: unknown) {
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'public recipients', 1000, 1)
   if (recipientActorKeys.join('\n') !== [...recipientActorKeys].sort().join('\n')) p.fail('public recipients: 必须按实际角色排序')
   // Preserve the actual wire input, including whitespace; normalization must not bless different bytes.
-  if (typeof shared.text !== 'string' || !shared.text.trim() || shared.text.length > 20_000) p.fail('shared request: 输入为空或过长')
+  if (typeof shared.text !== 'string' || !shared.text.trim()) p.fail('shared request: 输入为空或过长')
   const runtimeEntityReferencePolicy = Object.prototype.hasOwnProperty.call(r, 'runtimeEntityReferencePolicy') ? parseTtrpgOpenSituationRuntimeReferencePolicyV1(r.runtimeEntityReferencePolicy) : undefined
   if (runtimeEntityReferencePolicy && (runtimeEntityReferencePolicy.consumer !== 'common-party' || runtimeEntityReferencePolicy.references.runtimeSourceHash !== r.runtimeSourceHash)) p.fail('共同局势实例策略不属于本次共同用途或冻结来源')
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-public-situation-request-basis', 'public request schema'),

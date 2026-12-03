@@ -6,9 +6,9 @@ describe('B20b 首片 · 叙事查询读数按任务策略而非固定 10k', () 
   it('工具最大读数与 Provider 合同上限一致，不再停在 10000', () => {
     const maxTokens = (WORLD_QUERY_TOOL_SCHEMA_V1.properties as Record<string, { minimum?: number; maximum?: number }>).maxTokens
     expect(WORLD_QUERY_LIMITS_V1.maxTokens).toBe(100_000)
-    expect(maxTokens.maximum).toBe(WORLD_QUERY_LIMITS_V1.maxTokens)
+    expect(maxTokens.maximum).toBeUndefined()
     // 下限保持 1024：单次目录查询仍需要足以容纳分页元数据的空间。
-    expect(maxTokens.minimum).toBe(1024)
+    expect(maxTokens.minimum).toBe(1)
   })
 
   it('Provider 合同仍是有界上限，不是无限制读取', () => {

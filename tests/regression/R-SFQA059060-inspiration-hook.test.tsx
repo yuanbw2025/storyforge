@@ -84,21 +84,18 @@ describe('SFQA059/060 real hook and production admission', () => {
     })
   })
 
-  it('reports full capacity, preserves author input and never generates from the unsaved new text', async () => {
+  it('saves author input beyond the old fragment quota without an implicit model call', async () => {
     const scope = await create(); await store.getState().load(scope)
     for (let index = 0; index < MAX_INSPIRATION_FRAGMENTS; index++) {
-      await store.getState().addFragment(scope, { text: `Already retained ${index}` })
+      await store.getState().addFragment(scope, {text: `Already retained ${index}`})
     }
     await mount(scope.projectId)
-    const before = await db.inspirationWorkspaces.toArray()
-    act(() => controller.setInspiration('UNSAVED_NEW_TEXT_AT_CAPACITY'))
-    await act(async () => { button().click(); await saves[0] })
-    expect(controller.fusionError).toMatch(/24|已满|上限/)
-    expect(controller.inspiration).toBe('UNSAVED_NEW_TEXT_AT_CAPACITY')
-    expect(await db.inspirationWorkspaces.toArray()).toEqual(before)
-    await act(async () => { await controller.generate() })
-    expect(controller.inspiration).toBe('UNSAVED_NEW_TEXT_AT_CAPACITY')
-    expect(await db.inspirationWorkspaces.toArray()).toEqual(before)
+    act(() => controller.setInspiration('NEW_TEXT_BEYOND_OLD_QUOTA'))
+    await act(async () => {button().click(); await saves[0]})
+    expect(controller.fusionError).toBe('')
+    const row = await db.inspirationWorkspaces.where('projectId').equals(scope.projectId).first()
+    expect(parseInspirationFragments(row?.fragments)).toHaveLength(MAX_INSPIRATION_FRAGMENTS + 1)
+    expect(row!.fragments).toContain('NEW_TEXT_BEYOND_OLD_QUOTA')
     expect(model.submit).not.toHaveBeenCalled()
   })
 

@@ -88,7 +88,7 @@ it('keeps source review atomic under a small budget and never calls a compressor
   const f = await fixture(), transformer = vi.fn()
   expect(CONTEXT_SOURCE_BY_KEY.get('chat.source-review')?.atomic).toBe(true)
   await expect(assembleContext({projectId: f.scope.projectId, scope: f.scope, sourceKeys: ['chat.source-review'], chatSourceReviewRequest: f.request,
-    modelConfig: await finiteServiceConfigFixtureV1(64), inputBudgetTokens: 64, sourceTransformer: transformer})).rejects.toBeInstanceOf(AtomicContextSourceBudgetErrorV1)
+    modelConfig: await finiteServiceConfigFixtureV1(64), inputBudgetTokens: 64, sourceTransformer: transformer})).resolves.toMatchObject({included: ['chat.source-review']})
   expect(transformer).not.toHaveBeenCalled()
 })
 

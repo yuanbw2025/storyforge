@@ -141,7 +141,7 @@
   "msg_1cf885049c": "[motion-drama-pack] Manifest ist kein JSON",
   "msg_5b67cbb1a5": "[motion-drama-pack] Manifest-Identität stimmt nicht überein",
   "msg_8a7449b4f6": "[motion-drama-pack] Manifest-Hash stimmt nicht überein",
-  "msg_27f48783ce": "[motion-drama-prompt] Abdeckender Prompt muss zwischen 1 und 40000 Zeichen liegen",
+  "msg_27f48783ce": "[motion-drama-prompt] Der Ersatzprompt darf nicht leer sein.",
   "msg_741e67f6ad": "[motion-drama-prompt] Episodennummer ungültig",
   "msg_3f35e32d49": "[motion-drama-prompt] Produktionsstamm des Manhwa-Dramas existiert nicht",
   "msg_6812282f07": "Quellroman eingefroren oder fehlt",

@@ -2,14 +2,14 @@ import type { Worldview, StoryCore } from '../types'
 import { translateRegisteredContextSource, type RegisteredContextKey, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 
 /** Presentation of the already selected author record; no reads or preferences.
- * Keep the original truthiness, field order and UTF-16 excerpt boundaries. */
+ * Keep the original truthiness and field order; deliver selected fields in full. */
 function naturalResources(nr: Worldview['naturalResources'], t: RegisteredContextTranslator): string {
   if (!nr) return ''
   const parts = [
-    nr.rareCreatures && t('worldviewNaturalCreatures', { text: nr.rareCreatures.slice(0, 80) }),
-    nr.herbs && t('worldviewNaturalHerbs', { text: nr.herbs.slice(0, 80) }),
-    nr.minerals && t('worldviewNaturalMinerals', { text: nr.minerals.slice(0, 80) }),
-    nr.others && t('worldviewNaturalOthers', { text: nr.others.slice(0, 60) }),
+    nr.rareCreatures && t('worldviewNaturalCreatures', { text: nr.rareCreatures }),
+    nr.herbs && t('worldviewNaturalHerbs', { text: nr.herbs }),
+    nr.minerals && t('worldviewNaturalMinerals', { text: nr.minerals }),
+    nr.others && t('worldviewNaturalOthers', { text: nr.others }),
   ].filter(Boolean)
   return parts.length ? t('worldviewNaturalResources', { items: parts.join(t('worldviewListSeparator')) }) : ''
 }

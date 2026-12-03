@@ -8,7 +8,7 @@ import Dexie from 'dexie'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareCanonContextLocale, canonContextTranslator, canonContextSourceLabel } from '../../i18n/canon-context'
 import { nodeContextTranslatorV1, NodeContextLanguageErrorV1 } from '../../i18n/node-context-source'
-import { capResourcePresentationV1, verifiedResourceReadPresentationV1 } from '../context-gateway/resource-presentation'
+import { verifiedResourceReadPresentationV1 } from '../context-gateway/resource-presentation'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
@@ -323,19 +323,6 @@ export async function updateRagFieldPolicy(input: {
   })
 }
 
-function capByTokens(content: string, budget: number): { content: string; trimmed: boolean } {
-  if (estimateTokens(content) <= budget) return { content, trimmed: false }
-  const marker = '\n…（该资料字段已按预算截断）'
-  let low = 0
-  let high = content.length
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2)
-    if (estimateTokens(`${content.slice(0, middle)}${marker}`) <= budget) low = middle
-    else high = middle - 1
-  }
-  return { content: `${content.slice(0, low)}${marker}`, trimmed: true }
-}
-
 /**
  * CONTEXT_SOURCES.ragSelection 的读取实现。
  * 只读取节点明确选择且仍启用的字段，按权重排序并记录实际纳入/省略/裁剪原因。
@@ -371,8 +358,6 @@ export async function readRagSelectionContext(input: {
     input.trace?.omitted.push(t('traceMissing', { key: missing }))
   }
 
-  const totalBudget = normalizeTokenCap(input.inputBudgetTokens ?? 12_000)
-  let remaining = totalBudget
   const blocks: string[] = []
   for (const entry of selected) {
     const label = native ? entry.presentation?.label : `${entry.sourceLabel} / ${entry.title} / ${entry.fieldLabel}`
@@ -381,31 +366,12 @@ export async function readRagSelectionContext(input: {
       input.trace?.omitted.push(t('traceDisabled', { label }))
       continue
     }
-    if (remaining < MIN_TOKEN_CAP) {
-      input.trace?.omitted.push(t('traceBudget', { label }))
-      continue
-    }
-    const budget = Math.min(entry.tokenCap, remaining)
     const weight = native ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(entry.weight) : entry.weight.toFixed(1)
     const heading = t('heading', { label, weight })
-    if (native && estimateTokens(heading) >= budget) {
-      input.trace?.omitted.push(t('traceBudget', { label }))
-      continue
-    }
-    const fullBlock = `${heading}${native ? entry.presentation!.content : entry.content}`
-    const marker = native ? t('truncationMarker') : ''
-    if (native && estimateTokens(fullBlock) > budget && estimateTokens(heading + marker) > budget) {
-      input.trace?.omitted.push(t('traceBudget', { label }))
-      continue
-    }
-    const capped = native ? { content: capResourcePresentationV1(fullBlock, budget, marker), trimmed: estimateTokens(fullBlock) > budget }
-      : capByTokens(entry.content, Math.max(MIN_TOKEN_CAP, budget - estimateTokens(heading)))
-    const block = native ? capped.content : `${heading}${capped.content}`
+    const block = `${heading}${native ? entry.presentation!.content : entry.content}`
     const used = estimateTokens(block)
     blocks.push(block)
-    remaining = Math.max(0, remaining - used)
     input.trace?.included.push(t('traceIncluded', { label, tokens: native ? new Intl.NumberFormat(locale).format(used) : String(used), weight }))
-    if (capped.trimmed) input.trace?.trimmed.push(t('traceTrimmed', { label }))
   }
   return blocks.join('\n\n')
 }
@@ -468,7 +434,6 @@ async function readRagOriginalSelectionV1(input: {
   }
   if (input.annotationTarget && !targetState) throw new Error('注释目标必须包含在已选原文中')
   const text = canonicalNarrativeJsonV1({ version: 1, fields, catalogReadRestarts, ...(targetState ? { targetState } : {}) })
-  if (estimateTokens(text) > (input.inputBudgetTokens ?? 12_000)) throw new Error('选定原文超过输入预算；未裁剪，请缩小选择')
   return text
 }
 

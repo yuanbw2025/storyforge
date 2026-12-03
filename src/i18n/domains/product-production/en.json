@@ -1139,7 +1139,7 @@
   "direction51": "An actor in the world",
   "direction52": "Consequential choices",
   "direction53": "Narrative grounded in frozen world facts",
-  "direction54": "Enter a question of 1–5000 characters",
+  "direction54": "Enter a question",
   "direction55": "Conversation exceeds context capacity. Save the current plan and start a new conversation.",
   "direction56": "Configure global AI first",
   "direction57": "Registered context:\n{p0}\nAuthor’s question this turn:\n{p1}",

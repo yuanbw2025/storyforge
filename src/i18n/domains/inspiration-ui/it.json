@@ -14,7 +14,7 @@
   "source_other": "Altro",
   "fragmentTitle": "Titolo del frammento (facoltativo)",
   "addFragment": "Aggiungi ai materiali",
-  "libraryCapacity": "Materiali: {count} / {limit} frammenti. Al limite, elimina prima quelli non citati da versioni confermate. Le fonti esistenti non vengono rimosse automaticamente.",
+  "libraryCapacity": "Raccolta di materiali: {count} frammenti. I materiali selezionati vengono trasmessi integralmente; le versioni confermate conservano tutte le fonti.",
   "inputTooLong": "Il testo contiene {count} caratteri e supera il limite di {limit} per frammento. Dividilo in più frammenti; non verrà troncato senza avviso.",
   "inputLong": "⚠️ Il testo è lungo: {count} caratteri. Questo strumento lavora su idee brevi; per un manoscritto usa l'analisi documenti o l'importazione di riferimenti.",
   "task": "Che cosa vuoi fare?",

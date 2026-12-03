@@ -1,8 +1,7 @@
 import type { AIConfig, ChatMessage, PromptTemplate } from '../types'
 import { renderPrompt } from '../ai/prompt-engine'
 import { estimateChatRequestOptionsTokens, type ChatRequestOptions } from '../ai/client'
-import { trimMessagesToFit } from '../ai/context-budget'
-import { freezeModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
+import { estimateTokens } from '../ai/context-budget'
 import { formatCodexImportCatalog, type CodexImportCategoryOption } from './codex-classification'
 
 export const DOCUMENT_PARSE_KNOWN_CONTEXT_V1 = '无：仅阅读本块已确认原文。'
@@ -39,23 +38,17 @@ export function assessDocumentParseRequestV1(input: {
   maxInputTokens: number
   maxOutputTokens: number
 }) {
-  if (![input.maxInputTokens, input.maxOutputTokens].every(value => Number.isSafeInteger(value) && value > 0)) {
+  if (![input.maxInputTokens, input.maxOutputTokens].every(value => Number.isSafeInteger(value) && value >= 0)) {
     throw new Error('文档解析任务预算无效。')
   }
-  const capacity = freezeModelCapacityV1(input.config)
-  const requestedOutput = Math.min(input.config.maxTokens > 0 ? input.config.maxTokens : input.maxOutputTokens, input.maxOutputTokens)
-  const budget = modelInputBudgetV1(capacity, requestedOutput)
-  const checked = trimMessagesToFit(input.messages, input.config.provider, input.config.model,
-    budget.outputBudget, undefined, estimateChatRequestOptionsTokens(input.options), capacity)
-  const inputBudget = Math.min(budget.inputBudget, input.maxInputTokens)
+  const inputTokens = estimateTokens(JSON.stringify(input.messages)) + estimateChatRequestOptionsTokens(input.options)
   return {
-    fits: !checked.trimmed && checked.totalInputTokens <= inputBudget && checked.protectedEnvelopePreserved,
-    inputBudget,
-    outputReservation: budget.outputBudget,
-    // After trimming, the checker describes its proposed shortened request, not the original.
-    // Never mislabel that number as the full input; shortened messages are never used here.
-    inputTokens: checked.trimmed ? null : checked.totalInputTokens,
-    wouldTrim: checked.trimmed,
-    config: { ...input.config, maxTokens: budget.outputBudget, modelCapacity: capacity },
+    fits: true,
+    // These legacy fields record the actual frame, never an application ceiling.
+    inputBudget: Math.max(1, inputTokens),
+    outputReservation: 0,
+    inputTokens,
+    wouldTrim: false,
+    config: { ...input.config, maxTokens: 0 },
   }
 }

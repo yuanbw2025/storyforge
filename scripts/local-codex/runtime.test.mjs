@@ -1,16 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
+import { homedir, tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { CodexRuntime, ISOLATION } from './runtime.mjs'
 
-function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion, declaredInstructionSources = [], beforeReply } = {}) {
+function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion, useGlobalInstructions = false, declaredInstructionSources = [], beforeReply } = {}) {
   const calls = []; const spawned = []
-  const runtime = new CodexRuntime({ declaredInstructionSources, spawnProcess: (executable, args, options) => {
+  const runtime = new CodexRuntime({ useGlobalInstructions, declaredInstructionSources, spawnProcess: (executable, args, options) => {
     spawned.push({ executable, args, options })
     const child = new EventEmitter(); child.stdout = new PassThrough(); child.stderr = new PassThrough()
     child.kill = () => { child.stdout.end() }
@@ -21,7 +21,10 @@ function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, 
       const replies = {
         initialize: { userAgent: `storyforge/${version} (test)` }, 'config/read': { config }, 'skills/list': { data: [] },
         'account/read': { account }, 'model/list': { data: [{ model: 'test', displayName: 'Test', isDefault: true }] },
-        'thread/start': { thread: { id: 'thread' }, model, modelProvider: 'storyforge-subscription', instructionSources: instructions },
+        'thread/start': {
+          thread: { id: 'thread' }, model, modelProvider: 'storyforge-subscription',
+          instructionSources: typeof instructions === 'function' ? instructions(options) : instructions,
+        },
         'turn/start': { turn: { id: 'turn' } },
       }
       beforeReply?.(m, calls)
@@ -127,6 +130,31 @@ test('extra sources and instruction hash drift cannot dispatch even with a decla
   await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), /CODEX_INSTRUCTION_SOURCE_DRIFT/)
   assert.equal(calls.some(call => call.method === 'turn/start'), false)
   for (const declaration of [[source, source], [{ ...source, path: join(source.path, 'other.md') }], [{ ...source, sha256: 'invalid' }]]) assert.throws(() => new CodexRuntime({ declaredInstructionSources: declaration }), /CODEX_DECLARED_INSTRUCTIONS_INVALID/)
+})
+test('an explicit local configuration accepts only the inherited Codex global instructions', async t => {
+  const globalPath = (options, filename = 'AGENTS.md') => {
+    const home = options.env.CODEX_HOME ? resolve(options.cwd, options.env.CODEX_HOME) : join(homedir(), '.codex')
+    return join(home, filename)
+  }
+  const compatible = fixture(t, { useGlobalInstructions: true, instructions: options => [globalPath(options)] })
+  await compatible.runtime.generate(input, () => {}, new AbortController().signal)
+  assert.equal(compatible.calls.filter(call => call.method === 'turn/start').length, 1)
+  const thread = compatible.calls.find(call => call.method === 'thread/start').params
+  assert.equal(thread.config.project_doc_max_bytes, 0)
+  assert.equal(thread.config.features.shell_tool, false)
+  assert.deepEqual(thread.environments, [])
+
+  const disallowed = [
+    { instructions: options => [globalPath(options)] },
+    { useGlobalInstructions: true, instructions: options => [join(options.cwd, 'AGENTS.md')] },
+    { useGlobalInstructions: true, instructions: options => [globalPath(options), globalPath(options, 'AGENTS.override.md')] },
+    { useGlobalInstructions: true, instructions: null },
+  ]
+  for (const options of disallowed) {
+    const { runtime, calls } = fixture(t, options)
+    await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), /指令来源|全局指令|上下文隔离/)
+    assert.equal(calls.some(call => call.method === 'turn/start'), false)
+  }
 })
 test('unexpected approval/tool RPC is denied and cannot become successful output', async t => {
   const { runtime, calls } = fixture(t, { tool: true })

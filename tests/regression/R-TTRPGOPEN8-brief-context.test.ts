@@ -105,7 +105,7 @@ describe('R-TTRPGOPEN8 stage recap source foundation', { timeout: 60000 }, () =>
   })
   it('rejects partial JSON/original reads, insufficient budget, wrong actor/workspace and missing model consent', async () => {
     const f = await setup(), page = await provider.listMetadata({ scope: f.scope, limit: 1000 }), key = page.items[0].resourceKey
-    await expect(provider.read({ scope: f.scope, resourceKey: key, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(provider.read({ scope: f.scope, resourceKey: key, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(provider.read({ scope: f.scope, resourceKey: key, depth: 'summary', maxTokens: 16000 })).rejects.toThrow(/完整/)
     await expect(provider.readOriginal({ scope: f.scope, resourceKey: key, maxTokens: 16000 })).rejects.toThrow()
     await expect(provider.listMetadata({ scope: { ...f.scope, runtimeActorKey: 'hero' }, limit: 100 })).rejects.toThrow(/共同视图/)

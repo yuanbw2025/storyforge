@@ -3,7 +3,7 @@ import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
-import { ContextSourceBudgetErrorV1, type AssembleContextInput } from '../registry/types'
+import { type AssembleContextInput } from '../registry/types'
 import { assertRecordInScope } from '../workspace/scope'
 import { readAcceptedBuildArtifacts } from '../product-production/artifact-store'
 import {
@@ -56,7 +56,6 @@ import type {
 
 const SKILL_ID = 'text-open-world.production.experience-design.v1'
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
-const MAX_CONTEXT_CHARS = 360_000
 const MAX_SELECTED_CLAIMS = 300
 const MAX_SELECTED_GAPS = 300
 
@@ -375,16 +374,7 @@ function selectWithinChars<T>(input: {
   maximumItems: number
   maximumChars: number
 }): T[] {
-  const selected: T[] = []
-  let used = 2
-  for (const item of input.items) {
-    if (selected.length >= input.maximumItems) break
-    const size = canonicalProductProductionJsonV2(item).length + 1
-    if (used + size > input.maximumChars) continue
-    selected.push(item)
-    used += size
-  }
-  return selected
+  return [...input.items]
 }
 
 async function loadExperienceInput(input: {
@@ -458,7 +448,7 @@ async function loadExperienceInput(input: {
     curationPriority(right, protagonistUnitKeys) - curationPriority(left, protagonistUnitKeys)
     || left.claimKey.localeCompare(right.claimKey)
   ))
-  let selectedClaims = selectWithinChars({
+  const selectedClaims = selectWithinChars({
     items: sortedClaims,
     maximumItems: MAX_SELECTED_CLAIMS,
     maximumChars: 245_000,
@@ -468,7 +458,7 @@ async function loadExperienceInput(input: {
       - { blocking: 0, warning: 1, info: 2 }[right.severity])
     || left.gapKey.localeCompare(right.gapKey)
   ))
-  let selectedGaps = selectWithinChars({
+  const selectedGaps = selectWithinChars({
     items: sortedGaps,
     maximumItems: MAX_SELECTED_GAPS,
     maximumChars: 65_000,
@@ -527,24 +517,7 @@ async function loadExperienceInput(input: {
     }
     return { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
   }
-  const maximumContextTokens = integer(input.maximumContextTokens ?? 100_000, 'maximumContextTokens', 1)
-  let context = await buildContext()
-  let contextJson = canonicalProductProductionJsonV2(context)
-  while (contextJson.length > MAX_CONTEXT_CHARS || estimateTokens(contextJson) > maximumContextTokens) {
-    if (selectedGaps.length) selectedGaps = selectedGaps.slice(0, -1)
-    else if (selectedClaims.length > 1) selectedClaims = selectedClaims.slice(0, -1)
-    else {
-      const requiredTokens = estimateTokens(contextJson)
-      throw new ContextSourceBudgetErrorV1(
-        '[text-open-world-experience-design] P2输入预算不足以完整交付作者Brief和最低来源证据',
-        'text-open-world.experience-input',
-        requiredTokens,
-        maximumContextTokens,
-      )
-    }
-    context = await buildContext()
-    contextJson = canonicalProductProductionJsonV2(context)
-  }
+  const context = await buildContext()
   if (brief.intent.protagonistRefs.length
     && context.protagonistCandidates.some(candidate => candidate.claimKeys.length === 0)) {
     fail('P1没有提供绑定作者所选主角来源单元的证据')
@@ -647,12 +620,8 @@ async function compileGameBrief(input: {
   if (brief.unresolvedDecisionKeys.length) fail('GameBrief不能从含未决项的作者Brief生成')
   if (brief.intent.protagonistRefs.length > 1) fail('首版GameBrief只能拥有一个主角')
   const budget = brief.productionBudget
-  if (budget.maximumModelCalls < TEXT_OPEN_WORLD_PRODUCTION_MODEL_CALL_BUDGET_V1.minimum
-    || budget.maximumModelCalls > config.aiBudget.production.maximumCalls
-    || budget.maximumInputTokens > config.aiBudget.production.maximumInputTokens
-    || budget.maximumOutputTokens > config.aiBudget.production.maximumOutputTokens
-    || budget.maximumCostUsd == null
-    || budget.maximumCostUsd > config.aiBudget.production.maximumEstimatedCostUsd) {
+  if (((budget.maximumModelCalls < TEXT_OPEN_WORLD_PRODUCTION_MODEL_CALL_BUDGET_V1.minimum
+    || budget.maximumModelCalls > config.aiBudget.production.maximumCalls) || (budget.maximumCostUsd == null)) || (budget.maximumCostUsd > config.aiBudget.production.maximumEstimatedCostUsd)) {
     fail('作者生产预算不满足文字开放世界最低Run数或产品硬上限/价格要求')
   }
   if (authoredScale && !isTextOpenWorldCreatorEndingCountV1(brief.scale.targetEndingCount)) {

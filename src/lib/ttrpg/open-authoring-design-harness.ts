@@ -1,5 +1,4 @@
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
-import { prepareModelCapacityV1 } from '../ai/model-capacity'
 /** One explicit S2 request. Exact raw output is durable before parsing.
  * Recovery materializes retained bytes only; it never obtains a send permit. */
 import { readOwnedRows } from '../workspace/scope'
@@ -9,7 +8,7 @@ import { assembleContext } from '../registry/assemble-context'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { readBoundCodexReceiptV1, acknowledgeBoundCodexReceiptV1, CODEX_DURABLE_RECEIPT_RETENTION_V1,
   CODEX_REQUEST_HASH_ALGORITHM_V1, type CodexRequestRefV1, type CodexReceipt } from '../ai/codex-transport'
-import { estimateTokens, trimMessagesToFit } from '../ai/context-budget'
+import { estimateTokens } from '../ai/context-budget'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { createAgentSkillExecutionBindingV2 } from '../agent/execution-binding'
 import { executeFrozenFormalAIEntryV1, freezeFormalAIEntryBindingV1 } from '../agent/formal-ai-entry'
@@ -268,20 +267,8 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
   const worldText = await renderTtrpgOpenDesignWorldReadsV1(gateway), worldTokens = estimateTokens(worldText)
   const messages = buildTtrpgOpenAuthoringDesignMessagesV1({ request, authorContext: basisAssembly.text,
     worldContext: worldText, readResourceKeys, ruleRefs: ttrpgOpenDesignRuleRefsV1(source.rulePack) })
-  const requestTokens = messages.reduce((sum, item) => sum + estimateTokens(item.content), 0)
-  if (requestTokens > 64_000) fail('完整请求超过本次输入预算，请缩小设计分区或来源；未发起模型请求')
   const meta = { category: CATEGORY, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const, configOverrides: { maxTokens: outputBudget } }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
-  if (!input.runAI && resolved) {
-    // Assert with the same pure request-side budget calculation as the original
-    // client. Never pass the returned trimmed copy to the model. A known local
-    // capacity failure must not create an apparently unknown dispatched Run.
-    const config = await prepareModelCapacityV1(resolved.config)
-    resolved.config = config
-    const fit = trimMessagesToFit(messages, config.provider, config.model, config.maxTokens, undefined, 0, config.modelCapacity)
-    if (fit.trimmed || !fit.protectedEnvelopePreserved || requestTokens > fit.inputBudget)
-      fail(`当前连接输入预算不足以容纳完整设计请求（原始约 ${requestTokens} / 可用 ${fit.inputBudget} tokens）。请调整读取范围与分区，或更换模型；尚未发送请求`)
-  }
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
   const requestBindingHash = await bindingHash({ source, request, messages, modelIdentity, readResourceKeys })
@@ -425,20 +412,18 @@ async function materialize(input: { scope: WorkspaceScope; runId: number }): Pro
   const usage = metadata?.value.usage
   const invalidUsage = !!usage && (![usage.inputTokens, usage.outputTokens, usage.totalTokens].every(value => Number.isSafeInteger(value) && value >= 0)
     || usage.inputTokens + usage.outputTokens !== usage.totalTokens)
-  const inputTokens = usage && !invalidUsage ? usage.inputTokens : evidence.messages.reduce((sum, item) => sum + estimateTokens(item.content), 0)
-  const outputTokens = usage && !invalidUsage ? usage.outputTokens : estimateTokens(output)
-  const overBudget = inputTokens > requireFixedBudgetValueV1(snapshot.contract.budget.maxInputTokens) || outputTokens > requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens)
+
   const context = { request: evidence.request, base: evidence.source.settings.openAuthoring, readWorldResourceKeys: evidence.readResourceKeys,
     ruleRefs: frozenRuleRefs(snapshot, evidence) }
   const creative = await runCreativeExecutionV1<TtrpgOpenAuthoringDesignProposalsV1 | null>({ initialMessages: evidence.messages,
     runRaw: async () => ({ output, ...(usage && !invalidUsage ? { usage } : {}), durationMs: metadata?.value.durationMs ?? 0 }),
     parse: raw => {
       try {
-        if (invalidUsage || overBudget) fail(invalidUsage ? '原回答的 provider 用量不合法，请核对原记录' : '原回答超过本次冻结输入或输出预算，不能继续采纳')
+        if (invalidUsage) fail('原回答的 provider 用量不合法，请核对原记录')
         const proposals = parseTtrpgOpenAuthoringDesignProposalsV1(raw, context)
         return { status: 'ready', output: proposals, editableText: JSON.stringify(proposals), validFragments: [], rejectedFragments: [], issues: [], assumptions: [] }
       } catch (error) { return { status: 'blocked', output: null, editableText: '', validFragments: [], rejectedFragments: [], assumptions: [],
-        issues: [createCreativeIssueV1({ code: invalidUsage || overBudget ? 'ttrpg-design-budget' : 'ttrpg-design-protocol', path: '$', message: error instanceof Error ? error.message : String(error), disposition: 'blocking', action: 'edit' })] } }
+        issues: [createCreativeIssueV1({ code: invalidUsage ? 'ttrpg-design-budget' : 'ttrpg-design-protocol', path: '$', message: error instanceof Error ? error.message : String(error), disposition: 'blocking', action: 'edit' })] } }
     }, buildRepairMessages: () => fail('本次请求不授权自动修复'), budget: new AgentTeamBudgetTracker('expanded'), callLabel: '原设计回答解析',
     maxOutputTokens: requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens), qualityMode: 'economy', modelIdentity: evidence.modelIdentity, canonEvidenceRefs: [`source-plan:${evidence.source.sourcePlan.planHash}`] })
   if (!metadata || metadata.value.durationMs == null) creative.artifact.callEvidence[0].latencyMs = null

@@ -60,10 +60,10 @@ describe('SFQA009 · 共享模型传输与调用证据边界', () => {
     expect(parse('null')).toBeNull()
     expect(() => parse('{"a":1}\n{"b":2}')).toThrow(new Error(prefix + ' 模型输出无法解析为唯一 JSON'))
     expect(() => parse('{"a":[}')).toThrow(new Error(prefix + ' 模型输出无法解析为唯一 JSON'))
-    expect(() => parse(' \n ')).toThrow(new Error(prefix + ' 模型输出为空或过长'))
+    expect(() => parse(' \n ')).toThrow(new Error(prefix + ' 模型输出为空'))
     const boundary = 'x'.repeat(1_999_998)
     expect(parse(JSON.stringify(boundary))).toBe(boundary)
-    expect(() => parse(JSON.stringify(boundary + 'x'))).toThrow(new Error(prefix + ' 模型输出为空或过长'))
+    expect(parse(JSON.stringify(boundary + 'x'))).toBe(boundary + 'x')
   })
 
   it('retains explicit safe counts and does not infer missing OpenWorld observations', () => {

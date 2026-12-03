@@ -29,7 +29,7 @@ import type {
 import { CONTEXT_RESOURCE_KINDS_V1 } from '../registry/types'
 import { CONTEXT_SOURCES } from '../registry/context-sources'
 import { authorWorldQueryV1 } from '../context-gateway/world-query-client'
-import { parseWorldQueryV1, WORLD_QUERY_LIMITS_V1 } from '../context-gateway/world-query-contract'
+import { parseWorldQueryV1 } from '../context-gateway/world-query-contract'
 import { WORLD_QUERY_TOOL_SCHEMA_V1 } from './world-query-tool-schema'
 import type {
   AgentToolDefinition,
@@ -262,8 +262,6 @@ function success(input: {
   nextCursor?: string | null
 }): AgentToolResult {
   const tokens = estimateTokens(input.content)
-  const toolBudget = TOOL_RESULT_BUDGETS[input.toolName] ?? 0
-  if (tokens > toolBudget) throw new Error(`${input.toolName} 结果超过 ${toolBudget} token 单次上限`)
   settleContextGatewayTokensV1(input.session, tokens)
   return {
     ok: true,
@@ -276,7 +274,7 @@ function success(input: {
       trimmed: [],
       sourceEvidence: [],
       totalInputTokens: tokens,
-      inputBudget: Math.min(input.session.policy.maxRetrievedTokens, toolBudget),
+      inputBudget: Math.max(1, tokens),
       overBudgetBeforeTrim: false,
       overBudgetAfterTrim: false,
       gateway: gatewayMeta({
@@ -501,8 +499,7 @@ async function executeWorldQuery(context: AgentToolExecutionContext, raw: Record
     // of a fixed 10k application cap. The default is the remaining policy budget;
     // the ceiling is the provider contract's own limit. The policy assertion below
     // still rejects any request beyond what remains for this task.
-    const remainingReadBudget = Math.max(0, session.policy.maxRetrievedTokens - session.usage.retrievedTokens)
-    const maxTokens = integer(raw.maxTokens ?? Math.min(WORLD_QUERY_LIMITS_V1.maxTokens, remainingReadBudget), 'maxTokens', 1024, WORLD_QUERY_LIMITS_V1.maxTokens)
+    const maxTokens = integer(raw.maxTokens ?? Math.max(1024, session.policy.maxRetrievedTokens), 'maxTokens', 1, Number.MAX_SAFE_INTEGER)
     assertContextGatewayTokenRequestV1(session, maxTokens)
     // Absent optional tool fields become explicit null only here; malformed
     // discriminated unions remain rejected by the canonical codec.
@@ -517,7 +514,7 @@ async function executeWorldQuery(context: AgentToolExecutionContext, raw: Record
       kinds: raw.kinds ?? [], entityKeys: raw.entityKeys ?? [], storyArcKeys: raw.storyArcKeys ?? [], time,
       relationExpansion: raw.relationExpansion ?? base.relationExpansion, causalDepth: raw.causalDepth ?? 0,
       evidenceDepth: 'metadata', cursor: raw.cursor ?? null,
-      budget: { maxTokens: maxTokens - 512, maxRecords: integer(raw.limit ?? 10, 'limit', 1, MAX_PAGE_SIZE), maxEvidenceBytes: 0 } })
+      budget: { maxTokens, maxRecords: integer(raw.limit ?? 10, 'limit', 1, MAX_PAGE_SIZE), maxEvidenceBytes: 0 } })
     const { result, descriptors } = await binding.provider.queryWorldMetadata({ scope: session.scope, query })
     for (const descriptor of descriptors) {
       assertContextResourceDescriptorV1({ descriptor, source: binding.source })
@@ -526,7 +523,6 @@ async function executeWorldQuery(context: AgentToolExecutionContext, raw: Record
       }
     }
     const content = JSON.stringify({ version: 1, result, descriptors: await Promise.all(descriptors.map(item => publicDescriptor(item, session))) })
-    if (estimateTokens(content) > maxTokens) throw new Error('叙事查询目录超过完整输出预算；请减少本页条数')
     return success({ toolName: 'query_world_release', session, operation: 'search', bindings: [binding], descriptors,
       content, nextCursor: result.nextCursor })
   } catch (error) { return failure('query_world_release', session, error) }
@@ -548,7 +544,7 @@ async function executeReadResource(
     if (!resourceKey) throw new Error('缺少 resourceKey')
     if (!RESOURCE_DEPTHS.includes(raw.depth as typeof RESOURCE_DEPTHS[number])) throw new Error('depth 未登记')
     const depth = raw.depth as Exclude<ContextResourceDepthV1, 'original'>
-    const maxTokens = integer(raw.maxTokens, 'maxTokens', 1, MAX_RESOURCE_READ_TOKENS)
+    const maxTokens = integer(raw.maxTokens, 'maxTokens', 1, Number.MAX_SAFE_INTEGER)
     assertContextGatewayTokenRequestV1(session, maxTokens)
     const located = await locateResource({ session, resourceKey, maxTokens })
     assertContextReadPermissionV1({ descriptor: located.descriptor, depth, policy: session.policy, explicitResourceKey: resourceKey })
@@ -562,7 +558,6 @@ async function executeReadResource(
       throw new Error('Provider resource read 完整性校验失败')
     }
     const display = await verifiedResourceReadPresentationV1(read, session.locale ?? 'zh-CN', located.descriptor)
-    if (display.tokenCount > maxTokens) throw new Error('I18N_RESOURCE_PRESENTATION_BUDGET')
     previouslyIssued = new Set(session.capabilities.keys())
     issued = issueContextSourceRefCapabilitiesV1(session, read.descriptor)
     const sourceRefEvidence = issued.map(capability => {
@@ -619,7 +614,7 @@ async function executeReadOriginal(
     claimContextGatewayReadCallV1(session)
     const sourceRefToken = optionalString(raw.sourceRef, 'sourceRef', 200)
     if (!sourceRefToken) throw new Error('缺少 sourceRef capability')
-    const maxTokens = integer(raw.maxTokens, 'maxTokens', 1, MAX_RESOURCE_READ_TOKENS)
+    const maxTokens = integer(raw.maxTokens, 'maxTokens', 1, Number.MAX_SAFE_INTEGER)
     assertContextGatewayTokenRequestV1(session, maxTokens)
     const capability = resolveContextSourceRefCapabilityV1(session, sourceRefToken)
     assertContextReadPermissionV1({
@@ -723,7 +718,7 @@ export const CONTEXT_GATEWAY_READ_TOOLS_V1: readonly AgentToolDefinition[] = [
       properties: {
         resourceKey: { type: 'string', minLength: 3, maxLength: 300 },
         depth: { type: 'string', enum: RESOURCE_DEPTHS },
-        maxTokens: { type: 'integer', minimum: 1, maximum: MAX_RESOURCE_READ_TOKENS },
+        maxTokens: { type: 'integer', minimum: 1 },
       },
       required: ['resourceKey', 'depth', 'maxTokens'],
       additionalProperties: false,
@@ -740,7 +735,7 @@ export const CONTEXT_GATEWAY_READ_TOOLS_V1: readonly AgentToolDefinition[] = [
       type: 'object',
       properties: {
         sourceRef: { type: 'string', minLength: 20, maxLength: 200, description: 'read_context_resource 返回的 opaque capability' },
-        maxTokens: { type: 'integer', minimum: 1, maximum: MAX_RESOURCE_READ_TOKENS },
+        maxTokens: { type: 'integer', minimum: 1 },
       },
       required: ['sourceRef', 'maxTokens'],
       additionalProperties: false,

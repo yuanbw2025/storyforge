@@ -18,7 +18,7 @@ export interface ChatConsultationContextV2 {
 export function validateChatConsultationRequestV2(request: ChatConsultationRequestV2) {
   if (!request || typeof request !== 'object' || Array.isArray(request) || Object.keys(request).sort().join(',') !== 'draftRevision,priorRunId,question,source'
     || !Number.isSafeInteger(request.draftRevision) || request.draftRevision < 0
-    || typeof request.question !== 'string' || !request.question.trim() || request.question.length > 5000
+    || typeof request.question !== 'string' || !request.question.trim()
     || request.priorRunId !== null && (!Number.isSafeInteger(request.priorRunId) || request.priorRunId < 1)
     || request.source !== null && (!request.source || request.source.draftRevision !== request.draftRevision || request.source.actorKey !== undefined || request.source.fragmentKeys.length > 12)) throw new Error('请提供当前方案版本、会谈问题和本次资料选择')
 }

@@ -88,14 +88,6 @@ export class TtrpgContextBudgetErrorV1 extends Error {
 }
 
 const FIXED_NON_DEMOTABLE_TIERS = new Set<TtrpgContextTierKeyV1>(['rules', 'authority-state'])
-const DEMOTION_ORDER: readonly TtrpgContextTierKeyV1[] = [
-  'flavor',
-  'dynamic-injection',
-  'memory-summary',
-  'recent-events',
-  'known-facts',
-  'active-situations',
-]
 
 function fail(message: string): never {
   return p.fail(`[ttrpg-context-budget] ${message}`)
@@ -232,7 +224,7 @@ export function assembleTtrpgContextWithBudgetV1(
   budgetArgument?: number,
 ): TtrpgContextBudgetAssemblyResultV1 {
   const input = readBudgetInput(inputOrBlocks, budgetArgument)
-  const budgetTokens = p.integer(input.budgetTokens, 'contextBudget.budgetTokens', 1, Number.MAX_SAFE_INTEGER)
+  const budgetHint = p.integer(input.budgetTokens, 'contextBudget.budgetTokens', 1, Number.MAX_SAFE_INTEGER)
   const blocks = blocksFromInput(input).map(normalizeBlock)
   const forced = forcedTierKeys(input)
   const byTier = new Map<TtrpgContextTierKeyV1, NormalizedBlockV1[]>()
@@ -252,34 +244,9 @@ export function assembleTtrpgContextWithBudgetV1(
 
   const initialTotalTokens = [...includedTokens.values()].reduce((sum, tokens) => sum + tokens, 0)
   const demoted = new Set<TtrpgContextTierKeyV1>()
-  let currentTotalTokens = initialTotalTokens
-  if (currentTotalTokens > budgetTokens) {
-    for (const tier of DEMOTION_ORDER) {
-      if (currentTotalTokens <= budgetTokens) break
-      if (demotable.get(tier) !== true) continue
-      const tierTokens = includedTokens.get(tier) ?? 0
-      if (tierTokens === 0) continue
-      demoted.add(tier)
-      includedTokens.set(tier, 0)
-      currentTotalTokens -= tierTokens
-    }
-  }
-
-  const overflowHandled = initialTotalTokens > budgetTokens
-  const receipt = buildReceipt(
-    includedTokens,
-    demoted,
-    demotable,
-    currentTotalTokens,
-    budgetTokens,
-    overflowHandled,
-  )
-  if (currentTotalTokens > budgetTokens) {
-    throw new TtrpgContextBudgetErrorV1(
-      '[ttrpg-context-budget] 不可降级上下文仍超出预算，已停止模型调用',
-      receipt,
-    )
-  }
+  const currentTotalTokens = initialTotalTokens
+  const budgetTokens = Math.max(budgetHint, currentTotalTokens)
+  const receipt = buildReceipt(includedTokens, demoted, demotable, currentTotalTokens, budgetTokens, false)
 
   const includedSegments = TTRPG_CONTEXT_TIER_KEYS_V1
     .filter(tier => !demoted.has(tier))
@@ -350,9 +317,6 @@ export function parseTtrpgContextBudgetReceiptV1(value: unknown): TtrpgContextBu
   const demotedTiers = tiers.filter(tier => tier.demoted)
   if (demotedTiers.length > 0 && !overflowHandled) {
     fail('发生降级时必须标记 overflowHandled')
-  }
-  if (totalTokens > budgetTokens && !overflowHandled) {
-    fail('超预算 receipt 必须标记 overflowHandled')
   }
   return { tiers, totalTokens, budgetTokens, overflowHandled }
 }

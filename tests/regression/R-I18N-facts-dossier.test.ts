@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
 import { setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
@@ -23,6 +23,11 @@ import type { LongTermConsistencyDossierV1 } from '../../src/lib/types/memory-en
 
 const KEYS = ['currentFacts', 'characterFacts', 'consistencyDossier']
 const MODES = ['full', 'capped', 'empty'] as const
+function currentCase(mode: string): typeof legacy.cases[number] {
+  return mode === 'capped'
+    ? JSON.parse(readFileSync('tests/fixtures/i18n/facts-dossier-service-capacity-20261203-v1.json', 'utf8'))
+    : legacy.cases.find(row => row.mode === mode)!
+}
 function options(f: Awaited<ReturnType<typeof seedFactsDossierFixture>>) { return { scope: f.scope, boundaryChapterId: f.current.chapterId, query: 'Original', maxTokens: f.mode === 'capped' ? 256 : 6000, authorizeGenerativeReview: true } }
 function request(f: Awaited<ReturnType<typeof seedFactsDossierFixture>>, locale: typeof SUPPORTED_LOCALES[number]) { return { locale, projectId: f.scope.projectId, scope: f.scope, chapterId: f.current.chapterId, outlineNodeId: f.current.outlineNodeId, worldGroupId: null, subjectCharacterName: 'Alice' } }
 beforeEach(async () => {
@@ -34,15 +39,26 @@ beforeEach(async () => {
 afterEach(() => { expect(fetch).not.toHaveBeenCalled(); db.close(); setLang('zh-CN'); vi.useRealTimers(); vi.restoreAllMocks(); window.history.replaceState(null, '', '/'); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 describe('I18N · facts and canonical dossier display', () => {
-  it.each(legacy.cases)('retains actual pre-migration $mode source bytes, canonical dossier/hash and old opaque formatting', async row => {
+  it.each(legacy.cases)('retains historical $mode formatting and verifies the current complete-read dossier', async row => {
     const f = await seedFactsDossierFixture(row.mode as typeof MODES[number])
     for (const segment of row.segments) {
       const source = CONTEXT_SOURCE_BY_KEY.get(segment.key)!, text = await source.read(request(f, 'zh-CN'))
       expect(source.label).toBe(segment.label); expect(text).toBe(segment.content); expect(await sha256Text(text)).toBe(segment.hash)
     }
+    expect(formatLongTermConsistencyDossierV1(row.dossier as unknown as LongTermConsistencyDossierV1)).toBe(row.text)
     const dossier = await buildLongTermConsistencyDossierV1(options(f))
-    expect(dossier).toEqual(row.dossier); expect(formatLongTermConsistencyDossierV1(dossier)).toBe(row.text)
-    expect(await sha256Text(formatLongTermConsistencyDossierV1(dossier))).toBe(row.textHash)
+    const text = formatLongTermConsistencyDossierV1(dossier), textHash = await sha256Text(text)
+    if (row.mode === 'capped') {
+      expect(dossier.tokenBudget.truncated).toBe(false)
+      expect(dossier.currentStates).toHaveLength(5); expect(dossier.keywordEvidence).toHaveLength(12); expect(dossier.timeline).toHaveLength(2)
+      if (process.env.I18N_DOSSIER_REPORT) {
+        writeFileSync(process.env.I18N_DOSSIER_REPORT, JSON.stringify({ ...row, dossier, text, textHash }, null, 2) + '\n')
+        return
+      }
+    }
+    const expected = currentCase(row.mode)
+    expect(dossier).toEqual(expected.dossier); expect(text).toBe(expected.text)
+    expect(textHash).toBe(expected.textHash)
   })
   it.each(originalOpaque.cases)('keeps the earlier random-identity $mode canonical snapshot unmodified and byte readable', async row => {
     const d = row.dossier as unknown as LongTermConsistencyDossierV1, before = JSON.stringify(d)
@@ -60,7 +76,7 @@ describe('I18N · facts and canonical dossier display', () => {
     let captured: DossierPresentationV1 | undefined
     const dossier = await buildLongTermConsistencyDossierV1({ ...options(f), translate: t, capturePresentation: p => { captured = p }, inspectSourcePolicy: p => { calls.push(p); return true } })
     expect(dossier).toEqual(baseline); expect(calls).toEqual(baselineCalls)
-    expect(dossier.dossierHash).toBe(legacy.cases.find(row => row.mode === mode)!.dossier.dossierHash)
+    expect(dossier.dossierHash).toBe(currentCase(mode).dossier.dossierHash)
     expect(captured).toBeDefined(); const p = captured!, snapshot = JSON.stringify(p), text = formatLongTermConsistencyDossierV1(dossier, { locale, translate: t, presentation: p })
     expect(text).toContain(t('dossierHeading', { chapterId: String(f.current.chapterId), hash: dossier.dossierHash }))
     expect(text).toContain(t('dossierModelAuthorized')); expect(dossier.tokenBudget.modelCalls).toBe(0)
@@ -71,8 +87,8 @@ describe('I18N · facts and canonical dossier display', () => {
       expect(text).toContain(t('dossierOrdinal', { order: '1' })); expect(text).toContain(t('dossierConflict', { subject: 'Alice', predicate: 'location' }))
       expect(text).toContain(t('dossierSourceReview', { exportId: dossier.sourceRefs.find(row => row.status === 'stale')!.exportId }))
     }
-    if (mode === 'capped') { expect(dossier.tokenBudget.truncated).toBe(true); expect(text).toContain(t('dossierTruncated')); expect(p.keywordEvidence.length).toBe(dossier.keywordEvidence.length) }
-    if (locale === 'zh-CN') expect(text).toBe(legacy.cases.find(row => row.mode === mode)!.text)
+    if (mode === 'capped') { expect(dossier.tokenBudget.truncated).toBe(false); expect(text).not.toContain(t('dossierTruncated')); expect(p.keywordEvidence).toHaveLength(12) }
+    if (locale === 'zh-CN') expect(text).toBe(currentCase(mode).text)
   })
   it.each(SUPPORTED_LOCALES)('%s reaches all three registered readers/assembly with captured language, exact original values and full source hashes', async locale => {
     const f = await seedFactsDossierFixture(), before = await hashCanonicalValue(await exportProjectJSON(f.scope.projectId))

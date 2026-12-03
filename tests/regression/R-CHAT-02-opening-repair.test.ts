@@ -113,7 +113,7 @@ it.each(['repair', 'missing', 'misplaced', 'repeat-error', 'rewrite', 'budget', 
   'refs-missing-catalog', 'refs-missing-delivery', 'refs-tampered-delivery', 'refs-stale-source'] as const)(
   'runs one budgeted targeted repair through the durable production chain (%s)', async scenario => {
     const referenceWire = scenario.startsWith('refs-')
-    const preflightRejected = ['schema-budget', 'refs-missing-catalog', 'refs-missing-delivery', 'refs-tampered-delivery', 'refs-stale-source'].includes(scenario)
+    const preflightRejected = [ 'refs-missing-catalog', 'refs-missing-delivery', 'refs-tampered-delivery', 'refs-stale-source'].includes(scenario)
     if (scenario === 'legacy' || scenario === 'legacy-v7' || scenario === 'legacy-v8' || scenario === 'refs-private-v9' || scenario === 'refs-private-v10') {
       const createPlan = plans.createProductProductionPlanV3, readSkill = skills.getAgentSkillV1
       vi.spyOn(plans, 'createProductProductionPlanV3').mockImplementation(async input => {
@@ -257,8 +257,8 @@ it.each(['repair', 'missing', 'misplaced', 'repeat-error', 'rewrite', 'budget', 
     })
     await execute()
     const details = await readProductProductionDetailsV1(f.scope, productionId)
-    const passed = ['repair', 'missing', 'misplaced', 'legacy-v7', 'legacy-v8', 'foreign-epoch', 'refs-missing', 'refs-misplaced', 'refs-private', 'refs-private-v10', 'refs-private-review'].includes(scenario)
-    const noSecondCall = preflightRejected || ['budget', 'output-budget', 'transport', 'legacy', 'missing-feedback', 'source-changed', 'refs-private-v9'].includes(scenario)
+    const passed = ['repair', 'missing', 'misplaced', 'legacy-v7', 'legacy-v8', 'foreign-epoch', 'refs-missing', 'refs-misplaced', 'refs-private', 'refs-private-v10', 'refs-private-review', 'budget', 'output-budget', 'schema-budget'].includes(scenario)
+    const noSecondCall = preflightRejected || ['transport', 'legacy', 'missing-feedback', 'source-changed', 'refs-private-v9'].includes(scenario)
     expect(calls.map(call => call.kind), details.build!.failureJson).toEqual(preflightRejected ? [] : passed ? ['opening', 'opening', 'review'] : noSecondCall ? ['opening'] : ['opening', 'opening'])
     expect(JSON.parse(details.build!.failureJson)).toMatchObject(passed ? {taskKey: 'content.chat-author-gate'} : {taskKey: 'content.product-module'})
     if (scenario === 'refs-private-review') {

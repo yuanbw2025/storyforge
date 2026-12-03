@@ -24,10 +24,9 @@ describe('Issue483: saved chapter status remains admissible under its source bud
       worldGroupId: null, sourceKeys: ['workStatus'], modelConfig: await finiteServiceConfigFixtureV1(2000), inputBudgetMaxTokens: 12_000 })
     const status = assembled.sourceEvidence?.find(source => source.key === 'workStatus')
     if (!status) throw new Error('Expected registered workStatus evidence from the real context assembler')
-    expect(status).toMatchObject({ delivery: 'truncated', compression: {
-      outcome: 'fallback', fallback: 'deterministic-truncation', attempts: 0,
-    } })
-    expect(status.originalTokens).toBeGreaterThan(status.inputTokens)
+    expect(status).toMatchObject({ delivery: 'full' })
+    expect(status.compression).toBeUndefined()
+    expect(status.originalTokens).toBe(status.inputTokens)
     const skill = getAgentSkillV1(skillId)
     const evidence = evidenceFromContextResult('balanced', assembled)
     expect(() => validateAgentSkillContextEvidenceV1(skill, evidence)).not.toThrow()

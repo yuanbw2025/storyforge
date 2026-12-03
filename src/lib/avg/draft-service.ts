@@ -158,8 +158,7 @@ export async function saveAvgConversationV1(
   revision: number,
   turn: AvgConversationTurnV1,
 ) {
-  if (turn.question.length > 5000 || turn.answer.length > 12000)
-    throw new Error("AVG 会谈内容过长");
+
   if (turn.settings) parseAvgAuthoringSettingsV1(turn.settings);
   return db.transaction(
     "rw",

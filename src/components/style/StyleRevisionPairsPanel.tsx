@@ -57,7 +57,6 @@ export default function StyleRevisionPairsPanel({ pairs, onUpdateNote, onRemove 
                 void onUpdateNote(pair.id, event.currentTarget.value)
               }
             }}
-            maxLength={240}
             placeholder="补充你为什么这样改（失焦自动保存，填写后会优先参与学习）"
             className="mt-2 w-full rounded border border-border bg-bg-surface px-2.5 py-1.5 text-xs text-text-secondary focus:border-accent focus:outline-none"
           />

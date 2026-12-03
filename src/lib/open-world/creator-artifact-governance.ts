@@ -1272,8 +1272,6 @@ function candidateUsageWithinTaskBudget(
   return integers.every(value => Number.isInteger(value) && value >= 0)
     && (usage.costUsd == null || Number.isFinite(usage.costUsd) && usage.costUsd >= 0)
     && usage.modelCalls <= budget.modelCalls
-    && usage.inputTokens <= budget.inputTokens
-    && usage.outputTokens <= budget.outputTokens
     && usage.mediaCalls <= budget.mediaCalls
     && usage.durationMs <= budget.durationMs
     && usage.storageBytes <= budget.storageBytes

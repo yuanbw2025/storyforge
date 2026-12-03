@@ -311,7 +311,7 @@ describe('CTXG-4 · Context Gateway read tools', () => {
       projectId: fixture.projectId, contextGatewaySession: limited,
     }, { resourceKey: 'worldview-field:not-needed', depth: 'full', maxTokens: 101 })
     expect(overTokens.ok).toBe(false)
-    expect(overTokens.error).toContain('剩余额度')
+    expect(overTokens.error).toContain('not-found')
     const overCalls = await executeAgentTool('list_context_catalog', {
       projectId: fixture.projectId, contextGatewaySession: limited,
     }, { limit: 1 })
@@ -350,4 +350,27 @@ describe('CTXG-4 · Context Gateway read tools', () => {
     const afterTools = await resourceSnapshot(fixture.projectId)
     expect(afterTools).toBe(afterDelete)
   })
+})
+
+it('returns a whole large resource on repeated reads despite retired per-call and total token hints', async () => {
+  await db.delete(); await db.open()
+  const fixture = await seedResources()
+  const text = '完整的族群设定。'.repeat(12_000) + '最后一段必须保留。'
+  await db.worldviews.update(fixture.worldviewId, { races: text })
+  const scope = { ...fixture.scope, worldGroupId: fixture.primaryGroupId }
+  const descriptors = await descriptorKeys(fixture.scope, fixture.primaryGroupId)
+  const target = descriptors.find(item => item.resourceKey.endsWith(':races'))!
+  expect(target).toBeTruthy()
+  const session = await createContextGatewayToolSessionV1({ scope,
+    policy: policy({ kinds: ['worldview-field'], calls: 4, tokens: 1 }) })
+  for (let index = 0; index < 2; index++) {
+    const result = await executeAgentTool('read_context_resource', {
+      projectId: fixture.projectId, contextGatewaySession: session,
+    }, { resourceKey: target.resourceKey, depth: 'full', maxTokens: 1 })
+    expect(result.ok).toBe(true)
+    expect(result.content).toContain(text)
+    expect(result.meta.trimmed).toEqual([])
+  }
+  expect(session.usage.retrievedTokens).toBeGreaterThan(50_000)
+  db.close()
 })

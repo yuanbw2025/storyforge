@@ -17,9 +17,11 @@ When you explicitly use AI, the content required for that operation is sent to t
 
 ## Client User Agreement {#in-app-feedback-and-usage-reporting-in-development}
 
-The installed client uses one User Agreement, including privacy and information-handling terms. Read it at first launch or view it again in General settings.
+The installed client uses one User Agreement, including privacy and information-handling terms. Expand User Agreement at the bottom of General settings to read it offline. Opening it does not block editing or enable error uploads.
 
-After acceptance of the client User Agreement, supported installations send necessary usage and diagnostic information, including a random installation identifier, build version, platform, active date, and redacted error types/code locations. Activity is recorded at most once per day in China time. Ordinary web builds and the hosted experience do not enable this client analytics path; it does not read prose, Prompts, or API keys.
+Separate usage from diagnostics: source/ordinary web paths can record bounded launch/activity metadata without subscribing to error uploads by default; saved disabled preferences remain respected. Installed environments retain platform and diagnostic-authorization conditions. A readable local failure summary is not evidence that it was uploaded.
+
+Account activity follows the separate account path above and does not read manuscripts, prompts, model replies or API keys. Explicit feedback still requires reviewing and confirming its content. Check version and run method instead of applying an old first-launch flow to every environment.
 
 ## Feedback you submit
 

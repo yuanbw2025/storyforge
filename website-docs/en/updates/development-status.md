@@ -1,5 +1,17 @@
 # Pending development and branch audit
 
+## December 2: undelivered development observed during tutorial review
+
+Read-only inventory covered 344 local branches and 34 worktrees, including detached trees. Ten trees had uncommitted state, including this documentation task. Ancestry, non-merge patch equivalence, net differences and PR state were checked; counts are not feature counts.
+
+- `feat/i18n-implementation-20261127` has 338 non-equivalent non-merge commits absent from fetched remote refs and 12 observed uncommitted entries. Work includes frozen production locale, chat/AVG/tabletop instructions and native account surfaces. It is unmerged and does not enable additional knowledge-base languages.
+- `feat/luniang-3d-20261118` has five local non-merge commits, including a seated companion-motion prototype in longform, and 71 uncommitted asset/project entries. Prototype, artistic acceptance and delivery remain separate; private assets are not published.
+- `feat/world-atlas-skill` is pushed with open [PR #915](https://github.com/yuanbw2025/storyforge/pull/915), covering compact controls, geographic layout and import follow-up. It is not treated as integrated mainline capability.
+- Previously recorded feedback/import/extraction/old-release/budget/history-contract residue remains preserved. Main merges, equivalent patches, caches and changing commit counts do not become separate missing features. This task does not commit, push, merge or clean those branches.
+
+Published tutorials are checked against remote main. These entries record development status; older snapshots remain below.
+
+
 ## December 1: Branch review and local language/atlas follow-up
 
 Reviewed successful baseline `335e634c` through `b074eb64`. The initial complete inventory has 323 branches, 37 worktrees including detached, 42 heads outside main ancestry and eight dirty worktrees. Deduplicate ancestry, stable patches, net changes and actual implementation; delivered theme/Markdown slices are not whole missing source-branch features.

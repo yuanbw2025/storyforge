@@ -265,7 +265,7 @@ describe('R-PRODUCTPROD-1D · reuse existing text provider configuration', () =>
       expect(fetchProvider).toHaveBeenCalledTimes(1)
       const body = JSON.parse(String(fetchProvider.mock.calls[0]![1]?.body))
       expect(body).toMatchObject({ model, response_format: { type: 'json_object' } })
-      expect(body.max_tokens).toBe(provider === 'agnes' && model === 'agnes-2.5-flash' ? 65_500 : undefined)
+      expect(body.max_tokens).toBeUndefined()
       expect(body.chat_template_kwargs).toEqual(expectedAgnesThinking === undefined
         ? undefined : { enable_thinking: expectedAgnesThinking })
       expect(body.thinking).toEqual(provider === 'deepseek' ? { type: 'disabled' } : undefined)

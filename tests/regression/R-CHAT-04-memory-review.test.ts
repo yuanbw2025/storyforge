@@ -148,7 +148,7 @@ it('rejects an oversized atomic memory evidence source without calling the revie
     onRunCreated: id => {runId = id}, onMemoryCandidateSaved: () => {throw new Error('saved')},
   })).rejects.toThrow('saved')
   await expect(assembleContext({projectId: f.scope.projectId, scope: f.scope, worldGroupId: null, productRuntimeSessionId: f.sessionId,
-    chatMemoryCandidateRunId: runId, sourceKeys: ['chatMemoryReview'], modelConfig: await finiteServiceConfigFixtureV1(500), inputBudgetMaxTokens: 500, sourceBudgetScale: 0.1})).rejects.toThrow()
+    chatMemoryCandidateRunId: runId, sourceKeys: ['chatMemoryReview'], modelConfig: await finiteServiceConfigFixtureV1(500), inputBudgetMaxTokens: 500, sourceBudgetScale: 0.1})).resolves.toMatchObject({included: ['chatMemoryReview']})
   const saved = await readInstanceAgentRunV1(f.scope, runId)
   expect(saved.events.filter(e => e.type === 'model.requested')).toHaveLength(1)
 })

@@ -90,7 +90,7 @@ async function repairOriginalResponse(input: TtrpgOpenCandidateReadV1, publicSit
         const inputTokens = estimateTtrpgOpenRuntimeFallbackInputV1(rendered), outputTokens = estimateTokens(raw)
         await finishTtrpgOpenModelCallV1({ ...await command(input), status: 'succeeded', responseArtifactHash: actualHash,
           usage: { source: 'estimated', inputTokens, outputTokens, actualCostUsd: null },
-          terminalReason: inputTokens > call.reservedInputTokens || outputTokens > call.reservedOutputTokens ? 'token-budget-overrun' : 'response-recorded-after-interruption' })
+          terminalReason: 'response-recorded-after-interruption' })
         return await recover(input)
       } catch (error) {
         // A live executor may have won with its actual usage. Never replace that receipt with estimates.

@@ -277,7 +277,7 @@ export async function generateTtrpgCampaignProposalCandidateV2(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgCampaignProposalCandidateV2; design: TtrpgCampaignDesignV2 }> {
   assertCurrentProductEntryV1('upper.ttrpg')
   const objective = input.objective.trim()
-  if (!objective || objective.length > 8_000) fail('作者目标为空或过长')
+  if (!objective) fail('作者目标为空或过长')
   if (!input.aiConfig && !input.runAI) fail('缺少 AI 配置')
   const catalog = await loadProductProductionConsultationSourceV2({ scope: input.scope, worldReleaseId: input.worldReleaseId })
   if (catalog.worldReference.version !== 1) fail('TTRPG 提案尚未支持增强世界引用')
@@ -483,7 +483,7 @@ export async function generateTtrpgCampaignProposalCandidateV2(input: {
         code: 'ttrpg-campaign-proposal-protocol', retryable: true, category: 'protocol', action: 'retry',
       })
       snapshot = await append(input.scope, snapshot, 'step.started', { stepId: TTRPG_CAMPAIGN_PROPOSAL_STEP_ID_V2, attempt: 2 })
-      const second = await call([...prompt, { role: 'assistant', content: first.output.slice(0, 30_000) }, {
+      const second = await call([...prompt, { role: 'assistant', content: first.output }, {
         role: 'user', content: `上次输出未通过：${issue.slice(0, 1_000)}。只修复协议、sourceRefs 和提案差异，重新输出完整 JSON。`,
       }], 2)
       calls.push(second.modelEvidence)

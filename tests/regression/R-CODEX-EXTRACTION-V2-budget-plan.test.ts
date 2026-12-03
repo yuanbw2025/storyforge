@@ -54,16 +54,12 @@ describe('B01 C01/C03/C04/C05/C09/C12/C22/C24/C26 · material and range plan', (
     expect((await db.projects.get(scope.projectId))?.updatedAt).toBe(project.updatedAt + (rollback ? 0 : 1))
   })
 
-  it('keeps each capacity dimension unknown unless current actual-service evidence proves it', () => {
-    expect(assess(facts(null), 1000000).decision).toBe('uncertain')
-    expect(assess(facts(fact(8)), 9).decision).toBe('proved-overflow')
-    expect(assess(facts(fact(8)), 9, 'estimate').decision).toBe('uncertain')
-    expect(assess(facts(fact(8, 'declared-model')), 9).decision).toBe('uncertain')
-    expect(assess(facts({ ...fact(8)!, expiresAt: now }), 9).decision).toBe('uncertain')
-    expect(assess(facts(null, fact(20)), 10, 'exact', null).decision).toBe('uncertain')
-    expect(assess(facts(null, fact(20)), 10, 'exact', 11).decision).toBe('proved-overflow')
-    expect(assess(facts(null, fact(20)), 10, 'exact', 10).decision).toBe('fit')
-    expect(assess(facts(fact(8)), 0).decision).toBe('fit')
+  it('keeps capacity facts descriptive and leaves admission to the service', () => {
+    for (const [capacity, tokens, reliability, output] of [
+      [facts(null), 1000000, 'exact', null], [facts(fact(8)), 9, 'exact', null],
+      [facts(fact(8)), 9, 'estimate', null], [facts(null, fact(20)), 10, 'exact', 11],
+      [facts(fact(8)), 0, 'exact', 10],
+    ] as const) expect(assess(capacity, tokens, reliability, output)).toEqual({ decision: 'uncertain', reason: 'provider-managed' })
     expect(() => assess(facts(null), NaN)).toThrow()
     expect(() => parseModelCapacityFactsV2({ ...facts(null), fakeWindow: 128000 })).toThrow()
   })
@@ -122,11 +118,13 @@ describe('B01 C01/C03/C04/C05/C09/C12/C22/C24/C26 · material and range plan', (
     const exactContext = await freezeAIRequestAssessmentContextV2(serviceResolution, wire => ({
       tokens: wire.length, method: 'synthetic-exact-envelope-meter', version: '1', reliability: 'exact' }))
     let preparedCalls = 0
-    await expect(buildCodexExtractionPlanV2({ root, sourceText, material, assessmentContext: exactContext, options: {},
+    const full = await buildCodexExtractionPlanV2({ root, sourceText, material, assessmentContext: exactContext, options: {},
       render: chunk => [{ role: 'system', content: baseline.rawText }, { role: 'user', content: chunk.text }],
-      prepareRange: async () => { preparedCalls++; throw new Error('baseline-only impossible request must not be prepared') },
-    })).rejects.toThrow()
-    expect(preparedCalls).toBe(0); expect(source.rawText).toBe(sourceText)
+      prepareRange: (messages, options) => { preparedCalls++; return prepareAIRequestV2({ resolution: serviceResolution, assessmentContext: exactContext,
+        messages, options, stream: false, contextMaterial: material, lengthPlan: null, explicitConstraints: null }) },
+    })
+    expect(preparedCalls).toBe(1); expect(source.rawText).toBe(sourceText)
+    expect(full.plan.frames).toHaveLength(1)
     const { planHash: _hash, ...broken } = { ...built.plan, sourceUTF16Length: sourceText.length + 1 }
     await expect(assertCodexExtractionPlanV2({ ...broken, planHash: await hashCanonicalValue(broken) })).rejects.toThrow()
     await expect(captureRegisteredContextSourceV2({ sourceKey: 'manualText', context: { ...context, scope: { ...scope, workId: 0 } } })).rejects.toThrow()
@@ -138,7 +136,7 @@ describe('B01 C01/C03/C04/C05/C09/C12/C22/C24/C26 · material and range plan', (
     expect(metadataRequests.filter(request => request.method === 'POST')).toEqual([])
   })
 
-  it('plans proven input overflow only at new-Root frozen source units while unknown full requests remain whole', async () => {
+  it('retains whole source units without forcing splits from capacity descriptors', async () => {
     const { scope } = await seedCurrentWorkspace('B01 safe source units')
     const at = Date.now(), categoryId = await db.codexCategories.add(stampNewRecord<CodexCategory>(scope, 'codexCategories', { projectId: scope.projectId,
       domain: 'natural', parentId: null, name: '灵植', icon: '🌱', builtInKey: 'herb', fieldSchema: '[]', hidden: false,
@@ -167,7 +165,7 @@ describe('B01 C01/C03/C04/C05/C09/C12/C22/C24/C26 · material and range plan', (
       render: chunk => [{ role: 'system', content: baseline.rawText }, { role: 'user', content: chunk.text }],
       prepareRange: (messages, options) => prepareAIRequestV2({ resolution: splitResolution, assessmentContext: splitContext, messages, options,
         stream: false, contextMaterial: safeMaterial, lengthPlan: null, explicitConstraints: null }) })
-    expect(safe.plan.frames.length).toBeGreaterThan(1)
+    expect(safe.plan.frames).toHaveLength(1)
     const boundaries = [0, ...safeRoot.productionPolicy!.sourceUnitEnds]
     expect(safe.plan.frames.every(frame => boundaries.includes(frame.startChar) && boundaries.includes(frame.endChar))).toBe(true)
     expect(safe.plan.frames.map(frame => sourceText.slice(frame.startChar, frame.endChar)).join('')).toBe(sourceText)
@@ -181,11 +179,14 @@ describe('B01 C01/C03/C04/C05/C09/C12/C22/C24/C26 · material and range plan', (
       const tinyContext = await freezeAIRequestAssessmentContextV2(tinyResolution, wire => ({ tokens: wire.length,
         method: 'synthetic-exact-envelope-meter', version: '1', reliability: 'exact' }))
       let prepared = 0
-      await expect(buildCodexExtractionPlanV2({ root: titleRoot, sourceText: titleSource, material: titleMaterial,
+      const titlePlan = await buildCodexExtractionPlanV2({ root: titleRoot, sourceText: titleSource, material: titleMaterial,
         assessmentContext: tinyContext, options: {}, render: chunk => [{ role: 'user', content: chunk.text }],
-        prepareRange: async () => { prepared++; throw new Error('No detached heading request may be prepared') },
-      })).rejects.toThrow('单个完整原文单元')
-      expect(prepared).toBe(0); expect(titleCapture.rawText).toBe(titleSource)
+        prepareRange: (messages, options) => { prepared++; return prepareAIRequestV2({ resolution: tinyResolution, assessmentContext: tinyContext,
+          messages, options, stream: false, contextMaterial: titleMaterial, lengthPlan: null, explicitConstraints: null }) },
+      })
+      expect(prepared).toBe(1); expect(titleCapture.rawText).toBe(titleSource)
+      expect(titlePlan.plan.frames).toHaveLength(1)
+      expect(titlePlan.plan.frames[0]).toMatchObject({ startChar: 0, endChar: titleSource.length })
       expect(titleRoot.productionPolicy!.sourceUnitEnds).toEqual([titleSource.length])
     }
 

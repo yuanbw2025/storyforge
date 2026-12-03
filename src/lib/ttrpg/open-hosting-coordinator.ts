@@ -145,8 +145,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
         && !run!.operations.some(o => o.intentEvidence?.runContractHash === c.runContractHash)
         && !run!.narrations?.some(n => isTtrpgOpenModelNarrationReceiptV1(n) && n.requestKey === c.requestKey))
       if (unfinished) return handoff('needs-human', { requestKey: unfinished.requestKey })
-      if (budget.countedRequests >= epoch!.budget.maximumCalls || budget.committedOrReservedTokens >= epoch!.budget.maximumTokens
-        || budget.committedOrReservedCostUsd + epoch!.hostingDelegation!.maximumCostUsdPerCall > epoch!.budget.maximumCostUsd) return handoff('budget')
+      if ((budget.countedRequests >= epoch!.budget.maximumCalls) || (budget.committedOrReservedCostUsd + epoch!.hostingDelegation!.maximumCostUsdPerCall > epoch!.budget.maximumCostUsd)) return handoff('budget')
       const fresh = await readProductRuntimeState(input.sessionId)
       assertTtrpgOpenHostingRequestV1(fresh, { epochKey: input.epochKey, viewerKey: input.viewerKey,
         delegationRef: input.hostingDelegationRef, purpose: purpose === 'kp' ? 'kp-narration' : 'companion', actorKey,

@@ -1139,7 +1139,7 @@
   "direction51": "Un acteur du monde",
   "direction52": "Des choix qui ont des conséquences",
   "direction53": "Récit ancré dans les faits figés du monde",
-  "direction54": "Saisissez une question de 1 à 5000 caractères",
+  "direction54": "Saisissez une question",
   "direction55": "La conversation dépasse le contexte disponible. Enregistrez le plan actuel et commencez une nouvelle conversation.",
   "direction56": "Configurez d’abord l’IA globale",
   "direction57": "Contexte enregistré :\n{p0}\nQuestion de l’auteur pour ce tour :\n{p1}",

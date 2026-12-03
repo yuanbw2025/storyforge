@@ -145,7 +145,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
         snapshot = await append(input.scope, snapshot, 'step.failed', { stepId: stepId(protocol.kind), attempt,
           code: 'decision-json-repair', retryable: true, category: 'protocol', action: 'retry' })
         snapshot = await append(input.scope, snapshot, 'step.started', { stepId: stepId(protocol.kind), attempt: 2 })
-        messages = [...messages, { role: 'assistant', content: output.slice(0, 16000) },
+        messages = [...messages, { role: 'assistant', content: output },
           { role: 'user', content: '输出不是合法 JSON。只修复 JSON 语法，保持允许字段与选择闭集，不要添加事实或权限。' }]
       }
     }

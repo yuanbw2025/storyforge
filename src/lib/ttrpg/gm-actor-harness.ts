@@ -341,7 +341,7 @@ function repairPrompt(
 ): ChatMessage[] {
   return [
     ...original,
-    { role: "assistant", content: output.slice(0, 12_000) },
+    { role: "assistant", content: output },
     {
       role: "user",
       content: `上一次输出未通过协议校验：${issue.slice(0, 1_000)}。只修复为 actionKey、targetKey、approach、spokenIntent 四字段严格 JSON；不得添加机械结果或新事实。`,
@@ -384,7 +384,7 @@ export async function generateTtrpgGmActorActionCandidateV1(input: {
   candidate: TtrpgGmActorActionCandidateV1;
 }> {
   const objective = input.objective.trim();
-  if (!objective || objective.length > 4_000) fail("NPC 行动主持目标无效");
+  if (!objective) fail("NPC 行动主持目标无效");
   if (!input.runAI && !input.aiConfig) fail("缺少 AI 配置");
   const view = await loadTtrpgGmRuntimeViewV1(input);
   const turn = view.activeTurn ?? fail("当前不是 GM 控制的 NPC 回合");

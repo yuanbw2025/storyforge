@@ -120,7 +120,7 @@ function profileSnapshot(
 }
 
 function chapterSnapshot(row: Chapter & { id: number }): StyleLearningChapterSnapshotV1 {
-  const sample = htmlToPlainText(row.content).trim().slice(0, STYLE_LEARNING_CHAPTER_CHARS_V1)
+  const sample = htmlToPlainText(row.content).trim()
   return {
     id: row.id,
     title: row.title,
@@ -132,8 +132,8 @@ function chapterSnapshot(row: Chapter & { id: number }): StyleLearningChapterSna
 }
 
 export function normalizeStyleLearningChapterIdsV1(ids: readonly number[]): number[] {
-  if (!Array.isArray(ids) || ids.length > STYLE_LEARNING_MAX_CHAPTERS_V1) {
-    throw new Error(`文风学习每次最多选择 ${STYLE_LEARNING_MAX_CHAPTERS_V1} 章。`)
+  if (!Array.isArray(ids)) {
+    throw new Error('文风学习章节选择必须为列表。')
   }
   const normalized = [...new Set(ids)]
   if (normalized.length !== ids.length || normalized.some(id => !Number.isInteger(id) || id <= 0)) {
@@ -183,7 +183,6 @@ export function formatStyleLearningBaselineV1(baseline: StyleLearningBaselineV1)
   const samples = baseline.chapters.map((chapter, index) => [
     `【样本 ${index + 1}·${chapter.title}】`,
     chapter.sample,
-    chapter.sample.length >= STYLE_LEARNING_CHAPTER_CHARS_V1 ? '（……本章节选，后略）' : '',
   ].filter(Boolean).join('\n')).join('\n\n────────\n\n')
   const revisionPairs = formatStyleFewShotPairs(parseStyleRevisionPairs(baseline.profile.revisionPairs ?? undefined))
   const feedback = formatStyleCalibrationFeedback(

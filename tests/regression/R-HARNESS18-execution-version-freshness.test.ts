@@ -216,4 +216,22 @@ describe.sequential('R-HARNESS18 · Skill、Prompt 与 Tool 执行版本绑定',
     await expect(restoreMasterAgentCandidatesV1({ scope, runId: result.runId }))
       .rejects.toThrow('与当前 Skill/Prompt/Tool 版本不一致')
   })
+
+  it.each(['draft', 'payload'] as const)('当前候选的 %s 被篡改时，页面投影拒绝且不改写原记录', async part => {
+    const scope = await createWorkspace()
+    const conversationId = await createConversation(scope)
+    const result = await runDurableMasterAgentPlanV1({
+      scope, worldGroupId: null, conversationId, plan, budget: new AgentTeamBudgetTracker('balanced'),
+    }, generationDependency(scope))
+    const event = result.candidates[0].event
+    const payload = JSON.parse(event.payload)
+    await db.agentEvents.update(event.id!, part === 'draft'
+      ? { content: '未经过原候选哈希确认的内容' }
+      : { payload: JSON.stringify({ ...payload, label: '未经过原候选哈希确认的名称' }) })
+    const before = (await db.agentEvents.get(event.id!))!
+    const runEvents = await db.agentRunEvents.toArray()
+    await expect(projectWorldviewImportedHistoryV2(scope, [before])).rejects.toThrow('candidateHash 校验失败')
+    expect(await db.agentEvents.get(event.id!)).toEqual(before)
+    expect(await db.agentRunEvents.toArray()).toEqual(runEvents)
+  })
 })

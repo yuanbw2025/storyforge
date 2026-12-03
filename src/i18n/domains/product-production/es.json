@@ -1139,7 +1139,7 @@
   "direction51": "Un agente del mundo",
   "direction52": "Elecciones con consecuencias",
   "direction53": "Narrativa basada en hechos del mundo congelado",
-  "direction54": "Introduce una pregunta de 1 a 5000 caracteres",
+  "direction54": "Introduce una pregunta",
   "direction55": "La conversación supera la capacidad del contexto. Guarda el plan actual e inicia otra conversación.",
   "direction56": "Configura primero la IA global",
   "direction57": "Contexto registrado:\n{p0}\nPregunta del autor en este turno:\n{p1}",

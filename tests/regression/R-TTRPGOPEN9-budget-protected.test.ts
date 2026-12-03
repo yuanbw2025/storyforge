@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   assembleTtrpgContextWithBudgetV1,
   parseTtrpgContextBudgetReceiptV1,
-  TtrpgContextBudgetErrorV1,
 } from '../../src/lib/ttrpg/context-budget'
 import {
   parseTtrpgContextTriggerV1,
@@ -186,7 +185,7 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
       triggerStates: [{ triggerKey: candidate.triggerKey, lastTriggeredWorldTurn: 3 }], audience: 'party' })).toHaveLength(1)
   })
 
-  it('demotes complete tiers in the fixed order and retains required/protected layers', () => {
+  it('retains every tier even when its token forecast is small', () => {
     const blocks = [
       ['rules', 'ttrpgRuntime', 20, true, false],
       ['authority-state', 'ttrpgDirector', 20, false, true],
@@ -209,12 +208,7 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
       65,
     )
 
-    expect(result.receipt.tiers.filter(tier => tier.demoted).map(tier => tier.tierKey)).toEqual([
-      'recent-events',
-      'memory-summary',
-      'dynamic-injection',
-      'flavor',
-    ])
+    expect(result.receipt.tiers.filter(tier => tier.demoted)).toEqual([])
     expect(result.receipt.tiers.find(tier => tier.tierKey === 'rules')).toMatchObject({
       demotable: false,
       demoted: false,
@@ -226,8 +220,8 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
       includedTokens: 20,
     })
     expect(result.text).toContain('active-situations-content')
-    expect(result.text).not.toContain('flavor-content')
-    expect(result.receipt.totalTokens).toBeLessThanOrEqual(65)
+    expect(result.text).toContain('flavor-content')
+    expect(result.receipt.totalTokens).toBe(85)
     expect(parseTtrpgContextBudgetReceiptV1(result.receipt)).toEqual(result.receipt)
   })
 
@@ -253,32 +247,15 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
     })).toThrow(/未登记 sourceKey/)
   })
 
-  it('fails closed with a receipt when protected layers alone exceed the budget', () => {
-    expect(() => assembleTtrpgContextWithBudgetV1({
-      budgetTokens: 100,
-      blocks: [
-        { tierKey: 'rules', sourceKey: 'ttrpgRuntime', content: 'rules', tokens: 60, required: true },
-        { tierKey: 'authority-state', sourceKey: 'ttrpgDirector', content: 'authority', tokens: 50, protected: true },
-        { tierKey: 'flavor', sourceKey: 'ttrpgRuntime', content: 'flavor', tokens: 10 },
-      ],
-    })).toThrow(TtrpgContextBudgetErrorV1)
-
-    try {
-      assembleTtrpgContextWithBudgetV1({
-        budgetTokens: 100,
-        blocks: [
-          { tierKey: 'rules', sourceKey: 'ttrpgRuntime', content: 'rules', tokens: 60, required: true },
-          { tierKey: 'authority-state', sourceKey: 'ttrpgDirector', content: 'authority', tokens: 50, protected: true },
-        ],
-      })
-    } catch (error) {
-      expect(error).toBeInstanceOf(TtrpgContextBudgetErrorV1)
-      const receipt = (error as TtrpgContextBudgetErrorV1).receipt
-      expect(receipt.overflowHandled).toBe(true)
-      expect(receipt.totalTokens).toBe(110)
-      expect(receipt.tiers.filter(tier => tier.demoted)).toEqual([])
-      expect(parseTtrpgContextBudgetReceiptV1(receipt)).toEqual(receipt)
-    }
+  it('retains protected and optional sources beyond the old forecast with an exact receipt', () => {
+    const result = assembleTtrpgContextWithBudgetV1({budgetTokens: 100, blocks: [
+      {tierKey: 'rules', sourceKey: 'ttrpgRuntime', content: 'rules', tokens: 60, required: true},
+      {tierKey: 'authority-state', sourceKey: 'ttrpgDirector', content: 'authority', tokens: 50, protected: true},
+      {tierKey: 'flavor', sourceKey: 'ttrpgRuntime', content: 'flavor', tokens: 10},
+    ]})
+    expect(result.receipt.totalTokens).toBe(120)
+    expect(result.receipt.tiers.every(tier => !tier.demoted)).toBe(true)
+    expect(parseTtrpgContextBudgetReceiptV1(result.receipt)).toEqual(result.receipt)
   })
 
   it('rejects malformed receipts and preserves the fixed non-demotable contract', () => {
@@ -316,10 +293,10 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
 
   it.each([
     { budget: 41, demoted: [] },
-    { budget: 40, demoted: ['flavor'] },
-    { budget: 38, demoted: ['dynamic-injection', 'flavor'] },
-    { budget: 20, demoted: ['active-situations', 'known-facts', 'recent-events', 'memory-summary', 'dynamic-injection', 'flavor'] },
-  ])('round-trips canonical receipts after token demotion at budget $budget', ({ budget, demoted }) => {
+    { budget: 40, demoted: [] },
+    { budget: 38, demoted: [] },
+    { budget: 20, demoted: [] },
+  ])('round-trips complete canonical receipts at token forecast $budget', ({ budget, demoted }) => {
     const blocks = [
       { tierKey: 'rules', tokens: 10 }, { tierKey: 'authority-state', tokens: 10 },
       { tierKey: 'active-situations', tokens: 6 }, { tierKey: 'known-facts', tokens: 5 },
@@ -331,7 +308,7 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
     expect(result.receipt.tiers.filter(tier => tier.demoted).map(tier => tier.tierKey)).toEqual(demoted)
     expect(parseTtrpgContextBudgetReceiptV1(JSON.stringify(result.receipt))).toEqual(result.receipt)
     expect(result.segments.map(block => block.tierKey)).toEqual(blocks.map(block => block.tierKey).filter(tier => !demoted.includes(tier)))
-    expect(result.receipt.totalTokens).toBeLessThanOrEqual(budget)
+    expect(result.receipt.totalTokens).toBe(41)
     expect(result.receipt.tiers.slice(0, 2).every(tier => !tier.demotable && !tier.demoted)).toBe(true)
   })
 
@@ -340,12 +317,12 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
     const blocks = tiers.map(tierKey => ({ tierKey, sourceKey: triggerSource, content: tierKey, tokens: 1 }))
     const result = assembleTtrpgContextWithBudgetV1({ blocks, budgetTokens: budget })
     expect(parseTtrpgContextBudgetReceiptV1(result.receipt)).toEqual(result.receipt)
-    expect(result.segments).toHaveLength(budget)
-    expect(result.segments.map(block => block.tierKey)).toEqual(tiers.slice(0, budget))
-    expect(result.receipt.totalTokens).toBe(budget)
+    expect(result.segments).toHaveLength(tiers.length)
+    expect(result.segments.map(block => block.tierKey)).toEqual(tiers)
+    expect(result.receipt.totalTokens).toBe(tiers.length)
   })
 
-  it('retains required optional tiers and rejects protected overflow even after multiple safe demotions', () => {
+  it('retains required and optional tiers beyond the old forecast', () => {
     const blocks = [
       { tierKey: 'rules', tokens: 10 }, { tierKey: 'authority-state', tokens: 10 },
       { tierKey: 'known-facts', tokens: 5, required: true },
@@ -355,6 +332,6 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
     const result = assembleTtrpgContextWithBudgetV1({ blocks: input, budgetTokens: 25 })
     expect(parseTtrpgContextBudgetReceiptV1(result.receipt)).toEqual(result.receipt)
     expect(result.receipt.tiers.find(tier => tier.tierKey === 'known-facts')).toMatchObject({ demoted: false, demotable: false, includedTokens: 5 })
-    expect(() => assembleTtrpgContextWithBudgetV1({ blocks: input, budgetTokens: 24 })).toThrow(TtrpgContextBudgetErrorV1)
+    expect(assembleTtrpgContextWithBudgetV1({ blocks: input, budgetTokens: 24 }).segments).toHaveLength(input.length)
   })
 })

@@ -33,7 +33,6 @@ import { assertRecordInScope } from '../workspace/scope'
 
 const SKILL_ID = 'text-open-world.production.region-narrative-packs.v1'
 const MAX_SELECTED_CLAIMS = 300
-const MAX_CONTEXT_CHARS = 300_000
 const CHARACTER_TIERS = ['important', 'recurring', 'functional', 'ambient'] as const
 const EVENT_KINDS = ['ambient', 'opportunity', 'danger', 'discovery', 'social'] as const
 const CONTENT_RISKS = ['safe', 'ordinary', 'dangerous'] as const
@@ -413,7 +412,7 @@ async function loadRegionNarrativePacksInput(input: {
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('地区生态Context超过硬上限')
+
   return context
 }
 
@@ -443,7 +442,7 @@ async function parseContext(value: string): Promise<TextOpenWorldRegionNarrative
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash)
     || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

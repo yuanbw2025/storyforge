@@ -21,17 +21,17 @@ describe('R-18: request trimming and abort signal', () => {
     vi.unstubAllGlobals()
   })
 
-  it('trims messages before they exceed the model input budget', () => {
+  it('preserves complete messages regardless of the old model input budget', () => {
     const huge = '长'.repeat(12000)
     const result = trimMessagesToFit([
       { role: 'system', content: 'system-stays' },
       { role: 'user', content: huge },
     ], 'kimi', 'moonshot-v1-8k', 4096)
 
-    expect(result.trimmed).toBe(true)
+    expect(result.trimmed).toBe(false)
     expect(result.totalInputTokens).toBeLessThanOrEqual(result.inputBudget)
     expect(result.messages[0].content).toBe('system-stays')
-    expect(result.messages[1].content.length).toBeLessThan(huge.length)
+    expect(result.messages[1].content).toBe(huge)
   })
 
   it('passes AbortSignal into non-streaming fetch', async () => {

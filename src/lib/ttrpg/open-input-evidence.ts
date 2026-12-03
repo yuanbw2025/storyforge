@@ -94,7 +94,4 @@ export async function verifyTtrpgOpenInputEvidenceV1(input: {
       throw new Error('[ttrpg-open-input] Manifest 与实际角色读取证据不一致')
     }
   }
-  if (e.preflight.contextPacket.tokenCount > manifest.inputBudget) {
-    throw new Error('[ttrpg-open-input] 实际上下文预算不一致')
-  }
 }

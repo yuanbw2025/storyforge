@@ -184,8 +184,8 @@ describe('R-TTRPGOPEN2 durable actual-source author design candidates', () => {
     const candidate = await generateTtrpgOpenAuthoringDesignCandidateV1({ ...f, aiConfig: {
       provider: 'custom', model: 'fixture-model', baseUrl: 'https://fixture.invalid/v1', apiKey: 'fixture-only', temperature: 0.7, maxTokens: 16000, contextWindow: 131072,
     } })
-    expect(candidate.artifact.status).toBe('blocked'); expect(candidate.proposals).toBeNull()
-    expect(candidate.artifact.issues[0].code).toBe('ttrpg-design-budget')
+    expect(candidate.artifact.status).toBe('ready'); expect(candidate.proposals).toBeTruthy()
+    expect(candidate.artifact.issues.some(i => i.code === 'ttrpg-design-budget')).toBe(false)
     expect(candidate.artifact.callEvidence[0]).toMatchObject({ usageSource: 'provider', outputTokens: 16001 })
     expect(transport).toHaveBeenCalledTimes(1)
   })

@@ -11,10 +11,10 @@ import type {ChatMessage} from '../../src/lib/types'
 beforeEach(async () => {db.close(); await db.delete(); await db.open()})
 afterEach(() => {vi.restoreAllMocks(); db.close()})
 
-it('keeps the actual historical review prompt and refuses unknown policies', () => {
-  // Independently read from V253's immutable server, without a model request.
+it('keeps complete review instructions without character quotas and refuses unknown policies', () => {
+  // Current prompt drops text quotas; saved Run request bytes remain the recovery authority.
   const legacy = chatSourceUnitConfirmationPromptV1('chat-source-unit-confirmation-v1')
-  expect(createHash('sha256').update(legacy).digest('hex')).toBe('bef2a6943848522b01141b6f261fc0dd1d518aa2492417bdab6cd2a894c780e2')
+  expect(createHash('sha256').update(legacy).digest('hex')).toBe('c9a883c27d3ac1e76b75ea188b92bf0a6fdcca5c23dd82d2c85f20bbd24613f3')
   expect(chatSourceUnitConfirmationPromptV1('chat-source-unit-confirmation-v2').endsWith(legacy)).toBe(true)
   expect(() => chatSourceUnitConfirmationPromptV1('chat-source-unit-confirmation-v999')).toThrow('不能自动换约')
 })

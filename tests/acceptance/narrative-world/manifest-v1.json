@@ -21,275 +21,48 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261202-i18n-account124-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261203-i18n-main-sync-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-comic119-v1.json",
-        "sha256": "431d11b0ca74749a95844a80ce6140f9d9688bc659762bfbc8f4a67d88f82989",
-        "note": "Preserve the Comic119 receipt before native/account work and main v4.0.12 integration. Fresh merged-branch measurement preserves all deterministic observations, gaps, unsupported cases and acceptance flags."
+        "path": "tests/acceptance/narrative-world/baseline-20261202-service-capacity-v1.json",
+        "sha256": "7a56880bd133be92d69debff0460ff9fa535e05c4531ede98a69f31106f10bbb",
+        "note": "Preserved before integrating current main capacity behavior with the internationalization branch; not a release or language-acceptance receipt."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-release412-verified-v3.json",
+        "sha256": "6113eb5ddc0f31b000ada1974e69e2ee90cdcca004c3452c436312e150ec5f25",
+        "note": "Preserve the previous receipt before retiring application token quotas. Corpus, findings, query/edit outcomes and thresholds are unchanged; budget controls now verify complete reads without token rejection."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-release412-ws-v2.json",
+        "sha256": "61b0d1939898afa29d35fd31a64fc8b27d5685a313756f0ea0da007f24b4ba4c",
+        "note": "Preserve ws-patch receipt before same-day verified Skill freshness metadata renewal. Recheck all deterministic observations without changing corpus, gaps or thresholds."
       },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261202-release412-v1.json",
         "sha256": "387f8b45b3cb20654ba27b5ec7ba55862bd77e775cdc8f783ea71199fb4eb096",
-        "note": "Preserve the exact upstream v4.0.12 receipt measured before this internationalization integration. This receipt does not attest to the merged branch input fingerprints."
+        "note": "Preserve the prior v4.0.12 candidate receipt before the ws security patch. Re-execute and compare every deterministic observation; corpus, gaps and thresholds remain unchanged."
       },
       {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-screenplay118-v1.json",
-        "sha256": "e62f520d5596ceb18047afea8fb5652387d95acdcdc9ba7584ffbaa2707694a1",
-        "note": "Preserve the screenplay measurement before native Comic UI, complete requests, image aliases, source readers and owned editions. Freshly measure final deterministic inputs; do not alter outcomes, known gaps or acceptance flags."
+        "path": "tests/acceptance/narrative-world/baseline-20261130-release411-v1.json",
+        "sha256": "921cd1e3c3fb9e4bcb5e6d8a9da14c9c9061fd6a0d03356532e9d8937a74c8ce",
+        "note": "Preserve v4.0.11 receipt. Re-execution for v4.0.12 changes only package/version and dependency-lock fingerprints; all observations, known gaps and thresholds remain unchanged."
       },
       {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-shortform117-v1.json",
-        "sha256": "bcb842ddc5b4d3e6c3cf5c5cc43675c55ce4ad57d616aabe4cde43028ee62327",
-        "note": "Preserve the shortform/editor measurement before screenplay locale integration. Fresh deterministic measurement changes execution-input fingerprints only; corpus, outcomes, known gaps and acceptance remain unchanged."
+        "path": "tests/acceptance/narrative-world/baseline-20261130-release410-freshness-v2.json",
+        "sha256": "586bfb990a4bfbafe0d64a89cf9ea12d02488d5f468389a3af639d87ef690827",
+        "note": "Preserve v4.0.10 receipt before the v4.0.11 version bump. Re-execute and compare all deterministic outcomes; no corpus or threshold changes."
       },
       {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prose116-v1.json",
-        "sha256": "5e5c865b45b96fc682d7a5fe13b7276f1a099b575e953f9044996ef3ed3ba546",
-        "note": "Preserve the original before shortform/editor integration and the explicit new-request output-policy change. All measured outcomes and acceptance flags remain unchanged."
+        "path": "tests/acceptance/narrative-world/baseline-20261130-release410-v1.json",
+        "sha256": "50880e313561ebb87245e217d2fab97c10d8bc8dd19bd6470b6d2d42a36c96a6",
+        "note": "Preserve release-version receipt before re-verifying expired skills and repairing test fixture owner typing. No corpus or expected outcome changes."
       },
       {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-context115-v1.json",
-        "sha256": "b295c950ba3b207b3495a1b821a2cde7024cf497d592587c3bfa44ebee2cbf0d",
-        "note": "Preserve the original receipt before native prose boundary, complete generation and repair, frozen Node/Master instructions and V2 editor length-task language. Independently measure final inputs and compare every outcome; model and human acceptance remain separate."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-story-arc114-v1.json",
-        "sha256": "3ad0077c5646b841cf195702521b417a38d3cd27a16298470d329361843975e9",
-        "note": "Preserve the original receipt before native Node Canon/RAG reads and captured source-language freshness; independently measure the final implementation and compare all outcomes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-execution113-v1.json",
-        "sha256": "de009f357d829d122affcea099f3515961b4d251d960d287611639780755d278",
-        "note": "Preserve the original receipt before full native StoryArc instructions, bounded repair and frozen Node/Master execution; independently remeasure final sources and compare all outcomes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-flow-text112-v1.json",
-        "sha256": "367d4c651d5c60e9b3a2d575a18814b57e41323d9e2d3690a4ae044bec4f251c",
-        "note": "Preserve the original receipt before frozen node execution wrappers and captured native domain language; remeasure actual source inputs and compare all outcomes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/ir-contract-20261129-i18n-main54-v1.json",
-        "sha256": "1112dbc93fe1cc23ca5a214c1bd923a69223c1e820f0787ff5d02d23fbe60938",
-        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/domain-projection-20261130-i18n-codex81-v1.json",
-        "sha256": "fa5a322219d98f6b74be57e2f12989565edc5cafcc14b475d5a1ba2396ad6c5d",
-        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-copy111-v1.json",
-        "sha256": "f5a870f106d4ce8a59dcfe4dd9d84242227e215065489547ab1c77a0bfaacde2",
-        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-main110-v1.json",
-        "sha256": "62f7a1afeaa9d0a3e1da205183eb2921ed8cd2a16fe6484349e0ee3d8b905b22",
-        "note": "Preserve main110 before exact source-copy review evidence, compact consecutive-copy provenance and portable theme-font notices. Corpus, original historical receipt bytes and acceptance boundaries remain unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-defaults109-v1.json",
-        "sha256": "b69e7f2b247759a9564b375e84004211cc096b43c706b908ef41fd4801c5f28a",
-        "note": "Preserve original branch/main dated receipt before internationalization source/input union110."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-workspace108-v1.json",
-        "sha256": "a23a23917cf8deb93d51db30e490225772a8034516f4bc1e4e9873225002b9c7",
-        "note": "Preserve108 before provenance-bound new Node default text, native new graph creation, author-edit detachment and frozen request projection; corpus and acceptance boundaries unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-click107-v1.json",
-        "sha256": "59705f007003a1e43873fe356583246d9cbd3001c0895a46f01d6defc0752b00",
-        "note": "Preserve click107 before native node workspace operations, source/template selector metadata and transient adoption-state presentation. No corpus, schema, formal write or acceptance boundary changes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-catalog106-v1.json",
-        "sha256": "0c10e3a01984a3067f0ca557c6d603af8dc84af35ee2a33ad6adc51589277262"
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-gate105-v1.json",
-        "sha256": "98f9a7d5895f206340b9a71d93c72d7c70f30e2c63923d0310e7419453e044aa"
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prompt-coverage104-v1.json",
-        "sha256": "1fb79c86d6d7deae7deca058708415b356c68044f60c10021b3c54a3dfeb02ca"
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-node-detail103-v1.json",
-        "sha256": "ecc37c8549df80ce2c97a4eb1158b5e81ec23703cf210e717ebb13aec9bb9144",
-        "note": "Preserve node-detail103 before completing all251 builtin templates and all53 select maps in six languages, source-bound empty-system validation and shared player resource chunking. Independently measure final actual inputs; corpus and acceptance boundaries unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-master-detail102-v1.json",
-        "sha256": "d936e9addd153cbb0201c0abad15a295fc212e81f053f4fae4d7b4fbac3b23eb",
-        "note": "Preserve Master detail102 before official-node detail frozen language, native default/control wrappers and resume/dispatch guards. Independently measure actual node-run, resource and fixture dependencies; corpus and acceptance boundaries unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-state101-v1.json",
-        "sha256": "72111f118e035424335be63555dc937b7eaea0ef2fa3eeec5e0664963b5f4438",
-        "note": "Preserve actual world-state101 receipt before Master enhanced-detail frozen instruction language and dispatch guards. Measure final source/plan/parser and request evidence dependencies independently; retain all corpus and acceptance boundaries."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop-ui100-v1.json",
-        "sha256": "39340120e3023486e8b52dbf4f3690ec50945d02a82af2a74e1aa4c7f5d94079",
-        "note": "Preserve workshop UI100 before native real registered world-state readers and five missing source labels. Independently measure final locale/resource/read dependencies; preserve corpus, observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop99-v1.json",
-        "sha256": "71a65494f636b4f0dd2b272a8c8e9ad59d229cfc68ace71dc31b0928fa2e30a6",
-        "note": "Preserve workshop99 before native workshop/preview UI and nonpersistent explicit presentation witnesses for quality issues, owned errors and adoption failures. Independently measure the final consumer/presentation dependency closure; retain the corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-detail-ui98-v1.json",
-        "sha256": "3d90510fda4d01f6c263ff35bc3cac7de70543e6cb79cdea5bb0d9bb1fc0c3f2",
-        "note": "Preserve detail UI98 before the five complete native workshop instruction sets, locale-explicit registered context and frozen prepared-node previews with final transport guards. Independently measure the final source closure; retain corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-detail-scene97-v1.json",
-        "sha256": "5893c7e14a2fca2100d24ac857b3afacb81932104b286af1c8ac85845541cb9b",
-        "note": "Preserve scene97 before native scene UI, transient typed load failures and progress phases, and the outer batch-click language capture. Independently measure the final actual display/error/stream dependencies; preserve the corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-copilot96-v1.json",
-        "sha256": "8042e67ae10219ffa4d013cc811bda726f5fd6ec4077b197e8a38501d4c4a67f",
-        "note": "Preserve Copilot96 before full native scene/enhancement instructions, captured manual and batch requests, and the strictly optional V2 instruction locale metadata. Independently measure the final actual source closure; retain original corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-request95-v1.json",
-        "sha256": "5fdb343a9dbbffecb091279cc375f49453fbd24476aaa2f4b500a6c82c3a1539",
-        "note": "Preserve request95 before native Master outline Copilot, NarrativeBrief and registered genre presentation. Freeze the actual module/resource and durable-execution source closure before independent measurement; preserve the corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-chapter-memory94-v1.json",
-        "sha256": "1a6141a903b555a5b3fe1c00741e5ce4f7eb6e4c35350f781fdc9d3af7f55c08",
-        "note": "Preserve memory94 before native volume/chapter/single-target request wrappers, captured manual preparation and optional ordinary-stream dispatch guards. Independently measure the source closure; preserve the original corpus, observations, gaps/unsupported and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-narrative-template93-v1.json",
-        "sha256": "b065b76752355c313e7fa3daf423239baebc2e7516b9c6269938d2b29f1ad24f",
-        "note": "Preserve template93 before native chapter-memory task assembly and frozen post-adoption memory bindings. Independently measure the final source closure; preserve canonical plan/source-text hashing, corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-structured-repair92-v1.json",
-        "sha256": "71eb12c0736f39c104d24075bc0334384f9dc2137cbcd7e81945bedebb1ca419",
-        "note": "Preserve repair92 before adding complete volume/chapter/scene/memory/foreshadow templates. Independently remeasure the final native template resources and manifest; preserve source seeds, corpus, deterministic results, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-content91-v2.json",
-        "sha256": "7e2352daa363908cbc3a348e4374b78ffac084cfd440a41fdfe50e803e44e63c",
-        "note": "Preserve content91 before native shared repair instructions, typed issue projection and propagation of existing structured evidence from the revision plan to its candidate wrapper. Freeze final pointer/history and actual instruction dependencies before independent measurement; retain corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-content91-v1.json",
-        "sha256": "609c6b3cab94cf455cf96eb30c2a9b50ca9dbf77c2058100b7f176d86e1f1e20",
-        "note": "Preserve the first content91 receipt before improving the five target-language partial-option sentences so counts 0/1/2 are grammatical. Code, source Chinese, corpus, ownership and safety policies are unchanged. Freeze final v2 pointer/history and independently remeasure actual target-resource bytes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-errors90-v1.json",
-        "sha256": "5e0a4be73d2feb54c03f0113d904dc0e130929e1a216f038978f427dca3685e2",
-        "note": "Preserve errors90 before localized generated host defaults and native POV-code presentation. Freeze the actual content dependencies and final pointer/history before independently remeasuring. Keep corpus, deterministic observations, known gaps, unsupported outcomes and acceptance flags unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-guards89-v1.json",
-        "sha256": "5185c7ac56d22009ed36085b8af050d4c160cacb8b7b7eb889cd55f16b149e79",
-        "note": "Preserve guards89 before the owned Copilot parser/adoption error projection. Freeze the native error dependencies and final pointer/history before an independent measurement; keep original corpus, observations, gaps, unsupported outcomes and non-model/non-human acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-ui88-v1.json",
-        "sha256": "c23dc854edffb33aab0cd41cf7f24e21174c08917f1ba69ee010827e60214a8d",
-        "note": "Preserve UI88 before native stored-plan and structured creative-rule guards. Independently remeasure unchanged corpus and deterministic observations after pinning the new guard source/display resources; retain gaps, unsupported outcomes and non-model/non-human acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v2.json",
-        "sha256": "7964080dc042baacb7da5118703052de9bfe715e6ee9630ec42086414fb58e75",
-        "note": "Preserve outline/rules87 before adding the native presentation catalogue source row. Runtime context, corpus and formal write contracts are unchanged. Independently measure the final manifest and source bytes; retain all observations, gaps, unsupported outcomes and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v1.json",
-        "sha256": "f08697b3214c2ae6bc88c0713538de37dca0a06b3e665978aa561fb373f4e8b6",
-        "note": "Preserve the first outline/rules87 measurement before isolating passive context rendering from async instruction preparation for the existing IIFE worker. Final v2 is independently remeasured after fixing the actual build failure; observations and acceptance flags must remain unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-codex81-v1.json",
-        "sha256": "aef2dd4c524da1550dec3c5e8cece3ae30a76161fe1d1f0a825bb13244693c15",
-        "note": "Preserve the Codex81 receipt before native character/creative-rule context projection. Independently measure the final source and message resources; retain corpus, observations, known gaps, unsupported outcomes and all acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-field76-v1.json",
-        "sha256": "86157574a707073d1bbc76545e168f0b295a829aed690076ce5bacaf45f6832f",
-        "note": "Preserve the prior receipt before Codex instruction locale and native metadata projection. Independently measure the final manifest and changed source closure; original observations, gaps, unsupported outcomes and acceptance flags remain authoritative."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-runtime63-v1.json",
-        "sha256": "4405c18730a81186257ee7b5c385f22b0ebd20513268bd4546c22a10fd106ef5",
-        "note": "Preserve the prior receipt before Codex instruction locale and native metadata projection. Independently measure the final manifest and changed source closure; original observations, gaps, unsupported outcomes and acceptance flags remain authoritative."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-inspiration72-v1.json",
-        "sha256": "0ab1371f51c903fedda7d33f49b82ca4c9d03039af6ac560b940eec1592f5691",
-        "note": "Preserve inspiration72 before world-field V1 instruction identity v4. Independently measure the final manifest and current Skill registry; unchanged corpus, observations, known gaps, unsupported outcomes and acceptance flags remain authoritative."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-master-integration67-v2.json",
-        "sha256": "e60768d104ba2fa9f274129801cf3c39ebd488ebb2d5f5653bfe31962a8529fc",
-        "note": "Preserve integration67 before inspiration instruction locale and bounded mode aliases. Independently measure the final manifest and current implementation;corpus,observations,known gaps and acceptance flags remain unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-master-integration67-v1.json",
-        "sha256": "596024f7a4b43357141a1c679b795ec1b9304dd4d07292fbfe77adee0306cb46",
-        "note": "Preserve first integration67 measurement. Its manifest was changed after measurement, so the ordinary comparison correctly rejected that manifest pin. Configure the final v2 pointer and history before independently remeasuring; retain all deterministic observations and golds."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-runtime63-v1.json",
-        "sha256": "a3d0bb6a5b33ec6968f40da00b421989c8df4f41964a5e60b2f59c094ec232f4",
-        "note": "Preserve runtime63 before passive domain-error presentation dependency added in65. Integration67 independently remeasures unchanged corpus, observations, known gaps and all acceptance flags; new runtime dependency is included in source closure."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-copilot-errors62-v1.json",
-        "sha256": "d9d82dcb94d4e98bcf39b6b833b67815f17ef637318a6a2178faae54b5354d33",
-        "note": "Preserve the Copilot-errors62 receipt before history runtime/protocol error identities. Independently remeasure unchanged corpus, observations, known gaps and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-copilot-errors62-v1.json",
-        "sha256": "06f109b9413a7112deac7ae4a3957c68ab8f08816cec896b99b45749e9a4c3dd",
-        "note": "Preserve the Copilot-errors62 receipt before history runtime/protocol error identities. Independently remeasure unchanged corpus, observations, known gaps and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-candidate-errors61-v1.json",
-        "sha256": "92445ec4d1e3c74527143d29c094fc53e57166cd184a795a5c30ca31e9234a1a",
-        "note": "Preserve the candidate-errors61 receipt before native history Copilot and dedicated adoption errors. Independently remeasure unchanged corpus and deterministic observations, gaps and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-candidate-errors61-v1.json",
-        "sha256": "346f17b49ea1120694e68ff7f3f1a18d261e3bbd3429a57247b03a83128b53d1",
-        "note": "Preserve the candidate-errors61 receipt before native history Copilot and dedicated adoption errors. Independently remeasure unchanged corpus and deterministic observations, gaps and acceptance flags."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-errors60-v1.json",
-        "sha256": "1425461293cb8827f599d935381d62ff0fec5efeaee79c836306654985562441",
-        "note": "Preserve the prior receipt before finite history candidate/parser/adoption errors. Independently remeasure current implementation inputs; corpus, observations, known gaps and acceptance flags remain unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v2.json",
-        "sha256": "1af7d146fbc08ea7ffad0e8ba73980aba4905085afd94176c4c1366f6af7600e",
-        "note": "Preserve the prior receipt before finite history candidate/parser/adoption errors. Independently remeasure current implementation inputs; corpus, observations, known gaps and acceptance flags remain unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v1.json",
-        "sha256": "314c3c3ee8a5f85d5a793bfbf7d61f69b79ec34b33b6b1e7cc2863a667a534f1",
-        "note": "Preserve the first history-guard receipt before isolating the import-free shared date comparator from input-error identities. Independently re-measure final source bindings; deterministic observations and acceptance flags must remain unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-main54-v1.json",
-        "sha256": "2c873f3b57156539c26f3813cbdf66260e8a1a5eea927cfa705421d509b6cb12",
-        "note": "Preserve the prior domain-projection receipt before finite history authoring error identities. Independently re-measure the exact changed source closure; all observations and acceptance flags must stay unchanged."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v2.json",
-        "sha256": "f1dbae4729c17cecaf79b4b6c84225c8cdedeafd38635d717d14fd68fc1f7c9e",
-        "note": "Preserve the independently measured history-analysis receipt before finite history guard identities and native read recovery. Re-measure implementation inputs; corpus, outcomes, gaps and acceptance flags must remain unchanged."
+        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
+        "sha256": "bc8f6f3c0331453d2b1412b36fefefc6b9caa464d9a8316839d0311a0f8b06fb",
+        "note": "Preserve pre-v4.0.10 receipt. Re-execution changes only package version fingerprints; all observations and known gaps are unchanged."
       },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-reference031-source-storage-v2.json",
@@ -2132,6 +1905,273 @@
         "note": "Preserve pre-World-history analysis admission measurement; corpus and acceptance boundaries unchanged."
       },
       {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-i18n-account124-v1.json",
+        "sha256": "62bdee88ce037b25526ed3c4e3e4635bb4bd381035564f954b7b255c34544e25",
+        "note": "Preserved before integrating current main capacity behavior with the internationalization branch; not a release or language-acceptance receipt."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-comic119-v1.json",
+        "sha256": "431d11b0ca74749a95844a80ce6140f9d9688bc659762bfbc8f4a67d88f82989",
+        "note": "Preserve the Comic119 receipt before native/account work and main v4.0.12 integration. Fresh merged-branch measurement preserves all deterministic observations, gaps, unsupported cases and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-screenplay118-v1.json",
+        "sha256": "e62f520d5596ceb18047afea8fb5652387d95acdcdc9ba7584ffbaa2707694a1",
+        "note": "Preserve the screenplay measurement before native Comic UI, complete requests, image aliases, source readers and owned editions. Freshly measure final deterministic inputs; do not alter outcomes, known gaps or acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-shortform117-v1.json",
+        "sha256": "bcb842ddc5b4d3e6c3cf5c5cc43675c55ce4ad57d616aabe4cde43028ee62327",
+        "note": "Preserve the shortform/editor measurement before screenplay locale integration. Fresh deterministic measurement changes execution-input fingerprints only; corpus, outcomes, known gaps and acceptance remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prose116-v1.json",
+        "sha256": "5e5c865b45b96fc682d7a5fe13b7276f1a099b575e953f9044996ef3ed3ba546",
+        "note": "Preserve the original before shortform/editor integration and the explicit new-request output-policy change. All measured outcomes and acceptance flags remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-context115-v1.json",
+        "sha256": "b295c950ba3b207b3495a1b821a2cde7024cf497d592587c3bfa44ebee2cbf0d",
+        "note": "Preserve the original receipt before native prose boundary, complete generation and repair, frozen Node/Master instructions and V2 editor length-task language. Independently measure final inputs and compare every outcome; model and human acceptance remain separate."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-story-arc114-v1.json",
+        "sha256": "3ad0077c5646b841cf195702521b417a38d3cd27a16298470d329361843975e9",
+        "note": "Preserve the original receipt before native Node Canon/RAG reads and captured source-language freshness; independently measure the final implementation and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-execution113-v1.json",
+        "sha256": "de009f357d829d122affcea099f3515961b4d251d960d287611639780755d278",
+        "note": "Preserve the original receipt before full native StoryArc instructions, bounded repair and frozen Node/Master execution; independently remeasure final sources and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-flow-text112-v1.json",
+        "sha256": "367d4c651d5c60e9b3a2d575a18814b57e41323d9e2d3690a4ae044bec4f251c",
+        "note": "Preserve the original receipt before frozen node execution wrappers and captured native domain language; remeasure actual source inputs and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261129-i18n-main54-v1.json",
+        "sha256": "1112dbc93fe1cc23ca5a214c1bd923a69223c1e820f0787ff5d02d23fbe60938",
+        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261130-i18n-codex81-v1.json",
+        "sha256": "fa5a322219d98f6b74be57e2f12989565edc5cafcc14b475d5a1ba2396ad6c5d",
+        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-copy111-v1.json",
+        "sha256": "f5a870f106d4ce8a59dcfe4dd9d84242227e215065489547ab1c77a0bfaacde2",
+        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-main110-v1.json",
+        "sha256": "62f7a1afeaa9d0a3e1da205183eb2921ed8cd2a16fe6484349e0ee3d8b905b22",
+        "note": "Preserve main110 before exact source-copy review evidence, compact consecutive-copy provenance and portable theme-font notices. Corpus, original historical receipt bytes and acceptance boundaries remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-defaults109-v1.json",
+        "sha256": "b69e7f2b247759a9564b375e84004211cc096b43c706b908ef41fd4801c5f28a",
+        "note": "Preserve original branch/main dated receipt before internationalization source/input union110."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-workspace108-v1.json",
+        "sha256": "a23a23917cf8deb93d51db30e490225772a8034516f4bc1e4e9873225002b9c7",
+        "note": "Preserve108 before provenance-bound new Node default text, native new graph creation, author-edit detachment and frozen request projection; corpus and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-click107-v1.json",
+        "sha256": "59705f007003a1e43873fe356583246d9cbd3001c0895a46f01d6defc0752b00",
+        "note": "Preserve click107 before native node workspace operations, source/template selector metadata and transient adoption-state presentation. No corpus, schema, formal write or acceptance boundary changes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-catalog106-v1.json",
+        "sha256": "0c10e3a01984a3067f0ca557c6d603af8dc84af35ee2a33ad6adc51589277262"
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-gate105-v1.json",
+        "sha256": "98f9a7d5895f206340b9a71d93c72d7c70f30e2c63923d0310e7419453e044aa"
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prompt-coverage104-v1.json",
+        "sha256": "1fb79c86d6d7deae7deca058708415b356c68044f60c10021b3c54a3dfeb02ca"
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-node-detail103-v1.json",
+        "sha256": "ecc37c8549df80ce2c97a4eb1158b5e81ec23703cf210e717ebb13aec9bb9144",
+        "note": "Preserve node-detail103 before completing all251 builtin templates and all53 select maps in six languages, source-bound empty-system validation and shared player resource chunking. Independently measure final actual inputs; corpus and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-master-detail102-v1.json",
+        "sha256": "d936e9addd153cbb0201c0abad15a295fc212e81f053f4fae4d7b4fbac3b23eb",
+        "note": "Preserve Master detail102 before official-node detail frozen language, native default/control wrappers and resume/dispatch guards. Independently measure actual node-run, resource and fixture dependencies; corpus and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-state101-v1.json",
+        "sha256": "72111f118e035424335be63555dc937b7eaea0ef2fa3eeec5e0664963b5f4438",
+        "note": "Preserve actual world-state101 receipt before Master enhanced-detail frozen instruction language and dispatch guards. Measure final source/plan/parser and request evidence dependencies independently; retain all corpus and acceptance boundaries."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop-ui100-v1.json",
+        "sha256": "39340120e3023486e8b52dbf4f3690ec50945d02a82af2a74e1aa4c7f5d94079",
+        "note": "Preserve workshop UI100 before native real registered world-state readers and five missing source labels. Independently measure final locale/resource/read dependencies; preserve corpus, observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop99-v1.json",
+        "sha256": "71a65494f636b4f0dd2b272a8c8e9ad59d229cfc68ace71dc31b0928fa2e30a6",
+        "note": "Preserve workshop99 before native workshop/preview UI and nonpersistent explicit presentation witnesses for quality issues, owned errors and adoption failures. Independently measure the final consumer/presentation dependency closure; retain the corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-detail-ui98-v1.json",
+        "sha256": "3d90510fda4d01f6c263ff35bc3cac7de70543e6cb79cdea5bb0d9bb1fc0c3f2",
+        "note": "Preserve detail UI98 before the five complete native workshop instruction sets, locale-explicit registered context and frozen prepared-node previews with final transport guards. Independently measure the final source closure; retain corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-detail-scene97-v1.json",
+        "sha256": "5893c7e14a2fca2100d24ac857b3afacb81932104b286af1c8ac85845541cb9b",
+        "note": "Preserve scene97 before native scene UI, transient typed load failures and progress phases, and the outer batch-click language capture. Independently measure the final actual display/error/stream dependencies; preserve the corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-copilot96-v1.json",
+        "sha256": "8042e67ae10219ffa4d013cc811bda726f5fd6ec4077b197e8a38501d4c4a67f",
+        "note": "Preserve Copilot96 before full native scene/enhancement instructions, captured manual and batch requests, and the strictly optional V2 instruction locale metadata. Independently measure the final actual source closure; retain original corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-request95-v1.json",
+        "sha256": "5fdb343a9dbbffecb091279cc375f49453fbd24476aaa2f4b500a6c82c3a1539",
+        "note": "Preserve request95 before native Master outline Copilot, NarrativeBrief and registered genre presentation. Freeze the actual module/resource and durable-execution source closure before independent measurement; preserve the corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-chapter-memory94-v1.json",
+        "sha256": "1a6141a903b555a5b3fe1c00741e5ce4f7eb6e4c35350f781fdc9d3af7f55c08",
+        "note": "Preserve memory94 before native volume/chapter/single-target request wrappers, captured manual preparation and optional ordinary-stream dispatch guards. Independently measure the source closure; preserve the original corpus, observations, gaps/unsupported and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-narrative-template93-v1.json",
+        "sha256": "b065b76752355c313e7fa3daf423239baebc2e7516b9c6269938d2b29f1ad24f",
+        "note": "Preserve template93 before native chapter-memory task assembly and frozen post-adoption memory bindings. Independently measure the final source closure; preserve canonical plan/source-text hashing, corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-structured-repair92-v1.json",
+        "sha256": "71eb12c0736f39c104d24075bc0334384f9dc2137cbcd7e81945bedebb1ca419",
+        "note": "Preserve repair92 before adding complete volume/chapter/scene/memory/foreshadow templates. Independently remeasure the final native template resources and manifest; preserve source seeds, corpus, deterministic results, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-content91-v2.json",
+        "sha256": "7e2352daa363908cbc3a348e4374b78ffac084cfd440a41fdfe50e803e44e63c",
+        "note": "Preserve content91 before native shared repair instructions, typed issue projection and propagation of existing structured evidence from the revision plan to its candidate wrapper. Freeze final pointer/history and actual instruction dependencies before independent measurement; retain corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-content91-v1.json",
+        "sha256": "609c6b3cab94cf455cf96eb30c2a9b50ca9dbf77c2058100b7f176d86e1f1e20",
+        "note": "Preserve the first content91 receipt before improving the five target-language partial-option sentences so counts 0/1/2 are grammatical. Code, source Chinese, corpus, ownership and safety policies are unchanged. Freeze final v2 pointer/history and independently remeasure actual target-resource bytes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-errors90-v1.json",
+        "sha256": "5e0a4be73d2feb54c03f0113d904dc0e130929e1a216f038978f427dca3685e2",
+        "note": "Preserve errors90 before localized generated host defaults and native POV-code presentation. Freeze the actual content dependencies and final pointer/history before independently remeasuring. Keep corpus, deterministic observations, known gaps, unsupported outcomes and acceptance flags unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-guards89-v1.json",
+        "sha256": "5185c7ac56d22009ed36085b8af050d4c160cacb8b7b7eb889cd55f16b149e79",
+        "note": "Preserve guards89 before the owned Copilot parser/adoption error projection. Freeze the native error dependencies and final pointer/history before an independent measurement; keep original corpus, observations, gaps, unsupported outcomes and non-model/non-human acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-ui88-v1.json",
+        "sha256": "c23dc854edffb33aab0cd41cf7f24e21174c08917f1ba69ee010827e60214a8d",
+        "note": "Preserve UI88 before native stored-plan and structured creative-rule guards. Independently remeasure unchanged corpus and deterministic observations after pinning the new guard source/display resources; retain gaps, unsupported outcomes and non-model/non-human acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v2.json",
+        "sha256": "7964080dc042baacb7da5118703052de9bfe715e6ee9630ec42086414fb58e75",
+        "note": "Preserve outline/rules87 before adding the native presentation catalogue source row. Runtime context, corpus and formal write contracts are unchanged. Independently measure the final manifest and source bytes; retain all observations, gaps, unsupported outcomes and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v1.json",
+        "sha256": "f08697b3214c2ae6bc88c0713538de37dca0a06b3e665978aa561fb373f4e8b6",
+        "note": "Preserve the first outline/rules87 measurement before isolating passive context rendering from async instruction preparation for the existing IIFE worker. Final v2 is independently remeasured after fixing the actual build failure; observations and acceptance flags must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-codex81-v1.json",
+        "sha256": "aef2dd4c524da1550dec3c5e8cece3ae30a76161fe1d1f0a825bb13244693c15",
+        "note": "Preserve the Codex81 receipt before native character/creative-rule context projection. Independently measure the final source and message resources; retain corpus, observations, known gaps, unsupported outcomes and all acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-field76-v1.json",
+        "sha256": "86157574a707073d1bbc76545e168f0b295a829aed690076ce5bacaf45f6832f",
+        "note": "Preserve the prior receipt before Codex instruction locale and native metadata projection. Independently measure the final manifest and changed source closure; original observations, gaps, unsupported outcomes and acceptance flags remain authoritative."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-runtime63-v1.json",
+        "sha256": "4405c18730a81186257ee7b5c385f22b0ebd20513268bd4546c22a10fd106ef5",
+        "note": "Preserve the prior receipt before Codex instruction locale and native metadata projection. Independently measure the final manifest and changed source closure; original observations, gaps, unsupported outcomes and acceptance flags remain authoritative."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-inspiration72-v1.json",
+        "sha256": "0ab1371f51c903fedda7d33f49b82ca4c9d03039af6ac560b940eec1592f5691",
+        "note": "Preserve inspiration72 before world-field V1 instruction identity v4. Independently measure the final manifest and current Skill registry; unchanged corpus, observations, known gaps, unsupported outcomes and acceptance flags remain authoritative."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-master-integration67-v2.json",
+        "sha256": "e60768d104ba2fa9f274129801cf3c39ebd488ebb2d5f5653bfe31962a8529fc",
+        "note": "Preserve integration67 before inspiration instruction locale and bounded mode aliases. Independently measure the final manifest and current implementation;corpus,observations,known gaps and acceptance flags remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-master-integration67-v1.json",
+        "sha256": "596024f7a4b43357141a1c679b795ec1b9304dd4d07292fbfe77adee0306cb46",
+        "note": "Preserve first integration67 measurement. Its manifest was changed after measurement, so the ordinary comparison correctly rejected that manifest pin. Configure the final v2 pointer and history before independently remeasuring; retain all deterministic observations and golds."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-runtime63-v1.json",
+        "sha256": "a3d0bb6a5b33ec6968f40da00b421989c8df4f41964a5e60b2f59c094ec232f4",
+        "note": "Preserve runtime63 before passive domain-error presentation dependency added in65. Integration67 independently remeasures unchanged corpus, observations, known gaps and all acceptance flags; new runtime dependency is included in source closure."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-copilot-errors62-v1.json",
+        "sha256": "d9d82dcb94d4e98bcf39b6b833b67815f17ef637318a6a2178faae54b5354d33",
+        "note": "Preserve the Copilot-errors62 receipt before history runtime/protocol error identities. Independently remeasure unchanged corpus, observations, known gaps and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-copilot-errors62-v1.json",
+        "sha256": "06f109b9413a7112deac7ae4a3957c68ab8f08816cec896b99b45749e9a4c3dd",
+        "note": "Preserve the Copilot-errors62 receipt before history runtime/protocol error identities. Independently remeasure unchanged corpus, observations, known gaps and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-candidate-errors61-v1.json",
+        "sha256": "92445ec4d1e3c74527143d29c094fc53e57166cd184a795a5c30ca31e9234a1a",
+        "note": "Preserve the candidate-errors61 receipt before native history Copilot and dedicated adoption errors. Independently remeasure unchanged corpus and deterministic observations, gaps and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-candidate-errors61-v1.json",
+        "sha256": "346f17b49ea1120694e68ff7f3f1a18d261e3bbd3429a57247b03a83128b53d1",
+        "note": "Preserve the candidate-errors61 receipt before native history Copilot and dedicated adoption errors. Independently remeasure unchanged corpus and deterministic observations, gaps and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-errors60-v1.json",
+        "sha256": "1425461293cb8827f599d935381d62ff0fec5efeaee79c836306654985562441",
+        "note": "Preserve the prior receipt before finite history candidate/parser/adoption errors. Independently remeasure current implementation inputs; corpus, observations, known gaps and acceptance flags remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v2.json",
+        "sha256": "1af7d146fbc08ea7ffad0e8ba73980aba4905085afd94176c4c1366f6af7600e",
+        "note": "Preserve the prior receipt before finite history candidate/parser/adoption errors. Independently remeasure current implementation inputs; corpus, observations, known gaps and acceptance flags remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v1.json",
+        "sha256": "314c3c3ee8a5f85d5a793bfbf7d61f69b79ec34b33b6b1e7cc2863a667a534f1",
+        "note": "Preserve the first history-guard receipt before isolating the import-free shared date comparator from input-error identities. Independently re-measure final source bindings; deterministic observations and acceptance flags must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-main54-v1.json",
+        "sha256": "2c873f3b57156539c26f3813cbdf66260e8a1a5eea927cfa705421d509b6cb12",
+        "note": "Preserve the prior domain-projection receipt before finite history authoring error identities. Independently re-measure the exact changed source closure; all observations and acceptance flags must stay unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v2.json",
+        "sha256": "f1dbae4729c17cecaf79b4b6c84225c8cdedeafd38635d717d14fd68fc1f7c9e",
+        "note": "Preserve the independently measured history-analysis receipt before finite history guard identities and native read recovery. Re-measure implementation inputs; corpus, outcomes, gaps and acceptance flags must remain unchanged."
+      },
+      {
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-main49-v1.json",
         "sha256": "5d0b9b80ee42aa5b3191d96615e8358d49fed5a9fa237247a68b04c0109ff9ca",
         "note": "Preserve the pre-history52 i18n source receipt. All deterministic observations, corpus, known gaps and acceptance flags are unchanged. Only the reviewed history-keyword-refine source and this versioned manifest fingerprint change; no model, human or product acceptance inferred."
@@ -2140,14 +2180,6 @@
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history52-v1.json",
         "sha256": "6b9c4b9c284cc5ea67eb71188d7eba93a5429a57a8ce024e0642cf696a39876d",
         "note": "Preserve branch history52 i18n receipt before World history owner/master/consultation mainline integration. Re-measure current mainline semantics with all original observations, known gaps and acceptance flags retained."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
-        "sha256": "bc8f6f3c0331453d2b1412b36fefefc6b9caa464d9a8316839d0311a0f8b06fb",
-        "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt.",
-        "upstreamNotes": [
-          "Preserve pre-v4.0.10 receipt. Re-execution changes only package version fingerprints; all observations and known gaps are unchanged."
-        ]
       },
       {
         "path": "tests/acceptance/narrative-world/ir-contract-20261129-world061-analysis-v1.json",
@@ -2173,24 +2205,6 @@
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v1.json",
         "sha256": "bd845bfc72b339c898bf96b252e6662d3e35215959bbb1c8fd24f45c48e38127",
         "note": "Preserve the first analysis59 measurement made before the manifest pointer changed. Its outcome observations remain valid, but its input fingerprint does not bind the final manifest. Use the independently remeasured v2 receipt for the active input binding."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-release411-v1.json",
-        "sha256": "921cd1e3c3fb9e4bcb5e6d8a9da14c9c9061fd6a0d03356532e9d8937a74c8ce",
-        "note": "Preserve original branch/main dated receipt before internationalization source/input union110.",
-        "upstreamNotes": [
-          "Preserve v4.0.11 receipt. Re-execution for v4.0.12 changes only package/version and dependency-lock fingerprints; all observations, known gaps and thresholds remain unchanged."
-        ]
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-release410-freshness-v2.json",
-        "sha256": "586bfb990a4bfbafe0d64a89cf9ea12d02488d5f468389a3af639d87ef690827",
-        "note": "Preserve v4.0.10 receipt before the v4.0.11 version bump. Re-execute and compare all deterministic outcomes; no corpus or threshold changes."
-      },
-      {
-        "path": "tests/acceptance/narrative-world/baseline-20261130-release410-v1.json",
-        "sha256": "50880e313561ebb87245e217d2fab97c10d8bc8dd19bd6470b6d2d42a36c96a6",
-        "note": "Preserve release-version receipt before re-verifying expired skills and repairing test fixture owner typing. No corpus or expected outcome changes."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."

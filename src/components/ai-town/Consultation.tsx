@@ -124,7 +124,6 @@ export default function Consultation({
               <textarea disabled={!canAuthor}
                 aria-label="AI 小镇 会谈输入"
                 value={question}
-                maxLength={5000}
                 onChange={(e) => setQuestion(e.target.value)}
               />
             </label>

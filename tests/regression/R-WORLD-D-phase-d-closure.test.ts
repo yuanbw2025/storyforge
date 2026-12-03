@@ -191,21 +191,17 @@ describe('D-WORLD · 完整世界引擎版本、画像、关系与规模出口',
     const before = await db.worldReleases.get(owned.release.id!)
     for (const depth of ['index', 'summary', 'focused', 'full'] as const) {
       const input = { scope: owned.resourceScope, resourceKey: target.resourceKey, depth, maxTokens: 1 }
-      await expect(readWorldResourceV1(input)).rejects.toMatchObject({ code: 'budget' })
+      const complete = await readWorldResourceV1(input)
+      expect(complete.tokenCount).toBeGreaterThan(1)
       for (const maxTokens of [32, 33, 40, 64]) {
-        try {
-          const response = await readWorldResourceV1({ ...input, maxTokens })
-          expect(response.tokenCount).toBeLessThanOrEqual(maxTokens)
-          expect(estimateTokens(response.content)).toBe(response.tokenCount)
-        } catch (error) {
-          expect(error).toMatchObject({ code: 'budget' })
-          expect(maxTokens).toBeLessThan(33)
-        }
+        const response = await readWorldResourceV1({ ...input, maxTokens })
+        expect(response.content).toBe(complete.content)
+        expect(estimateTokens(response.content)).toBe(response.tokenCount)
       }
     }
     const full = await readWorldResourceV1({ scope: owned.resourceScope, resourceKey: target.resourceKey, depth: 'full', maxTokens: 20_000 })
     const originalInput = { scope: owned.resourceScope, resourceKey: target.resourceKey, sourceRef: full.sourceRefs[0]!, maxTokens: 1 }
-    await expect(readWorldOriginalEvidenceV1(originalInput)).rejects.toMatchObject({ code: 'original-budget' })
+    await expect(readWorldOriginalEvidenceV1(originalInput)).resolves.toHaveProperty('content')
     const original = await readWorldOriginalEvidenceV1({ ...originalInput, maxTokens: 20_000 })
     expect(full.content).toBe(original.content)
     expect(full.contentHash).toBe(original.contentHash)

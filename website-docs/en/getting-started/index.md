@@ -1,5 +1,8 @@
 # Getting started
 
+Use [tutorials by task](/en/guides/tutorials) to choose a product and follow prerequisites, actual actions, result checks and recovery. AVG has separate [author assembly](/en/guides/avg-first-game) and [image/audio](/en/guides/avg-ai-media) walkthroughs.
+
+
 For your first small project:
 
 1. [What is StoryForge?](/en/getting-started/what-is-storyforge): local-first storage, author confirmation, and separate products.
@@ -11,4 +14,4 @@ For your first small project:
 
 Already familiar with the project? Go to [product guides](/en/features/) or the [latest changes](/en/updates/changelog).
 
-These documents describe the current main branch. Tagged releases and live deployments may differ; check [capabilities and versions](/en/features/current-capabilities).
+After your first cycle, use [Home and task center](/en/guides/workspace) to find works, candidates and unfinished tasks, then choose your next tool from [current capabilities](/en/features/current-capabilities).

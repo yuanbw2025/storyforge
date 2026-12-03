@@ -139,9 +139,8 @@ export async function freezeExactProductSourcePlanV2(input: ({ base: ProductSour
   if ([...adaptation, ...content].some(key => !required.has(key))) fail('任务切片超出完整编译闭包')
   // Existing deterministic integration consumes the full original closure.
   // Refuse before starting if the frozen total cannot fit its explicit budget.
-  const originalTokens = descriptors.reduce((sum, item) => sum + (item.tokenEstimate.original ?? Number.POSITIVE_INFINITY), 0)
   const originalCalls = descriptors.reduce((sum, item) => sum + item.sourceRefs.length, 0)
-  if (originalTokens > base.gatewayPolicy.maxRetrievedTokens || originalCalls > base.gatewayPolicy.maxReadCalls) {
+  if (originalCalls > base.gatewayPolicy.maxReadCalls) {
     fail('精确必读集合超过冻结读取预算；请调整 Brief，不能静默截断选择')
   }
   const body: Omit<ProductSourcePlanV2, 'planHash'> = { ...base, version: 2,

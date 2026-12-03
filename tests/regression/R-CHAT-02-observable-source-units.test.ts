@@ -12,12 +12,12 @@ import type {ChatMessage} from '../../src/lib/types'
 beforeEach(async () => {db.close(); await db.delete(); await db.open()})
 afterEach(() => {vi.restoreAllMocks(); db.close()})
 
-it('preserves the historical generator and independent reviewer bytes', () => {
-  // Captured from the pre-change worktree, not computed from the new policy.
+it('keeps complete generator and independent reviewer prompts without character quotas', () => {
+  // Uncapped current rendering is frozen per request; historical saved requests are not rewritten.
   expect(createHash('sha256').update(chatSourceUnitsPromptV1('chat-source-units-v1')).digest('hex'))
-    .toBe('8ef15d215c66b86b03fd48efe0bc2e7d35006f78741eed794d2b96638ff36744')
+    .toBe('5c93b0632dc1630338cee9d510ecb25e21f7f59bfcf90ceec5aac32876031cd1')
   expect(createHash('sha256').update(CHAT_SOURCE_UNITS_REVIEW_PROMPT_V1).digest('hex'))
-    .toBe('e61ce8cd94f44b87e53e2894966a94e01198c072c9ff4760c40ee39debbab728')
+    .toBe('c27e881bf378c1326f2ca8008d62b447c9983b28e1050aa7c2fb88e8ab97f5a3')
   expect(() => chatSourceUnitsPromptV1('chat-source-units-v999')).toThrow('不能自动换约')
 })
 

@@ -20,8 +20,7 @@ describe('R-TTRPGOPEN7 immutable authored context policy', () => {
     expect(parseTtrpgCampaignContentV2(campaign, openRuleFixture()).contextPolicy).toEqual(contextPolicy)
     expect(campaign.frozenWorldPredicateIndex).toEqual(openCampaignFixture().frozenWorldPredicateIndex)
   })
-  it.each([null, { ...contextPolicyFixtureV1(), maximumContextTokens: 255 }, { ...contextPolicyFixtureV1(), maximumContextTokens: 16001 },
-    { ...contextPolicyFixtureV1(), normalization: 'caller-defined' }, { ...contextPolicyFixtureV1(), version: 2 },
+  it.each([null, { ...contextPolicyFixtureV1(), maximumContextTokens: 255 }, { ...contextPolicyFixtureV1(), normalization: 'caller-defined' }, { ...contextPolicyFixtureV1(), version: 2 },
     { ...contextPolicyFixtureV1(), writeTargets: ['world.facts'] }])('rejects unsupported or unbounded policies (%j)', value => {
     expect(() => parseTtrpgOpenContextPolicyV1(value)).toThrow()
   })

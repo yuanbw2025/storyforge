@@ -275,11 +275,12 @@ describe('R-HARNESS1 · 只读 Runner durable adapter', () => {
       noModel,
       { limits: { maxTotalTokens: 1 } },
     ))
-    expect(budget.execution.status).toBe('token_budget')
-    expect(budget.projection.state).toBe('failed')
-    expect(noModel.complete).not.toHaveBeenCalled()
+    expect(budget.execution.status).toBe('completed')
+    expect(budget.projection.state).toBe('paused')
+    expect(budget.projection.steps['read-only-audit']?.status).toBe('succeeded')
+    expect(noModel.complete).toHaveBeenCalledOnce()
     const snapshot = await readAgentRunV1(fixture.scope, budget.runId)
-    expect(snapshot.events.some(event => event.type === 'budget.exhausted')).toBe(true)
+    expect(snapshot.events.some(event => event.type === 'budget.exhausted')).toBe(false)
     expect(snapshot.events.some(event => event.type === 'verification.accepted')).toBe(false)
   })
 

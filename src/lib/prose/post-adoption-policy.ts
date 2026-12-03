@@ -271,12 +271,8 @@ export function preflightPostAdoptionAutoV1(
   if (snapshot.estimate.modelCalls > snapshot.budget.maxModelCalls) {
     return { allowed: false, reason: '预计模型调用次数超过预授权上限。', snapshot }
   }
-  if (snapshot.estimate.inputTokens.max > snapshot.budget.maxInputTokens) {
-    return { allowed: false, reason: '预计输入 token 超过预授权上限。', snapshot }
-  }
-  if (snapshot.estimate.outputTokens.max > snapshot.budget.maxOutputTokens) {
-    return { allowed: false, reason: '预计输出 token 超过预授权上限。', snapshot }
-  }
+
+
   if (snapshot.estimate.costUsd == null && !snapshot.budget.allowUnknownCost) {
     return { allowed: false, reason: '当前模型没有可信价格表，且未授权未知费用自动运行。', snapshot }
   }

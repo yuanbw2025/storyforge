@@ -124,14 +124,12 @@ function normalizeIdentity(value: string): string {
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
   if (request.length < 2) throw new OutlineRulesCopilotErrorV1('drivenRequestMin')
-  if (request.length > 2_000) throw new OutlineRulesCopilotErrorV1('drivenRequestMax')
   return request
 }
 
-function assertString(value: unknown, label: OutlineCopilotLabelInputV1, maxLength: number): string {
+function assertString(value: unknown, label: OutlineCopilotLabelInputV1, _maxLength: number): string {
   if (typeof value !== 'string' || !value.trim()) throw new OutlineRulesCopilotErrorV1('nonemptyString', { label })
   const result = value.trim()
-  if (result.length > maxLength) throw new OutlineRulesCopilotErrorV1('maxChars', { label, max: maxLength })
   return result
 }
 

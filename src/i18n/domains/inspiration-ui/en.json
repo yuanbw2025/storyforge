@@ -14,7 +14,7 @@
   "source_other": "Other",
   "fragmentTitle": "Fragment title (optional)",
   "addFragment": "Add to material library",
-  "libraryCapacity": "Material library: {count} / {limit} fragments. At the limit, remove fragments unused by confirmed versions first. Existing sources are never removed automatically.",
+  "libraryCapacity": "Material library: {count} fragments. Selected material is delivered in full; confirmed versions retain all sources.",
   "inputTooLong": "The input has {count} characters, exceeding the {limit}-character fragment limit. Split it into fragments; it will not be silently truncated.",
   "inputLong": "⚠️ The input is long, at {count} characters. This tool works with short ideas; use document analysis or project reference import for a manuscript.",
   "task": "What would you like to do?",

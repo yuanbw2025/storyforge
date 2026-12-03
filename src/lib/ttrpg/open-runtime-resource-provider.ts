@@ -34,7 +34,7 @@ export function createTtrpgOpenRuntimeResourceProviderV1(input: {
       const data = await catalog(request.scope)
       const row = [...data.resources, ...(data.legacyResources ?? [])].find(row => row.descriptor.resourceKey === request.resourceKey)
       if (!row) throw new Error('[ttrpg-open-provider] 资源不属于当前角色授权视图')
-      if (!Number.isSafeInteger(request.maxTokens) || request.maxTokens < row.tokenCount) throw new Error('[ttrpg-open-provider] 完整资源超过预算；禁止截断 JSON')
+      if (!Number.isSafeInteger(request.maxTokens) || request.maxTokens < 1) throw new Error('[ttrpg-open-provider] 读取计量格式无效')
       return { version: 1, descriptor: structuredClone(row.descriptor), depth: 'full', content: row.content,
         contentHash: row.descriptor.contentHash, tokenCount: row.tokenCount, sourceRefs: structuredClone(row.descriptor.sourceRefs) }
     },

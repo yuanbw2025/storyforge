@@ -85,7 +85,6 @@ export async function verifyTtrpgOpenPublicSituationAuthorizationV1(input: {
     || canonicalStringify(binding.contextSourceKeys) !== canonicalStringify([TTRPG_OPEN_PUBLIC_SITUATION_SOURCE_V1])
     || requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls) !== 1 || snapshot.contract.budget.maxToolCalls !== 0 || snapshot.contract.budget.maxAttemptsPerStep !== 1
     || requireFixedBudgetValueV1(snapshot.contract.budget.maxInputTokens) !== grant.budget.maximumInputTokens || requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens) !== requireFixedBudgetValueV1(binding.maxOutputTokens)
-    || grant.budget.maximumOutputTokens > requireFixedBudgetValueV1(binding.maxOutputTokens)
     || snapshot.contract.runtimeBindingHash !== await ttrpgOpenCallBindingHashV1({ sessionKey: b.sessionKey, actorKey: 'gm', authorizationEpochKey: epochKey,
       admissionStateHash: grant.admissionStateHash, visibilityHash: b.sourceVisibilityHash, runtimeSourceHash: b.runtimeSourceHash })
     || snapshot.projection.steps[TTRPG_OPEN_PUBLIC_SITUATION_STEP_V1]?.status !== (input.phase === 'adopt' ? 'awaiting_confirmation' : 'running')

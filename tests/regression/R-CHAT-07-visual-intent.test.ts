@@ -21,8 +21,9 @@ it('keeps historical settings byte-for-byte and rejects unknown fields and legac
   const {intent} = fixture()
   expect(parseChatAuthoringSettings({...DEFAULT_CHAT_SETTINGS_V3, visuals: intent})).toEqual({...DEFAULT_CHAT_SETTINGS_V3, visuals: intent})
   expect(() => parseChatAuthoringSettings({...DEFAULT_CHAT_SETTINGS_V3, version: 2, visuals: intent})).toThrow()
+  expect(parseChatVisualIntentV1({...intent, openingBackground: '长'.repeat(4001)}).openingBackground).toHaveLength(4001)
   for (const invalid of [{...intent, hiddenPrompt: 'secret'}, {...intent, version: 2}, {...intent, characters: [...intent.characters, ...intent.characters]},
-    {...intent, characters: [{...intent.characters[0], description: ' '.repeat(5)}]}, {...intent, openingBackground: '长'.repeat(4001)}]) {
+    {...intent, characters: [{...intent.characters[0], description: ' '.repeat(5)}]}]) {
     expect(() => parseChatVisualIntentV1(invalid)).toThrow()
   }
 })

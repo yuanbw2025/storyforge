@@ -1,17 +1,13 @@
 # Costs, tokens, and saving money
 
-## November 27 follow-up: automatic output and image-recovery charges
+## Inspect an actual usage record
 
-#681 removes old text/count quotas and additional fixed output caps from the shared long-content paths. New requests also ignore old global/preset/per-call API output caps under #695. Actual service capability, consumption authorization, balance and permissions remain. A content-length target in a creative task is distinct from an API output cap. Unknown capacity is not unlimited: the service may reject a complete request. Actual responses supply usage; recovery of a returned chat response reuses its accounting evidence without sending the request again.
+Open **Longform → General settings → Usage statistics** (the page is titled “Consumption statistics”). Choose the current project or all records, then locate the recent task by time. Check task type, input/output tokens, model and recorded cost. If absent, check the filter and whether the operation actually invoked a model. Reading candidates, copying text or restoring an existing response does not itself create a duplicate call.
 
-One work-cover Generate authorizes at most one image POST. Recover returned image and Recover image from saved raw response process existing results only. Stopping the wait or an unknown outcome does not prove there was no charge. Generate a new image sends another request, with unknown cost. Inspect the original task and candidate before deciding to send again. Based on #681/#685.
+The USD/CNY exchange rate changes display conversion, not provider billing. Missing prices or precise usage cannot establish that a request was free. Preserve time, model and run evidence before comparing the provider bill. “Clear usage records” is irreversible and neither refunds nor cancels remote requests.
 
+Reduce the task to a paragraph, chapter or shot and review upstream output before producing downstream material. After stopping, timing out or an unknown outcome, inspect the original task before creating a separately chargeable request.
 
-## November 25: forecasts, limits and actual usage
-
-Team reservations and UI estimates serve accounting/authorization preflight rather than automatically becoming per-dispatch content caps. Actual requests remain subject to explicit author/template limits, Skill/protocol restrictions, balance and service capability. Long tasks can use more tokens; required compression, revisions and steps also incur usage. Range-revision reservations follow frozen contracts and invalid budgets fail explicitly. Automatic settings/removal of old constants mean neither free nor unlimited service. Based on #604/#607/#614/#615.
-
-StoryForge uses your configured model services. Costs depend on the provider, actual model, and request. The project does not provide a universal free-model allowance.
 
 ## Which operations may cost money?
 
@@ -49,3 +45,16 @@ Local models may avoid external per-token bills, but still cost hardware, memory
 Old WPS prices and experience notes remain in the [historical cost guide](/en/archive/token-cost-2026-07-06) (links to the Chinese original), not as current purchasing advice.
 
 Continue: [Model configuration](/en/getting-started/model-config) · [Troubleshooting](/en/guides/troubleshooting).
+
+## November 27 follow-up: automatic output and image-recovery charges
+
+#681 removes old text/count quotas and additional fixed output caps from the shared long-content paths. New requests also ignore old global/preset/per-call API output caps under #695. Actual service capability, consumption authorization, balance and permissions remain. A content-length target in a creative task is distinct from an API output cap. Unknown capacity is not unlimited: the service may reject a complete request. Actual responses supply usage; recovery of a returned chat response reuses its accounting evidence without sending the request again.
+
+One work-cover Generate authorizes at most one image POST. Recover returned image and Recover image from saved raw response process existing results only. Stopping the wait or an unknown outcome does not prove there was no charge. Generate a new image sends another request, with unknown cost. Inspect the original task and candidate before deciding to send again. Based on #681/#685.
+
+
+## November 25: forecasts, limits and actual usage
+
+Team reservations and UI estimates serve accounting/authorization preflight rather than automatically becoming per-dispatch content caps. Actual requests remain subject to explicit author/template limits, Skill/protocol restrictions, balance and service capability. Long tasks can use more tokens; required compression, revisions and steps also incur usage. Range-revision reservations follow frozen contracts and invalid budgets fail explicitly. Automatic settings/removal of old constants mean neither free nor unlimited service. Based on #604/#607/#614/#615.
+
+StoryForge uses your configured model services. Costs depend on the provider, actual model, and request. The project does not provide a universal free-model allowance.

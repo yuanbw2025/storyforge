@@ -17,7 +17,6 @@ import { hashProductProductionValueV2 } from '../product-production/hash'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
 import type { TtrpgOpenModelCallV1 } from './open-model-calls'
 import { loadTtrpgOpenModelContextV1, ttrpgOpenModelPurposeForSkillV1 } from './open-model-purpose'
-import { estimateTtrpgOpenFrozenRuntimeInputTokensV1 } from './open-runtime-wire-budget'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { assertAgentSkillExecutionBindingV1, assertAgentSkillExecutionBindingIntegrityV2,
   projectFrozenAgentSkillDefinitionV1 } from '../agent/execution-binding'
@@ -60,11 +59,9 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
   if (definition.purpose === 'common-oracle-interpret') {
     const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
     const grant = runtime?.openRun?.coordination.epochs.find(row => row.epochKey === call.authorizationEpochKey)?.commonOracle
-    if (!grant || input.runId !== grant.run.runId || call.runContractHash !== grant.run.contractHash || call.requestKey !== grant.requestKey
+    if (((!grant || input.runId !== grant.run.runId || call.runContractHash !== grant.run.contractHash || call.requestKey !== grant.requestKey
       || call.actorKey !== 'gm' || call.stepId !== 'ttrpg.open.common-oracle-interpret' || call.attempt !== 1
-      || stable(call.commonOracle) !== stable((await import('./open-common-oracle-request')).ttrpgOpenCommonOracleCallMarkerV1(grant))
-      || call.reservedInputTokens > grant.basis.budget.maximumInputTokens || call.reservedOutputTokens !== grant.basis.budget.maximumOutputTokens
-      || call.reservedCostUsd > grant.basis.budget.maximumCostUsd) throw new Error('共同事实调用必须绑定本次原本地 Run、原请求、范围和预算')
+      || stable(call.commonOracle) !== stable((await import('./open-common-oracle-request')).ttrpgOpenCommonOracleCallMarkerV1(grant))) || (call.reservedOutputTokens !== grant.basis.budget.maximumOutputTokens)) || (call.reservedCostUsd > grant.basis.budget.maximumCostUsd)) throw new Error('共同事实调用必须绑定本次原本地 Run、原请求、范围和预算')
     const session = await assertInstanceBinding(input.sessionId, input.scope)
     const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
     if (!source.runtimePackage.ttrpg || !isTtrpgRuntimeContentV2(source.runtimePackage.ttrpg) || source.runtimeSourceHash !== call.runtimeSourceHash) throw new Error('共同事实缺少本次准确冻结来源')
@@ -74,11 +71,10 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
   if (definition.purpose === 'public-situation-proposal') {
     const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
     const epoch = runtime?.openRun?.coordination.epochs.find(e => e.epochKey === call.authorizationEpochKey), grant = epoch?.publicSituation
-    if (!grant || input.runId !== grant.run.runId || call.requestKey !== grant.basis.requestKey || call.runContractHash !== grant.run.contractHash
+    if (((!grant || input.runId !== grant.run.runId || call.requestKey !== grant.basis.requestKey || call.runContractHash !== grant.run.contractHash
       || call.actorKey !== 'gm' || call.stepId !== 'ttrpg.open.public-situation-propose' || call.attempt !== 1
       || call.runtimeSourceHash !== grant.basis.runtimeSourceHash || call.visibilityHash !== grant.basis.sourceVisibilityHash
-      || call.admissionStateHash !== grant.admissionStateHash || call.reservedInputTokens > grant.budget.maximumInputTokens
-      || call.reservedOutputTokens !== grant.budget.maximumOutputTokens || call.reservedCostUsd > grant.budget.maximumCostUsd) {
+      || call.admissionStateHash !== grant.admissionStateHash) || (call.reservedOutputTokens !== grant.budget.maximumOutputTokens)) || (call.reservedCostUsd > grant.budget.maximumCostUsd)) {
       throw new Error('[ttrpg-public-situation] 模型调用只能使用本次原 Run、原请求身份与冻结预算')
     }
     if (input.mode !== 'finish') originalAuthorizationEvidence = (await (await import('./open-public-situation-authorization-proof')).verifyTtrpgOpenPublicSituationAuthorizationV1({
@@ -116,7 +112,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
   if (binding.version === 2) {
     await assertAgentSkillExecutionBindingIntegrityV2(binding)
     if (binding.contextSourceKeys.slice().sort().join(',') !== expectedSources
-      || binding.writeTargets.length || call.reservedOutputTokens > requireFixedBudgetValueV1(binding.maxOutputTokens)) {
+      || binding.writeTargets.length) {
       throw new Error('[ttrpg-open-call] 冻结 Skill 来源/写权限/预算不一致')
     }
     if (!binding.formalEntry) throw new Error('[ttrpg-open-call] 正式调用缺少冻结 AI 入口')
@@ -129,10 +125,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
   if (input.mode === 'reserve') {
     const state = await readProductRuntimeState(input.sessionId)
     const alreadyCounted = parseTtrpgRuntimeStateV2(state.ttrpg)?.openRun?.coordination.calls.filter(previous => previous.runContractHash === call.runContractHash).length ?? 0
-    if (alreadyCounted >= requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls) || call.reservedInputTokens > requireFixedBudgetValueV1(snapshot.contract.budget.maxInputTokens)
-      || call.reservedOutputTokens > Math.min(requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens),
-        binding.version === 2 ? requireFixedBudgetValueV1(binding.maxOutputTokens) : requireFixedBudgetValueV1(getAgentSkillV1(call.skillId).maxOutputTokens))
-      || call.attempt > snapshot.contract.budget.maxAttemptsPerStep) throw new Error('[ttrpg-open-call] 请求超过冻结 Run/Skill 硬预算')
+    if ((alreadyCounted >= requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls)) || (call.attempt > snapshot.contract.budget.maxAttemptsPerStep)) throw new Error('[ttrpg-open-call] 请求超过冻结 Run/Skill 硬预算')
   }
   if (!snapshot.events.some(event => event.type === 'model.requested' && event.payload.stepId === call.stepId
     && event.payload.attempt === call.attempt && event.payload.bindingHash === call.requestHash)) {
@@ -154,7 +147,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
     return body
   }
   const renderedRequest = await exact('rendered-request', call.requestHash)
-  if (estimateTtrpgOpenFrozenRuntimeInputTokensV1(renderedRequest) > call.reservedInputTokens) throw new Error('[ttrpg-open-call] 实际请求超过预留输入预算')
+
   // Context snapshots use governed exact storage; a caller-provided hash alone is insufficient.
   let foundManifest = false
   let verifiedPreflight = false
@@ -234,8 +227,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
     const sources = 'sources' in manifest && Array.isArray(manifest.sources) ? manifest.sources : []
     if (sources.map(source => source.key).sort().join(',') !== expectedSources
       || sources.some(source => source.status !== 'included' || source.delivery !== 'full' || !source.contentHash)
-      || !('totalInputTokens' in manifest) || typeof manifest.totalInputTokens !== 'number'
-      || manifest.totalInputTokens > call.reservedInputTokens) throw new Error('[ttrpg-open-call] 角色契约/知识来源不完整或超过实际输入预算')
+      || !('totalInputTokens' in manifest) || typeof manifest.totalInputTokens !== 'number') throw new Error('[ttrpg-open-call] 角色契约/知识来源不完整或超过实际输入预算')
     foundManifest = true; break
   }
   if (!foundManifest) throw new Error('[ttrpg-open-call] 缺少可回读的实际 Context Manifest')

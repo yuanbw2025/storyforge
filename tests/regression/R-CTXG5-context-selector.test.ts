@@ -163,7 +163,7 @@ describe('R-CTXG5 Context Gateway deterministic selector', () => {
     }
   })
 
-  it('caps automatic disclosure while keeping an exact-query late resource inside the world-origin top 20', async () => {
+  it('preserves relevant resources beyond the retired automatic top-20 quota', async () => {
     const resources = Array.from({ length: 60 }, (_, index) => descriptor({
       key: `character:w:${index + 1}`,
       kind: 'character',
@@ -180,9 +180,9 @@ describe('R-CTXG5 Context Gateway deterministic selector', () => {
       query: '为末位航契守卫设计种族关系',
       readsAllowed: false,
     })
-    expect(result.selected.filter(item => !item.hardRequirement)).toHaveLength(20)
+    expect(result.selected.filter(item => !item.hardRequirement)).toHaveLength(59)
     expect(result.selected.map(item => item.resourceKey)).toContain('character:w:60')
-    expect(result.omitted).toHaveLength(39)
+    expect(result.omitted).toHaveLength(0)
     expect(result.overBudget).toBe(false)
   })
 
@@ -232,11 +232,10 @@ describe('R-CTXG5 Context Gateway deterministic selector', () => {
       readsAllowed: true,
     })
     expect(result.selected.map(item => item.resourceKey)).toEqual(['character:w:a', 'character:w:b'])
-    expect(result.overBudget).toBe(true)
+    expect(result.overBudget).toBe(false)
     expect(result.sufficiency.additionalRead).toBe('forbidden')
     expect(result.sufficiency.obligations).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'mandatory-resource:fact:w:missing', status: 'missing', required: true }),
-      expect.objectContaining({ id: 'hard-selection-budget', status: 'conflicted', required: true }),
       expect.objectContaining({ id: 'same-name-conflict:character:阿澜', status: 'conflicted', required: true }),
     ]))
   })

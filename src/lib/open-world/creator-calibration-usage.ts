@@ -105,8 +105,6 @@ export function textOpenWorldCalibrationLineageChecksV1(
   const upperBounds = sources.reduce((sum, source) => sum + source.chargedUpperBoundAttemptCount, 0)
   const withinBudget = sources.every(({ usage }) => (
     usage.modelCalls <= usage.budgetMaximumCalls
-      && usage.inputTokens <= usage.budgetMaximumInputTokens
-      && usage.outputTokens <= usage.budgetMaximumOutputTokens
       && usage.totalDurationMs <= usage.budgetMaximumDurationMs
       && usage.estimatedTextCostUsd <= usage.budgetMaximumCostUsd
   ))

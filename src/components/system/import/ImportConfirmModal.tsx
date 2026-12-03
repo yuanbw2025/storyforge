@@ -164,7 +164,7 @@ export default function ImportConfirmModal({
 
           {onAutomaticChunkingChange && <label className="flex items-start gap-2 text-xs text-text-secondary">
             <input type="checkbox" checked={automaticChunking} onChange={event => onAutomaticChunkingChange(event.target.checked)} className="mt-0.5 accent-[var(--color-accent)]" />
-            <span><strong className="text-text-primary">自动分块（推荐）</strong><br />按当前连接可用容量核对完整请求，保留全部原文，优先在章节或段落之间划分。</span>
+            <span><strong className="text-text-primary">自动分块（推荐）</strong><br />按完整原文核对完整请求，保留全部原文，优先在章节或段落之间划分。</span>
           </label>}
           {!automaticChunking && <div>
             <div className="flex items-center justify-between mb-1.5">

@@ -7,8 +7,7 @@ export function parseTtrpgPrivateGuidanceV1(value: unknown): TtrpgPrivateGuidanc
   const row = value as Record<string, unknown>
   if (Object.keys(row).length !== 3 || Object.keys(row).some(key => !['actorKey', 'advice', 'suggestedActionKey'].includes(key))
     || typeof row.actorKey !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(row.actorKey)
-    || typeof row.advice !== 'string' || !row.advice.trim() || row.advice.length > 5000
-    || (row.suggestedActionKey !== null && (typeof row.suggestedActionKey !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(row.suggestedActionKey))))
+    || typeof row.advice !== 'string' || !row.advice.trim() || (row.suggestedActionKey !== null && (typeof row.suggestedActionKey !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(row.suggestedActionKey))))
     throw new Error('[ttrpg-private] 私密指引字段无效')
   return { actorKey: row.actorKey, advice: row.advice.trim(), suggestedActionKey: row.suggestedActionKey as string | null }
 }

@@ -193,7 +193,6 @@ export default function AuthorInspector({
         scope={scope} productionId={productionId} onRevisionDraft={text => {
           if (request.includes(text)) return true;
           const next = request.trim() ? `${request}\n\n${text}` : text;
-          if (next.length > 10000) return false;
           setRequest(next);
           return true;
         }} />}

@@ -14,7 +14,7 @@
 
 `AIConfigPanel / CodexConnectionCard → ai-config / task-routing → client.chat / streamChat → codex-transport → 本地 bridge → app-server`。
 
-- `CONTEXT_SOURCES`、Context Gateway 与各 Run Contract 继续提供输入；连接服务不再读项目目录、全局 AGENTS 或开发对话。
+- `CONTEXT_SOURCES`、Context Gateway 与各 Run Contract 继续提供作品输入。连接服务不读取项目目录、指令文件正文或开发对话。
 - 返回文本或 JSON schema 输出交回原调用者。`FIELD_REGISTRY / AdoptionSchema / adopt()` 继续校验正式写入，不引入另一套创作 Agent。
 - 无新增业务表、schema 迁移或作品数据生命周期。现有 `aiUsageLog` 仍由 `PROJECT_TABLES` 管理；Codex 费用为 `null`，不伪造 API 价格或零费用。向量和图片审查明确拒绝 Codex，需独立提供商。
 - 本地私有传输记录保存在 `~/.storyforge/codex/<工作目录摘要>/receipts.json`，目录 0700、文件 0600（Windows 由操作系统 ACL 管理）；含请求 ID、内容摘要、模型、状态、返回文本和用量，不保存输入提示词或凭据。保留 24 小时、最多 100 条，访问记录时清理。它不是作品数据库、不进入作品备份，也不能自动采纳。
@@ -28,7 +28,9 @@
 
 运行依赖 PATH 中的 Codex CLI，或 `STORYFORGE_CODEX_BIN` 指定可执行文件。当前协议最低版本为 0.162.0，实测 0.162.0-alpha.2；升级后继续验证协议和隔离，不把版本号作为长期兼容保证。
 
-每次生成建立 ephemeral 新 thread，工作目录为临时空目录，环境、动态工具和 capability roots 均为空，关闭 shell、MCP、插件、skills、memories、搜索、浏览器与子 Agent。启动时核对有效配置，显式禁用所有已配置 MCP；发现无法隔离或非空 instructionSources 即停止。服务器工具/授权 RPC 一律拒绝。
+每次生成建立 ephemeral 新 thread，工作目录为临时空目录，环境、动态工具和 capability roots 均为空，关闭 shell、MCP、插件、skills、memories、搜索、浏览器与子 Agent。启动时核对有效配置，显式禁用所有已配置 MCP。默认要求 `instructionSources` 为空。服务器工具/授权 RPC 一律拒绝。
+
+本机操作者明确接受让 Codex 随请求使用其现有全局指令时，可以在 StoryForge 服务进程设置 `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1`。此模式仅允许 Codex 返回其配置目录下的一个 `AGENTS.md` 或 `AGENTS.override.md`，沿用原生登录。指令由 Codex 自身加载并作为模型上下文，StoryForge 不读取或回显文件正文。额外来源、无法核验的来源列表、模型或提供商变化仍在派发前拒绝。此设置不能由浏览器、模型预设或请求参数开启。
 
 使用专用 `storyforge-subscription` app-server provider：官方 OpenAI 身份认证、Responses 协议，不指定第三方 base URL、env key 或 token；HTTP/stream 重试均为 0。禁止替代模型和提供商；线程回执再次核对实际模型。此 provider 是 Codex 本地协议配置，不是 StoryForge 新增的付费 API 配置。
 

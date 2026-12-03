@@ -20,7 +20,7 @@ cd storyforge-plugin-dev
 npm ci
 ```
 
-这是开发预览分支，不是固定发布版。取代码后记录 `git rev-parse HEAD`，让宿主、SDK 与资料包匹配；不要混用不同版本的类型和实现。
+这里克隆的是主干；工坊能力仍为开发预览。取代码后记录 `git rev-parse HEAD`，让宿主、SDK 与资料包匹配；不要混用不同版本的类型和实现。
 
 ## 2 创建自己的源码目录
 
