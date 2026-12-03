@@ -10,6 +10,14 @@ import { LOCALES, SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
 import { prepareSourceTranslationPlan, importSourceTranslationResults, validateSourceTranslationPlan, assertSourceTranslationEntry, sourceTranslationTextHashes } from './translate-source-table.mjs'
 
 const sha = value => createHash('sha256').update(value).digest('hex')
+const canonical = value => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']'
+  : value !== null && typeof value === 'object' ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}'
+    : JSON.stringify(value)
+function reidentifyPlan(plan) {
+  const body = { ...plan }; delete body.id
+  plan.id = 'plan_' + sha(canonical(body))
+  return plan
+}
 const originals = { chinese: '保存文件 {name}。', english: 'Retry the upload.' }
 const translations = {
   [originals.chinese]: { en: 'Save the file {name}.', fr: 'Enregistrer le fichier {name}.', de: 'Datei {name} speichern.', it: 'Salva il file {name}.', es: 'Guardar el archivo {name}.' },
@@ -207,7 +215,15 @@ test('exact prior-attempt denials bind the plan without blocking whole target la
   const policy = { schema: 'storyforge.i18n-translation-do-not-replay.v1', entries: [{ targetLocale: 'fr',
     sourceTextSha256: sha(originals.chinese.replaceAll('{', '{{').replaceAll('}', '}}')), attemptIds: ['prior-attempt'], forms: ['literal-braces-escaped'] }] }
   const allFrenchMissing = { ...fixture(), rows: [row('zh-CN', originals.chinese)] }
-  assert.throws(() => prepareSourceTranslationPlan(allFrenchMissing, { doNotReplay: policy }), /Do-not-replay policy rejects/)
+  const before = structuredClone(allFrenchMissing), protectedPlan = prepareSourceTranslationPlan(allFrenchMissing, { doNotReplay: policy }).plan
+  assert.deepEqual(protectedPlan.coverage, { sourceRows: 1, missingCells: 5, eligibleCells: 4, deferredCells: 1, selectedCells: 4, remainingCells: 1 })
+  assert.deepEqual(protectedPlan.deferred, [{ key: allFrenchMissing.rows[0][1], sourceLocale: 'zh-CN', sourceHash: sha(originals.chinese), targetLocales: ['fr'], codes: ['PRIOR_RESULT_NOT_REPLAYED'] }])
+  assert.deepEqual(protectedPlan.tasks.map(task => task.targetLocale), ['en', 'de', 'it', 'es'])
+  assert.equal(validateSourceTranslationPlan(protectedPlan, { doNotReplay: policy }).size, 4)
+  const partial = importSourceTranslationResults(allFrenchMissing, protectedPlan, results(protectedPlan), { doNotReplay: policy })
+  assert.equal(partial.table.rows[0][LOCALES.indexOf('fr') + 2], null)
+  assert.equal(partial.receipt.remainingCells, 1)
+  assert.deepEqual(allFrenchMissing, before)
   const table = fixture(), { plan } = prepareSourceTranslationPlan(table, { doNotReplay: policy })
   assert.ok(plan.tasks.some(task => task.targetLocale === 'fr' && task.source === originals.english))
   assert.ok(plan.tasks.some(task => task.targetLocale === 'zh-CN'))
@@ -219,10 +235,56 @@ test('exact prior-attempt denials bind the plan without blocking whole target la
   assert.equal(imported.receipt.doNotReplayHash, plan.doNotReplayHash)
   const encoded = 'Use {{literal}} before starting.', decodedPolicy = { ...policy, entries: [{ ...policy.entries[0], sourceTextSha256: sha('Use {literal} before starting.') }] }
   assert.deepEqual(sourceTranslationTextHashes(encoded), [sha('Use {{literal}} before starting.'), sha('Use {{{{literal}}}} before starting.'), sha('Use {literal} before starting.')].sort())
-  assert.throws(() => prepareSourceTranslationPlan({ ...table, rows: [row('en', encoded)] }, { doNotReplay: decodedPolicy }), /Do-not-replay policy rejects/)
+  const decoded = prepareSourceTranslationPlan({ ...table, rows: [row('en', encoded)] }, { doNotReplay: decodedPolicy }).plan
+  assert.deepEqual(decoded.deferred[0].targetLocales, ['fr'])
+  assert.ok(decoded.tasks.every(task => task.targetLocale !== 'fr'))
+  assert.equal(validateSourceTranslationPlan(decoded, { doNotReplay: decodedPolicy }).size, 4)
   const zhPolicy = { ...policy, entries: [{ ...policy.entries[0], targetLocale: 'zh-CN', sourceTextSha256: sha(originals.english) }] }
-  assert.throws(() => prepareSourceTranslationPlan(table, { doNotReplay: zhPolicy }), /Do-not-replay policy rejects/)
+  const zhProtected = prepareSourceTranslationPlan(table, { doNotReplay: zhPolicy }).plan
+  assert.deepEqual(zhProtected.deferred[0].targetLocales, ['zh-CN'])
+  assert.ok(zhProtected.tasks.every(task => task.source !== originals.english || task.targetLocale !== 'zh-CN'))
   assert.ok(prepareSourceTranslationPlan({ ...table, rows: [row('en', 'A different upload message.')] }, { doNotReplay: zhPolicy }).plan.tasks.some(task => task.targetLocale === 'zh-CN'))
+})
+
+test('prior-result deferrals merge by source while only identical key-locale task intersections are rejected', () => {
+  const table = { ...fixture(), rows: [row('zh-CN', originals.chinese)] }
+  const policy = { schema: 'storyforge.i18n-translation-do-not-replay.v1', entries: ['fr', 'de'].map(targetLocale => ({ targetLocale,
+    sourceTextSha256: sha(originals.chinese), attemptIds: ['prior-attempt'], forms: ['exact'] })) }
+  const { plan } = prepareSourceTranslationPlan(table, { doNotReplay: policy, maxCells: 2, maxBatches: 1 })
+  assert.equal(plan.deferred.length, 1)
+  assert.deepEqual(plan.deferred[0].targetLocales, ['fr', 'de'])
+  assert.deepEqual(plan.deferred[0].codes, ['PRIOR_RESULT_NOT_REPLAYED'])
+  assert.deepEqual(plan.coverage, { sourceRows: 1, missingCells: 5, eligibleCells: 3, deferredCells: 2, selectedCells: 2, remainingCells: 3 })
+  assert.deepEqual(plan.tasks.map(task => task.targetLocale), ['en', 'it'])
+  assert.equal(validateSourceTranslationPlan(plan, { doNotReplay: policy }).size, 2)
+  const overlap = structuredClone(plan); overlap.deferred[0].targetLocales[0] = 'en'
+  assert.throws(() => validateSourceTranslationPlan(reidentifyPlan(overlap), { doNotReplay: policy }), /Invalid deferred source/)
+  const duplicate = structuredClone(plan), second = structuredClone(duplicate.deferred[0])
+  duplicate.deferred[0].targetLocales = ['fr']; second.targetLocales = ['de']; duplicate.deferred.push(second)
+  assert.throws(() => validateSourceTranslationPlan(reidentifyPlan(duplicate), { doNotReplay: policy }), /Invalid deferred source/)
+  const drifted = structuredClone(plan); drifted.deferred[0].sourceHash = '0'.repeat(64)
+  assert.throws(() => validateSourceTranslationPlan(reidentifyPlan(drifted), { doNotReplay: policy }), /Invalid deferred source/)
+  const unresolved = 'Use `opaque` before starting.'
+  const unclear = prepareSourceTranslationPlan({ ...table, rows: [row('en', unresolved)] }, { doNotReplay: { ...policy,
+    entries: [{ ...policy.entries[0], sourceTextSha256: sha(unresolved) }] } }).plan
+  assert.equal(unclear.deferred.length, 1)
+  assert.equal(unclear.deferred[0].targetLocales.length, 5)
+  assert.ok(unclear.deferred[0].codes.includes('INLINE_CODE_ROLE_UNRESOLVED'))
+  assert.equal(unclear.tasks.length, 0)
+})
+
+test('manually selecting a protected prior-result cell still rejects execution validation and import', () => {
+  const table = { ...fixture(), rows: [row('zh-CN', originals.chinese)] }
+  const policy = { schema: 'storyforge.i18n-translation-do-not-replay.v1', entries: [{ targetLocale: 'fr',
+    sourceTextSha256: sha(originals.chinese), attemptIds: ['prior-attempt'], forms: ['exact'] }] }
+  const protectedPlan = prepareSourceTranslationPlan(table, { doNotReplay: policy }).plan
+  const forged = prepareSourceTranslationPlan(table).plan
+  forged.doNotReplayHash = protectedPlan.doNotReplayHash
+  reidentifyPlan(forged)
+  assert.throws(() => validateSourceTranslationPlan(forged, { doNotReplay: policy }), /Do-not-replay policy rejects selected task/)
+  const snapshot = structuredClone(table)
+  assert.throws(() => importSourceTranslationResults(table, forged, results(forged), { doNotReplay: policy }), /Do-not-replay policy rejects selected task/)
+  assert.deepEqual(table, snapshot)
 })
 
 test('CLI prepares external tasks and receipts, then emits only an atomic external candidate', () => {

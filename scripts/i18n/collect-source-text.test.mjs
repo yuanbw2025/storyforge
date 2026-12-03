@@ -310,3 +310,63 @@ test('retains absolute UTF16 parameter locations in Vue expressions and marks en
   assert.ok(encoded.paramLocations[0].decodedRange.every(Number.isInteger))
   assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
 })
+
+test('reuses uniquely registered prompt document tag fragments without copying translated text', () => {
+  const tags = ['关键场景', 'key_scenes', 'Scènes clés', 'key_scenes', 'scene_chiave', 'escenas_clave']
+  const row = ['prompts', '/P04-A', ...tags.map(tag => ({ name: 'Prompt', systemPrompt: 'Instruction',
+    userPromptTemplate: `Before\n<${tag}>{{key_scenes}}</${tag}>\nAfter`, variables: ['key_scenes'] }))]
+  const table = { rows: [row] }, before = structuredClone(table)
+  const fragment = '5.  \\<关键场景\\>&#123;&#123;key_scenes&#125;&#125;\\</关键场景\\>  \r\n'
+  const source = '说明😀\r\n\r\n' + fragment
+  const result = collectRepositorySource({ table, files: [{ path: 'website-docs/prompts/c/c-05.md', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
+  assert.deepEqual(result.rows.map(row => row[2]), ['说明😀'])
+  const projected = result.indexed[0].occurrences.find(row => row.projection)
+  assert.deepEqual(projected.references, [['prompts', '/P04-A']])
+  assert.equal(projected.binding, 'requires-document-projection')
+  assert.equal(projected.reusedExistingTranslation, true)
+  assert.equal(projected.start, source.indexOf(fragment))
+  assert.equal(source.slice(projected.start, projected.end), fragment)
+  assert.deepEqual(projected.projection, { field: 'userPromptTemplate', variable: 'key_scenes', part: 'tag-pair',
+    prefix: '5.  ', suffix: '  \r\n', encoding: { angleBrackets: 'markdown-escaped', braces: 'html-decimal' },
+    sourceHash: createHash('sha256').update(fragment).digest('hex') })
+  assert.ok(!JSON.stringify(projected).includes('Scènes clés'))
+  assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
+  assert.deepEqual(table, before)
+
+  const multiline = ['prompts', '/P00-A', ...['已有材料', 'existing_materials', 'Matériaux existants', 'existing_materials', 'materiali_esistenti', 'materiales_existentes']
+    .map(tag => ({ name: 'Prompt', systemPrompt: 'Instruction', userPromptTemplate: `<${tag}>\n{{existing_materials}}\n</${tag}>`, variables: ['existing_materials'] }))]
+  const numbered = '9.  \\<已有材料\\>\n\n10. &#123;&#123;existing_materials&#125;&#125;\n\n11. \\</已有材料\\>'
+  const collect = text => collectRepositorySource({ table: { rows: [multiline] },
+    files: [{ path: 'website-docs/prompts/c/c-01.md', area: 'test', status: 'text-scanned', han: findHan(text) }], readFile: () => text })
+  const paired = collect(numbered)
+  assert.equal(paired.rows.length, 0)
+  assert.deepEqual(paired.indexed[0].occurrences.map(row => row.references), [[['prompts', '/P00-A']], [['prompts', '/P00-A']]])
+  assert.deepEqual(paired.indexed[0].occurrences.map(row => row.projection.part), ['opening-tag', 'closing-tag'])
+  for (const row of paired.indexed[0].occurrences) assert.equal(row.projection.sourceHash,
+    createHash('sha256').update(numbered.slice(row.start, row.end)).digest('hex'))
+  const isolated = collect('11. \\</已有材料\\>')
+  assert.equal(isolated.rows.length, 1)
+  assert.equal(isolated.indexed[0].occurrences[0].projection, undefined)
+})
+
+test('keeps registered prompt document candidates when ownership or any target proof is ambiguous', () => {
+  const cell = tag => ({ name: 'Prompt', systemPrompt: 'Instruction', userPromptTemplate: `<${tag}>{{key_scenes}}</${tag}>`, variables: ['key_scenes'] })
+  const row = ['prompts', '/P04-A', ...['关键场景', 'key_scenes', 'Scènes clés', 'key_scenes', 'scene_chiave', 'escenas_clave'].map(cell)]
+  const source = '5. \\<关键场景\\>&#123;&#123;key_scenes&#125;&#125;\\</关键场景\\>'
+  const collect = (rows, text = source, path = 'website-docs/prompts/c/c-05.md') => collectRepositorySource({ table: { rows },
+    files: [{ path, area: 'test', status: 'text-scanned', han: findHan(text) }], readFile: () => text })
+  const duplicate = structuredClone(row); duplicate[1] = '/another'
+  const incomplete = structuredClone(duplicate); incomplete[4] = null
+  const repeated = structuredClone(row); repeated[4].userPromptTemplate += '\n{{key_scenes}}'
+  const missingField = structuredClone(row); delete missingField[4].name
+  for (const rows of [[row, duplicate], [row, incomplete], [incomplete], [repeated], [missingField]]) {
+    const result = collect(rows)
+    assert.equal(result.rows.length, 1)
+    assert.equal(result.indexed[0].occurrences[0].projection, undefined)
+    assert.equal(result.indexed[0].occurrences[0].reusedExistingTranslation, false)
+  }
+  for (const [text, path] of [[source, 'public/prompts/c-05.md'], [source.replace('&#123;&#123;', '&#123;{'), 'website-docs/prompts/c/c-05.md'],
+    [source.replace('key_scenes', 'another_variable'), 'website-docs/prompts/c/c-05.md']]) {
+    assert.equal(collect([row], text, path).rows.length, 1)
+  }
+})

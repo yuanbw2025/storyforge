@@ -29,6 +29,20 @@ test('retains existing Handlebars, expression and native format controls exactly
   assert.equal(validateSourceTranslation({ name: '模板' }, { name: 'Template' }).valid, false)
 })
 
+test('does not mistake unquoted object examples with human descriptions for immutable template variables', () => {
+  const source = '引用 {{characterId:null,sourceUid:"所选角色UID"}}；{{kind,source:分类型引用,subKey:"root"}}'
+  const result = inspectSourceMessage(source)
+  assert.equal(result.reviewRequired, true)
+  assert.ok(result.reviews.some(issue => issue.code === 'TEMPLATE_VALUE_ROLE_REQUIRES_REVIEW'))
+  assert.equal(validateSourceTranslation(source, source, { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('{{#if ready}}名称 {{work.title}}{{else}}等待{{/if}}', '{{#if ready}}Name {{work.title}}{{else}}Wait{{/if}}').valid, true)
+  assert.equal(validateSourceTranslation('{{"description":"说明","count":2}}', '{{"description":"Details","count":2}}', { targetLocale: 'en' }).valid, true)
+  const fieldList = '新增事实 newFacts={{factKey,kind,text,evidenceFactKeys,evidenceExcerpt}}'
+  assert.equal(validateSourceTranslation(fieldList, 'New facts newFacts={{factKey,kind,text,evidenceFactKeys,evidenceExcerpt}}', { targetLocale: 'en' }).valid, true)
+  fails(fieldList, 'New facts newFacts={{factKey,kind,body,evidenceFactKeys,evidenceExcerpt}}', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED')
+  assert.equal(validateSourceTranslation('匹配 **/*.{{js,mjs,cjs}}', 'Match **/*.{{js,mjs,cjs}}', { targetLocale: 'en' }).valid, true)
+})
+
 test('preserves JSON keys, enums, numeric spellings and container types while permitting explicit natural text', () => {
   const source = '返回 JSON: {"title":"标题","description":"说明","status":"ready","count":2,"ratio":1e3,"enabled":true,"value":null,"items":[{"text":"正文"}],"schema":{"type":"string","enum":["ready","done"],"default":"ready"}}'
   const translated = 'Return JSON: {"description":"Details","title":"Title","status":"ready","count":2,"ratio":1e3,"enabled":true,"value":null,"items":[{"text":"Body"}],"schema":{"type":"string","enum":["ready","done"],"default":"ready"}}'

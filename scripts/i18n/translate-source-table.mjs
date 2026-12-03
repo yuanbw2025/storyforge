@@ -138,7 +138,11 @@ export function prepareSourceTranslationPlan(table, options = {}) {
       deferred.push({ key, sourceLocale, sourceHash, targetLocales, codes: [...new Set([...inspection.errors, ...inspection.reviews].map(issue => issue.code))].sort() })
       continue
     }
+    const hashes = policy.denied.size ? sourceTranslationTextHashes(source) : []
+    const protectedLocales = targetLocales.filter(locale => hashes.some(hash => policy.denied.has(locale + '\0' + hash)))
+    if (protectedLocales.length) deferred.push({ key, sourceLocale, sourceHash, targetLocales: protectedLocales, codes: ['PRIOR_RESULT_NOT_REPLAYED'] })
     for (const targetLocale of targetLocales) {
+      if (protectedLocales.includes(targetLocale)) continue
       const task = { catalog: SOURCE_COLLECTION_CATALOG, key, sourceLocale, sourceHash, targetLocale, source }
       allTasks.push({ id: taskId(task), ...task })
     }
@@ -215,7 +219,8 @@ function validatePlanShape(plan) {
       inspectedSources.add(task.sourceHash)
     }
   }
-  const deferredKeys = new Set(), taskKeys = new Set([...tasks.values()].map(task => task.key))
+  const deferredKeys = new Set(), taskCells = new Set([...tasks.values()].map(task => task.key + '\0' + task.targetLocale))
+  const taskSources = new Map([...tasks.values()].map(task => [task.key, task]))
   let deferredCells = 0
   for (const entry of plan.deferred) {
     exact(entry, ['key', 'sourceLocale', 'sourceHash', 'targetLocales', 'codes'], 'deferred source')
@@ -223,7 +228,8 @@ function validatePlanShape(plan) {
       || deferredKeys.has(entry.key) || !Array.isArray(entry.targetLocales) || !entry.targetLocales.length || new Set(entry.targetLocales).size !== entry.targetLocales.length
       || entry.targetLocales.some(locale => !LOCALES.includes(locale) || locale === entry.sourceLocale)
       || !Array.isArray(entry.codes) || !entry.codes.length || entry.codes.some(code => typeof code !== 'string' || !code)
-      || taskKeys.has(entry.key)) fail('Invalid deferred source')
+      || entry.targetLocales.some(locale => taskCells.has(entry.key + '\0' + locale))
+      || taskSources.has(entry.key) && (taskSources.get(entry.key).sourceLocale !== entry.sourceLocale || taskSources.get(entry.key).sourceHash !== entry.sourceHash)) fail('Invalid deferred source')
     deferredKeys.add(entry.key); deferredCells += entry.targetLocales.length
   }
   if (deferredCells !== plan.coverage.deferredCells) fail('Deferred source coverage mismatch')

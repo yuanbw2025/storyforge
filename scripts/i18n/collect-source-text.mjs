@@ -248,6 +248,7 @@ export function sourceDisposition(file, status) {
   if (protectedPaths.test(file)) return 'private-configuration-retained'
   if (file === 'examples/world-map-atlas/demo/project.json.gz') return 'authored-work-retained'
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
+  if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt') return 'third-party-license-retained'
   if (authoredWork.test(file) && !/\.(?:[cm]?[jt]sx?|html|vue|css)$/i.test(file)
     || /(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$|^public\/games\/[^/]+\/game\.json$)/.test(file)) return 'authored-work-retained'
   if (historicalEvidence.test(file) || engineering.test(file)
@@ -707,6 +708,106 @@ function messageText(row, locale = 'zh-CN') {
   visit(row[LOCALES.indexOf(locale) + 2]); return [...new Set(values)]
 }
 
+const promptDocument = /^website-docs\/prompts\/(?:[\w-]+\/)*[\w.-]+\.md$/
+const promptTemplateFields = ['systemPrompt', 'userPromptTemplate']
+
+function literalCount(text, value) { return text.split(value).length - 1 }
+
+function completePromptValue(source, value) {
+  if (typeof source === 'string') return typeof value === 'string' && (!source.trim() || Boolean(value.trim()))
+  if (Array.isArray(source)) return Array.isArray(value) && source.length === value.length
+    && source.every((item, index) => completePromptValue(item, value[index]))
+  if (source && typeof source === 'object') return value && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(source).length === Object.keys(value).length
+    && Object.keys(source).every(key => Object.hasOwn(value, key) && completePromptValue(source[key], value[key]))
+  return source === value
+}
+
+function promptVariablePairs(template) {
+  return [...template.matchAll(/<([^<>/{}="'\r\n]+)>(\s*)\{\{([A-Za-z_]\w*)\}\}(\s*)<\/\1>/gu)]
+    .filter(match => match[1] === match[1].trim() && /^[\p{L}_][\p{L}\p{N}_ .:-]*$/u.test(match[1]))
+    .map(match => ({ full: match[0], opening: '<' + match[1] + '>', closing: '</' + match[1] + '>',
+      variable: match[3], slot: '{{' + match[3] + '}}' }))
+}
+
+function registeredPromptPairs(table) {
+  const candidates = []
+  for (const row of table.rows) {
+    if (row[0] !== 'prompts' || !row[2] || typeof row[2] !== 'object' || Array.isArray(row[2])) continue
+    for (const field of promptTemplateFields) {
+      const source = row[2][field]
+      if (typeof source !== 'string') continue
+      for (const pair of promptVariablePairs(source)) {
+        // Incomplete or invalid alternatives still participate in ambiguity
+        // detection; another ready row must not silently win over them.
+        const ready = row.length === 8 && row.slice(2).every(value => {
+          if (!value || typeof value !== 'object' || Array.isArray(value) || !completePromptValue(row[2], value)) return false
+          const template = value?.[field], variables = value?.variables
+          if (typeof template !== 'string' || !template.trim() || !Array.isArray(variables)
+            || variables.filter(variable => variable === pair.variable).length !== 1
+            || literalCount(template, pair.slot) !== 1) return false
+          const target = promptVariablePairs(template).filter(target => target.variable === pair.variable)
+          return target.length === 1 && literalCount(template, target[0].opening) === 1
+            && literalCount(template, target[0].closing) === 1
+        })
+        candidates.push({ reference: [row[0], row[1]], field, pair, ready })
+      }
+    }
+  }
+  return candidates
+}
+
+function documentFragment(raw) {
+  const match = raw.match(/^(\s*(?:\d+\.[ \t]+)?)(\S[\s\S]*?)(\s*)$/)
+  if (!match) return undefined
+  const [, prefix, content, suffix] = match
+  const encoding = { angleBrackets: /\\[<>]/.test(content) ? 'markdown-escaped' : 'literal',
+    braces: /&#(?:123|125);/.test(content) ? 'html-decimal' : 'literal' }
+  let decoded = encoding.angleBrackets === 'markdown-escaped' ? content.replace(/\\([<>])/g, '$1') : content
+  if (encoding.braces === 'html-decimal') decoded = decoded.replaceAll('&#123;', '{').replaceAll('&#125;', '}')
+  let roundTrip = encoding.braces === 'html-decimal' ? decoded.replaceAll('{', '&#123;').replaceAll('}', '&#125;') : decoded
+  if (encoding.angleBrackets === 'markdown-escaped') roundTrip = roundTrip.replace(/[<>]/g, value => '\\' + value)
+  if (roundTrip !== content) return undefined
+  return { prefix, suffix, encoding, decoded }
+}
+
+function promptDocumentProjection(file, source, candidates) {
+  if (!promptDocument.test(file)) return () => undefined
+  const lines = []
+  for (const match of source.matchAll(/[^\n]*(?:\n|$)/g)) {
+    if (!match[0]) continue
+    const raw = match[0].replace(/\r?\n$/, '')
+    if (/^\s*(?:\d+\.)?\s*$/.test(raw)) continue
+    const fragment = documentFragment(raw)
+    lines.push({ start: match.index + (fragment?.prefix.length ?? 0), fragment })
+  }
+  const proven = new Map()
+  for (const candidate of candidates) for (let index = 0; index + 2 < lines.length; index++) {
+    const parts = [candidate.pair.opening, candidate.pair.slot, candidate.pair.closing]
+    if (!parts.every((part, offset) => lines[index + offset].fragment?.decoded === part)) continue
+    for (const [offset, part] of [[0, 'opening-tag'], [2, 'closing-tag']]) {
+      const key = lines[index + offset].start + '\0' + part
+      if (!proven.has(key)) proven.set(key, [])
+      proven.get(key).push(candidate)
+    }
+  }
+  return record => {
+    if (record.kind !== 'text-block' || !Number.isInteger(record.start)) return undefined
+    const fragment = documentFragment(record.text)
+    if (!fragment) return undefined
+    const { decoded, prefix, suffix, encoding } = fragment, start = record.start + prefix.length
+    const matches = candidates.filter(candidate => candidate.pair.full === decoded)
+      .map(candidate => ({ candidate, part: 'tag-pair' }))
+    for (const part of ['opening-tag', 'closing-tag']) for (const candidate of proven.get(start + '\0' + part) ?? []) {
+      if (decoded === candidate.pair[part === 'opening-tag' ? 'opening' : 'closing']) matches.push({ candidate, part })
+    }
+    if (matches.length !== 1 || !matches[0].candidate.ready) return undefined
+    const { candidate, part } = matches[0]
+    return { reference: candidate.reference, projection: { field: candidate.field, variable: candidate.pair.variable,
+      part, prefix, suffix, encoding, sourceHash: sha(record.text) } }
+  }
+}
+
 function gitFiles() {
   const list = args => execFileSync('git', ['ls-files', '-z', ...args], { cwd: root, maxBuffer: 128 * 1024 * 1024 })
     .toString().split('\0').filter(Boolean)
@@ -715,6 +816,7 @@ function gitFiles() {
 
 export function collectRepositorySource({ table, files, readFile, reviews = new Map(), includeEnglish = false }) {
   const known = new Map(), newRows = new Map(), indexed = []
+  const promptPairs = registeredPromptPairs(table)
   for (const row of table.rows) if (row[0] !== pendingCatalog) for (const locale of ['zh-CN', 'en']) for (const text of messageText(row, locale)) {
     const id = locale + '\0' + text
     if (!known.has(id)) known.set(id, [])
@@ -722,9 +824,9 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
   }
   const previous = new Map(table.rows.filter(row => row[0] === pendingCatalog).map(row => [row[1], row]))
   const tableById = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
-  function register(file, record) {
+  function register(file, record, registeredReference) {
     const { text, encodedText, sourceTranslations, sourceTranslationTexts, ...position } = record, sourceLanguage = record.sourceLanguage ?? 'zh-CN'
-    let matches = known.get(sourceLanguage + '\0' + text)
+    let matches = registeredReference ? [registeredReference] : known.get(sourceLanguage + '\0' + text)
     if (sourceTranslations?.en && matches) {
       matches = matches.filter(reference => messageText(tableById.get(reference.join('\0')), 'en').includes(sourceTranslationTexts.en))
       if (!matches.length) matches = undefined
@@ -822,8 +924,11 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       const last = first + source.slice(token.start, token.end).split('\n').length - 1
       for (let line = first; line <= last; line++) covered.add(line)
     }
+    const projectPrompt = promptDocumentProjection(file.path, source, promptPairs)
     for (const record of result.records) {
-      register(file, record)
+      const projected = projectPrompt(record)
+      register(file, projected ? { ...record, projection: projected.projection, binding: 'requires-document-projection' } : record,
+        projected?.reference)
       if (record.start !== undefined) {
         ranges.push([record.start, record.end])
         const start = source.slice(0, record.start).split('\n').length

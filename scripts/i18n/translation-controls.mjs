@@ -264,6 +264,9 @@ export function inspectSourceMessage(source) {
     } else if (body.startsWith('/')) {
       if (body.slice(1).trim() !== blocks.pop()) reviews.push({ code: 'TEMPLATE_BLOCK_UNBALANCED', start: match.index })
     } else if (/^else\b/.test(body) && !blocks.length) reviews.push({ code: 'TEMPLATE_BLOCK_UNBALANCED', start: match.index })
+    else if (/[,:]/.test(body) && !/^[A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)+$/.test(body)) {
+      reviews.push({ code: 'TEMPLATE_VALUE_ROLE_REQUIRES_REVIEW', start: match.index })
+    }
   }
   if (blocks.length) reviews.push({ code: 'TEMPLATE_BLOCK_UNBALANCED' })
   controls.printf = bag([...source.matchAll(printf)].map(match => match[0]))
