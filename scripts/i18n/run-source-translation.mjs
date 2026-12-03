@@ -17,7 +17,7 @@ import { CodexRuntime } from '../local-codex/runtime.mjs'
 /** @typedef {{threadId:string,turnId:string,status:'completed'|'failed'|'interrupted'}} ProviderTurn */
 /** @typedef {{maxCalls:number,maxObservedOutputTokens:number,maxObservedInputTokens:number,maxResponseBytes:number,timeoutSeconds:number,maxSourceCharacters:number,concurrency:number}} Limits */
 /** @typedef {Limits & {model?:string,outputDirectory:string,instructionContext?:string,notSubmittedReview?:string,execute?:boolean,reviewOnly?:boolean}} Options */
-/** @typedef {{id:string,sourceCatalogHash:string,preparedTableHash:string,doNotReplayHash:string|null,locales:string[],limits:Json,tasks:Task[],batches:{id:string,taskIds:string[],sourceCharacters:number}[]}} Plan */
+/** @typedef {{id:string,sourceCatalogHash:string,preparedTableHash:string,doNotReplayHash:string|null,locales:string[],coverage:{sourceRows:number},limits:Json,tasks:Task[],batches:{id:string,taskIds:string[],sourceCharacters:number}[]}} Plan */
 /** @typedef {{table:{rows:Json[][]},plan:Plan,doNotReplay:Json,options:Options}} RunInput */
 /** @typedef {{start:()=>Promise<void>,account:()=>Promise<{state:string}>,models:()=>Promise<{id:string,isDefault:boolean}[]>,generate:(input:Json,notify:(update:Json)=>void,signal:AbortSignal)=>Promise<void>,close:()=>void}} Runtime */
 /** @typedef {{path:string,sha256:string}} InstructionSource */
@@ -40,6 +40,7 @@ const exact = (value, keys) => {
 /** @param {string} file @returns {Json} */
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const auditedNotSubmittedRuntime = '442c31686e23b0debeee82dd18a5ce7e632830d780b0ae48920effde46beec26'
+const auditedCurrentNotSubmittedRuntime = '3d8839a7dabe0a1718988d1a9088ce9e64b6dc95350d8dcca5ab55a561f4d3a0'
 const firstSubmissionAuthorization = 'Authorize one first actual submission of exactly the reviewed cells; no prior turn/start occurred.'
 
 /** Explicit operator proof only; never discover or read a user's instruction file here.
@@ -69,7 +70,9 @@ function reviewedTasks(pending) {
       return { taskId: target.taskId, sourceHash: group.sourceHash, sourceLocale: group.sourceLocale, targetLocale: target.targetLocale }
     })
   }).sort((/** @type {Json} */ a, /** @type {Json} */ b) => a.taskId.localeCompare(b.taskId))
-  if (tasks.length !== 100 || new Set(tasks.map((/** @type {Json} */ task) => task.taskId)).size !== 100) fail('NOT_SUBMITTED_REVIEW_REQUIRES_EXACTLY_100_CELLS')
+  const validSize = pending.runtimeHash === auditedCurrentNotSubmittedRuntime
+    ? tasks.length > 0 && tasks.length <= 500 : tasks.length === 100
+  if (!validSize || new Set(tasks.map((/** @type {Json} */ task) => task.taskId)).size !== tasks.length) fail('NOT_SUBMITTED_REVIEW_TASK_SCOPE_INVALID')
   return tasks
 }
 
@@ -85,7 +88,7 @@ function notSubmittedEvidence(attemptDirectory, frozenRuntimeFile) {
   }))
   const pending = files.pending.value, response = files.response.value, failure = files.failure.value
   const runtimeHash = sha(fs.readFileSync(runtimeFile))
-  if (runtimeHash !== auditedNotSubmittedRuntime || pending.runtimeHash !== runtimeHash
+  if (![auditedNotSubmittedRuntime, auditedCurrentNotSubmittedRuntime].includes(runtimeHash) || pending.runtimeHash !== runtimeHash
     || pending.schema !== 'storyforge.i18n.source-translation-attempt.v1' || pending.entryId !== SOURCE_TRANSLATION_ENTRY
     || pending.provider !== 'codex' || pending.transport !== 'local-codex-subscription' || pending.status !== 'pending'
     || !/^attempt_[a-f0-9-]{36}$/.test(pending.attemptId) || path.basename(directory) !== pending.attemptId
@@ -620,17 +623,20 @@ export async function runSourceTranslation(input, dependencies) {
   assertSourceTranslationEntry(registry)
   const tasks = /** @type {Map<string,Task>} */ (validateSourceTranslationPlan(plan, { doNotReplay }))
   const expected = prepareSourceTranslationPlan(table, { ...plan.limits, doNotReplay }).plan
-  if (expected.id !== plan.id) fail('PLAN_NOT_CURRENT_SOURCE_TABLE')
   if (!doNotReplay || !plan.doNotReplayHash) fail('LEGACY_REPLAY_POLICY_REQUIRED')
+  const output = externalDirectory(options.outputDirectory), ledger = externalDirectory(dependencies.ledgerRoot)
+  const context = instructionContext(options.instructionContext), review = verifiedNotSubmittedReview(options.notSubmittedReview, plan, ledger)
+  if (expected.id !== plan.id && (!review || expected.sourceCatalogHash !== plan.sourceCatalogHash
+    || expected.preparedTableHash !== plan.preparedTableHash || expected.coverage.sourceRows !== plan.coverage.sourceRows)) fail('PLAN_NOT_CURRENT_SOURCE_TABLE')
   const rows = new Map(table.rows.filter(row => row[0] === 'domain:project-source').map(row => [row[1], row]))
   for (const task of tasks.values()) {
     const row = rows.get(task.key) ?? fail('SOURCE_ROW_MISSING')
+    if (row[plan.locales.indexOf(task.sourceLocale) + 2] !== task.source) fail('SOURCE_ROW_CHANGED')
+    if (row[plan.locales.indexOf(task.targetLocale) + 2] !== null) fail('SOURCE_TARGET_ALREADY_FILLED')
     const existingTranslations = Object.fromEntries(plan.locales.flatMap((locale, i) =>
       locale !== task.sourceLocale && typeof row[i + 2] === 'string' ? [[locale, row[i + 2]]] : []))
     tasks.set(task.id, { ...task, existingTranslations, witnessHash: sha(JSON.stringify(existingTranslations)) })
   }
-  const output = externalDirectory(options.outputDirectory), ledger = externalDirectory(dependencies.ledgerRoot)
-  const context = instructionContext(options.instructionContext), review = verifiedNotSubmittedReview(options.notSubmittedReview, plan, ledger)
   if (review && !context.proofHash) fail('FIRST_SUBMISSION_REQUIRES_EXPLICIT_INSTRUCTION_CONTEXT')
   if (review) for (const task of tasks.values()) {
     const file = path.join(ledger, 'cells', semanticClaimId(task) + '.json')
@@ -681,6 +687,18 @@ export async function runSourceTranslation(input, dependencies) {
     /** @param {{batchId:string,tasks:Task[]}} batch */
     const submit = async batch => {
       const activeRuntime = runtime ?? fail('CODEX_RUNTIME_NOT_READY'), selectedModel = model ?? fail('CODEX_MODEL_NOT_AVAILABLE_NO_FALLBACK')
+      // Reject local drift/low space before reserving any cells. The Runtime
+      // still independently checks the file immediately before turn/start.
+      for (const source of context.declaredInstructionSources) {
+        let descriptor
+        try {
+          descriptor = fs.openSync(source.path, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0))
+          if (!fs.fstatSync(descriptor).isFile() || sha(fs.readFileSync(descriptor)) !== source.sha256) fail('INSTRUCTION_CONTEXT_DRIFT_BEFORE_CLAIM')
+        } catch { fail('INSTRUCTION_CONTEXT_DRIFT_BEFORE_CLAIM') }
+        finally { if (descriptor !== undefined) fs.closeSync(descriptor) }
+      }
+      const space = fs.statfsSync(path.dirname(ledger))
+      if (space.bavail * space.bsize < Math.max(256 * 1024 * 1024, limits.maxResponseBytes * 4)) fail('TRANSLATION_RECEIPT_SPACE_LOW_BEFORE_CLAIM')
       const attemptId = 'attempt_' + randomUUID(), directory = path.join(ledger, 'attempts', attemptId)
       const preparedRequest = buildSourceTranslationRequest(batch.tasks, table, hintFiles), aliases = preparedRequest.groups
       const messages = preparedRequest.messages

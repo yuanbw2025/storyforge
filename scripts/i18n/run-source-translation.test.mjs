@@ -217,11 +217,15 @@ test('fixed public predispatch reasons retain only an enum without a turn or arb
 })
 
 test('explicit provided-instruction proof passes only declared hashes and records actual source evidence', async () => {
-  const f = fixture()
+  const f = fixture(), previousHome = process.env.CODEX_HOME
   try {
+    process.env.CODEX_HOME = path.join(f.directory, 'codex-home')
+    fs.mkdirSync(process.env.CODEX_HOME)
+    const contents = 'User-provided bootstrap fixture.'
+    fs.writeFileSync(path.join(process.env.CODEX_HOME, 'AGENTS.md'), contents)
     const proof = { path: path.join(path.resolve(process.env.CODEX_HOME || path.join(os.homedir(), '.codex')), 'AGENTS.md'),
-      sha256: 'a'.repeat(64), authorization: 'Exact normalized content already supplied by user in this task',
-      matchesUserProvidedInstructions: true, utf8Bytes: 427, contentPrinted: false }
+      sha256: sha(contents), authorization: 'Exact normalized content already supplied by user in this task',
+      matchesUserProvidedInstructions: true, utf8Bytes: Buffer.byteLength(contents), contentPrinted: false }
     const file = path.join(f.directory, 'provided-proof.json')
     fs.writeFileSync(file, JSON.stringify(proof))
     f.input.options.instructionContext = file
@@ -242,7 +246,30 @@ test('explicit provided-instruction proof passes only declared hashes and record
     const response = JSON.parse(fs.readFileSync(path.join(f.dependencies.ledgerRoot, 'attempts', attempt, 'response.json'), 'utf8'))
     assert.equal(response.actualInstructionSourceCount, 1)
     assert.ok(fs.existsSync(path.join(f.dependencies.ledgerRoot, 'attempts', attempt, 'instruction-sources.json')))
-  } finally { f.cleanup() }
+  } finally { if (previousHome === undefined) delete process.env.CODEX_HOME; else process.env.CODEX_HOME = previousHome; f.cleanup() }
+})
+
+test('instruction drift after metadata is rejected before any cell claim or provider submission', async () => {
+  const f = fixture(), previousHome = process.env.CODEX_HOME
+  try {
+    process.env.CODEX_HOME = path.join(f.directory, 'codex-home')
+    fs.mkdirSync(process.env.CODEX_HOME)
+    const source = path.join(process.env.CODEX_HOME, 'AGENTS.md'), contents = 'Declared bootstrap.'
+    fs.writeFileSync(source, contents)
+    const proof = { path: source, sha256: sha(contents), authorization: 'Exact normalized content already supplied by user in this task',
+      matchesUserProvidedInstructions: true, utf8Bytes: Buffer.byteLength(contents), contentPrinted: false }
+    const file = path.join(f.directory, 'proof.json'); fs.writeFileSync(file, JSON.stringify(proof))
+    f.input.options.instructionContext = file
+    const create = f.dependencies.createRuntime
+    f.dependencies.createRuntime = options => {
+      const runtime = create(options), models = runtime.models
+      runtime.models = async () => { const result = await models(); fs.writeFileSync(source, 'Updated bootstrap.'); return result }
+      return runtime
+    }
+    await assert.rejects(runSourceTranslation(f.input, f.dependencies), /INSTRUCTION_CONTEXT_DRIFT_BEFORE_CLAIM/)
+    assert.equal(f.state.calls, 0); assert.equal(f.state.turnStarts, 0)
+    for (const name of ['attempts', 'cells', 'global-claims']) assert.equal(fs.existsSync(path.join(f.dependencies.ledgerRoot, name)), false)
+  } finally { if (previousHome === undefined) delete process.env.CODEX_HOME; else process.env.CODEX_HOME = previousHome; f.cleanup() }
 })
 
 test('a self-declared unsubmitted review cannot admit an unaudited Runtime or modify old UNKNOWN receipts', () => {
@@ -263,6 +290,29 @@ test('a self-declared unsubmitted review cannot admit an unaudited Runtime or mo
     assert.throws(() => reviewNotSubmittedAttempt({ attemptDirectory: directory, frozenRuntimeFile: runtimeFile, outputFile: output }), /EVIDENCE_REJECTED/)
     assert.ok(!fs.existsSync(output))
     for (const [name, body] of Object.entries(bodies)) assert.equal(fs.readFileSync(path.join(directory, name + '.json'), 'utf8'), JSON.stringify(body))
+    assert.equal(f.state.created, 0)
+  } finally { f.cleanup() }
+})
+
+test('the audited current Runtime can prove a bounded unsubmitted batch but any dispatch prevents review', () => {
+  const f = fixture()
+  try {
+    const id = 'attempt_' + randomUUID(), directory = path.join(f.directory, id), runtimeFile = path.join(f.directory, 'frozen-runtime.mjs')
+    fs.mkdirSync(directory); fs.copyFileSync(new URL('../local-codex/runtime.mjs', import.meta.url), runtimeFile)
+    const pending = { schema: 'storyforge.i18n.source-translation-attempt.v1', entryId: 'development.i18n.source-translation',
+      provider: 'codex', transport: 'local-codex-subscription', status: 'pending', attemptId: id,
+      runtimeHash: sha(fs.readFileSync(runtimeFile, 'utf8')), aliases: Array.from({ length: 400 }, (_, index) => ({ sourceLocale: 'en',
+        sourceHash: sha('source-' + index), targets: [{ taskId: 'task_' + sha('task-' + index), targetLocale: 'fr' }] })) }
+    const response = { attemptId: id, provider: 'codex', status: 'not-accepted', dispatched: false, providerTurn: null,
+      providerTerminalObserved: false, usage: null, observedResponseBytes: 0, content: '', contentComplete: false, stopReason: null }
+    const failure = { attemptId: id, status: 'UNKNOWN', providerTurn: null, stopReason: null, resent: false }
+    for (const [name, body] of Object.entries({ pending, response, failure })) fs.writeFileSync(path.join(directory, name + '.json'), JSON.stringify(body))
+    const before = fs.readdirSync(directory).map(name => [name, fs.readFileSync(path.join(directory, name), 'utf8')])
+    const result = reviewNotSubmittedAttempt({ attemptDirectory: directory, frozenRuntimeFile: runtimeFile, outputFile: path.join(f.directory, 'review.json') })
+    assert.equal(result.taskCount, 400); assert.equal(result.submittedCalls, 0)
+    for (const [name, bytes] of before) assert.equal(fs.readFileSync(path.join(directory, name), 'utf8'), bytes)
+    fs.writeFileSync(path.join(directory, 'dispatched.json'), '{}')
+    assert.throws(() => reviewNotSubmittedAttempt({ attemptDirectory: directory, frozenRuntimeFile: runtimeFile, outputFile: path.join(f.directory, 'rejected.json') }), /RECEIPT_SET_INVALID/)
     assert.equal(f.state.created, 0)
   } finally { f.cleanup() }
 })

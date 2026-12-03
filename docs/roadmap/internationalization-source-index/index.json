@@ -1,6 +1,6 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "557412c08da5547399cee9ebbea387ca255641c9",
+  "head": "e049612b1e3f65341e05dd826aa4ebb782a0010b",
   "sourceState": "working-copy-content-hashes",
   "inventoryBaseHead": "557412c08da5547399cee9ebbea387ca255641c9",
   "phase": "translating-unbound-source-table",
@@ -24,9 +24,9 @@
     "archiveMembers": 4138,
     "offlineOcrImages": 158,
     "offlineOcrImagesWithHan": 61,
-    "classifiedMediaFiles": 163,
-    "mediaRequiringLocalizedResources": 17,
-    "unclassifiedMediaFiles": 25,
+    "classifiedMediaFiles": 188,
+    "mediaRequiringLocalizedResources": 42,
+    "unclassifiedMediaFiles": 0,
     "reusedSourceReviewFiles": 31,
     "mediaOrArchiveReviewFiles": 202
   },
