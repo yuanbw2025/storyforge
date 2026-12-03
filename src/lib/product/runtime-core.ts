@@ -3,7 +3,10 @@ import { captureFormalRuntimeSourceRecordsV1, assertFormalRuntimeSourceRecordsUn
   verifyFormalRuntimeSourceV1, assertFormalRuntimeSourceUnchangedV1, type VerifiedFormalRuntimeSourceV1 } from './runtime-source-authority'
 export { verifyFormalRuntimeSourceV1, assertFormalRuntimeSourceUnchangedV1, type VerifiedFormalRuntimeSourceV1 } from './runtime-source-authority'
 import { bindPreparedProductRuntimeBranchLineageV1 } from './runtime-branch-lineage'
-import { normalizeProductRuntimeCheckpointPurposeV1 } from "./runtime-checkpoint-purpose";
+export {
+  createProductRuntimeCheckpoint, parseProductRuntimeCheckpointV1, recoverProductRuntimeCheckpointFromEventsV1,
+  verifyProductRuntimeCheckpoint, type NormalizedProductRuntimeCheckpointV1, type RecoveredProductRuntimeCheckpointV1,
+} from "./runtime-checkpoints";
 export { normalizeProductRuntimeCheckpointPurposeV1 } from "./runtime-checkpoint-purpose";
 import { assertProductOwnedRuntimeInvariantsV1 } from './runtime-product-adapters'
 /** Product-neutral session, event-log, checkpoint and projection infrastructure. */
@@ -18,7 +21,7 @@ import { normalizeProductRuntimeCommandIdV1 } from "./runtime-command-id";
 import { assertProductRuntimeIntegerV1, isProductRuntimeJsonObjectV1, stableProductRuntimeJsonV1, type ProductRuntimeJsonObjectV1 } from "./runtime-values";
 import { parseNarrativeCondition, parseNarrativeEffects, evaluateNarrativeCondition, applyNarrativeEffects } from "../narrative/blueprint";
 import { runtimeInstanceTablesV1, transactionTablesForReferenceCascade } from "../registry/lifecycle";
-import { type ProductRuntimeKind, type ProductRuntimeState, type FrozenNarrativeBeat, NARRATIVE_BEAT_KINDS, type FrozenNarrativeChoice, type ProductNarrativeRuntimeNodeSnapshot, NARRATIVE_NODE_KINDS, type ProductNarrativeRuntimeState, NARRATIVE_MODULE_KINDS, type NarrativeChoiceHistoryEntry, type RuntimeAttributes, type RuntimeEntityState, RUNTIME_ENTITY_KINDS, RUNTIME_LIFECYCLE_STATUSES, type RuntimeMemory, type ProductRuntimeEvent, PRODUCT_RUNTIME_EVENT_TYPES, type ProductRuntimeSession, PRODUCT_RUNTIME_KINDS, EMPTY_PRODUCT_RUNTIME_STATE, type AnyProductRuntimePackage, type ProductRuntimeEventType, type ProductRelease, type ProductRuntimeCheckpoint, type ProductRuntimeCheckpointPurposeV1 } from "../types";
+import { type ProductRuntimeKind, type ProductRuntimeState, type FrozenNarrativeBeat, NARRATIVE_BEAT_KINDS, type FrozenNarrativeChoice, type ProductNarrativeRuntimeNodeSnapshot, NARRATIVE_NODE_KINDS, type ProductNarrativeRuntimeState, NARRATIVE_MODULE_KINDS, type NarrativeChoiceHistoryEntry, type RuntimeAttributes, type RuntimeEntityState, RUNTIME_ENTITY_KINDS, RUNTIME_LIFECYCLE_STATUSES, type RuntimeMemory, type ProductRuntimeEvent, PRODUCT_RUNTIME_EVENT_TYPES, type ProductRuntimeSession, PRODUCT_RUNTIME_KINDS, EMPTY_PRODUCT_RUNTIME_STATE, type AnyProductRuntimePackage, type ProductRuntimeEventType, type ProductRelease } from "../types";
 import { verifyProductReleaseManifest, requirePlayableProductRuntimePackage } from "../product-production/runtime-package";
 import { verifyProductRuntimeSource, verifyProductRuntimeSessionSourceV1 } from "../product-production/preview-source";
 import { productRuntimeSourceSnapshotV2,
@@ -1958,235 +1961,6 @@ export async function hashStateJson(stateJson: string): Promise<string> {
   ).join("");
 }
 
-export type NormalizedProductRuntimeCheckpointV1 = ProductRuntimeCheckpoint & {
-  worldGroupId: number | null;
-  purpose: ProductRuntimeCheckpointPurposeV1;
-  subjectKey: string | null;
-};
-
-/** Strict persisted-row parser used by readers before trusting checkpoint data. */
-export function parseProductRuntimeCheckpointV1(
-  value: unknown,
-): NormalizedProductRuntimeCheckpointV1 {
-  if (!isObject(value)) throw new Error("检查点记录必须是对象。");
-  const id = value.id === undefined
-    ? undefined
-    : assertFiniteInteger(value.id, "检查点 id", 1, Number.MAX_SAFE_INTEGER);
-  const projectId = assertFiniteInteger(
-    value.projectId,
-    "检查点 projectId",
-    1,
-    Number.MAX_SAFE_INTEGER,
-  );
-  const worldGroupId = value.worldGroupId == null
-    ? null
-    : assertFiniteInteger(
-      value.worldGroupId,
-      "检查点 worldGroupId",
-      1,
-      Number.MAX_SAFE_INTEGER,
-    );
-  const sessionId = assertFiniteInteger(
-    value.sessionId,
-    "检查点 sessionId",
-    1,
-    Number.MAX_SAFE_INTEGER,
-  );
-  const throughSequence = assertFiniteInteger(
-    value.throughSequence,
-    "检查点序号",
-    0,
-    Number.MAX_SAFE_INTEGER,
-  );
-  if (typeof value.name !== "string" || !value.name.trim() || value.name !== value.name.trim()
-    || value.name.length > 200) {
-    throw new Error("检查点名称无效。");
-  }
-  const normalizedPurpose = normalizeProductRuntimeCheckpointPurposeV1({
-    purpose: value.purpose,
-    subjectKey: value.subjectKey,
-  });
-  if (value.subjectKey != null && value.subjectKey !== normalizedPurpose.subjectKey) {
-    throw new Error("检查点对象不是规范字符串。");
-  }
-  if (typeof value.stateJson !== "string") throw new Error("检查点状态正文无效。");
-  const state = parseProductRuntimeState(value.stateJson);
-  if (state.lastSequence !== throughSequence) {
-    throw new Error("检查点状态序号与 throughSequence 不一致。");
-  }
-  if (typeof value.stateHash !== "string" || !/^[a-f0-9]{64}$/.test(value.stateHash)) {
-    throw new Error("检查点状态 Hash 无效。");
-  }
-  const createdAt = assertFiniteInteger(
-    value.createdAt,
-    "检查点创建时间",
-    0,
-    Number.MAX_SAFE_INTEGER,
-  );
-  return {
-    ...(id == null ? {} : { id }),
-    projectId,
-    worldGroupId,
-    sessionId,
-    throughSequence,
-    name: value.name,
-    ...normalizedPurpose,
-    stateJson: value.stateJson,
-    stateHash: value.stateHash,
-    createdAt,
-  };
-}
-
-export async function createProductRuntimeCheckpoint(input: {
-  sessionId: number;
-  name: string;
-  throughSequence?: number;
-  purpose?: ProductRuntimeCheckpoint["purpose"];
-  subjectKey?: string | null;
-  /** Canonical source time for recovered derived checkpoints; defaults to creation time. */
-  createdAt?: number;
-}): Promise<ProductRuntimeCheckpoint> {
-  if (!Number.isInteger(input.sessionId) || input.sessionId < 1) {
-    throw new Error("检查点 sessionId 无效。");
-  }
-  if (typeof input.name !== "string") throw new Error("检查点名称无效。");
-  const purpose = normalizeProductRuntimeCheckpointPurposeV1(input);
-  return db.transaction(
-    "rw",
-    db.productRuntimeSessions,
-    db.productRuntimeEvents,
-    db.productRuntimeCheckpoints,
-    async () => {
-      const session = await db.productRuntimeSessions.get(input.sessionId);
-      if (!session) throw new Error("产品运行会话不存在。");
-      const events = await readSessionEvents(session);
-      const latest = events.reduce(
-        (max, event) => Math.max(max, event.sequence),
-        0,
-      );
-      const throughSequence = input.throughSequence ?? latest;
-      if (
-        !Number.isInteger(throughSequence) ||
-        throughSequence < 0 ||
-        throughSequence > latest
-      ) {
-        throw new Error("检查点序号不在会话事件范围内。");
-      }
-      const state = replayProductRuntimeEvents(
-        parseProductRuntimeState(session.initialStateJson),
-        events,
-        throughSequence,
-      );
-      if (state.lastSequence !== throughSequence) {
-        throw new Error("检查点序号不是可重放的会话事件边界。");
-      }
-      const stateJson = JSON.stringify(state);
-      const name = input.name.trim() || `检查点 ${throughSequence}`;
-      if (name.length > 200) throw new Error("检查点名称不能超过 200 个字符。");
-      const createdAt = input.createdAt ?? Date.now();
-      if (!Number.isSafeInteger(createdAt) || createdAt < 0) {
-        throw new Error("检查点创建时间无效。");
-      }
-      const checkpoint: ProductRuntimeCheckpoint = {
-        projectId: session.projectId,
-        worldGroupId: session.worldGroupId ?? null,
-        sessionId: session.id!,
-        throughSequence,
-        name,
-        ...purpose,
-        stateJson,
-        stateHash: await hashStateJson(stateJson),
-        createdAt,
-      };
-      parseProductRuntimeCheckpointV1(checkpoint);
-      checkpoint.id = (await db.productRuntimeCheckpoints.add(checkpoint)) as number;
-      return checkpoint;
-    },
-  );
-}
-
-export async function verifyProductRuntimeCheckpoint(
-  checkpointId: number,
-): Promise<boolean> {
-  try {
-    const stored = await db.productRuntimeCheckpoints.get(checkpointId);
-    if (!stored) return false;
-    const checkpoint = parseProductRuntimeCheckpointV1(stored);
-    const session = await db.productRuntimeSessions.get(checkpoint.sessionId);
-    if (
-      !session ||
-      session.projectId !== checkpoint.projectId ||
-      (session.worldGroupId ?? null) !== checkpoint.worldGroupId
-    ) return false;
-    const latestSequence = await readLatestSessionEventSequenceV1(checkpoint.sessionId);
-    if (checkpoint.throughSequence > latestSequence) return false;
-    if (await hashStateJson(checkpoint.stateJson) !== checkpoint.stateHash) return false;
-    const replayed = await readProductRuntimeState(
-      checkpoint.sessionId,
-      checkpoint.throughSequence,
-    );
-    const stateJson = JSON.stringify(replayed);
-    return (
-      stateJson === checkpoint.stateJson &&
-      (await hashStateJson(stateJson)) === checkpoint.stateHash
-    );
-  } catch {
-    return false;
-  }
-}
-
-export interface RecoveredProductRuntimeCheckpointV1 {
-  checkpoint: ProductRuntimeCheckpoint;
-  damagedCheckpointId: number;
-  recoveryBaseCheckpointId: number | null;
-}
-
-export async function recoverProductRuntimeCheckpointFromEventsV1(
-  checkpointId: number,
-): Promise<RecoveredProductRuntimeCheckpointV1> {
-  const damaged = await db.productRuntimeCheckpoints.get(checkpointId);
-  if (!damaged) throw new Error("待恢复的产品运行检查点不存在。");
-  if (await verifyProductRuntimeCheckpoint(checkpointId)) {
-    throw new Error("产品运行检查点完整，无需恢复。");
-  }
-  const session = await db.productRuntimeSessions.get(damaged.sessionId);
-  if (
-    !session ||
-    session.projectId !== damaged.projectId ||
-    (session.worldGroupId ?? null) !== (damaged.worldGroupId ?? null)
-  ) throw new Error("损坏检查点与产品运行会话作用域不一致。");
-
-  const events = await readSessionEvents(session);
-  const latestSequence = events[events.length - 1]?.sequence ?? 0;
-  if (!Number.isInteger(damaged.throughSequence) || damaged.throughSequence < 0 || damaged.throughSequence > latestSequence) {
-    throw new Error("损坏检查点序号超出可恢复事件范围。");
-  }
-  const recoveryName = `恢复 #${checkpointId} · ${damaged.name}`.slice(0, 200);
-  const candidates = (await db.productRuntimeCheckpoints
-    .where("sessionId").equals(session.id!).toArray())
-    .filter(row => row.id !== checkpointId && row.throughSequence <= damaged.throughSequence)
-    .sort((left, right) => right.throughSequence - left.throughSequence || right.createdAt - left.createdAt);
-  const existing = candidates.find(row => row.throughSequence === damaged.throughSequence && row.name === recoveryName);
-  if (existing?.id != null && await verifyProductRuntimeCheckpoint(existing.id)) {
-    return { checkpoint: existing, damagedCheckpointId: checkpointId, recoveryBaseCheckpointId: null };
-  }
-  let recoveryBaseCheckpointId: number | null = null;
-  for (const candidate of candidates) {
-    if (candidate.throughSequence >= damaged.throughSequence || candidate.id == null) continue;
-    if (await verifyProductRuntimeCheckpoint(candidate.id)) {
-      recoveryBaseCheckpointId = candidate.id;
-      break;
-    }
-  }
-  const checkpoint = await createProductRuntimeCheckpoint({
-    sessionId: session.id!, throughSequence: damaged.throughSequence, name: recoveryName,
-  });
-  if (!await verifyProductRuntimeCheckpoint(checkpoint.id!)) {
-    throw new Error("事件重放生成的恢复检查点未通过完整性复验。");
-  }
-  return { checkpoint, damagedCheckpointId: checkpointId, recoveryBaseCheckpointId };
-}
-
 export interface BranchProductRuntimeSessionInputV1 {
   parentSessionId: number;
   throughSequence: number;
@@ -2216,10 +1990,12 @@ function runtimeBranchParentBindingV1(parent: ProductRuntimeSession): string {
 
 async function branchProductRuntimeSessionInternal(
   input: BranchProductRuntimeSessionInputV1,
+  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeSession> {
   input = structuredClone(input);
   const parent = await db.productRuntimeSessions.get(input.parentSessionId);
   if (!parent) throw new Error("父产品运行会话不存在。");
+  if (assertCommitAuthority && parent.kind === 'ttrpg') throw new Error('跑团分支须经原生主持人授权入口。');
   const parentBinding = runtimeBranchParentBindingV1(parent);
   const source = await captureFormalRuntimeSourceRecordsV1(parent);
   await verifyProductRuntimeSessionSourceV1({ scope: {
@@ -2297,6 +2073,7 @@ async function branchProductRuntimeSessionInternal(
     if (!currentParent || runtimeBranchParentBindingV1(currentParent) !== parentBinding) {
       throw new Error("分支创建期间父会话或冻结绑定发生变化。");
     }
+    if (assertCommitAuthority) await assertCommitAuthority(currentParent);
     await resolveScope({ scope: { projectId: currentParent.projectId,
       worldId: currentParent.worldId!, workId: currentParent.workId! } });
     const currentEvents = (await readSessionEvents(currentParent, input.throughSequence))
@@ -2315,14 +2092,16 @@ async function branchProductRuntimeSessionInternal(
         `${parent.kind} 分支扩展复制失败:${cause instanceof Error ? cause.message : String(cause)}`,
       );
     }
+    if (assertCommitAuthority) await assertCommitAuthority(currentParent);
     return child;
   });
 }
 
 export async function branchProductRuntimeSession(
   input: BranchProductRuntimeSessionInputV1,
+  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeSession> {
-  return branchProductRuntimeSessionInternal(input);
+  return branchProductRuntimeSessionInternal(input, assertCommitAuthority);
 }
 
 export async function deleteProductRuntimeSession(

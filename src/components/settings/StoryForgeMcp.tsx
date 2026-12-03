@@ -190,6 +190,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
   storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',
   storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
+  storyforge_chat_player_checkpoint_save: '核对并保存角色聊天检查点',
+  storyforge_chat_player_fork: '核对并建立独立角色聊天存档分支',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -746,7 +748,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.chatPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.chatPlayer.scene} · #{approval.chatPlayer.baseSequence}</p>
-      {approval.chatPlayer.action === 'history' ? <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p> : <>
+      {approval.chatPlayer.action === 'history' && <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p>}
+      {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? '检查点名称' : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
+      {approval.chatPlayer.action === 'fork' && <p>{zh ? '新存档名称' : 'New save title'} · {approval.chatPlayer.saveName}</p>}
+      {approval.chatPlayer.action === 'send' && <>
         <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
           : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{approval.chatPlayer.text}</p>

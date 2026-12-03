@@ -1436,6 +1436,8 @@ export interface ProductRuntimeCheckpoint {
   sessionId: number;
   throughSequence: number;
   name: string;
+  /** Stable native command identity for idempotent checkpoint creation. */
+  originCommandId?: string;
   /** Missing only on legacy rows, which readers normalize to `manual`. */
   purpose?: ProductRuntimeCheckpointPurposeV1;
   /** Required for combat/milestone lineage; forbidden for other purposes. */

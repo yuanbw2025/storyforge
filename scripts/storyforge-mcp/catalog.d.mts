@@ -376,6 +376,10 @@ export interface McpToolArguments {
   storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
   storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     text: string; audienceKeys: string[] | null }
+  storyforge_chat_player_checkpoint_list: { sessionId: number; beforeCheckpointId?: number }
+  storyforge_chat_player_checkpoint_save: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; name: string }
+  storyforge_chat_player_fork: RequestKey & { sessionId: number; title: string; source:
+    { kind: 'checkpoint'; checkpointId: number; checkpointHash: string } | { kind: 'head'; baseSequence: number; baseStateHash: string } }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

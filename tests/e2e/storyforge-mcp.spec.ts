@@ -4437,6 +4437,45 @@ test('MCP reads player-visible character chat and sends a native message with ex
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
       return (await db.productRuntimeSessions.get(sessionId))?.chatComposerDraft?.text
     }, fixture.sessionId)).toBe('本地没有发出的草稿')
+    const checkpointing = await invoke(client, 'chat_player_checkpoint_save', { ...head(current),
+      name: '打开钟楼之前', requestKey: 'record-native-chat-checkpoint' })
+    expect(checkpointing.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('打开钟楼之前')
+    await approve()
+    const checkpoint = await waitForOperation(client, checkpointing.operationId!, 'committed')
+    expect(checkpoint.result).toMatchObject({ name: '打开钟楼之前', checkpointHash: current.result?.baseStateHash,
+      throughSequence: current.result?.baseSequence })
+    await simulateMcpReplyLoss(page, checkpointing.operationId!)
+    expect((await waitForOperation(client, checkpointing.operationId!, 'committed')).result).toEqual(checkpoint.result)
+    const listing = await invoke(client, 'chat_player_checkpoint_list', { sessionId: fixture.sessionId })
+    expect(listing.result?.checkpoints).toEqual([checkpoint.result])
+    const following = await invoke(client, 'chat_player_send', { ...head(current), requestKey: 'advance-chat-parent-before-fork',
+      text: '我去了钟楼，留下一封不同的信。', audienceKeys: null })
+    await approve()
+    await waitForOperation(client, following.operationId!, 'committed')
+    const rejected = await invoke(client, 'chat_player_fork', { sessionId: fixture.sessionId, title: '旧存档头',
+      source: { kind: 'head', baseSequence: current.result?.baseSequence, baseStateHash: current.result?.baseStateHash },
+      requestKey: 'reject-stale-chat-fork-head' })
+    expect(rejected.state).toBe('conflict')
+    const forking = await invoke(client, 'chat_player_fork', { sessionId: fixture.sessionId, title: '另一封信的存档',
+      source: { kind: 'checkpoint', checkpointId: checkpoint.result?.checkpointId, checkpointHash: checkpoint.result?.checkpointHash },
+      requestKey: 'fork-selected-chat-checkpoint' })
+    expect(forking.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('打开钟楼之前')
+    await approve()
+    const branch = await waitForOperation(client, forking.operationId!, 'committed')
+    expect(branch.result).toMatchObject({ title: '另一封信的存档', parentSessionId: fixture.sessionId,
+      parentThroughSequence: current.result?.baseSequence })
+    await simulateMcpReplyLoss(page, forking.operationId!)
+    expect((await waitForOperation(client, forking.operationId!, 'committed')).result).toEqual(branch.result)
+    const branchView = await invoke(client, 'chat_player_view', { sessionId: branch.result?.sessionId })
+    expect(branchView.result).toMatchObject({ baseSequence: 0, messageCount: 2, runtimeSourceHash: current.result?.runtimeSourceHash })
+    expect((await getView()).result?.messageCount).toBe(3)
+    const earlier = await invoke(client, 'chat_player_history', { ...head(branchView), sessionId: branch.result?.sessionId,
+      beforeSequence: -1, requestKey: 'read-inherited-chat-history' })
+    expect(earlier.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, earlier.operationId!, 'completed')).result?.count).toBe(1)
   } finally { await client.close() }
 })
 

@@ -4,8 +4,12 @@ import { projectChatPlayerMessages } from '../character-interaction/player-messa
 import { commitInteractionPlayerMessage } from '../character-interaction/runtime-commands'
 import { db } from '../db/schema'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
-import { hashProductRuntimeStateV1, readProductRuntimeState } from '../product/runtime-core'
+import {
+  branchProductRuntimeSession, createProductRuntimeCheckpoint, hashProductRuntimeStateV1, parseProductRuntimeCheckpointV1,
+  readLatestSessionEventSequenceV1, readProductRuntimeState, verifyProductRuntimeCheckpoint,
+} from '../product/runtime-core'
 import { assertInstanceBinding } from '../product/runtime-instances'
+import type { ProductRuntimeCheckpoint, ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
@@ -13,15 +17,18 @@ type Owner = WorkspaceOwnershipResolution
 type ChatHistory = McpToolArguments['storyforge_chat_player_history']
 type ChatSend = McpToolArguments['storyforge_chat_player_send']
 type SaveHead = Pick<ChatSend, 'sessionId' | 'baseSequence' | 'baseStateHash'>
+type CheckpointSave = McpToolArguments['storyforge_chat_player_checkpoint_save']
+type Fork = McpToolArguments['storyforge_chat_player_fork']
 
 export type ChatPlayerReview = {
-  action: 'history' | 'send'
+  action: 'history' | 'send' | 'checkpoint' | 'fork'
   scene?: string
   baseSequence: number
   text?: string
   audience?: string[]
   privateConversation?: boolean
   messageCount?: number
+  saveName?: string
 }
 
 async function readChat(owner: Owner, sessionId: number) {
@@ -56,6 +63,13 @@ async function checkSaveHead(owner: Owner, input: SaveHead) {
   const current = await readChat(owner, input.sessionId)
   if (current.view.baseSequence !== input.baseSequence || current.view.baseStateHash !== input.baseStateHash) throw moved()
   return current
+}
+
+function assertSameChatSave(current: ProductRuntimeSession, approved: ProductRuntimeSession) {
+  if (current.id !== approved.id || current.kind !== approved.kind || current.projectId !== approved.projectId || current.workId !== approved.workId ||
+    current.worldId !== approved.worldId || current.productReleaseId !== approved.productReleaseId ||
+    current.productBuildId !== approved.productBuildId || current.runtimeSourceHash !== approved.runtimeSourceHash ||
+    current.initialStateJson !== approved.initialStateJson) throw moved()
 }
 
 export async function readMcpChatHistory(owner: Owner, input: ChatHistory) {
@@ -100,13 +114,109 @@ export async function applyMcpChatSend(owner: Owner, auth: McpAuthorization, inp
     baseStateHash: input.baseStateHash, messageId: 'mcp:' + operationId, text: input.text, audienceKeys: input.audienceKeys,
   }, async current => {
     await assertWorkspaceCommitAuthority(auth)
-    if (current.kind !== approved.kind || current.projectId !== approved.projectId || current.workId !== approved.workId ||
-      current.worldId !== approved.worldId || current.productReleaseId !== approved.productReleaseId ||
-      current.productBuildId !== approved.productBuildId || current.runtimeSourceHash !== approved.runtimeSourceHash ||
-      current.initialStateJson !== approved.initialStateJson) throw moved()
+    assertSameChatSave(current, approved)
   })
   await readAuthorizedWorkspace(auth)
   const result = await recoverMcpChatSend(owner, input.sessionId, operationId)
   if (!result || result.message.text !== input.text) throw Error('The original player message could not be verified.')
+  return result
+}
+
+function summarizeCheckpoint(row: ProductRuntimeCheckpoint) {
+  const { id, sessionId, throughSequence, name, purpose, stateHash, createdAt } = parseProductRuntimeCheckpointV1(row)
+  return { checkpointId: id, sessionId, throughSequence, name, purpose, checkpointHash: stateHash, createdAt }
+}
+
+export async function listMcpChatCheckpoints(owner: Owner, input: McpToolArguments['storyforge_chat_player_checkpoint_list']) {
+  const { view } = await readChat(owner, input.sessionId)
+  const all = await db.productRuntimeCheckpoints.where('sessionId').equals(input.sessionId)
+    .filter(row => row.projectId === owner.scope.projectId && row.id !== undefined).toArray()
+  if (input.beforeCheckpointId !== undefined && !all.some(row => row.id === input.beforeCheckpointId)) throw mcpUnavailable()
+  const matching = all.filter(row => input.beforeCheckpointId === undefined || row.id! < input.beforeCheckpointId)
+    .sort((left, right) => right.id! - left.id!)
+  const checkpoints = matching.slice(0, 40).map(summarizeCheckpoint)
+  return { sessionId: view.sessionId, checkpoints, nextBeforeCheckpointId: matching.length > checkpoints.length
+    ? checkpoints[checkpoints.length - 1].checkpointId : null }
+}
+
+export async function checkMcpChatCheckpoint(owner: Owner, input: CheckpointSave) {
+  const { view, session } = await checkSaveHead(owner, input)
+  const review: ChatPlayerReview = { action: 'checkpoint', scene: view.scene?.title, baseSequence: view.baseSequence, saveName: input.name }
+  return { view, session, review }
+}
+
+export async function recoverMcpChatCheckpoint(owner: Owner, sessionId: number, operationId: string) {
+  await readChat(owner, sessionId)
+  const rows = await db.productRuntimeCheckpoints.where('sessionId').equals(sessionId)
+    .filter(row => row.projectId === owner.scope.projectId && row.originCommandId === operationId).toArray()
+  if (rows.length !== 1 || rows[0].id === undefined || !await verifyProductRuntimeCheckpoint(rows[0].id)) return undefined
+  return summarizeCheckpoint(rows[0])
+}
+
+export async function saveMcpChatCheckpoint(owner: Owner, auth: McpAuthorization, input: CheckpointSave, operationId: string) {
+  const { session: approved } = await checkMcpChatCheckpoint(owner, input)
+  const row = await createProductRuntimeCheckpoint({ sessionId: input.sessionId, name: input.name, throughSequence: input.baseSequence }, {
+    commandId: operationId, expectedStateHash: input.baseStateHash, assertCurrent: async current => {
+      await assertWorkspaceCommitAuthority(auth)
+      assertSameChatSave(current, approved)
+      if (await readLatestSessionEventSequenceV1(input.sessionId) !== input.baseSequence) throw moved()
+    },
+  })
+  await readAuthorizedWorkspace(auth)
+  const result = await recoverMcpChatCheckpoint(owner, input.sessionId, operationId)
+  if (!result || result.checkpointId !== row.id) throw Error('The original chat checkpoint could not be verified.')
+  return result
+}
+
+export async function checkMcpChatFork(owner: Owner, input: Fork) {
+  const { source } = input
+  if (source.kind === 'head') {
+    const { view, session } = await checkSaveHead(owner, { sessionId: input.sessionId, ...source })
+    const review: ChatPlayerReview = { action: 'fork', scene: view.scene?.title, baseSequence: view.baseSequence, saveName: input.title }
+    return { session, view, review, throughSequence: view.baseSequence, checkpoint: undefined }
+  }
+  const { view, session } = await readChat(owner, input.sessionId)
+  const native = await db.productRuntimeCheckpoints.get(source.checkpointId)
+  if (!native || native.sessionId !== view.sessionId || native.projectId !== owner.scope.projectId) throw mcpUnavailable()
+  const checkpoint = summarizeCheckpoint(native)
+  if (checkpoint.checkpointHash !== source.checkpointHash || !await verifyProductRuntimeCheckpoint(source.checkpointId)) throw moved()
+  const review: ChatPlayerReview = { action: 'fork', scene: checkpoint.name, baseSequence: checkpoint.throughSequence, saveName: input.title }
+  return { session, view, review, throughSequence: checkpoint.throughSequence, checkpoint: native }
+}
+
+const branchSeed = (operationId: string) => 'mcp-chat-branch:' + operationId
+
+export async function recoverMcpChatFork(owner: Owner, parentSessionId: number, operationId: string) {
+  const { session: parent } = await readChat(owner, parentSessionId)
+  const rows = await db.productRuntimeSessions.where('projectId').equals(owner.scope.projectId)
+    .filter(row => row.seed === branchSeed(operationId) && row.parentSessionId === parentSessionId).toArray()
+  const [saved] = rows
+  if (rows.length !== 1 || saved.id === undefined) return undefined
+  const { session } = await readChat(owner, saved.id)
+  if (session.runtimeSourceHash !== parent.runtimeSourceHash) return undefined
+  return { sessionId: session.id, title: session.title, runtimeSourceHash: session.runtimeSourceHash,
+    parentSessionId, parentThroughSequence: session.parentThroughSequence }
+}
+
+export async function forkMcpChatSave(owner: Owner, auth: McpAuthorization, input: Fork, operationId: string) {
+  const { session: parent, throughSequence, checkpoint } = await checkMcpChatFork(owner, input)
+  const prior = await recoverMcpChatFork(owner, input.sessionId, operationId)
+  if (prior) return prior
+  const child = await branchProductRuntimeSession({ parentSessionId: input.sessionId, throughSequence,
+    title: input.title, seed: branchSeed(operationId) }, async current => {
+    await assertWorkspaceCommitAuthority(auth)
+    assertSameChatSave(current, parent)
+    if (checkpoint) {
+      const latest = await db.productRuntimeCheckpoints.get(checkpoint.id!)
+      if (!latest || latest.sessionId !== checkpoint.sessionId || latest.projectId !== checkpoint.projectId ||
+        latest.stateJson !== checkpoint.stateJson || latest.stateHash !== checkpoint.stateHash ||
+        latest.throughSequence !== checkpoint.throughSequence || latest.name !== checkpoint.name) throw moved()
+    } else if (await readLatestSessionEventSequenceV1(input.sessionId) !== throughSequence) throw moved()
+  })
+  await readAuthorizedWorkspace(auth)
+  const result = await recoverMcpChatFork(owner, input.sessionId, operationId)
+  if (!result || result.sessionId !== child.id || result.parentThroughSequence !== throughSequence) {
+    throw Error('The original character chat branch could not be verified.')
+  }
   return result
 }

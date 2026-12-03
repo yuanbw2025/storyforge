@@ -732,6 +732,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpChatPlayer(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_chat_player_checkpoint_list': {
+          const { listMcpChatCheckpoints } = await import('./chat-player')
+          result = { state: 'available', result: await listMcpChatCheckpoints(owner!, command.args) }
+          break
+        }
         case 'storyforge_product_production_list': {
           const { listMcpProductions } = await import('./production')
           result = { state: 'available', result: await listMcpProductions(owner!, command.args) }
@@ -1162,6 +1167,12 @@ export class McpApplication {
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_send') {
       const { recoverMcpChatSend } = await import('./chat-player')
       const native = await recoverMcpChatSend(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_chat_player_checkpoint_save' || row.name === 'storyforge_chat_player_fork')) {
+      const { recoverMcpChatCheckpoint, recoverMcpChatFork } = await import('./chat-player')
+      const recover = row.name === 'storyforge_chat_player_fork' ? recoverMcpChatFork : recoverMcpChatCheckpoint
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
@@ -2034,6 +2045,14 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork') {
+      const { checkMcpChatCheckpoint, checkMcpChatFork } = await import('./chat-player')
+      const { view, review } = command.name === 'storyforge_chat_player_fork'
+        ? await checkMcpChatFork(await readAuthorizedWorkspace(this.auth), command.args)
+        : await checkMcpChatCheckpoint(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2176,6 +2195,7 @@ export class McpApplication {
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_chat_player_send'
+        || command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -3187,6 +3207,14 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_send') {
       const { applyMcpChatSend } = await import('./chat-player')
       return { state: 'committed', result: await applyMcpChatSend(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_checkpoint_save') {
+      const { saveMcpChatCheckpoint } = await import('./chat-player')
+      return { state: 'committed', result: await saveMcpChatCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_fork') {
+      const { forkMcpChatSave } = await import('./chat-player')
+      return { state: 'committed', result: await forkMcpChatSave(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')
