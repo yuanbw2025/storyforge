@@ -14,6 +14,7 @@ import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group
 import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
 import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
 import type { Foreshadow } from '../../src/lib/types/foreshadow'
+import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/knowledge-ledger'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -263,6 +264,13 @@ export interface McpToolArguments {
   storyforge_fact_list: { status?: TemporalFact['status']; afterFactId?: number }
   storyforge_fact_read: RequestKey & { factId: number; expectedRevision: string }
   storyforge_fact_decide: McpToolArguments['storyforge_fact_read'] & { decision: 'confirm' | 'reject' | 'replace-constitution' }
+  storyforge_work_knowledge_list: { characterId?: number; status?: KnowledgeEventStatus; afterEventId?: number }
+  storyforge_work_knowledge_read: RequestKey & { eventId: number; expectedRevision: string }
+  storyforge_work_knowledge_create: RequestKey & { characterId: number; knowledgeKey: string; statement: string; action: KnowledgeAction;
+    belief?: string; sourceChapterId?: number }
+  storyforge_work_knowledge_decide: McpToolArguments['storyforge_work_knowledge_read'] & { decision: 'confirm' | 'reject' }
+  storyforge_work_knowledge_projection_status: { characterId: number; chapterId: number }
+  storyforge_work_knowledge_projection_read: RequestKey & McpToolArguments['storyforge_work_knowledge_projection_status'] & { expectedRevision: string }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

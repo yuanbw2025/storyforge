@@ -74,6 +74,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
   storyforge_fact_read: '披露选定事实和来源证据',
   storyforge_fact_decide: '核对并处理选定的事实',
+  storyforge_work_knowledge_read: '披露所选角色认知事件原件',
+  storyforge_work_knowledge_create: '核对并保存角色认知候选',
+  storyforge_work_knowledge_decide: '核对并决定角色认知候选',
+  storyforge_work_knowledge_projection_read: '披露所选角色的章前认知',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -710,6 +714,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
+    {approval.knowledge && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.knowledge.character}</p>
+      {approval.knowledge.chapter && <p>{zh ? '章节' : 'Chapter'} · {approval.knowledge.chapter}</p>}
+      {approval.knowledge.factId !== undefined && <p>{zh ? '关联事实' : 'Linked fact'} · #{approval.knowledge.factId}</p>}
+      {approval.knowledge.action === 'create' && <p>{zh ? '保存为待确认候选。' : 'Save as a candidate for review.'}</p>}
+      {approval.knowledge.action === 'confirm' && <p>{zh ? '确认后纳入符合时点条件的角色认知。' : 'Confirmation makes this event eligible for the character’s subsequent knowledge.'}</p>}
+      {approval.knowledge.action === 'reject' && <p>{zh ? '拒绝这条角色认知候选。' : 'Reject this character knowledge candidate.'}</p>}
+      {approval.knowledge.action === 'projection' && <p>{zh ? '所选章开场时的角色认知条数' : 'Knowledge entries at the start of the selected chapter'} · {approval.knowledge.count}</p>}
+      {approval.knowledge.details && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.knowledge.details, null, 2)}</pre>}
+    </div>}
     {approval.fact && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p>{approval.fact.subject} · {approval.fact.predicate} · {approval.fact.value}</p>
       {approval.fact.quote && <blockquote className="whitespace-pre-wrap">{approval.fact.quote}</blockquote>}

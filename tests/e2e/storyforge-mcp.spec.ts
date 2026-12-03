@@ -4714,6 +4714,102 @@ test('MCP resumes a native story timeline checkpoint, discloses each model answe
   } finally { await client.close() }
 })
 
+test('MCP confirms native character knowledge at its chapter boundary and discloses false beliefs without Canon truth', async ({ page }) => {
+  test.setTimeout(130_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const characterPath = '/storyforge/src/stores/character.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { addCharacter } = (await import(characterPath) as typeof import('../../src/stores/character')).useCharacterStore.getState()
+    const add = (projectId: number, name: string) => addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
+      homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
+    const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 夜航\n塔外有人。\n\n第二章 潮下\n短笛传出消息。' })).scope
+    const scope = await make('河上误会'), foreign = await make('异书')
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    const foreignChapter = await db.chapters.where('projectId').equals(foreign.projectId).first()
+    return { scope, first: chapters[0].id!, second: chapters[1].id!, foreignChapter: foreignChapter!.id!,
+      character: await add(scope.projectId, '岸灯人'), foreignCharacter: await add(foreign.projectId, '外地旅人') }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const source = (chapterId: number, characterId = fixture.character) => invoke(client, 'work_knowledge_projection_status', { chapterId, characterId })
+  const list = () => invoke(client, 'work_knowledge_list')
+  const input = { characterId: fixture.character, sourceChapterId: fixture.first, knowledgeKey: 'ferryman.identity',
+    statement: '渡船人是城主', action: 'mislearn', belief: '渡船人是灯塔工人' }
+  try {
+    expect((await source(fixture.foreignChapter)).state).toBe('not_available')
+    expect((await source(fixture.first, fixture.foreignCharacter)).state).toBe('not_available')
+    expect((await invoke(client, 'work_knowledge_create', { ...input, sourceChapterId: fixture.foreignChapter,
+      requestKey: 'reject-foreign-knowledge-source' })).state).toBe('not_available')
+    expect((await invoke(client, 'work_knowledge_create', { ...input, belief: '', requestKey: 'reject-knowledge-missing-belief' })).state).toBe('invalid_input')
+    const add = await invoke(client, 'work_knowledge_create', { ...input, requestKey: 'create-native-knowledge-candidate' })
+    expect(add.state, JSON.stringify(add)).toBe('awaiting_author')
+    await expect(dialog).toContainText('岸灯人')
+    await expect(dialog).toContainText(input.belief)
+    await expect(dialog).toContainText('待确认候选')
+    expect((await list()).result?.events).toEqual([])
+    await approve()
+    const created = await waitForOperation(client, add.operationId!, 'committed')
+    expect(created.result).toMatchObject({ status: 'candidate', eventId: expect.any(Number), expectedRevision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, add.operationId!)
+    expect((await waitForOperation(client, add.operationId!, 'committed')).result).toEqual(created.result)
+    expect((await source(fixture.second)).result?.count).toBe(0)
+    const target = { eventId: created.result?.eventId, expectedRevision: created.result?.expectedRevision }
+    const disclosure = await invoke(client, 'work_knowledge_read', { ...target, requestKey: 'read-original-native-knowledge-event' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const original = (await waitForOperation(client, disclosure.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, original)).toString('utf8'))).toMatchObject({ ...input, workId: fixture.scope.workId, sourceType: 'chapter' })
+    await invoke(client, 'attachment_release', { attachmentId: original.id })
+    const outdated = await invoke(client, 'work_knowledge_decide', { ...target, decision: 'confirm', requestKey: 'confirm-knowledge-before-chapter-changes' })
+    expect(outdated.state).toBe('awaiting_author')
+    await page.evaluate(async chapterId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(chapterId, { title: '夜航修订章', updatedAt: Date.now() })
+    }, fixture.first)
+    await approve()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    const confirm = await invoke(client, 'work_knowledge_decide', { ...target, decision: 'confirm', requestKey: 'confirm-saved-knowledge-revision' })
+    expect(confirm.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('夜航修订章')
+    await approve()
+    const confirmed = await waitForOperation(client, confirm.operationId!, 'committed')
+    expect(confirmed.result).toMatchObject({ eventId: target.eventId, status: 'confirmed' })
+    expect((await source(fixture.first)).result?.count).toBe(0)
+    const projected = await source(fixture.second)
+    expect(projected.result).toMatchObject({ count: 1, chapterId: fixture.second, characterId: fixture.character })
+    const projection = await invoke(client, 'work_knowledge_projection_read', { chapterId: fixture.second, characterId: fixture.character,
+      expectedRevision: projected.result?.expectedRevision, requestKey: 'disclose-native-chapter-start-belief' })
+    expect(projection.state).toBe('awaiting_author')
+    await approve()
+    const projectedFile = (await waitForOperation(client, projection.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const decoded = (await readMcpAttachment(client, projectedFile)).toString('utf8')
+    expect(decoded).not.toContain(input.statement)
+    expect(JSON.parse(decoded).items).toEqual([{ knowledgeKey: input.knowledgeKey, state: 'mistaken', value: input.belief, evidenceEventIds: [target.eventId] }])
+    await invoke(client, 'attachment_release', { attachmentId: projectedFile.id })
+    expect((await invoke(client, 'work_knowledge_decide', { eventId: target.eventId, expectedRevision: confirmed.result?.expectedRevision,
+      decision: 'reject', requestKey: 'deny-rejecting-confirmed-knowledge' })).state).toBe('conflict')
+    const another = await invoke(client, 'work_knowledge_create', { ...input, knowledgeKey: 'unused.herring', action: 'learn',
+      requestKey: 'create-knowledge-candidate-that-will-be-rejected' })
+    expect(another.state).toBe('awaiting_author')
+    await approve()
+    const other = await waitForOperation(client, another.operationId!, 'committed')
+    const reject = await invoke(client, 'work_knowledge_decide', { eventId: other.result?.eventId, expectedRevision: other.result?.expectedRevision,
+      decision: 'reject', requestKey: 'reject-native-knowledge-event' })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, reject.operationId!, 'committed')).result?.status).toBe('rejected')
+    expect((await source(fixture.second)).result?.expectedRevision).toBe(projected.result?.expectedRevision)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
