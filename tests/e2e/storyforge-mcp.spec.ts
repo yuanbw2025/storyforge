@@ -4491,6 +4491,86 @@ test('MCP uses the native foreshadowing Skill, discloses the original answer and
   } finally { await client.close() }
 })
 
+test('MCP updates the native story timeline against the real longform chapter and preserves neighboring events', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const seed = async (name: string) => {
+      const { scope } = await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+        { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 岸台\n修船人点灯。' })
+      const chapter = await db.chapters.where('projectId').equals(scope.projectId).filter(row => row.workId === scope.workId).first()
+      return { scope, chapterId: chapter!.id!, originalText: chapter!.content }
+    }
+    return { current: await seed('信使纪年'), other: await seed('另一本冒险') }
+  })
+  await page.goto('./home/settings?project=' + fixture.current.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = () => invoke(client, 'work_story_timeline_list')
+  const write = (expectedRevision: unknown, change: object, requestKey: string) => invoke(client, 'work_story_timeline_write', { expectedRevision, change, requestKey })
+  try {
+    const initial = await list()
+    expect(initial.result?.events).toEqual([])
+    const fields = { title: ' 信使抵达 ', storyTime: '冬雪未消时', description: '  岸台亮灯后，信使抵达。\n\n仍无人接信。  ', chapterId: fixture.current.chapterId }
+    const foreign = await write(initial.result?.expectedRevision, { action: 'create', fields: { ...fields, chapterId: fixture.other.chapterId } },
+      'reject-foreign-story-timeline-source')
+    expect(foreign.state).toBe('not_available')
+    const stale = await write(initial.result?.expectedRevision, { action: 'create', fields }, 'review-before-native-source-rename')
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(id, { title: '岸台重命名', updatedAt: Date.now() })
+    }, fixture.current.chapterId)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const create = await write(initial.result?.expectedRevision, { action: 'create', fields }, 'create-native-timeline-event')
+    expect(create.state, JSON.stringify(create)).toBe('awaiting_author')
+    await expect(dialog).toContainText('岸台重命名')
+    await approve()
+    const created = await waitForOperation(client, create.operationId!, 'committed')
+    const eventId = Number(created.result?.eventId)
+    await simulateMcpReplyLoss(page, create.operationId!)
+    expect((await waitForOperation(client, create.operationId!, 'committed')).result).toEqual(created.result)
+    const disclosure = await invoke(client, 'work_story_timeline_read', { eventId, expectedRevision: created.result?.expectedRevision,
+      requestKey: 'authorize-story-timeline-original' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const original = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const file = original.result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))).toMatchObject({ ...fields,
+      workId: fixture.current.scope.workId, chapterTitle: '岸台重命名', importance: 2, order: 0 })
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    const edit = await write(created.result?.expectedRevision, { action: 'edit', eventId, fields: { importance: 3 } }, 'edit-native-timeline-importance')
+    expect(edit.state).toBe('awaiting_author')
+    await approve()
+    const edited = await waitForOperation(client, edit.operationId!, 'committed')
+    const next = await write((await list()).result?.expectedRevision, { action: 'create', fields: { title: '邻近事件' } }, 'create-neighboring-story-timeline-event')
+    expect(next.state).toBe('awaiting_author')
+    await approve()
+    const neighbor = await waitForOperation(client, next.operationId!, 'committed')
+    expect((await invoke(client, 'work_story_timeline_list', { afterEventId: eventId })).result?.events).toMatchObject([
+      { eventId: neighbor.result?.eventId, title: '邻近事件', order: 1 },
+    ])
+    const removal = await write(edited.result?.expectedRevision, { action: 'remove', eventId }, 'remove-original-native-timeline-event')
+    expect(removal.state).toBe('awaiting_author')
+    await approve()
+    const removed = await waitForOperation(client, removal.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ eventId, action: 'remove' })
+    expect((await list()).result?.events).toMatchObject([{ eventId: neighbor.result?.eventId, title: '邻近事件' }])
+    expect(await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(id))?.content
+    }, fixture.current.chapterId)).toBe(fixture.current.originalText)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

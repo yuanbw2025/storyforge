@@ -26,6 +26,7 @@ type RuntimeSaveBranch = RequestKey & { sessionId: number; source:
   { kind: 'checkpoint'; checkpointId: number; checkpointHash: string } | ({ kind: 'head' } & RuntimeSaveHead) }
 type ForeshadowFields = Partial<Pick<Foreshadow, 'name' | 'type' | 'status' | 'description' | 'notes' | 'plantChapterId' |
   'resolveChapterId' | 'expectedResolveChapterId' | 'importance'>> & { echoChapterIds?: number[] }
+type StoryTimelineFields = { title?: string; storyTime?: string; description?: string; importance?: 1 | 2 | 3; chapterId?: number | null }
 type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type WorldviewField = { field: string; worldGroupId?: number }
@@ -275,6 +276,10 @@ export interface McpToolArguments {
   storyforge_work_foreshadow_candidate_decide: McpToolArguments['storyforge_work_foreshadow_candidate_read'] & { decision:
     { action: 'adopt'; selectedIndexes: number[] } | { action: 'reject' } }
   storyforge_work_foreshadow_abandon: RequestKey & StoryCoreRun
+  storyforge_work_story_timeline_list: { chapterId?: number; afterEventId?: number }
+  storyforge_work_story_timeline_read: RequestKey & { eventId: number; expectedRevision: string }
+  storyforge_work_story_timeline_write: RequestKey & { expectedRevision: string; change:
+    { action: 'create'; fields: StoryTimelineFields } | { action: 'edit'; eventId: number; fields: StoryTimelineFields } | { action: 'remove'; eventId: number } }
   storyforge_work_chapter_after_candidate_read: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
     childRunId: number; candidateHash: string }
   storyforge_work_chapter_after_candidate_adopt: McpToolArguments['storyforge_work_chapter_after_candidate_read'] & {

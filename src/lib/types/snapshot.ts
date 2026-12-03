@@ -24,6 +24,8 @@ export interface SnapshotAuthorEditReceiptV1 {
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   foreshadowChange?: { foreshadowId: number; action: 'create' | 'edit' | 'remove';
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
+  storyTimelineChange?: { eventId: number; action: 'create' | 'edit' | 'remove';
+    affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   worldStructureChange?: { action: 'enable' | 'create-group' | 'edit-group' | 'reorder-groups' | 'create-link' | 'edit-link' | 'remove-link';
     itemIds: number[] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }

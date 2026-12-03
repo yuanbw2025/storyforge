@@ -114,6 +114,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_foreshadow_response_read: '披露伏笔建议的原始模型回答',
   storyforge_work_foreshadow_candidate_decide: '核对并决定是否采纳所选伏笔建议',
   storyforge_work_foreshadow_abandon: '放弃已暂停的伏笔建议运行',
+  storyforge_work_story_timeline_read: '披露当前作品的所选故事年表事件',
+  storyforge_work_story_timeline_write: '核对故事年表原文和来源章节',
   storyforge_world_structure_read: '披露选定世界分组或通道',
   storyforge_world_structure_change: '核对世界分组或通道变更',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
@@ -609,6 +611,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
+    </div>}
+    {approval.storyTimeline && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.storyTimeline.title}</p>
+      <p>{approval.storyTimeline.action === 'create' ? (zh ? '新建故事年表事件' : 'Create story timeline event')
+        : approval.storyTimeline.action === 'edit' ? (zh ? '保存故事年表事件修改' : 'Save story timeline edits')
+          : approval.storyTimeline.action === 'remove' ? (zh ? '删除故事年表事件' : 'Remove story timeline event')
+            : (zh ? '披露已保存的故事年表事件' : 'Disclose the saved story timeline event')}</p>
+      {approval.storyTimeline.chapter && <p>{zh ? '来源章节' : 'Source chapter'} · {approval.storyTimeline.chapter.title} · #{approval.storyTimeline.chapter.id}</p>}
+      {approval.storyTimeline.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.before, null, 2)}</pre></div>}
+      {approval.storyTimeline.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.after, null, 2)}</pre></div>}
+      {!!approval.storyTimeline.affected?.length && <ul>{approval.storyTimeline.affected.map(item => <li key={`${item.table}:${item.id}`}>
+        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach')}
+      </li>)}</ul>}
     </div>}
     {approval.foreshadowSuggestion && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadowSuggestion.title}</p>

@@ -134,6 +134,7 @@ type NodeFlowConsent = import('./node-flows').NodeFlowReview
 type HistoryConsent = import('./history').HistoryReview
 type ForeshadowConsent = import('./foreshadow').ForeshadowReview
 type ForeshadowSuggestionConsent = { title: string; sources?: string[]; rows?: object[]; decision?: 'adopt' | 'reject' | 'abandon' }
+type StoryTimelineConsent = import('./story-timeline').StoryTimelineReview
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
@@ -191,6 +192,8 @@ interface PendingRequest {
   foreshadow?: ForeshadowConsent
   foreshadowApprovalHash?: string
   foreshadowSuggestion?: ForeshadowSuggestionConsent
+  storyTimeline?: StoryTimelineConsent
+  storyTimelineApprovalHash?: string
   worldStructure?: WorldStructureConsent
   worldStructureApprovalHash?: string
   locationExtraction?: LocationExtractionConsent
@@ -256,6 +259,7 @@ export interface McpApproval {
   history?: HistoryConsent
   foreshadow?: ForeshadowConsent
   foreshadowSuggestion?: ForeshadowSuggestionConsent
+  storyTimeline?: StoryTimelineConsent
   worldStructure?: WorldStructureConsent
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
@@ -356,7 +360,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -406,6 +410,7 @@ export class McpApplication {
       history,
       foreshadow,
       foreshadowSuggestion,
+      storyTimeline,
       worldStructure,
       locationExtraction,
       screenplay,
@@ -612,6 +617,11 @@ export class McpApplication {
         case 'storyforge_work_foreshadow_run_get': {
           const { getMcpForeshadowSuggestionRun } = await import('./foreshadow-suggestions')
           result = { state: 'available', result: (await getMcpForeshadowSuggestionRun(owner!, command.args.runId)).summary }
+          break
+        }
+        case 'storyforge_work_story_timeline_list': {
+          const { listMcpStoryTimeline } = await import('./story-timeline')
+          result = { state: 'available', result: await listMcpStoryTimeline(owner!, command.args) }
           break
         }
         case 'storyforge_world_structure_list': {
@@ -937,6 +947,11 @@ export class McpApplication {
     if (row.name === 'storyforge_work_foreshadow_write') {
       const { recoverMcpForeshadowWrite } = await import('./foreshadow')
       const result = await recoverMcpForeshadowWrite(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_story_timeline_write') {
+      const { recoverMcpStoryTimelineChange } = await import('./story-timeline')
+      const result = await recoverMcpStoryTimelineChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)
@@ -1755,6 +1770,17 @@ export class McpApplication {
       pending.foreshadow = review
       pending.foreshadowApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_work_story_timeline_read') {
+      const { readMcpStoryTimelineEvent } = await import('./story-timeline')
+      const { review } = await readMcpStoryTimelineEvent(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.storyTimeline = review
+    }
+    if (command.name === 'storyforge_work_story_timeline_write') {
+      const { previewMcpStoryTimelineChange } = await import('./story-timeline')
+      const { review, approvalHash } = await previewMcpStoryTimelineChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.storyTimeline = review
+      pending.storyTimelineApprovalHash = approvalHash
+    }
     if (command.name === 'storyforge_work_foreshadow_generate') {
       const { FORESHADOW_MODEL_CATEGORY, previewMcpForeshadowGeneration } = await import('./foreshadow-suggestions')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2537,6 +2563,7 @@ export class McpApplication {
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_work_foreshadow_write'
+        || command.name === 'storyforge_work_story_timeline_write'
         || command.name === 'storyforge_world_structure_change'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
@@ -2923,6 +2950,20 @@ export class McpApplication {
       const { writeMcpForeshadow } = await import('./foreshadow')
       if (!pending.foreshadowApprovalHash) throw mcpUnavailable()
       const result = await writeMcpForeshadow(owner, this.auth, command.args, row.id, pending.foreshadowApprovalHash)
+      return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_work_story_timeline_read') {
+      const { readMcpStoryTimelineEvent } = await import('./story-timeline')
+      const { row: original } = await readMcpStoryTimelineEvent(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(original)], { type: 'application/json' })
+      return { state: 'completed', result: { eventId: original.id, expectedRevision: command.args.expectedRevision,
+        attachment: await this.attachments.add(blob, `storyforge-story-timeline-${original.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_story_timeline_write') {
+      const { writeMcpStoryTimeline } = await import('./story-timeline')
+      if (!pending.storyTimelineApprovalHash) throw mcpUnavailable()
+      const result = await writeMcpStoryTimeline(owner, this.auth, command.args, row.id, pending.storyTimelineApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_work_foreshadow_generate') {

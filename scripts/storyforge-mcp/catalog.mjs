@@ -198,6 +198,14 @@ const foreshadowChange = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('edit'), foreshadowId: id, fields: foreshadowFields.refine(fields => Object.keys(fields).length > 0) }),
   z.strictObject({ action: z.literal('remove'), foreshadowId: id }),
 ])
+const storyTimelineFields = z.strictObject({ title: z.string().max(300),
+  storyTime: z.string().max(300), description: z.string().max(50_000), importance: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  chapterId: id.nullable() }).partial()
+const storyTimelineChange = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('create'), fields: storyTimelineFields }),
+  z.strictObject({ action: z.literal('edit'), eventId: id, fields: storyTimelineFields.refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ action: z.literal('remove'), eventId: id }),
+])
 const outlineChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('add'), kind: z.enum(['volume', 'arc', 'storyBlock', 'chapter']), parentId: id.nullable(),
     title: outlineTitle, summary: outlineSummary, worldGroupId: id.optional() }),
@@ -671,6 +679,15 @@ const registry = Object.freeze({
   storyforge_work_foreshadow_abandon: tool(author, 'Abandon a paused native foreshadowing suggestion run',
     'Confirm a paused run that has no confirmed batch. Preserve its stored evidence and leave manuscript records intact.',
     { requestKey, runId: id, expectedLastSequence: id }),
+  storyforge_work_story_timeline_list: tool(workspace, 'List native story timeline events from the authorized work',
+    'Read the original story progression and event revisions for the current longform Work.',
+    { chapterId: id.optional(), afterEventId: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_story_timeline_read: tool(workspace, 'Disclose one original story timeline event',
+    'Read the selected Work event and its actual saved chapter reference after author confirmation.',
+    { requestKey, eventId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_work_story_timeline_write: tool(author, 'Create, edit or remove a native story timeline event',
+    'Apply the reviewed event data and listed chapter link through the Work’s own story timeline store. Removal uses registered reference behavior.',
+    { requestKey, expectedRevision: hash, change: storyTimelineChange }),
   storyforge_work_chapter_after_candidate_read: tool(workspace, 'Disclose the native after-chapter organization candidate',
     'Author approval releases the exact candidate for the identified chapter, parent and child. It exposes no other chapter or world.',
     chapterAfterTarget, { readOnlyHint: true }),
@@ -1240,6 +1257,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_prose_', ['independent.longform']],
   ['storyforge_work_chapter_after_', ['independent.longform']],
   ['storyforge_work_foreshadow_', ['independent.longform']],
+  ['storyforge_work_story_timeline_', ['independent.longform']],
   ['storyforge_work_chapter_save', ['independent.longform']],
   ['storyforge_work_append_original', ['independent.longform']],
   ['storyforge_work_text_replace_', ['independent.longform']],
