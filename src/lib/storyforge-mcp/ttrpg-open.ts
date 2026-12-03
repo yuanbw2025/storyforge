@@ -87,13 +87,16 @@ function tabletopCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId
 
 export async function readMcpTtrpgOpenTable(owner: Owner, input: TableRead) {
   const { lobby, seat, nativeInput } = await readSeat(owner, input)
-  const projection = input.role === 'host'
-    ? await nativeRead(() => readTtrpgOpenHostTableV1(nativeInput))
-    : await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
-  await assertOpenViewCurrent(input, projection.sequence)
   const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
     baseSequence: input.baseSequence, part: 'table' }
-  return { review, projection }
+  if (input.role === 'host') {
+    const projection = await nativeRead(() => readTtrpgOpenHostTableV1(nativeInput))
+    await assertOpenViewCurrent(input, projection.sequence)
+    return { review, projection, operation: projection.host?.operation }
+  }
+  const projection = await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
+  await assertOpenViewCurrent(input, projection.sequence)
+  return { review, projection, operation: projection.player?.operation }
 }
 
 export async function readMcpTtrpgOpenDiscussion(owner: Owner, input: DiscussionRead) {
@@ -182,8 +185,7 @@ export async function proposeMcpTtrpgManualAction(owner: Owner, auth: McpAuthori
 }
 
 export async function previewMcpTtrpgRiskDecision(owner: Owner, input: RiskDecision) {
-  const { review: base, projection } = await readMcpTtrpgOpenTable(owner, input)
-  const operation = 'host' in projection ? projection.host?.operation : projection.player?.operation
+  const { review: base, operation } = await readMcpTtrpgOpenTable(owner, input)
   const approver = operation?.approvals.find(item => item.actorKey === input.actorKey)
   if (!operation || operation.operationKey !== input.operationKey || !approver) throw mcpUnavailable()
   if (operation.riskHash !== input.riskHash || operation.status !== 'awaiting-approval') throw changed()
