@@ -64,7 +64,7 @@ function serve(config) {
       const grant = await request('scope', {}, mcpReq.signal)
       const scope = MCP_GRANT_SCOPES.find(candidate => candidate === grant.scope)
       if (!scope) throw new ProtocolError(ProtocolErrorCode.InternalError, grant.message ?? 'StoryForge authorization is unavailable.')
-      const tools = listMcpTools(scope)
+      const tools = listMcpTools(scope, typeof grant.product === 'string' ? grant.product : undefined)
       const cursor = params?.cursor
       const start = cursor == null ? 0 : Number(cursor)
       if (cursor != null && (!/^[1-9][0-9]*$/.test(cursor) || !Number.isSafeInteger(start)
@@ -78,7 +78,7 @@ function serve(config) {
       const grant = await request('scope', {}, mcpReq.signal)
       const scope = MCP_GRANT_SCOPES.find(candidate => candidate === grant.scope)
       if (!scope) return publishResult(grant)
-      const parsed = parseMcpTool(scope, params.name, params.arguments ?? {})
+      const parsed = parseMcpTool(scope, params.name, params.arguments ?? {}, typeof grant.product === 'string' ? grant.product : undefined)
       if (!parsed.ok) return publishResult({ state: parsed.state, message: parsed.message })
       const result = await request('invoke', { name: parsed.name, args: parsed.args }, mcpReq.signal)
       return publishResult(result)

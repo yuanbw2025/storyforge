@@ -47,9 +47,9 @@ async function hostRequest(message: McpWindowMessage, signal?: AbortSignal): Pro
   return value
 }
 
-export async function openMcpWindow(scope: McpGrantScope): Promise<McpWindowConnection> {
+export async function openMcpWindow(scope: McpGrantScope, product?: string): Promise<McpWindowConnection> {
   if (!canConnectStoryForgeMcp()) throw Error('StoryForge MCP connection is unavailable.')
-  return await hostRequest({ operation: 'open', input: { scope } }) as McpWindowConnection
+  return await hostRequest({ operation: 'open', input: { scope, product } }) as McpWindowConnection
 }
 
 export async function receiveMcpDelivery(browserToken: string, signal: AbortSignal): Promise<McpDelivery | null> {

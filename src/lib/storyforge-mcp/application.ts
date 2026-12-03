@@ -373,7 +373,7 @@ export class McpApplication {
   async dispatch(name: string, args: unknown): Promise<McpResult> {
     try {
       assertMcpAuthorization(this.auth)
-      const command = parseMcpTool(this.auth.capability, name, args)
+      const command = parseMcpTool(this.auth.capability, name, args, this.auth.product)
       if (!command.ok) return { state: command.state, message: command.message }
       const owner = this.auth.workspace ? await readAuthorizedWorkspace(this.auth) : undefined
       let result: McpResult
@@ -1120,7 +1120,7 @@ export class McpApplication {
     if (this.pending.size >= MAX_PENDING_APPROVALS) {
       throw new McpActionError('conflict', 'Review the pending requests in StoryForge before adding another.')
     }
-    const title = listMcpTools(this.auth.capability).find(tool => tool.name === command.name)!.title
+    const title = listMcpTools(this.auth.capability, this.auth.product).find(tool => tool.name === command.name)!.title
     const pending: PendingRequest = { command, receipt: row, title, target: this.auth.workspace?.title }
     if (command.name === 'storyforge_library_open') {
       const { checkMcpLibraryItem } = await import('./library')

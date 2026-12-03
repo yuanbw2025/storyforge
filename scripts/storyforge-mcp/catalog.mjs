@@ -837,19 +837,58 @@ const registry = Object.freeze({
     { attachmentId }, { destructiveHint: false }),
 })
 
-/** @param {string} scope */
-export function listMcpTools(scope) {
+const novelProducts = ['independent.longform', 'independent.shortform']
+const adaptationProducts = ['independent.screenplay', 'independent.comic', 'independent.motion-drama']
+const mapProducts = ['independent.longform', 'world-engine']
+const productTools = /** @type {const} */ ([
+  ['storyforge_short_novel_', ['independent.shortform']],
+  ['storyforge_screenplay_', ['independent.screenplay']],
+  ['storyforge_comic_', ['independent.comic']],
+  ['storyforge_motion_', ['independent.motion-drama']],
+  ['storyforge_story_core_', ['independent.longform']],
+  ['storyforge_worldview_', ['independent.longform']],
+  ['storyforge_work_outline_', ['independent.longform']],
+  ['storyforge_work_scene_outline_', ['independent.longform']],
+  ['storyforge_work_prose_', ['independent.longform']],
+  ['storyforge_work_chapter_after_', ['independent.longform']],
+  ['storyforge_work_chapter_save', ['independent.longform']],
+  ['storyforge_work_append_original', ['independent.longform']],
+  ['storyforge_work_text_replace_', ['independent.longform']],
+  ['storyforge_location_extraction_', ['independent.longform']],
+  ['storyforge_location_', mapProducts],
+  ['storyforge_work_chapter_', novelProducts],
+  ['storyforge_work_export_text', novelProducts],
+  ['storyforge_work_world_', novelProducts],
+  ['storyforge_adaptation_source_options', novelProducts],
+  ['storyforge_adaptation_source_preview', novelProducts],
+  ['storyforge_adaptation_create', novelProducts],
+  ['storyforge_adaptation_get', adaptationProducts],
+  ['storyforge_adaptation_source_read', adaptationProducts],
+  ['storyforge_world_map_', mapProducts],
+  ['storyforge_world_revision_', ['world-engine']],
+  ['storyforge_avg_player_', ['upper.avg']],
+])
+
+/** @param {string} name @param {string | undefined} product */
+function toolAppliesToProduct(name, product) {
+  if (product === undefined) return true
+  const required = productTools.find(([prefix]) => name.startsWith(prefix))?.[1]
+  return required === undefined || /** @type {readonly string[]} */ (required).includes(product)
+}
+
+/** @param {string} scope @param {string} [product] */
+export function listMcpTools(scope, product) {
   return Object.entries(registry).flatMap(([name, tool]) => {
-    if (!tool.scopes.includes(scope)) return []
+    if (!tool.scopes.includes(scope) || !toolAppliesToProduct(name, product)) return []
     const { title, description, inputSchema, annotations } = tool
     return [{ name, title, description, inputSchema, annotations }]
   })
 }
 
-/** @param {string} scope @param {string} name @param {unknown} input */
-export function parseMcpTool(scope, name, input) {
+/** @param {string} scope @param {string} name @param {unknown} input @param {string} [product] */
+export function parseMcpTool(scope, name, input, product) {
   const registered = Object.hasOwn(registry, name) ? registry[/** @type {keyof typeof registry} */ (name)] : undefined
-  if (!registered?.scopes.includes(scope)) {
+  if (!registered?.scopes.includes(scope) || !toolAppliesToProduct(name, product)) {
     return /** @type {const} */ ({ ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' })
   }
   const parsed = registered.schema.safeParse(input)

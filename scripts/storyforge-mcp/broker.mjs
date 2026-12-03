@@ -13,7 +13,7 @@ const unavailable = () => ({ state: 'application_unavailable', message: 'The aut
 /** @typedef {string | object | symbol} WindowOwner */
 /** @typedef {{deliveryId: string, name: string, args: object}} Delivery */
 /** @typedef {{request: Delivery, claimed: boolean, finish: (result: object) => void}} Call */
-/** @typedef {{owner: WindowOwner, scope: McpGrantScope, browserToken: string, accessToken: string,
+/** @typedef {{owner: WindowOwner, scope: McpGrantScope, product?: string, browserToken: string, accessToken: string,
  * expiresAt: number, lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null}} Session */
 
 export class McpHostError extends Error {
@@ -76,16 +76,19 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
   }
 
   return {
-    /** @param {WindowOwner} owner @param {unknown} scope */
-    open(owner, scope) {
+    /** @param {WindowOwner} owner @param {unknown} scope @param {unknown} [product] */
+    open(owner, scope, product) {
       prune()
       const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
       if (!selected) throw new McpHostError(400, 'Invalid authorization scope.')
+      if (product !== undefined && (typeof product !== 'string' || !/^[a-z][a-z0-9.-]{0,59}$/.test(product)
+        || (selected !== 'workspace-author' && selected !== 'workspace-read'))) throw new McpHostError(400, 'Invalid workspace product scope.')
       if (sessions.size >= MAX_SESSIONS) throw new McpHostError(429, 'Too many active StoryForge connections.')
       /** @type {Session} */
       const session = {
         owner,
         scope: selected,
+        product,
         browserToken: newToken(),
         accessToken: newToken(),
         expiresAt: now() + MCP_GRANT_DURATION_MS,
@@ -142,6 +145,11 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     /** @param {string} token */
     getScope(token) {
       return client(token).scope
+    },
+    /** @param {string} token */
+    discover(token) {
+      const { scope, product } = client(token)
+      return { scope, product }
     },
     /** @param {string} token @param {string} name @param {object} args @param {AbortSignal} [signal] */
     invoke(token, name, args, signal) {

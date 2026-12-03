@@ -30,7 +30,7 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.equal(foreign.status, 403)
   const unauthenticated = await post('client', 'scope', {})
   assert.equal(unauthenticated.status, 403)
-  const opener = await post('browser', 'open', { scope: 'workspace-author' }, browser)
+  const opener = await post('browser', 'open', { scope: 'workspace-author', product: 'independent.longform' }, browser)
   assert.equal(opener.status, 200)
   const grant = await opener.json()
   const authorizeBrowser = { ...browser, Authorization: 'Bearer ' + grant.browserToken }
@@ -40,6 +40,10 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.equal(asAgent.status, 403)
   const webAgentToken = await post('client', 'scope', {}, { ...browser, Authorization: 'Bearer ' + grant.accessToken })
   assert.equal(webAgentToken.status, 403)
+  const direct = { Authorization: 'Bearer ' + grant.accessToken }
+  assert.deepEqual(await (await post('client', 'scope', {}, direct)).json(), { scope: 'workspace-author', product: 'independent.longform' })
+  const excluded = await post('client', 'invoke', { name: 'storyforge_comic_status', args: {} }, direct)
+  assert.equal((await excluded.json()).state, 'not_available')
 
   const client = new Client({ name: 'storyforge-test-sdk', version: '1.0.0' })
   t.after(() => client.close())
@@ -50,11 +54,21 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   })
   await client.connect(transport)
   const first = await client.listTools({ cursor: undefined })
-  const second = first.nextCursor ? await client.listTools({ cursor: first.nextCursor }) : { tools: [] }
-  const tools = [...first.tools, ...second.tools]
+  const tools = [...first.tools]
+  let cursor = first.nextCursor
+  while (cursor) {
+    const page = await client.listTools({ cursor })
+    tools.push(...page.tools)
+    cursor = page.nextCursor
+  }
   assert.ok(tools.some(tool => tool.name === 'storyforge_workspace_get'))
   assert.ok(tools.some(tool => tool.name === 'storyforge_attachment_read'))
   assert.ok(!tools.some(tool => tool.name === 'storyforge_project_import_backup'))
+  assert.ok(tools.some(tool => tool.name === 'storyforge_story_core_generate'))
+  assert.ok(tools.some(tool => tool.name === 'storyforge_world_map_get'))
+  assert.ok(!tools.some(tool => tool.name === 'storyforge_comic_status'))
+  assert.ok(!tools.some(tool => tool.name === 'storyforge_short_novel_get'))
+  assert.equal((await client.callTool({ name: 'storyforge_comic_status', arguments: {} })).structuredContent?.state, 'not_available')
   const resultPromise = client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
   const receiver = await post('browser', 'receive', {}, authorizeBrowser)
   const delivered = await receiver.json()

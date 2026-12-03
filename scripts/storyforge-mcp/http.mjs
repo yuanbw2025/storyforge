@@ -1,4 +1,5 @@
 import { McpHostError } from './broker.mjs'
+import { parseMcpTool } from './catalog.mjs'
 
 export const SOURCE_MCP_PATH = '/storyforge/__storyforge_mcp/v1'
 export const DESKTOP_MCP_PATH = '/storyforge-mcp/v1'
@@ -74,7 +75,7 @@ function send(response, status, value) {
  */
 export function browserOperation({ broker, owner, operation, browserToken, input, endpoint, launch, signal }) {
   switch (operation) {
-    case 'open': return { ...broker.open(owner, input.scope), endpoint, launch }
+    case 'open': return { ...broker.open(owner, input.scope, input.product), endpoint, launch }
     case 'receive': return broker.receive(browserToken, owner, signal)
     case 'reply': {
       const { deliveryId, result } = input
@@ -120,16 +121,21 @@ export function createStoryForgeMcpHttpHandler({ broker, path, browserLaunch }) 
           throw new McpHostError(403, 'StoryForge client authorization is unavailable.')
         }
         const clientToken = token(request)
-        const scope = broker.getScope(clientToken)
+        const grant = broker.discover(clientToken)
         const input = await readObject(request)
         if (operation === 'scope') {
-          send(response, 200, { scope })
+          send(response, 200, grant)
           return
         }
         if (typeof input.name !== 'string' || !input.args || typeof input.args !== 'object' || Array.isArray(input.args)) {
           throw new McpHostError(400, 'Invalid StoryForge tool call.')
         }
-        const value = await broker.invoke(clientToken, input.name, input.args, signal.signal)
+        const tool = parseMcpTool(grant.scope, input.name, input.args, grant.product)
+        if (!tool.ok) {
+          send(response, 200, { state: tool.state, message: tool.message })
+          return
+        }
+        const value = await broker.invoke(clientToken, tool.name, tool.args, signal.signal)
         send(response, 200, value)
       } catch (error) {
         const status = error instanceof McpHostError ? error.status : 500

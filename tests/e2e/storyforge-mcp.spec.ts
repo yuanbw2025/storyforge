@@ -3183,6 +3183,16 @@ test('MCP edits longform and independent World locations through the native tree
     expect(response.state, JSON.stringify(response)).toBe('awaiting_author')
     return response.operationId!
   }
+  async function discovered(client: Client) {
+    const names: string[] = []
+    let cursor: string | undefined
+    do {
+      const page = await client.listTools({ cursor })
+      names.push(...page.tools.map(tool => tool.name))
+      cursor = page.nextCursor
+    } while (cursor)
+    return names
+  }
   const settle = async (client: Client, operationId: string) => {
     await approve()
     return (await waitForOperation(client, operationId, 'committed')).result as { locationId: number; expectedRevision: string }
@@ -3190,6 +3200,10 @@ test('MCP edits longform and independent World locations through the native tree
   const long = await connect(page, '授权操作当前工作区')
   let port: number
   try {
+    const tools = await discovered(long)
+    expect(tools).toContain('storyforge_location_extraction_generate')
+    expect(tools).toContain('storyforge_world_map_get')
+    expect(tools).not.toContain('storyforge_short_novel_get')
     const add = await write(long, 'places-longform-add', { type: 'add', parentId: null,
       fields: { name: '北岸港', tags: ['港口', '海湾'], description: '码头上有三盏灯。' } })
     expect((await list(long)).locations).toEqual([])
@@ -3209,6 +3223,10 @@ test('MCP edits longform and independent World locations through the native tree
   await page.goto('./home/settings?project=' + standalone.projectId)
   const world = await connect(page, '授权操作当前工作区')
   try {
+    const tools = await discovered(world)
+    expect(tools).toContain('storyforge_location_write')
+    expect(tools).toContain('storyforge_world_map_get')
+    expect(tools).not.toContain('storyforge_location_extraction_generate')
     expect((await list(world)).locations).toEqual([])
     expect((await invoke(world, 'location_read', { requestKey: 'places-foreign-read', locationId: port,
       expectedRevision: (await list(world)).expectedRevision })).state).toBe('not_available')

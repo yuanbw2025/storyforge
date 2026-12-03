@@ -874,7 +874,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     setNotice('')
     try {
       const scope = await prepareMcpGrant(capability, projectId)
-      const connection = await openMcpWindow(capability)
+      const connection = await openMcpWindow(capability, scope.product)
       if (scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
         void revokeMcpWindow(connection.browserToken).catch(() => {})
         return

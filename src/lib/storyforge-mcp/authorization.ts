@@ -2,6 +2,8 @@ import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { readClientAccount } from '../account/client-account'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { productCatalogIdForWorkV1, type StoryForgeProductIdV1 } from '../product/product-catalog'
+import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
 import { worldNarrativePreviewEnabled } from '../world-engine/narrative-preview'
 
 type AuthorizedWorkspace = {
@@ -18,6 +20,7 @@ export interface McpAuthorization {
   accountSession: string
   expiresAt: number
   workspace?: AuthorizedWorkspace
+  product?: StoryForgeProductIdV1
   narrativePreview?: boolean
   signal: AbortSignal
 }
@@ -52,6 +55,12 @@ export function describeMcpWorkspace(owner: WorkspaceOwnershipResolution) {
   }
 }
 
+function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForgeProductIdV1 {
+  if (owner.project.workspacePurpose === 'world-engine') return 'world-engine'
+  const kind = effectiveWorkKind(owner.work)
+  return productCatalogIdForWorkV1({ kind, novelProfile: kind === 'novel' ? effectiveNovelProfile(owner.work) : null })
+}
+
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
   const account = readMcpAccount()
   if (capability !== 'workspace-read' && capability !== 'workspace-author') {
@@ -66,7 +75,7 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
   }
   const narrativePreview = worldNarrativePreviewEnabled()
   return {
-    capability, workspace, narrativePreview,
+    capability, workspace, narrativePreview, product: workspaceProduct(owner),
     scopeKey: [capability, account.id, workspace.workspaceUid, workspace.worldId, workspace.workId,
       ...(narrativePreview ? ['narrative-preview'] : [])].join(':'),
     accountSession: account.session,
@@ -79,7 +88,8 @@ export async function readAuthorizedWorkspace(auth: McpAuthorization): Promise<W
   const owner = await resolveWorkspaceOwnership(auth.workspace.projectId).catch(() => { throw mcpUnavailable() })
   assertMcpAuthorization(auth)
   if (owner.project.workspaceUid !== auth.workspace.workspaceUid
-    || owner.scope.worldId !== auth.workspace.worldId || owner.scope.workId !== auth.workspace.workId) throw mcpUnavailable()
+    || owner.scope.worldId !== auth.workspace.worldId || owner.scope.workId !== auth.workspace.workId
+    || (auth.product && workspaceProduct(owner) !== auth.product)) throw mcpUnavailable()
   return owner
 }
 
