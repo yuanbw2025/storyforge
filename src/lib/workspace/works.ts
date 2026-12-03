@@ -1,4 +1,5 @@
 /** Work creation and switching inside one workspace semantic scope. */
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   NovelWorkflowProfile,
@@ -230,10 +231,12 @@ export async function updateWorkspace(projectId: number, data: WorkspacePatch): 
 export async function updateActiveWork(
   projectId: number, data: ActiveWorkPatch, frozenScope?: WorkspaceScope,
   assertCommitAuthority?: (work: Work) => Promise<void>,
+  evidence?: { tables: Table[]; record: (work: Work, transaction: Transaction) => Promise<void> },
 ): Promise<Work> {
   const scope = await resolveScope({ projectId, scope: frozenScope })
-  return db.transaction('rw', scopeTransactionTables(db.chapters), async () => {
-    const work = await db.works.get(scope.workId)
+  return db.transaction('rw', scopeTransactionTables(db.chapters, ...(evidence?.tables ?? [])), async transaction => {
+    const works = transaction.table<Work, number>(db.works.name)
+    const work = await works.get(scope.workId)
     if (!work || work.projectId !== projectId || work.worldId !== scope.worldId) {
       throw new Error('[works] 当前 World/Work 根无效')
     }
@@ -264,10 +267,13 @@ export async function updateActiveWork(
       workPatch.currentWordCount = actualWordCount
     }
     if (!Object.keys(workPatch).length) return work
-    if (assertCommitAuthority) await assertCommitAuthority(work)
+    if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(work))
     const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
-    await db.works.update(work.id!, { ...workPatch, updatedAt })
-    return { ...work, ...workPatch, updatedAt }
+    if (await works.update(work.id!, { ...workPatch, updatedAt }) !== 1) throw new Error('[works] 原作品设置未保存')
+    const saved = await works.get(work.id!)
+    if (!saved) throw new Error('[works] 无法回读原作品设置')
+    if (evidence) await Dexie.Promise.resolve(evidence.record(saved, transaction))
+    return saved
   })
 }
 

@@ -134,7 +134,8 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   assertCallerAdoptionTransaction(owner, owner ? callerOwnedAdoptionEffectTablesV1(input.target) : [])
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !chapterReconciliationWrite) || input.narrativeCandidate || input.compareAndSet ||
+  const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {

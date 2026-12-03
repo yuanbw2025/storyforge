@@ -358,6 +358,18 @@ export interface McpToolArguments {
   storyforge_work_foreshadow_candidate_decide: McpToolArguments['storyforge_work_foreshadow_candidate_read'] & { decision:
     { action: 'adopt'; selectedIndexes: number[] } | { action: 'reject' } }
   storyforge_work_foreshadow_abandon: RequestKey & StoryCoreRun
+  storyforge_work_cultivation_progress_list: { characterId?: number; afterEventId?: number }
+  storyforge_work_cultivation_progress_read: RequestKey & { eventId: number; expectedRevision: string }
+  storyforge_work_cultivation_progress_remove: McpToolArguments['storyforge_work_cultivation_progress_read']
+  storyforge_work_cultivation_progress_source: { chapterId: number }
+  storyforge_work_cultivation_progress_generate: RequestKey & { chapterId: number; sourceHash: string }
+  storyforge_work_cultivation_progress_run_get: { runId: number }
+  storyforge_work_cultivation_progress_candidate_read: RequestKey & StoryCoreRun & { candidateHash: string }
+  storyforge_work_cultivation_progress_response_read: RequestKey & StoryCoreRun & { responseHash: string }
+  storyforge_work_cultivation_progress_decide: McpToolArguments['storyforge_work_cultivation_progress_candidate_read'] & { decision:
+    { action: 'adopt'; selectedIndexes: number[] } | { action: 'reject' } }
+  storyforge_work_cultivation_progress_abandon: RequestKey & StoryCoreRun
+  storyforge_work_cultivation_progress_context: RequestKey & { expectedUpdatedAt: number; enabled: boolean }
   storyforge_work_story_timeline_list: { chapterId?: number; afterEventId?: number }
   storyforge_work_story_timeline_read: RequestKey & { eventId: number; expectedRevision: string }
   storyforge_work_story_timeline_write: RequestKey & { expectedRevision: string; change:

@@ -151,6 +151,14 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_foreshadow_read: '披露当前作品的所选伏笔原件',
   storyforge_work_foreshadow_write: '核对伏笔原文、章节引用和变更',
   storyforge_work_foreshadow_generate: '核对模型和登记来源后生成伏笔建议',
+  storyforge_work_cultivation_progress_read: '向客户端披露原修炼进度与正文证据',
+  storyforge_work_cultivation_progress_remove: '删除确认的修炼事件并更新实际路径',
+  storyforge_work_cultivation_progress_generate: '核对模型与登记来源后提取修炼进度',
+  storyforge_work_cultivation_progress_candidate_read: '向客户端披露原修炼进度候选',
+  storyforge_work_cultivation_progress_response_read: '向客户端披露修炼进度模型原答',
+  storyforge_work_cultivation_progress_decide: '确认修炼进度候选的采纳或拒绝',
+  storyforge_work_cultivation_progress_abandon: '结束修炼进度运行并保留凭据',
+  storyforge_work_cultivation_progress_context: '确认修炼进度是否用于后续写作',
   storyforge_work_foreshadow_candidate_read: '披露原生伏笔建议候选',
   storyforge_work_foreshadow_response_read: '披露伏笔建议的原始模型回答',
   storyforge_work_foreshadow_candidate_decide: '核对并决定是否采纳所选伏笔建议',
@@ -700,6 +708,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.foreshadowSuggestion.decision === 'abandon' && <p>{zh ? '放弃已暂停的运行并保留其记录。' : 'Abandon the paused run and retain its evidence.'}</p>}
       {approval.foreshadowSuggestion.decision === 'adopt' && <p>{zh ? '将以下所选候选正式写入作品伏笔。' : 'Write the selected suggestions to the work’s foreshadowing records.'}</p>}
       {approval.foreshadowSuggestion.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadowSuggestion.rows, null, 2)}</pre>}
+    </div>}
+    {approval.cultivationProgress && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.cultivationProgress.title}</p>
+      {approval.cultivationProgress.chapterTitle && <p>{approval.cultivationProgress.chapterTitle}</p>}
+      {approval.cultivationProgress.context && <p>{zh ?
+        `后续写作中的修炼进度：${approval.cultivationProgress.context.enabled ? '开启' : '关闭'} → ${approval.cultivationProgress.context.requested ? '开启' : '关闭'}` :
+        `Cultivation progress in later writing · ${approval.cultivationProgress.context.enabled ? 'On' : 'Off'} → ${approval.cultivationProgress.context.requested ? 'On' : 'Off'}`}</p>}
+      {approval.cultivationProgress.sources && <p>{zh ? '登记来源' : 'Registered sources'} · {approval.cultivationProgress.sources.join('、')}</p>}
+      {approval.cultivationProgress.decision === 'adopt' && <p>{zh ? '将选中的候选正式写入作品的修炼进度。' : 'Write the selected events into the work’s cultivation progress.'}</p>}
+      {approval.cultivationProgress.decision === 'reject' && <p>{zh ? '拒绝原候选，保留运行凭据。' : 'Reject this candidate and retain the run evidence.'}</p>}
+      {approval.cultivationProgress.decision === 'abandon' && <p>{zh ? '结束原运行，保留已保存的证据。' : 'End the original run and retain its stored evidence.'}</p>}
+      {approval.cultivationProgress.decision === 'remove' && <p>{zh ? '删除以下事件，剩余进度会重新投影。' : 'Remove the event and reproject the remaining progress.'}</p>}
+      {approval.cultivationProgress.event && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.cultivationProgress.event, null, 2)}</pre>}
+      {approval.cultivationProgress.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.cultivationProgress.rows, null, 2)}</pre>}
+      {approval.cultivationProgress.revision && <p className="font-mono text-xs">{approval.cultivationProgress.revision}</p>}
     </div>}
     {approval.foreshadow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadow.name}</p>

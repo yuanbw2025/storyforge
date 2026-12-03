@@ -1,3 +1,4 @@
+import Dexie, { type Transaction } from 'dexie'
 import type {
   ChatMessage,
   Chapter,
@@ -10,7 +11,7 @@ import type {
 } from '../types'
 import { CULTIVATION_TRANSITIONS, parseCultivationStages, validateCultivationStages } from '../types'
 import { db } from '../db/schema'
-import { adopt } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
 import { htmlToPlainText } from '../utils/html'
@@ -462,43 +463,44 @@ export async function adoptCultivationProgressExtractionAtomicV1(input: {
   baseline: CultivationProgressExtractionBaselineV1
   projection: CultivationProgressExpectedProjectionV1
   transitionTimestamp: number
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<void> {
   await db.transaction('rw', scopeTransactionTables(
-    db.cultivationProgress,
-    db.chapters,
+    ...adoptionTransactionTablesV1('cultivationProgress'),
     db.outlineNodes,
-    db.characters,
-    db.cultivationSystems,
-  ), async () => {
-    const current = await readCultivationProgressExtractionBaselineV1({
+  ), async transaction => {
+    if (input.assertCommitAuthority) await Dexie.Promise.resolve(input.assertCommitAuthority())
+    const current = await Dexie.Promise.resolve(readCultivationProgressExtractionBaselineV1({
       scope: input.scope,
       chapterId: input.baseline.chapter.id,
       worldGroupId: input.baseline.chapter.worldGroupId,
-    })
+    }))
     if (stableStringify(current) !== stableStringify(input.baseline)) {
       throw new Error('修炼进度提取 CAS 失败：章节、章序、角色、体系 DAG 或既有进度 baseline 已变化。')
     }
-    const result = await adopt({
+    const result = await Dexie.Promise.resolve(adopt({
       projectId: input.scope.projectId,
       scope: input.scope,
       worldGroupId: input.baseline.chapter.worldGroupId,
       target: 'cultivationProgress',
       mode: 'add-many',
       data: input.projection.formalItems,
-    })
+    }, { transaction }))
     if (
       result.written.length !== input.projection.formalItems.length
       || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length
     ) throw new Error('修炼进度冻结候选未完整通过注册表校验，事务已回滚。')
+    const table = transaction.table<CultivationProgress, number>(db.cultivationProgress.name)
     for (const expected of input.projection.originalTransitions) {
       const original = input.baseline.progress.find(row => row.id === expected.id)!
       if (original.transition !== expected.transition) {
-        await db.cultivationProgress.update(expected.id, {
+        if (await table.update(expected.id, {
           transition: expected.transition,
           updatedAt: input.transitionTimestamp,
-        })
+        }) !== 1) throw new Error('原修炼进度路径未能更新。')
       }
     }
+    if (input.assertCommitAuthority) await Dexie.Promise.resolve(input.assertCommitAuthority())
   })
 }
 
@@ -712,22 +714,37 @@ export async function acceptCultivationProgressCandidate(args: {
   return id
 }
 
-export async function deleteCultivationProgressEvent(projectId: number, id: number): Promise<void> {
-  const scope = await resolveScopeLike(projectId)
-  const row = await db.cultivationProgress.get(id)
-  if (!row || row.projectId !== projectId
-    || !await assertRecordInScope(scope, 'cultivationProgress', row, { owner: 'work' })) return
-  await db.cultivationProgress.delete(id)
-  if (row.characterId == null || row.cultivationSystemId == null) return
+export async function readCultivationProgressPathV1(scope: WorkspaceScope, row: CultivationProgress) {
+  if (row.characterId == null || row.cultivationSystemId == null) return { rows: [], system: null }
   const system = await db.cultivationSystems.get(row.cultivationSystemId)
-  if (!system || system.projectId !== projectId
-    || !await assertRecordInScope(scope, 'cultivationSystems', system, { owner: 'world' })) return
-  await normalizeProgressTransitions(
-    scope,
-    row.characterId,
-    row.cultivationSystemId,
-    parseCultivationStages(system.stages),
-  )
+  if (!system || !await assertRecordInScope(scope, 'cultivationSystems', system, { owner: 'world' })) return { rows: [], system: null }
+  return { system, rows: await confirmedProgressPath(scope, row.characterId, row.cultivationSystemId) }
+}
+
+export async function deleteCultivationProgressEvent(scopeInput: WorkspaceScopeLike, id: number, authority?: {
+  verify: (row: CultivationProgress, path: Awaited<ReturnType<typeof readCultivationProgressPathV1>>) => Promise<void>
+  record: (remaining: CultivationProgress[], transaction: Transaction) => Promise<void>
+}): Promise<void> {
+  const scope = await resolveScopeLike(scopeInput)
+  await db.transaction('rw', scopeTransactionTables(db.cultivationProgress, db.chapters, db.outlineNodes, db.cultivationSystems,
+    ...(authority ? [db.snapshots] : [])), async transaction => {
+    const table = transaction.table<CultivationProgress, number>(db.cultivationProgress.name)
+    const row = await table.get(id)
+    if (!row || !await assertRecordInScope(scope, 'cultivationProgress', row, { owner: 'work' })) {
+      if (authority) throw new Error('原修炼进度已删除或不属于当前作品。')
+      return
+    }
+    const path = await Dexie.Promise.resolve(readCultivationProgressPathV1(scope, row))
+    if (authority) await Dexie.Promise.resolve(authority.verify(row, path))
+    await table.delete(id)
+    if (await table.get(id)) throw new Error('原修炼进度未删除。')
+    if (path.system) await Dexie.Promise.resolve(writeProgressTransitions(path.rows.filter(event => event.id !== id), parseCultivationStages(path.system.stages), table))
+    if (authority) {
+      const actual = await table.bulkGet(path.rows.flatMap(event => event.id == null || event.id === id ? [] : [event.id]))
+      if (actual.some(event => !event)) throw new Error('剩余修炼进度不完整。')
+      await Dexie.Promise.resolve(authority.record(actual as CultivationProgress[], transaction))
+    }
+  })
 }
 
 export async function readCultivationProgressContext(
@@ -833,24 +850,26 @@ function transitionBetween(
   return 'switch'
 }
 
-async function normalizeProgressTransitions(
-  scope: WorkspaceScope,
-  characterId: number,
-  systemId: number,
-  stages: CultivationStage[],
-): Promise<void> {
+async function confirmedProgressPath(scope: WorkspaceScope, characterId: number, systemId: number) {
   const rows = (await readOwnedRows<CultivationProgress>(scope, 'cultivationProgress', { owner: 'work' }))
     .filter(row =>
       row.characterId === characterId
       && row.cultivationSystemId === systemId
       && row.status === 'confirmed')
-  const sorted = await sortProgressRows(scope, rows)
+  return sortProgressRows(scope, rows)
+}
+
+async function normalizeProgressTransitions(scope: WorkspaceScope, characterId: number, systemId: number, stages: CultivationStage[]) {
+  await writeProgressTransitions(await confirmedProgressPath(scope, characterId, systemId), stages, db.cultivationProgress)
+}
+
+async function writeProgressTransitions(sorted: CultivationProgress[], stages: CultivationStage[], table: typeof db.cultivationProgress) {
   for (let index = 0; index < sorted.length; index++) {
     const row = sorted[index]
     if (row.id == null) continue
     const transition = transitionBetween(sorted[index - 1]?.stageId ?? null, row.stageId ?? null, stages)
     if (row.transition !== transition) {
-      await db.cultivationProgress.update(row.id, { transition, updatedAt: Date.now() })
+      if (await table.update(row.id, { transition, updatedAt: Date.now() }) !== 1) throw new Error('原修炼进度路径未能更新。')
     }
   }
 }

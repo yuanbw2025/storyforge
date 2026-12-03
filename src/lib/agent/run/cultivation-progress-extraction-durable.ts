@@ -1,5 +1,7 @@
 import { requireFixedBudgetValueV1 } from '../finite-budget'
-import { chat } from '../../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
+import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from '../../ai/codex-transport'
+import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import {
   adoptCultivationProgressExtractionAtomicV1,
   buildCultivationProgressExpectedProjectionV1,
@@ -38,6 +40,9 @@ export const CULTIVATION_PROGRESS_EXTRACTION_CONTEXT_SOURCE_KEYS_V1 = [
 ] as const
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
+type DecisionAuthority = { lastSequence: number; candidateHash?: string; assertCommitAuthority: () => Promise<void> }
+
+export class CultivationProgressStaleError extends Error {}
 
 export interface CultivationProgressExtractionCandidateV1 {
   version: 1
@@ -118,6 +123,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -125,6 +131,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -248,6 +255,23 @@ function isCultivationRun(contractJson: unknown, chapterId?: number): boolean {
   return typeof contractJson === 'string'
     && contractJson.includes('prose.cultivation-progress-extraction')
     && (chapterId == null || contractJson.includes(`从已写章节 #${chapterId} `))
+}
+
+async function unfinishedCultivationProgressRunIds(scope: WorkspaceScope) {
+  const rows = await readOwnedRows<{ id?: number; status: string; contractJson: string }>(scope, 'agentRuns', { owner: 'work' })
+  return rows.flatMap(row => row.id != null && ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status)
+    && isCultivationRun(row.contractJson) ? [row.id] : []).sort((left, right) => left - right)
+}
+
+function preparedSourceHash(prepared: PreparedInputV1) {
+  return hashCanonicalValue({ baselineHash: prepared.baselineHash, contextInputHash: prepared.contextInputHash,
+    promptTemplateHash: prepared.promptTemplateHash, promptHash: prepared.promptHash })
+}
+
+export async function readCultivationProgressExtractionSourceV1(scope: WorkspaceScope, chapterId: number, worldGroupId: number | null) {
+  const prepared = await prepareInput(scope, chapterId, worldGroupId)
+  return { sourceHash: await preparedSourceHash(prepared), chapterId, worldGroupId, characterCount: prepared.baseline.characters.length,
+    sources: CULTIVATION_PROGRESS_EXTRACTION_CONTEXT_SOURCE_KEYS_V1, unfinishedRunIds: await unfinishedCultivationProgressRunIds(scope) }
 }
 
 function assertBaselineShape(value: unknown): asserts value is CultivationProgressExtractionBaselineV1 {
@@ -402,6 +426,29 @@ async function latestState(scope: WorkspaceScope, runId: number) {
   return parseState(checkpoint.resumePayload)
 }
 
+export async function readCultivationProgressExtractionRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const chapterId = Number(/^从已写章节 #(\d+) 抽取作者可确认的修炼进度候选$/.exec(snapshot.contract.objective)?.[1])
+  if (!Number.isSafeInteger(chapterId) || chapterId < 1 ||
+    !snapshot.contract.executionBindings?.some(binding => binding.stepId === CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1)) {
+    throw new Error('不是原生修炼进度运行。')
+  }
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  if (!checkpoint) return { snapshot, chapterId, candidate: null, selectedIndexes: null, written: null }
+  const { candidate, intent } = await parseState(checkpoint.resumePayload)
+  assertCandidateScope(scope, snapshot, candidate)
+  if (chapterId !== candidate.chapterId) throw new Error('修炼进度候选与原章节不匹配。')
+  return { snapshot, chapterId, candidate, selectedIndexes: intent?.selectedIndexes ?? null, written: intent?.projection.formalItems.length ?? null }
+}
+
+async function assertCultivationDecision(snapshot: AgentRunSnapshotV1, candidateHash: string | undefined, authority?: DecisionAuthority) {
+  if (!authority) return
+  if (snapshot.projection.lastSequence !== authority.lastSequence || candidateHash !== authority.candidateHash) {
+    throw new CultivationProgressStaleError('修炼候选或原运行审批位置已变化。')
+  }
+  await authority.assertCommitAuthority()
+}
+
 function assertCandidateScope(
   scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1,
@@ -508,7 +555,7 @@ async function staleBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason: 'cultivation-progress-source-or-prompt-changed',
   })
-  throw Object.assign(new Error('章节、章序、角色、体系 DAG、既有进度、Context 或 Prompt 已变化，请重新分析。'), { snapshot: next })
+  throw Object.assign(new CultivationProgressStaleError('章节、章序、角色、体系 DAG、既有进度、Context 或 Prompt 已变化，请重新分析。'), { snapshot: next })
 }
 
 export async function generateCultivationProgressExtractionCandidateV1(input: {
@@ -517,6 +564,8 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
   worldGroupId: number | null
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: { sourceHash: string; assertDispatch: (actual: AIConfig) => Promise<void> }
   onDurableBoundary?: (
     boundary: CultivationProgressExtractionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -524,6 +573,8 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CultivationProgressExtractionCandidateV1 }> {
   if (!input.runAI && !input.aiConfig) throw new Error('修炼进度提取缺少 AI 配置。')
   const prepared = await prepareInput(input.scope, input.chapterId, input.worldGroupId)
+  if (input.authority && (input.authority.sourceHash !== await preparedSourceHash(prepared)
+    || (await unfinishedCultivationProgressRunIds(input.scope)).length)) throw new CultivationProgressStaleError('原章节来源或待处理运行已变化。')
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -552,20 +603,31 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
     bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
   })
   let raw: string
+  const meta = { category: 'cultivation.progress' as const, projectId: input.scope.projectId,
+    configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' as const }
+  const approvedRoute = input.authority && input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : undefined
+  const dispatch: ChatResult | undefined = input.authority && approvedRoute ? { beforeModelDispatch: async () => {
+    await input.authority!.assertDispatch(approvedRoute.config)
+    const fresh = await prepareInput(input.scope, input.chapterId, input.worldGroupId)
+    if (await preparedSourceHash(fresh) !== input.authority!.sourceHash ||
+      (await unfinishedCultivationProgressRunIds(input.scope)).some(id => id < snapshot.run.id)) {
+      throw new CultivationProgressStaleError('原章节来源或待处理运行在派发前变化。')
+    }
+    await input.authority!.assertDispatch(approvedRoute.config)
+  } } : undefined
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
+    if (input.authority && (!approvedRoute || input.runAI)) throw new ModelDispatchGuardRejectedV1(new Error('受控修炼分析须通过应用原生模型入口。'))
     raw = await (input.runAI
       ? input.runAI(prepared.messages)
-      : chat(prepared.messages, input.aiConfig!, {
-          category: 'cultivation.progress',
-          projectId: input.scope.projectId,
-          configOverrides: { maxTokens: 0 },
-          contextOverflowPolicy: 'reject',
-        }))
+      : chat(prepared.messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))
   } catch (error) {
-    await pauseUnsafeRun(input.scope, snapshot, 'cultivation-progress-model-outcome-unknown')
+    const prevented = error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch)
+    await pauseUnsafeRun(input.scope, snapshot, prevented ? 'cultivation-progress-dispatch-prevented' : 'cultivation-progress-model-outcome-unknown')
     throw error
   }
+  snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
+    stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1, attempt: 1, artifactKind: 'raw-response', content: raw })).snapshot
   snapshot = await append(input.scope, snapshot, 'model.responded', {
     stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1,
     attempt: 1,
@@ -711,6 +773,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes?: readonly number[]
+  authority?: DecisionAuthority
   onDurableBoundary?: (
     boundary: CultivationProgressExtractionAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -726,6 +789,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateScope(input.scope, snapshot, candidate)
+  await assertCultivationDecision(snapshot, candidate.candidateHash, input.authority)
   const indexes = intent?.selectedIndexes
     ?? [...new Set(input.selectedIndexes ?? [])].sort((left, right) => left - right)
   const emptySelectionIsValid = candidate.events.length === 0 && indexes.length === 0
@@ -788,7 +852,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
       stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1,
@@ -812,6 +876,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
         baseline: candidate.baseline,
         projection: intent.projection,
         transitionTimestamp: intent.transitionTimestamp,
+        assertCommitAuthority: input.authority?.assertCommitAuthority,
       })
       evidence = await currentEvidence(input.scope, candidate, intent)
     }
@@ -873,7 +938,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.authority?.assertCommitAuthority)
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return {
     snapshot,
@@ -886,10 +951,12 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
 export async function rejectCultivationProgressExtractionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: DecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate, intent } = await latestState(input.scope, input.runId)
   assertCandidateScope(input.scope, snapshot, candidate)
+  await assertCultivationDecision(snapshot, candidate.candidateHash, input.authority)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
     throw new Error('修炼进度候选不在可拒绝状态。')
   }
@@ -897,21 +964,23 @@ export async function rejectCultivationProgressExtractionCandidateV1(input: {
     stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1,
     candidateHash: candidate.candidateHash,
     decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-cultivation-progress-extraction' })
+  }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-cultivation-progress-extraction' }, input.authority?.assertCommitAuthority)
 }
 
 export async function abandonCultivationProgressExtractionRunV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: DecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new Error('修炼进度运行不在可放弃状态。')
   }
   const state = await latestState(input.scope, input.runId).catch(() => null)
+  await assertCultivationDecision(snapshot, state?.candidate.candidateHash, input.authority)
   if (state?.intent || snapshot.projection.steps[CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new Error('修炼进度采纳选择已冻结，不能取消；请继续写入与终验。')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-cultivation-progress-extraction' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-cultivation-progress-extraction' }, input.authority?.assertCommitAuthority)
 }

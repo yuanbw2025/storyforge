@@ -432,8 +432,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ## 四、AI 调用点（消耗统计 category · 在哪触发)
 
-共 38 个 category。
-未分类调用: 0 个。动态 category 调用: 36 个。
+共 37 个 category。
+未分类调用: 0 个。动态 category 调用: 37 个。
 
 | category | 触发文件 |
 |---|---|
@@ -450,7 +450,6 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1929` |
 | `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1919` |
 | `chapter.toolbar` | `src/lib/agent/run/selection-edit-durable.ts:567` |
-| `cultivation.progress` | `src/lib/agent/run/cultivation-progress-extraction-durable.ts:559` |
 | `detail.chapter-planning` | `src/lib/node-authoring/domain-execution.ts:661` |
 | `detail.scene` | `src/components/outline/useDetailedOutlineGenerationController.ts:174` |
 | `geography.concept-map` | `src/components/geography/GeographyPanel.tsx:231` |
@@ -488,6 +487,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/prose-copilot.ts:725 · chat`
 - `src/lib/agent/prose-copilot.ts:982 · chat`
 - `src/lib/agent/run/codex-extraction-durable.ts:832 · chat`
+- `src/lib/agent/run/cultivation-progress-extraction-durable.ts:623 · chat`
 - `src/lib/agent/run/emotion-beat-durable.ts:500 · chat`
 - `src/lib/agent/run/foreshadow-suggestions-durable.ts:609 · chat`
 - `src/lib/agent/run/history-agent-durable.ts:516 · chat`
@@ -621,4 +621,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `956503d8f`
+生成时间基准:commit `8346e77d7`

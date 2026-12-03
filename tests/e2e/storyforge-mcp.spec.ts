@@ -4404,6 +4404,221 @@ test('MCP preserves native longform foreshadowing and verifies the original chap
   } finally { await client.close() }
 })
 
+test('MCP preserves original cultivation progress evidence, resumes frozen adoption and reprojects a confirmed removal', async ({ page }) => {
+  test.setTimeout(155_000)
+  const baseUrl = 'https://cultivation-progress-mcp.invalid/v1', model = 'cultivation-progress-native-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'cultivation-progress-fixture-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 128_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts', workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({ name: '孤帆剑录', description: '', genres: ['幻想'], status: 'drafting', targetWordCount: 8000 }, {
+      purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      importedNovelText: '第一章 炼体\n夜雨过后，林舟静候了整整一夜，终于正式踏入炼体境，才握住墙角的长剑。\n\n第二章 剑胎\n雷声滚过山谷，林舟承受九次雷击，终于正式凝成剑胎，缓步走回山门。',
+    })
+    const { projectId, worldId, workId } = scope
+    const now = Date.now()
+    const systemId = await db.cultivationSystems.add({ projectId, worldId, worldGroupId: null, name: '孤帆剑修', description: '',
+      stages: JSON.stringify([{ id: 'body', name: '炼体', parentStageIds: [] }, { id: 'sword', name: '剑胎', parentStageIds: ['body'] }]),
+      createdAt: now, updatedAt: now })
+    const characterId = await db.characters.add({ projectId, worldId, name: '林舟', roleWeight: 'main', cultivationSystemId: systemId,
+      homeWorldGroupId: null, isCrossWorld: false, createdAt: now, updatedAt: now } as import('../../src/lib/types').Character)
+    const chapters = await db.chapters.where('projectId').equals(projectId).filter(row => row.workId === workId).sortBy('order')
+    return { projectId, systemId, characterId, chapters: chapters.map(row => row.id!) }
+  })
+  const firstEvent = { characterId: fixture.characterId, cultivationSystemId: fixture.systemId, stageId: 'body', trigger: '静候了整整一夜', quote: '正式踏入炼体境' }
+  const secondEvent = { ...firstEvent, stageId: 'sword', trigger: '承受九次雷击', quote: '正式凝成剑胎' }
+  const raw = [firstEvent, secondEvent].map(event => JSON.stringify({ events: [event] }, null, 2) + '\n')
+  const malformed = '模型返回了未闭合的对象：{ "events": [\n'
+  raw.push(malformed)
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    expect(JSON.stringify(request.messages)).toContain('孤帆剑修')
+    const index = calls++
+    if (index === 3) return route.abort('failed')
+    const content = raw[index] ?? raw[0]
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 80, completion_tokens: 80, total_tokens: 160 } } })
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = () => invoke(client, 'work_cultivation_progress_list', { characterId: fixture.characterId })
+  const requestGeneration = async (chapterId: number, requestKey: string) => {
+    const source = await invoke(client, 'work_cultivation_progress_source', { chapterId })
+    expect(source.state, JSON.stringify(source)).toBe('available')
+    expect(source.result).toMatchObject({ chapterId, sources: ['chapterContent', 'cultivationProgressExtractionBaseline'] })
+    return invoke(client, 'work_cultivation_progress_generate', { chapterId, requestKey, sourceHash: source.result?.sourceHash })
+  }
+  const generate = async (chapterId: number, requestKey: string) => {
+    const pending = await requestGeneration(chapterId, requestKey)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'candidate_ready')
+  }
+  const reference = (result: ToolResponse) => ({ runId: result.result?.runId,
+    expectedLastSequence: result.result?.lastSequence, candidateHash: result.result?.candidateHash })
+  const decide = (result: ToolResponse, requestKey: string, selectedIndexes = [0]) => invoke(client, 'work_cultivation_progress_decide', {
+    ...reference(result), requestKey, decision: { action: 'adopt', selectedIndexes },
+  })
+  const installFault = (table: 'cultivationProgress' | 'snapshots') => page.evaluate(async table => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const target = window as Window & { clearCultivationFault?: () => void }
+    if (table === 'cultivationProgress') {
+      const refuse = () => { throw Error('MCP QA interrupted the cultivation event write') }
+      db.cultivationProgress.hook('creating', refuse)
+      target.clearCultivationFault = () => db.cultivationProgress.hook('creating').unsubscribe(refuse)
+    } else {
+      const refuse = (changes: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted the cultivation removal receipt')
+      }
+      db.snapshots.hook('updating', refuse)
+      target.clearCultivationFault = () => db.snapshots.hook('updating').unsubscribe(refuse)
+    }
+  }, table)
+  const clearFault = () => page.evaluate(() => (window as Window & { clearCultivationFault?: () => void }).clearCultivationFault?.())
+  try {
+    const initial = await generate(fixture.chapters[0], 'candidate-from-original-cultivation-chapter')
+    expect(initial.result).toMatchObject({ candidateReady: true, count: 1, chapterId: fixture.chapters[0] })
+    expect((await list()).result).toMatchObject({ events: [], current: null })
+    expect((await requestGeneration(fixture.chapters[1], 'pending-native-cultivation-candidate-blocks-generation')).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, initial.operationId!)
+    expect((await waitForOperation(client, initial.operationId!, 'candidate_ready')).result).toEqual(initial.result)
+    const read = await invoke(client, 'work_cultivation_progress_candidate_read', { ...reference(initial), requestKey: 'read-original-cultivation-candidate' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const candidate = await waitForOperation(client, read.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, candidate.result?.attachment as McpTestAttachment)).toString('utf8')).events)
+      .toMatchObject([{ characterId: fixture.characterId, stageId: 'body', evidenceQuote: firstEvent.quote }])
+    const { runId, expectedLastSequence } = reference(initial)
+    const original = await invoke(client, 'work_cultivation_progress_response_read', { runId, expectedLastSequence,
+      responseHash: (initial.result?.responses as string[])[0], requestKey: 'read-exact-cultivation-model-answer' })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const answer = await waitForOperation(client, original.operationId!, 'completed')
+    expect((await readMcpAttachment(client, answer.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw[0])
+    expect((await decide(initial, 'invalid-cultivation-candidate-selection', [1])).state).toBe('invalid_input')
+    const interrupted = await decide(initial, 'interrupted-cultivation-event-write')
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(firstEvent.quote)
+    await installFault('cultivationProgress')
+    try {
+      await approve()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+      expect((await list()).result?.events).toEqual([])
+    } finally { await clearFault() }
+    const frozen = await invoke(client, 'work_cultivation_progress_run_get', { runId })
+    expect(frozen.result).toMatchObject({ selectedIndexes: [0], confirmation: 'adopt' })
+    const resumed = await decide(frozen, 'resume-same-frozen-cultivation-candidate')
+    expect(resumed.state).toBe('awaiting_author')
+    await approve()
+    const adopted = await waitForOperation(client, resumed.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ written: 1, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(calls).toBe(1)
+    await simulateMcpReplyLoss(page, resumed.operationId!)
+    expect((await waitForOperation(client, resumed.operationId!, 'committed')).result).toEqual(adopted.result)
+    const next = await generate(fixture.chapters[1], 'candidate-from-native-next-cultivation-chapter')
+    const nextAdoption = await decide(next, 'confirm-cultivation-breakthrough')
+    expect(nextAdoption.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, nextAdoption.operationId!, 'committed')
+    const saved = await list()
+    const events = saved.result?.events as Array<{ eventId: number; expectedRevision: string }>
+    expect(saved.result).toMatchObject({ current: { stageId: 'sword' }, events: [
+      { stageName: '炼体', transition: 'enter' }, { stageName: '剑胎', transition: 'advance' },
+    ] })
+    const exact = await invoke(client, 'work_cultivation_progress_read', { eventId: events[0].eventId,
+      expectedRevision: events[0].expectedRevision, requestKey: 'read-native-confirmed-cultivation-event' })
+    expect(exact.state).toBe('awaiting_author')
+    await approve()
+    const exactFile = (await waitForOperation(client, exact.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, exactFile)).toString('utf8')))
+      .toMatchObject({ id: events[0].eventId, sourceQuote: firstEvent.quote, sourceChapterId: fixture.chapters[0], status: 'confirmed' })
+    const remove = (requestKey: string) => invoke(client, 'work_cultivation_progress_remove', {
+      eventId: events[0].eventId, expectedRevision: events[0].expectedRevision, requestKey,
+    })
+    const failedRemoval = await remove('interrupt-cultivation-removal-proof')
+    expect(failedRemoval.state).toBe('awaiting_author')
+    await installFault('snapshots')
+    try {
+      await approve()
+      await waitForOperation(client, failedRemoval.operationId!, 'needs_verification')
+      expect((await list()).result).toEqual(saved.result)
+    } finally { await clearFault() }
+    const approvedRemoval = await remove('remove-exact-cultivation-event')
+    expect(approvedRemoval.state).toBe('awaiting_author')
+    await approve()
+    const removed = await waitForOperation(client, approvedRemoval.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ eventId: events[0].eventId, remainingEventIds: [events[1].eventId] })
+    expect((await list()).result).toMatchObject({ current: { eventId: events[1].eventId }, events: [{ eventId: events[1].eventId, transition: 'enter' }] })
+    await simulateMcpReplyLoss(page, approvedRemoval.operationId!)
+    expect((await waitForOperation(client, approvedRemoval.operationId!, 'committed')).result).toEqual(removed.result)
+    const previousContext = (await list()).result?.context as { enabled: boolean; updatedAt: number }
+    expect(previousContext.enabled).toBe(false)
+    const context = await invoke(client, 'work_cultivation_progress_context', { expectedUpdatedAt: previousContext.updatedAt,
+      enabled: true, requestKey: 'enable-native-cultivation-writing-context' })
+    expect(context.state).toBe('awaiting_author')
+    await approve()
+    const enabled = await waitForOperation(client, context.operationId!, 'committed')
+    expect(enabled.result).toMatchObject({ enabled: true, changed: true })
+    expect((await list()).result?.context).toEqual({ enabled: true, updatedAt: enabled.result?.updatedAt })
+    const downstream = await page.evaluate(async projectId => {
+      const progressPath = '/storyforge/src/lib/cultivation/progress.ts'
+      const { readCultivationProgressContext } = await import(progressPath) as typeof import('../../src/lib/cultivation/progress')
+      return readCultivationProgressContext(projectId)
+    }, fixture.projectId)
+    expect(downstream).toContain('剑胎')
+    await simulateMcpReplyLoss(page, context.operationId!)
+    expect((await waitForOperation(client, context.operationId!, 'committed')).result).toEqual(enabled.result)
+    expect((await invoke(client, 'work_cultivation_progress_context', { expectedUpdatedAt: previousContext.updatedAt,
+      enabled: false, requestKey: 'refuse-old-native-cultivation-writing-context' })).state).toBe('conflict')
+    expect(calls).toBe(2)
+    const invalidAnswer = await requestGeneration(fixture.chapters[0], 'retain-malformed-cultivation-provider-answer')
+    expect(invalidAnswer.state).toBe('awaiting_author')
+    await approve()
+    const invalidRun = await waitForOperation(client, invalidAnswer.operationId!, 'needs_verification')
+    expect(invalidRun.result).toMatchObject({ runState: 'failed', chapterId: fixture.chapters[0], candidateReady: false })
+    const malformedDisclosure = await invoke(client, 'work_cultivation_progress_response_read', { runId: invalidRun.result?.runId,
+      expectedLastSequence: invalidRun.result?.lastSequence, responseHash: (invalidRun.result?.responses as string[])[0],
+      requestKey: 'read-original-invalid-cultivation-answer' })
+    expect(malformedDisclosure.state).toBe('awaiting_author')
+    await approve()
+    const malformedFile = (await waitForOperation(client, malformedDisclosure.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, malformedFile)).toString('utf8')).toBe(malformed)
+    const uncertain = await requestGeneration(fixture.chapters[0], 'cultivation-model-result-unknown')
+    expect(uncertain.state).toBe('awaiting_author')
+    await approve()
+    const paused = await waitForOperation(client, uncertain.operationId!, 'needs_verification')
+    expect(paused.result).toMatchObject({ runState: 'paused', chapterId: fixture.chapters[0], responses: [] })
+    expect((await requestGeneration(fixture.chapters[0], 'cultivation-unknown-result-blocks-resending')).state).toBe('conflict')
+    expect(calls).toBe(4)
+    const abandon = await invoke(client, 'work_cultivation_progress_abandon', { runId: paused.result?.runId,
+      expectedLastSequence: paused.result?.lastSequence, requestKey: 'abandon-unknown-cultivation-provider-request' })
+    expect(abandon.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, abandon.operationId!, 'cancelled')
+    const rejecting = await generate(fixture.chapters[0], 'generate-separate-cultivation-candidate-for-rejection')
+    const reject = await invoke(client, 'work_cultivation_progress_decide', {
+      ...reference(rejecting), decision: { action: 'reject' }, requestKey: 'reject-original-cultivation-proposal',
+    })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, reject.operationId!, 'cancelled')
+    expect((await list()).result?.events).toMatchObject([{ eventId: events[1].eventId, transition: 'enter' }])
+    expect(calls).toBe(5)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native foreshadowing Skill, discloses the original answer and adopts selected suggestions', async ({ page }) => {
   test.setTimeout(150_000)
   const baseUrl = 'https://foreshadow-mcp.invalid/v1', model = 'foreshadow-original-model'

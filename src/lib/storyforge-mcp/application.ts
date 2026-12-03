@@ -32,6 +32,7 @@ import {
 
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import type { PreparedMcpComicMedia } from './comic-media'
+import type { CultivationProgressConsent } from './cultivation-progress'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
@@ -204,6 +205,7 @@ interface PendingRequest {
   foreshadow?: ForeshadowConsent
   foreshadowApprovalHash?: string
   foreshadowSuggestion?: ForeshadowSuggestionConsent
+  cultivationProgress?: CultivationProgressConsent
   storyTimeline?: StoryTimelineConsent
   storyTimelineApprovalHash?: string
   storyTimelineExtraction?: StoryTimelineExtractionConsent
@@ -299,6 +301,7 @@ export interface McpApproval {
   history?: HistoryConsent
   foreshadow?: ForeshadowConsent
   foreshadowSuggestion?: ForeshadowSuggestionConsent
+  cultivationProgress?: CultivationProgressConsent
   storyTimeline?: StoryTimelineConsent
   storyTimelineExtraction?: StoryTimelineExtractionConsent
   worldStructure?: WorldStructureConsent
@@ -401,7 +404,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -462,6 +465,7 @@ export class McpApplication {
       history,
       foreshadow,
       foreshadowSuggestion,
+      cultivationProgress,
       storyTimeline,
       storyTimelineExtraction,
       worldStructure,
@@ -670,6 +674,21 @@ export class McpApplication {
         case 'storyforge_work_foreshadow_run_get': {
           const { getMcpForeshadowSuggestionRun } = await import('./foreshadow-suggestions')
           result = { state: 'available', result: (await getMcpForeshadowSuggestionRun(owner!, command.args.runId)).summary }
+          break
+        }
+        case 'storyforge_work_cultivation_progress_list': {
+          const { listMcpCultivationProgress } = await import('./cultivation-progress')
+          result = { state: 'available', result: await listMcpCultivationProgress(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_cultivation_progress_source': {
+          const { getMcpCultivationProgressSource } = await import('./cultivation-progress')
+          result = { state: 'available', result: await getMcpCultivationProgressSource(owner!, command.args.chapterId) }
+          break
+        }
+        case 'storyforge_work_cultivation_progress_run_get': {
+          const { getMcpCultivationProgressRun } = await import('./cultivation-progress')
+          result = { state: 'available', result: (await getMcpCultivationProgressRun(owner!, command.args.runId)).summary }
           break
         }
         case 'storyforge_work_story_timeline_list': {
@@ -1126,6 +1145,22 @@ export class McpApplication {
       const { recoverMcpStoryTimelineChange } = await import('./story-timeline')
       const result = await recoverMcpStoryTimelineChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_cultivation_progress_remove') {
+      const { recoverMcpCultivationProgressRemove } = await import('./cultivation-progress')
+      const result = await recoverMcpCultivationProgressRemove(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_cultivation_progress_context') {
+      const { recoverMcpCultivationProgressContext } = await import('./cultivation-progress')
+      const result = await recoverMcpCultivationProgressContext(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_work_cultivation_progress_generate' || row.name === 'storyforge_work_cultivation_progress_decide' || row.name === 'storyforge_work_cultivation_progress_abandon')) {
+      const { recoverMcpCultivationProgress } = await import('./cultivation-progress')
+      const action = row.name === 'storyforge_work_cultivation_progress_generate' ? 'generate' : row.nativeCultivationProgressDecision
+      if (action) return { ...await recoverMcpCultivationProgress(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action), operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_story_timeline_generate' || row.name === 'storyforge_work_story_timeline_resume' ||
@@ -2095,6 +2130,42 @@ export class McpApplication {
       pending.foreshadowSuggestion = { title: summary.title,
         decision: command.name === 'storyforge_work_foreshadow_abandon' ? 'abandon' : undefined }
     }
+    if (command.name === 'storyforge_work_cultivation_progress_generate') {
+      const { CULTIVATION_PROGRESS_MODEL_CATEGORY, previewMcpCultivationProgressGeneration } = await import('./cultivation-progress')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { title, chapterTitle, sources, sourceHash } = await previewMcpCultivationProgressGeneration(owner, command.args)
+      pending.model = await captureMcpModel(CULTIVATION_PROGRESS_MODEL_CATEGORY, owner.scope.projectId)
+      pending.cultivationProgress = { title, chapterTitle, sources, revision: sourceHash }
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_context') {
+      const { previewMcpCultivationProgressContext } = await import('./cultivation-progress')
+      pending.cultivationProgress = previewMcpCultivationProgressContext(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_read' || command.name === 'storyforge_work_cultivation_progress_remove') {
+      const { readMcpCultivationProgressRecord } = await import('./cultivation-progress')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { event } = await readMcpCultivationProgressRecord(owner, command.args)
+      pending.cultivationProgress = { title: owner.work.title, chapterTitle: event.sourceChapterTitle, event,
+        revision: command.args.expectedRevision, decision: command.name === 'storyforge_work_cultivation_progress_remove' ? 'remove' : undefined }
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_candidate_read' || command.name === 'storyforge_work_cultivation_progress_response_read' ||
+      command.name === 'storyforge_work_cultivation_progress_decide' || command.name === 'storyforge_work_cultivation_progress_abandon') {
+      const native = await import('./cultivation-progress')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_cultivation_progress_decide') {
+        const { summary, rows } = await native.previewMcpCultivationProgressDecision(owner, command.args)
+        pending.cultivationProgress = { title: summary.title, chapterTitle: summary.chapterTitle, rows,
+          revision: command.args.candidateHash, decision: command.args.decision.action }
+      } else if (command.name === 'storyforge_work_cultivation_progress_abandon') {
+        const { title, chapterTitle } = await native.previewMcpCultivationProgressAbandon(owner, command.args)
+        pending.cultivationProgress = { title, chapterTitle, decision: 'abandon' }
+      } else {
+        const { summary } = command.name === 'storyforge_work_cultivation_progress_candidate_read'
+          ? await native.readMcpCultivationProgressCandidate(owner, command.args) : await native.readMcpCultivationProgressResponse(owner, command.args)
+        pending.cultivationProgress = { title: summary.title, chapterTitle: summary.chapterTitle,
+          revision: 'responseHash' in command.args ? command.args.responseHash : command.args.candidateHash }
+      }
+    }
     if (command.name === 'storyforge_world_structure_read') {
       const { readMcpWorldStructureRecord } = await import('./world-structure')
       pending.worldStructure = (await readMcpWorldStructureRecord(await readAuthorizedWorkspace(this.auth), command.args)).review
@@ -2957,6 +3028,8 @@ export class McpApplication {
       } : {}),
       ...(command.name === 'storyforge_work_foreshadow_candidate_decide' || command.name === 'storyforge_work_foreshadow_abandon'
         ? { nativeRunId: command.args.runId, nativeForeshadowDecision: command.name === 'storyforge_work_foreshadow_abandon' ? 'abandon' as const : command.args.decision.action } : {}),
+      ...(command.name === 'storyforge_work_cultivation_progress_decide' || command.name === 'storyforge_work_cultivation_progress_abandon'
+        ? { nativeRunId: command.args.runId, nativeCultivationProgressDecision: command.name === 'storyforge_work_cultivation_progress_abandon' ? 'abandon' as const : command.args.decision.action } : {}),
       ...(command.name === 'storyforge_work_story_timeline_adopt' ? { nativeTimelineSelection: {
         candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
       } } : {}),
@@ -2999,6 +3072,7 @@ export class McpApplication {
       const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
         || command.name === 'storyforge_work_foreshadow_generate'
+        || command.name === 'storyforge_work_cultivation_progress_generate'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
@@ -3041,6 +3115,9 @@ export class McpApplication {
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_work_foreshadow_write'
+        || command.name === 'storyforge_work_cultivation_progress_remove' || command.name === 'storyforge_work_cultivation_progress_generate'
+        || command.name === 'storyforge_work_cultivation_progress_decide' || command.name === 'storyforge_work_cultivation_progress_abandon'
+        || command.name === 'storyforge_work_cultivation_progress_context'
         || command.name === 'storyforge_work_story_timeline_write'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_story_timeline_adopt' || command.name === 'storyforge_work_story_timeline_abandon'
@@ -3493,6 +3570,53 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_work_foreshadow_abandon') {
       return (await import('./foreshadow-suggestions')).abandonMcpForeshadowSuggestion(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_generate') {
+      const { generateMcpCultivationProgress } = await import('./cultivation-progress')
+      return generateMcpCultivationProgress(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_remove') {
+      const { removeMcpCultivationProgress } = await import('./cultivation-progress')
+      return { state: 'committed', result: await removeMcpCultivationProgress(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_context') {
+      const { saveMcpCultivationProgressContext } = await import('./cultivation-progress')
+      const result = await saveMcpCultivationProgressContext(owner, this.auth, command.args, row.id)
+      return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_read' || command.name === 'storyforge_work_cultivation_progress_candidate_read' ||
+      command.name === 'storyforge_work_cultivation_progress_response_read') {
+      const native = await import('./cultivation-progress')
+      let result: object
+      let blob: Blob
+      let name: string
+      if (command.name === 'storyforge_work_cultivation_progress_read') {
+        const { event, path } = await native.readMcpCultivationProgressRecord(owner, command.args)
+        result = { eventId: command.args.eventId, expectedRevision: command.args.expectedRevision, path }
+        blob = new Blob([JSON.stringify(event)], { type: 'application/json' })
+        name = `storyforge-cultivation-progress-${event.id}.json`
+      } else if (command.name === 'storyforge_work_cultivation_progress_candidate_read') {
+        const { candidate, summary } = await native.readMcpCultivationProgressCandidate(owner, command.args)
+        result = summary
+        blob = new Blob([JSON.stringify(candidate)], { type: 'application/json' })
+        name = 'storyforge-cultivation-progress-candidate.json'
+      } else {
+        const { original, summary } = await native.readMcpCultivationProgressResponse(owner, command.args)
+        result = summary
+        blob = new Blob([original], { type: 'text/plain;charset=utf-8' })
+        name = 'storyforge-cultivation-progress-response.txt'
+      }
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...result, attachment: await this.attachments.add(blob, name, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_decide') {
+      return (await import('./cultivation-progress')).decideMcpCultivationProgress(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_work_cultivation_progress_abandon') {
+      return (await import('./cultivation-progress')).abandonMcpCultivationProgress(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_world_structure_read') {
       const { row: original, path } = await (await import('./world-structure')).readMcpWorldStructureRecord(owner, command.args)

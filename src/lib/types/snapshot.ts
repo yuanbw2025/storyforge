@@ -8,6 +8,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   changedRecords: number
   changeCount: number
   postStateHash: string
+  cultivationProgressDelete?: { eventId: number; remainingEventIds: number[] }
+  cultivationProgressContext?: { enabled: boolean; updatedAt: number }
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
   characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }
