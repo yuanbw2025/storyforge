@@ -35,7 +35,7 @@ export type CharacterReview = {
   links?: { field: string; id: number; title: string }[]
 }
 
-function assertCharacterOwner(owner: Owner) {
+export function assertCharacterOwner(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
 }
 

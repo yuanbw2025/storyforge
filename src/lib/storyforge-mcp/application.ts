@@ -512,6 +512,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpCharacters(owner!, command.args.afterCharacterId) }
           break
         }
+        case 'storyforge_character_relation_list': {
+          const { listMcpCharacterRelations } = await import('./character-relations')
+          result = { state: 'available', result: await listMcpCharacterRelations(owner!, command.args.afterRelationId) }
+          break
+        }
         case 'storyforge_story_arc_list': {
           const { listMcpStoryArcs } = await import('./story-arcs')
           result = { state: 'available', result: await listMcpStoryArcs(owner!, command.args.afterArcId) }
@@ -785,6 +790,11 @@ export class McpApplication {
     if (row.name === 'storyforge_character_create' || row.name === 'storyforge_character_update') {
       const { recoverMcpCharacterChange } = await import('./characters')
       const result = await recoverMcpCharacterChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_character_relation_create' || row.name === 'storyforge_character_relation_update') {
+      const { recoverMcpRelationChange } = await import('./character-relations')
+      const result = await recoverMcpRelationChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_story_arc_create' || row.name === 'storyforge_story_arc_update' || row.name === 'storyforge_story_arc_stage_edit') {
@@ -1398,6 +1408,17 @@ export class McpApplication {
     if (command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update') {
       const { previewMcpCharacterChange } = await import('./characters')
       const { review, approvalHash } = await previewMcpCharacterChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.character = review
+      pending.characterApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_character_relation_read') {
+      const { readMcpCharacterRelation } = await import('./character-relations')
+      const row = await readMcpCharacterRelation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.character = { label: row.label, before: { fromCharacterId: row.fromCharacterId, toCharacterId: row.toCharacterId, relationType: row.relationType } }
+    }
+    if (command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update') {
+      const { previewMcpRelationChange } = await import('./character-relations')
+      const { review, approvalHash } = await previewMcpRelationChange(await readAuthorizedWorkspace(this.auth), command.args)
       pending.character = review
       pending.characterApprovalHash = approvalHash
     }
@@ -2030,6 +2051,7 @@ export class McpApplication {
         || command.name === 'storyforge_fact_decide'
         || command.name === 'storyforge_location_write'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
+        || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
@@ -2305,6 +2327,20 @@ export class McpApplication {
       const { writeMcpCharacter } = await import('./characters')
       if (!pending.characterApprovalHash) throw mcpUnavailable()
       const result = await writeMcpCharacter(owner, this.auth, command.args, row.id, pending.characterApprovalHash)
+      return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_character_relation_read') {
+      const { readMcpCharacterRelation } = await import('./character-relations')
+      const row = await readMcpCharacterRelation(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(row)], { type: 'application/json' })
+      return { state: 'completed', result: { relationId: row.id, expectedRevision: command.args.expectedRevision,
+        attachment: await this.attachments.add(blob, 'storyforge-relationship-' + row.id + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update') {
+      const { writeMcpCharacterRelation } = await import('./character-relations')
+      if (!pending.characterApprovalHash) throw mcpUnavailable()
+      const result = await writeMcpCharacterRelation(owner, this.auth, command.args, row.id, pending.characterApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_story_arc_read') {

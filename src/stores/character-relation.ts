@@ -11,7 +11,11 @@ import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinat
 import type { LocalSaveAckV1, LocalSaveIntentV1, LocalSaveWitnessV1 } from '../lib/authoring/local-save-evidence'
 import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequestV1 } from '../lib/authoring/record-text-save-evidence'
 
-interface RelationAuthorOptions { scope?: WorkspaceScope; expected?: Partial<CharacterRelation> }
+export interface RelationWriteAuthority {
+  assertCurrent: () => Promise<void>
+  record: (row: CharacterRelation) => Promise<void>
+}
+interface RelationAuthorOptions { scope?: WorkspaceScope; expected?: Partial<CharacterRelation>; authority?: RelationWriteAuthority }
 interface RelationAuthorUpdateV1 {
   (id: number, data: Partial<CharacterRelation>, options?: RelationAuthorOptions): Promise<void>
   (id: number, data: Partial<CharacterRelation>, options: RelationAuthorOptions & { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
@@ -29,12 +33,22 @@ interface CharacterRelationStore {
   loadedScope: WorkspaceScope | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
-  addRelation: (relation: Omit<CharacterRelation, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope) => Promise<void>
+  addRelation: (relation: Omit<CharacterRelation, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, authority?: RelationWriteAuthority) => Promise<void>
   updateRelation: RelationAuthorUpdateV1
   deleteRelation: (id: number) => Promise<void>
 }
 
 const now = () => Date.now()
+
+export function assertCharacterRelationAuthorFieldsV1(data: Partial<CharacterRelation>) {
+  for (const [field, value] of Object.entries(data)) {
+    const spec = authorFields.get(field)
+    if (!spec || (['string', 'longtext'].includes(spec.type) && typeof value !== 'string')
+      || (spec.type === 'enum' && !spec.enums?.includes(value as string))
+      || (spec.type === 'boolean' && typeof value !== 'boolean')
+      || (spec.type === 'number' && (!Number.isSafeInteger(value) || Number(value) < 1))) throw new Error('关系修改包含身份、归属或无效作者字段。')
+  }
+}
 
 export const useCharacterRelationStore = create<CharacterRelationStore>((set, get) => ({
   relations: [],
@@ -58,12 +72,13 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
     } catch (cause) { if (request === readSequence) set({ loading: false }); throw cause }
   },
 
-  addRelation: async (input, explicitScope) => {
+  addRelation: async (input, explicitScope, authority) => {
     const data = structuredClone(input)
     const scope = await resolveScopeLike(explicitScope ? { ...explicitScope } : data.projectId)
     if (data.projectId !== scope.projectId) throw new Error('关系创建作用域不匹配。')
-    const saved = await db.transaction('rw', scopeTransactionTables(db.characterRelations, db.characters), async transaction => {
+    const saved = await db.transaction('rw', scopeTransactionTables(db.characterRelations, db.characters, ...(authority ? [db.snapshots] : [])), async transaction => {
       await resolveScopeLike(scope)
+      await authority?.assertCurrent()
       const characters = transaction.table<Character, number>('characters')
       const [from, to] = await Promise.all([characters.get(data.fromCharacterId), characters.get(data.toCharacterId)])
       if (!from || !to || !await assertRecordInScope(scope, 'characters', from, { owner: 'world' })
@@ -74,6 +89,7 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
       const actual = await table.get(id)
       if (!actual || actual.ragDocumentId !== row.ragDocumentId || !await assertRecordInScope(scope, 'characterRelations', actual, { owner: 'world' })
         || [...authorFields.keys()].some(field => Reflect.get(actual, field) !== Reflect.get(row, field))) throw new Error('关系创建后未读到相同身份与内容。')
+      if (authority) await Dexie.Promise.resolve(authority.record(actual))
       return actual
     })
     writeRevision++
@@ -94,13 +110,7 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
     void captured.catch(() => undefined)
     return coordinatePendingEditV1({ key: `character-relation:${id}`, persist: async () => {
       const scope = await captured
-      for (const [field, value] of Object.entries(data)) {
-        const spec = authorFields.get(field)
-        if (!spec || (['string', 'longtext'].includes(spec.type) && typeof value !== 'string')
-          || (spec.type === 'enum' && !spec.enums?.includes(value as string))
-          || (spec.type === 'boolean' && typeof value !== 'boolean')
-          || (spec.type === 'number' && (!Number.isSafeInteger(value) || Number(value) < 1))) throw new Error('关系修改包含身份、归属或无效作者字段。')
-      }
+      assertCharacterRelationAuthorFieldsV1(data)
       const proof = confirmation ? recordTextSaveRequestV1('characterRelations', id, data, explicitScope, confirmation) : undefined
       const recoveryKey = `${scope.projectId}:${scope.worldId}:${id}:${proof?.identity.field}`
       const recovery = committedTextRecovery.get(recoveryKey)
@@ -109,8 +119,10 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
         && recovery.expected.valueHash === confirmation.expected.valueHash && recovery.expected.present === confirmation.expected.present
         ? { ...confirmation, expected: recovery.written } : confirmation
       let committedAck: LocalSaveAckV1 | undefined
-      let saved = await db.transaction('rw', scopeTransactionTables(db.characterRelations, db.characters), async transaction => {
+      const authority = options?.authority
+      let saved = await db.transaction('rw', scopeTransactionTables(db.characterRelations, db.characters, ...(authority ? [db.snapshots] : [])), async transaction => {
         await resolveScopeLike(scope)
+        await authority?.assertCurrent()
         const table = transaction.table<CharacterRelation, number>('characterRelations'), current = await table.get(id)
         if (!current || !await assertRecordInScope(scope, 'characterRelations', current, { owner: 'world' })) throw new Error('关系已删除或不属于原世界，输入尚未保存。')
         if (expected && (confirmation ? ['fromCharacterId', 'toCharacterId'] : Object.keys(data)).some(field => Object.prototype.hasOwnProperty.call(expected, field) && Reflect.get(current, field) !== Reflect.get(expected, field))) throw new Error('关系字段或端点已被其他页面修改，输入已保留。')
@@ -123,6 +135,7 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
         const actual = await table.get(id)
         if (!actual || !await assertRecordInScope(scope, 'characterRelations', actual, { owner: 'world' }) || actual.ragDocumentId !== current.ragDocumentId
           || Object.entries(data).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new Error('关系保存后未读到相同身份与输入原文。')
+        if (authority) await Dexie.Promise.resolve(authority.record(actual))
         if (confirmation && proof) committedAck = await Dexie.waitFor(recordTextSaveAckV1(actual, confirmation, proof.raw))
         return actual
       })

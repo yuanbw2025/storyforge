@@ -3610,6 +3610,66 @@ test('MCP saves original character records and rejects outdated or foreign chara
   } finally { await client.close() }
 })
 
+test('MCP saves native character relationships and binds confirmation to both World-owned endpoints', async ({ page }) => {
+  test.setTimeout(70_000)
+  await openHome(page)
+  const current = await createFixture(page, 'world-engine', '远潮群岛')
+  const other = await createFixture(page, 'world-engine', '隔离世界')
+  const { from, to, alternative, foreign } = await page.evaluate(async ({ current, other }) => {
+    const path = '/storyforge/src/stores/character.ts'
+    const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+    const { addCharacter } = useCharacterStore.getState()
+    const add = (projectId: number, name: string) => addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
+      homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
+    const [from, to, alternative, foreign] = await Promise.all([add(current, '渡船守夜人'), add(current, '旧灯守夜人'), add(current, '盐站传信人'), add(other, '异界人')])
+    return { from, to, alternative, foreign }
+  }, { current: current.projectId, other: other.projectId })
+  await page.goto('./home/settings?project=' + current.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const roster = await invoke(client, 'character_relation_list')
+    const description = ' 他沿着涨潮线传来口信。\n  只等一班船。 '
+    const fields = { fromCharacterId: from, toCharacterId: to, relationType: 'ally', label: '灯火协定', description, isBidirectional: false }
+    expect((await invoke(client, 'character_relation_create', { requestKey: 'outside-world-relation', expectedRevision: roster.result?.expectedRevision,
+      fields: { ...fields, toCharacterId: foreign } })).state).toBe('not_available')
+    const creating = await invoke(client, 'character_relation_create', { requestKey: 'save-original-relation', expectedRevision: roster.result?.expectedRevision, fields })
+    expect(creating.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('渡船守夜人')
+    await expect(dialog).toContainText('旧灯守夜人')
+    await approve()
+    const created = await waitForOperation(client, creating.operationId!, 'committed')
+    const ref = { relationId: created.result?.relationId, expectedRevision: created.result?.expectedRevision }
+    const moving = await invoke(client, 'character_relation_update', { ...ref, requestKey: 'stale-relation-endpoint', fields: { toCharacterId: alternative } })
+    expect(moving.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('盐站传信人')
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+      await useCharacterStore.getState().updateCharacter(id, { name: '新盐站传信人' })
+    }, alternative)
+    await approve()
+    await waitForOperation(client, moving.operationId!, 'conflict')
+    const changing = await invoke(client, 'character_relation_update', { ...ref, requestKey: 'approved-relation-endpoint',
+      fields: { toCharacterId: alternative, isBidirectional: true } })
+    expect(changing.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('新盐站传信人')
+    await approve()
+    const changed = await waitForOperation(client, changing.operationId!, 'committed')
+    expect(changed.result?.path).toContain('module=relations')
+    await simulateMcpReplyLoss(page, changing.operationId!)
+    expect((await waitForOperation(client, changing.operationId!, 'committed')).result).toEqual(changed.result)
+    const read = await invoke(client, 'character_relation_read', { ...ref, expectedRevision: changed.result?.expectedRevision, requestKey: 'native-relation-disclosure' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    const native = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(native).toMatchObject({ ...fields, id: ref.relationId, projectId: current.projectId,
+      toCharacterId: alternative, isBidirectional: true, description })
+  } finally { await client.close() }
+})
+
 test('MCP writes native Work story arcs and detaches a removed stage from verified progress', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

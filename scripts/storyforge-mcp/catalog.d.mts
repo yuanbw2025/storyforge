@@ -8,6 +8,7 @@ import type { TemporalFact } from '../../src/lib/types/temporal-fact'
 import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
 import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
+import type { CharacterRelation } from '../../src/lib/types/character-relation'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -30,6 +31,7 @@ type LocationRun = { runId: number; expectedLastSequence: number }
 type LocationCandidate = LocationRun & { candidateHash: string }
 type CharacterFields = Record<string, string | number | boolean | null>
 type CharacterAxes = Pick<import('../../src/lib/types/character').Character, 'roleWeight' | 'moralAxis' | 'orderAxis'>
+type RelationFields = Pick<CharacterRelation, 'fromCharacterId' | 'toCharacterId' | 'relationType' | 'label' | 'description' | 'isBidirectional'>
 type StoryArcFields = Pick<StoryArc, 'name' | 'type' | 'description'>
 type StoryStageFields = Omit<StoryStage, 'id'>
 type StoryStagePatch = Partial<Omit<StoryStageFields, 'startVolume' | 'endVolume' | 'turningPoint'> & {
@@ -166,6 +168,10 @@ export interface McpToolArguments {
   storyforge_character_read: RequestKey & ExpectedRevision & { characterId: number }
   storyforge_character_create: RequestKey & ExpectedRevision & { name: string; axes: CharacterAxes; fields?: CharacterFields }
   storyforge_character_update: McpToolArguments['storyforge_character_read'] & { fields: CharacterFields }
+  storyforge_character_relation_list: { afterRelationId?: number }
+  storyforge_character_relation_read: RequestKey & ExpectedRevision & { relationId: number }
+  storyforge_character_relation_create: RequestKey & ExpectedRevision & { fields: RelationFields }
+  storyforge_character_relation_update: McpToolArguments['storyforge_character_relation_read'] & { fields: Partial<RelationFields> }
   storyforge_story_arc_list: { afterArcId?: number }
   storyforge_story_arc_read: RequestKey & ExpectedRevision & { arcId: number }
   storyforge_story_arc_create: RequestKey & ExpectedRevision & { fields: StoryArcFields; worldGroupId?: number }

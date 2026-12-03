@@ -1,0 +1,111 @@
+import Dexie from 'dexie'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useBackupStore } from '../../stores/backup'
+import { assertCharacterRelationAuthorFieldsV1, useCharacterRelationStore, type RelationWriteAuthority } from '../../stores/character-relation'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { db } from '../db/schema'
+import { workPath } from '../home/catalog'
+import type { CharacterRelation } from '../types'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertCharacterOwner, type CharacterReview } from './characters'
+
+type Owner = WorkspaceOwnershipResolution
+type Read = McpToolArguments['storyforge_character_relation_read']
+type Create = McpToolArguments['storyforge_character_relation_create']
+type Update = McpToolArguments['storyforge_character_relation_update']
+type Saved = CharacterRelation & { id: number }
+
+async function relations(owner: Owner) {
+  assertCharacterOwner(owner)
+  return (await readOwnedRows<CharacterRelation>(owner.scope, 'characterRelations', { owner: 'world' }))
+    .filter((row): row is Saved => row.id !== undefined).sort((left, right) => left.id - right.id)
+}
+
+export async function listMcpCharacterRelations(owner: Owner, afterRelationId?: number) {
+  const rows = await relations(owner)
+  if (afterRelationId !== undefined && !rows.some(row => row.id === afterRelationId)) throw mcpUnavailable()
+  const remaining = rows.filter(row => afterRelationId === undefined || row.id > afterRelationId)
+  const page = remaining.slice(0, 40)
+  return { expectedRevision: await hashCanonicalValue(rows), nextAfterRelationId: remaining.length > page.length ? page[page.length - 1].id : null,
+    relations: await Promise.all(page.map(async row => ({ relationId: row.id, fromCharacterId: row.fromCharacterId, toCharacterId: row.toCharacterId,
+      relationType: row.relationType, label: row.label, isBidirectional: row.isBidirectional, expectedRevision: await hashCanonicalValue(row) }))) }
+}
+
+export async function readMcpCharacterRelation(owner: Owner, input: Read) {
+  assertCharacterOwner(owner)
+  const row = await db.characterRelations.get(input.relationId) as Saved | undefined
+  if (!row || !await assertRecordInScope(owner.scope, 'characterRelations', row, { owner: 'world' })) throw mcpUnavailable()
+  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the latest native relationship revision.')
+  return row
+}
+
+async function endpoints(owner: Owner, fields: Pick<CharacterRelation, 'fromCharacterId' | 'toCharacterId'>, proposed: boolean) {
+  const ids = [fields.fromCharacterId, fields.toCharacterId]
+  const links: NonNullable<CharacterReview['links']> = []
+  const characters = await db.characters.bulkGet(ids)
+  for (const [i, character] of characters.entries()) {
+    const owned = character && await assertRecordInScope(owner.scope, 'characters', character, { owner: 'world' })
+    if (proposed && !owned) throw mcpUnavailable()
+    const field = (i === 0 ? 'fromCharacterId' : 'toCharacterId') + (proposed ? '' : ' (saved)')
+    links.push({ field, id: ids[i], title: owned ? character.name : '' })
+  }
+  return links
+}
+
+export async function previewMcpRelationChange(owner: Owner, input: Create | Update) {
+  const old = 'relationId' in input ? await readMcpCharacterRelation(owner, input) : undefined
+  if (!old && await hashCanonicalValue(await relations(owner)) !== input.expectedRevision) {
+    throw new McpActionError('conflict', 'Read the latest native relationship roster revision.')
+  }
+  try { assertCharacterRelationAuthorFieldsV1(input.fields) }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid relationship fields.') }
+  const proposed = { ...old, ...input.fields }
+  const { fromCharacterId, toCharacterId } = proposed
+  if (fromCharacterId === undefined || toCharacterId === undefined) throw new McpActionError('invalid_input', 'Select both native character endpoints.')
+  const target = { fromCharacterId, toCharacterId }
+  const links = [...(old ? await endpoints(owner, old, false) : []), ...await endpoints(owner, target, true)]
+  const review: CharacterReview = { label: proposed.label ?? '',
+    before: old && Object.fromEntries(Object.keys(input.fields).map(field => [field, Reflect.get(old, field)])), after: input.fields, links }
+  const changed = !old || Object.entries(input.fields).some(([key, value]) => Reflect.get(old, key) !== value)
+  return { old, target, review, changed, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, links }) }
+}
+
+export async function recoverMcpRelationChange(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const change = proof?.receipt.characterRelationChange
+  if (!proof || !change) return undefined
+  return { ...change, expectedRevision: proof.receipt.postStateHash, changed: true, snapshotId: proof.snapshotId, path: workPath(owner, 'relations') }
+}
+
+export async function writeMcpCharacterRelation(owner: Owner, auth: McpAuthorization, input: Create | Update, operationId: string, approvalHash: string) {
+  const preview = await previewMcpRelationChange(owner, input)
+  const conflict = () => new McpActionError('conflict', 'The original relationship or characters changed after review.')
+  if (preview.approvalHash !== approvalHash) throw conflict()
+  if (!preview.changed) return { changed: false, relationId: preview.old?.id, expectedRevision: input.expectedRevision }
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const authority: RelationWriteAuthority = {
+    assertCurrent: async () => {
+      await assertCommitAuthority()
+      const current = preview.old ? await db.characterRelations.get(preview.old.id) : await relations(owner)
+      const revision = await Dexie.waitFor(hashCanonicalValue(current))
+      const links = [...(preview.old ? await endpoints(owner, preview.old, false) : []), ...await endpoints(owner, preview.target, true)]
+      if (await Dexie.waitFor(hashCanonicalValue({ revision, links })) !== approvalHash) throw conflict()
+    },
+    record: async saved => {
+      if (saved.id === undefined) throw Error('The original relationship identity could not be verified.')
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1,
+        postStateHash: await Dexie.waitFor(hashCanonicalValue(saved)),
+        characterRelationChange: { relationId: saved.id, action: preview.old ? 'update' : 'create' } })
+    },
+  }
+  const store = useCharacterRelationStore.getState()
+  if ('relationId' in input) await store.updateRelation(input.relationId, input.fields, { scope: owner.scope, expected: preview.old, authority })
+  else await store.addRelation({ ...input.fields, projectId: owner.scope.projectId }, owner.scope, authority)
+  const saved = await recoverMcpRelationChange(owner, operationId)
+  if (!saved || saved.snapshotId !== snapshotId) throw Error('The original relationship result could not be verified.')
+  return saved
+}

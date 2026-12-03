@@ -83,6 +83,9 @@ const characterFields = z.record(z.string().regex(/^[a-z][a-zA-Z0-9]{0,79}$/),
   z.union([z.string().max(100_000), z.boolean(), id, z.null()])).refine(fields => Object.keys(fields).length > 0 && Object.keys(fields).length <= 45)
 const characterAxes = z.strictObject({ roleWeight: z.enum(['main', 'secondary', 'npc', 'extra']),
   moralAxis: z.enum(['good', 'neutral', 'evil']), orderAxis: z.enum(['lawful', 'neutral', 'chaotic']) })
+const relationFields = z.strictObject({ fromCharacterId: id, toCharacterId: id,
+  relationType: z.enum(['family', 'lover', 'friend', 'rival', 'enemy', 'master', 'student', 'ally', 'subordinate', 'other']),
+  label: z.string().max(300), description: z.string().max(100_000), isBidirectional: z.boolean() })
 const storyArcFields = z.strictObject({ name: z.string().max(300).refine(name => !!name.trim()),
   type: z.enum(['main', 'sub']), description: z.string().max(80_000) })
 const storyStageId = z.string().min(1).max(180)
@@ -383,6 +386,18 @@ const registry = Object.freeze({
   storyforge_character_update: tool(author, 'Edit author-controlled fields on one native character',
     'Review the exact old and proposed fields. Confirm the original character revision and verify the native saved record. Lifecycle status uses a separate authoring action.',
     { requestKey, characterId: id, expectedRevision: hash, fields: characterFields }, { destructiveHint: true }),
+  storyforge_character_relation_list: tool(workspace, 'List native relationships in the authorized World',
+    'Read saved relationship identities, direction, type and endpoint identities. Request an exact record to read the full author description.',
+    { afterRelationId: id.optional() }, { readOnlyHint: true }),
+  storyforge_character_relation_read: tool(workspace, 'Disclose one native character relationship',
+    'Disclose the selected native relationship record after author approval at its saved revision.',
+    { requestKey, relationId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_character_relation_create: tool(author, 'Create a native relationship in the authorized World',
+    'Create a relationship between two selected native characters, with the current roster revision and the author’s review.',
+    { requestKey, expectedRevision: hash, fields: relationFields }, { destructiveHint: false }),
+  storyforge_character_relation_update: tool(author, 'Edit one native character relationship',
+    'Review the exact original relationship revision and changed fields, including any old and new character endpoints.',
+    { requestKey, relationId: id, expectedRevision: hash, fields: relationFields.partial().refine(fields => Object.keys(fields).length > 0) }, { destructiveHint: true }),
   storyforge_story_arc_list: tool(workspace, 'List story arcs for the authorized Work',
     'Read native main and side arcs, their revisions, World groups and current progress summaries. Use the original record tool to read full text or malformed stage JSON.',
     { afterArcId: id.optional() }, { readOnlyHint: true }),
