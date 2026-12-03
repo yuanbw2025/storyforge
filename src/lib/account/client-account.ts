@@ -25,6 +25,24 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const token = /^[A-Za-z0-9_-]{43}$/
 const storageKey = () => 'storyforge-client-account-v1:' + clientAccountOrigin()
 const DEVICE_KEY = 'storyforge-client-account-installation-v1'
+const loginAttemptKey = () => 'storyforge-client-email-attempt-v1:' + clientAccountOrigin()
+export interface ClientLoginAttempt { email: string; nonce: string; expiresAt: number; cooldownUntil: number }
+/** Preserve the pending request across reloads in this tab, never the emailed code. */
+export function readClientLoginAttempt(): ClientLoginAttempt | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(loginAttemptKey()) || 'null') as ClientLoginAttempt | null
+    return value && typeof value.email === 'string' && value.email.includes('@') && value.email.length <= 254
+      && token.test(value.nonce) && Number.isFinite(value.expiresAt) && value.expiresAt > Date.now()
+      && value.expiresAt <= Date.now() + 86400_000 && Number.isFinite(value.cooldownUntil)
+      ? value : null
+  } catch { return null }
+}
+export function saveClientLoginAttempt(value: ClientLoginAttempt | null) {
+  try {
+    if (value) sessionStorage.setItem(loginAttemptKey(), JSON.stringify(value))
+    else sessionStorage.removeItem(loginAttemptKey())
+  } catch { /* In-memory verification still works if tab storage is unavailable. */ }
+}
 
 /** Auth has its own small store. Never reads, migrates, exports or clears the works DB. */
 export function readClientAccount(): ClientAccount | null {
@@ -82,7 +100,11 @@ async function request(path: string, body: unknown, credential?: string) {
 export async function sendClientCode(email: string, nonce: string) {
   const result = await request('start', { email: email.trim(), nonce })
   if (result.accepted !== true) throw new ClientAccountError('unavailable')
-  return Math.max(60, Math.min(86400, Number(result.cooldownSeconds) || 60))
+  return {
+    cooldownSeconds: Math.max(60, Math.min(86400, Number(result.cooldownSeconds) || 60)),
+    // Older/self-hosted services retain their ten-minute request window.
+    expiresInSeconds: Math.max(60, Math.min(86400, Number(result.expiresInSeconds) || 600)),
+  }
 }
 export async function verifyClientCode(code: string, nonce: string) {
   let device: string
@@ -95,6 +117,7 @@ export async function verifyClientCode(code: string, nonce: string) {
   // The local runtime shares only account identity across source/desktop origins.
   // Wait for its atomic write before the user closes this login window.
   await window.__storyforgeLocalAccount?.flush()
+  saveClientLoginAttempt(null)
   return account
 }
 export async function signOutClient() {

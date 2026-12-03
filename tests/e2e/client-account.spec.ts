@@ -74,3 +74,38 @@ test('send limits leave code input usable; mobile login fits and regular launche
   await expect(page.getByRole('button',{name:'验证并进入'})).toBeEnabled()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)
 })
+
+test('email request survives refresh and shows a prominent send action in ember theme', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('sf_lang', 'zh-CN') })
+  let startNonce = '', starts = 0
+  await page.route('https://accounts.storyforge-lab.com/account/client/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/start')) {
+      startNonce = route.request().postDataJSON().nonce; starts++
+      return route.fulfill({ json: { accepted: true, cooldownSeconds: 60, expiresInSeconds: 86400 }, headers: { 'Access-Control-Allow-Origin': '*' } })
+    }
+    if (path.endsWith('/verify')) expect(route.request().postDataJSON().nonce).toBe(startNonce)
+    return route.fulfill({ json: path.endsWith('/verify') ? session : { accepted: true }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  await page.goto('/storyforge/')
+  const send = page.getByRole('button', { name: '发送验证码', exact: true })
+  await expect(send).toBeVisible()
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'ember'))
+  const style = await send.evaluate(node => ({ background: getComputedStyle(node).backgroundColor, height: node.getBoundingClientRect().height }))
+  expect(style.background).not.toBe('rgba(0, 0, 0, 0)'); expect(style.height).toBeGreaterThanOrEqual(44)
+  await expect(send.locator('svg')).toHaveCount(1)
+  await page.screenshot({ path: test.info().outputPath('email-login-ember-desktop.png') })
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.screenshot({ path: test.info().outputPath('email-login-ember-mobile.png'), fullPage: true })
+  await page.getByLabel('邮箱', { exact: true }).fill(session.email)
+  await send.click()
+  await expect(page.getByText('本次验证码有效至：', { exact: false })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('邮箱', { exact: true })).toHaveValue(session.email)
+  await expect(page.getByRole('button', { name: /秒后可重发/ })).toBeDisabled()
+  await page.getByLabel('邮件中的验证码').fill('12345678')
+  await page.getByRole('button', { name: '验证并进入' }).click()
+  await expect(page.getByRole('heading', { name: '邮箱登录，开始创作' })).toHaveCount(0)
+  expect(starts).toBe(1)
+})
