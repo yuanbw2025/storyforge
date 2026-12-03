@@ -101,6 +101,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_scene_verify_stop: '停止所选场景考证',
   storyforge_work_impact_read: '披露本章的影响图、处理计划和作者复核记录',
   storyforge_work_impact_review: '核对并记录本章影响项的作者决定',
+  storyforge_work_impact_stale_apply: '核对并标记证据已经失效的事实',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -786,6 +787,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {zh ? '原有复核备注' : 'Previous review note'} · {approval.chapterImpact.previousNote}</p>}
         <p className="whitespace-pre-wrap">{approval.chapterImpact.note}</p>
       </> : <p>{zh ? '影响项' : 'Impact items'} · {approval.chapterImpact.count}</p>}
+      {approval.chapterImpact.invalidatedFacts && <ul className="space-y-2">
+        {approval.chapterImpact.invalidatedFacts.map(fact => <li key={fact.factId}>
+          <p>{fact.subject} · {fact.predicate}</p>
+          <blockquote className="whitespace-pre-wrap">{fact.quote}</blockquote>
+        </li>)}
+      </ul>}
     </div>}
     {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}

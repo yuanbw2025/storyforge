@@ -18,32 +18,47 @@ import {
   readOwnedRows,
   resolveReadScopeLike,
   resolveScopeLike,
+  scopeTransactionTables,
   type WorkspaceScopeLike,
 } from '../workspace/scope'
-import type { Chapter, OutlineNode } from '../types'
+import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
 
-/**
- * 正文改动后传播 stale：源自该章、证据已失效的【已确认】事实标记 stale（待作者重新确认）。
- * 不删事实、不动 locked、不碰候选/已否决。
- */
-export async function propagateChapterEditStale(scopeInput: WorkspaceScopeLike, chapterId: number): Promise<{ demotedFacts: number }> {
-  const scope = await resolveScopeLike(scopeInput)
+async function readInvalidatedChapterEvidence(scope: WorkspaceScope, chapterId: number) {
   const chapter = await db.chapters.get(chapterId)
-  if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+  if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
     throw new Error('来源章节不存在或不属于当前作品')
   }
-  const content = normalizeChapterText(chapter?.content || '')
-  const facts = (await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }))
-    .filter(f => f.sourceChapterId === chapterId && f.status === 'confirmed' && !f.locked)
-  let demoted = 0
-  for (const f of facts) {
-    // 证据引文已不在新正文 → 该确认事实失去依据，标记 stale 待复核
-    if (f.sourceQuote && !content.includes(f.sourceQuote) && f.id != null) {
-      await db.temporalFacts.update(f.id, { status: 'stale', updatedAt: Date.now() })
-      demoted++
+  const content = normalizeChapterText(chapter.content || '')
+  const facts = (await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' })).flatMap(fact =>
+    fact.id != null && fact.sourceChapterId === chapterId && fact.status === 'confirmed' && !fact.locked &&
+    fact.sourceQuote && !content.includes(fact.sourceQuote) ? [{ ...fact, id: fact.id }] : []).sort((a, b) => a.id - b.id)
+  return { chapter, facts }
+}
+
+export async function readInvalidatedChapterEvidenceV1(scopeInput: WorkspaceScopeLike, chapterId: number) {
+  const scope = await resolveReadScopeLike(scopeInput)
+  return db.transaction('r', scopeTransactionTables(db.chapters, db.temporalFacts), () => readInvalidatedChapterEvidence(scope, chapterId))
+}
+
+type ChapterEvidenceInvalidationsV1 = Awaited<ReturnType<typeof readInvalidatedChapterEvidence>>
+
+/** Mark confirmed facts whose chapter evidence vanished as stale. Locked facts and other statuses are untouched. */
+export async function propagateChapterEditStale(scopeInput: WorkspaceScopeLike, chapterId: number, authority?: {
+  assertCurrent: (impact: ChapterEvidenceInvalidationsV1) => Promise<void>
+  record: (changedFactIds: number[]) => Promise<void>
+}): Promise<{ demotedFacts: number }> {
+  const scope = await resolveScopeLike(scopeInput)
+  return db.transaction('rw', scopeTransactionTables(db.chapters, db.temporalFacts, ...(authority ? [db.snapshots] : [])), async () => {
+    const impact = await readInvalidatedChapterEvidence(scope, chapterId)
+    if (authority) await Dexie.Promise.resolve(authority.assertCurrent(impact))
+    const staleIds = impact.facts.map(fact => fact.id)
+    const updatedAt = Date.now()
+    for (const id of staleIds) {
+      if (await db.temporalFacts.update(id, { status: 'stale', updatedAt }) !== 1) throw new Error('原事实已改变，无法保存失效标记。')
     }
-  }
-  return { demotedFacts: demoted }
+    if (authority) await Dexie.Promise.resolve(authority.record(staleIds))
+    return { demotedFacts: staleIds.length }
+  })
 }
 
 export interface EditImpact {

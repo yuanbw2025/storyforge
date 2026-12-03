@@ -5498,19 +5498,24 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
     const { adoptFactCandidates, confirmFactCandidate, listFacts } = await import(factsPath) as typeof import('../../src/lib/fact-ledger/fact-ledger')
     const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
       { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
-        importedNovelText: '第一章 石阶\n钟工在北墙挂着蓝布。\n\n第二章 河岸\n钟工没有回河岸。' })
+        importedNovelText: '第一章 石阶\n钟工在北墙挂着蓝布。巡守攀上塔顶。\n\n第二章 河岸\n钟工没有回河岸。' })
     const { scope } = await create('钟工的北墙')
     const foreign = await create('另一份手稿')
     const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     const foreignChapter = await db.chapters.where('projectId').equals(foreign.scope.projectId).first()
     const chapterId = chapters[0].id!
     const quote = '钟工在北墙挂着蓝布'
-    const adopted = await adoptFactCandidates({ projectId: scope.projectId, scope, sourceChapterId: chapterId,
-      candidates: [{ subjectName: '钟工', predicate: 'location', factKind: 'state', value: '北墙', sourceQuote: quote }] })
-    if (adopted.written !== 1) throw Error('Test source fact was not written.')
-    const factId = (await listFacts(scope))[0].id!
-    if (!(await confirmFactCandidate(factId)).confirmed) throw Error('Test fact was not confirmed.')
-    return { scope, chapterId, nextChapterId: chapters[1].id, foreignChapterId: foreignChapter!.id, quote, factId }
+    const adopted = await adoptFactCandidates({ projectId: scope.projectId, scope, sourceChapterId: chapterId, candidates: [
+      { subjectName: '钟工', predicate: 'location', factKind: 'state', value: '北墙', sourceQuote: quote },
+      { subjectName: '巡守', predicate: 'location', factKind: 'state', value: '塔顶', sourceQuote: '巡守攀上塔顶' },
+    ] })
+    if (adopted.written !== 2) throw Error('Test source facts were not written.')
+    const facts = await listFacts(scope)
+    const factId = facts.find(fact => fact.subjectName === '钟工')!.id!
+    const lockedId = facts.find(fact => fact.subjectName === '巡守')!.id!
+    if (!(await confirmFactCandidate(factId)).confirmed || !(await confirmFactCandidate(lockedId)).confirmed) throw Error('Test facts were not confirmed.')
+    await db.temporalFacts.update(lockedId, { locked: true })
+    return { scope, chapterId, nextChapterId: chapters[1].id, foreignChapterId: foreignChapter!.id, quote, factId, lockedId }
   })
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -5540,7 +5545,7 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
     const original = await readPlan(start.result?.expectedRevision, 'author-discloses-current-native-impact-plan')
     expect(original.graph.downstreamChapterIds).toEqual([fixture.nextChapterId])
     expect(original.graph.edges).toContainEqual(expect.objectContaining({ relation: 'source-fact', evidence: fixture.quote }))
-    const factItem = original.plan.items.find(item => item.action === 'review-fact')!
+    const factItem = original.plan.items.find(item => item.action === 'review-fact' && item.recordId === fixture.factId)!
     expect(factItem.recordId).toBe(fixture.factId)
     const note = '作者复核了蓝布的来源，请人工核对后续章节。'
     const record = (expectedRevision: unknown, requestKey: string) => invoke(client, 'work_impact_review', {
@@ -5570,11 +5575,39 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
     expect((await invoke(client, 'work_impact_review', { chapterId: fixture.chapterId, expectedRevision: current.result?.expectedRevision,
       requestKey: 'reject-a-different-note-for-the-same-native-review', itemId: factItem.id,
       decision: 'needs-manual-action', note: '另一条备注，不能借用前次的回执。' })).state).toBe('conflict')
-    expect((await invoke(client, 'fact_list', { status: 'confirmed' })).result?.facts).toMatchObject([{ factId: fixture.factId }])
+    expect((await invoke(client, 'fact_list', { status: 'confirmed' })).result?.facts).toEqual(expect.arrayContaining([expect.objectContaining({ factId: fixture.factId })]))
     await reviseSource('<p>钟工在港口敲了两次夜钟。</p>')
     expect((await status()).result?.verifiedAuthorReviews).toBe(0)
     await simulateMcpReplyLoss(page, reviewed.operationId!)
     expect((await waitForOperation(client, reviewed.operationId!, 'committed')).result).toEqual(completed.result)
+    const peekStale = () => invoke(client, 'work_impact_stale_preview', { chapterId: fixture.chapterId })
+    const applyStale = (expectedRevision: unknown, requestKey: string) => invoke(client, 'work_impact_stale_apply', {
+      chapterId: fixture.chapterId, expectedRevision, requestKey,
+    })
+    const preview = await peekStale()
+    expect(preview.result?.affectedFactIds).toEqual([fixture.factId])
+    expect(JSON.stringify(preview.result)).not.toContain(fixture.quote)
+    const obsolete = await applyStale(preview.result?.expectedRevision, 'old-impact-fact-invalidation')
+    expect(obsolete.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.quote)
+    await reviseSource(`<p>${fixture.quote}。</p>`)
+    await approve()
+    await waitForOperation(client, obsolete.operationId!, 'conflict')
+    expect((await peekStale()).result?.affectedFactIds).toEqual([])
+    await reviseSource('<p>钟工在港口敲了两次夜钟。</p>')
+    const currentInvalidation = await peekStale()
+    expect(currentInvalidation.result?.affectedFactIds).toEqual([fixture.factId])
+    const change = await applyStale(currentInvalidation.result?.expectedRevision, 'author-marks-the-exact-outdated-fact')
+    expect(change.state).toBe('awaiting_author')
+    await approve()
+    const applied = await waitForOperation(client, change.operationId!, 'committed')
+    expect(applied.result).toMatchObject({ affectedFactIds: [fixture.factId], snapshotId: expect.any(Number),
+      postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await invoke(client, 'fact_list', { status: 'stale' })).result?.facts).toMatchObject([{ factId: fixture.factId }])
+    expect((await invoke(client, 'fact_list', { status: 'confirmed' })).result?.facts).toMatchObject([{ factId: fixture.lockedId }])
+    expect((await peekStale()).result?.affectedFactIds).toEqual([])
+    await simulateMcpReplyLoss(page, change.operationId!)
+    expect((await waitForOperation(client, change.operationId!, 'committed')).result).toEqual(applied.result)
   } finally { await client.close() }
 })
 

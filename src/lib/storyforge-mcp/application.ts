@@ -695,6 +695,11 @@ export class McpApplication {
           result = { state: 'available', result: (await readMcpChapterImpact(owner!, command.args.chapterId)).summary }
           break
         }
+        case 'storyforge_work_impact_stale_preview': {
+          const { getMcpImpactStalePreview } = await import('./chapter-impact')
+          result = { state: 'available', result: (await getMcpImpactStalePreview(owner!, command.args.chapterId)).summary }
+          break
+        }
         case 'storyforge_work_emotion_status': {
           const { readMcpEmotionBeatStatus } = await import('./emotion-beats')
           result = { state: 'available', result: (await readMcpEmotionBeatStatus(owner!, command.args.chapterId)).summary }
@@ -1114,6 +1119,11 @@ export class McpApplication {
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpImpactReview } = await import('./chapter-impact')
       const result = await recoverMcpImpactReview(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.nativeImpactAuthorReview)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_impact_stale_apply') {
+      const { recoverMcpImpactStale } = await import('./chapter-impact')
+      const result = await recoverMcpImpactStale(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
@@ -2106,6 +2116,10 @@ export class McpApplication {
         pending.nativeImpactAuthorReview = preview.binding
       }
     }
+    if (command.name === 'storyforge_work_impact_stale_apply') {
+      const { previewMcpImpactStaleApply } = await import('./chapter-impact')
+      pending.chapterImpact = (await previewMcpImpactStaleApply(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_scene_verify_generate' || command.name === 'storyforge_scene_verify_report_read' || command.name === 'storyforge_scene_verify_stop') {
       const native = await import('./scene-verification')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2880,6 +2894,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_knowledge_create' || command.name === 'storyforge_work_knowledge_decide'
         || command.name === 'storyforge_work_inventory_write'
         || command.name === 'storyforge_work_state_write'
+        || command.name === 'storyforge_work_impact_stale_apply'
         || command.name === 'storyforge_work_emotion_write'
         || command.name === 'storyforge_work_emotion_generate' || command.name === 'storyforge_work_emotion_decide' || command.name === 'storyforge_work_emotion_abandon'
         || command.name === 'storyforge_scene_verify_generate' || command.name === 'storyforge_scene_verify_stop'
@@ -3484,6 +3499,10 @@ export class McpApplication {
         if (!saved) throw mcpUnavailable()
       })
       return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_work_impact_stale_apply') {
+      const { applyMcpImpactStale } = await import('./chapter-impact')
+      return { state: 'committed', result: await applyMcpImpactStale(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_scene_verify_generate') {
       const { runMcpSceneVerification } = await import('./scene-verification')

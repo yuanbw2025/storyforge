@@ -319,6 +319,8 @@ export interface McpToolArguments {
   storyforge_work_impact_read: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_impact_review: McpToolArguments['storyforge_work_impact_read'] & {
     itemId: string; decision: 'acknowledged' | 'needs-manual-action'; note: string }
+  storyforge_work_impact_stale_preview: { chapterId: number }
+  storyforge_work_impact_stale_apply: McpToolArguments['storyforge_work_impact_read']
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

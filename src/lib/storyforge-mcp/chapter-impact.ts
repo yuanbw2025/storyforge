@@ -1,7 +1,10 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import Dexie from 'dexie'
+import { useBackupStore } from '../../stores/backup'
 import { executeImpactAuthorReviewV1, readBoundImpactAuthorReviewV1, readChapterImpactPlanV1, readCompletedImpactAuthorDecisionV1,
   type FrozenImpactAuthorReviewV1, type ImpactReviewDecisionV1 } from '../agent/run/impact-review-durable'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { propagateChapterEditStale, readInvalidatedChapterEvidenceV1 } from '../consistency/impact-analysis'
 import type { ImpactRemediationItemV1 } from '../consistency/impact-remediation-plan'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
@@ -10,6 +13,7 @@ import type { OutlineNode } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { chapterFor } from './prose'
 
 type Owner = WorkspaceOwnershipResolution
@@ -22,6 +26,7 @@ export type ChapterImpactReview = {
   decision?: ImpactReviewDecisionV1
   note?: string
   previousNote?: string
+  invalidatedFacts?: { factId: number; subject: string; predicate: string; quote: string }[]
 }
 
 const changed = () => new McpActionError('conflict', 'The native chapter impact plan or author reviews changed. Read their current revision.')
@@ -83,4 +88,54 @@ export async function recordMcpImpactReview(owner: Owner, auth: McpAuthorization
   const proof = await recoverMcpImpactReview(await readAuthorizedWorkspace(auth), result.snapshot.run.id, current.binding)
   if (!proof) throw changed()
   return proof
+}
+
+function invalidationRevision(impact: Awaited<ReturnType<typeof readInvalidatedChapterEvidenceV1>>) {
+  return Dexie.waitFor(hashCanonicalValue({ chapter: impact.chapter, facts: impact.facts }))
+}
+
+export async function getMcpImpactStalePreview(owner: Owner, chapterId: number) {
+  await chapterFor(owner, chapterId)
+  const impact = await readInvalidatedChapterEvidenceV1(owner.scope, chapterId)
+  const { chapter, facts } = impact
+  const expectedRevision = await invalidationRevision(impact)
+  return { facts, summary: { chapterId, title: chapter.title, expectedRevision, affectedFactIds: facts.map(fact => fact.id),
+    path: `${workPath(owner, 'chapters-list')}&chapter=${chapter.outlineNodeId}` } }
+}
+
+export async function previewMcpImpactStaleApply(owner: Owner, args: Read) {
+  const current = await getMcpImpactStalePreview(owner, args.chapterId)
+  if (current.summary.expectedRevision !== args.expectedRevision || current.facts.length === 0) throw changed()
+  const review: ChapterImpactReview = { title: current.summary.title, count: current.facts.length, invalidatedFacts: current.facts.map(fact => ({
+    factId: fact.id, subject: fact.subjectName, predicate: fact.predicate, quote: fact.sourceQuote!,
+  })) }
+  return { ...current, review }
+}
+
+export async function recoverMcpImpactStale(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const change = proof?.receipt.impactStaleChange
+  return proof && change ? { ...change, snapshotId: proof.snapshotId, postStateHash: proof.receipt.postStateHash } : undefined
+}
+
+export async function applyMcpImpactStale(owner: Owner, auth: McpAuthorization, args: Read, operationId: string) {
+  await previewMcpImpactStaleApply(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '标记事实证据失效前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await propagateChapterEditStale(owner.scope, args.chapterId, {
+    assertCurrent: async impact => {
+      await assertWorkspaceCommitAuthority(auth)
+      if (await invalidationRevision(impact) !== args.expectedRevision) throw changed()
+    },
+    record: async affectedFactIds => {
+      const facts = await db.temporalFacts.bulkGet(affectedFactIds)
+      if (facts.some(fact => fact?.status !== 'stale')) throw Error('The original facts could not be verified after marking them for review.')
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue(facts))
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash, changedRecords: facts.length, changeCount: facts.length,
+        impactStaleChange: { chapterId: args.chapterId, affectedFactIds } })
+    },
+  })
+  const result = await recoverMcpImpactStale(await readAuthorizedWorkspace(auth), operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The original fact invalidation receipt could not be verified.')
+  return result
 }

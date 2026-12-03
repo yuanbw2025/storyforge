@@ -31,6 +31,7 @@ export interface SnapshotAuthorEditReceiptV1 {
     totals: { characterId: number | null; heldByName: string; itemName: string; quantity: number }[] }
   stateCardChange?: { cardId: number; action: 'create' | 'edit' | 'repair' }
   emotionBeatChange?: { cardId: number; chapterId: number; outlineNodeId: number; action: 'create' | 'edit' | 'remove' }
+  impactStaleChange?: { chapterId: number; affectedFactIds: number[] }
   worldStructureChange?: { action: 'enable' | 'create-group' | 'edit-group' | 'reorder-groups' | 'create-link' | 'edit-link' | 'remove-link';
     itemIds: number[] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }

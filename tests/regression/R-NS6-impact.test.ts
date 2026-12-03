@@ -54,6 +54,20 @@ describe('NS-6 · 影响分析与 stale 传播', () => {
     expect(await db.temporalFacts.count()).toBe(2)                          // 不删
   })
 
+  it('事实已写入但正式凭据失败时，同一事务回滚所有失效标记', async () => {
+    const { pid, chaps } = await seed()
+    const first = await addFact(pid, chaps[0], { value: '西港', sourceQuote: '已经删除的西港引文' })
+    const second = await addFact(pid, chaps[0], { value: '东港', sourceQuote: '已经删除的东港引文' })
+    await expect(propagateChapterEditStale(pid, chaps[0], {
+      assertCurrent: async impact => { expect(impact.facts.map(fact => fact.id)).toEqual([first, second]) },
+      record: async ids => {
+        expect((await db.temporalFacts.bulkGet(ids)).map(fact => fact?.status)).toEqual(['stale', 'stale'])
+        throw Error('写入凭据期间撤销授权')
+      },
+    })).rejects.toThrow('写入凭据期间撤销授权')
+    expect((await db.temporalFacts.bulkGet([first, second])).map(fact => fact?.status)).toEqual(['confirmed', 'confirmed'])
+  })
+
   it('影响分析:列源自该章的事实 + 后续章', async () => {
     const { pid, chaps } = await seed()
     await addFact(pid, chaps[1], {})
