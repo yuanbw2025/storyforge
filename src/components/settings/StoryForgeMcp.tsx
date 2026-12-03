@@ -78,6 +78,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_knowledge_create: '核对并保存角色认知候选',
   storyforge_work_knowledge_decide: '核对并决定角色认知候选',
   storyforge_work_knowledge_projection_read: '披露所选角色的章前认知',
+  storyforge_work_inventory_read: '披露所选物品流水原件',
+  storyforge_work_inventory_write: '核对持有人、流水和变更后的持有量',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -714,6 +716,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
+    {approval.inventory && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      {approval.inventory.before && <div><p>{zh ? '已保存流水' : 'Saved movement'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.inventory.before, null, 2)}</pre></div>}
+      {approval.inventory.after && <div><p>{zh ? '拟保存流水' : 'Proposed movement'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.inventory.after, null, 2)}</pre></div>}
+      {approval.inventory.action === 'remove' && <p>{zh ? '删除所选流水。' : 'Remove the selected movement.'}</p>}
+      {approval.inventory.totalsBefore && <div><p>{zh ? '变更前持有量' : 'Holdings before change'}</p>
+        <ul>{approval.inventory.totalsBefore.map((item, index) => <li key={index}>{item.heldByName} · {item.itemName} · {item.quantity}</li>)}</ul>
+      </div>}
+      {approval.inventory.totalsAfter && <div><p>{zh ? '变更后持有量' : 'Holdings after change'}</p>
+        <ul>{approval.inventory.totalsAfter.map((item, index) => <li key={index}>{item.heldByName} · {item.itemName} · {item.quantity}</li>)}</ul>
+      </div>}
+    </div>}
     {approval.knowledge && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.knowledge.character}</p>
       {approval.knowledge.chapter && <p>{zh ? '章节' : 'Chapter'} · {approval.knowledge.chapter}</p>}

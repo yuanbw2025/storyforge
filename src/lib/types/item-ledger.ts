@@ -41,6 +41,11 @@ export interface ItemLedgerEntry extends RagDocumentMetadata {
   createdAt: number
 }
 
+export function manualItemMovement(projectId: number, holder: { id?: number; name: string }, fields?: { itemName?: string; note?: string }): Omit<ItemLedgerEntry, 'id' | 'createdAt'> {
+  return { projectId, itemName: fields?.itemName ?? '新物品', heldByName: holder.name, characterId: holder.id ?? null,
+    action: 'gain', quantity: 1, note: fields?.note ?? '手动添加' }
+}
+
 /** 聚合后的单个物品（用于物品栏展示） */
 export interface InventoryItem {
   itemName: string
@@ -54,6 +59,11 @@ export interface InventoryItem {
   entries: ItemLedgerEntry[]
 }
 
+export function inventoryItemKey(entry: Pick<ItemLedgerEntry, 'characterId' | 'heldByName' | 'itemName'>) {
+  const ownerKey = entry.characterId != null ? `id:${entry.characterId}` : `name:${entry.heldByName.trim()}`
+  return JSON.stringify([ownerKey, entry.itemName.trim()])
+}
+
 /** 把流水聚合为物品栏 */
 export function aggregateInventory(entries: ItemLedgerEntry[], characterId?: number | null): InventoryItem[] {
   const filtered = characterId != null
@@ -64,8 +74,7 @@ export function aggregateInventory(entries: ItemLedgerEntry[], characterId?: num
     const itemName = e.itemName.trim()
     if (!itemName) continue
     // “全部角色”视图也必须保留归属边界，不能把不同角色的同名物品合成一份。
-    const ownerKey = e.characterId != null ? `id:${e.characterId}` : `name:${e.heldByName.trim()}`
-    const key = JSON.stringify([ownerKey, itemName])
+    const key = inventoryItemKey(e)
     const bucket = map.get(key) ?? { itemName, entries: [] }
     bucket.entries.push(e)
     map.set(key, bucket)

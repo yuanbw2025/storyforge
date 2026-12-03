@@ -271,6 +271,14 @@ export interface McpToolArguments {
   storyforge_work_knowledge_decide: McpToolArguments['storyforge_work_knowledge_read'] & { decision: 'confirm' | 'reject' }
   storyforge_work_knowledge_projection_status: { characterId: number; chapterId: number }
   storyforge_work_knowledge_projection_read: RequestKey & McpToolArguments['storyforge_work_knowledge_projection_status'] & { expectedRevision: string }
+  storyforge_work_inventory_list: { characterId?: number; afterEntryId?: number }
+  storyforge_work_inventory_totals: { characterId?: number; afterGroupEntryId?: number }
+  storyforge_work_inventory_read: RequestKey & { entryId: number; expectedRevision: string }
+  storyforge_work_inventory_write: RequestKey & { change:
+    | { action: 'create'; characterId: number; itemName?: string; note?: string }
+    | { action: 'edit'; entryId: number; expectedRevision: string; fields: { itemName?: string; note?: string; action?: 'gain' | 'consume';
+        quantity?: number; holder?: { characterId: number } | { name: string } } }
+    | { action: 'remove'; entryId: number; expectedRevision: string } }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

@@ -3,18 +3,39 @@
  */
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
-import type { ItemLedgerEntry } from '../lib/types'
-import { assertRecordInScope, readOwnedRows, resolveScopeLike, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+import { FIELD_BY_TARGET } from '../lib/registry/field-registry'
+import type { ItemLedgerEntry, WorkspaceScope } from '../lib/types'
+import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+
+export interface ItemLedgerWriteAuthority {
+  scope: WorkspaceScope
+  assertCurrent: () => Promise<void>
+  record: (row: ItemLedgerEntry & { id: number }) => Promise<void>
+}
+
+const authorFields = new Set((FIELD_BY_TARGET.get('itemLedger') ?? []).filter(field => !field.adoptionPolicy).map(field => field.field))
+async function checkGuardedItemFields(scope: WorkspaceScope, patch: Partial<ItemLedgerEntry>) {
+  if (Object.keys(patch).some(field => !authorFields.has(field) || field === 'chapterId' || field === 'chapterTitle'))
+    throw Error('物品流水不可变更其归属或原始证据章节。')
+  if (patch.characterId != null) {
+    const character = await db.characters.get(patch.characterId)
+    if (!character || !await assertRecordInScope(scope, 'characters', character, { owner: 'world' }) || patch.heldByName !== character.name)
+      throw Error('物品流水持有人已变化或不属于当前作品的 World。')
+  }
+}
+
+const sameWork = (left: WorkspaceScope | null, right: WorkspaceScope) => left?.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId
 
 interface ItemLedgerStore {
   entries: ItemLedgerEntry[]
   loading: boolean
+  loadedScope: WorkspaceScope | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
-  addEntry: (entry: Omit<ItemLedgerEntry, 'id' | 'createdAt'>) => Promise<number>
+  addEntry: (entry: Omit<ItemLedgerEntry, 'id' | 'createdAt'>, authority?: ItemLedgerWriteAuthority) => Promise<number>
   addEntries: (entries: Omit<ItemLedgerEntry, 'id' | 'createdAt'>[]) => Promise<void>
-  updateEntry: (id: number, patch: Partial<ItemLedgerEntry>) => Promise<void>
-  deleteEntry: (id: number) => Promise<void>
+  updateEntry: (id: number, patch: Partial<ItemLedgerEntry>, authority?: ItemLedgerWriteAuthority) => Promise<void>
+  deleteEntry: (id: number, authority?: ItemLedgerWriteAuthority) => Promise<void>
   /** 删除某章节的所有提取记录（重新提取前清理，避免重复） */
   deleteByChapter: (scope: WorkspaceScopeLike, chapterId: number) => Promise<void>
 }
@@ -24,17 +45,30 @@ const now = () => Date.now()
 export const useItemLedgerStore = create<ItemLedgerStore>((set, get) => ({
   entries: [],
   loading: false,
+  loadedScope: null,
 
   loadAll: async (scopeInput) => {
     set({ loading: true })
-    const entries = await readOwnedRows<ItemLedgerEntry>(await resolveScopeLike(scopeInput), 'itemLedger', { owner: 'work' })
-    set({ entries, loading: false })
+    const scope = await resolveScopeLike(scopeInput)
+    const entries = await readOwnedRows<ItemLedgerEntry>(scope, 'itemLedger', { owner: 'work' })
+    set({ entries, loading: false, loadedScope: scope })
   },
 
-  addEntry: async (entry) => {
-    const stamped = stampNewRecord(await resolveScopeLike(entry.projectId), 'itemLedger', { ...entry, createdAt: now() } as ItemLedgerEntry, { owner: 'work' }) as ItemLedgerEntry
-    const id = await db.itemLedger.add(stamped) as number
-    set({ entries: [...get().entries, { ...stamped, id }] })
+  addEntry: async (entry, authority) => {
+    const scope = authority?.scope ?? await resolveScopeLike(entry.projectId)
+    const stamped = stampNewRecord(scope, 'itemLedger', { ...entry, createdAt: now() } as ItemLedgerEntry, { owner: 'work' }) as ItemLedgerEntry
+    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.itemLedger, db.characters, db.snapshots), async () => {
+      const { projectId, ...fields } = entry
+      if (projectId !== scope.projectId) throw Error('物品流水创建工作区已变化。')
+      await authority.assertCurrent()
+      await checkGuardedItemFields(scope, fields)
+      const id = await db.itemLedger.add(stamped)
+      const saved = await db.itemLedger.get(id)
+      if (!saved) throw Error('未读到保存的物品流水。')
+      await authority.record({ ...saved, id })
+      return id
+    }) : await db.itemLedger.add(stamped)
+    if (!authority || sameWork(get().loadedScope, scope)) set({ entries: [...get().entries, { ...stamped, id }] })
     return id
   },
 
@@ -49,18 +83,43 @@ export const useItemLedgerStore = create<ItemLedgerStore>((set, get) => ({
     set({ entries: [...get().entries, ...withIds] })
   },
 
-  updateEntry: async (id, patch) => {
-    const current = get().entries.find(e => e.id === id) ?? await db.itemLedger.get(id)
-    if (!current || !await assertRecordInScope(await resolveScopeLike(current.projectId), 'itemLedger', current, { owner: 'work' })) return
-    await db.itemLedger.update(id, patch)
-    set({ entries: get().entries.map(e => e.id === id ? { ...e, ...patch } : e) })
+  updateEntry: async (id, patch, authority) => {
+    const selected = (authority ? undefined : get().entries.find(e => e.id === id)) ?? await db.itemLedger.get(id)
+    if (!selected && !authority) return
+    const scope = authority?.scope ?? await resolveScopeLike(selected!.projectId)
+    const saved = await db.transaction('rw', scopeTransactionTables(db.itemLedger, ...(authority ? [db.characters, db.snapshots] : [])), async () => {
+      await authority?.assertCurrent()
+      const current = await db.itemLedger.get(id)
+      if (!current || !await assertRecordInScope(scope, 'itemLedger', current, { owner: 'work' })) {
+        if (authority) throw Error('原物品流水已变化。')
+        return undefined
+      }
+      if (authority) await checkGuardedItemFields(scope, patch)
+      if (await db.itemLedger.update(id, patch) !== 1) throw Error('物品流水保存失败。')
+      const saved = await db.itemLedger.get(id)
+      if (!saved || !await assertRecordInScope(scope, 'itemLedger', saved, { owner: 'work' })) throw Error('未读到保存的物品流水。')
+      await authority?.record({ ...saved, id })
+      return saved
+    })
+    if (saved && (!authority || sameWork(get().loadedScope, scope))) set({ entries: get().entries.map(e => e.id === id ? saved : e) })
   },
 
-  deleteEntry: async (id) => {
-    const current = get().entries.find(e => e.id === id) ?? await db.itemLedger.get(id)
-    if (!current || !await assertRecordInScope(await resolveScopeLike(current.projectId), 'itemLedger', current, { owner: 'work' })) return
-    await db.itemLedger.delete(id)
-    set({ entries: get().entries.filter(e => e.id !== id) })
+  deleteEntry: async (id, authority) => {
+    const selected = (authority ? undefined : get().entries.find(e => e.id === id)) ?? await db.itemLedger.get(id)
+    if (!selected && !authority) return
+    const scope = authority?.scope ?? await resolveScopeLike(selected!.projectId)
+    const removed = await db.transaction('rw', scopeTransactionTables(db.itemLedger, ...(authority ? [db.snapshots] : [])), async () => {
+      await authority?.assertCurrent()
+      const current = await db.itemLedger.get(id)
+      if (!current || !await assertRecordInScope(scope, 'itemLedger', current, { owner: 'work' })) {
+        if (authority) throw Error('原物品流水已变化。')
+        return false
+      }
+      await db.itemLedger.delete(id)
+      await authority?.record({ ...current, id })
+      return true
+    })
+    if (removed && (!authority || sameWork(get().loadedScope, scope))) set({ entries: get().entries.filter(e => e.id !== id) })
   },
 
   deleteByChapter: async (scopeInput, chapterId) => {

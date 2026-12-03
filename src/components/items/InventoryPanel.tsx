@@ -13,7 +13,7 @@ import { useOutlineStore } from '../../stores/outline'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
 import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
-import { aggregateInventory, ITEM_LEDGER_ACTION_LABELS } from '../../lib/types/item-ledger'
+import { aggregateInventory, ITEM_LEDGER_ACTION_LABELS, manualItemMovement } from '../../lib/types/item-ledger'
 import type { CharacterRoleWeight } from '../../lib/types/character'
 import type { Project, ItemLedgerAction } from '../../lib/types'
 import {
@@ -297,15 +297,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       setExtractError('请先选择一个角色，再手动添加其物品')
       return
     }
-    await addEntry({
-      projectId: project.id!,
-      itemName: '新物品',
-      heldByName: selectedCharacter.name,
-      characterId: selectedCharacter.id ?? null,
-      action: 'gain',
-      quantity: 1,
-      note: '手动添加',
-    })
+    await addEntry(manualItemMovement(project.id!, selectedCharacter))
   }
 
   const handleUpdateQuantity = (id: number, value: string, fallback: number) => {

@@ -4810,6 +4810,94 @@ test('MCP confirms native character knowledge at its chapter boundary and disclo
   } finally { await client.close() }
 })
 
+test('MCP preserves native item movement sources and verifies the approved total for each holder', async ({ page }) => {
+  test.setTimeout(130_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const characterPath = '/storyforge/src/stores/character.ts'
+    const itemPath = '/storyforge/src/stores/item-ledger.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { addCharacter } = (await import(characterPath) as typeof import('../../src/stores/character')).useCharacterStore.getState()
+    const { addEntry } = (await import(itemPath) as typeof import('../../src/stores/item-ledger')).useItemLedgerStore.getState()
+    const add = (projectId: number, name: string) => addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
+      homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
+    const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 栈桥\n秋潮带来一个新的信物。' })).scope
+    const scope = await make('秋潮信物'), foreign = await make('外地信物')
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
+    const left = await add(scope.projectId, '北岸人'), right = await add(scope.projectId, '南岸人'), other = await add(foreign.projectId, '异地人')
+    const original = await addEntry({ projectId: scope.projectId, itemName: '信物', action: 'gain', quantity: 5,
+      heldByName: '北岸人', characterId: left, chapterId: chapter.id, chapterTitle: chapter.title, note: ' 原始手记\n保留最后一个空格。 ' })
+    await addEntry({ projectId: scope.projectId, itemName: '信物', action: 'gain', quantity: 7, heldByName: '南岸人', characterId: right })
+    return { scope, chapter: { id: chapter.id, title: chapter.title }, original, left, right, other }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const totals = () => invoke(client, 'work_inventory_totals')
+  const write = (change: object, requestKey: string) => invoke(client, 'work_inventory_write', { change, requestKey })
+  try {
+    expect((await invoke(client, 'work_inventory_list', { characterId: fixture.other })).state).toBe('not_available')
+    expect((await write({ action: 'create', characterId: fixture.other, itemName: '信物' }, 'reject-inventory-foreign-holder')).state).toBe('not_available')
+    expect((await totals()).result?.inventory).toMatchObject([
+      { characterId: fixture.left, itemName: '信物', quantity: 5 }, { characterId: fixture.right, itemName: '信物', quantity: 7 },
+    ])
+    const initial = (await invoke(client, 'work_inventory_list', { characterId: fixture.left })).result?.entries as Record<string, unknown>[]
+    expect(initial).toHaveLength(1)
+    const target = { entryId: fixture.original, expectedRevision: initial[0].expectedRevision }
+    const disclosure = await invoke(client, 'work_inventory_read', { ...target, requestKey: 'disclose-native-item-movement-source' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const attachment = (await waitForOperation(client, disclosure.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8'))).toMatchObject({
+      workId: fixture.scope.workId, chapterId: fixture.chapter.id, chapterTitle: fixture.chapter.title, note: ' 原始手记\n保留最后一个空格。 ',
+    })
+    await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+    const change = { action: 'edit', ...target, fields: { holder: { characterId: fixture.right }, action: 'consume', quantity: 2 } }
+    const stale = await write(change, 'stale-after-related-inventory-movement')
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('变更后持有量')
+    await page.evaluate(async ({ scope, left }) => {
+      const path = '/storyforge/src/stores/item-ledger.ts'
+      const { useItemLedgerStore } = await import(path) as typeof import('../../src/stores/item-ledger')
+      await useItemLedgerStore.getState().addEntry({ projectId: scope.projectId, itemName: '信物', action: 'gain', quantity: 1,
+        heldByName: '北岸人', characterId: left })
+    }, fixture)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const edit = await write(change, 'apply-exact-native-item-movement')
+    expect(edit.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('北岸人 · 信物 · 1')
+    await expect(dialog).toContainText('南岸人 · 信物 · 5')
+    await approve()
+    const updated = await waitForOperation(client, edit.operationId!, 'committed')
+    expect(updated.result).toMatchObject({ entryId: fixture.original, totals: [
+      { characterId: fixture.left, quantity: 1 }, { characterId: fixture.right, quantity: 5 },
+    ] })
+    await simulateMcpReplyLoss(page, edit.operationId!)
+    expect((await waitForOperation(client, edit.operationId!, 'committed')).result).toEqual(updated.result)
+    expect((await invoke(client, 'work_inventory_list', { characterId: fixture.right })).result?.entries).toEqual(expect.arrayContaining([
+      expect.objectContaining({ entryId: fixture.original, chapterId: fixture.chapter.id, chapterTitle: fixture.chapter.title,
+        characterId: fixture.right, action: 'consume', quantity: 2 }),
+    ]))
+    const add = await write({ action: 'create', characterId: fixture.right, itemName: '信物' }, 'create-native-manual-item-movement')
+    expect(add.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, add.operationId!, 'committed')).result?.totals).toMatchObject([{ characterId: fixture.right, quantity: 6 }])
+    const remove = await write({ action: 'remove', entryId: fixture.original, expectedRevision: updated.result?.expectedRevision }, 'delete-native-item-movement')
+    expect(remove.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, remove.operationId!, 'committed')).result?.totals).toMatchObject([{ characterId: fixture.right, quantity: 8 }])
+    expect((await totals()).result?.inventory).toEqual(expect.arrayContaining([
+      expect.objectContaining({ characterId: fixture.left, quantity: 1 }), expect.objectContaining({ characterId: fixture.right, quantity: 8 }),
+    ]))
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
