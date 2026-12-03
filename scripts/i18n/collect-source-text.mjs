@@ -138,6 +138,21 @@ function bilingualHelperNames(tree) {
 function inlineLocaleMessage(node, tree) {
   const languages = new Map([['zh', 'zh-CN'], ['zh-CN', 'zh-CN'], ['en', 'en'], ['fr', 'fr'], ['de', 'de'], ['it', 'it'], ['es', 'es']])
   const name = property => property.name?.getText(tree).replace(/^["']|["']$/g, '')
+  // These are existing language-specific parser dictionaries, not messages.
+  // The exact owning file/declaration plus explicit language is the witness;
+  // a UI object merely named profiles must still be collected normally.
+  if (tree.fileName === 'src/lib/consistency/acquisition-text.ts') {
+    let language
+    for (let current = node; current?.parent; current = current.parent) {
+      if (ts.isObjectLiteralExpression(current)) {
+        const field = current.properties.find(property => ts.isPropertyAssignment(property) && name(property) === 'language')
+        if (field && ts.isPropertyAssignment(field) && ts.isStringLiteralLike(field.initializer)) language = languages.get(field.initializer.text)
+      }
+      if (ts.isVariableDeclaration(current) && ts.isIdentifier(current.name) && current.name.text === 'profiles' && language) {
+        return { retain: 'existing-language-rule-data', contentLanguage: language }
+      }
+    }
+  }
   const path = []
   for (let current = node; current?.parent; current = current.parent) {
     const parent = current.parent

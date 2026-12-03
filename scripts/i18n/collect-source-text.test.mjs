@@ -315,6 +315,20 @@ test('retains font families, stable step identities, source boundaries and origi
   assert.equal(sourceDisposition('package-lock.json', 'text-scanned'), 'generated-or-lock-retained')
 })
 
+test('retains explicit existing lexical profiles without exempting UI copy or ordinary profile objects', () => {
+  const source = `const profiles = [
+    { language: 'en', negatives: "not never no didn't", separated: ['pick picked', 'up'] },
+    { language: 'fr', negatives: 'pas jamais aucun aucune ni' },
+  ]; throw new Error('词法状态无效');`
+  const rules = collectCodeText('src/lib/consistency/acquisition-text.ts', source, { includeEnglish: true })
+  assert.deepEqual(rules.records.map(row => row.text), ['词法状态无效'])
+  assert.ok(rules.retained.some(row => row.kind === 'existing-language-rule-data' && row.contentLanguage === 'en'))
+  assert.ok(rules.retained.some(row => row.kind === 'existing-language-rule-data' && row.contentLanguage === 'fr'))
+  const other = collectCodeText('src/ProfilePanel.ts', source, { includeEnglish: true })
+  assert.ok(other.records.some(row => row.text === 'pas jamais aucun aucune ni'))
+  assert.ok(other.records.some(row => row.text === "not never no didn't"))
+})
+
 test('retains absolute UTF16 parameter locations in Vue expressions and marks encoded ranges explicitly', () => {
   const source = `<template><p>😀 {{ "第 " + count + " 页" }}</p><button :title="&quot;页 &quot; + current" /></template>`
   const result = collectRepositorySource({ table: { rows: [] }, files: [{ path: 'website-docs/Parameters.vue', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
