@@ -61,6 +61,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
   storyforge_work_outline_read: '披露已保存的大纲摘要',
   storyforge_work_outline_write: '保存作者确认的大纲改动',
+  storyforge_work_scene_outline_read: '披露已保存的场景细纲',
+  storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
@@ -258,6 +260,18 @@ function OutlineChangeReview({ outline, zh }: { outline: NonNullable<McpApproval
   </div>
 }
 
+function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<McpApproval['detailedScene']>; zh: boolean }) {
+  const actions = { add: ['新增场景', 'Add scene'], edit: ['编辑场景', 'Edit scene'], remove: ['删除场景', 'Remove scene'] } as const
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p>{scene.chapterTitle} · {actions[scene.action][zh ? 0 : 1]}{scene.sceneId && <> · {scene.sceneId}</>}</p>
+    <p>{zh ? '确认后先保存项目快照，再提交场景改动。' : 'Approval saves a workspace snapshot before committing the scene change.'}</p>
+    {scene.before && <div><p>{zh ? '当前场景' : 'Current scene'}</p>
+      <pre className="whitespace-pre-wrap">{JSON.stringify(scene.before, null, 2)}</pre></div>}
+    {scene.after && <div><p>{zh ? '拟保存场景' : 'Proposed scene'}</p>
+      <pre className="whitespace-pre-wrap">{JSON.stringify(scene.after, null, 2)}</pre></div>}
+  </div>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -413,6 +427,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
     {approval.outline && <OutlineChangeReview outline={approval.outline} zh={zh} />}
+    {approval.detailedScene && <DetailedSceneChangeReview scene={approval.detailedScene} zh={zh} />}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}

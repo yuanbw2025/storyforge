@@ -14,6 +14,7 @@ import { workPath } from '../home/catalog'
 import { FIELD_REGISTRY } from '../registry/field-registry'
 import { countWords, htmlToPlainText, importedNovelTextToHtmlV1 } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import type { SnapshotAuthorEditReceiptV1 } from '../types/snapshot'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { describeMcpChapter, readMcpChapter } from './chapters'
 import { assertMcpOriginalAppendOwner } from './original-import'
@@ -46,8 +47,23 @@ export async function readMcpCommittedTextEdit(owner: Owner, operationId: string
     row.type === 'manual' && row.authorEditReceipt?.operationId === operationId &&
     row.authorEditReceipt.worldId === worldId && row.authorEditReceipt.workId === workId).first()
   if (!snapshot?.id || !snapshot.authorEditReceipt || !/^[a-f0-9]{64}$/.test(snapshot.authorEditReceipt.postStateHash)) return undefined
-  const { changedRecords, changeCount, postStateHash, outlineChange } = snapshot.authorEditReceipt
-  return { snapshotId: snapshot.id, changedRecords, changeCount, postStateHash, ...(outlineChange && { outlineChange }) }
+  const { changedRecords, changeCount, postStateHash, outlineChange, detailedSceneChange } = snapshot.authorEditReceipt
+  return { snapshotId: snapshot.id, changedRecords, changeCount, postStateHash, ...(outlineChange && { outlineChange }),
+    ...(detailedSceneChange && { detailedSceneChange }) }
+}
+
+export async function writeMcpSnapshotEditReceipt(
+  owner: Owner, auth: McpAuthorization, snapshotId: number, proof: Omit<SnapshotAuthorEditReceiptV1, 'worldId' | 'workId'>,
+) {
+  const { projectId, worldId, workId } = owner.scope
+  const snapshot = await db.snapshots.get(snapshotId)
+  if (snapshot?.projectId !== projectId || snapshot.type !== 'manual' || snapshot.authorEditReceipt) {
+    throw Error('The original native snapshot could not be verified.')
+  }
+  if (await db.snapshots.update(snapshotId, { authorEditReceipt: { ...proof, worldId, workId } }) !== 1) {
+    throw Error('The native edit receipt could not be saved.')
+  }
+  await assertWorkspaceCommitAuthority(auth)
 }
 
 export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, operationId: string, input: SaveChapter) {

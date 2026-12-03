@@ -1889,6 +1889,78 @@ test('MCP revises the native outline and verifies manuscript cascades and recove
   } finally { await client.close() }
 })
 
+test('MCP applies exact scene outline edits without silently creating or replacing related text', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({ name: '场景细纲验收', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 灯塔\n涨潮之后，一盏灯亮了。' })
+    return scope.projectId
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const outline = await invoke(client, 'work_outline_list')
+    const chapter = (outline.result?.nodes as { nodeId: number; kind: string }[]).find(node => node.kind === 'chapter')!
+    const status = async () => {
+      const result = await invoke(client, 'work_scene_outline_get', { nodeId: chapter.nodeId })
+      expect(result.state).toBe('available')
+      return result.result as { detailId: number | null; expectedRevision: string; sceneIds: string[] }
+    }
+    const write = async (requestKey: string, change: object) => invoke(client, 'work_scene_outline_write', {
+      requestKey, nodeId: chapter.nodeId, change, expectedRevision: (await status()).expectedRevision,
+    })
+    expect(await status()).toMatchObject({ detailId: null, sceneIds: [] })
+    const add = await write('detail-add-first-scene', { type: 'add', scene: { title: '望远镜', goal: '发现灯光。', estimatedWords: 500 } })
+    expect(add.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/发现灯光/)).toBeVisible()
+    expect(await status()).toMatchObject({ detailId: null, sceneIds: [] })
+    await approve()
+    const added = await waitForOperation(client, add.operationId!, 'committed')
+    const scene = added.result?.detailedSceneChange as { detailId: number; sceneId: string }
+    expect(await status()).toMatchObject({ detailId: scene.detailId, sceneIds: [scene.sceneId], expectedRevision: added.result?.expectedRevision })
+    await simulateMcpReplyLoss(page, add.operationId!)
+    expect((await waitForOperation(client, add.operationId!, 'committed')).result).toEqual(added.result)
+
+    const stale = await write('detail-stale-field-edit', { type: 'edit', sceneId: scene.sceneId, fields: { notes: '过期备注。' } })
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async ({ detailId, sceneId, projectId }) => {
+      const detailPath = '/storyforge/src/stores/detailed-outline.ts'
+      const { useDetailedOutlineStore } = await import(detailPath) as typeof import('../../src/stores/detailed-outline')
+      await useDetailedOutlineStore.getState().editScene(detailId, { kind: 'patch', sceneId, patch: { notes: '作者新备注。' } }, projectId, '')
+    }, { ...scene, projectId })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+
+    const edit = await write('detail-approved-field-edit', { type: 'edit', sceneId: scene.sceneId, fields: { title: '塔顶望远镜', outcome: '看见船只。\n灯仍亮着。' } })
+    expect(edit.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/当前场景/)).toBeVisible()
+    await approve()
+    await waitForOperation(client, edit.operationId!, 'committed')
+    const read = await invoke(client, 'work_scene_outline_read', {
+      requestKey: 'detail-disclose-exact-scene', nodeId: chapter.nodeId, expectedRevision: (await status()).expectedRevision,
+    })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    const content = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(content.scenes).toEqual([expect.objectContaining({ sceneId: scene.sceneId, title: '塔顶望远镜',
+      outcome: '看见船只。\n灯仍亮着。', notes: '作者新备注。', goal: '发现灯光。', estimatedWords: 500 })])
+
+    const remove = await write('detail-remove-exact-scene', { type: 'remove', sceneId: scene.sceneId })
+    expect(remove.state).toBe('awaiting_author')
+    await approve()
+    const removed = await waitForOperation(client, remove.operationId!, 'committed')
+    expect(removed.result?.detailedSceneChange).toMatchObject({ sceneId: scene.sceneId, action: 'remove' })
+    expect(await status()).toMatchObject({ detailId: scene.detailId, sceneIds: [], expectedRevision: removed.result?.expectedRevision })
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toHaveLength(1)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

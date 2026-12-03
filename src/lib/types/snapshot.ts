@@ -6,6 +6,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   changeCount: number
   postStateHash: string
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
+  detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }
 }
 
 /** 项目快照 — 自动/手动备份 */

@@ -9,7 +9,7 @@ import { normalizeOutlineNode } from '../outline/normalize'
 import type { OutlineNode } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
-import { readMcpCommittedTextEdit } from './author-text'
+import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
 
@@ -209,16 +209,11 @@ export async function writeMcpOutline(owner: Owner, auth: McpAuthorization, oper
         const saved = byId.get(outlineChange.changedNodeIds[0])
         if (saved?.title !== args.change.title || saved.summary !== args.change.summary) throw Error('The reviewed outline text was not saved.')
       }
-      const snapshot = await db.snapshots.get(snapshotId)
-      if (snapshot?.projectId !== scope.projectId || snapshot.type !== 'manual' || snapshot.authorEditReceipt) {
-        throw Error('The original native snapshot could not be verified.')
-      }
       const changedRecords = outlineChange.changedNodeIds.length + outlineChange.removedNodeIds.length
-      if (await db.snapshots.update(snapshotId, { authorEditReceipt: {
-        operationId, workId: scope.workId, worldId: scope.worldId, changedRecords, changeCount: changedRecords,
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+        operationId, changedRecords, changeCount: changedRecords,
         postStateHash: expectedRevision, outlineChange,
-      } }) !== 1) throw Error('The native outline receipt could not be saved.')
-      await assertWorkspaceCommitAuthority(auth)
+      })
     },
   }
   const api = useOutlineStore.getState()

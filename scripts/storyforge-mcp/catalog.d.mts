@@ -15,6 +15,11 @@ type Candidate = WorldNode & { runId: number; candidateHash: string }
 type WorldviewField = { field: string; worldGroupId?: number }
 type WorldviewCandidate = { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
+type SceneFields = {
+  title: string; summary: string; characterIds: number[]; location: string; conflict: string
+  pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
+  entryState: string; goal: string; keyChoice: string; outcome: string; exitState: string; sceneFunction: string
+}
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
 type AtlasPaintCandidate = { candidateId: string; candidateHash: string }
@@ -99,6 +104,12 @@ export interface McpToolArguments {
     | { type: 'move'; nodeId: number; parentId: number | null; position: number }
     | { type: 'reorder'; nodeIds: number[] }
     | { type: 'remove'; nodeId: number } }
+  storyforge_work_scene_outline_get: { nodeId: number }
+  storyforge_work_scene_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
+  storyforge_work_scene_outline_write: RequestKey & ExpectedRevision & { nodeId: number; change:
+    | { type: 'add'; scene: Partial<SceneFields> & Pick<SceneFields, 'title'> }
+    | { type: 'edit'; sceneId: string; fields: Partial<SceneFields> }
+    | { type: 'remove'; sceneId: string } }
   storyforge_work_text_replace_targets: Record<string, never>
   storyforge_work_text_replace_preview: RequestKey & TextReplacement
   storyforge_work_text_replace_apply: RequestKey & TextReplacement & { previewHash: string }

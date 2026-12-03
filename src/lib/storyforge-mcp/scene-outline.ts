@@ -1,0 +1,133 @@
+import Dexie from 'dexie'
+import { nanoid } from 'nanoid'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useBackupStore } from '../../stores/backup'
+import { useDetailedOutlineStore, type DetailedSceneEditV1 } from '../../stores/detailed-outline'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import { db } from '../db/schema'
+import { workPath } from '../home/catalog'
+import type { DetailedOutline, DetailedScene, OutlineNode } from '../types'
+import { normalizeDetailedScenes } from '../types/detailed-outline'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
+import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpOriginalAppendOwner } from './original-import'
+
+type Owner = WorkspaceOwnershipResolution
+type WriteScene = McpToolArguments['storyforge_work_scene_outline_write']
+type ReadScene = McpToolArguments['storyforge_work_scene_outline_read']
+type SceneValues = Partial<Omit<DetailedScene, 'sceneId'>>
+
+export interface DetailedSceneReview {
+  chapterTitle: string
+  action: WriteScene['change']['type']
+  sceneId?: string
+  before?: SceneValues
+  after?: SceneValues
+}
+
+function sceneHash(node: OutlineNode, detail: DetailedOutline | undefined) {
+  return Dexie.waitFor(hashCanonicalValue({ node, detail: detail ?? null }))
+}
+
+async function loadSceneOutline(owner: Owner, nodeId: number) {
+  assertMcpOriginalAppendOwner(owner)
+  const node = await db.outlineNodes.get(nodeId)
+  if (node?.type !== 'chapter' || !await assertRecordInScope(owner.scope, 'outlineNodes', node, { owner: 'work' })) throw mcpUnavailable()
+  const rows = await db.detailedOutlines.where('outlineNodeId').equals(nodeId).toArray()
+  if (rows.length > 1) throw new McpActionError('conflict', 'Verify duplicate native scene outlines in StoryForge before editing.')
+  const detail = rows[0]
+  if (detail && !await assertRecordInScope(owner.scope, 'detailedOutlines', detail, { owner: 'work' })) throw mcpUnavailable()
+  const scenes = detail ? normalizeDetailedScenes(detail.scenes) : []
+  return { node, detail, meta: { nodeId, chapterTitle: node.title, detailId: detail?.id ?? null, sceneIds: scenes.map(scene => scene.sceneId),
+    expectedRevision: await sceneHash(node, detail) } }
+}
+
+function sceneTransaction<T>(read: () => Promise<T>) {
+  return db.transaction('r', scopeTransactionTables(db.outlineNodes, db.detailedOutlines, db.characters), read)
+}
+
+function checkRevision(expected: string, actual: string) {
+  if (expected !== actual) throw new McpActionError('conflict', 'The saved chapter or scene outline changed. Read its current revision.')
+}
+
+export function getMcpSceneOutline(owner: Owner, nodeId: number) {
+  return sceneTransaction(async () => (await loadSceneOutline(owner, nodeId)).meta)
+}
+
+export function readMcpSceneOutline(owner: Owner, args: ReadScene) {
+  return sceneTransaction(async () => {
+    const { detail, meta } = await loadSceneOutline(owner, args.nodeId)
+    checkRevision(args.expectedRevision, meta.expectedRevision)
+    if (!detail) return { meta, content: null }
+    const { scenes, openingHook, endingCliffhanger, sceneLocation, appearingCharacterIds, foreshadowIds, emotionArc, prohibitions, lastUsedSummary } = detail
+    return { meta, content: { scenes, openingHook, endingCliffhanger, sceneLocation, appearingCharacterIds, foreshadowIds, emotionArc, prohibitions, lastUsedSummary } }
+  })
+}
+
+async function buildSceneReview(owner: Owner, args: WriteScene) {
+  const { node, detail, meta } = await loadSceneOutline(owner, args.nodeId)
+  checkRevision(args.expectedRevision, meta.expectedRevision)
+  const change = args.change
+  const review: DetailedSceneReview = { chapterTitle: node.title, action: change.type }
+  if (change.type === 'add') {
+    review.after = { summary: '', characterIds: [], location: '', conflict: '', notes: '', pace: 'medium', estimatedWords: 0, ...change.scene }
+  } else {
+    const current = detail?.scenes.find(item => item.sceneId === change.sceneId)
+    if (!current) throw mcpUnavailable()
+    const { sceneId, ...before } = current
+    review.sceneId = sceneId
+    review.before = before
+    if (change.type === 'edit') {
+      review.after = { ...before, ...change.fields }
+      if (canonicalStringify(review.after) === canonicalStringify(before)) throw new McpActionError('invalid_input', 'The scene already matches.')
+    }
+  }
+  for (const id of review.after?.characterIds ?? []) {
+    const row = await db.characters.get(id)
+    if (!row || !await assertRecordInScope(owner.scope, 'characters', row)) throw mcpUnavailable()
+  }
+  return { node, review }
+}
+
+export async function previewMcpSceneWrite(owner: Owner, args: WriteScene) {
+  return (await sceneTransaction(() => buildSceneReview(owner, args))).review
+}
+
+export async function recoverMcpSceneWrite(owner: Owner, operationId: string) {
+  const proof = await readMcpCommittedTextEdit(owner, operationId)
+  if (!proof?.detailedSceneChange) return undefined
+  return { ...proof, expectedRevision: proof.postStateHash, path: workPath(owner, 'detailed-outline') + '&chapter=' + proof.detailedSceneChange.outlineNodeId }
+}
+
+export async function writeMcpSceneOutline(owner: Owner, auth: McpAuthorization, operationId: string, args: WriteScene) {
+  const { node, review } = await sceneTransaction(() => buildSceneReview(owner, args))
+  const change = args.change
+  const sceneId = change.type === 'add' ? nanoid() : change.sceneId
+  const edit: DetailedSceneEditV1 = change.type === 'add'
+    ? { kind: 'add', scene: { ...review.after, sceneId } as DetailedScene }
+    : change.type === 'edit' ? { kind: 'patch', sceneId, patch: change.fields } : { kind: 'remove', sceneId }
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '场景细纲修改前', 'manual',
+    owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await useDetailedOutlineStore.getState().editScene(undefined, edit, owner.scope, node.summary, {
+    outlineNodeId: args.nodeId,
+    assertBefore: async () => {
+      await assertWorkspaceCommitAuthority(auth)
+      const actual = await buildSceneReview(owner, args)
+      if (canonicalStringify(actual.review) !== canonicalStringify(review)) throw new McpActionError('conflict', 'Scene changes require new author review.')
+    },
+    verifyAfter: async saved => {
+      const actual = saved.scenes.find(scene => scene.sceneId === sceneId)
+      const expected = review.after ? { ...review.after, sceneId } : undefined
+      if (canonicalStringify(actual) !== canonicalStringify(expected)) throw Error('The exact reviewed scene was not saved.')
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+        operationId, changedRecords: 1, changeCount: 1, postStateHash: await sceneHash(node, saved),
+        detailedSceneChange: { action: change.type, outlineNodeId: args.nodeId, detailId: saved.id!, sceneId },
+      })
+    },
+  })
+  const proof = await recoverMcpSceneWrite(owner, operationId)
+  if (!proof || proof.snapshotId !== snapshotId) throw Error('The native scene result could not be verified.')
+  return proof
+}

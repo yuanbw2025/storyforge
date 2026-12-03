@@ -13,9 +13,15 @@ export type DetailedSceneEditV1 =
   | { kind: 'add'; scene: DetailedScene }
   | { kind: 'patch'; sceneId: string; patch: Partial<Omit<DetailedScene, 'sceneId'>>; expected?: Partial<Omit<DetailedScene, 'sceneId'>> }
   | { kind: 'remove'; sceneId: string }
+export interface ReviewedDetailedSceneEdit {
+  outlineNodeId: number
+  assertBefore: () => Promise<void>
+  verifyAfter: (saved: DetailedOutline) => Promise<void>
+}
 interface SceneAuthorUpdateV1 {
   (id: number, edit: DetailedSceneEditV1, scope: WorkspaceScopeLike, chapterSummary: string): Promise<void>
   (id: number, edit: DetailedSceneEditV1, scope: WorkspaceScopeLike, chapterSummary: string, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
+  (id: undefined, edit: DetailedSceneEditV1, scope: WorkspaceScope, chapterSummary: string, review: ReviewedDetailedSceneEdit): Promise<void>
 }
 
 interface DetailedOutlineStore {
@@ -75,6 +81,17 @@ async function ownedRow(scope: WorkspaceScope, id: number): Promise<DetailedOutl
   if (!node || node.type !== 'chapter' || !await assertRecordInScope(scope, 'outlineNodes', node, { owner: 'work' })) throw new Error('细纲章纲目标已删除或不属于原作品。')
   return normalizeRow(row)
 }
+async function getChapterDetail(scope: WorkspaceScope, outlineNodeId: number, createIfMissing: boolean) {
+  const node = await db.outlineNodes.get(outlineNodeId)
+  if (!node || node.type !== 'chapter' || !await assertRecordInScope(scope, 'outlineNodes', node, { owner: 'work' })) throw new Error('细纲必须关联原作品中的有效章纲。')
+  const rows = await db.detailedOutlines.where('outlineNodeId').equals(outlineNodeId).toArray()
+  if (rows.length > 1) throw new Error('同一章纲存在多个细纲记录，原数据已保留。')
+  if (rows.length) return ownedRow(scope, rows[0].id!)
+  if (!createIfMissing) throw new Error('当前章纲没有可编辑的场景。')
+  const row = stampNewRecord(scope, 'detailedOutlines', { projectId: scope.projectId, outlineNodeId, scenes: [], createdAt: now(), updatedAt: now() }, { owner: 'work' }) as DetailedOutline
+  const id = await db.detailedOutlines.add(row) as number
+  return { ...row, id }
+}
 async function validateReferences(scope: WorkspaceScope, row: DetailedOutline): Promise<void> {
   for (const id of new Set([...(row.appearingCharacterIds ?? []), ...row.scenes.flatMap(scene => scene.characterIds)])) {
     const character = await db.characters.get(id)
@@ -121,14 +138,7 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
       const scope = await resolveScopeLike(typeof input === 'number' ? input : { ...input })
       const saved = await db.transaction('rw', scopeTransactionTables(db.detailedOutlines, db.outlineNodes), async () => {
         await resolveScopeLike(scope)
-        const node = await db.outlineNodes.get(outlineNodeId)
-        if (!node || node.type !== 'chapter' || !await assertRecordInScope(scope, 'outlineNodes', node, { owner: 'work' })) throw new Error('细纲必须关联原作品中的有效章纲。')
-        const rows = await db.detailedOutlines.where('outlineNodeId').equals(outlineNodeId).toArray()
-        if (rows.length > 1) throw new Error('同一章纲存在多个细纲记录，原数据已保留。')
-        if (rows.length) return ownedRow(scope, rows[0].id!)
-        const row = stampNewRecord(scope, 'detailedOutlines', { projectId: scope.projectId, outlineNodeId, scenes: [], createdAt: now(), updatedAt: now() }, { owner: 'work' }) as DetailedOutline
-        const id = await db.detailedOutlines.add(row) as number
-        return { ...row, id }
+        return getChapterDetail(scope, outlineNodeId, true)
       })
       publish(scope, saved, true)
       return saved
@@ -152,20 +162,22 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
         publish(scope, saved)
       } })
     },
-    editScene: ((id: number, input: DetailedSceneEditV1, scopeInput: WorkspaceScopeLike, chapterSummary: string, inputConfirmation?: LocalSaveIntentV1) => {
+    editScene: ((id: number | undefined, input: DetailedSceneEditV1, scopeInput: WorkspaceScopeLike, chapterSummary: string, authorization?: LocalSaveIntentV1 | ReviewedDetailedSceneEdit) => {
       const edit = structuredClone(input)
-      const confirmation = inputConfirmation ? structuredClone(inputConfirmation) : undefined
+      const review = authorization && 'verifyAfter' in authorization ? authorization : undefined
+      const confirmation = authorization && !('verifyAfter' in authorization) ? structuredClone(authorization) : undefined
       if (confirmation && Dexie.currentTransaction) return Promise.reject(new Error('场景保存确认需要独立提交。'))
-      const captured = captureScope(scopeInput, get().loadedScope, id)
+      const captured = captureScope(scopeInput, get().loadedScope, id ?? 0)
       const persist = async () => {
         if (typeof chapterSummary !== 'string') throw new Error('章纲摘要必须是文本。')
         const scope = await captured
-        const proof = confirmation ? recordTextSaveRequestV1('detailedOutlines', id, edit.kind === 'patch' ? edit.patch : {}, scope, confirmation) : undefined
+        const proof = confirmation ? recordTextSaveRequestV1('detailedOutlines', id!, edit.kind === 'patch' ? edit.patch : {}, scope, confirmation) : undefined
         if (proof && (edit.kind !== 'patch' || proof.identity.entryId !== edit.sceneId || !proof.identity.field.startsWith('scenes.'))) throw new Error('场景保存凭据与目标不符。')
-        let saved: DetailedOutline = await db.transaction('rw', scopeTransactionTables(db.detailedOutlines, db.outlineNodes, db.characters, db.foreshadows), async transaction => {
+        let saved: DetailedOutline = await db.transaction('rw', scopeTransactionTables(db.detailedOutlines, db.outlineNodes, db.characters, db.foreshadows, ...(review ? [db.snapshots] : [])), async transaction => {
           const table = transaction.table<DetailedOutline, number>('detailedOutlines'), update = db.detailedOutlines.update.bind(table)
           await resolveScopeLike(scope)
-          const row = await ownedRow(scope, id)
+          await review?.assertBefore()
+          const row = review ? await getChapterDetail(scope, review.outlineNodeId, edit.kind === 'add') : await ownedRow(scope, id!)
           if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(row, confirmation, transaction))
           const scenes = row.scenes
           let next: DetailedScene[]
@@ -183,14 +195,15 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
           normalizeDetailedScenes(next)
           const data = { scenes: next, lastUsedSummary: row.lastUsedSummary ?? chapterSummary, updatedAt: Math.max(now(), row.updatedAt + 1) }
           await validateReferences(scope, { ...row, ...data })
-          if (await update(id, data) !== 1) throw new Error('细纲已删除，场景编辑未写入。')
-          if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(await table.get(id), confirmation, proof.raw))
+          if (await update(row.id!, data) !== 1) throw new Error('细纲已删除，场景编辑未写入。')
+          if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(await table.get(row.id!), confirmation, proof.raw))
+          if (review) await review.verifyAfter(await ownedRow(scope, row.id!))
           return { ...row, ...data }
         })
         const revision = ++writeRevision
         let ack: LocalSaveAckV1 | undefined
         if (confirmation && proof) {
-          const actual = await db.detailedOutlines.get(id)
+          const actual = await db.detailedOutlines.get(id!)
           ack = await recordTextSaveAckV1(actual, confirmation, proof.raw); saved = actual!
         }
         if (revision === writeRevision) publish(scope, saved)
@@ -198,7 +211,7 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
       }
       // A reported add/delete failure has no unsaved field draft. Native write
       // transactions still serialize with edits, without a permanent draft key.
-      return edit.kind !== 'patch' ? persist() : coordinatePendingEditV1({ key: `detailed-outline:${id}`, persist })
+      return review || edit.kind !== 'patch' ? persist() : coordinatePendingEditV1({ key: `detailed-outline:${id}`, persist })
     }) as SceneAuthorUpdateV1,
     remove: async (id, input) => {
       const scope = await captureScope(input, get().loadedScope, id)

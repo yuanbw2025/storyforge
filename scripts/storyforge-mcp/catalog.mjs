@@ -74,6 +74,19 @@ const outlineChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('reorder'), nodeIds: z.array(id).min(1).max(5_000) }),
   z.strictObject({ type: z.literal('remove'), nodeId: id }),
 ])
+const sceneId = z.string().min(1).max(180)
+const sceneTaskText = z.string().max(8_000)
+const sceneFields = z.strictObject({
+  title: outlineTitle, summary: outlineSummary, characterIds: z.array(id).max(200), location: sceneTaskText,
+  conflict: sceneTaskText, pace: z.enum(['slow', 'medium', 'fast', 'climax']), estimatedWords: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  notes: outlineSummary, entryState: sceneTaskText, goal: sceneTaskText, keyChoice: sceneTaskText, outcome: sceneTaskText,
+  exitState: sceneTaskText, sceneFunction: sceneTaskText,
+})
+const sceneChange = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('add'), scene: sceneFields.partial().required({ title: true }) }),
+  z.strictObject({ type: z.literal('edit'), sceneId, fields: sceneFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ type: z.literal('remove'), sceneId }),
+])
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
@@ -240,6 +253,15 @@ const registry = Object.freeze({
   storyforge_work_outline_write: tool(author, 'Apply an author-reviewed change to the native novel outline',
     'Ask the author to approve one add, edit, move, complete sibling reorder or subtree removal for the exact saved outline revision. A native backup precedes the change. Removing a subtree uses the native chapter and scene-outline deletion lifecycle.',
     { requestKey, expectedRevision: hash, change: outlineChange }, { destructiveHint: true }),
+  storyforge_work_scene_outline_get: tool(workspace, 'Check the saved scene outline of a long novel chapter',
+    'Read the scene count, saved scene identities and revision for one chapter outline node. A missing scene outline remains uncreated.',
+    { nodeId: id }, { readOnlyHint: true }),
+  storyforge_work_scene_outline_read: tool(workspace, 'Read a chapter’s exact saved scene outline',
+    'After author approval, return the native scene outline fields for the requested chapter and exact saved revision.',
+    { requestKey, nodeId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_work_scene_outline_write: tool(author, 'Apply an author-reviewed change to the native scene outline',
+    'Ask the author to approve an exact scene addition, field edit or removal. Preserve the scene’s identity and verify the chapter revision, linked roles and native snapshot.',
+    { requestKey, nodeId: id, expectedRevision: hash, change: sceneChange }, { destructiveHint: true }),
   storyforge_work_text_replace_targets: tool(workspace, 'List native registered text replacement targets',
     'Read the sets of fields offered in the long novel’s registered find-and-replace panel.',
     {}, { readOnlyHint: true }),
