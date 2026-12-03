@@ -10836,8 +10836,8 @@
     "artifactId": "history-copilot-errors-9cc5ef12f"
   },
   "currentExecution": {
-    "date": "2026-12-02",
-    "phase": "inventory-and-table-collection",
+    "date": "2026-12-04",
+    "phase": "concentrated-source-translation",
     "sequence": [
       "correct-uncommitted-scope",
       "complete-source-inventory-and-master-table",
@@ -10851,14 +10851,28 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "New source candidates retain null foreign columns; collection and ownership/syntax review must finish before translation and integration.",
-    "verification": "Static source/parser/resource metadata checks only in this phase. No repeated business/model runs per language. Prior evidence is reused where unaffected.",
+    "translationStatus": "Project-provided source text is collected in the one six-language master table. Received translations are checked and imported only into missing cells; remaining nulls, ownership/control reviews and all uniform integration work remain explicit. None of the five foreign locales is publicly ready.",
+    "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
-      "Complete non-Han fixed copy review in native/service/markup sources; TypeScript/JavaScript source English is now collected in the same columns with missing Chinese explicit.",
-      "Confirm remaining value/identity contracts and JSX component-slot bindings before uniform integration; JSX and JS/Python concatenated message frames are collected whole.",
-      "Finish semantic binding and use the asset classifications to prepare locale editions after translation."
+      "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
+      "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
+      "Complete all missing target cells, then bind all project surfaces, clients, players, documentation and media to the selected global language without rewriting user content."
     ],
-    "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance."
+    "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
+    "translationSnapshot": {
+      "resourceCommit": "d35f0eac4987e5dac1ed912f01dac131714ac6e3",
+      "masterSha256": "ab56eec4970911377df493ede452296206dddc1c1b2e4b14fe0e94c35d031175",
+      "totalRows": 77575,
+      "unboundSourceRows": 62550,
+      "registeredRowsPreserved": 15025,
+      "missingTranslationCells": 134834,
+      "matchingRuleTokensRequiringLocaleReview": 879,
+      "assetsRequiringLocalizedResources": 42,
+      "uniformBindingComplete": false,
+      "unboundRuntimeProjectionGenerated": false,
+      "foreignLocalesReady": false,
+      "wholeProjectAccepted": false
+    }
   }
 }
