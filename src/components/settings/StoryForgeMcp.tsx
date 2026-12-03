@@ -62,6 +62,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
   storyforge_work_outline_read: '披露已保存的大纲摘要',
+  storyforge_story_core_field_read: '披露选定的故事核心字段',
+  storyforge_story_core_field_save: '保存作者确认的故事核心字段',
   storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
@@ -271,6 +273,15 @@ function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<Mcp
 
 function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorText']>; zh: boolean }) {
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    {edit.field && <div>
+      <p className="font-medium">{edit.field.label}</p>
+      <p>{zh ? '已保存内容' : 'Saved text'}</p>
+      <pre className="whitespace-pre-wrap">{edit.field.value ?? (zh ? '尚未填写' : 'Empty')}</pre>
+      {edit.field.proposed !== undefined && <div>
+        <p>{zh ? '拟保存内容' : 'Proposed text'}</p>
+        <pre className="whitespace-pre-wrap">{edit.field.proposed || (zh ? '清空' : 'Clear')}</pre>
+      </div>}
+    </div>}
     {edit.query !== undefined && <dl className="space-y-1">
       <div><dt className="inline font-medium">{zh ? '查找' : 'Find'} · </dt><dd className="inline whitespace-pre-wrap">{edit.query}</dd></div>
       <div><dt className="inline font-medium">{zh ? '替换为' : 'Replace with'} · </dt>

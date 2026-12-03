@@ -20,7 +20,11 @@ interface SaveWorldview {
 }
 interface SaveStoryCore {
   (data: Partial<StoryCore>, scope?: WorkspaceScope): Promise<void>
-  (data: Partial<StoryCore>, scope: WorkspaceScope, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
+  (data: Partial<StoryCore>, scope: WorkspaceScope, confirmation: LocalSaveIntentV1, proof?: StoryCoreWriteAuthority): Promise<LocalSaveAckV1>
+}
+export type StoryCoreWriteAuthority = {
+  assertCommitAuthority: () => Promise<void>
+  record: (witness: LocalSaveWitnessV1) => Promise<void>
 }
 export type WorldviewAuthorPatch = Partial<Omit<Worldview, 'divineDesign' | 'naturalResources'>> & {
   divineDesign?: Partial<DivineDesign>
@@ -237,9 +241,15 @@ async function storyCoreTextWitnesses(row: StoryCore | undefined, scope: Workspa
   }))) as WorldviewStore['storyCoreSaveWitnesses']
 }
 
+export async function readStoryCoreTextWitnessV1(scope: WorkspaceScope, field: LocalSaveStoryCoreFieldV1) {
+  const rows = await readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' })
+  if (rows.length > 1) throw Error('故事核心记录不唯一。')
+  return storyCoreTextWitness(rows[0], scope, field, 'database-read')
+}
+
 /** Confirmation branch of the existing StoryCore author writer. Uses the same
  * registered adoption transaction, field hash CAS and post-commit readback. */
-function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: WorkspaceScope, intent: LocalSaveIntentV1) {
+function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: WorkspaceScope, intent: LocalSaveIntentV1, proof?: StoryCoreWriteAuthority) {
   if (Dexie.currentTransaction) return Promise.reject(new Error('本机保存确认需要独立提交事务。'))
   scope = { ...scope }
   const request = structuredClone(intent), expected = request.expected
@@ -252,10 +262,11 @@ function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: Worksp
     || data.projectId !== scope.projectId || Object.keys(data).some(key => !['projectId', field].includes(key))
     || typeof data[field] !== 'string') return Promise.reject(new Error('本机保存字段或作用域凭据无效。'))
   const raw = data[field]!, patch = { [field]: raw }
-  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('storyCores', patch, { callerOwned: true }))
+  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('storyCores', patch, { callerOwned: true }), ...(proof ? [db.snapshots] : []))
   return coordinatePendingEditV1({ key: `story-core:${scope.projectId}`, persist: () => db.transaction('rw', tables, () => {
     const transaction = Dexie.currentTransaction!, owned = { transaction }
     return Dexie.Promise.resolve(Dexie.waitFor(resolveScope({ projectId: scope.projectId, scope })))
+      .then(() => proof?.assertCommitAuthority())
       .then(() => transaction.table('projects').get(scope.projectId)).then(project => {
         if (project?.workspacePurpose !== 'independent-work') throw new Error('本机保存确认仅开放独立长篇。')
         return transaction.table('works').get(scope.workId)
@@ -288,7 +299,10 @@ function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: Worksp
         })
       }).then(id => transaction.table('storyCores').get(id).then(row => {
         if (!row || row[field] !== raw || !isPortableResourceUidV1(row.ragDocumentId, 'story-core')) throw new Error('事务内精确保存校验失败。')
-        return { id, uid: row.ragDocumentId as string }
+        const committed = { id, uid: row.ragDocumentId as string }
+        if (!proof) return committed
+        return Dexie.waitFor(storyCoreTextWitness(row, scope, field, 'committed-write'))
+          .then(witness => Dexie.Promise.resolve(proof.record(witness))).then(() => proof.assertCommitAuthority()).then(() => committed)
       }))
   }).then(async committed => {
     await resolveScope({ projectId: scope.projectId, scope })
@@ -426,11 +440,11 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
     })
   }) as SaveWorldview,
 
-  saveStoryCore: ((data: Partial<StoryCore>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => {
+  saveStoryCore: ((data: Partial<StoryCore>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1, proof?: StoryCoreWriteAuthority) => {
     if (confirmation) {
       if (!frozenScope) return Promise.reject(new Error('缺少冻结的工作区。'))
       const confirmedScope = { ...frozenScope }
-      return saveConfirmedStoryCoreTextField(data, confirmedScope, confirmation).then(({ row, witnesses, ...ack }) => {
+      return saveConfirmedStoryCoreTextField(data, confirmedScope, confirmation, proof).then(({ row, witnesses, ...ack }) => {
         if (sameScope(get().loadedScope, confirmedScope)) {
           storyCoreSaveRevision++
           set({ storyCore: row, storyCoreSaveWitnesses: { ...witnesses, [ack.witness.identity.field]: ack.witness } })

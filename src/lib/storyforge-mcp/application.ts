@@ -84,6 +84,7 @@ type AuthorTextConsent = {
   changes?: ReturnType<typeof describeMcpTextChanges>
   protectedNames?: string[]
   unchanged?: boolean
+  field?: { label: string; value?: string; proposed?: string }
 }
 type SnapshotConsent = {
   label: string
@@ -442,6 +443,11 @@ export class McpApplication {
         case 'storyforge_work_chapter_list': {
           const { listMcpChapters } = await import('./chapters')
           result = { state: 'available', result: await listMcpChapters(owner!, command.args.afterChapterId) }
+          break
+        }
+        case 'storyforge_story_core_fields': {
+          const { listMcpStoryCoreFields } = await import('./story-core')
+          result = { state: 'available', result: await listMcpStoryCoreFields(owner!) }
           break
         }
         case 'storyforge_work_outline_list': {
@@ -806,6 +812,11 @@ export class McpApplication {
       const actual = await readMcpAdoptedPaint(owner, row.nativeAtlasPaintTarget, row.id).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_story_core_field_save') {
+      const { recoverMcpStoryCoreSave } = await import('./story-core')
+      const result = await recoverMcpStoryCoreSave(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_work_chapter_save' || row.name === 'storyforge_work_text_replace_apply') {
       const { readMcpCommittedTextEdit } = await import('./author-text')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -1113,6 +1124,14 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       assertMcpOriginalAppendOwner(owner)
       pending.target = owner.work.title
+    }
+    if (command.name === 'storyforge_story_core_field_read' || command.name === 'storyforge_story_core_field_save') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { previewMcpStoryCoreSave, readMcpStoryCoreField } = await import('./story-core')
+      const read = command.name === 'storyforge_story_core_field_save' ? await previewMcpStoryCoreSave(owner, command.args)
+        : await readMcpStoryCoreField(owner, command.args)
+      pending.authorText = { field: { label: read.label, value: read.witness.value,
+        proposed: command.name === 'storyforge_story_core_field_save' ? command.args.value : undefined } }
     }
     if (command.name === 'storyforge_work_chapter_save') {
       const { describeMcpTextChanges, previewMcpChapterSave } = await import('./author-text')
@@ -1863,6 +1882,7 @@ export class McpApplication {
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
+        || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
         || command.name === 'storyforge_fact_decide'
@@ -1970,6 +1990,20 @@ export class McpApplication {
       if (file?.kind !== 'original' || !row.nativeVolumeUid) throw mcpUnavailable()
       const { appendMcpOriginal } = await import('./original-import')
       return { state: 'committed', result: await appendMcpOriginal(this.auth, owner, file, row.nativeVolumeUid) }
+    }
+    if (command.name === 'storyforge_story_core_field_read') {
+      const { readMcpStoryCoreField } = await import('./story-core')
+      const { field, witness, path } = await readMcpStoryCoreField(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      if (witness.value === undefined) return { state: 'completed', result: { field, path, present: false, recordId: witness.recordId } }
+      const blob = new Blob([witness.value], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { field, path, present: true, recordId: witness.recordId, expectedRevision: command.args.expectedRevision,
+        attachment: await this.attachments.add(blob, 'storyforge-story-' + field + '.txt', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_story_core_field_save') {
+      const { saveMcpStoryCoreField } = await import('./story-core')
+      const result = await saveMcpStoryCoreField(owner, this.auth, command.args, row.id)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_work_chapter_save') {
       const { saveMcpChapter } = await import('./author-text')

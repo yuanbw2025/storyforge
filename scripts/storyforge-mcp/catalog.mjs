@@ -62,6 +62,7 @@ const atlasLayers = z.strictObject(Object.fromEntries([
 const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
 const shortNovelCandidate = { runId: id, candidateHash: hash }
 const worldviewField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/), worldGroupId: id.optional() }
+const storyCoreField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/) }
 const worldviewCandidate = { runId: id, candidateHash: hash }
 const worldviewRun = { runId: id, expectedLastSequence: id }
 const locationFields = z.strictObject({
@@ -291,6 +292,15 @@ const registry = Object.freeze({
     'Write the exact reviewed replacement as plain text or native StoryForge Markdown. The app shows both versions, preserves a native backup snapshot and checks the saved revision.',
     { requestKey, chapterId: id, expectedRevision: hash, body: z.strictObject({ format: z.enum(['text', 'markdown']), content: z.string() }) },
     { destructiveHint: true }),
+  storyforge_story_core_fields: tool(workspace, 'List the registered story core fields in the authorized long novel',
+    'Discover the original seven fields and their exact current revisions. A missing story core is left uncreated.',
+    {}, { readOnlyHint: true }),
+  storyforge_story_core_field_read: tool(workspace, 'Disclose the exact saved value of a story core field',
+    'After author approval, read the original StoryForge text for the current field revision.',
+    { requestKey, ...storyCoreField, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_story_core_field_save: tool(author, 'Save an author-reviewed StoryForge story core field',
+    'Show the saved and proposed text. Save through the original field editor after native backup and author confirmation. Changes preserve the Work owner and original text.',
+    { requestKey, ...storyCoreField, expectedRevision: hash, value: z.string().max(200_000) }, { destructiveHint: true }),
   storyforge_work_outline_list: tool(workspace, 'List the saved long novel outline',
     'Read saved volume, arc, story block and chapter identities, parentage and order, with the revision of the complete outline. Continue with nextAfterNodeId.',
     { afterNodeId: id.optional() }, { readOnlyHint: true }),

@@ -3359,6 +3359,65 @@ test('MCP extracts exact location candidates from the saved manuscript and prese
   } finally { await client.close() }
 })
 
+test('MCP saves the exact longform story core text through the original author editor', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({ name: '《回风港》故事核心', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })).scope
+  })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const fields = async () => (await invoke(client, 'story_core_fields')).result?.fields as { field: string; recordId: number | null; expectedRevision: string }[]
+    const before = await fields()
+    expect(before.map(field => field.field)).toEqual(['logline', 'concept', 'theme', 'centralConflict', 'plotPattern', 'mainPlot', 'subPlots'])
+    expect(before.every(field => field.recordId === null)).toBe(true)
+    const field = 'logline'
+    const value = '  守灯人寻找故乡。\n\n潮落以前。  '
+    const expectedRevision = before[0].expectedRevision
+    expect((await invoke(client, 'story_core_field_save', { requestKey: 'story-core-unregistered', field: 'unknownField', expectedRevision, value })).state).toBe('invalid_input')
+    const adding = await invoke(client, 'story_core_field_save', { requestKey: 'story-core-first-exact', field, expectedRevision, value })
+    expect(adding.state, JSON.stringify(adding)).toBe('awaiting_author')
+    await expect(dialog.getByText(/守灯人寻找故乡/)).toBeVisible()
+    expect((await fields())[0].recordId).toBeNull()
+    await approve()
+    const saved = await waitForOperation(client, adding.operationId!, 'committed')
+    const actual = (await fields())[0]
+    expect(saved.result).toMatchObject({ field, changed: true, recordId: actual.recordId, expectedRevision: actual.expectedRevision, snapshotId: expect.any(Number) })
+    await simulateMcpReplyLoss(page, adding.operationId!)
+    expect((await waitForOperation(client, adding.operationId!, 'committed')).result).toEqual(saved.result)
+    const reveal = await invoke(client, 'story_core_field_read', { requestKey: 'story-core-original-text', field, expectedRevision: actual.expectedRevision })
+    expect(reveal.state).toBe('awaiting_author')
+    await approve()
+    const original = await waitForOperation(client, reveal.operationId!, 'completed')
+    expect((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(value)
+
+    const stale = await invoke(client, 'story_core_field_save', { requestKey: 'story-core-stale-approval', field,
+      expectedRevision: actual.expectedRevision, value: '外部准备了改稿。' })
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async scope => {
+      const path = '/storyforge/src/stores/worldview.ts'
+      const { useWorldviewStore } = await import(path) as typeof import('../../src/stores/worldview')
+      await useWorldviewStore.getState().saveStoryCore({ projectId: scope.projectId, logline: '作者刚写的新一句。' }, scope)
+    }, scope)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const after = (await fields())[0]
+    expect(after).toMatchObject({ recordId: actual.recordId })
+    const unchanged = await invoke(client, 'story_core_field_save', { requestKey: 'story-core-same-text', field,
+      expectedRevision: after.expectedRevision, value: '作者刚写的新一句。' })
+    expect(unchanged.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, unchanged.operationId!, 'completed')).result).toMatchObject({ changed: false, field,
+      recordId: after.recordId, expectedRevision: after.expectedRevision })
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

@@ -15,6 +15,7 @@ type RequestKey = { requestKey: string }
 type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type WorldviewField = { field: string; worldGroupId?: number }
+type StoryCoreField = { field: string }
 type WorldviewCandidate = { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
 type LocationFields = { name: string; tags: string[]; description: string; significance: string }
@@ -117,6 +118,9 @@ export interface McpToolArguments {
   storyforge_work_chapter_list: { afterChapterId?: number }
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
   storyforge_work_chapter_save: RequestKey & ExpectedRevision & { chapterId: number; body: { format: 'text' | 'markdown'; content: string } }
+  storyforge_story_core_fields: Record<string, never>
+  storyforge_story_core_field_read: RequestKey & ExpectedRevision & StoryCoreField
+  storyforge_story_core_field_save: McpToolArguments['storyforge_story_core_field_read'] & { value: string }
   storyforge_work_outline_list: { afterNodeId?: number }
   storyforge_work_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
   storyforge_work_outline_write: RequestKey & ExpectedRevision & { change:
