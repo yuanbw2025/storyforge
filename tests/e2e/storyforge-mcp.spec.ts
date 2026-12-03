@@ -5694,6 +5694,103 @@ test('MCP adopts or discards an exact native impact patch for the downstream out
   } finally { await client.close() }
 })
 
+test('MCP resumes the native impact rebuild from the exact local checkpoint after a rolled-back cache write', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const retrievalPath = '/storyforge/src/lib/retrieval/retrieval.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { ensureLocalNarrativeIndexV1 } = await import(retrievalPath) as typeof import('../../src/lib/retrieval/retrieval')
+    const { scope } = await createWorkspace({ name: '桥下的木尺', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 木尺\n守门人把水印画在木尺上。\n\n第二章 下游\n老工匠寻找第三支标杆。' })
+    const [chapter, nextChapter] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    await ensureLocalNarrativeIndexV1({ projectId: scope.projectId, scope })
+    await db.chapters.update(chapter.id!, { content: '<p>守门人把新刻度画在铁尺上。</p>', updatedAt: Date.now() })
+    return { projectId: scope.projectId, chapterId: chapter.id!, nextChapterId: nextChapter.id! }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const readCaches = () => page.evaluate(async ({ chapterId, projectId }) => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const chunks = await db.retrievalChunks.where('projectId').equals(projectId).toArray()
+    const summaries = await db.narrativeSummaryNodes.where('projectId').equals(projectId).toArray()
+    return { chunks: chunks.filter(row => row.sourceChapterId === chapterId), summaries }
+  }, fixture)
+  const source = () => invoke(client, 'work_impact_rebuild_source', { chapterId: fixture.chapterId })
+  const start = (expectedRevision: unknown, requestKey: string) => invoke(client, 'work_impact_rebuild_start', {
+    chapterId: fixture.chapterId, expectedRevision, requestKey,
+  })
+  const removeFault = () => page.evaluate(() => (window as Window & { clearRebuildFault?: () => void }).clearRebuildFault?.())
+  try {
+    const original = await readCaches()
+    expect(original.chunks.map(row => row.text).join('')).toContain('水印')
+    const current = await source()
+    expect(current.result).toMatchObject({ chapterRetrieval: true, bookSummaries: true, expectedRevision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const expired = await start(current.result?.expectedRevision, 'review-native-index-before-manuscript-change')
+    expect(expired.state, JSON.stringify(expired)).toBe('awaiting_author')
+    await page.evaluate(async chapterId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(chapterId, { content: '<p>作者重写了远处的坡岸。</p>', updatedAt: Date.now() })
+    }, fixture.nextChapterId)
+    await approve()
+    await waitForOperation(client, expired.operationId!, 'conflict')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const fault = () => { throw Error('MCP QA original summary writer interrupted') }
+      db.narrativeSummaryNodes.hook('creating', fault)
+      ;(window as Window & { clearRebuildFault?: () => void }).clearRebuildFault = () => db.narrativeSummaryNodes.hook('creating').unsubscribe(fault)
+    })
+    const pending = await start((await source()).result?.expectedRevision, 'start-original-deterministic-impact-rebuild')
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    const paused = await waitForOperation(client, pending.operationId!, 'needs_verification')
+    expect(paused.result).toMatchObject({ runId: expect.any(Number), sourceMatches: true, resumable: true, receiptHash: null })
+    expect(await readCaches()).toEqual(original)
+    await removeFault()
+    const params = { chapterId: fixture.chapterId, runId: paused.result?.runId }
+    expect((await invoke(client, 'work_impact_rebuild_status', { ...params, chapterId: fixture.nextChapterId })).state).toBe('not_available')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const fault = (_key: unknown, row: { resumePayloadJson?: string | null }) => {
+        if (row.resumePayloadJson && JSON.parse(row.resumePayloadJson).kind === 'impact-remediation-output')
+          throw Error('MCP QA original output checkpoint interrupted')
+      }
+      db.agentRunCheckpoints.hook('creating', fault)
+      ;(window as Window & { clearRebuildFault?: () => void }).clearRebuildFault = () => db.agentRunCheckpoints.hook('creating').unsubscribe(fault)
+    })
+    const continuation = await invoke(client, 'work_impact_rebuild_resume', { ...params, expectedLastSequence: paused.result?.lastSequence,
+      requestKey: 'resume-the-original-deterministic-impact-rebuild' })
+    expect(continuation.state, JSON.stringify(continuation)).toBe('awaiting_author')
+    await approve()
+    const checkpointInterrupted = await waitForOperation(client, continuation.operationId!, 'needs_verification')
+    expect(checkpointInterrupted.result).toMatchObject({ ...params, sourceMatches: true, resumable: true, receiptHash: null })
+    expect((await readCaches()).chunks.map(row => row.text).join('')).toContain('铁尺')
+    await removeFault()
+    const finish = await invoke(client, 'work_impact_rebuild_resume', { ...params, expectedLastSequence: checkpointInterrupted.result?.lastSequence,
+      requestKey: 'continue-after-the-original-output-checkpoint' })
+    expect(finish.state, JSON.stringify(finish)).toBe('awaiting_author')
+    await approve()
+    const completed = await waitForOperation(client, finish.operationId!, 'committed')
+    expect(completed.result).toMatchObject({ ...params, output: { retrieval: { count: 1 }, summaries: { chapterNodes: 2 } },
+      receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), sourceMatches: true })
+    const cached = await readCaches()
+    expect(cached.chunks.map(row => row.text).join('')).toContain('铁尺')
+    expect(cached.summaries.some(row => row.summary.includes('坡岸'))).toBe(true)
+    await simulateMcpReplyLoss(page, finish.operationId!)
+    expect((await waitForOperation(client, finish.operationId!, 'committed')).result).toEqual(completed.result)
+  } finally { await removeFault(); await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

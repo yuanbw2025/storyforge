@@ -7,6 +7,7 @@
  *   硬过滤：未来章不泄漏（规范章序）、世界隔离、按时间重组；去重、邻接保留、top-K。
  * - embedding 不可用时只走关键词通道（优雅降级）。
  */
+import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { RetrievalChunk } from '../types/retrieval-chunk'
 import type { NarrativeSummaryNode } from '../types/narrative-summary'
@@ -76,7 +77,7 @@ async function rebuildChapterChunksWithSnapshotV1(args: ChapterChunkInputV1, own
     throw new Error('检索块来源章节不存在或不属于当前作品。')
   }
   const normalized = normalizeChapterText(chapter.content || '')
-  const hash = await hashChapterText(chapter.content || '')
+  const hash = await Dexie.waitFor(hashChapterText(chapter.content || ''))
 
   const existing = (ownedChunks ?? await readOwnedRows<RetrievalChunk>(scope, 'retrievalChunks', { owner: 'work' }))
     .filter(chunk => chunk.sourceChapterId === chapter.id)
@@ -287,6 +288,16 @@ async function chapterSummaryText(chapter: Chapter, outlineNode: OutlineNode | n
   return { summary: '', sourceHash, status: 'pending' }
 }
 
+export function readNarrativeIndexInputsV1(scope: WorkspaceScope) {
+  return Promise.all([
+    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
+    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
+    readOwnedRows<{ name: string }>(scope, 'characters', { owner: 'world' }),
+    readOwnedRows<{ name: string }>(scope, 'codexEntries', { owner: 'world' }),
+    readOwnedRows<{ name: string }>(scope, 'importantLocations', { owner: 'world' }),
+  ])
+}
+
 /**
  * NS-5 · 重建章→卷→全书层级摘要树。
  *
@@ -300,13 +311,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
   scope?: WorkspaceScope
 }): Promise<{ chapterNodes: number; volumeNodes: number; bookNodes: number; staleNodes: number }> {
   const scope = args.scope ?? await resolveScopeLike(args.projectId)
-  const [chapters, outlineNodes, characters, codexEntries, locations] = await Promise.all([
-    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
-    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
-    readOwnedRows<any>(scope, 'characters', { owner: 'world' }),
-    readOwnedRows<any>(scope, 'codexEntries', { owner: 'world' }),
-    readOwnedRows<any>(scope, 'importantLocations', { owner: 'world' }),
-  ])
+  const [chapters, outlineNodes, characters, codexEntries, locations] = await readNarrativeIndexInputsV1(scope)
   const existing = await readOwnedRows<NarrativeSummaryNode>(scope, 'narrativeSummaryNodes', { owner: 'work' })
   for (const node of existing) {
     if (node.id != null) await db.narrativeSummaryNodes.update(node.id, { status: 'rebuilding', updatedAt: Date.now() })
@@ -336,7 +341,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
     const entry = ordered[i]
     const chapter = entry.chapter
     if (chapter.id == null) continue
-    const computed = await chapterSummaryText(chapter, entry.outlineNode)
+    const computed = await Dexie.waitFor(chapterSummaryText(chapter, entry.outlineNode))
     const previous = args.preserveFreshChapterNodes ? existing.find(node => node.level === 'chapter' && node.sourceChapterId === chapter.id && node.sourceHash === computed.sourceHash && node.status === 'verified' && (node.worldGroupId ?? null) === (entry.worldGroupId ?? null)) : undefined
     const source = previous && !chapter.summary?.trim() ? { ...computed, summary: previous.summary, status: previous.status } : computed
     const title = entry.outlineNode?.title || chapter.title || `章节#${chapter.id}`
@@ -382,7 +387,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
       title,
       summary,
       keywords: extractKeywords(`${title}\n${summary}`, knownEntities),
-      sourceHash: await sha256Text(sourceText),
+      sourceHash: await Dexie.waitFor(sha256Text(sourceText)),
       status,
       generatedBy: 'system-rollup',
       createdAt: now,
@@ -406,7 +411,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
       title: '全书叙事摘要',
       summary: bookSummary,
       keywords: extractKeywords(bookSummary, knownEntities),
-      sourceHash: await sha256Text(bookSource),
+      sourceHash: await Dexie.waitFor(sha256Text(bookSource)),
       status: next.some(node => node.status === 'verified') ? 'verified' : 'pending',
       generatedBy: 'system-rollup',
       createdAt: now,

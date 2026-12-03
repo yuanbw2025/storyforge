@@ -105,6 +105,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_impact_patch_create: '核对后续章纲修改并创建修订候选',
   storyforge_work_impact_patch_candidate_read: '披露后续章纲修订候选原件',
   storyforge_work_impact_patch_decide: '核对并决定后续章纲修订候选',
+  storyforge_work_impact_rebuild_start: '核对并重建受影响的检索块与摘要',
+  storyforge_work_impact_rebuild_resume: '核对并继续原来的检索与摘要重建',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -805,6 +807,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p className="whitespace-pre-wrap">{approval.impactPatch.before}</p></div>}
       <div><p>{zh ? '拟保存摘要' : 'Proposed summary'}</p><p className="whitespace-pre-wrap">{approval.impactPatch.summary}</p></div>
       <div><p>{zh ? '修订理由' : 'Reason for repair'}</p><p className="whitespace-pre-wrap">{approval.impactPatch.reason}</p></div>
+    </div>}
+    {approval.impactRebuild && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.impactRebuild.title}</p>
+      {approval.impactRebuild.chapterRetrieval && <p>{zh ? '重建选中章节的检索块。' : 'Rebuild retrieval chunks for the selected chapter.'}</p>}
+      {approval.impactRebuild.bookSummaries && <p>{zh ? '重建当前作品的章、卷和全书摘要树。' : 'Rebuild chapter, volume and full-book summaries for this work.'}</p>}
+      {approval.impactRebuild.resume && <p>{zh ? '沿用原检查点及原输入。' : 'Continue from the original checkpoint and inputs.'}</p>}
     </div>}
     {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}
