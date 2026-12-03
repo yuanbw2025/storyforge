@@ -30,7 +30,8 @@ type Edit = McpToolArguments['storyforge_node_flow_edit']
 type RunRead = McpToolArguments['storyforge_node_run_read']
 type SavedFlow = NodeFlow & { id: number }
 
-export type NodeFlowReview = { label: string; action?: string; group?: string; before?: unknown; after?: unknown }
+export type NodeFlowReview = { label: string; action?: string; group?: string; before?: unknown; after?: unknown;
+  models?: { node: string; provider: string; destination: string; model: string }[] }
 
 function assertNodeOwner(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)

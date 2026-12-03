@@ -117,6 +117,7 @@ export interface DomainExecutionInput {
   /** Actual registered correlation; never used as an AgentRun identity. */
   nodeRunId?: number
   assertResumeSourcesCurrent?: () => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
@@ -223,7 +224,7 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
       node: sourceNode, variantIndex: index, family: 'worldview', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
-      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent })
+      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent, authorizeFieldDispatch: input.authorizeFieldDispatch })
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)
@@ -284,7 +285,7 @@ async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: Au
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
       node: sourceNode, variantIndex: index, family: 'story-core', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
-      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent })
+      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent, authorizeFieldDispatch: input.authorizeFieldDispatch })
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)

@@ -15,7 +15,7 @@ export interface SnapshotAuthorEditReceiptV1 {
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyArcCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit'; nodeId?: string; edgeId?: string }
-  nodeRunStarted?: { flowId: number; runId: number; planHash: string }
+  nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }

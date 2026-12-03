@@ -15,7 +15,7 @@ import { canonicalStringify } from '../agent/run/hash'
 import { adopt } from '../registry/adopt'
 import { projectScopedTables } from '../registry/lifecycle'
 import type { AdoptResult } from '../registry/types'
-import type { NodeFlow, NodeRunRecord, WorkspaceScope } from '../types'
+import type { AIConfig, NodeFlow, NodeRunRecord, WorkspaceScope } from '../types'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import {
   hashAuthoringText,
@@ -335,6 +335,7 @@ async function executeNode(input: {
   signal?: AbortSignal
   nodeRunId: number
   assertResumeSourcesCurrent?: () => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
 }): Promise<{
   output: string
   variants?: string[]
@@ -448,6 +449,7 @@ async function executeNode(input: {
       signal: input.signal,
       nodeRunId: input.nodeRunId,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent,
+      authorizeFieldDispatch: input.authorizeFieldDispatch,
     })
     if (domain) return domain
     if (actionBinding?.mode === 'formal-domain-action') {
@@ -809,7 +811,7 @@ async function withAuthoringExecutionOwner<T>(flowId: number, operation: () => P
 
 type FieldPrefixReadV1 = Awaited<ReturnType<typeof readNodeFieldProducerPrefixV1>>
 
-function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
+export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
   const action = template ? authoringDomainActionBindingV1(template) : null
   return !node.disabled && node.binding?.mode !== 'live' && action?.mode === 'formal-domain-action'
@@ -1200,9 +1202,10 @@ export async function runAuthoringGraph(input: {
   runNodeIds?: ReadonlySet<string>
   signal?: AbortSignal
   onUpdate?: (update: AuthoringRunUpdate) => void
-  localStartAuthority?: {
+  startAuthority?: {
     assertCurrent: (flow: NodeFlow) => Promise<void>
     recordStarted: (run: NodeRunRecord) => Promise<void>
+    authorizeFieldDispatch?: (node: AuthoringNodeInstance, config: AIConfig, variantIndex: number) => Promise<void>
   }
 }): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
@@ -1211,8 +1214,8 @@ export async function runAuthoringGraph(input: {
 
 async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0]): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
-  const localStartAuthority = input.localStartAuthority
-  if (localStartAuthority && (input.resumeRunId != null || input.baseRunId != null)) throw new Error('本地运行授权仅用于新建运行。')
+  const startAuthority = input.startAuthority
+  if (startAuthority && (input.resumeRunId != null || input.baseRunId != null)) throw new Error('所选运行授权仅用于新建运行。')
   const scope = await resolveScopeLike(input.flow.projectId)
   const storedFlow = await db.nodeFlows.get(input.flow.id)
   if (!storedFlow || !await assertRecordInScope(scope, 'nodeFlows', storedFlow, { owner: 'work' })) {
@@ -1226,7 +1229,8 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   let ordered = topologicalAuthoringOrder(graph, targetNodeId)
   if (input.runNodeIds) ordered = ordered.filter(node => input.runNodeIds?.has(node.id))
   if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
-  if (localStartAuthority && ordered.some(authoringNodeRequiresModel)) throw new Error('所选节点需要模型授权。')
+  if (startAuthority && ordered.some(node => authoringNodeRequiresModel(node)
+    && (!startAuthority.authorizeFieldDispatch || !fieldProducerNodeV1(node)))) throw new Error('所选节点需要对应的模型授权。')
   await assertAuthoringWorkProductEntryV1(scope)
   const now = Date.now()
   let plan = buildAuthoringExecutionPlan({
@@ -1354,15 +1358,15 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       updatedAt: now,
       completedAt: null,
     } as NodeRunRecord, { owner: 'work' }) as NodeRunRecord
-    runId = localStartAuthority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.nodeRuns, db.snapshots), async () => {
+    runId = startAuthority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.nodeRuns, db.snapshots), async () => {
       const current = await db.nodeFlows.get(input.flow.id!)
       if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })
         || input.signal?.aborted) throw new Error('原生节点图或运行授权已变化。')
-      await localStartAuthority.assertCurrent(current)
+      await startAuthority.assertCurrent(current)
       const id = await db.nodeRuns.add(row) as number
       const saved = await db.nodeRuns.get(id)
       if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new Error('原生节点运行未能回读。')
-      await Dexie.Promise.resolve(localStartAuthority.recordStarted(saved))
+      await Dexie.Promise.resolve(startAuthority.recordStarted(saved))
       return id
     }) : await db.nodeRuns.add(row) as number
     run = { ...row, id: runId }
@@ -1425,6 +1429,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         signal: input.signal,
         nodeRunId: runId,
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
+        authorizeFieldDispatch: startAuthority?.authorizeFieldDispatch && ((config, index) => startAuthority.authorizeFieldDispatch!(node, config, index)),
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,

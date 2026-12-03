@@ -205,6 +205,7 @@ export interface McpToolArguments {
   storyforge_node_run_list: { flowId: number; afterRunId?: number }
   storyforge_node_run_plan: ExpectedRevision & { flowId: number; targetNodeId?: string }
   storyforge_node_run_start: RequestKey & McpToolArguments['storyforge_node_run_plan'] & { planHash: string }
+  storyforge_node_run_model_start: McpToolArguments['storyforge_node_run_start']
   storyforge_node_run_read: RequestKey & ExpectedRevision & { flowId: number; runId: number; part: 'inputs' | 'results' | 'plan' | 'graph' }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }

@@ -2,22 +2,28 @@ import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { resolveRequestConfig } from '../ai/client'
+import { isAIConfigReady } from '../ai/config-readiness'
+import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
-import { authoringNodeRequiresModel, buildAuthoringExecutionPlan, parseAuthoringExecutionPlan, runAuthoringGraph } from '../node-authoring/executor'
+import { authoringNodeRequiresModel, buildAuthoringExecutionPlan, fieldProducerNodeV1, parseAuthoringExecutionPlan, requestedAIConfig, runAuthoringGraph } from '../node-authoring/executor'
+import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
 import { authoringExecutionSubgraph, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
-import { safeAuthoringGraphJson, type AuthoringNodeGraph } from '../node-authoring/contracts'
-import type { NodeRunRecord } from '../types'
+import { safeAuthoringGraphJson, type AuthoringInputEnvelope, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
+import type { AIConfig, NodeRunRecord } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { hashMcpModelConfig } from './model'
 import { readMcpNodeFlow, type NodeFlowReview } from './node-flows'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Plan = McpToolArguments['storyforge_node_run_plan']
 type Start = McpToolArguments['storyforge_node_run_start']
+export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string }
 
 export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   const flow = await readMcpNodeFlow(owner, input)
@@ -35,16 +41,48 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
     nodes: nodes.map(({ id, title, templateId }) => ({ id, title, templateId })), issues, modelNodes,
     estimatedAiCalls: plan?.estimatedAiCalls ?? null, estimatedMaxAiCalls: plan?.estimatedMaxAiCalls ?? null,
     estimatedMaxOutputTokens: plan?.estimatedMaxOutputTokens ?? null }
-  return { flow, plan, detail: { ...detail, planHash: await hashCanonicalValue(detail), localExecution: !!plan && modelNodes.length === 0 } }
+  return { flow, plan, graph, nodes, detail: { ...detail, planHash: await hashCanonicalValue(detail), localExecution: !!plan && modelNodes.length === 0,
+    fieldModelExecution: !!plan && modelNodes.length > 0 && nodes.filter(authoringNodeRequiresModel).every(fieldProducerNodeV1) } }
 }
 
-export async function previewMcpLocalNodeRun(owner: Owner, input: Start) {
+function plannedModelControls(graph: AuthoringNodeGraph, node: AuthoringNodeInstance): AuthoringInputEnvelope[] {
+  const inputs: AuthoringInputEnvelope[] = []
+  for (const edge of graph.edges.filter(edge => edge.targetNodeId === node.id)) {
+    const source = graph.nodes.find(item => item.id === edge.sourceNodeId)
+    const port = source?.outputs.find(port => port.id === edge.sourcePortId)
+    if (!source || port?.semantic !== 'control.ai-profile') continue
+    if (source.templateId !== 'control.ai-profile' || (source.binding?.mode === 'live' && source.binding.ref)) {
+      throw new McpActionError('conflict', 'Select a saved AI profile in the native approval before using a dynamic node profile.')
+    }
+    const content = String(source.config.value ?? source.config.presetId ?? '')
+    inputs.push({ ...edge, cardinality: port.cardinality, semantic: port.semantic, state: port.state, content, tokens: estimateTokens(content) })
+  }
+  return inputs.sort((left, right) => right.tokens - left.tokens)
+}
+
+const modelConnectionHash = (config: AIConfig) => hashMcpModelConfig({ ...config, temperature: 0 })
+
+export async function previewMcpNodeRun(owner: Owner, input: Start, modelExecution: boolean) {
   const prepared = await getMcpNodeRunPlan(owner, input)
   if (prepared.detail.planHash !== input.planHash) throw new McpActionError('conflict', 'Read the exact native node execution plan again.')
   if (!prepared.plan) throw new McpActionError('invalid_input', prepared.detail.issues[0]?.message ?? 'The selected native graph cannot run.')
-  if (!prepared.detail.localExecution) throw new McpActionError('conflict', 'The selected branch requires a model dispatch from its native authoring workflow.')
-  const review: NodeFlowReview = { label: prepared.flow.name, action: 'run', after: prepared.detail }
-  return { ...prepared, plan: prepared.plan, review }
+  if (modelExecution ? !prepared.detail.fieldModelExecution : !prepared.detail.localExecution) {
+    throw new McpActionError('conflict', modelExecution ? 'Select a branch with an approved StoryForge field producer.'
+      : 'The selected branch requires separate model authorization.')
+  }
+  const models: NodeModelApproval[] = []
+  if (modelExecution) for (const node of prepared.nodes.filter(authoringNodeRequiresModel)) {
+    const category = AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey
+    const resolved = resolveRequestConfig(requestedAIConfig(node, plannedModelControls(prepared.graph, node)), { category }).config
+    if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the model for this native field node in StoryForge.')
+    let destination: string = resolved.provider
+    try { destination = new URL(resolved.baseUrl).origin } catch { /* A native provider may use a local bridge. */ }
+    models.push({ nodeId: node.id, node: node.title, provider: resolved.provider, model: resolved.model, destination,
+      hash: await modelConnectionHash(resolved) })
+  }
+  const review: NodeFlowReview = { label: prepared.flow.name, action: 'run', after: prepared.detail,
+    models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
+  return { ...prepared, plan: prepared.plan, review, models }
 }
 
 function describeNativeRun(row: NodeRunRecord, planHash: string, expectedRevision: string) {
@@ -57,15 +95,21 @@ export async function recoverMcpLocalNodeRun(owner: Owner, operationId: string):
   if (!started) return undefined
   const row = await db.nodeRuns.get(started.runId)
   if (!row || row.flowId !== started.flowId || !await assertRecordInScope(owner.scope, 'nodeRuns', row, { owner: 'work' })) return undefined
-  const state = row.status === 'completed' ? 'completed' : row.status === 'cancelled' ? 'cancelled' : row.status === 'failed' ? 'failed' : 'needs_verification'
+  const state = row.status === 'completed' ? (started.modelExecution ? 'candidate_ready' : 'completed')
+    : row.status === 'cancelled' ? 'cancelled' : row.status === 'failed' ? 'failed' : 'needs_verification'
   return { state, result: describeNativeRun(row, started.planHash, await hashCanonicalValue(row)) }
 }
 
-export async function startMcpLocalNodeRun(owner: Owner, auth: McpAuthorization, input: Start, operationId: string) {
-  const prepared = await previewMcpLocalNodeRun(owner, input)
+export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, input: Start, operationId: string, approved: NodeModelApproval[] | undefined) {
+  const modelExecution = approved !== undefined
+  const prepared = await previewMcpNodeRun(owner, input, modelExecution)
+  if (modelExecution && await hashCanonicalValue(prepared.models) !== await hashCanonicalValue(approved)) {
+    throw new McpActionError('conflict', 'The approved node model connections changed.')
+  }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '运行本地节点前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
-  const result = await runAuthoringGraph({ flow: prepared.flow, targetNodeId: input.targetNodeId, signal: auth.signal, localStartAuthority: {
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '运行节点前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const requests = new Set<string>()
+  const result = await runAuthoringGraph({ flow: prepared.flow, targetNodeId: input.targetNodeId, signal: auth.signal, startAuthority: {
     assertCurrent: async flow => {
       await assertCommitAuthority()
       if (await Dexie.waitFor(hashCanonicalValue(flow)) !== input.expectedRevision) throw new McpActionError('conflict', 'The original graph changed before execution.')
@@ -77,8 +121,17 @@ export async function startMcpLocalNodeRun(owner: Owner, auth: McpAuthorization,
         throw Error('The original native node execution plan could not be verified.')
       }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash: input.planHash,
-        nodeRunStarted: { flowId: input.flowId, runId: saved.id, planHash: input.planHash } })
+        nodeRunStarted: { flowId: input.flowId, runId: saved.id, planHash: input.planHash, ...(modelExecution && { modelExecution }) } })
     },
+    authorizeFieldDispatch: modelExecution ? async (node, config, index) => {
+      await assertCommitAuthority()
+      const model = approved.find(item => item.nodeId === node.id)
+      if (!model || await modelConnectionHash(config) !== model.hash) throw new McpActionError('conflict', 'The frozen native request no longer matches the approved model.')
+      const key = node.id + ':' + index
+      if (!requests.has(key) && requests.size >= prepared.plan.estimatedMaxAiCalls) throw new McpActionError('conflict', 'The approved model-call budget is exhausted.')
+      requests.add(key)
+      await assertCommitAuthority()
+    } : undefined,
   } })
   const proof = await recoverMcpLocalNodeRun(owner, operationId)
   if (!proof || !proof.result || !('runId' in proof.result) || proof.result.runId !== result.run.id) throw Error('The original node run could not be verified.')

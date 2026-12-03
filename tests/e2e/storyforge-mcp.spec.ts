@@ -3984,6 +3984,22 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
 
 test('MCP saves the native node canvas and discloses the original scoped node run', async ({ page }) => {
   test.setTimeout(100_000)
+  const baseUrl = 'https://storyforge-node-field.invalid/v1'
+  const model = 'storyforge-node-field-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'node-field-fixture-only', model, baseUrl, maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const generatedField = '有人记得最后一盏灯，也有人想趁它熄灭改写记忆。'
+  let modelCalls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    modelCalls++
+    expect(route.request().postDataJSON()).toMatchObject({ model })
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('只保留原字')
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ field: 'theme', value: generatedField }) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 30, completion_tokens: 25, total_tokens: 55 } } })
+  })
   await openHome(page)
   const owner = await createFixture(page, 'independent-work', '节点工作台')
   const parallel = await createFixture(page, 'independent-work', '另一个工作台')
@@ -4060,6 +4076,37 @@ test('MCP saves the native node canvas and discloses the original scoped node ru
     const results = JSON.parse((await readMcpAttachment(client, done.result?.attachment as McpTestAttachment)).toString('utf8'))
     expect(results[nodeId]).toMatchObject({ nodeId, output: original })
     expect(results[storyId]).toBeUndefined()
+    expect(wholePlan.result?.fieldModelExecution).toBe(true)
+    const setModel = (replacement: string) => page.evaluate(async name => {
+      const path = '/storyforge/src/stores/ai-config.ts'
+      const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+      useAIConfigStore.getState().setConfig({ model: name })
+    }, replacement)
+    const modelPlan = { flowId, expectedRevision, planHash: wholePlan.result?.planHash }
+    const staleModel = await invoke(client, 'node_run_model_start', { ...modelPlan, requestKey: 'stale-native-node-model' })
+    expect(staleModel.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    await setModel('different-connection-fixture')
+    await approve()
+    await waitForOperation(client, staleModel.operationId!, 'conflict')
+    expect(modelCalls).toBe(0)
+    expect((await invoke(client, 'node_run_list', { flowId })).result?.runs).toHaveLength(1)
+    await setModel(model)
+    const modelRun = await invoke(client, 'node_run_model_start', { ...modelPlan, requestKey: 'run-native-story-field-node' })
+    expect(modelRun.state).toBe('awaiting_author')
+    await approve()
+    const candidate = await waitForOperation(client, modelRun.operationId!, 'candidate_ready')
+    expect(modelCalls).toBe(1)
+    await simulateMcpReplyLoss(page, modelRun.operationId!)
+    expect((await waitForOperation(client, modelRun.operationId!, 'candidate_ready')).result).toEqual(candidate.result)
+    const modelEvidence = await invoke(client, 'node_run_read', { runId: candidate.result?.runId, flowId, expectedRevision: candidate.result?.expectedRevision,
+      requestKey: 'native-node-field-candidate-disclose', part: 'results' })
+    expect(modelEvidence.state).toBe('awaiting_author')
+    await approve()
+    const exposed = await waitForOperation(client, modelEvidence.operationId!, 'completed')
+    const produced = JSON.parse((await readMcpAttachment(client, exposed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(produced[storyId]).toMatchObject({ status: 'candidate', domain: { kind: 'story-core-field', targetField: 'theme' } })
+    expect(produced[storyId].output).toContain(generatedField)
     const official = await invoke(client, 'node_flow_create', { requestKey: 'create-native-official-node-graph', expectedRevision: (await list()).expectedRevision,
       preset: { kind: 'official', templateId: 'long-novel' } })
     expect(official.state).toBe('awaiting_author')
