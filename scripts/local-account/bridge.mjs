@@ -54,7 +54,7 @@ export function wrapAccountEntry(html) {
   return html.replace(/<script\b([^>]*\btype=["']module["'][^>]*)\bsrc=["']([^"']+)["']([^>]*)><\/script>/g,
     (tag, before, source) => {
       if (!(source.startsWith('/storyforge/assets/') || /^\/(?:storyforge\/)?src\/(entry\.ts|main\.tsx)$/.test(source))) return tag
-      return `<script type="module" data-storyforge-local-account>await import('${PREFIX}/bootstrap.js').then(m=>m.initializeLocalAccount()).catch(()=>{});await import(${JSON.stringify(source).replaceAll('<', '\\u003c')});</script>`
+      return `<script type="module" data-storyforge-local-account>void (async()=>{await import('${PREFIX}/bootstrap.js').then(m=>m.initializeLocalAccount()).catch(()=>{});await import(${JSON.stringify(source).replaceAll('<', '\\u003c')});})();</script>`
     })
 }
 export function localAccountPlugin(options = {}) {
