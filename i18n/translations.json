@@ -240984,16 +240984,6 @@
     ],
     [
       "domain:project-source",
-      "/source_8d76c00b8db66845e8e3a93b",
-      null,
-      "application/json; charset=utf-8",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_8c8ca86b9b815b3c30a772a2",
       "AVG 本地前台服务已在 http://{p0}:{p1} 就绪（{p2}，{p3}）；图像保留在内存中",
       "AVG local foreground ready at http://{p0}:{p1} ({p2}, {p3}); images stay in memory",
@@ -245014,46 +245004,6 @@
     ],
     [
       "domain:project-source",
-      "/source_5e30ae15588f8f014141a573",
-      null,
-      "text/html; charset=utf-8",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_6090e7218930587205046eb3",
-      null,
-      "text/javascript; charset=utf-8",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_c7512bd67c216b070c2a8012",
-      null,
-      "text/css; charset=utf-8",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_74df46b3ffd21949405c0d41",
-      null,
-      "text/plain; charset=utf-8",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_27ab4f9678f5c4d0d9705897",
       "本地服务出错。",
       "Local service error.",
@@ -245857,16 +245807,6 @@
       "/source_e1cfa3279595447d3c80b4d1",
       "生成时间基准:commit `X`",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_0f9773f85c3504f773083f3d",
-      null,
-      "data:image/svg+xml;charset=utf-8,{p0}",
       null,
       null,
       null,
@@ -279894,16 +279834,6 @@
     ],
     [
       "domain:project-source",
-      "/source_ce58f2c43b3e44fcde114a53",
-      null,
-      "application/json;charset=utf-8",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_786cd28ff5ba93e9fee33d13",
       "v{p0} · {p1} · {p2}",
       "v{p0} · {p1} · {p2}",
@@ -279931,16 +279861,6 @@
       "{p0}demo-assets/last-letter/index.html?lang={p1}",
       "{p0}demo-assets/last-letter/index.html?lang={p1}",
       "{p0}demo-assets/last-letter/index.html?lang={p1}"
-    ],
-    [
-      "domain:project-source",
-      "/source_f9210f333a3c515aa0e1add6",
-      null,
-      "text/plain;charset=utf-8",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -295977,26 +295897,6 @@
       "/source_2516d15eebdf803a10e86de1",
       null,
       "/motion/source?work={p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_7159c12469cfff5f5196e61f",
-      null,
-      "audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_6d944866e954be5fbc10ab2c",
-      null,
-      "image/png,image/jpeg,image/webp",
       null,
       null,
       null,
@@ -515644,26 +515544,6 @@
     ],
     [
       "domain:project-source",
-      "/source_bbfc93c9a8228a3307f4f2dd",
-      null,
-      "audio/webm;codecs=opus",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_68181afd7c6e33f44a52037f",
-      null,
-      "audio/ogg;codecs=opus",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_d11fc18d1e4b490fd333f020",
       "作品归属已变化。",
       null,
@@ -516651,16 +516531,6 @@
       "[media] Das Referenzbild oder das Bildformat der Agnes-Karte ist ungültig",
       "[media] L’immagine di riferimento o il formato dell’immagine per la mappa di Agnes non è valido",
       "[media] La imagen de referencia o el formato de imagen del mapa de Agnes no es válido"
-    ],
-    [
-      "domain:project-source",
-      "/source_2f021bf6f477c344b26effd1",
-      null,
-      "data:image/png;base64,{p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",

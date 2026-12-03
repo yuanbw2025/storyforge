@@ -19184,6 +19184,412 @@
           "sha256": "7168f16b9814e42eb6f8cbd9fb37ac40bb68bdaf7e85e06344658cb570602d4c"
         }
       ]
+    },
+    {
+      "file": "scripts/distribution/server.mjs",
+      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "literalHash": "5e30ae15588f8f014141a57300f8f4b77a0491527336d05b413fc899e803db1a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/server.mjs",
+      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/server.mjs",
+      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "literalHash": "c7512bd67c216b070c2a801281a225632d719ec5ddd0718a70f6aa33c3ad4378",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/server.mjs",
+      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "literalHash": "74df46b3ffd21949405c0d4180eac46a8f47973d07ecf48d0c9da21efa04d824",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/server.mjs",
+      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-foreground/server.py",
+      "contentHash": "11b416756643fe62b01acb14e16be9f00b22c52bd5d961ad2c5cda53cca105c7",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-brand-icons.mjs",
+      "contentHash": "24195bdb533dc4560a227b9c3f3f3d179ac263c7bfff1a3facc6a79e7fcb49cd",
+      "literalHash": "0f9773f85c3504f773083f3dcbf2bcb895f1c815fa5af46f029a632585de716f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "contentHash": "8c576b643aeb7a8bb0d1f48d2a31adb55ff5b23134ff02c345c4a0c33e51a668",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/product-bridge.mjs",
+      "contentHash": "183cf4f526ce69e8416a606c6646be857843172d9a6da9408c59b7f88a36fdd2",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/components/comic/ComicQaPanel.tsx",
+      "contentHash": "84dba63f28339fee4044324b2eb934cfb5fd596c1232131cd530f1eac920d011",
+      "literalHash": "ce58f2c43b3e44fcde114a5337223939cb05fd032fdc1d01d096014708e5b904",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/components/comic/ComicStudio.tsx",
+      "contentHash": "ea1d10ff51a56751a66744fd4eabecaae6905b3e6d07ca63171d539d1c806b2f",
+      "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/components/motion-drama/MotionDramaStudio.tsx",
+      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "literalHash": "7159c12469cfff5f5196e61fa12d57ae947980d459b69340fce71896bf21bf71",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/components/motion-drama/MotionDramaStudio.tsx",
+      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "literalHash": "6d944866e954be5fbc10ab2c20139d3260fc1cee569c50e00c8e7eb11fa9b232",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/components/screenplay/ScreenplayStudio.tsx",
+      "contentHash": "9fef8c481b2eea3f1e98438bfc7584bfafae07dddc59e0de95f23d4a758c9131",
+      "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/components/short-novel/ShortNovelHistory.tsx",
+      "contentHash": "6a7fbe7eefcfffc4f89c6af79e4e13fb374ffaadcd5a0a415cb4acc0c2bde012",
+      "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/fetch-service.ts",
+      "contentHash": "34c4f4a71d336d87674b5f89807d91700b43f0c4c6213b9bddeab3dcbc6365e8",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/gateway.ts",
+      "contentHash": "701e2337f839d91bf8479f02749801fa200a6e693f61fd81b72b6b73eae15efd",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/operations-fetch-service.ts",
+      "contentHash": "617e4234eb6e32ae17411599a9bfc6610b2ba00c9c1ceb91adebbfa78ee9eb8c",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/operations-gateway.ts",
+      "contentHash": "a00f0bcb795982f30f605ef5442c6ce6015d210f662421502694a8d6ed5cca00",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/release-delivery-gateway.ts",
+      "contentHash": "8c25053e8cfe03fb1f72df1efbba1251f59a351bd18b14ed61ec4cec52653c6a",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/community/fetch-service.ts",
+      "contentHash": "64240406ab35cebba5dc5b828e2f434c49749849b28a6c64c902edc1a0d7d56c",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/community/gateway.ts",
+      "contentHash": "352290004cba97eac33a3a2d8e5844a7234e1ef2112f601ad2876ec1100016f0",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/longform-voice/session.ts",
+      "contentHash": "04a58c68fd43c5e2f4c18b1ec739cf3d7c80eaf6a4df5a171d251544bcd6c300",
+      "literalHash": "bbfc93c9a8228a3307f4f2ddd53d4e4935846668d05a3255a2c770266dfbf3fd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/longform-voice/session.ts",
+      "contentHash": "04a58c68fd43c5e2f4c18b1ec739cf3d7c80eaf6a4df5a171d251544bcd6c300",
+      "literalHash": "68181afd7c6e33f44a52037fbc6cd55c48d818631765b51c775316c3d0b1b831",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/media/transport.ts",
+      "contentHash": "e63803251f12d6c2738f29cc230aa531514d20f65345b069b6d743f92d5fe682",
+      "literalHash": "2f021bf6f477c344b26effd176f51e61f729fa87d9ed6cb797c99e2c8acebdd1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/online/fetch-service.ts",
+      "contentHash": "16c956ee7d7c936a78697b421cae04a9c64c7297aca3128815dc24454494686e",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/online/room-gateway.ts",
+      "contentHash": "abdf66ba5e8115d25383443351af79ccc49a5bb207debd30c5d39110dc2abacf",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-platform/hosted-service.ts",
+      "contentHash": "33a378be8ae0e1476f3c605e26521c4ba7ce44bbaa6371af487fd7260ae4d291",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-platform/service-router.ts",
+      "contentHash": "35f7c031724b8025146352f3d1f59656750f6cdba48f28dc3b76b1cc232d2cca",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact reviewed MIME/accept/data-URI protocol operands. Preserve executable bytes and dynamic payload; do not translate as project prose. Human labels, errors, filenames, image captions and user text remain translatable under their own records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
+          "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        }
+      ]
     }
   ]
 }
