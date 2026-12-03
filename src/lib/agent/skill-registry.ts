@@ -4250,7 +4250,7 @@ export const AGENT_SKILLS = [
     } },
     // Shared metadata names the exact source. This product runner requires
     // full atomic delivery and never invokes a compressor or Gateway planner.
-    contextCompression: compressionPolicy(['ttrpgOpenVoiceText']), maxOutputTokens: 1, writeTargets: [], lastVerifiedAt: '2026-10-18',
+    contextCompression: compressionPolicy(['ttrpgOpenVoiceText']), maxOutputTokens: 1, writeTargets: [], lastVerifiedAt: '2026-12-03',
     regressionTests: ['R-TTRPGOPEN10-voice-execution'],
   },
   {
@@ -6180,7 +6180,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 4_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: [], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-18', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.visual-bible.v2', agentId: 'avg-art-director', defaultForAgent: false,
@@ -6190,7 +6190,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-18', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.character-assets.v2', agentId: 'avg-character-designer', defaultForAgent: false,
@@ -6200,7 +6200,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-18', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.environment-assets.v2', agentId: 'avg-environment-designer', defaultForAgent: false,
@@ -6210,7 +6210,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-18', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.prop-assets.v2', agentId: 'avg-prop-designer', defaultForAgent: false,
@@ -6220,7 +6220,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-18', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1,
