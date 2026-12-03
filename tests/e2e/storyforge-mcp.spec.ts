@@ -4572,6 +4572,78 @@ test('MCP confirms a character reply model, then discloses and adopts the origin
   } finally { await client.close() }
 })
 
+test('MCP discloses an open tabletop projection and discussion only for the approved native seat', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { seedTableConversationV1 } = await load<typeof import('../helpers/open-ttrpg-table-conversation')>('/storyforge/tests/helpers/open-ttrpg-table-conversation.ts')
+    const { sendTtrpgOpenTableMessageV1 } = await load<typeof import('../../src/lib/ttrpg/open-table-service')>('/storyforge/src/lib/ttrpg/open-table-service.ts')
+    const x = await seedTableConversationV1(true)
+    await sendTtrpgOpenTableMessageV1({ ...x.input, submissionKey: 'mcp.initial.private-question',
+      request: { kind: 'rules-question', audience: 'host-private', text: '只有主持和提问者能看到的字条。' } })
+    return { projectId: x.f.scope.projectId, sessionId: x.f.sessionId, player: x.input, other: x.other, host: x.host }
+  })
+  const foreign = await createFixture(page, 'world-engine', '跑团以外的另一工作区')
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const enablePreview = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/ttrpg/open-preview-preferences.ts'
+    const { saveTtrpgOpenPreviewEnabledV1 } = await import(path) as typeof import('../../src/lib/ttrpg/open-preview-preferences')
+    saveTtrpgOpenPreviewEnabledV1(true)
+  })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const catalog = () => invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+  const head = (row: ToolResponse) => ({ sessionId: fixture.sessionId, baseSequence: row.result?.baseSequence, baseStateHash: row.result?.baseStateHash })
+  try {
+    if (process.env.VITE_ENABLE_TTRPG_OPEN_PREVIEW !== '1') expect((await catalog()).state).toBe('not_available')
+    await enablePreview()
+    const lobby = await catalog()
+    expect(lobby.state, JSON.stringify(lobby)).toBe('available')
+    expect(lobby.result?.seats).toEqual(expect.arrayContaining([
+      expect.objectContaining({ role: 'player', viewerKey: fixture.player.viewerKey, claimed: true }),
+      expect.objectContaining({ role: 'host', viewerKey: fixture.host.viewerKey, claimed: true }),
+    ]))
+    const mismatch = await invoke(client, 'ttrpg_open_table_read', { ...head(lobby), role: 'host', viewerKey: fixture.player.viewerKey,
+      requestKey: 'deny-impersonated-host-seat' })
+    expect(mismatch.state).toBe('not_available')
+    const pending = await invoke(client, 'ttrpg_open_discussion_read', { ...head(lobby), role: 'host', viewerKey: fixture.host.viewerKey,
+      requestKey: 'read-stale-open-table-conversation' })
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('真人主持席')
+    await page.evaluate(async player => {
+      const path = '/storyforge/src/lib/ttrpg/open-table-service.ts'
+      const { sendTtrpgOpenTableMessageV1 } = await import(path) as typeof import('../../src/lib/ttrpg/open-table-service')
+      await sendTtrpgOpenTableMessageV1({ ...player, submissionKey: 'mcp.initial.public-question',
+        request: { kind: 'rules-question', audience: 'party', text: '所有人都能查看的一条桌面问题。' } })
+    }, fixture.player)
+    await approve()
+    await waitForOperation(client, pending.operationId!, 'conflict')
+    const current = await catalog()
+    const read = async (tool: string, role: 'player' | 'host', viewerKey: string, requestKey: string) => {
+      const pending = await invoke(client, tool, { ...head(current), role, viewerKey, requestKey })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      const result = await waitForOperation(client, pending.operationId!, 'completed')
+      return JSON.parse((await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8'))
+    }
+    const player = await read('ttrpg_open_table_read', 'player', fixture.other.viewerKey, 'read-native-claimed-player-table')
+    expect(player.player).toMatchObject({ viewerKey: fixture.other.viewerKey })
+    expect(player.host).toBeUndefined()
+    const host = await read('ttrpg_open_table_read', 'host', fixture.host.viewerKey, 'read-native-claimed-host-table')
+    expect(host.host).toMatchObject({ canHumanHost: true })
+    const hostMessages = await read('ttrpg_open_discussion_read', 'host', fixture.host.viewerKey, 'host-native-discussion')
+    expect(hostMessages.messages).toMatchObject([{ text: '只有主持和提问者能看到的字条。' }, { text: '所有人都能查看的一条桌面问题。' }])
+    const playerMessages = await read('ttrpg_open_discussion_read', 'player', fixture.other.viewerKey, 'player-native-discussion')
+    expect(playerMessages.messages).toMatchObject([{ text: '所有人都能查看的一条桌面问题。' }])
+  } finally { await client.close() }
+  await page.goto('./home/settings?project=' + foreign.projectId)
+  const outsider = await connect(page, '授权操作当前工作区')
+  try { expect((await invoke(outsider, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })).state).toBe('not_available') }
+  finally { await outsider.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

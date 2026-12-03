@@ -121,6 +121,7 @@ type ProductPublishConsent = { buildNumber: number; releaseVersion: number; pack
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
 type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
+type TtrpgOpenConsent = import('./ttrpg-open').TtrpgOpenReview
 type FactConsent = {
   subject: string; predicate: string; value: string; quote?: string;
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
@@ -206,6 +207,7 @@ interface PendingRequest {
   productRuntime?: ProductRuntimeConsent
   avgAction?: AvgActionConsent
   chatPlayer?: ChatPlayerConsent
+  ttrpgOpen?: TtrpgOpenConsent
   productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
@@ -258,6 +260,7 @@ export interface McpApproval {
   productRuntime?: ProductRuntimeConsent
   avgAction?: AvgActionConsent
   chatPlayer?: ChatPlayerConsent
+  ttrpgOpen?: TtrpgOpenConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -343,7 +346,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -379,6 +382,7 @@ export class McpApplication {
       productRuntime,
       avgAction,
       chatPlayer,
+      ttrpgOpen,
       outline,
       detailedScene,
       sceneGeneration,
@@ -740,6 +744,11 @@ export class McpApplication {
         case 'storyforge_chat_player_reply_get': {
           const { getMcpChatReply } = await import('./chat-reply')
           result = await getMcpChatReply(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
+        case 'storyforge_ttrpg_open_table_catalog': {
+          const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
+          result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
           break
         }
         case 'storyforge_product_production_list': {
@@ -2085,6 +2094,15 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
+      const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_table_read'
+        ? await readMcpTtrpgOpenTable(owner, command.args)
+        : await readMcpTtrpgOpenDiscussion(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3271,6 +3289,21 @@ export class McpApplication {
           patch: { nativeRunId, nativeChatReplyDecision: command.args.decision } })
         if (!saved) throw mcpUnavailable()
       })
+    }
+    if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
+      const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
+      const { review, projection } = command.name === 'storyforge_ttrpg_open_table_read'
+        ? await readMcpTtrpgOpenTable(owner, command.args)
+        : await readMcpTtrpgOpenDiscussion(owner, command.args)
+      const approved = pending.ttrpgOpen
+      if (!approved || review.name !== approved.name || review.title !== approved.title || review.count !== approved.count)
+        throw new McpActionError('conflict', 'The selected tabletop seat or result changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: command.args.sessionId, role: review.role, part: review.part,
+        baseSequence: review.baseSequence, ...(review.part === 'discussion' && 'earlierCursor' in projection
+          && { count: review.count, earlierCursor: projection.earlierCursor }),
+        attachment: await this.attachments.add(blob, `storyforge-ttrpg-${review.part}-${review.role}.json`, this.auth.signal) } }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

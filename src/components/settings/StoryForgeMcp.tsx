@@ -195,6 +195,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_reply_generate: '核对模型后生成指定角色的回复候选',
   storyforge_chat_player_reply_read: '披露玩家可见的角色回复候选',
   storyforge_chat_player_reply_decide: '核对并决定是否采用角色回复',
+  storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
+  storyforge_ttrpg_open_discussion_read: '核对本人实际席位并披露可见讨论',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -770,6 +772,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{approval.chatPlayer.text}</p>
       </>}
+    </div>}
+    {approval.ttrpgOpen && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.ttrpgOpen.title} · #{approval.ttrpgOpen.baseSequence}</p>
+      <p>{approval.ttrpgOpen.role === 'host' ? (zh ? '真人主持席' : 'Human host seat')
+        : (zh ? '真人玩家席' : 'Human player seat')} · {approval.ttrpgOpen.name}</p>
+      <p>{approval.ttrpgOpen.part === 'discussion' ? (zh ? '此席位可见的讨论消息' : 'Discussion visible to this seat')
+        : (zh ? '此席位可见的桌面' : 'Table visible to this seat')}
+        {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>

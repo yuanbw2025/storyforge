@@ -385,6 +385,10 @@ export interface McpToolArguments {
   storyforge_chat_player_reply_get: { sessionId: number; runId: number }
   storyforge_chat_player_reply_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
   storyforge_chat_player_reply_decide: McpToolArguments['storyforge_chat_player_reply_read'] & { decision: 'adopt' | 'discard' }
+  storyforge_ttrpg_open_table_catalog: { sessionId: number }
+  storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
+    viewerKey: string; role: 'player' | 'host' }
+  storyforge_ttrpg_open_discussion_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & { beforeMessageKey?: string }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {
