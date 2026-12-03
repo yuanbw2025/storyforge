@@ -128,7 +128,7 @@ type ProductStartConsent = {
 }
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
-type AvgActionConsent = { scene?: string; text?: string; baseSequence: number; action: 'reach-beat' | 'choose' | 'item' | 'history'; entryCount?: number }
+type AvgActionConsent = { scene?: string; text?: string; baseSequence: number; action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media'; entryCount?: number }
 type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
 type TtrpgOpenConsent = import('./ttrpg-open').TtrpgOpenReview
 type TtrpgSaveConsent = import('./ttrpg-saves').TtrpgSaveReview
@@ -1000,6 +1000,11 @@ export class McpApplication {
         case 'storyforge_avg_player_view': {
           const { readMcpAvgPlayback } = await import('./avg-player')
           result = { state: 'available', result: await readMcpAvgPlayback(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_avg_player_media_list': {
+          const { listMcpAvgMedia } = await import('./avg-media')
+          result = { state: 'available', result: await listMcpAvgMedia(owner!, command.args) }
           break
         }
         case 'storyforge_adventure_player_view': {
@@ -3030,6 +3035,12 @@ export class McpApplication {
       pending.target = view.title
       pending.avgAction = { scene: view.scene?.title, baseSequence: throughSequence, action: 'history', entryCount: entries.length }
     }
+    if (command.name === 'storyforge_avg_player_media_read') {
+      const { previewMcpAvgMedia } = await import('./avg-media')
+      const { review, title } = await previewMcpAvgMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = title
+      pending.avgAction = { ...review, action: 'media' }
+    }
     if (command.name === 'storyforge_town_player_action' || command.name === 'storyforge_town_player_history') {
       const { checkMcpTownAction, readMcpTownHistory } = await import('./town-player')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -4879,6 +4890,12 @@ export class McpApplication {
       const attachment = await this.attachments.add(new Blob([JSON.stringify(entries)], { type: 'application/json' }),
         `storyforge-avg-history-${command.args.sessionId}.json`, this.auth.signal)
       return { state: 'completed', result: { throughSequence, nextBeforeIndex, attachment } }
+    }
+    if (command.name === 'storyforge_avg_player_media_read') {
+      const { readMcpAvgMedia } = await import('./avg-media')
+      const { blob, asset, filename } = await readMcpAvgMedia(owner, this.auth, command.args)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
     }
     if (command.name === 'storyforge_town_authoring_read') {
       const { discloseMcpTownDraft } = await import('./town-authoring')

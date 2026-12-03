@@ -256,6 +256,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
+  storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_town_player_action: '确认 AI 小镇存档操作',
   storyforge_town_player_history: '向客户端披露小镇公开档案',
   storyforge_town_player_checkpoint_save: '为 AI 小镇保存当前检查点',
@@ -1100,7 +1101,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.avgAction && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.avgAction.scene}</p>
       <p>{{ choose: zh ? '选择剧情分支' : 'Choose this branch', 'reach-beat': zh ? '读完并继续' : 'Advance after reading',
-        item: zh ? '操作当前证物' : 'Use the selected evidence', history: zh ? '披露已读历史' : 'Disclose reading history' }[approval.avgAction.action]} · #{approval.avgAction.baseSequence}</p>
+        item: zh ? '操作当前证物' : 'Use the selected evidence', history: zh ? '披露已读历史' : 'Disclose reading history',
+        media: zh ? '披露原始媒资' : 'Disclose original media' }[approval.avgAction.action]} · #{approval.avgAction.baseSequence}</p>
       {approval.avgAction.text && <p>{approval.avgAction.text}</p>}
       {approval.avgAction.entryCount != null && <p>{zh ? '历史条数' : 'History entries'} {approval.avgAction.entryCount}</p>}
     </div>}

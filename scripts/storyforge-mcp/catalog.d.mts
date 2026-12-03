@@ -507,6 +507,8 @@ export interface McpToolArguments {
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } | { type: 'item'; actionKey: string } }
   storyforge_avg_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeIndex?: number }
+  storyforge_avg_player_media_list: { sessionId: number; historyIndex?: number }
+  storyforge_avg_player_media_read: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; assetKey: string; assetHash: string; historyIndex?: number }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

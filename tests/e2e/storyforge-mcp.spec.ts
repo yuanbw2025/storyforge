@@ -6563,17 +6563,25 @@ test('MCP uses native AVG evidence and recovers the original historical player r
   await openHome(page)
   const fixture = await page.evaluate(async () => {
     const nativePath = '/storyforge/tests/helpers/avg-native-fixture.ts', inventoryPath = '/storyforge/tests/helpers/avg-inventory-fixture.ts'
+    const mediaPath = '/storyforge/tests/helpers/avg-inventory-media-fixture.ts'
     const runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
     const { seedAvgNativePreview } = await import(nativePath) as typeof import('../helpers/avg-native-fixture')
     const { avgInventoryFixture } = await import(inventoryPath) as typeof import('../helpers/avg-inventory-fixture')
+    const { avgInventoryMediaFixture } = await import(mediaPath) as typeof import('../helpers/avg-inventory-media-fixture')
     const { createProductRuntimeInstance } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-instances')
+    const media = await avgInventoryMediaFixture()
     const createSave = async (title: string) => {
-      const native = await seedAvgNativePreview(avgInventoryFixture())
+      const plan = avgInventoryFixture()
+      plan.inventory.items[0].iconAssetKey = 'ui.envelope'
+      plan.inventory.items[0].variants[0].iconAssetKey = 'ui.envelope'
+      plan.inventory.items[0].variants[0].detailAssetKey = 'cg.seal-detail'
+      const native = await seedAvgNativePreview(plan, media)
       const save = await createProductRuntimeInstance({ scope: native.scope, kind: 'avg', title,
         productSource: { kind: 'build', productBuildId: native.buildId, expectedPreviewHash: native.preview.previewHash } })
       return { projectId: native.scope.projectId, sessionId: save.id! }
     }
-    return { own: await createSave('证物原生 AVG'), other: await createSave('另一作品的 AVG') }
+    return { own: await createSave('证物原生 AVG'), other: await createSave('另一作品的 AVG'),
+      originals: media.map(({ asset, data }) => ({ assetKey: asset.assetKey, assetHash: asset.blobContentHash, raw: new TextDecoder().decode(data) })) }
   })
   const { projectId, sessionId } = fixture.own
   await page.goto('./home/settings?project=' + projectId)
@@ -6599,6 +6607,13 @@ test('MCP uses native AVG evidence and recovers the original historical player r
       expect.objectContaining({ name: '通行票', quantity: 3 }),
     ] } })
     expect(JSON.stringify(initial.result)).not.toMatch(/旧缺口|不应泄露|knowledge|feedback/)
+    const [envelope, detail] = fixture.originals
+    const listedMedia = await invoke(client, 'avg_player_media_list', { sessionId })
+    expect(listedMedia.result).toMatchObject({ assets: [expect.objectContaining({ assetKey: envelope.assetKey, assetHash: envelope.assetHash })] })
+    const mediaInput = (value: ToolResponse, asset: typeof detail) => ({ ...head(value), runtimeSourceHash: value.result?.runtimeSourceHash,
+      assetKey: asset.assetKey, assetHash: asset.assetHash })
+    expect((await invoke(client, 'avg_player_media_read', { ...mediaInput(initial, detail), requestKey: 'reject-hidden-frozen-avg-evidence-artwork' })).state)
+      .toBe('not_available')
     expect((await act(initial, { type: 'item', actionKey: 'presentLetter' }, 'reject-avg-evidence-before-player-knows-it')).state).toBe('conflict')
     const read = await confirm(initial, { type: 'reach-beat', beatKey: 'line.desk' }, 'advance-original-avg-reading-event', 'committed')
     const inspect = { type: 'item', actionKey: 'inspectLetter' }
@@ -6618,9 +6633,16 @@ test('MCP uses native AVG evidence and recovers the original historical player r
       expect.objectContaining({ name: '带缺口的封印信', inspected: true }), expect.objectContaining({ name: '通行票', quantity: 3 }),
     ] } })
     expect((await act(inspected, inspect, 'reject-the-already-settled-avg-evidence-action')).state).toBe('conflict')
+    const disclosedDetail = await invoke(client, 'avg_player_media_read', { ...mediaInput(inspected, detail), requestKey: 'disclose-actual-frozen-avg-evidence-artwork' })
+    expect(disclosedDetail.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('封印边缘的旧缺口')
+    await approve()
+    const image = await waitForOperation(client, disclosedDetail.operationId!, 'completed')
+    expect((await readMcpAttachment(client, image.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(detail.raw)
     expect((await act(read, { type: 'item', actionKey: 'useToken' }, 'reject-an-avg-item-command-from-a-stale-view')).state).toBe('conflict')
     const token = await confirm(inspected, { type: 'item', actionKey: 'useToken' }, 'spend-one-real-avg-token-after-inspection', 'committed')
     expect(token.result).toMatchObject({ inventory: { entries: [expect.any(Object), expect.objectContaining({ quantity: 2 })] } })
+    expect((await invoke(client, 'avg_player_media_read', { ...mediaInput(inspected, detail), requestKey: 'reject-old-avg-evidence-media-revision' })).state).toBe('conflict')
     await simulateMcpReplyLoss(page, inspected.operationId!)
     expect((await waitForOperation(client, inspected.operationId!, 'committed')).result).toEqual(inspected.result)
     const branch = await confirm(token, { type: 'choose', choiceKey: 'share' }, 'branch-after-the-native-avg-evidence-action', 'committed')
@@ -6633,6 +6655,65 @@ test('MCP uses native AVG evidence and recovers the original historical player r
     const disclosed = await waitForOperation(client, archive.operationId!, 'completed')
     expect(JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')))
       .toMatchObject([{ kind: 'line', beatKey: 'line.desk', speaker: expect.any(String), text: initial.result?.beat && (initial.result.beat as { text: string }).text }])
+  } finally { await client.close() }
+})
+
+test('MCP reads the original AVG voice clip after the native browser player actually reaches the line', async ({ page }) => {
+  test.setTimeout(140_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const readingPath = '/storyforge/tests/helpers/avg-reading-fixture.ts', runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
+    const { seedAvgReadingPreview, avgReadingAudioFixture } = await import(readingPath) as typeof import('../helpers/avg-reading-fixture')
+    const { createProductRuntimeInstance } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-instances')
+    const native = await seedAvgReadingPreview({}, 1800)
+    const audio = await avgReadingAudioFixture(1800)
+    const save = await createProductRuntimeInstance({ scope: native.scope, kind: 'avg', title: '真实浏览器音频历史',
+      productSource: { kind: 'build', productBuildId: native.buildId, expectedPreviewHash: native.preview.previewHash } })
+    return { scope: native.scope, sessionId: save.id!, assetKey: audio.asset.assetKey, assetHash: audio.asset.blobContentHash, byteSize: audio.asset.byteSize }
+  })
+  const { sessionId, scope } = fixture
+  const settings = `./home/settings?project=${scope.projectId}`
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const first = await invoke(client, 'avg_player_view', { sessionId })
+    expect(first.result).toMatchObject({ beat: { key: 'line.desk', canAdvance: false } })
+    expect((await invoke(client, 'avg_player_media_list', { sessionId })).result).toMatchObject({
+      assets: [expect.objectContaining({ kind: 'voice', assetKey: fixture.assetKey, assetHash: fixture.assetHash })],
+    })
+    expect((await invoke(client, 'avg_player_media_list', { sessionId, historyIndex: 0 })).state).toBe('not_available')
+    await client.close()
+    await page.goto(`./avg/play?project=${scope.projectId}&work=${scope.workId}&session=${sessionId}`)
+    await expect(page.locator('.avg-dialogue p')).toHaveText('封口仍在。')
+    const retry = page.getByRole('button', { name: '重试配音', exact: true })
+    const audio = page.locator('audio[data-channel="voice"]')
+    await expect.poll(async () => await retry.isVisible() || await audio.evaluate((element: HTMLAudioElement) => element.currentTime > 0)).toBe(true)
+    if (await retry.isVisible()) await retry.click()
+    const nativeReading = () => page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/product/runtime-core.ts'
+      const { readProductRuntimeState } = await import(path) as typeof import('../../src/lib/product/runtime-core')
+      return (await readProductRuntimeState(sessionId)).avgReading
+    }, sessionId)
+    await expect.poll(async () => (await nativeReading())?.current?.status).toBe('ended')
+    await page.getByRole('button', { name: '继续', exact: true }).click()
+    await expect(page.getByRole('button', { name: '检查封口', exact: true })).toBeVisible()
+    const frozen = await nativeReading()
+    expect(frozen?.history[0]).toMatchObject({ kind: 'line', index: 0, voiceOutcome: 'ended', voiceAssetKey: fixture.assetKey })
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'avg_player_media_list', { sessionId })).result).toMatchObject({ assets: [] })
+    const past = await invoke(client, 'avg_player_media_list', { sessionId, historyIndex: 0 })
+    expect(past.result).toMatchObject({ assets: [{ assetKey: fixture.assetKey, assetHash: fixture.assetHash, byteSize: fixture.byteSize, mimeType: 'audio/wav' }] })
+    const approved = await invoke(client, 'avg_player_media_read', { sessionId, historyIndex: 0, runtimeSourceHash: past.result?.runtimeSourceHash,
+      baseSequence: past.result?.baseSequence, baseStateHash: past.result?.baseStateHash, assetKey: fixture.assetKey, assetHash: fixture.assetHash,
+      requestKey: 'disclose-original-avg-audio-after-real-browser-playback' })
+    expect(approved.state, JSON.stringify(approved)).toBe('awaiting_author')
+    await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+    const disclosed = await waitForOperation(client, approved.operationId!, 'completed')
+    const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(fixture.assetHash)
+    expect(bytes.subarray(0, 4).toString()).toBe('RIFF')
+    expect(await nativeReading()).toEqual(frozen)
   } finally { await client.close() }
 })
 
