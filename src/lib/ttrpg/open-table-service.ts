@@ -805,9 +805,25 @@ export async function rejectTtrpgOpenTableIntentV1(input: TtrpgOpenTableInputV1 
   return rejectTtrpgOpenIntentCandidateV1(input)
 }
 
-export async function changeTtrpgOpenTableSafetyV1(input: TtrpgOpenTableInputV1 & { status: 'active' | 'paused'; reason: string }) {
+type TableSafetyInput = TtrpgOpenTableInputV1 & { status: 'active' | 'paused'; reason: string }
+export async function changeTtrpgOpenTableSafetyV1(input: TableSafetyInput, authority?: TableHeadAuthority & { submissionKey: string }) {
   const f = await humanDesk(input)
-  return changeTtrpgSafetyStatus({ ...await envelope(input.sessionId, 'safety'), status: input.status, reason: input.reason, changedBy: f.seat.actorKey ?? f.seat.seatKey, viewerKey: input.viewerKey })
+  const command = await envelope(input.sessionId, 'safety')
+  verifyTableCommandHead(command, authority)
+  if (authority) command.commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-safety', [f.seat.viewerKey, authority.submissionKey])
+  return changeTtrpgSafetyStatus({ ...command, status: input.status, reason: input.reason,
+    changedBy: f.seat.actorKey ?? f.seat.seatKey, viewerKey: input.viewerKey,
+    ...(authority && { assertCurrentCommit: authority.assertCurrent }) })
+}
+export async function readTtrpgOpenTableSafetyReceiptV1(input: TtrpgOpenTableInputV1 & { submissionKey: string }) {
+  const f = await humanDesk(input)
+  const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-safety', [f.seat.viewerKey, input.submissionKey])
+  const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()
+  if (event?.type !== 'ttrpg.safety.changed') return undefined
+  const result = JSON.parse(event.payloadJson) as { status?: 'active' | 'paused'; reason?: string | null; viewerKey?: string; changedBy?: string }
+  if (result.viewerKey !== f.seat.viewerKey || result.changedBy !== (f.seat.actorKey ?? f.seat.seatKey) ||
+    (result.status !== 'active' && result.status !== 'paused')) return undefined
+  return { eventSequence: event.sequence, status: result.status, reason: result.reason ?? null }
 }
 
 type HostNarrationInput = TtrpgOpenTableInputV1 & { operationKey: string; text: string; reason: import('./open-kp-receipt').TtrpgOpenHumanNarrationReceiptV1['reason'] }

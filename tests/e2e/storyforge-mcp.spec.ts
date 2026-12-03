@@ -4888,6 +4888,40 @@ test('MCP settles an authorized open tabletop check and resumes its original dic
     await simulateMcpReplyLoss(page, closing.operationId!)
     expect((await waitForOperation(client, closing.operationId!, 'committed')).result).toEqual(closed.result)
     expect(await readPlayerTable('read-native-closed-tabletop-window')).toMatchObject({ epochKey: null })
+    const safetyHead = await head()
+    const reason = '真人玩家暂停，确认桌面安全边界。'
+    const pause = await invoke(client, 'ttrpg_open_safety_change', { ...safetyHead, status: 'paused', reason, requestKey: 'player-safety-pause' })
+    expect(pause.state, JSON.stringify(pause)).toBe('awaiting_author')
+    await expect(dialog).toContainText(reason)
+    await approve()
+    const paused = await waitForOperation(client, pause.operationId!, 'committed')
+    expect(paused.result).toMatchObject({ status: 'paused', reason, eventSequence: Number(closed.result?.eventSequence) + 1 })
+    await simulateMcpReplyLoss(page, pause.operationId!)
+    expect((await waitForOperation(client, pause.operationId!, 'committed')).result).toEqual(paused.result)
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+    expect(lobby.result?.safetyStatus).toBe('paused')
+    const unauthorizedResume = await invoke(client, 'ttrpg_open_safety_change', { ...await head(), role: 'host', status: 'active',
+      reason: '尝试冒用主持身份', requestKey: 'reject-impersonated-safety-resume' })
+    expect(unauthorizedResume.state).toBe('not_available')
+    const staleResume = await invoke(client, 'ttrpg_open_safety_change', { ...safetyHead, status: 'active',
+      reason: '尝试使用暂停前的存档头', requestKey: 'reject-stale-safety-resume' })
+    expect(staleResume.state).toBe('conflict')
+    const pausedHead = await head()
+    const whilePaused = await invoke(client, 'ttrpg_open_manual_catalog', { sessionId: pausedHead.sessionId, viewerKey: pausedHead.viewerKey,
+      baseSequence: pausedHead.baseSequence, baseStateHash: pausedHead.baseStateHash, requestKey: 'read-rules-while-safety-paused' })
+    expect(whilePaused.state).toBe('awaiting_author')
+    await approve()
+    const pausedRules = await waitForOperation(client, whilePaused.operationId!, 'completed')
+    const ruleFile = pausedRules.result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, ruleFile)).toString('utf8')).canPropose).toBe(false)
+    await invoke(client, 'attachment_release', { attachmentId: ruleFile.id })
+    const resume = await invoke(client, 'ttrpg_open_safety_change', { ...await head(), role: 'host', viewerKey: fixture.hostViewerKey, status: 'active',
+      reason: '主持确认可以继续。', requestKey: 'host-authorized-safety-resume' })
+    expect(resume.state, JSON.stringify(resume)).toBe('awaiting_author')
+    await approve()
+    const resumed = await waitForOperation(client, resume.operationId!, 'committed')
+    expect(resumed.result).toMatchObject({ status: 'active', reason: '主持确认可以继续。', eventSequence: Number(paused.result?.eventSequence) + 1 })
+    expect((await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })).result?.safetyStatus).toBe('active')
   } finally { await client.close() }
 })
 
