@@ -22,6 +22,7 @@ import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { PreparedMcpOriginal } from './original-import'
 import type { PreparedMcpWorldPackage } from './world-sharing'
 import type { PreparedMcpWorkspacePackage } from './workspace-package'
+import type { prepareMcpWorldviewGeneration } from './worldview'
 import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
@@ -36,6 +37,20 @@ type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate
   path: string
   sourceHash?: string
 }
+type WorldviewConsent = {
+  field: string
+  mode?: string
+  worldGroupName?: string
+  sourceHash?: string
+  instruction?: string
+  draft?: string
+  revisedDraft?: string
+}
+const worldviewDecisions = {
+  storyforge_worldview_candidate_revise: 'revise',
+  storyforge_worldview_candidate_adopt: 'adopt',
+  storyforge_worldview_candidate_reject: 'reject',
+} as const
 type AdaptationConsent = {
   medium: McpToolArguments['storyforge_adaptation_create']['target']['medium']
   hash: string
@@ -97,6 +112,8 @@ interface PendingRequest {
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   shortNovel?: ShortNovelConsent
+  worldview?: WorldviewConsent
+  worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
   adaptation?: AdaptationConsent
   document?: DocumentConsent
   authorText?: AuthorTextConsent
@@ -126,6 +143,7 @@ export interface McpApproval {
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
+  worldview?: WorldviewConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
   authorText?: AuthorTextConsent
@@ -201,7 +219,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, authorText, snapshot, atlasPaint, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -225,6 +243,7 @@ export class McpApplication {
       } : undefined,
       atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
       shortNovel,
+      worldview,
       adaptation,
       document,
       authorText,
@@ -286,6 +305,16 @@ export class McpApplication {
         case 'storyforge_adaptation_get': {
           const { readMcpAdaptation } = await import('./adaptation')
           result = { state: 'available', result: await readMcpAdaptation(owner!, command.args.offset) }
+          break
+        }
+        case 'storyforge_worldview_fields': {
+          const { listMcpWorldviewFields } = await import('./worldview')
+          result = { state: 'available', result: await listMcpWorldviewFields(owner!, command.args) }
+          break
+        }
+        case 'storyforge_worldview_candidate_get': {
+          const { getMcpWorldviewCandidate } = await import('./worldview')
+          result = { state: 'available', result: (await getMcpWorldviewCandidate(owner!, command.args.runId)).status }
           break
         }
         case 'storyforge_short_novel_release_preview': {
@@ -439,6 +468,15 @@ export class McpApplication {
       const native = await readMcpShortNovelGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (native) return { ...native, operationId: row.id }
     }
+    if (row.name === 'storyforge_worldview_field_generate' && row.nativeRunId
+      && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id)) {
+      const { getMcpWorldviewCandidate } = await import('./worldview')
+      const current = await getMcpWorldviewCandidate(await readAuthorizedWorkspace(this.auth), row.nativeRunId).catch(() => undefined)
+      if (current) return {
+        state: current.status.candidateHash ? 'candidate_ready' : current.status.runState === 'cancelled' ? 'cancelled' : 'needs_verification',
+        result: current.status, operationId: row.id,
+      }
+    }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
     if (row.name === 'storyforge_world_map_paint_adopt' && row.nativeAtlasPaintTarget) {
       const { readMcpAdoptedPaint } = await import('./atlas-paint')
@@ -494,6 +532,17 @@ export class McpApplication {
     if (row.nativeRunId && (row.name === 'storyforge_short_novel_candidate_adopt' || row.name === 'storyforge_short_novel_candidate_reject')) {
       const { recoverMcpShortNovelDecision } = await import('./short-novel')
       const native = await recoverMcpShortNovelDecision(await readAuthorizedWorkspace(this.auth), { ...row, nativeRunId: row.nativeRunId })
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_worldview_candidate_revise' || row.name === 'storyforge_worldview_candidate_adopt'
+      || row.name === 'storyforge_worldview_candidate_reject')) {
+      const { recoverMcpWorldviewDecision } = await import('./worldview')
+      const native = await recoverMcpWorldviewDecision(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id, worldviewDecisions[row.name])
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRunId && row.name === 'storyforge_worldview_run_end') {
+      const { recoverMcpWorldviewEnd } = await import('./worldview')
+      const native = await recoverMcpWorldviewEnd(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
       if (native) return { ...native, operationId: row.id }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
@@ -765,6 +814,37 @@ export class McpApplication {
       const { checkMcpAdaptationRead } = await import('./adaptation')
       const { root, labels } = await checkMcpAdaptationRead(await readAuthorizedWorkspace(this.auth), command.args)
       pending.adaptation = { medium: root.medium, hash: root.activeSourceManifestHash, labels, unitCount: labels.length }
+    }
+    if (command.name === 'storyforge_worldview_field_read' || command.name === 'storyforge_worldview_field_generate') {
+      const api = await import('./worldview')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const generation = command.name === 'storyforge_worldview_field_generate' ? await api.prepareMcpWorldviewGeneration(owner, command.args) : undefined
+      const field = generation?.current ?? await api.readMcpWorldviewField(owner, command.args)
+      if (generation) {
+        pending.model = await captureMcpModel(generation.category)
+        pending.worldviewGeneration = generation
+      }
+      pending.worldview = {
+        field: field.spec.aiGeneration.label, worldGroupName: field.worldGroupName, sourceHash: field.sourceHash,
+        mode: command.name === 'storyforge_worldview_field_generate' ? command.args.mode : undefined,
+        instruction: generation?.request,
+      }
+    }
+    if (command.name === 'storyforge_worldview_candidate_read' || command.name === 'storyforge_worldview_candidate_revise'
+      || command.name === 'storyforge_worldview_candidate_adopt' || command.name === 'storyforge_worldview_candidate_reject') {
+      const api = await import('./worldview')
+      const current = await api.checkMcpWorldviewCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      if (command.name === 'storyforge_worldview_candidate_revise') api.checkMcpWorldviewRevision(current, command.args.draft)
+      pending.worldview = {
+        field: current.candidate.payload.label, mode: current.status.operation, worldGroupName: current.worldGroupName,
+        draft: current.candidate.draft,
+        revisedDraft: command.name === 'storyforge_worldview_candidate_revise' ? command.args.draft : undefined,
+      }
+    }
+    if (command.name === 'storyforge_worldview_run_received_read' || command.name === 'storyforge_worldview_run_end') {
+      const { checkMcpWorldviewRun } = await import('./worldview')
+      const current = await checkMcpWorldviewRun(await readAuthorizedWorkspace(this.auth), command.args, command.name === 'storyforge_worldview_run_end')
+      pending.worldview = { field: current.status.field, mode: current.status.operation, worldGroupName: current.worldGroupName }
     }
     if (command.name === 'storyforge_short_novel_release_publish') {
       const { requireMcpShortNovelPublish } = await import('./short-novel')
@@ -1133,6 +1213,49 @@ export class McpApplication {
       if (!row.nativeWorkspaceUid) throw mcpUnavailable()
       const { deriveMcpNovelWorld } = await import('./derivation')
       return { state: 'committed', result: await deriveMcpNovelWorld(this.auth, owner, row.nativeWorkspaceUid, command.args) }
+    }
+    if (command.name === 'storyforge_worldview_field_read') {
+      const { readMcpWorldviewField } = await import('./worldview')
+      const { spec, sourceHash, worldGroupId, value } = await readMcpWorldviewField(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify({ field: spec.field, value, sourceHash, worldGroupId }, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { field: spec.field, sourceHash, worldGroupId,
+        attachment: await this.attachments.add(blob, 'worldview-' + spec.field + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_worldview_field_generate') {
+      if (!pending.worldviewGeneration) throw mcpUnavailable()
+      const { generateMcpWorldviewCandidate } = await import('./worldview')
+      const generated = await generateMcpWorldviewCandidate(owner, this.auth, command.args, pending.worldviewGeneration, pending.model, async nativeRunId => {
+        const updated = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!updated) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result: generated }
+    }
+    if (command.name === 'storyforge_worldview_candidate_read') {
+      const { checkMcpWorldviewCandidate } = await import('./worldview')
+      const { status, candidate } = await checkMcpWorldviewCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([candidate.draft], { type: 'application/json' })
+      return { state: 'completed', result: { ...status,
+        attachment: await this.attachments.add(blob, 'worldview-candidate-' + status.runId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_worldview_run_received_read') {
+      const { readMcpWorldviewResponse } = await import('./worldview')
+      const { text, ...receipt } = await readMcpWorldviewResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([text], { type: 'text/plain' })
+      return { state: 'completed', result: { ...receipt,
+        attachment: await this.attachments.add(blob, 'worldview-model-response-' + receipt.runId + '.txt', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_worldview_run_end') {
+      const { endMcpWorldviewRun } = await import('./worldview')
+      return endMcpWorldviewRun(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_worldview_candidate_revise' || command.name === 'storyforge_worldview_candidate_adopt'
+      || command.name === 'storyforge_worldview_candidate_reject') {
+      const { decideMcpWorldviewCandidate } = await import('./worldview')
+      return decideMcpWorldviewCandidate(owner, this.auth, command.args, worldviewDecisions[command.name], row.id,
+        command.name === 'storyforge_worldview_candidate_revise' ? command.args.draft : undefined)
     }
     if (command.name === 'storyforge_short_novel_release_publish') {
       const { publishMcpShortNovel } = await import('./short-novel')

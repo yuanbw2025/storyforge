@@ -35,6 +35,9 @@ const atlasLayers = z.strictObject(Object.fromEntries([
 ].map(layer => [layer, z.boolean().optional()])))
 const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
 const shortNovelCandidate = { runId: id, candidateHash: hash }
+const worldviewField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/), worldGroupId: id.optional() }
+const worldviewCandidate = { runId: id, candidateHash: hash }
+const worldviewRun = { runId: id, expectedLastSequence: id }
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
@@ -216,6 +219,37 @@ const registry = Object.freeze({
   storyforge_work_release_list: tool(workspace, 'List published versions of the authorized work',
     'Find native published versions and available export formats for an authorized short novel, screenplay, comic or motion-drama work.',
     { beforeVersion: id.optional() }, { readOnlyHint: true }),
+  storyforge_worldview_fields: tool(workspace, 'List the long novel’s registered worldview fields',
+    'Read current longform worldview capabilities, allowed groups and exact saved source revisions.',
+    { worldGroupId: id.optional() }, { readOnlyHint: true }),
+  storyforge_worldview_field_read: tool(workspace, 'Read an exact saved worldview field',
+    'After author approval, read the registered field value from the authorized long novel’s World.',
+    { requestKey, ...worldviewField, sourceHash: hash }, { readOnlyHint: true }),
+  storyforge_worldview_field_generate: tool(author, 'Generate a native longform worldview candidate',
+    'Ask the author to start the registered worldview-field Skill with the selected mode, instruction and exact source. Any native length revision remains within this run. Nothing becomes canonical until adopted.',
+    { requestKey, ...worldviewField, sourceHash: hash, mode: z.enum(['expand', 'rewrite', 'polish']),
+      authorInstruction: z.string().trim().min(1).max(80_000).optional() }),
+  storyforge_worldview_candidate_get: tool(workspace, 'Read worldview candidate status',
+    'Read native run and candidate metadata. Use the exact candidate hash for disclosure or author review.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_worldview_run_received_read: tool(workspace, 'Disclose the worldview run’s received model text',
+    'After author approval, return the native received public response or saved partial text at the exact run revision. Does not issue a model request.',
+    { requestKey, ...worldviewRun }, { readOnlyHint: true }),
+  storyforge_worldview_run_end: tool(author, 'End the exact unfinished worldview run',
+    'Ask the author to end that native run while keeping its existing request and response evidence. Does not send another request.',
+    { requestKey, ...worldviewRun }, { destructiveHint: true }),
+  storyforge_worldview_candidate_read: tool(workspace, 'Disclose an exact worldview candidate',
+    'After author approval, read the native candidate draft as a JSON attachment.',
+    { requestKey, ...worldviewCandidate }, { readOnlyHint: true }),
+  storyforge_worldview_candidate_revise: tool(author, 'Revise the native worldview candidate for review',
+    'Present the exact edited draft to the author. The native candidate remains separate from saved worldview material.',
+    { requestKey, ...worldviewCandidate, draft: z.string().trim().min(2).max(160_000) }, { destructiveHint: true }),
+  storyforge_worldview_candidate_adopt: tool(author, 'Adopt the exact reviewed worldview candidate',
+    'After author confirmation, write the candidate through StoryForge’s registered adoption and verify the real saved World field.',
+    { requestKey, ...worldviewCandidate }, { destructiveHint: true }),
+  storyforge_worldview_candidate_reject: tool(author, 'Reject the exact reviewed worldview candidate',
+    'After author confirmation, record the native rejection without changing the World field.',
+    { requestKey, ...worldviewCandidate }, { destructiveHint: true }),
   storyforge_short_novel_release_preview: tool(workspace, 'Check the authorized short novel’s publication status',
     'Read native manuscript and review readiness, publication blockers and the exact preview hash for the current short novel.',
     {}, { readOnlyHint: true }),

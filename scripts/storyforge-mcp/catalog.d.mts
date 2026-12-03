@@ -11,6 +11,8 @@ export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 type RequestKey = { requestKey: string }
 type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
+type WorldviewField = { field: string; worldGroupId?: number }
+type WorldviewCandidate = { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
@@ -84,6 +86,16 @@ export interface McpToolArguments {
   storyforge_work_world_preview: Record<string, never>
   storyforge_work_world_derive: RequestKey & { sourcePreviewHash: string; targetName?: string; publish?: boolean }
   storyforge_work_release_list: { beforeVersion?: number }
+  storyforge_worldview_fields: { worldGroupId?: number }
+  storyforge_worldview_field_read: RequestKey & WorldviewField & { sourceHash: string }
+  storyforge_worldview_field_generate: RequestKey & WorldviewField & { sourceHash: string; mode: 'expand' | 'rewrite' | 'polish'; authorInstruction?: string }
+  storyforge_worldview_candidate_get: { runId: number }
+  storyforge_worldview_run_received_read: RequestKey & { runId: number; expectedLastSequence: number }
+  storyforge_worldview_run_end: RequestKey & { runId: number; expectedLastSequence: number }
+  storyforge_worldview_candidate_read: RequestKey & WorldviewCandidate
+  storyforge_worldview_candidate_revise: RequestKey & WorldviewCandidate & { draft: string }
+  storyforge_worldview_candidate_adopt: RequestKey & WorldviewCandidate
+  storyforge_worldview_candidate_reject: RequestKey & WorldviewCandidate
   storyforge_short_novel_release_preview: Record<string, never>
   storyforge_short_novel_get: Record<string, never>
   storyforge_short_novel_candidate_generate: RequestKey & {

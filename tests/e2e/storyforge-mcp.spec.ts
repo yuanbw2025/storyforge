@@ -816,6 +816,148 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
   } finally { await reader.close() }
 })
 
+test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.addInitScript(() => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({
+      provider: 'custom', apiKey: 'worldview-mcp-fixture', model: 'worldview-mcp-fixture',
+      baseUrl: 'https://worldview-mcp.invalid/v1', temperature: 0, maxTokens: 2000,
+    }))
+  })
+  const value = '潮城的盐门每年随春汛开启，城中航道只有守门人能通行。'
+  const revision = '春汛开盐门，引渡权由沿河居民公开选举产生。'
+  const originalDraft = { field: 'worldOrigin', value }
+  const malformed = '这一段来自模型，但不符合世界基座候选的 JSON 格式。'
+  let requests = 0
+  await page.route('https://worldview-mcp.invalid/v1/chat/completions', async route => {
+    requests++
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('春汛的盐门')
+    const content = requests === 2 ? malformed : JSON.stringify(requests === 3 ? { field: 'worldStructure', value } : originalDraft)
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 30 } } })
+  })
+  await openHome(page)
+  const longform = await createFixture(page, 'independent-work', '盐门志')
+  const independent = await createFixture(page, 'world-engine', '隔壁世界')
+  await page.goto('./home/settings?project=' + longform.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  let runId: unknown
+  try {
+    const { result: fields } = await invoke(client, 'worldview_fields')
+    expect(fields?.fields).toHaveLength(18)
+    expect(fields?.fields).toContainEqual(expect.objectContaining({ field: 'worldOrigin', hasValue: false }))
+    const source = { field: 'worldOrigin', sourceHash: fields?.sourceHash }
+    const generated = await invoke(client, 'worldview_field_generate', {
+      ...source, authorInstruction: '请写春汛的盐门。', mode: 'rewrite', requestKey: 'worldview-generate',
+    })
+    expect(generated.state).toBe('awaiting_author')
+    await expect(dialog.getByText('请写春汛的盐门。', { exact: false })).toBeVisible()
+    expect(requests).toBe(0)
+    await approve()
+    const pending = await waitForOperation(client, generated.operationId!, 'candidate_ready')
+    runId = pending.result?.runId
+    const oldRef = { runId, candidateHash: pending.result?.candidateHash }
+    expect(pending.result).toMatchObject({ field: 'worldOrigin', runState: 'awaiting_confirmation',
+      contextManifestHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await invoke(client, 'worldview_fields')).result?.sourceHash).toBe(fields?.sourceHash)
+    expect((await invoke(client, 'worldview_fields')).result?.pendingCandidate).toMatchObject(oldRef)
+    expect(requests).toBe(1)
+
+    const disclose = await invoke(client, 'worldview_candidate_read', { ...oldRef, requestKey: 'worldview-disclose' })
+    expect(disclose).toMatchObject({ state: 'awaiting_author' })
+    expect(disclose.result).toBeUndefined()
+    await approve()
+    const disclosed = await waitForOperation(client, disclose.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString())).toMatchObject(originalDraft)
+    const invalid = await invoke(client, 'worldview_candidate_revise', {
+      ...oldRef, requestKey: 'worldview-illegal-field', draft: JSON.stringify({ field: 'races', value: revision }),
+    })
+    expect(invalid.state).toBe('invalid_input')
+
+    const staleAdoption = await invoke(client, 'worldview_candidate_adopt', { ...oldRef, requestKey: 'worldview-stale-adopt' })
+    const edit = await invoke(client, 'worldview_candidate_revise', {
+      ...oldRef, requestKey: 'worldview-author-revise', draft: JSON.stringify({ ...originalDraft, value: revision }),
+    })
+    expect(edit.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, staleAdoption.operationId!, 'cancelled')
+    await expect(dialog.getByText(revision, { exact: false })).toBeVisible()
+    await approve()
+    const changed = await waitForOperation(client, edit.operationId!, 'candidate_ready')
+    const editedRef = { runId, candidateHash: changed.result?.candidateHash }
+    expect(editedRef.candidateHash).not.toBe(oldRef.candidateHash)
+    await simulateMcpReplyLoss(page, edit.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: edit.operationId })).toMatchObject({
+      state: 'candidate_ready', result: { revisedCandidateHash: editedRef.candidateHash },
+    })
+    expect(await invoke(client, 'worldview_candidate_adopt', { ...oldRef, requestKey: 'worldview-old-hash' })).toMatchObject({ state: 'conflict' })
+    const adopt = await invoke(client, 'worldview_candidate_adopt', { ...editedRef, requestKey: 'worldview-author-adopt' })
+    await approve()
+    const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ runState: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, adopt.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: adopt.operationId })).toMatchObject({
+      state: 'committed', result: { receiptHash: adopted.result?.receiptHash },
+    })
+    const current = await invoke(client, 'worldview_fields')
+    expect(current.result?.sourceHash).not.toBe(source.sourceHash)
+    expect(await invoke(client, 'worldview_field_read', { ...source, requestKey: 'worldview-stale-source' })).toMatchObject({ state: 'conflict' })
+    const read = await invoke(client, 'worldview_field_read', {
+      ...source, sourceHash: current.result?.sourceHash, requestKey: 'worldview-read-saved-field',
+    })
+    await approve()
+    const saved = await waitForOperation(client, read.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, saved.result?.attachment as McpTestAttachment)).toString())).toMatchObject({
+      field: 'worldOrigin', value: revision, worldGroupId: null,
+    })
+    const nextGeneration = (requestKey: string) => invoke(client, 'worldview_field_generate', {
+      field: 'worldStructure', sourceHash: current.result?.sourceHash, authorInstruction: '请写春汛的盐门。', mode: 'rewrite', requestKey,
+    })
+    const invalidGeneration = await nextGeneration('worldview-invalid-native-response')
+    await approve()
+    const incomplete = await waitForOperation(client, invalidGeneration.operationId!, 'needs_verification')
+    const run = { runId: incomplete.result?.runId, expectedLastSequence: incomplete.result?.lastSequence }
+    expect(run.runId).toEqual(expect.any(Number))
+    const received = await invoke(client, 'worldview_run_received_read', { ...run, requestKey: 'worldview-received-native-text' })
+    expect(received).toMatchObject({ state: 'awaiting_author' })
+    await approve()
+    const disclosedText = await waitForOperation(client, received.operationId!, 'completed')
+    expect((await readMcpAttachment(client, disclosedText.result?.attachment as McpTestAttachment)).toString()).toBe(malformed)
+    const end = await invoke(client, 'worldview_run_end', { ...run, requestKey: 'worldview-end-native-run' })
+    await approve()
+    await waitForOperation(client, end.operationId!, 'cancelled')
+    await simulateMcpReplyLoss(page, end.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: end.operationId })).toMatchObject({
+      state: 'cancelled', result: { runId: run.runId },
+    })
+    expect(await invoke(client, 'worldview_run_received_read', { ...run, requestKey: 'worldview-received-old-sequence' })).toMatchObject({ state: 'conflict' })
+    expect(requests).toBe(2)
+
+    const another = await nextGeneration('worldview-rejected-candidate')
+    await approve()
+    const anotherCandidate = await waitForOperation(client, another.operationId!, 'candidate_ready')
+    const reject = await invoke(client, 'worldview_candidate_reject', {
+      runId: anotherCandidate.result?.runId, candidateHash: anotherCandidate.result?.candidateHash, requestKey: 'worldview-reject-candidate',
+    })
+    await approve()
+    await waitForOperation(client, reject.operationId!, 'cancelled')
+    expect((await invoke(client, 'worldview_fields')).result?.sourceHash).toBe(current.result?.sourceHash)
+    expect(requests).toBe(3)
+  } finally {
+    await client.close()
+  }
+  await page.goto('./home/settings?project=' + independent.projectId)
+  const neighbor = await connect(page, '授权读取当前工作区')
+  try {
+    expect(await invoke(neighbor, 'worldview_candidate_get', { runId })).toMatchObject({ state: 'not_available' })
+  } finally {
+    await neighbor.close()
+  }
+})
+
 test('MCP short-novel candidates require separate author approval for the model, disclosure and adoption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => {

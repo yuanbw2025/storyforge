@@ -1,3 +1,8 @@
+import {
+  claimMasterCopilotScope, isMasterCopilotScopeBusy, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
+  readVisibleCandidateDraft, releaseMasterCopilotScope, setVisibleCandidateDraft,
+  type MasterCopilotSyncDetail, type VisibleMasterCandidateDraftV1,
+} from '../../lib/agent/master-copilot-session'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
@@ -121,71 +126,7 @@ async function classifiedFailurePayload(
   }
 }
 
-const MASTER_COPILOT_SYNC_EVENT = 'storyforge:master-copilot-sync-v1'
-const MASTER_COPILOT_SCOPE_OWNERS = new Map<string, symbol>()
-
-/** Ephemeral view state only; the existing candidate queue owns all saves. */
-export interface VisibleMasterCandidateDraftV1 {
-  rawValue: string
-  error?: string
-  status: 'saving' | 'blocked' | 'failed' | 'discarding'
-}
-const visibleCandidateDrafts = new Map<string, VisibleMasterCandidateDraftV1>()
-
-function flushVisibleCandidateDrafts(): void {
-  void Promise.allSettled([...visibleCandidateDrafts.keys()].map(key => flushCandidateDraftV1(key)))
-}
-
-function protectVisibleCandidateDrafts(event: BeforeUnloadEvent): void {
-  if (!visibleCandidateDrafts.size) return
-  flushVisibleCandidateDrafts()
-  event.preventDefault()
-  event.returnValue = ''
-}
-
-function setVisibleCandidateDraft(key: string, draft?: VisibleMasterCandidateDraftV1): void {
-  const hadDrafts = visibleCandidateDrafts.size > 0
-  if (draft) visibleCandidateDrafts.set(key, draft)
-  else visibleCandidateDrafts.delete(key)
-  if (typeof window === 'undefined' || hadDrafts === (visibleCandidateDrafts.size > 0)) return
-  // Keep protecting visible edits even after a candidate tab or panel unmounts.
-  if (visibleCandidateDrafts.size) {
-    window.addEventListener('beforeunload', protectVisibleCandidateDrafts)
-    window.addEventListener('pagehide', flushVisibleCandidateDrafts)
-  } else {
-    window.removeEventListener('beforeunload', protectVisibleCandidateDrafts)
-    window.removeEventListener('pagehide', flushVisibleCandidateDrafts)
-  }
-}
-
-interface MasterCopilotSyncDetail {
-  scopeKey: string
-  busy: boolean
-}
-
-function notifyMasterCopilotSync(scopeKey: string): void {
-  if (typeof window === 'undefined') return
-  window.dispatchEvent(new CustomEvent<MasterCopilotSyncDetail>(MASTER_COPILOT_SYNC_EVENT, {
-    detail: {
-      scopeKey,
-      busy: MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey),
-    },
-  }))
-}
-
-function claimMasterCopilotScope(scopeKey: string): symbol | null {
-  if (MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) return null
-  const owner = Symbol(scopeKey)
-  MASTER_COPILOT_SCOPE_OWNERS.set(scopeKey, owner)
-  notifyMasterCopilotSync(scopeKey)
-  return owner
-}
-
-function releaseMasterCopilotScope(scopeKey: string, owner: symbol): void {
-  if (MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey) !== owner) return
-  MASTER_COPILOT_SCOPE_OWNERS.delete(scopeKey)
-  notifyMasterCopilotSync(scopeKey)
-}
+export type { VisibleMasterCandidateDraftV1 } from '../../lib/agent/master-copilot-session'
 
 export interface PendingMasterCandidate {
   event: AgentEvent
@@ -332,7 +273,7 @@ export function useMasterCopilot(input: {
     setActiveLengthProgress(null)
     setEndableWorldviewRun(null)
     setReceivedWorldviewRun(null)
-    setBusy(MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey))
+    setBusy(isMasterCopilotScopeBusy(scopeKey))
     setRecoveryAvailable(false)
     setError(null)
     setLoading(true)
@@ -351,7 +292,7 @@ export function useMasterCopilot(input: {
           await verifyMasterAgentRunV1({ scope: workspaceScope, runId })
         }
       }
-      if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && !MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) await recoverLongformPhaseHandoffV1(workspaceScope, conversation.id!)
+      if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && !isMasterCopilotScopeBusy(scopeKey)) await recoverLongformPhaseHandoffV1(workspaceScope, conversation.id!)
       const endable = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findEndableWorldviewRunV2({scope:workspaceScope,conversationId:conversation.id!}) : null
       if(active && activeCandidateScope.current===scopeKey)setEndableWorldviewRun(endable)
       const received = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findWorldviewReceivedRunV2({ scope: workspaceScope, conversationId: conversation.id!, worldGroupId }) : null
@@ -726,7 +667,7 @@ export function useMasterCopilot(input: {
   const updateCandidate = useCallback((eventId: number, draft: string, visible?: { rawValue: string; error?: string }): Promise<void> => {
     const key = candidateDraftKey(eventId)
     const editingScope = scopeKey
-    if (!visible && visibleCandidateDrafts.has(key)) {
+    if (!visible && readVisibleCandidateDraft(key)) {
       setError('此候选在字段面板还有未确认的编辑，请先修正或放弃该修改。')
       return Promise.resolve()
     }
@@ -768,7 +709,7 @@ export function useMasterCopilot(input: {
       ),
       onSynced: (persistedDraft, result) => {
         if (result != null && typeof result !== 'string') return
-        if (edit && !visible?.error && visibleCandidateDrafts.get(key) === edit && persistedDraft === draft) {
+        if (edit && !visible?.error && readVisibleCandidateDraft(key) === edit && persistedDraft === draft) {
           setVisibleCandidateDraft(key)
           if (activeCandidateScope.current === editingScope) refreshVisibleCandidateDraft(value => value + 1)
         }
@@ -796,7 +737,7 @@ export function useMasterCopilot(input: {
         notifyMasterCopilotSync(editingScope)
       },
       onError: syncError => {
-        if (edit && !visible?.error && visibleCandidateDrafts.get(key) === edit) {
+        if (edit && !visible?.error && readVisibleCandidateDraft(key) === edit) {
           edit.status = 'failed'
           edit.error = syncError.message
           if (activeCandidateScope.current === editingScope) refreshVisibleCandidateDraft(value => value + 1)
@@ -812,9 +753,9 @@ export function useMasterCopilot(input: {
   }, [candidateDraftKey, project.id, scopeKey, workspaceScope])
 
   const discardVisibleCandidateDraft = useCallback(async (eventId: number): Promise<void> => {
-    if (conversationId == null || MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) return
+    if (conversationId == null || isMasterCopilotScopeBusy(scopeKey)) return
     const key = candidateDraftKey(eventId)
-    const current = visibleCandidateDrafts.get(key)
+    const current = readVisibleCandidateDraft(key)
     if (!current || current.status === 'discarding') return
     const discarding: VisibleMasterCandidateDraftV1 = { rawValue: current.rawValue, status: 'discarding' }
     const revision = (candidateSaveStates.current.get(eventId)?.revision ?? 0) + 1
@@ -833,7 +774,7 @@ export function useMasterCopilot(input: {
         return saved
       },
       onSynced: (_draft, result) => {
-        if (!result || typeof result !== 'object' || visibleCandidateDrafts.get(key) !== discarding) return
+        if (!result || typeof result !== 'object' || readVisibleCandidateDraft(key) !== discarding) return
         const saved = result as AgentEvent
         if (saved.id !== eventId || saved.kind !== 'candidate') return
         setVisibleCandidateDraft(key)
@@ -847,7 +788,7 @@ export function useMasterCopilot(input: {
         notifyMasterCopilotSync(scopeKey)
       },
       onError: syncError => {
-        if (visibleCandidateDrafts.get(key) !== discarding) return
+        if (readVisibleCandidateDraft(key) !== discarding) return
         discarding.status = 'failed'
         discarding.error = syncError.message
         if (activeCandidateScope.current === scopeKey) {
@@ -878,7 +819,7 @@ export function useMasterCopilot(input: {
       await flushPendingEditsV1()
       await flushCandidateDraftV1(candidateDraftKey(candidate.event.id))
       const persistedEvents = await readAgentEvents(conversationId, workspaceScope)
-      const visible = visibleCandidateDrafts.get(draftKey)
+      const visible = readVisibleCandidateDraft(draftKey)
       if (visible) throw new CandidateDraftSyncErrorV1(draftKey, visible.error ?? '可见编辑尚未确认保存。')
       const persistedEvent = persistedEvents.find(event => event.id === candidate.event.id && event.kind === 'candidate')
       if (!persistedEvent) throw new Error('待确认候选在同步后不存在。')
@@ -1120,7 +1061,7 @@ export function useMasterCopilot(input: {
     readCandidateLocalDraftState: (eventId: number) => candidateSaveStates.current.get(eventId),
     flushCandidateDraft: (eventId: number) => flushCandidateDraftV1(candidateDraftKey(eventId)),
     readVisibleCandidateDraft: (eventId?: number) => eventId == null || conversationId == null
-      ? undefined : visibleCandidateDrafts.get(candidateDraftKey(eventId)),
+      ? undefined : readVisibleCandidateDraft(candidateDraftKey(eventId)),
     discardVisibleCandidateDraft,
     adoptCandidate: (candidate: PendingMasterCandidate) => resolveCandidate(candidate, 'adopted'),
     rejectCandidate: (candidate: PendingMasterCandidate) => resolveCandidate(candidate, 'rejected'),

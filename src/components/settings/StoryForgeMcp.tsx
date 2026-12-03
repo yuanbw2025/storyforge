@@ -65,6 +65,14 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_adaptation_create: '冻结原作范围并创建改编作品',
   storyforge_adaptation_source_read: '读取选定的改编原作材料',
+  storyforge_worldview_field_read: '披露选定的已保存世界观字段',
+  storyforge_worldview_field_generate: '生成长篇世界观字段候选',
+  storyforge_worldview_candidate_read: '披露选定的世界观候选',
+  storyforge_worldview_candidate_revise: '保存修改后的世界观候选',
+  storyforge_worldview_candidate_adopt: '采纳选定的世界观候选',
+  storyforge_worldview_candidate_reject: '拒绝选定的世界观候选',
+  storyforge_worldview_run_received_read: '披露选定世界观运行的已接收模型文本',
+  storyforge_worldview_run_end: '结束选定的世界观运行并保留证据',
   storyforge_short_novel_release_publish: '发布短篇的本机版本',
   storyforge_short_novel_candidate_generate: '生成短篇创作候选',
   storyforge_short_novel_candidate_read: '读取选定的短篇创作候选',
@@ -256,6 +264,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '应用会使用所列模型读取已保存的短篇资料，可能产生模型费用。生成的候选等待作者采纳。'
         : 'The listed model will receive saved short-novel material and may incur model charges. The result awaits author adoption.'}
     </p>}
+    {approval.name === 'storyforge_worldview_field_generate' && <p className="mt-2 text-sm text-text-secondary">
+      {zh ? '应用会将当前长篇的已保存设定交给所列模型。生成和按篇幅要求的修订可能产生模型费用，结果等待作者采纳。'
+        : 'The listed model receives the novel’s saved settings. Generation and native length revisions may incur model charges. The result awaits adoption.'}
+    </p>}
     {approval.model && <p className="mt-2 break-words text-sm">
       {approval.model.model} · {approval.model.provider} · {approval.model.destination} · {approval.mapMode}
     </p>}
@@ -265,6 +277,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.shortNovel.issueKey && <p>{zh ? '审校问题' : 'Review issue'} · {approval.shortNovel.issueKey}</p>}
       {approval.shortNovel.authorInstruction && <p>{approval.shortNovel.authorInstruction}</p>}
       {approval.shortNovel.sourceHash && <p className="break-all">{zh ? '短篇来源校验' : 'Short novel source hash'} <code>{approval.shortNovel.sourceHash}</code></p>}
+    </div>}
+    {approval.worldview && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{[approval.worldview.field, approval.worldview.worldGroupName, approval.worldview.mode].filter(Boolean).join(' · ')}</p>
+      {approval.worldview.instruction && <p>{approval.worldview.instruction}</p>}
+      {approval.worldview.sourceHash && <p className="break-all">{zh ? '来源校验' : 'Source hash'} <code>{approval.worldview.sourceHash}</code></p>}
+      {approval.worldview.draft && <p>{zh ? '当前候选' : 'Current candidate'}<br />{approval.worldview.draft}</p>}
+      {approval.worldview.revisedDraft && <p>{zh ? '修改后的候选' : 'Revised candidate'}<br />{approval.worldview.revisedDraft}</p>}
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>
