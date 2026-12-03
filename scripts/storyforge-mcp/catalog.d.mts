@@ -398,6 +398,7 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_risk_decide: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
     operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   storyforge_ttrpg_open_settle: McpToolArguments['storyforge_ttrpg_open_table_read'] & { operationKey: string; frozenPlanHash: string }
+  storyforge_ttrpg_open_host_narrate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { text: string }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

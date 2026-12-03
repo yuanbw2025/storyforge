@@ -4737,7 +4737,8 @@ test('MCP settles an authorized open tabletop check and resumes its original dic
     const player = (await table.readTtrpgOpenTableV1(x.input)).player?.operation
     if (!player) throw Error('Fixture did not reach the native risk review.')
     return { projectId: x.f.scope.projectId, sessionId: x.f.sessionId, viewerKey: x.input.viewerKey,
-      operationKey: submitted.operationKey, planHash: player.frozenPlanHash, riskHash: player.riskHash, approvals: player.approvals }
+      hostViewerKey: x.host.viewerKey, operationKey: submitted.operationKey, planHash: player.frozenPlanHash,
+      riskHash: player.riskHash, approvals: player.approvals }
   })
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -4795,6 +4796,26 @@ test('MCP settles an authorized open tabletop check and resumes its original dic
     }, fixture.sessionId)
     expect(dice).toHaveLength(1)
     expect(dice[0].dice).toEqual(expect.arrayContaining([expect.any(Number)]))
+    const { sessionId, baseSequence, baseStateHash } = await head()
+    const text = '你们记录了这一回合的信息。\n\n接下来可以从目前的位置继续调查。'
+    const narration = { sessionId, baseSequence, baseStateHash, operationKey: fixture.operationKey, frozenPlanHash: fixture.planHash, text }
+    const impersonating = await invoke(client, 'ttrpg_open_host_narrate', { ...narration, viewerKey: fixture.viewerKey, requestKey: 'refuse-player-host-narration' })
+    expect(impersonating.state).toBe('not_available')
+    const pendingNarration = await invoke(client, 'ttrpg_open_host_narrate', { ...narration, viewerKey: fixture.hostViewerKey,
+      requestKey: 'write-original-host-narration' })
+    expect(pendingNarration.state, JSON.stringify(pendingNarration)).toBe('awaiting_author')
+    await expect(dialog).toContainText('听众')
+    await approve()
+    const narrated = await waitForOperation(client, pendingNarration.operationId!, 'committed')
+    expect(narrated.result).toMatchObject({ text, paragraphs: text.split('\n\n'), sourceKind: 'human', frozenPlanHash: fixture.planHash })
+    await simulateMcpReplyLoss(page, pendingNarration.operationId!)
+    expect((await waitForOperation(client, pendingNarration.operationId!, 'committed')).result).toEqual(narrated.result)
+    const finishing = await invoke(client, 'ttrpg_open_settle', { ...await head(), operationKey: fixture.operationKey,
+      frozenPlanHash: fixture.planHash, requestKey: 'finish-native-action-after-host-narration' })
+    expect(finishing.state).toBe('awaiting_author')
+    await approve()
+    const finished = await waitForOperation(client, finishing.operationId!, 'committed')
+    expect(finished.result).toMatchObject({ operationKey: fixture.operationKey, status: 'completed', advanced: true })
   } finally { await client.close() }
 })
 

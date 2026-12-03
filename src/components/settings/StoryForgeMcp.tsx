@@ -202,6 +202,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_manual_propose: '核对当前玩家的人工行动提案',
   storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
+  storyforge_ttrpg_open_host_narrate: '核对真人主持叙述与实际听众',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -784,7 +785,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         : (zh ? '真人玩家席' : 'Human player seat')} · {approval.ttrpgOpen.name}</p>
       <p>{approval.ttrpgOpen.part === 'discussion' ? (zh ? '此席位可见的讨论消息' : 'Discussion visible to this seat')
         : approval.ttrpgOpen.part === 'table' ? (zh ? '此席位可见的桌面' : 'Table visible to this seat')
-          : approval.ttrpgOpen.part === 'settle' ? (zh ? '继续已获确认的行动' : 'Continue the approved action')
+          : approval.ttrpgOpen.part === 'host-narration' ? (zh ? '记入主持叙述' : 'Record human host narration')
+            : approval.ttrpgOpen.part === 'settle' ? (zh ? '继续已获确认的行动' : 'Continue the approved action')
             : approval.ttrpgOpen.part === 'risk-decision' ? (zh ? '此席位有权决定的风险' : 'Risk decision for this seat')
             : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
             : approval.ttrpgOpen.part === 'manual-propose' ? (zh ? '提交至跑团风险审查' : 'Submit for native tabletop risk review')
@@ -793,6 +795,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
       {approval.ttrpgOpen.question && <blockquote className="whitespace-pre-wrap">{approval.ttrpgOpen.question}</blockquote>}
       {approval.ttrpgOpen.text && <p className="whitespace-pre-wrap">{approval.ttrpgOpen.text}</p>}
+      {!!approval.ttrpgOpen.listeners?.length && <p>{zh ? '听众' : 'Audience'} · {approval.ttrpgOpen.listeners.join('、')}</p>}
       {approval.ttrpgOpen.action && <div>
         <p>{approval.ttrpgOpen.action.label} · {approval.ttrpgOpen.action.target}</p>
         <pre className="max-h-52 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.ttrpgOpen.action.bindings, null, 2)}</pre>

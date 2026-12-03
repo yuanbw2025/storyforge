@@ -5,6 +5,7 @@ import {
   confirmTtrpgOpenHostRiskV1, confirmTtrpgOpenTableRiskV1,
   previewTtrpgOpenTableMessageV1, readTtrpgOpenHostTableV1, readTtrpgOpenTableConversationV1,
   previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
+  previewTtrpgOpenTableHumanNarrationV1, readTtrpgOpenTableHumanNarrationReceiptV1, recordTtrpgOpenTableHumanNarrationV1,
   readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableSettlementV1, readTtrpgOpenTableV1,
   resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
 } from '../ttrpg/open-table-service'
@@ -23,6 +24,7 @@ type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
 type ManualPropose = McpToolArguments['storyforge_ttrpg_open_manual_propose']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
 type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
+type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
 type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
 type SeatIdentity = Pick<TableRead, 'viewerKey' | 'role'>
 const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
@@ -33,7 +35,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision' | 'settle'
+  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'risk-decision' | 'settle' | 'host-narration'
   count?: number
   text?: string
   audience?: string
@@ -41,6 +43,7 @@ export type TtrpgOpenReview = {
   action?: { label: string; target: string; bindings: object }
   risk?: { name: string; rule: string; decision: RiskDecision['decision']; lines: string[] }
   nextStep?: string | null
+  listeners?: string[]
 }
 
 async function nativeRead<T>(read: () => Promise<T>) {
@@ -256,4 +259,43 @@ export async function settleMcpTtrpgOpenAction(owner: Owner, auth: McpAuthorizat
     throw error
   })
   return recoverMcpTtrpgOpenSettlement(await readAuthorizedWorkspace(auth), input.sessionId, input)
+}
+
+export async function previewMcpTtrpgHostNarration(owner: Owner, input: Narrate) {
+  const selection = { ...input, role: 'host' as const }
+  const { review: base, operation } = await readMcpTtrpgOpenTable(owner, selection)
+  if (operation?.operationKey !== input.operationKey || operation.nextStepKey !== 'narration' || operation.narrationRecorded)
+    throw changed()
+  const nativeInput = { scope: owner.scope, sessionId: input.sessionId, viewerKey: input.viewerKey, operationKey: input.operationKey,
+    text: input.text, reason: 'host-authored' as const }
+  const prepared = await nativeRead(() => previewTtrpgOpenTableHumanNarrationV1(nativeInput))
+  if (prepared.head.sequence !== input.baseSequence || prepared.head.stateHash !== input.baseStateHash ||
+    prepared.frozenPlanHash !== input.frozenPlanHash) throw changed()
+  if (prepared.hasPreviousRequests) throw new McpActionError('conflict', 'Resolve the original model narration in the native host table.')
+  const review: TtrpgOpenReview = { ...base, part: 'host-narration', text: prepared.paragraphs.join('\n\n'), listeners: prepared.audience }
+  return { review, nativeInput, paragraphs: prepared.paragraphs }
+}
+
+export async function recoverMcpTtrpgHostNarration(owner: Owner, sessionId: number, viewerKey: string, operationKey: string, frozenPlanHash: string) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(item => item.viewerKey === viewerKey && item.role === 'host' && item.human && item.claimed)) throw mcpUnavailable()
+  const record = await nativeRead(() => readTtrpgOpenTableHumanNarrationReceiptV1({ scope: owner.scope, sessionId, viewerKey, operationKey }))
+  return record?.frozenPlanHash === frozenPlanHash ? record : undefined
+}
+
+export async function narrateMcpTtrpgOpenAction(owner: Owner, auth: McpAuthorization, input: Narrate, approved: TtrpgOpenReview) {
+  const { review, nativeInput, paragraphs } = await previewMcpTtrpgHostNarration(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const committed = await recordTtrpgOpenTableHumanNarrationV1(nativeInput, {
+    expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
+    assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId),
+  }).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgHostNarration(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, input.operationKey, input.frozenPlanHash)
+  if (!result || result.eventSequence !== committed.sequence || canonicalStringify(result.paragraphs) !== canonicalStringify(paragraphs)) {
+    throw Error('The original native host narration could not be verified.')
+  }
+  return result
 }

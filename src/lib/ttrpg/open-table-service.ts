@@ -10,6 +10,7 @@ import { verifyTtrpgOpenEntityStateV1 } from './open-entity-proof'
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSessionSituationActorAccessV1 } from './open-session-situation-catalog'
 import { finishTtrpgOpenSituationDraftV1, readTtrpgOpenSituationStopRepairsV1 } from './open-generated-situation-stop'
 import { isTtrpgOpenPassiveEpochV1 } from './open-coordination'
+import { createTtrpgOpenHumanNarrationReceiptV1 } from './open-kp-reducer'
 import { listTtrpgOpenHistoricalResponsesV1, readTtrpgOpenHistoricalResponseV1 } from './open-imported-response'
 import { readTtrpgOpenModelCallRunsV1 } from './open-model-call-evidence'
 import { getAgentSkillV1 } from '../agent/skill-registry'
@@ -744,8 +745,34 @@ export async function changeTtrpgOpenTableSafetyV1(input: TtrpgOpenTableInputV1 
   return changeTtrpgSafetyStatus({ ...await envelope(input.sessionId, 'safety'), status: input.status, reason: input.reason, changedBy: f.seat.actorKey ?? f.seat.seatKey, viewerKey: input.viewerKey })
 }
 
-export async function recordTtrpgOpenTableHumanNarrationV1(input: TtrpgOpenTableInputV1 & { operationKey: string; text: string; reason: import('./open-kp-receipt').TtrpgOpenHumanNarrationReceiptV1['reason'] }) {
-  return recordTtrpgOpenHumanNarrationV1({ ...await hostOperationCommand(input,await humanHostTable(input),'narration'), text: input.text, reason: input.reason })
+type HostNarrationInput = TtrpgOpenTableInputV1 & { operationKey: string; text: string; reason: import('./open-kp-receipt').TtrpgOpenHumanNarrationReceiptV1['reason'] }
+export async function previewTtrpgOpenTableHumanNarrationV1(input: HostNarrationInput) {
+  const f = await humanHostTable(input)
+  const receipt = createTtrpgOpenHumanNarrationReceiptV1(f.state, { operationKey: input.operationKey, viewerKey: input.viewerKey,
+    text: input.text, reason: input.reason, sequence: f.state.lastSequence + 1 })
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('叙述预览期间进度已变化，请重新读取')
+  return { head, frozenPlanHash: receipt.binding.frozenPlanHash, paragraphs: receipt.narration.paragraphs.map(row => row.text), hasPreviousRequests: receipt.basis.previousRequests.length > 0,
+    audience: receipt.recipientActorKeys.map(actorKey => f.state.entities[actorKey]?.name ?? actorKey) }
+}
+export async function recordTtrpgOpenTableHumanNarrationV1(input: HostNarrationInput, authority?: TableHeadAuthority) {
+  const command = await hostOperationCommand(input,await humanHostTable(input),'narration')
+  verifyTableCommandHead(command, authority)
+  return recordTtrpgOpenHumanNarrationV1({ ...command, text: input.text, reason: input.reason,
+    ...(authority && { assertCurrentCommit: authority.assertCurrent }) })
+}
+export async function readTtrpgOpenTableHumanNarrationReceiptV1(input: TtrpgOpenTableInputV1 & { operationKey: string }) {
+  const f = await humanHostTable(input)
+  const saved = f.runtime.openRun?.narrations?.find(row => row.binding.operationKey === input.operationKey)
+  if (!saved || isTtrpgOpenModelNarrationReceiptV1(saved) || saved.binding.viewerKey !== f.seat.viewerKey ||
+    saved.sourceRef.sessionKey !== f.runtime.sessionKey) return undefined
+  const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, saved.sourceRef.sequence]).first()
+  if (event?.type !== 'ttrpg.open.narration.recorded') return undefined
+  const recorded = JSON.parse(event.payloadJson) as { intent?: { text?: string; viewerKey?: string; reason?: string }; receipt?: unknown }
+  if (recorded.intent?.viewerKey !== f.seat.viewerKey || typeof recorded.intent?.text !== 'string' ||
+    stableProductRuntimeJsonV1(saved) !== stableProductRuntimeJsonV1(recorded.receipt)) throw new Error('人工叙述缺少原事务证据')
+  return { sessionId: input.sessionId, eventSequence: event.sequence, operationKey: input.operationKey, text: recorded.intent.text,
+    frozenPlanHash: saved.binding.frozenPlanHash, sourceKind: saved.sourceKind, reason: saved.reason, paragraphs: saved.narration.paragraphs.map(row => row.text) }
 }
 export async function repairTtrpgOpenTableHumanNarrationV1(input: TtrpgOpenTableInputV1 & { operationKey: string }) {
   await humanHostTable(input)
