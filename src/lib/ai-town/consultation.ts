@@ -1,6 +1,8 @@
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry';
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
-import { resolveRequestConfig } from "../ai/client";
+import { resolveRequestConfig, type ChatResult } from "../ai/client";
+import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from "../ai/codex-transport";
+import type { Transaction } from "dexie";
 import { assembleContext } from "../registry/assemble-context";
 import { getAgentSkillV1 } from "../agent/skill-registry";
 import { createAgentSkillExecutionBindingV1 } from "../agent/execution-binding";
@@ -12,6 +14,7 @@ import { createContextManifestFromAssemblyV1 } from "../agent/run/context-manife
 import { createAgentRunCheckpointV1 } from "../agent/run/checkpoint";
 import { createVerificationReceiptV1 } from "../agent/run/verification-receipt";
 import { hashCanonicalValue } from "../agent/run/hash";
+import { recordAgentRunArtifactV1 } from "../memory/artifact-store";
 import { parseAiTownSettings } from "./authoring-contract";
 import {
   readAiTownDraft,
@@ -19,7 +22,9 @@ import {
   type AiTownConversationTurnV1,
 } from "./authoring-service";
 import type { WorkspaceScope, AIConfig, ChatMessage } from "../types";
-const STEP = "ai-town:consult";
+export const AI_TOWN_CONSULT_STEP_V1 = "ai-town:consult";
+export const AI_TOWN_CONSULT_MODEL_CATEGORY_V1 = "authoring.ai-town-consult";
+const STEP = AI_TOWN_CONSULT_STEP_V1;
 const VERIFIER = "ai-town-consult-v1";
 export async function consultAiTownV1(input: {
   scope: WorkspaceScope;
@@ -27,12 +32,19 @@ export async function consultAiTownV1(input: {
   config?: AIConfig;
   signal?: AbortSignal;
   runAI?: (messages: ChatMessage[]) => Promise<string>;
+  authority?: {
+    expectedRevision: number;
+    onRunCreated: (runId: number) => Promise<void>;
+    assertCommit: (transaction: Transaction) => Promise<void>;
+    assertDispatch: (config: AIConfig, revision: number, runId: number) => Promise<void>;
+  };
 }) {
   assertCurrentProductEntryV1('upper.ai-town')
   const question = input.question.trim();
   if (!question)
     throw new Error("请填写问题");
   const initial = await readAiTownDraft(input.scope);
+  if (input.authority && initial.revision !== input.authority.expectedRevision) throw Error("小镇会谈的原方案已变化");
   const skill = getAgentSkillV1("ai-town.consult.v1");
   const assembled = await assembleContext({
     projectId: input.scope.projectId,
@@ -47,7 +59,7 @@ export async function consultAiTownV1(input: {
     ? resolveRequestConfig(
         { ...input.config },
         {
-          category: "authoring.ai-town-consult",
+          category: AI_TOWN_CONSULT_MODEL_CATEGORY_V1,
           projectId: input.scope.projectId,
           contextOverflowPolicy: "reject",
         },
@@ -134,12 +146,15 @@ export async function consultAiTownV1(input: {
     error: "",
     createdAt: Date.now(),
   };
-  const saved = await saveAiTownConversationV1(
-    input.scope,
-    initial.revision,
-    turn,
-  );
+  let savedRevision: number | undefined;
+  let dispatch: ChatResult | undefined;
   try {
+    if (input.authority) await input.authority.onRunCreated(snapshot.run.id);
+    savedRevision = (await saveAiTownConversationV1(input.scope, initial.revision, turn, input.authority?.assertCommit)).revision;
+    const activeRevision = savedRevision;
+    if (input.authority && resolved) {
+      dispatch = { beforeModelDispatch: () => input.authority!.assertDispatch(resolved.config, activeRevision, snapshot.run.id) };
+    }
     await append("step.scheduled", { stepId: STEP });
     await append("step.started", { stepId: STEP, attempt: 1 });
     const manifest = await createContextManifestFromAssemblyV1({
@@ -174,12 +189,17 @@ export async function consultAiTownV1(input: {
             category: "authoring.ai-town-consult",
             projectId: input.scope.projectId,
             contextOverflowPolicy: "reject",
+            transportRetryPolicy: "none",
           },
           input.signal,
-          undefined,
+          dispatch,
           undefined,
           resolved!,
         );
+    snapshot = (await recordAgentRunArtifactV1({
+      scope: input.scope, runId: snapshot.run.id, artifactKind: "raw-response", content: output,
+      stepId: STEP, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence,
+    })).snapshot;
     await append("model.responded", {
       stepId: STEP,
       attempt: 1,
@@ -240,10 +260,21 @@ export async function consultAiTownV1(input: {
       acceptedAt: Date.now(),
     });
     await append("verification.accepted", { receiptHash: receipt.receiptHash });
-    await saveAiTownConversationV1(input.scope, saved.revision, candidate);
+    await saveAiTownConversationV1(input.scope, activeRevision, candidate, input.authority?.assertCommit);
     return candidate;
   } catch (cause) {
     const error = cause instanceof Error ? cause.message : String(cause);
+    const requested = snapshot.events.some(event => event.type === "model.requested");
+    const retained = snapshot.events.some(event => event.type === "evidence.artifact.recorded" && event.payload.artifactKind === "raw-response");
+    const lifecycle = dispatch?.requestLifecycle;
+    const responseStatus = lifecycle?.responseStatus ?? 0;
+    const unknown = !dispatch?.terminalFailure && (lifecycle?.phase === "request-dispatched" ||
+      (lifecycle?.phase === "response-observed" && responseStatus >= 200 && responseStatus < 300));
+    if (input.authority && snapshot.projection.state === "running" && requested && !retained && unknown
+      && !(cause instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch))) {
+      await append("run.paused", { reason: "ai-town-consult-model-outcome-unknown", recoverable: false });
+      throw cause;
+    }
     if (snapshot.projection.steps[STEP]?.status === "running") {
       await append("step.failed", {
         stepId: STEP,
@@ -253,15 +284,16 @@ export async function consultAiTownV1(input: {
         category: "protocol",
         action: "fail",
       });
+    }
+    if (snapshot.projection.state === "running" || snapshot.projection.state === "planned") {
       await append("run.failed", {
         code: "ai-town-consult-failed",
         retryable: false,
       });
     }
-    await saveAiTownConversationV1(input.scope, saved.revision, {
-      ...turn,
-      error,
-    }).catch(() => {});
+    if (savedRevision !== undefined) {
+      await saveAiTownConversationV1(input.scope, savedRevision, { ...turn, error }, input.authority?.assertCommit).catch(() => {});
+    }
     throw cause;
   }
 }

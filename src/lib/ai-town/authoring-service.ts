@@ -412,6 +412,7 @@ export async function saveAiTownConversationV1(
   scope: WorkspaceScope,
   revision: number,
   turn: AiTownConversationTurnV1,
+  assertCommit?: (transaction: Transaction) => Promise<void>,
 ) {
   if (typeof turn.question !== 'string')
     throw new Error("AI 小镇 会谈内容过长");
@@ -419,8 +420,8 @@ export async function saveAiTownConversationV1(
   return db.transaction(
     "rw",
     scopeTransactionTables(db.aiTownAuthoringDrafts),
-    async () => {
-      const row = await readAiTownDraft(scope);
+    async transaction => {
+      const row = await readAiTownDraft(scope, transaction);
       if (row.revision !== revision)
         throw new Error("方案已变化，候选保留在任务记录中，请重新对照当前方案");
       const history = JSON.parse(
@@ -435,14 +436,22 @@ export async function saveAiTownConversationV1(
         revision: revision + 1,
         updatedAt: Date.now(),
       };
-      await db.aiTownAuthoringDrafts.put(next);
+      if (assertCommit) await assertCommit(transaction);
+      await transaction.table<AiTownAuthoringDraftV1, number>(db.aiTownAuthoringDrafts.name).put(next);
+      if (assertCommit) await assertCommit(transaction);
       return next;
     },
   );
 }
 
-/** Add an AI 小镇 authoring draft to a pre-existing AI 小镇 production without moving its Work. */
-
-export async function archiveAiTownConversationV1(scope:WorkspaceScope,revision:number){
- return db.transaction('rw',scopeTransactionTables(db.aiTownAuthoringDrafts),async()=>{const row=await readAiTownDraft(scope);if(row.revision!==revision)throw new Error('会谈已变化，请刷新后重试');const turns=JSON.parse(row.conversationJson) as AiTownConversationTurnV1[];await db.aiTownAuthoringDrafts.put({...row,conversationJson:JSON.stringify(turns.map(t=>({...t,archived:true}))),revision:revision+1,updatedAt:Date.now()})})
+export async function archiveAiTownConversationV1(scope: WorkspaceScope, revision: number, authority?: AiTownDraftCommitAuthorityV1) {
+  await db.transaction('rw', scopeTransactionTables(db.aiTownAuthoringDrafts, ...(authority?.tables ?? [])),
+    transaction => Dexie.waitFor((async () => {
+      const row = await readAiTownDraft(scope, transaction)
+      if (row.revision !== revision) throw new Error('会谈已变化，请刷新后重试')
+      const turns = JSON.parse(row.conversationJson) as AiTownConversationTurnV1[]
+      const next = { ...row, conversationJson: JSON.stringify(turns.map(turn => ({ ...turn, archived: true }))),
+        revision: revision + 1, updatedAt: Date.now() }
+      await commitAiTownDraftRevisionV1(scope, next, transaction, authority)
+    })()))
 }

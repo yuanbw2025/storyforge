@@ -14,6 +14,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   townDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string;
     worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; suggestionKey: string | null;
     productionId: number | null; preparedRevision: number | null }
+  townConsultCandidate?: { runId: number; candidateHash: string }
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
   characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }

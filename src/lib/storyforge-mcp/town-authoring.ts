@@ -31,6 +31,8 @@ export interface TownAuthoringConsent {
   settings?: AiTownAuthoringSettingsV1
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
   selection?: { label: string; selectedLabels: string[] }
+  note?: string
+  turnCount?: number
 }
 
 const changed = () => new McpActionError('conflict', 'Read the current native town title and draft before confirming this change.')
@@ -70,7 +72,7 @@ async function summarizeDraft(draft: AiTownAuthoringDraftV1, title: string, tran
   const worldReleaseHash = release?.contentHash ?? null
   const sourcePurposeHash = draft.sourcePurpose?.evidenceHash ?? null
   const expectedRevision = await hashCanonicalValue({ id, title, revision, worldReleaseId, worldReleaseHash, sourcePurposeHash,
-    suggestionKey, productionId, preparedRevision, settingsJson: draft.settingsJson, selectionJson: draft.selectionJson })
+    suggestionKey, productionId, preparedRevision, settingsJson: draft.settingsJson, selectionJson: draft.selectionJson, conversationJson: draft.conversationJson })
   return { draftId: id, title, revision, expectedRevision, worldReleaseId, worldReleaseHash, sourcePurposeHash, suggestionKey, productionId, preparedRevision }
 }
 
@@ -100,11 +102,14 @@ export async function previewMcpTownDraftSave(owner: Owner, input: Save) {
 export async function recoverMcpTownDraftChange(owner: Owner, operationId: string) {
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const change = proof?.receipt.townDraftChange
-  if (proof && change && proof.receipt.postStateHash === change.expectedRevision) return { ...change, snapshotId: proof.snapshotId }
+  if (proof && change && proof.receipt.postStateHash === change.expectedRevision) {
+    return { ...change, snapshotId: proof.snapshotId, ...(proof.receipt.townConsultCandidate ? { adoptedCandidate: proof.receipt.townConsultCandidate } : {}) }
+  }
 }
 
-async function prepareMcpTownDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number,
-  source?: Awaited<ReturnType<typeof prepareWorldSourcePurposeCasV1>>) {
+export async function prepareMcpTownDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number,
+  options?: { source?: Awaited<ReturnType<typeof prepareWorldSourcePurposeCasV1>>; candidate?: SnapshotAuthorEditReceiptV1['townConsultCandidate'] }) {
+  const { source, candidate } = options ?? {}
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存 AI 小镇方案前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: AiTownDraftCommitAuthorityV1 = {
@@ -119,13 +124,13 @@ async function prepareMcpTownDraftCommit(owner: Owner, auth: McpAuthorization, b
     record: async (draft, title, transaction) => {
       const actual = await summarizeDraft(draft, title, transaction)
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash: actual.expectedRevision,
-        changedRecords, changeCount: 1, townDraftChange: actual }, transaction)
+        changedRecords, changeCount: 1, townDraftChange: actual, ...(candidate ? { townConsultCandidate: candidate } : {}) }, transaction)
     },
   }
   return { snapshotId, authority }
 }
 
-async function readCommittedMcpTownDraft(auth: McpAuthorization, operationId: string, snapshotId: number) {
+export async function readCommittedMcpTownDraft(auth: McpAuthorization, operationId: string, snapshotId: number) {
   const actual = await recoverMcpTownDraftChange(await readAuthorizedWorkspace(auth), operationId)
   if (!actual || actual.snapshotId !== snapshotId) throw Error('The native town draft receipt could not be verified.')
   return actual
@@ -193,7 +198,7 @@ export async function saveMcpTownSourceSelection(owner: Owner, auth: McpAuthoriz
   const current = await previewMcpTownSourceSelection(owner, input)
   const source = await prepareWorldSourcePurposeCasV1({ worldReleaseId: current.worldReleaseId, expectedProjectId: owner.scope.projectId,
     expectedWorldId: owner.scope.worldId, purpose: 'ai-town', proof: current.draft.sourcePurpose })
-  const { snapshotId, authority } = await prepareMcpTownDraftCommit(owner, auth, current.summary, operationId, 1, source)
+  const { snapshotId, authority } = await prepareMcpTownDraftCommit(owner, auth, current.summary, operationId, 1, { source })
   await saveAiTownSourceSelection(owner.scope, current.draft.revision, input.suggestionKey, input.selection, authority)
   return readCommittedMcpTownDraft(auth, operationId, snapshotId)
 }
@@ -230,7 +235,7 @@ export async function prepareMcpTownBrief(owner: Owner, auth: McpAuthorization, 
   const { current } = await previewMcpTownBrief(owner, input)
   const source = await prepareWorldSourcePurposeCasV1({ worldReleaseId: current.worldReleaseId, expectedProjectId: owner.scope.projectId,
     expectedWorldId: owner.scope.worldId, purpose: 'ai-town', proof: current.draft.sourcePurpose })
-  const { snapshotId, authority } = await prepareMcpTownDraftCommit(owner, auth, current.summary, operationId, 2, source)
+  const { snapshotId, authority } = await prepareMcpTownDraftCommit(owner, auth, current.summary, operationId, 2, { source })
   await prepareAiTownBrief(owner.scope, current.draft.revision, { includeSavedDraft: true, authority: {
     draft: authority, commandId: operationId, assertMayPrepare: () => assertWorkspaceCommitAuthority(auth),
     assertBrief: async brief => { if (await hashProductProductionValueV2(brief) !== input.briefHash) throw changed() },

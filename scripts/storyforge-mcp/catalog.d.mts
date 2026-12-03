@@ -516,6 +516,14 @@ export interface McpToolArguments {
     selection: import('../../src/lib/types/product-production').ProductProductionSourceSelectionV1 }
   storyforge_town_authoring_brief_preview: McpToolArguments['storyforge_town_authoring_read']
   storyforge_town_authoring_brief_prepare: McpToolArguments['storyforge_town_authoring_read'] & { briefHash: string }
+  storyforge_town_authoring_consult_generate: McpToolArguments['storyforge_town_authoring_read'] & { question: string }
+  storyforge_town_authoring_consult_get: { runId: number }
+  storyforge_town_authoring_consult_candidate_read: McpToolArguments['storyforge_town_authoring_consult_end'] & { candidateHash: string }
+  storyforge_town_authoring_consult_response_read: McpToolArguments['storyforge_town_authoring_consult_end'] & { responseHash: string }
+  storyforge_town_authoring_consult_adopt: McpToolArguments['storyforge_town_authoring_consult_candidate_read'] & { expectedRevision: string }
+  storyforge_town_authoring_consult_end: RequestKey & { runId: number; expectedLastSequence: number }
+  storyforge_town_authoring_consult_history: McpToolArguments['storyforge_town_authoring_read'] & { archived: boolean; beforeTurnId?: string }
+  storyforge_town_authoring_consult_archive: McpToolArguments['storyforge_town_authoring_read']
   storyforge_town_player_view: { sessionId: number }
   storyforge_town_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeDay?: number; throughSequence?: number }
   storyforge_town_player_checkpoint_list: CheckpointList

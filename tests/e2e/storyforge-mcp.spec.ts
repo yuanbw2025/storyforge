@@ -7081,6 +7081,152 @@ test('MCP governs a nearby AI town resident’s native reply and exact shared co
   } finally { await client.close() }
 })
 
+test('MCP preserves AI town authoring conversation replies and saves only the selected native settings candidate', async ({ page }) => {
+  test.setTimeout(165_000)
+  const baseUrl = 'https://native-town-consult.invalid/v1', model = 'town-authoring-native-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'town-authoring-fixture-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const service = '/storyforge/src/lib/ai-town/authoring-service.ts', contract = '/storyforge/src/lib/ai-town/authoring-contract.ts'
+    const { createAiTownDraft } = await import(service) as typeof import('../../src/lib/ai-town/authoring-service')
+    const { defaultAiTownSettings } = await import(contract) as typeof import('../../src/lib/ai-town/authoring-contract')
+    const own = await createAiTownDraft('南桥小镇'), foreign = await createAiTownDraft('外部独立小镇')
+    const settings = defaultAiTownSettings()
+    settings.openingSituation = '在旧火车站开新的包裹代收点。'
+    settings.town.playerName = '回乡旅人'
+    const consultation = '/storyforge/src/lib/ai-town/consultation.ts'
+    const { consultAiTownV1 } = await import(consultation) as typeof import('../../src/lib/ai-town/consultation')
+    const foreignTurn = await consultAiTownV1({ scope: foreign.scope, question: '外部小镇的专有问题',
+      runAI: async () => JSON.stringify({ answer: '外部小镇专有答案', settings }) })
+    return { scope: own.scope, foreignRunId: foreignTurn.runId, settings }
+  })
+  const question = '先讨论旧火车站的改变，再决定玩家身份。'
+  const raw = '\n  ' + JSON.stringify({ answer: '车站先设立代收点，玩家从一份未领包裹开始。', settings: fixture.settings }, null, 2) + '\n\n'
+  const malformed = '\n这段原答未遵守原生设置格式。\n'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const input = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(input.model).toBe(model)
+    const sent = input.messages.map(item => item.content).join('\n')
+    expect(sent).not.toContain('外部独立小镇')
+    calls++
+    if (calls === 3) return route.abort('failed')
+    expect(sent).toContain(question)
+    await route.fulfill({ contentType: 'application/json', json: {
+      choices: [{ message: { role: 'assistant', content: calls === 1 ? raw : malformed }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 140, completion_tokens: 80 },
+    } })
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const get = () => invoke(client, 'town_authoring_get')
+  const ask = async (requestKey: string, message: string = question) => invoke(client, 'town_authoring_consult_generate', {
+    requestKey, question: message, expectedRevision: (await get()).result?.expectedRevision,
+  })
+  const answerReference = (run: ToolResponse) => ({ runId: run.result?.runId, expectedLastSequence: run.result?.lastSequence })
+  const fileFor = async (tool: string, input: Record<string, unknown>) => {
+    const request = await invoke(client, tool, input)
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await approve()
+    const finalized = await waitForOperation(client, request.operationId!, 'completed')
+    const file = finalized.result?.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, file)
+    expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+    return bytes.toString('utf8')
+  }
+  const readOriginal = (run: ToolResponse, requestKey: string) => fileFor('town_authoring_consult_response_read', {
+    ...answerReference(run), responseHash: (run.result?.responses as string[])[0], requestKey,
+  })
+  try {
+    expect((await invoke(client, 'town_authoring_consult_get', { runId: fixture.foreignRunId })).state).toBe('not_available')
+    const active = await ask('generate-one-native-s2-town-candidate')
+    expect(active.state).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await expect(dialog).toContainText(model)
+    await expect(dialog).toContainText(question)
+    await approve()
+    const generated = await waitForOperation(client, active.operationId!, 'candidate_ready')
+    expect(generated.result).toMatchObject({ runState: 'completed', candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(calls).toBe(1)
+    await simulateMcpReplyLoss(page, active.operationId!)
+    expect((await waitForOperation(client, active.operationId!, 'candidate_ready')).result).toEqual(generated.result)
+    expect(await readOriginal(generated, 'read-native-town-consult-original-answer')).toBe(raw)
+    const candidateRef = { ...answerReference(generated), candidateHash: generated.result?.candidateHash }
+    const candidate = JSON.parse(await fileFor('town_authoring_consult_candidate_read', { ...candidateRef, requestKey: 'read-original-town-settings-proposal' }))
+    expect(candidate).toMatchObject({ settings: fixture.settings, runId: generated.result?.runId })
+    const readSettings = async (requestKey: string) => JSON.parse(await fileFor('town_authoring_read', {
+      expectedRevision: (await get()).result?.expectedRevision, requestKey,
+    })).settings
+    expect((await readSettings('prove-town-candidate-has-not-saved-settings')).openingSituation).toBe('')
+    const expectedRevision = (await get()).result?.expectedRevision
+    const adopt = (requestKey: string) => invoke(client, 'town_authoring_consult_adopt', { ...candidateRef, expectedRevision, requestKey })
+    const interrupted = await adopt('interrupt-town-consult-setting-adoption-at-receipt')
+    expect(interrupted.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const refuse = (changes: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted native town consultation adoption')
+      }
+      db.snapshots.hook('updating', refuse)
+      ;(window as Window & { clearTownFault?: () => void }).clearTownFault = () => db.snapshots.hook('updating').unsubscribe(refuse)
+    })
+    try {
+      await approve()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+      expect((await get()).result?.expectedRevision).toBe(expectedRevision)
+      expect((await readSettings('confirm-rollback-of-town-consult-adoption')).openingSituation).toBe('')
+    } finally { await page.evaluate(() => (window as Window & { clearTownFault?: () => void }).clearTownFault?.()) }
+    const adoption = await adopt('adopt-exact-native-town-consult-candidate')
+    expect(adoption.state, JSON.stringify(adoption)).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.settings.openingSituation)
+    await approve()
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result?.adoptedCandidate).toEqual({ runId: candidateRef.runId, candidateHash: candidateRef.candidateHash })
+    expect(await readSettings('read-actually-adopted-native-town-settings')).toEqual(fixture.settings)
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adopted.result)
+    const invalid = await ask('record-original-malformed-town-consult-answer')
+    expect(invalid.state).toBe('awaiting_author')
+    await approve()
+    const failed = await waitForOperation(client, invalid.operationId!, 'failed')
+    expect(failed.result?.candidateHash).toBeNull()
+    expect(await readOriginal(failed, 'read-original-malformed-town-consult-answer')).toBe(malformed)
+    const lost = await ask('lose-one-original-town-consult-model-response', '此轮模拟原模型传输中断。')
+    expect(lost.state).toBe('awaiting_author')
+    await approve()
+    const unresolved = await waitForOperation(client, lost.operationId!, 'needs_verification')
+    expect(unresolved.result).toMatchObject({ runState: 'paused', responses: [] })
+    expect((await ask('refuse-a-second-call-with-prior-town-result-unknown')).state).toBe('conflict')
+    expect(calls).toBe(3)
+    const end = await invoke(client, 'town_authoring_consult_end', { ...answerReference(unresolved), requestKey: 'end-unresolved-native-town-authoring-run' })
+    expect(end.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, end.operationId!, 'cancelled')
+    await simulateMcpReplyLoss(page, end.operationId!)
+    expect((await waitForOperation(client, end.operationId!, 'cancelled')).result?.runId).toBe(unresolved.result?.runId)
+    const historyInput = { expectedRevision: (await get()).result?.expectedRevision, archived: false }
+    const live = JSON.parse(await fileFor('town_authoring_consult_history', { ...historyInput, requestKey: 'read-exact-live-town-authoring-history' }))
+    expect(live).toHaveLength(3)
+    expect(live[0]).toMatchObject({ question, answer: candidate.answer, settings: fixture.settings })
+    const archive = await invoke(client, 'town_authoring_consult_archive', { expectedRevision: historyInput.expectedRevision,
+      requestKey: 'archive-exact-native-town-conversation' })
+    expect(archive.state).toBe('awaiting_author')
+    await approve()
+    const archived = await waitForOperation(client, archive.operationId!, 'committed')
+    const updated = { expectedRevision: archived.result?.expectedRevision }
+    const history = JSON.parse(await fileFor('town_authoring_consult_history', { ...updated, archived: true, requestKey: 'read-native-archived-town-conversation' }))
+    expect(history).toEqual(live.map((turn: object) => ({ ...turn, archived: true })))
+    expect(await readSettings('check-town-settings-after-archiving-conversation')).toEqual(fixture.settings)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native AI town director, preserving replies and separate major-change decisions', async ({ page }) => {
   test.setTimeout(120_000)
   const baseUrl = 'https://native-town-director.invalid/v1', model = 'town-director-original-model'

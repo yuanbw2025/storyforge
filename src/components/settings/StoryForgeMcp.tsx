@@ -266,6 +266,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_authoring_source_save: '核对起点并保存本小镇的资料选择',
   storyforge_town_authoring_brief_preview: '披露小镇原生 Brief 预览',
   storyforge_town_authoring_brief_prepare: '核对并保存小镇制作 Brief',
+  storyforge_town_authoring_consult_generate: '核对问题和模型，开始小镇方案会谈',
+  storyforge_town_authoring_consult_candidate_read: '披露小镇会谈的原生方案候选',
+  storyforge_town_authoring_consult_response_read: '披露小镇会谈的逐字原答',
+  storyforge_town_authoring_consult_adopt: '核对并保存小镇会谈提出的方案',
+  storyforge_town_authoring_consult_end: '结束待核对的小镇会谈',
+  storyforge_town_authoring_consult_history: '披露选定的小镇会谈记录',
+  storyforge_town_authoring_consult_archive: '归档当前小镇会谈',
   storyforge_town_player_save_delete: '核对小镇原存档和分支后删除',
   storyforge_town_player_media_read: '向客户端披露小镇冻结媒资原件',
   storyforge_town_player_send: '向当前在场的小镇居民发送这条消息',
@@ -1073,6 +1080,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>
       <p>{zh ? '方案版本' : 'Draft revision'} {approval.townAuthoring.revision}</p>
+      {approval.townAuthoring.note && <p>{approval.townAuthoring.note}</p>}
+      {approval.townAuthoring.turnCount != null && <p>{zh ? '会谈轮数' : 'Conversation turns'} {approval.townAuthoring.turnCount}</p>}
       {approval.townAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.townAuthoring.settings, null, 2)}</pre>}
       {approval.townAuthoring.source && <div>
         <p>{approval.townAuthoring.source.label}</p>

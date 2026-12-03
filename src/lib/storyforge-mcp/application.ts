@@ -988,6 +988,11 @@ export class McpApplication {
           result = { state: 'available', result: (await readMcpTownDraft(owner!)).summary }
           break
         }
+        case 'storyforge_town_authoring_consult_get': {
+          const { getMcpTownConsult } = await import('./town-consultation')
+          result = { state: 'available', result: (await getMcpTownConsult(owner!, command.args.runId)).result }
+          break
+        }
         case 'storyforge_town_player_view': {
           const { readMcpTownView } = await import('./town-player')
           result = { state: 'available', result: await readMcpTownView(owner!, command.args.sessionId) }
@@ -1620,10 +1625,18 @@ export class McpApplication {
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_town_authoring_save' || row.name === 'storyforge_town_authoring_world_select' ||
-      row.name === 'storyforge_town_authoring_source_save') {
+      row.name === 'storyforge_town_authoring_source_save' || row.name === 'storyforge_town_authoring_consult_adopt' ||
+      row.name === 'storyforge_town_authoring_consult_archive') {
       const { recoverMcpTownDraftChange } = await import('./town-authoring')
       const native = await recoverMcpTownDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_town_authoring_consult_generate' || row.name === 'storyforge_town_authoring_consult_end')) {
+      const { getMcpTownConsult } = await import('./town-consultation')
+      const native = await getMcpTownConsult(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+      const state = row.name === 'storyforge_town_authoring_consult_end' && native.state !== 'cancelled' ? 'needs_verification' : native.state
+      return { ...native, state, operationId: row.id }
     }
     if (row.name === 'storyforge_town_player_save_delete') {
       const { recoverMcpTownSaveRemoval } = await import('./town-save-data')
@@ -2925,6 +2938,26 @@ export class McpApplication {
       pending.target = native.current.summary.title
       pending.productBrief = native.review
     }
+    if (command.name === 'storyforge_town_authoring_consult_generate' || command.name === 'storyforge_town_authoring_consult_candidate_read' ||
+      command.name === 'storyforge_town_authoring_consult_response_read' || command.name === 'storyforge_town_authoring_consult_adopt' ||
+      command.name === 'storyforge_town_authoring_consult_end' || command.name === 'storyforge_town_authoring_consult_history' ||
+      command.name === 'storyforge_town_authoring_consult_archive') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./town-consultation')
+      if (command.name === 'storyforge_town_authoring_consult_generate') {
+        pending.townAuthoring = (await native.previewMcpTownConsult(owner, command.args)).review
+        const { AI_TOWN_CONSULT_MODEL_CATEGORY_V1 } = await import('../ai-town/consultation')
+        pending.model = await captureMcpModel(AI_TOWN_CONSULT_MODEL_CATEGORY_V1, owner.scope.projectId)
+      } else if (command.name === 'storyforge_town_authoring_consult_response_read') {
+        pending.townAuthoring = (await native.readMcpTownConsultResponse(owner, command.args)).review
+      } else if (command.name === 'storyforge_town_authoring_consult_end') {
+        pending.townAuthoring = await native.previewMcpTownConsultEnd(owner, command.args)
+      } else if (command.name === 'storyforge_town_authoring_consult_history') {
+        pending.townAuthoring = (await native.readMcpTownConsultHistory(owner, command.args)).review
+      } else if (command.name === 'storyforge_town_authoring_consult_archive') {
+        pending.townAuthoring = (await native.previewMcpTownConsultArchive(owner, command.args)).review
+      } else pending.townAuthoring = (await native.readMcpTownConsultCandidate(owner, command.args)).review
+    }
     if (command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_player_media_read') {
       const { previewMcpTownSaveRemoval, previewMcpTownMedia } = await import('./town-save-data')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -3224,6 +3257,7 @@ export class McpApplication {
         ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_reply_end' ? 'discard' as const : command.args.decision } : {}),
       ...(command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
         ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_director_end' ? 'discard' as const : command.args.decision } : {}),
+      ...(command.name === 'storyforge_town_authoring_consult_end' ? { nativeRunId: command.args.runId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
       ...(command.name === 'storyforge_comic_candidate_decide' ? { nativeComicRecoveryOperationId: command.args.recoverOperationId } : {}),
@@ -3355,7 +3389,8 @@ export class McpApplication {
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_authoring_save'
         || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save'
-        || command.name === 'storyforge_town_authoring_brief_prepare')
+        || command.name === 'storyforge_town_authoring_brief_prepare' || command.name === 'storyforge_town_authoring_consult_adopt'
+        || command.name === 'storyforge_town_authoring_consult_archive' || command.name === 'storyforge_town_authoring_consult_generate')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
@@ -4673,6 +4708,49 @@ export class McpApplication {
     if (command.name === 'storyforge_town_authoring_brief_prepare') {
       const { prepareMcpTownBrief } = await import('./town-authoring')
       return { state: 'committed', result: await prepareMcpTownBrief(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_generate') {
+      const { generateMcpTownConsult } = await import('./town-consultation')
+      return generateMcpTownConsult(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_town_authoring_consult_candidate_read') {
+      const { readMcpTownConsultCandidate } = await import('./town-consultation')
+      const { candidate } = await readMcpTownConsultCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(candidate)], { type: 'application/json' }),
+        `storyforge-town-consult-candidate-${command.args.runId}.json`, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, candidateHash: command.args.candidateHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_response_read') {
+      const { readMcpTownConsultResponse } = await import('./town-consultation')
+      const { original } = await readMcpTownConsultResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([original], { type: 'text/plain' }),
+        `storyforge-town-consult-response-${command.args.runId}.txt`, this.auth.signal, command.args.responseHash)
+      return { state: 'completed', result: { runId: command.args.runId, responseHash: command.args.responseHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_adopt') {
+      const { adoptMcpTownConsult } = await import('./town-consultation')
+      return { state: 'committed', result: await adoptMcpTownConsult(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_end') {
+      const { endMcpTownConsult } = await import('./town-consultation')
+      return endMcpTownConsult(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_town_authoring_consult_history') {
+      const { readMcpTownConsultHistory } = await import('./town-consultation')
+      const { turns, nextBeforeTurnId } = await readMcpTownConsultHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(turns)], { type: 'application/json' }),
+        'storyforge-town-authoring-history.json', this.auth.signal)
+      return { state: 'completed', result: { nextBeforeTurnId, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_archive') {
+      const { archiveMcpTownConsult } = await import('./town-consultation')
+      return { state: 'committed', result: await archiveMcpTownConsult(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_town_player_action') {
       const { applyMcpTownAction } = await import('./town-player')
