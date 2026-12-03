@@ -5848,6 +5848,149 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
   } finally { await client.close() }
 })
 
+test('MCP verifies a saved impact handoff and continues the same native replan after an interrupted receipt', async ({ page }) => {
+  test.setTimeout(135_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { scope } = await createWorkspace({ name: '雪桥两章', description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 雪桥\n巡守在桥上遗失一把锡钥匙。\n\n第二章 沉船\n守灯人打开舱门，发现里面没有任何钥匙。' })
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    return { scope, sourceId: chapters[0].id!, targetId: chapters[1].id!, targetNodeId: chapters[1].outlineNodeId }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const targetText = '守灯人在舱门旁找到巡守遗失的锡钥匙。'
+  const args = { chapterId: fixture.sourceId }
+  const saveChapter = async (body: string, requestKey: string) => {
+    const list = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; expectedRevision: string }[]
+    const target = list.find(chapter => chapter.chapterId === fixture.targetId)!
+    const pending = await invoke(client, 'work_chapter_save', { chapterId: target.chapterId, expectedRevision: target.expectedRevision,
+      body: { format: 'markdown', content: body }, requestKey })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'committed')
+  }
+  try {
+    const impact = await invoke(client, 'work_impact_status', args)
+    const read = await invoke(client, 'work_impact_read', { ...args, expectedRevision: impact.result?.expectedRevision, requestKey: 'read-impact-plan-for-native-handoff' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const planFile = (await waitForOperation(client, read.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const artifact = JSON.parse((await readMcpAttachment(client, planFile)).toString('utf8'))
+    const item = artifact.plan.items.find((item: { action: string; recordId: number }) => item.action === 'review-downstream-chapter' && item.recordId === fixture.targetId)
+    expect(item).toBeDefined()
+    const review = await invoke(client, 'work_impact_review', { ...args, expectedRevision: impact.result?.expectedRevision,
+      itemId: item.id, decision: 'needs-manual-action', note: '修正守灯人找到钥匙的前后衔接。', requestKey: 'native-review-before-opening-handoff' })
+    expect(review.state).toBe('awaiting_author')
+    await approve()
+    const reviewed = await waitForOperation(client, review.operationId!, 'committed')
+    const sourceArgs = { ...args, reviewRunId: reviewed.result?.runId }
+    expect((await invoke(client, 'work_impact_handoff_source', { ...sourceArgs, chapterId: fixture.targetId })).state).toBe('not_available')
+    const source = await invoke(client, 'work_impact_handoff_source', sourceArgs)
+    expect(source.result).toMatchObject({ table: 'chapters', recordId: fixture.targetId, moduleRecordId: fixture.targetNodeId })
+    const startHandoff = (requestKey: string) => invoke(client, 'work_impact_handoff_start', { ...sourceArgs, expectedRevision: source.result?.expectedRevision, requestKey })
+    const interruptedStart = await startHandoff('interrupt-original-impact-handoff-checkpoint')
+    expect(interruptedStart.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const refuse = (_key: unknown, checkpoint: import('../../src/lib/types/agent-run').AgentRunCheckpointRecord) => {
+        if (checkpoint.resumePayloadJson?.includes('impact-manual-correction-baseline')) throw Error('MCP QA interrupted handoff start checkpoint')
+      }
+      db.agentRunCheckpoints.hook('creating', refuse)
+      ;(window as Window & { clearMcpHandoffFault?: () => void }).clearMcpHandoffFault = () => db.agentRunCheckpoints.hook('creating').unsubscribe(refuse)
+    })
+    let originalRunId: unknown
+    try {
+      await approve()
+      const partial = await waitForOperation(client, interruptedStart.operationId!, 'needs_verification')
+      expect(partial.result?.runId).toEqual(expect.any(Number))
+      originalRunId = partial.result?.runId
+    } finally { await page.evaluate(() => (window as Window & { clearMcpHandoffFault?: () => void }).clearMcpHandoffFault?.()) }
+    const pending = await startHandoff('start-exact-native-impact-handoff')
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText('没有任何钥匙')
+    await approve()
+    const started = await waitForOperation(client, pending.operationId!, 'completed')
+    expect(started.result).toMatchObject({ runId: originalRunId, state: 'paused', canComplete: false, originalTargetHash: source.result?.targetHash,
+      path: expect.stringContaining('impactHandoff=') })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'completed')).result).toEqual(started.result)
+    const ref = { ...args, runId: started.result?.runId }
+    const status = () => invoke(client, 'work_impact_handoff_status', ref)
+    const complete = (saved: ToolResponse, requestKey: string) => invoke(client, 'work_impact_handoff_complete', { ...ref,
+      expectedLastSequence: saved.result?.lastSequence, expectedTargetHash: saved.result?.targetHash, requestKey })
+    expect((await complete(started, 'opening-a-handoff-is-not-a-saved-correction')).state).toBe('conflict')
+    const touch = await page.evaluate(async targetId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      return db.chapters.update(targetId, { updatedAt: Date.now() + 50 })
+    }, fixture.targetId)
+    expect(touch).toBe(1)
+    expect((await status()).result).toMatchObject({ targetHash: source.result?.targetHash, canComplete: false })
+    await saveChapter('守灯人在舱门旁摸到一枚不相干的铜环。', 'save-first-native-impact-correction')
+    const obsolete = await complete(await status(), 'approve-before-new-native-correction')
+    expect(obsolete.state).toBe('awaiting_author')
+    await page.evaluate(async ({ targetId, targetText }) => {
+      const path = '/storyforge/src/stores/chapter.ts'
+      const { useChapterStore } = await import(path) as typeof import('../../src/stores/chapter')
+      await useChapterStore.getState().updateChapter(targetId, { content: `<p>${targetText}</p>` })
+    }, { targetId: fixture.targetId, targetText })
+    await approve()
+    await waitForOperation(client, obsolete.operationId!, 'conflict')
+    const current = await status()
+    expect(current.result).toMatchObject({ canComplete: true, state: 'paused' })
+    const interrupted = await complete(current, 'native-correction-replan-receipt-interruption')
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(targetText)
+    await page.evaluate(async correctionId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const refuse = (_key: unknown, event: import('../../src/lib/types/agent-run').AgentRunEventRecord) => {
+        if (event.runId !== correctionId && event.type === 'verification.accepted') throw Error('MCP QA interrupted final replan receipt')
+      }
+      db.agentRunEvents.hook('creating', refuse)
+      ;(window as Window & { clearMcpReplanFault?: () => void }).clearMcpReplanFault = () => db.agentRunEvents.hook('creating').unsubscribe(refuse)
+    }, ref.runId)
+    try {
+      await approve()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    } finally { await page.evaluate(() => (window as Window & { clearMcpReplanFault?: () => void }).clearMcpReplanFault?.()) }
+    const correction = await status()
+    expect(correction.result).toMatchObject({ state: 'completed', correctionReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), replan: null })
+    const retried = await complete(correction, 'continue-original-native-impact-replan')
+    expect(retried.state).toBe('awaiting_author')
+    await approve()
+    const finished = await waitForOperation(client, retried.operationId!, 'committed')
+    expect(finished.result).toMatchObject({ targetHash: current.result?.targetHash, correctionReceiptHash: correction.result?.correctionReceiptHash,
+      replan: { runId: expect.any(Number), outputHash: expect.stringMatching(/^[a-f0-9]{64}$/), receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) } })
+    await simulateMcpReplyLoss(page, retried.operationId!)
+    expect((await waitForOperation(client, retried.operationId!, 'committed')).result).toEqual(finished.result)
+    const disclosure = await invoke(client, 'work_impact_handoff_plan_read', { ...ref,
+      outputHash: (finished.result?.replan as { outputHash: string }).outputHash, requestKey: 'disclose-exact-saved-post-correction-plan' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const original = (await waitForOperation(client, disclosure.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const output = JSON.parse((await readMcpAttachment(client, original)).toString('utf8'))
+    expect(output).toMatchObject({ targetPostStateHash: current.result?.targetHash, manualCorrectionRunId: ref.runId,
+      manualCorrectionReceiptHash: correction.result?.correctionReceiptHash, previousPlan: { planHash: source.result?.planHash } })
+    expect(output.plan.planHash).toBe((finished.result?.replan as { planHash: string }).planHash)
+    await saveChapter('守灯人把锡钥匙放进衣袋，记下了舱门的位置。', 'native-author-edits-after-impact-replan')
+    expect((await status()).result).toMatchObject({ canComplete: false, correctionReceiptHash: null, replan: null })
+    await simulateMcpReplyLoss(page, retried.operationId!)
+    expect((await waitForOperation(client, retried.operationId!, 'committed')).result).toMatchObject({ current: false,
+      correctionReceiptHash: correction.result?.correctionReceiptHash, replan: finished.result?.replan && expect.objectContaining({
+        receiptHash: (finished.result.replan as { receiptHash: string }).receiptHash,
+      }) })
+  } finally { await client.close() }
+})
+
 test('MCP adopts or discards an exact native impact patch for the downstream outline', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

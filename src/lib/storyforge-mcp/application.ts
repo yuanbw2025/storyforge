@@ -33,6 +33,7 @@ import {
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import type { PreparedMcpComicMedia } from './comic-media'
 import type { CultivationProgressConsent } from './cultivation-progress'
+import type { ImpactHandoffConsent } from './impact-handoff'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
@@ -226,6 +227,7 @@ interface PendingRequest {
   emotionBeat?: EmotionBeatConsent
   sceneVerification?: SceneVerificationConsent
   chapterImpact?: ChapterImpactConsent
+  impactHandoff?: ImpactHandoffConsent
   impactPatch?: ImpactPatchConsent
   impactRebuild?: ImpactRebuildConsent
   chapterMemory?: ChapterMemoryConsent
@@ -290,6 +292,7 @@ export interface McpApproval {
   emotionBeat?: EmotionBeatConsent
   sceneVerification?: SceneVerificationConsent
   chapterImpact?: ChapterImpactConsent
+  impactHandoff?: ImpactHandoffConsent
   impactPatch?: ImpactPatchConsent
   impactRebuild?: ImpactRebuildConsent
   chapterMemory?: ChapterMemoryConsent
@@ -404,7 +407,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -454,6 +457,7 @@ export class McpApplication {
       emotionBeat,
       sceneVerification,
       chapterImpact,
+      impactHandoff,
       impactPatch,
       impactRebuild,
       chapterMemory,
@@ -729,6 +733,16 @@ export class McpApplication {
         case 'storyforge_work_impact_status': {
           const { readMcpChapterImpact } = await import('./chapter-impact')
           result = { state: 'available', result: (await readMcpChapterImpact(owner!, command.args.chapterId)).summary }
+          break
+        }
+        case 'storyforge_work_impact_handoff_source': {
+          const { getMcpImpactHandoffSource } = await import('./impact-handoff')
+          result = { state: 'available', result: (await getMcpImpactHandoffSource(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_work_impact_handoff_status': {
+          const { getMcpImpactHandoffStatus } = await import('./impact-handoff')
+          result = { state: 'available', result: (await getMcpImpactHandoffStatus(owner!, command.args)).summary }
           break
         }
         case 'storyforge_work_impact_stale_preview': {
@@ -1207,6 +1221,13 @@ export class McpApplication {
       const { recoverMcpImpactReview } = await import('./chapter-impact')
       const result = await recoverMcpImpactReview(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.nativeImpactAuthorReview)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if ((row.name === 'storyforge_work_impact_handoff_start' || row.name === 'storyforge_work_impact_handoff_complete') &&
+      row.nativeImpactHandoff && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpImpactHandoff } = await import('./impact-handoff')
+      const action = row.name === 'storyforge_work_impact_handoff_start' ? 'start' : 'complete'
+      return { ...await recoverMcpImpactHandoff(await readAuthorizedWorkspace(this.auth), row.nativeImpactHandoff.chapterId,
+        row.nativeRunId, action, row.nativeImpactHandoff.targetHash), operationId: row.id }
     }
     if (row.name === 'storyforge_work_impact_stale_apply') {
       const { recoverMcpImpactStale } = await import('./chapter-impact')
@@ -2273,6 +2294,15 @@ export class McpApplication {
       const { previewMcpImpactStaleApply } = await import('./chapter-impact')
       pending.chapterImpact = (await previewMcpImpactStaleApply(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_work_impact_handoff_start' || command.name === 'storyforge_work_impact_handoff_complete' ||
+      command.name === 'storyforge_work_impact_handoff_plan_read') {
+      const native = await import('./impact-handoff')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const current = command.name === 'storyforge_work_impact_handoff_start' ? await native.previewMcpImpactHandoffStart(owner, command.args)
+        : command.name === 'storyforge_work_impact_handoff_complete' ? await native.previewMcpImpactHandoffComplete(owner, command.args)
+          : await native.readMcpImpactHandoffPlan(owner, command.args)
+      pending.impactHandoff = current.consent
+    }
     if (command.name === 'storyforge_work_impact_patch_create' || command.name === 'storyforge_work_impact_patch_candidate_read'
       || command.name === 'storyforge_work_impact_patch_decide') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -3043,6 +3073,9 @@ export class McpApplication {
         nativeSceneVerificationReportId: command.name === 'storyforge_scene_verify_generate' ? id : command.args.reportId,
       } : {}),
       ...(command.name === 'storyforge_work_impact_review' ? { nativeImpactAuthorReview: pending.nativeImpactAuthorReview } : {}),
+      ...(command.name === 'storyforge_work_impact_handoff_start' || command.name === 'storyforge_work_impact_handoff_complete'
+        ? { nativeImpactHandoff: { chapterId: command.args.chapterId, targetHash: pending.impactHandoff!.revision },
+          ...(command.name === 'storyforge_work_impact_handoff_complete' ? { nativeRunId: command.args.runId } : {}) } : {}),
       ...(command.name === 'storyforge_work_impact_patch_create' || command.name === 'storyforge_work_impact_patch_decide'
         || command.name === 'storyforge_work_impact_rebuild_start' || command.name === 'storyforge_work_impact_rebuild_resume'
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_memory_decide' || command.name === 'storyforge_work_memory_abandon'
@@ -3100,6 +3133,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inventory_write'
         || command.name === 'storyforge_work_state_write'
         || command.name === 'storyforge_work_impact_stale_apply'
+        || command.name === 'storyforge_work_impact_handoff_start' || command.name === 'storyforge_work_impact_handoff_complete'
         || command.name === 'storyforge_work_memory_review'
         || command.name === 'storyforge_work_memory_foreshadow'
         || command.name === 'storyforge_work_emotion_write'
@@ -3756,6 +3790,22 @@ export class McpApplication {
         if (!saved) throw mcpUnavailable()
       })
       return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_work_impact_handoff_start') {
+      const { startMcpImpactHandoff } = await import('./impact-handoff')
+      return startMcpImpactHandoff(owner, this.auth, command.args, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_impact_handoff_complete') {
+      return (await import('./impact-handoff')).completeMcpImpactHandoff(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_work_impact_handoff_plan_read') {
+      const { summary, output } = await (await import('./impact-handoff')).readMcpImpactHandoffPlan(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...summary, attachment: await this.attachments.add(new Blob([JSON.stringify(output)], { type: 'application/json' }),
+        'storyforge-impact-post-correction-plan.json', this.auth.signal) } }
     }
     if (command.name === 'storyforge_work_impact_stale_apply') {
       const { applyMcpImpactStale } = await import('./chapter-impact')

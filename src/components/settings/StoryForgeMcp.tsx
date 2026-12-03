@@ -101,6 +101,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_scene_verify_stop: '停止所选场景考证',
   storyforge_work_impact_read: '披露本章的影响图、处理计划和作者复核记录',
   storyforge_work_impact_review: '核对并记录本章影响项的作者决定',
+  storyforge_work_impact_handoff_start: '核对目标并开始改稿影响交接',
+  storyforge_work_impact_handoff_complete: '核对实际修正并重新生成影响计划',
+  storyforge_work_impact_handoff_plan_read: '向客户端披露修正后保存的原生重规划',
   storyforge_work_impact_stale_apply: '核对并标记证据已经失效的事实',
   storyforge_work_impact_patch_create: '核对后续章纲修改并创建修订候选',
   storyforge_work_impact_patch_candidate_read: '披露后续章纲修订候选原件',
@@ -829,6 +832,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           <blockquote className="whitespace-pre-wrap">{fact.quote}</blockquote>
         </li>)}
       </ul>}
+    </div>}
+    {approval.impactHandoff && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.impactHandoff.title}</p>
+      <p>{zh ? '原生编辑目标' : 'Native target'} · {approval.impactHandoff.module} · {approval.impactHandoff.table} #{approval.impactHandoff.recordId}</p>
+      {approval.impactHandoff.phase === 'start' && <p>{zh ? '保存当前记录的原始版本并返回应用编辑入口。' : 'Freeze the current record and return its editor link.'}</p>}
+      {approval.impactHandoff.phase === 'complete' && <p>{zh ? '核验已保存的实际变化并记录新的影响计划。' : 'Verify the saved change and record the new impact plan.'}</p>}
+      {approval.impactHandoff.record && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.impactHandoff.record, null, 2)}</pre>}
+      <p className="font-mono text-xs">{approval.impactHandoff.revision}</p>
     </div>}
     {approval.impactPatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.impactPatch.title} → {approval.impactPatch.target}</p>

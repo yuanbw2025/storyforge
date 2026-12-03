@@ -319,6 +319,11 @@ export interface McpToolArguments {
   storyforge_work_impact_read: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_impact_review: McpToolArguments['storyforge_work_impact_read'] & {
     itemId: string; decision: 'acknowledged' | 'needs-manual-action'; note: string }
+  storyforge_work_impact_handoff_source: { chapterId: number; reviewRunId: number }
+  storyforge_work_impact_handoff_start: RequestKey & McpToolArguments['storyforge_work_impact_handoff_source'] & { expectedRevision: string }
+  storyforge_work_impact_handoff_status: { chapterId: number; runId: number }
+  storyforge_work_impact_handoff_complete: RequestKey & McpToolArguments['storyforge_work_impact_handoff_status'] & { expectedLastSequence: number; expectedTargetHash: string }
+  storyforge_work_impact_handoff_plan_read: RequestKey & McpToolArguments['storyforge_work_impact_handoff_status'] & { outputHash: string }
   storyforge_work_impact_stale_preview: { chapterId: number }
   storyforge_work_impact_stale_apply: McpToolArguments['storyforge_work_impact_read']
   storyforge_work_impact_patch_target: { chapterId: number; targetOutlineNodeId: number }
