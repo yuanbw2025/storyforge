@@ -182,6 +182,7 @@ test('static preview filename reviews require their own purpose and exact previe
 
 test('documented examples require exact owner purpose and result-bound role evidence', () => {
   const examples = [
+    ['import-filename', 'src/components/system/import/useImportDocumentPreparation.ts', 'localized-default-import-filename', '粘贴内容.txt', 'Pasted content.txt'],
     ['example-project-directory', 'docs/MEMORY-WORKSPACE-GUIDE.md', 'localized-illustrative-project-directory', '示例 `D:\\StoryForge\\我的小说\\`', 'Example `D:\\StoryForge\\My Novel\\`'],
     ['engineering-baseline-command-example', 'docs/ENGINEERING-QUALITY-STANDARD.md', 'localized-engineering-command-placeholders', '运行 `npm run check:engineering -- --capture-baseline /绝对路径/待审基线.json --report /绝对路径/实际结果.json`', 'Run `npm run check:engineering -- --capture-baseline /absolute-path/pending-baseline.json --report /absolute-path/actual-results.json`'],
     ['preview-document-description', 'ui-preview/src/workspaces.tsx', 'localized-static-preview-document-description', '旧稿.txt · 28,432 字', 'Old Draft.txt · 28,432 characters'],

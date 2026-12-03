@@ -469,7 +469,7 @@ export function validateSourceTranslation(source, translated, options = {}) {
     if (['example-project-directory', 'engineering-baseline-command-example', 'preview-document-description'].includes(options.sourceRole)) {
       exampleViews = reviewedExampleViews(source, translated, options.sourceRole)
       if (!exampleViews) errors.push({ code: 'MESSAGE_REVIEWED_EXAMPLE_CHANGED' })
-    } else if (['download-filename', 'preview-filename'].includes(options.sourceRole)) {
+    } else if (['download-filename', 'preview-filename', 'import-filename'].includes(options.sourceRole)) {
       const flat = value => typeof value === 'string' && !/[\p{Cc}<>:"/\\|?*]/u.test(value)
         && /[\p{Letter}\p{Number}]/u.test(value.replace(/\.[A-Za-z0-9]{1,12}$/, ''))
         && value.match(/\.([A-Za-z0-9]{1,12})$/)?.[1]

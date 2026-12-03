@@ -249,7 +249,7 @@ test('treats a percentage followed by the as prose while retaining standalone ti
 test('reviewed download and preview basenames preserve extension, slots and flat-file boundaries', () => {
   const source = '开放设计草稿-{p0}-导出.json', value = 'Open design draft-{p0}-export.json'
   assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
-  for (const sourceRole of ['download-filename', 'preview-filename']) {
+  for (const sourceRole of ['download-filename', 'preview-filename', 'import-filename']) {
     const options = { targetLocale: 'en', sourceRole }
     assert.equal(validateSourceTranslation(source, value, options).valid, true)
     for (const value of ['../draft-{p0}.json', 'folder/draft-{p0}.json', 'draft-{p0}.txt', 'draft.json', 'draft-{p1}.json', 'draft-{p0}\n.json', '草稿-{p0}.json']) {
