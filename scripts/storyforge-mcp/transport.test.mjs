@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createStoryForgeMcpBroker } from './broker.mjs'
+import { listMcpTools } from './catalog.mjs'
 import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
 
 test('SDK stdio discovery and delivery use separate, scope-bound window and agent tokens', async t => {
@@ -66,6 +67,7 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.ok(!tools.some(tool => tool.name === 'storyforge_project_import_backup'))
   assert.ok(tools.some(tool => tool.name === 'storyforge_story_core_generate'))
   assert.ok(tools.some(tool => tool.name === 'storyforge_world_map_get'))
+  assert.ok(tools.some(tool => tool.name === 'storyforge_avg_player_view'))
   assert.ok(!tools.some(tool => tool.name === 'storyforge_comic_status'))
   assert.ok(!tools.some(tool => tool.name === 'storyforge_short_novel_get'))
   assert.equal((await client.callTool({ name: 'storyforge_comic_status', arguments: {} })).structuredContent?.state, 'not_available')
@@ -82,6 +84,12 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   const structured = revoked.structuredContent
   assert.ok(structured && typeof structured === 'object' && 'state' in structured)
   assert.equal(structured.state, 'application_unavailable')
+})
+
+test('a World can expose playback of a native AVG session it owns', () => {
+  const tools = new Set(listMcpTools('workspace-author', 'world-engine').map(tool => tool.name))
+  assert.ok(tools.has('storyforge_avg_player_view'))
+  assert.ok(tools.has('storyforge_avg_player_action'))
 })
 
 test('expired sessions and unrelated window owners cannot receive a pending operation', async () => {

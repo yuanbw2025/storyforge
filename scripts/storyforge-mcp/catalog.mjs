@@ -866,7 +866,6 @@ const productTools = /** @type {const} */ ([
   ['storyforge_adaptation_source_read', adaptationProducts],
   ['storyforge_world_map_', mapProducts],
   ['storyforge_world_revision_', ['world-engine']],
-  ['storyforge_avg_player_', ['upper.avg']],
 ])
 
 /** @param {string} name @param {string | undefined} product */
