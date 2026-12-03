@@ -31,18 +31,17 @@ function exact(value: unknown, keys: string[]): Record<string, unknown> {
 export function parseChatVisualIntentV1(value: unknown): ChatVisualIntent {
   if (value && typeof value === 'object' && 'version' in value && value.version === 2) {
     const row = exact(value, ['version', 'characters', 'openingBackground', 'style', 'runtimeImages'])
-    if (typeof row.style !== 'string' || row.style.length > 2000 || !row.style.trim() || typeof row.runtimeImages !== 'boolean') fail('画风或随剧情配图设置无效')
+    if (typeof row.style !== 'string' || !row.style.trim() || typeof row.runtimeImages !== 'boolean') fail('画风或随剧情配图设置无效')
     const base = parseChatVisualIntentV1({version: 1, characters: row.characters, openingBackground: row.openingBackground})
     return {...base, version: 2, style: row.style, runtimeImages: row.runtimeImages}
   }
   const row = exact(value, ['version', 'characters', 'openingBackground'])
   if (row.version !== 1 || !Array.isArray(row.characters) || row.characters.length > 8
-    || typeof row.openingBackground !== 'string' || row.openingBackground.length > 4000) fail('画面描述版本或数量无效')
+    || typeof row.openingBackground !== 'string') fail('画面描述版本或数量无效')
   const characters = row.characters.map(value => {
     const item = exact(value, ['characterKey', 'description'])
     if (typeof item.characterKey !== 'string' || !item.characterKey.trim() || item.characterKey !== item.characterKey.trim()
-      || item.characterKey.length > 500 || typeof item.description !== 'string' || !item.description.trim()
-      || item.description.length > 4000) fail('人物画面描述无效')
+    || item.characterKey.length > 500 || typeof item.description !== 'string' || !item.description.trim()) fail('人物画面描述无效')
     return {characterKey: item.characterKey, description: item.description}
   })
   if (new Set(characters.map(item => item.characterKey)).size !== characters.length) fail('人物画面描述重复')

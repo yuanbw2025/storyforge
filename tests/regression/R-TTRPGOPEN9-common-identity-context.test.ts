@@ -60,7 +60,7 @@ describe('R-TTRPGOPEN9 all-current-player model identity intersection', { timeou
     expect(await hashCanonicalValue(ttrpgV19)).toBe('4efc0b11ea06cac242c56c3648ff2d4627ed238f51e029044a18e53717a09545')
     const previous = JSON.parse(JSON.stringify(ttrpgV19), (_key, value) => Array.isArray(value) ? value.filter(item => !['ttrpgOpenLearnedIdentities', 'ttrpgOpenCommonIdentities'].includes(item)) : value)
     expect(await hashCanonicalValue(snapshot)).toBe(AGENT_TOOL_SCHEMA_HASH_V1)
-    expect(AGENT_TOOL_SCHEMA_VERSION_V1).toBe('agent-read-tools-v24-task-policy-read-budget-v1')
+    expect(AGENT_TOOL_SCHEMA_VERSION_V1).toBe('agent-read-tools-v25-no-token-quotas-v1')
     expect(await hashCanonicalValue(previous)).toBe('633a1385e92901aa1bba03f99abe413a68161577954917bd4073394fad9fdc18')
     for (const skill of AGENT_SKILLS.filter(skill => !['prose.ttrpg-open-kp', 'prose.ttrpg-open-brief'].includes(skill.id))) expect(resolveAgentSkillContextSourceKeysV1(skill, { includeOptional: true, includeGatewayProviders: true }), skill.id).not.toContain(TTRPG_OPEN_COMMON_IDENTITY_SOURCE_V1)
   })
@@ -97,7 +97,7 @@ describe('R-TTRPGOPEN9 all-current-player model identity intersection', { timeou
     const s = await setup(); await share(s)
     const scope = { ...s.f.scope, productRuntimeSessionId: s.f.sessionId, runtimeActorKey: 'gm' }, pin = await provider().openReadSession!(scope)
     const rows = (await pin.provider.listMetadata({ scope, limit: 1000 })).items, row = rows.find(row => row.title === '新守灯人')!
-    await expect(pin.provider.read({ scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/完整资源/)
+    await expect(pin.provider.read({ scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(pin.provider.readOriginal({ scope, resourceKey: row.resourceKey, maxTokens: 10000 })).rejects.toThrow(/禁止/)
     await expect(pin.provider.read({ scope: { ...scope, runtimeActorKey: 'hero' }, resourceKey: row.resourceKey, depth: 'full', maxTokens: 10000 })).rejects.toThrow(/更换/)
     const seat = (await readTtrpgSessionParticipantsV2(s.f.sessionId)).find(row => row.actorKey === 'companion.1')!

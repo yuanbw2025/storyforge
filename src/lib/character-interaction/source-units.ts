@@ -17,8 +17,8 @@ function fail(message: string): never {throw new Error(`事实整理无效：${m
 function record(value: unknown, fields: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('字段不在允许范围')
 }
-function text(value: unknown, max: number): asserts value is string {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) fail('文字为空或超出容量')
+function text(value: unknown, max?: number): asserts value is string {
+  if (typeof value !== 'string' || !value.trim() || (max !== undefined && value.length > max)) fail('文字为空或超出容量')
 }
 function items(value: unknown, max: number): asserts value is unknown[] {
   if (!Array.isArray(value) || value.length > max) fail('条目数量超出容量')
@@ -34,11 +34,11 @@ export function parseChatSourceUnitsCandidateV1(value: unknown): ChatSourceUnits
     const keys = new Set<string>()
     if (!fragment.facts.length && !fragment.constraints.length) fail('每段原文须有事实或保留限制，不能静默省略')
     for (const item of [...fragment.facts, ...fragment.constraints]) {
-      record(item, 'key,text,quotes'); text(item.key, 80); text(item.text, 600); items(item.quotes, 4)
+      record(item, 'key,text,quotes'); text(item.key, 80); text(item.text); items(item.quotes, 4)
       if (!/^[a-z][a-z0-9-]*$/.test(item.key) || keys.has(item.key)) fail('同一片段的事实和限制需要不重复的稳定标识')
       keys.add(item.key)
       if (!item.quotes.length || new Set(item.quotes).size !== item.quotes.length) fail('每项须有不重复的原文引用')
-      for (const quote of item.quotes) text(quote, 800)
+      for (const quote of item.quotes) text(quote)
       if (++total > 64) fail('一次最多整理64项事实与限制')
     }
   }
@@ -68,7 +68,7 @@ export function parseChatSourceUnitsReviewV1(value: unknown, candidate: ChatSour
   if (value.fragments.length !== candidate.fragments.length) fail('复核必须覆盖全部原文')
   const seen = new Set<string>()
   for (const fragment of value.fragments) {
-    record(fragment, 'fragmentKey,complete,reason,facts,constraints'); text(fragment.fragmentKey, 1000); text(fragment.reason, 1200)
+    record(fragment, 'fragmentKey,complete,reason,facts,constraints'); text(fragment.fragmentKey, 1000); text(fragment.reason)
     const source = candidate.fragments.find(row => row.fragmentKey === fragment.fragmentKey)
     if (!source || seen.has(fragment.fragmentKey) || typeof fragment.complete !== 'boolean') fail('复核片段缺失、重复或覆盖结论无效')
     seen.add(fragment.fragmentKey)

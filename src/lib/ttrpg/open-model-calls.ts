@@ -37,12 +37,10 @@ export interface TtrpgOpenModelCallV1 {
 export function assertTtrpgOpenCommonOracleCallOriginV1(runtime: Pick<TtrpgRuntimeStateV2, 'openRun'>, call: TtrpgOpenModelCallV1) {
   const grant = runtime.openRun?.coordination.epochs.find(row => row.epochKey === call.authorizationEpochKey)?.commonOracle
   if (!grant && !call.commonOracle) return
-  if (!grant || !call.commonOracle || call.skillId !== 'prose.ttrpg-open-common-oracle-interpret' || call.actorKey !== 'gm'
+  if (((!grant || !call.commonOracle || call.skillId !== 'prose.ttrpg-open-common-oracle-interpret' || call.actorKey !== 'gm'
     || call.requestKey !== grant.requestKey || call.runContractHash !== grant.run.contractHash || call.stepId !== 'ttrpg.open.common-oracle-interpret' || call.attempt !== 1
     || call.admissionStateHash !== grant.admissionStateHash || call.visibilityHash !== grant.basis.sourceVisibilityHash || call.runtimeSourceHash !== grant.basis.runtimeSourceHash
-    || stable(call.commonOracle) !== stable(ttrpgOpenCommonOracleCallMarkerV1(grant))
-    || call.reservedInputTokens > grant.basis.budget.maximumInputTokens || call.reservedOutputTokens !== grant.basis.budget.maximumOutputTokens
-    || call.reservedCostUsd > grant.basis.budget.maximumCostUsd) p.fail('共同事实调用必须保留原本人窗口、原请求、准确来源与单次预算')
+    || stable(call.commonOracle) !== stable(ttrpgOpenCommonOracleCallMarkerV1(grant))) || (call.reservedOutputTokens !== grant.basis.budget.maximumOutputTokens)) || (call.reservedCostUsd > grant.basis.budget.maximumCostUsd)) p.fail('共同事实调用必须保留原本人窗口、原请求、准确来源与单次预算')
 }
 export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 {
   const r = p.record(value, ['requestKey','authorizationEpochKey','actorKey','admissionStateHash','visibilityHash','runtimeSourceHash',
@@ -134,8 +132,8 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     visibilityHash: p.hash(r.visibilityHash, 'call visibility'), runtimeSourceHash: p.hash(r.runtimeSourceHash, 'call source'),
     skillId: p.key(r.skillId, 'call Skill'), runContractHash: p.hash(r.runContractHash, 'run contract'), inputManifestHash: p.hash(r.inputManifestHash, 'input manifest'),
     requestHash: p.hash(r.requestHash, 'request hash'), stepId: p.key(r.stepId, 'step'), attempt: p.integer(r.attempt, 'attempt',1,4),
-    createdRef, dispatchRef, terminalRef, status, reservedInputTokens: p.integer(r.reservedInputTokens, 'reserved input',0,1_000_000),
-    reservedOutputTokens: p.integer(r.reservedOutputTokens, 'reserved output',1,100_000), reservedCostUsd: p.number(r.reservedCostUsd, 'reserved cost',0,1000),
+    createdRef, dispatchRef, terminalRef, status, reservedInputTokens: p.integer(r.reservedInputTokens, 'reserved input',0,Number.MAX_SAFE_INTEGER),
+    reservedOutputTokens: p.integer(r.reservedOutputTokens, 'reserved output',1,Number.MAX_SAFE_INTEGER), reservedCostUsd: p.number(r.reservedCostUsd, 'reserved cost',0,1000),
     providerRequestId: p.nullable(r.providerRequestId, (v,l) => p.text(v,l,500), 'provider request ID'), responseArtifactHash, usage, terminalReason,
     ...(entityProposal ? { entityProposal } : {}), ...(hostingDelegationRef ? { hostingDelegationRef } : {}),...(oracleInterpretation ? { oracleInterpretation } : {}),...(supportSlot ? { supportSlot } : {}), ...(narrationBinding ? { narrationBinding } : {}), ...(intentRejection ? { intentRejection } : {}), ...(intentClarifications ? { intentClarifications } : {}) }
 }
@@ -237,13 +235,12 @@ export function assertTtrpgOpenCallReservationV1(input: {
   epoch: TtrpgOpenEpochV1; calls: readonly TtrpgOpenModelCallV1[]; requestKey: string
   inputTokens: number; outputTokens: number; maximumCostUsd: number
 }): void {
-  const tokens = p.integer(input.inputTokens,'input tokens',0,1_000_000) + p.integer(input.outputTokens,'output tokens',1,100_000)
+  p.integer(input.inputTokens,'input tokens',0,Number.MAX_SAFE_INTEGER)
+  p.integer(input.outputTokens,'output tokens',1,Number.MAX_SAFE_INTEGER)
   const cost = p.number(input.maximumCostUsd,'maximum request cost',0,1000)
   const budget = ttrpgOpenCallBudgetV1(input.epoch,input.calls)
-  if (input.epoch.status !== 'active' || input.calls.some(call => call.requestKey === input.requestKey)
-    || budget.blockedByUnknown || budget.blockedByDenial || budget.pending || budget.countedRequests >= input.epoch.budget.maximumCalls
-    || budget.committedOrReservedTokens + tokens > input.epoch.budget.maximumTokens
-    || budget.committedOrReservedCostUsd + cost > input.epoch.budget.maximumCostUsd) p.fail('模型请求缺少新授权/确定回执或剩余硬预算')
+  if ((input.epoch.status !== 'active' || input.calls.some(call => call.requestKey === input.requestKey)
+    || budget.blockedByUnknown || budget.blockedByDenial || budget.pending || budget.countedRequests >= input.epoch.budget.maximumCalls) || (budget.committedOrReservedCostUsd + cost > input.epoch.budget.maximumCostUsd)) p.fail('模型请求缺少新授权/确定回执或剩余硬预算')
 }
 
 export function assertTtrpgOpenNarrationCallV1(runtime: TtrpgRuntimeStateV2, call: TtrpgOpenModelCallV1, mode: 'reserve' | 'dispatch' | 'finish') {

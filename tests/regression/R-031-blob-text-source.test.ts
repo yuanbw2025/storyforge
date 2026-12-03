@@ -1,6 +1,6 @@
 import { Blob as NativeBlob } from 'node:buffer'
 import { expect, it } from 'vitest'
-import { openImportBlobTextSourceV1, IMPORT_TEXT_FILE_MAX_BYTES_V1, IMPORT_TEXT_PREVIEW_CHARS_V1 } from '../../src/lib/import/blob-text-source'
+import { openImportBlobTextSourceV1, IMPORT_TEXT_PREVIEW_CHARS_V1 } from '../../src/lib/import/blob-text-source'
 import { quickHash, createImportQuickHashV1 } from '../../src/lib/import/chunker'
 import { captureChunkTextReaderV1, clearChunkTexts, getChunkText, registerChunkTextReaderV1 } from '../../src/lib/import/chunk-text-registry'
 
@@ -47,10 +47,11 @@ it('scans a 192 MiB original through bounded slices and reads the exact final ra
   expect(source.hasText).toBe(true)
 }, 15_000)
 
-it('cancels the scan between bounded reads and refuses oversized files before any IO', async () => {
+it('cancels between bounded reads and does not impose a total plaintext size quota', async () => {
   const controller = new AbortController(), blob = new NativeBlob(['海'.repeat(100)]) as unknown as Blob
   await expect(openImportBlobTextSourceV1(blob, { blockBytes: 8, signal: controller.signal, onProgress: () => controller.abort() })).rejects.toThrow()
-  await expect(openImportBlobTextSourceV1({ size: IMPORT_TEXT_FILE_MAX_BYTES_V1 + 1 } as Blob)).rejects.toThrow('512 MB')
+  const read = () => { throw new Error('actual file IO reached') }
+  await expect(openImportBlobTextSourceV1({ size: 513 * 1024 * 1024, slice: read } as unknown as Blob)).rejects.toThrow('actual file IO reached')
 })
 
 it('keeps only the selected lazy chunk and rejects a source replacement during an asynchronous read', async () => {

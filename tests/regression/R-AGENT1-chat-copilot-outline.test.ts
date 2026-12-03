@@ -448,7 +448,7 @@ describe('R-FEEDBACK136 outline candidate Gateway policy identity', () => {
     })
     const expected = normalizeContextAccessPolicyV1(createContextAccessPolicyForExecutionV1(resolveAgentSkillV1('outline', skillId)), CONTEXT_SOURCES)
     const actual = prepared.contextGatewayExecution.session.policy
-    expect(actual).toEqual({...expected, retrievalBudgetMode: 'model-capacity', maxRetrievedTokens: actual.maxRetrievedTokens})
+    expect(actual).toEqual(expected)
     expect(prepared.contextGatewayExecution.contextPacket.policyHash).toBe(await contextAccessPolicyHashV1(actual))
     expect(prepared.mode).toBe(chapters ? 'chapters' : 'volumes')
   })

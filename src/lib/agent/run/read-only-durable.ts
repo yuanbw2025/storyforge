@@ -38,7 +38,6 @@ export const READ_ONLY_AGENT_DURABLE_STEP_ID_V1 = 'read-only-audit'
 export const READ_ONLY_AGENT_DURABLE_ADAPTER_VERSION_V1 = 'read-only-durable-v1'
 
 const RESULT_KIND = 'read-only-agent-result'
-const MAX_DURABLE_ANSWER_CHARS = 32_000
 const DEFAULT_MAX_ATTEMPTS = 3
 const HARD_MAX_ATTEMPTS = 5
 
@@ -143,7 +142,7 @@ export function buildReadOnlyAgentRunContractV1(input: {
     budget: {
       maxModelCalls: limits.maxSteps,
       maxToolCalls: limits.maxToolCalls,
-      // Runner enforces the stricter combined model-token ceiling at runtime.
+      // Historical token fields record forecasts; Runner measures usage without a local token ceiling.
       maxInputTokens: limits.maxTotalTokens,
       maxOutputTokens: limits.maxTotalTokens,
       maxAttemptsPerStep: clampAttempts(input.maxAttemptsPerStep),
@@ -188,7 +187,7 @@ function parseResultCheckpoint(value: unknown): ReadOnlyAgentResultCheckpointV1 
     throw new Error('只读 Agent 检查点 stepId 不匹配')
   }
   if (record.status !== 'completed') throw new Error('只读 Agent 结果检查点不是成功执行结果')
-  if (typeof record.answer !== 'string' || !record.answer || record.answer.length > MAX_DURABLE_ANSWER_CHARS) {
+  if (typeof record.answer !== 'string' || !record.answer) {
     throw new Error('只读 Agent 检查点 answer 缺失或超出上限')
   }
   return {
@@ -212,9 +211,7 @@ function checkpointFromSummary(
   if (summary.status !== 'completed' || !summary.answer) {
     throw new Error('只有模型按协议返回 final 后才能持久化只读 Agent 结果')
   }
-  if (summary.answer.length > MAX_DURABLE_ANSWER_CHARS) {
-    throw new Error(`只读 Agent 最终答复超过 ${MAX_DURABLE_ANSWER_CHARS} 字符持久化上限`)
-  }
+
   return {
     version: 1,
     kind: RESULT_KIND,

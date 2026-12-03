@@ -30,8 +30,8 @@ export function inspirationDirectionIndexFromRequest(request: string): number | 
 export function parseInspirationPreparationDraft(raw: string, mode: InspirationPreparationMode): InspirationPreparationResult {
   return parseStructuredOutputV1({ raw, contract: { version: 1, schemaId: `inspiration-preparation-${mode}.v1`, target: 'inspirationWorkspaces.versions', root: 'object', maxChars: 40000, allowedRootFields: ['summary', 'authorMaterial', 'proposals', 'openQuestions'], requiredRootFields: ['summary', 'authorMaterial', 'proposals', 'openQuestions'] }, parse: value => {
     const source = value as Record<string, unknown>
-    const readText = (text: unknown, max: number) => {
-      if (typeof text !== 'string' || !text.trim() || text.length > max) throw new Error('灵感准备文本为空或超长。')
+    const readText = (text: unknown, _max: number) => {
+      if (typeof text !== 'string' || !text.trim()) throw new Error('灵感准备文本不能为空。')
       return text.trim()
     }
     if (!Array.isArray(source.proposals)) throw new Error('准备提议必须是数组。')

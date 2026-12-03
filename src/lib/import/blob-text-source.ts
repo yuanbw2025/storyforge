@@ -2,7 +2,6 @@ import { createImportQuickHashV1 } from './chunker'
 
 /** Local IO limits, independent of the model request budget. Never put the full
  * large file into a textarea or retain all decoded chunks. Offsets are UTF-16. */
-export const IMPORT_TEXT_FILE_MAX_BYTES_V1 = 512 * 1024 * 1024
 export const IMPORT_TEXT_PREVIEW_CHARS_V1 = 8192
 const BLOCK_BYTES = 64 * 1024
 export interface ImportBlobTextSourceV1 {
@@ -48,7 +47,6 @@ export async function openImportBlobTextSourceV1(blob: Blob, options: {
   /** Small blocks are useful for boundary regression fixtures. */
   blockBytes?: number
 } = {}): Promise<ImportBlobTextSourceV1> {
-  if (blob.size > IMPORT_TEXT_FILE_MAX_BYTES_V1) throw new Error('纯文本文件最大 512 MB；原文件未改动。')
   const blockBytes = options.blockBytes ?? BLOCK_BYTES
   if (!Number.isSafeInteger(blockBytes) || blockBytes < 8 || blockBytes > BLOCK_BYTES) throw new Error('无效的文件读取窗口。')
   const anchors: { byte: number; char: number }[] = []

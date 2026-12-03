@@ -100,7 +100,8 @@ export async function parseCodexExtractionRequestBindingV1(value: unknown, field
 export function assertCodexExtractionRequestBudgetV1(messages: readonly ChatMessage[], binding: CodexExtractionRequestBindingV1) {
   const tokens = estimateTokens(JSON.stringify(messages)) + estimateChatRequestOptionsTokens(binding.responseOptions ?? undefined)
     + estimateTokens(JSON.stringify({ model: binding.settings.model, stream: binding.settings.stream, parameters: binding.settings.parameters })) + 3
-  if (tokens > binding.inputBudgetTokens) throw new CodexExtractionRequestBudgetErrorV1()
+  // Keep measuring old frozen requests without treating their historical forecast as a cap.
+  return tokens
 }
 
 /** Explicit V2 preparation never enters the V1 32K/4K allocator. Every frame

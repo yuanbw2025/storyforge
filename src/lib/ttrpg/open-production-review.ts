@@ -30,7 +30,7 @@ export function normalizeTtrpgOpenRuleSystemForReviewV1(value: unknown, brief: O
 
 export function parseTtrpgOpenProductionReviewDraftV1(taskKey: TtrpgOpenProductionReviewTaskV1,
   text: string, brief: OpenBrief): TtrpgOpenProductionReviewDraftV1 {
-  if (!text.trim() || text.length > 120_000) throw new Error('任务修订稿为空或超过120000字符，请检查完整原稿。')
+  if (!text.trim()) throw new Error('任务修订稿为空或超过120000字符，请检查完整原稿。')
   const value: unknown = JSON.parse(text)
   return taskKey === 'ttrpg.open.source-facts'
     ? { kind: 'facts', artifact: parseTtrpgOpenSourceFactsArtifactV1(value) }

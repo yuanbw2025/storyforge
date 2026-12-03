@@ -55,10 +55,10 @@ describe('R-HARNESS15 · Skill 输入状态与精确上下文交付证据', () =
     expect(evidence).toMatchObject({
       key: 'manualText',
       status: 'included',
-      delivery: 'truncated',
+      delivery: 'full',
       inputTokens: assembled.totalInputTokens,
     })
-    expect(evidence!.originalTokens).toBeGreaterThan(evidence!.inputTokens)
+    expect(evidence!.originalTokens).toBe(evidence!.inputTokens)
 
     const manifest = await createContextManifestFromAssemblyV1({
       runId: 15,
@@ -73,7 +73,7 @@ describe('R-HARNESS15 · Skill 输入状态与精确上下文交付证据', () =
     expect(manifest.sources[0]).toMatchObject({
       key: 'manualText',
       status: 'included',
-      delivery: 'truncated',
+      delivery: 'full',
       originalTokens: evidence!.originalTokens,
       tokens: evidence!.inputTokens,
     })
@@ -83,7 +83,7 @@ describe('R-HARNESS15 · Skill 输入状态与精确上下文交付证据', () =
       ...manifest,
       sources: [{
         ...manifest.sources[0],
-        originalTokens: manifest.sources[0].tokens,
+        delivery: 'truncated', originalTokens: manifest.sources[0].tokens,
       }],
     })).toThrow('truncated 来源必须证明')
   })

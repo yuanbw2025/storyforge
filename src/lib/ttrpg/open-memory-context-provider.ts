@@ -39,7 +39,7 @@ async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenMemoryCo
       onlyDeliveredMemoryMayBeUsed: true, partyRequiresAllCurrentRecipients: true } }]
   for (const { row, receipt } of visible) {
     values.push({ suffix: `memory.${await hashCanonicalValue({ revisionKey: row.revisionKey, sourceRef: receipt.sourceRef })}`,
-      title: `冒险记忆 · ${row.reliability} · ${receipt.recordedAtWorldTurn}`,
+      title: `冒险记忆 · ${row.reliability} · ${receipt.recordedAtWorldTurn} · ${row.revisionKey}`,
       summary: row.summary.slice(0, 240), searchText: row.summary, mandatory: false,
       revision: receipt.sourceRef.sequence, timeRange: { start: receipt.recordedAt, end: receipt.recordedAt },
       refs: [{ table: 'ttrpgNarrativeMemories', recordId: row.id!, field: 'summary', revision: row.derivedFromHash, contentHash: await sha256Text(row.summary) }],

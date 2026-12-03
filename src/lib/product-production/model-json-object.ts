@@ -9,7 +9,7 @@ function record(value: unknown, label: string): JsonRecord {
 
 export function parseProductionModelJsonObjectV1(output: string, label: string): JsonRecord {
   const normalized = output.trim().replace(/^\uFEFF/, '')
-  if (!normalized || normalized.length > 2_000_000) fail(`${label} 模型输出为空或过长`)
+  if (!normalized) fail(`${label} 模型输出为空或过长`)
 
   try {
     return record(JSON.parse(normalized), label)

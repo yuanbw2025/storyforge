@@ -142,11 +142,10 @@ function exactKeys(value: Record<string, unknown>, keys: readonly string[], labe
   if (unknown.length) throw new Error(`${label} 包含不允许的字段：${unknown.join('、')}。`)
 }
 
-function text(value: unknown, label: string, max = MAX_TEXT_CHARS, allowEmpty = false): string {
+function text(value: unknown, label: string, _max = MAX_TEXT_CHARS, allowEmpty = false): string {
   if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
   const result = value.trim()
   if (!allowEmpty && !result) throw new Error(`${label} 不能为空。`)
-  if (result.length > max) throw new Error(`${label} 超过 ${max} 字符。`)
   return result
 }
 

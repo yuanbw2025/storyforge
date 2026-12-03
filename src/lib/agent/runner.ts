@@ -272,15 +272,10 @@ export async function runReadOnlyAgent(input: RunReadOnlyAgentInput): Promise<Re
         trace: input.executionTrace,
       })
     }
+
+
     const estimatedRequest = estimateMessages(transcript)
       + Math.max(0, Math.floor(input.model.requestOverheadTokens ?? 0))
-    if (totalTokens + estimatedRequest > limits.maxTotalTokens) {
-      return stopResult({
-        reason: 'token_budget', steps, toolCalls, totalTokens, toolResultTokens, transcript, events, emit,
-        trace: input.executionTrace,
-      })
-    }
-
     await input.executionTrace?.beforeModel?.({
       step: steps + 1,
       messages: transcript.map(message => ({ ...message })),
@@ -315,12 +310,7 @@ export async function runReadOnlyAgent(input: RunReadOnlyAgentInput): Promise<Re
     })
     emit({ type: 'model', step: steps, output: completion.content, usage })
     transcript.push({ role: 'assistant', content: completion.content })
-    if (totalTokens > limits.maxTotalTokens) {
-      return stopResult({
-        reason: 'token_budget', steps, toolCalls, totalTokens, toolResultTokens, transcript, events, emit,
-        trace: input.executionTrace,
-      })
-    }
+
 
     let action
     try {
@@ -442,12 +432,7 @@ export async function runReadOnlyAgent(input: RunReadOnlyAgentInput): Promise<Re
         },
       })
       batchResults.push({ name: call.name, arguments: { ...call.arguments }, result })
-      if (toolResultTokens > limits.maxToolResultTokens) {
-        return stopResult({
-          reason: 'tool_result_budget', steps, toolCalls, totalTokens, toolResultTokens, transcript, events, emit,
-          trace: input.executionTrace,
-        })
-      }
+
     }
     const gatedAnswer = await input.stopAfterToolBatch?.({ step: steps, results: batchResults })
     if (gatedAnswer != null) {

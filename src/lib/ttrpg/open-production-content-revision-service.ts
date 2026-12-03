@@ -69,7 +69,7 @@ export async function readTtrpgOpenContentRevisionDraftV1(input: { owner: TtrpgO
   if (!selected) fail('此岗位当前没有唯一可返修的已采用原稿')
   const source = await prepareTtrpgOpenContentRevisionSourceV1({ scope: input.owner.scope, build: before.build,
     artifactKey: selected.artifactKey, version: selected.version, contentHash: selected.contentHash })
-  if (source.artifact.payloadJson.length > 120_000) fail('完整原稿超过修订上限，不能自动裁剪')
+
   await source.assertCurrent(); await exact(input.owner)
   return { ...selected, owner: input.owner, authorDraftJson: source.artifact.payloadJson }
 }

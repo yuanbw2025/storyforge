@@ -284,7 +284,6 @@ async function readSnapshotForAtomicAdoption(
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
   if (request.length < 2) throw new Error('请至少输入 2 个字符的故事线要求。')
-  if (request.length > 2_000) throw new Error('单次故事线要求不能超过 2000 个字符。')
   return request
 }
 
@@ -328,11 +327,10 @@ export function parseStoryArcMutationRequestV1(value: unknown): StoryArcMutation
 function assertString(
   value: unknown,
   label: string,
-  maxLength: number,
+  _maxLength: number,
 ): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是非空字符串。`)
   const result = value.trim()
-  if (result.length > maxLength) throw new Error(`${label} 超过 ${maxLength} 字符。`)
   return result
 }
 
@@ -769,24 +767,7 @@ function storyArcCreativeParseOutcomeV1(
       assumptions: [],
     }
   }
-  if (raw.length > MAX_CANDIDATE_CHARS) {
-    const tooLarge = creativeIssue({
-      code: 'story-arc-response-too-large',
-      path: '$',
-      message: `故事线响应超过 ${MAX_CANDIDATE_CHARS} 字符，不能安全持久化。`,
-      disposition: 'blocking',
-      action: 'replan',
-    })
-    return {
-      status: 'blocked',
-      candidates: [],
-      editableText: raw.slice(0, MAX_CANDIDATE_CHARS),
-      validFragments: [],
-      rejectedFragments: [],
-      issues: [tooLarge],
-      assumptions: [],
-    }
-  }
+
   if (mutation.stageEvents) {
     try {
       const candidates = parseStoryArcCandidateDraftForMutationV1(raw, snapshot, mutation)
@@ -946,24 +927,7 @@ export function revalidateStoryArcCreativeDraftV1(input: {
   let rejectedFragments: CreativeArtifactFragmentV1[] = []
   let issues: CreativeArtifactIssueV1[] = []
 
-  if (input.draft.length > MAX_CANDIDATE_CHARS) {
-    status = 'blocked'
-    issues = [creativeIssue({
-      code: 'story-arc-author-draft-too-large',
-      path: '$',
-      message: `作者修订稿超过 ${MAX_CANDIDATE_CHARS} 字符，不能安全采纳。`,
-      disposition: 'blocking',
-      action: 'edit',
-    })]
-    rejectedFragments = [{
-      version: 1,
-      id: 'story-arc-author-draft',
-      path: '$',
-      text: input.draft.slice(0, 40_000),
-      status: 'rejected',
-      issueCodes: issues.map(issue => issue.code),
-    }]
-  } else {
+  {
     try {
       const candidates = parseStoryArcCandidateDraftForMutationV1(input.draft, input.snapshot, input.mutation ?? { operation: 'create' })
       const gateIssues = candidateIssues(
@@ -1012,7 +976,7 @@ export function revalidateStoryArcCreativeDraftV1(input: {
   return parseCreativeArtifactV1({
     ...input.previousArtifact,
     status,
-    editableText: input.draft.slice(0, MAX_CANDIDATE_CHARS),
+    editableText: input.draft,
     validFragments,
     rejectedFragments,
     issues,
@@ -1232,7 +1196,7 @@ export async function runStoryArcCreativeReliabilityV1(input: {
     policyVersion: 'creative-reliability-v1',
     status: outcome.status,
     qualityMode: input.qualityMode,
-    originalText: first.output.slice(0, MAX_CANDIDATE_CHARS),
+    originalText: first.output,
     editableText: outcome.editableText,
     validFragments: outcome.validFragments,
     rejectedFragments: outcome.rejectedFragments,

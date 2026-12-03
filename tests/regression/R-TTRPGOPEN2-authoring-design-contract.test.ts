@@ -96,7 +96,7 @@ describe('R-TTRPGOPEN2 closed S2 design proposals', () => {
   })
   it('does not turn an incomplete boundary into model authority, and rejects oversized/unknown/versionless input', () => {
     const { value, context } = fixture()
-    expect(() => parseTtrpgOpenAuthoringDesignProposalsV1(' '.repeat(MAX_TTRPG_OPEN_AUTHORING_DESIGN_CHARACTERS_V1 + 1), context)).toThrow('过长')
+    expect(() => parseTtrpgOpenAuthoringDesignProposalsV1(' '.repeat(MAX_TTRPG_OPEN_AUTHORING_DESIGN_CHARACTERS_V1 + 1), context)).toThrow('合法 JSON')
     expect(() => parseTtrpgOpenAuthoringDesignProposalsV1({ ...value, version: 2 }, context)).toThrow()
     expect(() => parseTtrpgOpenAuthoringDesignRequestV1({ ...context.request, sections: [] })).toThrow()
     expect(() => parseTtrpgOpenAuthoringDesignRequestV1({ ...context.request, sections: ['pressure', 'pressure'] })).toThrow()

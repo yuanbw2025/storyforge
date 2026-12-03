@@ -119,14 +119,12 @@ function normalizeIdentity(value: string): string {
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
   if (request.length < 2) throw new Error('请至少输入 2 个字符的角色驱动规划要求。')
-  if (request.length > 2_000) throw new Error('单次角色驱动规划要求不能超过 2000 个字符。')
   return request
 }
 
-function assertString(value: unknown, label: string, maxLength: number): string {
+function assertString(value: unknown, label: string, _maxLength: number): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是非空字符串。`)
   const result = value.trim()
-  if (result.length > maxLength) throw new Error(`${label} 超过 ${maxLength} 字符。`)
   return result
 }
 

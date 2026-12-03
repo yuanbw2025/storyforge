@@ -159,12 +159,7 @@ function assertRequest(request: ProductMediaRequestV1, capability: ProductMediaP
   if (request.schema !== 'storyforge.product-media-request' || request.version !== 1
     || request.adapterId !== capability.adapterId || !KEY.test(request.requestId)
     || !KEY.test(request.requirementKey) || !KEY.test(request.artifactKey)
-    || !HASH.test(request.inputHash) || !request.prompt.trim() || request.prompt.length > 20_000
-    || request.negativePrompt.length > 8_000 || !Number.isInteger(request.count)
-    || request.count < 1 || request.count > capability.maximumOutputsPerRequest
-    || !capability.mediaClasses.includes(request.mediaClass)
-    || request.allowedDataClasses.some(item => !KEY.test(item))
-    || !KEY.test(request.rightsPolicyVersion)) fail('媒体请求不符合 adapter capability')
+    || !HASH.test(request.inputHash) || !request.prompt.trim() || !Number.isInteger(request.count) || request.count < 1 || request.count > capability.maximumOutputsPerRequest || !capability.mediaClasses.includes(request.mediaClass) || request.allowedDataClasses.some(item => !KEY.test(item)) || !KEY.test(request.rightsPolicyVersion)) fail('媒体请求不符合 adapter capability')
   if (request.mediaClass === 'image' && !['background', 'character-pose', 'character-expression', 'cg', 'ui'].includes(request.mediaKind)) {
     fail('图片请求的 mediaKind 无效')
   }

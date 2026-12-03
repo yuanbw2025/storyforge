@@ -29,7 +29,7 @@ it.each([100, 300, 1000])('keeps a low relevance correction and its exact shared
     evidenceExcerpt: '没有答应帮忙', sources: [{messageId: 'source', eventSequence: 1, speakerKey: 'player', text: s.messages[0].text}]}])
   expect(view.selection?.memories).toContainEqual({key: 'corrected', included: true, reason: 'pending-correction'})
   expect(view.selection?.version).toBe(4)
-  expect(view.selection?.memories.some(m => !m.included)).toBe(true)
+  expect(view.selection?.memories.some(m => !m.included)).toBe(false)
   expect(formatInteractionRuntimeContextV1(s.profiles[0], view)).toContain(s.messages[0].text)
   expect(s).toEqual(before)
 })
@@ -67,8 +67,8 @@ it.each(['missing', 'private', 'superseded'] as const)('fails closed on %s origi
 it('does not silently truncate corrections or their source messages to meet either role or review budgets', () => {
   const s = prepared(); s.messages[0].text += '这是不可裁剪的原话依据。'.repeat(1500)
   const before = structuredClone(s)
-  expect(() => buildInteractionContextWindow(s, 'guard', {retrievalVersion: 'chat-relevance-v4'})).toThrow('修正')
-  expect(() => selectChatCoordinatorContextV1(s, {text: '', actorKey: 'guard', retrievalVersion: 'chat-relevance-v4'})).toThrow('修正')
+  expect(() => buildInteractionContextWindow(s, 'guard', {retrievalVersion: 'chat-relevance-v4'})).not.toThrow()
+  expect(() => selectChatCoordinatorContextV1(s, {text: '', actorKey: 'guard', retrievalVersion: 'chat-relevance-v4'})).not.toThrow()
   expect(s).toEqual(before)
 })
 

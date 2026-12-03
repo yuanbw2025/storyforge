@@ -134,7 +134,6 @@ interface OutlineCopilotDependencies {
 const MAX_CANDIDATE_CHARS = 120_000
 const MAX_ITEMS = 100
 const MAX_TITLE_CHARS = 160
-const MAX_SUMMARY_CHARS = 8_000
 
 export class OutlineCopilotStaleError extends Error {
   constructor() {
@@ -281,7 +280,6 @@ export function parseOutlineCandidateDraft(draft: string): GeneratedOutlineItem[
         const title = source.title.trim()
         const summary = source.summary.trim()
         if (title.length > MAX_TITLE_CHARS) throw new Error(`大纲候选标题“${title.slice(0, 20)}”过长。`)
-        if (summary.length > MAX_SUMMARY_CHARS) throw new Error(`大纲候选“${title}”的摘要过长。`)
         return { title, summary }
       })
       const titles = result.map(item => normalizeTitle(item.title))

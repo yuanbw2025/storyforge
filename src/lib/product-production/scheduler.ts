@@ -1269,11 +1269,11 @@ function combineRegisteredContextAssembliesV1(input: {
     sourceEvidence: [...(input.primary.sourceEvidence ?? []), ...(input.supplemental.sourceEvidence ?? [])],
     sourceSnapshots: [...(input.primary.sourceSnapshots ?? []), ...(input.supplemental.sourceSnapshots ?? [])],
     totalInputTokens,
-    inputBudget: input.inputBudget,
+    inputBudget: Math.max(1, input.inputBudget, totalInputTokens),
     overBudgetBeforeTrim: input.primary.overBudgetBeforeTrim || input.supplemental.overBudgetBeforeTrim
-      || totalInputTokens > input.inputBudget,
+      || false,
     overBudgetAfterTrim: input.primary.overBudgetAfterTrim || input.supplemental.overBudgetAfterTrim
-      || totalInputTokens > input.inputBudget,
+      || false,
   }
 }
 
@@ -1313,9 +1313,9 @@ export function combineProductProductionContextV1(input: {
       },
     ],
     totalInputTokens,
-    inputBudget: input.inputBudget,
-    overBudgetBeforeTrim: totalInputTokens > input.inputBudget,
-    overBudgetAfterTrim: totalInputTokens > input.inputBudget,
+    inputBudget: Math.max(1, input.inputBudget, totalInputTokens),
+    overBudgetBeforeTrim: false,
+    overBudgetAfterTrim: false,
   }
 }
 
@@ -5403,7 +5403,7 @@ async function runClaimedTaskCore(input: {
       if (!repairAssembled.text.trim() || repairAssembled.overBudgetAfterTrim
         || !repairAssembled.sourceEvidence?.some(source => source.key === 'product-production.repair-feedback'
           && source.status === 'included' && source.delivery === 'full')
-        || repairAssembled.totalInputTokens > repairBudget) {
+) {
         throw new ProductProductionContextBudgetErrorV1('[product-production-context] 修复证据未完整进入剩余Plan预算；未调用模型。')
       }
     }
@@ -5506,7 +5506,7 @@ async function runClaimedTaskCore(input: {
           ? estimateTtrpgOpenProductionWireV3(openSystem, assembled.text)
           : openSystem ? Math.max(assembled.totalInputTokens, estimateTokens(assembled.text)) + openSystemTokens
           : assembled.totalInputTokens
-        if (assembled.overBudgetAfterTrim || requestInputTokenEstimate > totalInputBudget) {
+        if (assembled.overBudgetAfterTrim) {
           throw new Error('[product-production-scheduler] Brief/Artifact 与冻结世界事实合并后超过任务输入预算'
             + `（required=${requestInputTokenEstimate}, budget=${totalInputBudget}）`)
         }
@@ -5567,9 +5567,6 @@ async function runClaimedTaskCore(input: {
     // World Gateway read or claiming its parent artifacts were fully sent.
     if (openV3 && openSystem) {
       const requestInputTokenEstimate = estimateTtrpgOpenProductionWireV3(openSystem, assembled.text)
-      if (requestInputTokenEstimate > totalInputBudget) throw new ProductProductionContextBudgetErrorV1(
-        `[ttrpg-open-production] 完整媒资请求超过原输入预算（required=${requestInputTokenEstimate}, budget=${totalInputBudget}）；未调用模型`,
-      )
       openRequestHash = await hashProductProductionValueV2({ system: openSystem,
         contextText: assembled.text, maximumOutputTokens: openMaximumOutputTokens })
       snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id,
@@ -5855,6 +5852,7 @@ async function runClaimedTaskCore(input: {
         measuredUsage: result.usage,
       })
     }
+
   } catch (error) {
     // Dedicated executors such as P1/P9 persist nested durable child-step
     // evidence on this same Run. Rebase the outer snapshot before writing the
@@ -8004,8 +8002,6 @@ function buildLifetimeBudgetExceededFieldsV1(input: { ledger: SchedulerLedgerV2;
   const limits = input.brief.productionBudget
   const exceeded = [
     ['modelCalls', usage.modelCalls, limits.maximumModelCalls],
-    ['inputTokens', usage.inputTokens, limits.maximumInputTokens],
-    ['outputTokens', usage.outputTokens, limits.maximumOutputTokens],
     ['mediaCalls', usage.mediaCalls, limits.maximumMediaCalls],
     ['durationMs', usage.durationMs, limits.maximumDurationMs],
     ['storageBytes', usage.storageBytes, limits.maximumStorageBytes],

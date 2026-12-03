@@ -493,7 +493,7 @@ async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: 
   // Token receipts are not a billing receipt. Unknown actual cost stays null and consumes the conservative reservation.
   await finishTtrpgOpenModelCallV1({ ...await envelope(), status: 'succeeded', responseArtifactHash: raw.artifact.contentHash,
     usage: { source: result.usage ? 'provider' : 'estimated', inputTokens, outputTokens, actualCostUsd: null },
-    terminalReason: inputTokens > call.reservedInputTokens || outputTokens > call.reservedOutputTokens ? 'token-budget-overrun' : 'response-recorded' })
+    terminalReason: 'response-recorded' })
   return { status: 'candidate', candidate: await materializeSucceededCandidate(input, purpose, Math.max(0, Date.now() - startedAt), input.signal?.aborted ?? false) }
 }
 
@@ -683,10 +683,7 @@ async function buildSucceededCandidate(args: {
     issues.push(createCreativeIssueV1({ code: purpose === 'situation-proposal' ? 'ttrpg-situation-protocol' : purpose === 'stage-brief' ? 'ttrpg-open-brief-protocol' : 'ttrpg-open-intent-protocol', path: purpose === 'situation-proposal' ? 'situation' : purpose === 'stage-brief' ? 'brief' : 'intent',
       message: purpose === 'situation-proposal' ? '局势私域验证未通过：' + (error instanceof Error ? error.message.slice(0, 1000) : '格式或来源不完整') + '；原始回答已保存。' : purpose === 'stage-brief' ? '复盘格式不完整，或引用了本次未实际交付的资料；原始回复已保留。' : '意图格式不完整，或引用了本次未授权读取的对象；原始响应已保留。', action: 'edit' }))
   }
-  if (inputTokens > call.reservedInputTokens || outputTokens > call.reservedOutputTokens || estimateTokens(output) > call.reservedOutputTokens) {
-    issues.push(createCreativeIssueV1({ code: 'ttrpg-open-intent-budget', path: 'usage',
-      message: '模型实际 token 用量或响应正文估算超过冻结预算，保留响应与用量并停止候选采用。', disposition: 'blocking', action: 'replan' }))
-  }
+
   try {
     const current = await loadTtrpgOpenModelContextV1({ scope: input.scope, sessionId: input.sessionId, actorKey: call.actorKey, skillId: call.skillId })
     if (purpose === 'kp-narration') {

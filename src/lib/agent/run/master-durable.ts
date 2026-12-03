@@ -120,7 +120,6 @@ import {
   parseWorldviewFieldOutputBudgetV1,
   resolveWorldviewAgentFieldV1,
 } from '../worldview-field-copilot'
-import { MAX_INSPIRATION_FRAGMENTS } from '../../inspiration/workspace'
 import { parseCharacterRevisionTaskInputV1 } from '../character-revision-copilot'
 import {
   parseStoryArcMutationRequestV1,
@@ -331,7 +330,6 @@ function readOptionalInspirationFragmentIds(
   const ids = [...new Set(value.inspirationFragmentIds)]
   if (
     ids.length < 1
-    || ids.length > MAX_INSPIRATION_FRAGMENTS
     || ids.some(id => typeof id !== 'string' || !id.trim() || id.length > 120)
   ) {
     fail(label + '.inspirationFragmentIds 无效')
@@ -989,8 +987,6 @@ function budgetEvidence(value: unknown, label: string): AgentTeamBudgetEvidence 
     evidence.maxTokens !== policy.maxTokens
     || evidence.maxCalls !== policy.maxCalls
     || evidence.maxCanonRetries !== policy.maxCanonRetries
-    || (profile !== 'service-capacity' && evidence.usedTokens > policy.maxTokens)
-    || (profile !== 'service-capacity' && evidence.calls > policy.maxCalls)
     || evidence.canonRetries > policy.maxCanonRetries
   ) fail(`${label} 与团队预算策略不一致`)
   return evidence

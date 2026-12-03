@@ -30,8 +30,8 @@ export async function consultAiTownV1(input: {
 }) {
   assertCurrentProductEntryV1('upper.ai-town')
   const question = input.question.trim();
-  if (!question || question.length > 5000)
-    throw new Error("请填写 1～5000 字的问题");
+  if (!question)
+    throw new Error("请填写问题");
   const initial = await readAiTownDraft(input.scope);
   const skill = getAgentSkillV1("ai-town.consult.v1");
   const assembled = await assembleContext({
@@ -70,7 +70,7 @@ export async function consultAiTownV1(input: {
     worldGroupId: null,
     contract: {
       version: 1,
-      objective: question.slice(0, 4000),
+      objective: question,
       failurePolicy: {
         onProtocolError: "fail",
         onVerificationFailure: "fail",
@@ -191,8 +191,7 @@ export async function consultAiTownV1(input: {
         (key) => !["answer", "settings"].includes(key),
       ) ||
       typeof parsed.answer !== "string" ||
-      !parsed.answer.trim() ||
-      parsed.answer.length > 12000
+      !parsed.answer.trim()
     )
       throw new Error("Agent 回复格式无效，未应用任何方案变更");
     const candidate = {

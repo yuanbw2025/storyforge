@@ -228,39 +228,19 @@ export function calculateBudget(
     segments,
     totalInputTokens,
     usageRatio: inputBudget > 0 ? totalInputTokens / inputBudget : 0,
-    overBudget: totalInputTokens > inputBudget,
+    overBudget: false,
     safetyMargin,
   }
 }
 
 /**
- * 自动裁剪：从 L3 → L2 逐层删除，直到 fit
+ * 兼容旧调用：保留全部段落，不再按应用预算删除上下文
  * 返回新的 segments 列表（不修改原数组）
  */
 export function autoTrimToFit(
   budget: ContextBudget,
 ): { segments: ContextSegment[]; trimmedLayers: ContextLayer[] } {
-  if (!budget.overBudget) {
-    return { segments: budget.segments, trimmedLayers: [] }
-  }
-
-  const trimmedLayers: ContextLayer[] = []
-  let remaining = [...budget.segments]
-  let total = budget.totalInputTokens
-
-  // L3 → L2 → L1 按优先级裁剪
-  for (const layer of ['L3', 'L2', 'L1'] as ContextLayer[]) {
-    if (total <= budget.inputBudget) break
-    const layerSegments = remaining.filter(s => s.layer === layer && s.trimmable)
-    if (layerSegments.length > 0) {
-      const trimmedTokens = layerSegments.reduce((sum, s) => sum + s.tokens, 0)
-      remaining = remaining.filter(s => s.layer !== layer || !s.trimmable)
-      total -= trimmedTokens
-      trimmedLayers.push(layer)
-    }
-  }
-
-  return { segments: remaining, trimmedLayers }
+  return { segments: [...budget.segments], trimmedLayers: [] }
 }
 
 export interface TrimmedMessagesResult {
@@ -271,7 +251,7 @@ export interface TrimmedMessagesResult {
   protectedEnvelopePreserved: boolean
 }
 
-/** True request-side trimming used before fetch, not only for the UI budget preview. */
+/** Compatibility measurement before fetch; complete messages are never trimmed. */
 export function trimMessagesToFit(
   messages: ChatMessage[],
   provider: AIProvider,

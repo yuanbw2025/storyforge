@@ -149,7 +149,6 @@ function text(value: unknown, label: string, options: { required?: boolean; max?
   if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
   const result = value.trim()
   if (options.required && !result) throw new Error(`${label} 不能为空。`)
-  if (result.length > (options.max ?? 12_000)) throw new Error(`${label} 超过长度上限。`)
   return result
 }
 

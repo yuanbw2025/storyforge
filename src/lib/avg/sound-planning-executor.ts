@@ -60,7 +60,7 @@ export function createAvgSoundPlanningExecutorV1(options: { brief: ProductProduc
       if (!binding || !binding.provider || !binding.model || input.capabilityBindings.length !== 1 || binding.requirementKey !== AVG_SOUND_TEXT_CAPABILITY_V1
         || input.task.capabilityRequirementKeys.length !== 1 || input.task.capabilityRequirementKeys[0] !== binding.requirementKey
         || input.task.budgetReservation.modelCalls !== 1 || input.task.budgetReservation.mediaCalls !== 0 || input.attempt !== 1 || input.task.maxAttempts !== 1
-        || input.authorDraftJson || !input.onModelOutput || inputTokens > input.task.budgetReservation.inputTokens
+        || input.authorDraftJson || !input.onModelOutput
         || input.task.budgetReservation.maximumCostUsd !== null) throw new Error('[avg-sound-plan] 缺少准确单次路由/原始响应回执/预算；未知费用不能使用现金硬上限')
       const current = await readAgentRunV1(input.scope, input.taskRunId!)
       const snapshot = canonicalProductProductionJsonV2({ schema: 'storyforge.avg.sound-model-input', version: 1,

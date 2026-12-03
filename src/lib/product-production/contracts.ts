@@ -61,14 +61,8 @@ export function productProductionTaskUsageBudgetViolationsV1(
   const integerFields = ['modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'durationMs', 'storageBytes'] as const
   if (integerFields.some(field => !Number.isSafeInteger(usage[field]) || usage[field] < 0)
     || usage.costUsd != null && (!Number.isFinite(usage.costUsd) || usage.costUsd < 0)) return ['usage-invalid']
-  // Compatible providers may bill hidden reasoning/framing beyond maxTokens.
-  // Tiny/non-model reservations remain exact; normal model tasks allow 2%/128.
-  const outputDelta = reservation.outputTokens >= 1_000 && usage.modelCalls > 0
-    ? Math.min(128, Math.ceil(reservation.outputTokens * .02)) : 0
   return [
     ['modelCalls', usage.modelCalls, reservation.modelCalls],
-    ['inputTokens', usage.inputTokens, reservation.inputTokens],
-    ['outputTokens', usage.outputTokens, reservation.outputTokens + outputDelta],
     ['mediaCalls', usage.mediaCalls, reservation.mediaCalls],
     ['durationMs', usage.durationMs, reservation.durationMs],
     ['storageBytes', usage.storageBytes, reservation.storageBytes],
@@ -184,8 +178,8 @@ function parseConsultationBudget(value: unknown, label: string): ProductConsulta
   exactKeys(row, ['maximumModelCalls', 'maximumInputTokens', 'maximumOutputTokens', 'maximumCostUsd'], label)
   return {
     maximumModelCalls: finite(row.maximumModelCalls, `${label}.maximumModelCalls`, 100_000, true),
-    maximumInputTokens: finite(row.maximumInputTokens, `${label}.maximumInputTokens`, 1_000_000_000, true),
-    maximumOutputTokens: finite(row.maximumOutputTokens, `${label}.maximumOutputTokens`, 1_000_000_000, true),
+    maximumInputTokens: finite(row.maximumInputTokens, `${label}.maximumInputTokens`, Number.MAX_SAFE_INTEGER, true),
+    maximumOutputTokens: finite(row.maximumOutputTokens, `${label}.maximumOutputTokens`, Number.MAX_SAFE_INTEGER, true),
     maximumCostUsd: nullableCost(row.maximumCostUsd, `${label}.maximumCostUsd`),
   }
 }

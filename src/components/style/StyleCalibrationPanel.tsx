@@ -15,7 +15,6 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { useUserStyleStore } from '../../stores/user-style'
 import { useToast } from '../shared/Toast'
 
-const MAX_CALIBRATION_SOURCE_CHARS = 1600
 
 interface Props {
   projectId: number
@@ -125,14 +124,14 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
       {!profile.profile.trim() && <p className="text-xs text-text-muted">尚无已确认文风画像，本轮仅为表达试写，不代表已学到个人文风。</p>}
       <textarea
         value={sourceText}
-        onChange={event => setSourceText(event.target.value.slice(0, MAX_CALIBRATION_SOURCE_CHARS))}
+        onChange={event => setSourceText(event.target.value)}
         rows={6}
-        placeholder="粘贴一段待校准短文（最多 1600 字符）"
+        placeholder="粘贴待校准的文字"
         className="w-full resize-y rounded border border-border bg-bg-base px-3 py-2 text-sm leading-relaxed text-text-secondary focus:border-accent focus:outline-none"
       />
       <div className="flex items-center justify-between gap-3">
         <span className="text-[10px] text-text-muted">
-          {sourceText.length.toLocaleString()} / {MAX_CALIBRATION_SOURCE_CHARS.toLocaleString()} 字符
+          {sourceText.length.toLocaleString()} 字符
         </span>
         <button
           type="button"
@@ -165,7 +164,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
           </div>
           <input
             value={feedbackNote}
-            onChange={event => setFeedbackNote(event.target.value.slice(0, 240))}
+            onChange={event => setFeedbackNote(event.target.value)}
             placeholder="可选：具体哪里像 / 哪里还不对"
             className="w-full rounded border border-border bg-bg-base px-2.5 py-1.5 text-xs text-text-secondary focus:border-accent focus:outline-none"
           />

@@ -37,7 +37,7 @@ export function validateScreenplayBlocksV1(blocks: ScreenplayBlock[]): Screenpla
     if (ids.has(block.id)) issue(issues, 'error', 'block-id-duplicate', '场景内块 id 重复。', block.id)
     ids.add(block.id)
     const text = block.type === 'character' ? block.name : block.text
-    if (typeof text !== 'string' || !text.trim() || text.length > 20_000) issue(issues, 'error', 'block-text', '块文本必须为 1～20000 字符。', block.id)
+    if (typeof text !== 'string' || !text.trim()) issue(issues, 'error', 'block-text', '块文本不能为空。', block.id)
     if (block.type === 'character') {
       if (activeCharacter) issue(issues, 'error', 'character-without-dialogue', '角色 cue 后必须先有对白，不能直接开始下一角色。', block.id)
       if (block.characterId != null && (!Number.isInteger(block.characterId) || block.characterId <= 0)) issue(issues, 'error', 'character-id', '角色引用非法。', block.id)
@@ -98,7 +98,6 @@ export function validateScreenplaySceneV1(input: {
   for (const block of scene.blocks) {
     if (block.type === 'character' && block.characterId != null && !boundIds.has(block.characterId)) issue(issues, 'error', 'cast-binding', `角色“${block.name}”尚未绑定到目标 Work。`, block.id)
   }
-  if (scene.summary.length > 20_000) issue(issues, 'error', 'summary-size', '场景摘要超过 20000 字符。')
   return { valid: !issues.some(item => item.level === 'error'), issues }
 }
 

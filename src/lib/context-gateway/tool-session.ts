@@ -143,16 +143,13 @@ export function claimContextGatewayReadCallV1(session: ContextGatewayToolSession
 }
 
 export function assertContextGatewayTokenRequestV1(
-  session: ContextGatewayToolSessionV1,
+  _session: ContextGatewayToolSessionV1,
   requestedTokens: number,
 ): void {
   if (!Number.isSafeInteger(requestedTokens) || requestedTokens < 1) {
     fail('token-budget', '请求 token 必须是正整数')
   }
-  const remaining = session.policy.maxRetrievedTokens - session.usage.retrievedTokens
-  if (requestedTokens > remaining) {
-    fail('token-budget', `请求 ${requestedTokens} tokens 超过 Gateway 剩余额度 ${Math.max(0, remaining)}`)
-  }
+
 }
 
 export function settleContextGatewayTokensV1(
@@ -161,9 +158,7 @@ export function settleContextGatewayTokensV1(
 ): void {
   if (!Number.isSafeInteger(tokens) || tokens < 0) fail('token-budget', '实际 token 计数非法')
   const next = session.usage.retrievedTokens + tokens
-  if (next > session.policy.maxRetrievedTokens) {
-    fail('token-budget', `工具结果使 Gateway 超过 ${session.policy.maxRetrievedTokens} token 总额度`)
-  }
+  if (!Number.isSafeInteger(next)) fail('token-budget', '实际 token 总计无法可靠计数')
   session.usage.retrievedTokens = next
 }
 

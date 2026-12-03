@@ -177,7 +177,7 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     if (!current || !await assertRecordInScope(scope, 'userStyleProfiles', current, { owner: 'work' })) return
     const revisionPairs = parseStyleRevisionPairs(profile.revisionPairs)
       .map(pair => pair.id === pairId
-        ? { ...pair, authorNote: note.trim().slice(0, 240) || undefined }
+        ? { ...pair, authorNote: note.trim() || undefined }
         : pair)
     const updatedAt = Date.now()
     const serialized = JSON.stringify(revisionPairs)
@@ -207,7 +207,7 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
       feedback,
       ...parseStyleCalibrationFeedback(existing?.calibrationFeedback)
         .filter(item => item.id !== feedback.id),
-    ].slice(0, 12)
+    ]
     const row = await upsertProfileRow(scope, {
       calibrationFeedback: JSON.stringify(calibrationFeedback),
     })

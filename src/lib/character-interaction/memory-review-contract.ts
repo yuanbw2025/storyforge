@@ -24,7 +24,6 @@ export function chatMemoryReviewBindingV1(state: CharacterInteractionRuntimeStat
   if (!sources.some(s => s.text.includes(memory.evidenceExcerpt)) || !memory.evidenceExcerpt.trim()) fail('记忆摘录不是实际来源文字')
   const binding = canonicalStringify({version: 1, participantKey: memory.participantKey, kind: memory.kind, content: memory.content,
     importance: memory.importance, evidenceExcerpt: memory.evidenceExcerpt, sources})
-  if (binding.length > 96_000) fail('记忆审查来源超过容量，不能截断证据')
   return binding
 }
 
@@ -35,7 +34,7 @@ export function parseChatMemoryReviewV1(value: unknown, bindingJson: string): Ch
   const result = checks.map(row => {
     if (!row || typeof row !== 'object' || Array.isArray(row) || Object.keys(row).sort().join(',') !== 'check,passed,reason'
       || !CHAT_MEMORY_CHECKS.includes(row.check) || typeof row.passed !== 'boolean' || typeof row.reason !== 'string'
-      || !row.reason.trim() || row.reason.length > 2_000) fail('记忆审查项目无效')
+      || !row.reason.trim()) fail('记忆审查项目无效')
     return {check: row.check as ChatMemoryCheckV1, passed: row.passed, reason: row.reason.trim()}
   })
   if (new Set(result.map(r => r.check)).size !== CHAT_MEMORY_CHECKS.length) fail('记忆审查项目重复')
@@ -45,7 +44,7 @@ export function parseChatMemoryReviewV1(value: unknown, bindingJson: string): Ch
 export function parseChatMemoryReceiptV1(value: unknown): ChatMemoryReviewReceiptV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== 'bindingJson,passedChecks,reviewHash,version') fail('记忆审查凭据无效')
   const row = value as ChatMemoryReviewReceiptV1
-  if (row.version !== 1 || typeof row.bindingJson !== 'string' || !row.bindingJson || row.bindingJson.length > 96_000
+  if (row.version !== 1 || typeof row.bindingJson !== 'string' || !row.bindingJson
     || typeof row.reviewHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.reviewHash) || !Array.isArray(row.passedChecks)
     || [...row.passedChecks].sort().join(',') !== [...CHAT_MEMORY_CHECKS].sort().join(',')) fail('记忆审查凭据不完整')
   return structuredClone(row)

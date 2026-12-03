@@ -135,7 +135,7 @@ describe('R-TTRPGOPEN2 real Oracle events and frozen consultations', () => {
       allowOriginalRead: false, candidateAccess: 'forbidden' as const }
     await expect(createContextGatewayToolSessionV1({ scope, policy })).rejects.toThrow(/allow-list/)
     expect((await createContextGatewayToolSessionV1({ scope, policy, allowedResourceKeys: metadata.items.map(item => item.resourceKey) })).resourceKeyAllowList!.size).toBe(2)
-    await expect(TTRPG_OPEN_ORACLE_HISTORY_PROVIDER_V1.read({ scope, resourceKey: selected.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(TTRPG_OPEN_ORACLE_HISTORY_PROVIDER_V1.read({ scope, resourceKey: selected.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(TTRPG_OPEN_ORACLE_HISTORY_PROVIDER_V1.readOriginal({ scope, resourceKey: selected.resourceKey, sourceRef: selected.sourceRefs[0], maxTokens: 6000 })).rejects.toThrow(/原始/)
   })
   it('keeps a real GM-only consultation out of every player history', async () => {

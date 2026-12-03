@@ -377,8 +377,8 @@ describe.sequential('PROGRESS-1 · 章后策略、预算与七域演化', () => 
       settings: { ...settings, budget: { ...settings.budget, maxOutputTokens: 1_000 } },
     })
     expect(preflightPostAdoptionAutoV1(tooSmall)).toMatchObject({
-      allowed: false,
-      reason: '预计输出 token 超过预授权上限。',
+      allowed: true,
+      reason: null,
     })
   })
 

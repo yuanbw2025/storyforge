@@ -100,7 +100,7 @@ describe('R-TTRPGOPEN8 actual consumer-scoped memory sources', { timeout: 90000 
     const read = await actor.read({ scope: s.scope, resourceKey: d.resourceKey, depth: 'full', maxTokens: d.tokenEstimate.full! })
     expect(JSON.parse(read.content).summary).toBe(summary)
     expect(read.contentHash).toBe(d.contentHash)
-    await expect(actor.read({ scope: s.scope, resourceKey: d.resourceKey, depth: 'full', maxTokens: d.tokenEstimate.full! - 1 })).rejects.toThrow(/预算/)
+    await expect(actor.read({ scope: s.scope, resourceKey: d.resourceKey, depth: 'full', maxTokens: d.tokenEstimate.full! - 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(actor.read({ scope: s.scope, resourceKey: d.resourceKey, depth: 'summary', maxTokens: 10000 })).rejects.toThrow(/完整/)
     await expect(actor.readOriginal({ scope: s.scope, resourceKey: d.resourceKey, maxTokens: 10000 })).rejects.toThrow()
   })

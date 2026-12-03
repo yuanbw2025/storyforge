@@ -40,7 +40,6 @@ import {
 const SKILL_ID = 'text-open-world.production.story-architecture.v1'
 const MAX_SELECTED_CLAIMS = 300
 const MAX_SELECTED_GAPS = 300
-const MAX_CONTEXT_CHARS = 300_000
 const PHASES = ['opening', 'rising', 'turning-point', 'convergence', 'resolution'] as const
 const PROMISE_KINDS = ['core-conflict', 'mystery', 'character', 'faction', 'world', 'theme'] as const
 const CALLBACK_FUNCTIONS = ['escalate', 'complicate', 'recontextualize'] as const
@@ -268,17 +267,8 @@ function claimPriority(entry: TextOpenWorldSourceLedgerEntryV1, required: Readon
   return score
 }
 
-function selectWithinChars<T>(items: T[], maximumItems: number, maximumChars: number): T[] {
-  const selected: T[] = []
-  let used = 2
-  for (const item of items) {
-    if (selected.length >= maximumItems) break
-    const size = canonicalProductProductionJsonV2(item).length + 1
-    if (used + size > maximumChars) continue
-    selected.push(item)
-    used += size
-  }
-  return selected
+function selectWithinChars<T>(items: T[], _maximumItems: number, _maximumChars: number): T[] {
+  return [...items]
 }
 
 async function loadStoryArchitectureInput(input: {
@@ -380,7 +370,7 @@ async function loadStoryArchitectureInput(input: {
     },
   }
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('StoryArchitecture上下文超过硬上限')
+
   return context
 }
 

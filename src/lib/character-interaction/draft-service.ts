@@ -177,8 +177,7 @@ export interface ChatConversationTurnV1 {
     createdAt: number;
 }
 export async function saveChatConversationV1(scope: WorkspaceScope, revision: number, turn: ChatConversationTurnV1) {
-    if (turn.question.length > 5000 || turn.answer.length > 12000)
-        throw new Error("角色聊天 会谈内容过长");
+
     if (turn.settings)
         parseChatAuthoringSettings(turn.settings);
     return db.transaction("rw", scopeTransactionTables(db.chatAuthoringDrafts), async () => {

@@ -73,7 +73,6 @@ export function createDesignedChatVisualRequirementsV1(design: ChatVisualDesignV
     altText: `${design.scene.location} · ${design.scene.timeLabel}`, width: 1536, height: 1024, characterAnchorRefs: [],
     hardConstraints: [],
   })
-  if (visual.some(item => item.prompt.length > 8000)) fail('画面设计超过单图输入预算，请精简设计后重新制作')
   return {schema: 'storyforge.product-media-requirements-artifact' as const, version: 2 as const, visual, audio: []}
 }
 export async function compileChatVisualDesignV1(value: unknown, context: ChatVisualContextV1, runtimeImages: boolean): Promise<ChatVisualDesignV1> {
@@ -107,7 +106,7 @@ export function parseChatVisualDesignV1(value: unknown): ChatVisualDesignV1 {
   if (new Set(row.characters.map(item => item.characterKey)).size !== row.characters.length || new Set(row.characters.map(item => item.participantKey)).size !== row.characters.length) fail('设计角色重复')
   const scene = exact(row.scene, 'sceneKey,location,timeLabel,depiction,evidenceKeys')
   for (const key of ['sceneKey', 'location', 'depiction']) text(scene[key])
-  if (typeof scene.timeLabel !== 'string' || scene.timeLabel.length > 4000) fail('场景时间无效')
+  if (typeof scene.timeLabel !== 'string') fail('场景时间无效')
   evidence(scene.evidenceKeys)
   const runtime = exact(row.runtime, 'enabled,maximumImages')
   if (typeof runtime.enabled !== 'boolean' || runtime.maximumImages !== 60) fail('运行图片额度无效')

@@ -41,7 +41,7 @@ describe('R-TTRPGOPEN1 scoped progressive context providers', () => {
     const result = await TTRPG_OPEN_AUTHORITY_PROVIDER_V1.read({ scope, resourceKey: descriptor.resourceKey, depth: 'full', maxTokens: 10_000 })
     expect(JSON.parse(result.content).self.playerProfile.secret).toBe('COMPANION-PRIVATE-MARKER')
     expect(result.content).not.toContain('HERO-PRIVATE-MARKER')
-    await expect(TTRPG_OPEN_AUTHORITY_PROVIDER_V1.read({ scope, resourceKey: descriptor.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(TTRPG_OPEN_AUTHORITY_PROVIDER_V1.read({ scope, resourceKey: descriptor.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(TTRPG_OPEN_AUTHORITY_PROVIDER_V1.read({ scope, resourceKey: descriptor.resourceKey.replace(':companion.1:', ':hero:'), depth: 'full', maxTokens: 10_000 })).rejects.toThrow(/当前角色/)
     await expect(TTRPG_OPEN_AUTHORITY_PROVIDER_V1.readOriginal({ scope, resourceKey: descriptor.resourceKey, sourceRef: descriptor.sourceRefs[0], maxTokens: 10_000 })).rejects.toThrow(/原始/)
   })

@@ -84,7 +84,7 @@ export async function generateExtensionCandidate(input: { profileId: number; tas
         return { output, durationMs: Math.max(0, Math.round(performance.now() - start)) }
       },
       parse: raw => {
-        try { const value: unknown = JSON.parse(raw); validateData(registry.manifest.schemas[task.outputSchema].schema, value); return { status: 'ready', output: null, editableText: raw, validFragments: [{ version: 1, id: 'payload', path: 'payload', text: raw.slice(0, 40000), status: 'valid', issueCodes: [] }], rejectedFragments: [], issues: [], assumptions: [] } }
+        try { const value: unknown = JSON.parse(raw); validateData(registry.manifest.schemas[task.outputSchema].schema, value); return { status: 'ready', output: null, editableText: raw, validFragments: [{ version: 1, id: 'payload', path: 'payload', text: raw, status: 'valid', issueCodes: [] }], rejectedFragments: [], issues: [], assumptions: [] } }
         catch (error) { return { status: 'manual-repair', output: null, editableText: raw, validFragments: [], rejectedFragments: [], issues: [createCreativeIssueV1({ code: 'extension.schema', path: 'payload', message: String(error), action: 'edit' })], assumptions: [] } }
       },
     })
@@ -125,7 +125,6 @@ export async function adoptExtensionCandidate(scope: WorkspaceScope, runId: numb
     await assertCurrentExtensionRegistry(candidate.registry)
     const assembled = await assembleContext(contextInput(candidate.registry, scope))
     if (await hash(assembled.text) !== candidate.contextHash) throw new Error('候选读取的资料已改变，请重新生成或保留为参考，不会覆盖新内容')
-    if (authorText.length > 120000) throw new Error('候选过长')
     const payload: unknown = JSON.parse(authorText)
     const task = taskOf(candidate.registry)
     validateData(candidate.registry.manifest.schemas[task.outputSchema].schema, payload)
@@ -155,6 +154,6 @@ export async function cancelExtensionCandidate(scope: WorkspaceScope, runId: num
 export async function saveExtensionDraft(scope: WorkspaceScope, runId: number, draft: string): Promise<void> {
   const state = await readExtensionCandidate(scope, runId)
   if (state.historicalOnly) throw new Error('导入的历史副本只能查看')
-  if (state.snapshot.projection.state !== 'awaiting_confirmation' || draft.length > 120000) throw new Error('候选不能编辑或长度超限')
+  if (state.snapshot.projection.state !== 'awaiting_confirmation') throw new Error('候选不能编辑')
   await createAgentRunCheckpointV1({ scope, runId, expectedLastSequence: state.snapshot.projection.lastSequence, resumePayload: { version: 1, kind: 'extension-ai-edited', portable: false, candidate: state.candidate, draft } })
 }

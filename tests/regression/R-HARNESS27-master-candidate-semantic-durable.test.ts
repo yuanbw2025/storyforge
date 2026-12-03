@@ -547,7 +547,7 @@ describe.sequential('R-HARNESS27 · fan-out 叶子 durable 语义终验', { time
     expect(importedReviewEvidence.every(event => event.durableRunId === importedRun.id)).toBe(true)
   })
 
-  it('团队预算不足时在 reviewer 调用前停止，不伪造 review step 或候选', async () => {
+  it('旧团队配额不再阻止 reviewer，仍持久化真实评审调用和候选', async () => {
     const policy = resolveAgentTeamBudgetPolicy('balanced')
     const budget = new AgentTeamBudgetTracker('balanced', {
       ...policy,
@@ -580,13 +580,13 @@ describe.sequential('R-HARNESS27 · fan-out 叶子 durable 语义终验', { time
         review,
       })) as any,
       disableAutomaticReplanForTest: true,
-    })).rejects.toThrow('模型调用上限')
+    })).resolves.toHaveProperty('candidates')
 
     const snapshot = await readAgentRunV1(fixture.scope, runId)
-    expect(review).not.toHaveBeenCalled()
+    expect(review).toHaveBeenCalled()
     expect(snapshot.events.some(event => (
       event.type === 'model.requested' && event.payload.stepId.includes(':semantic-review:')
-    ))).toBe(false)
-    expect((await db.agentEvents.toArray()).some(event => event.kind === 'candidate')).toBe(false)
+    ))).toBe(true)
+    expect((await db.agentEvents.toArray()).some(event => event.kind === 'candidate')).toBe(true)
   })
 })

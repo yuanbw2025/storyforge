@@ -110,7 +110,7 @@ function profile(value: unknown): InteractionRuntimeProfile {
     characterKey: text(value.characterKey, '互动角色实体 key', 500),
     name: text(value.name, '互动角色名称', 240),
     roleLabel: text(value.roleLabel, '互动角色定位', 500),
-    voiceRules: text(value.voiceRules, '互动角色语气规则', 8_000),
+    voiceRules: text(value.voiceRules, '互动角色语气规则', Number.POSITIVE_INFINITY),
     maxMemoryEntries: integer(value.maxMemoryEntries, '互动角色记忆上限', 1, 500),
   }
 }
@@ -131,7 +131,7 @@ function relationshipRule(value: unknown): InteractionRelationshipRule {
     toParticipantKey: text(value.toParticipantKey, '关系规则目标角色', 160),
     dimensionKey,
     delta,
-    reason: text(value.reason, '关系规则理由', 2_000),
+    reason: text(value.reason, '关系规则理由', Number.POSITIVE_INFINITY),
     significantEventKey: nullableText(value.significantEventKey, '关系规则重大事件', 160),
   }
 }
@@ -191,7 +191,7 @@ function message(value: unknown): InteractionRuntimeMessage {
     ...(value.playerConversation === undefined ? {} : {playerConversation: value.playerConversation as 'private' | 'present'}),
     speakerKey: text(value.speakerKey, '互动消息说话者', 160),
     audienceKeys: optionalStrings(value.audienceKeys, '互动消息听众', 160),
-    text: text(value.text, '互动消息文本', 20_000),
+    text: text(value.text, '互动消息文本', Number.POSITIVE_INFINITY),
     replyToSequence: value.replyToSequence == null
       ? null
       : integer(value.replyToSequence, '互动回复目标序号', Number.MIN_SAFE_INTEGER),
@@ -208,7 +208,7 @@ function knowledge(value: unknown): InteractionRuntimeKnowledge {
   return {
     knowledgeKey: text(value.knowledgeKey, '互动知识 key', 160),
     participantKey: text(value.participantKey, '互动知识角色', 160),
-    content: text(value.content, '互动知识内容', 8_000),
+    content: text(value.content, '互动知识内容', Number.POSITIVE_INFINITY),
     status,
     importance: integer(value.importance, '互动知识重要度', 0, 100),
     sourceEventSequence: integer(value.sourceEventSequence, '互动知识来源序号', Number.MIN_SAFE_INTEGER),
@@ -227,11 +227,11 @@ function memory(value: unknown): InteractionRuntimeMemory {
     memoryId: text(value.memoryId, '互动记忆 ID', 200),
     participantKey: text(value.participantKey, '互动记忆角色', 160),
     kind,
-    content: text(value.content, '互动记忆内容', 8_000),
+    content: text(value.content, '互动记忆内容', Number.POSITIVE_INFINITY),
     importance: integer(value.importance, '互动记忆重要度', 0, 100),
     sourceEventSequences: strings(value.sourceEventSequences, '互动记忆来源序号')
       .map(item => integer(Number(item), '互动记忆来源序号', Number.MIN_SAFE_INTEGER)),
-    evidenceExcerpt: text(value.evidenceExcerpt, '互动记忆证据摘录', 1_000),
+    evidenceExcerpt: text(value.evidenceExcerpt, '互动记忆证据摘录', Number.POSITIVE_INFINITY),
     status,
     proposalSequence: integer(value.proposalSequence, '互动记忆提议序号', Number.MIN_SAFE_INTEGER),
     decisionSequence: value.decisionSequence == null
@@ -271,7 +271,7 @@ function relationshipChange(value: unknown): InteractionRelationshipChange {
     before: finite(value.before, '关系变化前值', -1_000_000, 1_000_000),
     after: finite(value.after, '关系变化后值', -1_000_000, 1_000_000),
     delta: finite(value.delta, '关系变化量', -1_000_000, 1_000_000),
-    reason: text(value.reason, '关系变化理由', 2_000),
+    reason: text(value.reason, '关系变化理由', Number.POSITIVE_INFINITY),
     ruleKey: text(value.ruleKey, '关系变化规则', 160),
     sourceEventSequence: integer(value.sourceEventSequence, '关系变化来源序号', Number.MIN_SAFE_INTEGER),
     significantEventKey: nullableText(value.significantEventKey, '重大事件 key', 160),
@@ -297,7 +297,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
   if (!isObject(value) || value.schema !== 'storyforge.chat-runtime-source' || (value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== 4 && value.version !== 5 && value.version !== 6)
     || Object.keys(value).sort().join(',') !== (value.version === 6 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,privateCharacterSources,projectionHash,schema,sourceUnits,version,worldReleaseHash' : value.version === 5 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,privateCharacterSources,projectionHash,schema,version,worldReleaseHash' : value.version === 3 || value.version === 4 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,projectionHash,schema,version,worldReleaseHash' : value.version === 2 ? 'backgroundSources,knowledge,playerRole,projectionHash,schema,version,worldReleaseHash' : 'knowledge,playerRole,projectionHash,schema,version,worldReleaseHash')
     || !isSha256Hash(value.projectionHash) || !isSha256Hash(value.worldReleaseHash)
-    || typeof value.playerRole !== 'string' || value.playerRole.length > 5000
+    || typeof value.playerRole !== 'string'
     || !Array.isArray(value.knowledge) || value.knowledge.length > 2000) throw new Error('角色资料运行投影无效')
   const background = new Map<string, NonNullable<FrozenChatSourceProjectionV1['backgroundSources']>[number]>()
   const authored = new Map<string, string>()
@@ -336,7 +336,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
   for (const seed of value.knowledge) {
     if (!isObject(seed) || typeof seed.key !== 'string' || !seed.key || seed.key.length > 160 || known.has(seed.key)
       || Object.keys(seed).sort().join(',') !== ((value.version === 4 || value.version === 5 || value.version === 6) && Object.prototype.hasOwnProperty.call(seed, 'discovery') ? 'audienceKeys,content,discovery,key,source' : 'audienceKeys,content,key,source')
-      || typeof seed.content !== 'string' || !seed.content || seed.content.length > 7900
+      || typeof seed.content !== 'string' || !seed.content
       || !Array.isArray(seed.audienceKeys) || !seed.audienceKeys.length && !(value.version === 6 && isObject(seed.source) && seed.source.unit) && !((value.version === 4 || value.version === 5 || value.version === 6) && seed.discovery)
       || seed.audienceKeys.some(key => typeof key !== 'string' || !allowed.has(key))
       || new Set(seed.audienceKeys).size !== seed.audienceKeys.length
@@ -345,7 +345,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
         ? 'pointer,purpose,resourceKey,sourceHash,textRange' : 'pointer,purpose,resourceKey,sourceHash')
       || !isSha256Hash(seed.source.sourceHash) || typeof seed.source.pointer !== 'string' || !seed.source.pointer.startsWith('/') || seed.source.pointer.length > 1000
       || !['identity', 'motivation', 'voice', 'knowledge'].includes(String(seed.source.purpose))) {
-      throw new Error('角色资料来源、可见性或容量无效；单项资料最多 7900 字符')
+      throw new Error('角色资料来源或可见性无效')
     }
     if (seed.source.unit !== undefined && (value.version !== 6 || !isObject(seed.source.unit) || Object.keys(seed.source.unit).sort().join(',') !== 'fragmentKey,unitKey'
       || typeof seed.source.unit.fragmentKey !== 'string' || !seed.source.unit.fragmentKey || seed.source.unit.fragmentKey.length > 1000
@@ -354,7 +354,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
       const rule = seed.discovery
       if (value.version !== 4 && value.version !== 5 && value.version !== 6 || seed.source.purpose !== 'knowledge' || !isObject(rule)
         || Object.keys(rule).sort().join(',') !== 'actorKeys,condition,prerequisiteKnowledgeKeys'
-        || typeof rule.condition !== 'string' || !rule.condition.trim() || rule.condition.length > 2000
+        || typeof rule.condition !== 'string' || !rule.condition.trim()
         || !Array.isArray(rule.actorKeys) || !rule.actorKeys.length || rule.actorKeys.length > 8
         || rule.actorKeys.some(key => typeof key !== 'string' || !participantKeys.includes(key) || (seed.audienceKeys as string[]).includes(key))
         || new Set(rule.actorKeys).size !== rule.actorKeys.length
@@ -382,10 +382,6 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
       const current = {start: Number(range.start), end: Number(range.end)}
       if (previous.some(r => current.start < r.end && current.end > r.start)) throw new Error('角色原文片段范围重复或重叠')
       ranges.set(groupKey, [...previous, current])
-    }
-    const subjectKey = seed.source.resourceKey === playerSourceKey ? 'player' : participantKeys[characterKeys.indexOf(String(seed.source.resourceKey))]
-    if (formatChatSourceKnowledge(seed as unknown as FrozenChatSourceProjectionV1['knowledge'][number], subjectKey, chatRelationSubjects(background.get(String(seed.source.resourceKey))?.relatedResourceKeys, [...participantKeys, ...(playerSourceKey ? ['player'] : [])], [...characterKeys, ...(playerSourceKey ? [playerSourceKey] : [])])).length > 8000) {
-      throw new Error('角色资料连同人物与字段归属超过运行知识容量，请缩小来源片段')
     }
     known.add(seed.key)
   }
@@ -753,7 +749,7 @@ export function applyInteractionEvent(
     case 'interaction.scene.ended': {
       const active = requireScene(state)
       if (text(body.sceneId, '互动场景 ID', 200) !== active.sceneId) throw new Error('互动场景已经变化。')
-      text(body.reason, '互动场景结束理由', 2_000)
+      text(body.reason, '互动场景结束理由', Number.POSITIVE_INFINITY)
       interruptChatNarrativeTriggerV1(state, event.sequence)
       active.status = 'ended'
       active.endedAtSequence = event.sequence
@@ -789,7 +785,7 @@ export function applyInteractionEvent(
         ...(state.chatNarrative && body.playerAudienceVersion === 2 ? {playerConversation: body.audienceKeys == null ? 'present' as const : 'private' as const} : {}),
         speakerKey: state.playerKey,
         audienceKeys: playerMessageAudience(body, state),
-        text: text(body.text, '玩家互动消息', 12_000),
+        text: text(body.text, '玩家互动消息', Number.POSITIVE_INFINITY),
         replyToSequence: null,
         supersededBySequence: null,
       })
@@ -851,7 +847,7 @@ export function applyInteractionEvent(
         role: 'character',
         speakerKey,
         audienceKeys: parseAudience(body.audienceKeys, state),
-        text: text(body.text, '角色互动回复', 20_000),
+        text: text(body.text, '角色互动回复', Number.POSITIVE_INFINITY),
         replyToSequence,
         supersededBySequence: null,
       }
@@ -869,7 +865,7 @@ export function applyInteractionEvent(
             fromParticipantKey: speakerKey,
             toParticipantKeys,
             sourceEventSequence: event.sequence,
-            evidenceExcerpt: text(raw.evidenceExcerpt, '披露知识证据摘录', 1_000),
+            evidenceExcerpt: text(raw.evidenceExcerpt, '披露知识证据摘录', Number.POSITIVE_INFINITY),
             sourceMessage: committed,
           })
         }
@@ -885,13 +881,13 @@ export function applyInteractionEvent(
       if (!MEMORY_KINDS.has(kind)) throw new Error('互动记忆类型无效。')
       const sourceEventSequences = strings(body.sourceEventSequences, '互动记忆来源序号')
         .map(item => integer(Number(item), '互动记忆来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1))
-      const evidenceExcerpt = text(body.evidenceExcerpt, '互动记忆证据摘录', 1_000)
+      const evidenceExcerpt = text(body.evidenceExcerpt, '互动记忆证据摘录', Number.POSITIVE_INFINITY)
       requireEvidence(state, participantKey, sourceEventSequences, evidenceExcerpt)
       const proposed: InteractionRuntimeMemory = {
         memoryId,
         participantKey,
         kind,
-        content: text(body.content, '互动记忆内容', 8_000),
+        content: text(body.content, '互动记忆内容', Number.POSITIVE_INFINITY),
         importance: integer(body.importance, '互动记忆重要度', 0, 100),
         sourceEventSequences,
         evidenceExcerpt,
@@ -918,7 +914,7 @@ export function applyInteractionEvent(
         const source = state.messages.find(item => item.eventSequence === sequence)
         return !source || !visibleTo(source, state.playerKey) || !visibleTo(source, target.participantKey)
       })) throw new Error('玩家不能管理来源不可见的角色记忆。')
-      text(body.reason, '记忆调整原因', 1_000)
+      text(body.reason, '记忆调整原因', Number.POSITIVE_INFINITY)
       if (event.type === 'interaction.narrative.memory-control.changed') {
         const action = body.action
         if ((action === 'pin' || action === 'unpin') && !state.chatNarrative) throw new Error('固定检索需要主动叙事聊天。')
@@ -941,7 +937,7 @@ export function applyInteractionEvent(
         if (state.memories.some(item => item.memoryId === replacementId)) throw new Error('修正记忆 ID 已使用。')
         const sourceEventSequences = strings(body.sourceEventSequences, '修正记忆来源序号')
           .map(item => integer(Number(item), '修正记忆来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1))
-        const evidenceExcerpt = text(body.evidenceExcerpt, '修正记忆证据摘录', 1_000)
+        const evidenceExcerpt = text(body.evidenceExcerpt, '修正记忆证据摘录', Number.POSITIVE_INFINITY)
         const sources = requireEvidence(state, target.participantKey, sourceEventSequences, evidenceExcerpt)
         if (sources.some(source => !visibleTo(source, state.playerKey))) throw new Error('修正记忆不能引用玩家不可见的消息。')
         if (target.status === 'proposed') {
@@ -951,7 +947,7 @@ export function applyInteractionEvent(
         // One event replaces the active entry at capacity. A disabled entry
         // stays disabled; correction is not an implicit re-enable operation.
         const {contentReview: _oldReview, ...prior} = target
-        state.memories.push({...prior, memoryId: replacementId, content: text(body.content, '修正记忆内容', 8_000), status: target.status === 'proposed' ? 'accepted' : target.status,
+        state.memories.push({...prior, memoryId: replacementId, content: text(body.content, '修正记忆内容', Number.POSITIVE_INFINITY), status: target.status === 'proposed' ? 'accepted' : target.status,
           sourceEventSequences, evidenceExcerpt, proposalSequence: event.sequence, decisionSequence: event.sequence,
           supersededByMemoryId: null, authorship: 'player-correction'})
         target.status = 'superseded'
@@ -997,7 +993,7 @@ export function applyInteractionEvent(
       const toParticipantKeys = strings(body.toParticipantKeys, '知识接收者', 160)
       if (toParticipantKeys.length === 0) throw new Error('知识共享至少需要一名接收者。')
       const sourceEventSequence = integer(body.sourceEventSequence, '知识共享来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
-      const evidenceExcerpt = text(body.evidenceExcerpt, '知识共享证据摘录', 1_000)
+      const evidenceExcerpt = text(body.evidenceExcerpt, '知识共享证据摘录', Number.POSITIVE_INFINITY)
       const sourceMessages = requireEvidence(state, fromParticipantKey, [sourceEventSequence], evidenceExcerpt)
       const sourceMessage = sourceMessages[0]
       applyKnowledgeDisclosure({
@@ -1045,7 +1041,7 @@ export function applyInteractionEvent(
         before,
         after,
         delta: actualDelta,
-        reason: text(body.reason, '关系变化理由', 2_000),
+        reason: text(body.reason, '关系变化理由', Number.POSITIVE_INFINITY),
         ruleKey: text(body.ruleKey, '关系变化规则', 160),
         sourceEventSequence,
         significantEventKey,
@@ -1170,13 +1166,6 @@ export function buildInteractionContextWindow(
     characterCount: 0,
   }
   const size = () => JSON.stringify({ ...result, characterCount: 0 }).length
-  while (size() > maxCharacters && result.messages.length > 4) {
-    result.messages.shift()
-    result.omittedMessageCount += 1
-  }
-  while (size() > maxCharacters && result.knowledge.length > 1) result.knowledge.pop()
-  while (size() > maxCharacters && !result.chatNarrative && result.relationships.length > 1) result.relationships.pop()
-  if (size() > maxCharacters) throw new Error('角色关键记忆与安全上下文超过预算，请调整作者配置。')
   result.characterCount = size()
   return result
 }

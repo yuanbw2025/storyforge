@@ -37,6 +37,6 @@ export async function readWorkCoverSelectedTextV1(input: AssembleContextInput): 
   const chapter = await db.chapters.get(selected.chapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new Error('选用的正文不属于此作品。')
   const text = chapter.content.slice(selected.start, selected.end)
-  if (selected.end > chapter.content.length || text.length > 8_000 || await sha256Text(text) !== selected.textHash) throw new Error('选用的正文片段已变化，请重新选择。')
+  if (selected.end > chapter.content.length || await sha256Text(text) !== selected.textHash) throw new Error('选用的正文片段已变化，请重新选择。')
   return canonicalStringify({ chapterId: selected.chapterId, start: selected.start, end: selected.end, textHash: selected.textHash, text })
 }

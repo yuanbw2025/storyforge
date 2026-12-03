@@ -15,19 +15,19 @@ function exact(value: unknown, keys: string): asserts value is Record<string, un
 }
 export function parseChatPlanCandidateV2(value: unknown, context: ChatConsultationContextV2): ChatPlanCandidateV1 {
   exact(value, 'answer,changes')
-  if (typeof value.answer !== 'string' || !value.answer.trim() || value.answer.length > 12000 || !Array.isArray(value.changes) || value.changes.length > Object.keys(CHAT_PLAN_FIELDS).length) throw new Error('方案回复或修改数量无效')
+  if (typeof value.answer !== 'string' || !value.answer.trim() || !Array.isArray(value.changes) || value.changes.length > Object.keys(CHAT_PLAN_FIELDS).length) throw new Error('方案回复或修改数量无效')
   const keys = new Set<string>()
   for (const change of value.changes) {
     exact(change, 'field,value,reason,basis,evidence')
     if (typeof change.field !== 'string' || !Object.prototype.hasOwnProperty.call(context.plan, change.field) || !Object.prototype.hasOwnProperty.call(CHAT_PLAN_FIELDS, change.field) || keys.has(change.field)
-      || typeof change.value !== typeof context.plan[change.field as ChatPlanFieldV1] || typeof change.reason !== 'string' || !change.reason.trim() || change.reason.length > 2000
+      || typeof change.value !== typeof context.plan[change.field as ChatPlanFieldV1] || typeof change.reason !== 'string' || !change.reason.trim()
       || !['source', 'proposal'].includes(String(change.basis)) || !Array.isArray(change.evidence) || change.evidence.length > 4 || change.basis === 'source' && !change.evidence.length) throw new Error('方案修改超出本次字段或缺少依据')
     keys.add(change.field)
     const seen = new Set<string>()
     for (const citation of change.evidence) {
       exact(citation, 'fragmentKey,quote')
       const source = context.source?.fragments.find(row => row.fragmentKey === citation.fragmentKey)
-      if (!source || typeof citation.quote !== 'string' || !citation.quote.trim() || citation.quote.length > 800) throw new Error('引用不属于本次所选原文')
+      if (!source || typeof citation.quote !== 'string' || !citation.quote.trim()) throw new Error('引用不属于本次所选原文')
       const text: unknown = JSON.parse(source.valueJson), quote = `${citation.fragmentKey}:${citation.quote}`
       if (!(typeof text === 'string' ? text : source.valueJson).includes(citation.quote) || seen.has(quote)) throw new Error('引用须为原文连续文字且不能重复')
       seen.add(quote)
@@ -42,11 +42,10 @@ export function parseChatPlanCandidateV2(value: unknown, context: ChatConsultati
 export function createChatPlanArtifactV2(raw: string, context: ChatConsultationContextV2, call: CreativeCallEvidenceV1) {
   let candidate: ChatPlanCandidateV1 | null = null, error = ''
   try {
-    if (raw.length > 120_000) throw new Error('方案回复超过容量')
     candidate = parseChatPlanCandidateV2(JSON.parse(raw.replace(/^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/, '$1')), context)
   } catch (cause) {error = cause instanceof Error ? cause.message : String(cause)}
   const artifact = parseCreativeArtifactV1({version: 1, policyVersion: 'creative-reliability-v1', status: candidate ? 'usable-with-warnings' : 'blocked', qualityMode: 'economy',
-    originalText: raw.slice(0, 120_000), editableText: candidate ? JSON.stringify(candidate) : '',
+    originalText: raw, editableText: candidate ? JSON.stringify(candidate) : '',
     validFragments: candidate?.changes.map((change, index) => ({version: 1, id: `plan-${index}`, path: `$.changes[${index}]`, text: JSON.stringify(change), status: 'valid', issueCodes: []})) ?? [],
     rejectedFragments: [], assumptions: [], issues: [createCreativeIssueV1({code: candidate ? 'plan-author-review' : 'plan-invalid', path: '$',
       message: candidate ? '引用已核对；剧情意义与创作提议仍需作者判断。只采用勾选的修改，不更改来源或知情权限。' : error,

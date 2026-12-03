@@ -226,11 +226,11 @@ export function parseSelectionModelOutputV1(
   const outputLength = countWords(output)
   if (!outputLength) throw new Error('局部处理模型输出没有有效文字。')
   if (action === 'check') {
-    if (output.length > 8_000) throw new Error('局部查漏报告超过 8000 字符上限。')
+
     return output
   }
   if (output === sourceText.trim()) throw new Error('局部编辑结果与原文完全相同。')
-  if (output.length > 20_000) throw new Error('局部编辑结果超过 20000 字符上限。')
+
   if (action === 'condense' && (outputLength >= sourceLength || outputLength < Math.max(1, Math.floor(sourceLength * 0.2)))) {
     throw new Error('缩写结果未满足比原文更短且保留至少 20% 内容的硬边界。')
   }

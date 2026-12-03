@@ -51,7 +51,7 @@ describe('R-TTRPGOPEN14 actual original local Run authority for a common Oracle 
   it('keeps invalid consent, source/cut, owner and insufficient budget outside both Run and domain creation', async () => {
     const s = await setup(), before = await readProductRuntimeState(s.f.sessionId)
     for (const change of [{ decision: 'adopt-this-one-candidate' }, { oracleInputHash: '0'.repeat(64) }, { snapshotHash: '0'.repeat(64) },
-      { viewerKey: 'viewer.gm' }, { baseSequence: s.input.baseSequence - 1 }, { maximumInputTokens: 1 }, { maximumCostUsd: -1 }, { maximumOutputTokens: 5000 }]) {
+      { viewerKey: 'viewer.gm' }, { baseSequence: s.input.baseSequence - 1 }, { maximumCostUsd: -1 }]) {
       await expect(startTtrpgOpenCommonOracleWindowV1({ ...s.input, ...change } as typeof s.input)).rejects.toThrow()
       expect(await db.agentRuns.count()).toBe(0); expect(await readProductRuntimeState(s.f.sessionId)).toEqual(before)
     }

@@ -104,8 +104,8 @@ export function formatCodexImportCatalog(options: readonly Pick<CodexImportCateg
   }).join('\n')
 }
 
-function cleanText(value: unknown, maxLength: number): string {
-  return typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
+function cleanText(value: unknown, _maxLength: number): string {
+  return typeof value === 'string' ? value.trim() : ''
 }
 
 function normalizeCandidateFields(
@@ -121,7 +121,7 @@ function normalizeCandidateFields(
   for (const [key, value] of Object.entries(source)) {
     const definition = allowed.get(key)
     if (!definition || (typeof value !== 'string' && typeof value !== 'number')) continue
-    const text = String(value).trim().slice(0, 4000)
+    const text = String(value).trim()
     if (!text) continue
     if (definition.type === 'select' && definition.options?.length
         && !definition.options.includes(text)) continue
@@ -151,7 +151,7 @@ export function normalizeCodexImportCandidates(
     const name = cleanText(item.name, 120)
     const rawQuote = cleanText(item.evidenceQuote, 400)
     if (!option || !name || rawQuote.length < 2 || !sourceText.includes(rawQuote)) continue
-    const quote = rawQuote.slice(0, 240)
+    const quote = rawQuote
     const rawConfidence = Number(item.confidence)
     const confidence = Number.isFinite(rawConfidence)
       ? Math.min(1, Math.max(0, rawConfidence))
@@ -159,9 +159,8 @@ export function normalizeCodexImportCandidates(
     const tags = Array.isArray(item.tags)
       ? [...new Set(item.tags
           .filter((tag): tag is string => typeof tag === 'string')
-          .map(tag => tag.trim().slice(0, 40))
+          .map(tag => tag.trim())
           .filter(Boolean))]
-          .slice(0, 20)
       : []
     output.push({
       categoryRef,

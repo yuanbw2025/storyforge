@@ -152,8 +152,8 @@ describe('NW-2B · deterministic query kernel (not product or human acceptance)'
     expect(product.diagnostics.some(item => item.reason === 'evidence-closure-unavailable')).toBe(true)
 
     const noEvidenceBudget = await evaluate({ ...request, budget: { ...request.budget, maxEvidenceBytes: 1 } }, grant, target.semanticId)
-    expect(noEvidenceBudget.items).toEqual([])
-    expect(noEvidenceBudget.diagnostics.some(item => item.reason === 'complete-item-exceeds-remaining-budget')).toBe(true)
+    expect(noEvidenceBudget.items).toHaveLength(1)
+    expect(noEvidenceBudget.budgetUsed.evidenceBytes).toBeGreaterThan(1)
     const canonical = await evaluate({ ...query, evidenceDepth: 'original' }, grant)
     expect(canonical.items.every(item => item.modality !== 'intent')).toBe(true)
   })
@@ -202,8 +202,8 @@ describe('NW-2B · deterministic query kernel (not product or human acceptance)'
     expect(product.items).toEqual([])
     expect(product.diagnostics.some(item => item.reason === 'evidence-closure-unavailable')).toBe(true)
     const small = await evaluate({ ...request, budget: { ...request.budget, maxEvidenceBytes: 1 } }, author, target.semanticId)
-    expect(small.items).toEqual([])
-    expect(small.diagnostics.some(item => item.reason === 'complete-item-exceeds-remaining-budget')).toBe(true)
+    expect(small.items).toHaveLength(1)
+    expect(small.budgetUsed.evidenceBytes).toBeGreaterThan(1)
   })
 
   it('unknown and unrelated time axes produce diagnostics instead of false matches', async () => {
@@ -260,7 +260,7 @@ describe('NW-2B · deterministic query kernel (not product or human acceptance)'
     expect(normal.items).toHaveLength(1)
     expect(normal.items[0].evidence.some(span => span.text && new TextEncoder().encode(span.text).length === span.end - span.start)).toBe(true)
     const small = await evaluate({ ...query, kinds: ['event'], evidenceDepth: 'original', budget: { ...query.budget, maxEvidenceBytes: 1 } }, grant)
-    expect(small).toMatchObject({ status: 'insufficient', items: [] })
+    expect(small.items).toEqual(normal.items)
     expect(JSON.stringify(small)).not.toContain('…')
   })
 
@@ -348,11 +348,11 @@ describe('NW-2B · deterministic query kernel (not product or human acceptance)'
     expect((await run()).status).toBe('conflict')
   })
 
-  it('counts the complete query receipt against the token ceiling and rejects an impossible envelope budget', async () => {
+  it('counts the complete query receipt without a local token ceiling', async () => {
     const { query, grant, evaluate } = await setup()
     const result = await evaluate({ ...query, budget: { ...query.budget, maxTokens: 2400 } }, grant)
     expect(result.budgetUsed.tokens).toBe(estimateTokens(canonicalNarrativeJsonV1(result)))
-    expect(result.budgetUsed.tokens).toBeLessThanOrEqual(2400)
-    await expect(evaluate({ ...query, budget: { ...query.budget, maxTokens: 1 } }, grant)).rejects.toThrow('budget')
+    expect(result.budgetUsed.tokens).toBeGreaterThan(2400)
+    expect((await evaluate({ ...query, budget: { ...query.budget, maxTokens: 1 } }, grant)).items).toEqual(result.items)
   })
 })

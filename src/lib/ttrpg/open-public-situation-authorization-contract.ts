@@ -29,8 +29,8 @@ export function parseTtrpgOpenPublicSituationAuthorizationV1(value: unknown) {
     run: { runId: p.integer(run.runId, 'original public Run id', 1, Number.MAX_SAFE_INTEGER),
       contractHash: p.hash(run.contractHash, 'original public Run hash'), contractJson: run.contractJson },
     modelIdentity: { provider: model.provider, model: p.text(model.model, 'public model', 200) },
-    budget: { maximumInputTokens: p.integer(budget.maximumInputTokens, 'public input budget', 1, 1_000_000),
-      maximumOutputTokens: p.integer(budget.maximumOutputTokens, 'public output budget', 1, 1_000_000),
+    budget: { maximumInputTokens: p.integer(budget.maximumInputTokens, 'public input budget', 1, Number.MAX_SAFE_INTEGER),
+      maximumOutputTokens: p.integer(budget.maximumOutputTokens, 'public output budget', 1, Number.MAX_SAFE_INTEGER),
       maximumCostUsd: p.number(budget.maximumCostUsd, 'public cost limit', 0, 1000) },
     authorizationCommandId: p.key(r.authorizationCommandId, 'public authorization command'),
     reservationCommandId: p.key(r.reservationCommandId, 'public reservation command') }

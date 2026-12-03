@@ -394,7 +394,7 @@ export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceSc
     const issue = firstError instanceof Error ? firstError.message : String(firstError)
     snapshot = await append(roots.scope, snapshot, 'step.failed', { stepId: step, attempt: 1, code: `motion-drama-${input.stage}-repairable-protocol`, retryable: true, category: 'protocol', action: 'retry' })
     snapshot = await append(roots.scope, snapshot, 'step.started', { stepId: step, attempt: 2 }); finalAttempt = 2
-    finalMessages = [...baseMessages, { role: 'user', content: `上一次输出未通过严格协议。只修复协议，不改变创作意图；重新输出一个完整 JSON 值。\n校验错误：${issue.slice(0, 1200)}\n待修复输出：${raw.slice(0, 120000)}\n再次检查字段闭集、ASCII stableKey、引用 key、集号、连续 order、秒数和非空要求。不要解释。` }]
+    finalMessages = [...baseMessages, { role: 'user', content: `上一次输出未通过严格协议。只修复协议，不改变创作意图；重新输出一个完整 JSON 值。\n校验错误：${issue.slice(0, 1200)}\n待修复输出：${raw}\n再次检查字段闭集、ASCII stableKey、引用 key、集号、连续 order、秒数和非空要求。不要解释。` }]
     raw = await runModel(finalMessages, 2)
     try { payload = parseMotionDramaCandidatePayloadV1(input.stage, parseScreenplayModelJsonV1(raw)) as MotionDramaCandidatePayloadV1 }
     catch (cause) {

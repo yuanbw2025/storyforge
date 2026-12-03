@@ -49,7 +49,7 @@ describe('R-FB5 · 有界改稿样本与互动校准', () => {
   })
   afterEach(async () => { db.close() })
 
-  it('只保存实际差异附近的短片段，相同正文不生成样本', () => {
+  it('保存完整改稿对照，相同正文不生成样本', () => {
     expect(createStyleRevisionPair({
       chapterTitle: '相同',
       beforeText: '<p>没有变化。</p>',
@@ -64,28 +64,28 @@ describe('R-FB5 · 有界改稿样本与互动校准', () => {
       capturedAt: 10,
     })
     expect(created).not.toBeNull()
-    expect(created!.beforeText.length).toBeLessThanOrEqual(562)
-    expect(created!.afterText.length).toBeLessThanOrEqual(562)
+    expect(created!.beforeText.length).toBeGreaterThan(2000)
+    expect(created!.afterText.length).toBeGreaterThan(2000)
     expect(created!.beforeText).toContain('非常快速')
     expect(created!.afterText).toContain('掠过')
   })
 
-  it('样本去重并最多保留 8 组；实际注入最多 3 组且优先作者说明', () => {
+  it('样本去重并完整保留；完整注入且优先作者说明', () => {
     let pairs: StyleRevisionPair[] = []
     for (let index = 1; index <= 10; index++) {
       pairs = upsertStyleRevisionPair(pairs, pair(index, index === 2 ? '删去冗余副词' : undefined))
     }
-    expect(pairs).toHaveLength(8)
+    expect(pairs).toHaveLength(10)
     expect(pairs.map(item => item.id)).toEqual([
-      'pair-10', 'pair-9', 'pair-8', 'pair-7', 'pair-6', 'pair-5', 'pair-4', 'pair-3',
+      'pair-10', 'pair-9', 'pair-8', 'pair-7', 'pair-6', 'pair-5', 'pair-4', 'pair-3', 'pair-2', 'pair-1',
     ])
 
     const candidates = [pair(1), pair(2, '作者明确偏好'), pair(3), pair(4)]
     expect(selectStyleFewShotPairs(candidates).map(item => item.id)).toEqual([
-      'pair-2', 'pair-4', 'pair-3',
+      'pair-2', 'pair-4', 'pair-3', 'pair-1',
     ])
     expect(formatStyleFewShotPairs(candidates)).toContain('作者明确偏好')
-    expect(formatStyleFewShotPairs(candidates)).not.toContain('OLD-1')
+    expect(formatStyleFewShotPairs(candidates)).toContain('OLD-1')
 
     const importedOversized = formatStyleFewShotPairs([{
       ...pair(11),
@@ -94,8 +94,8 @@ describe('R-FB5 · 有界改稿样本与互动校准', () => {
       afterText: `${'乙'.repeat(2000)}IMPORT_TAIL`,
       authorNote: '说明'.repeat(300),
     }])
-    expect(importedOversized).not.toContain('IMPORT_TAIL')
-    expect(importedOversized.length).toBeLessThan(1700)
+    expect(importedOversized).toContain('IMPORT_TAIL')
+    expect(importedOversized.length).toBeGreaterThan(4000)
   })
 
   it('没有画像时可先沉淀样本，但不会误开启空画像注入', async () => {
@@ -186,7 +186,7 @@ describe('R-FB5 · 有界改稿样本与互动校准', () => {
     expect(context.text).toContain('OLD-2')
     expect(context.text).toContain('OLD-4')
     expect(context.text).toContain('OLD-3')
-    expect(context.text).not.toContain('OLD-1')
+    expect(context.text).toContain('OLD-1')
   })
 
   it('画像学习与互动校准均走可编辑提示词模板，并携带有界反馈', () => {

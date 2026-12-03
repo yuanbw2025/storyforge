@@ -58,15 +58,17 @@ it('admits a full JSON-heavy request and a provider receipt that would exceed it
   expect(runAI).toHaveBeenCalledTimes(1)
 }, 30_000)
 
-it('rejects a complete request that cannot fit the frozen epoch before creating a Run or sending', async () => {
-  const { f, input } = await setup(denseInput, 10_000), before = await readProductRuntimeState(f.sessionId)
+it('sends the complete request even when it exceeds the frozen token forecast', async () => {
+  const { input } = await setup(denseInput, 10_000)
   const runAI = vi.fn(async () => raw)
-  await expect(generateTtrpgOpenIntentCandidateV1({ ...input, runAI })).rejects.toThrow(/完整请求超过剩余硬预算/)
-  expect(runAI).not.toHaveBeenCalled(); expect(await db.agentRuns.count()).toBe(0)
-  expect(await readProductRuntimeState(f.sessionId)).toEqual(before)
+  const generated = await generateTtrpgOpenIntentCandidateV1({ ...input, runAI })
+  expect(generated.candidate.artifact.status).toBe('usable-with-warnings')
+  expect(runAI).toHaveBeenCalledTimes(1)
+  expect(await db.agentRuns.count()).toBe(1)
+  expect(JSON.stringify(runAI.mock.calls)).toContain('public.record.99')
 }, 30_000)
 
-it('still retains a genuinely over-budget response and blocks adoption without a hidden resend', async () => {
+it('retains a response above its token forecast without blocking the candidate or resending', async () => {
   const { f, input } = await setup('调查河港')
   const prepared = await prepareTtrpgOpenIntentInputV1({ ...input, modelIdentity: { provider: 'test-adapter', model: 'injected' } })
   const runAI = vi.fn(async (_messages: ChatMessage[], _signal: AbortSignal, result: ChatResult) => {
@@ -79,8 +81,8 @@ it('still retains a genuinely over-budget response and blocks adoption without a
   const generated = await executeTtrpgOpenIntentRequestV1({ ...owner, runAI })
   expect(generated.status).toBe('candidate')
   if (generated.status !== 'candidate') throw Error('Expected the retained blocked candidate')
-  expect(generated.candidate.artifact.status).toBe('blocked')
-  expect(generated.candidate.artifact.issues.some(i => i.code === 'ttrpg-open-intent-budget')).toBe(true)
+  expect(generated.candidate.artifact.status).toBe('usable-with-warnings')
+  expect(generated.candidate.artifact.issues.some(i => i.code === 'ttrpg-open-intent-budget')).toBe(false)
   expect(generated.candidate.artifact.originalText).toBe(raw)
   expect(await executeTtrpgOpenIntentRequestV1({ ...owner, runAI })).toEqual({ status: 'not-sent' })
   expect(runAI).toHaveBeenCalledTimes(1)

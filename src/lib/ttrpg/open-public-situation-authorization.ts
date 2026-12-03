@@ -78,7 +78,7 @@ export async function createTtrpgOpenPublicSituationAuthorizationV1(input: Ttrpg
   // The old 16k ceiling could reject complete JSON requests despite capacity.
   // Replayed grants return above with their exact original limits unchanged.
   const maximumInputTokens = epochBudget.maximumTokens - maximumOutputTokens - 2000
-  if (epochBudget.maximumCalls !== 1 || maximumInputTokens < 1 || maximumOutputTokens > requireFixedBudgetValueV1(skill.maxOutputTokens)
+  if (epochBudget.maximumCalls !== 1 || maximumInputTokens < 1
     || maximumCostUsd > epochBudget.maximumCostUsd) throw new Error('[ttrpg-public-situation] 本次请求没有明确且足够的一次调用预算')
   const budget = { maximumInputTokens, maximumOutputTokens, maximumCostUsd }
   const inputRevision = await ttrpgOpenPublicSituationInputRevisionV1({ sessionKey: runtime.sessionKey, viewerKey,

@@ -144,10 +144,10 @@ export function closurePolicy(value: unknown, label: string): TtrpgOpenStageClos
 }
 export function runtimePolicy(value: unknown, label: string): TtrpgOpenRuntimePolicyV1 {
   const r = p.record(value, ['enabled', 'maximumCallsPerEpoch', 'maxAiActions', 'maximumOutputTokens', 'maximumEpochTokens', 'maximumEpochCostUsd', 'maximumRepairAttempts', 'failurePolicy', 'unknownResultPolicy', 'outputMode'], label)
-  const maximumOutputTokens = p.integer(r.maximumOutputTokens, label, 1, 100_000)
+  const maximumOutputTokens = p.integer(r.maximumOutputTokens, label, 1, Number.MAX_SAFE_INTEGER)
   return { enabled: p.bool(r.enabled, label), maximumCallsPerEpoch: p.integer(r.maximumCallsPerEpoch, label, 1, 9),
     maxAiActions: p.integer(r.maxAiActions, label, 0, 5), maximumOutputTokens,
-    maximumEpochTokens: p.integer(r.maximumEpochTokens, label, maximumOutputTokens, 1_000_000),
+    maximumEpochTokens: p.integer(r.maximumEpochTokens, label, maximumOutputTokens, Number.MAX_SAFE_INTEGER),
     maximumEpochCostUsd: p.number(r.maximumEpochCostUsd, label, 0, 1000), maximumRepairAttempts: p.integer(r.maximumRepairAttempts, label, 0, 3),
     failurePolicy: p.literal(r.failurePolicy, 'pause', label), unknownResultPolicy: p.literal(r.unknownResultPolicy, 'pause-and-reconcile', label),
     outputMode: p.literal(r.outputMode, 'text', label) }

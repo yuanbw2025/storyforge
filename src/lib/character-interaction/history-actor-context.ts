@@ -5,11 +5,10 @@ import {indexChatHistoryRowsV1} from './history-projection-rows'
 import type {CharacterInteractionRuntimeState, InteractionRuntimeProfile} from '../types'
 import type {InteractionContextWindow, InteractionVisibilityView} from './runtime'
 import {createContextTextScorerV1} from '../context-gateway/lexical-query'
-import {estimateTokens} from '../ai/context-budget'
 import {formatInteractionRuntimeContextV1} from './context-format'
 import {projectChatGoalCommitmentsV1} from './commitment-context'
 import {createChatHistoryPlanV1, chatHistoryIdV1, CHAT_HISTORY_POLICY_V1, CHAT_HISTORY_POLICY_V2} from './history-selection'
-import {CHAT_CONTEXT_SOURCE_TOKENS_V1, type ChatContextSelectionReasonV1} from './context-selection'
+import {type ChatContextSelectionReasonV1} from './context-selection'
 
 const projectionCache = createChatHistoryProjectionCacheV1<InteractionContextWindow>()
 
@@ -88,19 +87,8 @@ export function selectChatHistoryActorContextV1(state: CharacterInteractionRunti
   }
   const size = (result: InteractionContextWindow) => formatInteractionRuntimeContextV1(profile, result).length + 200
   const measured = (keys: ReadonlySet<string>, audit = false) => {const result = project(keys, audit); result.characterCount = size(result); result.characterCount = size(result); return result}
-  const required = plan.required()
-  const selected = plan.choose(keys => {
-    const result = measured(keys), text = formatInteractionRuntimeContextV1(profile, result)
-    const characters = text.length + 200, tokens = estimateTokens(text) + 200
-    // Review headroom limits optional enrichment only. Required promises,
-    // refusals and source closure retain the original hard source budget.
-    return characters <= limits.maxCharacters && tokens <= CHAT_CONTEXT_SOURCE_TOKENS_V1
-      && (keys.size === required.size || characters <= (limits.optionalMaxCharacters ?? limits.maxCharacters)
-        && tokens <= (limits.optionalMaxTokens ?? CHAT_CONTEXT_SOURCE_TOKENS_V1))
-  }, text => relevance(text).score)
+  const selected = plan.choose(() => true, text => relevance(text).score)
   const result = measured(selected, true)
-  const rendered = formatInteractionRuntimeContextV1(profile, result)
-  if (rendered.length + 200 > limits.maxCharacters || estimateTokens(rendered) + 200 > CHAT_CONTEXT_SOURCE_TOKENS_V1) throw new Error('本轮历史选择证据超过预算，已停止发送。')
   projectionCache.save(cacheKey, result)
   return result
 }

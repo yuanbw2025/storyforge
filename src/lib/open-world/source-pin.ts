@@ -12,7 +12,6 @@ import {
   hashProductProductionValueV2,
   isSha256Hash,
 } from '../product-production/hash'
-import { TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1 } from './source-pin-contract'
 import { openWorldSemanticResourceCatalogV1 } from '../context-gateway/world-release-client'
 import {
   listWorldReferenceCatalogV1,
@@ -51,8 +50,6 @@ import type {
 
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const MAX_SOURCE_UNIT_CHARS = 200_000
-const MAX_SOURCE_UNITS = TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1.maximumUnits
-const MAX_SOURCE_TOTAL_CHARS = TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1.maximumTotalChars
 const WORLD_PERMISSIONS: TextOpenWorldSourcePermissionV1[] = [
   'derive-text-open-world',
   'read-world-release-catalog',
@@ -544,9 +541,8 @@ async function prepareNovelSourceChunksV1(
       partCount: parts.length,
     }))
   })
-  if (!expanded.length || expanded.length > MAX_SOURCE_UNITS
-    || expanded.reduce((sum, item) => sum + item.contentText.length, 0) > MAX_SOURCE_TOTAL_CHARS) {
-    fail(`小说冻结单元为空，或超过 ${MAX_SOURCE_UNITS} 单元/400万字符上限`)
+  if (!expanded.length) {
+    fail('小说冻结单元不能为空')
   }
   const chunks: PreparedNovelSourceChunkV1[] = []
   for (const [order, item] of expanded.entries()) chunks.push({
@@ -890,7 +886,7 @@ export async function prepareTextOpenWorldWorldSourceBoundaryV1(input: {
   const selectedResourceKeys = input.selection.mode === 'entire-release'
     ? [...descriptorByKey.keys()].sort()
     : uniqueSorted(input.selection.resourceKeys.map(key => stableKey(key, 'resourceKey')))
-  if (!selectedResourceKeys.length || selectedResourceKeys.length > MAX_SOURCE_UNITS
+  if (!selectedResourceKeys.length
     || (input.selection.mode === 'selected-resources'
       && selectedResourceKeys.length !== input.selection.resourceKeys.length)) {
     fail('WorldRelease 选择为空、重复或超过资源上限')
@@ -972,7 +968,7 @@ export async function freezeTextOpenWorldWorldReleaseSourceV1(input: {
   const selectedResourceKeys = input.selection.mode === 'entire-release'
     ? [...descriptorByKey.keys()].sort()
     : uniqueSorted(input.selection.resourceKeys.map(key => stableKey(key, 'resourceKey')))
-  if (!selectedResourceKeys.length || selectedResourceKeys.length > MAX_SOURCE_UNITS) {
+  if (!selectedResourceKeys.length) {
     fail('WorldRelease 选择为空或超过资源上限')
   }
   if (input.selection.mode === 'selected-resources'
@@ -1198,7 +1194,7 @@ export async function validateTextOpenWorldSourcePinV1(value: unknown): Promise<
   for (const hash of [pin.sourceVersionHash, pin.sourceBoundaryHash, pin.pinHash]) {
     if (!isSha256Hash(hash)) fail('SourcePin Hash 非法')
   }
-  if (!Array.isArray(pin.units) || !pin.units.length || pin.units.length > MAX_SOURCE_UNITS) {
+  if (!Array.isArray(pin.units) || !pin.units.length) {
     fail('SourcePin unit refs 为空或超过上限')
   }
   const keys = new Set<string>()
@@ -1306,8 +1302,7 @@ export async function validateTextOpenWorldSourcePinV1(value: unknown): Promise<
     chars: result.chars + item.charCount,
     words: result.words + item.wordCount,
   }), { chars: 0, words: 0 })
-  if (totals.chars > MAX_SOURCE_TOTAL_CHARS
-    || pin.readEvidence.unitCount !== pin.units.length
+  if (pin.readEvidence.unitCount !== pin.units.length
     || pin.readEvidence.totalChars !== totals.chars
     || pin.readEvidence.totalWords !== totals.words
     || pin.readEvidence.capturedAt !== pin.createdAt

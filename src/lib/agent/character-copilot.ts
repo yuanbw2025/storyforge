@@ -452,9 +452,7 @@ export async function prepareCharacterCopilot(input: {
       ...rendered.generationOverrides,
       ...input.generationOverrides,
     }
-    if ((generationOverrides.maxTokens ?? 0) > requireFixedBudgetValueV1(skill.maxOutputTokens)) {
-      throw new Error(`Prompt 请求输出 ${generationOverrides.maxTokens} tokens，超过 Skill 上限 ${requireFixedBudgetValueV1(skill.maxOutputTokens)}；已在模型调用前阻止。`)
-    }
+
     nodeInput.frozenPromptMessages = rendered.messages
     nodeInput.promptExecutionEvidence = {
       ...rendered.evidence,

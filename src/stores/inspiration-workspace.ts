@@ -3,7 +3,7 @@ import { parseInspirationPromptConfigV1, verifyInspirationPromptConfigV1, type I
 import { db } from '../lib/db/schema'
 import { adopt, adoptionTransactionTablesV1 } from '../lib/registry/adopt'
 import {
-  createInspirationFragment, createInspirationVersion, MAX_INSPIRATION_VERSIONS,
+  createInspirationFragment, createInspirationVersion,
   parseInspirationFragments, parseInspirationVersions, repairInspirationVersionParents,
   upsertInspirationFragment,
 } from '../lib/inspiration/workspace'
@@ -174,7 +174,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
         const ids = new Set(fragments.map(fragment => fragment.id))
         if (version.fragmentIds.some(id => !ids.has(id))) throw new Error('确认版本的来源片段不在当前作品中；原数据未修改')
         if (version.parentVersionId && !versions.some(item => item.id === version.parentVersionId)) throw new Error('确认版本的父版本已不存在或不属于当前作品；原数据未修改')
-        const next = repairInspirationVersionParents([...versions, version].slice(-MAX_INSPIRATION_VERSIONS))
+        const next = repairInspirationVersionParents([...versions, version])
         return { value: version, data: { versions: JSON.stringify(next) } }
       })
       publish(scope, result.workspace, result.sequence)

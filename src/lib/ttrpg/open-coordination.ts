@@ -94,7 +94,7 @@ export function parseTtrpgOpenEpochBudgetV1(value: unknown): TtrpgOpenEpochBudge
   const row = record(value, ['maximumCalls', 'maximumTokens', 'maximumCostUsd', 'maximumAiActions'], 'epoch budget')
   return {
     maximumCalls: integer(row.maximumCalls, 'maximumCalls', 0, 9),
-    maximumTokens: integer(row.maximumTokens, 'maximumTokens', 0, 1_000_000),
+    maximumTokens: integer(row.maximumTokens, 'maximumTokens', 0, Number.MAX_SAFE_INTEGER),
     maximumCostUsd: number(row.maximumCostUsd, 'maximumCostUsd', 0, 1000),
     maximumAiActions: integer(row.maximumAiActions, 'maximumAiActions', 0, 5),
   }
@@ -178,7 +178,7 @@ export function assertTtrpgOpenCommonOracleEpochOriginV1(runtime: TtrpgRuntimeSt
     || JSON.stringify(basis.recipientActorKeys) !== JSON.stringify([...authorization.selectedActorKeys].sort())
     || basis.rulePackContentHash !== runtime.product.rulePackContentHash || !oracle || oracle.audience !== basis.audience
     || oracle.audience === 'party' && (!original || basis.recipientActorKeys.some(actor => !original.selectedActorKeys.includes(actor)))) fail('共同事实窗口没有准确本人、原切点、全体接收者或原咨询来源')
-  if (basis.budget.maximumInputTokens + basis.budget.maximumOutputTokens > epoch.budget.maximumTokens || basis.budget.maximumCostUsd > epoch.budget.maximumCostUsd) fail('共同事实请求超过本次冻结窗口预算')
+  if (basis.budget.maximumCostUsd > epoch.budget.maximumCostUsd) fail('共同事实请求超过本次冻结窗口预算')
 }
 export function parseTtrpgOpenEpochV1(value: unknown): TtrpgOpenEpochV1 {
   const hasArchive = value !== null && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'commonOracleArchive')
@@ -228,12 +228,10 @@ export function parseTtrpgOpenEpochV1(value: unknown): TtrpgOpenEpochV1 {
       || JSON.stringify(publicSituation.basis.runtimeEntityReferencePolicy) !== JSON.stringify(runtimeEntityReferencePolicy))) fail('实例引用策略不能借用其他用途或原请求授权')
   if (publicSituation?.basis.runtimeEntityReferencePolicy && !runtimeEntityReferencePolicy) fail('共同局势原请求实例策略未冻结在窗口中')
   if (Boolean(publicSituation) !== (row.triggerKind === TTRPG_OPEN_PUBLIC_SITUATION_TRIGGER_V1)) fail('共同局势必须绑定本次原 Run 授权，其他窗口不能携带该授权')
-  if (publicSituation && (manualAction || hostingDelegation || budget.maximumCalls !== 1 || budget.maximumAiActions !== 0 || successfulActorKeys.length
+  if ((publicSituation) && (((manualAction || hostingDelegation || budget.maximumCalls !== 1 || budget.maximumAiActions !== 0 || successfulActorKeys.length
     || publicSituation.basis.authorizationEpochKey !== row.epochKey || publicSituation.basis.sessionKey !== startedRef.sessionKey
     || publicSituation.basis.readEvidence.sequence + 1 !== startedRef.sequence || publicSituation.basis.requester.viewerKey !== row.viewerKey
-    || publicSituation.basis.requester.seatKey !== row.triggeredBySeatKey || publicSituation.basis.authorizationRevision !== row.sessionZeroRevision
-    || publicSituation.budget.maximumInputTokens + publicSituation.budget.maximumOutputTokens > budget.maximumTokens
-    || publicSituation.budget.maximumCostUsd > budget.maximumCostUsd)) fail('共同局势授权的身份、原切点或预算不闭合')
+    || publicSituation.basis.requester.seatKey !== row.triggeredBySeatKey || publicSituation.basis.authorizationRevision !== row.sessionZeroRevision) || (publicSituation.budget.maximumCostUsd > budget.maximumCostUsd)))) fail('共同局势授权的身份、原切点或预算不闭合')
   if (new Set(successfulActorKeys).size !== successfulActorKeys.length) fail('同 epoch 不能重复成功执行同一队友')
   if (row.triggerKind === 'request-brief' && (manualAction || hostingDelegation || budget.maximumCalls !== 1 || budget.maximumAiActions !== 0 || successfulActorKeys.length)) fail('复盘窗口只能保留一次模型额度，不能授予行动或主持委托')
   if (row.triggerKind === 'request-situation' && (manualAction || hostingDelegation || budget.maximumCalls !== 1 || budget.maximumAiActions !== 0 || successfulActorKeys.length)) fail('局势生成窗口只能保留一次模型额度，不能授予行动或主持委托')

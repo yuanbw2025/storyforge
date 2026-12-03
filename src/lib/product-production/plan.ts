@@ -210,8 +210,8 @@ function parseBudget(value: unknown, label: string): ProductTaskBudgetReservatio
   exactKeys(row, ['modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'maximumCostUsd', 'durationMs', 'storageBytes'], label)
   return {
     modelCalls: integer(row.modelCalls, `${label}.modelCalls`, 100_000),
-    inputTokens: integer(row.inputTokens, `${label}.inputTokens`, 1_000_000_000),
-    outputTokens: integer(row.outputTokens, `${label}.outputTokens`, 1_000_000_000),
+    inputTokens: integer(row.inputTokens, `${label}.inputTokens`, Number.MAX_SAFE_INTEGER),
+    outputTokens: integer(row.outputTokens, `${label}.outputTokens`, Number.MAX_SAFE_INTEGER),
     mediaCalls: integer(row.mediaCalls, `${label}.mediaCalls`, 100_000),
     maximumCostUsd: nullableCost(row.maximumCostUsd, `${label}.maximumCostUsd`),
     durationMs: integer(row.durationMs, `${label}.durationMs`, 31_536_000_000),
@@ -452,19 +452,8 @@ export function parseProductProductionPlanV3(
     }
     const totals = sumProductTaskBudgetReservationsV1(tasks)
     const budget = brief.productionBudget
-    // Provider completion usage can include hidden reasoning tokens even when
-    // visible JSON is tightly bounded. Text-adventure task ceilings may be
-    // overbooked by at most 30%; the scheduler's append-only Build ledger is
-    // still the hard authority and refuses each call once real usage plus
-    // in-flight reservations would exceed the author-approved total.
-    const maximumReservedOutputTokens = productType === 'text-adventure'
-      ? Math.floor(budget.maximumOutputTokens * 1.3)
-      : budget.maximumOutputTokens
-    if (totals.modelCalls > budget.maximumModelCalls || totals.inputTokens > budget.maximumInputTokens
-      || totals.outputTokens > maximumReservedOutputTokens || totals.mediaCalls > budget.maximumMediaCalls
-      || totals.durationMs > budget.maximumDurationMs || totals.storageBytes > budget.maximumStorageBytes
-      || (budget.maximumCostUsd != null
-        && (totals.maximumCostUsd == null || totals.maximumCostUsd > budget.maximumCostUsd))) {
+    // Token reservations are accounting estimates; monetary/call authorization remains binding.
+    if (totals.modelCalls > budget.maximumModelCalls || totals.mediaCalls > budget.maximumMediaCalls || totals.durationMs > budget.maximumDurationMs || totals.storageBytes > budget.maximumStorageBytes || budget.maximumCostUsd != null && (totals.maximumCostUsd == null || totals.maximumCostUsd > budget.maximumCostUsd)) {
       fail('Plan 预算预留超过 Brief 授权')
     }
     const canonicalInputBudget = Math.floor(
