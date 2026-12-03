@@ -64,6 +64,16 @@ const shortNovelCandidate = { runId: id, candidateHash: hash }
 const worldviewField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/), worldGroupId: id.optional() }
 const worldviewCandidate = { runId: id, candidateHash: hash }
 const worldviewRun = { runId: id, expectedLastSequence: id }
+const outlineTitle = z.string().trim().min(1).max(300)
+const outlineSummary = z.string().max(50_000)
+const outlineChange = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('add'), kind: z.enum(['volume', 'arc', 'storyBlock', 'chapter']), parentId: id.nullable(),
+    title: outlineTitle, summary: outlineSummary, worldGroupId: id.optional() }),
+  z.strictObject({ type: z.literal('edit'), nodeId: id, title: outlineTitle, summary: outlineSummary }),
+  z.strictObject({ type: z.literal('move'), nodeId: id, parentId: id.nullable(), position: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }),
+  z.strictObject({ type: z.literal('reorder'), nodeIds: z.array(id).min(1).max(5_000) }),
+  z.strictObject({ type: z.literal('remove'), nodeId: id }),
+])
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
@@ -221,6 +231,15 @@ const registry = Object.freeze({
     'Write the exact reviewed replacement as plain text or native StoryForge Markdown. The app shows both versions, preserves a native backup snapshot and checks the saved revision.',
     { requestKey, chapterId: id, expectedRevision: hash, body: z.strictObject({ format: z.enum(['text', 'markdown']), content: z.string() }) },
     { destructiveHint: true }),
+  storyforge_work_outline_list: tool(workspace, 'List the saved long novel outline',
+    'Read saved volume, arc, story block and chapter identities, parentage and order, with the revision of the complete outline. Continue with nextAfterNodeId.',
+    { afterNodeId: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_outline_read: tool(workspace, 'Read an exact saved outline summary',
+    'After author approval, read the named outline node and its exact saved summary. Both the authorized Work and its outline revision must match.',
+    { requestKey, nodeId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_work_outline_write: tool(author, 'Apply an author-reviewed change to the native novel outline',
+    'Ask the author to approve one add, edit, move, complete sibling reorder or subtree removal for the exact saved outline revision. A native backup precedes the change. Removing a subtree uses the native chapter and scene-outline deletion lifecycle.',
+    { requestKey, expectedRevision: hash, change: outlineChange }, { destructiveHint: true }),
   storyforge_work_text_replace_targets: tool(workspace, 'List native registered text replacement targets',
     'Read the sets of fields offered in the long novel’s registered find-and-replace panel.',
     {}, { readOnlyHint: true }),

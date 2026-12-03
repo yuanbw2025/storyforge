@@ -20,6 +20,7 @@ import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type Prepared
 import type { PreparedMcpDocument } from './document-import'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { PreparedMcpOriginal } from './original-import'
+import type { OutlineReview } from './outline'
 import type { PreparedMcpWorldPackage } from './world-sharing'
 import type { PreparedMcpWorkspacePackage } from './workspace-package'
 import type { prepareMcpWorldviewGeneration } from './worldview'
@@ -137,6 +138,8 @@ interface PendingRequest {
   adaptation?: AdaptationConsent
   document?: DocumentConsent
   authorText?: AuthorTextConsent
+  outline?: OutlineReview
+  outlineReviewHash?: string
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
@@ -173,6 +176,7 @@ export interface McpApproval {
   adaptation?: AdaptationConsent
   document?: DocumentConsent
   authorText?: AuthorTextConsent
+  outline?: OutlineReview
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
@@ -250,7 +254,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -285,6 +289,7 @@ export class McpApplication {
       productPublish,
       productRuntime,
       avgAction,
+      outline,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -366,6 +371,11 @@ export class McpApplication {
         case 'storyforge_work_chapter_list': {
           const { listMcpChapters } = await import('./chapters')
           result = { state: 'available', result: await listMcpChapters(owner!, command.args.afterChapterId) }
+          break
+        }
+        case 'storyforge_work_outline_list': {
+          const { listMcpOutline } = await import('./outline')
+          result = { state: 'available', result: await listMcpOutline(owner!, command.args.afterNodeId) }
           break
         }
         case 'storyforge_work_text_replace_targets': {
@@ -570,6 +580,11 @@ export class McpApplication {
       const { readMcpCommittedTextEdit } = await import('./author-text')
       const owner = await readAuthorizedWorkspace(this.auth)
       const actual = await readMcpCommittedTextEdit(owner, row.id).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_work_outline_write') {
+      const { recoverMcpOutlineWrite } = await import('./outline')
+      const actual = await recoverMcpOutlineWrite(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_project_snapshot_create') {
@@ -859,6 +874,17 @@ export class McpApplication {
       const { readMcpChapter } = await import('./chapters')
       const { detail } = await readMcpChapter(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, detail.title].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_work_outline_read') {
+      const { readMcpOutline } = await import('./outline')
+      const detail = await readMcpOutline(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, detail.title].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_work_outline_write') {
+      const { previewMcpOutlineWrite } = await import('./outline')
+      const { review, reviewHash } = await previewMcpOutlineWrite(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.outline = review
+      pending.outlineReviewHash = reviewHash
     }
     if ('worldNodeId' in command.args) {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -1200,6 +1226,7 @@ export class McpApplication {
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
+        || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
@@ -1301,6 +1328,20 @@ export class McpApplication {
     if (command.name === 'storyforge_work_chapter_save') {
       const { saveMcpChapter } = await import('./author-text')
       return { state: 'committed', result: await saveMcpChapter(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_work_outline_read') {
+      const { readMcpOutline } = await import('./outline')
+      const { summary, ...node } = await readMcpOutline(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([summary], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { node,
+        attachment: await this.attachments.add(blob, 'storyforge-outline-' + node.nodeId + '.txt', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_work_outline_write') {
+      const { writeMcpOutline } = await import('./outline')
+      if (!pending.outlineReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await writeMcpOutline(owner, this.auth, row.id, command.args, pending.outlineReviewHash) }
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')

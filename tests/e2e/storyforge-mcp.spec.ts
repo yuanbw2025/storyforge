@@ -1794,6 +1794,101 @@ test('MCP saves reviewed chapter formatting and exact registered text replacemen
   } finally { await client.close() }
 })
 
+test('MCP revises the native outline and verifies manuscript cascades and recovery', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const seed = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const databasePath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(databasePath) as typeof import('../../src/lib/db/schema')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 雾港\n河岸旧灯。\n第二章 北渡\n船上的回信。' })
+    const own = await create('大纲原稿')
+    const other = await create('大纲邻稿')
+    const foreignNode = await db.outlineNodes.where('projectId').equals(other.scope.projectId).first()
+    return { projectId: own.scope.projectId, foreignNodeId: foreignNode!.id! }
+  })
+  await page.goto('./home/settings?project=' + seed.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  type Node = { nodeId: number; parentId: number | null; title: string; kind: string; order: number }
+  type Outline = { nodes: Node[]; expectedRevision: string }
+  const tree = async () => {
+    const result = await invoke(client, 'work_outline_list')
+    expect(result.state).toBe('available')
+    return result.result as unknown as Outline
+  }
+  const write = (change: Record<string, unknown>, requestKey: string, expectedRevision: string) =>
+    invoke(client, 'work_outline_write', { requestKey, expectedRevision, change })
+  const commit = async (change: Record<string, unknown>, requestKey: string) => {
+    const op = await write(change, requestKey, (await tree()).expectedRevision)
+    expect(op.state).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, op.operationId!, 'committed')
+  }
+  try {
+    const initial = await tree()
+    const [first, second] = initial.nodes.filter(node => node.kind === 'chapter')
+    const originalChapters = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number }[]
+    expect(originalChapters).toHaveLength(2)
+    expect((await write({ type: 'remove', nodeId: seed.foreignNodeId }, 'outline-foreign-remove', initial.expectedRevision)).state).toBe('not_available')
+    expect((await write({ type: 'reorder', nodeIds: [first.nodeId, first.nodeId] }, 'outline-duplicate-siblings', initial.expectedRevision)).state).toBe('invalid_input')
+
+    const stale = await write({ type: 'edit', nodeId: first.nodeId, title: '旧确认', summary: '这个请求不能覆盖新稿。' },
+      'outline-stale-confirm', initial.expectedRevision)
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async nodeId => {
+      const outlinePath = '/storyforge/src/stores/outline.ts'
+      const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+      await useOutlineStore.getState().updateNode(nodeId, { summary: '作者已经保存的新摘要。' })
+    }, first.nodeId)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+
+    const older = await commit({ type: 'add', kind: 'volume', parentId: null, title: '雾港卷', summary: '' }, 'outline-add-old-volume')
+    const oldVolumeId = (older.result?.outlineChange as { changedNodeIds: number[] }).changedNodeIds[0]
+    await commit({ type: 'move', nodeId: first.nodeId, parentId: oldVolumeId, position: 0 }, 'outline-move-older-manuscript')
+    const added = await commit({ type: 'add', kind: 'volume', parentId: null, title: '外海卷', summary: '上半卷。\n下半卷。' }, 'outline-add-volume')
+    const newVolumeId = (added.result?.outlineChange as { changedNodeIds: number[] }).changedNodeIds[0]
+    const addingChapter = await commit({ type: 'add', kind: 'chapter', parentId: newVolumeId, title: '返航', summary: '' }, 'outline-add-chapter')
+    const newChapterId = (addingChapter.result?.outlineChange as { changedNodeIds: number[] }).changedNodeIds[0]
+    await commit({ type: 'move', nodeId: second.nodeId, parentId: newVolumeId, position: 1 }, 'outline-move-manuscript')
+    await commit({ type: 'reorder', nodeIds: [second.nodeId, newChapterId] }, 'outline-reorder-chapters')
+    expect((await tree()).nodes.filter(node => node.parentId === newVolumeId)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ nodeId: second.nodeId, order: 0 }),
+      expect.objectContaining({ nodeId: newChapterId, order: 1 }),
+    ]))
+    await commit({ type: 'edit', nodeId: second.nodeId, title: '北渡回信', summary: '新摘要\n第二行。' }, 'outline-edit-manuscript-title')
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toEqual(expect.arrayContaining([
+      expect.objectContaining({ chapterId: originalChapters[1].chapterId, title: '北渡回信' }),
+    ]))
+    const current = await tree()
+    const read = await invoke(client, 'work_outline_read', {
+      requestKey: 'outline-read-exact-summary', nodeId: second.nodeId, expectedRevision: current.expectedRevision,
+    })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    expect((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe('新摘要\n第二行。')
+
+    const remove = await write({ type: 'remove', nodeId: oldVolumeId }, 'outline-remove-subtree', current.expectedRevision)
+    expect(remove.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/随同删除的正文与场景细纲/)).toBeVisible()
+    await approve()
+    const committed = await waitForOperation(client, remove.operationId!, 'committed')
+    expect(committed.result?.outlineChange).toEqual({ changedNodeIds: [], removedNodeIds: [first.nodeId, oldVolumeId] })
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toEqual([
+      expect.objectContaining({ chapterId: originalChapters[1].chapterId, title: '北渡回信' }),
+    ])
+    await simulateMcpReplyLoss(page, remove.operationId!)
+    expect((await waitForOperation(client, remove.operationId!, 'committed')).result).toEqual(committed.result)
+    expect((await tree()).expectedRevision).toBe(committed.result?.expectedRevision)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

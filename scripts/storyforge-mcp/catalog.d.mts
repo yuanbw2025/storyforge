@@ -91,6 +91,14 @@ export interface McpToolArguments {
   storyforge_work_chapter_list: { afterChapterId?: number }
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
   storyforge_work_chapter_save: RequestKey & ExpectedRevision & { chapterId: number; body: { format: 'text' | 'markdown'; content: string } }
+  storyforge_work_outline_list: { afterNodeId?: number }
+  storyforge_work_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
+  storyforge_work_outline_write: RequestKey & ExpectedRevision & { change:
+    | { type: 'add'; kind: 'volume' | 'arc' | 'storyBlock' | 'chapter'; parentId: number | null; title: string; summary: string; worldGroupId?: number }
+    | { type: 'edit'; nodeId: number; title: string; summary: string }
+    | { type: 'move'; nodeId: number; parentId: number | null; position: number }
+    | { type: 'reorder'; nodeIds: number[] }
+    | { type: 'remove'; nodeId: number } }
   storyforge_work_text_replace_targets: Record<string, never>
   storyforge_work_text_replace_preview: RequestKey & TextReplacement
   storyforge_work_text_replace_apply: RequestKey & TextReplacement & { previewHash: string }

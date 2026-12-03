@@ -46,8 +46,8 @@ export async function readMcpCommittedTextEdit(owner: Owner, operationId: string
     row.type === 'manual' && row.authorEditReceipt?.operationId === operationId &&
     row.authorEditReceipt.worldId === worldId && row.authorEditReceipt.workId === workId).first()
   if (!snapshot?.id || !snapshot.authorEditReceipt || !/^[a-f0-9]{64}$/.test(snapshot.authorEditReceipt.postStateHash)) return undefined
-  const { changedRecords, changeCount, postStateHash } = snapshot.authorEditReceipt
-  return { snapshotId: snapshot.id, changedRecords, changeCount, postStateHash }
+  const { changedRecords, changeCount, postStateHash, outlineChange } = snapshot.authorEditReceipt
+  return { snapshotId: snapshot.id, changedRecords, changeCount, postStateHash, ...(outlineChange && { outlineChange }) }
 }
 
 export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, operationId: string, input: SaveChapter) {

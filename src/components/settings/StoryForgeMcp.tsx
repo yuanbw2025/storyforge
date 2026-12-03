@@ -59,6 +59,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
+  storyforge_work_outline_read: '披露已保存的大纲摘要',
+  storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
@@ -229,6 +231,33 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
   </div>
 }
 
+const OUTLINE_ACTION_TITLES = {
+  add: ['新增节点', 'Add node'], edit: ['修改大纲', 'Edit outline'], move: ['移动章节', 'Move chapter'],
+  reorder: ['调整同级顺序', 'Reorder siblings'], remove: ['删除节点及其下级内容', 'Remove node and its descendants'],
+} as const
+
+function OutlineChangeReview({ outline, zh }: { outline: NonNullable<McpApproval['outline']>; zh: boolean }) {
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p className="font-medium">{OUTLINE_ACTION_TITLES[outline.action][zh ? 0 : 1]}</p>
+    <p>{zh ? '确认后先保存项目快照，再提交大纲改动。' : 'Approval saves a workspace snapshot before committing the outline change.'}</p>
+    {outline.parent && <p>{zh ? '上级节点' : 'Parent'} · {outline.parent}</p>}
+    {outline.worldGroup && <p>{zh ? '世界分组' : 'World group'} · {outline.worldGroup}</p>}
+    {outline.position !== undefined && <p>{zh ? '目标位置' : 'Destination position'} · {outline.position + 1}</p>}
+    {outline.chapterCount !== undefined && <p>
+      {zh ? '随同删除的正文与场景细纲' : 'Manuscripts and scene outlines to be removed'} · {outline.chapterCount} / {outline.detailedOutlineCount}
+    </p>}
+    {!!outline.entries.length && <ol className="list-decimal pl-5">
+      {outline.entries.map(entry => <li key={entry.nodeId}>{entry.title} · #{entry.nodeId}</li>)}
+    </ol>}
+    {outline.before && <div><p>{zh ? '当前大纲' : 'Current outline'}</p>
+      <p className="font-medium">{outline.before.title}</p><pre className="whitespace-pre-wrap">{outline.before.summary}</pre>
+    </div>}
+    {outline.after && <div><p>{zh ? '拟保存大纲' : 'Proposed outline'}</p>
+      <p className="font-medium">{outline.after.title}</p><pre className="whitespace-pre-wrap">{outline.after.summary}</pre>
+    </div>}
+  </div>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -383,6 +412,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </details>}
     </div>}
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
+    {approval.outline && <OutlineChangeReview outline={approval.outline} zh={zh} />}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
