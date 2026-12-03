@@ -114,6 +114,7 @@ type ProductStartConsent = {
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
+type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; draft?: string; revisedDraft?: string; decision?: 'adopt' | 'reject' }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -142,6 +143,7 @@ interface PendingRequest {
   outline?: OutlineReview
   outlineReviewHash?: string
   detailedScene?: DetailedSceneReview
+  sceneGeneration?: SceneGenerationConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
@@ -180,6 +182,7 @@ export interface McpApproval {
   authorText?: AuthorTextConsent
   outline?: OutlineReview
   detailedScene?: DetailedSceneReview
+  sceneGeneration?: SceneGenerationConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
   productBrief?: ProductBriefConsent
@@ -257,7 +260,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -294,6 +297,7 @@ export class McpApplication {
       avgAction,
       outline,
       detailedScene,
+      sceneGeneration,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -385,6 +389,11 @@ export class McpApplication {
         case 'storyforge_work_scene_outline_get': {
           const { getMcpSceneOutline } = await import('./scene-outline')
           result = { state: 'available', result: await getMcpSceneOutline(owner!, command.args.nodeId) }
+          break
+        }
+        case 'storyforge_work_scene_outline_candidate_get': {
+          const { getMcpSceneCandidate } = await import('./scene-generation')
+          result = { state: 'available', result: await getMcpSceneCandidate(owner!, command.args.nodeId) }
           break
         }
         case 'storyforge_work_text_replace_targets': {
@@ -567,6 +576,12 @@ export class McpApplication {
         result: current.status, operationId: row.id,
       }
     }
+    if (row.name === 'storyforge_work_scene_outline_generate' && row.nativeRunId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpSceneGeneration } = await import('./scene-generation')
+      const native = await recoverMcpSceneGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+      if (native) return { ...native, operationId: row.id }
+    }
     if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_product_production_run'
       && ['running', 'needs_verification'].includes(row.state)) {
       const { readMcpProductionProgress } = await import('./production')
@@ -600,6 +615,16 @@ export class McpApplication {
       const { recoverMcpSceneWrite } = await import('./scene-outline')
       const actual = await recoverMcpSceneWrite(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_work_scene_outline_candidate_decide') {
+      const { recoverMcpSceneDecision } = await import('./scene-generation')
+      const actual = await recoverMcpSceneDecision(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual) return { ...actual, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_scene_outline_candidate_revise') {
+      const { recoverMcpSceneRevision } = await import('./scene-generation')
+      const actual = await recoverMcpSceneRevision(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual) return { state: 'candidate_ready', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_project_snapshot_create') {
       const { readMcpCreatedSnapshot } = await import('./snapshots')
@@ -908,6 +933,32 @@ export class McpApplication {
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { previewMcpSceneWrite } = await import('./scene-outline')
       pending.detailedScene = await previewMcpSceneWrite(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_work_scene_outline_generate') {
+      const { previewMcpSceneGeneration } = await import('./scene-generation')
+      const { node } = await previewMcpSceneGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, node.title].filter(Boolean).join(' / ')
+      pending.sceneGeneration = { mode: command.args.mode, summary: node.summary }
+      pending.model = await captureMcpModel(command.args.mode === 'scenes' ? 'detail.scene' : 'detail.enhance')
+    }
+    if (command.name === 'storyforge_work_scene_outline_candidate_read' || command.name === 'storyforge_work_scene_outline_candidate_decide') {
+      const { requireMcpSceneCandidate } = await import('./scene-generation')
+      const { outline, candidate, status } = await requireMcpSceneCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, outline.chapterTitle].filter(Boolean).join(' / ')
+      const decision = command.name === 'storyforge_work_scene_outline_candidate_decide' ? command.args.decision : undefined
+      if (decision === 'adopt' && !status.adoptable) throw new McpActionError('invalid_input', 'Repair the native candidate before adopting it.')
+      pending.sceneGeneration = { mode: candidate.operation, decision, draft: decision ? candidate.output : undefined }
+    }
+    if (command.name === 'storyforge_work_scene_outline_candidate_revise') {
+      const { previewMcpSceneRevision } = await import('./scene-generation')
+      const { outline, candidate } = await previewMcpSceneRevision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, outline.chapterTitle].filter(Boolean).join(' / ')
+      pending.sceneGeneration = { mode: candidate.operation, draft: candidate.output, revisedDraft: command.args.draft }
+    }
+    if (command.name === 'storyforge_work_scene_outline_response_read') {
+      const { readMcpSceneResponse } = await import('./scene-generation')
+      const response = await readMcpSceneResponse(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, response.title].filter(Boolean).join(' / ')
     }
     if ('worldNodeId' in command.args) {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -1379,6 +1430,39 @@ export class McpApplication {
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { writeMcpSceneOutline } = await import('./scene-outline')
       return { state: 'committed', result: await writeMcpSceneOutline(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_work_scene_outline_generate') {
+      const { generateMcpSceneCandidate } = await import('./scene-generation')
+      const result = await generateMcpSceneCandidate(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const started = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!started) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_work_scene_outline_candidate_read') {
+      const { requireMcpSceneCandidate } = await import('./scene-generation')
+      const { candidate, status } = await requireMcpSceneCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([candidate.output], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { ...status,
+        attachment: await this.attachments.add(blob, 'storyforge-scene-candidate-' + status.runId + '.txt', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_work_scene_outline_candidate_revise') {
+      const { reviseMcpSceneCandidate } = await import('./scene-generation')
+      return { state: 'candidate_ready', result: await reviseMcpSceneCandidate(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_work_scene_outline_candidate_decide') {
+      return (await import('./scene-generation')).decideMcpSceneCandidate(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_work_scene_outline_response_read') {
+      const { readMcpSceneResponse } = await import('./scene-generation')
+      const { content, ...details } = await readMcpSceneResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { ...details,
+        attachment: await this.attachments.add(blob, 'storyforge-scene-model-response-' + details.runId + '.txt', this.auth.signal),
+      } }
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')

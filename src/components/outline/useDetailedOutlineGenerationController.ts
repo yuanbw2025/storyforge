@@ -1,4 +1,3 @@
-import { buildDetailedOutlineAuthoringPromptV1 } from '../../lib/agent/detailed-outline-authoring'
 import { useCallback, useEffect, useState } from 'react'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -6,39 +5,25 @@ import { createAISessionKey } from '../../stores/ai-generation-session'
 import { adopt } from '../../lib/registry/adopt'
 import { db } from '../../lib/db/schema'
 import { resolveScopeLike } from '../../lib/workspace/scope'
-import { hashCanonicalValue } from '../../lib/agent/run/hash'
 import {
   buildDetailedOutlineCopilotPatchV1,
-  createDetailedOutlineCreativeArtifactV1,
   detailedOutlinePostStateMatchesPatchV1,
   revalidateDetailedOutlineCreativeDraftV1,
 } from '../../lib/agent/detailed-outline-copilot'
 import { updateAgentEventCandidate } from '../../lib/agent/conversations'
 import { creativeArtifactCanAdoptV1 } from '../../lib/agent/creative-reliability'
-import { resolveRequestConfig } from '../../lib/ai/client'
 import {
-  beginDetailedOutlineGenerationGatewayStepV1,
   commitDetailedOutlineGenerationAdoptionV1,
-  createDetailedOutlineGenerationDurableRunV1,
-  finalizeDetailedOutlineGenerationGatewayStepV1,
-  failDetailedOutlineGenerationStepV1,
   hashDetailedOutlineSourceSummaryV1,
-  persistDetailedOutlineGenerationCandidateV1,
   readLatestDetailedOutlineGenerationCandidateV1,
-  recordDetailedOutlineGenerationCandidateV1,
   rejectDetailedOutlineGenerationCandidateV1,
-  DETAILED_OUTLINE_GENERATION_CANDIDATE_TYPE_V1,
-  DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
   type DetailedOutlineGenerationCandidateV1,
   type DetailedOutlineGenerationOperationV1,
 } from '../../lib/agent/run/detailed-outline-generation-durable'
 import type { DetailedOutline, WorkspaceScope } from '../../lib/types'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
-import {
-  assertWorkspaceContentRevisionFreshV1,
-  captureWorkspaceContentRevisionV1,
-} from '../../lib/authoring/content-revision'
 import { prepareDetailedOutlineGatewayAssemblyV1 } from '../../lib/outline/detail-gateway-context'
+import { detailedOutlineUserRequest, runDetailedOutlineGenerationV1 } from '../../lib/outline/detail-generation'
 import { assertDetailedOutlineTargetsUnwrittenFutureV1 } from '../../lib/outline/future-boundary'
 
 interface PendingDetailedOutlineCandidate {
@@ -164,9 +149,7 @@ export function useDetailedOutlineGenerationController(
       worldGroupId: contextWorldGroupId,
       outlineNodeId,
       operation,
-      authorRequest: operation === 'scenes'
-        ? `把《${chapterTitle}》拆成可执行场景。`
-        : `完善《${chapterTitle}》的场景、冲突、情绪变化和结尾压力。`,
+      authorRequest: detailedOutlineUserRequest(operation, chapterTitle),
       config: aiConfig,
     })
     return {
@@ -182,109 +165,21 @@ export function useDetailedOutlineGenerationController(
     if (outlineNodeId == null || isRecovering || pendingCandidate || finalizingOperation) return
     setFinalizingOperation(operation)
     try {
-    await flushPendingEditsV1()
-    const scope = await resolveScopeLike(projectId)
-    const contentRevision = await captureWorkspaceContentRevisionV1({ scope, worldGroupId })
-    const context = await buildDetailContext(outlineNodeId, scope, worldGroupId, operation)
-    await assertWorkspaceContentRevisionFreshV1(contentRevision, { scope, worldGroupId })
-    const { messages, narrativeBrief } = buildDetailedOutlineAuthoringPromptV1({ operation, chapterTitle, chapterSummary, assembled: context.assembled, currentDetailed })
-    let snapshot = await createDetailedOutlineGenerationDurableRunV1({
-      scope,
-      worldGroupId,
-      outlineNodeId,
-      operation,
-    })
-    const begun = await beginDetailedOutlineGenerationGatewayStepV1({
-      scope,
-      snapshot,
-      worldGroupId,
-      outlineNodeId,
-      assembled: context.assembled,
-      messages,
-      binding: {
-        operation,
-        sourceSummaryHash: await hashDetailedOutlineSourceSummaryV1(chapterSummary),
-        promptHash: await hashCanonicalValue(messages),
-      },
-    })
-    snapshot = begun.snapshot
-    const target = operation === 'scenes' ? ai : enhanceAI
-    let output = ''
-    const startedAt = Date.now()
-    try {
-      output = operation === 'scenes'
-        ? await target.start(messages, undefined, {
-          formalEntryId: 'outline.detail.scene', category: 'detail.scene', projectId,
-        })
-        : await target.start(messages, undefined, {
-          formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId,
-        })
-      if (!output.trim()) throw new Error('模型没有返回可用的细纲内容。')
-    } catch (error) {
-      await failDetailedOutlineGenerationStepV1({
-        scope,
-        snapshot,
-        code: output.trim() ? 'invalid_output_contract' : 'empty_or_cancelled_output',
-        retryable: true,
+      await flushPendingEditsV1()
+      const scope = await resolveScopeLike(projectId)
+      const result = await runDetailedOutlineGenerationV1({
+        scope, worldGroupId, outlineNodeId, operation, chapterTitle, chapterSummary, currentDetailed,
+        config: aiConfig, qualityMode: creativeQualityMode,
+        dispatch: messages => operation === 'scenes'
+          ? ai.start(messages, undefined, { formalEntryId: 'outline.detail.scene', category: 'detail.scene', projectId })
+          : enhanceAI.start(messages, undefined, { formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId }),
       })
-      throw error
-    }
-    const finalized = await finalizeDetailedOutlineGenerationGatewayStepV1({
-      scope,
-      snapshot,
-      attempt: begun.attempt,
-      output,
-    })
-    snapshot = finalized.snapshot
-    const manifest = finalized.manifest
-    const category = operation === 'scenes' ? 'detail.scene' : 'detail.enhance'
-    const modelIdentity = resolveRequestConfig(aiConfig, { category }).config
-    const creativeArtifact = await createDetailedOutlineCreativeArtifactV1({
-      raw: output,
-      operation,
-      narrativeBrief,
-      qualityMode: creativeQualityMode,
-      modelIdentity: { provider: modelIdentity.provider, model: modelIdentity.model },
-      inputText: messages.map(message => message.content).join('\n'),
-      durationMs: Math.max(0, Date.now() - startedAt),
-    })
-    const baseCandidate: Omit<DetailedOutlineGenerationCandidateV1, 'durable'> = {
-      version: 1,
-      type: DETAILED_OUTLINE_GENERATION_CANDIDATE_TYPE_V1,
-      projectId,
-      outlineNodeId,
-      worldGroupId,
-      operation,
-      sourceSummaryHash: await hashDetailedOutlineSourceSummaryV1(chapterSummary),
-      output,
-      outputHash: await hashCanonicalValue(output),
-      contextManifestHash: manifest.manifestHash,
-      gatewayEvidenceVersion: 3,
-      contentRevision,
-      creativeArtifact,
-      narrativeBrief,
-      workspaceScope: scope,
-      createdAt: Date.now(),
-    }
-    const candidateHash = baseCandidate.outputHash
-    const candidate: DetailedOutlineGenerationCandidateV1 = {
-      ...baseCandidate,
-      durable: {
-        runId: snapshot.run.id,
-        stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
-        attempt: 1,
-        candidateHash,
-      },
-    }
-    const persisted = await persistDetailedOutlineGenerationCandidateV1({ scope, candidate })
-    snapshot = await recordDetailedOutlineGenerationCandidateV1({ scope, snapshot, candidate })
-    setPendingCandidate({ candidate, eventId: persisted.event.id! })
+      setPendingCandidate({ candidate: result.candidate, eventId: result.eventId })
     } finally {
       setFinalizingOperation(null)
     }
   }, [
     ai,
-    buildDetailContext,
     enhanceAI,
     chapterSummary,
     chapterTitle,

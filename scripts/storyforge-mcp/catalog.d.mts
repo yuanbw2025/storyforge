@@ -110,6 +110,12 @@ export interface McpToolArguments {
     | { type: 'add'; scene: Partial<SceneFields> & Pick<SceneFields, 'title'> }
     | { type: 'edit'; sceneId: string; fields: Partial<SceneFields> }
     | { type: 'remove'; sceneId: string } }
+  storyforge_work_scene_outline_generate: RequestKey & ExpectedRevision & { nodeId: number; mode: 'scenes' | 'enhanced' }
+  storyforge_work_scene_outline_candidate_get: { nodeId: number }
+  storyforge_work_scene_outline_candidate_read: RequestKey & { nodeId: number; runId: number; candidateHash: string }
+  storyforge_work_scene_outline_candidate_revise: McpToolArguments['storyforge_work_scene_outline_candidate_read'] & { draft: string }
+  storyforge_work_scene_outline_candidate_decide: McpToolArguments['storyforge_work_scene_outline_candidate_read'] & { decision: 'adopt' | 'reject' }
+  storyforge_work_scene_outline_response_read: RequestKey & { nodeId: number; runId: number; expectedLastSequence: number }
   storyforge_work_text_replace_targets: Record<string, never>
   storyforge_work_text_replace_preview: RequestKey & TextReplacement
   storyforge_work_text_replace_apply: RequestKey & TextReplacement & { previewHash: string }

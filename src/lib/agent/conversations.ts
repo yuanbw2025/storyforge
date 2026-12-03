@@ -38,6 +38,10 @@ export async function updateAgentEventCandidate(
       payload: Readonly<Record<string, unknown>>
     }) => CreativeArtifactV1
     refreshOutputHash?: boolean
+    revisionProof?: {
+      assertCommitAuthority: () => Promise<void>
+      recordRevision: (candidateHash: string) => Promise<void>
+    }
   },
 ): Promise<string | null> {
   const event = await db.agentEvents.get(eventId)
@@ -55,6 +59,7 @@ export async function updateAgentEventCandidate(
     payload = null
   }
   if (payload?.skillId === 'world-origin.worldview-field.v2') {
+    if (options?.revisionProof) throw new Error('长篇世界观候选修订使用专属确认凭据。')
     if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new Error('新世界基座编辑需要原作品作用域。')
     const { reviseWorldviewMasterCandidateV2 } = await import('./run/worldview-field-v2-durable')
     return reviseWorldviewMasterCandidateV2({scope,eventId,draft:content})
@@ -106,7 +111,7 @@ export async function updateAgentEventCandidate(
     const nextPayload = JSON.stringify(revisedPayload)
     await db.transaction(
       'rw',
-      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents),
+      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents, ...(options?.revisionProof ? [db.snapshots] : [])),
       async () => {
         const durableRunId = event.durableRunId ?? payload!.runId as number
         let snapshot = await readVerifiedAgentRunInTransactionV1(resolved, durableRunId)
@@ -115,6 +120,7 @@ export async function updateAgentEventCandidate(
         if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== previousCandidateHash) {
           throw new Error('待更新的 durable 候选不在等待确认状态。')
         }
+        await options?.revisionProof?.assertCommitAuthority()
         if (step.verificationReceiptHash) {
           const staleEvent = parseAgentRunEventV1({
             version: 1,
@@ -152,7 +158,7 @@ export async function updateAgentEventCandidate(
           },
         })
         snapshot = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, runEvent)
-        await db.agentEvents.update(eventId, { content, payload: nextPayload })
+        if (await db.agentEvents.update(eventId, { content, payload: nextPayload }) !== 1) throw new Error('待更新的 Agent 候选已经移除。')
         const contextManifestHash = contextManifestHashForStepAttemptV1(snapshot, stepId, step.attempt)
         const semanticReviewRequired = snapshot.contract.candidateSemanticReviewPolicy
           ?.taskIds.includes(payload!.taskId as string) === true
@@ -190,6 +196,7 @@ export async function updateAgentEventCandidate(
             await appendPrivilegedAgentRunEventInTransactionV1(snapshot, acceptedEvent)
           }
         }
+        await options?.revisionProof?.recordRevision(candidateHash)
       },
     )
     return nextPayload

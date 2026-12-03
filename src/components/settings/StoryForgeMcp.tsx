@@ -63,6 +63,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
+  storyforge_work_scene_outline_generate: '生成场景细纲候选',
+  storyforge_work_scene_outline_candidate_read: '披露场景细纲候选',
+  storyforge_work_scene_outline_candidate_revise: '保存作者修订后的场景细纲候选',
+  storyforge_work_scene_outline_candidate_decide: '处理选定的场景细纲候选',
+  storyforge_work_scene_outline_response_read: '披露场景细纲模型原答',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
@@ -319,6 +324,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '应用会将当前长篇的已保存设定交给所列模型。生成和按篇幅要求的修订可能产生模型费用，结果等待作者采纳。'
         : 'The listed model receives the novel’s saved settings. Generation and native length revisions may incur model charges. The result awaits adoption.'}
     </p>}
+    {approval.sceneGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.sceneGeneration.mode === 'scenes' ? (zh ? '拆分场景' : 'Split into scenes') : (zh ? '完善场景细纲' : 'Enhance scene outline')}</p>
+      {approval.model && <p>{zh ? '所列模型会接收该章已保存的创作资料，可能产生费用。结果等待作者采纳。'
+        : 'The listed model receives saved material for this chapter and may incur charges. The result awaits adoption.'}</p>}
+      {approval.sceneGeneration.summary && <pre className="whitespace-pre-wrap">{approval.sceneGeneration.summary}</pre>}
+      {approval.sceneGeneration.decision && <p>{approval.sceneGeneration.decision === 'adopt' ? (zh ? '采纳此候选' : 'Adopt this candidate') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
+      {approval.sceneGeneration.draft && <div>
+        {approval.sceneGeneration.revisedDraft && <p>{zh ? '当前候选' : 'Current candidate'}</p>}
+        <pre className="whitespace-pre-wrap">{approval.sceneGeneration.draft}</pre>
+      </div>}
+      {approval.sceneGeneration.revisedDraft && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
+        <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
+      </div>}
+    </div>}
     {approval.model && <p className="mt-2 break-words text-sm">
       {approval.model.model} · {approval.model.provider} · {approval.model.destination} · {approval.mapMode}
     </p>}

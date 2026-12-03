@@ -95,6 +95,14 @@ export async function previewMcpSceneWrite(owner: Owner, args: WriteScene) {
   return (await sceneTransaction(() => buildSceneReview(owner, args))).review
 }
 
+export async function readMcpSceneOutlineRevision(owner: Owner, nodeId: number, expectedRevision: string) {
+  return sceneTransaction(async () => {
+    const current = await loadSceneOutline(owner, nodeId)
+    checkRevision(expectedRevision, current.meta.expectedRevision)
+    return current
+  })
+}
+
 export async function recoverMcpSceneWrite(owner: Owner, operationId: string) {
   const proof = await readMcpCommittedTextEdit(owner, operationId)
   if (!proof?.detailedSceneChange) return undefined

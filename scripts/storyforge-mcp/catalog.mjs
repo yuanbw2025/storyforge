@@ -87,6 +87,7 @@ const sceneChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('edit'), sceneId, fields: sceneFields.partial().refine(fields => Object.keys(fields).length > 0) }),
   z.strictObject({ type: z.literal('remove'), sceneId }),
 ])
+const sceneOutlineCandidate = { nodeId: id, runId: id, candidateHash: hash }
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
@@ -262,6 +263,24 @@ const registry = Object.freeze({
   storyforge_work_scene_outline_write: tool(author, 'Apply an author-reviewed change to the native scene outline',
     'Ask the author to approve an exact scene addition, field edit or removal. Preserve the scene’s identity and verify the chapter revision, linked roles and native snapshot.',
     { requestKey, nodeId: id, expectedRevision: hash, change: sceneChange }, { destructiveHint: true }),
+  storyforge_work_scene_outline_generate: tool(author, 'Generate a native longform scene outline candidate',
+    'After author approval of the exact chapter revision and model, run StoryForge’s existing scene-outline Skill. Generation creates a candidate and leaves the saved outline untouched.',
+    { requestKey, nodeId: id, expectedRevision: hash, mode: z.enum(['scenes', 'enhanced']) }),
+  storyforge_work_scene_outline_candidate_get: tool(workspace, 'Find a recoverable native scene outline candidate',
+    'Read the pending candidate metadata, original run and exact candidate hash for this chapter.',
+    { nodeId: id }, { readOnlyHint: true }),
+  storyforge_work_scene_outline_candidate_read: tool(workspace, 'Read the exact native scene outline candidate',
+    'Ask the author to disclose the selected candidate produced by the matching native chapter run.',
+    { requestKey, ...sceneOutlineCandidate }, { readOnlyHint: true }),
+  storyforge_work_scene_outline_candidate_revise: tool(author, 'Revise a native scene outline candidate',
+    'Ask the author to review an exact replacement draft and validate it through the native scene outline validator. The original response and previous revision remain attributable to the original run.',
+    { requestKey, ...sceneOutlineCandidate, draft: z.string().min(1).max(250_000) }, { destructiveHint: true }),
+  storyforge_work_scene_outline_candidate_decide: tool(author, 'Accept or reject a native scene outline candidate',
+    'Review the exact candidate and decide in StoryForge. Adopting uses the native registered write and receipt. Rejecting keeps the candidate’s native history.',
+    { requestKey, ...sceneOutlineCandidate, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
+  storyforge_work_scene_outline_response_read: tool(workspace, 'Read the original native scene outline model response',
+    'After author approval, disclose the exact saved model answer bound to the selected chapter, native run sequence and Context Manifest. This also works with a response that failed the candidate checks.',
+    { requestKey, nodeId: id, runId: id, expectedLastSequence: id }, { readOnlyHint: true }),
   storyforge_work_text_replace_targets: tool(workspace, 'List native registered text replacement targets',
     'Read the sets of fields offered in the long novel’s registered find-and-replace panel.',
     {}, { readOnlyHint: true }),

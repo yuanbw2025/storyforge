@@ -1961,6 +1961,121 @@ test('MCP applies exact scene outline edits without silently creating or replaci
   } finally { await client.close() }
 })
 
+test('MCP generates an exact scene outline candidate through the shared native Harness', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://scene-outline-mcp.invalid/v1'
+  const model = 'scene-mcp-test-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'scene-mcp-fixture',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const draft = { scenes: [{ title: '潮门试探', summary: '守灯人试探潮门守卫的口风。', location: '潮门外港',
+    conflict: '守卫拒绝透露失踪船只的去向。', pace: 'medium', estimatedWords: 1200 }] }
+  const body = JSON.stringify(draft)
+  const revisedBody = JSON.stringify({ scenes: [{ ...draft.scenes[0], title: '潮门交换信号' }] })
+  const malformedBody = '模型已经返回。这个原答没有可采纳的场景结构。'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('码头传来求援信号')
+    await route.fulfill({ contentType: 'text/event-stream', body: [
+      'data: ' + JSON.stringify({ choices: [{ index: 0, delta: { content: calls === 1 ? body : malformedBody }, finish_reason: null }] }),
+      'data: ' + JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 130, completion_tokens: 95 } }),
+      'data: [DONE]',
+    ].join('\n\n') + '\n\n' })
+  })
+  await openHome(page)
+  const seeded = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const outlinePath = '/storyforge/src/stores/outline.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+    const work = await createWorkspace({ name: '潮门候选验收', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const { projectId } = work.scope
+    const tree = useOutlineStore.getState()
+    const parentId = await tree.addNode({ projectId, type: 'volume', parentId: null, title: '外港卷', summary: '', order: 0 }, work.scope)
+    const first = await tree.addNode({ projectId, type: 'chapter', parentId, title: '丢失的船', summary: '码头传来求援信号。', order: 0 }, work.scope)
+    const second = await tree.addNode({ projectId, type: 'chapter', parentId, title: '盐潮', summary: '码头传来求援信号。', order: 1 }, work.scope)
+    return { projectId, first, second }
+  })
+  await page.goto('./home/settings?project=' + seeded.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    for (const [index, nodeId, decision] of [[1, seeded.first, 'adopt'], [2, seeded.second, 'reject']] as const) {
+      const source = await invoke(client, 'work_scene_outline_get', { nodeId })
+      expect(source.result).toMatchObject({ detailId: null })
+      const generation = { nodeId, mode: 'scenes', expectedRevision: source.result?.expectedRevision }
+      const start = await invoke(client, 'work_scene_outline_generate', { ...generation, requestKey: 'generate-scene-chapter-' + index })
+      expect(start.state).toBe('awaiting_author')
+      await expect(dialog.getByText(/可能产生费用/)).toBeVisible()
+      expect(calls).toBe(index - 1)
+      await approve()
+      const ready = await waitForOperation(client, start.operationId!, 'candidate_ready')
+      let ref = { nodeId, runId: ready.result?.runId, candidateHash: ready.result?.candidateHash }
+      expect(ready.result).toMatchObject({ state: 'awaiting_confirmation', adoptable: index === 1, contextManifestHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      await simulateMcpReplyLoss(page, start.operationId!)
+      expect((await waitForOperation(client, start.operationId!, 'candidate_ready')).result).toEqual(ready.result)
+      expect((await invoke(client, 'work_scene_outline_candidate_get', { nodeId })).result).toMatchObject({ detailId: null, candidate: ref })
+      expect((await invoke(client, 'work_scene_outline_generate', { ...generation, requestKey: 'duplicate-scene-chapter-' + index })).state).toBe('conflict')
+      expect((await invoke(client, 'work_scene_outline_candidate_decide', { ...ref, candidateHash: '1'.repeat(64),
+        decision, requestKey: 'old-scene-chapter-' + index })).state).toBe('conflict')
+
+      const read = await invoke(client, 'work_scene_outline_candidate_read', { ...ref, requestKey: 'read-scene-candidate-' + index })
+      expect(read.state).toBe('awaiting_author')
+      await approve()
+      const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+      const originalText = index === 1 ? body : malformedBody
+      expect((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(originalText)
+      if (index === 1) {
+        const invalid = await invoke(client, 'work_scene_outline_candidate_revise', { ...ref, draft: malformedBody, requestKey: 'invalid-scene-revision' })
+        expect(invalid.state).toBe('invalid_input')
+        const revise = await invoke(client, 'work_scene_outline_candidate_revise', { ...ref, draft: revisedBody, requestKey: 'author-scene-revision' })
+        expect(revise.state).toBe('awaiting_author')
+        await expect(dialog.getByText('潮门交换信号', { exact: false })).toBeVisible()
+        await approve()
+        const revised = await waitForOperation(client, revise.operationId!, 'candidate_ready')
+        expect(revised.result?.candidateHash).not.toBe(ref.candidateHash)
+        await simulateMcpReplyLoss(page, revise.operationId!)
+        expect((await waitForOperation(client, revise.operationId!, 'candidate_ready')).result).toEqual(revised.result)
+        expect((await invoke(client, 'work_scene_outline_candidate_decide', { ...ref, decision, requestKey: 'superseded-scene-hash' })).state).toBe('conflict')
+        ref = { ...ref, candidateHash: revised.result?.candidateHash }
+      } else {
+        expect((await invoke(client, 'work_scene_outline_candidate_decide', { ...ref, decision: 'adopt',
+          requestKey: 'malformed-scene-adopt' })).state).toBe('invalid_input')
+      }
+      const current = (await invoke(client, 'work_scene_outline_candidate_get', { nodeId })).result?.candidate as { lastSequence: number }
+      const originalResponse = await invoke(client, 'work_scene_outline_response_read', {
+        nodeId, runId: ref.runId, expectedLastSequence: current.lastSequence, requestKey: 'read-scene-original-response-' + index,
+      })
+      expect(originalResponse.state).toBe('awaiting_author')
+      await approve()
+      const original = await waitForOperation(client, originalResponse.operationId!, 'completed')
+      expect((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(originalText)
+
+      const apply = await invoke(client, 'work_scene_outline_candidate_decide', { ...ref, decision, requestKey: 'decide-scene-candidate-' + index })
+      expect(apply.state).toBe('awaiting_author')
+      await expect(dialog.getByText(index === 1 ? '潮门交换信号' : malformedBody, { exact: false })).toBeVisible()
+      await approve()
+      const state = decision === 'adopt' ? 'committed' : 'cancelled'
+      const applied = await waitForOperation(client, apply.operationId!, state)
+      expect(applied.result?.detailedOutlineDecision).toMatchObject({ action: decision, runId: ref.runId,
+        receiptHash: decision === 'adopt' ? expect.stringMatching(/^[a-f0-9]{64}$/) : null })
+      await simulateMcpReplyLoss(page, apply.operationId!)
+      expect((await waitForOperation(client, apply.operationId!, state)).result).toEqual(applied.result)
+      expect((await invoke(client, 'work_scene_outline_candidate_get', { nodeId })).result).toMatchObject({
+        detailId: decision === 'adopt' ? expect.any(Number) : null, candidate: null,
+      })
+      expect(calls).toBe(index)
+    }
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

@@ -485,6 +485,8 @@ const proseGatewayContextSource = read('src/lib/prose/gateway-context.ts')
 const proseSkillRegistrySource = read('src/lib/agent/skill-registry.ts')
 const outlinePanelSource = read('src/components/outline/OutlinePanel.tsx')
 const detailedOutlineControllerSource = read('src/components/outline/useDetailedOutlineGenerationController.ts')
+const detailedOutlineGenerationSource = read('src/lib/outline/detail-generation.ts')
+const mcpDetailedOutlineSource = read('src/lib/storyforge-mcp/scene-generation.ts')
 const batchDetailRunnerGovernanceSource = read('src/lib/ai/batch-detail-runner.ts')
 const detailedOutlineDurableSource = read('src/lib/agent/run/detailed-outline-generation-durable.ts')
 const detailedOutlineBatchDurableSource = read('src/lib/agent/run/detailed-outline-batch-durable.ts')
@@ -649,13 +651,18 @@ for (const [file, source] of [
 for (const [file, source] of [
   ['src/components/outline/useOutlineGenerationController.ts', outlineControllerSource],
   ['src/lib/ai/batch-outline-runner.ts', batchOutlineRunnerSource],
-  ['src/components/outline/useDetailedOutlineGenerationController.ts', detailedOutlineControllerSource],
+  ['src/lib/outline/detail-generation.ts', detailedOutlineGenerationSource],
   ['src/components/editor/ChapterEditor.tsx', chapterEditorSource],
 ]) {
   if (!/captureWorkspaceContentRevisionV1\s*\(/.test(source)
     || !/assertWorkspaceContentRevisionFreshV1\s*\(/.test(source)) {
     violations.push(`[⑮内容冻结] ${file}: 上下文装配前后必须冻结并复核 content revision`)
   }
+}
+if (!/runDetailedOutlineGenerationV1\s*\(/.test(detailedOutlineControllerSource)
+  || !/runDetailedOutlineGenerationV1\s*\(/.test(mcpDetailedOutlineSource)
+  || !/captureWorkspaceContentRevisionV1\s*\([\s\S]*?prepareDetailedOutlineGatewayAssemblyV1\s*\([\s\S]*?assertWorkspaceContentRevisionFreshV1\s*\(/.test(detailedOutlineGenerationSource)) {
+  violations.push('[⑮细纲内容冻结] 界面和 MCP 必须使用同一原生细纲生成，在装配 Gateway 前后冻结并复核内容修订')
 }
 if (!/flushPendingEditsV1\s*\([\s\S]*?setActiveGroup\s*\(/.test(worldGroupSwitcherSource)) {
   violations.push('[⑮切世界保存] WorldGroupSwitcher 必须在切换作用域前完成保存屏障')
