@@ -30,6 +30,8 @@ export function sourceArea(file) {
     || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json' || file === 'src/i18n/shared-error-copy.json'
     || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)
     || /^website-docs\/(?:en|fr|de|it|es)\/.+\.md$/.test(file)
+    || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/(?:(?:zh-CN|en|fr|de|it|es)\/)?(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(file)
+    || file === 'src/components/extensions/developer-prompt.generated.txt'
     || /^src\/i18n\/project-copy(?:-player)?\/(?:(?:zh-CN|en|fr|de|it|es)\/[a-f0-9]|catalog)\.json$/.test(file)
     || file === 'public/demo-assets/last-letter/locales.json' || file === 'i18n/translations.json'
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json') return 'validated-language-resource'

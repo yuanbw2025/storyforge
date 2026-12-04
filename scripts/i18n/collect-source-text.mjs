@@ -301,6 +301,9 @@ export function sourceDisposition(file, status) {
     || /^website-docs\/(?:en|fr|de|it|es)\//.test(file)
     || /(?:^|\/)locales\/(?:en|fr|de|it|es)(?:\/|\.(?:md|html|txt|fountain|fdx)$)/.test(file)) return 'existing-foreign-document-retained'
   if (file.startsWith('src/i18n/') && file.endsWith('.json')
+    || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/(?:zh-CN|en|fr|de|it|es)\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)(?:!\/.*)?$/.test(file)
+    || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/storyforge-plugin-author\.zip!\/storyforge-plugin-author\/guides\/(?:en|fr|de|it|es)\//.test(file)
+    || file === 'src/components/extensions/developer-prompt.generated.txt'
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json'
     || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)
     || file === 'public/demo-assets/last-letter/locales.json') return 'registered-language-resource'

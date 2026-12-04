@@ -5,6 +5,7 @@ import { buildFailureSummary } from './lib/diagnostics/build-failure-summary'
 import { acknowledgeBootstrapModuleLoadV1, reserveBootstrapModuleReloadV1 } from './lib/module-load-recovery'
 import { readInitialBrowserLocale } from './i18n/browser-locale'
 import emergency from './i18n/emergency.json'
+import { documentationUrl } from './i18n/document-links'
 
 // Keep app/store imports behind the isolation boundary; static imports run too early.
 async function start() {
@@ -44,14 +45,14 @@ void start().then(() => {
     button.textContent = copy.feedback
     button.onclick = async () => {
       const link = document.createElement('a')
-      link.href = 'https://docs.storyforge-lab.com/feedback/bug'
+      link.href = documentationUrl(locale, 'feedback/bug')
       link.target = '_blank'; link.rel = 'noopener noreferrer'
       link.textContent = copy.feedbackWithSummary
       try {
         const report = await buildFailureSummary()
         const preview = document.createElement('pre')
         preview.textContent = JSON.stringify(report, null, 2)
-        link.href = failureFeedbackLink(report)
+        link.href = failureFeedbackLink(report, locale)
         root.append(preview)
       } catch { link.textContent = copy.feedbackUnavailable }
       root.append(link); button.remove()

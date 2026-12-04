@@ -10875,6 +10875,46 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "workshop-native-kit-and-help-links-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "01a8fbbb4",
+      "status": "source-and-resources-integrated;concentrated-builds-pending",
+      "scope": [
+        "Six pre-existing registered runtime differences synchronized from the unchanged registered master values. Two new source revisions reuse native paragraph translations while retaining original rows. Total77481rows, missing0, registered differences0.",
+        "Workshop fixed headings/status, full7paragraph developer instructions and clipboard/preview/native downloads use the selected language. Help and sanitized fault handoff require explicit global locale; no Chinese route fallback.",
+        "Six69file native developer kits project the same master. Natural text, JSON human leaves and full example messages localized; API/SDK identity, fields, permissions, numbers, actual user values and original evaluation/coercion order preserved. Derived artifact and continuous-check ownership registered."
+      ],
+      "evidence": [
+        {
+          "command": "Node projection, source/routing and native kit contracts",
+          "result": "185cases pass, including source/target machine-control rejection and unchanged API/permissions/numbers in every native edition."
+        },
+        {
+          "command": "English shared UI/bootstrap/diagnostic checks;all6native resource comparisons",
+          "result": "25cases pass. No model/API/browser-window work. Core config and focused test types, focused source/tool lint pass."
+        },
+        {
+          "command": "Selected translation controls and Han audits",
+          "result": "1395source/target control comparisons pass; no Han in five native instruction/reference bodies, JSX/JSON human text, inline code or fenced examples. Canonical anchor IDs retained."
+        },
+        {
+          "command": "Runtime master alignment",
+          "result": "77481rows,missing0,registered catalog differences0. Full source construction is still incomplete; the legacy source-group gate remains nonzero."
+        }
+      ],
+      "remaining": [
+        "App, independent player and docs concentrated builds plus actual changed help display pending in this source checkpoint.",
+        "Whole-project binding, source-proof refresh, other product/client/player/media/README/legal/service surfaces remain pending. No author input language restriction, Work rewriting or automatic installed-plugin migration."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -10910,7 +10950,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six master columns are complete: 77479 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration.",
+    "translationStatus": "All six master columns are complete: 77481 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11136,7 +11176,7 @@
     },
     "documentProjection": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
-      "manifestHash": "932aa4039f4195f6f2062180e38ea01f8e476e33064569bbba62be23fba29c73",
+      "manifestHash": "ec0bf0f9d4f13e4ada3de014f449b4b85b71ca832c885fb82359e12a41e4031d",
       "canonicalPages": 136,
       "translatedPages": 680,
       "canonicalBindings": 5347,

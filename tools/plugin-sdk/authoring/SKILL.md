@@ -9,7 +9,7 @@ Deliver the requested feature as an independent `.sfplugin`, preserving the user
 
 ## Locate the matching contract
 
-Read `references/PLUGIN-DEVELOPMENT.md` and `references/index.d.ts` for the capabilities relevant to the request. Read `guides/develop.md` (Chinese) or `guides/en/develop.md` for environment and CLI setup. The six guides cover capability discovery, installation, AI-assisted development, packaging, publication and recovery. `developer-kit.json` lists source paths and hashes; compare against the user's host checkout when available. API 1 alone does not imply all preview builds are compatible.
+Read `references/PLUGIN-DEVELOPMENT.md` and `references/index.d.ts` for the capabilities relevant to the request. Read `guides/develop.md` for environment and CLI setup. The six guides cover capability discovery, installation, AI-assisted development, packaging, publication and recovery. `developer-kit.json` lists source paths and hashes; compare against the user's host checkout when available. API 1 alone does not imply all preview builds are compatible.
 
 For this skill's source checkout before packaging, use `docs/guides/PLUGIN-DEVELOPMENT.md`, `tools/plugin-sdk/index.d.ts`, `website-docs/workshop/` and `examples/plugins/` at the StoryForge repository root. Do not edit generated kit copies as a second contract.
 

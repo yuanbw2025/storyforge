@@ -55,6 +55,40 @@ export function appProjectSourceKeys(root, files) {
       }
     }
   }
+  // New consumers must not wait for a discovery-index refresh before their
+  // resources can load. Include literal addresses in modules importing the
+  // actual readers, including finite key maps. This projects availability;
+  // the independent source audit still proves each consumer binding.
+  function walk(folder) {
+    if (!fs.existsSync(folder)) return []
+    return fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
+      const file = path.join(folder, entry.name)
+      if (entry.isSymbolicLink()) throw Error('I18N_PROJECT_DEPENDENCY_OUTSIDE_ROOT')
+      return entry.isDirectory() ? walk(file) : /\.[cm]?[jt]sx?$/.test(file) ? [path.relative(root, file).split(path.sep).join('/')] : []
+    })
+  }
+  for (const file of files ?? walk(path.join(root, 'src'))) {
+    if (!file.startsWith('src/') || !/\.[cm]?[jt]sx?$/.test(file)) continue
+    const absolute = path.resolve(root, file)
+    if (!fs.realpathSync(absolute).startsWith(fs.realpathSync(root) + path.sep)) throw Error('I18N_PROJECT_DEPENDENCY_OUTSIDE_ROOT')
+    const source = fs.readFileSync(absolute, 'utf8')
+    if (!source.includes('/source_')) continue
+    const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
+    const importsReader = tree.statements.some(statement => {
+      if (!ts.isImportDeclaration(statement) || statement.importClause?.isTypeOnly || !statement.importClause || !ts.isStringLiteral(statement.moduleSpecifier)) return false
+      const bindings = statement.importClause.namedBindings
+      if (!statement.importClause.name && bindings && ts.isNamedImports(bindings) && bindings.elements.every(item => item.isTypeOnly)) return false
+      const specifier = statement.moduleSpecifier.text
+      const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2) : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+      return /^src\/i18n\/project-copy(?:-react|-browser|-value)?(?:\.tsx?)?$/.test(resolved)
+    })
+    if (!importsReader) continue
+    const visit = node => {
+      if (ts.isStringLiteralLike(node) && /^\/source_[a-f0-9]{24}$/.test(node.text)) keys.add(node.text)
+      ts.forEachChild(node, visit)
+    }
+    visit(tree)
+  }
   return [...keys].sort()
 }
 

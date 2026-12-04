@@ -9,9 +9,9 @@ Du beschreibst das gewünschte Erlebnis, und die KI setzt deine Anforderungen in
 
 ## <span id="download-matching-rules" class="project-doc-anchor" aria-hidden="true"></span><span id="dasselbe-regelwerk-herunterladen" class="project-doc-anchor" aria-hidden="true"></span>Dasselbe Regelwerk herunterladen {#下载同一套规则}
 
-- [KI-Entwicklungspaket und Skill herunterladen](/downloads/workshop/storyforge-plugin-author.zip)
-- [Allgemeine Entwicklungsanweisungen herunterladen](/downloads/workshop/developer-prompt.txt)
-- [Paketversion und Datei-Prüfsummen anzeigen](/downloads/workshop/developer-kit.json)
+- [KI-Entwicklungspaket und Skill herunterladen](/downloads/workshop/de/storyforge-plugin-author.zip)
+- [Allgemeine Entwicklungsanweisungen herunterladen](/downloads/workshop/de/developer-prompt.txt)
+- [Paketversion und Datei-Prüfsummen anzeigen](/downloads/workshop/de/developer-kit.json)
 
 Das Materialpaket enthält `SKILL.md`, technische Konventionen, Schnittstellentypen, sechs Anleitungen, den Quellcode des Referenz-Plugins und eine Liefercheckliste. Es dient als Entwicklungsreferenz und ist keine `.sfplugin`-Datei. Installiere es nicht in StoryForge. Die vollständige Hostanwendung und die npm-Abhängigkeiten sind nicht enthalten. Die [Schritte zum Einrichten der Entwicklungsumgebung und zum Abrufen des Codes](/de/workshop/develop) sind weiterhin erforderlich.
 

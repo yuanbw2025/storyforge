@@ -60,6 +60,10 @@ test('dispositions cover native/client/player/public sources and explicitly sepa
   assert.equal(sourceArea('website-docs/pt/guide.md'), 'product-source')
   assert.equal(sourceArea('website-docs/.vitepress/check-feedback.mjs'), 'engineering-evidence')
   assert.equal(sourceArea('website-docs/.vitepress/project-doc-theme.mjs'), 'product-source')
+  assert.equal(sourceArea('public/workshop/fr/storyforge-plugin-author.zip'), 'validated-language-resource')
+  assert.equal(sourceArea('website-docs/public/downloads/workshop/zh-CN/developer-prompt.txt'), 'validated-language-resource')
+  assert.equal(sourceArea('public/workshop/fr/unrelated.zip'), 'product-source')
+  assert.equal(sourceArea('public/workshop/pt/developer-prompt.txt'), 'product-source')
 })
 
 test('declarative resource addresses are identities; ordinary title strings remain checked', () => {

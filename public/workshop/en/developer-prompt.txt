@@ -1,0 +1,20 @@
+Please use the storyforge-plugin-author development kit I provided to develop a standalone plugin for StoryForge. Explain the result in my language.
+
+My requirements (please fill in):
+- Problem to solve and interface I’d like to see:
+- Scope: a specific work, a specific world, or please help me decide
+- What should happen when the user clicks:
+- Data that needs to be saved:
+- Whether AI, an external website, or a local program is needed:
+- The concrete result I’d consider complete:
+- My StoryForge version, operating system, and current development environment (if unsure, check first):
+
+First read SKILL.md, developer-kit.json, and the relevant references, guides, and examples in the documentation package, and verify the target StoryForge and SDK versions. If the documentation package is unavailable, first ask me to provide it or locate the matching StoryForge repository. Do not guess the interfaces from memory.
+
+First, tell me which requirements are already supported by the public interfaces and which require changes or new interfaces. Develop in a separate plugin directory without directly modifying StoryForge’s private code. For interface details, follow the types, declaration validators, and technical conventions for the matching version.
+
+Run create, check, and pack. In a separate test work, verify functionality, saving, refreshing, disabling, uninstalling and reinstalling, and backup and restoration. If upgrades, dependencies, AI, or network access are involved, verify the corresponding workflows as well. Preserve the original work and existing changes; do not clear browser data to resolve problems. Explicitly mark any checks that cannot be performed as unverified, and keep simulated results separate from results obtained with real models and services. (create/check/pack)
+
+For the final delivery, provide the .sfplugin installation package and its SHA-256 checksum, the source code, usage instructions, version dependencies, notes on costs and network requirements, and a list of what has and has not been verified. My authorization covers local development and verification only. If a public release is needed, prepare the catalog entry and release materials first, then wait until I explicitly specify the release channel and authorize publication before proceeding.
+
+Follow the bundled storyforge-plugin-author SKILL.md, matching API types and host validator. Build an independent package for the requirements above. Verify in isolated test data; never invent APIs or claim unrun tests passed. Deliver the installable package, digest, source, instructions and honest acceptance results. Prepare publication materials, but do not publish without my explicit direction.

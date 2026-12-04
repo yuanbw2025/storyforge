@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('native kit sources and help links retain shared contracts without repeating UI for translation-only edits', () => {
+  const copy = plan(['i18n/translations.json'], present)
+  assert.ok(copy.nodeTests.includes('tools/plugin-sdk/kit-localization.test.mjs'))
+  assert.ok(!copy.units.includes('tests/regression/R-I18N-help.test.tsx'))
+  assert.ok(plan(['src/components/extensions/WorkshopHelp.tsx'],present).units.includes('tests/regression/R-I18N-help.test.tsx'))
+  assert.ok(plan(['src/i18n/document-links.ts'],present).units.includes('tests/regression/R-I18N-bootstrap.test.ts'))
+})
+
 test('master, help projection and native help controls retain the pure shared document contracts', () => {
   for (const file of ['i18n/translations.json', 'scripts/i18n/project-documents.mjs', 'website-docs/.vitepress/config.mts',
     'website-docs/.vitepress/project-doc-copy.mjs', 'website-docs/.vitepress/project-doc-markdown.mjs',

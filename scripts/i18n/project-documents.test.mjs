@@ -53,6 +53,7 @@ test('only existing document routes are localized; external, asset and explicit 
   for(const locale of DOCUMENT_LOCALES) {
     const prefix=locale==='zh-CN'?'':'/'+locale
     assert.equal(localizeDocumentLink('../guides/a.md?q=1#旧锚点','website-docs/start/index.md',locale,routes),prefix+'/guides/a?q=1#旧锚点')
+    assert.equal(localizeDocumentLink('/downloads/workshop/developer-prompt.txt','website-docs/workshop/ai.md',locale,routes),'/downloads/workshop/'+locale+'/developer-prompt.txt')
     for(const href of ['https://example.invalid/guide/','/brand/a.svg','#旧锚点','/en/guide/','/missing']) assert.equal(localizeDocumentLink(href,'website-docs/index.md',locale,routes),href)
   }
 })
@@ -74,6 +75,7 @@ test('translated headings preserve canonical and old English section identities,
   const html=md.render(result,{relativePath:'de/test.md'})
   assert.equal([...html.matchAll(/id="old-section"/g)].length,1)
   assert.match(html,/aria-label="Section"/)
+  assert.match(md.render('[download](/downloads/workshop/developer-prompt.txt)',{relativePath:'workshop/ai.md'}),/href="\/downloads\/workshop\/zh-CN\/developer-prompt.txt"/)
 })
 
 test('official generation checks receipts and source changes before any write; never overwrites an edited target', () => {

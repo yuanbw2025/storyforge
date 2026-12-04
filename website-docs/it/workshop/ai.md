@@ -9,9 +9,9 @@ Tu descrivi l’esperienza che desideri e l’IA traduce i requisiti in codice, 
 
 ## <span id="download-matching-rules" class="project-doc-anchor" aria-hidden="true"></span><span id="scaricare-lo-stesso-insieme-di-regole" class="project-doc-anchor" aria-hidden="true"></span>Scaricare lo stesso insieme di regole {#下载同一套规则}
 
-- [Scarica il kit di sviluppo IA e lo Skill](/downloads/workshop/storyforge-plugin-author.zip)
-- [Scarica le istruzioni generali di sviluppo](/downloads/workshop/developer-prompt.txt)
-- [Visualizza la versione del kit e le impronte dei file](/downloads/workshop/developer-kit.json)
+- [Scarica il kit di sviluppo IA e lo Skill](/downloads/workshop/it/storyforge-plugin-author.zip)
+- [Scarica le istruzioni generali di sviluppo](/downloads/workshop/it/developer-prompt.txt)
+- [Visualizza la versione del kit e le impronte dei file](/downloads/workshop/it/developer-kit.json)
 
 Il pacchetto di risorse contiene `SKILL.md`, le convenzioni tecniche, i tipi di interfaccia, sei guide pratiche, il codice sorgente del plugin di riferimento e una lista di controllo per la consegna. È un riferimento per lo sviluppo, non un file `.sfplugin`: non installarlo in StoryForge. Non include l’applicazione host completa né le dipendenze npm. Devi comunque completare i [passaggi per configurare l’ambiente di sviluppo e ottenere il codice](/it/workshop/develop).
 

@@ -63,6 +63,8 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => path === 'i18n/translations.json' || /^tools\/plugin-sdk\/(?:kit-localization|build-developer-kit)\./.test(path)
+    || /^scripts\/i18n\/(?:collect-source-text|project-documents)\./.test(path))) nodeTests.add('tools/plugin-sdk/kit-localization.test.mjs')
   if (paths.some(path => path === 'i18n/translations.json' || path === 'scripts/i18n/project-documents.mjs'
     || /^website-docs\/\.vitepress\/(?:project-doc-[^/]+\.[cm]?[jt]s|config\.mts|theme\/components\/FeedbackForm\.vue)$/.test(path))) {
     nodeTests.add('scripts/i18n/project-documents.test.mjs')
@@ -109,6 +111,13 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/i18n/document-links.ts', 'src/i18n/plugin-authoring.ts', 'src/components/extensions/WorkshopHelp.tsx',
+    'src/lib/diagnostics/failure-summary.ts', 'src/entry.ts', 'tools/plugin-sdk/kit-localization.mjs', 'tools/plugin-sdk/build-developer-kit.mjs'].includes(path))) {
+    units.push('tests/regression/R-I18N-help.test.tsx')
+    if (paths.some(path => ['src/i18n/document-links.ts', 'src/lib/diagnostics/failure-summary.ts', 'src/entry.ts'].includes(path))) {
+      units.push('tests/regression/R-I18N-bootstrap.test.ts', 'tests/regression/R-DIAGNOSTICS1-failure-reporting.test.tsx', 'tests/regression/R-DIAGNOSTICS2-context.test.ts')
+    }
+  }
   const chatPageSources = ['src/pages/CharacterChatPage.tsx', 'src/components/character-interaction/navigation.ts',
     'src/components/character-interaction/WorkflowGuide.tsx', 'src/lib/character-interaction/draft-service.ts',
     'src/lib/character-interaction/default-settings.ts', 'src/i18n/character-interaction.ts',

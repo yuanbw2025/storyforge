@@ -4,17 +4,17 @@
   "sdk": "0.1.0",
   "status": "development-preview",
   "generator": "tools/plugin-sdk/build-developer-kit.mjs",
-  "generatorSha256": "09000d25ba0fcacf8c4ae7122f0b89a238c315fc9cc5d422413477bd02c9bc6c",
+  "generatorSha256": "327d485c7b291406739c26102bdc4f32b7fcdc00c20d2e885b60a85ee4cd5ea6",
   "hostContract": {
     "src/lib/extensions/types.ts": "7c7730ab70c7601849f4c301a24730c83831e6a6232dbab13e4a111d3eafd0fc",
-    "src/lib/extensions/package.ts": "dcf92f12e6e366ac489b397e5652918d2aa58c467832c033b7d72676c1de35fc",
-    "src/lib/extensions/runtime.ts": "c74e42402cc9e52ff1537f1164d2b56b756f6977ec4bf656511b73890af09e19",
+    "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
+    "src/lib/extensions/runtime.ts": "062f7037a8ed07483fb61af4c0c15535f3ff027dd94816ca12a368ed46694615",
     "tools/plugin-sdk/cli.mjs": "a951f3d92f24d8b1ed9adfc9d1db264ca5ffcacf27863f375e3b9cc15ca56730"
   },
   "sources": {
     "SKILL.md": {
       "source": "tools/plugin-sdk/authoring/SKILL.md",
-      "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594"
+      "sha256": "b2705ee474b103c1d03e74041b04c49beda0e5b320df33bb593d8b53deaa3e7b"
     },
     "START-HERE.md": {
       "source": "tools/plugin-sdk/authoring/START-HERE.md",
@@ -22,7 +22,7 @@
     },
     "developer-prompt.txt": {
       "source": "tools/plugin-sdk/authoring/developer-prompt.txt",
-      "sha256": "da74d0c01c9a195a4fe80283c3e79ac2e0c1bc887c6a86b61b35132fe2a2681a"
+      "sha256": "43fe7398e2dbc7eda9432da7ae5ed455f451cff7f1b6e4e102bc36563a39329c"
     },
     "references/ACCEPTANCE.md": {
       "source": "tools/plugin-sdk/authoring/ACCEPTANCE.md",
@@ -146,11 +146,11 @@
     },
     "guides/develop.md": {
       "source": "website-docs/workshop/develop.md",
-      "sha256": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0"
+      "sha256": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe"
     },
     "guides/index.md": {
       "source": "website-docs/workshop/index.md",
-      "sha256": "c8056a49a687c68f0e019e958c51f4689968b1be07f24c2e491cee298c37da0f"
+      "sha256": "30e6291011ba3bdd653cf8e48b922d2dcfb1b7371700681966b8cfdb3b06e1a1"
     },
     "guides/install.md": {
       "source": "website-docs/workshop/install.md",
@@ -166,27 +166,123 @@
     },
     "guides/en/ai.md": {
       "source": "website-docs/en/workshop/ai.md",
-      "sha256": "69b3f616aa3d422b5fae606205a931dbc127e049145a0b06865ef78b73a719f8"
+      "sha256": "bc7abf1cadfe02bd780c64b98906c2037dddfb801f3b50c3c9da9e3f7c9fd75b"
     },
     "guides/en/develop.md": {
       "source": "website-docs/en/workshop/develop.md",
-      "sha256": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4"
+      "sha256": "dfbe426d7b87f74ad93d7937bd922272fe05164eb3039c8f1441285ec113ebcd"
     },
     "guides/en/index.md": {
       "source": "website-docs/en/workshop/index.md",
-      "sha256": "e5e15feea1a07238f3a8403a0db016e127413105e3643469885fbb8a8f44ecc8"
+      "sha256": "9f5f1c2b513549fb90613c8ea27f9055763d7880da56f0cad7a7afa28877cf91"
     },
     "guides/en/install.md": {
       "source": "website-docs/en/workshop/install.md",
-      "sha256": "7472cbc663f6b3316cf5e1a0ecf88bae335e566adbb7acc674462592aaa98250"
+      "sha256": "88a56ec97a2d202936139eb7367c2e0b7ef3a7f928e320d43bee2d6db442533f"
     },
     "guides/en/publish.md": {
       "source": "website-docs/en/workshop/publish.md",
-      "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7"
+      "sha256": "2b15c305256574999de2ea332ca16729328ee8ca0b80bd509c097c8d8823dea4"
     },
     "guides/en/troubleshooting.md": {
       "source": "website-docs/en/workshop/troubleshooting.md",
-      "sha256": "72da1ba1399d9273361f57388e135336674f4a14e6c111b884032ffa5717534d"
+      "sha256": "cd77bd65e834ce7d30ac1f8bdc177282eef47615957f0b945a5b2e4e6937d872"
+    },
+    "guides/fr/ai.md": {
+      "source": "website-docs/fr/workshop/ai.md",
+      "sha256": "285da2c6293b6394fc9d62d7df1221c4336b3c958747cd64bc50f48122d87178"
+    },
+    "guides/fr/develop.md": {
+      "source": "website-docs/fr/workshop/develop.md",
+      "sha256": "52445f7c766d9a8448be1fcb846d810b15d5c5c8d2be1771821dace916e251a8"
+    },
+    "guides/fr/index.md": {
+      "source": "website-docs/fr/workshop/index.md",
+      "sha256": "b85aeeae289648971fde5f8baa3a3abb1f18745dcccd8230907c9e6e0687203e"
+    },
+    "guides/fr/install.md": {
+      "source": "website-docs/fr/workshop/install.md",
+      "sha256": "c11b91f59b1b7c1cd4e8429626cdb3944ecaf975b9d2010343a6833a1a9da131"
+    },
+    "guides/fr/publish.md": {
+      "source": "website-docs/fr/workshop/publish.md",
+      "sha256": "52e8f48c2ecb1536b5dae75860de9a3c26a766a4372c800296a0c31f7d83d1c8"
+    },
+    "guides/fr/troubleshooting.md": {
+      "source": "website-docs/fr/workshop/troubleshooting.md",
+      "sha256": "122e510fdedebcce65de3f9d895cad2c48786689f7f3aea2c93e07fe1c20c737"
+    },
+    "guides/de/ai.md": {
+      "source": "website-docs/de/workshop/ai.md",
+      "sha256": "113d5d5deb186fcc71f65bc50019f90074f2bb2e807f34a0d7116cc4e8e8e11a"
+    },
+    "guides/de/develop.md": {
+      "source": "website-docs/de/workshop/develop.md",
+      "sha256": "65857a100dceeb07ca8ed777acb84ca2d0f237f0ad6d2c0578ca83c2ef49db88"
+    },
+    "guides/de/index.md": {
+      "source": "website-docs/de/workshop/index.md",
+      "sha256": "8317b0b2e20c07580f2e7aa6ee6557775ddf88f7be0cf35e42734b08e6ae18da"
+    },
+    "guides/de/install.md": {
+      "source": "website-docs/de/workshop/install.md",
+      "sha256": "baa58530321f85a84fd61a73c4e9e30b750db90d8641563319c7bf3af880b527"
+    },
+    "guides/de/publish.md": {
+      "source": "website-docs/de/workshop/publish.md",
+      "sha256": "bdc80008f021c55ee6fbcac143db04dd2ed0a9fcbad78ccd879d377ffb6ab356"
+    },
+    "guides/de/troubleshooting.md": {
+      "source": "website-docs/de/workshop/troubleshooting.md",
+      "sha256": "23318f469af3e24607e9bcd37428042c82fbbc34817d257a8a0e277aed7766af"
+    },
+    "guides/it/ai.md": {
+      "source": "website-docs/it/workshop/ai.md",
+      "sha256": "68675d7337e6ae893cba2975455000ed06924829b62844c9edec8379149471fc"
+    },
+    "guides/it/develop.md": {
+      "source": "website-docs/it/workshop/develop.md",
+      "sha256": "656141c8d5e78c86ac3f42d365b7e87fb6455f66e8a7a76b82c60ff4384b3b1d"
+    },
+    "guides/it/index.md": {
+      "source": "website-docs/it/workshop/index.md",
+      "sha256": "6faae9654367b4a5fd130b8bf9a5105eb051dd51e2be9d1366d77b3d7512f7d8"
+    },
+    "guides/it/install.md": {
+      "source": "website-docs/it/workshop/install.md",
+      "sha256": "6a330f404e39d80244aad9cfcdfb28e9e5bf7c18cc39099527623f5942b3ebe5"
+    },
+    "guides/it/publish.md": {
+      "source": "website-docs/it/workshop/publish.md",
+      "sha256": "180031497db64ccc3ff16b6e9325e61964949832a3f36f35bdd89a8488a67e03"
+    },
+    "guides/it/troubleshooting.md": {
+      "source": "website-docs/it/workshop/troubleshooting.md",
+      "sha256": "bf9795682492f439e0e1122d52de852226a9002f61b7109dcf21c4e17b4ec8ea"
+    },
+    "guides/es/ai.md": {
+      "source": "website-docs/es/workshop/ai.md",
+      "sha256": "4d0c34551f116a7e4643c5721bc212692a037547f604db57ddd449f1642e1afb"
+    },
+    "guides/es/develop.md": {
+      "source": "website-docs/es/workshop/develop.md",
+      "sha256": "740d6ea8ce44e865e6a0b745b3afb7b1c0a117814afc7529ad7bf9f8fadcda80"
+    },
+    "guides/es/index.md": {
+      "source": "website-docs/es/workshop/index.md",
+      "sha256": "9ed833460c33008f5e5b9c473a7829401b24e444ebed8da3e46a4f418558d733"
+    },
+    "guides/es/install.md": {
+      "source": "website-docs/es/workshop/install.md",
+      "sha256": "d510469a741ba77d4d91ff8152e4570a9399de0336847b8ce81d829e1de6bea6"
+    },
+    "guides/es/publish.md": {
+      "source": "website-docs/es/workshop/publish.md",
+      "sha256": "0cd3c4949bf9c82e94d5d791b87d1d4f018e8c00308eeb5118b7a3888cbc3226"
+    },
+    "guides/es/troubleshooting.md": {
+      "source": "website-docs/es/workshop/troubleshooting.md",
+      "sha256": "c1182155ba6588081774dd43a72395b24e07cd7c6baf8cbe776a3ff0f50ddebc"
     }
   }
 }

@@ -19,6 +19,14 @@ export function installProjectDocMarkdown(md, text, compatibility = { sources: [
     })
   }
   md.core.ruler.push('project-doc-native-anchors', state => {
+    const locale = documentPathLocale(state.env.relativePath)
+    for (const token of state.tokens) for (const child of token.children ?? []) {
+      if (child.type !== 'link_open') continue
+      const href = child.attrGet('href')
+      if (/^\/downloads\/workshop\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(href ?? '')) {
+        child.attrSet('href', '/downloads/workshop/' + locale + '/' + href.slice(href.lastIndexOf('/') + 1))
+      }
+    }
     const source = 'website-docs/' + (state.env.relativePath ?? '').replace(/^(?:en|fr|de|it|es)\//, '')
     const headings = compatibility.sources.find(entry => entry.source === source)?.headings ?? []
     const ids = new Set(state.tokens.filter(t => t.type === 'heading_open').map(t => t.attrGet('id')))

@@ -17,4 +17,4 @@
 
 最后交付 .sfplugin 安装包及 SHA-256、源码、使用说明、版本依赖和费用／网络说明、已验证与未验证清单。我的授权仅包括本地开发与验证；如需公开发布，先准备目录条目和发布材料，等我明确指定发布渠道与授权后再执行。
 
-English: Follow the bundled storyforge-plugin-author SKILL.md, matching API types and host validator. Build an independent package for the requirements above. Verify in isolated test data; never invent APIs or claim unrun tests passed. Deliver the installable package, digest, source, instructions and honest acceptance results. Prepare publication materials, but do not publish without my explicit direction.
+Follow the bundled storyforge-plugin-author SKILL.md, matching API types and host validator. Build an independent package for the requirements above. Verify in isolated test data; never invent APIs or claim unrun tests passed. Deliver the installable package, digest, source, instructions and honest acceptance results. Prepare publication materials, but do not publish without my explicit direction.

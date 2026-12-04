@@ -84,6 +84,7 @@ export function localizeDocumentLink(href, sourceFile, locale, sources) {
   const match = href.match(/^([^?#]*)([?#][\s\S]*)?$/)
   if (!match) return href
   const original = match[1], suffix = match[2] ?? ''
+  if (/^\/downloads\/workshop\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(original)) return '/downloads/workshop/' + locale + '/' + original.slice(original.lastIndexOf('/') + 1) + suffix
   if (/^\/(?:en|fr|de|it|es)(?:\/|$)/.test(original)) return href
   const canonical = original.startsWith('/') ? original : '/' + path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile.replace(/^website-docs\//, '')), original))
   const normalized = canonical.replace(/\.html?$/, '').replace(/\.md$/, '').replace(/\/index$/, '/')

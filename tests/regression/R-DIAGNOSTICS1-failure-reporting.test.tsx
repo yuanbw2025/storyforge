@@ -1,8 +1,9 @@
+import {clientFeedbackText} from '../../src/i18n/client-feedback'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 let root: Root | undefined
 let container: HTMLDivElement | undefined
 import FailureFeedbackPanel from '../../src/components/shared/FailureFeedbackPanel'
@@ -38,7 +39,7 @@ describe('local failure reporting privacy and explicit handoff', () => {
     }
     expect(readRuntimeDiagnosticErrors()).toHaveLength(20)
     const report = await buildFailureSummary()
-    const parsed = readFailureHandoff(new URL(failureFeedbackLink(report)).hash)!
+    const parsed = readFailureHandoff(new URL(failureFeedbackLink(report,'zh-CN')).hash)!
     expect(parsed.errors).toHaveLength(5)
     expect(parseFailureSummary({ ...report, manuscript: 'SECRET' })).not.toHaveProperty('manuscript')
     expect(readFailureHandoff('#storyforge-report=%broken')).toBeNull()
@@ -73,7 +74,7 @@ describe('local failure reporting privacy and explicit handoff', () => {
     container = document.createElement('div'); document.body.append(container); root = createRoot(container)
     await act(async () => root!.render(createElement(FailureFeedbackPanel)))
     await act(async () => [...container!.querySelectorAll('button')].find(node => node.textContent === '查看故障摘要并反馈')!.click())
-    expect(container.textContent).toContain('正在整理本机故障摘要')
+    expect(container.textContent).toContain(clientFeedbackText('zh-CN','preparing'))
     await act(async () => rejectSummary(new Error('isolated summary failure')))
     expect(container.textContent).toContain('故障摘要生成失败')
     expect(container.querySelector('form')).toBeTruthy()

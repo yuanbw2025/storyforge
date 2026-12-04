@@ -36,7 +36,7 @@ it('classifies browser software errors without retaining raw messages and strips
   expect(row.details?.code).toBe('property-access'); expect(row.details?.trail).toHaveLength(1)
   expect(JSON.stringify(row)).not.toMatch(/SECRET|MANUSCRIPT|private.test|token/)
   expect(diagnosticWireError(row,false).details).toBeUndefined()
-  const link = failureFeedbackLink({format:'storyforge-failure-summary',version:1,application:row.build,platform:'Windows',browser:'Chrome 140',errors:[row],launcher:null})
+  const link = failureFeedbackLink({format:'storyforge-failure-summary',version:1,application:row.build,platform:'Windows',browser:'Chrome 140',errors:[row],launcher:null},'zh-CN')
   expect(decodeURIComponent(link)).not.toContain('details')
   setDiagnosticContextEnabled(false)
   expect(readRuntimeDiagnosticErrors()[0].details).toBeUndefined()

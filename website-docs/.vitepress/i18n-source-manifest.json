@@ -1,6 +1,6 @@
 {
   "schema": "storyforge.i18n.documents.v1",
-  "generatorHash": "40cc414fc015bde25f30644e682473ca75f6261936773c082e9aa458f94e6cb3",
+  "generatorHash": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede",
   "resourceHash": "ec04577e2d505473426db77ec09d5a05bd36a81bc52a8e63cbccc53aa2e9943d",
   "locales": [
     "zh-CN",
@@ -58466,31 +58466,31 @@
       "source": "website-docs/workshop/ai.md",
       "locale": "en",
       "target": "website-docs/en/workshop/ai.md",
-      "targetHash": "285f8e08313b242d98c67acfa62e3c06f139aebc166941fd993fb8bc3695da00"
+      "targetHash": "bc7abf1cadfe02bd780c64b98906c2037dddfb801f3b50c3c9da9e3f7c9fd75b"
     },
     {
       "source": "website-docs/workshop/ai.md",
       "locale": "fr",
       "target": "website-docs/fr/workshop/ai.md",
-      "targetHash": "2cf2f6f851adb66e043796fa58dbaa474fc130c4f3450e10d519cb22d6b98b93"
+      "targetHash": "285da2c6293b6394fc9d62d7df1221c4336b3c958747cd64bc50f48122d87178"
     },
     {
       "source": "website-docs/workshop/ai.md",
       "locale": "de",
       "target": "website-docs/de/workshop/ai.md",
-      "targetHash": "fffd6069a1468da7448030aa3743498401a45f27145bbddbac9495fe8f7fa8ac"
+      "targetHash": "113d5d5deb186fcc71f65bc50019f90074f2bb2e807f34a0d7116cc4e8e8e11a"
     },
     {
       "source": "website-docs/workshop/ai.md",
       "locale": "it",
       "target": "website-docs/it/workshop/ai.md",
-      "targetHash": "25ed8cef2ec5403833484e182f33b1413f207f7eddb5cca02eb7e98a4d4e0841"
+      "targetHash": "68675d7337e6ae893cba2975455000ed06924829b62844c9edec8379149471fc"
     },
     {
       "source": "website-docs/workshop/ai.md",
       "locale": "es",
       "target": "website-docs/es/workshop/ai.md",
-      "targetHash": "fdd89c71b62bc3506f63f802eb7ae6d713251e0c8e9ab91f72e401df8d926ea4"
+      "targetHash": "4d0c34551f116a7e4643c5721bc212692a037547f604db57ddd449f1642e1afb"
     },
     {
       "source": "website-docs/workshop/develop.md",
@@ -60084,7 +60084,7 @@
       },
       {
         "source": "website-docs/.vitepress/project-doc-markdown.mjs",
-        "sourceHash": "f8f41dea77ba8b0f32b1a325f9bda807f6f6b8c48c723520e1ba15716bfad2da",
+        "sourceHash": "2c40bde391a4cc018852b6f8905ecf213a2a51fb0785f2cafe91ec8d5f275b89",
         "references": []
       },
       {

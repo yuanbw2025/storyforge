@@ -634,5 +634,5 @@
   "labelAvgAuthoring": "Visual-novel author settings and conversation",
   "labelProductionBrief": "Authorized derived-product production Brief",
   "labelProductionArtifacts": "Derived-product task dependencies",
-  "labelProductionRepair": "Confirmed text-adventure repair feedback"
+  "labelProductionRepair": "Failed draft and validation feedback for the current production task"
 }

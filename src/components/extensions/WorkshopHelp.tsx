@@ -3,38 +3,43 @@ import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProject
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import developerPrompt from './developer-prompt.generated.txt?raw'
+import { useTranslation } from '../../i18n'
+import { documentationUrl, type WorkshopGuidePage } from '../../i18n/document-links'
+import { developerPromptForLanguage } from '../../i18n/plugin-authoring'
 
-const docs = 'https://docs.storyforge-lab.com/workshop/'
 
-function GuideLink({ page, children }: { page: string; children: ReactNode }) {
-  return <a href={`${docs}${page}`} target="_blank" rel="noopener noreferrer">{children} ↗</a>
+
+function GuideLink({ page, children }: { page: WorkshopGuidePage; children: ReactNode }) {
+  const { lang } = useTranslation()
+  return <a href={documentationUrl(lang, `workshop/${page}`)} target="_blank" rel="noopener noreferrer">{children} ↗</a>
 }
 export default function WorkshopHelp({ develop, query }: { develop: boolean; query: string }) {
  const sfDisplayCopy=useSfDisplayCopy()
 const capabilities = [
-  ['便笺、线索卡与看板', sfDisplayCopy.text("/source_009f34e41e3243d8bcd28384")],
-  ['世界年表与故事进程', sfDisplayCopy.text("/source_010c04d5f5ec63ab8a02a7e5")],
-  ['AI 灵感与生成流程', sfDisplayCopy.text("/source_85066c5826df42f3fe900593")],
-  ['世界设定与跑团规则', sfDisplayCopy.text("/source_d7cb031e2ebd4ab2e5ef9e95")],
-  ['资料查询与外部工具', sfDisplayCopy.text("/source_9ec6386482c6f395e4a6d525")],
-  ['内容与插件组合', sfDisplayCopy.text("/source_a8de7977dea3a1a1a242fdd7")],
-]
+  ['storyforge.writing-notes', sfDisplayCopy.text('/source_8df0b806993b29efcd52dfb2'), sfDisplayCopy.text("/source_009f34e41e3243d8bcd28384")],
+  ['storyforge.world-timeline', sfDisplayCopy.text('/source_fd1e07c6ccdbd020b68b292f'), sfDisplayCopy.text("/source_010c04d5f5ec63ab8a02a7e5")],
+  ['storyforge.idea-cards', sfDisplayCopy.text('/source_f1bb1fac569362d3d634f5f8'), sfDisplayCopy.text("/source_85066c5826df42f3fe900593")],
+  ['storyforge.harbor-rules', sfDisplayCopy.text('/source_03d7f9a2bad1245f2636eb5f'), sfDisplayCopy.text("/source_d7cb031e2ebd4ab2e5ef9e95")],
+  ['storyforge.research-desk', sfDisplayCopy.text('/source_5ea8a016776b5c55160d6a9f'), sfDisplayCopy.text("/source_9ec6386482c6f395e4a6d525")],
+  ['storyforge.writer-bundle', sfDisplayCopy.text('/source_bb7060580da7a7e61131885c'), sfDisplayCopy.text("/source_a8de7977dea3a1a1a242fdd7")],
+] as const
 
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [copyStatus, setCopyStatus] = useState('')
+  const { lang } = useTranslation()
+  const developerPrompt = developerPromptForLanguage(lang)
+  const [copyStatus, setCopyStatus] = useState<'' | 'copied' | 'copy-failed'>('')
   async function copyPrompt() {
     try {
       await navigator.clipboard.writeText(developerPrompt)
-      setCopyStatus('已复制。请补充需求，并把开发资料包一起交给你的 AI。')
+      setCopyStatus('copied')
     } catch {
-      setCopyStatus('未能访问剪贴板。请展开下方“查看并手动复制指令”，全选文本复制。')
+      setCopyStatus('copy-failed')
     }
   }
-  const asset = (name: string) => `${import.meta.env.BASE_URL}workshop/${name}`
+  const asset = (name: string) => `${import.meta.env.BASE_URL}workshop/${lang}/${name}`
   return <div className="sf-workshop-help" data-testid="workshop-help">
     <section className="lf-paper">
       <span className="sf-extension-tag"><SfProjectMessage id="/source_e9eeac2a64e94de1c56ff6f5" /></span>
@@ -48,7 +53,7 @@ const capabilities = [
     </section>
     <section aria-labelledby="workshop-capabilities">
       <h2 id="workshop-capabilities"><SfProjectMessage id="/source_0528568c3f1ffeab4d56e363" /></h2>
-      <div className="sf-workshop-grid">{capabilities.map(([title, text]) => <article className="sf-workshop-card" key={title}><h3>{title}</h3><p>{text}</p></article>)}</div>
+      <div className="sf-workshop-grid">{capabilities.map(([id, title, text]) => <article className="sf-workshop-card" key={id}><h3>{title}</h3><p>{text}</p></article>)}</div>
       <p><SfProjectMessage id="/source_85195696c1d311d94c24724c" /></p>
     </section>
     {develop ? <>
@@ -60,7 +65,7 @@ const capabilities = [
           <button className="lf-action" onClick={() => void copyPrompt()}><SfProjectMessage id="/source_5df4f45718777bdeb8308f1f" /></button>
           <a href={asset('developer-prompt.txt')} download><SfProjectMessage id="/source_54b0dbe5d6f5b72171018ee0" /></a>
         </div>
-        <p role="status">{copyStatus}</p>
+        <p role="status">{copyStatus === 'copied' ? sfProjectCopy.text('/source_3e7ed8102c325550eba55da0') : copyStatus === 'copy-failed' ? sfProjectCopy.text('/source_75b2f26fe5e527f2daf6031c') : ''}</p>
         <details><summary><SfProjectMessage id="/source_dff94e842c62193d656a1e4c" /></summary><textarea aria-label={sfProjectCopy.text("/source_7560f060a17c629b858dc443")} value={developerPrompt} readOnly rows={13} onFocus={event => event.currentTarget.select()}/></details>
         <p><SfProjectMessage id="/source_32611dcf06e7533c53a09b8f" /></p>
         <p><SfProjectMessage id="/source_093c251c98540ccca6bd7039" params={{p0: (<code><SfProjectMessage id="/source_796e2c784197e40f0ca49c34" /></code>)}} /></p>

@@ -634,5 +634,5 @@
   "labelAvgAuthoring": "Ajustes y conversación del autor de la novela visual",
   "labelProductionBrief": "Brief autorizado de producción del producto derivado",
   "labelProductionArtifacts": "Dependencias de la tarea del producto derivado",
-  "labelProductionRepair": "Comentarios confirmados de reparación de la aventura de texto"
+  "labelProductionRepair": "Borrador fallido y observaciones de validación de la tarea de producción actual"
 }

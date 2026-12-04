@@ -22,7 +22,7 @@ for (const locale of languages) for (const file of source) {
   // Archives intentionally retain their Chinese originals through explicit English wrappers.
   if (file.startsWith('archive/') && file !== 'archive/index.md' || file === 'updates/historical-feature-updates.md') continue
   for (const [, href] of en.matchAll(/(?:\]\(|href=")["']?(\/[^\s)"']+)/g)) {
-    const sharedDownload = /^\/downloads\/workshop\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(href) && existsSync(resolve(root, 'public', href.slice(1)))
+    const sharedDownload = /^\/downloads\/workshop\/(?:(?:zh-CN|en|fr|de|it|es)\/)?(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(href) && existsSync(resolve(root, 'public', href.slice(1)))
     if (!sharedDownload && !href.startsWith('/' + locale + '/') && !href.startsWith('/assets/') && !href.startsWith('/images/') && !href.startsWith('/brand/')) errors.push('Nonlocalized link: ' + locale + '/' + file + ' ' + href)
   }
   if (file.startsWith('prompts/c/')) {

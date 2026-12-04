@@ -4,13 +4,14 @@ import { readInitialBrowserLocale } from '../../src/i18n/browser-locale'
 
 const state = vi.hoisted(() => ({ showcase: false, retry: false }))
 const summary = vi.hoisted(() => vi.fn())
+const feedbackLink = vi.hoisted(() => vi.fn(() => 'https://docs.storyforge-lab.com/en/feedback/bug#isolated-summary'))
 const prepareCopy = vi.hoisted(() => vi.fn())
 const mainImports = vi.hoisted(() => ({ count: 0 }))
 vi.mock('../../src/lib/showcase/policy', () => ({ get IS_SHOWCASE() { return state.showcase } }))
 vi.mock('../../src/lib/showcase/bootstrap', () => ({ installShowcaseBoundary: vi.fn() }))
 vi.mock('../../src/lib/diagnostics/runtime-errors', () => ({ installRuntimeDiagnostics: vi.fn(), recordRuntimeDiagnosticError: vi.fn() }))
 vi.mock('../../src/lib/diagnostics/build-failure-summary', () => ({ buildFailureSummary: summary }))
-vi.mock('../../src/lib/diagnostics/failure-summary', () => ({ failureFeedbackLink: () => 'https://docs.storyforge-lab.com/feedback/bug#isolated-summary' }))
+vi.mock('../../src/lib/diagnostics/failure-summary', () => ({ failureFeedbackLink: feedbackLink }))
 vi.mock('../../src/lib/module-load-recovery', () => ({ acknowledgeBootstrapModuleLoadV1: vi.fn(), reserveBootstrapModuleReloadV1: () => state.retry }))
 vi.mock('../../src/i18n/project-copy', () => ({ prepareProjectCopyLocale: prepareCopy }))
 vi.mock('../../src/main', () => { mainImports.count++; throw new TypeError('Isolated module loading failure') })
@@ -24,6 +25,7 @@ beforeEach(() => {
   state.showcase = false
   state.retry = false
   summary.mockReset().mockResolvedValue({ isolated: true })
+  feedbackLink.mockClear()
   prepareCopy.mockReset().mockResolvedValue(undefined)
   mainImports.count = 0
   root = document.createElement('div')
@@ -70,6 +72,7 @@ it('shows English early failure and prepares explicit feedback locally while ret
   expect(root.querySelector('pre')?.textContent).toBe(JSON.stringify({ isolated: true }, null, 2))
   expect(root.querySelector('a')?.textContent).toBe(emergency.en.bootstrap.feedbackWithSummary)
   expect(root.querySelector('a')?.hash).toBe('#isolated-summary')
+  expect(feedbackLink).toHaveBeenCalledExactlyOnceWith({isolated:true}, 'en')
   expect(root.querySelector('a')?.rel).toBe('noopener noreferrer')
   expect(localStorage.getItem('author-original')).toBe('作者原稿 {untouched}')
   expect(fetch).not.toHaveBeenCalled()
@@ -94,6 +97,7 @@ it('keeps the feedback action native when summary creation fails', async () => {
   await vi.waitFor(() => expect(root.querySelector('a')).not.toBeNull())
   expect(root.querySelector('a')?.textContent).toBe(emergency.en.bootstrap.feedbackUnavailable)
   expect(root.querySelector('pre')).toBeNull()
+  expect(root.querySelector('a')?.pathname).toBe('/en/feedback/bug')
   expect(root.textContent).not.toMatch(/\p{Script=Han}/u)
 })
 

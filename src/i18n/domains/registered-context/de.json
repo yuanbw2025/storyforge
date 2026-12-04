@@ -634,5 +634,5 @@
   "labelAvgAuthoring": "Autoreneinstellungen und Gespräch zur Visual Novel",
   "labelProductionBrief": "Autorisiertes Produktions-Brief des abgeleiteten Produkts",
   "labelProductionArtifacts": "Aufgabenabhängigkeiten des abgeleiteten Produkts",
-  "labelProductionRepair": "Bestätigtes Reparaturfeedback zum Textadventure"
+  "labelProductionRepair": "Fehlgeschlagener Entwurf und Prüfhinweise der aktuellen Produktionsaufgabe"
 }

@@ -9,9 +9,9 @@ You describe the experience you want, and the AI turns your requirements into co
 
 ## <span id="download-matching-rules" class="project-doc-anchor" aria-hidden="true"></span><span id="download-the-same-set-of-rules" class="project-doc-anchor" aria-hidden="true"></span>Download the same set of rules {#下载同一套规则}
 
-- [Download the AI development kit and Skill](/downloads/workshop/storyforge-plugin-author.zip)
-- [Download the general development instructions](/downloads/workshop/developer-prompt.txt)
-- [View the kit version and file digests](/downloads/workshop/developer-kit.json)
+- [Download the AI development kit and Skill](/downloads/workshop/en/storyforge-plugin-author.zip)
+- [Download the general development instructions](/downloads/workshop/en/developer-prompt.txt)
+- [View the kit version and file digests](/downloads/workshop/en/developer-kit.json)
 
 The resource pack contains `SKILL.md`, technical conventions, interface types, six how-to guides, the reference plugin’s source code, and a delivery checklist. It is a development reference, not an `.sfplugin` file. Do not install it in StoryForge. It does not include the full host application or npm dependencies. You still need to complete the [steps for setting up the development environment and obtaining the code](/en/workshop/develop).
 

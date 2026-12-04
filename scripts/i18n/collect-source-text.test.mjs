@@ -6,6 +6,13 @@ import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 
+test('generated native authoring editions are resources, while canonical reference source remains collected', () => {
+  assert.equal(sourceDisposition('public/workshop/fr/storyforge-plugin-author.zip!/storyforge-plugin-author/START-HERE.md','text-scanned'),'registered-language-resource')
+  assert.equal(sourceDisposition('public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/START-HERE.md','text-scanned'),'project-source')
+  assert.equal(sourceDisposition('tools/plugin-sdk/authoring/START-HERE.md','text-scanned'),'project-source')
+  assert.equal(sourceDisposition('public/workshop/fr/custom.zip!/guide.md','text-scanned'),'project-source')
+})
+
 test('declarative translation addresses and exact theme-color metadata remain controls while adjacent UI copy stays collected', () => {
   const source = 'const head = [["meta", {name:"theme-color",content:"#0b1d1a"}],["meta",{name:"description",content:"页面说明"}]]; const label="/source_0123456789abcdef01234567"; const x="保存"'
   const result = collectCodeText('website-docs/.vitepress/config.mts', source, { includeEnglish: true })

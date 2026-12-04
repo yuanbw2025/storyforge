@@ -18,6 +18,19 @@ const table = { version: 1, columns: ['catalog', 'key', ...locales], rows: [
 ] }
 const projection = () => projectSourceResources(table, [key, secondKey])
 
+test('new imported pure consumers are projected before discovery refresh, while unrelated text methods are ignored', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-current-copy-'))
+  try {
+    fs.mkdirSync(path.join(root, 'src'), {recursive:true})
+    fs.mkdirSync(path.join(root, 'docs/roadmap/internationalization-source-index'), {recursive:true})
+    fs.writeFileSync(path.join(root, 'docs/roadmap/internationalization-source-index/application.json'), JSON.stringify({files:[]}))
+    fs.writeFileSync(path.join(root, 'src/new.ts'), `import {readPreparedProjectCopy} from './i18n/project-copy-value'; const copy=readPreparedProjectCopy(locale); copy.text('${key}');`)
+    fs.writeFileSync(path.join(root, 'src/other.ts'), `import {readPreparedProjectCopy} from './other-reader'; const copy=readPreparedProjectCopy(locale); copy.text('${secondKey}');`)
+    assert.deepEqual(appProjectSourceKeys(root), [key])
+    assert.deepEqual(appProjectSourceKeys(root, new Set(['src/other.ts'])), [])
+  } finally { fs.rmSync(root, {recursive:true,force:true}) }
+})
+
 test('projects six columns once and renders a shared instruction without changing author text or JSON numbers', async () => {
   const { manifest, resources } = projection(), calls = []
   const service = createProjectCopyService(manifest, async (locale, bucket) => { calls.push([locale, bucket]); return resources[locale][bucket] })

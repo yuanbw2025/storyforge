@@ -78,7 +78,7 @@
     "plugins:build-examples": "node tools/plugin-sdk/build-examples.mjs",
     "plugins:check": "node tools/plugin-sdk/cli.mjs check",
     "plugins:build-kit": "node tools/plugin-sdk/build-developer-kit.mjs",
-    "plugins:check-kit": "node tools/plugin-sdk/build-developer-kit.mjs --check && node --test tools/plugin-sdk/catalog-entries.test.mjs",
+    "plugins:check-kit": "node tools/plugin-sdk/build-developer-kit.mjs --check && node --test tools/plugin-sdk/catalog-entries.test.mjs tools/plugin-sdk/kit-localization.test.mjs",
     "build:showcase": "tsc -b && npm run build:adventure-player && vite build --mode showcase",
     "test:showcase": "playwright test --config playwright.showcase.config.ts",
     "build:adventure-player": "node scripts/build-adventure-player.mjs",
@@ -95,10 +95,10 @@
     "test:engineering-gate": "node --test scripts/quality/check-engineering.test.mjs scripts/quality/check-dev-dependency-report.test.mjs",
     "check:types:open-world-experience": "tsc --noEmit -p tsconfig.tests.open-world-experience.json",
     "check:dev-dependencies": "node scripts/quality/check-dev-dependency-report.mjs --approved scripts/quality/dev-dependency-approvals.json",
-    "check:i18n": "node scripts/i18n/project-source-projection.mjs --check && node scripts/i18n/storyline-copy-resources.mjs --check && node scripts/i18n/shared-error-copy.mjs --check && node scripts/i18n/translation-table.mjs --check && node scripts/i18n/check-resources.mjs && node scripts/i18n/project-documents.mjs --check",
+    "check:i18n": "node scripts/i18n/project-source-projection.mjs --check && node scripts/i18n/storyline-copy-resources.mjs --check && node scripts/i18n/shared-error-copy.mjs --check && node scripts/i18n/translation-table.mjs --check && node scripts/i18n/check-resources.mjs && node scripts/i18n/project-documents.mjs --check && node tools/plugin-sdk/build-developer-kit.mjs --check",
     "check:i18n-source": "node scripts/i18n/check-changed-source.mjs",
     "i18n:table": "node scripts/i18n/translation-table.mjs --check",
-    "i18n:generate": "node scripts/i18n/translation-table.mjs --write && node scripts/i18n/project-source-projection.mjs --write && node scripts/i18n/project-documents.mjs --write",
+    "i18n:generate": "node scripts/i18n/translation-table.mjs --write && node scripts/i18n/project-source-projection.mjs --write && node scripts/i18n/project-documents.mjs --write && node tools/plugin-sdk/build-developer-kit.mjs",
     "i18n:refresh": "node scripts/i18n/translation-table.mjs --refresh"
   },
   "dependencies": {
