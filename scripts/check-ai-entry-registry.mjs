@@ -15,15 +15,22 @@ const offlineDevelopment = Object.freeze({
   caller: 'scripts/i18n/run-source-translation.mjs', contract: 'scripts/i18n/translate-source-table.mjs',
   transport: 'local-codex-subscription',
 })
+const configuredDevelopment = Object.freeze({ ...offlineDevelopment,
+  entryId: 'development.i18n.configured-source-translation',
+  caller: 'scripts/i18n/run-configured-source-translation.mjs', transport: 'configured-chat-text-v1',
+})
+const developmentDefinitions = [offlineDevelopment, configuredDevelopment]
 
 /** This is one development tool, not a pattern admitting arbitrary scripts.
  * @param {unknown} value @returns {string[]} */
 function validateOfflineDevelopmentEntry(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return ['OFFLINE_DEVELOPMENT_ENTRY_INVALID']
   const entry = /** @type {Record<string, unknown>} */ (value)
-  const keys = [...Object.keys(offlineDevelopment), 'reason'].sort()
+  const expectedEntry = developmentDefinitions.find(definition => definition.entryId === entry.entryId)
+  if (!expectedEntry) return ['OFFLINE_DEVELOPMENT_BOUNDARY_INVALID']
+  const keys = [...Object.keys(expectedEntry), 'reason'].sort()
   if (JSON.stringify(Object.keys(entry).sort()) !== JSON.stringify(keys)
-    || Object.entries(offlineDevelopment).some(([key, expected]) => entry[key] !== expected)) return ['OFFLINE_DEVELOPMENT_BOUNDARY_INVALID']
+    || Object.entries(expectedEntry).some(([key, expected]) => entry[key] !== expected)) return ['OFFLINE_DEVELOPMENT_BOUNDARY_INVALID']
   return typeof entry.reason === 'string' && entry.reason.trim() ? [] : ['OFFLINE_DEVELOPMENT_REASON_INVALID']
 }
 
@@ -32,7 +39,9 @@ function validateOfflineDevelopmentEntry(value) {
  * @param {string} source @param {string} contractSource @param {string} [file]
  * @returns {string[]} */
 export function analyzeOfflineDevelopmentSource(source, contractSource, file = offlineDevelopment.caller) {
-  if (file !== offlineDevelopment.caller) return ['OFFLINE_DEVELOPMENT_CALLER_INVALID']
+  const definition = developmentDefinitions.find(entry => entry.caller === file)
+  if (!definition) return ['OFFLINE_DEVELOPMENT_CALLER_INVALID']
+  const guard = definition === offlineDevelopment ? 'assertSourceTranslationEntry' : 'assertConfiguredSourceTranslationEntry'
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
   const contract = ts.createSourceFile(offlineDevelopment.contract, contractSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
   const parsedCaller = /** @type {ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }} */ (ast)
@@ -45,19 +54,19 @@ export function analyzeOfflineDevelopmentSource(source, contractSource, file = o
     if (ts.isCallExpression(node)) for (const origin of bindings.resolve(node.expression)) {
       const { segments, args } = staticCallArguments(origin, node)
       if (origin.kind === 'import' && origin.module === 'scripts/i18n/translate-source-table'
-        && segments.length === 1 && segments[0].key === 'assertSourceTranslationEntry'
+        && segments.length === 1 && segments[0].key === guard
         && args.length === 1 && ts.isIdentifier(args[0]) && args[0].text === 'registry') guarded = true
     }
     ts.forEachChild(node, visit)
   }
   visit(ast)
   const exportedGuard = contract.statements.some(node => ts.isFunctionDeclaration(node)
-    && node.name?.text === 'assertSourceTranslationEntry'
+    && node.name?.text === guard
     && node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword))
   let declaredId = false
   /** @param {ts.Node} node */
   function contractVisit(node) {
-    if (ts.isStringLiteralLike(node) && node.text === offlineDevelopment.entryId) declaredId = true
+    if (ts.isStringLiteralLike(node) && node.text === definition.entryId) declaredId = true
     ts.forEachChild(node, contractVisit)
   }
   contractVisit(contract)
@@ -92,17 +101,19 @@ for (const entry of registry.offlineEvaluations ?? []) {
   if (!contract.includes(`'${entry.entryId}'`) || !bound) failures.push('离线评测缺少实际合同绑定: ' + entry.entryId)
 }
 
-if (!Array.isArray(registry.offlineDevelopment) || registry.offlineDevelopment.length !== 1) {
+if (!Array.isArray(registry.offlineDevelopment) || registry.offlineDevelopment.length !== developmentDefinitions.length) {
   failures.push('OFFLINE_DEVELOPMENT_ENTRY_INVALID')
 } else {
-  const entry = registry.offlineDevelopment[0], invalid = validateOfflineDevelopmentEntry(entry)
+  for (const entry of registry.offlineDevelopment) {
+  const invalid = validateOfflineDevelopmentEntry(entry)
   failures.push(...invalid)
   if (!invalid.length) {
     if (offlineIds.has(entry.entryId)) failures.push('OFFLINE_DEVELOPMENT_IDENTITY_COLLISION')
     offlineIds.add(entry.entryId)
     if (!fs.existsSync(path.join(root, entry.caller)) || !fs.existsSync(path.join(root, entry.contract))) failures.push('OFFLINE_DEVELOPMENT_SOURCE_MISSING')
     else failures.push(...analyzeOfflineDevelopmentSource(fs.readFileSync(path.join(root, entry.caller), 'utf8'),
-      fs.readFileSync(path.join(root, entry.contract), 'utf8')))
+      fs.readFileSync(path.join(root, entry.contract), 'utf8'), entry.caller))
+  }
   }
 }
 

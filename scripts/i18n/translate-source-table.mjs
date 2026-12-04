@@ -36,14 +36,35 @@ const planId = plan => { const body = { ...plan }; delete body.id; return 'plan_
 export function assertSourceTranslationEntry(registry) {
   const entryId = 'development.i18n.source-translation', caller = 'scripts/i18n/run-source-translation.mjs'
   if (!object(registry) || registry.version !== 2 || registry.bindingVersion !== 1 || registry.scope !== 'formal-ai-execution-entry'
-    || !Array.isArray(registry.offlineDevelopment) || registry.offlineDevelopment.length !== 1) fail('SOURCE_TRANSLATION_ENTRY_REGISTRY_INVALID')
-  const entry = registry.offlineDevelopment[0]
+    || !Array.isArray(registry.offlineDevelopment)) fail('SOURCE_TRANSLATION_ENTRY_REGISTRY_INVALID')
+  const entries = registry.offlineDevelopment.filter(entry => entry.entryId === entryId)
+  if (entries.length !== 1) fail('SOURCE_TRANSLATION_ENTRY_REGISTRY_INVALID')
+  const entry = entries[0]
   if (!object(entry) || !isDeepStrictEqual(Object.keys(entry).sort(), ['entryId', 'boundary', 'adoptAllowed', 'caller', 'contract', 'transport', 'reason'].sort())
     || entry.entryId !== entryId || entry.boundary !== 'development-only' || entry.adoptAllowed !== false || entry.caller !== caller
     || entry.contract !== 'scripts/i18n/translate-source-table.mjs' || entry.transport !== 'local-codex-subscription'
     || typeof entry.reason !== 'string' || !entry.reason.trim()) fail('SOURCE_TRANSLATION_ENTRY_INVALID')
   for (const [layer, entries] of Object.entries(registry)) if (layer !== 'offlineDevelopment' && Array.isArray(entries)) {
     if (entries.some(other => object(other) && (other.entryId === entryId || other.caller === caller || Array.isArray(other.allowedCallers) && other.allowedCallers.includes(caller)))) fail('SOURCE_TRANSLATION_ENTRY_CROSS_LAYER_COLLISION')
+  }
+  return Object.freeze({ ...entry })
+}
+
+/** Configured API translation has the same project-only, non-adopting boundary. */
+export function assertConfiguredSourceTranslationEntry(registry) {
+  const entryId = 'development.i18n.configured-source-translation'
+  const caller = 'scripts/i18n/run-configured-source-translation.mjs'
+  const entries = registry?.offlineDevelopment?.filter(entry => entry.entryId === entryId)
+  if (!Array.isArray(entries) || entries.length !== 1) fail('CONFIGURED_TRANSLATION_ENTRY_INVALID')
+  const entry = entries[0]
+  exact(entry, ['entryId', 'boundary', 'adoptAllowed', 'caller', 'contract', 'transport', 'reason'], 'configured translation entry')
+  if (registry.version !== 2 || registry.bindingVersion !== 1 || registry.scope !== 'formal-ai-execution-entry'
+    || entry.boundary !== 'development-only' || entry.adoptAllowed !== false || entry.caller !== caller
+    || entry.contract !== 'scripts/i18n/translate-source-table.mjs' || entry.transport !== 'configured-chat-text-v1'
+    || typeof entry.reason !== 'string' || !entry.reason.trim()) fail('CONFIGURED_TRANSLATION_ENTRY_INVALID')
+  for (const [layer, values] of Object.entries(registry)) if (layer !== 'offlineDevelopment' && Array.isArray(values)) {
+    if (values.some(other => object(other) && (other.entryId === entryId || other.caller === caller
+      || other.allowedCallers?.includes(caller)))) fail('CONFIGURED_TRANSLATION_ENTRY_COLLISION')
   }
   return Object.freeze({ ...entry })
 }

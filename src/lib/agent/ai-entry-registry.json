@@ -11,6 +11,15 @@
       "contract": "scripts/i18n/translate-source-table.mjs",
       "transport": "local-codex-subscription",
       "reason": "Project-source translation only; no author database access or adoption. Finite explicit batches, no automatic retries; raw responses, failures and execution receipts remain outside the repository."
+    },
+    {
+      "entryId": "development.i18n.configured-source-translation",
+      "boundary": "development-only",
+      "adoptAllowed": false,
+      "caller": "scripts/i18n/run-configured-source-translation.mjs",
+      "contract": "scripts/i18n/translate-source-table.mjs",
+      "transport": "configured-chat-text-v1",
+      "reason": "Project-source fixed-copy translation through an explicitly authorized local profile; no author database or adoption. Finite serial requests, exact cell claims, no automatic retries, immutable external responses and prior-attempt lineage."
     }
   ],
   "offlineEvaluations": [
