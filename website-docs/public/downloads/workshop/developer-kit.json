@@ -146,11 +146,11 @@
     },
     "guides/develop.md": {
       "source": "website-docs/workshop/develop.md",
-      "sha256": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0"
+      "sha256": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe"
     },
     "guides/index.md": {
       "source": "website-docs/workshop/index.md",
-      "sha256": "c8056a49a687c68f0e019e958c51f4689968b1be07f24c2e491cee298c37da0f"
+      "sha256": "30e6291011ba3bdd653cf8e48b922d2dcfb1b7371700681966b8cfdb3b06e1a1"
     },
     "guides/install.md": {
       "source": "website-docs/workshop/install.md",
@@ -170,11 +170,11 @@
     },
     "guides/en/develop.md": {
       "source": "website-docs/en/workshop/develop.md",
-      "sha256": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4"
+      "sha256": "cd20b299da815baff4592b2d0dafc908b4e485643ab5ac66a90f37213d96ef90"
     },
     "guides/en/index.md": {
       "source": "website-docs/en/workshop/index.md",
-      "sha256": "e5e15feea1a07238f3a8403a0db016e127413105e3643469885fbb8a8f44ecc8"
+      "sha256": "b87a6240fdc1cf01f4f0a67f9853eb0eb43f8e3b78dc969a520768e187630764"
     },
     "guides/en/install.md": {
       "source": "website-docs/en/workshop/install.md",
