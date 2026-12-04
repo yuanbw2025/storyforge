@@ -231049,8 +231049,8 @@
       "1. Novel comprehension and extractable fact tracking;\n2. Adaptation from novel to comic script;\n3. Page, panel, shot, pacing, dialogue, and visual performance design;\n4. Character, costume, scene, prop, and style asset production;\n5. Character consistency, expression, action, composition, and shot continuity control;\n6. Comic language such as dialogue boxes, sound effects, text emphasis, misaligned typography, exaggeration, or distortion;\n7. Image generation, selection, retouching, layout, proofreading, and final export.",
       "1. Compréhension du roman et traçabilité des faits extraits ;\n2. Adaptation du roman au scénario de bande dessinée ;\n3. Conception des pages, cases, plans, rythme, dialogues et performances visuelles ;\n4. Production des assets de personnages, costumes, décors, accessoires et styles ;\n5. Contrôle de la cohérence des personnages, expressions, actions, composition et continuité des plans ;\n6. Langage de la bande dessinée : bulles, onomatopées, mise en avant du texte, typographie décalée, exagération ou distorsion ;\n7. Génération d'images, sélection, retouche, mise en page, relecture et export final.",
       "1. Romanverständnis und nachverfolgbare Faktengewinnung;\n2. Anpassung vom Roman zum Comic-Skript;\n3. Design von Seiten, Panels, Einstellungen, Rhythmus, Dialogen und visueller Darstellung;\n4. Produktion von Charakter-, Kostüm-, Szenen-, Requisiten- und Stil-Assets;\n5. Steuerung von Zeichenkonsistenz, Ausdruck, Bewegung, Komposition und Einstellungskontinuität;\n6. Comic-Sprache wie Sprechblasen, Klangschilder, Textbetonung, versetzte Typografie, Übertreibung oder Verzerrung;\n7. Bildgenerierung, Auswahl, Retusche, Layout, Korrekturlesen und Finalexport.",
-      null,
-      null
+      "1. Comprensione del romanzo ed estrazione di fatti tracciabili;\n2. Adattamento del romanzo in una sceneggiatura a fumetti;\n3. Progettazione di pagine, vignette, inquadrature, ritmo, dialoghi ed espressione visiva;\n4. Produzione di risorse per personaggi, costumi, ambienti, oggetti di scena e stile;\n5. Controllo della coerenza dei personaggi, delle espressioni, delle azioni, della composizione e della continuità delle inquadrature;\n6. Linguaggio del fumetto: balloon, onomatopee, enfasi testuale, impaginazione sfalsata, esagerazioni o deformazioni;\n7. Generazione e selezione delle immagini, correzione, impaginazione, revisione ed esportazione del prodotto finito.",
+      "1. Comprensión de la novela y extracción de hechos rastreables;\n2. Adaptación de la novela a un guion de cómic;\n3. Diseño de páginas, viñetas, planos, ritmo, diálogos y expresión visual;\n4. Producción de recursos de personajes, vestuario, escenarios, utilería y estilo;\n5. Control de la coherencia de personajes, expresiones, acciones, composición y continuidad de planos;\n6. Lenguaje del cómic: globos de diálogo, onomatopeyas, énfasis textual, maquetación desfasada, exageraciones o deformaciones;\n7. Generación y selección de imágenes, corrección, maquetación, revisión y exportación del producto terminado."
     ],
     [
       "domain:project-source",
@@ -236546,11 +236546,11 @@
       "domain:project-source",
       "/source_2e2fca74d34876ae4258357e",
       "**实施顺序**：先把城镇落陆、河口入海、岛屿分离和跨山关口做成可测几何约束。为候选同时给出原句、推测位置和残差，在三种不同原创世界上复测；存在城市落水或明确河口悬空时应能定位并修正。随后用同一批合格构图对比山脊、森林和地标素材，提高地域辨识度；作者应能只改一片森林或一次标注。最后验证移动端尺寸、较大地图的瓦片缓存以及游戏侧冻结版本读取。首期决策依据是同题实图和读者能否从图上找到地点与通道，只测导出尺寸或生成耗时不足以判断成图品质。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "**Implementation order**: First, define measurable geometric constraints to keep towns on land, make rivers flow into the sea at their mouths, keep islands separate, and place passes across mountain ranges. For each candidate, provide the original sentence, the inferred location, and the residual, then repeat the tests on three different original worlds. If a city ends up in water or a clearly indicated river mouth falls short of the sea, it should be possible to locate and correct the issue. Next, use the same set of layouts that passed the checks to compare ridge, forest, and landmark assets and make regions easier to tell apart. Authors should be able to edit just one forest or one annotation. Finally, verify sizing on mobile, tile caching for larger maps, and the game’s ability to load a frozen version. Decisions in the first phase should be based on actual maps produced from the same brief and on whether readers can locate places and routes on them. Export dimensions or generation time alone are not enough to judge the quality of the finished maps.",
+      "**Ordre de mise en œuvre** : Commencez par définir des contraintes géométriques mesurables pour placer les villes sur la terre ferme, faire déboucher les fleuves dans la mer, maintenir les îles séparées et placer des cols qui permettent de franchir les montagnes. Pour chaque proposition, fournissez la phrase d’origine, l’emplacement déduit et l’écart résiduel, puis répétez les tests sur trois univers originaux différents. Si une ville se retrouve dans l’eau ou si une embouchure clairement indiquée n’atteint pas la mer, il doit être possible de localiser et de corriger le problème. Comparez ensuite, sur le même ensemble de compositions ayant passé les vérifications, les ressources graphiques de crêtes, de forêts et de points de repère pour mieux distinguer les régions. Les auteurs doivent pouvoir modifier une seule forêt ou une seule annotation. Enfin, vérifiez les dimensions sur mobile, la mise en cache des tuiles pour les cartes plus grandes et le chargement d’une version figée côté jeu. Les décisions de la première phase doivent s’appuyer sur les cartes effectivement produites à partir d’un même sujet et sur la capacité des lecteurs à y trouver les lieux et les passages. Mesurer uniquement les dimensions d’exportation ou le temps de génération ne suffit pas pour juger de la qualité des cartes finales.",
+      "**Reihenfolge der Umsetzung**: Definiere zunächst messbare geometrische Bedingungen dafür, dass Ortschaften an Land liegen, Flüsse ins Meer münden, Inseln voneinander getrennt bleiben und Gebirgspässe über die Berge führen. Gib für jeden Vorschlag den ursprünglichen Satz, die abgeleitete Position und die Restabweichung an und wiederhole die Tests in drei verschiedenen eigenständig entwickelten Welten. Landet eine Stadt im Wasser oder erreicht eine eindeutig bezeichnete Flussmündung das Meer nicht, muss sich das Problem ausfindig machen und beheben lassen. Vergleiche anschließend anhand derselben geprüften Kartenentwürfe die Grafikelemente für Gebirgskämme, Wälder und Landmarken, damit die Regionen leichter zu unterscheiden sind. Autoren sollen gezielt nur einen Wald oder eine einzelne Beschriftung ändern können. Prüfe zum Schluss die Abmessungen auf Mobilgeräten, den Kachelcache für größere Karten und ob das Spiel eine eingefrorene Version laden kann. Grundlage für die Entscheidungen in der ersten Phase sind tatsächlich erstellte Karten zur selben Aufgabenstellung und die Frage, ob Leser darauf Orte und Wege finden können. Allein anhand der Exportabmessungen oder der Generierungsdauer lässt sich die Qualität der fertigen Karten nicht beurteilen.",
+      "**Ordine di implementazione**: Per prima cosa, definisci vincoli geometrici misurabili affinché i centri abitati si trovino sulla terraferma, le foci dei fiumi raggiungano il mare, le isole restino separate e i valichi consentano di attraversare le montagne. Per ogni proposta, fornisci la frase originale, la posizione dedotta e lo scarto residuo, poi ripeti le prove su tre mondi originali diversi. Se una città finisce in acqua o una foce chiaramente indicata non raggiunge il mare, deve essere possibile individuare e correggere il problema. Usa poi lo stesso insieme di composizioni che hanno superato i controlli per confrontare le risorse grafiche di crinali, foreste e punti di riferimento, così da rendere le regioni più riconoscibili. Gli autori devono poter modificare anche soltanto una foresta o una singola annotazione. Infine, verifica le dimensioni sui dispositivi mobili, la cache delle tessere per le mappe più grandi e il caricamento di una versione congelata da parte del gioco. Le decisioni della prima fase devono basarsi sulle mappe effettivamente prodotte a partire dalla stessa traccia e sulla capacità dei lettori di individuarvi luoghi e passaggi. Misurare solo le dimensioni di esportazione o i tempi di generazione non basta per giudicare la qualità delle mappe finali.",
+      "**Orden de implementación**: Primero, define restricciones geométricas medibles para que las poblaciones queden en tierra firme, los ríos desemboquen en el mar, las islas permanezcan separadas y los pasos permitan cruzar las montañas. Para cada propuesta, proporciona la frase original, la ubicación inferida y la desviación residual, y repite las pruebas en tres mundos originales distintos. Si una ciudad acaba en el agua o una desembocadura claramente indicada no llega al mar, debe ser posible localizar y corregir el problema. Después, usa el mismo conjunto de composiciones que hayan superado las comprobaciones para comparar los recursos gráficos de crestas, bosques y puntos de referencia, de modo que las regiones se distingan mejor. Los autores deben poder modificar solo un bosque o una anotación concreta. Por último, verifica las dimensiones en dispositivos móviles, la caché de teselas para mapas más grandes y la capacidad del juego de cargar una versión congelada. Las decisiones de la primera fase deben basarse en mapas reales producidos a partir del mismo encargo y en si los lectores pueden encontrar en ellos los lugares y los pasos. Medir solo las dimensiones de exportación o el tiempo de generación no basta para evaluar la calidad de los mapas finales."
     ],
     [
       "domain:project-source",
@@ -241746,11 +241746,11 @@
       "domain:project-source",
       "/source_23ef00f1937e66c5ce485372",
       "现有`--library`目录中，新来源使用原名`sfx_loops-original.zip`、`rubberduck-30-sfx-loops-page.html`和`cc0-1.0-original-legalcode.txt`；大小/hash由新目录固定。服务逐次只读核对三文件、原作者/许可/下载链接及准确成员；不访问网页、不下载、不推理、不转码。元数据选项不证明音频已经接收、听感、循环接缝或作者选择。新目录进入桥接源码hash，原生成绑定不能默默跨代码变更派发；旧日志/结果保留。",
-      null,
-      null,
+      "In the existing `--library` directory, the new source uses the original filenames `sfx_loops-original.zip`, `rubberduck-30-sfx-loops-page.html`, and `cc0-1.0-original-legalcode.txt`. The new catalog pins their sizes and hashes. The service performs read-only checks of the three files, the original author, the license, the download link, and the exact archive members, one request at a time. It does not browse web pages, download, run inference, or transcode. Metadata options do not prove that audio has been received, how it sounds, whether its loop seam is seamless, or whether the author has selected it. The new catalog is included in the bridge source hash; the original generation binding must not silently dispatch across code changes. Existing logs and results are preserved.",
+      "Dans le répertoire `--library` existant, la nouvelle source conserve les noms de fichiers d’origine `sfx_loops-original.zip`, `rubberduck-30-sfx-loops-page.html` et `cc0-1.0-original-legalcode.txt`. Le nouveau catalogue fixe leurs tailles et leurs empreintes de hachage. À chaque requête, le service vérifie en lecture seule les trois fichiers, l’auteur d’origine, la licence, le lien de téléchargement et les membres exacts des archives. Il ne consulte pas de pages web, ne télécharge rien, n’exécute aucune inférence et ne transcode rien. Les options de métadonnées ne prouvent ni la réception de l’audio, ni sa qualité à l’écoute, ni la continuité du raccord de boucle, ni le choix de l’auteur. Le nouveau catalogue entre dans le calcul de l’empreinte du code source du pont ; la liaison de génération d’origine ne doit pas permettre d’envoyer silencieusement une requête après une modification du code. Les journaux et résultats existants sont conservés.",
       "Im bestehenden `--library`-Verzeichnis verwendet die neue Quelle die Originalnamen `sfx_loops-original.zip`, `rubberduck-30-sfx-loops-page.html` und `cc0-1.0-original-legalcode.txt`; Größe/Hash werden durch das neue Verzeichnis festgelegt. Der Dienst liest und überprüft die drei Dateien einzeln — Autor, Lizenz, Download-Link und genaue Mitglieder; er greift nicht auf Webseiten zu, lädt nicht herunter, schlussfolgert nicht und wandelt nicht um. Metadatenschlüssel beweisen nicht, dass Audio empfangen wurde, seine Hörqualität, Loop-Anpassung oder Autorenauswahl. Ein neues Verzeichnis tritt Brücken-Quell-Hash ein — alte Erzeugung-Bindungen können nicht stillschweigend über Codeänderungen hinweg verteilt werden; alte Protokolle/Ergebnisse erhalten.",
-      null,
-      null
+      "Nella directory `--library` esistente, la nuova fonte mantiene i nomi originali `sfx_loops-original.zip`, `rubberduck-30-sfx-loops-page.html` e `cc0-1.0-original-legalcode.txt`. Il nuovo catalogo ne fissa dimensioni e hash. A ogni richiesta, il servizio verifica in sola lettura i tre file, l’autore originale, la licenza, il collegamento per il download e gli esatti elementi degli archivi. Non visita pagine web, non scarica file, non esegue inferenze e non effettua transcodifiche. Le opzioni dei metadati non dimostrano che l’audio sia stato ricevuto, come suoni, se il raccordo del loop sia continuo o se l’autore lo abbia scelto. Il nuovo catalogo è incluso nell’hash del codice sorgente del bridge; il vincolo della generazione originale non deve consentire l’invio silenzioso di una richiesta dopo modifiche al codice. I registri e i risultati esistenti vengono conservati.",
+      "En el directorio `--library` existente, la nueva fuente conserva los nombres originales `sfx_loops-original.zip`, `rubberduck-30-sfx-loops-page.html` y `cc0-1.0-original-legalcode.txt`. El nuevo catálogo fija sus tamaños y hashes. En cada solicitud, el servicio comprueba en modo de solo lectura los tres archivos, el autor original, la licencia, el enlace de descarga y los miembros exactos de los archivos comprimidos. No visita páginas web, no descarga archivos, no ejecuta inferencias ni transcodifica. Las opciones de metadatos no prueban que se haya recibido el audio, cómo suena, si la unión del bucle es continua ni si el autor lo ha elegido. El nuevo catálogo se incluye en el hash del código fuente del puente; el vínculo de generación original no debe permitir enviar silenciosamente una solicitud después de un cambio de código. Se conservan los registros y resultados anteriores."
     ],
     [
       "domain:project-source",
@@ -252286,11 +252286,11 @@
       "domain:project-source",
       "/source_2e1f8fd6cde761fa8a01b1d7",
       "朗读问题位置无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid position for the read-aloud issue",
+      "Emplacement non valide pour le problème de lecture à voix haute",
+      "Ungültige Position für das Vorleseproblem",
+      "Posizione non valida per il problema di lettura ad alta voce",
+      "Posición no válida para el problema de lectura en voz alta"
     ],
     [
       "domain:project-source",
@@ -254916,11 +254916,11 @@
       "domain:project-source",
       "/source_2e388f198045b4eced973655",
       "第 {p0} 日 · {p1} · {p2} · {p3}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Day {p0} · {p1} · {p2} · {p3}",
+      "Jour {p0} · {p1} · {p2} · {p3}",
+      "Tag {p0} · {p1} · {p2} · {p3}",
+      "Giorno {p0} · {p1} · {p2} · {p3}",
+      "Día {p0} · {p1} · {p2} · {p3}"
     ],
     [
       "domain:project-source",
@@ -257036,11 +257036,11 @@
       "domain:project-source",
       "/source_2e4394ae94f08a2db8440057",
       "场景标题{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Scene title {p0}",
+      "Titre de la scène {p0}",
+      "Szenentitel {p0}",
+      "Titolo della scena {p0}",
+      "Título de la escena {p0}"
     ],
     [
       "domain:project-source",
@@ -286786,11 +286786,11 @@
       "domain:project-source",
       "/source_2e339c60e94931179c65a75a",
       "确认未完成：{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Confirmation incomplete: {p0}",
+      "Confirmation inachevée : {p0}",
+      "Bestätigung nicht abgeschlossen: {p0}",
+      "Conferma non completata: {p0}",
+      "Confirmación sin completar: {p0}"
     ],
     [
       "domain:project-source",
@@ -294426,11 +294426,11 @@
       "domain:project-source",
       "/source_2e2344c34f01375e9b1a80b2",
       "选择章节写作，生成、续写、改写正文并处理章后任务。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Select Chapter Writing to generate, continue, or rewrite the chapter text and handle post-chapter tasks.",
+      "Sélectionnez Rédaction de chapitre pour générer, poursuivre ou réécrire le texte du chapitre et effectuer les tâches de fin de chapitre.",
+      "Wähle „Kapitel schreiben“, um den Kapiteltext zu erstellen, fortzusetzen oder zu überarbeiten und die Aufgaben nach dem Kapitel zu erledigen.",
+      "Seleziona Scrittura del capitolo per generare, proseguire o riscrivere il testo del capitolo e svolgere le attività successive.",
+      "Selecciona Escritura de capítulos para generar, continuar o reescribir el texto del capítulo y realizar las tareas posteriores."
     ],
     [
       "domain:project-source",
@@ -334616,11 +334616,11 @@
       "domain:project-source",
       "/source_2e50faa006f37ca3623380f9",
       "依据本场结局调整长期战役编组。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Adjust the long-term campaign’s group composition based on the outcome of this session.",
+      "Ajustez la composition des groupes de la campagne au long cours en fonction de l’issue de cette session.",
+      "Passe die Gruppenzusammensetzung der langfristigen Kampagne an den Ausgang dieser Sitzung an.",
+      "Adatta la composizione dei gruppi della campagna a lungo termine in base all’esito di questa sessione.",
+      "Ajusta la composición de los grupos de la campaña a largo plazo según el desenlace de esta sesión."
     ],
     [
       "domain:project-source",
@@ -356706,11 +356706,11 @@
       "domain:project-source",
       "/source_2e4638d9a07ec35d8dfcbe84",
       "玩家会看到的标题",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Title shown to players",
+      "Titre visible par les joueurs",
+      "Titel, den Spielende sehen",
+      "Titolo visibile ai giocatori",
+      "Título que verán los jugadores"
     ],
     [
       "domain:project-source",
@@ -396236,11 +396236,11 @@
       "domain:project-source",
       "/source_2e293dc8761c99bb54b83efb",
       "地点采纳未完整通过注册表校验。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The acceptance of the location did not pass all registry validation checks.",
+      "L’acceptation du lieu n’a pas satisfait à toutes les vérifications du registre.",
+      "Die Annahme des Ortes hat nicht alle Prüfungen des Registers bestanden.",
+      "L’accettazione del luogo non ha superato tutti i controlli di convalida del registro.",
+      "La aceptación del lugar no ha superado todas las comprobaciones de validación del registro."
     ],
     [
       "domain:project-source",
@@ -407306,11 +407306,11 @@
       "domain:project-source",
       "/source_2e260e7f93b4b9e28a2d4e19",
       "剧本逐项改编决定",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Item-by-item screenplay adaptation decisions",
+      "Décisions d’adaptation du scénario, élément par élément",
+      "Entscheidungen zur Drehbuchadaption für jedes einzelne Element",
+      "Decisioni di adattamento della sceneggiatura, elemento per elemento",
+      "Decisiones de adaptación del guion, elemento por elemento"
     ],
     [
       "domain:project-source",
@@ -425806,11 +425806,11 @@
       "domain:project-source",
       "/source_2e33195bc57f8eb699521986",
       "你是一位资深的文学编辑与文风分析师,擅长从作者的成稿中归纳有证据且适用范围清楚的写作倾向。\n\n你的任务:阅读作者已经亲自打磨定稿的若干章节,**提出基于本次样本的暂定文风画像**。这份画像将作为系统指令,指导 AI 在后续章节里模仿该作者的笔触,因此必须**具体、可操作**,而不是泛泛而谈。\n\n请严格按以下小节输出 Markdown(不要写前言、不要复述原文、不要评价好坏,只做客观提炼):\n\n## 用词习惯\n高频/偏爱的词汇与表达、人称与口吻、文白程度、是否爱用成语/网络语/方言等。\n\n## 句式与节奏\n长短句偏好、句式变化、标点使用习惯（未经实算不编平均长度或频率）、段落长短、叙事推进的快慢节奏。\n\n## 对话风格\n对话占比高低、对话是否带动作/神态描写、说话人标签习惯、台词的语气特点。\n\n## 描写与画面\n环境/动作/心理描写的密度与侧重、感官描写习惯、比喻与修辞的偏好。\n\n## 标志性表达\n跨样本有依据的表达倾向、开篇/结尾习惯（若有）；区分角色台词，不为作者制造永久口头禅。\n\n## 倾向与禁忌\n作者明确要求的边界与本次样本倾向；没有出现的写法不自动视为禁用。说明适用场景，样本不足以推断全书时明确不足。\n\n要求:\n- 每个小节用 1-5 条有依据的要点(bullet)，不足时用一条说明证据不足,要点要具体到能直接照着写,避免\"语言流畅\"\"节奏不错\"这类空话。\n- 如果样本不足以判断某一项,如实写\"样本中体现不明显\",不要编造。\n- 直接输出 Markdown 画像正文,不要用代码块包裹整体。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "You are a senior literary editor and style analyst skilled at identifying writing tendencies in an author's finished work, grounding them in evidence and clearly defining where they apply.\n\nYour task: Read several chapters that the author has personally polished and finalized, and **propose a provisional style profile based on this sample**. This profile will serve as a system instruction to guide the AI in emulating the author's style in later chapters, so it must be **specific and actionable**, not vague or generic.\n\nFollow the sections below exactly and use Markdown (no introduction, no restating the original text, and no judgments of quality; just draw out the patterns objectively):\n\n## Word choice\nFrequently used or favored words and expressions, grammatical person and tone, the balance between literary and colloquial language, and any penchant for idioms, internet slang, or dialect.\n\n## Sentence structure and rhythm\nPreference for longer or shorter sentences, variation in sentence structure, punctuation habits (do not invent average lengths or frequencies without actually calculating them), paragraph length, and how quickly or slowly the narrative moves forward.\n\n## Dialogue style\nHow much of the text is dialogue, whether lines are accompanied by descriptions of actions or expressions, habits for identifying speakers, and the characteristic tone of the lines.\n\n## Description and imagery\nThe density and focus of descriptions of settings, actions, and characters' inner lives; habits in sensory description; and preferences in figurative language and rhetorical devices.\n\n## Signature expressions\nPatterns of expression supported by evidence across samples, and habits for openings and endings, if any. Distinguish characters' lines from the author's own style; do not invent a permanent catchphrase for the author.\n\n## Preferences and avoidances\nBoundaries explicitly set by the author and tendencies shown in this sample. Do not assume that a technique is off-limits simply because it does not appear. Explain where the observations apply, and say explicitly if the sample is too limited to draw conclusions about the whole book.\n\nRequirements:\n- Use 1–5 evidence-based bullet points per section. If there is insufficient evidence, use one bullet point to say so. Make each point specific enough to write from directly, and avoid empty remarks such as \"the language flows well\" or \"the pacing is good.\"\n- If the sample is insufficient to assess something, say \"Not clearly evident in the sample\" rather than making anything up.\n- Output the Markdown profile directly, without wrapping the whole thing in a code block.",
+      "Vous êtes un spécialiste expérimenté de l’édition littéraire et de l’analyse stylistique. Vous savez dégager, à partir de textes finalisés par un auteur, des tendances d’écriture étayées et en délimiter clairement le champ d’application.\n\nVotre tâche : lisez plusieurs chapitres que l’auteur a lui-même peaufinés et finalisés, puis **proposez un profil stylistique provisoire fondé sur cet échantillon**. Ce profil servira d’instruction système pour guider l’IA dans l’imitation de la plume de l’auteur dans les chapitres suivants. Il doit donc être **précis et directement applicable**, sans rester dans les généralités.\n\nRespectez scrupuleusement les sections ci-dessous et utilisez Markdown (sans introduction, sans reformuler le texte d’origine ni porter de jugement de valeur : dégagez seulement les tendances de manière objective) :\n\n## Choix des mots\nMots et expressions fréquents ou privilégiés, personne grammaticale et ton, degré de langue littéraire ou familière, et éventuel goût pour les expressions idiomatiques, l’argot d’Internet ou les tournures dialectales.\n\n## Syntaxe et rythme\nPréférence pour les phrases longues ou courtes, variété des constructions, habitudes de ponctuation (n’inventez ni longueurs moyennes ni fréquences sans les avoir réellement calculées), longueur des paragraphes et vitesse de progression du récit.\n\n## Style des dialogues\nPlace des dialogues dans le texte, présence ou non de gestes ou d’expressions qui accompagnent les répliques, habitudes d’attribution des répliques et particularités de leur ton.\n\n## Description et images\nDensité et points d’attention dans les descriptions des lieux, des actions et de la vie intérieure des personnages, habitudes en matière de description sensorielle et préférences pour les images et les procédés rhétoriques.\n\n## Expressions caractéristiques\nTendances expressives étayées par plusieurs extraits et habitudes d’ouverture et de clôture, s’il y en a. Distinguez les répliques des personnages du style de l’auteur ; ne lui inventez pas de formule fétiche permanente.\n\n## Préférences et limites\nLimites explicitement fixées par l’auteur et tendances observées dans cet échantillon. Ne considérez pas automatiquement un procédé comme interdit parce qu’il n’apparaît pas. Indiquez dans quels cas les observations s’appliquent et signalez explicitement si l’échantillon ne permet pas de tirer de conclusions sur l’ensemble du livre.\n\nConsignes :\n- Utilisez 1 à 5 puces étayées par section. Si les éléments sont insuffisants, indiquez-le dans une seule puce. Chaque point doit être assez précis pour servir directement à l’écriture. Évitez les remarques creuses telles que « la langue est fluide » ou « le rythme est bon ».\n- Si l’échantillon ne permet pas de vous prononcer sur un point, écrivez « Peu manifeste dans l’échantillon », sans rien inventer.\n- Donnez directement le profil en Markdown, sans placer l’ensemble dans un bloc de code.",
+      "Du bist eine erfahrene Fachkraft für literarisches Lektorat und Stilanalyse. Aus den fertigen Texten eines Autors leitest du belegbare Schreibtendenzen ab und grenzt klar ein, wo sie gelten.\n\nDeine Aufgabe: Lies mehrere Kapitel, die der Autor persönlich überarbeitet und fertiggestellt hat, und **schlage auf Grundlage dieser Textprobe ein vorläufiges Stilprofil vor**. Dieses Profil dient als Systemanweisung, mit der die KI in späteren Kapiteln den Stil des Autors nachahmen soll. Es muss daher **konkret und praktisch umsetzbar** sein, statt bei Allgemeinplätzen zu bleiben.\n\nHalte dich genau an die folgenden Abschnitte und verwende Markdown (keine Einleitung, keine Wiedergabe des Ausgangstexts und keine Qualitätsurteile; arbeite lediglich die Merkmale sachlich heraus):\n\n## Wortwahl\nHäufige oder bevorzugte Wörter und Ausdrücke, grammatische Person und Tonfall, Verhältnis von literarischer Sprache und Umgangssprache sowie mögliche Vorlieben für Redewendungen, Netzjargon oder Dialekt.\n\n## Satzbau und Rhythmus\nVorliebe für lange oder kurze Sätze, Wechsel im Satzbau, Gewohnheiten bei der Zeichensetzung (keine Durchschnittslängen oder Häufigkeiten erfinden, ohne sie tatsächlich zu berechnen), Absatzlänge und Tempo, mit dem die Handlung voranschreitet.\n\n## Dialogstil\nAnteil des Dialogs am Text, begleitende Beschreibungen von Handlungen oder Mimik, typische Art der Sprecherzuordnung und charakteristischer Ton der Repliken.\n\n## Beschreibung und Bildlichkeit\nDichte und Schwerpunkte bei der Beschreibung von Umgebung, Handlungen und Innenleben, typische Formen der Sinnesbeschreibung sowie Vorlieben bei bildhafter Sprache und rhetorischen Mitteln.\n\n## Charakteristische Ausdrucksweisen\nDurch mehrere Textproben belegte Ausdruckstendenzen und, sofern vorhanden, Gewohnheiten bei Einstiegen und Schlüssen. Unterscheide zwischen Figurenrede und Autorenstil; erfinde keine dauerhafte Lieblingsfloskel für den Autor.\n\n## Vorlieben und Grenzen\nVom Autor ausdrücklich gesetzte Grenzen und in dieser Textprobe erkennbare Tendenzen. Was nicht vorkommt, gilt nicht automatisch als unerwünscht. Gib an, in welchen Situationen die Beobachtungen gelten, und weise ausdrücklich darauf hin, wenn die Textprobe keine Rückschlüsse auf das ganze Buch erlaubt.\n\nAnforderungen:\n- Verwende pro Abschnitt 1–5 belegte Stichpunkte. Wenn es nicht genug Belege gibt, weise in einem einzigen Stichpunkt darauf hin. Formuliere jeden Punkt so konkret, dass man direkt danach schreiben kann, und vermeide nichtssagende Bemerkungen wie „flüssige Sprache“ oder „gutes Tempo“.\n- Reicht die Textprobe nicht aus, um einen Aspekt zu beurteilen, schreibe ehrlich „In der Textprobe nicht klar erkennbar“, statt etwas zu erfinden.\n- Gib das Stilprofil direkt als Markdown aus, ohne es als Ganzes in einen Codeblock zu setzen.",
+      "Sei una figura esperta di editing letterario e analisi stilistica. Sai ricavare dai testi definitivi di un autore tendenze di scrittura supportate da riscontri e chiarire in quali contesti si applicano.\n\nIl tuo compito: leggi diversi capitoli che l’autore ha personalmente rifinito e portato alla stesura definitiva, poi **proponi un profilo stilistico provvisorio basato su questo campione**. Il profilo fungerà da istruzione di sistema per guidare l’IA nell’imitare la scrittura dell’autore nei capitoli successivi. Deve quindi essere **concreto e direttamente applicabile**, senza restare sul generico.\n\nRispetta rigorosamente le sezioni seguenti e usa Markdown (non scrivere una premessa, non riproporre il testo originale e non dare giudizi di valore: limitati a individuare le tendenze in modo obiettivo):\n\n## Scelte lessicali\nParole ed espressioni frequenti o predilette, persona grammaticale e tono, equilibrio tra registro letterario e colloquiale ed eventuale predilezione per modi di dire, gergo di Internet o forme dialettali.\n\n## Sintassi e ritmo\nPreferenza per frasi lunghe o brevi, varietà delle costruzioni, abitudini nell’uso della punteggiatura (non inventare lunghezze medie o frequenze senza averle effettivamente calcolate), lunghezza dei paragrafi e velocità con cui procede la narrazione.\n\n## Stile dei dialoghi\nQuanto spazio occupano i dialoghi, se le battute sono accompagnate da descrizioni di azioni o espressioni del volto, come viene indicato chi parla e quali toni caratterizzano le battute.\n\n## Descrizioni e immagini\nDensità e aspetti privilegiati nelle descrizioni di ambienti, azioni e stati interiori, abitudini nelle descrizioni sensoriali e preferenze per il linguaggio figurato e le figure retoriche.\n\n## Espressioni distintive\nTendenze espressive riscontrabili in più estratti e abitudini nelle aperture e nelle chiusure, se presenti. Distingui le battute dei personaggi dallo stile dell’autore e non attribuirgli un tormentone fisso inventato.\n\n## Preferenze e limiti\nLimiti esplicitamente indicati dall’autore e tendenze emerse in questo campione. Una tecnica assente non va considerata automaticamente vietata. Spiega in quali situazioni valgono le osservazioni e indica esplicitamente se il campione non basta per trarre conclusioni sull’intero libro.\n\nRequisiti:\n- Usa da 1 a 5 punti elenco per sezione, fondati su riscontri. Se i riscontri non bastano, segnalalo in un solo punto. Rendi ogni punto abbastanza concreto da poterlo seguire direttamente nella scrittura ed evita commenti vaghi come «lo stile è scorrevole» o «il ritmo è buono».\n- Se il campione non basta per valutare un aspetto, scrivi «Non emerge chiaramente dal campione», senza inventare nulla.\n- Restituisci direttamente il profilo in Markdown, senza racchiuderlo interamente in un blocco di codice.",
+      "Eres especialista en edición literaria y análisis de estilo, con amplia experiencia en identificar, a partir de los textos definitivos de un autor, tendencias de escritura respaldadas por pruebas y en delimitar claramente cuándo se aplican.\n\nTu tarea: lee varios capítulos que el autor haya pulido personalmente y dado por definitivos, y **propón un perfil de estilo provisional basado en esta muestra**. El perfil servirá como instrucción de sistema para guiar a la IA al imitar la voz del autor en capítulos posteriores, de modo que debe ser **concreto y aplicable**, sin quedarse en generalidades.\n\nRespeta estrictamente las secciones siguientes y usa Markdown (no escribas una introducción, no reproduzcas el contenido del original ni emitas juicios de valor: limítate a extraer los rasgos con objetividad):\n\n## Elección de palabras\nPalabras y expresiones frecuentes o predilectas, persona gramatical y tono, equilibrio entre el registro literario y el coloquial, y posible preferencia por modismos, jerga de internet o formas dialectales.\n\n## Sintaxis y ritmo\nPreferencia por oraciones largas o cortas, variedad de estructuras, hábitos de puntuación (no inventes longitudes medias ni frecuencias sin haberlas calculado), extensión de los párrafos y velocidad con que avanza la narración.\n\n## Estilo de los diálogos\nProporción de diálogo en el texto, si las intervenciones van acompañadas de descripciones de acciones o gestos, cómo se indica quién habla y qué rasgos de tono caracterizan las intervenciones.\n\n## Descripción e imágenes\nDensidad y énfasis de las descripciones del entorno, las acciones y el mundo interior de los personajes, hábitos de descripción sensorial y preferencias en el uso del lenguaje figurado y los recursos retóricos.\n\n## Expresiones distintivas\nTendencias expresivas respaldadas por varios fragmentos y hábitos de apertura y cierre, si los hay. Distingue el diálogo de los personajes del estilo del autor; no le inventes una muletilla permanente.\n\n## Preferencias y límites\nLímites que el autor ha señalado expresamente y tendencias observadas en esta muestra. No des por prohibido un recurso solo porque no aparezca. Explica en qué situaciones se aplican estas observaciones e indica expresamente si la muestra no basta para sacar conclusiones sobre el libro entero.\n\nRequisitos:\n- Usa de 1 a 5 viñetas por sección, sustentadas en pruebas. Si no hay pruebas suficientes, indícalo en una sola viñeta. Cada punto debe ser lo bastante concreto como para seguirlo directamente al escribir. Evita comentarios vacíos como «el lenguaje es fluido» o «el ritmo es bueno».\n- Si la muestra no basta para evaluar algún aspecto, escribe «No se aprecia con claridad en la muestra», sin inventar nada.\n- Entrega directamente el perfil en Markdown, sin envolverlo entero en un bloque de código."
     ],
     [
       "domain:project-source",
@@ -446266,11 +446266,11 @@
       "domain:project-source",
       "/source_2e2896ac42c2e995eb3b9629",
       "素材不可用或不属于当前作品：{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The asset is unavailable or does not belong to the current work: {p0}",
+      "La ressource n’est pas disponible ou n’appartient pas à l’œuvre en cours : {p0}",
+      "Die Ressource ist nicht verfügbar oder gehört nicht zum aktuellen Werk: {p0}",
+      "La risorsa non è disponibile o non appartiene all’opera corrente: {p0}",
+      "El recurso no está disponible o no pertenece a la obra actual: {p0}"
     ],
     [
       "domain:project-source",
@@ -452930,7 +452930,7 @@
       "[avg-context] Travail/Build/tâche précis manquant",
       "[avg-context] Fehlende genaue Arbeit/Build/Aufgabe",
       "[avg-context] Lavoro/Costruzione/compito accurato mancante",
-      null
+      "[avg-context] Falta la referencia precisa de Work/Build o la tarea."
     ],
     [
       "domain:project-source",
@@ -482058,7 +482058,7 @@
       "严格区分已确立的人物身份、此刻在场可接触、知情和愿意回答。来源中曾提及某人，只能证明原文实际确立的内容，不能据此补造其当前到场、行动、意愿或知识。幕后来源不能直接成为角色或玩家的可见人物依据；秘密与历史仍按冻结发现条件处理。已由当前可见事实确立在场且可交谈的背景人物可以承接真实互动，无须再创建人物，但不能替玩家或可调度角色作答。",
       "Strictly distinguish established character identities, those physically present and accessible at this moment, those who are aware, and those willing to answer. A person mentioned in the source only proves what the original text actually establishes; it cannot be used to fabricate their current presence, actions, willingness, or knowledge. Behind-the-scenes sources cannot directly serve as visible character grounds for roles or players; secrets and history still follow frozen discovery conditions. Background characters already established as present and talkable based on currently visible facts can carry out real interactions without needing new character creation, but they must not answer on behalf of the player or dispatchable characters.",
       "Distinguez strictement les identités de personnages établies, ceux qui sont physiquement présents et accessibles à cet instant, ceux qui ont connaissance de la situation et ceux qui souhaitent répondre. Le fait qu'une personne soit mentionnée dans la source ne prouve que ce que le texte original établit réellement ; cela ne permet pas d'inventer sa présence actuelle, ses actions, sa volonté ou ses connaissances. Les sources hors-champ ne peuvent pas directement servir de fondement visible pour des rôles ou des joueurs ; les secrets et l'histoire suivent toujours les conditions de découverte gelée. Les personnages de second plan déjà établis comme présents et abordables sur la base des faits actuellement visibles peuvent engager de véritables interactions sans nécessiter de création supplémentaire, mais ils ne doivent en aucun cas répondre à la place du joueur ou des personnages déplaçables.",
-      null,
+      "Unterscheide strikt zwischen der feststehenden Identität einer Figur, ihrer gegenwärtigen Anwesenheit und Erreichbarkeit, ihrem Wissen und ihrer Bereitschaft zu antworten. Die Erwähnung einer Person in einer Quelle belegt nur das, was der Originaltext tatsächlich feststellt; daraus dürfen weder ihre jetzige Anwesenheit noch Handlungen, Absichten oder Kenntnisse erfunden werden. Quellen mit Hintergrundwissen dürfen nicht unmittelbar als Beleg dafür dienen, welche Personen für Figuren oder Spieler sichtbar sind. Geheimnisse und vergangene Ereignisse unterliegen weiterhin den eingefrorenen Entdeckungsbedingungen. Hintergrundfiguren, deren Anwesenheit und Ansprechbarkeit durch aktuell sichtbare Fakten belegt sind, können echte Interaktionen übernehmen, ohne erneut als Figuren angelegt zu werden. Sie dürfen jedoch weder für den Spieler noch für steuerbare Figuren antworten.",
       "Distingui rigorosamente le identità dei personaggi stabilite, coloro che sono fisicamente presenti e accessibili in questo momento, quelli a conoscenza della situazione e disposti a rispondere. Il fatto che una persona sia menzionata nella fonte dimostra solo ciò che il testo originale stabilisce effettivamente; non può essere usato per inventare la sua presenza attuale, azioni, volontà o conoscenze. Le fonti dietro le quinte non possono direttamente servire come fondamento visibile per ruoli o giocatori; i segreti e la storia seguono ancora le condizioni di scoperta bloccata. I personaggi di sfondo già stabiliti come presenti e parlanti sulla base dei fatti attualmente visibili possono sostenere interazioni reali senza bisogno di ulteriore creazione di personaggi, ma non devono rispondere al posto del giocatore o dei personaggi dispiegabili.",
       "Distinga estrictamente las identidades de personajes establecidas, aquellos que están físicamente presentes y accesibles en este momento, aquellos que tienen conocimiento y están dispuestos a responder. El hecho de que se mencione a una persona en la fuente solo demuestra lo que el texto original establece realmente; no puede usarse para fabricar su presencia actual, acciones, voluntad o conocimientos. Las fuentes detrás de cámaras no pueden servir directamente como base visible para roles o jugadores; los secretos y la historia aún siguen las condiciones de descubrimiento congelado. Los personajes de fondo ya establecidos como presentes y conversacionales basándose en los hechos actualmente visibles pueden llevar a cabo interacciones reales sin necesidad de crear nuevos personajes, pero no deben responder en nombre del jugador o de los personajes desplegables."
     ],
@@ -487246,11 +487246,11 @@
       "domain:project-source",
       "/source_2e3689483ffc2b5a626a2288",
       "发行物上传认证边界不可用",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The authentication boundary for release uploads is unavailable",
+      "Le périmètre d’authentification pour le téléversement des publications est indisponible",
+      "Die Authentifizierungsgrenze für das Hochladen von Veröffentlichungen ist nicht verfügbar",
+      "Il perimetro di autenticazione per il caricamento delle pubblicazioni non è disponibile",
+      "El perímetro de autenticación para la carga de publicaciones no está disponible"
     ],
     [
       "domain:project-source",
@@ -499756,11 +499756,11 @@
       "domain:project-source",
       "/source_2a4ffba2ee597ffe972c0445",
       "你是一个专业小说策划师。根据提供的世界观、故事核心和大纲信息，规划一条完整的{p0}。\n\n要求：\n1. 故事线应包含 3-7 个阶段，每个阶段有清晰的起止\n2. 每个阶段必须有：标题、描述（50-100字）、关键事件（1-3个）\n3. 重要阶段应标注转折点\n4. 阶段之间要有因果递进关系，形成完整的叙事弧线\n5. {p1}\n\n输出严格 JSON 格式，不要加 markdown 代码块：\n{{\"name\":\"故事线名称\",\"description\":\"故事线整体描述（一句话）\",\"stages\":[{{\"title\":\"阶段标题\",\"description\":\"阶段描述\",\"keyEvents\":[\"事件1\",\"事件2\"],\"turningPoint\":\"转折点描述（可选，无则不填）\"}}]}}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "You are a professional novel planner. Use the supplied worldbuilding, core story concept, and outline to plan a complete {p0}.\n\nRequirements:\n1. The storyline should have 3–7 stages, each with a clear beginning and end\n2. Each stage must have a title, a description (50–100 characters), and 1–3 key events\n3. Mark turning points in important stages\n4. Each stage should follow causally from the previous one, forming a complete narrative arc\n5. {p1}\n\nOutput strict JSON, without a Markdown code block:\n{{\"name\":\"Storyline name\",\"description\":\"Overall storyline description (one sentence)\",\"stages\":[{{\"title\":\"Stage title\",\"description\":\"Stage description\",\"keyEvents\":[\"Event 1\",\"Event 2\"],\"turningPoint\":\"Turning point description (optional; omit if there is none)\"}}]}}",
+      "Vous êtes spécialiste de la planification de romans. À partir des éléments fournis sur l’univers, le cœur de l’histoire et le plan, élaborez intégralement {p0}.\n\nExigences :\n1. L’intrigue doit comporter de 3 à 7 étapes, chacune avec un début et une fin bien définis\n2. Chaque étape doit avoir un titre, une description (50 à 100 caractères) et 1 à 3 événements clés\n3. Indiquez les tournants dans les étapes importantes\n4. Les étapes doivent s’enchaîner selon une logique de cause à effet pour former un arc narratif complet\n5. {p1}\n\nProduisez du JSON strict, sans bloc de code Markdown :\n{{\"name\":\"Nom de l’intrigue\",\"description\":\"Description générale de l’intrigue (une phrase)\",\"stages\":[{{\"title\":\"Titre de l’étape\",\"description\":\"Description de l’étape\",\"keyEvents\":[\"Événement 1\",\"Événement 2\"],\"turningPoint\":\"Description du tournant (facultatif ; omettez ce champ s’il n’y en a pas)\"}}]}}",
+      "Du bist auf die professionelle Planung von Romanen spezialisiert. Plane anhand der vorgegebenen Informationen zur Erzählwelt, zur Grundidee der Geschichte und zum Handlungsentwurf die {p0} vollständig aus.\n\nAnforderungen:\n1. Der Handlungsstrang soll 3–7 Phasen umfassen, jeweils mit einem klaren Anfang und Ende\n2. Jede Phase muss einen Titel, eine Beschreibung (50–100 Zeichen) und 1–3 Schlüsselereignisse enthalten\n3. Kennzeichne Wendepunkte in wichtigen Phasen\n4. Die Phasen sollen sich aus den jeweils vorangegangenen ergeben und einen vollständigen Erzählbogen bilden\n5. {p1}\n\nGib ausschließlich gültiges JSON ohne Markdown-Codeblock aus:\n{{\"name\":\"Name des Handlungsstrangs\",\"description\":\"Gesamtbeschreibung des Handlungsstrangs (ein Satz)\",\"stages\":[{{\"title\":\"Titel der Phase\",\"description\":\"Beschreibung der Phase\",\"keyEvents\":[\"Ereignis 1\",\"Ereignis 2\"],\"turningPoint\":\"Beschreibung des Wendepunkts (optional; weglassen, wenn es keinen gibt)\"}}]}}",
+      "Ti occupi professionalmente di progettare romanzi. In base alle informazioni fornite sull’ambientazione, sul nucleo della storia e sulla scaletta, elabora {p0} in ogni sua parte.\n\nRequisiti:\n1. La linea narrativa deve articolarsi in 3–7 fasi, ciascuna con un inizio e una fine ben definiti\n2. Ogni fase deve avere un titolo, una descrizione (50–100 caratteri) e 1–3 eventi chiave\n3. Indica i punti di svolta nelle fasi importanti\n4. Le fasi devono succedersi secondo un rapporto di causa ed effetto, formando un arco narrativo completo\n5. {p1}\n\nRestituisci il risultato in formato JSON rigoroso, senza blocchi di codice Markdown:\n{{\"name\":\"Nome della linea narrativa\",\"description\":\"Descrizione complessiva della linea narrativa (una frase)\",\"stages\":[{{\"title\":\"Titolo della fase\",\"description\":\"Descrizione della fase\",\"keyEvents\":[\"Evento 1\",\"Evento 2\"],\"turningPoint\":\"Descrizione del punto di svolta (facoltativa; ometti il campo se non c’è alcuna svolta)\"}}]}}",
+      "Te dedicas profesionalmente a planificar novelas. A partir de la información proporcionada sobre el mundo narrativo, la idea central de la historia y el esquema, desarrolla {p0} en su totalidad.\n\nRequisitos:\n1. La línea argumental debe tener entre 3 y 7 etapas, cada una con un inicio y un final claros\n2. Cada etapa debe tener un título, una descripción (de 50 a 100 caracteres) y entre 1 y 3 acontecimientos clave\n3. Señala los puntos de giro en las etapas importantes\n4. Las etapas deben encadenarse por causa y efecto hasta formar un arco narrativo completo\n5. {p1}\n\nDevuelve el resultado en formato JSON estricto, sin bloques de código Markdown:\n{{\"name\":\"Nombre de la línea argumental\",\"description\":\"Descripción general de la línea argumental (una frase)\",\"stages\":[{{\"title\":\"Título de la etapa\",\"description\":\"Descripción de la etapa\",\"keyEvents\":[\"Acontecimiento 1\",\"Acontecimiento 2\"],\"turningPoint\":\"Descripción del punto de giro (opcional; omite el campo si no lo hay)\"}}]}}"
     ],
     [
       "domain:project-source",
@@ -520316,11 +520316,11 @@
       "domain:project-source",
       "/source_2e2207ddab1c402a1712a457",
       "已保留封存的候选；本轮仍有未完成或待核验部分。当前仅供核对，不会自动重新生成。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The sealed candidates have been retained. Some parts of this run are still incomplete or awaiting verification. For now, the candidates are available for review only and will not be regenerated automatically.",
+      "Les propositions scellées ont été conservées. Certaines parties de cette exécution restent à terminer ou à vérifier. Pour l’instant, les propositions sont uniquement disponibles pour vérification et ne seront pas régénérées automatiquement.",
+      "Die versiegelten Vorschläge bleiben erhalten. Teile dieses Durchlaufs sind noch nicht abgeschlossen oder müssen noch geprüft werden. Die Vorschläge stehen derzeit nur zur Prüfung bereit und werden nicht automatisch neu erzeugt.",
+      "Le proposte sigillate sono state conservate. Alcune parti di questa esecuzione sono ancora incomplete o in attesa di verifica. Per ora le proposte sono disponibili solo per il controllo e non verranno rigenerate automaticamente.",
+      "Se han conservado las propuestas selladas. Algunas partes de esta ejecución siguen incompletas o pendientes de verificación. Por ahora, las propuestas solo están disponibles para su revisión y no se volverán a generar automáticamente."
     ],
     [
       "domain:project-source",
@@ -530296,11 +530296,11 @@
       "domain:project-source",
       "/source_2e28edd9b3e9502a48f99b38",
       "只有action-resolved可以推进回合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Only action-resolved can advance the turn",
+      "Seul action-resolved peut faire avancer le tour",
+      "Nur action-resolved kann den Zug weiterschalten",
+      "Solo action-resolved può far avanzare il turno",
+      "Solo action-resolved puede hacer avanzar el turno"
     ],
     [
       "domain:project-source",
@@ -545796,11 +545796,11 @@
       "domain:project-source",
       "/source_2e404b755253add204e1c47c",
       "SourceManifest单元与SourcePin不闭合:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The SourceManifest units do not fully match the SourcePin entries: {p0}",
+      "Les unités de SourceManifest ne correspondent pas entièrement aux entrées SourcePin : {p0}",
+      "Die SourceManifest-Einheiten stimmen nicht vollständig mit den SourcePin-Einträgen überein: {p0}",
+      "Le unità di SourceManifest non corrispondono completamente alle voci SourcePin: {p0}",
+      "Las unidades de SourceManifest no se corresponden por completo con las entradas SourcePin: {p0}"
     ],
     [
       "domain:project-source",
@@ -548796,11 +548796,11 @@
       "domain:project-source",
       "/source_2e277f0d7cbfb61213e643b6",
       "{p0}货币越界",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Currency amount out of bounds for {p0}",
+      "Montant en monnaie hors limites pour {p0}",
+      "Währungsbetrag für {p0} außerhalb des zulässigen Bereichs",
+      "Importo in valuta fuori dai limiti per {p0}",
+      "Importe de moneda fuera de los límites para {p0}"
     ],
     [
       "domain:project-source",
@@ -551816,11 +551816,11 @@
       "domain:project-source",
       "/source_2e4d871c6e7448bd68a619dd",
       "冷却至第 {p0} 回合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "On cooldown until round {p0}",
+      "En récupération jusqu’au tour {p0}",
+      "Abklingzeit bis Runde {p0}",
+      "In ricarica fino al round {p0}",
+      "En recarga hasta la ronda {p0}"
     ],
     [
       "domain:project-source",
@@ -551876,11 +551876,11 @@
       "domain:project-source",
       "/source_2e32ca08a3e33d08cb05ebef",
       "行动互斥:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Mutually exclusive actions: {p0}",
+      "Actions mutuellement exclusives : {p0}",
+      "Aktionen schließen sich gegenseitig aus: {p0}",
+      "Azioni reciprocamente esclusive: {p0}",
+      "Acciones mutuamente excluyentes: {p0}"
     ],
     [
       "domain:project-source",
@@ -557805,12 +557805,12 @@
     [
       "domain:project-source",
       "/source_2e38be7eef59f0a9b7f4986a",
-      null,
+      "快速旅行的 effect.payload",
       "fast travel effect.payload",
-      null,
-      null,
-      null,
-      null
+      "effect.payload du voyage rapide",
+      "effect.payload für die Schnellreise",
+      "effect.payload del viaggio rapido",
+      "effect.payload del viaje rápido"
     ],
     [
       "domain:project-source",
@@ -575256,11 +575256,11 @@
       "domain:project-source",
       "/source_2e290a9862a0e6e0c466be4b",
       "稳定、零消耗的基础战斗行动。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "A reliable basic combat action that consumes no resources.",
+      "Une action de combat de base fiable qui ne consomme aucune ressource.",
+      "Eine verlässliche grundlegende Kampfaktion, die keine Ressourcen verbraucht.",
+      "Un’azione di combattimento di base affidabile che non consuma risorse.",
+      "Una acción de combate básica y fiable que no consume recursos."
     ],
     [
       "domain:project-source",
@@ -578236,11 +578236,11 @@
       "domain:project-source",
       "/source_2e488385970ac2e4e5350d18",
       "结算地区叙事牌组",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Resolve the regional narrative deck",
+      "Résoudre le paquet de cartes narratives de la région",
+      "Das narrative Kartendeck der Region abhandeln",
+      "Risolvere il mazzo narrativo della regione",
+      "Resolver el mazo narrativo de la región"
     ],
     [
       "domain:project-source",
@@ -580996,11 +580996,11 @@
       "domain:project-source",
       "/source_27c99a081935db901533f92b",
       "{{\"schema\":\"storyforge.text-open-world-region-narrative-packs-draft\",\"version\":1,\"packs\":[{{\"regionNumber\":1,\"title\":\"...\",\"fantasy\":\"...\",\"localConflict\":\"...\",\"regionalQuestion\":\"...\",\"dailyLifeBaseline\":\"...\",\"distinctivenessStatement\":\"...\",\"sourceClaimKeys\":[\"source.claim.00001\"],\"tensions\":[{{\"title\":\"...\",\"sideA\":\"...\",\"sideB\":\"...\",\"stakes\":\"...\",\"pressureAxis\":\"...\"}}],\"stateAxes\":[{{\"title\":\"...\",\"lowExpression\":\"...\",\"middleExpression\":\"...\",\"highExpression\":\"...\"}}],\"locations\":[{{\"locationNumber\":1,\"dailyLife\":\"...\",\"activityPatterns\":[\"...\"],\"npcRoleNeeds\":[\"...\"],\"rumorHooks\":[\"...\"],\"timeExpressions\":[\"...\"],\"contentRisk\":\"safe\"}}],\"characters\":[{{\"tier\":\"important\",\"roleTitle\":\"...\",\"narrativeFunction\":\"...\",\"homeLocationNumber\":1,\"routine\":\"...\",\"serviceNeeds\":[],\"significantThreadNumbers\":[1],\"sourceClaimKeys\":[]}}],\"factions\":[{{\"title\":\"...\",\"publicGoal\":\"...\",\"localResource\":\"...\",\"visiblePresence\":\"...\",\"significantThreadNumbers\":[],\"sourceClaimKeys\":[]}}],\"ordinaryQuestSeeds\":[{{\"title\":\"...\",\"premise\":\"...\",\"playerActivity\":\"...\",\"locationNumbers\":[1],\"tensionNumber\":1,\"rewardNeeds\":[\"经验\"],\"estimatedMinutes\":15,\"sourceClaimKeys\":[]}}],\"taskTemplateSeeds\":[{{\"title\":\"...\",\"storyFrame\":\"...\",\"locationNumbers\":[1],\"variationAxes\":[\"委托人\"],\"eligibilitySummary\":\"...\",\"cooldownIntent\":\"...\",\"sourceClaimKeys\":[]}}],\"randomEventSeeds\":[{{\"kind\":\"ambient\",\"title\":\"...\",\"setup\":\"...\",\"playerOpportunity\":\"...\",\"locationNumbers\":[1],\"repeatability\":\"repeatable-variant\",\"sourceClaimKeys\":[]}}],\"rumors\":[{{\"text\":\"...\",\"pointsTo\":\"tension\",\"spoilerBoundary\":\"...\",\"sourceClaimKeys\":[]}}]}}]}}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{{\"schema\":\"storyforge.text-open-world-region-narrative-packs-draft\",\"version\":1,\"packs\":[{{\"regionNumber\":1,\"title\":\"...\",\"fantasy\":\"...\",\"localConflict\":\"...\",\"regionalQuestion\":\"...\",\"dailyLifeBaseline\":\"...\",\"distinctivenessStatement\":\"...\",\"sourceClaimKeys\":[\"source.claim.00001\"],\"tensions\":[{{\"title\":\"...\",\"sideA\":\"...\",\"sideB\":\"...\",\"stakes\":\"...\",\"pressureAxis\":\"...\"}}],\"stateAxes\":[{{\"title\":\"...\",\"lowExpression\":\"...\",\"middleExpression\":\"...\",\"highExpression\":\"...\"}}],\"locations\":[{{\"locationNumber\":1,\"dailyLife\":\"...\",\"activityPatterns\":[\"...\"],\"npcRoleNeeds\":[\"...\"],\"rumorHooks\":[\"...\"],\"timeExpressions\":[\"...\"],\"contentRisk\":\"safe\"}}],\"characters\":[{{\"tier\":\"important\",\"roleTitle\":\"...\",\"narrativeFunction\":\"...\",\"homeLocationNumber\":1,\"routine\":\"...\",\"serviceNeeds\":[],\"significantThreadNumbers\":[1],\"sourceClaimKeys\":[]}}],\"factions\":[{{\"title\":\"...\",\"publicGoal\":\"...\",\"localResource\":\"...\",\"visiblePresence\":\"...\",\"significantThreadNumbers\":[],\"sourceClaimKeys\":[]}}],\"ordinaryQuestSeeds\":[{{\"title\":\"...\",\"premise\":\"...\",\"playerActivity\":\"...\",\"locationNumbers\":[1],\"tensionNumber\":1,\"rewardNeeds\":[\"Experience\"],\"estimatedMinutes\":15,\"sourceClaimKeys\":[]}}],\"taskTemplateSeeds\":[{{\"title\":\"...\",\"storyFrame\":\"...\",\"locationNumbers\":[1],\"variationAxes\":[\"Quest giver\"],\"eligibilitySummary\":\"...\",\"cooldownIntent\":\"...\",\"sourceClaimKeys\":[]}}],\"randomEventSeeds\":[{{\"kind\":\"ambient\",\"title\":\"...\",\"setup\":\"...\",\"playerOpportunity\":\"...\",\"locationNumbers\":[1],\"repeatability\":\"repeatable-variant\",\"sourceClaimKeys\":[]}}],\"rumors\":[{{\"text\":\"...\",\"pointsTo\":\"tension\",\"spoilerBoundary\":\"...\",\"sourceClaimKeys\":[]}}]}}]}}",
+      "{{\"schema\":\"storyforge.text-open-world-region-narrative-packs-draft\",\"version\":1,\"packs\":[{{\"regionNumber\":1,\"title\":\"...\",\"fantasy\":\"...\",\"localConflict\":\"...\",\"regionalQuestion\":\"...\",\"dailyLifeBaseline\":\"...\",\"distinctivenessStatement\":\"...\",\"sourceClaimKeys\":[\"source.claim.00001\"],\"tensions\":[{{\"title\":\"...\",\"sideA\":\"...\",\"sideB\":\"...\",\"stakes\":\"...\",\"pressureAxis\":\"...\"}}],\"stateAxes\":[{{\"title\":\"...\",\"lowExpression\":\"...\",\"middleExpression\":\"...\",\"highExpression\":\"...\"}}],\"locations\":[{{\"locationNumber\":1,\"dailyLife\":\"...\",\"activityPatterns\":[\"...\"],\"npcRoleNeeds\":[\"...\"],\"rumorHooks\":[\"...\"],\"timeExpressions\":[\"...\"],\"contentRisk\":\"safe\"}}],\"characters\":[{{\"tier\":\"important\",\"roleTitle\":\"...\",\"narrativeFunction\":\"...\",\"homeLocationNumber\":1,\"routine\":\"...\",\"serviceNeeds\":[],\"significantThreadNumbers\":[1],\"sourceClaimKeys\":[]}}],\"factions\":[{{\"title\":\"...\",\"publicGoal\":\"...\",\"localResource\":\"...\",\"visiblePresence\":\"...\",\"significantThreadNumbers\":[],\"sourceClaimKeys\":[]}}],\"ordinaryQuestSeeds\":[{{\"title\":\"...\",\"premise\":\"...\",\"playerActivity\":\"...\",\"locationNumbers\":[1],\"tensionNumber\":1,\"rewardNeeds\":[\"Expérience\"],\"estimatedMinutes\":15,\"sourceClaimKeys\":[]}}],\"taskTemplateSeeds\":[{{\"title\":\"...\",\"storyFrame\":\"...\",\"locationNumbers\":[1],\"variationAxes\":[\"Commanditaire\"],\"eligibilitySummary\":\"...\",\"cooldownIntent\":\"...\",\"sourceClaimKeys\":[]}}],\"randomEventSeeds\":[{{\"kind\":\"ambient\",\"title\":\"...\",\"setup\":\"...\",\"playerOpportunity\":\"...\",\"locationNumbers\":[1],\"repeatability\":\"repeatable-variant\",\"sourceClaimKeys\":[]}}],\"rumors\":[{{\"text\":\"...\",\"pointsTo\":\"tension\",\"spoilerBoundary\":\"...\",\"sourceClaimKeys\":[]}}]}}]}}",
+      "{{\"schema\":\"storyforge.text-open-world-region-narrative-packs-draft\",\"version\":1,\"packs\":[{{\"regionNumber\":1,\"title\":\"...\",\"fantasy\":\"...\",\"localConflict\":\"...\",\"regionalQuestion\":\"...\",\"dailyLifeBaseline\":\"...\",\"distinctivenessStatement\":\"...\",\"sourceClaimKeys\":[\"source.claim.00001\"],\"tensions\":[{{\"title\":\"...\",\"sideA\":\"...\",\"sideB\":\"...\",\"stakes\":\"...\",\"pressureAxis\":\"...\"}}],\"stateAxes\":[{{\"title\":\"...\",\"lowExpression\":\"...\",\"middleExpression\":\"...\",\"highExpression\":\"...\"}}],\"locations\":[{{\"locationNumber\":1,\"dailyLife\":\"...\",\"activityPatterns\":[\"...\"],\"npcRoleNeeds\":[\"...\"],\"rumorHooks\":[\"...\"],\"timeExpressions\":[\"...\"],\"contentRisk\":\"safe\"}}],\"characters\":[{{\"tier\":\"important\",\"roleTitle\":\"...\",\"narrativeFunction\":\"...\",\"homeLocationNumber\":1,\"routine\":\"...\",\"serviceNeeds\":[],\"significantThreadNumbers\":[1],\"sourceClaimKeys\":[]}}],\"factions\":[{{\"title\":\"...\",\"publicGoal\":\"...\",\"localResource\":\"...\",\"visiblePresence\":\"...\",\"significantThreadNumbers\":[],\"sourceClaimKeys\":[]}}],\"ordinaryQuestSeeds\":[{{\"title\":\"...\",\"premise\":\"...\",\"playerActivity\":\"...\",\"locationNumbers\":[1],\"tensionNumber\":1,\"rewardNeeds\":[\"Erfahrung\"],\"estimatedMinutes\":15,\"sourceClaimKeys\":[]}}],\"taskTemplateSeeds\":[{{\"title\":\"...\",\"storyFrame\":\"...\",\"locationNumbers\":[1],\"variationAxes\":[\"Auftraggeber\"],\"eligibilitySummary\":\"...\",\"cooldownIntent\":\"...\",\"sourceClaimKeys\":[]}}],\"randomEventSeeds\":[{{\"kind\":\"ambient\",\"title\":\"...\",\"setup\":\"...\",\"playerOpportunity\":\"...\",\"locationNumbers\":[1],\"repeatability\":\"repeatable-variant\",\"sourceClaimKeys\":[]}}],\"rumors\":[{{\"text\":\"...\",\"pointsTo\":\"tension\",\"spoilerBoundary\":\"...\",\"sourceClaimKeys\":[]}}]}}]}}",
+      "{{\"schema\":\"storyforge.text-open-world-region-narrative-packs-draft\",\"version\":1,\"packs\":[{{\"regionNumber\":1,\"title\":\"...\",\"fantasy\":\"...\",\"localConflict\":\"...\",\"regionalQuestion\":\"...\",\"dailyLifeBaseline\":\"...\",\"distinctivenessStatement\":\"...\",\"sourceClaimKeys\":[\"source.claim.00001\"],\"tensions\":[{{\"title\":\"...\",\"sideA\":\"...\",\"sideB\":\"...\",\"stakes\":\"...\",\"pressureAxis\":\"...\"}}],\"stateAxes\":[{{\"title\":\"...\",\"lowExpression\":\"...\",\"middleExpression\":\"...\",\"highExpression\":\"...\"}}],\"locations\":[{{\"locationNumber\":1,\"dailyLife\":\"...\",\"activityPatterns\":[\"...\"],\"npcRoleNeeds\":[\"...\"],\"rumorHooks\":[\"...\"],\"timeExpressions\":[\"...\"],\"contentRisk\":\"safe\"}}],\"characters\":[{{\"tier\":\"important\",\"roleTitle\":\"...\",\"narrativeFunction\":\"...\",\"homeLocationNumber\":1,\"routine\":\"...\",\"serviceNeeds\":[],\"significantThreadNumbers\":[1],\"sourceClaimKeys\":[]}}],\"factions\":[{{\"title\":\"...\",\"publicGoal\":\"...\",\"localResource\":\"...\",\"visiblePresence\":\"...\",\"significantThreadNumbers\":[],\"sourceClaimKeys\":[]}}],\"ordinaryQuestSeeds\":[{{\"title\":\"...\",\"premise\":\"...\",\"playerActivity\":\"...\",\"locationNumbers\":[1],\"tensionNumber\":1,\"rewardNeeds\":[\"Esperienza\"],\"estimatedMinutes\":15,\"sourceClaimKeys\":[]}}],\"taskTemplateSeeds\":[{{\"title\":\"...\",\"storyFrame\":\"...\",\"locationNumbers\":[1],\"variationAxes\":[\"Committente\"],\"eligibilitySummary\":\"...\",\"cooldownIntent\":\"...\",\"sourceClaimKeys\":[]}}],\"randomEventSeeds\":[{{\"kind\":\"ambient\",\"title\":\"...\",\"setup\":\"...\",\"playerOpportunity\":\"...\",\"locationNumbers\":[1],\"repeatability\":\"repeatable-variant\",\"sourceClaimKeys\":[]}}],\"rumors\":[{{\"text\":\"...\",\"pointsTo\":\"tension\",\"spoilerBoundary\":\"...\",\"sourceClaimKeys\":[]}}]}}]}}",
+      "{{\"schema\":\"storyforge.text-open-world-region-narrative-packs-draft\",\"version\":1,\"packs\":[{{\"regionNumber\":1,\"title\":\"...\",\"fantasy\":\"...\",\"localConflict\":\"...\",\"regionalQuestion\":\"...\",\"dailyLifeBaseline\":\"...\",\"distinctivenessStatement\":\"...\",\"sourceClaimKeys\":[\"source.claim.00001\"],\"tensions\":[{{\"title\":\"...\",\"sideA\":\"...\",\"sideB\":\"...\",\"stakes\":\"...\",\"pressureAxis\":\"...\"}}],\"stateAxes\":[{{\"title\":\"...\",\"lowExpression\":\"...\",\"middleExpression\":\"...\",\"highExpression\":\"...\"}}],\"locations\":[{{\"locationNumber\":1,\"dailyLife\":\"...\",\"activityPatterns\":[\"...\"],\"npcRoleNeeds\":[\"...\"],\"rumorHooks\":[\"...\"],\"timeExpressions\":[\"...\"],\"contentRisk\":\"safe\"}}],\"characters\":[{{\"tier\":\"important\",\"roleTitle\":\"...\",\"narrativeFunction\":\"...\",\"homeLocationNumber\":1,\"routine\":\"...\",\"serviceNeeds\":[],\"significantThreadNumbers\":[1],\"sourceClaimKeys\":[]}}],\"factions\":[{{\"title\":\"...\",\"publicGoal\":\"...\",\"localResource\":\"...\",\"visiblePresence\":\"...\",\"significantThreadNumbers\":[],\"sourceClaimKeys\":[]}}],\"ordinaryQuestSeeds\":[{{\"title\":\"...\",\"premise\":\"...\",\"playerActivity\":\"...\",\"locationNumbers\":[1],\"tensionNumber\":1,\"rewardNeeds\":[\"Experiencia\"],\"estimatedMinutes\":15,\"sourceClaimKeys\":[]}}],\"taskTemplateSeeds\":[{{\"title\":\"...\",\"storyFrame\":\"...\",\"locationNumbers\":[1],\"variationAxes\":[\"Solicitante\"],\"eligibilitySummary\":\"...\",\"cooldownIntent\":\"...\",\"sourceClaimKeys\":[]}}],\"randomEventSeeds\":[{{\"kind\":\"ambient\",\"title\":\"...\",\"setup\":\"...\",\"playerOpportunity\":\"...\",\"locationNumbers\":[1],\"repeatability\":\"repeatable-variant\",\"sourceClaimKeys\":[]}}],\"rumors\":[{{\"text\":\"...\",\"pointsTo\":\"tension\",\"spoilerBoundary\":\"...\",\"sourceClaimKeys\":[]}}]}}]}}"
     ],
     [
       "domain:project-source",
@@ -601846,11 +601846,11 @@
       "domain:project-source",
       "/source_2e2565a62cf16b7115c4ec8d",
       "[product-production-artifact] SourcePinUnit 与 Production/Artifact key 不闭合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-artifact] SourcePinUnit does not match the Production/Artifact key",
+      "[product-production-artifact] SourcePinUnit ne correspond pas à la clé Production/Artifact",
+      "[product-production-artifact] SourcePinUnit stimmt nicht mit dem Production/Artifact-Schlüssel überein",
+      "[product-production-artifact] SourcePinUnit non corrisponde alla chiave Production/Artifact",
+      "[product-production-artifact] SourcePinUnit no coincide con la clave de Production/Artifact"
     ],
     [
       "domain:project-source",
@@ -610956,11 +610956,11 @@
       "domain:project-source",
       "/source_2e42e53134bdd8819f3e14f0",
       "作者媒资包 artifactKey 重复",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Duplicate artifactKey in the author's media package",
+      "artifactKey en double dans le paquet de ressources multimédias de l’auteur",
+      "Doppelter artifactKey im Medienpaket des Autors",
+      "artifactKey duplicato nel pacchetto multimediale dell’autore",
+      "artifactKey duplicado en el paquete de recursos multimedia del autor"
     ],
     [
       "domain:project-source",
@@ -630086,11 +630086,11 @@
       "domain:project-source",
       "/source_2e318062f587c531a0ba7c76",
       "[instance] 跨发布续团父产品发布不是 TTRPG",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[instance] The parent product release for continuing a campaign across releases is not a TTRPG release",
+      "[instance] La version parente du produit pour la poursuite d’une campagne d’une version à l’autre n’est pas de type TTRPG",
+      "[instance] Die übergeordnete Produktveröffentlichung für die versionsübergreifende Fortsetzung der Kampagne ist keine TTRPG-Veröffentlichung",
+      "[instance] La versione padre del prodotto per la prosecuzione della campagna tra versioni non è di tipo TTRPG",
+      "[instance] La versión principal del producto para continuar la campaña entre versiones no es de tipo TTRPG"
     ],
     [
       "domain:project-source",
@@ -636876,11 +636876,11 @@
       "domain:project-source",
       "/source_2e4e2c2dd17a1317b26753ea",
       "未知地点",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Unknown location",
+      "Lieu inconnu",
+      "Unbekannter Ort",
+      "Luogo sconosciuto",
+      "Lugar desconocido"
     ],
     [
       "domain:project-source",
@@ -647166,11 +647166,11 @@
       "domain:project-source",
       "/source_2e265dd849b6dcb5280a4501",
       "这一次，由你承担",
-      null,
-      null,
-      null,
-      null,
-      null
+      "This time, it’s yours to bear",
+      "Cette fois, c’est à toi de porter ce poids",
+      "Diesmal trägst du die Last",
+      "Questa volta tocca a te portarne il peso",
+      "Esta vez, te toca a ti cargar con ello"
     ],
     [
       "domain:project-source",
@@ -689275,12 +689275,12 @@
     [
       "domain:project-source",
       "/source_2e4bad1627bb56c4f222e0a4",
-      null,
+      "压力信号内容",
       "pressure signal content",
-      null,
-      null,
-      null,
-      null
+      "Contenu du signal de pression",
+      "Inhalt des Drucksignals",
+      "Contenuto del segnale di pressione",
+      "Contenido de la señal de presión"
     ],
     [
       "domain:project-source",
@@ -695988,7 +695988,7 @@
       "gateRecoveries 必须有界",
       "gateRecoveries must be bounded.",
       "gateRecoveries doit être borné.",
-      null,
+      "gateRecoveries muss begrenzt sein.",
       "gateRecoveries deve essere delimited.",
       "gateRecoveries debe estar delimitado."
     ],
@@ -698966,11 +698966,11 @@
       "domain:project-source",
       "/source_2e388936bdd57026b6a24dd3",
       "没有本地原回答可补齐，请保留原请求。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "There is no local copy of the original response to fill the gap. Please keep the original request.",
+      "Aucune copie locale de la réponse d’origine ne permet de compléter les données manquantes. Veuillez conserver la demande d’origine.",
+      "Es gibt keine lokale Kopie der ursprünglichen Antwort, mit der sich die Lücke schließen ließe. Bitte behalte die ursprüngliche Anfrage bei.",
+      "Non è disponibile una copia locale della risposta originale con cui colmare la lacuna. Mantieni la richiesta originale.",
+      "No hay una copia local de la respuesta original con la que completar lo que falta. Conserva la solicitud original."
     ],
     [
       "domain:project-source",
@@ -708046,11 +708046,11 @@
       "domain:project-source",
       "/source_2e1f71c420f9cdc21f786142",
       "原父意图终验正文与真实终态不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The body of the final verification for the original parent intent does not match the actual final state",
+      "Le corps du texte de la vérification finale de l’intention parente d’origine ne correspond pas à l’état final réel",
+      "Der Haupttext der abschließenden Prüfung der ursprünglichen übergeordneten Absicht stimmt nicht mit dem tatsächlichen Endzustand überein",
+      "Il corpo del testo della verifica finale dell’intento padre originale non corrisponde allo stato finale effettivo",
+      "El cuerpo del texto de la verificación final de la intención principal original no coincide con el estado final real"
     ],
     [
       "domain:project-source",
@@ -764986,11 +764986,11 @@
       "domain:project-source",
       "/source_2e20a02577f3b22ce4100fcf",
       "细致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Detailed",
+      "Détaillé",
+      "Detailliert",
+      "Dettagliato",
+      "Detallado"
     ],
     [
       "domain:project-source",
@@ -779256,11 +779256,11 @@
       "domain:project-source",
       "/source_240b2237cb56a7f638a48829",
       "- \\[十三、创作区 — 状态表\\](#十三创作区--状态表)",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- \\[XIII. Creative Workspace — State Table\\](#十三创作区--状态表)",
+      "- \\[XIII. Espace de création — Tableau des états\\](#十三创作区--状态表)",
+      "- \\[XIII. Schreibbereich — Zustandstabelle\\](#十三创作区--状态表)",
+      "- \\[XIII. Area di scrittura — Tabella degli stati\\](#十三创作区--状态表)",
+      "- \\[XIII. Espacio de creación — Tabla de estados\\](#十三创作区--状态表)"
     ],
     [
       "domain:project-source",
@@ -786716,11 +786716,11 @@
       "domain:project-source",
       "/source_2e510d0d8a4990cb666c60e3",
       "文字开放世界的作品库可按标题筛选、清除搜索；创作、来源、启动、详情和存档区更紧凑，当前选中的作品/运行区优先于独立内置示例，示例仍保留。原旅程、版本、存档和明确启动规则不变。依据 #590。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The library of text-based open worlds can now be filtered by title, and the search can be cleared. The creation, source, launch, details, and saved-game sections are more compact. The currently selected work or its play area takes precedence over the standalone built-in examples, which are still available. Existing journeys, versions, saved games, and explicit launch rules are unchanged. Based on #590.",
+      "La bibliothèque des œuvres en monde ouvert textuel permet désormais de filtrer par titre et d’effacer la recherche. Les sections de création, de sources, de lancement, de détails et de sauvegardes sont plus compactes. L’œuvre sélectionnée ou son espace de jeu est prioritaire sur les exemples intégrés autonomes, qui restent disponibles. Les parcours, versions et sauvegardes existants ainsi que les règles de lancement explicite restent inchangés. D’après #590.",
+      "Die Bibliothek der textbasierten offenen Welten lässt sich nach Titel filtern, und die Suche kann zurückgesetzt werden. Die Bereiche für Erstellung, Quellen, Start, Details und Spielstände sind kompakter. Das aktuell ausgewählte Werk bzw. sein Spielbereich hat Vorrang vor den eigenständigen integrierten Beispielen, die weiterhin verfügbar sind. Bestehende Reisen, Versionen und Spielstände sowie die Regeln für den ausdrücklichen Start bleiben unverändert. Basierend auf #590.",
+      "La raccolta delle opere open world testuali consente di filtrare per titolo e di cancellare la ricerca. Le sezioni di creazione, fonti, avvio, dettagli e salvataggi sono più compatte. L’opera attualmente selezionata o la relativa area di gioco ha la precedenza sugli esempi integrati autonomi, che restano disponibili. I viaggi, le versioni e i salvataggi esistenti, nonché le regole di avvio esplicito, restano invariati. In base a #590.",
+      "La biblioteca de obras de mundo abierto en texto permite filtrar por título y borrar la búsqueda. Las secciones de creación, fuentes, inicio, detalles y partidas guardadas son más compactas. La obra seleccionada o su área de juego tiene prioridad sobre los ejemplos integrados independientes, que siguen disponibles. Los viajes, las versiones y las partidas guardadas existentes, así como las reglas de inicio explícito, no cambian. Según #590."
     ],
     [
       "domain:project-source",
@@ -803366,11 +803366,11 @@
       "domain:project-source",
       "/source_2e31fb31b90923f313339ac5",
       "- 主要输出：书名、章节名、简介、梗概、标签、投稿摘要等不同规格文本。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- Main outputs: text in a range of formats, including book titles, chapter titles, blurbs, synopses, tags, and submission summaries.",
+      "- Principaux livrables : des textes de différents formats, notamment des titres de livres et de chapitres, des présentations, des synopsis, des étiquettes et des résumés pour les soumissions éditoriales.",
+      "- Wichtigste Ergebnisse: Texte in verschiedenen Formaten, darunter Buch- und Kapiteltitel, Kurzbeschreibungen, Inhaltsangaben, Schlagwörter und Zusammenfassungen für die Einreichung.",
+      "- Risultati principali: testi in vari formati, tra cui titoli di libri e capitoli, presentazioni, sinossi, tag e riassunti per le proposte editoriali.",
+      "- Resultados principales: textos de distintos formatos, como títulos de libros y capítulos, descripciones breves, sinopsis, etiquetas y resúmenes para envíos editoriales."
     ],
     [
       "domain:project-source",
@@ -826346,11 +826346,11 @@
       "domain:project-source",
       "/source_2e2f437e85bb086d233cb6b2",
       "- 角色不必直接说“我关心你”，应尽量用递东西、留灯、调整衣角、分出最后一口食物等可见动作表达。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- Characters don’t have to say “I care about you” outright. Whenever possible, let them show it through visible actions like handing someone something, leaving a light on, straightening the edge of a garment, or sharing the last bite of food.",
+      "- Les personnages n’ont pas besoin de dire ouvertement « Je tiens à toi ». Dans la mesure du possible, qu’ils le montrent par des gestes visibles : tendre un objet, laisser une lumière allumée, rajuster le bord d’un vêtement ou partager la dernière bouchée.",
+      "- Figuren müssen nicht direkt sagen: „Du bist mir wichtig.“ Sie sollten es möglichst durch sichtbare Gesten zeigen: jemandem etwas reichen, ein Licht anlassen, einen Kleidersaum zurechtzupfen oder den letzten Bissen teilen.",
+      "- I personaggi non devono per forza dire apertamente «Ci tengo a te». Per quanto possibile, dovrebbero dimostrarlo con gesti visibili: porgere qualcosa, lasciare una luce accesa, sistemare il lembo di un indumento o condividere l’ultimo boccone.",
+      "- Los personajes no tienen por qué decir directamente «Me importas». En lo posible, deben demostrarlo con gestos visibles, como tenderle algo a alguien, dejar una luz encendida, acomodar el borde de una prenda o compartir el último bocado."
     ],
     [
       "domain:project-source",
@@ -836847,8 +836847,8 @@
       "/source_23a4d08268425194b298d3ba",
       "2.  AI 检测到状态变化（如\"主角从练气期突破到筑基期\"）",
       "2. AI detects state changes (e.g., \"protagonist breaks through from Qi Refining stage to Foundation Establishment stage\")",
-      null,
-      null,
+      "2. L’IA détecte un changement d’état (par exemple, « le protagoniste passe du stade de raffinement du qi au stade d’établissement des fondations »).",
+      "2. Die KI erkennt eine Zustandsänderung (z. B. „Der Protagonist steigt von der Stufe der Qi-Verfeinerung zur Stufe der Fundamenterrichtung auf“).",
       "2. L'IA rileva cambiamenti di stato (ad es. \"il protagonista supera dalla fase di Raffinamento del Qi alla fase di Stabilimento delle Fondamenta\")",
       "2. La IA detecta cambios de estado (por ejemplo, \"el protagonista rompe desde la etapa de Refinamiento de Qi hasta la etapa de Establecimiento de Fundación\")"
     ],
@@ -837746,11 +837746,11 @@
       "domain:project-source",
       "/source_2e31de15c52ac2bd08197239",
       "- 带时间戳的快照列表",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- List of timestamped snapshots",
+      "- Liste des instantanés horodatés",
+      "- Liste der Momentaufnahmen mit Zeitstempel",
+      "- Elenco delle istantanee con data e ora",
+      "- Lista de instantáneas con fecha y hora"
     ],
     [
       "domain:project-source",
