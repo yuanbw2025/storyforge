@@ -3,7 +3,7 @@
   "head": "2b02d55abed74bc1ca16cc04b980dcb3d2387293",
   "sourceState": "working-copy-content-hashes",
   "inventoryBaseHead": "2828f9efcbb957abe209614c14f7f2deb282c4a3",
-  "phase": "translating-unbound-source-table",
+  "phase": "binding-unbound-source-table",
   "table": "i18n/translations.json",
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",

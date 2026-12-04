@@ -10885,6 +10885,28 @@
       "additionalClosedObservedCellsRecoveredOffline": 6,
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
       "additionalDirectManualCellsFromCompleteOriginals": 14
+    },
+    "bindingFoundation": {
+      "status": "shared-reader-and-projection-implemented-not-yet-connected-to-application",
+      "masterOnlyMaintenance": true,
+      "projectSourceRowsCheckedForMessageFormatAndParameters": 62450,
+      "localeColumns": 6,
+      "shardsPerLocale": 16,
+      "projectionWrittenToRuntime": false,
+      "authorDataChanged": false,
+      "publicReadinessChanged": false,
+      "checks": [
+        "three focused projection/reader contract checks passed",
+        "one complete source-table projection in memory passed",
+        "changed Node modules lint passed",
+        "reader declaration typecheck passed"
+      ],
+      "remaining": [
+        "Wire existing global language selection and startup preparation to the shared reader.",
+        "Replace source literals using their existing AST positions and stable keys, retaining machine identities and author content.",
+        "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
+        "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
+      ]
     }
   }
 }

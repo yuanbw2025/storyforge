@@ -1209,7 +1209,8 @@ function main() {
     fs.writeFileSync(path.join(target, 'index.json'), JSON.stringify({ schema: 'storyforge-i18n-source-index.v1',
       head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
       sourceState: 'working-copy-content-hashes', inventoryBaseHead: inventory.head,
-      phase: 'translating-unbound-source-table', table: 'i18n/translations.json',
+      phase: result.rows.some(row => row.slice(2).some(value => value === null))
+        ? 'translating-unbound-source-table' : 'binding-unbound-source-table', table: 'i18n/translations.json',
       pendingCatalog, positionUnits: 'one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]', summary, areas: [...groups.keys()].sort(),
       offsetUnits: 'start/end and parameter locations are zero-based UTF-16 [start,end); lines and columns are one-based; asset records declare their own rectangle units',
       boundaries: ['Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.',

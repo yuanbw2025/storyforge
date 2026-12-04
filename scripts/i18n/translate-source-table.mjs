@@ -102,6 +102,12 @@ function sourceRows(table) {
 
 const sourceCatalogHash = sources => digest(sources.map(({ key, sourceLocale, sourceHash }) => ({ key, sourceLocale, sourceHash })))
 
+/** Share the collector's original-column and bilingual-pair identities with
+ * resource projection; callers must not infer the source from a filled column. */
+export function sourceTranslationRows(table) {
+  return sourceRows(table)
+}
+
 function replayPolicy(value) {
   if (value === null || value === undefined) return { hash: null, denied: new Set() }
   if (!object(value) || value.schema !== 'storyforge.i18n-translation-do-not-replay.v1' || !Array.isArray(value.entries)) fail('Invalid do-not-replay policy schema')
