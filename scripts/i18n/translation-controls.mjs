@@ -1911,7 +1911,15 @@ function illustrativeObjectRanges(text) {
       if (char === '"' || char === "'") { quote = char; continue }
       if (text.startsWith('//', i)) { const end = text.indexOf('\n', i); if (end < 0) break; i = end; continue }
       if (char === '{') depth++
-      else if (char === '}' && --depth === 0) { ranges.push({ start, end: i + 1, text: text.slice(start, i + 1) }); i++; closed = true; break }
+      else if (char === '}' && --depth === 0) {
+        let first = start, end = i + 1, left = start - 1, right = end
+        while (left >= 0 && /\s/.test(text[left])) left--
+        while (right < text.length && /\s/.test(text[right])) right++
+        // A sole illustrated object may be enclosed in an example array. Keep
+        // that array in its protected signature rather than parsing a sentinel.
+        if (text[left] === '[' && text[right] === ']') { first = left; end = right + 1 }
+        ranges.push({ start: first, end, text: text.slice(first, end) }); i = end; closed = true; break
+      }
     }
     if (!closed) return null
   }
@@ -1965,7 +1973,7 @@ function illustrativeObjectViews(source, translated) {
     if (!match || match.length !== shape.holes.length + 1) return null
     for (let j = 0; j < shape.holes.length; j++) if (!illustrativeHumanControls(shape.holes[j].body, match[j + 1])) return null
   }
-  const view = (text, ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + ' ' + text.slice(ranges[i].end); return text }
+  const view = (text, ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + '( )' + text.slice(ranges[i].end); return text }
   return { source: view(source, before), translated: view(translated, after) }
 }
 function inspectReviewedIllustrativeObject(source) {

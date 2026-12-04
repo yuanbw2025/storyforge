@@ -743,5 +743,8 @@ test('does not invent null assignments when normalizing an illustrative object',
   const equivalent = source.replace('填 pauseGoal={{', '填 pauseGoal 为 {{')
   assert.notEqual(equivalent, source)
   assert.equal(validateSourceTranslation(source, equivalent, { targetLocale: 'zh-CN' }).valid, true)
+  const connector = source.replace('}}。只能', '}} and 只能')
+  assert.notEqual(connector, source)
+  assert.equal(validateSourceTranslation(source, connector, { targetLocale: 'zh-CN' }).valid, true)
   assert.equal(validateSourceTranslation(source, equivalent.replace('nextPossibilities=null', 'nextPossibilities=true'), { targetLocale: 'zh-CN' }).valid, false)
 })
