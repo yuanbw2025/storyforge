@@ -2,12 +2,17 @@ import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { sha256Text } from '../ai/chapter-memory/text-normalization'
+import { parseAvgAuthorWorkspaceV1 } from '../avg/author-workspace-contract'
 import { parseAvgAuthoringSettingsV1, type AvgAuthoringDraftV1, type AvgAuthoringSettingsV1 } from '../avg/authoring-contract'
+import { createAvgAuthoringPresetV1 } from '../avg/authoring-presets'
 import { createAvgDraftV1, readAvgDraftV1, saveAvgDraftV1, selectAvgWorldV1, type AvgDraftCommitAuthorityV1 } from '../avg/draft-service'
+import { saveAvgAuthorWorkspaceV1 } from '../avg/editor-service'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
-import type { SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
+import { canonicalProductProductionJsonV2 } from '../product-production/hash'
+import type { ProductBuildRecordV1, ProductProductionRecordV1, SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { listLocalWorldReferenceChoicesV1 } from '../world-engine/reference-cache'
 import { freezeWorldSourcePurposeV1, readWorldSourcePurposeDeclarationV1 } from '../world-engine/source-purpose'
@@ -20,12 +25,14 @@ type Read = McpToolArguments['storyforge_avg_authoring_read']
 type Save = McpToolArguments['storyforge_avg_authoring_save']
 type Choices = McpToolArguments['storyforge_avg_authoring_world_choices']
 type Select = McpToolArguments['storyforge_avg_authoring_world_select']
+type EditorSave = McpToolArguments['storyforge_avg_authoring_editor_save']
 type Summary = NonNullable<SnapshotAuthorEditReceiptV1['avgDraftChange']>
 
 export interface AvgAuthoringConsent {
   title: string
   revision: number
   settings?: AvgAuthoringSettingsV1
+  editor?: { json?: string; hash: string; persisted: boolean }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
 }
@@ -67,7 +74,8 @@ async function summarizeDraft(draft: AvgAuthoringDraftV1, title: string, transac
   const worldReleaseHash = release?.contentHash ?? null
   const sourcePurposeHash = draft.sourcePurpose?.evidenceHash ?? null
   const expectedRevision = await hashCanonicalValue({ draft, title, worldReleaseHash })
-  return { draftId, title, revision, expectedRevision, productionId, worldReleaseId, worldReleaseHash, sourcePurposeHash }
+  return { draftId, title, revision, expectedRevision, productionId, worldReleaseId, worldReleaseHash, sourcePurposeHash,
+    ...(draft.editorJson && { editorHash: await sha256Text(draft.editorJson) }) }
 }
 
 export async function readMcpAvgDraft(owner: Owner, input?: Pick<Read, 'expectedRevision'>) {
@@ -90,13 +98,54 @@ export async function previewMcpAvgDraftSave(owner: Owner, input: Save) {
   return { ...current, review: { ...current.review, title: input.title, settings } }
 }
 
+export async function readMcpAvgEditor(owner: Owner, input: Read) {
+  const { draft, summary, review } = await readMcpAvgDraft(owner, input)
+  const json = draft.editorJson ?? canonicalProductProductionJsonV2(createAvgAuthoringPresetV1())
+  const editor = { hash: summary.editorHash ?? await sha256Text(json), persisted: draft.editorJson != null }
+  return { json, review: { ...review, editor }, editor }
+}
+
+async function readAvgPresetBase(draft: AvgAuthoringDraftV1, transaction?: Transaction) {
+  if (draft.productionId == null) return null
+  const productions = transaction ? transaction.table<ProductProductionRecordV1, number>(db.productProductions.name) : db.productProductions
+  const builds = transaction ? transaction.table<ProductBuildRecordV1, number>(db.productBuilds.name) : db.productBuilds
+  const production = await productions.get(draft.productionId)
+  const inDraft = (row: Pick<AvgAuthoringDraftV1, 'projectId' | 'workId' | 'worldId'>) =>
+    row.projectId === draft.projectId && row.workId === draft.workId && row.worldId === draft.worldId
+  if (!production || !inDraft(production) || production.productType !== 'avg') throw mcpUnavailable()
+  if (production.currentBuildNumber == null) return null
+  const build = await builds.where('[productionId+buildNumber]').equals([draft.productionId, production.currentBuildNumber]).first()
+  if (!build || !inDraft(build)) throw mcpUnavailable()
+  if (!build.previewHash && production.status !== 'brief-ready') {
+    throw new McpActionError('conflict', 'The active AVG production prevents replacing the configuration with a calibration preset.')
+  }
+  return build.previewHash || null
+}
+
+export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
+  const current = await readMcpAvgDraft(owner, input)
+  const stored = current.draft.editorJson ? JSON.parse(current.draft.editorJson) as { schema?: unknown; basePreviewHash?: string | null } : null
+  if (stored && stored.schema !== 'storyforge.avg.author-workspace') {
+    throw new McpActionError('conflict', 'The saved AVG draft uses the legacy editor. Disclose and retain its original configuration before conversion.')
+  }
+  const presetBase = input.source.kind === 'preset' ? await readAvgPresetBase(current.draft) : null
+  let next
+  try {
+    next = input.source.kind === 'configuration' ? parseAvgAuthorWorkspaceV1(input.source.configuration)
+      : { ...createAvgAuthoringPresetV1(input.source.preset), basePreviewHash: presetBase ?? stored?.basePreviewHash ?? null }
+  } catch { throw new McpActionError('invalid_input', 'The editor input did not pass the native AVG workbench configuration contract.') }
+  const json = canonicalProductProductionJsonV2(next)
+  const editor = { json: JSON.stringify(next, null, 2), hash: await sha256Text(json), persisted: Boolean(stored) }
+  return { ...current, presetBase, next, review: { ...current.review, editor } }
+}
+
 export async function readMcpAvgWorldChoices(owner: Owner, input: Choices) {
   const current = await readMcpAvgDraft(owner, input)
   const all = await listLocalWorldReferenceChoicesV1({ purpose: 'avg', narrativeProductType: 'avg' })
   const offset = input.beforeChoiceKey === undefined ? 0 : all.findIndex(choice => choice.choiceKey === input.beforeChoiceKey) + 1
   if (input.beforeChoiceKey !== undefined && offset === 0) throw mcpUnavailable()
   const choices = all.slice(offset, offset + 40)
-  const page = { choices, nextBeforeChoiceKey: all.length > offset + choices.length ? choices.at(-1)?.choiceKey ?? null : null }
+  const page = { choices, nextBeforeChoiceKey: all.length > offset + choices.length ? choices[choices.length - 1]?.choiceKey ?? null : null }
   return { page, review: { ...current.review, choices: { labels: choices.map(choice => choice.label), hash: await hashCanonicalValue(page) } } }
 }
 
@@ -149,6 +198,24 @@ export async function saveMcpAvgDraft(owner: Owner, auth: McpAuthorization, inpu
   const { authority, snapshotId } = await prepareDraftCommit(owner, auth, current.summary, operationId, 2)
   await saveAvgDraftV1(owner.scope, current.draft.revision, current.review.settings, input.title, authority)
   return readCommittedDraft(auth, operationId, snapshotId)
+}
+
+export async function saveMcpAvgEditor(owner: Owner, auth: McpAuthorization, input: EditorSave, operationId: string, editorHash: string) {
+  const current = await previewMcpAvgEditorSave(owner, input)
+  if (current.review.editor.hash !== editorHash) throw changed()
+  const original = await prepareDraftCommit(owner, auth, current.summary, operationId, 1)
+  const authority: AvgDraftCommitAuthorityV1 = input.source.kind === 'configuration' ? original.authority : {
+    ...original.authority,
+    tables: [...original.authority.tables, db.productProductions, db.productBuilds],
+    verify: async transaction => {
+      await original.authority.verify(transaction)
+      if (await readAvgPresetBase(current.draft, transaction) !== current.presetBase) throw changed()
+    },
+  }
+  await saveAvgAuthorWorkspaceV1(owner.scope, current.draft.revision, current.next, authority)
+  const saved = await readCommittedDraft(auth, operationId, original.snapshotId)
+  if (saved.editorHash !== editorHash) throw new Error('The saved AVG configuration did not match the approved bytes.')
+  return saved
 }
 
 export async function selectMcpAvgWorld(owner: Owner, auth: McpAuthorization, input: Select, operationId: string, purposeHash: string) {

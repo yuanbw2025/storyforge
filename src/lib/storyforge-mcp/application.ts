@@ -1701,7 +1701,7 @@ export class McpApplication {
       const native = await recoverMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
-    if ((row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select') &&
+    if ((row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select' || row.name === 'storyforge_avg_authoring_editor_save') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpAvgDraftChange } = await import('./avg-authoring')
       const native = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
@@ -3063,7 +3063,8 @@ export class McpApplication {
         runtimeSourceHash, worldGroupId: command.args.worldGroupId }
     }
     if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
-      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select') {
+      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||
+      command.name === 'storyforge_avg_authoring_editor_read' || command.name === 'storyforge_avg_authoring_editor_save') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const native = await import('./avg-authoring')
       switch (command.name) {
@@ -3071,6 +3072,8 @@ export class McpApplication {
         case 'storyforge_avg_authoring_save': pending.avgAuthoring = (await native.previewMcpAvgDraftSave(owner, command.args)).review; break
         case 'storyforge_avg_authoring_world_choices': pending.avgAuthoring = (await native.readMcpAvgWorldChoices(owner, command.args)).review; break
         case 'storyforge_avg_authoring_world_select': pending.avgAuthoring = (await native.previewMcpAvgWorldSelection(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_editor_read': pending.avgAuthoring = (await native.readMcpAvgEditor(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_editor_save': pending.avgAuthoring = (await native.previewMcpAvgEditorSave(owner, command.args)).review; break
       }
     }
     if (command.name === 'storyforge_avg_player_action') {
@@ -3643,7 +3646,7 @@ export class McpApplication {
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
-        || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select'
+        || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select' || command.name === 'storyforge_avg_authoring_editor_save'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
@@ -4946,7 +4949,8 @@ export class McpApplication {
       return { state: 'committed', result: await createMcpRuntime(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
-      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select') {
+      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||
+      command.name === 'storyforge_avg_authoring_editor_read' || command.name === 'storyforge_avg_authoring_editor_save') {
       const native = await import('./avg-authoring')
       switch (command.name) {
         case 'storyforge_avg_authoring_save': return { state: 'committed', result: await native.saveMcpAvgDraft(owner, this.auth, command.args, row.id) }
@@ -4969,6 +4973,18 @@ export class McpApplication {
           const attachment = await this.attachments.add(new Blob([JSON.stringify(page.choices)], { type: 'application/json' }),
             'storyforge-avg-worlds.json', this.auth.signal)
           return { state: 'completed', result: { nextBeforeChoiceKey: page.nextBeforeChoiceKey, attachment } }
+        }
+        case 'storyforge_avg_authoring_editor_read': {
+          const { json, editor } = await native.readMcpAvgEditor(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([json], { type: 'application/json' }),
+            'storyforge-avg-workbench.json', this.auth.signal, editor.hash)
+          return { state: 'completed', result: { ...editor, attachment } }
+        }
+        case 'storyforge_avg_authoring_editor_save': {
+          const editor = pending.avgAuthoring?.editor
+          if (!editor) throw mcpUnavailable()
+          return { state: 'committed', result: await native.saveMcpAvgEditor(owner, this.auth, command.args, row.id, editor.hash) }
         }
       }
     }

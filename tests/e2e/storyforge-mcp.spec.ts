@@ -6640,6 +6640,61 @@ test('MCP creates an AVG Work, edits its actual planning form and binds the sele
   } finally { await client.close() }
 })
 
+test('MCP edits the native AVG system, dialogue and stage draft and reads the actual saved configuration', async ({ page }) => {
+  test.setTimeout(140_000)
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/avg/draft-service.ts'
+    const { createAvgDraftV1 } = await import(path) as typeof import('../../src/lib/avg/draft-service')
+    return (await createAvgDraftV1('联合工作台原生作者')).scope
+  })
+  await page.goto(`./home/settings?project=${scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = async (name: string, row: ToolResponse, requestKey: string, terminal: string, label: string, payload?: object) => {
+    const pending = await invoke(client, name, { expectedRevision: row.result?.expectedRevision, requestKey, ...payload })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(label)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, terminal)
+  }
+  const get = () => invoke(client, 'avg_authoring_get')
+  const read = async (row: ToolResponse, requestKey: string) => {
+    const original = await confirm('avg_authoring_editor_read', row, requestKey, 'completed', '联合工作台原生作者')
+    const bytes = await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)
+    expect(original.result?.hash).toBe(createHash('sha256').update(bytes).digest('hex'))
+    return { persisted: original.result?.persisted, configuration: JSON.parse(bytes.toString()) as import('../../src/lib/avg/author-workspace-contract').AvgAuthorWorkspaceV1 }
+  }
+  try {
+    const initial = await get()
+    const baseline = await read(initial, 'disclose-native-avg-calibration-default')
+    expect(baseline).toMatchObject({ persisted: false, configuration: { systemPlan: { key: 'avg.author.envelope' } } })
+    expect((await get()).result).toEqual(initial.result)
+    const preset = await confirm('avg_authoring_editor_save', initial, 'save-native-linear-avg-preset', 'committed', 'avg.author.lights',
+      { source: { kind: 'preset', preset: 'linear' } })
+    expect(preset.result).toMatchObject({ revision: 1, productionId: null, editorHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const savedPreset = await read(preset, 'disclose-saved-linear-avg-workspace')
+    expect(savedPreset).toMatchObject({ persisted: true, configuration: { systemPlan: { key: 'avg.author.lights' } } })
+    const configuration = savedPreset.configuration
+    configuration.systemPlan.title = '选灯机关'
+    configuration.scripts[0].lines[0].text = '真稿里的灯照到旧表盘。'
+    configuration.presentation.aspectRatio = '4:3'
+    const source = { kind: 'configuration', configuration }
+    expect((await invoke(client, 'avg_authoring_editor_save', { expectedRevision: preset.result?.expectedRevision,
+      requestKey: 'reject-unregistered-avg-stage-program', source: { ...source, configuration: { ...configuration, arbitraryScript: 'not-a-native-field' } } })).state).toBe('invalid_input')
+    const edited = await confirm('avg_authoring_editor_save', preset, 'save-reviewed-native-avg-system-dialogue-and-stage', 'committed', '真稿里的灯照到旧表盘。', { source })
+    expect(edited.result).toMatchObject({ revision: 2, productionId: null })
+    expect((await read(edited, 'disclose-actual-avg-edited-workbench')).configuration).toEqual(configuration)
+    expect((await invoke(client, 'avg_authoring_editor_save', { expectedRevision: preset.result?.expectedRevision,
+      requestKey: 'reject-overwriting-newer-avg-workspace', source })).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, edited.operationId!)
+    expect((await waitForOperation(client, edited.operationId!, 'committed')).result).toEqual(edited.result)
+    await page.goto(`./avg/production?project=${scope.projectId}&work=${scope.workId}&assembly=1`)
+    await page.getByText('高级配置：完整规则、脚本与演出', { exact: true }).click()
+    await expect(page.getByRole('textbox', { name: '高级组装配置' })).toHaveValue(/真稿里的灯照到旧表盘。/)
+  } finally { await client.close() }
+})
+
 test('MCP uses native AVG evidence and recovers the original historical player result', async ({ page }) => {
   test.setTimeout(170_000)
   await openHome(page)

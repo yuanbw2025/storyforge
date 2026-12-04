@@ -508,6 +508,9 @@ export interface McpToolArguments {
   storyforge_avg_authoring_save: RequestKey & { expectedRevision: string; title: string; settings: import('../../src/lib/avg/authoring-contract').AvgAuthoringSettingsV1 }
   storyforge_avg_authoring_world_choices: RequestKey & { expectedRevision: string; beforeChoiceKey?: string }
   storyforge_avg_authoring_world_select: RequestKey & { expectedRevision: string; releaseId: number; releaseHash: string; sourceDeclarationHash?: string }
+  storyforge_avg_authoring_editor_read: RequestKey & { expectedRevision: string }
+  storyforge_avg_authoring_editor_save: RequestKey & { expectedRevision: string; source:
+    { kind: 'preset'; preset: 'evidence' | 'linear' } | { kind: 'configuration'; configuration: Record<string, unknown> } }
   storyforge_avg_player_view: { sessionId: number }
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } | { type: 'item'; actionKey: string } }

@@ -261,6 +261,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_save: '保存此 AVG 方案和作品名称',
   storyforge_avg_authoring_world_choices: '披露 AVG 可选择的本机世界版本',
   storyforge_avg_authoring_world_select: '在此 AVG 方案选用指定世界版本',
+  storyforge_avg_authoring_editor_read: '披露 AVG 工作台的原始配置',
+  storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
   storyforge_avg_player_checkpoint_save: '保存当前 AVG 阅读检查点',
   storyforge_avg_player_fork: '从 AVG 检查点另起独立存档',
   storyforge_avg_player_save_delete: '备份并删除此 AVG 存档',
@@ -1119,6 +1121,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="font-medium">{approval.avgAuthoring.title}</p>
       <p>{zh ? '方案版本' : 'Draft revision'} {approval.avgAuthoring.revision}</p>
       {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
+      {approval.avgAuthoring.editor && <div>
+        <p>{approval.avgAuthoring.editor.persisted ? (zh ? '已有工作台草稿' : 'Existing workbench draft') : (zh ? '工作台尚无已保存的草稿' : 'No saved workbench draft yet')}</p>
+        <code className="text-xs">{approval.avgAuthoring.editor.hash}</code>
+        {approval.avgAuthoring.editor.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.editor.json}</pre>}
+      </div>}
       {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}
       {approval.avgAuthoring.source && <div>
         <p>{approval.avgAuthoring.source.label}</p>

@@ -12,12 +12,14 @@ import type {
   ProductRuntimePackageV1,
   FrozenRuntimeMediaAssetV2,
   ProductMediaKind,
+  Work,
 } from "../types";
 import { parseProductRuntimePackageV1 } from "../product-production/runtime-package";
 import { putMediaBlobObject, sha256MediaData, readVerifiedMediaBlobObjectData } from "../product-production/media-blob-store";
 import { PRODUCT_MEDIA_KINDS } from '../types';
 import { assertAvgMediaBytesV1 } from './media-import-contract';
-import { readAvgDraftV1 } from "./draft-service";
+import { readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from "./draft-service";
+import type { AvgAuthoringDraftV1 } from './authoring-contract';
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract';
 import { canonicalProductProductionJsonV2 } from '../product-production/hash';
 import { parseAvgExecutableStageV1 } from './stage-contract';
@@ -64,17 +66,23 @@ export async function saveAvgEditorV1(
 }
 
 /** Uses the existing draft/CAS/lifecycle; no canonical rules or Build is changed. */
-export async function saveAvgAuthorWorkspaceV1(scope: WorkspaceScope, revision: number, value: unknown) {
+export async function saveAvgAuthorWorkspaceV1(scope: WorkspaceScope, revision: number, value: unknown, authority?: AvgDraftCommitAuthorityV1) {
   scope = structuredClone(scope);
   const draft = parseAvgAuthorWorkspaceV1(value);
   const editorJson = canonicalProductProductionJsonV2(draft);
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts), async () => {
-    const row = await readAvgDraftV1(scope);
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])), async transaction => {
+    const row = await readAvgDraftV1(scope, transaction);
     if (row.revision !== revision) throw new Error('编辑草稿已在其他页面修改，请刷新后继续');
     if (row.editorJson && JSON.parse(row.editorJson).schema !== 'storyforge.avg.author-workspace') throw new Error('已有旧版编辑草稿，请先导出保留后再显式转换');
     const next = { ...row, editorJson, editorPreviewHash: draft.basePreviewHash ?? '', revision: revision + 1, updatedAt: Date.now() };
     assertCurrentProductEntryV1('upper.avg');
-    await db.avgAuthoringDrafts.put(next);
+    if (authority) await Dexie.waitFor(authority.verify(transaction));
+    await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
+    if (authority) {
+      const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
+      if (!work) throw new Error('AVG 编辑草稿所属作品不存在');
+      await Dexie.waitFor(authority.record(next, work.title, transaction));
+    }
     return next;
   });
 }
