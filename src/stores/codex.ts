@@ -6,6 +6,7 @@ import { transactionTablesForReferences, transactionTablesForReferenceCascade } 
  * 首次加载某项目时自动播种 7 类内置分类（幂等）。
  */
 import { create } from 'zustand'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { WorkspaceScope } from '../lib/types'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
@@ -14,10 +15,24 @@ import { removeCodexEntryReferences } from '../lib/codex/references'
 import { cascadeRegisteredReferences } from '../lib/workspace/lifecycle'
 import { assertRegisteredTreeParentV1 } from '../lib/registry/tree-relations'
 import {
-  BUILTIN_CATEGORIES, stringifyFieldSchema, codexCategoryFormatIssueV1, codexEntryFormatIssueV1,
-  type CodexCategory, type CodexEntry, type CodexDomain, type CodexFieldDef,
+  BUILTIN_CATEGORIES, stringifyFieldSchema, codexCategoryFormatIssueV1, codexEntryFormatIssueV1, codexEntryInWorld,
+  type BuiltInCodexKey, type CodexCategory, type CodexEntry, type CodexDomain, type CodexFieldDef,
 } from '../lib/types/codex'
+import { parseCultivationStages } from '../lib/types/cultivation'
 import { assertRecordInScope, getTableSpec, readOwnedRows, resolveReadScopeLike, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+
+type CodexEntryCreationFieldsV1 = Omit<CodexEntry,
+  'id' | 'categoryId' | 'order' | 'createdAt' | 'updatedAt' | 'origin' | 'sourceEvidenceQuotes'
+  | 'sourceContentHash' | 'producerRunId' | 'producerCandidateHash'>
+  & Partial<Pick<CodexEntry, 'order' | 'origin' | 'sourceEvidenceQuotes' | 'sourceContentHash' | 'producerRunId' | 'producerCandidateHash'>>
+export type CodexEntryCreationV1 = CodexEntryCreationFieldsV1 & (
+  { categoryId: number; builtInCategory?: never } | { categoryId?: never; builtInCategory: BuiltInCodexKey }
+)
+export interface CodexEntryWriteAuthorityV1 {
+  assertCurrent: (transaction: Transaction) => Promise<void>
+  record: (entry: CodexEntry & { id: number }, transaction: Transaction) => Promise<void>
+}
+type CodexEntryWriteOptions = { scope?: WorkspaceScope; expected?: CodexEntry; authority?: CodexEntryWriteAuthorityV1 }
 
 interface CodexStore {
   categories: CodexCategory[]
@@ -40,14 +55,9 @@ interface CodexStore {
   setCategoryHidden: (id: number, hidden: boolean) => Promise<void>
 
   // 词条
-  addEntry: (e: Omit<CodexEntry,
-    'id' | 'createdAt' | 'updatedAt' | 'origin' | 'sourceEvidenceQuotes'
-    | 'sourceContentHash' | 'producerRunId' | 'producerCandidateHash'>
-    & Partial<Pick<CodexEntry,
-      'origin' | 'sourceEvidenceQuotes' | 'sourceContentHash' | 'producerRunId' | 'producerCandidateHash'>>
-  ) => Promise<number>
-  updateEntry: (id: number, patch: Partial<CodexEntry>, options?: { scope?: WorkspaceScope; expected?: CodexEntry }) => Promise<CodexEntry>
-  deleteEntry: (id: number) => Promise<void>
+  addEntry: (e: CodexEntryCreationV1, options?: CodexEntryWriteOptions) => Promise<number>
+  updateEntry: (id: number, patch: Partial<CodexEntry>, options?: CodexEntryWriteOptions) => Promise<CodexEntry>
+  deleteEntry: (id: number, options?: CodexEntryWriteOptions) => Promise<void>
 
   // 查询辅助
   getCategoriesByDomain: (domain: CodexDomain) => CodexCategory[]
@@ -56,23 +66,56 @@ interface CodexStore {
 
 const now = () => Date.now()
 
-// 并发锁:同一项目的 ensureBuiltIns 同一时刻只跑一次。
-// 防止并发调用(如 React StrictMode 开发期把 effect 跑两遍、或多个面板内嵌词条同时挂载)
-// 各自判定"内置分类缺失"而重复播种,产生每类两条的重复。
-const ensureBuiltInsInFlight = new Map<string, Promise<void>>()
 let loadSequence = 0
 const sameWorld = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId
 const AUTHOR_FIELDS = CODEX_ENTRY_AUTHOR_FIELDS_V1
 
-async function confirmCodexEntryCommit(row: CodexEntry & { id: number }, scope: WorkspaceScope) {
-  const actual = await db.codexEntries.get(row.id)
+async function readCheckedCodexEntry(row: CodexEntry & { id: number }, scope: WorkspaceScope, transaction?: Transaction) {
+  const actual = await (transaction ? transaction.table<CodexEntry, number>(db.codexEntries.name) : db.codexEntries).get(row.id)
   if (!actual || !await assertRecordInScope(scope, 'codexEntries', actual, { owner: 'world' })
     || actual.ragDocumentId !== row.ragDocumentId || actual.createdAt !== row.createdAt || actual.updatedAt !== row.updatedAt
-    || await hashCodexLocalSaveValueV1(actual) !== await hashCodexLocalSaveValueV1(row)) {
+    || await Dexie.waitFor(hashCodexLocalSaveValueV1(actual)) !== await Dexie.waitFor(hashCodexLocalSaveValueV1(row))) {
     throw new Error('词条提交后的原记录或内容已变化，未确认保存；输入已保留，请核对后重新读取。')
   }
+  return { ...actual, id: row.id }
+}
+
+async function confirmCodexEntryCommit(row: CodexEntry & { id: number }, scope: WorkspaceScope) {
+  const actual = await readCheckedCodexEntry(row, scope)
   return { row: actual, witness: await createCodexLocalSaveWitnessV1(actual, scope, 'committed-write') }
 }
+
+async function seedCodexBuiltInsV1(scope: WorkspaceScope) {
+  const categories = await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' })
+  const existingKeys = new Set(categories.map(category => category.builtInKey))
+  const missing = BUILTIN_CATEGORIES.filter(seed => !existingKeys.has(seed.builtInKey))
+  if (!missing.length) return
+  const ts = now()
+  const rows = missing.map((seed, index) => stampNewRecord(scope, 'codexCategories', {
+    projectId: scope.projectId, domain: seed.domain, parentId: null, name: seed.name, icon: seed.icon, builtInKey: seed.builtInKey,
+    fieldSchema: stringifyFieldSchema(seed.fields), hidden: false, order: categories.length + index, createdAt: ts, updatedAt: ts,
+  }, { owner: 'world' }) as CodexCategory)
+  await db.codexCategories.bulkAdd(rows)
+}
+
+async function assertCodexEntryLinksV1(scope: WorkspaceScope, category: CodexCategory, entry: CodexEntry, change: Partial<CodexEntry>) {
+  if ('importantLocationId' in change && entry.importantLocationId != null) {
+    const location = await db.importantLocations.get(entry.importantLocationId)
+    if (category.builtInKey !== 'city' || !location || !await assertRecordInScope(scope, 'importantLocations', location, { owner: 'world' })) {
+      throw new Error('只能把当前 World 的重要地点关联到城池词条。')
+    }
+  }
+  if (!('cultivationSystemId' in change) && !('cultivationStageId' in change)) return
+  if (entry.cultivationSystemId == null && entry.cultivationStageId == null) return
+  const system = entry.cultivationSystemId == null ? undefined : await db.cultivationSystems.get(entry.cultivationSystemId)
+  if (category.builtInKey !== 'beast' || !system || !await assertRecordInScope(scope, 'cultivationSystems', system, { owner: 'world' })
+    || (system.worldGroupId ?? null) !== (entry.worldGroupId ?? null)
+    || entry.cultivationStageId != null && !parseCultivationStages(system.stages).some(stage => stage.id === entry.cultivationStageId)) {
+    throw new Error('修炼体系和境界需要属于该异兽所在的世界组。')
+  }
+}
+
+const codexAuthorTables = (authority?: CodexEntryWriteAuthorityV1) => authority ? [db.worldGroups, db.importantLocations, db.cultivationSystems, db.snapshots] : []
 
 /** Read the actual descendant graph inside the deletion transaction. A linked
  * row from another owner is a broken edge, never extra deletion authority. */
@@ -138,39 +181,10 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
 
   ensureBuiltIns: async (scopeInput) => {
     const scope = await resolveScopeLike(scopeInput)
-    const projectId = scope.projectId
-    // 并发锁:同项目已有调用在跑就复用它,从根上杜绝并发重复播种;
-    const lockKey = `${projectId}:${scope.worldId}`
-    const running = ensureBuiltInsInFlight.get(lockKey)
-    if (running) return running
-    const task = (async () => {
-    // 当前数据只需要幂等补齐内置分类；唯一性由写入口和并发锁保证。
-    const cats = await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' })
-    const builtins = cats.filter(c => !!c.builtInKey)
-    const existingKeys = new Set(builtins.map(category => category.builtInKey!))
-    const missing = BUILTIN_CATEGORIES.filter(seed => !existingKeys.has(seed.builtInKey))
-    if (missing.length === 0) return
-
-    const ts = now()
-    const baseOrder = cats.length
-    const rows = missing.map((seed, i) => stampNewRecord(scope, 'codexCategories', {
-      projectId,
-      domain: seed.domain,
-      parentId: null,
-      name: seed.name,
-      icon: seed.icon,
-      builtInKey: seed.builtInKey,
-      fieldSchema: stringifyFieldSchema(seed.fields),
-      hidden: false,
-      order: baseOrder + i,
-      createdAt: ts,
-      updatedAt: ts,
-    }, { owner: 'world' }) as CodexCategory)
-    await db.codexCategories.bulkAdd(rows)
-    console.log('[Codex] 已播种缺失内置分类:', rows.length)
-    })()
-    ensureBuiltInsInFlight.set(lockKey, task)
-    try { await task } finally { ensureBuiltInsInFlight.delete(lockKey) }
+    await db.transaction('rw', scopeTransactionTables(db.codexCategories), async () => {
+      await resolveScopeLike(scope)
+      await seedCodexBuiltInsV1(scope)
+    })
   },
 
   addCategory: async (c) => {
@@ -266,18 +280,30 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
     await get().updateCategory(id, { hidden })
   },
 
-  addEntry: async (e) => {
-    const input = { ...e }
+  addEntry: async (e, options) => {
+    const { builtInCategory, categoryId: requestedCategoryId, ...input } = e
+    const authority = options?.authority
     const ts = now()
-    const scope = await resolveScopeLike(input.projectId)
-    const created = await db.transaction('rw', scopeTransactionTables(db.codexEntries, db.codexCategories), async () => {
+    const scope = await resolveScopeLike(options?.scope ? { ...options.scope } : input.projectId)
+    if (scope.projectId !== input.projectId) throw new Error('词条保存目标与工作区作用域不一致。')
+    const created = await db.transaction('rw', scopeTransactionTables(db.codexEntries, db.codexCategories, db.importantLocations, db.cultivationSystems,
+      ...codexAuthorTables(authority)), async transaction => {
       await resolveScopeLike(scope)
-      const category = await db.codexCategories.get(input.categoryId)
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+      let category: CodexCategory | undefined
+      if (builtInCategory) {
+        await seedCodexBuiltInsV1(scope)
+        const matches = (await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' })).filter(item => item.builtInKey === builtInCategory)
+        if (matches.length !== 1 || matches[0]?.id == null) throw new Error('内置词条分类无法唯一识别。')
+        category = matches[0]
+      } else if (requestedCategoryId != null) category = await db.codexCategories.get(requestedCategoryId)
       if (!category || !await assertRecordInScope(scope, 'codexCategories', category, { owner: 'world' })) {
         throw new Error('[Codex] 分类不属于当前 World')
       }
+      const order = input.order ?? (await readOwnedRows<CodexEntry>(scope, 'codexEntries', { owner: 'world' }))
+        .filter(entry => entry.categoryId === category.id && codexEntryInWorld(entry, input.worldGroupId ?? null)).length
       const row = stampNewRecord(scope, 'codexEntries', {
-        ...input,
+        ...input, categoryId: category.id!, order,
         origin: 'manual',
         sourceEvidenceQuotes: '[]',
         sourceContentHash: '',
@@ -291,8 +317,11 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
         createdAt: ts,
         updatedAt: ts,
       } as CodexEntry, { owner: 'world' }) as CodexEntry
+      await assertCodexEntryLinksV1(scope, category, row, input)
       const id = await db.codexEntries.add(row) as number
-      return { ...row, id }
+      const written = { ...row, id }
+      if (authority) await Dexie.Promise.resolve(authority.record(await readCheckedCodexEntry(written, scope, transaction), transaction))
+      return written
     })
     const committed = await confirmCodexEntryCommit(created, scope)
     if (sameWorld(get().loadedScope, scope)) set({ entries: [...get().entries, committed.row],
@@ -303,6 +332,7 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
   updateEntry: (id, patch, options) => {
     const capturedPatch = { ...patch }
     const expected = options?.expected ? { ...options.expected } : undefined
+    const authority = options?.authority
     const cached = get().entries.find(entry => entry.id === id)
     const loadedScope = get().loadedScope
     const selectedScope = options?.scope ?? (cached?.projectId === loadedScope?.projectId ? loadedScope ?? undefined : undefined)
@@ -315,8 +345,10 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
     return coordinatePendingEditV1({ key: `codex-entry:${id}`, persist: async () => {
       if (Object.keys(capturedPatch).some(key => !AUTHOR_FIELDS.includes(key as typeof AUTHOR_FIELDS[number]))) throw new Error('词条更新包含非作者字段。')
       const scope = await scopePromise
-      const updated = await db.transaction('rw', scopeTransactionTables(db.codexEntries, db.codexCategories, db.worldGroups), async () => {
+      const updated = await db.transaction('rw', scopeTransactionTables(db.codexEntries, db.codexCategories, db.worldGroups,
+        db.importantLocations, db.cultivationSystems, ...codexAuthorTables(authority)), async transaction => {
         await resolveScopeLike(scope)
+        if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
         const current = await db.codexEntries.get(id)
         if (!current || !await assertRecordInScope(scope, 'codexEntries', current, { owner: 'world' })) throw new Error('词条已删除或不属于原来的 World；输入尚未保存。')
         if (expected && Object.keys(capturedPatch).some(key => JSON.stringify(current[key as keyof CodexEntry]) !== JSON.stringify(expected[key as keyof CodexEntry]))) throw new Error('词条已被其他页面修改；输入已保留，请核对后再保存。')
@@ -330,9 +362,11 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
         }
         for (const key of ['name', 'icon', 'summary', 'description', 'fields', 'refs', 'tags'] as const) if (key in capturedPatch && typeof capturedPatch[key] !== 'string') throw new Error('词条文本字段格式异常；原文保持不变。')
         const next = { ...current, ...capturedPatch, updatedAt: Math.max(now(), (Number.isFinite(current.updatedAt) ? current.updatedAt : 0) + 1) }
+        await assertCodexEntryLinksV1(scope, category, next, capturedPatch)
         const issue = codexEntryFormatIssueV1(next)
         if (issue) throw new Error(`词条格式异常：${issue}；原始数据已保留。`)
         if (await db.codexEntries.update(id, { ...capturedPatch, updatedAt: next.updatedAt }) !== 1) throw new Error('词条已删除，输入尚未保存。')
+        if (authority) await Dexie.Promise.resolve(authority.record(await readCheckedCodexEntry({ ...next, id }, scope, transaction), transaction))
         return next
       })
       const committed = await confirmCodexEntryCommit(updated as CodexEntry & { id: number }, scope)
@@ -345,16 +379,22 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
     } })
   },
 
-  deleteEntry: async (id) => {
-    const existingEntry = get().entries.find(item => item.id === id) ?? await db.codexEntries.get(id)
+  deleteEntry: async (id, options) => {
+    const authority = options?.authority
+    const existingEntry = await db.codexEntries.get(id)
     if (!existingEntry) return
-    const scope = await resolveScopeLike(existingEntry.projectId)
-    const entry = await db.codexEntries.get(id)
-    if (!entry || !await assertRecordInScope(scope, 'codexEntries', entry, { owner: 'world' })) return
-    await db.transaction('rw', transactionTablesForReferences('codexEntries'), async () => {
+    const scope = await resolveScopeLike(options?.scope ? { ...options.scope } : existingEntry.projectId)
+    const deleted = await db.transaction('rw', scopeTransactionTables(...transactionTablesForReferences('codexEntries'),
+      ...(authority ? [db.codexCategories, ...codexAuthorTables(authority)] : [])), async transaction => {
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+      const entry = await db.codexEntries.get(id)
+      if (!entry || !await assertRecordInScope(scope, 'codexEntries', entry, { owner: 'world' })) return false
       await removeCodexEntryReferences(entry.projectId, new Set([id]))
       await db.codexEntries.delete(id)
+      if (authority) await Dexie.Promise.resolve(authority.record({ ...entry, id }, transaction))
+      return true
     })
+    if (!deleted) return
     const { [id]: _old, ...retained } = get().localSaveWitnesses
     set({ entries: get().entries.filter(e => e.id !== id), localSaveWitnesses: retained })
   },

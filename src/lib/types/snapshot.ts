@@ -31,6 +31,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
   geographyChange?: { recordId: number; worldGroupId: number | null; nodeId: string | null; removedNodeIds: string[]; locationCount: number }
+  codexEntryChange?: { entryId: number; categoryId: number; worldGroupId: number | null; action: 'add' | 'edit' | 'remove';
+    affected: { table: string; id: number }[] }
   characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }
   characterRelationChange?: { relationId: number; action: 'create' | 'update' | 'remove' }
   storyArcChange?: { arcId: number; action: 'create' | 'update' | 'remove' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string;

@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useWorldGroupStore } from '../../stores/world-group'
-import { readOwnedRows, resolveScope } from '../../lib/workspace/scope'
-import type { CodexEntry, Geography, ImportantLocation, Location, Project } from '../../lib/types'
+import { resolveScope } from '../../lib/workspace/scope'
+import { readPlaceLinksV1 } from '../../lib/location/place-links'
+import type { Project } from '../../lib/types'
 const LocationPanel = lazy(() => import('./LocationPanel'))
 const GeographyPanel = lazy(() => import('../geography/GeographyPanel'))
 const WorldMapPanel = lazy(() => import('../geography/WorldMapPanel'))
@@ -23,24 +24,14 @@ function PlaceLinks({ project }: { project: Project }) {
     let active = true
     setLines([]); setError('')
     void resolveScope({ projectId: project.id! }).then(async scope => {
-      const [places, geographies, entries] = await Promise.all([
-        readOwnedRows<ImportantLocation>(scope, 'importantLocations'), readOwnedRows<Geography>(scope, 'geographies'), readOwnedRows<CodexEntry>(scope, 'codexEntries'),
+      const { linkedEntries, treeNodes } = await readPlaceLinksV1(scope, project.enableMultiWorld ? group : null)
+      if (!active) return
+      setLines([
+        ...linkedEntries.map(entry => entry.locationName !== null
+          ? `已关联：词条「${entry.entryName}」 → 地点「${entry.locationName}」`
+          : `关联待修复：词条「${entry.entryName}」引用的地点已不可用`),
+        ...treeNodes.map(node => `地理树「${node.nodeName}」${node.sameNameLocationCount ? `：地点库有 ${node.sameNameLocationCount} 个同名地点，尚未建立身份映射` : '：独立地理节点'}；上级 ${node.parentId ? node.parentName ?? '待核对' : '无'}`),
       ])
-      const worldGroupId = project.enableMultiWorld ? group : null
-      const byId = new Map(places.map(place => [place.id, place]))
-      const descriptions = entries.filter(entry => entry.importantLocationId != null && (entry.worldGroupId ?? null) === worldGroupId).map(entry => {
-        const place = byId.get(entry.importantLocationId!)
-        return place ? `已关联：词条「${entry.name}」 → 地点「${place.name}」` : `关联待修复：词条「${entry.name}」引用的地点已不可用`
-      })
-      for (const geography of geographies.filter(item => (item.worldGroupId ?? null) === worldGroupId)) {
-        const tree: unknown = JSON.parse(geography.locations || '[]')
-        if (!Array.isArray(tree)) throw new Error('地理层级格式有误，原始资料仍保留。')
-        for (const node of tree as Location[]) {
-          const sameName = places.filter(place => place.name === node.name)
-          descriptions.push(`地理树「${node.name}」${sameName.length ? `：地点库有 ${sameName.length} 个同名地点，尚未建立身份映射` : '：独立地理节点'}；上级 ${node.parentId ? (tree as Location[]).find(parent => parent.id === node.parentId)?.name ?? '待核对' : '无'}`)
-        }
-      }
-      if (active) setLines(descriptions)
     }).catch(reason => { if (active) setError(String(reason)) })
     return () => { active = false }
   }, [project.id, project.activeWorldId, project.enableMultiWorld, group])

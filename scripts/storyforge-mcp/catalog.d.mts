@@ -75,6 +75,14 @@ type GeographyChange = { action: 'overview'; overview: string }
   | { action: 'edit'; nodeId: string; fields: Partial<GeographyNodeFields> }
   | { action: 'move'; nodeId: string; parentId: string | null }
   | { action: 'remove'; nodeId: string }
+type CodexCategorySelector = { kind: 'category'; categoryId: number } | { kind: 'built-in'; key: string }
+type CodexEntryFields = {
+  name: string; icon: string; summary: string; description: string; attributes: Record<string, string>; references: Record<string, number[]>;
+  tags: string[]; importance: number; importantLocationId: number | null; cultivation: { systemId: number | null; stageId: string | null }
+}
+type CodexEntryChange = { action: 'add'; category: CodexCategorySelector; categoryRevision: string; fields: Partial<CodexEntryFields> & Pick<CodexEntryFields, 'name'> }
+  | { action: 'edit'; entryId: number; expectedRevision: string; fields: Partial<CodexEntryFields> }
+  | { action: 'remove'; entryId: number; expectedRevision: string }
 type CharacterFields = Record<string, string | number | boolean | null>
 type CharacterAxes = Pick<import('../../src/lib/types/character').Character, 'roleWeight' | 'moralAxis' | 'orderAxis'>
 type RelationFields = Pick<CharacterRelation, 'fromCharacterId' | 'toCharacterId' | 'relationType' | 'label' | 'description' | 'isBidirectional'>
@@ -476,6 +484,11 @@ export interface McpToolArguments {
   storyforge_geography_get: { worldGroupId?: number; afterNodeId?: string; expectedRevision?: string }
   storyforge_geography_read: RequestKey & { worldGroupId?: number; expectedRevision: string }
   storyforge_geography_change: McpToolArguments['storyforge_geography_read'] & { change: GeographyChange }
+  storyforge_codex_catalog: { category?: CodexCategorySelector; offset?: number; expectedRevision?: string }
+  storyforge_codex_entries: { worldGroupId?: number; category?: CodexCategorySelector; query?: string; afterEntryId?: number }
+  storyforge_codex_entry_read: RequestKey & { worldGroupId?: number; entryId: number; expectedRevision: string }
+  storyforge_codex_entry_change: RequestKey & { worldGroupId?: number; change: CodexEntryChange }
+  storyforge_places_links: { worldGroupId?: number; offset?: number; expectedRevision?: string }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }
   storyforge_location_extraction_status: { runId?: number }

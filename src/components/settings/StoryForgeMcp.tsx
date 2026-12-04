@@ -233,6 +233,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_geography_read: '披露地理总述和地点树原件',
   storyforge_geography_change: '核对并保存地理设定',
+  storyforge_codex_entry_read: '披露选定词条原件',
+  storyforge_codex_entry_change: '核对并保存设定词条',
   storyforge_character_read: '披露选定的角色主档',
   storyforge_character_create: '核对并新建角色',
   storyforge_character_update: '核对并保存角色主档',
@@ -835,6 +837,22 @@ function GeographyReview({ geography, zh }: { geography: NonNullable<McpApproval
     {geography.revised !== undefined && <div><p>{zh ? '确认保存内容' : 'Content to save'}</p><pre className="whitespace-pre-wrap">{geography.revised}</pre></div>}
     {!!geography.removed?.length && <div><p>{zh ? '删除的地理节点' : 'Geography nodes to remove'}</p>
       <ul>{geography.removed.map(node => <li key={node.id}>{node.name} · {node.id}</li>)}</ul></div>}
+  </div>
+}
+
+const CODEX_REVIEW_ACTIONS = {
+  read: ['披露词条', 'Disclose entry'], add: ['新增词条', 'Add entry'], edit: ['保存词条', 'Save entry'], remove: ['删除词条', 'Remove entry'],
+} as const
+
+function CodexReview({ codex, zh }: { codex: NonNullable<McpApproval['codex']>; zh: boolean }) {
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p className="font-medium">{CODEX_REVIEW_ACTIONS[codex.action][zh ? 0 : 1]} · {codex.category} · {codex.name}{codex.groupName && ` · ${codex.groupName}`}</p>
+    {codex.original && <div><p>{zh ? '当前保存内容' : 'Saved content'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.original, null, 2)}</pre></div>}
+    {codex.proposed && <div><p>{zh ? '确认保存内容' : 'Content to save'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.proposed, null, 2)}</pre></div>}
+    {!!codex.links?.length && <div><p>{zh ? '选定的关联' : 'Selected references'}</p>
+      <ul>{codex.links.map(link => <li key={`${link.field}:${link.table}:${link.id}`}>{link.name} · #{link.id}</li>)}</ul></div>}
+    {!!codex.affected?.length && <div><p>{zh ? '删除词条时会清除这些关联' : 'Removing the entry clears these references'}</p>
+      <ul>{codex.affected.map(item => <li key={`${item.table}:${item.id}`}>{item.name && `${item.name} · `}{item.table} · #{item.id}</li>)}</ul></div>}
   </div>
 }
 
@@ -1442,6 +1460,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.geography && <GeographyReview geography={approval.geography} zh={zh} />}
+    {approval.codex && <CodexReview codex={approval.codex} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
     {approval.emotionBeat && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.emotionBeat.title}</p>

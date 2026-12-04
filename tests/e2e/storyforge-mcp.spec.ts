@@ -6564,6 +6564,150 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP authorizes native Codex entries, city links and registered reference cleanup', async ({ page }) => {
+  test.setTimeout(125_000)
+  await openHome(page)
+  const longform = await createFixture(page, 'independent-work', '潮南志')
+  const world = await createFixture(page, 'world-engine', '独立山港')
+  const foreignPlace = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/stores/location.ts'
+    const { useLocationStore } = await import(path) as typeof import('../../src/stores/location')
+    return useLocationStore.getState().addLocation({ projectId, name: '同名码头', parentId: null, sortOrder: 0,
+      tags: '[]', description: '独立世界地点。', significance: '' })
+  }, world.projectId)
+  const settings = (project: number) => './home/settings?project=' + project
+  const city = { kind: 'built-in', key: 'city' }
+  const faction = { kind: 'built-in', key: 'faction' }
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settle = async (client: Client, request: ToolResponse, state = 'committed') => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state, 15_000)
+  }
+  const catalog = async (client: Client, category: object) => {
+    const reply = await invoke(client, 'codex_catalog', { category })
+    expect(reply.state, JSON.stringify(reply)).toBe('available')
+    return reply.result!
+  }
+  const list = async (client: Client, category?: object) => {
+    const reply = await invoke(client, 'codex_entries', { category })
+    expect(reply.state, JSON.stringify(reply)).toBe('available')
+    return reply.result?.entries as { entryId: number; expectedRevision: string; importantLocationId: number | null }[]
+  }
+  const add = async (client: Client, key: string, category: object, fields: object, categoryRevision?: unknown) => invoke(client, 'codex_entry_change', {
+    requestKey: key, change: { action: 'add', category, fields, categoryRevision: categoryRevision ?? (await catalog(client, category)).categoryRevision },
+  })
+  const change = (client: Client, key: string, entry: { entryId: number; expectedRevision: string }, action: 'edit' | 'remove', fields?: object) => invoke(client,
+    'codex_entry_change', { requestKey: key, change: { action, ...entry, ...(fields && { fields }) } })
+  const disclose = async (client: Client, requestKey: string, entry: { entryId: number; expectedRevision: string }) => {
+    const ready = await invoke(client, 'codex_entry_read', { requestKey, ...entry })
+    expect(ready.result).toBeUndefined()
+    const disclosed = await settle(client, ready, 'completed')
+    return JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')) as {
+      entry: { id: number; name: string; description: string; fields: string; refs: string; importantLocationId?: number | null; worldId: number; origin: string },
+      category: { id: number; builtInKey: string }
+    }
+  }
+  const ref = ({ entryId, expectedRevision }: { entryId: number; expectedRevision: string }) => ({ entryId, expectedRevision })
+  await page.goto(settings(longform.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const initial = await catalog(client, city)
+    expect(initial).toMatchObject({ categoryId: null, fieldDefinitions: expect.arrayContaining([
+      expect.objectContaining({ key: 'ruler', type: 'text' }), expect.objectContaining({ key: 'faction', type: 'ref', refMulti: false }),
+    ]) })
+    expect((await add(client, 'reject-existing-only-codex', { kind: 'built-in', key: 'humSociety' }, { name: '过期类别的新词条' })).state).toBe('invalid_input')
+    expect((await add(client, 'reject-foreign-city-place', city, { name: '越界城池', importantLocationId: foreignPlace })).state).toBe('not_available')
+    const places = await invoke(client, 'location_list')
+    const place = await settle(client, await invoke(client, 'location_write', { requestKey: 'city-native-place', expectedRevision: places.result?.expectedRevision,
+      change: { type: 'add', parentId: null, fields: { name: '同名码头' } } }))
+    const placeId = place.result?.locationId
+    const geography = await invoke(client, 'geography_get')
+    const tree = await settle(client, await invoke(client, 'geography_change', { requestKey: 'city-unmapped-geography-node', expectedRevision: geography.result?.expectedRevision,
+      change: { action: 'add', parentId: null, fields: { name: '同名码头', type: 'city' } } }))
+    const raw = '  潮水进门后，原始石刻依然有效。\r\n  '
+    const fields = { name: '沧港城', description: raw, attributes: { ruler: '北岸议事会' }, importantLocationId: placeId, importance: 4 }
+
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      let triggered = false
+      db.snapshots.hook('updating', changes => {
+        const receipt = Reflect.get(changes, 'authorEditReceipt')
+        if (!triggered && receipt?.codexEntryChange) {
+          triggered = true
+          throw new Error('Injected Codex native receipt write failure')
+        }
+      })
+    })
+    const fail = await add(client, 'city-failing-native-receipt', city, fields, initial.categoryRevision)
+    expect(await list(client, city)).toEqual([])
+    await settle(client, fail, 'needs_verification')
+    expect((await catalog(client, city)).categoryId).toBeNull()
+    expect(await list(client, city)).toEqual([])
+
+    const addCity = await add(client, 'add-native-city', city, fields, initial.categoryRevision)
+    await expect(dialog).toContainText('同名码头')
+    const created = await settle(client, addCity)
+    await simulateMcpReplyLoss(page, addCity.operationId!)
+    expect(await waitForOperation(client, addCity.operationId!, 'committed')).toEqual(created)
+    const [originalCity] = await list(client, city)
+    const original = await disclose(client, 'disclose-native-city-entry', ref(originalCity))
+    expect(original.entry).toMatchObject({ id: created.result?.entryId, origin: 'manual', description: raw, importantLocationId: placeId })
+    expect(JSON.parse(original.entry.fields)).toEqual({ ruler: '北岸议事会' })
+    expect(original.category).toMatchObject({ id: created.result?.categoryId, builtInKey: 'city' })
+    expect((await invoke(client, 'places_links')).result?.associations).toEqual([
+      expect.objectContaining({ kind: 'entry-link', entryId: originalCity.entryId, locationId: placeId }),
+      expect.objectContaining({ kind: 'geography-node', nodeId: tree.result?.nodeId, sameNameLocationCount: 1 }),
+    ])
+    const createdFaction = await settle(client, await add(client, 'create-linked-faction', faction, { name: '迎潮会', attributes: { type: '门派' } }))
+    const factionId = createdFaction.result?.entryId
+    expect((await change(client, 'reject-codex-ref-as-text', ref(originalCity), 'edit', { attributes: { faction: '迎潮会' } })).state).toBe('invalid_input')
+    expect((await change(client, 'reject-codex-wrong-reference', ref(originalCity), 'edit', { references: { faction: [originalCity.entryId] } })).state).toBe('invalid_input')
+    await settle(client, await change(client, 'connect-city-to-faction', ref(originalCity), 'edit', { references: { faction: [factionId] }, attributes: { landmark: '青铜潮门' } }))
+    expect((await change(client, 'reject-city-old-revision', ref(originalCity), 'remove')).state).toBe('conflict')
+
+    const deletingPlace = await invoke(client, 'location_write', { requestKey: 'remove-city-place', expectedRevision: (await invoke(client, 'location_list')).result?.expectedRevision,
+      change: { type: 'remove', locationId: placeId } })
+    await settle(client, deletingPlace)
+    const [detached] = await list(client, city)
+    expect(detached).toMatchObject({ entryId: originalCity.entryId, importantLocationId: null })
+    const [storedFaction] = await list(client, faction)
+    const deletingFaction = await change(client, 'remove-faction-and-native-references', ref(storedFaction), 'remove')
+    await expect(dialog).toContainText('codexEntries')
+    const removed = await settle(client, deletingFaction)
+    expect(removed.result).toMatchObject({ affected: [{ table: 'codexEntries', id: originalCity.entryId }] })
+    await simulateMcpReplyLoss(page, deletingFaction.operationId!)
+    expect(await waitForOperation(client, deletingFaction.operationId!, 'committed')).toEqual(removed)
+    const [retained] = await list(client, city)
+    const actual = await disclose(client, 'disclose-detached-city', ref(retained))
+    expect(JSON.parse(actual.entry.refs)).toEqual({ faction: [] })
+    expect(JSON.parse(actual.entry.fields)).toEqual({ ruler: '北岸议事会', landmark: '青铜潮门' })
+    expect((await invoke(client, 'places_links')).result?.associations).toEqual([
+      expect.objectContaining({ kind: 'geography-node', nodeId: tree.result?.nodeId, sameNameLocationCount: 0 }),
+    ])
+    await client.close()
+
+    await page.goto(settings(world.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    expect(await list(client, city)).toEqual([])
+    expect((await invoke(client, 'codex_entry_read', { requestKey: 'reject-foreign-entry', ...ref(retained) })).state).toBe('not_available')
+    await settle(client, await add(client, 'standalone-city-links-native-place', city, { name: '山港城', importantLocationId: foreignPlace }))
+    const [worldEntry] = await list(client, city)
+    const worldOriginal = await disclose(client, 'disclose-standalone-city-native-record', ref(worldEntry))
+    expect(worldOriginal.entry.worldId).not.toBe(original.entry.worldId)
+    expect(worldOriginal.entry.importantLocationId).toBe(foreignPlace)
+    const associations = await invoke(client, 'places_links')
+    expect(associations.result).toMatchObject({ associations: [{ entryName: '山港城', locationId: foreignPlace, locationName: '同名码头' }] })
+    const path = (await catalog(client, city)).path as string
+    await client.close()
+    await page.goto('.' + path)
+    const nativeCity = page.getByRole('region', { name: '地点与地图工作区' }).getByText('山港城', { exact: true })
+    await nativeCity.click()
+    await expect(page.getByLabel('城池重要地点')).toHaveValue(String(foreignPlace))
+  } finally { await client.close() }
+})
+
 test('MCP saves native geography trees and imports their exact World backup', async ({ page }) => {
   test.setTimeout(130_000)
   await openHome(page)

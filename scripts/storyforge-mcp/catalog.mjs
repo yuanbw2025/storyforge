@@ -214,6 +214,28 @@ const geographyChange = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('move'), nodeId: geographyNodeId, parentId: geographyNodeId.nullable() }),
   z.strictObject({ action: z.literal('remove'), nodeId: geographyNodeId }),
 ])
+const codexCategory = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('category'), categoryId: id }),
+  z.strictObject({ kind: z.literal('built-in'), key: z.string().min(1).max(60) }),
+])
+const codexFieldKey = z.string().min(1).max(180)
+const codexAuthorFields = z.strictObject({
+  name: z.string().max(300).refine(value => !!value.trim()), icon: z.string().max(32),
+  summary: z.string().max(32_000), description: z.string().max(200_000),
+  attributes: z.record(codexFieldKey, z.string().max(32_000)).refine(values => Object.keys(values).length <= 100),
+  references: z.record(codexFieldKey, z.array(id).max(100).refine(ids => new Set(ids).size === ids.length)).refine(values => Object.keys(values).length <= 100),
+  tags: z.array(z.string().max(180)).max(100), importance: z.number().int().min(0).max(5),
+  importantLocationId: id.nullable(),
+  cultivation: z.strictObject({ systemId: id.nullable(), stageId: z.string().min(1).max(200).nullable() }),
+})
+const codexEntryChange = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('add'), category: codexCategory, categoryRevision: hash,
+    fields: codexAuthorFields.partial().required({ name: true }) }),
+  z.strictObject({ action: z.literal('edit'), entryId: id, expectedRevision: hash,
+    fields: codexAuthorFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ action: z.literal('remove'), entryId: id, expectedRevision: hash }),
+])
+const codexPageOffset = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional()
 const tabletopCoordinate = z.string().min(1).max(200)
 const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinate, tabletopCoordinate.nullable())
   .refine(fields => Object.keys(fields).length <= 32)).refine(plans => Object.keys(plans).length <= 7)
@@ -1255,6 +1277,21 @@ const registry = Object.freeze({
   storyforge_geography_change: tool(author, 'Review and save a native geography change',
     'Set the overview or add, edit, move or remove one location tree node. The author sees the affected node and descendants. The native save keeps the record in the selected World and group.',
     { requestKey, worldGroupId: id.optional(), expectedRevision: hash, change: geographyChange }, { destructiveHint: true }),
+  storyforge_codex_catalog: tool(workspace, 'Discover native Codex categories and author field definitions',
+    'Read the authorized World’s categories. Select a category to read its exact revision and field definitions. Built-in definitions are visible before the first entry is created.',
+    { category: codexCategory.optional(), offset: codexPageOffset, expectedRevision: hash.optional() }, { readOnlyHint: true }),
+  storyforge_codex_entries: tool(workspace, 'List native Codex entries in the selected World and group',
+    'Find entries by category or name. Use the returned entry revision to request the original or to propose a change.',
+    { worldGroupId: id.optional(), category: codexCategory.optional(), query: z.string().max(300).optional(), afterEntryId: id.optional() }, { readOnlyHint: true }),
+  storyforge_codex_entry_read: tool(workspace, 'Disclose the exact saved Codex entry and its category',
+    'The author confirms disclosure of the native saved entry at this revision, including its exact properties, references, and provenance.',
+    { requestKey, worldGroupId: id.optional(), entryId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_codex_entry_change: tool(author, 'Review and apply a manual native Codex entry change',
+    'Create, edit or remove a native entry. Edit named attributes and references using the category definitions. A city can explicitly link to an important location. The author reviews the exact proposal and affected links before committing.',
+    { requestKey, worldGroupId: id.optional(), change: codexEntryChange }, { destructiveHint: true }),
+  storyforge_places_links: tool(workspace, 'Inspect the native place association preview',
+    'Read the explicit links between Codex entries and important locations, and see geography nodes whose names are shared by places. Use the current World group and paginate at its returned revision.',
+    { worldGroupId: id.optional(), offset: codexPageOffset, expectedRevision: hash.optional() }, { readOnlyHint: true }),
   storyforge_location_extraction_status: tool(workspace, 'Read native location extraction state',
     'Read the exact Work run, evidence references and candidate identity. Omit runId to discover the saved source and a pending or recoverable run.',
     { runId: id.optional() }, { readOnlyHint: true }),
@@ -2726,6 +2763,8 @@ const productTools = /** @type {const} */ ([
   ['storyforge_location_extraction_', ['independent.longform']],
   ['storyforge_location_', mapProducts],
   ['storyforge_geography_', mapProducts],
+  ['storyforge_codex_', mapProducts],
+  ['storyforge_places_', mapProducts],
   ['storyforge_character_lifecycle_', ['independent.longform']],
   ['storyforge_character_', mapProducts],
   ['storyforge_story_arc_', mapProducts],
