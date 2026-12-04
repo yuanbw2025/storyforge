@@ -1364,7 +1364,7 @@ export const AGENT_SKILLS = [
     contextSourceKeys: ['ttrpg.open.authoring-design'], optionalContextSourceKeys: [],
     inputPolicy: productProductionInputPolicy(['ttrpg.open.authoring-design', 'worldRelease']),
     contextCompression: compressionPolicy(['worldRelease']), contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
-    maxOutputTokens: 16_000, writeTargets: [{ table: 'ttrpgAuthoringDrafts', fields: ['settingsJson'] }], lastVerifiedAt: '2026-10-19',
+    maxOutputTokens: 16_000, writeTargets: [{ table: 'ttrpgAuthoringDrafts', fields: ['settingsJson'] }], lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-TTRPGOPEN2-authoring-design-harness', 'R-TTRPGOPEN2-authoring-design-adoption'],
   },
   {
@@ -1374,7 +1374,7 @@ export const AGENT_SKILLS = [
     contextSourceKeys: ['ttrpg.open.authoring-design'], optionalContextSourceKeys: [],
     inputPolicy: productProductionInputPolicy(['ttrpg.open.authoring-design', 'worldRelease']),
     contextCompression: compressionPolicy(['worldRelease']), contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
-    maxOutputTokens: 24_000, writeTargets: [{ table: 'ttrpgAuthoringDrafts', fields: ['settingsJson'] }], lastVerifiedAt: '2026-10-19',
+    maxOutputTokens: 24_000, writeTargets: [{ table: 'ttrpgAuthoringDrafts', fields: ['settingsJson'] }], lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-TTRPGOPEN2-authoring-design-harness', 'R-TTRPGOPEN2-authoring-design-adoption', 'R-TTRPGOPEN2-authoring-design-preflight', 'R-TTRPGOPEN1-content-version'],
   },
   {
@@ -3167,7 +3167,7 @@ export const AGENT_SKILLS = [
     contextGateway: PROSE_CONTEXT_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'chapters', fields: ['content', 'wordCount'] }],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-LFQ6-scene-feedback', 'R-WEH0-skill-runtime-contract', 'R-HARNESS7-prose-generation-durable', 'R-HARNESS9-information-boundary', 'R-HARNESS16-semantic-context-compression', 'R-HARNESS18-execution-version-freshness'],
   },
   {
@@ -3212,7 +3212,7 @@ export const AGENT_SKILLS = [
     contextGateway: PROSE_CONTEXT_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'chapters', fields: ['content', 'wordCount'] }],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-LFQ6-scene-feedback', 'R-WEH0-skill-runtime-contract', 'R-HARNESS14-workflow-classifier', 'R-HARNESS7-prose-generation-durable', 'R-HARNESS16-semantic-context-compression', 'R-HARNESS17-context-compression-eval', 'R-HARNESS18-execution-version-freshness'],
   },
   {
@@ -3233,7 +3233,7 @@ export const AGENT_SKILLS = [
     contextGateway: PROSE_CONTEXT_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'chapters', fields: ['content', 'wordCount'] }],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-LFQ6-scene-feedback', 'R-WEH0-skill-runtime-contract', 'R-HARNESS14-workflow-classifier', 'R-HARNESS7-prose-generation-durable', 'R-HARNESS16-semantic-context-compression', 'R-HARNESS18-execution-version-freshness'],
   },
   {
@@ -3469,7 +3469,7 @@ export const AGENT_SKILLS = [
     contextGateway: { ...PROSE_CONTEXT_GATEWAY_POLICY, requiredWriteTargets: [] },
     maxOutputTokens: 16_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-LFQ6-scene-feedback', 'R-LFQ7-whole-review-contract', 'R-LFQ7-durable-review'],
   },
   {
@@ -3490,7 +3490,7 @@ export const AGENT_SKILLS = [
     contextGateway: PROSE_CONTEXT_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'chapters', fields: ['content', 'wordCount'] }],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-LFQ6-scene-feedback', 'R-LFQ8-selected-revision-contract', 'R-LFQ8-rich-revision'],
   },
   {
@@ -3511,7 +3511,7 @@ export const AGENT_SKILLS = [
     contextGateway: { ...PROSE_CONTEXT_GATEWAY_POLICY, requiredWriteTargets: [] },
     maxOutputTokens: 16_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-LFQ6-scene-feedback', 'R-LFQ8-selected-revision-contract'],
   },
   {
@@ -3866,7 +3866,7 @@ export const AGENT_SKILLS = [
     contextCompression: ADVENTURE_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 1_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -3886,7 +3886,7 @@ export const AGENT_SKILLS = [
     contextCompression: ADVENTURE_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -3906,7 +3906,7 @@ export const AGENT_SKILLS = [
     contextCompression: OPEN_WORLD_EVOLUTION_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -3926,7 +3926,7 @@ export const AGENT_SKILLS = [
     contextCompression: OPEN_WORLD_EVOLUTION_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -3946,7 +3946,7 @@ export const AGENT_SKILLS = [
     contextCompression: OPEN_WORLD_EVOLUTION_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -3966,7 +3966,7 @@ export const AGENT_SKILLS = [
     contextCompression: OPEN_WORLD_EVOLUTION_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -3986,7 +3986,7 @@ export const AGENT_SKILLS = [
     contextCompression: OPEN_WORLD_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -4006,7 +4006,7 @@ export const AGENT_SKILLS = [
     contextCompression: OPEN_WORLD_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME2-product-skills'],
   },
   {
@@ -4169,7 +4169,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['ttrpgPublicNarration']),
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME3-ttrpg-skills'],
   },
   {
@@ -4250,7 +4250,7 @@ export const AGENT_SKILLS = [
     } },
     // Shared metadata names the exact source. This product runner requires
     // full atomic delivery and never invokes a compressor or Gateway planner.
-    contextCompression: compressionPolicy(['ttrpgOpenVoiceText']), maxOutputTokens: 1, writeTargets: [], lastVerifiedAt: '2026-12-03',
+    contextCompression: compressionPolicy(['ttrpgOpenVoiceText']), maxOutputTokens: 1, writeTargets: [], lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-TTRPGOPEN10-voice-execution'],
   },
   {
@@ -4375,7 +4375,7 @@ export const AGENT_SKILLS = [
     contextCompression: TTRPG_PLAYER_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 1_200,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME3-ttrpg-skills'],
   },
   {
@@ -4395,7 +4395,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['ttrpgNpcRuntime']),
     maxOutputTokens: 1_200,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-HARNESS-RUNTIME3-ttrpg-skills'],
   },
   {
@@ -5958,7 +5958,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-TTRPGOPEN2-production-wire-v2'],
   },
   {
@@ -5979,7 +5979,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-TTRPGOPEN2-production-wire-v2'],
   },
   {
@@ -6000,7 +6000,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-19',
+    lastVerifiedAt: '2026-12-04',
     regressionTests: ['R-TTRPGOPEN2-production-wire-v2'],
   },
   {
@@ -6120,7 +6120,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_SOUND_CONTEXT_V1]),
     contextCompression: compressionPolicy([AVG_SOUND_CONTEXT_V1]), maxOutputTokens: 8_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-19', regressionTests: ['R-AVG-04B-sound-production-contract', 'R-AVG-04B-sound-planning-context', 'R-AVG-04B-sound-planning-harness'],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-AVG-04B-sound-production-contract', 'R-AVG-04B-sound-planning-context', 'R-AVG-04B-sound-planning-harness'],
   },
   {
     version: 1, id: 'avg.sound-request.v1', agentId: 'avg-sound-operator', defaultForAgent: true,
@@ -6130,7 +6130,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_SOUND_CONTEXT_V1]),
     contextCompression: compressionPolicy([AVG_SOUND_CONTEXT_V1]), maxOutputTokens: 4_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: [], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-19', regressionTests: ['R-AVG-04B-sound-production-contract', 'R-AVG-04B-sound-planning-context', 'R-AVG-04B-sound-planning-harness'],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-AVG-04B-sound-production-contract', 'R-AVG-04B-sound-planning-context', 'R-AVG-04B-sound-planning-harness'],
   },
   {
     version: 1, id: 'avg.visual-bible.v1', agentId: 'avg-art-director', defaultForAgent: true,
@@ -6180,7 +6180,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 4_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: [], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.visual-bible.v2', agentId: 'avg-art-director', defaultForAgent: false,
@@ -6190,7 +6190,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.character-assets.v2', agentId: 'avg-character-designer', defaultForAgent: false,
@@ -6200,7 +6200,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.environment-assets.v2', agentId: 'avg-environment-designer', defaultForAgent: false,
@@ -6210,7 +6210,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1, id: 'avg.prop-assets.v2', agentId: 'avg-prop-designer', defaultForAgent: false,
@@ -6220,7 +6220,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V5]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-12-03', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-AVG-04A8-v5-registered-proposals'],
   },
   {
     version: 1,

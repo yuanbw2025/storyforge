@@ -37,7 +37,7 @@ rejected.
 Checks:
 
 ```sh
-node --test scripts/local-account/bridge.test.mjs scripts/distribution/server.test.mjs
+node --test scripts/local-account/store.test.mjs scripts/local-account/bridge.test.mjs scripts/distribution/server.test.mjs
 node --test scripts/local-account/browser-smoke.mjs
 npx playwright test --config playwright.account.config.ts
 ```
@@ -47,3 +47,8 @@ restarted runtimes and a disposable private directory. It sends no real email
 and never accesses the user's browser profile. Production package creation
 includes runtime code only. Existing running dev servers need a normal restart
 to load a newly installed bridge; no service is forcibly restarted by this module.
+
+The store regressions inject failures only into disposable fixtures. They check
+strict identity field types, release of an owned lock after a failed owner stamp,
+and preservation of both write and cleanup errors. A cleanup failure after an
+atomic rename remains an unknown acknowledgement, never a success or hidden retry.

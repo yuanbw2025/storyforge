@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { verifyAcceptedProductBuildArtifactV1 } from '../../src/lib/product-production/artifact-store'
-import { runProductProductionSchedulerCycleV1, runProductProductionUntilBlockedV1,
+import { runProductProductionSchedulerCycleV1,
   type ProductProductionTaskExecutionInputV1, type ProductProductionTaskExecutionResultV1,
 } from '../../src/lib/product-production/scheduler'
 import { authorizeSFQA050ProductionV1, SFQA050_CONFIG_A } from '../helpers/sfqa050-provider-dispatch-binding'

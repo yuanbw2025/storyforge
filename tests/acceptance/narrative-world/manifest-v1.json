@@ -21,9 +21,24 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261202-service-capacity-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261204-verified-skill-dates-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261204-retired-import-quota-v1.json",
+        "sha256": "5a80263a815463afba5e3e0de80cbd0b7559b3aa9a572d6a1d94c16d08e19caa",
+        "note": "Preserve receipt before renewing exactly 30 Skill dates after their 24 registered regression files / 361 assertions passed. No corpus, gold, gap, threshold or runtime contract change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-analysis-v1.json",
+        "sha256": "156ed05d68f22c8240c0bad050d2b4adea131d66e9ea654fb68eadcb64175278",
+        "note": "Retain original domain receipt; re-execute unchanged business observations for current main implementation hashes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-service-capacity-v1.json",
+        "sha256": "7a56880bd133be92d69debff0460ff9fa535e05c4531ede98a69f31106f10bbb",
+        "note": "Preserve receipt before removing the confirmed unreferenced, retired import-quota constant. No corpus, business observations, findings, gap or threshold change."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261202-release412-verified-v3.json",
         "sha256": "6113eb5ddc0f31b000ada1974e69e2ee90cdcca004c3452c436312e150ec5f25",
@@ -2068,7 +2083,6 @@
     "src/lib/utils/legacy-id-array.ts",
     "src/lib/workspace/create-workspace.ts",
     "src/lib/workspace/lifecycle.ts",
-    "src/lib/workspace/novel-original-contract.ts",
     "src/lib/workspace/scope.ts",
     "src/lib/workspace/works.ts",
     "src/lib/workspace/workspace-allocation.ts",

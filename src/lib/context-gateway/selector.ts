@@ -258,7 +258,11 @@ function fail(code: string, message: string): never {
 
 function sortedKeys(values: readonly string[] | undefined, label: string): string[] {
   const result = [...new Set((values ?? []).map(value => value.trim()))].filter(Boolean).sort()
-  if (result.length > 200 || result.some(value => /\s/.test(value))) fail('invalid-key', `${label} 含非法 resource key`)
+  // These identities come from the frozen, permission-filtered catalog. Their
+  // count is not key syntax: long works can require one written boundary per
+  // chapter. Keep every identity; discovery, scope and read evidence below
+  // still decide whether each required resource can actually be delivered.
+  if (result.some(value => /\s/.test(value))) fail('invalid-key', `${label} 含非法 resource key`)
   return result
 }
 
