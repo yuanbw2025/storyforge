@@ -16,7 +16,7 @@ export function createSourceSymbolChecker(tree) {
 }
 
 export function collectProjectCopyBindings(tree) {
-  if (!tree.text.includes('project-copy-')) return []
+  if (!tree.text.includes('project-copy-') && !tree.text.includes('shared-error-copy')) return []
   const checker = createSourceSymbolChecker(tree)
   const importNames = new Set(tree.statements.filter(ts.isImportDeclaration)
     .flatMap(statement => statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings)
@@ -35,7 +35,8 @@ export function collectProjectCopyBindings(tree) {
   }
   function factory(node) {
     return ts.isCallExpression(node) && (imported(node.expression, 'project-copy-browser', 'getProjectCopy')
-      || imported(node.expression, 'project-copy-react', 'useProjectCopy'))
+      || imported(node.expression, 'project-copy-react', 'useProjectCopy')
+      || imported(node.expression, 'project-copy-value', 'readPreparedProjectCopy'))
   }
   function reader(node) {
     if (factory(node)) return true
@@ -67,6 +68,18 @@ export function collectProjectCopyBindings(tree) {
       key: key.text, keyStart: key.getStart(tree), keyEnd: key.end, parameterNames: params, kind, binding: 'bound-table-lookup' })
   }
   function visit(node) {
+    if (ts.isCallExpression(node) && imported(node.expression, 'shared-error-copy', 'sharedErrorCopy')) {
+      if (node.arguments.length !== 2) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
+      add(node, node.arguments[1], [], 'project-copy-text')
+    }
+    if (ts.isCallExpression(node) && imported(node.expression, 'project-copy-value', 'formatProjectCopyText')) {
+      if (node.arguments.length < 3 || node.arguments.length > 4) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
+      add(node, node.arguments[1], parameters(node.arguments[3]), 'project-copy-format')
+      const legacy = node.arguments[2]
+      if (!ts.isStringLiteralLike(legacy) && !ts.isTemplateExpression(legacy)) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_DYNAMIC')
+      bindings.at(-1).legacyStart = legacy.getStart(tree)
+      bindings.at(-1).legacyEnd = legacy.end
+    }
     if (ts.isNewExpression(node) && (imported(node.expression, 'project-copy-value', 'ProjectCopyError')
       || imported(node.expression, 'project-copy-value', 'ProjectCopyText'))) {
       if (!node.arguments || node.arguments.length < 2 || node.arguments.length > 3) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')

@@ -8,10 +8,16 @@ import {
   prepareStorylineProgressCopilotV1,
 } from '../../src/lib/agent/storyline-progress-copilot'
 import { db } from '../../src/lib/db/schema'
-import type { Project, WorkspaceScope } from '../../src/lib/types'
+import type { ChatMessage, Project, WorkspaceScope } from '../../src/lib/types'
 import { stringifyStages } from '../../src/lib/types'
 import { selectAgentSkillIdV1 } from '../../src/lib/agent/workflow-catalog'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
+import { createMasterAgentPlan, masterTaskInstructionLocaleV1 } from '../../src/lib/agent/orchestrator'
+import { parseMasterAgentPlanV1 } from '../../src/lib/agent/run/master-durable'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { assertCurrentStorylineInstructionLanguageV1, captureStorylineInstructionLanguageV1 } from '../../src/i18n/storyline-generation'
+import { changeLanguage, setLang } from '../../src/i18n'
+import { buildStorylineProgressPrompt } from '../../src/lib/storyline/storyline-progress'
 
 async function workspace(): Promise<{ project: Project; scope: WorkspaceScope; chapterId: number; arcId: number }> {
   const now = Date.now()
@@ -94,6 +100,74 @@ describe.sequential('R-HARNESS40 · 故事线进度映射 Skill', () => {
   })
 
   afterEach(() => db.close())
+
+  it('freezes native instructions in the actual plan and keeps author evidence through a later UI switch', async () => {
+    vi.stubEnv('DEV', true)
+    window.history.replaceState(null, '', '/?i18nPreview=1')
+    vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_IN_STORYLINE_LOCALE_TEST') }))
+    try {
+      const { project, scope, chapterId, arcId } = await workspace()
+      const request = `Map chapter ID=${chapterId}; keep the author's original quotations. 作者补充保持原样。`
+      const plan = await createMasterAgentPlan({ projectId: project.id!, scope, worldGroupId: null, request, instructionLocale: 'en',
+        pinnedTask: { agentId: 'outline', skillId: 'outline.storyline-progress', instruction: request, storylineProgressChapterId: chapterId } })
+      const restored = parseMasterAgentPlanV1(JSON.parse(JSON.stringify(plan))), language = restored.tasks[0].storylineInstructionLanguage!
+      expect(language.locale).toBe('en')
+      expect(masterTaskInstructionLocaleV1(restored.tasks[0])).toBe('en')
+      await assertCurrentStorylineInstructionLanguageV1(language)
+      const wire = JSON.parse(draft(arcId))
+      wire.progress[0].progressNote = 'The bronze key was handed over.'
+      const runAI = vi.fn(async (_messages: ChatMessage[]) => JSON.stringify(wire))
+      const before = await db.works.get(scope.workId!)
+      const prepared = await prepareStorylineProgressCopilotV1({ projectId: project.id!, scope, worldGroupId: null, chapterId,
+        authorRequest: request, instructionLanguage: language }, { runAI })
+      expect(prepared.prepared.messages[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(prepared.prepared.messages[1].content).toContain(request)
+      expect(prepared.prepared.messages[1].content).toContain('林飞交出了青铜钥匙。')
+      expect(prepared.input.inputGuidance).not.toMatch(/\p{Script=Han}/u)
+      expect(prepared.prepared.messages.map(m => m.content).join('\n')).not.toContain('【作者要求】')
+      expect(await changeLanguage('fr')).toBe(true)
+      const generated = await runGenerationNode(prepared.node, prepared.prepared)
+      expect(generated.gate?.status).toBe('pass')
+      expect(runAI).toHaveBeenCalledOnce()
+      expect(runAI.mock.calls[0][0][0].content).toBe(prepared.prepared.messages[0].content)
+      expect(generated.output.progress[0].evidenceQuote).toBe('交出了青铜钥匙')
+      expect(await db.works.get(scope.workId!)).toEqual(before)
+      expect(await db.storylineProgress.count()).toBe(0)
+      const bad = structuredClone(restored)
+      bad.tasks[0].storylineInstructionLanguage = { ...language, locale: 'unsupported' as typeof language.locale }
+      expect(() => parseMasterAgentPlanV1(bad)).toThrow()
+      bad.tasks[0] = { ...restored.tasks[0], agentId: 'character', skillId: 'character.create' }
+      expect(() => parseMasterAgentPlanV1(bad)).toThrow()
+      const legacy = structuredClone(restored)
+      delete legacy.tasks[0].storylineInstructionLanguage
+      expect(masterTaskInstructionLocaleV1(parseMasterAgentPlanV1(legacy).tasks[0])).toBeUndefined()
+      const unused = vi.fn(async () => JSON.stringify(wire))
+      await expect(prepareStorylineProgressCopilotV1({ projectId: project.id!, scope, worldGroupId: null, chapterId,
+        authorRequest: request, instructionLanguage: { ...language, resourceVersion: '0'.repeat(64) } }, { runAI: unused })).rejects.toThrow()
+      expect(unused).not.toHaveBeenCalled()
+      expect(fetch).not.toHaveBeenCalled()
+    } finally {
+      setLang('zh-CN')
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('localizes both evidence protocol branches without changing their IDs, author text or legacy bytes', async () => {
+    await prepareProjectCopyLocale('en')
+    const language = await captureStorylineInstructionLanguageV1('en')
+    expect(language.resourceVersion).toMatch(/^[a-f0-9]{64}$/)
+    const args = { chapterTitle: 'Hand-over', chapterContent: 'Lin handed over the key. 作者原文', arcs: [] }
+    for (const evidenceAnchors of [undefined, [{ anchorId: 'A1', quote: 'Lin handed over the key.' }]]) {
+      const original = structuredClone({ ...args, evidenceAnchors })
+      const result = buildStorylineProgressPrompt({ ...original, instructionLocale: 'en' })
+      expect(result[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(result[0].content).toContain(evidenceAnchors ? 'anchorId' : 'quote')
+      expect(result[1].content).toContain(args.chapterContent)
+      expect(buildStorylineProgressPrompt(original)[0].content).toContain('你是小说故事线映射器')
+      expect(original).toEqual({ ...args, evidenceAnchors })
+    }
+  })
 
   it('通过正式上下文装配、严格逐字证据 gate，并在确认后经 adopt 写入', async () => {
     const { project, scope, chapterId, arcId } = await workspace()

@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import { sharedErrorCopy } from '../../i18n/shared-error-copy'
 import type { ChatMessage } from '../types'
 import { jsonrepair } from 'jsonrepair'
 import type { LangCode } from '../../i18n/catalog'
@@ -130,7 +132,7 @@ export interface StructuredOutputRunEvidenceV1 {
   }
 }
 
-export class StructuredOutputRepairFailedErrorV1 extends Error {
+export class StructuredOutputRepairFailedErrorV1 extends LocalizedDomainError {
   readonly runEvidence: StructuredOutputRunEvidenceV1
 
   constructor(runEvidence: StructuredOutputRunEvidenceV1) {
@@ -138,6 +140,7 @@ export class StructuredOutputRepairFailedErrorV1 extends Error {
     this.name = 'StructuredOutputRepairFailedErrorV1'
     this.runEvidence = runEvidence
   }
+  formatNative(locale: LangCode): string { return sharedErrorCopy(locale, '/source_35b2348063a3993ad1fc37d1') }
 }
 
 /**
@@ -200,13 +203,19 @@ function contractShape(contract: StructuredOutputContract): StructuredOutputCont
   }
 }
 
-export class StructuredOutputPipelineErrorV1 extends Error {
+export class StructuredOutputPipelineErrorV1 extends LocalizedDomainError {
   readonly evidence: StructuredOutputAttemptEvidenceV1
 
   constructor(evidenceValue: StructuredOutputAttemptEvidenceV1) {
     super(evidenceValue.issues.map(item => item.message).join('；') || '结构化输出无效。')
     this.name = 'StructuredOutputPipelineErrorV1'
     this.evidence = evidenceValue
+  }
+  formatNative(locale: LangCode): string {
+    if (locale === 'zh-CN') return this.message
+    const snapshot = captureStructuredOutputRepairV1(locale)
+    return this.evidence.issues.map(issue => structuredOutputRepairIssueTextV1(snapshot, issue, this.evidence.contractShape.root)).join('; ')
+      || sharedErrorCopy(locale, '/source_914d54b044b36ee8cfa80a04')
   }
 
   get retryable(): boolean {

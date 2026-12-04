@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import process from 'node:process'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -318,7 +319,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const roles = createSourceCodeRoles(tree)
   const bindings = collectProjectCopyBindings(tree)
   const bindingKeys = new Set(bindings.map(binding => binding.keyStart + ':' + binding.keyEnd))
-  const legacyDiagnostics = new Map(bindings.filter(binding => ['project-copy-error', 'project-copy-value'].includes(binding.kind))
+  const legacyDiagnostics = new Map(bindings.filter(binding => ['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind))
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind, extra = {}) {
@@ -1026,7 +1027,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
         const entry = sourceIdentities.get(binding.key)
         if (!entry) throw Error('I18N_PROJECT_BINDING_SOURCE_MISSING: ' + file.path + ':' + binding.key)
         if (JSON.stringify(messageParameters(entry.source).sort()) !== JSON.stringify(binding.parameterNames)) throw Error('I18N_PROJECT_BINDING_PARAMETERS_CHANGED: ' + file.path + ':' + binding.key)
-        if (['project-copy-error', 'project-copy-value'].includes(binding.kind)) {
+        if (['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind)) {
           const slots = Object.fromEntries(binding.parameterNames.map(name => [name, '{' + name + '}']))
           if (entry.reference ? !['zh-CN', 'en'].some(locale => formatMessage(locale, entry.key, entry.row[LOCALES.indexOf(locale) + 2], slots) === binding.legacyText)
             : entry.source !== binding.legacySource) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_CHANGED: ' + file.path + ':' + binding.key)

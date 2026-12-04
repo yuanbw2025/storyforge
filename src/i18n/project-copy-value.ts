@@ -14,6 +14,15 @@ export function installProjectCopyReader(reader: ProjectCopyReader): void {
   preparedReader = reader
 }
 
+export function readPreparedProjectCopy(locale: LangCode): ReturnType<ProjectCopyReader> {
+  if (!preparedReader) throw new MessageContractError('I18N_LOCALE_NOT_PREPARED', locale, '')
+  return preparedReader(locale)
+}
+
+export function formatProjectCopyText(locale: LangCode | undefined, key: ProjectCopyKey, legacy: string, params?: ProjectCopyParams): string {
+  return locale === undefined ? legacy : formatCopy(locale, key, params)
+}
+
 function formatCopy(locale: LangCode, key: ProjectCopyKey, params?: ProjectCopyParams): string {
   if (!preparedReader) throw new MessageContractError('I18N_LOCALE_NOT_PREPARED', locale, key)
   return preparedReader(locale).text(key, params)

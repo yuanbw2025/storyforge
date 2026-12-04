@@ -3,6 +3,8 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import process from 'node:process'
+import console from 'node:console'
 import { decodeText, findHan } from './inventory.mjs'
 
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -23,7 +25,7 @@ export function sourceArea(file) {
   if (/^(?:docs|tests)\//.test(file) || /^android\/app\/src\/(?:test|androidTest)\//.test(file)
     || /(?:^|\/)AGENTS\.md$/.test(file) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)) return 'engineering-evidence'
   if (/^src\/i18n\/(?:locales|domains\/[^/]+|preview|prompts|workflows)\/(?:zh-CN|en|fr|de|it|es|catalog)\.json$/.test(file)
-    || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json'
+    || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json' || file === 'src/i18n/shared-error-copy.json'
     || /^src\/i18n\/project-copy(?:-player)?\/(?:(?:zh-CN|en|fr|de|it|es)\/[a-f0-9]|catalog)\.json$/.test(file)
     || file === 'public/demo-assets/last-letter/locales.json' || file === 'i18n/translations.json'
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json') return 'validated-language-resource'

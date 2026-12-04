@@ -1,4 +1,6 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { assertCurrentStorylineInstructionLanguageV1, captureStorylineInstructionLanguageV1, parseStorylineInstructionLanguageV1, type StorylineInstructionLanguageV1 } from '../../i18n/storyline-generation'
 import { captureProseInstructionLanguageV1, assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { captureStoryArcInstructionLanguageV1, assertCurrentStoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation'
@@ -290,6 +292,7 @@ export interface MasterAgentTask {
   /** Enhanced detail uses fixed instructions; freeze their language and exact version. */
   proseInstructionLanguage?: ProseInstructionLanguageV1
   detailInstructionLanguage?: DetailInstructionLanguageV1
+  storylineInstructionLanguage?: StorylineInstructionLanguageV1
 }
 export interface MasterAgentPlan {
   /** A proposal never authorizes production until explicitly confirmed. */
@@ -507,10 +510,10 @@ function governedPromptModuleForTaskV1(
   return null
 }
 
-export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest' | 'detailInstructionLanguage' | 'storyArcMutationRequest' | 'proseInstructionLanguage'>): LangCode | undefined {
+export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest' | 'detailInstructionLanguage' | 'storylineInstructionLanguage' | 'storyArcMutationRequest' | 'proseInstructionLanguage'>): LangCode | undefined {
   return task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale
     ?? task.characterSupplementRequest?.instructionLanguage?.locale ?? task.characterLifecycleRequest?.instructionLanguage?.locale
-    ?? task.detailInstructionLanguage?.locale ?? task.storyArcMutationRequest?.instructionLanguage?.locale ?? task.proseInstructionLanguage?.locale
+    ?? task.detailInstructionLanguage?.locale ?? task.storylineInstructionLanguage?.locale ?? task.storyArcMutationRequest?.instructionLanguage?.locale ?? task.proseInstructionLanguage?.locale
 }
 
 async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode,
@@ -549,6 +552,13 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
         if (original && original.locale !== instructionLocale) throw new StoryArcInstructionErrorV1('errorInvalid')
         if (original) await assertCurrentStoryArcInstructionLanguageV1(original)
         task = { ...task, storyArcMutationRequest: { ...mutation, instructionLanguage: original ?? await captureStoryArcInstructionLanguageV1(instructionLocale) } }
+      }
+      if (task.agentId === 'outline' && resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'storyline-progress') {
+        await prepareProjectCopyLocale(instructionLocale)
+        const original = task.storylineInstructionLanguage === undefined ? undefined : parseStorylineInstructionLanguageV1(task.storylineInstructionLanguage)
+        if (original && original.locale !== instructionLocale) throw new Error('I18N_STORYLINE_FROZEN_LOCALE_MISMATCH')
+        if (original) await assertCurrentStorylineInstructionLanguageV1(original)
+        task = { ...task, storylineInstructionLanguage: original ?? await captureStorylineInstructionLanguageV1(instructionLocale) }
       }
       if (task.agentId === 'outline' && resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'details') {
         const original = task.detailInstructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(task.detailInstructionLanguage)
@@ -1934,7 +1944,9 @@ async function executeSequentialMasterAgentPlan(
           if (task.storylineProgressChapterId == null) {
             throw new SfProjectCopyError("/source_291996991e033ef3003a110c", '故事线进度任务缺少固定章节 ID。')
           }
+          if (task.storylineInstructionLanguage) await prepareProjectCopyLocale(task.storylineInstructionLanguage.locale)
           const prepared = await prepareStorylineProgressCopilotV1({
+            instructionLanguage: task.storylineInstructionLanguage,
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
@@ -1952,7 +1964,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '故事线进度映射 Skill',
+            callLabel: formatProjectCopyText(instructionLocale, '/source_0c6f1969b6421cbe25a80777', '故事线进度映射 Skill'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
           const draft = JSON.stringify(result.output, null, 2)

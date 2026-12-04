@@ -1,4 +1,6 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, readPreparedProjectCopy } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
 import {
@@ -6328,19 +6330,23 @@ export function resolveAgentSkillInputStateV1(
 export function buildAgentSkillInputGuidanceV1(
   skill: AgentSkillDefinitionV1,
   state: AgentContextInputStateEvidenceV1,
+  presentation?: { locale: LangCode; instruction: string },
 ): string {
+  const sfInstructionLocale = presentation?.locale
+  if (presentation && (typeof presentation.instruction !== 'string' || !presentation.instruction.trim())) throw new Error('I18N_INPUT_POLICY_INSTRUCTION_INVALID')
+  const separator = presentation ? readPreparedProjectCopy(presentation.locale).text('/source_855440075fd36db52ef358c3') : '、'
   const policy = skill.inputPolicy.states[state.state]
   if (policy.handling !== state.handling) {
     throw ((sfErrorP063) => new SfProjectCopyError("/source_33bfb3d20a535ad2391a916e", `Agent Skill ${sfErrorP063} 输入状态证据与处理策略不一致`, {p0: sfErrorP063}))(`${(skill.id)}`)
   }
-  const available = state.availableSourceKeys.length ? state.availableSourceKeys.join('、') : '无'
-  const missing = state.missingSourceKeys.length ? state.missingSourceKeys.join('、') : '无'
+  const available = state.availableSourceKeys.length ? state.availableSourceKeys.join(separator) : sfInstructionText(sfInstructionLocale,"/source_efa86a355b4287393093029c",'无')
+  const missing = state.missingSourceKeys.length ? state.missingSourceKeys.join(separator) : sfInstructionText(sfInstructionLocale,"/source_efa86a355b4287393093029c",'无')
   const degraded = [...new Set([...state.truncatedSourceKeys, ...state.trimmedSourceKeys])]
   return [
-    `【Skill 输入策略：${state.state} / ${state.handling}】`,
-    policy.instruction,
-    `已有来源：${available}；缺失来源：${missing}。`,
-    ...(degraded.length ? [`受预算影响的来源：${degraded.join('、')}；不得假装已看到其全文。`] : []),
+    ((sfPromptP03,sfPromptP12)=>sfInstructionText(sfInstructionLocale,"/source_f4c9e7d3af819b058d621076",`【Skill 输入策略：${sfPromptP03} / ${sfPromptP12}】`,{p0:sfPromptP03,p1:sfPromptP12}))(`${(state.state)}`,`${(state.handling)}`),
+    presentation ? presentation.instruction : policy.instruction,
+    ((sfPromptP02,sfPromptP1)=>sfInstructionText(sfInstructionLocale,"/source_58a87e3d65a2ea0dac071ddd",`已有来源：${sfPromptP02}；缺失来源：${sfPromptP1}。`,{p0:sfPromptP02,p1:sfPromptP1}))(`${(available)}`,`${(missing)}`),
+    ...(degraded.length ? [((sfPromptP0)=>sfInstructionText(sfInstructionLocale,"/source_d46133953dc1b70cd84cf6f8",`受预算影响的来源：${sfPromptP0}；不得假装已看到其全文。`,{p0:sfPromptP0}))(`${(degraded.join(separator))}`)] : []),
   ].join('\n')
 }
 

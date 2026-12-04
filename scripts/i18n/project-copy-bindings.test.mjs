@@ -59,3 +59,18 @@ test('localized errors bind the original diagnostic witness without collecting i
   assert.throws(() => collect(prefix + `throw new CopyError('${key}', '另一条原始错误', {p0: name})`), /DIAGNOSTIC_CHANGED/)
   assert.throws(() => scan(prefix + `new CopyError('${key}', diagnostic, {p0: name})`), /DIAGNOSTIC_DYNAMIC/)
 })
+
+test('explicit instruction locale formatting retains exact legacy frames and rejects false bindings', () => {
+  const prefix = `import {formatProjectCopyText as fmt,readPreparedProjectCopy as read} from '../i18n/project-copy-value'; `
+  const source = prefix + 'export function message(locale,name){return fmt(locale,"' + key + '",`你好，${name}`,{p0:name})}'
+  const result = collect(source)
+  assert.deepEqual(result.rows, [row])
+  assert.equal(result.indexed[0].occurrences[0].kind, 'project-copy-format')
+  assert.equal(result.indexed[0].occurrences[0].diagnosticSourceHash, sha(original))
+  assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
+  assert.equal(scan(prefix + `read('en').text('${key}',{p0:name})`).length, 1)
+  assert.throws(() => collect(prefix + `fmt('en','${key}','已改变的原文',{p0:name})`), /DIAGNOSTIC_CHANGED/)
+  assert.throws(() => scan(prefix + `fmt('en','${key}',legacy,{p0:name})`), /DIAGNOSTIC_DYNAMIC/)
+  assert.deepEqual(scan(prefix + `function shadow(fmt){return fmt('en','${key}','你好',{p0:name})}`), [])
+  assert.deepEqual(scan(`import {formatProjectCopyText as fmt} from '../other';fmt('en','${key}','你好',{p0:name})`), [])
+})

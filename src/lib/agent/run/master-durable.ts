@@ -1,4 +1,5 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { parseStorylineInstructionLanguageV1 } from '../../../i18n/storyline-generation'
 import { assertCurrentProseInstructionLanguageV1 } from '../../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
 import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../information-boundary-language'
@@ -615,7 +616,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     assertKeysWithOptional(
       item,
       ['id', 'agentId', 'skillId', 'instruction', 'dependsOn'],
-      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext', 'detailInstructionLanguage', 'proseInstructionLanguage'],
+      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext', 'detailInstructionLanguage', 'proseInstructionLanguage', 'storylineInstructionLanguage'],
       '主 Agent 计划任务 ' + (index + 1),
     )
     const id = readString(item.id, `主 Agent 计划任务 ${index + 1}.id`, MAX_TASK_ID_CHARS)
@@ -644,6 +645,8 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     const skillId = readRequiredSkillId(item, agentId, '主 Agent 计划任务 ' + id)
     if (item.detailInstructionLanguage !== undefined && (agentId !== 'outline' || skillId !== 'outline.details')) throw new DetailGenerationChangedErrorV1()
     const detailInstructionLanguage = item.detailInstructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(item.detailInstructionLanguage)
+    if (item.storylineInstructionLanguage !== undefined && (agentId !== 'outline' || skillId !== 'outline.storyline-progress')) throw new Error('I18N_STORYLINE_SKILL_MISMATCH')
+    const storylineInstructionLanguage = item.storylineInstructionLanguage === undefined ? undefined : parseStorylineInstructionLanguageV1(item.storylineInstructionLanguage)
     if (item.proseInstructionLanguage !== undefined && (agentId !== 'prose' || !['prose.write', 'prose.generate', 'prose.continue'].includes(skillId))) throw new ProseInstructionErrorV1('errorInvalid')
     const proseInstructionLanguage = item.proseInstructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(item.proseInstructionLanguage)
     const inspirationFragmentIds = readOptionalInspirationFragmentIds(
@@ -722,6 +725,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       ...(storyArcMutationRequest !== undefined ? { storyArcMutationRequest } : {}),
       ...(promptExecution !== undefined ? { promptExecution } : {}),
       ...(detailInstructionLanguage !== undefined ? { detailInstructionLanguage } : {}),
+      ...(storylineInstructionLanguage !== undefined ? { storylineInstructionLanguage } : {}),
       ...(proseInstructionLanguage !== undefined ? { proseInstructionLanguage } : {}),
     }
   })
@@ -1048,6 +1052,7 @@ function sameTaskIdentity(left: MasterAgentTask, right: MasterAgentTask): boolea
     && JSON.stringify(left.historyTextRequest ?? null) === JSON.stringify(right.historyTextRequest ?? null)
     && JSON.stringify(left.powerAuthoringRequest ?? null) === JSON.stringify(right.powerAuthoringRequest ?? null)
     && JSON.stringify(left.detailInstructionLanguage ?? null) === JSON.stringify(right.detailInstructionLanguage ?? null)
+    && JSON.stringify(left.storylineInstructionLanguage ?? null) === JSON.stringify(right.storylineInstructionLanguage ?? null)
     && JSON.stringify(left.proseInstructionLanguage ?? null) === JSON.stringify(right.proseInstructionLanguage ?? null)
     && JSON.stringify(left.characterSupplementRequest ?? null)
       === JSON.stringify(right.characterSupplementRequest ?? null)
