@@ -229816,11 +229816,11 @@
       "domain:project-source",
       "/source_23de33361570608664bb9768",
       "不要为组织形式本身增加 Agent。能由一次高质量模型调用加确定性验证完成的任务，不强制多轮互相总结。并行只用于真正独立的内容、规则和媒资生产，合并点必须有版本与冲突检查。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Do not add an Agent solely for the sake of organizational format. Tasks that can be completed with one high-quality model call plus deterministic verification should not force multiple rounds of mutual summarization. Parallelism is only used for truly independent content, rules, and media asset production; merge points must have version and conflict checks.",
+      "N'ajoutez pas d'Agent uniquement pour des raisons de forme organisationnelle. Les tâches pouvant être accomplies par un appel de modèle de haute qualité suivi d'une vérification déterministe ne doivent pas imposer plusieurs tours de résumé mutuel. Le parallélisme n'est utilisé que pour la production de contenu, de règles et de ressources multimédias véritablement indépendants ; les points de fusion doivent comporter des vérifications de version et de conflit.",
+      "Fügen Sie keinen Agent ausschließlich aufgrund des Organisationsformats hinzu. Aufgaben, die mit einem hochwertigen Modellaufruf sowie deterministischer Validierung erledigt werden können, sollten nicht zwingend mehrstufige gegenseitige Zusammenfassungen erzwingen. Parallelisierung wird nur für wirklich unabhängige Inhalte, Regeln und Medienproduktion eingesetzt; Zusammenführungspunkte müssen Versions- und Konfliktprüfungen enthalten.",
+      "Non aggiungere un Agent solo per motivi di formato organizzativo. I compiti che possono essere completati con una singola chiamata di modello di alta qualità unita a verifica deterministica non devono forzare round multipli di sintesi reciproca. Il parallelismo viene utilizzato solo per la produzione di contenuti, regole e risorse multimediali veramente indipendenti; i punti di fusione devono includere controlli di versione e conflitti.",
+      "No agregue un Agente únicamente por el formato organizativo. Las tareas que pueden completarse con una única llamada de modelo de alta calidad más una validación determinista no deben imponer varias rondas de resumen mutuo. El paralelismo solo se usa para la producción de contenido, reglas y activos multimedia verdaderamente independientes; los puntos de consolidación deben contar con comprobaciones de versión y conflicto."
     ],
     [
       "domain:project-source",
@@ -231046,9 +231046,9 @@
       "domain:project-source",
       "/source_23a4e3e3d257865d6a25f7c5",
       "1. 小说理解与可追踪事实提取；\n2. 从小说到漫画脚本的改编；\n3. 页、格、镜头、节奏、对白与视觉表现设计；\n4. 角色、服装、场景、道具和风格资产生产；\n5. 人物一致性、表情、动作、构图与镜头连续性控制；\n6. 对话框、拟声、文字强调、错位排版、夸张或变形等漫画语言；\n7. 生图、选图、修复、排版、审校和成品导出。",
-      null,
-      null,
-      null,
+      "1. Novel comprehension and extractable fact tracking;\n2. Adaptation from novel to comic script;\n3. Page, panel, shot, pacing, dialogue, and visual performance design;\n4. Character, costume, scene, prop, and style asset production;\n5. Character consistency, expression, action, composition, and shot continuity control;\n6. Comic language such as dialogue boxes, sound effects, text emphasis, misaligned typography, exaggeration, or distortion;\n7. Image generation, selection, retouching, layout, proofreading, and final export.",
+      "1. Compréhension du roman et traçabilité des faits extraits ;\n2. Adaptation du roman au scénario de bande dessinée ;\n3. Conception des pages, cases, plans, rythme, dialogues et performances visuelles ;\n4. Production des assets de personnages, costumes, décors, accessoires et styles ;\n5. Contrôle de la cohérence des personnages, expressions, actions, composition et continuité des plans ;\n6. Langage de la bande dessinée : bulles, onomatopées, mise en avant du texte, typographie décalée, exagération ou distorsion ;\n7. Génération d'images, sélection, retouche, mise en page, relecture et export final.",
+      "1. Romanverständnis und nachverfolgbare Faktengewinnung;\n2. Anpassung vom Roman zum Comic-Skript;\n3. Design von Seiten, Panels, Einstellungen, Rhythmus, Dialogen und visueller Darstellung;\n4. Produktion von Charakter-, Kostüm-, Szenen-, Requisiten- und Stil-Assets;\n5. Steuerung von Zeichenkonsistenz, Ausdruck, Bewegung, Komposition und Einstellungskontinuität;\n6. Comic-Sprache wie Sprechblasen, Klangschilder, Textbetonung, versetzte Typografie, Übertreibung oder Verzerrung;\n7. Bildgenerierung, Auswahl, Retusche, Layout, Korrekturlesen und Finalexport.",
       null,
       null
     ],
@@ -241748,7 +241748,7 @@
       "现有`--library`目录中，新来源使用原名`sfx_loops-original.zip`、`rubberduck-30-sfx-loops-page.html`和`cc0-1.0-original-legalcode.txt`；大小/hash由新目录固定。服务逐次只读核对三文件、原作者/许可/下载链接及准确成员；不访问网页、不下载、不推理、不转码。元数据选项不证明音频已经接收、听感、循环接缝或作者选择。新目录进入桥接源码hash，原生成绑定不能默默跨代码变更派发；旧日志/结果保留。",
       null,
       null,
-      null,
+      "Im bestehenden `--library`-Verzeichnis verwendet die neue Quelle die Originalnamen `sfx_loops-original.zip`, `rubberduck-30-sfx-loops-page.html` und `cc0-1.0-original-legalcode.txt`; Größe/Hash werden durch das neue Verzeichnis festgelegt. Der Dienst liest und überprüft die drei Dateien einzeln — Autor, Lizenz, Download-Link und genaue Mitglieder; er greift nicht auf Webseiten zu, lädt nicht herunter, schlussfolgert nicht und wandelt nicht um. Metadatenschlüssel beweisen nicht, dass Audio empfangen wurde, seine Hörqualität, Loop-Anpassung oder Autorenauswahl. Ein neues Verzeichnis tritt Brücken-Quell-Hash ein — alte Erzeugung-Bindungen können nicht stillschweigend über Codeänderungen hinweg verteilt werden; alte Protokolle/Ergebnisse erhalten.",
       null,
       null
     ],
@@ -289426,11 +289426,11 @@
       "domain:project-source",
       "/source_23f0c4dcaa94eda8a8fbbc49",
       "拒绝整批",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Reject whole batch",
+      "Rejeter le lot entier",
+      "Gesamte Charge ablehnen",
+      "Rifiuta il lotto intero",
+      "Rechazar el lote completo"
     ],
     [
       "domain:project-source",
@@ -290746,11 +290746,11 @@
       "domain:project-source",
       "/source_23e60cb4f527fc24c55d8cac",
       "全图",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Full image",
+      "Image complète",
+      "Vollständiges Bild",
+      "Immagine completa",
+      "Imagen completa"
     ],
     [
       "domain:project-source",
@@ -304816,11 +304816,11 @@
       "domain:project-source",
       "/source_23c1f6d289459acbacd58391",
       "{p0}使用独立向量服务",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} uses an independent vector service",
+      "{p0} utilise un service de vecteurs indépendant",
+      "{p0} verwendet einen unabhängigen Vektordienst",
+      "Il {p0} utilizza un servizio vettoriale indipendente",
+      "{p0} utiliza un servicio de vectores independiente"
     ],
     [
       "domain:project-source",
@@ -307446,11 +307446,11 @@
       "domain:project-source",
       "/source_23db63004fd4ae3ea50479af",
       "编辑尚未保存成功，未重新加载。请保留当前页面并重试保存。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The edit did not save successfully and has not reloaded. Please stay on the current page and retry saving.",
+      "L'édition n'a pas été enregistrée avec succès et n'a pas été rechargée. Veuillez rester sur la page actuelle et réessayer l'enregistrement.",
+      "Die Bearbeitung wurde nicht erfolgreich gespeichert und nicht neu geladen. Bitte bleiben Sie auf der aktuellen Seite und versuchen Sie erneut zu speichern.",
+      "La modifica non è stata salvata correttamente e non è stata ricaricata. Rimani nella pagina corrente e riprova a salvare.",
+      "La edición no se guardó correctamente y no se ha recargado. Por favor, permanezca en la página actual y reintente el guardado."
     ],
     [
       "domain:project-source",
@@ -313816,11 +313816,11 @@
       "domain:project-source",
       "/source_240183a56a0a1de28958aa78",
       "请先读完当前行动结果",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Please finish reading the current action results first.",
+      "Veuillez d'abord terminer la lecture des résultats de l'action actuelle.",
+      "Bitte lesen Sie zuerst die Ergebnisse der aktuellen Aktion zu Ende.",
+      "Si prega di finire di leggere i risultati dell'azione corrente.",
+      "Por favor termine de leer los resultados de la acción actual primero."
     ],
     [
       "domain:project-source",
@@ -318606,11 +318606,11 @@
       "domain:project-source",
       "/source_239f23afa60496f310b80dec",
       "前往提供交易服务的地点后再来查看。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Go to the location offering trading services, then view it again.",
+      "Allez sur le lieu offrant des services d’échange, puis affichez-le à nouveau.",
+      "Begeben Sie sich an den Ort, der Handelsdienstleistungen anbietet, und rufen Sie ihn anschließend erneut auf.",
+      "Recati nel luogo che offre servizi di scambio e visualizzalo di nuovo dopo.",
+      "Ve al lugar que ofrece servicios de comercio y vuelve a consultarlo después."
     ],
     [
       "domain:project-source",
@@ -335906,11 +335906,11 @@
       "domain:project-source",
       "/source_23e75ecff80ecad3bf2c7453",
       "物品实例",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Item instance",
+      "Instance d'article",
+      "Gegenstandsinstanz",
+      "Istanza dell'oggetto",
+      "Instancia del artículo"
     ],
     [
       "domain:project-source",
@@ -338066,11 +338066,11 @@
       "domain:project-source",
       "/source_23b088aff4261a01dfe488cf",
       "{p0}长期战役连续性",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} long-term campaign continuity",
+      "{p0} continuité de la campagne à long terme",
+      "{p0} langfristige Kampagnenkontinuität",
+      "{p0} continuità della campagna a lungo termine",
+      "continuidad de la campaña a largo plazo {p0}"
     ],
     [
       "domain:project-source",
@@ -341046,11 +341046,11 @@
       "domain:project-source",
       "/source_23e9a3ebc81c5db37f1ebc0b",
       "音频可随时静音。刷新或交接身份后默认关闭，本局的文字与规则进度会保留。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Audio can be muted at any time. It defaults to off after refreshing or transferring identity, while text and rule progress for this session will be preserved.",
+      "L'audio peut être coupé à tout moment. Il se met par défaut sur désactivé après actualisation ou transfert d'identité, tandis que le texte et les progrès des règles pour cette session seront préservés.",
+      "Audio kann jederzeit stummgeschaltet werden. Standardmäßig ist es nach Aktualisieren oder Übertragen der Identität deaktiviert, während Text und Regelfortschritt dieser Sitzung erhalten bleiben.",
+      "L'audio può essere disattivato in qualsiasi momento. Di default viene spento dopo il refresh o il trasferimento di identità, mentre i testi e i progressi delle regole per questa sessione saranno preservati.",
+      "El audio puede silenciarse en cualquier momento. Por defecto está desactivado tras actualizar o transferir identidad, mientras que el texto y el progreso de reglas de esta sesión se conservarán."
     ],
     [
       "domain:project-source",
@@ -342756,11 +342756,11 @@
       "domain:project-source",
       "/source_23a3277bb6ed5769fb01a496",
       "阶段复盘",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Phase review",
+      "Revue de phase",
+      "Phasenübersicht",
+      "Revisione della fase",
+      "Revisión de fase"
     ],
     [
       "domain:project-source",
@@ -343336,11 +343336,11 @@
       "domain:project-source",
       "/source_23e02dddbd0d0cc432b01b27",
       "已明确启用",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Explicitly enabled",
+      "Explicitemement activé",
+      "Ausdrücklich aktiviert",
+      "Esplcitamente abilitato",
+      "Explícitamente habilitado"
     ],
     [
       "domain:project-source",
@@ -345046,11 +345046,11 @@
       "domain:project-source",
       "/source_239feed22e5e08e5aa634cc8",
       "Oracle 咨询问题{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Oracle question {p0}",
+      "Question à l’oracle {p0}",
+      "Oracle-Frage {p0}",
+      "Domanda all'oracolo {p0}",
+      "Consulta al oráculo {p0}"
     ],
     [
       "domain:project-source",
@@ -349546,11 +349546,11 @@
       "domain:project-source",
       "/source_23e1f7f6be967b7ffaaa5489",
       "全队冒险记录",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Team adventure record",
+      "Historique d'aventure de l'équipe",
+      "Team-Abenteuerprotokoll",
+      "Registrazione avventura del team",
+      "Registro de aventura del equipo"
     ],
     [
       "domain:project-source",
@@ -359806,11 +359806,11 @@
       "domain:project-source",
       "/source_23a14b550e1615addfba3de9",
       "继续主持",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Continue hosting",
+      "Continuer l'animation",
+      "Weiter moderieren",
+      "Continuare la conduzione",
+      "Continuar la conducción"
     ],
     [
       "domain:project-source",
@@ -362126,11 +362126,11 @@
       "domain:project-source",
       "/source_239eb704663bbd6795cb1a7a",
       "跑团桌面",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Tabletop role-playing game",
+      "Jeu de rôle sur table",
+      "Rollenspiel-Tisch",
+      "Gioco di ruolo da tavolo",
+      "Juego de rol de mesa"
     ],
     [
       "domain:project-source",
@@ -368816,11 +368816,11 @@
       "domain:project-source",
       "/source_2409e883cbc1a3df9b127191",
       "敏捷",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Agile",
+      "Agile",
+      "Agil",
+      "Agile",
+      "Ágil"
     ],
     [
       "domain:project-source",
@@ -382846,11 +382846,11 @@
       "domain:project-source",
       "/source_23d5ebbdabe13ad142dd0023",
       "还没有正文的保存位置。请打开“大纲与章纲”，添加一个卷和一个章节，再回来描述想写的场景即可；世界设定、角色卡与细纲可以留白。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "No saved location for the main text exists yet. Please open \"Outline and Chapter Outline\", add one volume and one chapter, then return to describe the scene you wish to write; world settings, character cards, and detailed outlines may be left blank.",
+      "Aucun emplacement de sauvegarde pour le texte principal n'existe encore. Veuillez ouvrir « Plan et Chapitres », ajouter un volume et un chapitre, puis revenir pour décrire la scène que vous souhaitez écrire ; les paramètres du monde, les cartes de personnages et les plans détaillés peuvent être laissés vides.",
+      "Es gibt noch keinen gespeicherten Ort für den Haupttext. Bitte öffnen Sie „Übersicht und Kapitelübersicht“, fügen Sie einen Band und ein Kapitel hinzu, und kehren Sie dann zurück, um die gewünschte Szene zu beschreiben; Weltausführungen, Charakterkarten und detaillierte Übersichten können leer bleiben.",
+      "Non esiste ancora una posizione di salvataggio per il testo principale. Si prega di aprire «Traguardo e Traguardo Capitolo», aggiungere un volume e un capitolo, poi tornare per descrivere la scena che si desidera scrivere; le impostazioni del mondo, le carte personaggi e i dettagli possono essere lasciati vuoti.",
+      "Aún no existe una ubicación guardada para el texto principal. Abra «Esquema y esquema de capítulos», agregue un volumen y un capítulo, luego regrese para describir la escena que desea escribir; la configuración del mundo, las tarjetas de personajes y los detalles pueden dejarse en blanco."
     ],
     [
       "domain:project-source",
@@ -385736,11 +385736,11 @@
       "domain:project-source",
       "/source_2417ebb692d7a39fab4fa810",
       "Codex 采纳意图 hash 不匹配。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Codex intent adoption hash mismatch.",
+      "Incompatibilité du hachage d'adoption d'intention Codex.",
+      "Hash-Übereinstimmung der Codex-Intent-Annahme nicht gegeben.",
+      "Disallineamento hash adozione intento Codex.",
+      "Fallida coincidencia del hash de adopción de intención de Codex."
     ],
     [
       "domain:project-source",
@@ -389486,11 +389486,11 @@
       "domain:project-source",
       "/source_23ca3aa721c3cbce087acaab",
       "修炼进度正式投影无效。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The formal projection of cultivation progress is invalid.",
+      "La projection formelle du progrès d'entraînement est invalide.",
+      "Die formale Projektion des Kultivierungsfortschritts ist ungültig.",
+      "La proiezione formale del progresso dell'addestramento non è valida.",
+      "La proyección formal del progreso de cultivo no es válida."
     ],
     [
       "domain:project-source",
@@ -397596,11 +397596,11 @@
       "domain:project-source",
       "/source_23df09e9f89cda2d8844c4ec",
       "{p0} payload Context Manifest 缺少上下文证据",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} payload Context Manifest missing contextual evidence",
+      "{p0} Charge utile Context Manifest manquante de preuves contextuelles",
+      "{p0} Payload Context Manifest fehlt kontextueller Beleg",
+      "{p0} payload Context Manifest mancante di prove contestuali",
+      "{p0} Payload Context Manifest falta evidencia contextual"
     ],
     [
       "domain:project-source",
@@ -446316,11 +446316,11 @@
       "domain:project-source",
       "/source_23a7225815abedbfc486ed6e",
       "AVG 修订不能更换作品身份或运行能力",
-      null,
-      null,
-      null,
-      null,
-      null
+      "AVG revision cannot replace work identity or execution capability",
+      "La révision AVG ne peut pas remplacer l'identité de l'œuvre ou la capacité d'exécution",
+      "AVG-Revisions können die Werkidentität oder Ausführungsfähigkeit nicht ersetzen",
+      "La revisione AVG non può sostituire l'identità dell'opera o la capacità di esecuzione",
+      "La revisión de AVG no puede reemplazar la identidad de la obra o la capacidad de ejecución"
     ],
     [
       "domain:project-source",
@@ -452476,11 +452476,11 @@
       "domain:project-source",
       "/source_23ab4a0c1894bc2e26101cb6",
       "[avg-voice] 沿用提案的原版本不存在、跨作品或已变化",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-voice] Original version of the proposal does not exist, crosses works, or has changed",
+      "[avg-voice] La version originale de la proposition n'existe pas, traverse des œuvres ou a changé",
+      "[avg-voice] Die ursprüngliche Version des Vorschlags existiert nicht, überschreitet Werke oder hat sich geändert",
+      "[avg-voice] La versione originale della proposta non esiste, attraversa le opere o è cambiata",
+      "[avg-voice] La versión original de la propuesta no existe, cruza obras o ha cambiado"
     ],
     [
       "domain:project-source",
@@ -452926,10 +452926,10 @@
       "domain:project-source",
       "/source_23ac63adb04720c1ccf732db",
       "[avg-context] 缺少准确 Work/Build/任务",
-      null,
-      null,
-      null,
-      null,
+      "[avg-context] Missing accurate Work/Build/task",
+      "[avg-context] Travail/Build/tâche précis manquant",
+      "[avg-context] Fehlende genaue Arbeit/Build/Aufgabe",
+      "[avg-context] Lavoro/Costruzione/compito accurato mancante",
       null
     ],
     [
@@ -452966,11 +452966,11 @@
       "domain:project-source",
       "/source_23c9658cfbdcf38b1185aee8",
       "[avg-context] Plan、登记 Skill 或准确依赖选择不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-context] Inconsistency between Plan, registered Skill, or accurate dependency selection",
+      "[avg-context] Incohérence entre le Plan, le Compétence enregistrée ou la sélection de dépendance exacte",
+      "[avg-context] Inkonsistenz zwischen Plan, registriertem Können oder genauer Abhängigkeitsauswahl",
+      "[avg-context] Incongruenza tra il Piano, la Competenza registrata o la selezione della dipendenza esatta",
+      "[avg-context] Inconsistencia entre el Plan, la Habilidad registrada o la selección de dependencia precisa"
     ],
     [
       "domain:project-source",
@@ -458005,12 +458005,12 @@
     [
       "domain:project-source",
       "/source_23deebf4ecb593038033a3fe",
-      null,
+      "语音要求",
       "voice requirement",
-      null,
-      null,
-      null,
-      null
+      "Exigence vocale",
+      "Sprachanforderung",
+      "Requisito vocale",
+      "Requisito de voz"
     ],
     [
       "domain:project-source",
@@ -459055,12 +459055,12 @@
     [
       "domain:project-source",
       "/source_24047e8aa522c227aeefeb12",
-      null,
+      "本地修复父级构建",
       "local repair parent build",
-      null,
-      null,
-      null,
-      null
+      "Réparation locale de la construction parente",
+      "Lokale Reparatur übergeordneter Aufbau",
+      "Riparazione locale build genitore",
+      "Reparación local de la construcción principal"
     ],
     [
       "domain:project-source",
@@ -469096,11 +469096,11 @@
       "domain:project-source",
       "/source_23d5988314ca63bc2bb290cc",
       "mode=option 是历史候选改选。正文与 audienceKeys 必须符合所选草稿；sourceOption 只是来源记录，不能使旧候选后果自动成立。核对本分支前态上的全部实际后果，不承接原时间线的后续事实、知识或关系。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "mode=option indicates a historical candidate reselection. The main text and audienceKeys must conform to the selected draft; sourceOption serves only as a provenance record and cannot automatically validate consequences of old candidates. Verify all actual consequences on the pre-state of this branch, without accepting subsequent facts, knowledge, or relationships from the original timeline.",
+      "mode=option indique une resélection d'un candidat historique. Le texte principal et les audienceKeys doivent respecter le brouillon sélectionné ; sourceOption n'a qu'une valeur de registre de provenance et ne peut valider automatiquement les conséquences des anciens candidats. Vérifiez toutes les conséquences réelles sur l'état précédent de cette branche, sans accepter les faits, connaissances ou relations ultérieurs de la ligne temporelle originale.",
+      "mode=option deutet auf eine historische Kandidaten-Nachwahl hin. Der Haupttext und audienceKeys müssen dem ausgewählten Entwurf entsprechen; sourceOption dient nur als Herkunftsregister und kann alte Kandidatenfolgen nicht automatisch gültig machen. Überprüfen Sie sämtliche tatsächlichen Konsequenzen im Vorzustand dieses Zweigs, ohne spätere Fakten, Wissen oder Beziehungen der ursprünglichen Zeitlinie zu übernehmen.",
+      "mode=option indica una nuova selezione di un candidato storico. Il testo principale e audienceKeys devono rispettare la bozza selezionata; sourceOption ha solo valore di registro di provenienza e non può validare automaticamente le conseguenze dei vecchi candidati. Verificare tutte le conseguenze effettive nello stato precedente di questo ramo, senza accettare fatti, conoscenze o relazioni successive della linea temporale originale.",
+      "mode=option indica una reselección de un candidato histórico. El texto principal y los audienceKeys deben ajustarse al borrador seleccionado; sourceOption solo sirve como registro de procedencia y no puede validar automáticamente las consecuencias de candidatos antiguos. Verifique todas las consecuencias reales en el estado previo de esta rama, sin aceptar hechos, conocimientos o relaciones posteriores de la línea temporal original."
     ],
     [
       "domain:project-source",
@@ -471336,11 +471336,11 @@
       "domain:project-source",
       "/source_23a7489f288809e2d40ddf50",
       "私域新增事实类型",
-      null,
-      null,
-      null,
-      null,
-      null
+      "New fact types added to private domain",
+      "Nouveaux types de faits ajoutés au domaine privé",
+      "Neue Fakttypen im privaten Bereich hinzugefügt",
+      "Nuovi tipi di fatto aggiunti al dominio privato",
+      "Nuevos tipos de hechos añadidos al dominio privado"
     ],
     [
       "domain:project-source",
@@ -473786,11 +473786,11 @@
       "domain:project-source",
       "/source_23c5d6223007dc5040c71c14",
       "原始消息与候选来源不一致。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The original message and candidate source are inconsistent.",
+      "Le message original et la source candidate sont incohérents.",
+      "Die ursprüngliche Nachricht und die Kandidatenquelle sind inkonsistent.",
+      "Il messaggio originale e la fonte candidata non sono coerenti.",
+      "El mensaje original y la fuente candidata no son consistentes."
     ],
     [
       "domain:project-source",
@@ -474006,11 +474006,11 @@
       "domain:project-source",
       "/source_2401aaaefcfed1b7a8cb7252",
       "每次比较必须包含两条完整行动候选",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Each comparison must include two complete action candidates.",
+      "Chaque comparaison doit inclure deux candidats d'action complets.",
+      "Jeder Vergleich muss zwei vollständige Handlungskandidaten enthalten.",
+      "Ogni confronto deve includere due candidati d'azione completi.",
+      "Cada comparación debe incluir dos candidatos de acción completos."
     ],
     [
       "domain:project-source",
@@ -477056,11 +477056,11 @@
       "domain:project-source",
       "/source_23a11e066b3f629d8c685248",
       "[chat-opening-keyed] 必须完整且仅包含当前候选和检查字段",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[chat-opening-keyed] Must be complete and contain only the current candidate and inspection fields",
+      "[chat-opening-keyed] Doit être complet et ne contenir que le candidat actuel et les champs de vérification",
+      "[chat-opening-keyed] Muss vollständig sein und nur das aktuelle Kandidaten- und Prüfungs-Feld enthalten",
+      "[chat-opening-keyed] Deve essere completo e contenere solo il candidato corrente e i campi di ispezione",
+      "[chat-opening-keyed] Debe estar completo y contener únicamente el candidato actual y los campos de inspección"
     ],
     [
       "domain:project-source",
@@ -482056,11 +482056,11 @@
       "domain:project-source",
       "/source_23a190d0c524068b0bbeb1cf",
       "严格区分已确立的人物身份、此刻在场可接触、知情和愿意回答。来源中曾提及某人，只能证明原文实际确立的内容，不能据此补造其当前到场、行动、意愿或知识。幕后来源不能直接成为角色或玩家的可见人物依据；秘密与历史仍按冻结发现条件处理。已由当前可见事实确立在场且可交谈的背景人物可以承接真实互动，无须再创建人物，但不能替玩家或可调度角色作答。",
+      "Strictly distinguish established character identities, those physically present and accessible at this moment, those who are aware, and those willing to answer. A person mentioned in the source only proves what the original text actually establishes; it cannot be used to fabricate their current presence, actions, willingness, or knowledge. Behind-the-scenes sources cannot directly serve as visible character grounds for roles or players; secrets and history still follow frozen discovery conditions. Background characters already established as present and talkable based on currently visible facts can carry out real interactions without needing new character creation, but they must not answer on behalf of the player or dispatchable characters.",
+      "Distinguez strictement les identités de personnages établies, ceux qui sont physiquement présents et accessibles à cet instant, ceux qui ont connaissance de la situation et ceux qui souhaitent répondre. Le fait qu'une personne soit mentionnée dans la source ne prouve que ce que le texte original établit réellement ; cela ne permet pas d'inventer sa présence actuelle, ses actions, sa volonté ou ses connaissances. Les sources hors-champ ne peuvent pas directement servir de fondement visible pour des rôles ou des joueurs ; les secrets et l'histoire suivent toujours les conditions de découverte gelée. Les personnages de second plan déjà établis comme présents et abordables sur la base des faits actuellement visibles peuvent engager de véritables interactions sans nécessiter de création supplémentaire, mais ils ne doivent en aucun cas répondre à la place du joueur ou des personnages déplaçables.",
       null,
-      null,
-      null,
-      null,
-      null
+      "Distingui rigorosamente le identità dei personaggi stabilite, coloro che sono fisicamente presenti e accessibili in questo momento, quelli a conoscenza della situazione e disposti a rispondere. Il fatto che una persona sia menzionata nella fonte dimostra solo ciò che il testo originale stabilisce effettivamente; non può essere usato per inventare la sua presenza attuale, azioni, volontà o conoscenze. Le fonti dietro le quinte non possono direttamente servire come fondamento visibile per ruoli o giocatori; i segreti e la storia seguono ancora le condizioni di scoperta bloccata. I personaggi di sfondo già stabiliti come presenti e parlanti sulla base dei fatti attualmente visibili possono sostenere interazioni reali senza bisogno di ulteriore creazione di personaggi, ma non devono rispondere al posto del giocatore o dei personaggi dispiegabili.",
+      "Distinga estrictamente las identidades de personajes establecidas, aquellos que están físicamente presentes y accesibles en este momento, aquellos que tienen conocimiento y están dispuestos a responder. El hecho de que se mencione a una persona en la fuente solo demuestra lo que el texto original establece realmente; no puede usarse para fabricar su presencia actual, acciones, voluntad o conocimientos. Las fuentes detrás de cámaras no pueden servir directamente como base visible para roles o jugadores; los secretos y la historia aún siguen las condiciones de descubrimiento congelado. Los personajes de fondo ya establecidos como presentes y conversacionales basándose en los hechos actualmente visibles pueden llevar a cabo interacciones reales sin necesidad de crear nuevos personajes, pero no deben responder en nombre del jugador o de los personajes desplegables."
     ],
     [
       "domain:project-source",
@@ -505236,11 +505236,11 @@
       "domain:project-source",
       "/source_23e28790239523a1b51c7822",
       "备份恢复：待确认关联",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Backup recovery: awaiting confirmation of association",
+      "Restauration de la sauvegarde : confirmation de l'association en attente",
+      "Sicherungs-Wiederherstellung: Bestätigung der Zuordnung ausstehend",
+      "Ripristino del backup: attesa della conferma dell'associazione",
+      "Recuperación de la copia de seguridad: pendiente de confirmar la asociación"
     ],
     [
       "domain:project-source",
@@ -508956,11 +508956,11 @@
       "domain:project-source",
       "/source_23c8a7f7137a238dfc004aeb",
       "[deriveExport] V2 未登记可玩模块，不能包含运行会话",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[deriveExport] V2 has no registered playable modules and cannot include runtime sessions",
+      "[deriveExport] V2 ne dispose d'aucun module jouable enregistré et ne peut pas inclure de sessions d'exécution",
+      "[deriveExport] V2 hat keine registrierten spielbaren Module und kann keine Laufzeitsitzungen enthalten",
+      "[deriveExport] V2 non ha moduli giocabili registrati e non può includere sessioni di esecuzione",
+      "[deriveExport] V2 no tiene módulos jugables registrados y no puede incluir sesiones en ejecución"
     ],
     [
       "domain:project-source",
@@ -509996,11 +509996,11 @@
       "domain:project-source",
       "/source_23b40618512ec1fff5ea8c21",
       "目录地址需要 HTTPS",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Directory address requires HTTPS",
+      "L'adresse du répertoire nécessite HTTPS",
+      "Verzeichnisadresse erfordert HTTPS",
+      "L'indirizzo della directory richiede HTTPS",
+      "La dirección del directorio requiere HTTPS"
     ],
     [
       "domain:project-source",
@@ -512596,11 +512596,11 @@
       "domain:project-source",
       "/source_23bce58b966f69b64b9c049d",
       "配置已变化，恢复取消",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Configuration changed; restore cancelled.",
+      "Configuration modifiée ; restauration annulée.",
+      "Konfiguration geändert; Wiederherstellung abgebrochen.",
+      "Configurazione modificata; ripristino annullato.",
+      "Configuración cambiada; restauración cancelada."
     ],
     [
       "domain:project-source",
@@ -517176,11 +517176,11 @@
       "domain:project-source",
       "/source_23b1c441dd1928ce355fe0f9",
       "[memory-workspace] {p0} 未登记可编辑文件投影",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[memory-workspace] {p0} undeployed editable file projection",
+      "[memory-workspace] {p0} projection de fichier modifiable non déployée",
+      "[memory-workspace] {p0} ungearbeitetes bearbeitbares Dateiprojekt",
+      "[memory-workspace] {p0} proiezione di file modificabile non distribuito",
+      "[memory-workspace] proyección de archivo editable no desplegada {p0}"
     ],
     [
       "domain:project-source",
@@ -523646,11 +523646,11 @@
       "domain:project-source",
       "/source_23d0f4e3630d80adfd31bdbc",
       "ai.gm.act.payload 必须是对象",
-      null,
-      null,
-      null,
-      null,
-      null
+      "ai.gm.act.payload must be an object",
+      "ai.gm.act.payload doit être un objet",
+      "ai.gm.act.payload muss ein Objekt sein",
+      "ai.gm.act.payload deve essere un oggetto",
+      "ai.gm.act.payload debe ser un objeto"
     ],
     [
       "domain:project-source",
@@ -544126,11 +544126,11 @@
       "domain:project-source",
       "/source_2418c90955d5ea4e5a0f89ae",
       "校准Artifact不是合法JSON:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Calibration artifact is not valid JSON:{p0}",
+      "L'artifact de calibration n'est pas un JSON valide :{p0}",
+      "Kalibrierungsartefakt ist kein gültiges JSON:{p0}",
+      "L'artifact di calibrazione non è un JSON valido:{p0}",
+      "El artefacto de calibración no es un JSON válido:{p0}"
     ],
     [
       "domain:project-source",
@@ -549476,11 +549476,11 @@
       "domain:project-source",
       "/source_23ad2f04408a73ce75730c12",
       "EffectPlan定义与Release不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "EffectPlan definition is inconsistent with Release",
+      "La définition d'EffectPlan est incohérente avec Release",
+      "EffectPlan-Definition stimmt nicht mit Release überein",
+      "La definizione di EffectPlan non è coerente con Release",
+      "La definición de EffectPlan no es consistente con la versión de lanzamiento"
     ],
     [
       "domain:project-source",
@@ -550856,11 +550856,11 @@
       "domain:project-source",
       "/source_2404b9d36a47f05929c2f3e3",
       "Effect事件前没有待处理命令",
-      null,
-      null,
-      null,
-      null,
-      null
+      "No pending commands before the Effect event",
+      "Aucune commande en attente avant l'événement Effet",
+      "Keine ausstehenden Befehle vor dem Effekt-Ereignis",
+      "Nessun comando in sospeso prima dell'evento Effect",
+      "No hay comandos pendientes antes del evento Effect"
     ],
     [
       "domain:project-source",
@@ -552976,11 +552976,11 @@
       "domain:project-source",
       "/source_23b1c4b8b0ef91eba7b3c41e",
       "{p0}正在结算",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} is settling",
+      "{p0} est en cours de régulation",
+      "{p0} wird abgerechnet",
+      "{p0} sta regolamentando",
+      "{p0} está liquidando"
     ],
     [
       "domain:project-source",
@@ -554956,11 +554956,11 @@
       "domain:project-source",
       "/source_23c1dff115e8d7533aabda5d",
       "来源重复:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Duplicate source: {p0}",
+      "Source en double : {p0}",
+      "Duplizierte Quelle: {p0}",
+      "Fonte duplicata: {p0}",
+      "Fuente duplicada: {p0}"
     ],
     [
       "domain:project-source",
@@ -560646,11 +560646,11 @@
       "domain:project-source",
       "/source_23c6673f486ab8d41f51d950",
       "任务领取Action不存在:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Task claim Action does not exist: {p0}",
+      "L'action de réclamation de tâche n'existe pas : {p0}",
+      "Aktion zum Aufgabenübernehmen existeiert nicht: {p0}",
+      "L'Azione di richiesta attività non esiste: {p0}",
+      "La Acción de reclamación de tarea no existe: {p0}"
     ],
     [
       "domain:project-source",
@@ -560745,12 +560745,12 @@
     [
       "domain:project-source",
       "/source_23af6d10e9a2d1fb8b1bfeea",
-      null,
+      "玩家开始物品",
       "player starting item",
-      null,
-      null,
-      null,
-      null
+      "élément de démarrage du joueur",
+      "Spielerstartgegenstand",
+      "elemento di avvio del giocatore",
+      "elemento de inicio del jugador"
     ],
     [
       "domain:project-source",
@@ -565006,11 +565006,11 @@
       "domain:project-source",
       "/source_24094e3312fc3de20b7d60a2",
       "{p0}经营者",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Operator {p0}",
+      "Exploitant {p0}",
+      "Betreiber {p0}",
+      "Operatore {p0}",
+      "Operador {p0}"
     ],
     [
       "domain:project-source",
@@ -565766,11 +565766,11 @@
       "domain:project-source",
       "/source_23dd40220dba07c808a457e9",
       "技能目标不能跳过实际学习",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Skill objectives cannot bypass actual learning",
+      "Les objectifs de compétence ne peuvent pas contourner l'apprentissage effectif",
+      "Fähigkeitsziele können das tatsächliche Lernen nicht überspringen",
+      "Gli obiettivi delle abilità non possono saltare l'apprendimento effettivo",
+      "Los objetivos de habilidades no pueden omitir el aprendizaje real"
     ],
     [
       "domain:project-source",
@@ -566226,11 +566226,11 @@
       "domain:project-source",
       "/source_240bcc9ff6d8656bc555e8c5",
       "主副属性不能相同",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Primary and secondary attributes cannot be the same",
+      "Les attributs principaux et secondaires ne peuvent pas être identiques",
+      "Haupt- und Nebeneigenschaften dürfen nicht gleich sein",
+      "Gli attributi principali e secondari non possono essere uguali",
+      "Los atributos principales y secundarios no pueden ser iguales"
     ],
     [
       "domain:project-source",
@@ -572066,11 +572066,11 @@
       "domain:project-source",
       "/source_23ff0aa6f59938bf125c9ed4",
       "结局后存档只能读取；请从抵达结局前的存档建立新分支",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Save files after the ending are read-only; please create a new branch from a save file before reaching the ending.",
+      "Les fichiers de sauvegarde après leending sont en lecture seule ; veuillez créer une nouvelle branche depuis un fichier de sauvegarde avant d'atteindre leending.",
+      "Speicherstände nach dem Ende sind schreibgeschützt; erstellen Sie bitte eine neue Verzweigung von einem Speicherstand vor Erreichen des Endes.",
+      "I file di salvataggio dopo il finale sono in sola lettura; si prega di creare una nuova diramazione da un file di salvataggio prima di raggiungere il finale.",
+      "Los archivos de guardado después del final son de solo lectura; cree una nueva rama desde un guardado antes de alcanzar el final."
     ],
     [
       "domain:project-source",
@@ -575266,11 +575266,11 @@
       "domain:project-source",
       "/source_23cf295b1aa5024c4c348895",
       "主角标志能力，战斗用途：{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Protagonist signature ability, combat use: {p0}",
+      "Capacité emblématique du protagoniste, utilisation en combat : {p0}",
+      "Signature-Fähigkeit des Protagonisten, Kampfverwendung: {p0}",
+      "Abilità distintiva del protagonista, uso in combattimento: {p0}",
+      "Habilidad distintiva del protagonista, uso en combate: {p0}"
     ],
     [
       "domain:project-source",
@@ -577096,11 +577096,11 @@
       "domain:project-source",
       "/source_23b63dd0ed19a6da16384a05",
       "endingEligibilitySelections[{p0}]同一候选不能重复承担路线资格",
-      null,
-      null,
-      null,
-      null,
-      null
+      "endingEligibilitySelections[{p0}] The same candidate cannot be repeatedly assigned route eligibility.",
+      "endingEligibilitySelections[{p0}] Le même candidat ne peut pas se voir attribuer à plusieurs reprises l'éligibilité à une voie.",
+      "endingEligibilitySelections[{p0}] Demselben Kandidaten kann die Routeneignung nicht wiederholt zugewiesen werden.",
+      "endingEligibilitySelections[{p0}] Lo stesso candidato non può essere assegnato ripetutamente all'idoneità per il percorso.",
+      "endingEligibilitySelections[{p0}] El mismo candidato no puede ser asignado repetidamente a la elegibilidad de ruta."
     ],
     [
       "domain:project-source",
@@ -592456,11 +592456,11 @@
       "domain:project-source",
       "/source_23c33ba7073da1afe02cec5f",
       "Objective EffectPlan与命令Action不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Objective EffectPlan is inconsistent with the command Action",
+      "Le plan d'effet Objectif est incohérent avec l'action de commande",
+      "Das Objective EffectPlan steht im Widerspruch zur Befehlsaction",
+      "L'EffectPlan dell'obiettivo non è coerente con l'Azione di comando",
+      "El EffectPlan del objetivo no es consistente con la Acción de comando"
     ],
     [
       "domain:project-source",
@@ -606676,11 +606676,11 @@
       "domain:project-source",
       "/source_241790e41ee5bf224b98ac94",
       "source-stale：Creator 来源、模型或冻结计划在原子授权边界发生变化",
-      null,
-      null,
-      null,
-      null,
-      null
+      "source-stale: The Creator's source, model, or freeze plan has changed at the atomic authorization boundary",
+      "source-stale : La source du Créateur, le modèle ou le plan de gel a changé au niveau de la limite d'autorisation atomique",
+      "source-stale: Die Quelle des Erstellers, das Modell oder der Einfrierplan hat sich an der Grenze der atomaren Autorisierung geändert",
+      "source-stale: La fonte del creatore, il modello o il piano di congelamento sono cambiati al confine dell'autorizzazione atomica",
+      "source-stale: La fuente del creador, el modelo o el plan de congelación han cambiado en el límite de autorización atómica"
     ],
     [
       "domain:project-source",
@@ -608856,11 +608856,11 @@
       "domain:project-source",
       "/source_23fb019b2e706bfb3ce3f05f",
       "resume.pausedReservationDispositions 必须是 1～64 项数组",
-      null,
-      null,
-      null,
-      null,
-      null
+      "resume.pausedReservationDispositions must be an array of 1 to 64 items",
+      "resume.pausedReservationDispositions doit être un tableau de 1 à 64 éléments",
+      "resume.pausedReservationDispositions muss ein Array aus 1 bis 64 Elementen sein",
+      "resume.pausedReservationDispositions deve essere un array di 1 a 64 elementi",
+      "resume.pausedReservationDispositions debe ser una matriz de 1 a 64 elementos"
     ],
     [
       "domain:project-source",
@@ -622376,11 +622376,11 @@
       "domain:project-source",
       "/source_23b00df8a677113b65d44ac3",
       "[product-production-scheduler] budget ledger attempts 无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-scheduler] budget ledger attempts are invalid",
+      "[product-production-scheduler] les tentatives de grand livre budgétaire sont invalides",
+      "[product-produktionsplaner] Budgetbuchungsversuche sind ungültig",
+      "[product-production-scheduler] i tentativi di registro di bilancio sono invalidi",
+      "[product-production-scheduler] los intentos de libro presupuestario son inválidos"
     ],
     [
       "domain:project-source",
@@ -628536,11 +628536,11 @@
       "domain:project-source",
       "/source_23bb4eb67b005846bed00604",
       "冻结叙事 Choice 状态引用不存在。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Freezing narrative Choice state references does not exist.",
+      "La référence à l'état Choice narratif gelé n'existe pas.",
+      "Die Referenz auf den eingefrorenen Erzählungs-CChoice-Zustand existiert nicht.",
+      "Il riferimento allo stato Narrative Choice congelato non esiste.",
+      "La referencia al estado Narrative Choice congelado no existe."
     ],
     [
       "domain:project-source",
@@ -629006,11 +629006,11 @@
       "domain:project-source",
       "/source_23a2744de88d9cf6bf4cf15d",
       "运行时记忆必须引用自身事件序号。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Runtime memory must reference its own event serial number.",
+      "La mémoire d'exécution doit citer son propre numéro de série d'événement.",
+      "Der Laufzeit-Speicher muss seine eigene Ereignis-Serialnummer zitieren.",
+      "La memoria di runtime deve fare riferimento al proprio numero di serie dell'evento.",
+      "La memoria en tiempo de ejecución debe citar su propio número de serie de evento."
     ],
     [
       "domain:project-source",
@@ -653686,11 +653686,11 @@
       "domain:project-source",
       "/source_23adc8370a94a5c6fd0d5dcb",
       "creator package 因连续加载失败已熔断",
-      null,
-      null,
-      null,
-      null,
-      null
+      "creator package has been fused due to continuous loading failure",
+      "le package creator a été fusible en raison d'un échec de chargement continu",
+      "creator-Paket wurde wegen kontinuierlichem Ladeversagen durchgebrannt",
+      "il pacchetto creator è stato fuso a causa di un fallimento continuo di caricamento",
+      "el paquete del creador ha sido fundido debido a un fallo continuo de carga"
     ],
     [
       "domain:project-source",
@@ -656086,11 +656086,11 @@
       "domain:project-source",
       "/source_23e7915a32bc695ae82e3603",
       "效果转移不是合法 JSON",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Effect transfer is not valid JSON",
+      "Le transfert d'effet n'est pas un JSON valide",
+      "Effektübertragung ist kein gültiges JSON",
+      "Il trasferimento dell'effetto non è JSON valido",
+      "La transferencia de efecto no es JSON válido"
     ],
     [
       "domain:project-source",
@@ -660415,12 +660415,12 @@
     [
       "domain:project-source",
       "/source_23b95f0126c8bb11c4e6a787",
-      null,
       "scoped audio asset",
-      null,
-      null,
-      null,
-      null
+      "scoped audio asset",
+      "ressource audio scope",
+      "Scope-Audiomaterial",
+      "risorsa audio scoped",
+      "recurso de audio con ámbito"
     ],
     [
       "domain:project-source",
@@ -671526,11 +671526,11 @@
       "domain:project-source",
       "/source_1ed87bc132da4f3c7b04acce",
       "只输出 JSON：{{\"proposals\":[{{\"templateKey\":\"完整交付模板 key\",\"name\":\"名称\",\"description\":\"描述\",\"parameters\":{{}},\"locationRef\":null,\"ownerRef\":null}}]}}。无合适提案可返回空数组，最多三项。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Output only JSON: {{\"proposals\":[{{\"templateKey\":\"full delivery template key\",\"name\":\"Name\",\"description\":\"Description\",\"parameters\":{{}},\"locationRef\":null,\"ownerRef\":null}}]}}. If no suitable proposal exists, return an empty array, maximum three items.",
+      "Ne produisez que du JSON : {{\"proposals\":[{{\"templateKey\":\"clé complète du modèle de livraison\",\"name\":\"Nom\",\"description\":\"Description\",\"parameters\":{{}},\"locationRef\":null,\"ownerRef\":null}}]}}. S’il n’existe aucune proposition adaptée, retournez un tableau vide, au maximum trois éléments.",
+      "Geben Sie nur JSON aus: {{\"proposals\":[{{\"templateKey\":\"vollständiger Schlüssel des Liefer-Templates\",\"name\":\"Name\",\"description\":\"Beschreibung\",\"parameters\":{{}},\"locationRef\":null,\"ownerRef\":null}}]}}. Gibt es keine passenden Vorschläge, geben Sie ein leeres Array zurück, maximal drei.",
+      "Emetti solo JSON: {{\"proposals\":[{{\"templateKey\":\"chiave completa del modello di consegna\",\"name\":\"Nome\",\"description\":\"Descrizione\",\"parameters\":{{}},\"locationRef\":null,\"ownerRef\":null}}]}}. Se non esistono proposte adatte, restituisci un array vuoto, massimo tre elementi.",
+      "Solo emite JSON: {{\"proposals\":[{{\"templateKey\":\"clave completa de la plantilla de entrega\",\"name\":\"Nombre\",\"description\":\"Descripción\",\"parameters\":{{}},\"locationRef\":null,\"ownerRef\":null}}]}}. Si no existe propuesta adecuada, devuelve un arreglo vacío, máximo tres elementos."
     ],
     [
       "domain:project-source",
@@ -673235,12 +673235,12 @@
     [
       "domain:project-source",
       "/source_240370910bc55af0068e2f18",
-      null,
+      "事实审查行",
       "fact review row",
-      null,
-      null,
-      null,
-      null
+      "Ligne d'examen des faits",
+      "Faktenprüfungszeile",
+      "Riga di revisione fattuale",
+      "Fila de revisión de hechos"
     ],
     [
       "domain:project-source",
@@ -683195,12 +683195,12 @@
     [
       "domain:project-source",
       "/source_23acda4bc867c341e679ded1",
-      null,
+      "记忆摘要",
       "memory summary",
-      null,
-      null,
-      null,
-      null
+      "résumé de la mémoire",
+      "Gedächtniszusammenfassung",
+      "riassunto della memoria",
+      "resumen de la memoria"
     ],
     [
       "domain:project-source",
@@ -684475,12 +684475,12 @@
     [
       "domain:project-source",
       "/source_23bd18f3caa068c43cc3d89a",
-      null,
       "semantic assistance slot",
-      null,
-      null,
-      null,
-      null
+      "semantic assistance slot",
+      "emplacement d'assistance sémantique",
+      "Semantische Unterstützungsschlitze",
+      "slot di assistenza semantica",
+      "ranura de asistencia semántica"
     ],
     [
       "domain:project-source",
@@ -695986,11 +695986,11 @@
       "domain:project-source",
       "/source_239e6001870bc784ddf3e5c9",
       "gateRecoveries 必须有界",
+      "gateRecoveries must be bounded.",
+      "gateRecoveries doit être borné.",
       null,
-      null,
-      null,
-      null,
-      null
+      "gateRecoveries deve essere delimited.",
+      "gateRecoveries debe estar delimitado."
     ],
     [
       "domain:project-source",
@@ -701996,11 +701996,11 @@
       "domain:project-source",
       "/source_23b729fc8dbbda90c40dde1f",
       "无特定对象",
-      null,
-      null,
-      null,
-      null,
-      null
+      "No specific object.",
+      "Aucun objet spécifique.",
+      "Kein bestimmtes Objekt.",
+      "Nessun oggetto specifico.",
+      "Sin objeto específico."
     ],
     [
       "domain:project-source",
@@ -703105,12 +703105,12 @@
     [
       "domain:project-source",
       "/source_23c400dfea35c825f7e6a88e",
-      null,
+      "闸门评估依据",
       "gate evaluation basis",
-      null,
-      null,
-      null,
-      null
+      "Critère d'évaluation des portes",
+      "Torbewertungsgrundlage",
+      "Base di valutazione del gate",
+      "Base de evaluación del filtro"
     ],
     [
       "domain:project-source",
@@ -707316,11 +707316,11 @@
       "domain:project-source",
       "/source_23a56287deb63488e73e2684",
       "原配音完成缺少真实的审阅、步骤和只读终验顺序",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The original voice dubbing completion lacks authentic review, steps, and read-only final acceptance order",
+      "L'achèvement du doublage vocal original manque d'un véritable examen, d'étapes et d'un ordre de validation finale en lecture seule",
+      "Die Fertigstellung der ursprünglichen Sprachsynchronisation fehlt eine echte Prüfung, Schritte und eine schreibgeschützte Endabnahmefolge",
+      "Il completamento del doppiaggio vocale originale manca di un autentico esame, passaggi e ordine di accettazione finale in sola lettura",
+      "La finalización del doblaje de voz original carece de revisión auténtica, pasos y orden de aceptación final de solo lectura"
     ],
     [
       "domain:project-source",
@@ -714986,11 +714986,11 @@
       "domain:project-source",
       "/source_23fce65fcb555cff7853ccae",
       "[ttrpg] 冻结运行源在命令提交期间发生变化。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[ttrpg] The frozen runtime source changed during command submission.",
+      "[ttrpg] La source d'exécution figée a changé pendant la soumission de la commande.",
+      "[ttrpg] Die eingefrorene Laufzeitquelle hat sich während der Befehlsübermittlung geändert.",
+      "[ttrpg] L'origine di runtime congelato è cambiata durante l'invio del comando.",
+      "[ttrpg] La fuente de ejecución congelada cambió durante el envío del comando."
     ],
     [
       "domain:project-source",
@@ -717976,11 +717976,11 @@
       "domain:project-source",
       "/source_2402a35ae3e661e1f9452cb1",
       "[ttrpg] 该线索已经发现。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[ttrpg] This clue has already been discovered.",
+      "[ttrpg] Cette piste a déjà été découverte.",
+      "[ttrpg] Dieser Hinweis wurde bereits entdeckt.",
+      "[ttrpg] Questo indizio è già stato scoperto.",
+      "[ttrpg] Esta pista ya ha sido descubierta."
     ],
     [
       "domain:project-source",
@@ -719536,11 +719536,11 @@
       "domain:project-source",
       "/source_23a873e0dcd51c2271bf0c71",
       "[ttrpg-brief] 实际事件与当前状态不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[ttrpg-brief] Discrepancy between actual events and current status",
+      "[ttrpg-brief] Écart entre les événements réels et l'état actuel",
+      "[ttrpg-brief] Diskrepanz zwischen tatsächlichen Ereignissen und aktuellem Status",
+      "[ttrpg-brief] Differenza tra eventi reali e stato attuale",
+      "[ttrpg-brief] Discrepancia entre eventos reales y estado actual"
     ],
     [
       "domain:project-source",
@@ -726716,11 +726716,11 @@
       "domain:project-source",
       "/source_23d054176eb53504af16990e",
       "基础角色缺少已确认角色卡",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Base character lacks a confirmed character card",
+      "Le personnage de base ne dispose pas de carte de personnage confirmée",
+      "Basis-Charakter fehlt eine bestätigte Charakterkarte",
+      "Il personaggio di base non dispone di una carta personaggio confermata",
+      "El personaje base carece de una tarjeta de personaje confirmada"
     ],
     [
       "domain:project-source",
@@ -749996,11 +749996,11 @@
       "domain:project-source",
       "/source_23c44d26f252ec3f04a97151",
       "大纲插入位置无效。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid outline insertion position.",
+      "Position d'insertion du plan invalide.",
+      "Ungültige Einfügeposition für den Gliederungsentwurf.",
+      "Posizione di inserimento della bozza non valida.",
+      "Posición de inserción del esquema no válida."
     ],
     [
       "domain:project-source",
@@ -770526,11 +770526,11 @@
       "domain:project-source",
       "/source_2408203cfe2d7c623fc08380",
       "内容已变化，这份检查需要更新",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The content has changed; this check needs to be updated",
+      "Le contenu a changé ; cette vérification doit être mise à jour",
+      "Der Inhalt hat sich geändert; diese Prüfung muss aktualisiert werden",
+      "Il contenuto è cambiato; questo controllo deve essere aggiornato",
+      "El contenido ha cambiado; esta verificación debe actualizarse"
     ],
     [
       "domain:project-source",
@@ -770856,11 +770856,11 @@
       "domain:project-source",
       "/source_23d5cfe28a61be8f3bee2fd9",
       "确定作品开场，保存第一轮完整草稿。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Confirm the work opening and save the first complete draft.",
+      "Confirmez l'ouverture de l'œuvre et enregistrez la première ébauche complète.",
+      "Bestätigen Sie den Werkeingang und speichern Sie den ersten vollständigen Entwurf.",
+      "Conferma l'apertura dell'opera e salva la prima bozza completa.",
+      "Confirma la apertura de la obra y guarda el primer borrador completo."
     ],
     [
       "domain:project-source",
@@ -777165,12 +777165,12 @@
     [
       "domain:project-source",
       "/source_23eedb8f1a545bcb340cef2e",
-      null,
+      "保存、备份与恢复",
       "Saving, backup, and recovery",
-      null,
-      null,
-      null,
-      null
+      "Sauvegarde, copie de sécurité et restauration",
+      "Speichern, Sicherung und Wiederherstellung",
+      "Salvataggio, backup e ripristino",
+      "Guardar, copia de seguridad y recuperación"
     ],
     [
       "domain:project-source",
@@ -778107,10 +778107,10 @@
       "/source_23a638b4aff04ca690c53b7d",
       "功能建议",
       "Feature request",
-      null,
-      null,
-      null,
-      null
+      "Suggestion de fonctionnalité",
+      "Funktionsvorschlag",
+      "Suggerimento funzionalità",
+      "Sugerencia de función"
     ],
     [
       "domain:project-source",
@@ -791236,11 +791236,11 @@
       "domain:project-source",
       "/source_24030f74fddb781ffb1176b2",
       "大段粘贴先显示字数与“确认粘贴/取消粘贴”，确认后进入原草稿和保存流程；取消、换章或离开时不留下半段稿件。Markdown 模式的选区 AI 仍走原候选审阅与明确采纳；不支持的范围会拒绝预演。外部已提交正文同步回同一会话，未保存草稿发生冲突时先保留并处理提示。依据 #591/#603/#609/#612/#620；#616 是实际路径验证，非另一项功能。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "For large pastes, first display the character count and \"Confirm paste / Cancel paste\"; only proceed to the original draft and save workflow after confirmation. If cancelled, switching chapters, or leaving, do not leave a half-finished manuscript. In Markdown mode, AI selection still follows the original candidate review and explicit adoption; unsupported ranges will reject preview. When external submitted text syncs back to the same session, handle conflicts by preserving unsaved drafts and processing prompts first. Based on #591/#603/#609/#612/#620; #616 is an actual path verification, not another feature.",
+      "Pour les longs collages, affichez d'abord le nombre de caractères et « Confirmer le collage / Annuler le collage » ; n'entrez dans le flux de travail du brouillon original et de la sauvegarde qu'après confirmation. En cas d'annulation, de changement de chapitre ou de départ, ne laissez pas de manuscrit à moitié terminé. En mode Markdown, l'IA utilise toujours la vérification des candidats originaux et l'adoption explicite ; les plages non prises en charge refuseront l'aperçu. Lorsque le texte soumis extérieurement se synchronise à nouveau dans la même session, conservez les brouillons non enregistrés et traitez les invites en premier. Basé sur #591/#603/#609/#612/#620 ; #616 est une vérification de chemin réelle, pas une autre fonctionnalité.",
+      "Bei großen Einfügungen zunächst die Zeichenanzahl und „Einfügen bestätigen / Einfügen abbrechen“ anzeigen; erst nach Bestätigung in den ursprünglichen Entwurfs- und Speicherungsablauf wechseln. Bei Abbruch, Kapitelwechsel oder Verlassen keine halbfertige Manuskriptseite hinterlassen. Im Markdown-Modus folgt die KI-Auswahl weiterhin der ursprünglichen Kandidatenprüfung und expliziten Übernahme; nicht unterstützte Bereiche werden die Vorschau ablehnen. Wenn extern eingereichter Text in dieselbe Sitzung zurück synchronisiert wird, ungespeicherte Entwürfe zuerst erhalten und Hinweise verarbeiten. Basierend auf #591/#603/#609/#612/#620; #616 ist eine tatsächliche Pfadvalidierung, keine weitere Funktion.",
+      "Per incollaggi lunghi, mostrare inizialmente il conteggio caratteri e „Conferma incolla / Annulla incolla“; procedere al flusso di lavoro della bozza originale e al salvataggio solo dopo conferma. In caso di annullamento, cambio capitolo o uscita, non lasciare manoscritti a metà. Nella modalità Markdown, l'IA segue comunque la revisione originale dei candidati e l'adozione esplicita; gli intervalli non supportati rifiuteranno l'anteprima. Quando il testo inviato esternamente si sincronizza di nuovo nella stessa sessione, preservare le bozze non salvate e gestire i prompt per primo. Basato su #591/#603/#609/#612/#620; #616 è una verifica del percorso reale, non un'altra funzionalità.",
+      "Para pegados largos, mostrar primero el recuento de caracteres y \"Confirmar pegado / Cancelar pegado\"; solo proceder al flujo de trabajo del borrador original y guardar después de confirmar. Si se cancela, cambia de capítulo o sale, no deje manuscritos a medias. En modo Markdown, la IA sigue siendo revisión de candidatos original y adopción explícita; los rangos no compatibles rechazarán la vista previa. Cuando el texto enviado externamente se sincroniza de nuevo en la misma sesión, preserve los borradores no guardados y maneje las sugerencias primero. Basado en #591/#603/#609/#612/#620; #616 es una verificación real de ruta, no otra funcionalidad."
     ],
     [
       "domain:project-source",
@@ -807616,11 +807616,11 @@
       "domain:project-source",
       "/source_23dce5c2a0f1cbfbd45c078b",
       "【结构要求】",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[Structural Requirements]",
+      "[Exigences structurelles]",
+      "[Struktur-Anforderungen]",
+      "[Requisiti strutturali]",
+      "[Requisitos estructurales]"
     ],
     [
       "domain:project-source",
@@ -809766,11 +809766,11 @@
       "domain:project-source",
       "/source_23f91b4ea77d036b89e231d4",
       "- 台词、动作、OS/VO 和说话人。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- Dialogue, actions, OS/VO, and speaker.",
+      "- Dialogues, actions, OS/VO et locuteur.",
+      "- Dialoge, Aktionen, OS/VO und Sprecher.",
+      "- Dialoghi, azioni, OS/VO e parlante.",
+      "- Diálogos, acciones, OS/VO y hablante."
     ],
     [
       "domain:project-source",
@@ -816136,11 +816136,11 @@
       "domain:project-source",
       "/source_239e2c8cdc24ca3b5b086a4d",
       "76. \\- 辅助工具（可空）：",
-      null,
-      null,
-      null,
-      null,
-      null
+      "76. \\- Auxiliary tools (may be empty):",
+      "76. \\- Outils auxiliaires (peut être vide) :",
+      "76. \\- Hilfsprogramme (kann leer sein):",
+      "76. \\- Strumenti ausiliari (può essere vuoto):",
+      "76. \\- Herramientas auxiliares (puede estar vacío):"
     ],
     [
       "domain:project-source",
@@ -820276,11 +820276,11 @@
       "domain:project-source",
       "/source_23c14f66d3c4a36c3380df90",
       "6.  输出开始平衡、持续扰动、重复中出现的差异、人物回避、无法再维持的时刻、一个微小但不可逆的选择、结尾新感知。证明每一段如何改变读者理解；若完全无变化，指出散文性而非小说性风险，但不强制外部冲突。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "6. Output: beginning balance, sustained perturbations, differences appearing in repetition, character avoidance, the moment when maintenance is no longer possible, one tiny but irreversible choice, and new perception at the ending. Prove how each section alters the reader’s understanding; if there is absolutely no change, identify the risk of prose rather than fiction, without forcing external conflict.",
+      "6. Sortie : équilibre initial, perturbations soutenues, différences apparaissant dans la répétition, évitement des personnages, le moment où le maintien n'est plus possible, un choix minuscule mais irréversible, et nouvelle perception à la fin. Démontrer comment chaque section modifie la compréhension du lecteur ; s'il n'y a aucun changement, signaler le risque d'appartenir au prose plutôt qu'à la fiction, sans imposer de conflit externe.",
+      "6. Ausgabe: Anfangsausgleich, anhaltende Störungen, Unterschiede, die sich bei Wiederholungen zeigen, Charaktervermeidung, der Moment, in dem Aufrechterhaltung nicht mehr möglich ist, eine winzige aber irreversible Entscheidung und neue Wahrnehmung am Ende. Belege, wie jeder Abschnitt das Verständnis des Lesers verändert; wenn es keinerlei Veränderung gibt, weise auf das Risiko hin, dass es sich um Prosa statt als Roman ausweist, ohne externen Konflikt zu erzwingen.",
+      "6. Output: equilibrio iniziale, perturbazioni sostenute, differenze che emergono nella ripetizione, evitamento dei personaggi, il momento in cui il mantenimento non è più possibile, una piccola ma irreversibile scelta, e nuova percezione alla fine. Dimostrare come ogni sezione alteri la comprensione del lettore; se non vi è alcun cambiamento, individuare il rischio di prosa piuttosto che narrativa, senza forzare conflitti esterni.",
+      "6. Salida: equilibrio inicial, perturbaciones sostenidas, diferencias que aparecen en la repetición, evitación de personajes, el momento en que ya no es posible mantenerlo, una elección pequeña pero irreversible y nueva percepción al final. Demostrar cómo cada sección modifica la comprensión del lector; si no hay ningún cambio, señalar el riesgo de prosa más que de novela, sin forzar un conflicto externo."
     ],
     [
       "domain:project-source",
@@ -825846,11 +825846,11 @@
       "domain:project-source",
       "/source_23ac3c31138f2b6d253e1fb4",
       "角色ID｜场景｜服装与外观状态｜情绪｜伤势或污渍｜持有道具｜站位与朝向｜来源依据",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Character ID | Scene | Costume and appearance status | Emotion | Injuries or stains | Held props | Position and orientation | Source basis",
+      "ID du personnage | Scène | État du costume et de l'apparence | Émotion | Blessures ou taches | Accessoires détenus | Position et orientation | Base de la source",
+      "Charakter-ID | Szene | Kostüm- und Erscheinungsstatus | Emotion | Verletzungen oder Flecken | Gehaltene Requisiten | Position und Ausrichtung | Quellenbasis",
+      "ID personaggio | Scena | Stato del costume e dell'aspetto | Emozione | Lesioni o macchie | Oggetti tenuti | Posizione e orientamento | Base della fonte",
+      "ID del personaje | Escena | Estado del traje y apariencia | Emoción | Lesiones o manchas | Objetos sostenidos | Posición y orientación | Base de la fuente"
     ],
     [
       "domain:project-source",
@@ -835326,11 +835326,11 @@
       "domain:project-source",
       "/source_239c66a2557a565ccbe61632",
       "2.  完成未参与实现的真实作者 A/B，重点测“愿意继续编辑”、实际修改时间、连续章节保留率和费用接受度。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "2. Complete true authors A/B who did not participate in implementation, focusing on testing “willingness to continue editing,” actual modification time, retention rate across consecutive chapters, and acceptance of costs.",
+      "2. Finalisez les vrais auteurs A/B n’ayant pas participé à l’implémentation, en mesurant principalement « la volonté de poursuivre l’édition », le temps réel de modification, le taux de conservation sur les chapitres consécutifs et l’acceptation des frais.",
+      "2. Beende echte Autoren A/B, die nicht in die Umsetzung eingegriffen haben; messen Sie vor allem „Bereitschaft zur weiteren Bearbeitung“, tatsächliche Änderungszeit, Erhaltungsraten über aufeinanderfolgende Kapitel sowie Akzeptanz der Kosten.",
+      "2. Completare gli autori reali A/B che non hanno partecipato all'implementazione, misurando principalmente «la disponibilità a continuare a modificare», il tempo effettivo di modifica, il tasso di conservazione nei capitoli consecutivi e l'accettazione dei costi.",
+      "2. Completar a los autores reales A/B que no participaron en la implementación, midiendo especialmente «disposición a seguir editando», tiempo real de modificación, tasa de retención en capítulos consecutivos y aceptación de los costos."
     ],
     [
       "domain:project-source",
@@ -836846,11 +836846,11 @@
       "domain:project-source",
       "/source_23a4d08268425194b298d3ba",
       "2.  AI 检测到状态变化（如\"主角从练气期突破到筑基期\"）",
+      "2. AI detects state changes (e.g., \"protagonist breaks through from Qi Refining stage to Foundation Establishment stage\")",
       null,
       null,
-      null,
-      null,
-      null
+      "2. L'IA rileva cambiamenti di stato (ad es. \"il protagonista supera dalla fase di Raffinamento del Qi alla fase di Stabilimento delle Fondamenta\")",
+      "2. La IA detecta cambios de estado (por ejemplo, \"el protagonista rompe desde la etapa de Refinamiento de Qi hasta la etapa de Establecimiento de Fundación\")"
     ],
     [
       "domain:project-source",
@@ -838996,11 +838996,11 @@
       "domain:project-source",
       "/source_23b6bd12383c35065b7be10c",
       "- 导入导出完整保留所有多世界数据",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- Import and export fully preserve all multi-world data.",
+      "- L'import et l'export préservent intégralement toutes les données multimonde.",
+      "- Import und Export bewahren alle Multi-World-Daten vollständig.",
+      "- L'importazione e l'esportazione preservano integralmente tutti i dati multipiano.",
+      "- La importación y exportación conservan completamente todos los datos multinivel."
     ],
     [
       "domain:project-source",
