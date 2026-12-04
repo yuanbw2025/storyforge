@@ -1,12 +1,13 @@
+import { setTimeout as delay } from 'node:timers/promises'
 import { McpServer, ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { listMcpTools, MCP_GRANT_SCOPES } from './catalog.mjs'
-import { listPublishedMcpWorkshopTools, parsePublishedMcpTool } from './workshop-tools.mjs'
+import { allowsMcpWorkshopTools, listPublishedMcpWorkshopTools, parsePublishedMcpTool } from './workshop-tools.mjs'
 
 const PAGE_SIZE = 32
 const FAILED_STATES = new Set(['invalid_input', 'not_available', 'application_unavailable', 'failed', 'conflict'])
 
 /** @typedef {Record<string, unknown> & {state?: string, message?: string}} GatewayResult */
-/** @typedef {(operation: 'scope' | 'invoke', args: object, signal?: AbortSignal) => Promise<GatewayResult>} Gateway */
+/** @typedef {(operation: 'scope' | 'invoke' | 'workshop-revision', args: object, signal?: AbortSignal) => Promise<GatewayResult>} Gateway */
 
 /** @param {GatewayResult} result */
 function publishResult(result) {
@@ -17,9 +18,39 @@ function publishResult(result) {
   }
 }
 
-/** @param {Gateway} request */
-export function createStoryForgeMcpServer(request) {
-  const mcp = new McpServer({ name: 'storyforge', version: '1.0.0' }, { capabilities: { tools: {} } })
+/** @param {GatewayResult} grant */
+export function workshopRevisionOfGrant(grant) {
+  if (!allowsMcpWorkshopTools(grant.scope, grant.product)) return null
+  return typeof grant.workshopRevision === 'number' ? grant.workshopRevision : 0
+}
+
+/** Watch the grant's catalogue without keeping the author's window alive.
+ * @param {Gateway} request @param {number} revision @param {AbortSignal} signal
+ * @param {(changed: boolean) => boolean | void | Promise<boolean | void>} update */
+export async function watchStoryForgeToolList(request, revision, signal, update) {
+  let failures = 0
+  while (!signal.aborted) {
+    const reply = await request('workshop-revision', { afterRevision: revision }, signal)
+    if (signal.aborted || reply.state === 'not_available') return
+    const latest = reply.workshopRevision
+    if (typeof latest !== 'number' || !Number.isSafeInteger(latest) || latest < 0) {
+      if (++failures === 3) return
+      await delay(1000, undefined, { signal }).catch(() => {})
+      continue
+    }
+    failures = 0
+    const changed = latest !== revision
+    revision = latest
+    if (await update(changed) === false) return
+  }
+}
+
+/** @param {Gateway} request @param {{ toolListChanged?: boolean }} [options] */
+export function createStoryForgeMcpServer(request, { toolListChanged = false } = {}) {
+  const mcp = new McpServer({ name: 'storyforge', version: '1.0.0' }, {
+    capabilities: { tools: toolListChanged ? { listChanged: true } : {} },
+    cacheHints: { 'tools/list': { ttlMs: 0, cacheScope: 'private' } },
+  })
   mcp.server.setRequestHandler('tools/list', async ({ params }, { mcpReq }) => {
     const grant = await request('scope', {}, mcpReq.signal)
     const scope = MCP_GRANT_SCOPES.find(candidate => candidate === grant.scope)

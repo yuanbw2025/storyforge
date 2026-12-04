@@ -23,6 +23,7 @@ export function createStoryForgeLocalClient(address, token) {
     }
     const value = await response.json().catch(() => null)
     if (response.ok && value && typeof value === 'object' && !Array.isArray(value)) return value
+    if (operation === 'workshop-revision' && response.status === 403) return { state: 'not_available' }
     return {
       state: 'application_unavailable',
       message: typeof value?.message === 'string' ? value.message : 'StoryForge MCP could not read the application response.',

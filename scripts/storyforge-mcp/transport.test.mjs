@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { once } from 'node:events'
+import { EventEmitter, once } from 'node:events'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { Client } from '@modelcontextprotocol/client'
+import { Client, SUBSCRIPTION_ID_META_KEY } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createStoryForgeMcpBroker } from './broker.mjs'
 import { listMcpTools } from './catalog.mjs'
@@ -120,6 +120,61 @@ test('a World can expose playback of a native AVG session it owns', () => {
   const tools = new Set(listMcpTools('workspace-author', 'world-engine').map(tool => tool.name))
   assert.ok(tools.has('storyforge_avg_player_view'))
   assert.ok(tools.has('storyforge_avg_player_action'))
+})
+
+test('modern and legacy stdio clients receive the authorized Workshop tool changes', { timeout: 12_000 }, async t => {
+  const broker = createStoryForgeMcpBroker()
+  const handle = createStoryForgeMcpHttpHandler({ broker, path: SOURCE_MCP_PATH })
+  const server = createServer((req, res) => handle(req, res, () => res.writeHead(404).end()))
+  t.after(() => { broker.close(); server.closeAllConnections(); server.close() })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const endpoint = `http://127.0.0.1:${address.port}${SOURCE_MCP_PATH}`
+  const owner = 'authorized-window'
+  const grant = broker.open(owner, 'workspace-author', 'independent.longform')
+  const other = broker.open('different-window', 'workspace-author', 'independent.longform')
+  const clients = await Promise.all([true, false].map(async modern => {
+    const client = new Client({ name: 'workshop-live-test', version: '1.0.0' },
+      modern ? { versionNegotiation: { mode: { pin: '2026-07-28' } } } : {})
+    t.after(() => client.close())
+    const events = new EventEmitter()
+    client.setNotificationHandler('notifications/tools/list_changed', note => { events.emit('change', note) })
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('./stdio.mjs', import.meta.url))],
+      env: { STORYFORGE_MCP_ENDPOINT: endpoint, STORYFORGE_MCP_TOKEN: grant.accessToken }, stderr: 'pipe' }),
+    modern ? undefined : { prior: { kind: 'legacy' } })
+    assert.equal(client.getServerCapabilities()?.tools?.listChanged, true)
+    if (modern) assert.equal((await client.listen({ toolsListChanged: true })).honoredFilter.toolsListChanged, true)
+    return { client, events, modern }
+  }))
+  const workflow = { name: 'storyforge_ext_flow_' + 'a'.repeat(32), pluginId: 'storyforge.plot-flow', flowId: 'conflict-to-plot' }
+  const changed = () => Promise.all(clients.map(async ({ events, modern }) => {
+    const [notification] = await once(events, 'change', { signal: AbortSignal.timeout(3500) })
+    assert.equal(notification.method, 'notifications/tools/list_changed')
+    assert.equal(notification.params?._meta?.[SUBSCRIPTION_ID_META_KEY] !== undefined, modern)
+  }))
+  const added = changed()
+  broker.publishWorkshopTools(grant.browserToken, owner, { sequence: 1, offset: 0, done: true, tools: [workflow] })
+  await added
+  for (const { client } of clients) assert.ok((await client.listTools()).tools.some(tool => tool.name === workflow.name))
+
+  const watcher = new AbortController()
+  const unchanged = broker.watchWorkshop(grant.accessToken, 1, watcher.signal)
+  broker.publishWorkshopTools(other.browserToken, 'different-window', { sequence: 1, offset: 0, done: true, tools: [workflow] })
+  broker.publishWorkshopTools(grant.browserToken, owner, { sequence: 2, offset: 0, done: true, tools: [workflow] })
+  watcher.abort()
+  assert.deepEqual(await unchanged, { state: 'not_available' })
+
+  const removed = changed()
+  broker.publishWorkshopTools(grant.browserToken, owner, { sequence: 3, offset: 0, done: true, tools: [] })
+  await removed
+  for (const { client } of clients) assert.ok(!(await client.listTools()).tools.some(tool => tool.name === workflow.name))
+
+  const revocation = broker.watchWorkshop(grant.accessToken, 2)
+  broker.revoke(grant.browserToken, owner)
+  assert.deepEqual(await revocation, { state: 'not_available' })
+  assert.throws(() => broker.watchWorkshop(grant.accessToken, 2), { status: 403 })
 })
 
 test('expired sessions and unrelated window owners cannot receive a pending operation', async () => {

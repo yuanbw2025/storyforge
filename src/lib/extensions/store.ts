@@ -155,6 +155,7 @@ export function extensionLifecycleTables(...additional: Table[]): Table[] {
 }
 
 export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope, boundary?: ExtensionLifecycleBoundary): Promise<void> {
+  scope = scopeOf(scope)
   const dependencies = await resolveExtensionEnablement(pkg, scope)
   await db.transaction('rw', extensionLifecycleTables(...(boundary?.tables ?? [])), async transaction => {
     await assertExtensionScope(scope)

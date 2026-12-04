@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { once } from 'node:events'
+import { EventEmitter, once } from 'node:events'
 import { test } from 'node:test'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { createStoryForgeMcpBroker } from './broker.mjs'
@@ -84,4 +84,79 @@ test('remote OAuth binds Streamable HTTP calls to one authorized StoryForge wind
   const revoked = await remote.fetch(new Request(resource, { method: 'POST', headers: { authorization: 'Bearer valid' } }))
   assert.equal(revoked.status, 401)
   assert.equal(introspections, beforeRevocation + 1)
+})
+
+test('remote tool-change streams close on OAuth and local window revocation', { timeout: 12_000 }, async t => {
+  const resource = new URL('https://mcp.example.test/storyforge/mcp')
+  const issuer = 'https://accounts.example.test'
+  const revoked = new Set()
+  const verifyingReplacement = Promise.withResolvers()
+  const releaseVerification = Promise.withResolvers()
+  let holdReplacement = false
+  t.after(() => releaseVerification.resolve())
+  const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, subject: 'writer', clientId: 'editor',
+    introspectionUrl: new URL(issuer + '/introspect'), introspectionClient: 'resource', introspectionSecret: 'fixture',
+    async fetchImpl(_, init) {
+      const token = init.body.get('token')
+      if (token === 'replacement-token' && holdReplacement) {
+        verifyingReplacement.resolve()
+        await releaseVerification.promise
+      }
+      return Response.json({ active: !revoked.has(token), iss: issuer, sub: 'writer',
+        client_id: 'editor', exp: Math.floor(Date.now() / 1000) + 90, aud: resource.href, scope: 'storyforge:connect' })
+    },
+  })
+  const broker = createStoryForgeMcpBroker()
+  const route = createStoryForgeMcpHttpHandler({ broker, path: SOURCE_MCP_PATH })
+  const local = createServer((req, res) => route(req, res, () => res.writeHead(404).end()))
+  t.after(() => { broker.close(); local.closeAllConnections(); local.close() })
+  local.listen(0, '127.0.0.1')
+  await once(local, 'listening')
+  const address = local.address()
+  assert.ok(address && typeof address !== 'string')
+  const owner = 'authorized-author-window'
+  const grant = broker.open(owner, 'workspace-author', 'independent.longform')
+  const gateway = createStoryForgeLocalClient(`http://127.0.0.1:${address.port}${SOURCE_MCP_PATH}`, grant.accessToken)
+  const remote = createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway })
+  t.after(() => remote.close())
+
+  const connect = async token => {
+    const client = new Client({ name: 'storyforge-remote-listener', version: '1.0.0' }, { versionNegotiation: { mode: { pin: '2026-07-28' } } })
+    t.after(() => client.close())
+    const events = new EventEmitter()
+    let changes = 0
+    client.setNotificationHandler('notifications/tools/list_changed', () => { changes++; events.emit('change') })
+    await client.connect(new StreamableHTTPClientTransport(resource, {
+      fetch: (input, init) => remote.fetch(new Request(input, init)), requestInit: { headers: { authorization: 'Bearer ' + token } },
+    }))
+    assert.equal(client.getServerCapabilities()?.tools?.listChanged, true)
+    return { client, events, changes: () => changes }
+  }
+  const first = await connect('original-token')
+  const next = await connect('replacement-token')
+  const listen = await first.client.listen({ toolsListChanged: true })
+  assert.equal(listen.honoredFilter.toolsListChanged, true)
+  await assert.rejects(() => next.client.listen({ toolsListChanged: true }), /Subscription limit reached/)
+
+  const workflow = { name: 'storyforge_ext_flow_' + 'b'.repeat(32), pluginId: 'storyforge.plot-flow', flowId: 'conflict-to-plot' }
+  const added = once(first.events, 'change', { signal: AbortSignal.timeout(3500) })
+  broker.publishWorkshopTools(grant.browserToken, owner, { sequence: 1, offset: 0, done: true, tools: [workflow] })
+  await added
+  assert.equal(next.changes(), 0)
+  assert.ok((await first.client.listTools()).tools.some(tool => tool.name === workflow.name))
+
+  revoked.add('original-token')
+  broker.publishWorkshopTools(grant.browserToken, owner, { sequence: 2, offset: 0, done: true, tools: [] })
+  assert.equal(await listen.closed, 'graceful')
+  assert.equal(first.changes(), 1)
+
+  const surviving = await next.client.listen({ toolsListChanged: true })
+  assert.equal(surviving.honoredFilter.toolsListChanged, true)
+  holdReplacement = true
+  broker.publishWorkshopTools(grant.browserToken, owner, { sequence: 3, offset: 0, done: true, tools: [workflow] })
+  await verifyingReplacement.promise
+  broker.revoke(grant.browserToken, owner)
+  releaseVerification.resolve()
+  assert.equal(await surviving.closed, 'graceful')
+  assert.equal(next.changes(), 0)
 })

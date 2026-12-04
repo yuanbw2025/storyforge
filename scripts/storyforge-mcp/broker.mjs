@@ -7,6 +7,7 @@ const POLL_WAIT_MS = 15_000
 const PRESENCE_MS = 45_000
 const MAX_SESSIONS = 16
 const MAX_PENDING_CALLS = 16
+const MAX_WORKSHOP_WATCHERS = 16
 const newToken = () => randomBytes(32).toString('base64url')
 const unavailable = () => ({ state: 'application_unavailable', message: 'The authorized StoryForge window is unavailable.' })
 
@@ -16,9 +17,11 @@ const unavailable = () => ({ state: 'application_unavailable', message: 'The aut
 /** @typedef {{request: Delivery, claimed: boolean, finish: (result: object) => void}} Call */
 /** @typedef {import('./workshop-tools.mjs').WorkshopTool} WorkshopTool */
 /** @typedef {{sequence: number, tools: WorkshopTool[]}} CatalogDraft */
+/** @typedef {{workshopRevision: number} | {state: 'not_available'}} WorkshopUpdate */
 /** @typedef {{owner: WindowOwner, scope: McpGrantScope, product?: string, browserToken: string, accessToken: string,
  * expiresAt: number, lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null,
- * workshopTools: WorkshopTool[], workshopRevision: number, catalogSequence: number, catalogDraft?: CatalogDraft}} Session */
+ * workshopTools: WorkshopTool[], workshopRevision: number, catalogSequence: number, catalogDraft?: CatalogDraft,
+ * workshopWatchers: Set<(value: WorkshopUpdate) => void>}} Session */
 
 export class McpHostError extends Error {
   /** @param {number} status @param {string} message */
@@ -43,6 +46,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     sessions.delete(session.browserToken)
     access.delete(session.accessToken)
     session.poll?.(null)
+    for (const notify of session.workshopWatchers) notify({ state: 'not_available' })
     for (const call of session.calls.values()) call.finish(unavailable())
   }
 
@@ -101,6 +105,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
         poll: null,
         workshopTools: [],
         workshopRevision: 0,
+        workshopWatchers: new Set(),
         catalogSequence: 0,
       }
       sessions.set(session.browserToken, session)
@@ -164,6 +169,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       if (JSON.stringify(ordered) !== JSON.stringify(session.workshopTools)) {
         session.workshopRevision++
         session.workshopTools = ordered
+        for (const notify of session.workshopWatchers) notify({ workshopRevision: session.workshopRevision })
       }
       return true
     },
@@ -188,6 +194,36 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     discover(token) {
       const { scope, product, workshopRevision, workshopTools } = client(token)
       return workshopRevision > 0 ? { scope, product, workshopRevision, workshopTools } : { scope, product }
+    },
+    /** @param {string} token @param {unknown} afterRevision @param {AbortSignal} [signal] */
+    watchWorkshop(token, afterRevision, signal) {
+      const session = client(token)
+      if (!allowsMcpWorkshopTools(session.scope, session.product)) {
+        throw new McpHostError(403, 'Workshop discovery requires a granted authoring scope.')
+      }
+      if (typeof afterRevision !== 'number' || !Number.isSafeInteger(afterRevision) || afterRevision < 0) {
+        throw new McpHostError(400, 'Invalid StoryForge Workshop revision.')
+      }
+      if (signal?.aborted) return { state: 'not_available' }
+      if (session.workshopRevision !== afterRevision) return { workshopRevision: session.workshopRevision }
+      if (session.workshopWatchers.size >= MAX_WORKSHOP_WATCHERS) throw new McpHostError(429, 'Too many StoryForge Workshop listeners.')
+      return new Promise(/** @param {(value: WorkshopUpdate) => void} resolve */ resolve => {
+        /** @param {WorkshopUpdate} value */
+        const finish = value => {
+          clearTimeout(timer)
+          signal?.removeEventListener('abort', abort)
+          session.workshopWatchers.delete(finish)
+          resolve(value)
+        }
+        const abort = () => finish({ state: 'not_available' })
+        const timeout = Math.max(0, Math.min(POLL_WAIT_MS, session.expiresAt - now(), session.lastSeen + PRESENCE_MS + 1 - now()))
+        const timer = setTimeout(() => {
+          prune()
+          if (session.workshopWatchers.has(finish)) finish({ workshopRevision: session.workshopRevision })
+        }, timeout)
+        session.workshopWatchers.add(finish)
+        signal?.addEventListener('abort', abort, { once: true })
+      })
     },
     /** @param {string} token @param {string} name @param {object} args @param {AbortSignal} [signal] */
     invoke(token, name, args, signal) {

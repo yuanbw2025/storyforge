@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { Client } from '@modelcontextprotocol/client'
+import { Client, type ClientOptions } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -28,14 +28,14 @@ async function openHome(page: Page) {
   await expect(page.getByRole('region', { name: 'StoryForge MCP' })).toBeVisible({ timeout: 30_000 })
 }
 
-async function connect(page: Page, authorization: string) {
+async function connect(page: Page, authorization: string, options?: ClientOptions) {
   await page.getByRole('button', { name: authorization, exact: true }).click()
   await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
   const config = await page.evaluate(() => {
     const text = (window as Window & { suiteClipboard?: string }).suiteClipboard!
     return JSON.parse(text).mcpServers.storyforge as { command: string; args: string[]; env: Record<string, string> }
   })
-  const client = new Client({ name: 'storyforge-e2e', version: '1.0.0' })
+  const client = new Client({ name: 'storyforge-e2e', version: '1.0.0' }, options)
   await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
   return client
 }
@@ -1626,7 +1626,7 @@ test('MCP changes Workshop plugin profiles in their actual Work or World and res
   } finally { await client.close() }
 })
 
-test('MCP discovers enabled Workshop workflows and copies the native graph after author confirmation', async ({ page }) => {
+test('MCP discovers, updates and copies enabled native Workshop workflows', async ({ page }) => {
   test.setTimeout(60_000)
   await openHome(page)
   const work = await createFixture(page, 'independent-work', '插件流程验收作品')
@@ -1652,16 +1652,20 @@ test('MCP discovers enabled Workshop workflows and copies the native graph after
     expect((await client.listTools()).tools.some(isWorkshopWorkflow)).toBe(false)
   } finally { await client.close() }
   await page.getByRole('button', { name: '撤销连接', exact: true }).click()
-  client = await connect(page, '授权操作当前工作区')
+  client = await connect(page, '授权操作当前工作区', { versionNegotiation: { mode: { pin: '2026-07-28' } } })
+  let toolChanges = 0
+  client.setNotificationHandler('notifications/tools/list_changed', () => { toolChanges++ })
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '创建可编辑节点流程', exact: true }).click()
-  const workflows = async () => (await client.listTools(undefined, { cacheMode: 'refresh' })).tools.filter(isWorkshopWorkflow)
+  const workflows = async () => (await client.listTools()).tools.filter(isWorkshopWorkflow)
   const readNative = () => page.evaluate(async projectId => {
     const path = '/storyforge/src/lib/db/schema.ts'
     const { db } = await import(path) as typeof import('../../src/lib/db/schema')
     return { graphs: await db.nodeFlows.where('projectId').equals(projectId).toArray(), runs: await db.agentRuns.count() }
   }, work.projectId)
   try {
+    const subscription = await client.listen({ toolsListChanged: true })
+    expect(subscription.honoredFilter.toolsListChanged).toBe(true)
     const listed = await client.request({ method: 'tools/list', params: {} })
     const tool = listed.tools.find(isWorkshopWorkflow)!
     expect(tool.name).toMatch(/^storyforge_ext_flow_[a-f0-9]{32}$/)
@@ -1698,7 +1702,8 @@ test('MCP discovers enabled Workshop workflows and copies the native graph after
       const { disablePackage } = await import(storePath) as typeof import('../../src/lib/extensions/store')
       await disablePackage((await db.extensionProfiles.get(profileId))!)
     }, profileId)
-    await expect.poll(workflows).toEqual([])
+    await expect.poll(() => toolChanges).toBe(1)
+    expect(await workflows()).toEqual([])
     expect(listed.nextCursor).toBeTruthy()
     await expect(client.listTools({ cursor: listed.nextCursor })).rejects.toThrow('Invalid StoryForge tool cursor')
     expect((await invoke(client, alias, { requestKey: 'revoked-workshop-workflow' })).state).toBe('not_available')
@@ -1706,6 +1711,22 @@ test('MCP discovers enabled Workshop workflows and copies the native graph after
     await waitForOperation(client, stale.operationId!, 'conflict')
     expect(await readNative()).toEqual(native)
     expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(committed.result)
+
+    await page.evaluate(async profileId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/lib/extensions/store.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { enablePackage } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+      const profile = (await db.extensionProfiles.get(profileId))!
+      const pkg = (await db.extensionPackages.where('[pluginId+version]').equals([profile.pluginId, profile.version]).first())!
+      await enablePackage(pkg, profile)
+    }, profileId)
+    await expect.poll(() => toolChanges).toBe(2)
+    const reenabled = await workflows()
+    expect(reenabled).toHaveLength(1)
+    expect(reenabled[0].name).not.toBe(tool.name)
+    await page.goto(settings)
+    expect((await invoke(client, 'extension_scope', { owner: 'work' })).state).toBe('application_unavailable')
   } finally { await client.close() }
 })
 

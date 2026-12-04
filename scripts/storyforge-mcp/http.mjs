@@ -6,7 +6,7 @@ export const DESKTOP_MCP_PATH = '/storyforge-mcp/v1'
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const MAX_BODY_BYTES = 256 * 1024
 const BROWSER_OPERATIONS = new Set(['open', 'receive', 'reply', 'workshop-catalog', 'revoke'])
-const CLIENT_OPERATIONS = new Set(['scope', 'invoke'])
+const CLIENT_OPERATIONS = new Set(['scope', 'invoke', 'workshop-revision'])
 
 /** @typedef {{ command: string, args: string[], env: Record<string, string> }} BrowserLaunch */
 /** @typedef {ReturnType<import('./broker.mjs').createStoryForgeMcpBroker>} Broker */
@@ -125,6 +125,12 @@ export function createStoryForgeMcpHttpHandler({ broker, path, browserLaunch }) 
           throw new McpHostError(403, 'StoryForge client authorization is unavailable.')
         }
         const clientToken = token(request)
+        if (operation === 'workshop-revision') {
+          broker.getScope(clientToken)
+          const input = await readObject(request)
+          send(response, 200, await broker.watchWorkshop(clientToken, input.afterRevision, signal.signal))
+          return
+        }
         const grant = broker.discover(clientToken)
         const input = await readObject(request)
         if (operation === 'scope') {
