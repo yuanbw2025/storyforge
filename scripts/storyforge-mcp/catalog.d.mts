@@ -456,6 +456,7 @@ export interface McpToolArguments {
   storyforge_character_read: RequestKey & ExpectedRevision & { characterId: number }
   storyforge_character_create: RequestKey & ExpectedRevision & { name: string; axes: CharacterAxes; fields?: CharacterFields }
   storyforge_character_update: McpToolArguments['storyforge_character_read'] & { fields: CharacterFields }
+  storyforge_character_remove: McpToolArguments['storyforge_character_read']
   storyforge_character_relation_list: { afterRelationId?: number }
   storyforge_character_relation_read: RequestKey & ExpectedRevision & { relationId: number }
   storyforge_character_relation_create: RequestKey & ExpectedRevision & { fields: RelationFields }

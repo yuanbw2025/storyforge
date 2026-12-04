@@ -33,7 +33,7 @@ const roleModule: Record<Character['roleWeight'], string> = {
 export type CharacterReview = {
   label: string; before?: Record<string, unknown>; after?: Record<string, unknown>;
   links?: { field: string; id: number; title: string }[]
-  affected?: { table: string; id: number; title: string }[]
+  affected?: { table: string; id: number; title: string; action?: 'delete' | 'detach'; fields?: string[] }[]
 }
 
 export function assertCharacterOwner(owner: Owner) {
@@ -62,7 +62,7 @@ export async function readMcpCharacter(owner: Owner, args: Read) {
   assertCharacterOwner(owner)
   const row = await records.table.get(args.characterId) as Saved | undefined
   if (!row || !await assertRecordInScope(owner.scope, 'characters', row, { owner: 'world' })) throw mcpUnavailable()
-  if (await hashCanonicalValue(row) !== args.expectedRevision) throw new McpActionError('conflict', 'Read the current native character revision.')
+  if (await Dexie.waitFor(hashCanonicalValue(row)) !== args.expectedRevision) throw new McpActionError('conflict', 'Read the current native character revision.')
   return row
 }
 
@@ -105,6 +105,8 @@ export async function recoverMcpCharacterChange(owner: Owner, operationId: strin
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const change = proof?.receipt.characterChange
   if (!proof || !change) return undefined
+  if (change.action === 'remove') return { ...change, snapshotId: proof.snapshotId, postStateHash: proof.receipt.postStateHash,
+    changed: true, path: workPath(owner, roleModule[change.roleWeight]) }
   return { ...change, snapshotId: proof.snapshotId, expectedRevision: proof.receipt.postStateHash,
     changed: true, path: workPath(owner, roleModule[change.roleWeight]) }
 }

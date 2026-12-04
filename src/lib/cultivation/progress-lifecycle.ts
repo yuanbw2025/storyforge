@@ -1,6 +1,6 @@
 import type { Table, Transaction } from 'dexie'
 import { db } from '../db/schema'
-import { parseCultivationStages, type CultivationStage } from '../types'
+import { parseCultivationStages, type CultivationProgress, type CultivationStage } from '../types'
 import { canonicalStringify } from '../agent/run/hash'
 
 /** A lifecycle success must describe the actual native row, including retained
@@ -44,19 +44,21 @@ export async function remapCultivationProgressCharacterRefs(args: {
   fromCharacterId: number
   toCharacterId?: number
   toName?: string
-}): Promise<void> {
+}, inspect?: (row: CultivationProgress, fields: string[]) => void): Promise<void> {
   const rows = await db.cultivationProgress
     .where('projectId').equals(args.projectId)
     .filter(row => row.characterId === args.fromCharacterId)
     .toArray()
   for (const row of rows) {
     if (row.id == null) continue
-    await db.cultivationProgress.update(row.id, {
+    const patch: Partial<CultivationProgress> = {
       characterId: args.toCharacterId ?? null,
       ...(args.toCharacterId != null && args.toName ? { characterName: args.toName } : {}),
       ...(args.toCharacterId == null ? { status: 'source-missing' as const } : {}),
       updatedAt: Date.now(),
-    })
+    }
+    if (inspect) inspect(row, Object.keys(patch))
+    else await db.cultivationProgress.update(row.id, patch)
   }
 }
 

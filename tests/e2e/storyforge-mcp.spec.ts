@@ -8713,6 +8713,235 @@ test('MCP saves original character records and rejects outdated or foreign chara
   } finally { await client.close() }
 })
 
+test('MCP removes an original character with native reference cleanup and an atomic receipt', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const workspace = await createFixture(page, 'independent-work', '桥港名册')
+  const other = await createFixture(page, 'world-engine', '外域名册')
+  const keys = await page.evaluate(async ({ projectId, otherProjectId }) => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts', scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const characterPath = '/storyforge/src/stores/character.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { resolveScopeLike, stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { useCharacterStore } = await import(characterPath) as typeof import('../../src/stores/character')
+    const scope = await resolveScopeLike(projectId)
+    const create = (projectId: number, name: string) => useCharacterStore.getState().addCharacter({ projectId, name, roleWeight: 'main',
+      moralAxis: 'good', orderAxis: 'lawful', shortDescription: '', appearance: '', personality: '', background: '', motivation: '',
+      abilities: '', relationships: '', arc: '' })
+    const removed = await create(projectId, '桥港阿文')
+    const kept = await create(projectId, '桥港阿榆')
+    const foreign = await create(otherProjectId, '桥港阿文')
+    const createdAt = Date.now()
+    const relation = await db.characterRelations.add(stampNewRecord(scope, 'characterRelations', { projectId,
+      fromCharacterId: removed, toCharacterId: kept, label: '同守桥门', relationType: 'ally' as const, description: '初始关系记录。',
+      isBidirectional: true, createdAt, updatedAt: createdAt }, { owner: 'world' }))
+    const item = await db.itemLedger.add(stampNewRecord(scope, 'itemLedger', { projectId, itemName: '桥门钥匙',
+      action: 'gain' as const, quantity: 1, heldByName: '桥港阿文', characterId: removed, createdAt }))
+    const card = await db.stateCards.add(stampNewRecord(scope, 'stateCards', { projectId, category: 'character' as const, entityName: '桥港阿文',
+      fields: JSON.stringify([{ key: '位置', value: '桥门' }]), createdAt, updatedAt: createdAt }))
+    return { removed, kept, foreign, relation, item, card }
+  }, { projectId: workspace.projectId, otherProjectId: other.projectId })
+  const readBack = () => page.evaluate(async keys => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    return { removed: await db.characters.get(keys.removed), kept: await db.characters.get(keys.kept),
+      foreign: await db.characters.get(keys.foreign), relation: await db.characterRelations.get(keys.relation),
+      item: await db.itemLedger.get(keys.item), card: await db.stateCards.get(keys.card) }
+  }, keys)
+  const initial = await readBack()
+  const settings = './home/settings?project=' + workspace.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approval = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = async () => (await invoke(client, 'character_list')).result?.characters as { characterId: number; expectedRevision: string }[]
+  try {
+    const { expectedRevision } = (await status()).find(row => row.characterId === keys.removed)!
+    const remove = (requestKey: string, characterId = keys.removed) =>
+      invoke(client, 'character_remove', { expectedRevision, characterId, requestKey })
+    expect((await remove('foreign-character-removal', keys.foreign)).state).toBe('not_available')
+    const stale = await remove('stale-character-removal')
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await expect(dialog).toContainText('同守桥门')
+    await expect(dialog).toContainText('桥门钥匙')
+    expect(await readBack()).toEqual(initial)
+    await page.evaluate(async relationId => {
+      const path = '/storyforge/src/stores/character-relation.ts'
+      const { useCharacterRelationStore } = await import(path) as typeof import('../../src/stores/character-relation')
+      await useCharacterRelationStore.getState().updateRelation(relationId, { label: '作者改名的守门关系' })
+    }, keys.relation)
+    await approval()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const before = await readBack()
+    expect(before.relation?.label).toBe('作者改名的守门关系')
+    expect(before.removed).toEqual(initial.removed)
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      let interrupted = false
+      db.snapshots.hook('updating', changes => {
+        const receipt = Reflect.get(changes, 'authorEditReceipt')
+        if (!interrupted && receipt?.characterChange?.action === 'remove') {
+          interrupted = true
+          throw Error('Injected character removal receipt write failure')
+        }
+      })
+    })
+    const deferred = await remove('character-removal-receipt-failure')
+    expect(deferred.state, JSON.stringify(deferred)).toBe('awaiting_author')
+    await approval()
+    await waitForOperation(client, deferred.operationId!, 'needs_verification')
+    expect(await readBack()).toEqual(before)
+    const approved = await remove('approved-character-removal')
+    expect(approved.state, JSON.stringify(approved)).toBe('awaiting_author')
+    await expect(dialog).toContainText('作者改名的守门关系')
+    await approval()
+    const done = await waitForOperation(client, approved.operationId!, 'committed')
+    expect(done.result).toMatchObject({ action: 'remove', characterId: keys.removed, snapshotId: expect.any(Number),
+      affected: [
+        { table: 'characterRelations', id: keys.relation, action: 'delete' },
+        { table: 'itemLedger', id: keys.item, action: 'detach', fields: ['characterId'] },
+        { table: 'stateCards', id: keys.card, action: 'delete' },
+      ] })
+    const actual = await readBack()
+    expect(actual.removed).toBeUndefined()
+    expect(actual.relation).toBeUndefined()
+    expect(actual.card).toBeUndefined()
+    expect(actual.item).toMatchObject({ characterId: null, itemName: '桥门钥匙', heldByName: '桥港阿文', quantity: 1 })
+    expect(actual.kept).toEqual(before.kept)
+    expect(actual.foreign).toEqual(before.foreign)
+    expect((await status()).map(row => row.characterId)).toEqual([keys.kept])
+    await simulateMcpReplyLoss(page, done.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, done.operationId!, 'committed')).result).toEqual(done.result)
+    await client.close()
+    await page.goto('./home/settings?project=' + other.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const [{ expectedRevision: worldRevision }] = await status()
+    const siblingCard = await page.evaluate(async projectId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts', worksPath = '/storyforge/src/lib/workspace/works.ts'
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { createWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+      const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const work = await createWorldWork(projectId, { title: '同世界的另一份作品' })
+      const scope = { projectId, worldId: work.worldId, workId: work.id! }
+      const now = Date.now()
+      return db.stateCards.add(stampNewRecord(scope, 'stateCards', { projectId, category: 'character' as const,
+        entityName: '桥港阿文', fields: '[]', createdAt: now, updatedAt: now }))
+    }, other.projectId)
+    const requestWorldRemoval = (requestKey: string) =>
+      invoke(client, 'character_remove', { characterId: keys.foreign, expectedRevision: worldRevision, requestKey })
+    expect((await requestWorldRemoval('reject-unapproved-sibling-work')).state).toBe('conflict')
+    expect((await readBack()).foreign).toEqual(before.foreign)
+    const originalSiblingCard = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const row = await db.stateCards.get(id)
+      await db.stateCards.delete(id)
+      return row
+    }, siblingCard)
+    expect(originalSiblingCard?.entityName).toBe('桥港阿文')
+    const worldRemoval = await requestWorldRemoval('independent-world-character-removal')
+    expect(worldRemoval.state, JSON.stringify(worldRemoval)).toBe('awaiting_author')
+    await approval()
+    expect((await waitForOperation(client, worldRemoval.operationId!, 'committed')).result)
+      .toMatchObject({ action: 'remove', characterId: keys.foreign, affected: [] })
+    expect((await readBack()).foreign).toBeUndefined()
+  } finally { await client.close() }
+})
+
+test('MCP document adoption merges same-name role text into its original native character', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-character-document-fixture.invalid/v1'
+  const model = 'storyforge-character-document-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'character-document-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const addition = '岑远曾在北岸经营钟坊。'
+  const sourceText = '第一章 船归桥下\n\n' + addition + '他如今住在桥边。邻居师月随他学习校准铜钟。'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON() as { messages: { content: string }[] }
+    expect(request.messages.some(message => message.content.includes(addition))).toBe(true)
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ worldview: {}, outline: [], characters: [
+      { name: '岑远', roleWeight: 'npc', moralAxis: 'evil', orderAxis: 'chaotic', background: addition },
+      { name: '师月', roleWeight: 'secondary', moralAxis: 'neutral', orderAxis: 'neutral', background: '学习校准铜钟。' },
+    ] }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+  })
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '桥下钟声')
+  const foreign = await createFixture(page, 'independent-work', '另一个钟匠')
+  const seed = (projectId: number, background: string) => page.evaluate(async ({ projectId, background }) => {
+    const path = '/storyforge/src/stores/character.ts'
+    const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+    return useCharacterStore.getState().addCharacter({ projectId, name: '岑远', roleWeight: 'main', moralAxis: 'good', orderAxis: 'lawful',
+      shortDescription: '', appearance: '', personality: '', background, motivation: '', abilities: '', relationships: '', arc: '' })
+  }, { projectId, background })
+  const originalId = await seed(work.projectId, '原设定是桥边看守。')
+  const foreignId = await seed(foreign.projectId, '外域同名角色从事航运。')
+  const readRoles = () => page.evaluate(async ({ originalId, foreignId, projectId }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { original: await db.characters.get(originalId), foreign: await db.characters.get(foreignId),
+      names: (await db.characters.where('projectId').equals(projectId).toArray()).map(row => row.name) }
+  }, { originalId, foreignId, projectId: work.projectId })
+  const before = await readRoles()
+  await page.goto('./home/settings?project=' + work.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settle = async (operation: ToolResponse, expected: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, operation.operationId!, expected)
+  }
+  try {
+    const pending = await invoke(client, 'document_import_prepare', { requestKey: 'same-name-role-source', target: { kind: 'project' } })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByLabel('选择 MCP 解析文档').setInputFiles({ name: '桥下钟声.txt', mimeType: 'text/plain', buffer: Buffer.from(sourceText) })
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const prepared = await waitForOperation(client, pending.operationId!, 'committed')
+    const sessionId = prepared.result?.sessionId
+    const current = await invoke(client, 'document_import_get', { sessionId })
+    const [{ sourceTextHash }] = current.result?.chunks as { sourceTextHash: string }[]
+    const parsed = await settle(await invoke(client, 'document_import_parse_next', {
+      sessionId, chunkIndex: 0, sourceTextHash, requestKey: 'same-name-role-parse',
+    }), 'candidate_ready')
+    const requestAdoption = (requestKey: string) => invoke(client, 'document_import_candidate_adopt', {
+      sessionId, chunkIndex: 0, candidateHash: parsed.result?.candidateHash, requestKey,
+    })
+    const stale = await requestAdoption('stale-same-name-role-adopt')
+    await expect(dialog).toContainText('#' + originalId + ' · 岑远')
+    await expect(dialog).toContainText(addition)
+    expect(await readRoles()).toEqual(before)
+    const revisedBackground = '作者在审批期间更新了桥边看守的正式背景。'
+    await page.evaluate(async ({ originalId, revisedBackground }) => {
+      const path = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+      await useCharacterStore.getState().updateCharacter(originalId, { background: revisedBackground })
+    }, { originalId, revisedBackground })
+    await settle(stale, 'conflict')
+    expect((await readRoles()).original?.background).toBe(revisedBackground)
+    expect((await readRoles()).names).toEqual(['岑远'])
+    const committed = await settle(await requestAdoption('same-name-role-adopt'), 'committed')
+    expect(committed.result?.receiptHash).toMatch(/^[a-f0-9]{64}$/)
+    const actual = await readRoles()
+    expect(actual.original).toMatchObject({ id: originalId, roleWeight: 'main', moralAxis: 'good', orderAxis: 'lawful',
+      background: revisedBackground + '\n\n' + addition })
+    expect(actual.names).toEqual(['岑远', '师月'])
+    expect(actual.foreign).toEqual(before.foreign)
+    await simulateMcpReplyLoss(page, committed.operationId!)
+    expect((await waitForOperation(client, committed.operationId!, 'committed')).result).toEqual(committed.result)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP saves native character relationships and binds confirmation to both World-owned endpoints', async ({ page }) => {
   test.setTimeout(70_000)
   await openHome(page)

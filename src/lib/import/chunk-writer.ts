@@ -11,7 +11,7 @@ import { useOutlineStore } from '../../stores/outline'
 import Dexie from 'dexie'
 import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import type { AdoptResult } from '../registry/types'
-import type { Character, OutlineNode, UnifiedParseResult, Worldview } from '../types'
+import type { Character, OutlineNode, UnifiedParseResult, WorkspaceScope, Worldview } from '../types'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { isCompleteCharacterAxes } from '../character/character-axes'
 import { readOwnedRows, resolveScopeLike, type WorkspaceScopeLike } from '../workspace/scope'
@@ -40,6 +40,12 @@ const CHUNK_TARGETS = ['worldviews', 'geographies', 'histories', 'characters', '
 export function importChunkAdoptionTablesV1() {
   // Canon adoption can invalidate dependent source assertions.
   return [...new Set(CHUNK_TARGETS.flatMap(target => adoptionTransactionTablesV1(target, undefined, { callerOwned: true })))]
+}
+
+export async function readImportCharactersByNameV1(scope: WorkspaceScope, worldGroupId: number | null) {
+  const rows = await readOwnedRows<Character>(scope, 'characters', { owner: 'world' })
+  return new Map(rows.flatMap(row => row.id != null && (row.homeWorldGroupId ?? null) === worldGroupId
+    ? [[row.name, { ...row, id: row.id }] as const] : []))
 }
 
 export function refreshImportedChunkStoresV1(scope: Awaited<ReturnType<typeof resolveScopeLike>>, worldGroupId: number | null) {
@@ -173,9 +179,7 @@ function* applyChunkInSequence(
   // ── 角色：去重后写入（Phase 30.5: 同名角色合并） ──────────────
   if (Array.isArray(result.characters)) {
     const chStore = useCharacterStore.getState()
-    const existingChars = (yield* inDexieScope(readOwnedRows<Character>(scope, 'characters', { owner: 'world' })))
-      .filter(ch => (ch.homeWorldGroupId ?? null) === targetWorldGroupId)
-    const byName = new Map(existingChars.filter(character => character.id != null).map(character => [character.name, character]))
+    const byName = yield* inDexieScope(readImportCharactersByNameV1(scope, targetWorldGroupId))
     for (const c of result.characters) {
       if (!c || typeof c.name !== 'string' || !c.name.trim()) continue
       const name = c.name.trim()
@@ -198,7 +202,7 @@ function* applyChunkInSequence(
         const adopted = yield* adoptScoped({ projectId, worldGroupId: targetWorldGroupId,
           target: 'characters', mode: 'add', data })
         const id = adopted.written[0]?.id
-        if (id != null) byName.set(name, { ...data, id, projectId, createdAt: Date.now(), updatedAt: Date.now() } as Character)
+        if (id != null) byName.set(name, { ...data, id, projectId, createdAt: Date.now(), updatedAt: Date.now() } as Character & { id: number })
       }
       charactersAdded++
     }

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { Character, WorkspaceScope } from '../lib/types'
 import { applyCharacterReferenceRemap } from '../lib/registry/character-references'
@@ -18,6 +18,11 @@ export interface CharacterWriteAuthority {
   assertCurrent: () => Promise<void>
   record: (row: Character & { id: number }) => Promise<void>
 }
+export interface CharacterRemovalAuthority {
+  scope: WorkspaceScope
+  assertCurrent: (row: Character, transaction: Transaction) => Promise<void>
+  record: (transaction: Transaction) => Promise<void>
+}
 type CharacterUpdateOptions = { scope?: WorkspaceScope; expected?: Partial<Character>; authority?: CharacterWriteAuthority }
 interface CharacterTextUpdateV1 {
   (id: number, data: Partial<Character>, options?: CharacterUpdateOptions): Promise<void>
@@ -35,7 +40,7 @@ interface CharacterStore {
 
   addCharacter: (char: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>, options?: { authority: CharacterWriteAuthority }) => Promise<number>
   updateCharacter: CharacterTextUpdateV1
-  deleteCharacter: (id: number) => Promise<void>
+  deleteCharacter: (id: number, authority?: CharacterRemovalAuthority) => Promise<void>
 }
 
 const now = () => Date.now()
@@ -170,22 +175,27 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     return operation.then(() => ack)
   }) as CharacterTextUpdateV1,
 
-  deleteCharacter: async (id) => {
-    const existingCharacter = await db.characters.get(id)
-    if (!existingCharacter) return
-    const projectId = existingCharacter.projectId
-    const scope = await resolveScopeLike(projectId)
-    const preChar = await db.characters.get(id)
-    if (!preChar) return
-    if (!await assertRecordInScope(scope, 'characters', preChar, { owner: 'world' })) return
-    await db.transaction('rw', transactionTablesFor('importProject'), async () => {
+  deleteCharacter: async (id, authority) => {
+    const existingCharacter = authority ? undefined : await db.characters.get(id)
+    if (!authority && !existingCharacter) return
+    const scope = authority?.scope ?? await resolveScopeLike(existingCharacter!.projectId)
+    const removed = await db.transaction('rw', transactionTablesFor('importProject'), async transaction => {
+      await resolveScopeLike(scope)
+      const current = await db.characters.get(id)
+      if (!current || !await assertRecordInScope(scope, 'characters', current, { owner: 'world' })) return false
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(current, transaction))
       await applyCharacterReferenceRemap({
-        projectId,
+        projectId: scope.projectId,
         fromCharacterId: id,
-        fromName: preChar.name,
+        fromName: current.name,
       })
       await db.characters.delete(id)
+      if (authority) await Dexie.Promise.resolve(authority.record(transaction))
+      return true
     })
-    set({ characters: get().characters.filter(c => c.id !== id) })
+    if (removed) {
+      confirmedWriteRevision++
+      set({ characters: get().characters.filter(c => c.id !== id) })
+    }
   },
 }))

@@ -160,6 +160,7 @@ type DocumentConsent = {
   charCount?: number
   hash?: string
   candidateResult?: object
+  characterMatches?: { id: number; name: string }[]
 }
 type AuthorTextConsent = {
   query?: string
@@ -330,6 +331,7 @@ interface PendingRequest {
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
   adaptation?: AdaptationConsent
   document?: DocumentConsent
+  documentApprovalHash?: string
   authorText?: AuthorTextConsent
   outline?: OutlineReview
   outlineReviewHash?: string
@@ -2266,7 +2268,7 @@ export class McpApplication {
       const result = await recoverMcpLocationExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (result) return { ...result, operationId: row.id }
     }
-    if (row.name === 'storyforge_character_create' || row.name === 'storyforge_character_update') {
+    if (row.name === 'storyforge_character_create' || row.name === 'storyforge_character_update' || row.name === 'storyforge_character_remove') {
       const { recoverMcpCharacterChange } = await import('./characters')
       const result = await recoverMcpCharacterChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
@@ -3636,11 +3638,17 @@ export class McpApplication {
       pending.model = await captureMcpModel('import.parse-chunk')
     }
     if (command.name === 'storyforge_document_import_candidate_read' || command.name === 'storyforge_document_import_candidate_adopt') {
-      const { readMcpDocumentCandidate } = await import('./document-import')
-      const { session, candidate } = await readMcpDocumentCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      const api = await import('./document-import')
+      const original = await api.readMcpDocumentCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      const { session, candidate } = original
       pending.document = { target: session.importTarget, filename: session.filename, chunkIndex: candidate.chunkIndex,
-        hash: candidate.candidateHash,
-        candidateResult: command.name === 'storyforge_document_import_candidate_adopt' ? candidate.result : undefined }
+        hash: candidate.candidateHash }
+      if (command.name === 'storyforge_document_import_candidate_adopt') {
+        const { characterMatches, approvalHash } = await api.reviewMcpDocumentCharacterTargets(original)
+        pending.document.candidateResult = candidate.result
+        pending.document.characterMatches = characterMatches
+        pending.documentApprovalHash = approvalHash
+      }
     }
     if (command.name === 'storyforge_document_import_original_export') {
       const { readMcpOriginalDocument } = await import('./document-import')
@@ -3768,6 +3776,12 @@ export class McpApplication {
     if (command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update') {
       const { previewMcpCharacterChange } = await import('./characters')
       const { review, approvalHash } = await previewMcpCharacterChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.character = review
+      pending.characterApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_character_remove') {
+      const { prepareMcpCharacterRemoval } = await import('./character-removal')
+      const { review, approvalHash } = await prepareMcpCharacterRemoval(await readAuthorizedWorkspace(this.auth), command.args)
       pending.character = review
       pending.characterApprovalHash = approvalHash
     }
@@ -5619,7 +5633,7 @@ export class McpApplication {
         || command.name === 'storyforge_geography_change'
         || command.name === 'storyforge_codex_entry_change'
         || command.name === 'storyforge_codex_category_change'
-        || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
+        || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update' || command.name === 'storyforge_character_remove'
         || command.name === 'storyforge_character_lifecycle_revise'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
@@ -6285,6 +6299,11 @@ export class McpApplication {
       if (!pending.characterApprovalHash) throw mcpUnavailable()
       const result = await writeMcpCharacter(owner, this.auth, command.args, row.id, pending.characterApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_character_remove') {
+      const { removeMcpCharacter } = await import('./character-removal')
+      if (!pending.characterApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await removeMcpCharacter(owner, this.auth, command.args, row.id, pending.characterApprovalHash) }
     }
     if (command.name === 'storyforge_character_lifecycle_generate') {
       const { startMcpCharacterLifecycle } = await import('./character-lifecycle')
@@ -7294,7 +7313,8 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_document_import_candidate_adopt') {
       const { adoptMcpDocumentCandidate } = await import('./document-import')
-      return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args) }
+      if (!pending.documentApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args, pending.documentApprovalHash) }
     }
     if (command.name === 'storyforge_document_import_cancel') {
       const { cancelMcpDocument } = await import('./document-import')

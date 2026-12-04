@@ -1,5 +1,5 @@
 /** Author confirmation for the exact paid import candidate. No model calls here. */
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   hashImportChunkTextV1, readImportSessionAuthorityInTransactionV1, readImportSessionAuthorityV1,
@@ -56,6 +56,7 @@ function validateReviewedResult(value: UnifiedParseResult): UnifiedParseResult {
 export async function confirmDocumentImportChunkV1(
   input: ConfirmDocumentImportChunkInputV1,
   assertCommitAuthority?: () => Promise<void>,
+  assertBeforeAdoption?: (transaction: Transaction) => Promise<void>,
 ) {
   input = structuredClone(input)
   const session = await readImportSessionAuthorityV1(input.sessionId, input.projectId)
@@ -106,6 +107,7 @@ export async function confirmDocumentImportChunkV1(
         live.chunks.find(item => item.status !== 'done')?.index !== input.chunkIndex || sourceHash !== candidate.sourceTextHash || getChunkText(input.sessionId, input.chunkIndex) !== source)
         throw new Error('候选未等待确认，或需要重新提供相同原文件后确认。')
 
+      if (assertBeforeAdoption) await Dexie.Promise.resolve(assertBeforeAdoption(transaction))
       snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: STEP, candidateHash: candidate.candidateHash, decision: 'adopt' })
       const intentHash = await Dexie.waitFor(hashCanonicalValue({ kind: 'document-import', candidateHash: candidate.candidateHash, editedHash }))
       snapshot = await append(scope, snapshot, 'adoption.started', { stepId: STEP, candidateHash: candidate.candidateHash, intentHash })

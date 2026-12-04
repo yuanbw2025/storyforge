@@ -5,7 +5,7 @@ import { remapCultivationProgressCharacterRefs } from '../cultivation/progress-l
 import { readStateCardFields, stringifyFields } from '../types/state-card'
 import { PROJECT_TABLES } from './project-tables'
 import type { ArrayRef, JsonRef } from './types'
-import { remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
+import { previewNarrativeReferenceRemovalV1, remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
 import type { Character, StateCard } from '../types'
 
 interface CharacterReferenceRemapInput {
@@ -16,8 +16,42 @@ interface CharacterReferenceRemapInput {
   toName?: string
 }
 
+export type CharacterRemovalReferenceV1 = {
+  table: string
+  row: Record<string, unknown>
+  action: 'delete' | 'detach'
+  fields: string[]
+}
+
+type RemovalReview = (table: string, row: object, action: CharacterRemovalReferenceV1['action'], fields?: string[]) => void
+
+export async function previewCharacterRemovalReferencesV1(input: Pick<CharacterReferenceRemapInput, 'projectId' | 'fromCharacterId' | 'fromName'>) {
+  const affected = new Map<string, CharacterRemovalReferenceV1>()
+  await remapCharacterReferences(input, (table, original, action, fields = []) => {
+    const row = original as Record<string, unknown>
+    if (typeof row.id !== 'number') throw new Error('角色引用缺少原始记录编号。')
+    const key = table + ':' + row.id
+    const previous = affected.get(key)
+    affected.set(key, { table, row, action: previous?.action === 'delete' ? 'delete' : action,
+      fields: [...new Set([...(previous?.fields ?? []), ...fields.filter(field => field !== 'updatedAt')])].sort() })
+  })
+  return [...affected.values()].sort((left, right) => left.table.localeCompare(right.table) || Number(left.row.id) - Number(right.row.id))
+}
+
 /** Remove or remap every registered reference to a character. Must run inside a rw transaction. */
 export async function applyCharacterReferenceRemap(input: CharacterReferenceRemapInput): Promise<void> {
+  await remapCharacterReferences(input)
+}
+
+async function characterNarrativeReferences(table: string, fromId: number, toId: number | undefined, review?: RemovalReview) {
+  if (review) {
+    for (const change of await previewNarrativeReferenceRemovalV1({ table, fromId })) {
+      review(change.table, change.row, 'detach', Object.keys(change.patch))
+    }
+  } else await remapNarrativeDomainReferencesV1({ table, fromId, toId })
+}
+
+async function remapCharacterReferences(input: CharacterReferenceRemapInput, review?: RemovalReview): Promise<void> {
   const source = await db.characters.get(input.fromCharacterId)
   const sourceWorldId = (source as (Character & { worldId?: number }) | undefined)?.worldId
   if (!source || source.projectId !== input.projectId || typeof sourceWorldId !== 'number') throw new Error('角色引用重映射缺少原 World 归属；原数据保持不变。')
@@ -28,7 +62,7 @@ export async function applyCharacterReferenceRemap(input: CharacterReferenceRema
   }
   const toCharacterId = input.toCharacterId
   const toName = input.toName
-  await remapNarrativeDomainReferencesV1({ table: 'characters', fromId: input.fromCharacterId, toId: toCharacterId })
+  await characterNarrativeReferences('characters', input.fromCharacterId, toCharacterId, review)
 
   // itemLedger 同时保存稳定 ID 与作者可读名称；必须先更新两者，再让
   // 注册表通用重映射处理其余 ID 引用。否则通用步骤先改 ID 后，名称
@@ -38,34 +72,36 @@ export async function applyCharacterReferenceRemap(input: CharacterReferenceRema
     input.fromCharacterId,
     toCharacterId,
     toName,
+    review,
   )
-  await remapSimpleCharacterRefs(input.projectId, input.fromCharacterId, toCharacterId)
-  await remapRegisteredCharacterArrays(input.projectId, input.fromCharacterId, toCharacterId)
+  await remapSimpleCharacterRefs(input.projectId, input.fromCharacterId, toCharacterId, review)
+  await remapRegisteredCharacterArrays(input.projectId, input.fromCharacterId, toCharacterId, review)
   await remapRegisteredCharacterJson(
     input.projectId,
     input.fromCharacterId,
     toCharacterId,
     toName,
+    review,
   )
-  await remapCharacterStateCards(source, sourceWorldId, input.fromName, toName)
+  await remapCharacterStateCards(source, sourceWorldId, input.fromName, toName, review)
   await remapTemporalFactCharacterRefs({
     projectId: input.projectId,
     fromCharacterId: input.fromCharacterId,
     toCharacterId,
     toName,
-  })
+  }, review && ((row, fields) => review(db.temporalFacts.name, row, 'detach', fields)))
   await remapKnowledgeCharacterRefs({
     projectId: input.projectId,
     fromCharacterId: input.fromCharacterId,
     toCharacterId,
     toName,
-  })
+  }, review && ((row, fields) => review(db.knowledgeLedger.name, row, 'detach', fields)))
   await remapCultivationProgressCharacterRefs({
     projectId: input.projectId,
     fromCharacterId: input.fromCharacterId,
     toCharacterId,
     toName,
-  })
+  }, review && ((row, fields) => review(db.cultivationProgress.name, row, 'detach', fields)))
 }
 
 /**
@@ -77,6 +113,7 @@ async function remapItemLedgerCharacterRefs(
   fromCharacterId: number,
   toCharacterId?: number,
   toName?: string,
+  review?: RemovalReview,
 ): Promise<void> {
   const rows = await db.itemLedger
     .where('projectId').equals(projectId)
@@ -84,10 +121,12 @@ async function remapItemLedgerCharacterRefs(
     .toArray()
   for (const row of rows) {
     if (row.id == null) continue
-    await db.itemLedger.update(row.id, {
+    const patch = {
       characterId: toCharacterId ?? null,
       ...(toCharacterId != null && toName ? { heldByName: toName } : {}),
-    })
+    }
+    if (review) review(db.itemLedger.name, row, 'detach', Object.keys(patch))
+    else await db.itemLedger.update(row.id, patch)
   }
 }
 
@@ -100,7 +139,7 @@ function targetField(target: string): string | null {
   return match?.[1] ?? null
 }
 
-async function remapSimpleCharacterRefs(projectId: number, fromId: number, toId?: number): Promise<void> {
+async function remapSimpleCharacterRefs(projectId: number, fromId: number, toId?: number, review?: RemovalReview): Promise<void> {
   const spec = PROJECT_TABLES.find(s => s.name === 'characters')
   for (const ref of spec?.refs ?? []) {
     if (ref.kind !== 'simple' || ref.field !== 'id') continue
@@ -108,9 +147,18 @@ async function remapSimpleCharacterRefs(projectId: number, fromId: number, toId?
     const field = targetField(ref.target)
     const targetSpec = PROJECT_TABLES.find(s => s.name === tableName)
     if (!field || !targetSpec) continue
-    const keys = (await (targetSpec.table as any)
-      .filter((row: Record<string, unknown>) => row.projectId === projectId && row[field] === fromId)
-      .primaryKeys()) as number[]
+    const matching = targetSpec.table.filter((row: Record<string, unknown>) => row.projectId === projectId && row[field] === fromId)
+    if (review) {
+      for (const row of await matching.toArray() as Array<Record<string, unknown> & { id?: number }>) {
+        if (ref.onDelete === 'setNull') review(tableName, row, 'detach', [field])
+        else if (ref.onDelete === 'cascade' && row.id != null) {
+          await characterNarrativeReferences(tableName, row.id, undefined, review)
+          review(tableName, row, 'delete')
+        }
+      }
+      continue
+    }
+    const keys = await matching.primaryKeys() as number[]
 
     if (toId == null) {
       if (ref.onDelete === 'setNull') {
@@ -143,6 +191,7 @@ async function remapRegisteredCharacterArrays(
   projectId: number,
   fromId: number,
   toId?: number,
+  review?: RemovalReview,
 ): Promise<void> {
   for (const spec of PROJECT_TABLES) {
     const refs = (spec.refs ?? []).filter((ref): ref is ArrayRef =>
@@ -160,7 +209,8 @@ async function remapRegisteredCharacterArrays(
       }
       if (Object.keys(patch).length) {
         patch.updatedAt = Date.now()
-        await spec.table.update(row.id, patch as any)
+        if (review) review(spec.name, row, 'detach', Object.keys(patch))
+        else await spec.table.update(row.id, patch as any)
       }
     }
   }
@@ -171,6 +221,7 @@ async function remapRegisteredCharacterJson(
   fromId: number,
   toId?: number,
   toName?: string,
+  review?: RemovalReview,
 ): Promise<void> {
   for (const spec of PROJECT_TABLES) {
     const refs = (spec.refs ?? []).filter((ref): ref is JsonRef =>
@@ -191,7 +242,8 @@ async function remapRegisteredCharacterJson(
       }
       if (Object.keys(patch).length) {
         patch.updatedAt = Date.now()
-        await spec.table.update(row.id, patch as any)
+        if (review) review(spec.name, row, 'detach', Object.keys(patch))
+        else await spec.table.update(row.id, patch as any)
       }
     }
   }
@@ -271,6 +323,7 @@ async function remapCharacterStateCards(
   worldId: number,
   fromName: string,
   toName?: string,
+  review?: RemovalReview,
 ): Promise<void> {
   // State cards carry a Work owner and a name snapshot, not a character ID.
   // Equal names retain their existing snapshot; ambiguous survivors must not
@@ -286,8 +339,11 @@ async function remapCharacterStateCards(
   if (!fromCards.length) return
 
   if (!toName) {
-    const ids = fromCards.map(c => c.id).filter((id): id is number => id != null)
-    if (ids.length) await db.stateCards.bulkDelete(ids)
+    if (review) fromCards.forEach(card => review(db.stateCards.name, card, 'delete'))
+    else {
+      const ids = fromCards.map(c => c.id).filter((id): id is number => id != null)
+      if (ids.length) await db.stateCards.bulkDelete(ids)
+    }
     return
   }
 

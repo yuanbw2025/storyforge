@@ -1,12 +1,15 @@
+import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { cancelImportSessionInScopeV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, readImportSessionAuthorityV1, useImportSessionStore,
   verifyImportProjectTargetGroupV1 } from '../../stores/import-session'
 import { readAgentRunV1 } from '../agent/run/event-store'
+import { hashCanonicalValue } from '../agent/run/hash'
 import { verifyVerificationReceiptIntegrityV1 } from '../agent/run/verification-receipt'
 import { db } from '../db/schema'
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import { quickHash } from '../import/chunker'
 import { registerChunkTexts } from '../import/chunk-text-registry'
+import { readImportCharactersByNameV1 } from '../import/chunk-writer'
 import { planNewBlobDocumentImportV1, planNewDocumentImportV1 } from '../import/document-import-plan'
 import { confirmDocumentImportChunkV1 } from '../import/document-parse-adoption'
 import { readDocumentImportChunkEvidenceV1 } from '../import/document-parse-durable'
@@ -18,7 +21,7 @@ import type { ImportSession, Reference } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import { assertMcpOriginalAppendOwner } from './original-import'
 
@@ -26,6 +29,7 @@ type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_document_import_prepare']['target']
 type Next = McpToolArguments['storyforge_document_import_parse_next']
 type Candidate = McpToolArguments['storyforge_document_import_candidate_read']
+type ReadCandidate = Awaited<ReturnType<typeof readMcpDocumentCandidate>>
 
 async function extractDocument(file: File, signal: AbortSignal) {
   if (isLargeImportTextFileV1(file)) {
@@ -63,7 +67,7 @@ export async function checkMcpDocumentTarget(owner: Owner, target: Target) {
   return { kind: target.kind, worldGroupId, worldGroupName: group?.name }
 }
 
-function belongsToWork(owner: Owner, session: ImportSession) {
+function belongsToWork(owner: Owner, session: ImportSession): session is ImportSession & { targetScope: Owner['scope'] } {
   return session.projectId === owner.scope.projectId && session.targetScope?.projectId === owner.scope.projectId
     && session.targetScope.worldId === owner.scope.worldId && session.targetScope.workId === owner.scope.workId
 }
@@ -208,6 +212,17 @@ export async function readMcpDocumentCandidate(owner: Owner, input: Candidate) {
   return { session, candidate: evidence.candidate }
 }
 
+export async function reviewMcpDocumentCharacterTargets({ session, candidate }: ReadCandidate) {
+  const names = session.importTarget === 'project' ? [...new Set((candidate.result.characters ?? []).flatMap(row =>
+    typeof row.name === 'string' && row.name.trim() ? [row.name.trim()] : []))] : []
+  const targets = names.length ? await readImportCharactersByNameV1(session.targetScope, session.targetWorldGroupId ?? null) : undefined
+  const original = names.map(name => ({ name, saved: targets?.get(name) ?? null }))
+  return {
+    characterMatches: original.flatMap(({ name, saved }) => saved ? [{ name, id: saved.id }] : []),
+    approvalHash: await Dexie.waitFor(hashCanonicalValue({ candidateHash: candidate.candidateHash, original })),
+  }
+}
+
 export async function recoverMcpDocumentAdoption(owner: Owner, input: Pick<Candidate, 'sessionId' | 'chunkIndex' | 'candidateHash'>) {
   const session = await readMcpDocumentSession(owner, input.sessionId)
   const chunk = session.chunks[input.chunkIndex]
@@ -224,12 +239,18 @@ export async function recoverMcpDocumentAdoption(owner: Owner, input: Pick<Candi
     reference: reference && describeReference(reference) }
 }
 
-export async function adoptMcpDocumentCandidate(owner: Owner, auth: McpAuthorization, input: Candidate) {
-  const { session } = await readMcpDocumentCandidate(owner, input)
-  await restoreMcpOriginal(owner, auth, session)
+export async function adoptMcpDocumentCandidate(owner: Owner, auth: McpAuthorization, input: Candidate, approvalHash: string) {
+  const original = await readMcpDocumentCandidate(owner, input)
+  await restoreMcpOriginal(owner, auth, original.session)
   const { sessionId, chunkIndex, candidateHash } = input
   const receipt = await confirmDocumentImportChunkV1({ projectId: owner.scope.projectId, sessionId, chunkIndex, candidateHash },
-    () => assertWorkspaceCommitAuthority(auth))
+    () => assertWorkspaceCommitAuthority(auth), async transaction => {
+      guardMcpTransaction(auth, transaction)
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      if ((await reviewMcpDocumentCharacterTargets(original)).approvalHash !== approvalHash) {
+        throw new McpActionError('conflict', 'A native character in this document review changed. Review the current import again.')
+      }
+    })
   const actual = await recoverMcpDocumentAdoption(owner, input)
   if (actual?.receiptHash !== receipt.receiptHash) throw new Error('The native document adoption could not be verified.')
   return actual

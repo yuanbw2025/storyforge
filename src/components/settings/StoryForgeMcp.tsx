@@ -243,6 +243,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_read: '披露选定的角色主档',
   storyforge_character_create: '核对并新建角色',
   storyforge_character_update: '核对并保存角色主档',
+  storyforge_character_remove: '核对原生引用并删除角色',
   storyforge_character_relation_read: '披露选定的角色关系',
   storyforge_character_relation_create: '核对并建立角色关系',
   storyforge_character_relation_update: '核对并修改角色关系',
@@ -1397,8 +1398,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
       {approval.character.affected && <div>
-        <p>{zh ? '将标为来源已移除的引用' : 'References whose source will be removed'} · {approval.character.affected.length}</p>
-        <ul>{approval.character.affected.map(item => <li key={`${item.table}:${item.id}`}>{item.table} · #{item.id} · {item.title}</li>)}</ul>
+        <p>{zh ? '受影响的原生记录' : 'Affected native records'} · {approval.character.affected.length}</p>
+        <ul>{approval.character.affected.map(item => <li key={`${item.table}:${item.id}`}>
+          {item.action && (item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach'))}
+          {item.action && ' · '}{item.table} · #{item.id}{item.title && ' · ' + item.title}
+          {!!item.fields?.length && ' · ' + item.fields.join('、')}
+        </li>)}</ul>
       </div>}
     </div>}
     {approval.storyArc && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -2465,6 +2470,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
         ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
         : 'The listed model receives this source chunk and may incur charges. The result awaits adoption.'}</p>}
+      {!!approval.document.characterMatches?.length && <div>
+        <p>{zh ? '以下同名角色将按原生规则追加文字' : 'Import will append text to these same-name characters'}</p>
+        <ul>{approval.document.characterMatches.map(character => <li key={character.id}>#{character.id} · {character.name}</li>)}</ul>
+      </div>}
       {approval.document.candidateResult && <details open>
         <summary>{zh ? '查看本次采纳的完整候选' : 'Review the exact candidate'}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.document.candidateResult, null, 2)}</pre>
