@@ -226536,11 +226536,11 @@
       "domain:project-source",
       "/source_24104cbd2a2939427bbcda83",
       "## 12. 交付门",
-      null,
-      null,
-      null,
-      null,
-      null
+      "## 12. Delivery Gate",
+      "## 12. Porte de livraison",
+      "## 12. Liefertor",
+      "## 12. Cancello di consegna",
+      "## 12. Puerta de entrega"
     ],
     [
       "domain:project-source",
@@ -252715,12 +252715,12 @@
     [
       "domain:project-source",
       "/source_0f0af111aa802b128b05d0bb",
-      null,
       "Pygments",
-      null,
-      null,
-      null,
-      null
+      "Pygments",
+      "Pygments",
+      "Pygments",
+      "Pygments",
+      "Pygments"
     ],
     [
       "domain:project-source",
@@ -261476,11 +261476,11 @@
       "domain:project-source",
       "/source_23da1f70bee175dc8198a98d",
       "最大合成残差 {p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Maximum synthetic residual {p0}",
+      "Résidu synthétique maximal {p0}",
+      "Maximaler synthetischer Rest {p0}",
+      "Residuo sintetico massimo {p0}",
+      "Residuo sintético máximo {p0}"
     ],
     [
       "domain:project-source",
@@ -270016,11 +270016,11 @@
       "domain:project-source",
       "/source_1136cb8004f21ddcdb84d3e5",
       "本轮审听依据{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "This review round is based on {p0}",
+      "Ce cycle d'examen est fondé sur {p0}",
+      "Diese Prüfrunde basiert auf {p0}",
+      "Questo ciclo di revisione si basa su {p0}",
+      "Esta ronda de revisión se basa en {p0}"
     ],
     [
       "domain:project-source",
@@ -270086,11 +270086,11 @@
       "domain:project-source",
       "/source_11a7dbfde48b3dcf5743e870",
       "将这版配音列为待确认选择",
-      null,
-      null,
-      null,
-      null,
-      null
+      "List this version as a pending confirmation choice",
+      "Classer cette version comme choix en attente de confirmation",
+      "Diese Fassung als bestätigungspflichtige Wahl einstufen",
+      "Inserisci questa versione come scelta in attesa di conferma",
+      "Clasificar esta versión como opción pendiente de confirmación"
     ],
     [
       "domain:project-source",
@@ -272496,11 +272496,11 @@
       "domain:project-source",
       "/source_11a5d0f36a9f97d41e490dd3",
       "模型服务拒绝了这次请求，没有生成方案；没有自动重发。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The model service rejected this request, generated no proposal, and did not auto-retry.",
+      "Le service modèle a refusé cette demande, sans générer de proposition ; aucune réexpédition automatique n'a eu lieu.",
+      "Der Modellservice hat die Anfrage abgelehnt, keinen Vorschlag erstellt und keine automatische Wiederholung ausgelöst.",
+      "Il servizio modello ha rifiutato questa richiesta senza generare alcuna proposta; non è stato effettuato alcun invio automatico.",
+      "El servicio del modelo rechazó esta solicitud y no generó ninguna propuesta; tampoco se realizó ningún reintento automático."
     ],
     [
       "domain:project-source",
@@ -280716,11 +280716,11 @@
       "domain:project-source",
       "/source_11a80e2644f5f8d3ed208405",
       "举报已进入治理队列；自由正文只对举报者和治理人员可见。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The report has entered the governance queue; free-form text is only visible to reporters and governance personnel.",
+      "Le signalement est entré dans la file de traitement de gouvernance ; le texte libre n'est visible que par les signalants et le personnel de gouvernance.",
+      "Die Meldung wurde in die Governance-Warteschlange aufgenommen; Freitext ist nur für Melder und Governance-Mitarbeiter sichtbar.",
+      "La segnalazione è entrata nella coda di governance; il testo libero è visibile solo ai segnalanti e al personale di governance.",
+      "El reporte ha ingresado a la cola de gobernanza; el texto libre solo es visible para los denunciantes y el personal de gobernanza."
     ],
     [
       "domain:project-source",
@@ -289566,11 +289566,11 @@
       "domain:project-source",
       "/source_240d22e682694d2ce8a4487f",
       "← 选择或添加一个伏笔",
-      null,
-      null,
-      null,
-      null,
-      null
+      "← Select or add a foreshadowing",
+      "← Sélectionner ou ajouter un présage",
+      "← Wählen oder fügen Sie eine Vorahnung hinzu",
+      "← Seleziona o aggiungi un presagio",
+      "← Selecciona o añade un presagio"
     ],
     [
       "domain:project-source",
@@ -330916,11 +330916,11 @@
       "domain:project-source",
       "/source_23f700e811fa774067e83e3c",
       "AI结果演绎",
-      null,
-      null,
-      null,
-      null,
-      null
+      "AI result narration",
+      "Mise en récit des résultats par l’IA",
+      "KI-Ergebnisdarstellung",
+      "Narrazione dei risultati con IA",
+      "Narración de resultados con IA"
     ],
     [
       "domain:project-source",
@@ -333296,11 +333296,11 @@
       "domain:project-source",
       "/source_10ea0cbbdc41499d0302ee35",
       "含退回图片",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Includes returned images",
+      "Inclut les images retournées",
+      "Enthält zurückgesendete Bilder",
+      "Include immagini restituite",
+      "Incluye imágenes devueltas"
     ],
     [
       "domain:project-source",
@@ -348136,11 +348136,11 @@
       "domain:project-source",
       "/source_240d84e9a34c6bc151a0c84b",
       "我可见的本局对象",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Objects I can see in this session",
+      "Objets que je peux voir dans cette partie",
+      "Objekte, die ich in dieser Partie sehen kann",
+      "Oggetti che posso vedere in questa sessione",
+      "Objetos que puedo ver en esta partida"
     ],
     [
       "domain:project-source",
@@ -361076,11 +361076,11 @@
       "domain:project-source",
       "/source_23d9b5e1d0e911beb5cbeb59",
       "可揭示讲义",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Can reveal lecture notes",
+      "Peut révéler des notes de cours",
+      "Kann Vorlesungsmanuskripte enthüllen",
+      "Può rivelare dispense",
+      "Puede revelar apuntes"
     ],
     [
       "domain:project-source",
@@ -392386,11 +392386,11 @@
       "domain:project-source",
       "/source_11a46def4da52ea863e0bf8e",
       "该记录属于耦合或整章集合产物；单条 H57 item 不得扩大为集合替换。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "This record is a product of coupled or whole-chapter collections; individual H57 items must not be expanded into collection replacements.",
+      "Ce registre appartient aux productions des ensembles couplés ou du chapitre intégral ; un élément H57 unique ne peut pas être étendu pour remplacer l'ensemble.",
+      "Dieser Datensatz ist ein Produkt aus gekoppelten oder gesamtband-Sammlungen; einzelne H57-Items dürfen nicht zu Sammlungsersetzungen erweitert werden.",
+      "Questo record è prodotto da insiemi accoppiati o di capitolo intero; un singolo item H57 non può essere ampliato fino a diventare una sostituzione dell'insieme.",
+      "Este registro es producto de acoplamientos o colecciones de capítulos completos; cada ítem H57 individual no debe ampliarse como sustituto de la colección."
     ],
     [
       "domain:project-source",
@@ -452866,11 +452866,11 @@
       "domain:project-source",
       "/source_11ef2732d96397ce0ee43b8e",
       "[avg-task] 生产任务子 Run 没有当前预算 ledger 的准确领取",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-task] Production task sub-run lacks accurate draw from current budget ledger",
+      "[avg-task] Le sous-run de la tâche de production ne dispose pas d'un prélèvement précis depuis le grand livre budgétaire actuel",
+      "[avg-task] Produktionsaufgaben-Subrun verfügt über keinen genauen Bezug aus dem aktuellen Budget-Ledger",
+      "[avg-task] Il sotto-run del compito di produzione non ha un prelievo accurato dal libro contabile del budget corrente",
+      "[avg-task] El sub-ejecución de la tarea de producción carece de un cobro preciso del libro presupuestario actual"
     ],
     [
       "domain:project-source",
@@ -500836,11 +500836,11 @@
       "domain:project-source",
       "/source_0f7746ede4b11f4900d93d6d",
       "你是专业长篇小说策划师。根据作者已有材料直接生成一条完整 main 主线故事线。\n\n要求：\n1. 包含 3-7 个因果递进阶段。\n2. 每阶段包含 title、description 和 1-3 个 keyEvents。\n3. 主线必须推进人物目标、阻力、选择和状态变化，不能只复述设定。\n4. 只输出严格 JSON，不要 Markdown 或解释：\n{{\"name\":\"故事线名称\",\"description\":\"整体描述\",\"stages\":[{{\"title\":\"阶段标题\",\"description\":\"阶段描述\",\"keyEvents\":[\"事件\"]}}]}}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "You are a professional full-length novel planner. Generate a complete main storyline directly based on the author's existing materials.\n\nRequirements:\n1. Include 3-7 causally progressive stages.\n2. Each stage must contain title, description, and 1-3 keyEvents.\n3. The main storyline must advance character goals, obstacles, choices, and state changes — it cannot merely restate setting details.\n4. Output strict JSON only, no Markdown or explanations:\n{{\"name\":\"Storyline Name\",\"description\":\"Overall Description\",\"stages\":[{{\"title\":\"Stage Title\",\"description\":\"Stage Description\",\"keyEvents\":[\"Event\"]}}]}}",
+      "Tu es spécialiste de la planification de romans longs. À partir des éléments déjà fournis par l’auteur, génère directement un arc narratif principal complet de type main.\n\nExigences :\n1. Prévois de 3 à 7 étapes liées par une progression causale.\n2. Chaque étape doit contenir title, description et de 1 à 3 éléments keyEvents.\n3. L’arc principal doit faire évoluer les objectifs, les obstacles, les choix et l’état des personnages, sans se limiter à répéter les éléments de l’univers.\n4. Produis uniquement du JSON strict, sans Markdown ni explications :\n{{\"name\":\"Nom de l’arc narratif\",\"description\":\"Description générale\",\"stages\":[{{\"title\":\"Titre de l’étape\",\"description\":\"Description de l’étape\",\"keyEvents\":[\"Événement\"]}}]}}",
+      "Du bist auf die Planung langer Romane spezialisiert. Erstelle anhand der bereits vorhandenen Materialien des Autors direkt einen vollständigen Haupthandlungsstrang vom Typ main.\n\nAnforderungen:\n1. Er soll 3–7 kausal aufeinander aufbauende Phasen enthalten.\n2. Jede Phase muss title, description und 1–3 keyEvents enthalten.\n3. Die Haupthandlung muss die Ziele, Hindernisse, Entscheidungen und Zustandsänderungen der Figuren vorantreiben, statt lediglich die Weltbeschreibung zu wiederholen.\n4. Gib ausschließlich striktes JSON ohne Markdown oder Erläuterungen aus:\n{{\"name\":\"Name des Handlungsstrangs\",\"description\":\"Gesamtbeschreibung\",\"stages\":[{{\"title\":\"Phasentitel\",\"description\":\"Phasenbeschreibung\",\"keyEvents\":[\"Ereignis\"]}}]}}",
+      "Sei specializzato nella pianificazione di romanzi lunghi. A partire dai materiali già forniti dall’autore, genera direttamente una trama principale completa di tipo main.\n\nRequisiti:\n1. Includi 3–7 fasi legate da una progressione causale.\n2. Ogni fase deve contenere title, description e 1–3 keyEvents.\n3. La trama principale deve far progredire gli obiettivi, gli ostacoli, le scelte e i cambiamenti di stato dei personaggi, senza limitarsi a ripetere i dettagli dell’ambientazione.\n4. Produci solo JSON rigoroso, senza Markdown o spiegazioni:\n{{\"name\":\"Nome della trama\",\"description\":\"Descrizione generale\",\"stages\":[{{\"title\":\"Titolo della fase\",\"description\":\"Descrizione della fase\",\"keyEvents\":[\"Evento\"]}}]}}",
+      "Eres especialista en la planificación de novelas largas. Genera directamente una línea argumental principal completa de tipo main a partir de los materiales que ya ha aportado el autor.\n\nRequisitos:\n1. Incluye de 3 a 7 etapas que avancen mediante relaciones de causa y efecto.\n2. Cada etapa debe contener title, description y de 1 a 3 elementos keyEvents.\n3. La trama principal debe hacer avanzar los objetivos, obstáculos, decisiones y cambios de estado de los personajes, en lugar de limitarse a repetir los detalles de la ambientación.\n4. Genera únicamente JSON estricto, sin Markdown ni explicaciones:\n{{\"name\":\"Nombre de la línea argumental\",\"description\":\"Descripción general\",\"stages\":[{{\"title\":\"Título de la etapa\",\"description\":\"Descripción de la etapa\",\"keyEvents\":[\"Acontecimiento\"]}}]}}"
     ],
     [
       "domain:project-source",
@@ -503526,11 +503526,11 @@
       "domain:project-source",
       "/source_11333e8767ff49adbb362205",
       "世界如何运作的硬规则归此类；礼仪、文化、执法惯例或群体规范归 social-norms。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Hard rules that govern how the world works fall into this category; etiquette, culture, law enforcement conventions, or group norms fall under social-norms.",
+      "Les règles dures régissant le fonctionnement du monde relèvent de cette catégorie ; les étiquettes, la culture, les pratiques d'application de la loi ou les normes du groupe relèvent des social-norms.",
+      "Harte Regeln, die bestimmen, wie die Welt funktioniert, gehören hierher; Etikette, Kultur, Polizeipraxis oder Gruppennormen zählen zu social-norms.",
+      "Le regole rigide che spiegano come funziona il mondo rientrano in questa categoria; etichetta, cultura, prassi di esecuzione della legge o norme del gruppo rientrano nei social-norms.",
+      "Las reglas Hard que determinan cómo funciona el mundo se clasifican aquí; etiqueta, cultura, prácticas de aplicación de la ley o normas grupales se clasifican como social-norms."
     ],
     [
       "domain:project-source",
@@ -504436,11 +504436,11 @@
       "domain:project-source",
       "/source_11a73ca0ae701a17db1c9cac",
       "RACE-6 failure transcript 合同无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "RACE-6 failure transcript contract invalid",
+      "Transcrit RACE-6 failure contrat non valable",
+      "RACE-6 Failure-Transkript Vertragsungültigkeit",
+      "Contratto RACE-6 failure transcript non valido",
+      "Transcripción de fallo RACE-6 contrato no válido"
     ],
     [
       "domain:project-source",
@@ -510206,11 +510206,11 @@
       "domain:project-source",
       "/source_23d812cc636cfc904341a7a2",
       "第一座灯塔建成",
-      null,
-      null,
-      null,
-      null,
-      null
+      "First lighthouse built",
+      "Premier phare construit",
+      "Erster Leuchtturm gebaut",
+      "Primo faro costruito",
+      "Primer faro construido"
     ],
     [
       "domain:project-source",
@@ -512426,11 +512426,11 @@
       "domain:project-source",
       "/source_11a93f94d4ce043da865882c",
       "插件配置已变化，请重新打开功能",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Plugin configuration has changed, please reopen the feature",
+      "La configuration du plugin a changé, veuillez rouvrir la fonctionnalité",
+      "Plugin-Konfiguration wurde geändert, bitte öffnen Sie die Funktion erneut",
+      "La configurazione del plugin è cambiata, si prega di riaprire la funzionalità",
+      "La configuración del complemento ha cambiado, vuelva a abrir la función"
     ],
     [
       "domain:project-source",
@@ -521966,11 +521966,11 @@
       "domain:project-source",
       "/source_23f30393cdcb9e76995e7378",
       "event.resultingStateHash 不是 sha256",
-      null,
-      null,
-      null,
-      null,
-      null
+      "event.resultingStateHash is not sha256",
+      "event.resultingStateHash n'est pas sha256",
+      "event.resultingStateHash ist nicht sha256",
+      "event.resultingStateHash non è sha256",
+      "event.resultingStateHash no es sha256"
     ],
     [
       "domain:project-source",
@@ -567386,11 +567386,11 @@
       "domain:project-source",
       "/source_11f1dc3814cf18fe7e8b0eed",
       "战斗日志引用未知Action",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Combat log references unknown Action",
+      "Le journal de combat fait référence à une Action inconnue",
+      "Kampfprotokoll verweist auf unbekannte Aktion",
+      "Il registro di combattimento fa riferimento a un'Azione sconosciuta",
+      "El registro de combate hace referencia a una Acción desconocida"
     ],
     [
       "domain:project-source",
@@ -581006,11 +581006,11 @@
       "domain:project-source",
       "/source_2411db734b41ad28ab360012",
       "以下是已登记并验签的地区生态生产输入：\n<region-narrative-packs-input>\n{p0}\n</region-narrative-packs-input>",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Below is the registered and verified regional ecological production input:\n<region-narrative-packs-input>\n{p0}\n</region-narrative-packs-input>",
+      "Voici l'entrée de production écologique régionale enregistrée et vérifiée :\n<region-narrative-packs-input>\n{p0}\n</region-narrative-packs-input>",
+      "Hier ist die registrierte und verifizierte regionale ökologische Produktionseingabe:\n<region-narrative-packs-input>\n{p0}\n</region-narrative-packs-input>",
+      "Di seguito è riportata l'immissione di produzione ecologica regionale registrata e verificata:\n<region-narrative-packs-input>\n{p0}\n</region-narrative-packs-input>",
+      "A continuación se muestra la entrada de producción ecológica regional registrada y verificada:\n<region-narrative-packs-input>\n{p0}\n</region-narrative-packs-input>"
     ],
     [
       "domain:project-source",
@@ -584946,11 +584946,11 @@
       "domain:project-source",
       "/source_24105870f1fea0f911d4ea1e",
       "G6-05不得借结果演绎生成角色对白",
-      null,
-      null,
-      null,
-      null,
-      null
+      "G6-05 must not use result narration to generate character dialogue.",
+      "G6-05 ne doit pas générer de dialogues de personnages par déduction basée sur les résultats",
+      "G6-05 darf keine Charakterdialoge durch Ableitung basierend auf Ergebnissen erzeugen",
+      "G6-05 non deve generare dialoghi dei personaggi mediante deduzione basata sui risultati",
+      "G6-05 no debe generar diálogos de personajes por deducción basada en resultados"
     ],
     [
       "domain:project-source",
@@ -631016,11 +631016,11 @@
       "domain:project-source",
       "/source_23d6608aaef358b7e81d06fe",
       "[product-runtime-source-manifest] 增强分支来源的产品或字段不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-runtime-source-manifest] The enhanced branch source product or field is inconsistent",
+      "[product-runtime-source-manifest] Le produit ou le champ de la source de la branche améliorée est incohérent",
+      "[product-runtime-source-manifest] Das Produkt oder Feld der Quelle des verstärktenasts ist inkonsistent",
+      "[product-runtime-source-manifest] Il prodotto o campo della fonte del ramo potenziato non è coerente",
+      "[product-runtime-source-manifest] El producto o campo de la fuente de la rama mejorada es inconsistente"
     ],
     [
       "domain:project-source",
@@ -632576,11 +632576,11 @@
       "domain:project-source",
       "/source_23d9e4d34c40efdd585079df",
       "保护文字范围不能重叠。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Protection of text range must not overlap.",
+      "La protection de la plage de texte ne doit pas se chevaucher.",
+      "Der Schutz des Textbereichs darf nicht überlappen.",
+      "La protezione dell'intervallo di testo non deve sovrapporsi.",
+      "La protección del rango de texto no debe superponerse."
     ],
     [
       "domain:project-source",
@@ -632986,11 +632986,11 @@
       "domain:project-source",
       "/source_240c80753e27c48dcb6c85fa",
       "参考分析版本没有人物塑造分析可供整理。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Reference analysis version has no character development analysis available for compilation.",
+      "La version d'analyse de référence ne dispose pas d'analyse de développement de personnage disponible pour la compilation.",
+      "Die Referenzanalyseversion hat keine Charakterentwicklungsanalyse zur Zusammenstellung verfügbar.",
+      "La versione di analisi di riferimento non dispone di analisi dello sviluppo del personaggio disponibile per la compilazione.",
+      "La versión de análisis de referencia no tiene análisis de desarrollo de personaje disponible para compilar."
     ],
     [
       "domain:project-source",
@@ -644606,11 +644606,11 @@
       "domain:project-source",
       "/source_23f12a89be9470d933ea876e",
       "阿照把脚收进吊带，敲了敲扣环。这一次，你看见他的手在动。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Azhuo drew her feet up into the straps and tapped the buckle. This time, you saw his hand move.",
+      "Azhuo rentra ses pieds dans les sangles et frappa la boucle. Cette fois-ci, vous vîtes sa main bouger.",
+      "Azhuo zog die Füße in die Träger zurück und klopfte an die Schnalle. Diesmal sahen Sie seine Hand sich bewegen.",
+      "Azhuo infilò i piedi nelle fascette e bussò alla fibbia. Questa volta, vedeste la sua mano muoversi.",
+      "Azhuo recogió los pies dentro de las correas y golpeó el cierre. Esta vez, viste su mano moverse."
     ],
     [
       "domain:project-source",
@@ -645756,11 +645756,11 @@
       "domain:project-source",
       "/source_1134b40c85411a404e384f7c",
       "证据有了第二位保管人。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "There is now a second custodian for the evidence.",
+      "Il y a désormais un deuxième gardien pour la preuve.",
+      "Für den Beweis gibt es nun einen zweiten Aufbewahrer.",
+      "Ora c'è un secondo custode per la prova.",
+      "Ahora hay un segundo custodio para la evidencia."
     ],
     [
       "domain:project-source",
@@ -647246,11 +647246,11 @@
       "domain:project-source",
       "/source_23f29b750d466a277f43b9df",
       "赫生设计了分散供能的旁路，必须让镇民自愿提供真实记忆，不能再强行抽取。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "He Sheng designed a distributed-energy bypass that requires townsfolk to voluntarily provide true memories; forced extraction is no longer permissible.",
+      "He Sheng a conçu un by-pass à énergie distribuée qui exige que les habitants fournissent volontairement leurs souvenirs vrais ; l'extraction forcée n'est plus autorisée.",
+      "He Sheng entwarf einen Bypass mit dezentraler Energieversorgung. Die Stadtbewohner müssen dafür freiwillig echte Erinnerungen beisteuern; sie dürfen ihnen nicht länger gewaltsam entzogen werden.",
+      "He Sheng ha progettato un bypass a energia distribuita che richiede ai cittadini di fornire volontariamente ricordi reali; il prelievo forzato non è più consentito.",
+      "He Sheng diseñó una derivación de energía distribuida que requiere que los habitantes proporcionen voluntariamente memorias verdaderas; ya no se permite la extracción forzada."
     ],
     [
       "domain:project-source",
@@ -670705,12 +670705,12 @@
     [
       "domain:project-source",
       "/source_1135d7cc052d9ddeaad71334",
-      null,
+      "受影响的实体角色",
       "entity affected actor",
-      null,
-      null,
-      null,
-      null
+      "Entité affectée acteur",
+      "betroffene Entität Akteur",
+      "entità influenzata attore",
+      "entidad afectada actor"
     ],
     [
       "domain:project-source",
@@ -683365,12 +683365,12 @@
     [
       "domain:project-source",
       "/source_23d8661cdf7ea92755645b6e",
-      null,
+      "派生自内存的哈希值",
       "memory derived hash",
-      null,
-      null,
-      null,
-      null
+      "hachage dérivé de la mémoire",
+      "abgeleitet aus Speicher-Hardware hash",
+      "hash derivato dalla memoria",
+      "hash derivado de la memoria"
     ],
     [
       "domain:project-source",
@@ -701626,11 +701626,11 @@
       "domain:project-source",
       "/source_11a7e9957fd5b173e75025e6",
       "有未公开或尚不能完整展示的后果，请由主持人先完成审查。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "There are undisclosed or currently unable to fully displayed consequences; please have the host complete the review first.",
+      "Des conséquences non divulguées ou encore impossibles à présenter intégralement existent ; veuillez demander au présentateur de finaliser l'examen en premier.",
+      "Es liegen unveröffentlichte oder noch nicht vollständig darstellbare Folgen vor; lassen Sie zunächst den Moderator die Prüfung abschließen.",
+      "Esistono conseguenze non divulgate o attualmente impossibili da mostrare completamente; si prega che il conduttore completi prima la revisione.",
+      "Existen consecuencias no divulgadas o aún imposibles de mostrar por completo; el presentador debe completar primero la revisión."
     ],
     [
       "domain:project-source",
@@ -716396,11 +716396,11 @@
       "domain:project-source",
       "/source_240c4fc2490ff17287d31775",
       "[ttrpg] 发现选择尚无真实规则结果",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[ttrpg] Discovery of choices has no real rule outcomes",
+      "[ttrpg] La découverte des choix n'a pas de résultats de règles réels",
+      "[ttrpg] Entdeckung von Entscheidungen hat keine echten Regelergebnisse",
+      "[ttrpg] La scoperta delle scelte non ha risultati di regole reali",
+      "[ttrpg] El descubrimiento de elecciones no tiene resultados reales de reglas"
     ],
     [
       "domain:project-source",
@@ -729525,12 +729525,12 @@
     [
       "domain:project-source",
       "/source_23d6f6ee123e0b09e6b65772",
-      null,
+      "text-purple-800 暗色文本：紫色-200",
       "text-purple-800 dark:text-purple-200",
-      null,
-      null,
-      null,
-      null
+      "text-purple-800 texte violet foncé dark:text-purple-200",
+      "text-purple-800 dunkler Text: purple-200",
+      "text-purple-800 testo viola scuro dark:text-purple-200",
+      "text-purple-800 texto púrpura oscuro dark:text-purple-200"
     ],
     [
       "domain:project-source",
@@ -754536,11 +754536,11 @@
       "domain:project-source",
       "/source_23f684815577066d18f42d83",
       "把故事组织成可以拍摄的场次。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Organize the story into shootable scenes.",
+      "Organisation de l'histoire en séquences filmables.",
+      "Ordne die Geschichte in drehbare Szenen ein.",
+      "Organizza la storia in scene girabili.",
+      "Organiza la historia en escenas grabables."
     ],
     [
       "domain:project-source",
@@ -766446,11 +766446,11 @@
       "domain:project-source",
       "/source_240f097b00be7f5164490420",
       "视觉主体|顾晚汐 · 旧邮局|select",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Visual subject | Gu Wanxi · Old Post Office | select",
+      "Sujet visuel | Gu Wanxi · Ancien bureau de poste | sélectionnez",
+      "Visuelles Motiv | Gu Wanxi · Altes Postamt | wählen",
+      "Soggetto visivo | Gu Wanxi · Vecchia posta | seleziona",
+      "Sujeto visual | Gu Wanxi · Correo antiguo | seleccionar"
     ],
     [
       "domain:project-source",
@@ -776615,12 +776615,12 @@
     [
       "domain:project-source",
       "/source_1015d3f86049516f273de9f1",
-      null,
+      "伴侣、讨论与语音",
       "Companion, discussion and voice",
-      null,
-      null,
-      null,
-      null
+      "Compagnon, discussion et voix",
+      "Begleiter, Diskussion und Stimme",
+      "Compagno, discussione e voce",
+      "Compañero, discusión y voz"
     ],
     [
       "domain:project-source",
@@ -792076,11 +792076,11 @@
       "domain:project-source",
       "/source_0f887af322fde87b99a1ccf6",
       "连接选择只展示语义兼容的登记节点；实验草稿仍需显式开启，并且不能直接写入正式作品。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Connection selections only display semantically compatible registration nodes; experimental drafts still need to be explicitly enabled and cannot be written directly into formal works.",
+      "Les sélections de connexion n'affichent que des nœuds d'enregistrement sémantiquement compatibles ; les brouillons expérimentaux doivent toujours être explicitement activés et ne peuvent pas être écrits directement dans des œuvres formelles.",
+      "Verbindungsselektionen zeigen nur semantisch kompatible Registrierungsknoten an; experimentelle Entwürfe müssen weiterhin explizit aktiviert werden und können nicht direkt in offizielle Werke geschrieben werden.",
+      "Le selezioni di connessione mostrano solo nodi di registrazione semanticamente compatibili; le bozze sperimentali devono ancora essere attivate esplicitamente e non possono essere scritte direttamente nelle opere formali.",
+      "Las selecciones de conexión solo muestran nodos de registro semanticamente compatibles; los borradores experimentales aún necesitan habilitarse explícitamente y no pueden escribirse directamente en obras formales."
     ],
     [
       "domain:project-source",
@@ -798026,11 +798026,11 @@
       "domain:project-source",
       "/source_0eff8e29e85613b1b90a89ca",
       "## 场景考证：把问题和材料说清楚",
-      null,
-      null,
-      null,
-      null,
-      null
+      "## Scene Research: Clarifying the Problem and Materials",
+      "## Recherche de scénarios : clarifier le problème et les matériaux",
+      "## Szenenforschung: Das Problem und die Materialien klar darlegen",
+      "## Ricerca della scena: chiarire il problema e i materiali",
+      "## Investigación de escenas: aclarar el problema y los materiales"
     ],
     [
       "domain:project-source",
@@ -801396,11 +801396,11 @@
       "domain:project-source",
       "/source_0f7be05fe1c9c3b5aee79be4",
       "独立长篇、短篇和改编产品可按各自流程开始；跑团、聊天、小镇、AVG、文字游戏先选择封存世界。只有作者明确派生，小说才会成为世界草稿；原小说和派生世界之后分别维护。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Standalone long-form, short-form, and adaptation products may start according to their own workflows; RPGs, chats, town-building, AVGs, and text games must first select a sealed world. A novel only becomes a world draft when the author explicitly derives it; the original novel and derived worlds are then maintained separately.",
+      "Les produits long format, court format et d'adaptation peuvent démarrer selon leurs propres processus ; les jeux de rôle, chats, construction de villes, AVG et jeux de texte doivent d'abord sélectionner un monde scellé. Un roman ne devient un brouillon de monde que lorsque l'auteur le dérive explicitement ; le roman original et les mondes dérivés sont ensuite maintenus séparément.",
+      "Eigenständige Lang-, Kurzform- und Adaptationsprodukte können nach ihren jeweiligen Abläufen starten; Rollenspiele, Chats, Stadtbauten, ADVs und Textspiele müssen zunächst eine versiegelte Welt auswählen. Ein Roman wird erst dann zum Weltentwurf, wenn der Autor ihn explizit ableitet; der Originalroman und abgeleitete Welten werden danach getrennt gepflegt.",
+      "I prodotti standalone lunghi, brevi e di adattamento possono iniziare secondo i propri flussi; giochi di ruolo, chat, towns, AVG e giochi di testo devono prima selezionare un mondo sigillato. Un romanzo diventa una bozza di mondo solo quando l'autore lo deriva esplicitamente; il romanzo originale e i mondi derivati vengono poi mantenuti separatamente.",
+      "Los productos independientes de largometraje, cortometraje y adaptación pueden comenzar según sus propios flujos; los juegos de rol, chats, construcción de ciudades, AVG y juegos de texto deben primero seleccionar un mundo sellado. Una novela solo se convierte en borrador de mundo cuando el autor la deriva explícitamente; la novela original y los mundos derivados se mantienen después por separado."
     ],
     [
       "domain:project-source",
