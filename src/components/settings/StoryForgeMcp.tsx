@@ -79,6 +79,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_style_profile_change: '编辑当前作品的文风画像与样本',
   storyforge_document_reference_analysis_read: '披露指定书架分析报告和分块结果',
   storyforge_document_reference_analysis_activate: '激活指定书架分析版本',
+  storyforge_document_reference_analysis_prepare: '保存作者选取的拆书原文',
+  storyforge_document_reference_analysis_resume: '开始或续跑指定版本的拆书分析',
   storyforge_work_style_calibration_start: '生成基于当前文风画像的校准稿',
   storyforge_work_style_calibration_read: '披露校准稿或原始模型答复',
   storyforge_work_style_calibration_save: '保存作者确认的校准反馈或改稿样本',
@@ -586,6 +588,11 @@ const FILE_CHOOSERS = {
     en: ['Choose the document to prepare for import', 'Choose an MCP source document'],
     accept: ACCEPT_ATTR,
   },
+  'reference-source': {
+    zh: ['选择用于拆书的 TXT 或 Markdown', '选择 MCP 拆书原文'],
+    en: ['Choose the TXT or Markdown source for analysis', 'Choose MCP reference analysis source'],
+    accept: '.txt,.md,text/plain,text/markdown',
+  },
   'world-package': {
     zh: ['选择 StoryForge 世界分享包', '选择 MCP 世界分享包'],
     en: ['Choose a StoryForge world package', 'Choose MCP world package'],
@@ -819,6 +826,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
+  const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const connectionEdit = approval.modelSettings?.kind === 'connection-edit' ? approval.modelSettings : undefined
   const [modelConnectionDraft, setModelConnectionDraft] = useState<McpModelConnectionDraft | undefined>(() => connectionEdit
     ? { ...connectionEdit.initial, credential: 'keep', apiKey: '' } : undefined)
@@ -898,6 +906,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
   const choosingAtlasPaint = approval.name === 'storyforge_world_map_paint_import'
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
+  const choosingReferenceSource = approval.name === 'storyforge_document_reference_analysis_prepare'
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
@@ -907,7 +916,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
   const filePicker = choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
-      : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
+      : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
+        : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const productionReview = approval.screenplay ?? approval.comic ?? approval.motion
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
@@ -1861,15 +1871,32 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.referenceAnalysis && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.referenceAnalysis.title} · v{approval.referenceAnalysis.version} · {approval.referenceAnalysis.depth === 'deep'
         ? (zh ? '深层' : 'Deep') : (zh ? '浅层' : 'Quick')} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>
-      <p>{approval.referenceAnalysis.action === 'read'
+      <p>{approval.referenceAnalysis.action === 'resume'
+        ? (zh ? '应用将用所列模型分析原文未完成的范围，可能消耗服务额度。结果在书架等待作者激活。'
+          : 'The listed model will analyze unread source ranges and may consume quota. The result awaits activation in the bookshelf.')
+        : approval.referenceAnalysis.action === 'read'
         ? (zh ? '确认后，客户端可读取此版本的报告和已保存的分块分析。' : 'Approval discloses this version’s report and stored chunk analyses to the client.')
         : (zh ? '确认后，当前作品会使用此版本提供创作参考。' : 'Approval makes this version available to the current work as a writing reference.')}</p>
-      <p className="break-all"><code>{approval.referenceAnalysis.action === 'read'
-        ? approval.referenceAnalysis.reportRevision : approval.referenceAnalysis.activationRevision}</code></p>
+      <p className="break-all"><code>{approval.referenceAnalysis.action === 'activate'
+        ? approval.referenceAnalysis.activationRevision : approval.referenceAnalysis.reportRevision}</code></p>
       {approval.referenceAnalysis.summary && <details>
         <summary>{zh ? '查看此版本的实际总结' : 'View this version’s stored summary'}</summary>
         <pre className="max-h-36 overflow-auto whitespace-pre-wrap">{approval.referenceAnalysis.summary}</pre>
       </details>}
+    </div>}
+    {approval.referenceSource && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (zh ? '深层' : 'Deep') : (zh ? '浅层' : 'Quick')}</p>
+      <p>{zh ? {
+        'own-work': '本人原创', authorized: '已获授权', 'public-domain': '公版 / 明确许可', research: '研究资料', unknown: '来源待确认',
+      }[approval.referenceSource.sourceKind] : approval.referenceSource.sourceKind} · {zh ? {
+        'analysis-only': '仅分析', 'creative-reference': '创作参考', 'continuation-authorized': '已获续写授权',
+      }[approval.referenceSource.usageScope] : approval.referenceSource.usageScope}</p>
+      {approval.referenceSource.rightsNote && <p className="whitespace-pre-wrap">{approval.referenceSource.rightsNote}</p>}
+      <label className="flex items-start gap-2">
+        <input type="checkbox" className="mt-1" disabled={!approval.file} checked={referenceRightsConfirmed}
+          onChange={event => setReferenceRightsConfirmed(event.target.checked)} />
+        {zh ? '我确认此文件的来源和使用范围。' : 'I confirm the source and intended use of this file.'}
+      </label>
     </div>}
     {approval.styleCalibration && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{STYLE_CALIBRATION_ACTIONS[approval.styleCalibration.action][zh ? 'zh' : 'en']}</p>
@@ -2032,6 +2059,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onChange={event => {
           const file = event.target.files?.[0]
           if (!file) return
+          if (choosingReferenceSource) setReferenceRightsConfirmed(false)
           setReading(true)
           setError('')
           void app.selectImportFile(approval.operationId, file)
@@ -2077,6 +2105,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'work-cover' ? <>
         <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'reference-source' ? <>
+        <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'} · {approval.file.preview.chunks} {zh ? '块' : 'chunks'}</p>
+        <p>{zh ? '保存用于续跑的本机原文。模型分析需要另行确认。' : 'Save the local source for resume. Model analysis requires a separate confirmation.'}</p>
       </> : approval.file.kind === 'adventure-package' ? <>
         <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
         <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
@@ -2126,6 +2157,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
+        (choosingReferenceSource && !referenceRightsConfirmed) ||
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
         (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
@@ -2147,10 +2179,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           media: creatorMediaReview,
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
-        }, modelConnectionDraft)
+        }, modelConnectionDraft, referenceRightsConfirmed)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
-          : choosingCover ? (zh ? '保存封面' : 'Save cover') : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
+          : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
+            : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>
     </div>
   </dialog>

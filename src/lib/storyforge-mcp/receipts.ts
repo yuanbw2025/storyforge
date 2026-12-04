@@ -30,6 +30,7 @@ export interface McpReceipt {
   nativeWorkspaceUid?: string
   nativeWorkspacePackageHash?: string
   nativeSourceSha256?: string
+  nativeReferenceId?: number
   nativeSnapshotId?: number
   nativeSourceDeclarationHash?: string
   nativeOriginalChapterCount?: number
@@ -116,7 +117,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' | 'nativeAdventurePackage' |
   'nativeAvgAssemblyPlanHash' | 'nativeOpenWorldCreatorStartCommandId' | 'nativeCreatorMediaStage' | 'nativeOpenWorldPendingCommand' | 'nativeStyleDecision' | 'nativeExampleId' |
-  'nativeSourceSha256' | 'nativeSnapshotId' |
+  'nativeSourceSha256' | 'nativeSnapshotId' | 'nativeReferenceId' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactHandoff' | 'nativeImpactPatchDecision' | 'nativeChapterMemoryDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
   'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
   'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget'>>

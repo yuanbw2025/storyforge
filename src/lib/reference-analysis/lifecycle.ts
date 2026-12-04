@@ -48,6 +48,7 @@ export interface CreateReferenceAnalysisRunInput {
   sourceChunks?: ChunkPlan[]
   sourceReader?: ReferenceSourceReaderV1
   signal?: AbortSignal
+  sourceAdmission?: { uid: string; sha256: string; assertCurrent: (transaction: Transaction) => Promise<void> }
 }
 
 function constrainUsageScope(
@@ -116,18 +117,16 @@ export async function createReferenceAnalysisRun(
   if (input.sourceReader && (input.sourceText != null || input.sourceChunks != null
     || input.sourceReader.chunks.length !== input.expectedChunks)) throw new Error('逐块来源必须匹配原分析计划。')
   const encoded = input.sourceReader ? await encodeReferenceSourceReaderV1(input.sourceReader, input.signal) : undefined
+  if (input.sourceAdmission && (!encoded || !input.rightsConfirmed)) throw new Error('原文保存凭据需要作者确认的分块来源。')
   if (encoded?.chunks.some(chunk => chunk.index >= input.expectedChunks || chunk.endChar > input.totalChars))
     throw new Error('逐块来源超出原分析计划。')
   input.signal?.throwIfAborted()
 
-  const existing = firstStart ? [] : (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
-    .filter(run => run.referenceId === ref.id)
-  const version = existing.reduce((maximum, run) => Math.max(maximum, run.version), 0) + 1
   const now = Date.now()
   const row = stampNewRecord(scope, 'referenceAnalysisRuns', {
     projectId: ref.projectId,
     referenceId: ref.id,
-    version,
+    version: 1,
     status: 'analyzing',
     depth: input.depth,
     sourceFilename: input.sourceFilename.trim(),
@@ -139,6 +138,7 @@ export async function createReferenceAnalysisRun(
     rightsConfirmed: input.rightsConfirmed,
     rightsDeclaredAt: now,
     expectedChunks: input.expectedChunks,
+    sourceAdmissionUid: input.sourceAdmission?.uid,
     completedChunks: 0,
     progress: 0,
     createdAt: now,
@@ -160,6 +160,8 @@ export async function createReferenceAnalysisRun(
           || !await assertRecordInScope(scope, 'references', current, { owner: 'work' }))
           throw new Error('来源读取期间已切换作品，未创建分析版本。')
       }
+      const admission = input.sourceAdmission
+      await admission?.assertCurrent(transaction)
       let claimedImport = false
       if (firstStart) {
         if (await db.referenceAnalysisRuns.where('referenceId').equals(ref.id!).count() !== 0)
@@ -174,6 +176,12 @@ export async function createReferenceAnalysisRun(
         }
       }
       const runs = firstStart ? transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name) : db.referenceAnalysisRuns
+      if (!firstStart) {
+        const existing = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
+          .filter(run => run.referenceId === ref.id)
+        if (admission && existing.some(run => run.sourceAdmissionUid === admission.uid)) throw new Error('本次原文保存已创建分析版本。')
+        row.version = existing.reduce((maximum, run) => Math.max(maximum, run.version), 0) + 1
+      }
       const id = await runs.add(row) as number
       if (encoded || input.sourceText != null || input.sourceChunks?.length) {
         const chunks = encoded?.chunks ?? (input.sourceChunks?.length
@@ -190,6 +198,7 @@ export async function createReferenceAnalysisRun(
           analysisRunId: id,
           filename: row.sourceFilename,
           fileHash: row.fileHash,
+          ...(admission ? { admission: { uid: admission.uid, sha256: admission.sha256 } } : {}),
           chunks,
           ...(encoded ? { sourceStorageV1: encoded.sourceStorageV1 } : {}),
           ...(input.rightsConfirmed || (input.depth === 'deep' && claimedImport) ? {
@@ -200,6 +209,7 @@ export async function createReferenceAnalysisRun(
         const sources = firstStart ? transaction.table<ReferenceAnalysisSource, number>(db.referenceAnalysisSources.name) : db.referenceAnalysisSources
         await sources.put(source)
       }
+      await admission?.assertCurrent(transaction)
       return id
     },
   )

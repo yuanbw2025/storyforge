@@ -4,18 +4,23 @@ import { useBackupStore } from '../../stores/backup'
 import { useReferenceStore } from '../../stores/reference'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
-import { activateReferenceAnalysisRun, diffReferenceAnalysisChunks, getReferenceAnalysisRunChunks,
-  listReferenceAnalysisRuns } from '../reference-analysis/lifecycle'
+import { activateReferenceAnalysisRun, createReferenceAnalysisRun, diffReferenceAnalysisChunks, getReferenceAnalysisRunChunks,
+  listReferenceAnalysisRuns, readReferenceAnalysisChunkPlanV1 } from '../reference-analysis/lifecycle'
+import { getActiveRefAnalysisRunId, runRefAnalysis } from '../reference-analysis/pipeline'
+import { planReferenceUploadSourceV1 } from '../reference-analysis/upload-source'
 import type { ReferenceAnalysisRun } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { hashMcpFile } from './attachments'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, captureMcpModel, hashMcpModelConfig } from './model'
 import { assertMcpOriginalAppendOwner } from './original-import'
 
 type Owner = WorkspaceOwnershipResolution
 type Version = McpToolArguments['storyforge_document_reference_analysis_get']
 type Revision = McpToolArguments['storyforge_document_reference_analysis_read']
+type Prepare = McpToolArguments['storyforge_document_reference_analysis_prepare']
 const pageSize = 25
 
 const changed = () => new McpActionError('conflict', 'The native bookshelf analysis changed. Inspect the current version again.')
@@ -34,9 +39,9 @@ function describe(run: ReferenceAnalysisRun) {
 }
 
 export async function listMcpReferenceAnalyses(owner: Owner, { referenceId, offset = 0 }: McpToolArguments['storyforge_document_reference_analysis_list']) {
-  await readReference(owner, referenceId)
+  const reference = await readReference(owner, referenceId)
   const versions = await listReferenceAnalysisRuns(referenceId)
-  return { referenceId, activeRunId: versions.find(run => run.status === 'active')?.id ?? null,
+  return { referenceId, referenceUpdatedAt: reference.updatedAt, activeRunId: versions.find(run => run.status === 'active')?.id ?? null,
     versions: versions.slice(offset, offset + pageSize).map(describe), nextOffset: offset + pageSize < versions.length ? offset + pageSize : null }
 }
 
@@ -62,19 +67,93 @@ export async function getMcpReferenceAnalysis(owner: Owner, input: Version) {
   return db.transaction('r', reportTables(), async () => (await readReport(owner, input)).view)
 }
 
-async function checkRevision(owner: Owner, input: Revision, action: 'read' | 'activate') {
+async function checkRevision(owner: Owner, input: Revision, action: 'read' | 'activate' | 'resume') {
   const { reference, report, view, activeVersionCount } = await readReport(owner, input)
-  if (input.expectedRevision !== (action === 'read' ? view.reportRevision : view.activationRevision)) throw changed()
+  if (input.expectedRevision !== (action === 'activate' ? view.activationRevision : view.reportRevision)) throw changed()
   if (action === 'activate' && !['ready', 'superseded'].includes(report.run.status)) {
     throw new McpActionError('conflict', 'Only a completed inactive analysis can be activated.')
+  }
+  if (action === 'resume' && !['analyzing', 'failed', 'cancelled'].includes(report.run.status)) {
+    throw new McpActionError('conflict', 'This analysis version has already finished.')
   }
   return { report, review: { action, title: reference.title, ...view, activeVersionCount, summary: report.run.analysisSummary } }
 }
 
 export type McpReferenceAnalysisReview = Awaited<ReturnType<typeof checkRevision>>['review']
 
-export async function previewMcpReferenceAnalysis(owner: Owner, input: Revision, action: 'read' | 'activate') {
+export async function previewMcpReferenceAnalysis(owner: Owner, input: Revision, action: 'read' | 'activate' | 'resume') {
   return db.transaction('r', reportTables(), async () => (await checkRevision(owner, input, action)).review)
+}
+
+export async function previewMcpReferenceSource(owner: Owner, input: Prepare) {
+  const reference = await readReference(owner, input.referenceId)
+  if (reference.updatedAt !== input.expectedUpdatedAt) throw changed()
+  const { depth, sourceKind, rightsNote } = input
+  const usageScope = sourceKind === 'unknown' || sourceKind === 'research' ? 'analysis-only' : input.usageScope
+  return { title: reference.title, depth, sourceKind, usageScope, rightsNote }
+}
+
+export type McpReferenceSourceReview = Awaited<ReturnType<typeof previewMcpReferenceSource>>
+
+export async function prepareMcpReferenceSource(file: File, signal: AbortSignal) {
+  if (!/\.(txt|md)$/i.test(file.name)) throw new McpActionError('invalid_input', 'Choose a TXT or Markdown source file.')
+  const [plan, digest] = await Promise.all([planReferenceUploadSourceV1(file, { signal }), hashMcpFile(file, signal)])
+  return { kind: 'reference-source' as const, fileName: file.name, digest, byteSize: file.size, plan,
+    preview: { characters: plan.totalChars, chunks: plan.sourceReader.chunks.length } }
+}
+
+export type PreparedMcpReferenceSource = Awaited<ReturnType<typeof prepareMcpReferenceSource>>
+
+export async function recoverMcpReferenceSource(owner: Owner, referenceId: number, operationId: string, sha256: string) {
+  await readReference(owner, referenceId)
+  const run = (await listReferenceAnalysisRuns(referenceId)).find(item => item.sourceAdmissionUid === operationId)
+  if (!run?.id) return undefined
+  const source = await db.referenceAnalysisSources.get(run.id)
+  if (!source || !await assertRecordInScope(owner.scope, 'referenceAnalysisSources', source, { owner: 'work' }) ||
+    source.fileHash !== run.fileHash || source.admission?.uid !== operationId || source.admission.sha256 !== sha256) return undefined
+  // Analysis can advance independently after the original source save.
+  return { referenceId, ...describe({ ...run, status: 'analyzing', completedChunks: 0, progress: 0, updatedAt: source.createdAt }),
+    sourceSha256: source.admission.sha256 }
+}
+
+export async function saveMcpReferenceSource(owner: Owner, auth: McpAuthorization, input: Prepare,
+  prepared: PreparedMcpReferenceSource, operationId: string) {
+  const { referenceId, depth, sourceKind, usageScope, rightsNote } = input
+  const { sourceReader, totalChars, fileHash } = prepared.plan
+  await previewMcpReferenceSource(owner, input)
+  await createReferenceAnalysisRun({ referenceId, depth, sourceKind, usageScope, rightsNote, totalChars, fileHash, sourceReader,
+    sourceFilename: prepared.fileName, rightsConfirmed: true, expectedChunks: sourceReader.chunks.length, signal: auth.signal,
+    sourceAdmission: { uid: operationId, sha256: prepared.digest, assertCurrent: async transaction => {
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      await previewMcpReferenceSource(owner, input)
+    } },
+  })
+  const result = await recoverMcpReferenceSource(owner, referenceId, operationId, prepared.digest)
+  if (!result) throw new Error('The saved reference source could not be verified.')
+  return result
+}
+
+export async function resumeMcpReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: Revision,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined) {
+  await previewMcpReferenceAnalysis(owner, input, 'resume')
+  if (!(await readReferenceAnalysisChunkPlanV1(input.runId))?.length) throw mcpUnavailable()
+  if (getActiveRefAnalysisRunId() !== null) throw new McpActionError('conflict', 'A native bookshelf analysis is already running.')
+  await assertMcpModelUnchanged(model)
+  await runRefAnalysis(input.referenceId, input.runId, {
+    signal: auth.signal,
+    assertCurrent: () => assertWorkspaceCommitAuthority(auth),
+    assertModel: async config => {
+      await readAuthorizedWorkspace(auth)
+      await assertMcpModelUnchanged(model)
+      if (!model || await hashMcpModelConfig(config) !== model.hash) {
+        throw new McpActionError('conflict', 'The chosen native connection changed before dispatch.')
+      }
+    },
+  })
+  await readAuthorizedWorkspace(auth)
+  const result = await getMcpReferenceAnalysis(owner, input)
+  return { state: result.status === 'ready' ? 'candidate_ready' : result.status === 'failed' ? 'failed'
+    : result.status === 'cancelled' ? 'cancelled' : result.status === 'active' ? 'completed' : 'needs_verification', result } as const
 }
 
 export async function discloseMcpReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: Revision) {
