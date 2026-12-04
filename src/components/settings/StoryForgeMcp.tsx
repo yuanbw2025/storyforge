@@ -277,6 +277,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_history_event_run_start: '确认起草或完善历史事件',
   storyforge_history_event_run_read: '披露历史事件候选或模型原答',
   storyforge_history_event_run_change: '核对原历史事件候选或任务的处理',
+  storyforge_history_keyword_run_start: '确认推荐、起草或完善历史关键词',
+  storyforge_history_keyword_run_read: '披露历史关键词候选或模型原答',
+  storyforge_history_keyword_run_change: '核对原历史关键词候选或任务的处理',
   storyforge_history_analysis_start: '确认历史条目的 AI 任务',
   storyforge_history_analysis_read: '披露历史任务原件',
   storyforge_history_analysis_control: '确认历史任务处理',
@@ -1527,23 +1530,30 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.historyRun && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.historyRun.label}{approval.historyRun.group && ' · ' + approval.historyRun.group}</p>
-      <p>{(zh ? { start: '起草候选', candidate: '披露候选', response: '披露模型原答', edit: '保存候选修改', adopt: '采纳已选字段',
+      <p>{(zh ? { start: '起草候选', candidate: '披露候选', response: '披露模型原答', edit: '保存候选修改',
+        adopt: approval.historyRun.mode === 'suggestions' ? '将已选建议加入关键词草稿' : '采纳已选内容',
         reject: '拒绝候选', resume: '恢复原生成', stop: '停止生成', end: '结束原任务' } : {
         start: 'Draft a candidate', candidate: 'Disclose the candidate', response: 'Disclose the original response', edit: 'Save the candidate edit',
-        adopt: 'Adopt the selected fields', reject: 'Reject the candidate', resume: 'Resume the original run', stop: 'Stop the run', end: 'End the run',
+        adopt: approval.historyRun.mode === 'suggestions' ? 'Add selected suggestions to keyword drafts' : 'Adopt the selected content',
+        reject: 'Reject the candidate', resume: 'Resume the original run', stop: 'Stop the run', end: 'End the run',
       })[approval.historyRun.action]}
       {approval.historyRun.runId && ' · #' + approval.historyRun.runId}</p>
       {approval.historyRun.action === 'start' && <p>{(zh ? { expand: '扩写', rewrite: '重写', polish: '润色',
-        'from-empty': '从零起草', supplement: '补充时间轴', bridge: '衔接两个事件', refine: '完善已有事件' } : {
+        'from-empty': '从零起草', supplement: '补充时间轴', bridge: '衔接两个事件', refine: '完善已有事件',
+        suggestions: '推荐待选关键词', 'fill-empty': '仅补写空白字段' } : {
         expand: 'Expand', rewrite: 'Rewrite', polish: 'Polish', 'from-empty': 'Start a timeline', supplement: 'Supplement the timeline',
-        bridge: 'Bridge two events', refine: 'Refine an original event',
+        bridge: 'Bridge two events', refine: 'Refine an original event', suggestions: 'Suggest keywords', 'fill-empty': 'Fill empty fields',
       })[approval.historyRun.mode]}{approval.historyRun.template && ' · ' + approval.historyRun.template}
-      {approval.historyRun.count !== undefined && (zh ? ` · 最多 ${approval.historyRun.count} 项` : ` · up to ${approval.historyRun.count} events`)}</p>}
+      {approval.historyRun.count !== undefined && (zh ? ` · 最多 ${approval.historyRun.count} 项` : ` · up to ${approval.historyRun.count} items`)}</p>}
       {approval.historyRun.references?.map(item => <section key={item.itemId}>
         <p className="font-medium">#{item.itemId} · {item.name}{item.date && ' · ' + item.date}</p>
         {item.fields?.map(field => <div key={field.field}>
-          <p>{(zh ? { title: '名称', era: '时期', date: '时间文字', description: '过程与前因', impact: '影响与后果' } : {
-            title: 'Name', era: 'Era', date: 'Date text', description: 'Events and causes', impact: 'Impact and consequences',
+          <p>{(zh ? { title: '名称', era: '时期', date: '时间文字', impact: '影响与后果',
+            description: approval.historyRun?.kind === 'keyword' ? '条目内容' : '过程与前因',
+            conceptNote: '创作方向建议', customTimeRange: '时间范围', location: '地点', aiBrainstorm: '风暴灵感' } : {
+            title: 'Name', era: 'Era', date: 'Date text', impact: 'Impact and consequences',
+            description: approval.historyRun?.kind === 'keyword' ? 'Entry content' : 'Events and causes',
+            conceptNote: 'Creative direction', customTimeRange: 'Time range', location: 'Location', aiBrainstorm: 'Brainstorm',
           })[field.field]}</p>
           <pre className="whitespace-pre-wrap">{field.value}</pre>
         </div>)}

@@ -74,8 +74,27 @@ import type { McpLongformBookCommand, McpLongformBookPreparation } from './longf
 import type { McpLongformConversationCommand, McpLongformConversationPreparation } from './longform-conversation'
 import type { McpLongformCandidatePreparation } from './longform-candidates'
 import type { PreparedMcpFolderRestore } from './folder-restore'
+import type { HistoryRunKind } from './history-runs'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
+type HistoryRunAction = 'start' | 'read' | 'change'
+type HistoryRunCommand<Action extends HistoryRunAction = HistoryRunAction> =
+  Extract<RequestedCommand, { name: `storyforge_history_${HistoryRunKind}_run_${Action}` }>
+
+function historyRunKind(name: HistoryRunCommand['name'] | `storyforge_history_${HistoryRunKind}_run_status`): HistoryRunKind {
+  if (name.startsWith('storyforge_history_keyword_')) return 'keyword'
+  if (name.startsWith('storyforge_history_event_')) return 'event'
+  return 'text'
+}
+
+function isHistoryRunName<Action extends HistoryRunAction>(name: string, action: Action): name is HistoryRunCommand<Action>['name'] {
+  return name === `storyforge_history_text_run_${action}` || name === `storyforge_history_event_run_${action}`
+    || name === `storyforge_history_keyword_run_${action}`
+}
+
+function isHistoryRunCommand<Action extends HistoryRunAction>(command: RequestedCommand, action: Action): command is HistoryRunCommand<Action> {
+  return isHistoryRunName(command.name, action)
+}
 
 const longformDraftCommands = new Set<RequestedCommand['name']>([
   'storyforge_longform_draft_start', 'storyforge_longform_draft_continue', 'storyforge_longform_draft_read',
@@ -1229,19 +1248,21 @@ export class McpApplication {
           result = { state: 'available', result: await describeMcpHistoryText(owner!, command.args.worldGroupId ?? null) }
           break
         }
-        case 'storyforge_history_text_run_status': {
-          const { describeMcpHistoryRun } = await import('./history-runs')
-          result = { state: 'available', result: await describeMcpHistoryRun(owner!, 'text', command.args.target) }
-          break
-        }
         case 'storyforge_history_event_run_source': {
           const { describeMcpHistoryEventSource } = await import('./history-event-authoring')
           result = { state: 'available', result: await describeMcpHistoryEventSource(owner!, command.args) }
           break
         }
-        case 'storyforge_history_event_run_status': {
+        case 'storyforge_history_keyword_run_source': {
+          const { describeMcpHistoryKeywordSource } = await import('./history-keyword-authoring')
+          result = { state: 'available', result: await describeMcpHistoryKeywordSource(owner!, command.args) }
+          break
+        }
+        case 'storyforge_history_text_run_status':
+        case 'storyforge_history_event_run_status':
+        case 'storyforge_history_keyword_run_status': {
           const { describeMcpHistoryRun } = await import('./history-runs')
-          result = { state: 'available', result: await describeMcpHistoryRun(owner!, 'event', command.args.target) }
+          result = { state: 'available', result: await describeMcpHistoryRun(owner!, historyRunKind(command.name), command.args.target) }
           break
         }
         case 'storyforge_history_analysis_source': {
@@ -2292,12 +2313,10 @@ export class McpApplication {
       const actual = await recoverMcpHistoryTextSave(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
-    if ((row.name === 'storyforge_history_text_run_start' || row.name === 'storyforge_history_text_run_change'
-      || row.name === 'storyforge_history_event_run_start' || row.name === 'storyforge_history_event_run_change') && row.nativeRunId
+    if ((isHistoryRunName(row.name, 'start') || isHistoryRunName(row.name, 'change')) && row.nativeRunId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpHistoryRun } = await import('./history-runs')
-      const kind = row.name.startsWith('storyforge_history_event_') ? 'event' : 'text'
-      const actual = await recoverMcpHistoryRun(await readAuthorizedWorkspace(this.auth), kind, row.nativeRunId, row.id,
+      const actual = await recoverMcpHistoryRun(await readAuthorizedWorkspace(this.auth), historyRunKind(row.name), row.nativeRunId, row.id,
         row.nativeHistoryRunChange ?? row.nativeHistoryTextRunChange)
       if (actual) return { ...actual, operationId: row.id }
     }
@@ -3866,16 +3885,14 @@ export class McpApplication {
         : await api.prepareMcpHistoryTextSave(owner, command.args)
       pending.historyText = prepared.review
     }
-    if (command.name === 'storyforge_history_text_run_start' || command.name === 'storyforge_history_text_run_change'
-      || command.name === 'storyforge_history_text_run_read' || command.name === 'storyforge_history_event_run_start'
-      || command.name === 'storyforge_history_event_run_change' || command.name === 'storyforge_history_event_run_read') {
+    if (isHistoryRunCommand(command, 'start') || isHistoryRunCommand(command, 'change') || isHistoryRunCommand(command, 'read')) {
       const api = await import('./history-runs')
       const owner = await readAuthorizedWorkspace(this.auth)
-      const kind = command.name.startsWith('storyforge_history_event_') ? 'event' : 'text'
-      if (command.name === 'storyforge_history_text_run_start' || command.name === 'storyforge_history_event_run_start') {
+      const kind = historyRunKind(command.name)
+      if (isHistoryRunCommand(command, 'start')) {
         pending.historyRunStart = await api.prepareMcpHistoryRunStart(owner, command.args)
         pending.historyRun = pending.historyRunStart.review
-      } else if (command.name === 'storyforge_history_text_run_change' || command.name === 'storyforge_history_event_run_change') {
+      } else if (isHistoryRunCommand(command, 'change')) {
         pending.historyRunChange = await api.prepareMcpHistoryRunChange(owner, kind, command.args)
         pending.historyRun = pending.historyRunChange.review
       } else pending.historyRun = (await api.readMcpHistoryRunPart(owner, kind, command.args)).review
@@ -5509,7 +5526,7 @@ export class McpApplication {
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
       ...(isLongformConversationCommand(command) ? { nativeConversationGroupId: command.args.worldGroupId ?? null } : {}),
       ...(command.name === 'storyforge_history_drafts_change' ? { nativeHistoryDraftGroupId: command.args.worldGroupId ?? null } : {}),
-      ...(command.name === 'storyforge_history_text_run_change' || command.name === 'storyforge_history_event_run_change' ? { nativeRunId: command.args.runId,
+      ...(isHistoryRunCommand(command, 'change') ? { nativeRunId: command.args.runId,
         nativeHistoryRunChange: { action: command.args.change.kind, sequence: command.args.expectedLastSequence } } : {}),
       ...(command.name === 'storyforge_longform_candidate_change' ? { nativeLongformCandidate: { eventId: command.args.candidateEventId,
         worldGroupId: command.args.worldGroupId, change: command.args.change.kind } } : {}),
@@ -5556,8 +5573,8 @@ export class McpApplication {
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
         || command.name === 'storyforge_extension_tool_task'
         || command.name === 'storyforge_history_analysis_start'
-        || command.name === 'storyforge_history_text_run_start' || command.name === 'storyforge_history_event_run_start'
-        || ((command.name === 'storyforge_history_text_run_change' || command.name === 'storyforge_history_event_run_change') && command.args.change.kind === 'resume')
+        || isHistoryRunCommand(command, 'start')
+        || (isHistoryRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
           && Boolean(pending.codexProduction?.modelCategory || pending.codexProduction?.recoverySource === 'provider-receipt'))
         // Flush author edits before execution and release the window lock so
@@ -5610,8 +5627,7 @@ export class McpApplication {
         || command.name === 'storyforge_node_legacy_workflow_copy' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_history_drafts_change' || command.name === 'storyforge_history_text_save'
-        || command.name === 'storyforge_history_text_run_start' || command.name === 'storyforge_history_text_run_change'
-        || command.name === 'storyforge_history_event_run_start' || command.name === 'storyforge_history_event_run_change'
+        || isHistoryRunCommand(command, 'start') || isHistoryRunCommand(command, 'change')
         || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_work_foreshadow_write'
         || command.name === 'storyforge_work_cultivation_progress_remove' || command.name === 'storyforge_work_cultivation_progress_generate'
@@ -6402,26 +6418,25 @@ export class McpApplication {
       const { saveMcpHistoryText } = await import('./history-text')
       return { state: 'committed', result: await saveMcpHistoryText(owner, this.auth, command.args, row.id) }
     }
-    if (command.name === 'storyforge_history_text_run_start' || command.name === 'storyforge_history_event_run_start') {
+    if (isHistoryRunCommand(command, 'start')) {
       if (!pending.historyRunStart) throw mcpUnavailable()
       const { startMcpHistoryRun } = await import('./history-runs')
       return startMcpHistoryRun(owner, this.auth, command.args, pending.historyRunStart, pending.model, row.id, async nativeRunId => {
         if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) throw mcpUnavailable()
       })
     }
-    if (command.name === 'storyforge_history_text_run_read' || command.name === 'storyforge_history_event_run_read') {
+    if (isHistoryRunCommand(command, 'read')) {
       const { readMcpHistoryRunPart } = await import('./history-runs')
-      const kind = command.name === 'storyforge_history_event_run_read' ? 'event' : 'text'
-      const { content } = await readMcpHistoryRunPart(owner, kind, command.args)
+      const { content } = await readMcpHistoryRunPart(owner, historyRunKind(command.name), command.args)
       await readAuthorizedWorkspace(this.auth)
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
       return { state: 'completed', result: { runId: command.args.runId, part: command.args.part,
         attachment: await this.attachments.add(blob, `storyforge-history-${command.args.runId}-${command.args.part.kind}.txt`, this.auth.signal) } }
     }
-    if (command.name === 'storyforge_history_text_run_change' || command.name === 'storyforge_history_event_run_change') {
+    if (isHistoryRunCommand(command, 'change')) {
       if (!pending.historyRunChange) throw mcpUnavailable()
       const { changeMcpHistoryRun } = await import('./history-runs')
-      return changeMcpHistoryRun(owner, this.auth, command.name === 'storyforge_history_event_run_change' ? 'event' : 'text',
+      return changeMcpHistoryRun(owner, this.auth, historyRunKind(command.name),
         command.args, pending.historyRunChange, pending.model, row.id)
     }
     if (command.name === 'storyforge_history_analysis_start') {

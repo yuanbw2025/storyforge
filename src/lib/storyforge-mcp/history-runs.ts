@@ -33,6 +33,10 @@ import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mc
 import { getMcpHistoryAuthorScope, getMcpHistoryPartition } from './history'
 import { describeMcpHistoryEventReferences, prepareMcpHistoryEventTask, readMcpHistoryEventSource, staleHistoryEvents,
   type McpHistoryEventReference } from './history-event-authoring'
+import { assertMcpHistoryKeywordCandidateReady, describeHistoryKeywordRun, historyKeywordRunMetadata, historyKeywordRunRequest,
+  isHistoryKeywordSkill, keywordCandidateReferences, prepareMcpHistoryKeywordTask, readMcpHistoryKeywordResult,
+  readMcpHistoryKeywordSource, staleHistoryKeywordSource, validateMcpHistoryKeywordDraft, type HistoryKeywordRunMode,
+  type HistoryKeywordRunRequest, type McpHistoryKeywordReference } from './history-keyword-authoring'
 import { readMcpHistoryTextSource, staleHistoryText } from './history-text'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { McpResult } from './receipts'
@@ -40,36 +44,39 @@ import type { McpResult } from './receipts'
 type Owner = WorkspaceOwnershipResolution
 type Status = McpToolArguments['storyforge_history_text_run_status']['target']
 type TextStart = McpToolArguments['storyforge_history_text_run_start']
-type Start = TextStart | McpToolArguments['storyforge_history_event_run_start']
+type Start = TextStart | McpToolArguments['storyforge_history_event_run_start'] | McpToolArguments['storyforge_history_keyword_run_start']
 type Read = McpToolArguments['storyforge_history_text_run_read']
 type Change = McpToolArguments['storyforge_history_text_run_change']
 type Model = Awaited<ReturnType<typeof captureMcpModel>>
 export type HistoryRunRecovery = { action: Change['change']['kind']; sequence: number }
-type HistoryRunKind = 'text' | 'event'
+export type HistoryRunKind = 'text' | 'event' | 'keyword'
 type RunRequest = { kind: 'text'; request: HistoryTextRequestV1 } | { kind: 'event'; request: HistoryEventCreationRequestV1 }
+  | { kind: 'keyword'; request: HistoryKeywordRunRequest }
 const textSkill = 'world-origin.history-text'
 const openStates = ['planned', 'running', 'paused', 'recovering', 'awaiting_confirmation', 'verifying']
 const interruptibleStates = ['planned', 'running', 'paused', 'recovering']
 const changed = () => new McpActionError('conflict', 'The native history run or author draft changed. Review its current state again.')
-const fingerprint = (operationId: string, kind: HistoryRunKind) => hashCanonicalValue(kind === 'text'
-  ? { historyTextOperation: operationId } : { historyEventOperation: operationId })
+const operationFingerprintKeys = { text: 'historyTextOperation', event: 'historyEventOperation', keyword: 'historyKeywordOperation' }
+const fingerprint = (operationId: string, kind: HistoryRunKind) => hashCanonicalValue({ [operationFingerprintKeys[kind]]: operationId })
 
 export type McpHistoryRunReview = {
   action: 'start' | 'candidate' | 'response' | Change['change']['kind']
   label: string
   group?: string
-  mode: RunRequest['request']['mode']
+  mode: HistoryTextRequestV1['mode'] | HistoryEventCreationRequestV1['mode'] | HistoryKeywordRunMode
+  kind: HistoryRunKind
   text?: string
   template?: string
   prompt?: Start['prompt']
   runId?: number
   count?: number
-  references?: McpHistoryEventReference[]
+  references?: (McpHistoryEventReference | McpHistoryKeywordReference)[]
 }
 
 function historySkillKind(skillId: string | undefined): HistoryRunKind | undefined {
   if (skillId === textSkill) return 'text'
   if (skillId === 'world-origin.history-events' || skillId === 'world-origin.history-event-refine') return 'event'
+  if (isHistoryKeywordSkill(skillId)) return 'keyword'
 }
 
 function historyContractKind(contract: AgentRunContract) {
@@ -110,8 +117,7 @@ async function readRun(owner: Owner, kind: HistoryRunKind, runId: number, expect
   const { snapshot, candidates, plan } = await restoreMasterAgentCandidatesV1({ scope, runId })
   const task = plan.tasks[0]
   if (plan.tasks.length !== 1 || historySkillKind(task.skillId) !== kind) throw mcpUnavailable()
-  const selection: RunRequest | undefined = kind === 'text' && task.historyTextRequest ? { kind, request: task.historyTextRequest }
-    : kind === 'event' && task.historyEventRequest ? { kind, request: task.historyEventRequest } : undefined
+  const selection = selectRunRequest(kind, task)
   if (!selection) throw mcpUnavailable()
   if (expectedLastSequence !== undefined && snapshot.projection.lastSequence !== expectedLastSequence) throw changed()
   const step = snapshot.projection.steps['master:' + task.id]
@@ -120,6 +126,15 @@ async function readRun(owner: Owner, kind: HistoryRunKind, runId: number, expect
 }
 
 type NativeRun = Awaited<ReturnType<typeof readRun>>
+
+function selectRunRequest(kind: HistoryRunKind, task: Parameters<typeof historyKeywordRunRequest>[0]): RunRequest | undefined {
+  if (kind === 'text' && task.historyTextRequest) return { kind, request: task.historyTextRequest }
+  if (kind === 'event' && task.historyEventRequest) return { kind, request: task.historyEventRequest }
+  if (kind === 'keyword') {
+    const request = historyKeywordRunRequest(task)
+    if (request) return { kind, request }
+  }
+}
 
 function responseArtifacts(snapshot: AgentRunSnapshotV1) {
   return snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
@@ -135,13 +150,19 @@ function unknownResponse(snapshot: AgentRunSnapshotV1) {
   return pending
 }
 
+function describeRequest(selection: RunRequest) {
+  switch (selection.kind) {
+    case 'text': return { field: selection.request.field, mode: selection.request.mode }
+    case 'event': return { mode: selection.request.mode, count: selection.request.draftIds.length, anchorIds: selection.request.anchorIds,
+      targetId: selection.request.targetId, fields: selection.request.fields }
+    case 'keyword': return describeHistoryKeywordRun(selection.request)
+  }
+}
+
 function describe(run: NativeRun) {
   const { snapshot, candidate, step, channel, selection } = run
-  const request = selection.kind === 'text' ? { field: selection.request.field, mode: selection.request.mode }
-    : { mode: selection.request.mode, count: selection.request.draftIds.length, anchorIds: selection.request.anchorIds,
-      targetId: selection.request.targetId, fields: selection.request.fields }
   return { runId: snapshot.run.id, state: snapshot.projection.state, lastSequence: snapshot.projection.lastSequence,
-    ...request, worldGroupId: channel.worldGroupId, group: channel.groupName ?? null,
+    ...describeRequest(selection), worldGroupId: channel.worldGroupId, group: channel.groupName ?? null,
     authorOwner: channel.scope.workId === undefined ? 'world' : 'work', receiptHash: snapshot.projection.terminalReceiptHash ?? null,
     candidate: candidate && step ? { eventId: candidate.event.id!, hash: step.candidateHash!, state: step.status,
       confirmation: step.confirmation ?? null, adoptionHash: step.adoptionHash ?? null } : null,
@@ -161,10 +182,20 @@ export async function describeMcpHistoryRun(owner: Owner, kind: HistoryRunKind, 
 
 async function readStartSource(owner: Owner, input: Start) {
   const group = input.worldGroupId ?? null
-  const selected = 'generation' in input ? { kind: 'event' as const, input, source: await readMcpHistoryEventSource(owner, group) }
-    : { kind: 'text' as const, input, source: await readMcpHistoryTextSource(owner, group) }
-  if (selected.source.revision !== input.expectedRevision) throw selected.kind === 'event' ? staleHistoryEvents() : staleHistoryText()
-  return selected
+  if ('keywordTask' in input) {
+    const keywordId = input.keywordTask.kind === 'refine' ? input.keywordTask.keywordId : undefined
+    const source = await readMcpHistoryKeywordSource(owner, group, keywordId)
+    if (source.revision !== input.expectedRevision) throw staleHistoryKeywordSource()
+    return { kind: 'keyword' as const, input, source }
+  }
+  if ('generation' in input) {
+    const source = await readMcpHistoryEventSource(owner, group)
+    if (source.revision !== input.expectedRevision) throw staleHistoryEvents()
+    return { kind: 'event' as const, input, source }
+  }
+  const source = await readMcpHistoryTextSource(owner, group)
+  if (source.revision !== input.expectedRevision) throw staleHistoryText()
+  return { kind: 'text' as const, input, source }
 }
 
 async function readSource(owner: Owner, input: Start) {
@@ -190,8 +221,14 @@ function prepareTextTask(input: TextStart) {
 export async function prepareMcpHistoryRunStart(owner: Owner, input: Start) {
   const { selected, channel, head } = await readSource(owner, input)
   if (isMasterCopilotScopeBusy(channel.scopeKey)) throw changed()
-  let setup: ReturnType<typeof prepareMcpHistoryEventTask> | ReturnType<typeof prepareTextTask>
-  try { setup = selected.kind === 'event' ? prepareMcpHistoryEventTask(selected.input, selected.source) : prepareTextTask(selected.input) }
+  let setup
+  try {
+    switch (selected.kind) {
+      case 'text': setup = prepareTextTask(selected.input); break
+      case 'event': setup = prepareMcpHistoryEventTask(selected.input, selected.source); break
+      case 'keyword': setup = await prepareMcpHistoryKeywordTask(selected.input, selected.source); break
+    }
+  }
   catch (error) {
     if (error instanceof McpActionError) throw error
     throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native history request is invalid.')
@@ -203,9 +240,9 @@ export async function prepareMcpHistoryRunStart(owner: Owner, input: Start) {
     conversationId: channel.conversationId, request: setup.authorRequest, pinnedTask: setup.task }).catch(error => {
     throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native history prompt is invalid.')
   })
-  const review: McpHistoryRunReview = { action: 'start', label: setup.label, mode: setup.mode, group: channel.groupName,
+  const review: McpHistoryRunReview = { action: 'start', kind: selected.kind, label: setup.label, mode: setup.mode, group: channel.groupName,
     text: setup.text, template: plan.tasks[0]?.promptExecution?.template.name, prompt: input.prompt,
-    ...('references' in setup && { references: setup.references, count: setup.count }) }
+    ...('references' in setup && { references: setup.references }), ...('count' in setup && { count: setup.count }) }
   return { kind: selected.kind, channel, head, plan, request: setup.authorRequest, modelCategory: setup.modelCategory, review }
 }
 
@@ -261,12 +298,18 @@ export async function startMcpHistoryRun(owner: Owner, auth: McpAuthorization, i
 }
 
 function runReview(run: NativeRun, action: McpHistoryRunReview['action'], text?: string): McpHistoryRunReview {
-  const { selection } = run
-  const label = selection.kind === 'text' ? HISTORY_TEXT_LABELS_V1[selection.request.field]
-    : selection.request.mode === 'refine' ? '完善已有历史事件' : '历史事件候选'
-  const baseline = selection.kind === 'event' && run.candidate ? parseHistoryEventCreationSnapshotV1(run.candidate.payload.baseSnapshot) : undefined
-  const references = baseline && describeMcpHistoryEventReferences(baseline.request, baseline.baseline.events)
-  return { action, label, mode: selection.request.mode, group: run.channel.groupName, runId: run.snapshot.run.id, text, references }
+  const { selection, candidate } = run
+  const review = { action, kind: selection.kind, group: run.channel.groupName, runId: run.snapshot.run.id, text }
+  switch (selection.kind) {
+    case 'text': return { ...review, label: HISTORY_TEXT_LABELS_V1[selection.request.field], mode: selection.request.mode }
+    case 'event': {
+      const snapshot = candidate ? parseHistoryEventCreationSnapshotV1(candidate.payload.baseSnapshot) : undefined
+      return { ...review, label: selection.request.mode === 'refine' ? '完善已有历史事件' : '历史事件候选', mode: selection.request.mode,
+        references: snapshot ? describeMcpHistoryEventReferences(snapshot.request, snapshot.baseline.events) : undefined }
+    }
+    case 'keyword': return { ...review, label: historyKeywordRunMetadata(selection.request).label, mode: describeHistoryKeywordRun(selection.request).mode,
+      references: candidate ? keywordCandidateReferences(selection.request, candidate.payload.baseSnapshot) : undefined }
+  }
 }
 
 export async function readMcpHistoryRunPart(owner: Owner, kind: HistoryRunKind, input: Read) {
@@ -293,6 +336,7 @@ async function readChange(owner: Owner, kind: HistoryRunKind, input: Change) {
       if (change.draft === run.candidate.draft) throw new McpActionError('invalid_input', 'Enter a changed history candidate.')
       try {
         if (run.selection.kind === 'event') parseHistoryEventCandidatesV1(change.draft, run.selection.request)
+        else if (run.selection.kind === 'keyword') validateMcpHistoryKeywordDraft(run.selection.request, change.draft)
         else parseHistoryTextOutputV1(change.draft, run.selection.request)
       } catch { throw new McpActionError('invalid_input', 'Supply the original history candidate JSON fields and identities.') }
     }
@@ -301,6 +345,7 @@ async function readChange(owner: Owner, kind: HistoryRunKind, input: Change) {
       const entry = { scope: run.channel.scope, worldGroupId: run.channel.worldGroupId, draft: run.candidate.draft }
       try {
         if (run.selection.kind === 'event') await assertHistoryEventCandidateReadyV1({ ...entry, snapshot: parseHistoryEventCreationSnapshotV1(baseSnapshot) })
+        else if (run.selection.kind === 'keyword') await assertMcpHistoryKeywordCandidateReady(run.selection.request, entry, baseSnapshot)
         else await assertHistoryTextCandidateReadyV1({ ...entry, snapshot: parseHistoryTextSnapshotV1(baseSnapshot) })
       } catch (error) { throw new McpActionError('conflict', error instanceof Error ? error.message : changed().message) }
     }
@@ -319,9 +364,16 @@ async function readChange(owner: Owner, kind: HistoryRunKind, input: Change) {
 export async function prepareMcpHistoryRunChange(owner: Owner, kind: HistoryRunKind, input: Change) {
   const { run, stopToken, review } = await readChange(owner, kind, input)
   if (input.change.kind !== 'stop' && isMasterCopilotScopeBusy(run.channel.scopeKey)) throw changed()
-  const modelCategory = input.change.kind === 'resume'
-    ? (run.selection.kind === 'text' ? HISTORY_TEXT_MODEL_CATEGORY_V1 : historyEventModelCategoryV1(run.selection.request.mode)) : undefined
+  const modelCategory = input.change.kind === 'resume' ? historyRunModelCategory(run.selection) : undefined
   return { review, stopToken, modelCategory }
+}
+
+function historyRunModelCategory(selection: RunRequest) {
+  switch (selection.kind) {
+    case 'text': return HISTORY_TEXT_MODEL_CATEGORY_V1
+    case 'event': return historyEventModelCategoryV1(selection.request.mode)
+    case 'keyword': return historyKeywordRunMetadata(selection.request).modelCategory
+  }
 }
 
 export type HistoryRunChangeReview = Awaited<ReturnType<typeof prepareMcpHistoryRunChange>>
@@ -368,6 +420,10 @@ export async function recoverMcpHistoryRun(owner: Owner, kind: HistoryRunKind, r
     const selected = parseHistoryEventCandidatesV1(candidate.draft, snapshot.request)
     const events = await readHistoryEventCreationResultsV1(snapshot, selected).catch(() => null)
     return { state: 'committed', result: { ...result, liveStateMatches: events !== null, events: events ?? [] } }
+  }
+  if (run.selection.kind === 'keyword') {
+    const readback = await readMcpHistoryKeywordResult(run.selection.request, candidate.payload.baseSnapshot, candidate.draft)
+    return { state: 'committed', result: { ...result, ...readback } }
   }
   const liveStateMatches = await historyTextCandidateMatchesBusinessV1({ scope: run.channel.scope, worldGroupId: run.channel.worldGroupId,
     snapshot: parseHistoryTextSnapshotV1(candidate.payload.baseSnapshot), draft: candidate.draft }).catch(() => false)

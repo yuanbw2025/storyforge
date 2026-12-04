@@ -6792,6 +6792,155 @@ test('MCP drafts, bridges and refines native history events in their original Wo
   } finally { await client.close() }
 })
 
+test('MCP routes native keyword suggestions, draft content and formal refinement to their original owners', async ({ page }) => {
+  test.setTimeout(105_000)
+  const baseUrl = 'https://history-keyword-authoring-fixture.invalid/v1'
+  const model = 'history-keyword-authoring-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'keyword-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const calls: string[] = []
+  let draftId = ''
+  let originalResponse = ''
+  const draftContent = '  冬日日落时敲响港钟。\r\n以三声为约。  '
+  const officialNote = '  作者留下冬港更鼓的来源。\r\n保留原定稿。  '
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const data = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(data.model).toBe(model)
+    const prompt = data.messages.map(message => message.content).join('\n')
+    let value: object
+    const ids = prompt.match(/主机(?:分配的草稿|草稿)身份：(\[[^\r\n]+\])/u)
+    if (ids) {
+      const draftIds = JSON.parse(ids[1]) as string[]
+      expect(draftIds).toHaveLength(2)
+      draftId = draftIds[0]
+      value = { version: 1, suggestions: draftIds.map((id, i) => ({ draftId: id, keyword: i ? '本次不加入的航标' : '冬港鸣钟',
+        category: 'culture', era: 'custom', reason: '只供作者审查的推荐理由。' })) }
+      calls.push('suggestions')
+      originalResponse = '  \r\n' + JSON.stringify(value) + '\r\n '
+    } else if (prompt.includes('本次作者草稿与固定字段范围')) {
+      expect(prompt).toContain(draftId)
+      expect(prompt).toContain('冬港鸣钟')
+      value = { version: 1, patches: [{ draftId, values: { description: draftContent, conceptNote: '未采纳的作者方向。' } }] }
+      calls.push('content')
+    } else {
+      expect(prompt).toContain('本次原关键词与固定字段范围')
+      expect(prompt).toContain('长篇原有的港钟')
+      value = { version: 1, values: { conceptNote: '模型提出的方向。', description: '未采纳的替换定稿。' } }
+      calls.push('refine')
+    }
+    await route.fulfill({ json: { choices: [{ message: { content: ids ? originalResponse : JSON.stringify(value) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 250, completion_tokens: 80, total_tokens: 330 } } })
+  })
+  await openHome(page)
+  const world = await createFixture(page, 'world-engine', '冬港独立世界')
+  const work = await createFixture(page, 'independent-work', '港钟长篇')
+  const keywordId = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/stores/historical.ts'
+    const { useHistoricalStore } = await import(path) as typeof import('../../src/stores/historical')
+    return useHistoricalStore.getState().addKeyword({ projectId, worldGroupId: null, keyword: '长篇原有的港钟', category: 'culture',
+      era: 'custom', description: '作者原定稿。', conceptNote: '作者原方向。', customTimeRange: '白潮元年' })
+  }, work.projectId)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settle = async (client: Client, reply: ToolResponse, state: string) => {
+    expect(reply.state, JSON.stringify(reply)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, reply.operationId!, state, 18_000)
+  }
+  const source = async (client: Client, keywordId?: number) => {
+    const reply = await invoke(client, 'history_keyword_run_source', keywordId === undefined ? {} : { keywordId })
+    expect(reply.state, JSON.stringify(reply)).toBe('available')
+    return reply.result!
+  }
+  const start = (client: Client, requestKey: string, expectedRevision: unknown, keywordTask: object) =>
+    invoke(client, 'history_keyword_run_start', { requestKey, expectedRevision, keywordTask })
+  const ref = (result: Record<string, unknown>) => ({ runId: result.runId, expectedLastSequence: result.lastSequence })
+  const hash = (result: Record<string, unknown>) => (result.candidate as { hash: string }).hash
+  const change = (client: Client, requestKey: string, result: Record<string, unknown>, decision: object) =>
+    invoke(client, 'history_keyword_run_change', { requestKey, ...ref(result), change: { candidateHash: hash(result), ...decision } })
+  const read = async (client: Client, requestKey: string, result: Record<string, unknown>, part: object) => {
+    const reply = await settle(client, await invoke(client, 'history_keyword_run_read', { requestKey, ...ref(result), part }), 'completed')
+    return (await readMcpAttachment(client, reply.result!.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const adopt = async (client: Client, key: string, result: Record<string, unknown>, select: (draft: Record<string, unknown>) => void) => {
+    const draft = JSON.parse(await read(client, key + '-candidate', result, { kind: 'candidate', candidateHash: hash(result) }))
+    select(draft)
+    const revised = (await settle(client, await change(client, key + '-edit', result, { kind: 'edit', draft: JSON.stringify(draft) }), 'completed')).result!
+    return settle(client, await change(client, key + '-adopt', revised, { kind: 'adopt' }), 'committed')
+  }
+  await page.goto('./home/settings?project=' + world.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const empty = await source(client)
+    expect(empty.drafts).toEqual([])
+    expect((await invoke(client, 'history_keyword_run_source', { keywordId })).state).toBe('not_available')
+    const proposed = await start(client, 'suggest-keywords', empty.expectedRevision, { kind: 'suggestions', count: 2 })
+    expect(calls).toEqual([])
+    const suggestion = (await settle(client, proposed, 'candidate_ready')).result!
+    expect(suggestion).toMatchObject({ authorOwner: 'world', keywordTask: 'suggestions', count: 2 })
+    expect((await source(client)).drafts).toEqual([])
+    expect((await change(client, 'suggestion-without-selection', suggestion, { kind: 'adopt' })).state).toBe('conflict')
+    expect(await read(client, 'suggestion-original-response', suggestion, {
+      kind: 'response', artifactHash: (suggestion.responses as { hash: string }[])[0].hash,
+    })).toBe(originalResponse)
+    const added = await adopt(client, 'suggestion', suggestion, draft => { draft.selectedIds = [draftId] })
+    expect(added.result).toMatchObject({ liveStateMatches: true, destination: 'drafts', draftIds: [draftId] })
+    const sourceWithDraft = await source(client)
+    expect(sourceWithDraft.drafts).toMatchObject([{ draftId, name: '冬港鸣钟', filledFields: [] }])
+    const task = { kind: 'content', mode: 'fill-empty', targets: [{ draftId, fields: ['description', 'conceptNote'] }] }
+    expect((await start(client, 'old-draft-source', empty.expectedRevision, task)).state).toBe('conflict')
+    const content = (await settle(client, await start(client, 'draft-keyword-content', sourceWithDraft.expectedRevision, task), 'candidate_ready')).result!
+    const filled = await adopt(client, 'content', content, draft => { draft.selectedTargets = [{ draftId, fields: ['description'] }] })
+    expect(filled.result).toMatchObject({ liveStateMatches: true, destination: 'drafts', targets: [{ draftId, fields: ['description'] }] })
+    const filledSource = await source(client)
+    expect(filledSource.drafts).toMatchObject([{ draftId, filledFields: ['description'] }])
+    expect((await start(client, 'fill-already-filled-field', filledSource.expectedRevision, task)).state).toBe('invalid_input')
+    const disclosure = await settle(client, await invoke(client, 'history_drafts_read', {
+      requestKey: 'verify-keyword-author-draft', expectedRevision: filledSource.draftRevision,
+    }), 'completed')
+    const drafts = JSON.parse((await readMcpAttachment(client, disclosure.result!.attachment as McpTestAttachment)).toString('utf8'))
+    expect(drafts.drafts).toMatchObject([{ draftId, description: draftContent, conceptNote: '' }])
+    expect((await invoke(client, 'history_list', { kind: 'keyword' })).result!.items).toEqual([])
+    await client.close()
+
+    await page.goto('./home/settings?project=' + work.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'history_keyword_run_status', { target: { runId: content.runId } })).state).toBe('not_available')
+    const formal = await source(client, keywordId)
+    expect(formal).toMatchObject({ kind: 'keyword', keywordId, name: '长篇原有的港钟' })
+    const pending = await start(client, 'formal-keyword', formal.expectedRevision,
+      { kind: 'refine', keywordId, mode: 'polish', fields: ['conceptNote', 'description'] })
+    await expect(dialog).toContainText('作者原方向。')
+    const refinement = (await settle(client, pending, 'candidate_ready')).result!
+    expect(refinement).toMatchObject({ authorOwner: 'work', keywordTask: 'refine', mode: 'polish', keywordId })
+    expect((await invoke(client, 'history_event_run_status', { target: { runId: refinement.runId } })).state).toBe('not_available')
+    const refined = await adopt(client, 'refine', refinement, draft => {
+      (draft.values as Record<string, string>).conceptNote = officialNote
+      draft.selectedFields = ['conceptNote']
+    })
+    expect(refined.result).toMatchObject({ destination: 'formal-keyword', keywordId, fields: ['conceptNote'], liveStateMatches: true })
+    await simulateMcpReplyLoss(page, refined.operationId!)
+    await client.close()
+    await page.goto('./home/settings?project=' + work.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, refined.operationId!, 'committed')).result).toEqual(refined.result)
+    const { row, worldId } = await page.evaluate(async ({ keywordId, projectId }) => {
+      const databasePath = '/storyforge/src/lib/db/schema.ts', ownerPath = '/storyforge/src/lib/workspace/ownership.ts'
+      const { db } = await import(databasePath) as typeof import('../../src/lib/db/schema')
+      const { resolveWorkspaceOwnership } = await import(ownerPath) as typeof import('../../src/lib/workspace/ownership')
+      return { row: await db.historicalKeywords.get(keywordId) as (import('../../src/lib/types').HistoricalKeyword & { workId?: number | null }) | undefined,
+        worldId: (await resolveWorkspaceOwnership(projectId)).scope.worldId }
+    }, { keywordId, projectId: work.projectId })
+    expect(row).toMatchObject({ id: keywordId, projectId: work.projectId, worldId, keyword: '长篇原有的港钟', category: 'culture',
+      era: 'custom', customTimeRange: '白潮元年', conceptNote: officialNote, description: '作者原定稿。' })
+    expect(row?.workId ?? null).toBeNull()
+    expect(calls).toEqual(['suggestions', 'content', 'refine'])
+  } finally { await client.close() }
+})
+
 test('MCP saves and reads native history overviews and calendars in the authorized owner', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

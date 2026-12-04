@@ -508,6 +508,14 @@ export interface McpToolArguments {
     | { mode: 'refine'; targetId: number; fields: ('title' | 'era' | 'date' | 'description' | 'impact')[] } }
   storyforge_history_event_run_read: McpToolArguments['storyforge_history_text_run_read']
   storyforge_history_event_run_change: McpToolArguments['storyforge_history_text_run_change']
+  storyforge_history_keyword_run_source: { worldGroupId?: number; keywordId?: number }
+  storyforge_history_keyword_run_status: McpToolArguments['storyforge_history_text_run_status']
+  storyforge_history_keyword_run_start: RequestKey & ExpectedRevision & { worldGroupId?: number; instruction?: string;
+    prompt?: McpToolArguments['storyforge_history_text_run_start']['prompt']; keywordTask: { kind: 'suggestions'; count: number }
+    | ({ kind: 'content' } & import('../../src/lib/history/keyword-content').HistoryKeywordContentRequestV1)
+    | ({ kind: 'refine' } & import('../../src/lib/history/keyword-refine').HistoryKeywordRefineRequestV1) }
+  storyforge_history_keyword_run_read: McpToolArguments['storyforge_history_text_run_read']
+  storyforge_history_keyword_run_change: McpToolArguments['storyforge_history_text_run_change']
   storyforge_history_analysis_source: HistoryAnalysisTarget
   storyforge_history_analysis_status: { target: { runId: number } | Pick<HistoryAnalysisTarget, 'worldGroupId' | 'mode'> }
   storyforge_history_analysis_start: RequestKey & HistoryAnalysisTarget & { sourceHash: string }
