@@ -161,6 +161,10 @@ type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTarge
 
 export interface McpToolArguments {
   storyforge_work_style_status: Record<string, never>
+  storyforge_work_style_profile_read: RequestKey & { expectedRevision: string }
+  storyforge_work_style_profile_change: RequestKey & { expectedRevision: string; edit:
+    | { kind: 'text'; text: string } | { kind: 'enabled'; enabled: boolean } | { kind: 'note'; pairId: string; note: string }
+    | { kind: 'remove-pair'; pairId: string } | { kind: 'clear' } }
   storyforge_work_style_preview: { chapterIds: number[] }
   storyforge_work_style_start: RequestKey & { chapterIds: number[]; inputHash: string }
   storyforge_work_style_run: { runId: number }

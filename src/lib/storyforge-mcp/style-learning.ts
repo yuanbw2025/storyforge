@@ -6,7 +6,6 @@ import {
   abandonStyleLearningRunV1, adoptStyleLearningCandidateV1, generateStyleLearningCandidateV1, previewStyleLearningInputV1,
   readStyleLearningOriginalV1, readStyleLearningRunV1, rejectStyleLearningCandidateV1,
 } from '../agent/run/style-learning-durable'
-import { hashCanonicalValue } from '../agent/run/hash'
 import { parseStyleCalibrationFeedback, parseStyleRevisionPairs } from '../style/style-learning'
 import type { AIConfig, Chapter, UserStyleProfile } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -14,6 +13,7 @@ import { readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { assertMcpOriginalAppendOwner } from './original-import'
+import { styleProfileRevision } from './style-profile'
 
 type Owner = WorkspaceOwnershipResolution
 type Preview = McpToolArguments['storyforge_work_style_preview']
@@ -39,13 +39,16 @@ export async function readMcpStyleStatus(owner: Owner) {
   ])
   if (profiles.length > 1) throw changed()
   const profile = profiles[0]
+  const pairs = parseStyleRevisionPairs(profile?.revisionPairs)
   return {
     chapters: chapters.filter(chapter => ['revised', 'polished', 'final'].includes(chapter.status) && chapter.content.trim())
       .sort((left, right) => left.order - right.order)
       .map(chapter => ({ chapterId: chapter.id, title: chapter.title, status: chapter.status, wordCount: chapter.wordCount })),
     profile: profile ? { enabled: profile.enabled, sampleCount: profile.sampleCount, sampleWords: profile.sampleWords,
-      revisionPairCount: parseStyleRevisionPairs(profile.revisionPairs).length,
-      calibrationCount: parseStyleCalibrationFeedback(profile.calibrationFeedback).length, revision: await hashCanonicalValue(profile) } : null,
+      revisionPairCount: pairs.length,
+      samplePairs: pairs.map(pair => ({ pairId: pair.id, chapterId: pair.sourceChapterId ?? null,
+        chapterTitle: pair.chapterTitle })),
+      calibrationCount: parseStyleCalibrationFeedback(profile.calibrationFeedback).length, revision: await styleProfileRevision(profile) } : null,
   }
 }
 

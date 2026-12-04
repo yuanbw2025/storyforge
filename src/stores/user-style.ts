@@ -6,6 +6,7 @@
  * prose.style-learn durable Run 确认后经 adopt() 写入。
  */
 import { create } from 'zustand'
+import type { Table, Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import {
   createStyleCalibrationFeedback,
@@ -25,6 +26,7 @@ import {
   readOwnedRows,
   resolveReadScopeLike,
   resolveScopeLike,
+  scopeTransactionTables,
   stampNewRecord,
   type WorkspaceScopeLike,
 } from '../lib/workspace/scope'
@@ -71,6 +73,57 @@ interface UserStyleState {
     projectId: number,
     input: AddCalibrationFeedbackInput,
   ) => Promise<StyleCalibrationFeedback>
+}
+
+export type UserStyleProfileEdit =
+  | { kind: 'text'; text: string }
+  | { kind: 'enabled'; enabled: boolean }
+  | { kind: 'note'; pairId: string; note: string }
+  | { kind: 'remove-pair'; pairId: string }
+  | { kind: 'clear' }
+
+export interface UserStyleProfileWriteAuthority {
+  signal: AbortSignal
+  transactionTables: Table[]
+  assertCurrent: (row: UserStyleProfile, transaction: Transaction) => Promise<void>
+  record: (saved: UserStyleProfile | null, transaction: Transaction) => Promise<void>
+}
+
+function styleProfilePatch(profile: UserStyleProfile, edit: Exclude<UserStyleProfileEdit, { kind: 'clear' }>) {
+  if (edit.kind === 'text') return { profile: edit.text }
+  if (edit.kind === 'enabled') return { enabled: edit.enabled }
+  const pairs = parseStyleRevisionPairs(profile.revisionPairs)
+  const revisionPairs = edit.kind === 'note'
+    ? pairs.map(pair => pair.id === edit.pairId ? { ...pair, authorNote: edit.note.trim() || undefined } : pair)
+    : pairs.filter(pair => pair.id !== edit.pairId)
+  return { revisionPairs: JSON.stringify(revisionPairs) }
+}
+
+export async function changeUserStyleProfileV1(
+  input: { scope: WorkspaceScope; profileId: number; edit: UserStyleProfileEdit },
+  authority?: UserStyleProfileWriteAuthority,
+) {
+  const { scope, profileId, edit } = input
+  return db.transaction('rw', scopeTransactionTables(db.userStyleProfiles, ...(authority?.transactionTables ?? [])), async transaction => {
+    const current = await db.userStyleProfiles.get(profileId)
+    if (!current || !await assertRecordInScope(scope, 'userStyleProfiles', current, { owner: 'work' })) return undefined
+    const abort = () => transaction.abort()
+    authority?.signal.addEventListener('abort', abort, { once: true })
+    try {
+      await authority?.assertCurrent(current, transaction)
+      let saved: UserStyleProfile | null = null
+      if (edit.kind === 'clear') await db.userStyleProfiles.delete(profileId)
+      else {
+        const patch = { ...styleProfilePatch(current, edit), updatedAt: Date.now() }
+        if (await db.userStyleProfiles.update(profileId, patch) !== 1) return undefined
+        saved = { ...current, ...patch }
+      }
+      await authority?.record(saved, transaction)
+      return saved
+    } finally {
+      authority?.signal.removeEventListener('abort', abort)
+    }
+  })
 }
 
 async function upsertProfileRow(
@@ -121,22 +174,16 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     const { profile } = get()
     if (!profile?.id) return
     const scope = await resolveScopeLike(profile.projectId)
-    const current = await db.userStyleProfiles.get(profile.id)
-    if (!current || !await assertRecordInScope(scope, 'userStyleProfiles', current, { owner: 'work' })) return
-    const updatedAt = Date.now()
-    await db.userStyleProfiles.update(profile.id, { profile: text, updatedAt })
-    set({ profile: { ...profile, profile: text, updatedAt } })
+    const saved = await changeUserStyleProfileV1({ scope, profileId: profile.id, edit: { kind: 'text', text } })
+    if (saved) set({ profile: saved })
   },
 
   setEnabled: async (enabled) => {
     const { profile } = get()
     if (!profile?.id) return
     const scope = await resolveScopeLike(profile.projectId)
-    const current = await db.userStyleProfiles.get(profile.id)
-    if (!current || !await assertRecordInScope(scope, 'userStyleProfiles', current, { owner: 'work' })) return
-    const updatedAt = Date.now()
-    await db.userStyleProfiles.update(profile.id, { enabled, updatedAt })
-    set({ profile: { ...profile, enabled, updatedAt } })
+    const saved = await changeUserStyleProfileV1({ scope, profileId: profile.id, edit: { kind: 'enabled', enabled } })
+    if (saved) set({ profile: saved })
   },
 
   clearLearnedStyle: async () => {
@@ -147,10 +194,8 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
       worldId: profile.worldId,
       workId: profile.workId,
     })
-    const current = await db.userStyleProfiles.get(profile.id)
-    if (!current || !await assertRecordInScope(scope, 'userStyleProfiles', current, { owner: 'work' })) return
-    await db.userStyleProfiles.delete(profile.id)
-    set({ profile: null })
+    const saved = await changeUserStyleProfileV1({ scope, profileId: profile.id, edit: { kind: 'clear' } })
+    if (saved === null) set({ profile: saved })
   },
 
   captureRevisionPair: async (projectId, input) => {
@@ -173,30 +218,16 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     const { profile } = get()
     if (profile?.id == null) return
     const scope = await resolveScopeLike(profile.projectId)
-    const current = await db.userStyleProfiles.get(profile.id)
-    if (!current || !await assertRecordInScope(scope, 'userStyleProfiles', current, { owner: 'work' })) return
-    const revisionPairs = parseStyleRevisionPairs(profile.revisionPairs)
-      .map(pair => pair.id === pairId
-        ? { ...pair, authorNote: note.trim() || undefined }
-        : pair)
-    const updatedAt = Date.now()
-    const serialized = JSON.stringify(revisionPairs)
-    await db.userStyleProfiles.update(profile.id, { revisionPairs: serialized, updatedAt })
-    set({ profile: { ...profile, revisionPairs: serialized, updatedAt } })
+    const saved = await changeUserStyleProfileV1({ scope, profileId: profile.id, edit: { kind: 'note', pairId, note } })
+    if (saved) set({ profile: saved })
   },
 
   removeRevisionPair: async (pairId) => {
     const { profile } = get()
     if (profile?.id == null) return
     const scope = await resolveScopeLike(profile.projectId)
-    const current = await db.userStyleProfiles.get(profile.id)
-    if (!current || !await assertRecordInScope(scope, 'userStyleProfiles', current, { owner: 'work' })) return
-    const revisionPairs = parseStyleRevisionPairs(profile.revisionPairs)
-      .filter(pair => pair.id !== pairId)
-    const updatedAt = Date.now()
-    const serialized = JSON.stringify(revisionPairs)
-    await db.userStyleProfiles.update(profile.id, { revisionPairs: serialized, updatedAt })
-    set({ profile: { ...profile, revisionPairs: serialized, updatedAt } })
+    const saved = await changeUserStyleProfileV1({ scope, profileId: profile.id, edit: { kind: 'remove-pair', pairId } })
+    if (saved) set({ profile: saved })
   },
 
   addCalibrationFeedback: async (projectId, input) => {

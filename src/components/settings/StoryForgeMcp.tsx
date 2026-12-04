@@ -50,6 +50,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_style_start: '使用选定语料生成文风画像候选',
   storyforge_work_style_read: '披露指定文风候选或模型原答',
   storyforge_work_style_control: '决定所选文风学习运行',
+  storyforge_work_style_profile_read: '披露当前作品的文风画像与样本',
+  storyforge_work_style_profile_change: '编辑当前作品的文风画像与样本',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
   storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
@@ -469,6 +471,14 @@ const STYLE_LEARNING_ACTIONS = {
   adopt: { zh: '将此候选采纳为当前作品的文风画像', en: 'Adopt this style profile for the active work' },
   reject: { zh: '拒绝此文风候选', en: 'Reject this style candidate' },
   abandon: { zh: '结束此文风学习运行', en: 'Abandon this style-learning run' },
+}
+const STYLE_PROFILE_ACTIONS = {
+  read: { zh: '导出画像、改稿样本和校准反馈', en: 'Export the profile, revision samples, and calibration feedback' },
+  text: { zh: '保存作者手改的文风画像', en: 'Save the author’s profile edit' },
+  enabled: { zh: '调整文风画像在后续写作中的使用', en: 'Change whether writing uses this profile' },
+  note: { zh: '保存改稿样本说明', en: 'Save the revision sample’s note' },
+  'remove-pair': { zh: '移除此改稿对照', en: 'Remove this revision sample' },
+  clear: { zh: '清除本作品的文风画像与学习数据', en: 'Clear the Work’s style profile and learning data' },
 }
 const MODEL_SETTING_NAMES = {
   'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
@@ -1741,6 +1751,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.styleLearning.action === 'abandon' && <p>{zh
         ? '若已发送模型请求，可能仍会消耗服务额度。'
         : 'A request already sent to the provider may still consume quota.'}</p>}
+    </div>}
+    {approval.styleProfile && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{STYLE_PROFILE_ACTIONS[approval.styleProfile.action][zh ? 'zh' : 'en']}</p>
+      <p className="break-all"><code>{approval.styleProfile.digest}</code></p>
+      {approval.styleProfile.current !== undefined && <div>
+        <p>{zh ? '当前' : 'Current'}</p>
+        <pre className="max-h-32 overflow-auto whitespace-pre-wrap">{approval.styleProfile.current}</pre>
+      </div>}
+      {approval.styleProfile.proposed !== undefined && <div>
+        <p>{zh ? '修改后' : 'Proposed'}</p>
+        <pre className="max-h-32 overflow-auto whitespace-pre-wrap">{approval.styleProfile.proposed}</pre>
+      </div>}
+      {approval.styleProfile.discardedSamples && <p>{zh
+        ? `将同时清除 ${approval.styleProfile.discardedSamples.revisions} 组改稿样本和 ${approval.styleProfile.discardedSamples.feedback} 条校准反馈。`
+        : `This also clears ${approval.styleProfile.discardedSamples.revisions} revision samples and ${approval.styleProfile.discardedSamples.feedback} calibration records.`}</p>}
     </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>

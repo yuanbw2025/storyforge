@@ -26,6 +26,7 @@ import { decideMcpStyle, previewMcpStyle, readMcpStyleArtifact, readMcpStyleRun,
 import { captureMcpModel } from '../../src/lib/storyforge-mcp/model'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import * as aiClient from '../../src/lib/ai/client'
+import { changeMcpStyleProfile, readMcpStyleProfile, recoverMcpStyleProfileChange, styleProfileRevision } from '../../src/lib/storyforge-mcp/style-profile'
 
 async function seed(suffix = '', withProfile = true) {
   const now = Date.now()
@@ -86,6 +87,29 @@ function styleResult(tag = '克制') {
 describe.sequential('R-HARNESS76 · 文风学习 durable 候选与校准风险裁决', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
+
+  it('MCP reads and changes the exact native style profile with Work-scoped recovery', async () => {
+    const fixture = await seed('手工画像')
+    const auth = { ...await prepareMcpGrant('workspace-author', fixture.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 30_000 }
+    const owner = await readAuthorizedWorkspace(auth)
+    const row = (await db.userStyleProfiles.get(fixture.profileId!))!
+    const revision = await styleProfileRevision(row)
+    const exported = await readMcpStyleProfile(owner, { requestKey: 'fixture-style-profile', expectedRevision: revision })
+    expect(JSON.parse(exported.content)).toEqual(row)
+    const note = await changeMcpStyleProfile(owner, auth, { requestKey: 'fixture-style-profile-note', expectedRevision: revision,
+      edit: { kind: 'note', pairId: 'pair-1', note: '新作者说明' } }, 'fixture-style-note')
+    expect(await recoverMcpStyleProfileChange(owner, 'fixture-style-note')).toEqual(note)
+    const saved = (await db.userStyleProfiles.get(fixture.profileId!))!
+    expect(JSON.parse(saved.revisionPairs!)[0].authorNote).toBe('新作者说明')
+    expect(saved.profile).toBe(row.profile)
+    await expect(changeMcpStyleProfile(owner, auth, { requestKey: 'fixture-style-old-clear', expectedRevision: revision,
+      edit: { kind: 'clear' } }, 'fixture-style-old')).rejects.toMatchObject({ state: 'conflict' })
+    const removed = await changeMcpStyleProfile(owner, auth, { requestKey: 'fixture-style-profile-clear', expectedRevision: note.revision,
+      edit: { kind: 'clear' } }, 'fixture-style-cleared')
+    expect(await db.userStyleProfiles.get(fixture.profileId!)).toBeUndefined()
+    expect(await recoverMcpStyleProfileChange(owner, 'fixture-style-cleared')).toEqual(removed)
+    expect((await db.snapshots.get(removed.snapshotId))?.authorEditReceipt?.workId).toBe(owner.work.id)
+  }, 30_000)
 
   it('MCP reads the exact native style reply and resumes an author-revoked adoption without a second model call', async () => {
     const fixture = await seed(' MCP')
