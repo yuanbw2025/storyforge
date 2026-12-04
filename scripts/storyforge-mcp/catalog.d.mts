@@ -18,6 +18,7 @@ import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/
 import type { StateField } from '../../src/lib/types/state-card'
 import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
 import type { SceneVerificationInput } from '../../src/lib/scene-verification'
+import type { TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -588,6 +589,11 @@ export interface McpToolArguments {
   storyforge_open_world_creator_task_evidence_read: RequestKey & { productionId: number; buildId: number; taskKey: string; index: number; evidenceHash: string }
   storyforge_open_world_creator_quality: { productionId: number; buildId: number }
   storyforge_open_world_creator_quality_read: RequestKey & { productionId: number; buildId: number; snapshotHash: string }
+  storyforge_open_world_creator_quality_change: RequestKey & { productionId: number; buildId: number; snapshotHash: string;
+    change: { kind: 'report-issue'; severity: 'advisory' | 'blocking'; category: TextOpenWorldCreatorIssueCategoryV1;
+      summary: string; preconditions: string[]; reproductionSteps: string[]; expected: string; actual: string;
+      affectedStableKeys: string[]; sessionId?: number } | { kind: 'waive-advisory'; issueReceiptHash: string; reason: string }
+      | { kind: 'finalize'; semanticWaivers: TextOpenWorldCreatorSemanticWaiverV1[]; authorNote: string } }
   storyforge_open_world_creator_release_preview: { productionId: number; buildId: number }
   storyforge_open_world_creator_publish: RequestKey & { productionId: number; buildId: number; adoptionIntentHash: string;
     expectedPackageHash: string; qualityReceiptHash: string; label: string }

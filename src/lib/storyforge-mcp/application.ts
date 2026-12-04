@@ -7,6 +7,7 @@ import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../open-world/creator-brief'
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../open-world/creator-production-preflight'
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../open-world/creator-release'
+import { creatorQualityChecksComplete, type McpCreatorQualityChecks } from './open-world-creator-quality-checks'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
@@ -141,8 +142,10 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   briefRevision?: number; productBoundary?: object; confirmBrief?: boolean; confirmPreflight?: boolean;
   preflight?: object; plan?: { rightsBasis: string; rightsNote: string; planHash: string; sourcePlanHash: string; taskCount: number };
   buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object;
+  quality?: import('./open-world-creator-quality').McpCreatorQualityReview;
   publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
 type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
+  quality?: McpCreatorQualityChecks;
   publication?: TextOpenWorldCreatorPublicationAcknowledgementV1 }
 type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
   action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
@@ -1832,6 +1835,11 @@ export class McpApplication {
       const native = await recoverMcpProductPublication(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id, row.nativeBuildId)
       if (native) return { ...native, operationId: row.id }
     }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_quality_change') {
+      const { recoverMcpCreatorQualityChange } = await import('./open-world-creator-quality')
+      const native = await recoverMcpCreatorQualityChange(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_product_runtime_create') {
       const { recoverMcpRuntimeCreation } = await import('./runtime')
       const native = await recoverMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), row.id)
@@ -3435,6 +3443,12 @@ export class McpApplication {
       pending.openWorldCreator = { label: 'Creator quality workbench', buildNumber: summary.buildNumber,
         evidence: { kind: 'Creator quality', hash: summary.snapshotHash } }
     }
+    if (command.name === 'storyforge_open_world_creator_quality_change') {
+      const { checkMcpCreatorQualityChange } = await import('./open-world-creator-quality')
+      const { review, summary } = await checkMcpCreatorQualityChange(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.openWorldCreator = { label: 'Creator quality', buildNumber: summary.buildNumber, quality: review,
+        evidence: { kind: 'Quality snapshot', hash: summary.snapshotHash } }
+    }
     if (command.name === 'storyforge_open_world_creator_publish') {
       const { checkMcpCreatorPublication } = await import('./open-world-creator-release')
       const { preview } = await checkMcpCreatorPublication(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3841,6 +3855,7 @@ export class McpApplication {
       budgetReview.priceAndBudgetReviewed && budgetReview.mediaCostBoundaryReviewed)) return
     if (pending.openWorldCreator?.publication && !(publicationReview?.sourceAndRightsReviewed && publicationReview.buildAndQualityReviewed &&
       publicationReview.immutableReleaseReviewed && publicationReview.publishNow)) return
+    if (pending.openWorldCreator?.quality && !creatorQualityChecksComplete(pending.openWorldCreator.quality.kind, creatorAcknowledgements?.quality ?? {})) return
     this.executing.add(id)
     const identify = {
       ...(command.name === 'storyforge_adventure_package_import' && file?.kind === 'adventure-package' ? {
@@ -3878,7 +3893,8 @@ export class McpApplication {
       ...(pending.openWorldCreatorStart ? { nativeProductionId: pending.openWorldCreatorStart.productionId,
         nativeOpenWorldCreatorStartCommandId: pending.openWorldCreatorStart.commandId } : {}),
       ...(command.name === 'storyforge_product_production_run' || command.name === 'storyforge_open_world_creator_run' ||
-        command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
+        command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_open_world_creator_quality_change' ||
+        command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
         command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
         command.name === 'storyforge_avg_authoring_prototype_media_verify' ? { nativeBuildId: command.args.buildId } : {}),
@@ -5512,6 +5528,12 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       const attachment = await this.attachments.add(blob, 'storyforge-open-world-creator-quality.json', this.auth.signal, summary.snapshotHash)
       return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_quality_change') {
+      if (!creatorAcknowledgements?.quality) throw mcpUnavailable()
+      const { applyMcpCreatorQualityChange } = await import('./open-world-creator-quality')
+      const result = await applyMcpCreatorQualityChange(owner, this.auth, command.args, row.id, creatorAcknowledgements.quality)
+      return { state: 'committed', result }
     }
     if (command.name === 'storyforge_open_world_creator_publish') {
       if (!creatorAcknowledgements?.publication) throw mcpUnavailable()

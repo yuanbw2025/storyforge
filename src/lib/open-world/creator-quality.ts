@@ -49,6 +49,7 @@ import {
 } from '../product-production/hash'
 import {
   parseProductQualityGateReceiptV1,
+  type ProductQualityGateCommitAuthorityV1,
   type ProductQualityGateReceiptV1,
 } from '../product-production/quality-receipts'
 import {
@@ -645,6 +646,7 @@ async function createGateReceipt<T>(input: {
 function pendingReceiptRow(
   authority: BuildAuthorityV1,
   receipt: ProductQualityGateReceiptV1,
+  commit?: ProductQualityGateCommitAuthorityV1,
 ): ProductQualityGateReceiptRecordV1 {
   return stampNewRecord(authority.scope, 'productQualityGateReceipts', {
     projectId: authority.scope.projectId,
@@ -659,6 +661,7 @@ function pendingReceiptRow(
     receiptJson: canonicalProductProductionJsonV2(receipt),
     receiptHash: receipt.receiptHash,
     createdAt: receipt.createdAt,
+    ...(commit && { authorOperationId: commit.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
 }
 
@@ -2394,8 +2397,9 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
   actual: string
   affectedStableKeys: string[]
   sessionId?: number | null
+  expectedRuntimeWitness?: Pick<TextOpenWorldCreatorIssueRuntimeWitnessV1, 'eventStreamHash' | 'currentStateHash'>
   sourceTextExcluded: true
-}): Promise<TextOpenWorldCreatorIssueRecordV1> {
+}, commit?: ProductQualityGateCommitAuthorityV1): Promise<TextOpenWorldCreatorIssueRecordV1> {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({ scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId })
   if (!['advisory', 'blocking'].includes(input.severity)
@@ -2421,6 +2425,8 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
       eventStreamHash: runtimeCas.candidate.witness.eventStreamHash,
       throughSequence: runtimeCas.candidate.witness.throughSequence,
     }
+    if (input.expectedRuntimeWitness && (runtimeWitness.eventStreamHash !== input.expectedRuntimeWitness.eventStreamHash
+      || runtimeWitness.currentStateHash !== input.expectedRuntimeWitness.currentStateHash)) fail('问题关联灰盒Session已变化')
   }
   const issueFingerprint = await hashProductProductionValueV2({
     build: authority.buildBinding,
@@ -2434,6 +2440,7 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
     if (prior.id == null) continue
     const parsed = await parseIssueReceipt(authority, prior as ProductQualityGateReceiptRecordV1 & { id: number })
     if (parsed.evidence.issueFingerprint === issueFingerprint) {
+      await commit?.assertMayCommit()
       return {
         receipt: publicReceipt(parsed)!, waiver: null,
         blocksRelease: true,
@@ -2458,13 +2465,14 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
     evidenceRefs: [issueFingerprint, ...(runtimeWitness ? [runtimeWitness.eventStreamHash, runtimeWitness.currentStateHash] : [])],
     createdAt: reportedAt,
   })
-  const pending = pendingReceiptRow(authority, receipt)
+  const pending = pendingReceiptRow(authority, receipt, commit)
   const stored = await db.transaction('rw', scopeTransactionTables(
     db.productProductions, db.productProductionBriefs, db.productBuilds, db.productBuildArtifacts,
     db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints,
     db.productQualityGateReceipts,
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
+    await commit?.assertMayCommit()
     if (runtimeCas && input.sessionId != null) {
       const [session, events, checkpoints] = await Promise.all([
         db.productRuntimeSessions.get(input.sessionId),
@@ -2478,6 +2486,7 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
     const collision = await db.productQualityGateReceipts.where('[buildId+gateId]').equals([authority.build.id, gateId]).first()
     if (collision) fail('问题键碰撞或并发重复，请刷新')
     const id = await db.productQualityGateReceipts.add(pending) as number
+    await commit?.assertMayCommit()
     return { ...pending, id }
   })
   const verified = await parseIssueReceipt(authority, stored)
@@ -2494,7 +2503,7 @@ export async function waiveTextOpenWorldCreatorAdvisoryIssueV1(input: {
   issueReceiptHash: string
   reason: string
   confirmation: 'author-accepts-advisory-risk'
-}): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorIssueWaiverEvidenceV1>> {
+}, commit?: ProductQualityGateCommitAuthorityV1): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorIssueWaiverEvidenceV1>> {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({ scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
@@ -2503,7 +2512,10 @@ export async function waiveTextOpenWorldCreatorAdvisoryIssueV1(input: {
   const issues = await readIssues(authority)
   const target = issues.find(row => row.issue.receiptHash === input.issueReceiptHash) ?? fail('当前Build没有指定问题回执')
   if (target.issue.evidence.severity !== 'advisory') fail('阻断问题不可豁免，必须通过新Build修复')
-  if (target.waiver?.evidence.reason === reason) return publicReceipt(target.waiver)!
+  if (target.waiver?.evidence.reason === reason) {
+    await commit?.assertMayCommit()
+    return publicReceipt(target.waiver)!
+  }
   const confirmedAt = Date.now()
   const evidence = parseTextOpenWorldCreatorIssueWaiverEvidenceV1({
     schema: 'storyforge.text-open-world-creator-issue-waiver-evidence', version: 1,
@@ -2518,18 +2530,20 @@ export async function waiveTextOpenWorldCreatorAdvisoryIssueV1(input: {
     evidence, status: 'waived', policyId: ISSUE_WAIVER_POLICY_ID,
     evidenceRefs: [target.issue.receiptHash], createdAt: confirmedAt,
   })
-  const pending = pendingReceiptRow(authority, receipt)
+  const pending = pendingReceiptRow(authority, receipt, commit)
   const stored = await db.transaction('rw', scopeTransactionTables(
     db.productProductions, db.productProductionBriefs, db.productBuilds,
     db.productBuildArtifacts, db.productQualityGateReceipts,
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
+    await commit?.assertMayCommit()
     const issueRow = await db.productQualityGateReceipts.get(target.issue.rowId)
     if (!issueRow || canonicalRows([issueRow]) !== canonicalRows([target.issue.row])) fail('原问题回执在豁免前变化')
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
     const id = await db.productQualityGateReceipts.add(pending) as number
+    await commit?.assertMayCommit()
     return { ...pending, id }
   })
   return publicReceipt(await parseIssueWaiverReceipt(authority, target.issue, stored))!
@@ -2542,7 +2556,7 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
   semanticWaivers: TextOpenWorldCreatorSemanticWaiverV1[]
   humanChecks: TextOpenWorldCreatorHumanQualityChecksV1
   authorNote: string
-}): Promise<TextOpenWorldCreatorQualityWorkspaceV1> {
+}, commit?: ProductQualityGateCommitAuthorityV1): Promise<TextOpenWorldCreatorQualityWorkspaceV1> {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({ scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
@@ -2635,7 +2649,8 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
       ...(before.internal.visual.receipt ? [before.internal.visual.receipt.receiptHash] : [])],
     createdAt: confirmedAt,
   })
-  const pendingRows = [hardReceipt, semanticReceipt, releaseReceipt].map(receipt => pendingReceiptRow(authority, receipt))
+  const pendingRows = [pendingReceiptRow(authority, hardReceipt), pendingReceiptRow(authority, semanticReceipt),
+    pendingReceiptRow(authority, releaseReceipt, commit)]
   const issueRowsBefore = (await db.productQualityGateReceipts.where('buildId').equals(authority.build.id).toArray())
     .filter(row => row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_GATE_PREFIX_V1)
       || row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1))
@@ -2646,6 +2661,7 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
     const currentAll = await db.productQualityGateReceipts.where('buildId').equals(authority.build.id).toArray()
+    await commit?.assertMayCommit()
     if (before.internal.visual.required) {
       const latestVisual = currentAll.filter(row => row.gateId === TEXT_OPEN_WORLD_VISUAL_REVIEW_GATE_V1)
         .sort((a, b) => b.createdAt - a.createdAt || (b.id ?? -1) - (a.id ?? -1))[0]
@@ -2669,6 +2685,7 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
         .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
       if (!existing) await db.productQualityGateReceipts.add(pendingRows[index]!)
     }
+    await commit?.assertMayCommit()
   })
   const after = await readTextOpenWorldCreatorQualityWorkspaceV1({
     scope: authority.scope, productionId: authority.production.id, expectedBuildId: authority.build.id,

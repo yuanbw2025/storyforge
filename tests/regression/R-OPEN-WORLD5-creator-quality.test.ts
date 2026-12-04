@@ -46,6 +46,8 @@ import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-
 import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { createTextOpenWorldRuntimeAIRunContractV1 } from '../../src/lib/open-world/runtime-ai-contract'
 import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
+import { applyMcpCreatorQualityChange, recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
 const governance = vi.hoisted(() => ({
@@ -668,38 +670,46 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     const seeded = await fixture()
     await insertCalibrationReceipt(seeded)
     await insertGrayboxReceipt(seeded)
-    const finalized = await finalizeTextOpenWorldCreatorQualityV1({
-      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
-      semanticWaivers: seeded.findingKeys.map(findingKey => ({
+    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
+    const signal = new AbortController().signal
+    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
+    const initial = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
+    const finalize = { productionId: seeded.productionId, buildId: seeded.buildId, requestKey: 'finalize-quality',
+      snapshotHash: initial.summary.snapshotHash, change: { kind: 'finalize' as const, authorNote: '首版质量抽检完成。',
+        semanticWaivers: seeded.findingKeys.map(findingKey => ({
         findingKey,
         reason: `当前验收世界已完成真人核心循环，接受${findingKey}建议并排入下一Build优化。`,
-      })),
-      humanChecks: {
-        narrativeAndGuidanceReviewed: true, regionalAndQuestVarietyReviewed: true,
-        dialogueAndKnowledgeReviewed: true, mediaAndAccessibilityReviewed: true,
-        issueListComplete: true,
-      },
-      authorNote: '首版质量抽检完成。',
-    })
-    expect(finalized.releaseQualityReady).toBe(true)
+      })) } }
+    const checks = { narrativeAndGuidanceReviewed: true, regionalAndQuestVarietyReviewed: true,
+      dialogueAndKnowledgeReviewed: true, mediaAndAccessibilityReviewed: true, issueListComplete: true }
+    await expect(applyMcpCreatorQualityChange(owner, auth, finalize, 'quality-missing-check', { ...checks, issueListComplete: false }))
+      .rejects.toMatchObject({ state: 'not_available' })
+    const finalized = await applyMcpCreatorQualityChange(owner, auth, finalize, 'quality-finalized', checks)
     const required = await requirePassedTextOpenWorldCreatorQualityGateV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
     })
     expect(required.gateId).toBe('text-open-world.creator.release-quality')
-    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
-    const signal = new AbortController().signal
+    expect(finalized.receiptHash).toBe(required.receiptHash)
     const approved = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
     expect(approved.summary).toMatchObject({ releaseQualityReady: true, releaseQualityReceiptHash: required.receiptHash })
     const disclosed = await readMcpOpenWorldCreatorQuality(owner, { ...seeded, snapshotHash: approved.summary.snapshotHash }, signal)
-    expect(JSON.parse(await disclosed.blob.text()).releaseQualityReceipt).toEqual(finalized.releaseQualityReceipt)
+    expect(JSON.parse(await disclosed.blob.text()).releaseQualityReceipt).toEqual(required)
 
-    await recordTextOpenWorldCreatorIssueV1({
-      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
-      severity: 'advisory', category: 'narrative', summary: '结局前一段转折略显仓促',
-      preconditions: [], reproductionSteps: ['沿主路线到达最终选择'],
-      expected: '转折有充分铺垫', actual: '两段关键说明之间缺少过渡',
-      affectedStableKeys: ['ending.fixture'], sessionId: null, sourceTextExcluded: true,
-    })
+    const issue = { productionId: seeded.productionId, buildId: seeded.buildId, snapshotHash: approved.summary.snapshotHash,
+      requestKey: 'create-issue', change: { kind: 'report-issue' as const, severity: 'advisory' as const,
+        category: 'narrative' as const, summary: '结局前一段转折略显仓促', preconditions: [], reproductionSteps: ['沿主路线到达最终选择'],
+        expected: '转折有充分铺垫', actual: '两段关键说明之间缺少过渡', affectedStableKeys: ['ending.fixture'] } }
+    const revoked = new AbortController()
+    const revokeOnWrite = () => { revoked.abort() }
+    db.productQualityGateReceipts.hook('creating', revokeOnWrite)
+    try {
+      await expect(applyMcpCreatorQualityChange(owner, { ...auth, signal: revoked.signal }, issue, 'quality-revoked', { sourceTextExcluded: true }))
+        .rejects.toMatchObject({ state: 'not_available' })
+    } finally { db.productQualityGateReceipts.hook('creating').unsubscribe(revokeOnWrite) }
+    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-revoked')).toBeUndefined()
+    const reported = await applyMcpCreatorQualityChange(owner, auth, issue, 'quality-reported', { sourceTextExcluded: true })
+    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-reported')).toEqual(reported)
+    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-finalized')).toEqual(finalized)
     const stale = await readTextOpenWorldCreatorQualityWorkspaceV1({
       scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
     })
@@ -709,6 +719,13 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     await expect(requirePassedTextOpenWorldCreatorQualityGateV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
     })).rejects.toThrow(/未通过发布质量门/)
+    const current = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
+    const waived = await applyMcpCreatorQualityChange(owner, auth, { productionId: seeded.productionId, buildId: seeded.buildId,
+      requestKey: 'waive-issue', snapshotHash: current.summary.snapshotHash, change: { kind: 'waive-advisory',
+        issueReceiptHash: reported.receiptHash, reason: '受影响的是一次性过场衔接，继续保留回执并安排在下一版制作中单独修正。' } },
+    'quality-waived', { acceptAdvisoryRisk: true })
+    expect(waived.status).toBe('waived')
+    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-waived')).toEqual(waived)
   })
 
   it('只从当前Build的可重放事件、状态头和检查点生成完整灰盒凭据', async () => {

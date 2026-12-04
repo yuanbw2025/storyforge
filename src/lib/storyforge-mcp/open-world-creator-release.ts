@@ -35,7 +35,7 @@ export async function readMcpOpenWorldCreatorQuality(owner: Owner, input: Build 
     updateVerificationReceiptHash: workspace.updateVerificationReceipt?.receiptHash ?? null,
     releaseQualityReady: workspace.releaseQualityReady, releaseQualityReceiptHash: workspace.releaseQualityReceipt?.receiptHash ?? null,
   }
-  return { blob, summary }
+  return { workspace, blob, summary }
 }
 
 async function prepareMcpCreatorPublication(owner: Owner, input: Build) {

@@ -1,0 +1,17 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { TextOpenWorldCreatorHumanQualityChecksV1 } from '../open-world/creator-quality-contract'
+
+type ChangeKind = McpToolArguments['storyforge_open_world_creator_quality_change']['change']['kind']
+type Check = keyof TextOpenWorldCreatorHumanQualityChecksV1 | 'sourceTextExcluded' | 'acceptAdvisoryRisk'
+export type McpCreatorQualityChecks = Partial<Record<Check, boolean>>
+
+export const CREATOR_QUALITY_CHECKS: Record<ChangeKind, readonly Check[]> = {
+  'report-issue': ['sourceTextExcluded'],
+  'waive-advisory': ['acceptAdvisoryRisk'],
+  finalize: ['narrativeAndGuidanceReviewed', 'regionalAndQuestVarietyReviewed', 'dialogueAndKnowledgeReviewed',
+    'mediaAndAccessibilityReviewed', 'issueListComplete'],
+}
+
+export function creatorQualityChecksComplete(kind: ChangeKind, checks: McpCreatorQualityChecks) {
+  return CREATOR_QUALITY_CHECKS[kind].every(key => checks[key] === true)
+}
