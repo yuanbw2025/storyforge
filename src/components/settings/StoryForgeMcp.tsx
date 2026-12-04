@@ -9,6 +9,7 @@ import { ACCEPT_ATTR } from '../../lib/doc-parser'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
+import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/open-world-creator-media'
 import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQualityChecks } from '../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
@@ -283,6 +284,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_play: '创建此文字开放世界 Build 的孤立试玩存档',
   storyforge_open_world_creator_visual_read: '披露此文字开放世界逐图审查的图片原件',
   storyforge_open_world_creator_visual_confirm: '确认此文字开放世界的逐图审查',
+  storyforge_open_world_creator_media_stage: '将作者选取的原图导入此媒资槽位',
+  storyforge_open_world_creator_media_start: '授权此文字开放世界的媒资子 Build',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -425,6 +428,11 @@ const APPEARANCE_NAMES = {
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
 }
 const FILE_CHOOSERS = {
+  'creator-media': {
+    zh: ['选择此媒资槽位的原始图片', '选择 MCP Creator 原图'],
+    en: ['Choose the original image for this slot', 'Choose the original Creator image'],
+    accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
+  },
   'avg-author-media': {
     zh: ['选择要导入到 AVG 的原始图片或音频', '选择 MCP AVG 作者素材'],
     en: ['Choose the original AVG image or audio', 'Choose the MCP AVG author media'],
@@ -704,6 +712,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   })
   const [creatorQualityChecks, setCreatorQualityChecks] = useState<McpCreatorQualityChecks>({})
   const [creatorImagesViewed, setCreatorImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
+  const [creatorMediaReview, setCreatorMediaReview] = useState<McpCreatorMediaAcknowledgement>({
+    completeBundle: false, rightsAndProvenance: false, costAndProvider: false, oldBuildImmutable: false,
+  })
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
@@ -711,6 +722,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const creatorRelease = approval.openWorldCreator?.publication
   const creatorQuality = approval.openWorldCreator?.quality
   const creatorVisual = approval.openWorldCreator?.visual
+  const creatorMedia = approval.openWorldCreator?.media
   const creatorImagesComplete = creatorVisual?.assets.every(asset => creatorImagesViewed.has(asset.artifactKey)) ?? false
   const qualityCheckLabels: Record<keyof McpCreatorQualityChecks, string> = {
     sourceTextExcluded: zh ? '我确认问题报告没有引用来源原文' : 'I verified the report excludes original source text',
@@ -751,7 +763,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
-  const filePicker = choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
+  const filePicker = choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
@@ -1324,6 +1337,28 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <span>{zh ? '我已亲自查看全部图片，核对角色一致性并确认每张图的判断。' : 'I personally viewed every image, checked character consistency and confirmed each decision.'}</span>
       </label>
     </fieldset>}
+    {creatorMedia && <fieldset className="mt-2 space-y-2 text-sm">
+      <legend>{zh ? '媒资子 Build' : 'Media Build'} #{creatorMedia.targetBuildNumber}</legend>
+      <p>{creatorMedia.capability.adapterId} · {zh ? '费用上限' : 'Cost cap'} US${creatorMedia.capability.maximumCostUsd}</p>
+      <p>{zh ? '头像' : 'Portraits'} {creatorMedia.requiredCoverage.portraitSlotCount} · {zh ? '背景' : 'Backgrounds'} {creatorMedia.requiredCoverage.backgroundSlotCount}</p>
+      <p className="break-all"><code>{creatorMedia.mediaPlanHash}</code></p>
+      {creatorMedia.imports.length > 0 && <ul className="max-h-48 overflow-auto break-words">
+        {creatorMedia.imports.map(item => <li key={item.artifactKey}>
+          {item.altText} · {item.name} · {item.width}×{item.height}
+          <div>{item.source} · {item.license} · {item.rightsBasis} · {item.rightsNote}</div>
+        </li>)}
+      </ul>}
+      {([
+        ['completeBundle', zh ? '我确认替换完整媒资组' : 'I confirm the full media replacement'],
+        ['rightsAndProvenance', zh ? '我已核对来源、许可和产品使用权' : 'I verified media sources, licenses and product usage rights'],
+        ['costAndProvider', zh ? '我已核对媒资提供商与费用上限' : 'I verified the media provider and cost cap'],
+        ['oldBuildImmutable', zh ? '我确认创建独立的媒资子 Build' : 'I confirm creation of a new media Build'],
+      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
+        <input type="checkbox" checked={creatorMediaReview[key]}
+          onChange={event => setCreatorMediaReview({ ...creatorMediaReview, [key]: event.currentTarget.checked })} />
+        <span>{label}</span>
+      </label>)}
+    </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
@@ -1673,6 +1708,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'avg-author-media' ? <>
         <p>{approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'creator-media' ? <>
+        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adventure-package' ? <>
         <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
         <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
@@ -1727,10 +1764,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||
         (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
+        (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
           brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
           quality: creatorQualityChecks,
+          media: creatorMediaReview,
         })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')

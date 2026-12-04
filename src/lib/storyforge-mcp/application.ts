@@ -46,10 +46,11 @@ import type { AvgAuthoringConsent } from './avg-authoring'
 import type { PreparedMcpAvgAuthorMedia } from './avg-authoring-media'
 import type { TownBuildConsent } from './town-author-build'
 import type { McpOpenWorldCreatorPreflight } from './open-world-creator-plan'
+import type { McpCreatorMediaAcknowledgement, PreparedMcpCreatorMedia } from './open-world-creator-media'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
-  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia
+  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia | PreparedMcpCreatorMedia
 type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
   | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
@@ -144,9 +145,11 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object;
   quality?: import('./open-world-creator-quality').McpCreatorQualityReview;
   visual?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
+  media?: Awaited<ReturnType<typeof import('./open-world-creator-media').previewMcpCreatorMediaPlan>>;
   publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
 type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
   quality?: McpCreatorQualityChecks;
+  media?: McpCreatorMediaAcknowledgement;
   publication?: TextOpenWorldCreatorPublicationAcknowledgementV1 }
 type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
   action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
@@ -199,7 +202,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
     || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
     || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload'
-    || name === 'storyforge_adventure_package_import' || name === 'storyforge_avg_authoring_media_import'
+    || name === 'storyforge_adventure_package_import' || name === 'storyforge_avg_authoring_media_import' || name === 'storyforge_open_world_creator_media_stage'
 }
 
 interface PendingRequest {
@@ -375,7 +378,7 @@ export interface McpApproval {
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
-    | Omit<PreparedMcpAvgAuthorMedia, 'data'>
+    | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -411,7 +414,7 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
     const { candidate: _candidate, ...preview } = file
     return preview
   }
-  if (file.kind === 'avg-author-media') {
+  if (file.kind === 'avg-author-media' || file.kind === 'creator-media') {
     const { data: _data, ...preview } = file
     return preview
   }
@@ -1191,6 +1194,16 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpCreatorVisualReview(owner!, command.args) }
           break
         }
+        case 'storyforge_open_world_creator_media_workspace': {
+          const { readMcpCreatorMediaWorkspace } = await import('./open-world-creator-media')
+          result = { state: 'available', result: await readMcpCreatorMediaWorkspace(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_media_plan': {
+          const { previewMcpCreatorMediaPlan } = await import('./open-world-creator-media')
+          result = { state: 'available', result: await previewMcpCreatorMediaPlan(owner!, this.auth, command.args) }
+          break
+        }
         case 'storyforge_adventure_player_view': {
           const { getMcpAdventurePlayer } = await import('./adventure-player')
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
@@ -1880,6 +1893,21 @@ export class McpApplication {
     if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_visual_confirm') {
       const { recoverMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
       const native = await recoverMcpCreatorVisualConfirmation(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_open_world_creator_media_stage' && !this.executing.has(row.id)) {
+      const { recoverMcpCreatorMediaStage } = await import('./open-world-creator-media')
+      const native = await recoverMcpCreatorMediaStage(await readAuthorizedWorkspace(this.auth), row)
+      if (native) {
+        const { blobObjectId: _blobId, ...result } = native
+        return { state: 'committed', operationId: row.id, result }
+      }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_media_start') {
+      const { recoverMcpCreatorMediaStart } = await import('./open-world-creator-media')
+      const native = await recoverMcpCreatorMediaStart(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_product_runtime_create') {
@@ -3518,6 +3546,17 @@ export class McpApplication {
       pending.openWorldCreator = { label: 'Creator visual review', buildNumber: review.buildNumber, visual: review }
       pending.openWorldCreatorImages = originals
     }
+    if (command.name === 'storyforge_open_world_creator_media_stage') {
+      const { checkMcpCreatorMediaStage } = await import('./open-world-creator-media')
+      const { workspace, slot } = await checkMcpCreatorMediaStage(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: slot.altText, buildNumber: workspace.buildNumber,
+        evidence: { kind: slot.artifactKey, hash: workspace.mediaRequirementsHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_media_start') {
+      const { checkMcpCreatorMediaStart } = await import('./open-world-creator-media')
+      const { summary } = await checkMcpCreatorMediaStart(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
+      pending.openWorldCreator = { label: 'Creator media', buildNumber: summary.buildNumber, media: summary }
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3859,6 +3898,12 @@ export class McpApplication {
         prepared = await prepareMcpAvgAuthorMedia(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
         break
       }
+      case 'storyforge_open_world_creator_media_stage': {
+        if (pending.command.name !== 'storyforge_open_world_creator_media_stage') throw mcpUnavailable()
+        const { prepareMcpCreatorMedia } = await import('./open-world-creator-media')
+        prepared = await prepareMcpCreatorMedia(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
+        break
+      }
       case 'storyforge_world_map_paint_import': {
         if (pending.command.name !== 'storyforge_world_map_paint_import') throw mcpUnavailable()
         const { prepareMcpAtlasPaintFile } = await import('./atlas-paint')
@@ -3919,6 +3964,8 @@ export class McpApplication {
     if (pending.openWorldCreator?.publication && !(publicationReview?.sourceAndRightsReviewed && publicationReview.buildAndQualityReviewed &&
       publicationReview.immutableReleaseReviewed && publicationReview.publishNow)) return
     if (pending.openWorldCreator?.quality && !creatorQualityChecksComplete(pending.openWorldCreator.quality.kind, creatorAcknowledgements?.quality ?? {})) return
+    const mediaReview = creatorAcknowledgements?.media
+    if (pending.openWorldCreator?.media && !(mediaReview?.completeBundle && mediaReview.rightsAndProvenance && mediaReview.costAndProvider && mediaReview.oldBuildImmutable)) return
     this.executing.add(id)
     const identify = {
       ...(command.name === 'storyforge_adventure_package_import' && file?.kind === 'adventure-package' ? {
@@ -3929,6 +3976,8 @@ export class McpApplication {
         || command.name === 'storyforge_project_snapshot_restore'
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
+      ...(file?.kind === 'creator-media' ? { nativeCreatorMediaStage: { artifactKey: file.preview.artifactKey, slotKey: file.preview.slotKey,
+        mediaRequirementsHash: file.preview.mediaRequirementsHash, fileName: file.fileName } } : {}),
       ...(file?.kind === 'workspace-package' ? {
         nativeWorkspaceUid: file.preview.workspaceUid, nativeWorkspacePackageHash: file.preview.packageHash,
       } : {}),
@@ -3959,6 +4008,7 @@ export class McpApplication {
         command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_open_world_creator_quality_change' ||
         command.name === 'storyforge_open_world_creator_play' ||
         command.name === 'storyforge_open_world_creator_visual_confirm' ||
+        command.name === 'storyforge_open_world_creator_media_stage' || command.name === 'storyforge_open_world_creator_media_start' ||
         command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
         command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
@@ -5621,6 +5671,16 @@ export class McpApplication {
       const { recordMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
       const result = await recordMcpCreatorVisualConfirmation(owner, this.auth, command.args, row.id, visualInspectionConfirmed)
       return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_open_world_creator_media_stage') {
+      if (file?.kind !== 'creator-media') throw mcpUnavailable()
+      const { stageMcpCreatorMedia } = await import('./open-world-creator-media')
+      return { state: 'committed', result: await stageMcpCreatorMedia(owner, this.auth, command.args, file, row) }
+    }
+    if (command.name === 'storyforge_open_world_creator_media_start') {
+      if (!creatorAcknowledgements?.media) throw mcpUnavailable()
+      const { startMcpCreatorMedia } = await import('./open-world-creator-media')
+      return { state: 'committed', result: await startMcpCreatorMedia(owner, this.auth, command.args, row.id, creatorAcknowledgements.media) }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

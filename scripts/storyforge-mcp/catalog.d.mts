@@ -20,6 +20,12 @@ import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
 import type { SceneVerificationInput } from '../../src/lib/scene-verification'
 import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
 import type { TextOpenWorldVisualDecisionV1 } from '../../src/lib/open-world/creator-visual-review-contract'
+import type { TextOpenWorldCreatorMediaRightsBasisV1 } from '../../src/lib/open-world/creator-media-contract'
+
+type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequirementsHash: string;
+  media: { mode: 'author-import'; imports: Array<{ artifactKey: string; stagedOperationId: string; contentHash: string }>;
+    source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
+    | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -610,6 +616,11 @@ export interface McpToolArguments {
   storyforge_open_world_creator_visual_review: { productionId: number; buildId: number }
   storyforge_open_world_creator_visual_read: RequestKey & { productionId: number; buildId: number; assetsHash: string; artifactKey: string; contentHash: string }
   storyforge_open_world_creator_visual_confirm: RequestKey & { productionId: number; buildId: number; assetsHash: string; decisions: TextOpenWorldVisualDecisionV1[] }
+  storyforge_open_world_creator_media_workspace: { productionId: number; buildId: number }
+  storyforge_open_world_creator_media_stage: RequestKey & { productionId: number; buildId: number; mediaRequirementsHash: string;
+    artifactKey: string; expectedSha256?: string }
+  storyforge_open_world_creator_media_plan: CreatorMediaPlanInput
+  storyforge_open_world_creator_media_start: RequestKey & CreatorMediaPlanInput & { mediaPlanHash: string; targetPlanHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

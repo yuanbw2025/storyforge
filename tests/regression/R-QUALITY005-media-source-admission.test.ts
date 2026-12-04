@@ -5,6 +5,7 @@ import { readMediaBlobObjectData } from '../../src/lib/product-production/media-
 import * as transport from '../../src/lib/product-production/media-transport'
 import { createTextOpenWorldCreatorReleaseFixtureV1 } from '../helpers/text-open-world-creator-release'
 import { seedQuality005LegacyNovelV1, snapshotQuality005RowsV1 } from '../helpers/quality005-legacy-novel'
+import { assertWorkspaceCommitAuthority, prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='), c => c.charCodeAt(0)).buffer
 const originalStorage = Object.getOwnPropertyDescriptor(navigator, 'storage')
@@ -41,11 +42,17 @@ describe('SFQA-005 · real Creator media service admission and final authority C
   it('imports and deduplicates the exact same image for a current true World Build', async () => {
     const f = await createTextOpenWorldCreatorReleaseFixtureV1('world-release')
     const input = { scope: f.scope, productionId: f.creator.productionId, buildId: f.creator.buildId, data: PNG }
-    const first = await importTextOpenWorldCreatorMediaBlobV1(input)
-    const repeated = await importTextOpenWorldCreatorMediaBlobV1(input)
+    const controller = new AbortController()
+    const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), signal: controller.signal, expiresAt: Date.now() + 20_000 }
+    const assertAllowed = () => assertWorkspaceCommitAuthority(auth)
+    const first = await importTextOpenWorldCreatorMediaBlobV1(input, assertAllowed)
+    const repeated = await importTextOpenWorldCreatorMediaBlobV1(input, assertAllowed)
     expect(repeated).toEqual(first)
     expect(first).toMatchObject({ mimeType: 'image/png', width: 1, height: 1, byteSize: PNG.byteLength })
     expect(await readMediaBlobObjectData({ scope: f.scope, blobObjectId: first.blobObjectId })).toEqual(PNG)
+    controller.abort()
+    await expect(importTextOpenWorldCreatorMediaBlobV1(input, assertAllowed)).rejects.toMatchObject({ state: 'not_available' })
+    expect(await db.mediaBlobObjects.count()).toBe(1)
   }, 30_000)
 
   it('rejects a wrong Production id or foreign Work, without creating a Blob', async () => {

@@ -201,6 +201,16 @@ const openWorldCreatorPreflight = { conversationId: id, briefHash: hash,
   ]).optional() }
 const openWorldCreatorPlan = { conversationId: id, preflightOperationId: opId, rightsBasis: z.enum(['author-owned', 'licensed', 'public-domain']),
   rightsNote: z.string().trim().min(1).max(2000) }
+const creatorVisualArtifactKey = z.string().regex(/^text-open-world\.media\.visual\.\d{3}$/)
+const creatorMediaPlan = { productionId: id, buildId: id, mediaRequirementsHash: hash, media: z.discriminatedUnion('mode', [
+  z.strictObject({ mode: z.literal('author-import'),
+    imports: z.array(z.strictObject({ artifactKey: creatorVisualArtifactKey, stagedOperationId: opId, contentHash: hash })).min(1).max(500),
+    source: z.string().trim().min(1).max(1000), license: z.string().trim().min(1).max(500),
+    rightsBasis: z.enum(['author-owned', 'licensed', 'public-domain']), rightsNote: z.string().trim().min(1).max(2000),
+  }),
+  z.strictObject({ mode: z.literal('provider-generate'), maximumCostUsd: z.number().positive().max(1_000_000),
+    providerBoundAt: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() }),
+]) }
 const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
 const checkpointListInput = { sessionId: id, beforeCheckpointId: id.optional() }
 const checkpointSaveInput = { requestKey, sessionId: id, ...runtimeSaveHead, name: z.string().trim().min(1).max(200) }
@@ -1598,14 +1608,27 @@ const registry = Object.freeze({
     { productionId: id, buildId: id }, { readOnlyHint: true }),
   storyforge_open_world_creator_visual_read: tool(workspace, 'Disclose the verified original open world Creator review image',
     'Ask the author to disclose one exact image from the selected native visual review set.',
-    { requestKey, productionId: id, buildId: id, assetsHash: hash, artifactKey: z.string().regex(/^text-open-world\.media\.visual\.\d{3}$/),
+    { requestKey, productionId: id, buildId: id, assetsHash: hash, artifactKey: creatorVisualArtifactKey,
       contentHash: hash }, { readOnlyHint: true }),
   storyforge_open_world_creator_visual_confirm: tool(author, 'Record a complete native open world Creator visual review',
     'Propose a decision for every image in the frozen set. The author views all original images and explicitly confirms the decisions in StoryForge.',
     { requestKey, productionId: id, buildId: id, assetsHash: hash, decisions: z.array(z.strictObject({
-      artifactKey: z.string().regex(/^text-open-world\.media\.visual\.\d{3}$/), decision: z.enum(['approved', 'rejected']),
+      artifactKey: creatorVisualArtifactKey, decision: z.enum(['approved', 'rejected']),
       note: z.string().trim().max(2000),
     })).min(1).max(500) }, { destructiveHint: false }),
+  storyforge_open_world_creator_media_workspace: tool(workspace, 'Inspect the native open world Creator media workbench',
+    'Read the frozen visual slots and existing media coverage for the selected Creator Build.',
+    { productionId: id, buildId: id }, { readOnlyHint: true }),
+  storyforge_open_world_creator_media_stage: tool(author, 'Import one author-selected original image into the Creator media workbench',
+    'Ask the author to choose a PNG, JPEG or WebP for an exact frozen slot. The original is stored in the product-owned media store.',
+    { requestKey, productionId: id, buildId: id, mediaRequirementsHash: hash, artifactKey: creatorVisualArtifactKey,
+      expectedSha256: hash.optional() }, { destructiveHint: false }),
+  storyforge_open_world_creator_media_plan: tool(author, 'Preview the native complete open world Creator media plan',
+    'Verify a complete set of author-staged originals with rights, or inspect the currently configured image provider and explicit cost cap.',
+    creatorMediaPlan, { readOnlyHint: true }),
+  storyforge_open_world_creator_media_start: tool(author, 'Authorize the exact native open world Creator media replacement Build',
+    'Ask the author to approve the whole bundle, source rights, provider and cost. StoryForge creates the next media Build from the verified plan.',
+    { requestKey, ...creatorMediaPlan, mediaPlanHash: hash, targetPlanHash: hash }, { destructiveHint: false }),
   storyforge_adventure_player_view: tool(workspace, 'Read the native text adventure player screen',
     'Read the authorized save’s actual location, visible actions, choices, resources, skills, inventory and quest progress.',
     { sessionId: id }, { readOnlyHint: true }),

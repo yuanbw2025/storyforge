@@ -24,7 +24,7 @@ import type {
   WorkspaceScope,
   WorldReferenceCatalogEntry,
 } from '../types'
-import { assertRecordInScope, resolveScope } from '../workspace/scope'
+import { assertRecordInScope, resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { listWorldReferenceCatalogV1 } from '../product/source'
 import { listWorldReferenceCatalog } from '../world-engine/world-reference-v2'
 import { prepareProductProductionAdoption, publishProductProductionBuild } from './adoption'
@@ -185,7 +185,7 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
   productionId: number
   buildId: number
   data: ArrayBuffer
-}): Promise<{
+}, assertCommitAuthority?: () => Promise<void>): Promise<{
   blobObjectId: number
   contentHash: string
   mimeType: 'image/png' | 'image/jpeg' | 'image/webp'
@@ -205,14 +205,12 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
     throw new Error('[product-production-service] 媒资导入必须绑定当前仍有效的制作与 Build。')
   }
   const expected = canonicalProductProductionJsonV2([authority.production, authority.build, authority.briefRow])
-  const mimeType = detectProductMediaMimeTypeV1(input.data)
-  const dimensions = detectProductImageDimensionsV1(input.data)
-  if (!mimeType || !['image/png', 'image/jpeg', 'image/webp'].includes(mimeType) || !dimensions) {
-    throw new Error('[product-production-service] 只允许导入可验证的 PNG、JPEG 或 WebP 图片')
-  }
+  const image = inspectTextOpenWorldCreatorAuthorMediaV1(input.data)
+  const { mimeType } = image
   const row = await putMediaBlobObject({ scope, data: input.data, mimeType, commitGuard: {
-    transactionTables: [db.productProductions, db.productBuilds, db.productProductionBriefs],
+    transactionTables: scopeTransactionTables(db.productProductions, db.productBuilds, db.productProductionBriefs),
     assertCurrentInTransaction: async () => {
+      if (assertCommitAuthority) await assertCommitAuthority()
       const [production, build, brief] = await Promise.all([
         db.productProductions.get(authority.production.id), db.productBuilds.get(authority.build.id),
         db.productProductionBriefs.get(authority.briefRow.id),
@@ -228,11 +226,20 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
   return {
     blobObjectId: row.id,
     contentHash: row.contentHash,
-    mimeType: mimeType as 'image/png' | 'image/jpeg' | 'image/webp',
+    mimeType,
     byteSize: row.byteSize,
-    width: dimensions.width,
-    height: dimensions.height,
+    width: image.width,
+    height: image.height,
   }
+}
+
+export function inspectTextOpenWorldCreatorAuthorMediaV1(data: ArrayBuffer) {
+  const mimeType = detectProductMediaMimeTypeV1(data)
+  const dimensions = detectProductImageDimensionsV1(data)
+  if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp') || !dimensions) {
+    throw new Error('[product-production-service] 只允许导入可验证的 PNG、JPEG 或 WebP 图片')
+  }
+  return { mimeType, ...dimensions }
 }
 
 export function inspectTextOpenWorldCreatorMediaWorkspaceV1(input: {
@@ -280,8 +287,11 @@ export async function authorizeTextOpenWorldCreatorMediaV1(input: {
   }
   authorizationNonce?: string
   authorizedAt?: number
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ProductProductionCommandReceiptV1> {
-  if (Object.values(input.acknowledgement).some(value => value !== true)) {
+  const ack = input.acknowledgement
+  if (!(ack.completeBundle === true && ack.rightsAndProvenance === true && ack.costAndProvider === true && ack.oldBuildImmutable === true)) {
     throw new Error('[product-production-service] 创建媒资 Build 前必须完成四项显式确认')
   }
   const plan = input.prepared.mediaPlan
@@ -289,9 +299,10 @@ export async function authorizeTextOpenWorldCreatorMediaV1(input: {
     scope: input.prepared.scope,
     productionId: input.prepared.production.id,
     preparedCreatorMedia: input.prepared,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-media',
-      commandId: `tow-creator-media:${crypto.randomUUID()}`,
+      commandId: input.commandId ?? `tow-creator-media:${crypto.randomUUID()}`,
       expectedStateRevision: input.prepared.production.stateRevision,
       baseBuildNumber: plan.baseBuild.buildNumber,
       expectedBasePlanHash: plan.baseBuild.planHash,
