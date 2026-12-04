@@ -24138,6 +24138,32 @@
           "line": 24
         }
       ]
+    },
+    {
+      "sourceKey": "/source_379780cfcb472e37469d23c9",
+      "sourceHash": "379780cfcb472e37469d23c91febfc28a8ebcffc5e83bf3448085f56a3a6cbc5",
+      "mode": "documented-source-filename",
+      "reason": "The exact archived source-table filename is provenance identity, not a UI caption or a file to rename. Preserve this one original name while translating all surrounding prose.",
+      "uses": [
+        {
+          "file": "website-docs/archive/legacy-bugs.md",
+          "fileSha256": "d569197f4d2d8287a5a026a8f34e3d4b3b599e1355c3093d69f6bf3e1187b3e5",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_33c1ed193670eab041946d56",
+      "sourceHash": "33c1ed193670eab041946d56af3b2b2baa68912a14f8499d4e264dd5f94e8568",
+      "mode": "documented-search-query",
+      "reason": "The feedback search parameter is a documented free-text example, not a route/key/issue identity. Translate only its illustrative value; preserve method, route, parameter names, page and ticket number.",
+      "uses": [
+        {
+          "file": "website-docs/feedback/index.md",
+          "fileSha256": "694e59de10233322cbbf429ab00f78c4c44f616ca820bdf9fa7b687489b47e3a",
+          "line": 43
+        }
+      ]
     }
   ]
 }

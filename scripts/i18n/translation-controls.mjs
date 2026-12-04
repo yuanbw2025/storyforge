@@ -1786,6 +1786,8 @@ function validateIndexedDisplay(source, translated, options) {
 
 // Caller-bound human display notation and descriptions of literal syntax.
 const reviewedProseNotations = new Map([
+  ["379780cfcb472e37469d23c91febfc28a8ebcffc5e83bf3448085f56a3a6cbc5", "documented-source-filename"],
+  ["33c1ed193670eab041946d56af3b2b2baa68912a14f8499d4e264dd5f94e8568", "documented-search-query"],
   ["81cea6fc9aa099b140a52610cecf1e06b9f97ec7995b9efab4f9a00e95f0606e", "documented-checker-paths"],
   ["9ecc5924ff690c82635dab8786d4823f1ef2cfb7f0fc6d86f98356c5a2c894a1", "literal-backticks"],
   ["d46117a041bfba2478dad906e373c38ad8857d7f0869c95e0e55b31d79e08fb6", "optional-cli-flag"],
@@ -1801,7 +1803,7 @@ function proseNotationMode(source) {
 }
 function proseNotationView(text, mode) {
   if (typeof text !== 'string') return null
-  const tokens = []
+  const tokens = [], humanQueries = []
   const transform = (pattern, signature, view) => text.replace(pattern, match => { tokens.push(signature(match)); return view(match) })
   if (mode === 'literal-backticks') text = transform(/\x60\x60/g, value => value, () => ' ')
   else if (mode === 'literal-json-delimiters') text = transform(/\x60\x60\x60json|\{\{|\[/g, value => value, () => ' ')
@@ -1809,9 +1811,12 @@ function proseNotationView(text, mode) {
     value => '[' + (value.match(/\{p\d+\}/g) ?? []).join(',') + ']', value => value.slice(1, -1))
   else if (mode === 'source-interval') text = transform(/\[\{p\d+\},\{p\d+\}\)/g, value => value, value => '(' + value.slice(1))
   else if (mode === 'documented-checker-paths') text = transform(/website-docs\/\.vitepress\/check-(?:content|i18n|links|preview|feedback)\.mjs/g, value => value, () => 'checker')
+  else if (mode === 'documented-source-filename') text = transform(/(?<![\p{Letter}\p{Number}_./\\-])故事熔炉bug收集表\.dbt(?![\p{Letter}\p{Number}_./\\-])/gu, value => value, () => 'source-file.dbt')
+  else if (mode === 'documented-search-query') text = text.replace(/\/api\/feedback\?search=([^&\s\x60]+)&page=1/g, (match, query) => { tokens.push('/api/feedback?search={example}&page=1'); humanQueries.push(query); return '/api/feedback?search=EXAMPLE&page=1' })
   else if (mode === 'optional-cli-flag') text = transform(/\[--output report\.json\]/g, value => value, value => value.slice(1, -1))
   else return null
-  return tokens.length ? { text, tokens: bag(tokens) } : null
+  if (mode === 'documented-search-query') for (const match of text.matchAll(/`([^`]+)`/g)) tokens.push('inline:' + match[1])
+  return tokens.length ? { text, tokens: bag(tokens), humanQueries } : null
 }
 function inspectReviewedProseNotation(source, mode) {
   const view = proseNotationView(source, mode)
@@ -1820,6 +1825,10 @@ function inspectReviewedProseNotation(source, mode) {
 function validateReviewedProseNotation(source, translated, options, mode) {
   const before = proseNotationView(source, mode), after = proseNotationView(translated, mode)
   if (!before || !after || !same(before.tokens, after.tokens)) return freeze({ valid: false, errors: [{ code: 'MESSAGE_PROSE_NOTATION_CHANGED' }], reviewRequired: false, reviews: [] })
+  if (mode === 'documented-search-query' && options?.targetLocale && options.targetLocale !== 'zh-CN') {
+    try { if (after.humanQueries.some(query => findHan(decodeURIComponent(query)).length)) return freeze({ valid: false, errors: [{ code: 'MESSAGE_UNTRANSLATED_HAN', side: 'translation' }], reviewRequired: false, reviews: [] }) }
+    catch { return freeze({ valid: false, errors: [{ code: 'MESSAGE_PROSE_NOTATION_CHANGED' }], reviewRequired: false, reviews: [] }) }
+  }
   return validateSourceTranslation(before.text, after.text, options)
 }
 
