@@ -13,7 +13,7 @@ import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
-import type { previewMcpModelConnection, previewMcpModelSettings } from './model-settings'
+import type { previewMcpModelConnection, previewMcpModelMetadata, previewMcpModelSettings } from './model-settings'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -218,7 +218,7 @@ interface PendingRequest {
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
-  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection>>
+  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection> | ReturnType<typeof previewMcpModelMetadata>>
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -379,7 +379,7 @@ export interface McpApproval {
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
-  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection>>
+  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection> | ReturnType<typeof previewMcpModelMetadata>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -601,6 +601,11 @@ export class McpApplication {
         case 'storyforge_device_model_config_get': {
           const { describeMcpModelSettings } = await import('./model-settings')
           result = { state: 'available', result: await describeMcpModelSettings(this.auth) }
+          break
+        }
+        case 'storyforge_device_model_usage': {
+          const { readMcpModelUsage } = await import('./model-settings')
+          result = { state: 'available', result: await readMcpModelUsage(this.auth, command.args) }
           break
         }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
@@ -2420,6 +2425,10 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_connection_test') {
       const { previewMcpModelConnection } = await import('./model-settings')
       pending.modelSettings = await previewMcpModelConnection(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_model_metadata_refresh') {
+      const { previewMcpModelMetadata } = await import('./model-settings')
+      pending.modelSettings = await previewMcpModelMetadata(this.auth, command.args)
     }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
@@ -4398,6 +4407,10 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_connection_test') {
       const { testMcpModelConnection } = await import('./model-settings')
       return testMcpModelConnection(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_model_metadata_refresh') {
+      const { refreshMcpModelMetadata } = await import('./model-settings')
+      return refreshMcpModelMetadata(this.auth, command.args)
     }
     const owner = await readAuthorizedWorkspace(this.auth)
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {

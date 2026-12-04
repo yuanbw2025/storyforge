@@ -87,6 +87,47 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     expect(JSON.stringify([successful, unknown])).not.toContain(origin)
   })
 
+  it('MCP reads real native provider metadata and local usage with only scoped disclosures', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings, readMcpModelUsage, refreshMcpModelMetadata } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { db } = await import('../../src/lib/db/schema')
+    const origin = 'https://native-metadata.example.invalid'
+    const privateKey = 'fixture-metadata-key'
+    store.getState().setConfig({ provider: 'custom', model: 'one-model', baseUrl: origin + '/v1', apiKey: privateKey })
+    const fixture = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: [{ id: 'one-model' }, { id: 'two-model' }, { id: privateKey }] }))
+      .mockResolvedValueOnce(Response.json({ models: [{
+        key: 'one-model', type: 'llm', loaded_instances: [{ config: { context_length: 16384 } }],
+      }] }))
+    vi.stubGlobal('fetch', fixture)
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const list = await refreshMcpModelMetadata(auth, { requestKey: 'fixture-native-list', expectedRevision: revision, metadata: { kind: 'models' } })
+    expect(list).toEqual({ state: 'completed', result: { models: ['one-model', 'two-model'], nextOffset: null, total: 2 } })
+    const capacity = await refreshMcpModelMetadata(auth, { requestKey: 'fixture-native-capacity', expectedRevision: revision, metadata: { kind: 'capacity' } })
+    expect(capacity).toMatchObject({ state: 'completed', result: { capacity: { totalWindow: 16384, confidence: 'service', outputLimitSource: 'policy' } } })
+    expect(fixture.mock.calls.map(([url, request]) => [url, request?.redirect]))
+      .toEqual([[origin + '/v1/models', 'error'], [origin + '/api/v1/models', 'error']])
+    expect(JSON.stringify([list, capacity])).not.toContain(origin)
+
+    await db.open()
+    const now = Date.now()
+    const usage = { provider: 'custom' as const, model: 'one-model', inputTokens: 10, outputTokens: 4, taskKind: null, category: 'test' }
+    const rows = await db.aiUsageLog.bulkAdd([
+      { ...usage, timestamp: now - 3000, costUsd: 1 },
+      { ...usage, timestamp: now, costUsd: 0.2 },
+      { ...usage, timestamp: now + 1, costUsd: null },
+    ], { allKeys: true })
+    try {
+      expect(await readMcpModelUsage(auth, { since: now })).toMatchObject({ calls: 2, inputTokens: 20, outputTokens: 8, estimatedUsd: 0.2, unpricedCalls: 1 })
+    } finally {
+      await db.aiUsageLog.bulkDelete(rows)
+      db.close()
+    }
+  })
+
   it('默认只把 API Key 存入 sessionStorage,localStorage 配置不落 key', async () => {
     const useAIConfigStore = await freshStore()
     useAIConfigStore.getState().setConfig({ apiKey: 'sk-session' })

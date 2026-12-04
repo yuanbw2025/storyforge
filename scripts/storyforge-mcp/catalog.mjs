@@ -350,12 +350,12 @@ const appearanceChange = z.discriminatedUnion('setting', [
 
 /** @param {readonly string[]} scopes @param {string} title @param {string} description
  * @param {Record<string, import('zod').ZodType>} fields */
-function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
+function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true, openWorldHint = false } = {}) {
   const schema = z.strictObject(fields)
   return {
     scopes, title, description, schema,
     inputSchema: { ...z.toJSONSchema(schema, { target: 'draft-2020-12' }), type: /** @type {const} */ ('object') },
-    annotations: { readOnlyHint, destructiveHint, idempotentHint, openWorldHint: false },
+    annotations: { readOnlyHint, destructiveHint, idempotentHint, openWorldHint },
   }
 }
 
@@ -376,9 +376,18 @@ const registry = Object.freeze({
   storyforge_device_model_config_get: tool(modelConfig, 'Inspect StoryForge model preferences',
     'Read model identities, preset references, task routing, embedding status, and the current revision. Credential values and private endpoints stay in StoryForge.',
     {}, { readOnlyHint: true }),
+  storyforge_device_model_usage: tool(modelConfig, 'Read recorded StoryForge model usage',
+    'Read aggregate native usage records and estimated cost for this device, optionally since a UTC Unix time in milliseconds.',
+    { since: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional() }, { readOnlyHint: true }),
   storyforge_device_model_connection_test: tool(modelConfig, 'Run StoryForge’s native short model connection test',
     'Approve one fixed native probe of the current local model connection. It may consume quota. This test sends no project content.',
-    { requestKey, expectedRevision: hash }, { destructiveHint: false }),
+    { requestKey, expectedRevision: hash }, { destructiveHint: false, openWorldHint: true }),
+  storyforge_device_model_metadata_refresh: tool(modelConfig, 'Read current model service metadata',
+    'Approve native provider metadata lookup, either its model list or evidence for the selected model’s capacity. No project content is sent.',
+    { requestKey, expectedRevision: hash, metadata: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('models'), offset: z.number().int().nonnegative().optional() }),
+      z.strictObject({ kind: z.literal('capacity') }),
+    ]) }, { readOnlyHint: true, openWorldHint: true }),
   storyforge_device_model_config_change: tool(modelConfig, 'Change an inspected StoryForge model preference',
     'Ask the author to manage a local preset, select a task or cover route, or set temperature, team budget, or semantic search availability.',
     { requestKey, expectedRevision: hash, change: z.discriminatedUnion('kind', [

@@ -27,6 +27,24 @@ export interface AIUsageEntry {
   costUsd: number | null
 }
 
+export function readAIUsageEntries(input: { projectId?: number | null; since?: number } = {}) {
+  const ordered = input.since === undefined
+    ? db.aiUsageLog.orderBy('timestamp').reverse()
+    : db.aiUsageLog.where('timestamp').aboveOrEqual(input.since).reverse()
+  return (input.projectId == null ? ordered : ordered.filter(entry => entry.projectId === input.projectId)).toArray()
+}
+
+export function summarizeAIUsage(entries: readonly AIUsageEntry[]) {
+  return entries.reduce((total, entry) => {
+    total.input += entry.inputTokens
+    total.output += entry.outputTokens
+    total.usd += entry.costUsd ?? 0
+    total.count += 1
+    total.unpricedCount += Number(entry.costUsd == null)
+    return total
+  }, { input: 0, output: 0, usd: 0, count: 0, unpricedCount: 0 })
+}
+
 // ── 消耗类型 → 友好标签 + 配色 ────────────────────────────────
 
 interface CategoryMeta { label: string; color: string }

@@ -181,6 +181,12 @@ async function resolveTextOpenWorldCreatorMediaProviderV1(input: {
   throw new Error(`[product-production-service] capability-unbound: ${agnes.issue || '没有可用的图片 Provider 或可信 Relay。'}`)
 }
 
+type TextOpenWorldCreatorImageInfo = {
+  mimeType: 'image/png' | 'image/jpeg' | 'image/webp'
+  width: number
+  height: number
+}
+
 /** Store one author-selected image in the product-owned content-addressed Blob
  * store. The returned id is a local locator only and never enters the durable
  * command/result contract. */
@@ -189,13 +195,10 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
   productionId: number
   buildId: number
   data: ArrayBuffer
-}, assertCommitAuthority?: () => Promise<void>): Promise<{
+}, assertCommitAuthority?: () => Promise<void>): Promise<TextOpenWorldCreatorImageInfo & {
   blobObjectId: number
   contentHash: string
-  mimeType: 'image/png' | 'image/jpeg' | 'image/webp'
   byteSize: number
-  width: number
-  height: number
 }> {
   input = { ...input, scope: structuredClone(input.scope), data: input.data.slice(0) }
   const scope = await resolveScope({ scope: { ...input.scope } })
@@ -237,7 +240,7 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
   }
 }
 
-export function inspectTextOpenWorldCreatorAuthorMediaV1(data: ArrayBuffer) {
+export function inspectTextOpenWorldCreatorAuthorMediaV1(data: ArrayBuffer): TextOpenWorldCreatorImageInfo {
   const mimeType = detectProductMediaMimeTypeV1(data)
   const dimensions = detectProductImageDimensionsV1(data)
   if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp') || !dimensions) {

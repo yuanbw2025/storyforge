@@ -44,6 +44,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
+  storyforge_device_model_metadata_refresh: '读取当前模型连接的服务元数据',
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
   storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
@@ -445,6 +446,7 @@ const MODEL_SETTING_NAMES = {
   'team-budget': { zh: '修改 Agent 团队预算', en: 'Change Agent team budget' },
   'embedding-enabled': { zh: '设置语义检索连接开关', en: 'Change whether semantic search uses its connection' },
   'connection-test': { zh: '发送一次最小连接测试', en: 'Send one short connection probe' },
+  'metadata-refresh': { zh: '读取服务元数据', en: 'Read service metadata' },
 }
 const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
@@ -1671,6 +1673,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{zh ? '实际发送的固定文本' : 'Fixed text to send'} · {approval.modelSettings.prompt}</p>
         <p>{zh ? '可能消耗少量模型额度。' : 'This may consume a small amount of model quota.'}</p>
       </>}
+      {approval.modelSettings.kind === 'metadata-refresh' && <p>{approval.modelSettings.metadata === 'models'
+        ? (zh ? '请求模型列表' : 'Request model list')
+        : (zh ? '读取所选模型的容量证据' : 'Request capacity evidence for the selected model')}</p>}
       {!!approval.modelSettings.affectedRoutes.length && <p>{zh ? '受影响的任务路由' : 'Affected task routes'} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
       {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
     </div>}

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Trash2, RefreshCw, Coins } from 'lucide-react'
 import { useAIUsageStore } from '../../stores/ai-usage'
-import { categoryMeta, getUsdCnyRate, setUsdCnyRate } from '../../lib/ai/usage-log'
+import { categoryMeta, getUsdCnyRate, setUsdCnyRate, summarizeAIUsage } from '../../lib/ai/usage-log'
 import type { Project } from '../../lib/types'
 import { useDialog } from '../shared/Dialog'
 
@@ -51,18 +51,7 @@ export default function UsageStatsPage({ project }: Props) {
     loadAll(scopeProject ? (project?.id ?? null) : null)
   }, [loadAll, scopeProject, project?.id])
 
-  const totals = useMemo(() => {
-    return entries.reduce(
-      (acc, e) => {
-        acc.input += e.inputTokens
-        acc.output += e.outputTokens
-        acc.usd += e.costUsd ?? 0
-        acc.count += 1
-        return acc
-      },
-      { input: 0, output: 0, usd: 0, count: 0 },
-    )
-  }, [entries])
+  const totals = useMemo(() => summarizeAIUsage(entries), [entries])
 
   const handleRateChange = (v: string) => {
     const n = Number(v)

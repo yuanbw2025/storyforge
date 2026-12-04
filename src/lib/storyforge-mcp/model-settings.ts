@@ -4,12 +4,16 @@ import { IS_MODEL_DISABLED_BUILD } from '../showcase/policy'
 import { AI_TASK_KINDS } from '../ai/task-routing'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../ai/openai-endpoint'
+import { discoverModelCapacityV1, getModelCapacityV1, type ModelCapacityV1 } from '../ai/model-capacity'
+import { fetchOpenAIModels } from '../ai/model-list'
+import { getUsdCnyRate, readAIUsageEntries, summarizeAIUsage } from '../ai/usage-log'
 import { resolveAgentTeamBudgetPolicy } from '../agent/team-budget'
 import type { AIConfig } from '../types'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
 type Request = McpToolArguments['storyforge_device_model_config_change']
 type Probe = McpToolArguments['storyforge_device_model_connection_test']
+type Metadata = McpToolArguments['storyforge_device_model_metadata_refresh']
 type State = ReturnType<typeof useAIConfigStore.getState>
 
 // A revision binds the private configuration without publishing a reusable
@@ -37,9 +41,15 @@ const modelIdentity = (config: Pick<AIConfig, 'provider' | 'model' | 'apiKey'>, 
   provider: config.provider, model: safeLabel(config.model), credentialConfigured: hasKey,
 })
 
+function discloseCapacity(capacity: ModelCapacityV1) {
+  const { totalWindow, inputLimit, outputLimit, outputLimitSource, confidence, source, verifiedAt, expiresAt } = capacity
+  return { totalWindow, inputLimit, outputLimit, outputLimitSource, confidence, source, verifiedAt, expiresAt }
+}
+
 function describeSettings(state: State) {
   return {
     model: { ...modelIdentity(state.config), temperature: state.config.temperature },
+    modelCapacity: discloseCapacity(getModelCapacityV1(state.config)),
     activePresetId: state.activePresetId,
     presets: state.presets.map(preset => ({ id: preset.id, name: safeLabel(preset.name),
       ...modelIdentity(preset.config, Boolean(getAIConfigPresetApiKeyV1(preset))) })),
@@ -66,6 +76,15 @@ export async function describeMcpModelSettings(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
   if (modelSettingState().stamp !== current.stamp) throw changed()
   return { ...describeSettings(current.state), revision: currentRevision }
+}
+
+export async function readMcpModelUsage(auth: McpAuthorization, input: McpToolArguments['storyforge_device_model_usage']) {
+  assertModelSettingsAuthority(auth)
+  const entries = await readAIUsageEntries({ since: input.since })
+  assertModelSettingsAuthority(auth)
+  const { input: inputTokens, output: outputTokens, usd, count, unpricedCount } = summarizeAIUsage(entries)
+  return { scope: 'local-device', since: input.since ?? null, calls: count, inputTokens, outputTokens, unpricedCalls: unpricedCount,
+    estimatedUsd: count > unpricedCount ? usd : null, configuredUsdToCnyRate: getUsdCnyRate() }
 }
 
 async function checkedCurrent(auth: McpAuthorization, expectedRevision: string) {
@@ -190,19 +209,25 @@ export async function changeMcpModelSettings(auth: McpAuthorization, input: Requ
   return { ...await describeMcpModelSettings(auth), change: input.change.kind }
 }
 
-function connectionProbe(state: State) {
-  const { config } = state
-  if (!isAIConfigReady(config) || !config.model.trim()) throw new McpActionError('not_available', 'Configure the model in StoryForge first.')
-  if (config.provider === 'codex') return { destination: 'Local Codex', prompt: MODEL_CONNECTION_PROBE_PROMPTS.codex }
+function modelDestination(config: AIConfig, route: 'models' | 'chat/completions') {
+  if (!isAIConfigReady(config) || (route === 'chat/completions' && !config.model.trim())) {
+    throw new McpActionError('not_available', 'Configure the model in StoryForge first.')
+  }
+  if (config.provider === 'codex') return { destination: 'Local Codex', baseUrl: null }
   const base = normalizeOpenAIBaseUrl(config.baseUrl)
   let destination: URL
-  try { destination = new URL(buildOpenAIEndpoint(base.baseUrl, 'chat/completions'), location.origin) } catch {
+  try { destination = new URL(buildOpenAIEndpoint(base.baseUrl, route), location.href) } catch {
     throw new McpActionError('not_available', 'Configure a usable model connection in StoryForge first.')
   }
   if (!base.baseUrl || !['https:', 'http:'].includes(destination.protocol)) {
     throw new McpActionError('not_available', 'Configure a usable model connection in StoryForge first.')
   }
-  return { destination: destination.origin, prompt: MODEL_CONNECTION_PROBE_PROMPTS.compatible }
+  return { destination: destination.origin, baseUrl: base.baseUrl }
+}
+
+function connectionProbe(state: State) {
+  const { destination } = modelDestination(state.config, 'chat/completions')
+  return { destination, prompt: state.config.provider === 'codex' ? MODEL_CONNECTION_PROBE_PROMPTS.codex : MODEL_CONNECTION_PROBE_PROMPTS.compatible }
 }
 
 export async function previewMcpModelConnection(auth: McpAuthorization, input: Probe) {
@@ -224,4 +249,45 @@ export async function testMcpModelConnection(auth: McpAuthorization, input: Prob
     state: outcome === 'unknown' ? 'needs_verification' as const : 'completed' as const,
     result: { provider, model, outcome, logId: native.logId, statusCode: native.statusCode, durationMs: native.duration },
   }
+}
+
+export async function previewMcpModelMetadata(auth: McpAuthorization, input: Metadata) {
+  const { state } = await checkedCurrent(auth, input.expectedRevision)
+  const { destination, baseUrl } = modelDestination(state.config, 'models')
+  if (input.metadata.kind === 'models' ? !baseUrl : !state.config.model.trim()) throw mcpUnavailable()
+  return { kind: 'metadata-refresh' as const, target: state.config.model, current: state.config.provider, next: null,
+    affectedRoutes: [], affectsCover: false, destination, metadata: input.metadata.kind }
+}
+
+export async function refreshMcpModelMetadata(auth: McpAuthorization, input: Metadata) {
+  const { state, stamp } = await checkedCurrent(auth, input.expectedRevision)
+  const { config } = state
+  const { destination, baseUrl } = modelDestination(config, 'models')
+  if (input.metadata.kind === 'models' ? !baseUrl : !config.model.trim()) throw mcpUnavailable()
+  const nativeFetch: typeof fetch = (url, init) => {
+    assertModelSettingsAuthority(auth)
+    if (modelSettingState().stamp !== stamp || typeof url !== 'string' || new URL(url, location.href).origin !== destination) throw changed()
+    return fetch(url, { ...init, redirect: 'error', signal: init?.signal ? AbortSignal.any([init.signal, auth.signal]) : auth.signal })
+  }
+  if (input.metadata.kind === 'capacity') {
+    const capacity = await discoverModelCapacityV1(config, nativeFetch)
+    assertModelSettingsAuthority(auth)
+    if (modelSettingState().stamp !== stamp) throw changed()
+    return { state: 'completed' as const, result: { capacity: discloseCapacity(capacity) } }
+  }
+  let names: string[]
+  try {
+    names = await fetchOpenAIModels({ baseUrl: baseUrl!, apiKey: config.apiKey, fetchImpl: nativeFetch })
+  } catch (error) {
+    assertModelSettingsAuthority(auth)
+    if (error instanceof McpActionError) throw error
+    return { state: 'failed' as const, message: 'StoryForge could not read a model list from the approved connection.' }
+  }
+  assertModelSettingsAuthority(auth)
+  if (modelSettingState().stamp !== stamp) throw changed()
+  const offset = input.metadata.offset ?? 0
+  const models = names.filter(name => name.length <= 256 && (!config.apiKey || !name.includes(config.apiKey))
+    && !name.includes(destination) && safeLabel(name) === name)
+  return { state: 'completed' as const, result: { models: models.slice(offset, offset + 200), total: models.length,
+    nextOffset: offset + 200 < models.length ? offset + 200 : null } }
 }
