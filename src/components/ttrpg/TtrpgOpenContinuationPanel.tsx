@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -48,7 +49,7 @@ export default function TtrpgOpenContinuationPanel(props: {
     {!loading && !targets.length && <p><SfProjectMessage id="/source_9c604b5034a723306c8e6c91" /></p>}
     <fieldset disabled={props.busy || loading || created !== null} aria-label={sfProjectCopy.text("/source_ae100d707a93f1bd919d3274")}>
       <label><SfProjectMessage id="/source_17ed0a95273e0dcc7657745d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_4ee06bbffe12dceb5de3fb43")} value={target || ''} onChange={e => { setTarget(Number(e.target.value)); invalidate() }}>
-        <option value="">选择已发布版本</option>{targets.map(t => <option key={t.id} value={t.id}><SfProjectMessage id="/source_5db3e3eb3ea51f36ee72517a" params={{p0: (t.label), p1: (t.version)}} /></option>)}
+        <option value=""><SfProjectMessage2 id="/source_f3ae62dedbc754e2d57787af" /></option>{targets.map(t => <option key={t.id} value={t.id}><SfProjectMessage id="/source_5db3e3eb3ea51f36ee72517a" params={{p0: (t.label), p1: (t.version)}} /></option>)}
       </select>)}} /></label>
       {choices && <><p>{choices.pitch}</p><p><SfProjectMessage id="/source_70fb805cb69dc44d4114c1bf" /></p>
         {choices.choices.map(choice => <label key={choice.templateKey}><input type="checkbox" checked={selected.includes(choice.templateKey)}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -403,7 +404,7 @@ export default function LocationPanel({ project }: Props) {
               {/* 名称 + 父地点 */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-text-muted mb-1">名称</label>
+                  <label className="block text-xs text-text-muted mb-1"><SfProjectMessage3 id="/source_f28f5f1437ab025bf0720afa" /></label>
                   <input
                     value={loc.name}
                     onChange={e => handleUpdate(loc.id!, { name: e.target.value })}
@@ -473,14 +474,12 @@ export default function LocationPanel({ project }: Props) {
                       onClick={() => handleDelete(loc.id!)}
                       className="px-2 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
                     >
-                      确认
-                    </button>
+                      <SfProjectMessage3 id="/source_5763cd46e453a870bd3d71d6" /></button>
                     <button
                       onClick={() => setConfirmDeleteId(null)}
                       className="px-2 py-1 text-xs text-text-muted hover:text-text-primary transition-colors"
                     >
-                      取消
-                    </button>
+                      <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
                   </div>
                 ) : (
                   <button

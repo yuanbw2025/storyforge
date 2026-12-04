@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -154,7 +155,7 @@ export default function CodexImportReviewModal({
             {selectedCount === drafts.length
               ? <CheckSquare className="w-3.5 h-3.5" />
               : <Square className="w-3.5 h-3.5" />}
-            {selectedCount === drafts.length ? '取消全选' : '全选'}
+            {selectedCount === drafts.length ? <SfProjectMessage3 id="/source_0cfddd3f5e04999f68242cd2" /> : <SfProjectMessage3 id="/source_96e004ac7993829c3ca96915" />}
           </button>
         </div>
 

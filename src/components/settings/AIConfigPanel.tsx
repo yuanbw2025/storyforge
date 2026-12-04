@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { invalidateModelCapacityV1 } from '../../lib/ai/model-capacity'
@@ -70,6 +71,8 @@ function sameModelListOwner(left: ModelListOwner, right: ModelListOwner): boolea
 }
 
 function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { config, setConfig, switchProvider, testConnection,
@@ -442,7 +445,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
               <label className="block text-sm text-text-secondary mb-1.5"><SfProjectMessage id="/source_4abeb545a4b047eaf5affb9c" params={{p0: (config.temperature)}} /></label>
               <input
                 type="range"
-                aria-label="Temperature"
+                aria-label={sfProjectCopy2.text("/source_0dc8a3dbb0f1fc3804fa284e")}
                 min={0}
                 max={2}
                 step={0.1}

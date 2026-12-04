@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
@@ -112,8 +113,7 @@ export default function ChunkedGenerationPanel({
               onClick={onCancel}
               className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
             >
-              取消
-            </button>
+              <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
             <button
               onClick={onApplyResult}
               disabled={isRunning}
@@ -227,8 +227,7 @@ export default function ChunkedGenerationPanel({
               onClick={onCancel}
               className="px-2.5 py-1 text-xs text-text-muted border border-border rounded hover:text-text-primary"
             >
-              取消
-            </button>
+              <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
           )}
         </div>
 
@@ -301,7 +300,7 @@ export default function ChunkedGenerationPanel({
                   title={sfProjectCopy.text("/source_9a55fcf45562fd867206cb41")}
                 >
                   <RotateCw className={`w-3 h-3 ${isRegenerating ? 'animate-spin' : ''}`} />
-                  {isRegenerating ? '生成中...' : '重新生成'}
+                  {isRegenerating ? '生成中...' : <SfProjectMessage3 id="/source_3ea55e4e66ad255c9646a1ab" />}
                 </button>
                 <button
                   onClick={() => onSelectChoice(currentChoice.id)}
@@ -409,7 +408,7 @@ function DirectionTemplateDisplay({
       )}
       {template.characterChange && (
         <div className="flex gap-1">
-          <span className="text-text-muted flex-shrink-0 w-12">变化：</span>
+          <span className="text-text-muted flex-shrink-0 w-12"><SfProjectMessage3 id="/source_fde9eaecb1fb6f56f1d845e3" /></span>
           <span className={expanded ? '' : 'line-clamp-2'}>{template.characterChange}</span>
         </div>
       )}
@@ -422,7 +421,7 @@ function DirectionTemplateDisplay({
                 onClick={() => setExpanded(!expanded)}
                 className="text-[10px] text-accent hover:underline"
               >
-                {expanded ? '收起' : <SfProjectMessage2 id="/source_d64fddca081eac6fa8baa9a0" params={{p0: (`${(template.keyEvents.length)}`)}} />}
+                {expanded ? <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /> : <SfProjectMessage2 id="/source_d64fddca081eac6fa8baa9a0" params={{p0: (`${(template.keyEvents.length)}`)}} />}
               </button>
             )}
           </div>

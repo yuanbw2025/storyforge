@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
@@ -120,6 +121,8 @@ function compactHash(value: string): string {
 }
 
 export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBriefStudioProps) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -312,7 +315,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
         </div>
         <div className="rounded-lg border border-border bg-bg-base p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_13a7c655a7d4213c0c7e77e8" /></div>
-          <div className="mt-1 text-sm font-medium">{session.production.status === 'brief-ready' ? <SfProjectMessage2 id="/source_43335474ef5749ac198dedc6" /> : '会谈中'}</div>
+          <div className="mt-1 text-sm font-medium">{session.production.status === 'brief-ready' ? <SfProjectMessage2 id="/source_43335474ef5749ac198dedc6" /> : <SfProjectMessage3 id="/source_34115f6722da14d137ac5a57" />}</div>
           <div className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_b33cb4031620161655f7a331" params={{p0: (session.production.currentBriefRevision ?? 0), p1: (session.production.currentBuildNumber == null ? 'Build 0' : `保留旧 Build #${session.production.currentBuildNumber}`)}} /></div>
         </div>
         <div className="rounded-lg border border-border bg-bg-base p-3">
@@ -332,7 +335,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     <section className="rounded-xl border border-border bg-bg-elevated p-5">
       <h2 className="text-base font-semibold"><SfProjectMessage id="/source_5483ce7c8844db1b684a8982" /></h2>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <TextField id="tow-title" label="游戏标题" value={draft.gameTitle} onChange={gameTitle => updateDraft({ gameTitle })} />
+        <TextField id="tow-title" label={sfProjectCopy3.text("/source_105387457196408f7ed3d511")} value={draft.gameTitle} onChange={gameTitle => updateDraft({ gameTitle })} />
         <label className="block space-y-1.5" htmlFor="tow-protagonist-mode">
           <span className="text-xs font-medium"><SfProjectMessage id="/source_c803442a698fd0e997d78e8f" /></span>
           <select id="tow-protagonist-mode" value={draft.protagonistMode}
@@ -365,7 +368,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
         <TextField id="tow-protagonist" label={sfProjectCopy.text("/source_8890eb2b69dc2097a097b05a")} value={draft.protagonistDirective} multiline onChange={protagonistDirective => updateDraft({ protagonistDirective })} />
         <TextField id="tow-fantasy" label={sfProjectCopy.text("/source_f81bc08b7a1c8f5d1d39bead")} value={draft.playerFantasy} multiline onChange={playerFantasy => updateDraft({ playerFantasy })} />
         <TextField id="tow-core-goal" label={sfProjectCopy.text("/source_facaa39ed338716fae080c9a")} value={draft.coreGoal} multiline onChange={coreGoal => updateDraft({ coreGoal })} />
-        <TextField id="tow-conflict" label="核心冲突" value={draft.primaryConflict} multiline onChange={primaryConflict => updateDraft({ primaryConflict })} />
+        <TextField id="tow-conflict" label={sfProjectCopy3.text("/source_9b9dc0eeb3044f517839ce18")} value={draft.primaryConflict} multiline onChange={primaryConflict => updateDraft({ primaryConflict })} />
         <TextField id="tow-opening" label={sfProjectCopy.text("/source_cf3a9a838c68267926136361")} value={draft.openingSituation} multiline onChange={openingSituation => updateDraft({ openingSituation })} />
         <LinesField id="tow-pillars" label={sfProjectCopy.text("/source_6dd5d65ca9e5c5713a58c9db")} value={draft.experiencePillars} onChange={experiencePillars => updateDraft({ experiencePillars })} />
         <LinesField id="tow-tone" label={sfProjectCopy.text("/source_322ae941eb77e81355cae2d2")} value={draft.toneKeywords} onChange={toneKeywords => updateDraft({ toneKeywords })} />
@@ -375,11 +378,11 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     <section className="rounded-xl border border-border bg-bg-elevated p-5">
       <h2 className="text-base font-semibold"><SfProjectMessage id="/source_1726e320d1207ec9dfc2cc3f" /></h2>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <LinesField id="tow-must-keep" label="必须保留的事实" value={draft.mustKeep} onChange={mustKeep => updateDraft({ mustKeep })} />
+        <LinesField id="tow-must-keep" label={sfProjectCopy3.text("/source_912f41484eb5fd9b662789af")} value={draft.mustKeep} onChange={mustKeep => updateDraft({ mustKeep })} />
         <LinesField id="tow-inferences" label={sfProjectCopy.text("/source_a05d2e79a4bfc46c20180128")} value={draft.allowedInferences} onChange={allowedInferences => updateDraft({ allowedInferences })} />
         <LinesField id="tow-forbidden" label={sfProjectCopy.text("/source_9de0f2b56791911016fe7a13")} value={draft.forbiddenChanges} onChange={forbiddenChanges => updateDraft({ forbiddenChanges })} />
         <LinesField id="tow-boundaries" label={sfProjectCopy.text("/source_ca133ccb83c49172faaa5234")} value={draft.contentBoundaries} onChange={contentBoundaries => updateDraft({ contentBoundaries })} />
-        <TextField id="tow-rating" label="内容分级" value={draft.contentRating} onChange={contentRating => updateDraft({ contentRating })} />
+        <TextField id="tow-rating" label={sfProjectCopy3.text("/source_56a81eecaeb87317f0a4ad40")} value={draft.contentRating} onChange={contentRating => updateDraft({ contentRating })} />
         <TextField id="tow-notes" label={sfProjectCopy.text("/source_3717853caf9472440345b1a2")} value={draft.authorNotes} multiline onChange={authorNotes => updateDraft({ authorNotes })} />
       </div>
     </section>
@@ -414,7 +417,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
             } : current)}>
             <option value="none"><SfProjectMessage id="/source_1d77c63dc6ac0a4d3d481bd1" /></option><option value="optional"><SfProjectMessage id="/source_537352400c495fb8f6d5fcd0" /></option>
           </select>)}} /></label>
-        <TextField id="tow-art" label="美术方向" value={draft.media.artDirection} multiline onChange={artDirection => setDraft(current => current ? { ...current, media: { ...current.media, artDirection } } : current)} />
+        <TextField id="tow-art" label={sfProjectCopy3.text("/source_c76862548017e0e53352ef92")} value={draft.media.artDirection} multiline onChange={artDirection => setDraft(current => current ? { ...current, media: { ...current.media, artDirection } } : current)} />
       </div>
       <p className="mt-4 rounded-lg border border-border bg-bg-base p-3 text-xs leading-6 text-text-muted">
         <SfProjectMessage id="/source_7535de2939132bcc0efc34f4" /></p>

@@ -1,0 +1,159 @@
+{
+  "schema": "storyforge.i18n.binding-retained-review.v1",
+  "baseCommit": "a71df4ce5",
+  "scope": "Only unchanged exact literal hash/count witnesses in transformed JSX files; no whole-file exemptions.",
+  "entries": [
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "beforeSha256": "ab03ea108133d9f5866da694ee184ba2175974f49d0c9f2dfad896c683796654",
+      "afterSha256": "1c6dea8d78b200bd3163b90c087d62c0deb4c1faa0f86406935492d6fed857a8",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "beforeSha256": "ab03ea108133d9f5866da694ee184ba2175974f49d0c9f2dfad896c683796654",
+      "afterSha256": "1c6dea8d78b200bd3163b90c087d62c0deb4c1faa0f86406935492d6fed857a8",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 3,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "beforeSha256": "ab03ea108133d9f5866da694ee184ba2175974f49d0c9f2dfad896c683796654",
+      "afterSha256": "1c6dea8d78b200bd3163b90c087d62c0deb4c1faa0f86406935492d6fed857a8",
+      "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/shared/ErrorBoundary.tsx",
+      "beforeSha256": "49999d5e29c6128916d8d2fa85c22a5c773579b36c22d28877c8fc21f4d0c644",
+      "afterSha256": "619f702771092319dad45a458316062234453aa86018901590916a117007cda7",
+      "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "beforeSha256": "8a5d8433707c3bff5ba2e836307795c045df27801f9e1035054c4072f85270a7",
+      "afterSha256": "a67a3c83a6ca2de64dd326dd25673295690a079b7139ad09b352bb162aeeefd6",
+      "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "beforeSha256": "412cfe2897fbed3656c67b57b96a26bc01b7ea857824079c97bb3ba973d4fa18",
+      "afterSha256": "cd8aa69ed7361e3518bc2f4518d6e752cb6b3c3d01eac229cbb77d24ad7393c9",
+      "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenProductionReview.tsx",
+      "beforeSha256": "2bec9e28dfb95f5f47575de96db81bac5aa8339e880fe924246de7b751dbcb3a",
+      "afterSha256": "bd5430525bb957d1a5f69956624cbbe66c5faca0ea30ee121dd9ba5be658defe",
+      "literalHash": "28f236bf324f315a4a9bd10149400db3ceedcf79954fe3d5f36ce14aea03a895",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "beforeSha256": "27dfe37e1deba85bccbaeb3c09cae54d7898d141080569e4651d4f5411cb99eb",
+      "afterSha256": "cfafb0eb18b74ac8eb40752f40e9ed9d736285f01361952911b63a1ec1255e2d",
+      "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "beforeSha256": "30a76c4e61cba128d39e42b010303340d56d4ce37f4562113b45c9a68d9c25ad",
+      "afterSha256": "e427c73c7962f76eae367e387b0b929bc825174342082e0ad37fc6160d34e7c0",
+      "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c1cf9dd791527c8d0600a2fd3725a63ab26b57cb9bb8874c25d856735bcd3036",
+      "afterSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c1cf9dd791527c8d0600a2fd3725a63ab26b57cb9bb8874c25d856735bcd3036",
+      "afterSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c1cf9dd791527c8d0600a2fd3725a63ab26b57cb9bb8874c25d856735bcd3036",
+      "afterSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c1cf9dd791527c8d0600a2fd3725a63ab26b57cb9bb8874c25d856735bcd3036",
+      "afterSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c1cf9dd791527c8d0600a2fd3725a63ab26b57cb9bb8874c25d856735bcd3036",
+      "afterSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/LongformLibraryPage.tsx",
+      "beforeSha256": "77a7a6228852b89a53ec5be2ef636f25f8a7df3645b4283ddbcd0f4582855d0e",
+      "afterSha256": "3548b21c6f829a4bc9217dd0c69e982904056701a9cc4e251412fb2e8abfc6eb",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "beforeSha256": "e1690e261c65576e33d1e5f56eda19a625d6b3f69ef9fe40d4fb2f0a30c63479",
+      "afterSha256": "8c41129e2b1da9c9bc32b3bb3190627a76a4c8fb4617440f2f23ea4fabc650b9",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "beforeSha256": "e1690e261c65576e33d1e5f56eda19a625d6b3f69ef9fe40d4fb2f0a30c63479",
+      "afterSha256": "8c41129e2b1da9c9bc32b3bb3190627a76a4c8fb4617440f2f23ea4fabc650b9",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "beforeSha256": "2c530708ef17ca3f37c0d9f2ffd8954554b4617f5884317fe7b4df25f5c63a1d",
+      "afterSha256": "dcdd99aaa504f8c37e4a08000e11157c30ce4a0685e7436277618e27ead39163",
+      "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "beforeSha256": "2c530708ef17ca3f37c0d9f2ffd8954554b4617f5884317fe7b4df25f5c63a1d",
+      "afterSha256": "dcdd99aaa504f8c37e4a08000e11157c30ce4a0685e7436277618e27ead39163",
+      "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
+      "count": 1,
+      "category": "machine-contract"
+    }
+  ]
+}

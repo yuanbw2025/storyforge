@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -185,7 +186,7 @@ export default function FactLibraryPanel({
         ))}
       </div>
 
-      {loading && <p className="text-sm text-text-muted">加载中…</p>}
+      {loading && <p className="text-sm text-text-muted"><SfProjectMessage2 id="/source_0220f09db77a1f08d04700c7" /></p>}
       {confirmationMsg && <p role="status" className="text-xs text-amber-300 mb-3">{confirmationMsg}</p>}
       {!loading && rows.length === 0 && (
         <p className="text-sm text-text-muted py-8 text-center"><SfProjectMessage id="/source_a427274c115a088e65321227" params={{p0: (STATUS_TABS.find(t => t.key === tab)?.label)}} /></p>

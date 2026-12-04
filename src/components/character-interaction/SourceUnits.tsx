@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -116,7 +117,7 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs">{original ? JSON.stringify(JSON.parse(original.valueJson), null, 2) : <SfProjectMessage2 id="/source_8108e5847aa52575faa53e0e" />}</pre>
           {(['facts', 'constraints'] as const).map(kind => <fieldset key={kind} className="space-y-2"><legend>{kind === 'facts' ? <SfProjectMessage2 id="/source_540808d2e70dc61dc477d8b8" /> : <SfProjectMessage2 id="/source_1098b2a4de38dbb039dbb362" />}</legend>
             {fragment[kind].map((item, index) => <div key={item.key} className="space-y-1 border-l-2 border-border pl-2">
-              <label className="block">{kind === 'facts' ? '事实' : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />} {index + 1}<textarea aria-label={`${kind === 'facts' ? '事实' : '限制'} ${index + 1}`} className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={600} value={item.text}
+              <label className="block">{kind === 'facts' ? <SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /> : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />} {index + 1}<textarea aria-label={`${kind === 'facts' ? '事实' : '限制'} ${index + 1}`} className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={600} value={item.text}
                 onChange={event => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, text: event.target.value} : row))}/></label>
               {item.quotes.map((quote, quoteIndex) => <label key={quoteIndex} className="block text-xs"><SfProjectMessage id="/source_35a6774aee78318b6df3c765" params={{p0: (quoteIndex + 1), p1: (<textarea className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={800} value={quote}
                 onChange={event => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.map((value, i) => i === quoteIndex ? event.target.value : value)} : row))}/>), p2: (<button type="button" disabled={(disabled || stale || item.quotes.length <= 1) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.filter((_, i) => i !== quoteIndex)} : row))}><SfProjectMessage id="/source_4c1fd5e930836334e2d941ed" params={{p0: (quoteIndex + 1)}} /></button>)}} /></label>)}
@@ -127,7 +128,7 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
               const keys = new Set([...fragment.facts, ...fragment.constraints].map(row => row.key)); let n = 1
               while (keys.has(`${kind}-${n}`)) n++
               change(fragment.fragmentKey, kind, [...fragment[kind], {key: `${kind}-${n}`, text: '', quotes: ['']}])
-            }}>添加{kind === 'facts' ? '事实' : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />}</button>
+            }}>添加{kind === 'facts' ? <SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /> : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />}</button>
           </fieldset>)}
         </article>
       })}

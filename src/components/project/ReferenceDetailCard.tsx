@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -94,7 +95,7 @@ export default function ReferenceDetailCard({ reference, referenceIndex, onUpdat
           <div className="flex items-center gap-1.5 text-xs mb-0.5">
             <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${config.color}`}>{config.label}</span>
             {data && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded border border-blue-400/30 text-blue-400 bg-blue-400/10">已导入</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded border border-blue-400/30 text-blue-400 bg-blue-400/10"><SfProjectMessage2 id="/source_94a86172c9480ac714be9885" /></span>
             )}
           </div>
           <h3 className="text-xl font-bold font-serif text-text-primary">{reference.title}</h3>
@@ -144,18 +145,20 @@ export default function ReferenceDetailCard({ reference, referenceIndex, onUpdat
 }
 
 function ReferenceInfoTab({ reference, onUpdate }: Pick<Props, 'reference' | 'onUpdate'>) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy2 = useSfProjectCopy()
 
   const localSave = useAuthorRecordSavesV1('references', reference)
   return (
     <div className="space-y-0 divide-y divide-border/40">
-      <ReferenceInfoRow label="标题">
+      <ReferenceInfoRow label={sfProjectCopy3.text("/source_2d1fa0952a814b79353f4e49")}>
         <InlineInput value={reference.title} onChange={value => onUpdate({ title: value })} className="text-sm font-medium text-text-primary" />
       </ReferenceInfoRow>
-      <ReferenceInfoRow label="作者">
+      <ReferenceInfoRow label={sfProjectCopy3.text("/source_60f7e8b8869c6ddca0cde554")}>
         <InlineInput value={reference.author} onChange={value => onUpdate({ author: value })} placeholder={sfProjectCopy2.text("/source_a14634face3f23ac8359dd84")} className="text-sm text-text-primary" />
       </ReferenceInfoRow>
-      <ReferenceInfoRow label="类型">
+      <ReferenceInfoRow label={sfProjectCopy3.text("/source_7b656ed69c4053d6ec19aeb6")}>
         <select value={reference.type} onChange={event => onUpdate({ type: event.target.value as ReferenceType })}
           aria-label={sfProjectCopy2.text("/source_e02dd4d24e8f57b7d1dd0485")} className="bg-bg-elevated border border-border rounded px-2 py-1 text-xs text-text-primary focus:outline-none focus:border-accent">
           <option value="story"><SfProjectMessage id="/source_1a46a577f406d92cd318ede6" /></option>

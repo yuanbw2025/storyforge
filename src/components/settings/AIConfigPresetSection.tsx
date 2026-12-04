@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { Pencil, X } from 'lucide-react'
@@ -34,6 +35,8 @@ export default function AIConfigPresetSection({
   onRenamePreset,
   onDeletePreset,
 }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -60,8 +63,8 @@ export default function AIConfigPresetSection({
               }}
               placeholder={sfProjectCopy.text("/source_3a63df973d455e6eb2f2199a")}
               className="px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent w-44" />
-            <button onClick={onSavePreset} className="px-2 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover">保存</button>
-            <button onClick={onCancelSaving} className="px-2 py-1 text-xs text-text-muted hover:text-text-primary">取消</button>
+            <button onClick={onSavePreset} className="px-2 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover"><SfProjectMessage2 id="/source_ea7a13a92d8a6e484225ca53" /></button>
+            <button onClick={onCancelSaving} className="px-2 py-1 text-xs text-text-muted hover:text-text-primary"><SfProjectMessage2 id="/source_215e853d69bb5f2b982b1335" /></button>
           </div>
         ) : (
           <button onClick={onStartSaving}
@@ -83,13 +86,13 @@ export default function AIConfigPresetSection({
               }`}>
               <button onClick={() => onApplyPreset(preset.id)} title={`${preset.config.provider} · ${preset.config.model}`}>{preset.name}</button>
               {activePresetId === preset.id && (
-                <button onClick={() => onUpdatePreset(preset.id)} title={sfProjectCopy.text("/source_be114f9727d0651ceea61e76")} className="opacity-70 hover:opacity-100">保存</button>
+                <button onClick={() => onUpdatePreset(preset.id)} title={sfProjectCopy.text("/source_be114f9727d0651ceea61e76")} className="opacity-70 hover:opacity-100"><SfProjectMessage2 id="/source_ea7a13a92d8a6e484225ca53" /></button>
               )}
-              <button onClick={() => onRenamePreset(preset.id, preset.name)} title="重命名"
+              <button onClick={() => onRenamePreset(preset.id, preset.name)} title={sfProjectCopy3.text("/source_dcaee84de60cd9aab46e165a")}
                 className="opacity-0 group-hover:opacity-70 hover:opacity-100" aria-label={sfProjectCopy2.text("/source_2d73673f64ad35cdb19c9b53", {p0: (`${(preset.name)}`)})}>
                 <Pencil className="h-3 w-3" />
               </button>
-              <button onClick={() => onDeletePreset(preset.id, preset.name)} title="删除"
+              <button onClick={() => onDeletePreset(preset.id, preset.name)} title={sfProjectCopy3.text("/source_8b419ccfd7946b7829bd38fb")}
                 className="opacity-0 group-hover:opacity-70 hover:opacity-100 hover:text-red-400" aria-label={sfProjectCopy2.text("/source_3bba3d54059b02ca7d22152b", {p0: (`${(preset.name)}`)})}>
                 <X className="h-3 w-3" />
               </button>

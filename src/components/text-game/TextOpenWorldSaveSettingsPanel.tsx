@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -92,10 +93,10 @@ function Summary({ value }: { value: TextOpenWorldPlayerSaveSummaryV1 | null }) 
   if (!value) return <p className="open-world-save-summary is-unavailable"><SfProjectMessage id="/source_6653fded2ed78d4e71482bd3" /></p>
   return <dl className="open-world-save-summary">
     {value.level != null && <div><dt><SfProjectMessage id="/source_337717173807004592120874" /></dt><dd>{value.level}</dd></div>}
-    {value.regionLabel && <div><dt>地区</dt><dd>{value.regionLabel}</dd></div>}
+    {value.regionLabel && <div><dt><SfProjectMessage3 id="/source_0fa6dd0ad1b959316d864893" /></dt><dd>{value.regionLabel}</dd></div>}
     {value.locationLabel && <div><dt>地点</dt><dd>{value.locationLabel}</dd></div>}
     <div><dt>主线</dt><dd>{value.mainlineLabel}</dd></div>
-    <div><dt>时间</dt><dd>{value.worldTimeLabel}</dd></div>
+    <div><dt><SfProjectMessage3 id="/source_7f5c7c7d5b069c562e15a488" /></dt><dd>{value.worldTimeLabel}</dd></div>
   </dl>
 }
 
@@ -305,7 +306,7 @@ export default function TextOpenWorldSaveSettingsPanel(
           <p id="text-open-world-save-confirmation-detail">{confirmation.detail}</p>
           <span>
             <button type="button" disabled={disabled} onClick={() => void confirmRequestedOperation()}>{confirmation.confirmLabel}</button>
-            <button ref={confirmationCancelRef} type="button" disabled={disabled} onClick={closeConfirmation}>取消</button>
+            <button ref={confirmationCancelRef} type="button" disabled={disabled} onClick={closeConfirmation}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
           </span>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
@@ -670,7 +671,7 @@ export default function HarnessEvalPanel() {
               {isRunning
                 ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
                 : <Play className="h-3.5 w-3.5" />}
-              {isRunning ? progress : isResumable ? '继续' : '运行'}
+              {isRunning ? progress : isResumable ? '继续' : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
             </button>
             <input
               ref={node => { importInputRefs.current[split] = node }}
@@ -958,7 +959,7 @@ export default function HarnessEvalPanel() {
             {compressionRunning
               ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
               : <Play className="h-3.5 w-3.5" />}
-            {compressionRunning ? progress : '运行'}
+            {compressionRunning ? progress : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
           </button>
         </div>
         {!compressionRunning && (lastCompressionAttempt === 'unknown' || lastCompressionAttempt === 'prepared') &&
@@ -969,7 +970,7 @@ export default function HarnessEvalPanel() {
             <table className="w-full text-[11px] text-text-secondary">
               <thead>
                 <tr className="text-left text-text-muted">
-                  <th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th>事实</th><th>约束</th><th><SfProjectMessage id="/source_7b82f5704fe3f26ead8ee99e" /></th><th><SfProjectMessage id="/source_c9b8004efa346f8a3bd04281" /></th><th><SfProjectMessage id="/source_5afe809ebb00a9e36acc66db" /></th><th><SfProjectMessage id="/source_653b123c956d3bcbafa7e5ec" /></th>
+                  <th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /></th><th>约束</th><th><SfProjectMessage id="/source_7b82f5704fe3f26ead8ee99e" /></th><th><SfProjectMessage id="/source_c9b8004efa346f8a3bd04281" /></th><th><SfProjectMessage id="/source_5afe809ebb00a9e36acc66db" /></th><th><SfProjectMessage id="/source_653b123c956d3bcbafa7e5ec" /></th>
                 </tr>
               </thead>
               <tbody>

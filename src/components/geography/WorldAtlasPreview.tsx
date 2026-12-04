@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
@@ -248,7 +249,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
         {navigation}
         <strong>{reference ? <SfProjectMessage2 id="/source_43355ba61ec825b121d32804" /> : <SfProjectMessage2 id="/source_d55a0c43daa9459aec373d37" />}</strong>
         <label className="flex items-center gap-2">
-          <span>画风</span>
+          <span><SfProjectMessage3 id="/source_fe6f64b0aebd6094f3fe9533" /></span>
           <select aria-label={sfProjectCopy.text("/source_f30163cdfb3c958c36a16005")} className="bg-bg-base border border-border rounded px-2 py-1"
             value={viewStyle} onChange={(event) => {
               const style = event.target.value as AtlasViewStyle
@@ -331,7 +332,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
           <SfProjectMessage id="/source_e4355e54516fbd2fd490a9f0" /></button>
         {onReference && (
           <label className="cursor-pointer">
-            {loading ? '保存中…' : <SfProjectMessage2 id="/source_5efc3ce977c0e8820bc6bbc9" />}
+            {loading ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : <SfProjectMessage2 id="/source_5efc3ce977c0e8820bc6bbc9" />}
             <input
               type="file"
               accept=".json"

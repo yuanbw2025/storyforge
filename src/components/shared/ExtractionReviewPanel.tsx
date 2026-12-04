@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Check, Loader2, Sparkles, X } from 'lucide-react'
@@ -23,6 +24,8 @@ export default function ExtractionReviewPanel<T>({
   title, items, selected, loading, busy, selectionLocked, closeDisabled, allowEmptyConfirm, confirmLabel,
   error, renderItem, onToggle, onConfirm, onClose,
 }: Props<T>) {
+  const sfProjectCopy = useSfProjectCopy()
+
   return (
     <div className="mt-3 rounded-xl border border-accent/30 bg-bg-surface p-3 space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -33,7 +36,7 @@ export default function ExtractionReviewPanel<T>({
           onClick={onClose}
           disabled={busy || closeDisabled}
           className="p-1 text-text-muted hover:text-text-primary disabled:opacity-40"
-          title="关闭"
+          title={sfProjectCopy.text("/source_49d87c0ac9f440b68c6d14f1")}
         >
           <X className="w-4 h-4" />
         </button>

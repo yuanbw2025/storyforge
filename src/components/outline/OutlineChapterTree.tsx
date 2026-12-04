@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
 import type { LocalSaveIntentV1, LocalSaveAckV1 } from '../../lib/authoring/local-save-evidence'
@@ -56,6 +57,8 @@ export function OutlineChapterRow({
   onChapterDragStart,
   onChapterDragEnd,
 }: ChapterRowProps) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const savedText = useAuthorRecordSavesV1('outlineNodes', ch)
@@ -123,7 +126,7 @@ export function OutlineChapterRow({
       )}
       <span className="text-xs text-text-muted mt-1.5 shrink-0 w-5 text-right">{idx + 1}</span>
       <div className="flex-1 min-w-0">
-        <AcknowledgedTextField input label="章节标题"
+        <AcknowledgedTextField input label={sfProjectCopy3.text("/source_126bf46f2a3ae5f023c1287a")}
           value={ch.title}
           localSave={savedText('title')}
           onCommit={(value, expected, confirmation) => onUpdate(ch.id!, { title: value }, { expected: { title: expected as string }, ...(confirmation ? { confirmation } : {}) })}
@@ -246,7 +249,7 @@ export function OutlineStoryBlockSection({
           onCommit={(value, expected, confirmation) => onUpdateNode(block.id!, { title: value }, { expected: { title: expected as string }, ...(confirmation ? { confirmation } : {}) })}
           className="flex-1 bg-transparent text-text-primary text-sm font-medium outline-none"
         />
-        <span className="text-[10px] text-text-muted">{chapters.length} 章</span>
+        <span className="text-[10px] text-text-muted"><SfProjectMessage2 id="/source_a264bbfc6ab773a4cf030f23" params={{p0: (chapters.length)}} /></span>
         <button onClick={onAddChapter} className="p-1 text-text-muted hover:text-accent rounded" title={sfProjectCopy2.text("/source_03e5c10295eb13b75ad26d8a")}>
           <Plus className="w-3 h-3" />
         </button>

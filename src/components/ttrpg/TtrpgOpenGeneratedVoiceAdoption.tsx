@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect,useRef,useState } from 'react'
@@ -49,7 +50,7 @@ export default function TtrpgOpenGeneratedVoiceAdoption(props:{input:api.TtrpgOp
   return <section data-testid="ttrpg-generated-voice-adoption"><h4>{adopted?<SfProjectMessage2 id="/source_2e72d7c6f82f6691a95d1357" />:<SfProjectMessage2 id="/source_008ca7da30e0be10f4c38849" />}</h4>
     <button disabled={busy} onClick={()=>void perform(refresh)}><SfProjectMessage id="/source_a4307f27035051e354ff1289" /></button>
     {message&&<p role="status">{message}</p>}
-    {adopted?<><p>{adopted.name}</p><p>来源：{adopted.source}</p><p><SfProjectMessage id="/source_343da6d05bea99cb7a2c94cc" params={{p0: (adopted.license)}} /></p><p><SfProjectMessage id="/source_90e7d09ac8b42de3477ce749" /></p></>:props.reviewed&&props.candidateHash?<>
+    {adopted?<><p>{adopted.name}</p><p><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (adopted.source)}} /></p><p><SfProjectMessage id="/source_343da6d05bea99cb7a2c94cc" params={{p0: (adopted.license)}} /></p><p><SfProjectMessage id="/source_90e7d09ac8b42de3477ce749" /></p></>:props.reviewed&&props.candidateHash?<>
       <p><SfProjectMessage id="/source_d57753890f72e006bf483b27" /></p>
       <button disabled={busy} onClick={()=>void perform(readChoices)}><SfProjectMessage id="/source_29568ba9ae81b9c10fbaf4a4" /></button>
       {choices.map(choice=><button key={choice.assetKey+':'+choice.version} disabled={busy} onClick={()=>{setName(choice.name);setSource(choice.source);setLicense(choice.license);resetPermission()}}><SfProjectMessage id="/source_c93cd938887d0e1b978be9cd" params={{p0: (choice.name)}} /></button>)}
@@ -59,7 +60,7 @@ export default function TtrpgOpenGeneratedVoiceAdoption(props:{input:api.TtrpgOp
         <label><SfProjectMessage id="/source_f36302f4c4ceb35314dd99d8" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_2189dbd2c7c4a305223e419e")} value={license} onChange={e=>{setLicense(e.target.value);resetPermission()}}/>)}} /></label>
         <label><SfProjectMessage id="/source_3051792f97f9a123338d3520" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy.text("/source_a674895f61f4f48da5fa7c4d")} checked={rights} onChange={e=>{setRights(e.target.checked);if(!e.target.checked)setPending(null)}}/>)}} /></label>
         <button disabled={!rights||!name.trim()||!source.trim()||!license.trim()} onClick={()=>void perform(prepare)}><SfProjectMessage id="/source_f9eb3877e5a36470a627dd15" /></button>
-        {pending&&<div data-testid="ttrpg-generated-audio-review"><p><SfProjectMessage id="/source_6bed42267287ff14be4a0846" params={{p0: (pending.asset!.name)}} /></p><p>来源：{pending.asset!.source}</p><p><SfProjectMessage id="/source_343da6d05bea99cb7a2c94cc" params={{p0: (pending.asset!.license)}} /></p><p><SfProjectMessage id="/source_671b23b13257b17262c777a5" params={{p0: (pending.recipients.join('、'))}} /></p>
+        {pending&&<div data-testid="ttrpg-generated-audio-review"><p><SfProjectMessage id="/source_6bed42267287ff14be4a0846" params={{p0: (pending.asset!.name)}} /></p><p><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (pending.asset!.source)}} /></p><p><SfProjectMessage id="/source_343da6d05bea99cb7a2c94cc" params={{p0: (pending.asset!.license)}} /></p><p><SfProjectMessage id="/source_671b23b13257b17262c777a5" params={{p0: (pending.recipients.join('、'))}} /></p>
           <button disabled={!rights} onClick={()=>void perform(adoptAudio)}><SfProjectMessage id="/source_d05387f59ff57ed863ec496a" /></button></div>}
       </fieldset>
     </>:<p><SfProjectMessage id="/source_1fc81f238e0558cdf7223ce9" /></p>}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { sumProductTaskBudgetReservationsV1 } from '../../lib/product-production/task-budget-totals'
 import { useMemo, useRef, useState } from 'react'
@@ -140,7 +141,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
   }
 
   if (!brief || !sourceLocator) return <main className="mx-auto w-full max-w-6xl p-5">
-    <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger"><SfProjectMessage id="/source_dcf38de90f9ea1004cd9edf0" params={{p0: (<button type="button" onClick={props.onBack} className="ml-3 underline">返回</button>)}} /></section>
+    <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger"><SfProjectMessage id="/source_dcf38de90f9ea1004cd9edf0" params={{p0: (<button type="button" onClick={props.onBack} className="ml-3 underline"><SfProjectMessage2 id="/source_6ac408937df50ca23dffe96c" /></button>)}} /></section>
   </main>
 
   const tasks = preparation?.plan.tasks ?? []
@@ -161,7 +162,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
           className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40"><SfProjectMessage id="/source_1de5df4a91f7aa0f1d3c5ebb" params={{p0: (<ArrowLeft className="h-4 w-4" />)}} /></button>
       </div>
       <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-text-muted">
-        <span className="rounded-full border border-border bg-bg-base px-3 py-1">Brief r{brief.revision}</span>
+        <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage2 id="/source_db1648545b70fc0a57651bba" params={{p0: (brief.revision)}} /></span>
         <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage id="/source_3c2616df08cadb3fb1277f81" params={{p0: (brief.sourceBinding.kind === 'world-release' ? 'WorldRelease' : '小说')}} /></span>
         <span className="rounded-full border border-border bg-bg-base px-3 py-1 font-mono">{compactHash(brief.briefHash)}</span>
       </div>

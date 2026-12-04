@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from "react";
@@ -1309,7 +1310,7 @@ export default function TtrpgCampaignGuide(props: {
                         className="rounded border border-border bg-bg-surface px-2 py-1 text-[10px] text-text-primary"
                       >
                         <option value="human"><SfProjectMessage id="/source_271684499104db94fee1e9d4" /></option>
-                        <option value="ai">AI</option>
+                        <option value="ai"><SfProjectMessage3 id="/source_612057c203ff9f70b69bb604" /></option>
                         <option value="hybrid"><SfProjectMessage id="/source_6f0ea2295e33679bd00dc8ac" /></option>
                         {row.role === "player" && (
                           <option value="vacant"><SfProjectMessage id="/source_f36eab64ff821fcf61450fbe" /></option>
@@ -1722,7 +1723,7 @@ export default function TtrpgCampaignGuide(props: {
                     className="grid gap-1 text-[10px] text-text-muted"
                   >
                     {label}
-                    <span className="text-[9px]">每行一项</span>
+                    <span className="text-[9px]"><SfProjectMessage3 id="/source_c1cf8a29541a84c6660bff31" /></span>
                     <textarea
                       rows={3}
                       value={
@@ -2082,7 +2083,7 @@ export default function TtrpgCampaignGuide(props: {
                     <SfProjectMessage id="/source_cc222984a0754df9c4f3e7ca" /></strong>
                   <dl className="mt-2 grid gap-2 text-text-secondary">
                     <div>
-                      <dt className="text-[10px] text-text-muted">外观</dt>
+                      <dt className="text-[10px] text-text-muted"><SfProjectMessage3 id="/source_699c751b451adcae1c440b5a" /></dt>
                       <dd>{selectedCharacterSheet.identity.appearance}</dd>
                     </div>
                     <div>
@@ -5109,7 +5110,7 @@ export default function TtrpgCampaignGuide(props: {
                     <option value="location">地点</option>
                     <option value="faction">势力</option>
                     <option value="artifact">物品</option>
-                    <option value="lore">设定</option>
+                    <option value="lore"><SfProjectMessage3 id="/source_d9b0425b985b71f443eaef59" /></option>
                   </select>
                   <button
                     disabled={

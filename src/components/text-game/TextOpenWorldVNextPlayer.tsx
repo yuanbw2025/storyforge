@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -1230,7 +1231,7 @@ export default function TextOpenWorldVNextPlayer() {
     <strong><SfProjectMessage id="/source_869c7d32f4a8b43e1e44250f" params={{p0: (pendingConfirmation.label)}} /></strong>
     <p><SfProjectMessage id="/source_40ef65b9d1dc20cbe355ef01" params={{p0: (pendingConfirmation.description)}} /></p>
     <div>
-      <button type="button" disabled={store.busy} onClick={dismissConfirmation}>取消</button>
+      <button type="button" disabled={store.busy} onClick={dismissConfirmation}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
       <button
         type="button"
         disabled={gameplayLocked}

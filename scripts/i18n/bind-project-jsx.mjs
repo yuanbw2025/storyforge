@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
-import { sourceTranslationRows } from './translate-source-table.mjs'
+import { projectResourceRows } from './registered-project-copy.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { parseReviews } from './check-changed-source.mjs'
 
@@ -63,8 +63,9 @@ export function bindProjectJsx(file, source, occurrences) {
     return false
   }
   for (const occurrence of occurrences) {
-    if (occurrence.references?.length !== 1 || occurrence.references[0][0] !== 'domain:project-source') continue
-    const key = occurrence.references[0][1], node = nodes.get(occurrence.start + ':' + occurrence.end)
+    const registered = occurrence.resourceKind === 'registered-table-alias' && occurrence.lookupKey
+    if (!registered && (occurrence.references?.length !== 1 || occurrence.references[0][0] !== 'domain:project-source')) continue
+    const key = registered || occurrence.references[0][1], node = nodes.get(occurrence.start + ':' + occurrence.end)
     const item = { ...occurrence, key }
     if (occurrence.kind === 'jsx-message') {
       const owner = [...nodes.values()].find(node => ts.isJsxElement(node) && node.openingElement.end <= occurrence.start && node.closingElement.pos >= occurrence.end
@@ -178,7 +179,7 @@ function main() {
   const files = execFileSync('git', ['ls-files', '-z', 'src/pages', 'src/components'], { cwd: root, encoding: 'utf8' }).split('\0').filter(file => file.endsWith('.tsx'))
   const sources = new Map(files.map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]))
   const table = JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8'))
-  const master = new Map(sourceTranslationRows(table).map(row => [row.key, row]))
+  const master = new Map(projectResourceRows(table).map(row => [row.key, row]))
   const reviews = new Map(), hashes = new Map([...sources].map(([file, text]) => [file, sha(text)]))
   for (const review of parseReviews(JSON.parse(fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8')))) {
     if (hashes.get(review.file) !== review.contentHash) continue

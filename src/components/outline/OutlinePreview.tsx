@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -147,13 +148,13 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
           <div className="grid grid-cols-2 gap-3">
             {detail.openingHook && (
               <div className="bg-bg-base rounded-lg p-3">
-                <span className="text-[10px] font-medium text-accent uppercase tracking-wide">🔗 开头衔接</span>
+                <span className="text-[10px] font-medium text-accent uppercase tracking-wide"><SfProjectMessage2 id="/source_c8432ceb4bc381114f571579" /></span>
                 <p className="text-xs text-text-primary mt-1">{detail.openingHook}</p>
               </div>
             )}
             {detail.endingCliffhanger && (
               <div className="bg-bg-base rounded-lg p-3">
-                <span className="text-[10px] font-medium text-warning uppercase tracking-wide">🎣 结尾悬念</span>
+                <span className="text-[10px] font-medium text-warning uppercase tracking-wide"><SfProjectMessage2 id="/source_6e41a0934a005569c8bd19f9" /></span>
                 <p className="text-xs text-text-primary mt-1">{detail.endingCliffhanger}</p>
               </div>
             )}

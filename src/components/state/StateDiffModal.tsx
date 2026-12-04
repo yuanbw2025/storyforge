@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * 状态变更审核弹窗
@@ -45,8 +46,7 @@ export default function StateDiffModal({ diffs, chapterTitle, onConfirm, onCance
           </div>
           <button onClick={onCancel}
             className="px-4 py-2 bg-bg-elevated text-text-secondary rounded-lg text-sm hover:bg-bg-hover transition-colors">
-            关闭
-          </button>
+            <SfProjectMessage2 id="/source_49d87c0ac9f440b68c6d14f1" /></button>
         </div>
       </div>
     )

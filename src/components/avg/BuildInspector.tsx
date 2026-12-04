@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from "react";
@@ -287,7 +288,7 @@ export default function BuildInspector({
             ? <SfProjectMessage2 id="/source_48a7123d1ee88cbac9ade46d" />
             : page === "audio"
               ? <SfProjectMessage2 id="/source_eb29f635a6222afd1454f2a9" />
-              : "视觉与素材"}
+              : <SfProjectMessage3 id="/source_6927529b955c421d6cbf016f" />}
       </h3>
       {error && (
         <p className="avg-alert" role="alert">
@@ -343,7 +344,7 @@ export default function BuildInspector({
                         : n.kind === "entry"
                           ? "开场"
                           : n.kind === "choice"
-                            ? "选择"
+                            ? <SfProjectMessage3 id="/source_83d2dd4b164e661254c3c108" />
                             : "场景"}{" "}
                       →{" "}
                       {n.successorKeys
@@ -375,8 +376,7 @@ export default function BuildInspector({
                   setSelected(key);
                 }}
               >
-                添加场景
-              </button>
+                <SfProjectMessage3 id="/source_ac8666ecb1fbe03d5b4c4473" /></button>
               {node && (
                 <article className="avg-editor-card">
                   <div className="avg-form">
@@ -406,7 +406,7 @@ export default function BuildInspector({
                       >
                         <option value="entry">开场</option>
                         <option value="scene">场景</option>
-                        <option value="choice">选择</option>
+                        <option value="choice"><SfProjectMessage3 id="/source_83d2dd4b164e661254c3c108" /></option>
                         <option value="ending">结局</option>
                       </select>)}} /></label>
                   </div>
@@ -469,8 +469,7 @@ export default function BuildInspector({
                             })
                           }
                         >
-                          上移
-                        </button>
+                          <SfProjectMessage3 id="/source_745bd6895cdf24e0d5d4cf03" /></button>
                         <button
                           className="lf-action"
                           onClick={() =>

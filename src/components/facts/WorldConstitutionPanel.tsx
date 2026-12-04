@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -301,7 +302,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
         ))}
       </div>
 
-      {loading && <p className="text-sm text-text-muted">加载中…</p>}
+      {loading && <p className="text-sm text-text-muted"><SfProjectMessage3 id="/source_0220f09db77a1f08d04700c7" /></p>}
       {!loading && rows.length === 0 && (
         <p className="text-sm text-text-muted py-8 text-center"><SfProjectMessage id="/source_9732786afd1afa16829c0428" params={{p0: (TAB_LABEL[tab])}} /></p>
       )}

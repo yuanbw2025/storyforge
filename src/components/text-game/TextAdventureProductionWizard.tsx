@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { ProductProductionScaleV1 } from '../../lib/types'
 import {
@@ -43,6 +44,8 @@ export default function TextAdventureProductionWizard(props: {
   value: TextAdventureProductionWizardValueV1
   onChange: (value: TextAdventureProductionWizardValueV1) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const update = <K extends keyof TextAdventureProductionWizardValueV1>(
@@ -72,8 +75,8 @@ export default function TextAdventureProductionWizard(props: {
           <option value="author-outline"><SfProjectMessage id="/source_bb23c75d532f13e5139ccfd7" /></option>
         </select>)}} /></label>
       <label className="grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_b6a3eeba072b627d483b1625" params={{p0: (<select value={props.value.perspective} onChange={event => update('perspective', event.target.value as TextAdventureProductionWizardValueV1['perspective'])} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary">
-          <option value="second-person">第二人称</option>
-          <option value="first-person">第一人称</option>
+          <option value="second-person"><SfProjectMessage2 id="/source_0edebd7c7ed23919d0242ab4" /></option>
+          <option value="first-person"><SfProjectMessage2 id="/source_a51252c604d72f21910eaad1" /></option>
         </select>)}} /></label>
       <label className="grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_9215cd7e69dd99b23870858c" params={{p0: (<select value={props.value.consequenceVisibility} onChange={event => update('consequenceVisibility', event.target.value as TextAdventureProductionWizardValueV1['consequenceVisibility'])} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary">
           <option value="explicit"><SfProjectMessage id="/source_b1a80c0958b8a7769c7b597c" /></option>
@@ -87,7 +90,7 @@ export default function TextAdventureProductionWizard(props: {
       <CountField label={sfProjectCopy.text("/source_3382870bc4ada94e9371d9b2")} value={props.value.targetAreaCount} minimum={1} maximum={24} onChange={value => update('targetAreaCount', value)} />
       <CountField label="地点" value={props.value.targetLocationCount} minimum={2} maximum={48} onChange={value => update('targetLocationCount', value)} />
       <CountField label="场景" value={props.value.targetSceneCount} minimum={3} maximum={80} onChange={value => update('targetSceneCount', value)} />
-      <CountField label="支线任务" value={props.value.targetSideQuestCount} minimum={0} maximum={16} onChange={value => update('targetSideQuestCount', value)} />
+      <CountField label={sfProjectCopy2.text("/source_6c692427ddd763b9bbad97c6")} value={props.value.targetSideQuestCount} minimum={0} maximum={16} onChange={value => update('targetSideQuestCount', value)} />
       <CountField label={sfProjectCopy.text("/source_b9bf0bb914de33fd29cb3753")} value={props.value.targetAmbientEventCount} minimum={1} maximum={32} onChange={value => update('targetAmbientEventCount', value)} />
       <CountField label={sfProjectCopy.text("/source_d12c4697c273abfbcc485465")} value={props.value.minimumDistinctRoutes} minimum={1} maximum={8} onChange={value => update('minimumDistinctRoutes', value)} />
       <label className="grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_a18c94786b9525e94f51a552" params={{p0: (<select value={props.value.choiceDensity} onChange={event => update('choiceDensity', event.target.value as TextAdventureProductionWizardValueV1['choiceDensity'])} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary">

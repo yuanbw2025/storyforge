@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -123,17 +124,17 @@ export default function UsageStatsPage({ project }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-bg-elevated text-text-muted text-xs">
-              <th className="text-left font-medium px-3 py-2">时间</th>
+              <th className="text-left font-medium px-3 py-2"><SfProjectMessage3 id="/source_7f5c7c7d5b069c562e15a488" /></th>
               <th className="text-left font-medium px-3 py-2"><SfProjectMessage id="/source_2922bec66e0360c5cef4eff5" /></th>
               <th className="text-left font-medium px-3 py-2"><SfProjectMessage id="/source_c98e118e0a43f078bac8043a" /></th>
-              <th className="text-right font-medium px-3 py-2">输入</th>
-              <th className="text-right font-medium px-3 py-2">输出</th>
+              <th className="text-right font-medium px-3 py-2"><SfProjectMessage3 id="/source_1d9f20ddb4e695c72a89f2a2" /></th>
+              <th className="text-right font-medium px-3 py-2"><SfProjectMessage3 id="/source_e79226671ec9f7682fb2cd48" /></th>
               <th className="text-right font-medium px-3 py-2"><SfProjectMessage id="/source_311fd2d94ce8c2eb2eca621f" /></th>
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={6} className="text-center text-text-muted py-6">加载中…</td></tr>
+              <tr><td colSpan={6} className="text-center text-text-muted py-6"><SfProjectMessage3 id="/source_0220f09db77a1f08d04700c7" /></td></tr>
             )}
             {!loading && entries.length === 0 && (
               <tr><td colSpan={6} className="text-center text-text-muted py-8"><SfProjectMessage id="/source_791bd1af7d6fae1eea451be2" /></td></tr>

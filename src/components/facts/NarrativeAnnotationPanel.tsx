@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -72,7 +73,7 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
   if (name === 'fieldPointer') return <p className="text-xs text-text-muted">{label}：{String(value).replace(/^\//, '')}</p>
   const options = name === 'role' && path.includes('narrativeDependenciesV1')
     ? { supports: '支持', contradicts: '反驳', 'derived-from': '推导自', causes: '导致', requires: '需要' } : ENUMS[name]
-  if (readOnly) return <p className="whitespace-pre-wrap text-sm">{label}：{options?.[String(value)] ?? (typeof value === 'boolean' ? value ? '是' : '否' : String(value))}</p>
+  if (readOnly) return <p className="whitespace-pre-wrap text-sm">{label}：{options?.[String(value)] ?? (typeof value === 'boolean' ? value ? <SfProjectMessage3 id="/source_d808f124af1f005a2bb4b9a8" /> : <SfProjectMessage3 id="/source_9186c19174b82230df4ed7c8" /> : String(value))}</p>
   return <label className="block space-y-1 text-sm"><span>{label}</span>
     {options ? <select aria-label={label} className={control} value={String(value)} disabled={disabled} onChange={event => change(event.target.value)}>
       {Object.entries(options).map(([key, text]) => <option value={key} key={key}>{text}</option>)}
@@ -166,7 +167,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
         : reviewable ? <SfProjectMessage2 id="/source_be47ad9ddbb80959f92b08b2" /> : run.needsReverification ? <SfProjectMessage2 id="/source_6f69dcebc8ffe7dfb780c3f4" />
         : run.snapshot.projection.state === 'completed' ? <SfProjectMessage2 id="/source_72f60266f745e5164d9c1d4d" /> : <SfProjectMessage2 id="/source_89caaa4978bb84a21078bbd4" />}</p>
       <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_cc78fc7339ef80cb94bacd52" /></summary><div className="space-y-3 py-3">
-        {run.state.baseline.originalFields.map(field => <blockquote key={field.key} className="whitespace-pre-wrap border-l border-border pl-3 text-sm"><strong>{names.get(field.sourceUid) ?? '来源'}</strong><p>{field.text}</p></blockquote>)}
+        {run.state.baseline.originalFields.map(field => <blockquote key={field.key} className="whitespace-pre-wrap border-l border-border pl-3 text-sm"><strong>{names.get(field.sourceUid) ?? <SfProjectMessage3 id="/source_bdef2fb796f2e8cc7663f120" />}</strong><p>{field.text}</p></blockquote>)}
       </div></details>
       {run.state.baseline.targetState && <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_839e26b2ff8a27f4c532ed33" /></summary>
         <p className="py-2 text-xs text-text-muted"><SfProjectMessage id="/source_4e7c6674da9bce9fe2280971" /></p>

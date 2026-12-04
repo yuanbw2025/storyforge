@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -430,7 +431,7 @@ export default function CreativeReliabilityEvalPanel() {
               ? `${attemptedSteps(checkpoint)}/24`
               : checkpoint?.status === 'completed' && checkpoint.split === 'development'
                 ? <SfProjectMessage2 id="/source_e11cc5b7cf87688aa08f6a37" />
-                : checkpoint && checkpoint.status !== 'completed' ? '继续' : '运行'}
+                : checkpoint && checkpoint.status !== 'completed' ? '继续' : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
           </button>
         </div>
       </div>
@@ -479,7 +480,7 @@ export default function CreativeReliabilityEvalPanel() {
           {aggregate && (
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left text-[10px]">
-                <thead className="text-text-muted"><tr><th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage id="/source_f558463f1f3f85af631fa5bb" /></th><th><SfProjectMessage id="/source_62dfd6ee4d877cbe4dfb673f" /></th><th><SfProjectMessage id="/source_9d7e9f6f2f2bbc2e5f3319ec" /></th><th><SfProjectMessage id="/source_87dc6046b48e100b39943e44" /></th><th><SfProjectMessage id="/source_becb5df9dbcbfe121f736487" /></th><th>推进</th></tr></thead>
+                <thead className="text-text-muted"><tr><th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage id="/source_f558463f1f3f85af631fa5bb" /></th><th><SfProjectMessage id="/source_62dfd6ee4d877cbe4dfb673f" /></th><th><SfProjectMessage id="/source_9d7e9f6f2f2bbc2e5f3319ec" /></th><th><SfProjectMessage id="/source_87dc6046b48e100b39943e44" /></th><th><SfProjectMessage id="/source_becb5df9dbcbfe121f736487" /></th><th><SfProjectMessage3 id="/source_613bad0b175bfec467d58d0e" /></th></tr></thead>
                 <tbody>
                   <tr className="border-t border-border/50">
                     <td><SfProjectMessage id="/source_5232efda5d85f50a08958db7" /></td>

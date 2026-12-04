@@ -1,7 +1,7 @@
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
 import { LOCALES } from './translation-table.mjs'
-import { sourceTranslationRows } from './translate-source-table.mjs'
+import { projectResourceRows } from './registered-project-copy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,7 +17,7 @@ export function projectSourceResources(table, selectedKeys) {
     || !Array.isArray(table.rows) || !Array.isArray(selectedKeys) || !selectedKeys.length
     || new Set(selectedKeys).size !== selectedKeys.length) throw Error('I18N_PROJECT_PROJECTION_INVALID')
   const selected = new Set(selectedKeys)
-  const rows = new Map(sourceTranslationRows(table).filter(row => selected.has(row.key)).map(row => [row.key, row]))
+  const rows = new Map(projectResourceRows(table).filter(row => selected.has(row.key)).map(row => [row.key, row]))
   const resources = Object.fromEntries(LOCALES.map(locale => [locale,
     Object.fromEntries(PROJECT_COPY_BUCKETS.map(bucket => [bucket, {}]))]))
   const sources = Object.fromEntries(PROJECT_COPY_BUCKETS.map(bucket => [bucket, {}]))
@@ -49,6 +49,7 @@ export function appProjectSourceKeys(root, files) {
   for (const name of fs.readdirSync(directory).filter(name => name.endsWith('.json') && name !== 'index.json')) {
     const area = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'))
     for (const file of area.files) if (file.path.startsWith('src/') && !file.path.includes('!/') && (!files || files.has(file.path))) {
+      for (const occurrence of file.occurrences ?? []) if (occurrence.lookupKey) keys.add(occurrence.lookupKey)
       for (const occurrence of file.occurrences ?? []) for (const [catalog, key] of occurrence.references ?? []) {
         if (catalog === 'domain:project-source') keys.add(key)
       }

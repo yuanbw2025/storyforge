@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -27,6 +28,8 @@ interface Props {
 }
 
 export default function SceneVerifyPanel({ project }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -133,7 +136,7 @@ export default function SceneVerifyPanel({ project }: Props) {
       <label className="block text-sm"><SfProjectMessage id="/source_d506e98738308789a69a844e" params={{p0: (<select aria-label={sfProjectCopy.text("/source_6042469109e96b639ab1b967")} value={researchMode} onChange={event => setResearchMode(event.target.value as typeof researchMode)} disabled={building || ai.isStreaming} className="ml-3 rounded border border-border bg-bg-base p-2">
           <option value="scene"><SfProjectMessage id="/source_944e4e8c559d70cc107fb66e" /></option><option value="plan"><SfProjectMessage id="/source_c3542383b6fd453da9c4165e" /></option><option value="sources"><SfProjectMessage id="/source_d47cb6c0d46c205d91a687ca" /></option>
         </select>)}} /></label>
-      <label className="block text-sm"><SfProjectMessage id="/source_12c598bcd272f38cdd3dca12" params={{p0: (<AutoResizeTextarea aria-label="研究资料" value={sources} onChange={event => setSources(event.target.value)} minRows={3} className="mt-2 w-full rounded border border-border bg-bg-base p-3" />)}} /></label>
+      <label className="block text-sm"><SfProjectMessage id="/source_12c598bcd272f38cdd3dca12" params={{p0: (<AutoResizeTextarea aria-label={sfProjectCopy3.text("/source_e7a8dc093f5a7e726c9e04f9")} value={sources} onChange={event => setSources(event.target.value)} minRows={3} className="mt-2 w-full rounded border border-border bg-bg-base p-3" />)}} /></label>
       {readSources.length > 0 && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_c8e45678f3a453a478bc5134" params={{p0: (readSources.join('、'))}} /></p>}
 
       {/* 场景输入 */}
@@ -178,10 +181,10 @@ export default function SceneVerifyPanel({ project }: Props) {
           className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           {building || ai.isStreaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          {building ? <SfProjectMessage2 id="/source_f501d88ce6561d85034115d0" /> : ai.isStreaming ? '分析中...' : <SfProjectMessage2 id="/source_eced9fa2e24c0201353492c1" />}
+          {building ? <SfProjectMessage2 id="/source_f501d88ce6561d85034115d0" /> : ai.isStreaming ? <SfProjectMessage3 id="/source_41ac1378a6c5f2681825e0a5" /> : <SfProjectMessage2 id="/source_eced9fa2e24c0201353492c1" />}
         </button>
         {ai.isStreaming && (
-          <button onClick={ai.stop} className="text-xs text-text-muted hover:text-red-500 transition-colors">停止</button>
+          <button onClick={ai.stop} className="text-xs text-text-muted hover:text-red-500 transition-colors"><SfProjectMessage3 id="/source_69076ce75184ec551579d5ac" /></button>
         )}
       </div>
 

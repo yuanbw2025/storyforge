@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -155,7 +156,7 @@ export default function AdventureLibrary(props: {
         {!items.length && <div className="adventure-library-empty" role="status"><Compass /><h3>{allItems.length ? <SfProjectMessage2 id="/source_aff39ae122ed7a3a072a68e2" /> : <SfProjectMessage2 id="/source_2da1bf6caacdbe699c5a6160" />}</h3><p>{allItems.length ? <SfProjectMessage2 id="/source_ed3385f9110dab29d6f52f3e" /> : <SfProjectMessage2 id="/source_e993682c1e34a31aee8ce700" />}</p></div>}
       </section>
       {!!store.sessions.length && <details className="adventure-saved-journeys"><summary><SfProjectMessage id="/source_946cd23be465d278ef707d1f" params={{p0: (<Save />), p1: (<span><SfProjectMessage id="/source_4fa9f1652da36a7c05666159" params={{p0: (store.sessions.length)}} /></span>)}} /></summary>
-        <div>{store.sessions.map(session => <article key={session.id}><button disabled={store.loading || store.busy} onClick={() => void open(session.id!)}><strong>{session.title}</strong><small>{new Date(session.updatedAt).toLocaleString('zh-CN')} · {store.completedSessionEndingKeys[session.id!] ? <SfProjectMessage2 id="/source_4fa9ac4eca39ac9c2f8c33dc" /> : '可继续'}</small></button><button aria-label={sfProjectCopy.text("/source_e7a081ad2d9a1a73cb3426aa")} onClick={() => void props.onRemoveSession(session.id!, session.title)}><Trash2 /></button></article>)}</div>
+        <div>{store.sessions.map(session => <article key={session.id}><button disabled={store.loading || store.busy} onClick={() => void open(session.id!)}><strong>{session.title}</strong><small>{new Date(session.updatedAt).toLocaleString('zh-CN')} · {store.completedSessionEndingKeys[session.id!] ? <SfProjectMessage2 id="/source_4fa9ac4eca39ac9c2f8c33dc" /> : <SfProjectMessage3 id="/source_b03a8d7e677964d3c0e28dcf" />}</small></button><button aria-label={sfProjectCopy.text("/source_e7a081ad2d9a1a73cb3426aa")} onClick={() => void props.onRemoveSession(session.id!, session.title)}><Trash2 /></button></article>)}</div>
       </details>}
     </>}
     <footer className="adventure-shelf-footer"><span><SfProjectMessage id="/source_8dcaadad197cad34d353c699" /></span><p><SfProjectMessage id="/source_dbc9806eee5fb2e7ac3ad86d" /></p><Compass /></footer>

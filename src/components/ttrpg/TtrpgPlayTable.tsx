@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useTtrpgOpenPreviewEnabledV1 } from '../../lib/ttrpg/open-preview-preferences'
@@ -216,7 +217,7 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
       <div className="sf-ttrpg-toolbar"><div><span className="sf-ttrpg-dot" />{product.safety.status === 'paused' ? '已暂停' : ending ? <SfProjectMessage2 id="/source_272ca240cecb244dd7f3bb15" /> : scene?.title ?? <SfProjectMessage2 id="/source_8b06352eb84da6018435a3ba" />}</div>
         <div>{!privacyGate && <button onClick={() => setPrivacyLocked(true)}><SfProjectMessage id="/source_fe95e713f151215ae082b44b" params={{p0: (<LockKeyhole size={15} />)}} /></button>}
           <button onClick={() => void perform(async () => props.onCheckpoint(`${scene?.title ?? '冒险'} · 手动存档`))} disabled={busy || privacyGate}><SfProjectMessage id="/source_236c7940546a84c48a61e829" params={{p0: (<Save size={15} />)}} /></button>
-          <button onClick={() => void pause()}><Pause size={15} />{product.safety.status === 'paused' ? '恢复' : '暂停'}</button></div></div>
+          <button onClick={() => void pause()}><Pause size={15} />{product.safety.status === 'paused' ? <SfProjectMessage3 id="/source_ac8d89b53fd73a34e0791098" /> : '暂停'}</button></div></div>
       {privacyGate ? <div className="sf-ttrpg-privacy-gate" role="region" aria-label={sfProjectCopy.text("/source_0391590135746d746940e52c")}><LockKeyhole size={30} />
         <span className="sf-ttrpg-eyebrow"><SfProjectMessage id="/source_251db6e8616c4f6d5e86fb2f" /></span><h3>{recipient ? <SfProjectMessage2 id="/source_6ebbb7dde065133a916c5bbb" params={{p0: (`${(recipient.name)}`)}} /> : <SfProjectMessage2 id="/source_04e65700290800356ffe75fd" />}</h3>
         <p><SfProjectMessage id="/source_75a6cde787f8c959c224e4de" /></p>
@@ -227,7 +228,7 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
             {actor.resources.map(resource => <span className="sf-ttrpg-resource" key={resource.key}>{resource.name} <b>{resource.current}/{resource.maximum}</b></span>)}</div>
         </div>)}
         <div className="sf-ttrpg-goals"><span className="sf-ttrpg-eyebrow"><SfProjectMessage id="/source_70f259112c2c3e33e4eccd89" /></span>{projection.quests.map(quest => <div key={quest.questKey}><strong>{quest.status === 'completed' ? '✓ ' : '○ '}{quest.title}</strong><p>{quest.objective}</p></div>)}</div>
-        {hero?.privateProfile && <div className="sf-ttrpg-private"><button onClick={() => setPrivateOpen(open => !open)}><SfProjectMessage id="/source_1c37bf417f0b34bca52ad506" params={{p0: (<LockKeyhole size={15} />), p1: (<span>{privateOpen ? '收起' : <SfProjectMessage2 id="/source_db8db0530432bd1596cd1ef2" />}</span>)}} /></button>
+        {hero?.privateProfile && <div className="sf-ttrpg-private"><button onClick={() => setPrivateOpen(open => !open)}><SfProjectMessage id="/source_1c37bf417f0b34bca52ad506" params={{p0: (<LockKeyhole size={15} />), p1: (<span>{privateOpen ? <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /> : <SfProjectMessage2 id="/source_db8db0530432bd1596cd1ef2" />}</span>)}} /></button>
           {privateOpen && <div><strong><SfProjectMessage id="/source_48cf46180bbb6478e76a52d0" /></strong><p>{hero.privateProfile.secret}</p><strong><SfProjectMessage id="/source_91708ac180b654083a20a36e" /></strong><p>{hero.privateProfile.privateGoal}</p>
             {(product.privateGuidance ?? []).filter(item => item.actorKey === heroKey).map(item => <article key={item.eventSequence} className="sf-ttrpg-whisper"><strong><SfProjectMessage id="/source_1b8d1ced831363f7b90a8ced" params={{p0: (item.question)}} /></strong><p>{item.advice}</p></article>)}
             <label className="sf-ttrpg-input-label" htmlFor={`private-${sessionId}`}><SfProjectMessage id="/source_de4361f03db02f5bd6328e18" /></label><textarea id={`private-${sessionId}`} value={privateQuestion} maxLength={1000} onChange={event => setPrivateQuestion(event.target.value)} placeholder={sfProjectCopy.text("/source_39d3ee5559568842bba65e99")} />
@@ -293,7 +294,7 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
         <details className="sf-ttrpg-rules"><summary><SfProjectMessage id="/source_1c1ead382993398e9967417d" /></summary>{projection.ruleReference.map(rule => <div key={rule.key}><strong>{rule.title}</strong><p>{rule.body}</p></div>)}</details>
       </aside></div>}
     </>}
-    {busy && <div className="sf-ttrpg-progress" role="status"><span className="sf-ttrpg-spinner" />{phase || '正在保存'}<button onClick={() => controller.current?.abort()} aria-label={sfProjectCopy.text("/source_b8d57d308307be0e482c7a95")}><X size={16} /></button></div>}
+    {busy && <div className="sf-ttrpg-progress" role="status"><span className="sf-ttrpg-spinner" />{phase || <SfProjectMessage3 id="/source_c83727cc0cca66363484da53" />}<button onClick={() => controller.current?.abort()} aria-label={sfProjectCopy.text("/source_b8d57d308307be0e482c7a95")}><X size={16} /></button></div>}
     {notice && !privacyGate && <p className="sf-ttrpg-notice" role="status">{notice}</p>}
     {error && !privacyGate && <div className="sf-ttrpg-error" role="alert"><strong><SfProjectMessage id="/source_3eafe10ff3f5a7c902cd74d9" /></strong><p>{error}</p><span><SfProjectMessage id="/source_870b62903984eb4ae53d2f14" /></span><a href={`${import.meta.env.BASE_URL}settings?returnTo=${encodeURIComponent(`/play/session/${sessionId}`)}`}><SfProjectMessage id="/source_ebf3a62038fdcabc85eb68dc" /></a>{product.sessionZero.completed && product.safety.status === 'active' && <button disabled={busy} onClick={() => void perform(signal => coordinate(signal))}><SfProjectMessage id="/source_76a5390c289f794b7a4d5435" /></button>}</div>}
   </section>

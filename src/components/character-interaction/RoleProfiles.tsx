@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -80,7 +81,7 @@ export default function RoleProfiles(props: {
       </article>
     })}
     <label><SfProjectMessage id="/source_bba1fea447e3d564ca0a2e8c" params={{p0: (<select aria-label={sfProjectCopy.text("/source_97a139e6a5f685103305acc5")} disabled={(disabled) || !catalogAllowsAuthoring} value={actorKey} onChange={event => {setActorKey(event.target.value); setContext(null); setTraits([]); setAIOrigin(null)}}>
-      <option value="">请选择角色</option>{props.projection.characters.map(row => <option key={row.resourceKey} value={row.resourceKey}>{row.label}</option>)}
+      <option value=""><SfProjectMessage3 id="/source_2e20ea3b653604f496b72f4a" /></option>{props.projection.characters.map(row => <option key={row.resourceKey} value={row.resourceKey}>{row.label}</option>)}
     </select>)}} /></label>
     <p><SfProjectMessage id="/source_050d923d5b7e614b86b04a3f" params={{p0: (props.selectedKeys.length)}} /></p>
     <button type="button" className="lf-action" disabled={(disabled || !actorKey || !props.selectedKeys.length || props.selectedKeys.length > 12) || !catalogAllowsAuthoring}

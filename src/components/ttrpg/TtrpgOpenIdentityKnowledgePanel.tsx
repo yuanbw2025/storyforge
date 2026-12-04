@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -62,7 +63,7 @@ export default function TtrpgOpenIdentityKnowledgePanel(props: { input: TtrpgOpe
       </fieldset>}
     </>}
     {review && <div className="space-y-2" aria-label={sfProjectCopy.text("/source_3bc69c20850740ac40f5bc20")} data-testid="ttrpg-open-identity-knowledge-review">
-      <p>{review.evidence.title}：{review.evidence.description}</p><p>对象：{review.identities.map(row => row.name).join('、')}</p><p><SfProjectMessage id="/source_c81299c4c9e89711c58170f5" params={{p0: (review.recipients.join('、')), p1: (review.mode === 'share' ? '按转述保存' : '绑定原实际观察')}} /></p>
+      <p>{review.evidence.title}：{review.evidence.description}</p><p><SfProjectMessage3 id="/source_fcbb14fed34c1ddb436beaec" params={{p0: (review.identities.map(row => row.name).join('、'))}} /></p><p><SfProjectMessage id="/source_c81299c4c9e89711c58170f5" params={{p0: (review.recipients.join('、')), p1: (review.mode === 'share' ? '按转述保存' : '绑定原实际观察')}} /></p>
       <label><SfProjectMessage id="/source_2d4a13d5c4beb8c3211b8093" params={{p0: (<input type="checkbox" disabled={disabled} checked={agreed} onChange={event => setAgreed(event.target.checked)} />)}} /></label>
       <button disabled={disabled || !agreed} onClick={() => void act(async () => {
         await confirmTtrpgOpenIdentityKnowledgeReviewV1({ ...input(), review, decision: 'confirm-these-identities-and-recipients' })

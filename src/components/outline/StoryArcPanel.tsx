@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -324,7 +325,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               }
               className="px-2 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-accent rounded disabled:opacity-40"
             >
-              {operation === 'expand' ? '扩写' : operation === 'rewrite' ? '重写' : operation === 'polish' ? '润色' : <SfProjectMessage2 id="/source_50c3c1cebcf8519408110978" />}
+              {operation === 'expand' ? '扩写' : operation === 'rewrite' ? <SfProjectMessage3 id="/source_73f8cb3c7f7222b39a90e4c5" /> : operation === 'polish' ? '润色' : <SfProjectMessage2 id="/source_50c3c1cebcf8519408110978" />}
             </button>
           ))}
         </div>
@@ -451,7 +452,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
                 ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 : <Check className="h-3.5 w-3.5" />}
               {candidate.payload.creativeArtifact?.status === 'usable-with-warnings'
-                ? '接受提示并采纳'
+                ? <SfProjectMessage3 id="/source_b909b9006669a2ec7e36f385" />
                 : '采纳'}
             </button>
           </div>
@@ -557,7 +558,7 @@ function StoryStageRecovery({ arc, error, onSave }: {
         {saveError && <p role="alert" className="text-xs text-error">{saveError}</p>}
         <div className="flex gap-3">
           <button type="button" disabled={saving} onClick={() => { void save() }} className="text-xs text-accent disabled:opacity-40">
-            {saving ? '保存中…' : <SfProjectMessage2 id="/source_668d0af318a17c166786f01d" />}
+            {saving ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : <SfProjectMessage2 id="/source_668d0af318a17c166786f01d" />}
           </button>
           <button type="button" disabled={saving} onClick={() => {
             setOriginal(arc.stages)
@@ -702,6 +703,8 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
   isSortingEvents: boolean
   allStages: StoryStage[]
 }) {
+  const sfProjectCopy6 = useSfProjectCopy3()
+
   const sfProjectCopy4 = useSfProjectCopy()
 
   const [expanded, setExpanded] = useState(false)
@@ -886,7 +889,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                   ) : (
                     <Sparkles className="w-3 h-3" />
                   )}
-                  {isGenerating || isGeneratingEvents ? '生成中...' : 'AI生成'}
+                  {isGenerating || isGeneratingEvents ? '生成中...' : <SfProjectMessage3 id="/source_5e7fec94442b98cbd70bbdcd" />}
                 </button>
               </div>
             </div>
@@ -903,7 +906,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                       onClick={() => moveEventUp(i)}
                       disabled={i === 0}
                       className="p-0.5 text-text-muted hover:text-accent disabled:opacity-30 disabled:hover:text-text-muted"
-                      title="上移"
+                      title={sfProjectCopy6.text("/source_745bd6895cdf24e0d5d4cf03")}
                     >
                       <ChevronUp className="w-3 h-3" />
                     </button>
@@ -918,7 +921,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                     <button
                       onClick={() => removeEvent(i)}
                       className="p-0.5 text-text-muted hover:text-error"
-                      title="删除"
+                      title={sfProjectCopy6.text("/source_8b419ccfd7946b7829bd38fb")}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -939,8 +942,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                 />
                 <button onClick={addEvent} disabled={eventBusy || Boolean(eventError) || !newEvent.trim()}
                   className="px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded disabled:opacity-40">
-                  添加
-                </button>
+                  <SfProjectMessage3 id="/source_88cb52b5ce4d1aab17a79e23" /></button>
               </div>
             </div>
             {eventError && <div role="alert" className="space-x-2 text-xs text-error">{eventError}<button disabled={eventBusy} onClick={() => { if (retryEvent.current) void eventAction(retryEvent.current, false) }}><SfProjectMessage id="/source_fa660d2969610b6934e6ae72" /></button><button disabled={eventBusy} onClick={() => {

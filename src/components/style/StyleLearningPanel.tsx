@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect, useMemo, useRef } from 'react'
@@ -239,7 +240,7 @@ export default function StyleLearningPanel({ project }: Props) {
                 }`}
                 title={profile.enabled ? '已开启:生成时注入文风' : '已关闭:生成时不注入'}
               >
-                <Power className="w-3.5 h-3.5" /> {profile.enabled ? <SfProjectMessage2 id="/source_0d2bec8d0897ce2076e61be2" /> : '已关闭'}
+                <Power className="w-3.5 h-3.5" /> {profile.enabled ? <SfProjectMessage2 id="/source_0d2bec8d0897ce2076e61be2" /> : <SfProjectMessage3 id="/source_4f7b75a8f5ef2925a24a21e9" />}
               </button>
             </div>
 

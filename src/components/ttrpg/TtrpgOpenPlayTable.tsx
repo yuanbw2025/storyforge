@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import TtrpgOpenContinuationPanel from './TtrpgOpenContinuationPanel'
@@ -39,6 +40,8 @@ export interface TtrpgPlayTablePropsV1 {
 const labels: Record<string, string> = { rule: '规则裁定', time: '世界时间', mechanics: '规则后果', effect: '行动后果', knowledge: '线索发现', pressure: '威胁推进', situations: '局势变化', terminal: '阶段检查', gates: '继续冒险的条件', narration: 'KP 叙述', handoff: '下一位行动者' }
 const waits: Record<string, string> = { 'awaiting-choice': '请先确认本次行动的后果选项。', 'awaiting-consequence': '本次后果需要主持或受影响玩家确认。', 'awaiting-stage-consequence': '阶段后果需要相关玩家确认。', 'awaiting-stage-closure': '当前阶段可以收束，请先确认阶段总结。', 'awaiting-gate-recovery': '当前仍有继续冒险的条件需要修复，已完成的行动已保存。', 'awaiting-human-response': '正在等待真人回应。', completed: '本次行动与主持结果已保存。' }
 export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [view, setView] = useState<TtrpgOpenTableViewV1 | null>(null)
@@ -233,7 +236,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
           setNotice('已恢复保存的回复，请检查结果后再确认。')
         })}><SfProjectMessage id="/source_6ba4eb58e426e609351906ad" /></button>
       </section>)}
-      {p.candidates.map(candidate => <section className="sf-open-table-card" key={candidate.candidateHash} aria-label="待确认候选"><h2>{candidate.schema === 'storyforge.ttrpg-open-kp-candidate' ? <SfProjectMessage2 id="/source_f46de8e4f1d38eeb0199b867" /> : <SfProjectMessage2 id="/source_13b6d8a7eb8676031348ab21" />}</h2>
+      {p.candidates.map(candidate => <section className="sf-open-table-card" key={candidate.candidateHash} aria-label={sfProjectCopy2.text("/source_ead8cc295b25966255fc42b5")}><h2>{candidate.schema === 'storyforge.ttrpg-open-kp-candidate' ? <SfProjectMessage2 id="/source_f46de8e4f1d38eeb0199b867" /> : <SfProjectMessage2 id="/source_13b6d8a7eb8676031348ab21" />}</h2>
         {candidate.schema === 'storyforge.ttrpg-open-kp-candidate' ? candidate.narration?.paragraphs.map((paragraph, i) => <p key={i}>{paragraph.text}</p>) : <TtrpgOpenIntentReview input={input()} sequence={view.sequence} candidate={candidate} busy={busy} perform={job => perform(() => job())} />}
         {candidate.schema === 'storyforge.ttrpg-open-kp-candidate' && (['ready', 'usable-with-warnings'].includes(candidate.artifact.status) ? <button disabled={busy} onClick={() => void perform(async () => {
           await acceptTtrpgOpenTableCandidateV1({ ...input(), runId: candidate.runId, requestKey: candidate.requestKey, candidateHash: candidate.candidateHash, kind: candidate.schema === 'storyforge.ttrpg-open-kp-candidate' ? 'kp' : 'intent' })
@@ -285,6 +288,6 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
       {!p.aiAllowed && p.gateRecovery?.status !== 'stopped' && <p><SfProjectMessage id="/source_9ae9ca84c8ff7b5647d2cdb0" /></p>}
       </fieldset>
     </>}
-    {busy && <div role="status"><p><SfProjectMessage id="/source_eb02112e45a7cec8ba72266a" /></p><button disabled={hostingStopping || Boolean(hostingSignal.current && !p?.hosting?.permission)} onClick={() => hostingSignal.current && hostingSignal.current === controller.current?.signal ? void stopHosting() : controller.current?.abort()}>{hostingSignal.current ? <SfProjectMessage2 id="/source_fd7122a2dfee597f9c1bf807" /> : '停止等待'}</button></div>}
+    {busy && <div role="status"><p><SfProjectMessage id="/source_eb02112e45a7cec8ba72266a" /></p><button disabled={hostingStopping || Boolean(hostingSignal.current && !p?.hosting?.permission)} onClick={() => hostingSignal.current && hostingSignal.current === controller.current?.signal ? void stopHosting() : controller.current?.abort()}>{hostingSignal.current ? <SfProjectMessage2 id="/source_fd7122a2dfee597f9c1bf807" /> : <SfProjectMessage3 id="/source_a05d2ba20af6edb605b1b150" />}</button></div>}
   </section>
 }

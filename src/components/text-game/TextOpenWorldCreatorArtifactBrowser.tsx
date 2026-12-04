@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
@@ -170,7 +171,7 @@ function EntityDetail(props: { entity: TextOpenWorldGovernedEntityV1 }) {
     </section>
 
     <section className="mt-5" aria-labelledby="text-open-world-entity-evidence-title">
-      <h4 id="text-open-world-entity-evidence-title" className="mb-2 text-xs font-semibold">来源证据</h4>
+      <h4 id="text-open-world-entity-evidence-title" className="mb-2 text-xs font-semibold"><SfProjectMessage3 id="/source_3536b8d17f4836cab1088e79" /></h4>
       <EvidenceList
         evidence={entity.sourceEvidence}
         total={entity.sourceEvidenceCount}
@@ -226,7 +227,7 @@ function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
     </section>
 
     <section className="mt-5" aria-labelledby="text-open-world-artifact-evidence-title">
-      <h4 id="text-open-world-artifact-evidence-title" className="mb-2 text-xs font-semibold">来源证据</h4>
+      <h4 id="text-open-world-artifact-evidence-title" className="mb-2 text-xs font-semibold"><SfProjectMessage3 id="/source_3536b8d17f4836cab1088e79" /></h4>
       <EvidenceList
         evidence={artifact.sourceEvidence}
         total={artifact.sourceEvidenceCount}
@@ -522,7 +523,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
         ><SfProjectMessage id="/source_6e57afd2070814d2db6d10ce" params={{p0: (loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />)}} /></button>
       </div>
       {projection && <dl className="mt-4 grid gap-2 text-[10px] text-text-muted sm:grid-cols-2 lg:grid-cols-5">
-        <div className="rounded border border-border bg-bg-base p-3"><dt>Build</dt><dd className="mt-1 text-text-primary">#{projection.build.buildNumber} · {projection.build.status}</dd></div>
+        <div className="rounded border border-border bg-bg-base p-3"><dt><SfProjectMessage3 id="/source_efdb5a3cd4d5216023e8bd86" /></dt><dd className="mt-1 text-text-primary">#{projection.build.buildNumber} · {projection.build.status}</dd></div>
         <div className="rounded border border-border bg-bg-base p-3"><dt><SfProjectMessage id="/source_75c99bcdbdb107794bd977d6" /></dt><dd className="mt-1 text-text-primary">{projection.summary.currentProductionValidatedArtifactCount}</dd></div>
         <div className="rounded border border-border bg-bg-base p-3"><dt><SfProjectMessage id="/source_546a0c2ab5ed09371e3a9120" /></dt><dd className="mt-1 text-text-primary">{projection.summary.currentIntegrityOnlyArtifactCount}</dd></div>
         <div className="rounded border border-border bg-bg-base p-3"><dt><SfProjectMessage id="/source_090c8567016fa57bb35fae4f" /></dt><dd className="mt-1 text-text-primary">{projection.summary.entityCount} / {projection.summary.currentProblemArtifactCount}</dd></div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -96,7 +97,7 @@ export default function TtrpgOpenEntityPanel(props: { input: TtrpgOpenEntityDesk
       {pending.items.map((item, i) => <article key={i}><h4>{kinds[item.kind]}：{item.name}</h4><p>{item.description}</p><p><SfProjectMessage id="/source_31badd0a7a72dd6d41b5aaa0" params={{p0: (item.placement), p1: (item.instanceCost)}} /></p>{item.parameters.map(p => <p key={p.name}><SfProjectMessage id="/source_b112aeca2605d0b003f2d522" params={{p0: (p.value)}} /></p>)}{item.impact.map((s, n) => <p key={n}>{s}</p>)}</article>)}
       <p><SfProjectMessage id="/source_d9329dfb48727992d52cf41a" params={{p0: (pending.approved), p1: (pending.required), p2: (pending.rejected ? '已有拒绝决定，请放弃本计划。' : '确认后仍须由原主持明确创建。')}} /></p>
       <label><SfProjectMessage id="/source_2846de53b4b339e57dd7055f" params={{p0: (<input type="checkbox" checked={reviewed} disabled={disabled || !pending.canConfirm} onChange={e => setReviewed(e.target.checked)} />)}} /></label>
-      {pending.approvals.map(a => <div key={a.actorKey}><p>{a.name}：{a.decision === 'approve' ? <SfProjectMessage2 id="/source_5961a7938f9180c983166d6a" /> : a.decision === 'reject' ? '已拒绝' : <SfProjectMessage2 id="/source_803aed43a6c2e9e63808a55e" />}</p>{!a.decision && <>
+      {pending.approvals.map(a => <div key={a.actorKey}><p>{a.name}：{a.decision === 'approve' ? <SfProjectMessage2 id="/source_5961a7938f9180c983166d6a" /> : a.decision === 'reject' ? <SfProjectMessage3 id="/source_690ca23caf06204ab313a9c1" /> : <SfProjectMessage2 id="/source_803aed43a6c2e9e63808a55e" />}</p>{!a.decision && <>
         <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'approve', review: 'reviewed-this-plan' }), '本人的同意已保存。')}><SfProjectMessage id="/source_afcc66662692b51e82723954" params={{p0: (a.name)}} /></button>
         <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'reject', review: 'reviewed-this-plan' }), '本人的拒绝已保存，不会创建该计划。')}><SfProjectMessage id="/source_77a22602ab00af838b528e97" params={{p0: (a.name)}} /></button>
       </>}</div>)}

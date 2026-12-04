@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
   useCallback,
@@ -455,7 +456,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
           onClick={() => contextDrawerMode && setContextOpen(true)}
         >
           <PanelRightOpen aria-hidden="true" />
-          <span>上下文</span>
+          <span><SfProjectMessage2 id="/source_9efbd58779b946f10ab03521" /></span>
         </button>
       </div>
     </header>

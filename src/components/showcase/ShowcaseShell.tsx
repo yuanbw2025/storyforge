@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -11,7 +12,7 @@ export default function ShowcaseShell({ children }: { children: ReactNode }) {
     <header className="showcase-bar" aria-label={sfProjectCopy.text("/source_bd7a63f3f4b1b2409f161e26")}>
       <a href="/"><SfProjectMessage id="/source_e35286a42963655b73653846" /></a><strong><SfProjectMessage id="/source_8e17853acbead5c059183b8f" /></strong>
       <span className="showcase-hint"><SfProjectMessage id="/source_6746ca700ee5a3d59bbf3f7b" /></span>
-      <nav><Link to="/home/examples">示例作品</Link><a href="/workshop">创意工坊</a><button onClick={() => setDetails(!details)} aria-expanded={details}><SfProjectMessage id="/source_e6d3a3afebc9b9d945016ad7" /></button><a className="showcase-download" href="https://github.com/yuanbw2025/storyforge" target="_blank" rel="noreferrer"><SfProjectMessage id="/source_705466c3450eecbaaa3f411a" /></a></nav>
+      <nav><Link to="/home/examples"><SfProjectMessage2 id="/source_26690cb0b538f637fd4cf41d" /></Link><a href="/workshop"><SfProjectMessage2 id="/source_7e3cbdf5cd3e5879d54aad36" /></a><button onClick={() => setDetails(!details)} aria-expanded={details}><SfProjectMessage id="/source_e6d3a3afebc9b9d945016ad7" /></button><a className="showcase-download" href="https://github.com/yuanbw2025/storyforge" target="_blank" rel="noreferrer"><SfProjectMessage id="/source_705466c3450eecbaaa3f411a" /></a></nav>
     </header>
     {details && <section className="showcase-explanation"><h2><SfProjectMessage id="/source_047a8083c54d165347719d1e" /></h2><p><SfProjectMessage id="/source_7aa35e38a23ef9fb3f81e0ff" /></p><p><SfProjectMessage id="/source_be6fdbc2832f534318a4bf51" /></p><button onClick={() => setDetails(false)}><SfProjectMessage id="/source_0baf07bca4e63587478eec54" /></button></section>}
     <div className="showcase-app">{children}</div>

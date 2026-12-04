@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import type {ChatMessageRetrievalPlanV1} from '../../lib/character-interaction/narrative-retrieval-service'
@@ -13,7 +14,7 @@ export default function NarrativeMessageRetrieval(props: {plan: ChatMessageRetri
     <div className="mt-3 flex flex-wrap gap-2">
       <button disabled={props.disabled} onClick={props.onConfirm} className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40">{plan.excluded ? <SfProjectMessage2 id="/source_c7311c53803e33aee9cb108d" /> : <SfProjectMessage2 id="/source_23418ed25e0fdf30c782664a" />}</button>
       <button disabled={props.disabled} onClick={props.onEdit} className="rounded border border-border px-3 py-1.5 text-xs disabled:opacity-40"><SfProjectMessage id="/source_0c83f0b31ede0e67cc73eb5f" /></button>
-      <button disabled={props.disabled} onClick={props.onCancel} className="rounded border border-border px-3 py-1.5 text-xs disabled:opacity-40">取消</button>
+      <button disabled={props.disabled} onClick={props.onCancel} className="rounded border border-border px-3 py-1.5 text-xs disabled:opacity-40"><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
     </div>
   </section>
 }

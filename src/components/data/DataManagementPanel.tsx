@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useRef, useEffect } from 'react'
@@ -774,7 +775,7 @@ function BackupTab({ project }: Props) {
             onClick={() => setShowForm(!showForm)}
             className="text-xs text-accent hover:text-accent-hover transition-colors"
           >
-            {showForm ? '收起' : <SfProjectMessage2 id="/source_e514cb19f57a9575fc9de1c0" />}
+            {showForm ? <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /> : <SfProjectMessage2 id="/source_e514cb19f57a9575fc9de1c0" />}
           </button>
         </div>
         {showForm && (

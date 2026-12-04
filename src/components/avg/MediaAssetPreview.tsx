@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { readAvgRawImageCandidateBytesV5,readAvgProcessedImageCandidateBytesV5,type AvgV5PreviewBoundary,type AvgV5ProcessedImageDisplayEvidence } from '../../lib/avg/media-candidate-preview-v5'
@@ -146,9 +147,9 @@ function ProcessingEvidenceView({evidence}:{evidence:AvgV5ProcessedImageDisplayE
       {'background'in foreground&&<details><summary><SfProjectMessage id="/source_035210bcb74febe9fe031100" /></summary><p><SfProjectMessage id="/source_87f40ae71d247fe85f3c10c7" params={{p0: (foreground.background.median.join(', ')), p1: (percent(foreground.background.borderCoverage)), p2: (foreground.background.floodPixelCount), p3: (foreground.background.removedMaskPixelCount)}} /></p><p><SfProjectMessage id="/source_e295673ff9fae7d62802b9f8" /></p></details>}
       {'selectedCandidateIndex'in foreground&&<details><summary><SfProjectMessage id="/source_64039d19932423ad5401f8e7" /></summary>
         <p><SfProjectMessage id="/source_e8b3e1d126e964b671346901" params={{p0: (percent(foreground.maskCoverage)), p1: (percent(foreground.alphaThresholdCoverage))}} /></p>
-        <table><thead><tr><th><SfProjectMessage id="/source_b128cc3bb18eff70557f7f67" /></th><th><SfProjectMessage id="/source_767223c18b7c283c85a78c61" /></th><th><SfProjectMessage id="/source_806d4ed27b5ee6a463767a9c" /></th><th>选择</th></tr></thead><tbody>
+        <table><thead><tr><th><SfProjectMessage id="/source_b128cc3bb18eff70557f7f67" /></th><th><SfProjectMessage id="/source_767223c18b7c283c85a78c61" /></th><th><SfProjectMessage id="/source_806d4ed27b5ee6a463767a9c" /></th><th><SfProjectMessage3 id="/source_83d2dd4b164e661254c3c108" /></th></tr></thead><tbody>
           {foreground.candidates.map((candidate,index)=><tr key={index}><td>{candidate.promptIndex===0?<SfProjectMessage2 id="/source_518a905c4bc78edcb1c1ed1a" />:<SfProjectMessage2 id="/source_e257dbb5766e158c792506b2" />} · {candidate.maskIndex+1}</td>
-            <td>{percent(candidate.score)}</td><td>{percent(candidate.maskCoverage)}</td><td>{index===foreground.selectedCandidateIndex?<SfProjectMessage2 id="/source_711193dea267612f9b62c0de" />:'未选'}</td></tr>)}
+            <td>{percent(candidate.score)}</td><td>{percent(candidate.maskCoverage)}</td><td>{index===foreground.selectedCandidateIndex?<SfProjectMessage2 id="/source_711193dea267612f9b62c0de" />:<SfProjectMessage3 id="/source_db8774aa8f3a1163ec3fe2d2" />}</td></tr>)}
         </tbody></table></details>}
       <details><summary><SfProjectMessage id="/source_1a7ff77269e18516725f04b7" /></summary><p><SfProjectMessage id="/source_49baa73ac4e4c3c7a6cefc4f" params={{p0: (foreground.clearedPixelCount), p1: (foreground.translucentPixelCount), p2: (foreground.opaquePixelCount)}} /></p>
         {'correctedPixelCount'in foreground&&<p><SfProjectMessage id="/source_242513a71a7f711dca39e6cf" params={{p0: (foreground.correctedPixelCount), p1: (foreground.unsupportedBoundaryPixelCount)}} /></p>}

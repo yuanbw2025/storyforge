@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -341,7 +342,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       )}
 
       {loading ? (
-        <div className="text-text-muted text-sm py-8 text-center">加载中...</div>
+        <div className="text-text-muted text-sm py-8 text-center"><SfProjectMessage3 id="/source_107449d11303ee01cfa5d80b" /></div>
       ) : sorted.length === 0 ? (
         <div className="text-center py-12 text-text-muted">
           <CalendarClock className="w-10 h-10 mx-auto mb-3 opacity-30" />

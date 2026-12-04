@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState } from 'react'
@@ -69,7 +70,7 @@ export default function CodexConnectionCard() {
           <p>{new Date(r.createdAt).toLocaleString()} · {r.model} · {({ accepted: '准备中', running: '生成中', completed: '已完成', failed: r.dispatched ? '已发送，生成失败' : '未发送', cancelled: '已取消', unknown: '结果未知' })[r.status]}</p>
           <p className="break-all text-text-muted">{r.id}</p>
           {r.error && <p>{r.error}</p>}
-          {['accepted', 'running'].includes(r.status) && <button type="button" className={button} onClick={() => { void codexRequest(`/requests/${r.id}/cancel`, {}).then(refresh).catch(e => setError(String(e))) }}>取消请求</button>}
+          {['accepted', 'running'].includes(r.status) && <button type="button" className={button} onClick={() => { void codexRequest(`/requests/${r.id}/cancel`, {}).then(refresh).catch(e => setError(String(e))) }}><SfProjectMessage3 id="/source_2a07882ac07738514987ccfd" /></button>}
           {r.text && <details><summary><SfProjectMessage id="/source_26726fa5f9bdbe4efebcdf97" /></summary><textarea readOnly aria-label={sfProjectCopy.text("/source_badafc46b852e8e5fa264f0c")} value={r.text} className="mt-1 h-32 w-full rounded bg-bg-surface p-2" /></details>}
         </article>)}</div>
       </details>}

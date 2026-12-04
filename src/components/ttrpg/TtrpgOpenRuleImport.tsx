@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect,useRef,useState } from 'react'
@@ -45,7 +46,7 @@ export default function TtrpgOpenRuleImport({ scope,onSaved }: {
         void saveTtrpgRulePackV2({ scope,rulePack: candidate,status: 'validated',immutable: true }).then(record => {
           if (active.current) { saved.current(record);setCandidate(null) }
         }).catch(e => { if (active.current) setError(String(e)) }).finally(() => { if (active.current) setBusy(false) })
-      }}>{busy ? '正在保存规则…' : <SfProjectMessage2 id="/source_41ca5db8c3f1b10319ab3772" />}</button>
+      }}>{busy ? <SfProjectMessage3 id="/source_047865d369729ee2b1ed46e1" /> : <SfProjectMessage2 id="/source_41ca5db8c3f1b10319ab3772" />}</button>
     </div>}
     {error && <p role="alert">{error}</p>}
   </section>

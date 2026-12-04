@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -158,7 +159,7 @@ function InventoryDetail(props: {
         <dd className="mt-1 font-mono">{item.baseValue.amount}</dd>
       </div>
       <div>
-        <dt className="text-[9px] text-text-muted">用途</dt>
+        <dt className="text-[9px] text-text-muted"><SfProjectMessage3 id="/source_6f70608e8faaf641995dff34" /></dt>
         <dd className="mt-1">{item.category.kind === 'equipment'
           ? <SfProjectMessage2 id="/source_764f4a976a08998adab4d5b6" />
           : item.category.kind === 'consumable'

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { X, BookOpen, PenTool, Globe, Users, Heart, MapPin, Eye, FileText, Info } from 'lucide-react'
 import { useOutlineStore } from '../../stores/outline'
@@ -42,6 +43,8 @@ function Section({ title, icon: Icon, children }: { title: string; icon: React.C
 
 /** 大纲 & 写作 属性 */
 function OutlineProps() {
+  const sfProjectCopy6 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { nodes } = useOutlineStore()
@@ -56,7 +59,7 @@ function OutlineProps() {
   return (
     <>
       <Section title={sfProjectCopy.text("/source_dc26d43414104cb226786a31")} icon={BookOpen}>
-        <Stat label="卷数" value={volumes} />
+        <Stat label={sfProjectCopy6.text("/source_efdc5aa0e9bb450d741bc352")} value={volumes} />
         <Stat label={sfProjectCopy.text("/source_84e313762ba6f79ee5121a1b")} value={arcs} />
         <Stat label="章节数" value={chapterNodes} />
         <Stat label={sfProjectCopy.text("/source_e7e3810983f86025e3d3d42c")} value={`${writtenChapters} / ${chapterNodes}`} />
@@ -64,9 +67,9 @@ function OutlineProps() {
       </Section>
       {currentChapter && (
         <Section title={sfProjectCopy.text("/source_66a743057542c0651fba74d0")} icon={PenTool}>
-          <Stat label="标题" value={currentChapter.title} />
+          <Stat label={sfProjectCopy6.text("/source_2d1fa0952a814b79353f4e49")} value={currentChapter.title} />
           <Stat label="状态" value={currentChapter.status} />
-          <Stat label="字数" value={`${currentChapter.wordCount.toLocaleString()} 字`} />
+          <Stat label={sfProjectCopy6.text("/source_c0eef5418f2e13922718e241")} value={`${currentChapter.wordCount.toLocaleString()} 字`} />
           <Stat label={sfProjectCopy.text("/source_0a5f9a892960a00a6c0f42d2")} value={formatDate(currentChapter.updatedAt)} />
         </Section>
       )}
@@ -150,6 +153,8 @@ function GeographyProps() {
 
 /** 伏笔属性 */
 function ForeshadowProps() {
+  const sfProjectCopy7 = useSfProjectCopy2()
+
   const sfProjectCopy5 = useSfProjectCopy()
 
   const { foreshadows } = useForeshadowStore()
@@ -162,7 +167,7 @@ function ForeshadowProps() {
   return (
     <Section title={sfProjectCopy5.text("/source_50686918a2d75f7ce35bf036")} icon={Eye}>
       <Stat label={sfProjectCopy5.text("/source_63cdeeadfcd3627dcf6a596c")} value={foreshadows.length} />
-      <Stat label="计划中" value={planned} />
+      <Stat label={sfProjectCopy7.text("/source_eb58927e73540de1981c3802")} value={planned} />
       <Stat label={sfProjectCopy5.text("/source_5aaeac5dda45e5f6ba45624a")} value={planted} />
       <Stat label={sfProjectCopy5.text("/source_0d597dd64fe1b7f9a7bbac29")} value={echoed} />
       <Stat label={sfProjectCopy5.text("/source_414d25c63df11a35b092208b")} value={resolved} />

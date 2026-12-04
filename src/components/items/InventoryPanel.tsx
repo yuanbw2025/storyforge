@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -53,6 +54,8 @@ const ROLE_WEIGHT_GROUPS: { weight: CharacterRoleWeight; label: string }[] = [
 ]
 
 export default function InventoryPanel({ project, initialEntryId }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { entries, loading, loadAll, addEntry, updateEntry, deleteEntry } = useItemLedgerStore()
@@ -520,7 +523,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
 
       {/* 物品栏 */}
       {loading ? (
-        <div className="text-text-muted text-sm py-8 text-center">加载中...</div>
+        <div className="text-text-muted text-sm py-8 text-center"><SfProjectMessage3 id="/source_107449d11303ee01cfa5d80b" /></div>
       ) : inventory.length === 0 ? (
         <div className="text-center py-12 text-text-muted">
           <Package className="w-10 h-10 mx-auto mb-3 opacity-30" />
@@ -646,7 +649,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                             onKeyDown={ev => {
                               if (ev.key === 'Enter') ev.currentTarget.blur()
                             }}
-                            placeholder="备注"
+                            placeholder={sfProjectCopy2.text("/source_49c08d4f97c7ace3f1eff711")}
                             title={sfProjectCopy.text("/source_7886e13b90d0c33be41be77c")}
                             aria-label={sfProjectCopy.text("/source_7886e13b90d0c33be41be77c")}
                             className="w-24 sm:w-32 bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-muted focus:outline-none focus:border-accent"

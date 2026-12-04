@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useSyncExternalStore } from 'react'
@@ -48,7 +49,7 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
       {csvGrid && <CsvPreviewCardV1 grid={csvGrid} />}
       {docxStructure && <DocxPreviewCardV1 structure={docxStructure} />}
       <h2 className="text-xl font-bold text-text-primary mb-1"><SfProjectMessage id="/source_14f8ec3631feae63b780a6b0" /></h2>
-      <p className="text-sm text-text-muted"><SfProjectMessage id="/source_8a5af423f396b179ba450197" params={{p0: (<span className="text-accent"><SfProjectMessage id="/source_c4df1ed8bf16f7b6182f61d2" /></span>), p1: (<strong><SfProjectMessage id="/source_bf962b2b913f6ce56d75b408" /></strong>), p2: (<strong>项目参考</strong>)}} /></p>
+      <p className="text-sm text-text-muted"><SfProjectMessage id="/source_8a5af423f396b179ba450197" params={{p0: (<span className="text-accent"><SfProjectMessage id="/source_c4df1ed8bf16f7b6182f61d2" /></span>), p1: (<strong><SfProjectMessage id="/source_bf962b2b913f6ce56d75b408" /></strong>), p2: (<strong><SfProjectMessage3 id="/source_8814b0af93fd02b3a31e9083" /></strong>)}} /></p>
       <div className="mt-2 bg-bg-surface border border-border rounded-lg p-3 text-xs text-text-secondary">
         <div className="flex items-center gap-1.5 mb-1.5 text-text-primary">
           <Info className="w-3.5 h-3.5 text-accent" />
@@ -142,8 +143,7 @@ export function ImportReusableSessionBanner({
         )}
         <button disabled={applying} onClick={onIgnore}
           className="px-3 py-1.5 rounded text-text-muted hover:bg-bg-hover">
-          忽略
-        </button>
+          <SfProjectMessage3 id="/source_22f1a38e15e47e72fde328ec" /></button>
       </div>
     </div>
   )

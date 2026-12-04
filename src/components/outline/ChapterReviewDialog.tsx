@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { OutlineReviewTarget } from '../../lib/outline/review-adoption'
@@ -366,8 +367,7 @@ export default function ChapterReviewDialog({
                               </span>
                               {isIgnored && (
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-text-muted/20 text-text-muted">
-                                  已忽略
-                                </span>
+                                  <SfProjectMessage3 id="/source_3dfdf71765f7da6e007c3850" /></span>
                               )}
                               {applied && (
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/20 text-success flex items-center gap-0.5"><SfProjectMessage id="/source_ca8300e040c488406392b5c1" params={{p0: (<Check className="w-3 h-3" />)}} /></span>
@@ -429,7 +429,7 @@ export default function ChapterReviewDialog({
                                   onClick={() => toggleIssueIgnore(issue.id)}
                                   className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
                                 >
-                                  {isIgnored ? <SfProjectMessage2 id="/source_0675fe996f00243e1e05ef3f" /> : '忽略'}
+                                  {isIgnored ? <SfProjectMessage2 id="/source_0675fe996f00243e1e05ef3f" /> : <SfProjectMessage3 id="/source_22f1a38e15e47e72fde328ec" />}
                                 </button>
                               </div>
                             )}
@@ -456,8 +456,7 @@ export default function ChapterReviewDialog({
                                     onClick={() => toggleEditMode(issue)}
                                     className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
                                   >
-                                    取消
-                                  </button>
+                                    <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
                                 </div>
                               </div>
                             )}
@@ -484,8 +483,7 @@ export default function ChapterReviewDialog({
                                           onClick={() => acceptAllChanges(issue.id)}
                                           className="text-[10px] text-accent hover:underline"
                                         >
-                                          全选
-                                        </button>
+                                          <SfProjectMessage3 id="/source_96e004ac7993829c3ca96915" /></button>
                                         <span className="text-[10px] text-text-muted">|</span>
                                         <button
                                           onClick={() => rejectAllChanges(issue.id)}
@@ -543,7 +541,7 @@ export default function ChapterReviewDialog({
                                     onClick={() => toggleIssueIgnore(issue.id)}
                                     className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
                                   >
-                                    {isIgnored ? <SfProjectMessage2 id="/source_0675fe996f00243e1e05ef3f" /> : '忽略'}
+                                    {isIgnored ? <SfProjectMessage2 id="/source_0675fe996f00243e1e05ef3f" /> : <SfProjectMessage3 id="/source_22f1a38e15e47e72fde328ec" />}
                                   </button>
                                 </div>
                               </div>
@@ -585,8 +583,7 @@ export default function ChapterReviewDialog({
               onClick={onClose}
               className="px-3 py-1.5 text-xs text-accent border border-accent rounded hover:bg-accent/10"
             >
-              关闭
-            </button>
+              <SfProjectMessage3 id="/source_49d87c0ac9f440b68c6d14f1" /></button>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
@@ -115,7 +116,7 @@ export default function VersionHistoryPanel({ project }: Props) {
 
       {/* 时间线 */}
       {loading ? (
-        <div className="text-center py-12 text-text-muted text-sm">加载中...</div>
+        <div className="text-center py-12 text-text-muted text-sm"><SfProjectMessage3 id="/source_107449d11303ee01cfa5d80b" /></div>
       ) : snapshots.length === 0 ? (
         <div className="text-center py-12 text-text-muted text-sm">
           <History className="w-10 h-10 mx-auto mb-2 opacity-50" />
@@ -144,7 +145,7 @@ export default function VersionHistoryPanel({ project }: Props) {
                         ? 'bg-accent/15 text-accent'
                         : 'bg-info/15 text-info'
                     }`}>
-                      {s.type === 'manual' ? '手动' : <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" />}
+                      {s.type === 'manual' ? <SfProjectMessage3 id="/source_65b96c4fe53d25e2ba6ac9b2" /> : <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" />}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 mt-0.5 text-xs text-text-muted">
@@ -166,7 +167,7 @@ export default function VersionHistoryPanel({ project }: Props) {
                     className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    {restoring === s.id ? <SfProjectMessage2 id="/source_c93c8b1cadcc5f18c021dad3" /> : '恢复'}
+                    {restoring === s.id ? <SfProjectMessage2 id="/source_c93c8b1cadcc5f18c021dad3" /> : <SfProjectMessage3 id="/source_ac8d89b53fd73a34e0791098" />}
                   </button>
                   <button
                     onClick={() => handleDelete(s.id!, s.label)}

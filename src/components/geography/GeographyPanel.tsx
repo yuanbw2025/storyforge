@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react'
@@ -269,7 +270,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
         <button type="button" className="ml-3 underline" onClick={() => { void loadAll(scope, groupId).catch(() => undefined) }}><SfProjectMessage id="/source_14a7df7f345bbc025908f126" /></button>
       </div>}
       {!confirmedMode && saveError && <div role="alert" className="mb-3 text-sm text-error"><SfProjectMessage id="/source_3cbb830782e5c0fa4f5571c7" params={{p0: (saveError), p1: (<button type="button" className="ml-3 underline" onClick={() => { void persistDraft(true).catch(() => undefined) }}>重试保存</button>)}} /></div>}
-      {!confirmedMode && saving && <p role="status" className="text-xs text-text-muted">正在保存…</p>}
+      {!confirmedMode && saving && <p role="status" className="text-xs text-text-muted"><SfProjectMessage3 id="/source_b561848dc52ccfbce27f9067" /></p>}
       {confirmedMode && <LocalSaveStatus status={saveError ? 'failed' : saving ? 'saving' : dirty || composing ? 'dirty'
         : confirmedForm && confirmedForm.overview === overview && confirmedForm.locations === JSON.stringify(locations) ? 'saved' : 'unconfirmed'}
         error={saveError} retryLabel="重试保存地理" retry={() => { void persistDraft(true).catch(() => undefined) }} />}
@@ -378,7 +379,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                   className="flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-accent transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? '已复制' : '复制'}
+                  {copied ? <SfProjectMessage3 id="/source_b3d68863cc36e070e42401b1" /> : <SfProjectMessage3 id="/source_783560463001bd59d6919e97" />}
                 </button>
               </div>
               <p className="text-xs text-text-muted leading-relaxed break-words select-all">{imagePrompt}</p>
@@ -413,7 +414,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                   <div className="px-4 pb-4 space-y-3 border-t border-border pt-3">
                     <div className="grid grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-xs text-text-muted mb-1">名称</label>
+                        <label className="block text-xs text-text-muted mb-1"><SfProjectMessage3 id="/source_f28f5f1437ab025bf0720afa" /></label>
                         <CInput
                           aria-label={sfProjectCopy.text("/source_7bf97d3a48aebf05c062c1ce")}
                           value={loc.name}
@@ -422,7 +423,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-text-muted mb-1">类型</label>
+                        <label className="block text-xs text-text-muted mb-1"><SfProjectMessage3 id="/source_7b656ed69c4053d6ec19aeb6" /></label>
                         <select
                           value={loc.type}
                           onChange={e => handleUpdateLocation(loc.id, { type: e.target.value as LocationType })}

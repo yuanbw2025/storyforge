@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
@@ -78,7 +79,7 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
         <img src={current.urls[asset.assetKey]} alt={asset.altText} className="mt-2 max-h-80 w-full object-contain"
           onLoad={() => mark(asset.assetKey, false)} onError={() => mark(asset.assetKey, true)}/>
         {current.failed.includes(asset.assetKey) && <p role="alert"><SfProjectMessage id="/source_58e45395e7a706b9df24f0d7" /></p>}
-        <p className="mt-2 break-words">来源：{asset.source}</p><p className="break-words"><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (asset.license)}} /></p>
+        <p className="mt-2 break-words"><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (asset.source)}} /></p><p className="break-words"><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (asset.license)}} /></p>
         <details className="mt-2"><summary><SfProjectMessage id="/source_07a105615a12fa81f87814a4" /></summary><p><SfProjectMessage id="/source_33f62b1e614d16b516de83ea" params={{p0: (asset.width), p1: (asset.height), p2: (asset.byteSize)}} /></p><p className="break-all">{asset.contentHash}</p></details>
       </article>
     })}</div>

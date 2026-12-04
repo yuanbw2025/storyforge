@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -343,9 +344,9 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       {error && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#1a1f2e]">
           <div className="text-center text-red-400 max-w-sm">
-            <p className="text-sm mb-3">生成失败</p>
+            <p className="text-sm mb-3"><SfProjectMessage3 id="/source_be5303a3d96fa17bcd075e0f" /></p>
             <p className="text-xs text-text-muted mb-4">{error}</p>
-            <button onClick={() => doGenerate(mergedConfig)} className="px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover">重试</button>
+            <button onClick={() => doGenerate(mergedConfig)} className="px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover"><SfProjectMessage3 id="/source_7289463a8bb3a4474c4451af" /></button>
           </div>
         </div>
       )}
@@ -391,7 +392,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1e2230] text-gray-300 hover:text-white text-xs rounded-lg shadow-lg border border-gray-700/50 hover:border-gray-600 transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            {saving ? '正在保存…' : '重新生成'}
+            {saving ? <SfProjectMessage3 id="/source_b561848dc52ccfbce27f9067" /> : <SfProjectMessage3 id="/source_3ea55e4e66ad255c9646a1ab" />}
           </button>}
         </div>
       )}
@@ -514,6 +515,8 @@ function formatKm(value: number): string {
 // ── 图例 ──
 
 function MapLegend() {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   return (
@@ -534,7 +537,7 @@ function MapLegend() {
       </LegendSection>
 
       <LegendSection title={sfProjectCopy.text("/source_717bd479da71480d38e4582c")}>
-        <LegendColor color="rgb(160,130,80)" label="丘陵" />
+        <LegendColor color="rgb(160,130,80)" label={sfProjectCopy2.text("/source_8da3057f0fc75662231fe9e2")} />
         <LegendColor color="rgb(190,160,120)" label={sfProjectCopy.text("/source_d26c44ddbee5b3bd24ca3de9")} />
         <LegendColor color="rgb(220,200,160)" label={sfProjectCopy.text("/source_323087e57195f7cf5f6916eb")} />
         <LegendColor color="rgb(240,220,180)" label={sfProjectCopy.text("/source_b384f08dd10fb13877693950")} />

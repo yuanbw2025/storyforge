@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -476,7 +477,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
             {workspace.calibrationReceipt.evidence.productionLineage.map(source => <li key={source.buildNumber}><SfProjectMessage id="/source_1400186f2593aa45715371fb" params={{p0: (source.buildNumber), p1: (source.observedModelCalls), p2: (source.observedInputTokens), p3: (source.observedOutputTokens), p4: (source.unknownAttemptCount), p5: (source.chargedUpperBoundAttemptCount)}} /></li>)}
           </ul>}
           <ul aria-label={sfProjectCopy.text("/source_4f6613cbc4f799570580b679")} className="mt-2 grid gap-1">{workspace.calibrationReceipt.evidence.checks.map(check => <li key={check.key} className={check.passed ? 'text-success' : 'text-error'}>
-            {check.passed ? '通过' : '未通过'} · {check.summary}
+            {check.passed ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : <SfProjectMessage3 id="/source_18c9e97fd010fbaf74c504c2" />} · {check.summary}
           </li>)}</ul>
           {workspace.calibrationReceipt.evidence.version === 1
             && workspace.calibrationReceipt.status === 'failed' && <button type="button"

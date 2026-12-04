@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -29,7 +30,7 @@ function ReviewImage(props: { scope: WorkspaceScope; asset: Asset; onViewed: (ke
     return () => { active = false; if (created) URL.revokeObjectURL(created) }
   }, [projectId, worldId, workId, blobObjectId, contentHash, mimeType, byteSize])
   if (error) return <p role="alert">{error}</p>
-  if (!url) return <p>正在校验图片…</p>
+  if (!url) return <p><SfProjectMessage2 id="/source_79d8f147a7f30794ea76fda7" /></p>
   return <img src={url} alt={props.asset.alt} className="max-h-80 w-full object-contain"
     onLoad={() => props.onViewed(props.asset.artifactKey)} onError={() => setError('图片无法解码，请返修')} />
 }

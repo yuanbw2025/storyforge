@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -231,8 +232,8 @@ export default function TextOpenWorldCreatorMediaStudio(
       {prepared && estimated && <div className="mt-4 rounded border border-accent/30 bg-accent/5 p-4" data-testid="creator-media-plan-preview">
         <h3 className="text-xs font-semibold"><SfProjectMessage id="/source_edbe8557f891eb2367354516" params={{p0: (prepared.mediaPlan.targetBuildNumber)}} /></h3>
         <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_9822d00a27e1c653c1ac4fab" params={{p0: (prepared.mediaPlan.mode), p1: (prepared.mediaPlan.capability.adapterId), p2: (prepared.mediaPlan.staleTaskKeys.join('、')), p3: (prepared.mediaPlan.reuseTaskKeys.length), p4: (estimated.mediaCalls), p5: (estimated.maximumCostUsd?.toFixed(2) ?? '未封顶')}} /></p>
-        <fieldset className="mt-3 grid gap-2"><legend className="text-[10px] font-semibold">作者确认</legend>{ACKNOWLEDGEMENTS.map(([key, label]) => <label key={key} className="flex items-start gap-2 text-[10px] text-text-muted"><input type="checkbox" checked={acknowledgement[key]} onChange={event => setAcknowledgement(current => ({ ...current, [key]: event.target.checked }))} /><span>{label}</span></label>)}</fieldset>
-        <button type="button" disabled={Boolean(props.disabled || busyKey || !allAcknowledged)} onClick={() => void authorize()} className="mt-4 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">{busyKey === 'authorize' ? '创建中…' : <SfProjectMessage2 id="/source_05076d391a8958dbcdaab6d9" />}</button>
+        <fieldset className="mt-3 grid gap-2"><legend className="text-[10px] font-semibold"><SfProjectMessage3 id="/source_f715e957e5946222d3435829" /></legend>{ACKNOWLEDGEMENTS.map(([key, label]) => <label key={key} className="flex items-start gap-2 text-[10px] text-text-muted"><input type="checkbox" checked={acknowledgement[key]} onChange={event => setAcknowledgement(current => ({ ...current, [key]: event.target.checked }))} /><span>{label}</span></label>)}</fieldset>
+        <button type="button" disabled={Boolean(props.disabled || busyKey || !allAcknowledged)} onClick={() => void authorize()} className="mt-4 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">{busyKey === 'authorize' ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage2 id="/source_05076d391a8958dbcdaab6d9" />}</button>
       </div>}
       {message && <p role="status" className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-[10px] text-success">{message}</p>}
     </>}

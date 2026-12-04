@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { getLang, type LangCode } from '../../i18n'
@@ -52,6 +53,8 @@ interface Props {
 }
 
 export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOutline, initialNodeId }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const dialog = useDialog()
   const toast = useToast()
   const activeWork = useActiveWork(project)
@@ -600,7 +603,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     >
       <div className="p-4 space-y-4">
         {/* 调参 + 提示 */}
-        <CInput value={hint} onChange={e => setHint(e.target.value)} placeholder="给 AI 的补充说明（可选）"
+        <CInput value={hint} onChange={e => setHint(e.target.value)} placeholder={sfProjectCopy.text("/source_1f5925344fb6d13f2eba01b6")}
           className="w-full px-3 py-2 bg-bg-surface border border-border rounded-md text-text-primary text-sm focus:outline-none focus:border-accent" />
 
         <PromptRunPanel

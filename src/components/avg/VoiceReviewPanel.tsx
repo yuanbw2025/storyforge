@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState } from 'react'
@@ -30,7 +31,7 @@ function candidateHash(row?: ProductBuildArtifactRecordV1) {
 function ReviewSummary({ row }: { row: ProductBuildArtifactRecordV1 }) {
   try {
     const report = parseAvgAuthorVoiceReviewV1(row.payloadJson), evidence = report.audioEvidence!
-    return <><p>{evidence.note}</p><ul>{evidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? '通过' : c.result === 'fail' ? <SfProjectMessage2 id="/source_361691222f9aa4f578648123" /> : <SfProjectMessage2 id="/source_a0ab546f6ac14f8bccf7bfa4" />} · {c.note}</li>)}</ul>
+    return <><p>{evidence.note}</p><ul>{evidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : c.result === 'fail' ? <SfProjectMessage2 id="/source_361691222f9aa4f578648123" /> : <SfProjectMessage2 id="/source_a0ab546f6ac14f8bccf7bfa4" />} · {c.note}</li>)}</ul>
       {report.unobserved.length > 0 && <p><SfProjectMessage id="/source_1b14315811a5ebb645a27a62" params={{p0: (report.unobserved.join('；'))}} /></p>}
       {report.issues.map(issue => <p key={issue.issueKey}><SfProjectMessage id="/source_c95db87d9f6394076b2dd75a" params={{p0: (issue.evidence), p1: (issue.allowedChange), p2: (issue.recheck)}} /></p>)}</>
   } catch { return <p role="alert"><SfProjectMessage id="/source_5594ac0a492467f257574c86" /></p> }
@@ -143,7 +144,7 @@ function CurrentVoiceReview({ scope, productionId, raw, processed, processingReq
         <legend><SfProjectMessage id="/source_86661f8d9df846edc203869d" /></legend>
         {checks.map((check, index) => <div className="avg-assembly-row" key={check.criterion}>
           <label>{LABELS[check.criterion]}<select aria-label={LABELS[check.criterion]} value={check.result} onChange={event => { setDirty(true); setChecks(old => old.map((c, i) => i === index ? { ...c, result: event.target.value as typeof c.result } : c)) }}>
-            <option value="unknown"><SfProjectMessage id="/source_a0ab546f6ac14f8bccf7bfa4" /></option><option value="pass" disabled={!complete}>通过</option><option value="fail" disabled={!partlyHeard}><SfProjectMessage id="/source_361691222f9aa4f578648123" /></option>
+            <option value="unknown"><SfProjectMessage id="/source_a0ab546f6ac14f8bccf7bfa4" /></option><option value="pass" disabled={!complete}><SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /></option><option value="fail" disabled={!partlyHeard}><SfProjectMessage id="/source_361691222f9aa4f578648123" /></option>
           </select></label>
           <label><SfProjectMessage id="/source_f3a4c47cd211dc5acde52a5a" params={{p0: (<input value={check.note} maxLength={2000} onChange={event => { setDirty(true); setChecks(old => old.map((c, i) => i === index ? { ...c, note: event.target.value } : c)) }} />)}} /></label>
         </div>)}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -71,7 +72,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
       <p><SfProjectMessage id="/source_7201fd8ba403227a9ca70403" /></p>
       {!scope || !draft ? <p><SfProjectMessage id="/source_d3c21545410e81dd2fde56e7" /></p> : <>
         {dirty && <p><SfProjectMessage id="/source_331c0c7cff3d143395cc359e" /></p>}
-        {!draft.worldReleaseId && <button className="lf-action" onClick={onSource}>选择世界（也可先讨论方案）</button>}
+        {!draft.worldReleaseId && <button className="lf-action" onClick={onSource}><SfProjectMessage3 id="/source_d93bfb2963a45d0648c62dab" /></button>}
         <details><summary><SfProjectMessage id="/source_2cdf1fea47affcf8be6094f9" params={{p0: (fragments.length)}} /></summary>
           <p><SfProjectMessage id="/source_aa98899ae6835211036de5ff" /></p>
           <button className="lf-action" disabled={busy || dirty || unfinished || !draft.worldReleaseId} onClick={() => void act(async () => {setProjection(await loadChatSourceProjectionV1(scope, draft.revision)); setFragments([])})}><SfProjectMessage id="/source_cce3f0cc9dec5bf399dc53cc" /></button>
@@ -87,11 +88,11 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
         {candidate && <label><SfProjectMessage id="/source_104b16b96ab6d5226fd95c2b" params={{p0: (<input type="checkbox" checked={continueDiscussion} onChange={event => setContinueDiscussion(event.target.checked)}/>)}} /></label>}
         <p><SfProjectMessage id="/source_639b7ae574e0678d1320b1af" /></p>
         {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_246c01497cd95339b292b141" /></p>}
-        <button className="lf-action lf-action-primary" disabled={busy || !canAuthor || dirty || unfinished || !question.trim() || !isAIConfigReady(config)} onClick={() => void send()}>{busy ? '会谈中…' : '发送'}</button>
-        {busy && <button className="lf-action" onClick={() => controller.current?.abort()}>停止</button>}
+        <button className="lf-action lf-action-primary" disabled={busy || !canAuthor || dirty || unfinished || !question.trim() || !isAIConfigReady(config)} onClick={() => void send()}>{busy ? <SfProjectMessage3 id="/source_3439d231211ab29726885f5c" /> : <SfProjectMessage3 id="/source_23f2bda03bd53f9ef78d0060" />}</button>
+        {busy && <button className="lf-action" onClick={() => controller.current?.abort()}><SfProjectMessage3 id="/source_69076ce75184ec551579d5ac" /></button>}
         {unfinished && !view?.failure && <p>{view?.status === 'unknown' ? <SfProjectMessage2 id="/source_f04f219973cd432bb3ccc28d" /> : <SfProjectMessage2 id="/source_da756a0a2bb26d9b74db932b" />}</p>}
         {view && <div className="avg-actions">
-          {unfinished && (view.result || view.failure) && <button className="lf-action" disabled={busy} onClick={() => void act(() => recoverChatConsultationV2(scope, view.runId))}>{view.failure ? <SfProjectMessage2 id="/source_b67fa0613a709a66d581bdbd" /> : '恢复已保存结果'}</button>}
+          {unfinished && (view.result || view.failure) && <button className="lf-action" disabled={busy} onClick={() => void act(() => recoverChatConsultationV2(scope, view.runId))}>{view.failure ? <SfProjectMessage2 id="/source_b67fa0613a709a66d581bdbd" /> : <SfProjectMessage3 id="/source_50a81b286e09b92f3ef98fab" />}</button>}
           {view.status !== 'adopted' && view.status !== 'cancelled' && <button className="lf-action" disabled={busy} onClick={() => void act(() => cancelChatConsultationV2(scope, view.runId))}><SfProjectMessage id="/source_f626dadce992ba4014c26ade" /></button>}
           <button className="lf-action" disabled={busy} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_3bd8cdc62bab1126e7f0e785" /></button>
         </div>}
@@ -99,7 +100,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
       {error && <p role="alert">{error}</p>}
     </section>
     <aside className="lf-paper space-y-3">
-      <h3>待确认方案</h3>
+      <h3><SfProjectMessage3 id="/source_b2329994e52c786fc84c45e5" /></h3>
       {view?.status === 'stale' && <p role="status"><SfProjectMessage id="/source_a03b0ac0a02f7ab9cc7e363a" /></p>}
       {view?.status === 'adopted' && <p role="status"><SfProjectMessage id="/source_9dfce4336d2b54bd97f97f6d" /></p>}
       {view?.status === 'cancelled' && <p><SfProjectMessage id="/source_fcce5f8461862b9365886acf" /></p>}

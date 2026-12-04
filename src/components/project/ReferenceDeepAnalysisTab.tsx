@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -273,7 +274,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
               <option value="own-work"><SfProjectMessage id="/source_c5a9f92c470ab2d372156fe0" /></option>
               <option value="authorized"><SfProjectMessage id="/source_e2a7b494b5790730a4145adb" /></option>
               <option value="public-domain"><SfProjectMessage id="/source_71a5d9b9b1df966088f81647" /></option>
-              <option value="research">研究资料</option>
+              <option value="research"><SfProjectMessage3 id="/source_e7a8dc093f5a7e726c9e04f9" /></option>
               <option value="unknown"><SfProjectMessage id="/source_980ad8407d16e07b1fa00cb6" /></option>
             </select>
             <select value={usageScope} onChange={event => setUsageScope(event.target.value as ReferenceUsageScope)}

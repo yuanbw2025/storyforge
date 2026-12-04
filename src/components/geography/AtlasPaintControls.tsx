@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -171,10 +172,10 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           onChange={event => changeConnection({ ...connection, model: event.target.value, capability: 'unknown' })}/>)}} /></label>
         <label><SfProjectMessage id="/source_10844fa267e17c321251d81f" params={{p0: (<select aria-label={sfProjectCopy.text("/source_f70e580c66f15d59a226ac76")} value={connection.capability} disabled={busy} onChange={event => changeConnection({ ...connection,
           capability: event.target.value as AtlasImageConnection['capability'] })} className="rounded border border-border bg-bg-base px-2 py-1">
-          <option value="unknown">尚未确认</option><option value="text"><SfProjectMessage id="/source_934552786a27d9f6bbcc9651" /></option><option value="vision"><SfProjectMessage id="/source_97097b3fe854ff31e4ece338" /></option>
+          <option value="unknown"><SfProjectMessage3 id="/source_8ff3a0f84e739b859f08303a" /></option><option value="text"><SfProjectMessage id="/source_934552786a27d9f6bbcc9651" /></option><option value="vision"><SfProjectMessage id="/source_97097b3fe854ff31e4ece338" /></option>
           <option value="text-to-image"><SfProjectMessage id="/source_61d072603234d5b5ad62c598" /></option><option value="reference-image"><SfProjectMessage id="/source_04f4c41b8fe7a856104adddd" /></option></select>)}} /></label>
         <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : <SfProjectMessage2 id="/source_213df8757e3123c6a805ac77" />}</button>
-        {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(Error('已停止等待。服务端可能仍在处理，请核对后再重试。'))}>停止等待</button>}
+        {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(Error('已停止等待。服务端可能仍在处理，请核对后再重试。'))}><SfProjectMessage3 id="/source_a05d2ba20af6edb605b1b150" /></button>}
       </div>
       <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_86e77e99d5d3edcc588bf7c7" params={{p0: (problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。')}} /></p>
     </details>

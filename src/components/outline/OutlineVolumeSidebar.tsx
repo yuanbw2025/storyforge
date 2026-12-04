@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -118,8 +119,7 @@ export default function OutlineVolumeSidebar({
                   onClick={onCancelBatch}
                   className="w-full px-2 py-1 text-[10px] text-error border border-error/30 rounded hover:bg-error/10 transition-colors"
                 >
-                  取消
-                </button>
+                  <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
               </>
             )}
             {!batchRunning && batchResult && (

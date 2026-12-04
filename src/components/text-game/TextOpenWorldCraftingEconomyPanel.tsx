@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
@@ -270,7 +271,7 @@ function ConfirmationDialog(props: {
           disabled={props.busy}
           onClick={props.onCancel}
           className="min-h-10 rounded border border-border px-4 py-2 text-xs text-text-muted disabled:opacity-45"
-        >取消</button>
+        ><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
         <button
           type="button"
           disabled={props.busy}
@@ -286,6 +287,8 @@ function ConfirmationDialog(props: {
 export default function TextOpenWorldCraftingEconomyPanel(
   props: TextOpenWorldCraftingEconomyPanelProps,
 ) {
+  const sfProjectCopy5 = useSfProjectCopy3()
+
   const sfProjectCopy4 = useSfProjectCopy2()
 
   const sfProjectCopy2 = useSfProjectCopy()
@@ -601,7 +604,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
           className={primaryView === 'shop'
             ? 'min-h-10 rounded bg-accent px-4 py-2 text-xs text-white'
             : 'min-h-10 rounded border border-border px-4 py-2 text-xs text-text-muted'}
-        >商店</button>
+        ><SfProjectMessage3 id="/source_d332367a0d9dcf94fe511b8b" /></button>
       </div>
     </header>
 
@@ -707,8 +710,8 @@ export default function TextOpenWorldCraftingEconomyPanel(
           <p className="mt-2 text-xs leading-5 text-text-muted">{recipe.description}</p>
         </header>
         <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
-          <section className="rounded border border-border/70 bg-bg-base/60 p-3" aria-label="所需材料">
-            <h3 className="text-xs font-semibold">所需材料</h3>
+          <section className="rounded border border-border/70 bg-bg-base/60 p-3" aria-label={sfProjectCopy5.text("/source_760df2d3bc6e1ffc466c2f8e")}>
+            <h3 className="text-xs font-semibold"><SfProjectMessage3 id="/source_760df2d3bc6e1ffc466c2f8e" /></h3>
             <ul className="mt-2 grid gap-2">
               {recipe.ingredients.map((ingredient, index) => <li key={index} className="flex min-w-0 justify-between gap-2 text-[10px]">
                 <span className="min-w-0 break-words">{ingredient.title}</span>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
@@ -127,7 +128,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
     <div className="space-y-4" ref={contentRef}>
       {/* 顶部横向目录导航（原左侧竖栏移到上方，释放横向空间，便于阅读长分析内容） */}
       <div className="sticky top-0 z-10 -mx-0.5 px-0.5 py-2 bg-bg-base/85 backdrop-blur-sm border-b border-border flex flex-wrap items-center gap-1.5">
-        <span className="text-[10px] text-text-muted uppercase tracking-wider mr-0.5">目录</span>
+        <span className="text-[10px] text-text-muted uppercase tracking-wider mr-0.5"><SfProjectMessage3 id="/source_08dea40a54448a38774aa75c" /></span>
 
         {/* 总结区 */}
         {Object.keys(summaryMap).length > 0 && (
@@ -212,7 +213,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
               {derivedAI.summary.busy
                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 : <Sparkles className="w-3.5 h-3.5" />}
-              {derivedAI.summary.busy ? '生成中…' : summaryJSON ? <SfProjectMessage2 id="/source_6f109675b86730968f126033" /> : <SfProjectMessage2 id="/source_4d6e57ce80a126a4588b475a" />}
+              {derivedAI.summary.busy ? <SfProjectMessage3 id="/source_af40633a3e415f3494abef31" /> : summaryJSON ? <SfProjectMessage2 id="/source_6f109675b86730968f126033" /> : <SfProjectMessage2 id="/source_4d6e57ce80a126a4588b475a" />}
             </button>
           )}
         </div>
@@ -465,8 +466,7 @@ function DimensionSection({ dim }: { dim: MergedDimension }) {
               onClick={() => setShowAll(false)}
               className="text-xs text-text-muted hover:text-text-primary"
             >
-              收起
-            </button>
+              <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /></button>
           )}
         </div>
       )}

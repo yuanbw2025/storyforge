@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -74,7 +75,7 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
           <details><summary><SfProjectMessage id="/source_6122009ba8c7f1baf1638f32" /></summary><p><SfProjectMessage id="/source_6dca2a548b090e5418d5a050" params={{p0: (sourceRef.sessionKey), p1: (sourceRef.sequence)}} /></p><p><SfProjectMessage id="/source_0b34cf097dd10f698a54b798" params={{p0: (oracleSourceRef.sessionKey), p1: (oracleSourceRef.sequence)}} /></p><p><SfProjectMessage id="/source_b30ee11af24b31bdf66c44e5" params={{p0: (fact.sourceFactRefs.join('、') || '无')}} /></p></details>
           {desk.conflicts.filter(c => c.factKey === fact.factKey).map(c => <p key={c.against}><SfProjectMessage id="/source_3faf0a89825085826581c73a" params={{p0: (c.against), p1: (c.reason === 'frozen-invariant-conflict' ? '不变量冲突' : '初始状态有差异')}} /></p>)}
         </article>)}
-        {desk.facts.length > 50 && <nav aria-label={sfProjectCopy.text("/source_312641bceb120ea338785033")}><button disabled={page === 0} onClick={() => setPage(n => n - 1)}>上一页</button><span><SfProjectMessage id="/source_95db8f50e131911f70f859ee" params={{p0: (page + 1), p1: (Math.ceil(desk.facts.length / 50))}} /></span><button disabled={(page + 1) * 50 >= desk.facts.length} onClick={() => setPage(n => n + 1)}>下一页</button></nav>}
+        {desk.facts.length > 50 && <nav aria-label={sfProjectCopy.text("/source_312641bceb120ea338785033")}><button disabled={page === 0} onClick={() => setPage(n => n - 1)}><SfProjectMessage3 id="/source_e2b31088013cf2294824ecfa" /></button><span><SfProjectMessage id="/source_95db8f50e131911f70f859ee" params={{p0: (page + 1), p1: (Math.ceil(desk.facts.length / 50))}} /></span><button disabled={(page + 1) * 50 >= desk.facts.length} onClick={() => setPage(n => n + 1)}><SfProjectMessage3 id="/source_9b6cb8c0cf1e185ebc7dc1c0" /></button></nav>}
       </fieldset>
       <p><SfProjectMessage id="/source_09f11fe4d7b3b3c44784405e" params={{p0: (selected.length), p1: (desk.facts.length - selected.length)}} /></p>
       <button disabled={props.busy || !selected.length} onClick={() => void exportFile()}><SfProjectMessage id="/source_625212b68929817490b23ed3" /></button>

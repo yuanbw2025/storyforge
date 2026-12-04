@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type {useChatVoice} from './useChatVoice'
@@ -21,7 +22,7 @@ export default function ChatVoiceControls({voice, profiles}: {
       {phase === 'transcribing' && <p role="status"><SfProjectMessage id="/source_5271458fab70ba6ef4f88777" /></p>}
       {phase === 'preparing' && <p role="status"><SfProjectMessage id="/source_c8cf8d412e8bb54bb297d5da" /></p>}
       {phase === 'speaking' && <button type="button" className="lf-action" onClick={voice.state.paused ? voice.resume : voice.pause}>{voice.state.paused ? <SfProjectMessage2 id="/source_0ca4b4e462da73671af4a8cd" /> : <SfProjectMessage2 id="/source_ecb5b5e94544ab60790c5117" />}</button>}
-      {phase !== 'idle' && <button type="button" className="lf-action" onClick={voice.stop}>{phase === 'speaking' || phase === 'preparing' ? '停止朗读' : <SfProjectMessage2 id="/source_c6cbc442e328ba8559860a75" />}</button>}
+      {phase !== 'idle' && <button type="button" className="lf-action" onClick={voice.stop}>{phase === 'speaking' || phase === 'preparing' ? <SfProjectMessage3 id="/source_7bc083b57d3012281a47ecc5" /> : <SfProjectMessage2 id="/source_c6cbc442e328ba8559860a75" />}</button>}
       {voice.transcript && <div><label className="block"><SfProjectMessage id="/source_496c3bcb4d2d4d674824ca17" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_7cc3856393a0686bc8a22230")} readOnly value={voice.transcript} rows={3} className="w-full rounded border border-border p-2"/>)}} /></label>
         <div className="flex flex-wrap gap-2"><button type="button" className="lf-action" disabled={!voice.available} onClick={voice.confirmTranscript}><SfProjectMessage id="/source_1f8838263f8a7f189b6dfe02" /></button><button type="button" className="lf-action" onClick={voice.stop}><SfProjectMessage id="/source_264032771089d73eb259d4d6" /></button></div></div>}
       <label className="block"><SfProjectMessage id="/source_06fff238278c1e911ca49f4b" params={{p0: (<input aria-label={sfProjectCopy.text("/source_bdbcee4aca40ec912d211f1c")} type="range" min={0} max={1} step={.05} value={voice.volume} onChange={event => voice.setVolume(Number(event.target.value))}/>)}} /></label>

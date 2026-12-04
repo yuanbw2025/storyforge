@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { TtrpgCampaignDesignV2, TtrpgCampaignProposalSectionV2 } from '../../lib/types'
@@ -30,7 +31,7 @@ export default function TtrpgCampaignProposalSelector(props: {
   return <section className="mt-4 rounded border border-accent/30 bg-accent/5 p-4" data-testid="ttrpg-campaign-proposal-selector">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div><strong className="text-xs text-text-primary"><SfProjectMessage id="/source_59f88ebbd03d03e5d6f81f67" /></strong><p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_f6f748e3019205ecb5138d70" /></p></div>
-      <div className="flex items-center gap-2"><span className="rounded border border-border px-2 py-1 text-[9px] text-text-muted">{props.value.origin === 'ai-candidate' ? <SfProjectMessage2 id="/source_d260931dda8130d662a45fdd" params={{p0: (`${(props.value.candidateEvidence?.runId)}`)}} /> : <SfProjectMessage2 id="/source_127fbf1ede9cf502f5559d1e" />}</span>{props.onGenerateAi && <button type="button" disabled={props.aiGenerating || !props.aiReady} onClick={() => props.onGenerateAi?.()} className="rounded bg-purple-600 px-3 py-2 text-[10px] text-white disabled:opacity-40">{props.aiGenerating ? '生成中…' : props.value.origin === 'ai-candidate' ? <SfProjectMessage2 id="/source_0e693dbd39722454b3aeb946" /> : <SfProjectMessage2 id="/source_30f2c106a234aab0b45bee9e" />}</button>}</div>
+      <div className="flex items-center gap-2"><span className="rounded border border-border px-2 py-1 text-[9px] text-text-muted">{props.value.origin === 'ai-candidate' ? <SfProjectMessage2 id="/source_d260931dda8130d662a45fdd" params={{p0: (`${(props.value.candidateEvidence?.runId)}`)}} /> : <SfProjectMessage2 id="/source_127fbf1ede9cf502f5559d1e" />}</span>{props.onGenerateAi && <button type="button" disabled={props.aiGenerating || !props.aiReady} onClick={() => props.onGenerateAi?.()} className="rounded bg-purple-600 px-3 py-2 text-[10px] text-white disabled:opacity-40">{props.aiGenerating ? <SfProjectMessage3 id="/source_af40633a3e415f3494abef31" /> : props.value.origin === 'ai-candidate' ? <SfProjectMessage2 id="/source_0e693dbd39722454b3aeb946" /> : <SfProjectMessage2 id="/source_30f2c106a234aab0b45bee9e" />}</button>}</div>
     </div>
     <div className="mt-3 grid gap-2 lg:grid-cols-3">
       {props.value.proposals.map((proposal) => <article key={proposal.proposalKey} className={`rounded border p-3 ${props.value.selection.baseProposalKey === proposal.proposalKey ? 'border-accent bg-bg-elevated' : 'border-border bg-bg-base'}`}>
@@ -43,7 +44,7 @@ export default function TtrpgCampaignProposalSelector(props: {
         })} className="rounded border border-accent/40 px-2 py-1 text-[9px] text-accent"><SfProjectMessage id="/source_643babac6e68deaba32372b1" /></button></div>
         <p className="mt-2 text-[10px] leading-5 text-text-muted">{proposal.pitch}</p>
         <dl className="mt-2 grid gap-1 text-[9px] text-text-secondary"><div><dt className="inline text-text-muted"><SfProjectMessage id="/source_402d9dea1d5291cc707c5d54" /></dt><dd className="inline">{proposal.coreConflict}</dd></div><div><dt className="inline text-text-muted"><SfProjectMessage id="/source_ab17be5d596bb7aae7026825" /></dt><dd className="inline">{proposal.opening}</dd></div><div><dt className="inline text-text-muted"><SfProjectMessage id="/source_49dc7def015490290dbb33ed" /></dt><dd className="inline">{proposal.structure}</dd></div></dl>
-        <p className="mt-2 break-all text-[8px] leading-4 text-text-muted">来源：{proposal.sourceRefs.join(' · ')}</p>
+        <p className="mt-2 break-all text-[8px] leading-4 text-text-muted"><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (proposal.sourceRefs.join(' · '))}} /></p>
       </article>)}
     </div>
     <div className="mt-3 grid gap-2 md:grid-cols-2 lg:grid-cols-3">

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -72,7 +73,7 @@ export default function SoundRequirementsPanel({ scope, workspace, expectedDraft
           if (channel === 'bgm' && r.source.kind !== 'generate-music') r.source = { kind: 'generate-music', durationSeconds: 12, seed: 103, bpm: 68, keyscale: 'A Minor' }
           if (channel !== 'bgm' && r.source.kind !== 'licensed-library') r.source = { kind: 'licensed-library', allowedSourceKeys: [curated[0].sourceKey] }
           if (channel === 'sfx') r.cue.loop = false
-        })}><option value="bgm"><SfProjectMessage id="/source_3c3638bb300c2032fec39135" /></option><option value="ambience">环境声</option><option value="sfx"><SfProjectMessage id="/source_fe93fc3faf0be2d630da3593" /></option></select>)}} /></label>
+        })}><option value="bgm"><SfProjectMessage id="/source_3c3638bb300c2032fec39135" /></option><option value="ambience"><SfProjectMessage2 id="/source_ddb3bf0b2a687927e8d86858" /></option><option value="sfx"><SfProjectMessage id="/source_fe93fc3faf0be2d630da3593" /></option></select>)}} /></label>
         <label><SfProjectMessage id="/source_5e8900d6a2f5347f041e8221" params={{p0: (<select value={t.cue.beatKey} onChange={e => update(index, r => {
           const line = lines.find(l => l.lineKey === e.target.value)
           if (line) { r.cue.beatKey = line.lineKey; r.consumer.sceneKey = line.sceneKey; r.consumer.subjectKey = line.sceneKey }

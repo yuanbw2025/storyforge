@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -199,7 +200,7 @@ export default function TidemarkEchoPage() {
         <button onClick={() => openPanel('journal')} aria-label={sfProjectCopy2.text("/source_c9cd4f75da2453848e40eafc")}><BookOpen size={18}/><span><SfProjectMessage id="/source_fc8460803697be338d5c67f7" /></span></button>
         <button onClick={() => openPanel('bag')} aria-label={sfProjectCopy2.text("/source_c34ced7676e9c9447b44cfa5")}><Package size={18}/><span><SfProjectMessage id="/source_5cdda1e78577ea66ae2e453b" params={{p0: (ITEMS.filter(item => item.tag !== 'state' && has(item.key)).length)}} /></span></button>
         <button onClick={() => openPanel('saves')} aria-label={sfProjectCopy2.text("/source_4bcf87f2210688df0accd759")}><Save size={18}/><span><SfProjectMessage id="/source_c73a6774d91ca0f610a2d634" /></span></button>
-        <button onClick={() => openPanel('settings')} aria-label={sfProjectCopy2.text("/source_1ae7db24d1dca78464fe95af")}><Settings2 size={18}/><span>设置</span></button>
+        <button onClick={() => openPanel('settings')} aria-label={sfProjectCopy2.text("/source_1ae7db24d1dca78464fe95af")}><Settings2 size={18}/><span><SfProjectMessage3 id="/source_b2eff15c5c4bb3cfe731be39" /></span></button>
       </nav></header>
       {!showEnd && <aside className="echo-mission" aria-label={sfProjectCopy2.text("/source_75db758deaee45a01eb8ad03")}><div className="echo-progress">{['让水退下去','接回眼前的人','把这一程交还'].map((title,index)=><span key={title} className={adventure?.quests[index]?.status === 'completed' ? 'done' : adventure?.quests[index]?.status === 'active' ? 'active' : ''}>{adventure?.quests[index]?.status === 'completed' ? <Check size={12}/> : <i>{index+1}</i>}<b>{title}</b></span>)}</div><button onClick={() => travel(nextPlace)} disabled={busy}><Flag size={15}/><span>{targetText}</span><ChevronRight size={16}/></button>
         {has('state_gate') && <small><SfProjectMessage id="/source_e7990521bfecc56ce56994a0" params={{p0: (has('state_rescued') ? ' · 阿照已上岸' : '')}} /></small>}

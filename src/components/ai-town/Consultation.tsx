@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import { useEffect, useRef, useState } from "react";
@@ -69,22 +70,21 @@ export default function Consultation({
   const candidate = recovered ?? [...turns].reverse().find((t) => !t.archived&&t.settings);
   return (
     <div className="avg-consult">
-      {!canAuthor && <p role="status">当前产品尚未开放新会谈或方案确认；原始回答和历史候选仍可查看或恢复。</p>}
+      {!canAuthor && <p role="status"><SfProjectMessage2 id="/source_913a02cb77eebe0a8cc8fca7" /></p>}
       <section className="lf-paper">
         <h3><SfProjectMessage id="/source_ed35e8430b971c072917a478" /></h3>
         <p>
           <SfProjectMessage id="/source_6e57c9d844adab5324a6996a" /></p>
         {!scope || !draft ? (
-          <p>请先保存一份制作方案，再开始可恢复的会谈。</p>
+          <p><SfProjectMessage2 id="/source_22b005d785652fdd20b8d5d0" /></p>
         ) : (
           <>
             {!draft.worldReleaseId && (
               <button className="lf-action" onClick={onSource}>
-                选择世界（也可先讨论方案）
-              </button>
+                <SfProjectMessage2 id="/source_d93bfb2963a45d0648c62dab" /></button>
             )}
-            <button className="lf-action" disabled={busy||!turns.some(t=>!t.archived)} onClick={()=>void archiveAiTownConversationV1(scope,draft.revision).then(()=>setRecovered(null)).catch(e=>setError(String(e)))}>保留方案，开始新会谈</button>
-            {turns.some(t=>t.archived)&&<details><summary>历史会谈（保留记录）</summary>{turns.filter(t=>t.archived).map(t=><article key={t.id}><p>{t.question}</p><p>{t.answer||t.error}</p></article>)}</details>}
+            <button className="lf-action" disabled={busy||!turns.some(t=>!t.archived)} onClick={()=>void archiveAiTownConversationV1(scope,draft.revision).then(()=>setRecovered(null)).catch(e=>setError(String(e)))}><SfProjectMessage2 id="/source_68b692355984b95db9fb0ff0" /></button>
+            {turns.some(t=>t.archived)&&<details><summary><SfProjectMessage2 id="/source_fff988145349480271815638" /></summary>{turns.filter(t=>t.archived).map(t=><article key={t.id}><p>{t.question}</p><p>{t.answer||t.error}</p></article>)}</details>}
             <div className="avg-messages">
               {turns.filter(t=>!t.archived).map((t) => (
                 <article key={t.id}>
@@ -94,7 +94,7 @@ export default function Consultation({
                   <p>
                     {t.answer ||
                       t.error ||
-                      "此轮尚无回复；若刷新或关闭中断，可查看已保存的候选。"}
+                      <SfProjectMessage2 id="/source_effba6eee85cfdecec764763" />}
                   </p>
                   {t.runId && !t.answer && (
                     <button
@@ -115,8 +115,7 @@ export default function Consultation({
                           .catch((e) => setError(String(e)))
                       }
                     >
-                      恢复已生成候选
-                    </button>
+                      <SfProjectMessage2 id="/source_48848516d8e634a4c3ac84ca" /></button>
                   )}
                 </article>
               ))}
@@ -127,7 +126,7 @@ export default function Consultation({
                 onChange={(e) => setQuestion(e.target.value)}
               />)}} /></label>
             {!isAIConfigReady(config) && (
-              <p><SfProjectMessage id="/source_28044d7af79be36e09930e48" params={{p0: (<Link to="/home/settings">打开全局设置</Link>)}} /></p>
+              <p><SfProjectMessage id="/source_28044d7af79be36e09930e48" params={{p0: (<Link to="/home/settings"><SfProjectMessage2 id="/source_57eff2a7cc96788ea11791c9" /></Link>)}} /></p>
             )}
             <div className="avg-actions">
               <button
@@ -135,15 +134,14 @@ export default function Consultation({
                 disabled={busy || !canAuthor || !question.trim() || !isAIConfigReady(config)}
                 onClick={() => void send()}
               >
-                {busy ? "会谈中…" : "发送"}
+                {busy ? <SfProjectMessage2 id="/source_3439d231211ab29726885f5c" /> : <SfProjectMessage2 id="/source_23f2bda03bd53f9ef78d0060" />}
               </button>
               {busy && (
                 <button
                   className="lf-action"
                   onClick={() => controller.current?.abort()}
                 >
-                  停止
-                </button>
+                  <SfProjectMessage2 id="/source_69076ce75184ec551579d5ac" /></button>
               )}
             </div>
           </>
@@ -151,7 +149,7 @@ export default function Consultation({
         {error && <p role="alert">{error}</p>}
       </section>
       <aside className="lf-paper">
-        <h3>待确认方案</h3>
+        <h3><SfProjectMessage2 id="/source_b2329994e52c786fc84c45e5" /></h3>
         {candidate?.settings ? (
           <>
             <p>{candidate.answer}</p>
@@ -172,11 +170,10 @@ export default function Consultation({
               disabled={busy || !canAuthor}
               onClick={() => onConfirm(candidate.settings!)}
             >
-              确认并回填制作方案
-            </button>
+              <SfProjectMessage2 id="/source_cde0d57547967899b79c5ac0" /></button>
           </>
         ) : (
-          <p>尚无候选。填写你的想法，主 Agent 会提出可以继续调整的方案。</p>
+          <p><SfProjectMessage2 id="/source_37e3617805ff3112d5975fee" /></p>
         )}
       </aside>
     </div>

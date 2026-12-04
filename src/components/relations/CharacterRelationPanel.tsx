@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useRef, useEffect, useCallback, useMemo, useContext } from 'react'
@@ -68,6 +69,8 @@ export default function CharacterRelationPanel(props: Props) {
 }
 
 function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const confirmed = useContext(AuthorRecordSaveScopeV1) !== null
@@ -404,8 +407,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                   onClick={() => { void handleRejectExtracted() }}
                   className="px-3 py-1.5 text-sm text-text-muted hover:text-text-primary transition-colors"
                 >
-                  取消
-                </button>
+                  <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
                 <button
                   onClick={() => runAfterInputs(handleAcceptExtracted)}
                   disabled={selectedExtracted.size === 0}
@@ -520,14 +522,14 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                   onClick={() => runAfterInputs(() => setEditingId(isEditing ? null : rel.id!))}
                   className="text-xs text-text-muted hover:text-text-primary transition-colors"
                 >
-                  {isEditing ? '收起' : '编辑'}
+                  {isEditing ? <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /> : <SfProjectMessage3 id="/source_03cbeaaf73287ecd5b475030" />}
                 </button>
                 {savingId === rel.id && <span className="text-xs text-text-muted">保存中...</span>}
                 {savingId !== rel.id && savedId === rel.id && <span className="text-xs text-accent"><SfProjectMessage id="/source_e5932f66440940a47f8b08dc" /></span>}
                 <button
                   onClick={() => runAfterInputs(() => handleDeleteRelation(rel.id!))}
                   className="text-text-muted hover:text-red-400 transition-colors"
-                  title="删除关系"
+                  title={sfProjectCopy2.text("/source_97340a4187d78c858ad1edff")}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

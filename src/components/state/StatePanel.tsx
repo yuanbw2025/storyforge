@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -211,7 +212,7 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
       )}
 
       {loading ? (
-        <div className="text-sm text-text-muted text-center py-10">加载中…</div>
+        <div className="text-sm text-text-muted text-center py-10"><SfProjectMessage3 id="/source_0220f09db77a1f08d04700c7" /></div>
       ) : characters.length === 0 ? (
         <div className="text-center py-12 text-text-muted">
           <UserRound className="w-10 h-10 mx-auto mb-3 opacity-30" />
@@ -280,6 +281,8 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
   onSave: SaveStateFields
   onClose: () => void
 }) {
+  const sfProjectCopy6 = useSfProjectCopy2()
+
   const sfProjectCopy2 = useSfProjectCopy()
 
   const readable = useMemo(() => inspectStateFields(rawFields), [rawFields])
@@ -367,7 +370,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
       {draft.map((field, index) => <div key={index} className="flex gap-2">
         <CInput value={field.key} placeholder={sfProjectCopy2.text("/source_49ecd0e342d6d23bd00d6709")} className="w-28 rounded border border-border bg-bg-base px-2 py-1.5 text-xs"
           onChange={event => changeDraft(draftRef.current.map((item, i) => i === index ? { ...item, key: event.target.value } : item))} />
-        <CInput value={field.value} placeholder="当前值" className="flex-1 rounded border border-border bg-bg-base px-2 py-1.5 text-xs"
+        <CInput value={field.value} placeholder={sfProjectCopy6.text("/source_3e4836c1540af6944f284239")} className="flex-1 rounded border border-border bg-bg-base px-2 py-1.5 text-xs"
           onChange={event => changeDraft(draftRef.current.map((item, i) => i === index ? { ...item, value: event.target.value } : item))} />
         <button type="button" aria-label={sfProjectCopy2.text("/source_32025c825b14c72a8b17606a")} onClick={() => changeDraft(draftRef.current.filter((_, i) => i !== index))}
           className="p-1 text-text-muted hover:text-red-400"><X className="h-3.5 w-3.5" /></button>
@@ -398,7 +401,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
           }}><SfProjectMessage id="/source_f4f45b6dac7921b8de14ea38" /></button>}
           <button type="button" onClick={() => { void saveDraft(true).then(onClose).catch(() => undefined) }}
             className="inline-flex items-center gap-1 rounded bg-accent px-2.5 py-1.5 text-xs text-white">
-            <Save className="h-3.5 w-3.5" /> {saving ? '保存中…' : '保存'}
+            <Save className="h-3.5 w-3.5" /> {saving ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : '保存'}
           </button>
         </div>
       </div>
@@ -487,6 +490,8 @@ function CharacterStateCard({
   onClose: () => void
   onSave: SaveStateFields
 }) {
+  const sfProjectCopy7 = useSfProjectCopy2()
+
   const sfProjectCopy4 = useSfProjectCopy()
 
   const confirmed = useStateCardLocalSave(card)
@@ -535,7 +540,7 @@ function CharacterStateCard({
         <>
           <div className="grid grid-cols-2 gap-2 mt-4">
             <Fact icon={MapPin} label="所在地点" value={location} />
-            <Fact icon={Shield} label="所属势力" value={faction} />
+            <Fact icon={Shield} label={sfProjectCopy7.text("/source_00462e5eff05c477b037ccb6")} value={faction} />
             <Fact icon={BookOpenCheck} label={sfProjectCopy4.text("/source_dae05c3274b224da10725c06")} value={chapterTitle || '未记录'} />
             <InventoryFact
               value={heldItems}

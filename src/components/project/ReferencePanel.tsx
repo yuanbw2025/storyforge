@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { Library, Upload } from 'lucide-react'
@@ -132,8 +133,7 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
                     </span>
                     {hasImported && (
                       <span className="text-[10px] px-1 py-0.5 rounded border border-blue-400/30 text-blue-400 bg-blue-400/10">
-                        已导入
-                      </span>
+                        <SfProjectMessage2 id="/source_94a86172c9480ac714be9885" /></span>
                     )}
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -271,7 +272,7 @@ export default function StorylineProgressPanel(props: {
                 onClick={() => { void acceptAll() }}
                 disabled={props.copilot.busy || accepted || loading || candidateComposing || Boolean(readError) || !candidateReview.valid}
                 className="text-xs text-accent flex items-center gap-1 disabled:opacity-50"
-              ><Check className="w-3 h-3" /> {accepted ? '已采纳' : <SfProjectMessage2 id="/source_87cc1cd63b7abebec43bc7fb" />}</button>}
+              ><Check className="w-3 h-3" /> {accepted ? <SfProjectMessage3 id="/source_682f63b31ebf5287eab6f67f" /> : <SfProjectMessage2 id="/source_87cc1cd63b7abebec43bc7fb" />}</button>}
               <button
                 onClick={() => { setAccepted(false); if (pendingCandidate) void props.copilot.rejectCandidate(pendingCandidate) }}
                 disabled={props.copilot.busy}
@@ -353,7 +354,7 @@ function CandidateCard(props: {
           disabled={props.accepted}
           className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 text-xs bg-accent/10 text-accent rounded disabled:opacity-60"
         >
-          <Check className="w-3.5 h-3.5" /> {props.accepted ? '已采纳' : props.acceptLabel ?? '采纳'}
+          <Check className="w-3.5 h-3.5" /> {props.accepted ? <SfProjectMessage3 id="/source_682f63b31ebf5287eab6f67f" /> : props.acceptLabel ?? '采纳'}
         </button>}
       </div>
     </div>

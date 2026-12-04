@@ -13,7 +13,7 @@ import { parseReviews } from './check-changed-source.mjs'
 import { collectNativeText } from './collect-native-text.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
-import { sourceTranslationRows } from './translate-source-table.mjs'
+import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -890,6 +890,7 @@ function splitReviewedMarkdownTableHeaders(records, source, reviews, contentHash
 export function collectRepositorySource({ table, files, readFile, reviews = new Map(), includeEnglish = false }) {
   const known = new Map(), newRows = new Map(), indexed = []
   const promptPairs = registeredPromptPairs(table)
+  const registeredCopies = new Map(registeredProjectCopies(table).map(entry => [entry.reference.join('\0'), entry]))
   for (const row of table.rows) if (row[0] !== pendingCatalog) for (const locale of ['zh-CN', 'en']) for (const text of messageText(row, locale)) {
     const id = locale + '\0' + text
     if (!known.has(id)) known.set(id, [])
@@ -931,6 +932,11 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     const occurrence = { ...position, textHash: sha(text),
       ...(sourceTranslations ? { sourceTranslationHashes: Object.fromEntries(Object.entries(sourceTranslations).map(([locale, value]) => [locale, sha(value)])) } : {}),
       references: matches ?? [[pendingCatalog, key]], reusedExistingTranslation: Boolean(matches) }
+    const registeredCopy = registeredCopyForOccurrence(record, matches, registeredCopies)
+    if (registeredCopy) {
+      occurrence.lookupKey = registeredCopy.key
+      occurrence.resourceKind = registeredCopy.resourceKind
+    }
     file.occurrences.push(occurrence)
     return occurrence
   }
@@ -996,14 +1002,16 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
                 : /\.(?:html|vue|xml|svg)$/i.test(entry.path) ? markupText(entry.path, source, { includeEnglish }) : plainText(entry.path, source, { includeEnglish })
     file.parseErrors = result.parseErrors
     if (result.bindings?.length) {
-      sourceIdentities ??= new Map(sourceTranslationRows(table).map(row => [row.key, row]))
+      sourceIdentities ??= new Map(projectResourceRows(table).map(row => [row.key, row]))
       for (const binding of result.bindings) {
         const entry = sourceIdentities.get(binding.key)
         if (!entry) throw Error('I18N_PROJECT_BINDING_SOURCE_MISSING: ' + file.path + ':' + binding.key)
         if (JSON.stringify(messageParameters(entry.source).sort()) !== JSON.stringify(binding.parameterNames)) throw Error('I18N_PROJECT_BINDING_PARAMETERS_CHANGED: ' + file.path + ':' + binding.key)
-        newRows.set(binding.key, [...entry.row])
+        if (!entry.reference) newRows.set(binding.key, [...entry.row])
         const { key, ...position } = binding
-        file.occurrences.push({ ...position, sourceHash: entry.sourceHash, references: [[pendingCatalog, key]], reusedExistingTranslation: true })
+        file.occurrences.push({ ...position, sourceHash: entry.sourceHash,
+          ...(entry.reference ? { lookupKey: key, resourceKind: entry.resourceKind } : {}),
+          references: [entry.reference ?? [pendingCatalog, key]], reusedExistingTranslation: true })
       }
     }
     if (result.diagnostics?.length) file.diagnostics = result.diagnostics

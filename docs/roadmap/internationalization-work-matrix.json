@@ -10851,7 +10851,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six columns are complete. 9,155 actual bindings are connected; 54321 source keys still have unbound uses. Foreign locales remain publicly unready; partial bindings are not whole-project acceptance.",
+    "translationStatus": "All six columns are complete. 9,528 actual source/registered-copy bindings are connected; 54,321 source keys and 68,466 indexed uses remain unbound. Foreign public readiness and whole-project acceptance remain false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -10886,13 +10886,13 @@
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
       "additionalDirectManualCellsFromCompleteOriginals": 14,
       "webProjectionGenerated": true,
-      "webProjectedSourceKeys": 49824,
-      "playerProjectedSourceKeys": 28874,
+      "webProjectedSourceKeys": 50168,
+      "playerProjectedSourceKeys": 28886,
       "collectedSourceRows": 62450,
-      "actualBoundOccurrences": 9155,
+      "actualBoundOccurrences": 9528,
       "sourceKeysWithBindings": 8465,
       "sourceKeysWithOnlyBoundUses": 8129,
-      "remainingBindingReviewOccurrences": 68839
+      "remainingBindingReviewOccurrences": 68466
     },
     "bindingFoundation": {
       "status": "web-host-connected-first-bulk-source-bindings-integrated",
@@ -10913,7 +10913,8 @@
         "14 affected bootstrap and language UI checks passed",
         "14 existing language state checks passed",
         "one player dependency-scope counterexample passed",
-        "scoped resource synchronization and incremental source gate passed"
+        "scoped resource synchronization and incremental source gate passed",
+        "three registered-copy identity/ambiguity checks passed; real generated resources and English/French reader integration passed"
       ],
       "remaining": [
         "Continue actual source binding, including registered text copies, live module labels, stateful messages, complete prompts and all remaining hosts; do not infer acceptance from the host build.",
@@ -10921,11 +10922,11 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 49824,
-      "playerProjectedSourceKeys": 28874,
+      "webProjectedSourceKeys": 50168,
+      "playerProjectedSourceKeys": 28886,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
-      "actualBoundOccurrences": 9155,
+      "actualBoundOccurrences": 9528,
       "changedJsxFiles": 320,
       "hostBuildChecks": {
         "playerCommit": "382c9e6c052e80f9cf28ff92527ac2111afde064",
@@ -10940,7 +10941,9 @@
         "modelCalls": 0,
         "scope": "Host checks precede the physical JSX batch; not full current-product or native acceptance."
       },
-      "additionalRenderedExpressionBindings": 1499
+      "additionalRenderedExpressionBindings": 1499,
+      "registeredCopyBindings": 373,
+      "registeredCopyMaintenance": "Runtime addresses derive from existing flat master rows; no copied editable cells. UI common actions use declared core vocabulary; other candidate matches require identical source, parameters and all six columns."
     }
   }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { AuthorRecordSaveScopeV1 } from '../components/shared/AuthorRecordSaveScope'
@@ -100,6 +101,8 @@ import { LONGFORM_SECTIONS, sectionForModule, type LongformSection, type Longfor
 const LongformWorlds = lazy(() => import('../components/longform/LongformWorlds'))
 
 export default function WorkspacePage({ embeddedProjectId, embeddedModule, embeddedToolsTarget }: { embeddedProjectId?: number; embeddedModule?: SidebarModule; embeddedToolsTarget?: HTMLElement | null } = {}) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const routeParams = useParams()
   const projectId = embeddedProjectId != null ? String(embeddedProjectId) : routeParams.projectId
   const location = useLocation()
@@ -309,7 +312,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   if (loading || !project || (project.activeWorkId != null && !activeWork)) {
     return (
       <div className="min-h-screen bg-bg-base flex items-center justify-center">
-        <span className="text-text-muted">加载中...</span>
+        <span className="text-text-muted"><SfProjectMessage3 id="/source_107449d11303ee01cfa5d80b" /></span>
       </div>
     )
   }
@@ -740,10 +743,10 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         )}
         <div className={`workspace-module-body min-h-0 flex-1 overflow-y-auto ${isImmersiveModule ? '' : 'p-3'} ${compactWorldSettings ? 'lf-world-settings' : ''}`}>
           {/* Phase 3.5: 懒加载面板(地图类)加载时显示 fallback */}
-          <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm">面板加载中…</div>}>
+          <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm"><SfProjectMessage3 id="/source_8e69e1b3f0af3bc912c28038" /></div>}>
             {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label="版本与导出">{([['version-history', '版本历史'], ['export', '导出与备份']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             {isLongform && longSection === 'versions' && <><LongformCompletion project={project}/><ShortNovelHistory project={project}/></>}
-            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label="通用设置">{([['settings', '通用设置'], ['usage-stats', '用量统计']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label={sfProjectCopy.text("/source_6f0841bfad97cb0b2b72b8ba")}>{([['settings', '通用设置'], ['usage-stats', '用量统计']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>
             <WorldSettingsLayoutProvider value={compactWorldSettings ? { tools: copilotButton } : null}>
             <ExtensionSurface projectId={project.id!} owner={activeModule === 'history' || project.workspacePurpose === 'world-engine' && activeModule !== 'story-timeline' ? 'world' : 'work'} workId={activeWork?.id} target={activeModule}>

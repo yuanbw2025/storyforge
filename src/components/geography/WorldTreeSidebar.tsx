@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * WorldTreeSidebar — 世界树导航面板
@@ -24,6 +25,8 @@ interface Props {
 }
 
 export default function WorldTreeSidebar({ projectId }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const {
@@ -81,7 +84,7 @@ export default function WorldTreeSidebar({ projectId }: Props) {
         <button
           onClick={() => handleAddChild(null)}
           className="p-1 rounded hover:bg-bg-hover text-text-muted hover:text-accent mt-1"
-          title="新建世界"
+          title={sfProjectCopy3.text("/source_2b9ac544f74e64f443aad428")}
         >
           <Plus className="w-3 h-3" />
         </button>
@@ -150,6 +153,8 @@ interface TreeItemProps {
 function TreeItem({
   node, depth, activeId, onSelect, onAddChild, onDelete, onRename,
 }: TreeItemProps) {
+  const sfProjectCopy4 = useSfProjectCopy2()
+
   const sfProjectCopy2 = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -218,7 +223,7 @@ function TreeItem({
           <button
             onClick={(e) => { e.stopPropagation(); setEditName(node.name); setEditing(true) }}
             className="p-0.5 rounded hover:bg-bg-base text-text-muted hover:text-text-primary"
-            title="重命名"
+            title={sfProjectCopy4.text("/source_dcaee84de60cd9aab46e165a")}
           >
             <Edit3 className="w-2.5 h-2.5" />
           </button>
@@ -241,7 +246,7 @@ function TreeItem({
               if (ok) onDelete(node.id!)
             }}
             className="p-0.5 rounded hover:bg-bg-base text-text-muted hover:text-red-400"
-            title="删除"
+            title={sfProjectCopy4.text("/source_8b419ccfd7946b7829bd38fb")}
           >
             <Trash2 className="w-2.5 h-2.5" />
           </button>

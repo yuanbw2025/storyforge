@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -282,14 +283,14 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
             <option value="current"><SfProjectMessage id="/source_75db758deaee45a01eb8ad03" /></option>
             <option value="history">历史</option>
             <option value="revealed"><SfProjectMessage id="/source_ae47da87f93440fc473b609b" /></option>
-            <option value="accepted">已接受</option>
+            <option value="accepted"><SfProjectMessage3 id="/source_019d506e3b96ed1df188c17b" /></option>
             <option value="active"><SfProjectMessage id="/source_dc9591e56d502b436c29bdd2" /></option>
             <option value="suspended"><SfProjectMessage id="/source_c5bb8da78675fc78188d42c5" /></option>
             <option value="completed">已完成</option>
             <option value="failed"><SfProjectMessage id="/source_f76879ee1935a901afbb17e2" /></option>
             <option value="expired"><SfProjectMessage id="/source_2fe0e3339ac4d1bb337b06c5" /></option>
             <option value="abandoned"><SfProjectMessage id="/source_b6719689189554a458cc745a" /></option>
-            <option value="withdrawn">已撤回</option>
+            <option value="withdrawn"><SfProjectMessage3 id="/source_7c50995dd29c50a32d736c8f" /></option>
           </select>)}} /></label>
         <label className="min-w-0 text-[10px] text-text-muted"><SfProjectMessage id="/source_9aac360c017b02a362a964b1" params={{p0: (<select
             aria-label={sfProjectCopy.text("/source_1d05552b2b8cc2929a007605")}
@@ -383,7 +384,7 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               <span className="rounded bg-accent/10 px-2 py-1 text-accent">{CATEGORY_LABELS[selected.category]}</span>
               <span className="rounded bg-bg-base px-2 py-1 text-text-muted">{STATUS_LABELS[selected.status]}</span>
               <span className="rounded bg-bg-base px-2 py-1 text-text-muted">{trackingLabel(selected)}</span>
-              <span className="rounded bg-bg-base px-2 py-1 text-text-muted">来源：{selected.owner.title}</span>
+              <span className="rounded bg-bg-base px-2 py-1 text-text-muted"><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (selected.owner.title)}} /></span>
               <span className="rounded bg-bg-base px-2 py-1 text-text-muted">{sourceLabel(selected)}</span>
             </span>
             <h2 className="mt-2 break-words text-base font-semibold">{selected.title}</h2>
@@ -410,7 +411,7 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               <span className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <strong className="break-words">{fact.title}</strong>
                 <small className={fact.visibility === 'rumor' ? 'text-warning' : 'text-accent'}>
-                  {fact.visibility === 'rumor' ? '传闻' : '已确认'}
+                  {fact.visibility === 'rumor' ? <SfProjectMessage3 id="/source_872aef50f8fb01cf07855264" /> : <SfProjectMessage3 id="/source_d91004e5dddcc3c956e39b25" />}
                 </small>
               </span>
               <p className="mt-1 break-words text-text-muted">{fact.content}</p>

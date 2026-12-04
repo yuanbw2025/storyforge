@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -662,7 +663,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
               disabled={submitting}
               onClick={() => setAbandonUnknownOutcomeArmed(false)}
               className="rounded border border-border px-3 py-2 text-[11px] disabled:opacity-40"
-            >返回</button>
+            ><SfProjectMessage3 id="/source_6ac408937df50ca23dffe96c" /></button>
             <button
               type="button"
               disabled={submitting}
@@ -900,7 +901,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
 
         {repairPreview && <>
           <dl className="mt-4 grid gap-2 text-[10px] sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">Build</dt><dd className="mt-1">#{repairPreview.baseBuildNumber} → #{repairPreview.impactPlan.targetBuildNumber}</dd></div>
+            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage3 id="/source_efdb5a3cd4d5216023e8bd86" /></dt><dd className="mt-1">#{repairPreview.baseBuildNumber} → #{repairPreview.impactPlan.targetBuildNumber}</dd></div>
             <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_8e3ca88620b8eb2c15473786" /></dt><dd className="mt-1">{repairPreview.impactPlan.targetTaskKeys.length}</dd></div>
             <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_9439041d7fcbce60c1cd1a61" /></dt><dd className="mt-1">{repairPreview.impactPlan.staleTaskKeys.length}</dd></div>
             <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_725f248a2c0b7560dbc5b4cf" /></dt><dd className="mt-1">{repairPreview.impactPlan.reuseTaskKeys.length}</dd></div>
@@ -925,7 +926,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
             <section className="rounded border border-border bg-bg-base p-3">
               <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_9667c7bc0be822f24a08f8f6" /></h6>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
-                <div><dt className="text-text-muted">Tokens</dt><dd>{(repairPreview.impactPlan.estimatedRerunBudget.inputTokens + repairPreview.impactPlan.estimatedRerunBudget.outputTokens).toLocaleString('zh-CN')}</dd></div>
+                <div><dt className="text-text-muted"><SfProjectMessage3 id="/source_f2e1225c89ad5140b36dab8d" /></dt><dd>{(repairPreview.impactPlan.estimatedRerunBudget.inputTokens + repairPreview.impactPlan.estimatedRerunBudget.outputTokens).toLocaleString('zh-CN')}</dd></div>
                 <div><dt className="text-text-muted"><SfProjectMessage id="/source_00c2db94e00e7146e9b08e64" /></dt><dd><SfProjectMessage id="/source_67d54f9c74b780b7c8b29102" params={{p0: (Math.ceil(repairPreview.impactPlan.estimatedRerunBudget.durationMs / 1000))}} /></dd></div>
                 <div><dt className="text-text-muted"><SfProjectMessage id="/source_56da0c91e4af574d5fdde7ee" /></dt><dd><SfProjectMessage id="/source_bc6e9e8802708b892fef3341" params={{p0: (repairPreview.impactPlan.estimatedRerunBudget.storageBytes.toLocaleString('zh-CN'))}} /></dd></div>
                 <div><dt className="text-text-muted"><SfProjectMessage id="/source_0dfe4f48d9a95ca1b943b16f" /></dt><dd>{repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd == null ? <SfProjectMessage2 id="/source_b769180d023c4d197936da60" /> : `$${repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd.toFixed(4)}`}</dd></div>

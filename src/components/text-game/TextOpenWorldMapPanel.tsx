@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -503,7 +504,7 @@ export default function TextOpenWorldMapPanel(props: {
           </div>
           {blockedReason && <div className="mt-2 rounded border border-warning/40 px-2 py-2 text-[10px] text-warning">
             {blockedReason}
-            <button type="button" className="ml-2 underline" onClick={() => selectLocation(selectedLocation.locationKey)}>重新选择</button>
+            <button type="button" className="ml-2 underline" onClick={() => selectLocation(selectedLocation.locationKey)}><SfProjectMessage3 id="/source_8a7fc48e03c53831380b6b81" /></button>
           </div>}
           {selectedLocation.ordinaryTravelOptions.map(option => <p key={option.actionKey} className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_026027997f7d60c1572b4637" params={{p0: (<Clock3 className="mr-1 inline h-3 w-3" aria-hidden="true" />), p1: (option.travelMinutes), p2: (RISK_LABELS[option.riskProfile]), p3: (!option.available && ` · ${firstReason(option)}`)}} /></p>)}
           {selectedLocation.fastTravelOption && <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_8099b4a79110596d54806ec8" params={{p0: (selectedLocation.fastTravelOption.travelMinutes == null ? '路线阻断' : `${selectedLocation.fastTravelOption.travelMinutes}分钟`), p1: (!selectedLocation.fastTravelOption.available && ` · ${firstReason(selectedLocation.fastTravelOption)}`)}} /></p>}

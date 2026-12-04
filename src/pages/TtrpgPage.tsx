@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
@@ -404,15 +405,14 @@ export default function TtrpgPage() {
   const step = TTRPG_SETUP_PAGES.findIndex((p) => p[0] === page[0]);
   const needsSource = (
     <section className="lf-paper">
-      <h3>开始制作，需要一个世界引擎</h3>
+      <h3><SfProjectMessage3 id="/source_d16873e8db5278f7edc36f91" /></h3>
       <p><SfProjectMessage id="/source_5fc91488a335d5dbc2eac666" /></p>
       <button
         className="lf-action lf-action-primary"
         disabled={busy}
         onClick={() => go("source")}
       >
-        选择世界引擎
-      </button>
+        <SfProjectMessage3 id="/source_dc423ec488332d701a5f1ff5" /></button>
     </section>
   );
   const compileRevision = (revisionChoice?: 'revise-pending-stage-policy' | 'revise-pending-compatible-opening' | 'revise-pending-authoring') =>
@@ -510,8 +510,7 @@ export default function TtrpgPage() {
               })
             }
           >
-            通用设置
-          </button>
+            <SfProjectMessage3 id="/source_6f0841bfad97cb0b2b72b8ba" /></button>
         </nav>
       </aside>
       <section className="lf-main">
@@ -546,8 +545,7 @@ export default function TtrpgPage() {
                   setMenu(false);
                 }}
               >
-                内容目录
-              </button>
+                <SfProjectMessage3 id="/source_f426de04ad4ada23848a1e72" /></button>
             )}
           </div>
         </header>
@@ -589,7 +587,7 @@ export default function TtrpgPage() {
             </aside>
           )}
           <main className="lf-content" ref={content}>
-      {!canAuthor && <p role="status" className="lf-paper">当前产品尚未开放创作；已保存作品、原始内容和发行版本仍可查看。</p>}
+      {!canAuthor && <p role="status" className="lf-paper"><SfProjectMessage3 id="/source_a4f24bb2b0dfea9026e780b2" /></p>}
 
             {error && (
               <p className="avg-alert" role="alert">
@@ -694,11 +692,9 @@ export default function TtrpgPage() {
                                 className="lf-action"
                                 to={path(r.draft ? "vision" : "production", r)}
                               >
-                                继续制作
-                              </Link>
+                                <SfProjectMessage3 id="/source_14600eaa90837eb7a7c4a0b4" /></Link>
                               <Link className="lf-action" to={path("play", r)}>
-                                游玩与存档
-                              </Link>
+                                <SfProjectMessage3 id="/source_93c3e4351848ad8eadbc63d1" /></Link>
                               <DeleteProductWorkButton work={r.work} disabled={busy} onDeleted={() => {
                                 if (workId === r.work.id) { setDirty(false); navigate('/ttrpg/library'); }
                               }} />
@@ -882,7 +878,7 @@ export default function TtrpgPage() {
                               {w.label}
                               {handoffId === w.id ? <SfProjectMessage2 id="/source_3d79145782a7994ecf672dc0" /> : ""}
                             </h4>
-                            <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (w.worldCode), p1: (w.version)}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
+                            <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (w.worldCode), p1: (w.version)}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs"><SfProjectMessage3 id="/source_b1dba53d628e8f154225bbe1" /></p>}
                           </div>
                           <button
                             className="lf-action"
@@ -907,8 +903,7 @@ export default function TtrpgPage() {
                               })
                             }
                           >
-                            选择此版本
-                          </button>
+                            <SfProjectMessage3 id="/source_6444bfcd430a7320f098ed65" /></button>
                         </article>
                       ))}
                       {!worlds.length && (
@@ -1061,8 +1056,7 @@ export default function TtrpgPage() {
                                 })
                               }
                             >
-                              启用本作品的自动制作
-                            </button>
+                              <SfProjectMessage3 id="/source_dc200c8390237767f02245dc" /></button>
                           )}
                         </section>
                         <div className="avg-production">
@@ -1097,13 +1091,12 @@ export default function TtrpgPage() {
                           disabled={busy}
                           onClick={() => go("confirm")}
                         >
-                          确认制作方案
-                        </button>
+                          <SfProjectMessage3 id="/source_438e4478a1ab97c4b3a373df" /></button>
                       </section>
                     )}
                     {page[0] === "release" && scope && (
                       <section className="lf-paper">
-                        <h3>作品完整备份</h3>
+                        <h3><SfProjectMessage3 id="/source_9f80c385143ef00591dc44c0" /></h3>
                         <button
                           className="lf-action"
                           onClick={() =>

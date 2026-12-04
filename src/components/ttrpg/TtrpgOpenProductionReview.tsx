@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -91,7 +92,7 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
           <details className="mt-3"><summary className="cursor-pointer"><SfProjectMessage id="/source_b29c52d67edb4bc3aa0d5dc0" /></summary><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-[10px]">{JSON.stringify(actor, null, 2)}</pre></details>
         </article>)}
       </fieldset>
-      {pages > 1 && <div className="mt-3 flex items-center gap-3"><button type="button" disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)}>上一页</button><span>{shownPage + 1}/{pages}</span><button type="button" disabled={shownPage + 1 === pages} onClick={() => setPage(shownPage + 1)}>下一页</button></div>}
+      {pages > 1 && <div className="mt-3 flex items-center gap-3"><button type="button" disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)}><SfProjectMessage3 id="/source_e2b31088013cf2294824ecfa" /></button><span>{shownPage + 1}/{pages}</span><button type="button" disabled={shownPage + 1 === pages} onClick={() => setPage(shownPage + 1)}><SfProjectMessage3 id="/source_9b6cb8c0cf1e185ebc7dc1c0" /></button></div>}
     </>}
     {error && <p role="alert" className="mt-3 text-error">{error}</p>}
   </section>

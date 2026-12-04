@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import AcknowledgedTextField from '../shared/AcknowledgedTextField'
@@ -395,7 +396,7 @@ export default function ForeshadowPanel({ project }: Props) {
       {/* 顶部工具栏 */}
       <div className="flex items-start justify-between gap-6">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-text-muted">创作区</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-text-muted"><SfProjectMessage3 id="/source_cef4af61b150490de762f0da" /></p>
           <h1 className="mt-3 font-serif text-4xl font-semibold tracking-wide text-text-primary"><SfProjectMessage id="/source_4f0ecd011243f528ae794ed4" /></h1>
           <p className="mt-3 text-sm text-text-secondary"><SfProjectMessage id="/source_2fe3d70f022caaee0ee42082" params={{p0: (projectForeshadows.length), p1: (' '), p2: (<span className="text-error"><SfProjectMessage id="/source_0fa1bb9648aa2829e01a7773" params={{p0: (statusCounts.planted)}} /></span>), p3: (' '), p4: (<span className="text-warning"><SfProjectMessage id="/source_93b66546ea0739fa7aafbae3" params={{p0: (statusCounts.echoed)}} /></span>), p5: (' '), p6: (<span className="text-success"><SfProjectMessage id="/source_52869d99d0886675e23eb310" params={{p0: (statusCounts.resolved)}} /></span>)}} /></p>
         </div>
@@ -573,7 +574,7 @@ export default function ForeshadowPanel({ project }: Props) {
 
             <div className="flex gap-3">
               <div>
-                <label className="block text-xs text-text-muted mb-1">类型</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage3 id="/source_7b656ed69c4053d6ec19aeb6" /></label>
                 <select value={selectedF.type} onChange={e => { const value = e.target.value; void guarded(() => handleUpdate('type', value)) }}
                   className="px-2 py-1.5 bg-bg-elevated text-text-secondary text-xs rounded border border-border">
                   {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -657,7 +658,7 @@ export default function ForeshadowPanel({ project }: Props) {
             </div>
 
             <div>
-              <label className="block text-xs text-text-muted mb-1">备注</label>
+              <label className="block text-xs text-text-muted mb-1"><SfProjectMessage3 id="/source_49c08d4f97c7ace3f1eff711" /></label>
               <AcknowledgedTextField markdownRead label={sfProjectCopy.text("/source_abaa2a5b8dfb2521df6e8c4e")} localSave={localSave('notes')} value={selectedF.notes} onCommit={(value, expected, confirmation) => handleUpdate('notes', value, expected, confirmation)}
                 rows={2} className="w-full p-2 bg-bg-base border border-border rounded text-xs text-text-muted resize-y focus:outline-none focus:border-accent" />
             </div>

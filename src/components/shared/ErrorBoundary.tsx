@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Component, type ReactNode, type ErrorInfo } from 'react'
@@ -69,7 +70,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             disabled={this.state.recovering}
             className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accent-hover transition-colors"
           >
-            <RefreshCw className="w-4 h-4" /> {this.state.recovering ? <SfProjectMessage2 id="/source_dfd3d78c97935b5fb71801e6" /> : '重试'}
+            <RefreshCw className="w-4 h-4" /> {this.state.recovering ? <SfProjectMessage2 id="/source_dfd3d78c97935b5fb71801e6" /> : <SfProjectMessage3 id="/source_7289463a8bb3a4474c4451af" />}
           </button>
           <FailureFeedbackPanel />
         </div>

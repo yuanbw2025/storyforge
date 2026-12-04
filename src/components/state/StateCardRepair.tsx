@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState } from 'react'
@@ -67,7 +68,7 @@ export default function StateCardRepair({ card, error, onSave }: {
         setSaveError('')
         try { setRawMode(!Array.isArray(JSON.parse(originalText))) } catch { setRawMode(true) }
         setEditing(true)
-      }}>修复状态字段</button>}
+      }}><SfProjectMessage3 id="/source_a1b2425cfd2d8daa200e9c30" /></button>}
       <button type="button" className="text-accent" onClick={downloadOriginal}><SfProjectMessage id="/source_69a8cb3c79030c1cfd79346a" /></button>
     </div>
     {editing && <div className="space-y-2">
@@ -92,7 +93,7 @@ export default function StateCardRepair({ card, error, onSave }: {
           </div>
         })}
         <button type="button" disabled={saving} className="text-sm text-accent"
-          onClick={() => setDraft(JSON.stringify([...rows!, { key: '', value: '' }]))}>添加字段</button>
+          onClick={() => setDraft(JSON.stringify([...rows!, { key: '', value: '' }]))}><SfProjectMessage3 id="/source_13a2991a8d0a48d3840dee8e" /></button>
       </div> : <>
         <p className="text-xs text-text-muted"><SfProjectMessage id="/source_b56535afa8ad0675d70c17e4" /></p>
         <pre className="text-xs whitespace-pre-wrap break-all">{<SfProjectMessage2 id="/source_0566faba1f6b9cce62bfd215" />}</pre>
@@ -105,8 +106,8 @@ export default function StateCardRepair({ card, error, onSave }: {
       </button>
       {saveError && <p role="alert" className="text-sm text-error">{saveError}</p>}
       <div className="flex gap-3 text-sm">
-        <button type="button" disabled={saving} onClick={() => { void save() }} className="rounded bg-accent px-3 py-1.5 text-white disabled:opacity-50">{saving ? '保存中…' : <SfProjectMessage2 id="/source_9503d1165aca28c7f7ef0cd3" />}</button>
-        <button type="button" disabled={saving} onClick={() => setEditing(false)} className="text-text-secondary">取消</button>
+        <button type="button" disabled={saving} onClick={() => { void save() }} className="rounded bg-accent px-3 py-1.5 text-white disabled:opacity-50">{saving ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : <SfProjectMessage2 id="/source_9503d1165aca28c7f7ef0cd3" />}</button>
+        <button type="button" disabled={saving} onClick={() => setEditing(false)} className="text-text-secondary"><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
       </div>
     </div>}
   </article>

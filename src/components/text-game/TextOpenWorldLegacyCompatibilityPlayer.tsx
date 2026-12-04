@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useMemo, useState } from 'react'
@@ -146,7 +147,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
         >{store.presentationBusy
             ? <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />
             : <Sparkles className="mr-1 inline h-3 w-3" />}
-          {store.presentationBusy ? '正在生成' : <SfProjectMessage2 id="/source_34f08a2a0777de2358b131fc" />}
+          {store.presentationBusy ? <SfProjectMessage3 id="/source_0ed9f1fb0c9a35cb5d2ab1a6" /> : <SfProjectMessage2 id="/source_34f08a2a0777de2358b131fc" />}
         </button>}
       </div>
       {generatedPresentation}
@@ -245,7 +246,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
             >{store.presentationBusy
                 ? <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />
                 : <Sparkles className="mr-1 inline h-3 w-3" />}
-              {store.presentationBusy ? '正在生成' : <SfProjectMessage2 id="/source_4de1f77fd203d0a3f42ec77b" />}
+              {store.presentationBusy ? <SfProjectMessage3 id="/source_0ed9f1fb0c9a35cb5d2ab1a6" /> : <SfProjectMessage2 id="/source_4de1f77fd203d0a3f42ec77b" />}
             </button>}
           </div>
         </article>)}
@@ -280,7 +281,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
     {currentProjection ? <div className="mt-3 space-y-2 text-xs">
       <div><small className="text-text-muted">资源</small>{Object.entries(currentProjection.resources).map(([key, value]) => <span key={key} className="ml-2">{key} {value}</span>)}</div>
       <div><small className="text-text-muted"><SfProjectMessage id="/source_b87e67c7dae039910f79b50f" /></small>{Object.entries(currentProjection.metrics).map(([key, value]) => <span key={key} className="ml-2">{key} {value}</span>)}</div>
-      <div><small className="text-text-muted">问题</small>{Object.entries(currentProjection.issuePressures).map(([key, value]) => <div key={key} className="mt-1 flex justify-between rounded bg-bg-base px-2 py-1"><span>{key}</span><strong>{value}</strong></div>)}</div>
+      <div><small className="text-text-muted"><SfProjectMessage3 id="/source_96166b052149b9b80bd27087" /></small>{Object.entries(currentProjection.issuePressures).map(([key, value]) => <div key={key} className="mt-1 flex justify-between rounded bg-bg-base px-2 py-1"><span>{key}</span><strong>{value}</strong></div>)}</div>
     </div> : <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_390424b766df1b0b58ab0b7c" /></p>}
   </article>
 

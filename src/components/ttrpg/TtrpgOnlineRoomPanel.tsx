@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -2349,8 +2350,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                 disabled={busy || !chatText.trim()}
                 className="mt-2 rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
               >
-                发送
-              </button>
+                <SfProjectMessage3 id="/source_23f2bda03bd53f9ef78d0060" /></button>
             </form>
             <form
               className="rounded border border-border bg-bg-surface p-3"

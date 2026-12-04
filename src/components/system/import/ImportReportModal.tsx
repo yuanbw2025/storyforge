@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -240,8 +241,7 @@ export default function ImportReportModal({
                   : 'bg-accent text-white hover:bg-accent-hover'
               }`}
             >
-              完成
-            </button>
+              <SfProjectMessage3 id="/source_9a9fe1df2ddbe9fc886114cc" /></button>
           </div>
         </div>
       </div>
@@ -371,7 +371,7 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
         <div className="flex justify-end gap-3">
           <button onClick={onClose} disabled={saving} className="px-3 py-2 text-sm"><SfProjectMessage id="/source_e6ee5493ac00e93df3b6575c" /></button>
           <button onClick={confirm} disabled={saving || !review.canConfirm}
-            className="px-4 py-2 rounded bg-accent text-white text-sm disabled:opacity-50">{saving ? '保存中…' : <SfProjectMessage2 id="/source_cc4a51962dc580fd3098cc80" />}</button>
+            className="px-4 py-2 rounded bg-accent text-white text-sm disabled:opacity-50">{saving ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : <SfProjectMessage2 id="/source_cc4a51962dc580fd3098cc80" />}</button>
         </div>
       </section>
     </div>

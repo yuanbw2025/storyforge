@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -139,7 +140,7 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
         ))}
       </div>
 
-      {loading && <p className="text-sm text-text-muted">加载中…</p>}
+      {loading && <p className="text-sm text-text-muted"><SfProjectMessage3 id="/source_0220f09db77a1f08d04700c7" /></p>}
       {!loading && !rows.length && <p className="text-sm text-text-muted py-8 text-center"><SfProjectMessage id="/source_2ca9b6fcb3a2451832a5256e" params={{p0: (STATUS_LABEL[status])}} /></p>}
       <div className="space-y-2">
         {rows.map(event => (
@@ -152,9 +153,7 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
                 <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-bg-base text-text-muted">{event.knowledgeKey}</span>
               </p>
               {event.belief && <p className="text-xs text-amber-300 mt-1"><SfProjectMessage id="/source_509749f324b6271c44b513ac" params={{p0: (event.belief)}} /></p>}
-              <p className="text-[11px] text-text-muted mt-1">
-                来源：{event.sourceChapterId == null ? <SfProjectMessage2 id="/source_a7ac587ab52da3506faf9c73" /> : chapters.find(chapter => chapter.id === event.sourceChapterId)?.title ?? <SfProjectMessage2 id="/source_82477e02e0532c17874bdc2f" params={{p0: (`${(event.sourceChapterId)}`)}} />}
-              </p>
+              <p className="text-[11px] text-text-muted mt-1"><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (event.sourceChapterId == null ? <SfProjectMessage2 id="/source_a7ac587ab52da3506faf9c73" /> : chapters.find(chapter => chapter.id === event.sourceChapterId)?.title ?? <SfProjectMessage2 id="/source_82477e02e0532c17874bdc2f" params={{p0: (`${(event.sourceChapterId)}`)}} />)}} /></p>
             </div>
             {REVIEWABLE.includes(event.status) && event.id != null && (
               <div className="flex items-center gap-1 shrink-0">

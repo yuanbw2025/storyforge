@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useMemo, useState } from 'react'
@@ -262,7 +263,7 @@ export default function ImportConfirmModal({
               <div className="text-text-muted leading-relaxed"><SfProjectMessage id="/source_5f6ae00a19d106bb4c489089" /></div>
               {worldGroups.length > 0 && (
                 <label className="block mt-2">
-                  <span className="block text-[10px] text-text-muted mb-1">目标世界</span>
+                  <span className="block text-[10px] text-text-muted mb-1"><SfProjectMessage3 id="/source_31baa8e633592f9e93dfa432" /></span>
                   <select
                     value={targetWorldGroupId ?? ''}
                     onChange={e => onTargetWorldGroupChange?.(e.target.value ? Number(e.target.value) : null)}
@@ -318,8 +319,8 @@ export default function ImportConfirmModal({
               {showExample && (
                 <div className="mt-1 text-[10px] leading-relaxed bg-bg-surface rounded p-2 space-y-1.5 border border-border">
                   <div className="text-text-muted"><SfProjectMessage id="/source_e19df1f226a65d93c7cdbeee" /></div>
-                  <div><SfProjectMessage id="/source_f594fdb6c948ddc50013de31" params={{p0: (<span className="text-green-400 font-medium">浅层</span>)}} /></div>
-                  <div><SfProjectMessage id="/source_d90497f8dd49c3c2fe2c4581" params={{p0: (<span className="text-red-400 font-medium">深层</span>), p1: (<span className="text-text-muted"><SfProjectMessage id="/source_2311e47713f91ca1cbd9fe0a" /></span>)}} /></div>
+                  <div><SfProjectMessage id="/source_f594fdb6c948ddc50013de31" params={{p0: (<span className="text-green-400 font-medium"><SfProjectMessage3 id="/source_ee59c2bb4b341e728added36" /></span>)}} /></div>
+                  <div><SfProjectMessage id="/source_d90497f8dd49c3c2fe2c4581" params={{p0: (<span className="text-red-400 font-medium"><SfProjectMessage3 id="/source_d94c1ab9bb5845d0906fa358" /></span>), p1: (<span className="text-text-muted"><SfProjectMessage id="/source_2311e47713f91ca1cbd9fe0a" /></span>)}} /></div>
                 </div>
               )}
             </div>
@@ -336,8 +337,7 @@ export default function ImportConfirmModal({
             onClick={onCancel}
             className="px-4 py-2 text-sm text-text-secondary hover:bg-bg-hover rounded"
           >
-            取消
-          </button>
+            <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
           <button
             onClick={() => onConfirm('reference', null, refDepth)}
             className="flex items-center gap-1.5 px-4 py-2 bg-purple-500/80 text-white text-sm rounded hover:bg-purple-500 transition-colors"

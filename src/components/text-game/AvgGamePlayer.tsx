@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { selectAvgSceneMediaWindowV1 } from '../../lib/avg/scene-media-window'
@@ -73,6 +74,8 @@ function currentBrowserEnvironment() {
 }
 
 export default function AvgGamePlayer(props: { project: Project; scope: WorkspaceScope; worldGroupId: number | null; initialSessionId?: number | null; initialPanel?: PlayerPanel; onReturnToWorkbench?:()=>void; onSessionChanged?:(id:number|null)=>void }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -382,9 +385,9 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
       <header className="avg-toolbar">
         <div className="avg-game-title"><small><SfProjectMessage id="/source_62b273a708f49ecc496ec03b" /></small><strong>{store.selectedManifest?.definition.title ?? 'AVG / Galgame'}</strong></div>
         <nav aria-label={sfProjectCopy.text("/source_3dd42bd721e8830ad40e3595")}>
-          {props.onReturnToWorkbench&&<button title={sfProjectCopy.text("/source_d8b4136a61c4dbb8669b7bbf")} aria-label={sfProjectCopy.text("/source_d8b4136a61c4dbb8669b7bbf")} onClick={returnToWorkbench}><ArrowLeft/><span>制作台</span></button>}
+          {props.onReturnToWorkbench&&<button title={sfProjectCopy.text("/source_d8b4136a61c4dbb8669b7bbf")} aria-label={sfProjectCopy.text("/source_d8b4136a61c4dbb8669b7bbf")} onClick={returnToWorkbench}><ArrowLeft/><span><SfProjectMessage3 id="/source_2ec04d8e0c414b36c0a1ae69" /></span></button>}
           <button className="avg-exit-game" title={sfProjectCopy.text("/source_dbc0fe120d31d61a6823b1d8")} aria-label={sfProjectCopy.text("/source_dbc0fe120d31d61a6823b1d8")} onClick={leaveToTitle}><ArrowLeft /><span><SfProjectMessage id="/source_dbc0fe120d31d61a6823b1d8" /></span></button>
-          {inventory.enabled && <button title={sfProjectCopy.text("/source_4e3118bc825a7db5f3352822")} aria-label={sfProjectCopy.text("/source_4e3118bc825a7db5f3352822")} onClick={() => setPanel(panel === 'inventory' ? null : 'inventory')}><BriefcaseBusiness /><span>物件</span></button>}
+          {inventory.enabled && <button title={sfProjectCopy.text("/source_4e3118bc825a7db5f3352822")} aria-label={sfProjectCopy.text("/source_4e3118bc825a7db5f3352822")} onClick={() => setPanel(panel === 'inventory' ? null : 'inventory')}><BriefcaseBusiness /><span><SfProjectMessage3 id="/source_9d7c8fb1237110d50cb63be6" /></span></button>}
           <button title="历史" aria-label="历史" onClick={() => setPanel(panel === 'history' ? null : 'history')}><History /><span>历史</span></button>
           <button title={sfProjectCopy.text("/source_735427c9ab4b5611b8af92bb")} aria-label={sfProjectCopy.text("/source_735427c9ab4b5611b8af92bb")} onClick={() => setPanel(panel === 'saves' ? null : 'saves')}><Save /><span><SfProjectMessage id="/source_735427c9ab4b5611b8af92bb" /></span></button>
           <button title={sfProjectCopy.text("/source_f4f38e9216fd45fc873537c8")} aria-label={sfProjectCopy.text("/source_f4f38e9216fd45fc873537c8")} disabled={!checkpointReady || savingCheckpoint} onClick={() => void quickSave()}><Save /><span><SfProjectMessage id="/source_f4f38e9216fd45fc873537c8" /></span></button>
@@ -392,7 +395,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
           <button title={sfProjectCopy.text("/source_5588dd10cc041ec3e5bebf07")} aria-label={sfProjectCopy.text("/source_5588dd10cc041ec3e5bebf07")} aria-pressed={prefs.fast} disabled={!currentBeat || !presentation?.readBeatKeys.includes(currentBeat.beatKey)} onClick={() => setPrefs(value => ({ ...value, fast: !value.fast, auto: false }))}><FastForward /><span><SfProjectMessage id="/source_0fb5398434f986fb5b8d164a" /></span></button>
           <button title="全屏" aria-label="全屏" onClick={fullscreen}><Maximize2 /><span>全屏</span></button>
           <details className="avg-settings" onToggle={event => setSettingsOpen(event.currentTarget.open)}>
-            <summary aria-label="设置" title="设置"><Settings2 /><span>设置</span></summary>
+            <summary aria-label={sfProjectCopy3.text("/source_b2eff15c5c4bb3cfe731be39")} title={sfProjectCopy3.text("/source_b2eff15c5c4bb3cfe731be39")}><Settings2 /><span><SfProjectMessage3 id="/source_b2eff15c5c4bb3cfe731be39" /></span></summary>
             <div>
               <button onClick={() => setPrefs(value => ({ ...value, images: !value.images }))}><SfProjectMessage id="/source_c9020324e6eeb31d7f8733ec" params={{p0: (prefs.images ? <Eye /> : <EyeOff />)}} /></button>
               <button onClick={() => setPrefs(value => ({ ...value, muted: !value.muted }))}><SfProjectMessage id="/source_c76b0b14e1ca967e62922411" params={{p0: (prefs.muted ? <VolumeX /> : <Volume2 />)}} /></button>
@@ -445,7 +448,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
         {sceneTitleVisible && node?.title && <div key={`scene:${node.key}`} className="avg-scene-title" aria-label={sfProjectCopy2.text("/source_61b1f2156f4778d60cd8b115", {p0: (`${(node.title)}`)})}><span><SfProjectMessage id="/source_ccdcda42124d564fef6d24ca" /></span><strong>{node.title}</strong></div>}
 
 
-        {(prefs.muted || prefs.reducedMotion) && <div className="avg-stage-status"><span>{prefs.muted ? '静音' : ''}</span><span>{prefs.reducedMotion ? <SfProjectMessage2 id="/source_cdb4eb56c30621ac2d4c5ace" /> : ''}</span></div>}
+        {(prefs.muted || prefs.reducedMotion) && <div className="avg-stage-status"><span>{prefs.muted ? <SfProjectMessage3 id="/source_b6a0daac930dacaf974ed11f" /> : ''}</span><span>{prefs.reducedMotion ? <SfProjectMessage2 id="/source_cdb4eb56c30621ac2d4c5ace" /> : ''}</span></div>}
         <section key={`dialogue:${currentBeat?.beatKey ?? narrative?.currentNodeKey}`} className={`avg-dialogue ${speakerLabel ? 'is-dialogue' : 'is-narration'} ${!currentBeat ? 'is-choice' : ''}`} aria-live="polite">
           {currentBeat ? <>
             {speakerLabel && <strong className="avg-speaker">{speakerLabel}</strong>}
@@ -458,15 +461,15 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
 
       {panel && <div className="avg-panel-backdrop" onMouseDown={() => setPanel(null)}>
         <section className="avg-panel" role="dialog" aria-modal="true" aria-label={panel === 'inventory' ? '物品与证据' : panel === 'history' ? '历史回看' : '存读档'} onMouseDown={event => event.stopPropagation()}>
-          <header><div><small>{panel === 'inventory' ? 'INVENTORY & EVIDENCE' : panel === 'history' ? <SfProjectMessage2 id="/source_7ee4e8ccf3c739056bb36a7e" /> : 'SAVE & LOAD'}</small><h2>{panel === 'inventory' ? <SfProjectMessage2 id="/source_4e3118bc825a7db5f3352822" /> : panel === 'history' ? <SfProjectMessage2 id="/source_94caba2641d56af7aea0bd85" /> : <SfProjectMessage2 id="/source_5afb05e7b51fd6281acdd4b6" />}</h2></div><button aria-label="关闭" onClick={() => setPanel(null)}><X /></button></header>
+          <header><div><small>{panel === 'inventory' ? 'INVENTORY & EVIDENCE' : panel === 'history' ? <SfProjectMessage2 id="/source_7ee4e8ccf3c739056bb36a7e" /> : 'SAVE & LOAD'}</small><h2>{panel === 'inventory' ? <SfProjectMessage2 id="/source_4e3118bc825a7db5f3352822" /> : panel === 'history' ? <SfProjectMessage2 id="/source_94caba2641d56af7aea0bd85" /> : <SfProjectMessage2 id="/source_5afb05e7b51fd6281acdd4b6" />}</h2></div><button aria-label={sfProjectCopy3.text("/source_49d87c0ac9f440b68c6d14f1")} onClick={() => setPanel(null)}><X /></button></header>
           {panel === 'inventory' ? <InventoryPanel entries={inventory.entries} mediaUrls={prefs.images ? mediaUrls : {}} busy={store.busy} onAction={async action => { await store.actOnItem(action.key, action.target); const plan = store.runtimeState.avgRules?.systemPlan; return (plan?.version === 2 ? plan.inventory.actions.find(a => a.key === action.key)?.feedback : '') || '操作完成' }} /> : panel === 'history' && nativeReading ? <ReadingHistory key={store.selectedSessionId} entries={nativeReading.history} urls={mediaUrls} volume={prefs.muted ? 0 : prefs.volume * prefs.voiceVolume} paused={!foreground}
-            failedAssetKeys={mediaFailures.map(failure=>failure.assetKey)} onReplayRequested={assetKey=>setHistoryRequest(previous=>assetKey&&store.selectedSessionId?{sessionId:store.selectedSessionId,assetKey,attempt:(previous?.attempt??0)+1}:null)}/> : panel === 'history' ? <div className="avg-history">{historyBeats.map(beat => { const attributed = splitAttributedText(beat.text); return <article key={beat.beatKey}><strong>{beat.kind === 'dialogue' ? store.speakerNames[beat.speakerKey ?? ''] ?? attributed?.speaker ?? <SfProjectMessage2 id="/source_dac7876083ddd5574db9e56d" /> : attributed?.speaker ?? '旁白'}</strong><p>{attributed?.text ?? beat.text}</p></article> })}{historyBeats.length === 0 && <p><SfProjectMessage id="/source_f6eb12d5d0035249a6f51b30" /></p>}</div> : <div className="avg-saves">
+            failedAssetKeys={mediaFailures.map(failure=>failure.assetKey)} onReplayRequested={assetKey=>setHistoryRequest(previous=>assetKey&&store.selectedSessionId?{sessionId:store.selectedSessionId,assetKey,attempt:(previous?.attempt??0)+1}:null)}/> : panel === 'history' ? <div className="avg-history">{historyBeats.map(beat => { const attributed = splitAttributedText(beat.text); return <article key={beat.beatKey}><strong>{beat.kind === 'dialogue' ? store.speakerNames[beat.speakerKey ?? ''] ?? attributed?.speaker ?? <SfProjectMessage2 id="/source_dac7876083ddd5574db9e56d" /> : attributed?.speaker ?? <SfProjectMessage3 id="/source_d7ccc83c58b44901a7d25417" />}</strong><p>{attributed?.text ?? beat.text}</p></article> })}{historyBeats.length === 0 && <p><SfProjectMessage id="/source_f6eb12d5d0035249a6f51b30" /></p>}</div> : <div className="avg-saves">
             <div className="avg-save-actions"><button disabled={!checkpointReady || savingCheckpoint} onClick={() => void quickSave()}><SfProjectMessage id="/source_6bdfa7b2ddb5a9bf7e37813c" params={{p0: (<Save />)}} /></button></div>
             <h3><SfProjectMessage id="/source_70599f5852643bc57e157a0e" /></h3>
             {store.checkpoints.map(checkpoint => <article key={checkpoint.id}><div><strong>{checkpoint.name}</strong><small><SfProjectMessage id="/source_9cd35344b3086049c1b4c75e" params={{p0: (checkpoint.throughSequence)}} /></small></div><button disabled={store.busy} onClick={() => void run(async () => { await store.forkCheckpoint(checkpoint.id!); setPanel(null) })}><SfProjectMessage id="/source_e5a2f57cbc38886cf5c392f4" params={{p0: (<GitBranch />)}} /></button></article>)}
             {store.checkpoints.length === 0 && <p><SfProjectMessage id="/source_fc0a3d5099095291232e5c65" /></p>}
             <h3><SfProjectMessage id="/source_488f1a87f4c4f629781341ca" /></h3>
-            {store.sessions.filter(session => session.id !== store.selectedSessionId).map(session => <article key={session.id}><div><strong>{session.title}</strong><small><SfProjectMessage id="/source_f7a4474158398e179cd0319a" /></small></div><button onClick={() => { void store.select(session.id!); setPanel(null) }}>读取</button></article>)}
+            {store.sessions.filter(session => session.id !== store.selectedSessionId).map(session => <article key={session.id}><div><strong>{session.title}</strong><small><SfProjectMessage id="/source_f7a4474158398e179cd0319a" /></small></div><button onClick={() => { void store.select(session.id!); setPanel(null) }}><SfProjectMessage3 id="/source_75ae66292ad1a273babfee25" /></button></article>)}
             {store.sessions.filter(session => session.id !== store.selectedSessionId).length === 0 && <p><SfProjectMessage id="/source_97bf96b0790b51faf65cb122" /></p>}
             <button className="danger" onClick={() => void run(async () => { const confirmed = await dialog.confirm({ title: '删除当前 AVG 存档？', message: '该时间线的事件、检查点和实例级运行都会删除；其它存档及不可变发布保持不变。', confirmText: '删除存档', tone: 'danger' }); if (confirmed) { await store.remove(store.selectedSessionId!); setPanel(null) } })}><SfProjectMessage id="/source_0128740df8a2feecc6e1a8a7" params={{p0: (<Trash2 />)}} /></button>
           </div>}

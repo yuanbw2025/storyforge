@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
@@ -104,8 +105,7 @@ export default function OutlineGenerationRequestPanel({
             onClick={onCancel}
             className="px-2.5 py-1 text-xs text-text-muted border border-border rounded hover:text-text-primary"
           >
-            取消
-          </button>
+            <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
           <button
             onClick={handleConfirm}
             disabled={loading || Boolean(error) || !preparedContext}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { History, HardDrive, PlayCircle } from 'lucide-react'
 import type { ImportSession } from '../../../lib/types/import-session'
@@ -66,14 +67,12 @@ export default function ImportUnfinishedBanner({
             onClick={onShowDetail}
             className="px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover rounded"
           >
-            查看详情
-          </button>
+            <SfProjectMessage2 id="/source_b42a5cb50b793c91730ca731" /></button>
           <button
             onClick={() => onDiscard()}
             className="px-3 py-1.5 text-xs text-text-muted hover:text-error rounded"
           >
-            放弃
-          </button>
+            <SfProjectMessage2 id="/source_3b9503633bc57dc2d8deee5b" /></button>
         </div>
       </div>
     </div>

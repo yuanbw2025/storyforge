@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { MapPinned, Sparkles } from 'lucide-react'
@@ -44,7 +45,7 @@ export default function TextOpenWorldQuestPackagingPanel(
       <p>{presentation.summary}</p>
       <p>{presentation.introText}</p>
       <div>
-        <strong>叙事目标</strong>
+        <strong><SfProjectMessage3 id="/source_86324b4b981de46fdc476313" /></strong>
         <p>{presentation.objectiveText}</p>
       </div>
       {props.completed && <div data-testid="text-open-world-runtime-quest-packaging-resolution">

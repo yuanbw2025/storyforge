@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from "react";
@@ -34,6 +35,8 @@ export default function TtrpgProductionWizard(props: {
   sourceSelection: ProductProductionSourceSelectionV1 | null;
   sourceLabel?: string;
 }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -197,7 +200,7 @@ export default function TtrpgProductionWizard(props: {
                 }
               >
                 <option value="introductory"><SfProjectMessage id="/source_9f4d8636b82415c3761332a6" /></option>
-                <option value="standard">标准</option>
+                <option value="standard"><SfProjectMessage3 id="/source_e2799fad4e1b3555e8fb0d90" /></option>
                 <option value="challenging"><SfProjectMessage id="/source_4eed57b5a12b5dc42bf4b315" /></option>
               </select>)}} /></label>
             <label className={labelClass}>
@@ -697,7 +700,7 @@ export default function TtrpgProductionWizard(props: {
                   }
                 />
                 <input
-                  aria-label="目标结局数"
+                  aria-label={sfProjectCopy3.text("/source_5187222ab6a64b3b45b6ae5e")}
                   type="number"
                   min={props.runFormat === 'open' ? 0 : 1}
                   max={100}
@@ -752,14 +755,14 @@ export default function TtrpgProductionWizard(props: {
                 className={inputClass}
                 value={value.linesText}
                 onChange={(event) => patch({ linesText: event.target.value })}
-                placeholder="每行一项"
+                placeholder={sfProjectCopy3.text("/source_c1cf8a29541a84c6660bff31")}
               />)}} /></label>
             <label className={labelClass}><SfProjectMessage id="/source_581c4b3c74c46f06642269d9" params={{p0: (<textarea
                 rows={4}
                 className={inputClass}
                 value={value.veilsText}
                 onChange={(event) => patch({ veilsText: event.target.value })}
-                placeholder="每行一项"
+                placeholder={sfProjectCopy3.text("/source_c1cf8a29541a84c6660bff31")}
               />)}} /></label>
             <div className="space-y-2">
               {boolean("必须进行 Session Zero", "sessionZeroRequired")}
@@ -866,8 +869,7 @@ export default function TtrpgProductionWizard(props: {
           }
           className="rounded border border-accent/40 bg-accent/10 px-3 py-2 text-[10px] text-accent disabled:opacity-30"
         >
-          下一步
-        </button>
+          <SfProjectMessage3 id="/source_8969e51d210daddb09ee31b6" /></button>
       </div>
     </section>
   );
