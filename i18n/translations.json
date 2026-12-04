@@ -227856,11 +227856,11 @@
       "domain:project-source",
       "/source_91a8145b726ef1eb6a32f08f",
       "世界能力画像必须诚实记录每个语义域的 `selected/partial-selection/omitted`、选入/遗漏资源数、confirmed/candidate/conflict/omitted 记录数、最新 revision，以及原文证据和可检索索引是否可用。能力画像描述冻结 release 实际含有什么，不能用“底库曾经有过”冒充“本 release 可读”。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "For each semantic domain, the world capability profile must accurately record its status (`selected/partial-selection/omitted`), the counts of included and omitted resources, the counts of records marked confirmed, candidate, conflict, and omitted, the latest revision, and whether source-text evidence and a searchable index are available. The capability profile describes what the frozen release actually contains. Do not pass off “it was once in the underlying database” as “it can be read in this release.” (confirmed/candidate/conflict/omitted)",
+      "Pour chaque domaine sémantique, le profil de capacités du monde doit indiquer fidèlement son statut (`selected/partial-selection/omitted`), le nombre de ressources incluses et omises, le nombre d’enregistrements marqués confirmed, candidate, conflict et omitted, la dernière révision, ainsi que la disponibilité de preuves issues du texte source et d’un index interrogeable. Le profil de capacités décrit ce que contient réellement la version figée. Ne présentez pas « cela a déjà figuré dans la base sous-jacente » comme « cela est consultable dans cette version ». (confirmed/candidate/conflict/omitted)",
+      "Das Fähigkeitsprofil der Welt muss für jede semantische Domäne den Status (`selected/partial-selection/omitted`), die Anzahl der aufgenommenen und ausgelassenen Ressourcen, die Anzahl der Datensätze mit den Kennzeichnungen confirmed, candidate, conflict und omitted, die neueste Revision und die Verfügbarkeit von Originaltextbelegen und eines durchsuchbaren Index korrekt erfassen. Das Fähigkeitsprofil beschreibt, was das eingefrorene Release tatsächlich enthält. Gib „war früher in der zugrunde liegenden Datenbank vorhanden“ nicht als „ist in diesem Release lesbar“ aus. (confirmed/candidate/conflict/omitted)",
+      "Per ogni dominio semantico, il profilo delle capacità del mondo deve registrare fedelmente lo stato (`selected/partial-selection/omitted`), il numero di risorse incluse e omesse, il numero di record contrassegnati come confirmed, candidate, conflict e omitted, la revisione più recente e la disponibilità di riscontri nel testo originale e di un indice consultabile. Il profilo delle capacità descrive ciò che la versione congelata contiene realmente. Non spacciare «era presente nel database sottostante» per «è consultabile in questa versione». (confirmed/candidate/conflict/omitted)",
+      "Para cada dominio semántico, el perfil de capacidades del mundo debe registrar fielmente su estado (`selected/partial-selection/omitted`), la cantidad de recursos incluidos y omitidos, la cantidad de registros marcados como confirmed, candidate, conflict y omitted, la revisión más reciente y si hay pruebas del texto original y un índice en el que se pueda buscar. El perfil de capacidades describe lo que contiene realmente la versión congelada. No hagas pasar «estuvo en la base de datos subyacente» por «se puede consultar en esta versión». (confirmed/candidate/conflict/omitted)"
     ],
     [
       "domain:project-source",
@@ -233986,11 +233986,11 @@
       "domain:project-source",
       "/source_3166e269c07d593088a66930",
       "参考 `public/workshop/catalog.json`。目录包含 `format: 1`、name、entries；每项包含包 id/version/name/description/author/kind/owner/url/digest/dependencies。URL 可以相对目录地址，网络托管须提供正确 CORS。SHA-256 必须与下载的 `.sfplugin` 字节完全相同；所有依赖也应在目录中出现。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "See `public/workshop/catalog.json`. The catalog contains `format: 1`, name, and entries; each entry contains the package fields id/version/name/description/author/kind/owner/url/digest/dependencies. URLs may be relative to the catalog URL, and web hosting must provide the correct CORS configuration. The SHA-256 digest must exactly match the bytes of the downloaded `.sfplugin`; all dependencies should also be listed in the catalog.",
+      "Consultez `public/workshop/catalog.json`. Le catalogue contient `format: 1`, name et entries ; chaque entrée contient les champs du paquet id/version/name/description/author/kind/owner/url/digest/dependencies. Les URL peuvent être relatives à celle du catalogue, et l’hébergement web doit fournir une configuration CORS correcte. L’empreinte SHA-256 doit correspondre exactement aux octets du fichier `.sfplugin` téléchargé ; toutes les dépendances doivent aussi figurer dans le catalogue.",
+      "Siehe `public/workshop/catalog.json`. Der Katalog enthält `format: 1`, name und entries. Jeder Eintrag enthält die Paketfelder id/version/name/description/author/kind/owner/url/digest/dependencies. URLs dürfen relativ zur Katalog-URL sein; beim Webhosting muss CORS korrekt konfiguriert sein. Der SHA-256-Hash muss exakt den Bytes der heruntergeladenen `.sfplugin`-Datei entsprechen. Alle Abhängigkeiten sollten ebenfalls im Katalog aufgeführt sein.",
+      "Consulta `public/workshop/catalog.json`. Il catalogo contiene `format: 1`, name ed entries; ogni voce contiene i campi del pacchetto id/version/name/description/author/kind/owner/url/digest/dependencies. Gli URL possono essere relativi a quello del catalogo; l’hosting web deve fornire una configurazione CORS corretta. L’hash SHA-256 deve corrispondere esattamente ai byte del file `.sfplugin` scaricato; anche tutte le dipendenze devono comparire nel catalogo.",
+      "Consulta `public/workshop/catalog.json`. El catálogo contiene `format: 1`, name y entries; cada entrada contiene los campos del paquete id/version/name/description/author/kind/owner/url/digest/dependencies. Las URL pueden ser relativas a la del catálogo, y el alojamiento web debe ofrecer una configuración CORS correcta. El hash SHA-256 debe corresponder exactamente a los bytes del archivo `.sfplugin` descargado; todas las dependencias también deben figurar en el catálogo."
     ],
     [
       "domain:project-source",
@@ -240355,12 +240355,12 @@
     [
       "domain:project-source",
       "/source_df9010fe6950f2fd09a90f23",
-      null,
+      "WAV 字节、哈希值或文件头未通过校验 (bytes/hash/header)",
       "WAV bytes/hash/header rejected",
-      null,
-      null,
-      null,
-      null
+      "Échec de la validation des octets, de l’empreinte ou de l’en-tête WAV (bytes/hash/header)",
+      "WAV-Bytes, Hashwert oder Header wurden abgelehnt (bytes/hash/header)",
+      "Convalida non riuscita per i byte, l’hash o l’intestazione WAV (bytes/hash/header)",
+      "Se han rechazado los bytes, el hash o la cabecera del WAV (bytes/hash/header)"
     ],
     [
       "domain:project-source",
@@ -242535,12 +242535,12 @@
     [
       "domain:project-source",
       "/source_9d688319c4b7ddc9f05e006f",
-      null,
+      "实际的提供方身份或请求不一致 (identity/request)",
       "Actual provider identity/request differs",
-      null,
-      null,
-      null,
-      null
+      "L’identité réelle du fournisseur ou la requête réelle diffère (identity/request)",
+      "Die tatsächliche Anbieteridentität oder Anfrage weicht ab (identity/request)",
+      "L’identità effettiva del fornitore o la richiesta effettiva non corrisponde (identity/request)",
+      "La identidad real del proveedor o la solicitud real no coincide (identity/request)"
     ],
     [
       "domain:project-source",
@@ -242565,12 +242565,12 @@
     [
       "domain:project-source",
       "/source_75bac111650c6d409f9c5af8",
-      null,
+      "原始模型的浮点格式或帧不一致 (format/frames)",
       "Original model float format/frames differ",
-      null,
-      null,
-      null,
-      null
+      "Le format des nombres à virgule flottante ou les trames du modèle d’origine diffèrent (format/frames)",
+      "Das Gleitkommaformat oder die Frames des ursprünglichen Modells weichen ab (format/frames)",
+      "Il formato in virgola mobile o i frame del modello originale differiscono (format/frames)",
+      "El formato de coma flotante o los fotogramas del modelo original difieren (format/frames)"
     ],
     [
       "domain:project-source",
@@ -251115,12 +251115,12 @@
     [
       "domain:project-source",
       "/source_658fb67d8422c5edd5be9823",
-      null,
+      "语音任务与其原始输入或配置档案不完全匹配 (input/profile)",
       "Speech job does not match its exact original input/profile",
-      null,
-      null,
-      null,
-      null
+      "La tâche de synthèse vocale ne correspond pas exactement à son entrée ou à son profil d’origine (input/profile)",
+      "Der Sprachsyntheseauftrag stimmt nicht exakt mit der ursprünglichen Eingabe oder dem ursprünglichen Profil überein (input/profile)",
+      "Il processo di sintesi vocale non corrisponde esattamente all’input o al profilo originale (input/profile)",
+      "La tarea de síntesis de voz no coincide exactamente con la entrada o el perfil originales (input/profile)"
     ],
     [
       "domain:project-source",
@@ -367566,11 +367566,11 @@
       "domain:project-source",
       "/source_a77b3069c505e8b4f39ddcfb",
       "decisions[{p0}] 选项 key/effect 重复",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Duplicate option key or effect in decisions[{p0}] (key/effect)",
+      "Valeur key ou effect en double parmi les options de decisions[{p0}] (key/effect)",
+      "Doppelter key- oder effect-Wert bei den Optionen in decisions[{p0}] (key/effect)",
+      "Valore key o effect duplicato tra le opzioni in decisions[{p0}] (key/effect)",
+      "Valor de key o effect duplicado en las opciones de decisions[{p0}] (key/effect)"
     ],
     [
       "domain:project-source",
@@ -368506,11 +368506,11 @@
       "domain:project-source",
       "/source_2c0a738f1ad7b402cca1d6b6",
       "clock 必须以分钟记录开局后经过时间，且 initial/minimum 必须为 0",
-      null,
-      null,
-      null,
-      null,
-      null
+      "clock must track the time elapsed since the start of play in minutes, and initial and minimum must both be 0 (initial/minimum)",
+      "clock doit mesurer en minutes le temps écoulé depuis le début de la partie, et initial et minimum doivent tous deux valoir 0 (initial/minimum)",
+      "clock muss die seit Spielbeginn vergangene Zeit in Minuten erfassen; initial und minimum müssen beide 0 sein (initial/minimum)",
+      "clock deve registrare in minuti il tempo trascorso dall’inizio della partita; initial e minimum devono entrambi valere 0 (initial/minimum)",
+      "clock debe registrar en minutos el tiempo transcurrido desde el inicio de la partida, y tanto initial como minimum deben ser 0 (initial/minimum)"
     ],
     [
       "domain:project-source",
@@ -399416,11 +399416,11 @@
       "domain:project-source",
       "/source_d6879cba8af35d3071d218d3",
       "通用字段：narrativeModalityV1 为 established/belief/intent；narrativeVisibilityV1={{class:\"unclassified\"|\"author-only\"|\"public\"|\"restricted\",audienceKeys:[],policyVersion:\"author-review-v1\"}}，尚未评审用 unclassified，intent 必须使用 author-only。narrativeAliasesV1 为字符串数组。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Common fields: narrativeModalityV1 is established, belief, or intent; narrativeVisibilityV1={{class:\"unclassified\"|\"author-only\"|\"public\"|\"restricted\",audienceKeys:[],policyVersion:\"author-review-v1\"}}. Use unclassified for items not yet reviewed; intent must use author-only. narrativeAliasesV1 is an array of strings. (established/belief/intent)",
+      "Champs communs : narrativeModalityV1 vaut established, belief ou intent ; narrativeVisibilityV1={{class:\"unclassified\"|\"author-only\"|\"public\"|\"restricted\",audienceKeys:[],policyVersion:\"author-review-v1\"}}. Utilisez unclassified pour les éléments qui n’ont pas encore été examinés ; intent doit utiliser author-only. narrativeAliasesV1 est un tableau de chaînes de caractères. (established/belief/intent)",
+      "Gemeinsame Felder: narrativeModalityV1 hat den Wert established, belief oder intent; narrativeVisibilityV1={{class:\"unclassified\"|\"author-only\"|\"public\"|\"restricted\",audienceKeys:[],policyVersion:\"author-review-v1\"}}. Verwende für noch nicht geprüfte Elemente unclassified; für intent ist author-only vorgeschrieben. narrativeAliasesV1 ist ein Array von Zeichenketten. (established/belief/intent)",
+      "Campi comuni: narrativeModalityV1 è established, belief o intent; narrativeVisibilityV1={{class:\"unclassified\"|\"author-only\"|\"public\"|\"restricted\",audienceKeys:[],policyVersion:\"author-review-v1\"}}. Usa unclassified per gli elementi non ancora esaminati; per intent è obbligatorio usare author-only. narrativeAliasesV1 è un array di stringhe. (established/belief/intent)",
+      "Campos comunes: narrativeModalityV1 es established, belief o intent; narrativeVisibilityV1={{class:\"unclassified\"|\"author-only\"|\"public\"|\"restricted\",audienceKeys:[],policyVersion:\"author-review-v1\"}}. Usa unclassified para los elementos que aún no se han revisado; intent debe usar author-only. narrativeAliasesV1 es una matriz de cadenas. (established/belief/intent)"
     ],
     [
       "domain:project-source",
@@ -400196,11 +400196,11 @@
       "domain:project-source",
       "/source_ab30619cb1af38ad05e3c6a3",
       "事件 {p0} contract generation/hash 不匹配",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Contract generation or hash mismatch for event {p0} (generation/hash)",
+      "La génération ou le hachage du contrat ne correspond pas pour l’événement {p0} (generation/hash)",
+      "Vertragsgeneration oder Vertragshash stimmen für Ereignis {p0} nicht überein (generation/hash)",
+      "La generazione o l’hash del contratto non corrisponde per l’evento {p0} (generation/hash)",
+      "La generación o el hash del contrato no coincide para el evento {p0} (generation/hash)"
     ],
     [
       "domain:project-source",
@@ -417326,11 +417326,11 @@
       "domain:project-source",
       "/source_587abeda2fbdf55e3edb1a7a",
       "catalog identity/hash 无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid catalog identity or hash (identity/hash)",
+      "Identité ou hachage du catalogue non valide (identity/hash)",
+      "Ungültige Katalogidentität oder ungültiger Katalog-Hash (identity/hash)",
+      "Identità o hash del catalogo non validi (identity/hash)",
+      "Identidad o hash del catálogo no válidos (identity/hash)"
     ],
     [
       "domain:project-source",
@@ -445116,11 +445116,11 @@
       "domain:project-source",
       "/source_03e649946a6d1367cb59cc9e",
       "[avg-audio] 请求 generation/retry 无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-audio] Invalid generation/retry request",
+      "[avg-audio] Requête generation/retry non valide",
+      "[avg-audio] Ungültige Anfrage (generation/retry)",
+      "[avg-audio] Richiesta generation/retry non valida",
+      "[avg-audio] Solicitud generation/retry no válida"
     ],
     [
       "domain:project-source",
@@ -469136,11 +469136,11 @@
       "domain:project-source",
       "/source_811fb8d2691ec86a7ff44a9c",
       "disclosureChecks 仅核对本候选实际登记的 wording=equivalent 披露。复述听众已经知道的事实不新增知情者，其准确性仍由 continuity/visibility 审查，否定结论不能省略；不得把这种复述或逐字引用另列为披露条目。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "disclosureChecks only checks disclosures actually registered for this candidate with wording=equivalent. Restating facts the listeners already know does not add anyone to the set of people who know them. The accuracy of the restatement is still reviewed under continuity and visibility, and negative conclusions must not be omitted. Do not list such restatements or verbatim quotations as separate disclosure entries. (continuity/visibility)",
+      "disclosureChecks vérifie uniquement les divulgations effectivement enregistrées pour cette proposition avec wording=equivalent. Reformuler des faits que les auditeurs connaissent déjà n’ajoute personne à la liste des personnes informées. L’exactitude de cette reformulation reste soumise aux contrôles continuity et visibility, et les conclusions négatives ne doivent pas être omises. Ne consignez pas ces reformulations ni les citations mot pour mot comme des entrées de divulgation distinctes. (continuity/visibility)",
+      "disclosureChecks prüft nur Offenlegungen, die für diesen Vorschlag tatsächlich mit wording=equivalent erfasst sind. Werden Tatsachen wiedergegeben, die den Zuhörenden bereits bekannt sind, kommen keine neuen Personen hinzu, die davon wissen. Die Richtigkeit der Wiedergabe wird weiterhin durch continuity und visibility geprüft; negative Prüfergebnisse dürfen nicht ausgelassen werden. Führe solche Wiedergaben oder wörtlichen Zitate nicht als eigene Offenlegungseinträge auf. (continuity/visibility)",
+      "disclosureChecks verifica solo le divulgazioni effettivamente registrate per questa proposta con wording=equivalent. Ripetere fatti già noti a chi ascolta non aggiunge nuove persone informate. L’accuratezza della riformulazione resta soggetta alle verifiche continuity e visibility e gli esiti negativi non vanno omessi. Non registrare queste riformulazioni o le citazioni testuali come voci di divulgazione distinte. (continuity/visibility)",
+      "disclosureChecks solo comprueba las revelaciones efectivamente registradas para esta propuesta con wording=equivalent. Repetir hechos que los oyentes ya conocen no añade a nadie al grupo de personas que los conocen. continuity y visibility siguen comprobando la exactitud de lo que se repite, y no se pueden omitir las conclusiones negativas. No registres esas repeticiones ni las citas literales como entradas de revelación independientes. (continuity/visibility)"
     ],
     [
       "domain:project-source",
@@ -475486,11 +475486,11 @@
       "domain:project-source",
       "/source_6c65a1502471fe8c04ee302a",
       "转场专审：明确授权的既有地点共同到达是 continuity/player-agency 中禁止擅自移动的受限例外，不要求再次征得同一许可。逐一对照完整最新玩家消息、前文条件、当前地点、此前双方可知事实和候选正文。目的地必须确实是已有可前往地点，不能把猜测、否定、比喻或同名文字当地点。必须明确授权共同前往该处；含糊回应、提议讨论、条件尚未满足、撤回、拒绝、继续或返回按钮都不构成许可。候选须确实完成双方到达，仅出发/邀请/打算/途中不能更新位置。所有限制和原责任继续有效；不得捎带购买、拆解、调查结果、替其他角色移动或借转场泄密。若正文声称共同到达却没有 sceneTransition，consequences 必须失败，不能留下文字与场景分离。含转场的每条候选额外输出 sceneTransitionCheck:{{destinationFactKey,arrivalFactKey,playerEventSequence,passed,reason}}，精确绑定该候选；没有转场则省略该字段，不写 null。该检查和原六项、承诺及记忆检查均须通过，字段匹配本身不是语义许可。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Dedicated scene transition review: When explicitly authorized, arriving together at an existing location is a limited exception to the prohibition on unauthorized movement in continuity and player-agency. The same permission does not need to be obtained again. Check each of the following in full: the latest player message, the preceding conditions, the current location, the facts previously knowable to both parties, and the candidate text. The destination must actually be an existing location that can be reached; do not treat speculation, negation, metaphor, or text with the same name as a location. There must be explicit permission to go there together. Vague replies, suggestions to discuss it, conditions not yet met, withdrawals, refusals, and Continue or Back buttons do not constitute permission. The candidate must depict both parties actually arriving. Merely departing, inviting, intending to go, or being on the way cannot update the location. All restrictions and existing responsibilities remain in force. Do not bundle in purchases, dismantling, or investigation results, move other characters on their behalf, or use the transition to disclose secrets. If the text claims both parties arrived but has no sceneTransition, consequences must fail; do not let the text and the scene diverge. For every candidate with a transition, additionally output sceneTransitionCheck:{{destinationFactKey,arrivalFactKey,playerEventSequence,passed,reason}}, binding it precisely to that candidate. If there is no transition, omit the field rather than writing null. This check, the original six checks, and the promise and memory checks must all pass. Matching fields does not in itself establish permission in context. (continuity/player-agency)",
+      "Contrôle spécifique des transitions de scène : lorsqu’elle est explicitement autorisée, l’arrivée ensemble dans un lieu existant constitue une exception limitée à l’interdiction des déplacements non autorisés prévue par continuity et player-agency. Il n’est pas nécessaire de redemander la même autorisation. Examinez un à un le dernier message du joueur dans son intégralité, les conditions établies précédemment, le lieu actuel, les faits dont les deux parties pouvaient déjà avoir connaissance et le texte de la proposition. La destination doit être un lieu existant et réellement accessible. Ne prenez pas une supposition, une négation, une métaphore ni un texte portant le même nom pour un lieu. Il faut une autorisation explicite de s’y rendre ensemble. Une réponse vague, une suggestion d’en discuter, des conditions non encore remplies, un retrait, un refus ou un bouton Continuer ou Retour ne constituent pas une autorisation. Le texte proposé doit montrer que les deux parties sont effectivement arrivées. Un simple départ, une invitation, une intention de partir ou un trajet en cours ne permettent pas de modifier le lieu. Toutes les restrictions et responsabilités en vigueur restent applicables. N’ajoutez ni achat, ni démontage, ni résultat d’enquête ; ne déplacez pas d’autres personnages à leur place et ne profitez pas de la transition pour révéler des secrets. Si le texte affirme que les deux parties sont arrivées mais ne comporte pas de sceneTransition, le contrôle consequences doit échouer : le texte et la scène ne doivent pas diverger. Pour chaque proposition comportant une transition, produisez en plus sceneTransitionCheck:{{destinationFactKey,arrivalFactKey,playerEventSequence,passed,reason}} et rattachez ce contrôle précisément à cette proposition. En l’absence de transition, omettez le champ au lieu d’écrire null. Ce contrôle, les six contrôles initiaux et les contrôles des promesses et de la mémoire doivent tous être validés. La correspondance des champs ne suffit pas à établir l’autorisation dans le contexte. (continuity/player-agency)",
+      "Gesonderte Prüfung von Szenenwechseln: Das ausdrücklich genehmigte gemeinsame Eintreffen an einem bestehenden Ort ist eine begrenzte Ausnahme vom Verbot eigenmächtiger Ortswechsel in continuity und player-agency. Dieselbe Erlaubnis muss nicht erneut eingeholt werden. Gleiche einzeln die vollständige letzte Spielernachricht, die vorangegangenen Bedingungen, den aktuellen Ort, die Tatsachen, die beiden Seiten zuvor bekannt sein konnten, und den Text des Vorschlags ab. Das Ziel muss ein tatsächlich bestehender, erreichbarer Ort sein. Behandle Vermutungen, Verneinungen, Metaphern oder gleichlautende Textstellen nicht als Ortsangaben. Es muss ausdrücklich erlaubt worden sein, gemeinsam dorthin zu gehen. Vage Antworten, Gesprächsvorschläge, noch nicht erfüllte Bedingungen, ein Widerruf, eine Ablehnung oder Schaltflächen wie „Weiter“ oder „Zurück“ gelten nicht als Erlaubnis. Der Vorschlag muss das tatsächliche Eintreffen beider Seiten darstellen. Ein bloßer Aufbruch, eine Einladung, eine Absicht oder ein noch laufender Weg rechtfertigen keine Aktualisierung des Orts. Alle Einschränkungen und bisherigen Verantwortlichkeiten gelten weiter. Füge nicht nebenbei Käufe, Zerlegungen oder Ermittlungsergebnisse hinzu, bewege keine anderen Figuren in deren Namen und nutze den Szenenwechsel nicht, um Geheimnisse preiszugeben. Wenn der Text behauptet, beide Seiten seien angekommen, aber sceneTransition fehlt, muss consequences fehlschlagen. Text und Szene dürfen nicht auseinanderfallen. Gib für jeden Vorschlag mit Szenenwechsel zusätzlich sceneTransitionCheck:{{destinationFactKey,arrivalFactKey,playerEventSequence,passed,reason}} aus und ordne die Prüfung genau diesem Vorschlag zu. Lass das Feld ohne Szenenwechsel weg, statt null einzutragen. Diese Prüfung, die ursprünglichen sechs Prüfungen sowie die Prüfungen von Zusagen und Gedächtnis müssen alle bestanden werden. Übereinstimmende Felder allein belegen keine Erlaubnis im Kontext. (continuity/player-agency)",
+      "Verifica dedicata delle transizioni di scena: l’arrivo congiunto in un luogo esistente, quando è autorizzato esplicitamente, costituisce un’eccezione limitata al divieto di spostamenti non autorizzati previsto da continuity e player-agency. Non occorre chiedere di nuovo la stessa autorizzazione. Confronta, uno alla volta, l’ultimo messaggio del giocatore per intero, le condizioni precedenti, il luogo attuale, i fatti che entrambe le parti potevano già conoscere e il testo della proposta. La destinazione deve essere un luogo esistente e realmente raggiungibile. Non trattare come luogo una supposizione, una negazione, una metafora o un testo con lo stesso nome. Deve esserci un’autorizzazione esplicita a recarvisi insieme. Risposte vaghe, proposte di discuterne, condizioni non ancora soddisfatte, revoche, rifiuti e pulsanti Continua o Indietro non costituiscono un’autorizzazione. La proposta deve mostrare che entrambe le parti sono effettivamente arrivate. Una semplice partenza, un invito, l’intenzione di andare o un tragitto ancora in corso non consentono di aggiornare il luogo. Tutti i limiti e le responsabilità preesistenti restano in vigore. Non aggiungere acquisti, smontaggi o risultati di indagini, non spostare altri personaggi per conto loro e non sfruttare la transizione per rivelare segreti. Se il testo afferma che entrambe le parti sono arrivate ma non contiene sceneTransition, consequences deve fallire: il testo e la scena non devono divergere. Per ogni proposta con una transizione, produci anche sceneTransitionCheck:{{destinationFactKey,arrivalFactKey,playerEventSequence,passed,reason}}, associando la verifica a quella precisa proposta. Se non c’è una transizione, ometti il campo anziché scrivere null. Questa verifica, le sei verifiche originali e quelle delle promesse e della memoria devono essere tutte superate. La corrispondenza dei campi non basta a stabilire che nel contesto vi sia un’autorizzazione. (continuity/player-agency)",
+      "Revisión específica de las transiciones de escena: la llegada conjunta a un lugar existente, cuando se autoriza de forma explícita, constituye una excepción limitada a la prohibición de desplazamientos no autorizados de continuity y player-agency. No hace falta volver a pedir el mismo permiso. Contrasta uno por uno el último mensaje completo del jugador, las condiciones previas, la ubicación actual, los hechos que ambas partes podían conocer hasta entonces y el texto de la propuesta. El destino debe ser un lugar que exista y al que realmente se pueda ir. No tomes una suposición, una negación, una metáfora ni un texto con el mismo nombre por un lugar. Debe haber una autorización explícita para ir juntos allí. Las respuestas ambiguas, las propuestas de hablarlo, las condiciones aún no cumplidas, las revocaciones, las negativas y los botones Continuar o Volver no constituyen un permiso. La propuesta debe mostrar que ambas partes han llegado de verdad. La mera partida, una invitación, la intención de ir o el hecho de estar en camino no permiten actualizar la ubicación. Todas las restricciones y responsabilidades previas siguen vigentes. No añadas compras, desmontajes ni resultados de investigaciones, no desplaces a otros personajes en su nombre ni aproveches la transición para revelar secretos. Si el texto afirma que ambas partes han llegado pero no contiene sceneTransition, consequences debe fallar: el texto y la escena no deben quedar desajustados. Para cada propuesta con transición, incluye también sceneTransitionCheck:{{destinationFactKey,arrivalFactKey,playerEventSequence,passed,reason}} y vincula la comprobación a esa propuesta concreta. Si no hay transición, omite el campo en vez de escribir null. Deben superarse esta comprobación, las seis originales y las de promesas y memoria. La coincidencia de los campos no demuestra por sí sola que exista permiso en el contexto. (continuity/player-agency)"
     ],
     [
       "domain:project-source",
@@ -492266,11 +492266,11 @@
       "domain:project-source",
       "/source_d17378310fdc02e9ba5b113b",
       "Context Packet 正文 hash/token 不匹配",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Hash or token mismatch for the context packet body (hash/token)",
+      "Le hachage ou le jeton du corps du paquet de contexte ne correspond pas (hash/token)",
+      "Der Hash oder das Token des Inhalts des Kontextpakets stimmt nicht überein (hash/token)",
+      "L’hash o il token del corpo del pacchetto di contesto non corrisponde (hash/token)",
+      "El hash o el token del cuerpo del paquete de contexto no coincide (hash/token)"
     ],
     [
       "domain:project-source",
@@ -493216,11 +493216,11 @@
       "domain:project-source",
       "/source_9f03cbf32bebe767c41c5166",
       "SourceRef {p0} 缺少 field/revision",
-      null,
-      null,
-      null,
-      null,
-      null
+      "SourceRef {p0} is missing field or revision (field/revision)",
+      "Il manque field ou revision dans SourceRef {p0} (field/revision)",
+      "In SourceRef {p0} fehlt field oder revision (field/revision)",
+      "In SourceRef {p0} manca field o revision (field/revision)",
+      "Falta field o revision en SourceRef {p0} (field/revision)"
     ],
     [
       "domain:project-source",
@@ -493306,11 +493306,11 @@
       "domain:project-source",
       "/source_35db478e19cf809f97015a75",
       "{p0} content/policy revision 非法",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} has an invalid content or policy revision (content/policy)",
+      "{p0} : révision du contenu ou de la politique non valide (content/policy)",
+      "{p0}: Ungültige Inhalts- oder Richtlinienrevision (content/policy)",
+      "{p0}: revisione del contenuto o della policy non valida (content/policy)",
+      "{p0}: revisión de contenido o de política no válida (content/policy)"
     ],
     [
       "domain:project-source",
@@ -493476,11 +493476,11 @@
       "domain:project-source",
       "/source_f80335bed02a9c79ff2e5b8f",
       "{p0} Provider 缺少 id/version/normalization",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The {p0} provider is missing id, version, or normalization (id/version/normalization)",
+      "Il manque id, version ou normalization dans le fournisseur {p0} (id/version/normalization)",
+      "Beim Anbieter {p0} fehlt id, version oder normalization (id/version/normalization)",
+      "Nel fornitore {p0} manca id, version o normalization (id/version/normalization)",
+      "Al proveedor {p0} le falta id, version o normalization (id/version/normalization)"
     ],
     [
       "domain:project-source",
@@ -493606,11 +493606,11 @@
       "domain:project-source",
       "/source_440e2914c2b5406739e405fc",
       "Policy id/selector version 不得为空",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Neither the policy ID nor the selector version may be empty (id/selector)",
+      "Ni l’identifiant de la politique ni la version du sélecteur ne peuvent être vides (id/selector)",
+      "Weder die Richtlinien-ID noch die Selektorversion darf leer sein (id/selector)",
+      "L’ID della policy e la versione del selettore non possono essere vuoti (id/selector)",
+      "Ni el ID de la política ni la versión del selector pueden estar vacíos (id/selector)"
     ],
     [
       "domain:project-source",
@@ -496416,11 +496416,11 @@
       "domain:project-source",
       "/source_494d31f2c47cd1c20b5ee049",
       "在现有rareCreatures/herbs/minerals/others四键中按需写生物、作物、矿物和特产；类别不适用可为空，不造全套灵药矿石。重点写识别、生态或生产条件、实际用途及与生活的联系，新增假设按合同标记。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Use the four existing keys rareCreatures/herbs/minerals/others to describe creatures, crops, minerals, and local specialties as needed. Leave categories empty if they do not apply; do not invent a full assortment of magical remedies and ores. Focus on how to identify each item, its ecology or production conditions, its practical uses, and its connection to daily life. Mark any new assumptions as specified by the contract.",
+      "Utilisez les quatre clés existantes rareCreatures/herbs/minerals/others pour décrire, selon les besoins, les créatures, les plantes cultivées, les minéraux et les spécialités locales. Laissez les catégories non pertinentes vides ; n’inventez pas toute une gamme de remèdes magiques et de minerais. Précisez surtout comment reconnaître chaque élément, son écologie ou ses conditions de production, ses usages pratiques et sa place dans la vie quotidienne. Signalez toute nouvelle hypothèse conformément au contrat.",
+      "Beschreibe nach Bedarf Lebewesen, Nutzpflanzen, Mineralien und örtliche Spezialitäten unter den vier vorhandenen Schlüsseln rareCreatures/herbs/minerals/others. Lasse nicht zutreffende Kategorien leer; erfinde kein ganzes Sortiment an magischen Heilmitteln und Erzen. Konzentriere dich auf Erkennungsmerkmale, Ökologie oder Produktionsbedingungen, praktische Anwendungen und den Bezug zum Alltag. Kennzeichne neue Annahmen gemäß dem Vertrag.",
+      "Usa le quattro chiavi esistenti rareCreatures/herbs/minerals/others per descrivere, secondo necessità, creature, colture, minerali e specialità locali. Lascia vuote le categorie non pertinenti; non inventare un intero assortimento di rimedi magici e minerali grezzi. Concentrati su come riconoscere ogni elemento, sulla sua ecologia o sulle condizioni di produzione, sugli usi pratici e sul legame con la vita quotidiana. Contrassegna le nuove ipotesi come previsto dal contratto.",
+      "Usa las cuatro claves existentes rareCreatures/herbs/minerals/others para describir, según sea necesario, criaturas, cultivos, minerales y especialidades locales. Deja vacías las categorías que no correspondan; no inventes todo un surtido de remedios mágicos y menas. Céntrate en cómo identificar cada elemento, su ecología o sus condiciones de producción, sus usos prácticos y su vínculo con la vida cotidiana. Marca las nuevas suposiciones según lo estipulado en el contrato."
     ],
     [
       "domain:project-source",
@@ -499416,11 +499416,11 @@
       "domain:project-source",
       "/source_ccf342cdb35963929f2eb174",
       "执行结果与冻结 fixture/input/plan 不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The execution result does not match the frozen fixture, input, or plan (fixture/input/plan)",
+      "Le résultat de l’exécution ne correspond pas au jeu de données de test, à l’entrée ou au plan figés (fixture/input/plan)",
+      "Das Ausführungsergebnis stimmt nicht mit der eingefrorenen Test-Fixture, Eingabe oder Planung überein (fixture/input/plan)",
+      "Il risultato dell’esecuzione non corrisponde ai dati di test, all’input o al piano congelati (fixture/input/plan)",
+      "El resultado de la ejecución no coincide con los datos de prueba, la entrada o el plan congelados (fixture/input/plan)"
     ],
     [
       "domain:project-source",
@@ -501456,11 +501456,11 @@
       "domain:project-source",
       "/source_a3078180e7b3b2a10a070589",
       "不要输出字符偏移、来源哈希、顶层类别或 hard/advisory 结论，这些均由程序计算。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Do not output character offsets, source hashes, top-level categories, or hard or advisory conclusions. The program computes all of these. (hard/advisory)",
+      "Ne renvoyez ni positions en caractères, ni hachages des sources, ni catégories de premier niveau, ni conclusions hard ou advisory. Le programme calcule tous ces éléments. (hard/advisory)",
+      "Gib keine Zeichenoffsets, Quell-Hashes, Kategorien der obersten Ebene oder Schlussfolgerungen vom Typ hard oder advisory aus. All das berechnet das Programm. (hard/advisory)",
+      "Non restituire offset dei caratteri, hash delle fonti, categorie di primo livello o conclusioni di tipo hard o advisory. Tutti questi elementi sono calcolati dal programma. (hard/advisory)",
+      "No devuelvas desplazamientos de caracteres, hashes de las fuentes, categorías de nivel superior ni conclusiones de tipo hard o advisory. El programa calcula todos esos elementos. (hard/advisory)"
     ],
     [
       "domain:project-source",
@@ -501616,11 +501616,11 @@
       "domain:project-source",
       "/source_89012da749a87d1425157054",
       "intentional/ambiguous 不得升级为 hard conflict",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Do not escalate intentional or ambiguous to a hard conflict (intentional/ambiguous)",
+      "Ne reclassez pas intentional ou ambiguous en conflit avéré (intentional/ambiguous)",
+      "intentional oder ambiguous darf nicht als harter Konflikt hochgestuft werden (intentional/ambiguous)",
+      "Non riclassificare intentional o ambiguous come conflitto netto (intentional/ambiguous)",
+      "No eleves intentional ni ambiguous a conflicto estricto (intentional/ambiguous)"
     ],
     [
       "domain:project-source",
@@ -502236,11 +502236,11 @@
       "domain:project-source",
       "/source_f66938ce9db10c96c6b34dc1",
       "H85 failure/call attempt 不得重复",
-      null,
-      null,
-      null,
-      null,
-      null
+      "H85 failures or call attempts must not be duplicated (failure/call)",
+      "Les échecs ou tentatives d’appel de H85 ne doivent pas être dupliqués (failure/call)",
+      "H85-Fehler oder Aufrufversuche dürfen nicht doppelt vorkommen (failure/call)",
+      "Gli errori o i tentativi di chiamata di H85 non devono essere duplicati (failure/call)",
+      "No se deben duplicar los fallos ni los intentos de llamada de H85 (failure/call)"
     ],
     [
       "domain:project-source",
@@ -502346,11 +502346,11 @@
       "domain:project-source",
       "/source_cafac9cb75acd5c8e98f1faf",
       "H85 call/failure {p0} 不匹配",
-      null,
-      null,
-      null,
-      null,
-      null
+      "H85 call or failure mismatch: {p0} (call/failure)",
+      "Non-concordance de l’appel ou de l’échec H85 : {p0} (call/failure)",
+      "Abweichung bei H85-Aufruf oder -Fehler: {p0} (call/failure)",
+      "La chiamata o l’errore H85 non corrisponde: {p0} (call/failure)",
+      "La llamada o el fallo de H85 no coincide: {p0} (call/failure)"
     ],
     [
       "domain:project-source",
@@ -506646,11 +506646,11 @@
       "domain:project-source",
       "/source_07e8e10db296cc591a21d5c8",
       "[deriveImport] v10 TextOpenWorld SourcePin Artifact key/kind 冲突",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[deriveImport] v10 TextOpenWorld SourcePin Artifact: conflict involving key or kind (key/kind)",
+      "[deriveImport] v10 TextOpenWorld SourcePin Artifact : conflit sur key ou kind (key/kind)",
+      "[deriveImport] v10 TextOpenWorld SourcePin Artifact: Konflikt bei key oder kind (key/kind)",
+      "[deriveImport] v10 TextOpenWorld SourcePin Artifact: conflitto relativo a key o kind (key/kind)",
+      "[deriveImport] v10 TextOpenWorld SourcePin Artifact: conflicto en key o kind (key/kind)"
     ],
     [
       "domain:project-source",
@@ -506666,11 +506666,11 @@
       "domain:project-source",
       "/source_836f18d17eda7c69c824f42e",
       "[deriveImport] v10 TextOpenWorld SourcePin Artifact epoch/version 无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[deriveImport] Invalid epoch or version for the v10 TextOpenWorld SourcePin Artifact (epoch/version)",
+      "[deriveImport] Époque ou version non valide pour l’artefact SourcePin de TextOpenWorld v10 (epoch/version)",
+      "[deriveImport] Ungültige Epoche oder Version für das SourcePin-Artefakt von TextOpenWorld v10 (epoch/version)",
+      "[deriveImport] Epoca o versione non valida per l’artefatto SourcePin di TextOpenWorld v10 (epoch/version)",
+      "[deriveImport] La época o la versión del artefacto SourcePin de TextOpenWorld v10 no son válidas (epoch/version)"
     ],
     [
       "domain:project-source",
@@ -509515,12 +509515,12 @@
     [
       "domain:project-source",
       "/source_ec60aab6d29ca559eef443e9",
-      null,
+      "作品根节点的标识或父级无效或重复 (identity/parent)",
       "invalid or duplicate Work root identity/parent",
-      null,
-      null,
-      null,
-      null
+      "Identité ou parent de la racine de l’œuvre invalide ou en double (identity/parent)",
+      "Ungültige oder doppelte Identität oder ungültiger oder doppelter übergeordneter Eintrag der Werkwurzel (identity/parent)",
+      "Identità o elemento padre della radice dell’opera non valido o duplicato (identity/parent)",
+      "La identidad o el elemento padre de la raíz de la obra no es válido o está duplicado (identity/parent)"
     ],
     [
       "domain:project-source",
@@ -532486,11 +532486,11 @@
       "domain:project-source",
       "/source_f689210c84bd976326744fcc",
       "当前 Build 的冻结 Plan JSON/hash/boundary 不闭合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The JSON, hash, and boundary of the current build’s frozen plan do not agree (hash/boundary)",
+      "Le JSON, l’empreinte et le périmètre du plan figé de la build actuelle ne concordent pas (hash/boundary)",
+      "JSON, Hashwert und Abgrenzung des eingefrorenen Plans des aktuellen Builds stimmen nicht überein (hash/boundary)",
+      "Il JSON, l’hash e il perimetro del piano congelato della build attuale non sono coerenti tra loro (hash/boundary)",
+      "El JSON, el hash y el ámbito del plan congelado de la compilación actual no coinciden (hash/boundary)"
     ],
     [
       "domain:project-source",
@@ -533246,11 +533246,11 @@
       "domain:project-source",
       "/source_0bb3efba6a297594b513beae",
       "producerEvidence proofKind/checkpoint/lineage/dependencies 不闭合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The proofKind, checkpoint, lineage, and dependencies of producerEvidence do not form a consistent whole (checkpoint/lineage/dependencies)",
+      "Les champs proofKind, checkpoint, lineage et dependencies de producerEvidence ne forment pas un ensemble cohérent (checkpoint/lineage/dependencies)",
+      "Die Felder proofKind, checkpoint, lineage und dependencies von producerEvidence ergeben kein konsistentes Ganzes (checkpoint/lineage/dependencies)",
+      "I campi proofKind, checkpoint, lineage e dependencies di producerEvidence non formano un insieme coerente (checkpoint/lineage/dependencies)",
+      "Los campos proofKind, checkpoint, lineage y dependencies de producerEvidence no forman un conjunto coherente (checkpoint/lineage/dependencies)"
     ],
     [
       "domain:project-source",
@@ -533686,11 +533686,11 @@
       "domain:project-source",
       "/source_5e9e883ce285c3844a82c960",
       "candidate.mode 与 model evidence/usage 不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "candidate.mode is inconsistent with the model evidence or usage (evidence/usage)",
+      "candidate.mode ne concorde pas avec les preuves relatives au modèle ou son utilisation (evidence/usage)",
+      "candidate.mode stimmt nicht mit den Nachweisen zum Modell oder seiner Nutzung überein (evidence/usage)",
+      "candidate.mode non è coerente con le evidenze relative al modello o con il suo utilizzo (evidence/usage)",
+      "candidate.mode no concuerda con las evidencias sobre el modelo o con su uso (evidence/usage)"
     ],
     [
       "domain:project-source",
@@ -533756,11 +533756,11 @@
       "domain:project-source",
       "/source_a5a7c6c591c83dfe5e1aa20b",
       "intent candidate/warning acknowledgement hash 不匹配",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Hash mismatch for the intent candidate or warning acknowledgement (candidate/warning)",
+      "Le hachage de la proposition d’intention ou de la confirmation de prise en compte de l’avertissement ne correspond pas (candidate/warning)",
+      "Der Hash des Absichtsvorschlags oder der Bestätigung des Warnhinweises stimmt nicht überein (candidate/warning)",
+      "L’hash della proposta di intento o della conferma di presa visione dell’avviso non corrisponde (candidate/warning)",
+      "No coincide el hash de la propuesta de intención o de la confirmación de lectura de la advertencia (candidate/warning)"
     ],
     [
       "domain:project-source",
@@ -533836,11 +533836,11 @@
       "domain:project-source",
       "/source_0e4ced98587a4dcde032abd1",
       "edit terminal receipt 与 intent/base/handoff 不闭合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The terminal edit receipt does not reconcile with the intent, base, and handoff (intent/base/handoff)",
+      "Le reçu final de modification ne concorde pas avec l’intention, la base et la transmission (intent/base/handoff)",
+      "Der Abschlussbeleg der Bearbeitung stimmt nicht mit Absicht, Ausgangsstand und Übergabe überein (intent/base/handoff)",
+      "La ricevuta finale della modifica non è coerente con l’intento, la base e il passaggio di consegne (intent/base/handoff)",
+      "El recibo final de edición no concuerda con la intención, la base y el traspaso (intent/base/handoff)"
     ],
     [
       "domain:project-source",
@@ -535276,11 +535276,11 @@
       "domain:project-source",
       "/source_f6f04f2849304207338a88c2",
       "Creator edit intake 与 durable Run/contract/parent 静态权限不精确",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The intake for creator edits does not exactly match the static permissions of the durable run, contract, and parent (contract/parent)",
+      "La réception des demandes de modification de l’auteur ne correspond pas exactement aux autorisations statiques de l’exécution durable, du contrat et de l’élément parent (contract/parent)",
+      "Die Erfassung der Änderungen des Autors stimmt nicht exakt mit den statischen Berechtigungen der dauerhaften Ausführung, des Vertrags und des übergeordneten Elements überein (contract/parent)",
+      "La ricezione delle richieste di modifica dell’autore non corrisponde esattamente alle autorizzazioni statiche dell’esecuzione durevole, del contratto e dell’elemento padre (contract/parent)",
+      "La recepción de las solicitudes de edición del autor no coincide exactamente con los permisos estáticos de la ejecución duradera, el contrato y el elemento padre (contract/parent)"
     ],
     [
       "domain:project-source",
@@ -537636,11 +537636,11 @@
       "domain:project-source",
       "/source_436dc20daa31890c8f03b36a",
       "生产 Run/Receipt/Build/epoch/task 谱系不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Inconsistent production lineage across Run, Receipt, Build, epoch, and task (epoch/task)",
+      "Filiation de production incohérente entre Run, Receipt, Build, epoch et task (epoch/task)",
+      "Inkonsistente Produktionskette zwischen Run, Receipt, Build, epoch und task (epoch/task)",
+      "Catena di derivazione della produzione incoerente tra Run, Receipt, Build, epoch e task (epoch/task)",
+      "Linaje de producción incoherente entre Run, Receipt, Build, epoch y task (epoch/task)"
     ],
     [
       "domain:project-source",
@@ -538076,11 +538076,11 @@
       "domain:project-source",
       "/source_7974361ad64696faba415517",
       "同 Build carry 父行 epoch/status 不合法",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid epoch or status for the carry parent row within the same build (epoch/status)",
+      "Époque ou statut non valide pour la ligne parente du report au sein de la même compilation (epoch/status)",
+      "Ungültige Epoche oder ungültiger Status der übergeordneten Übernahmezeile innerhalb desselben Builds (epoch/status)",
+      "Epoca o stato non valido per la riga padre del riporto nella stessa build (epoch/status)",
+      "La época o el estado de la fila padre del arrastre dentro de la misma compilación no son válidos (epoch/status)"
     ],
     [
       "domain:project-source",
@@ -538456,11 +538456,11 @@
       "domain:project-source",
       "/source_e8171d3b2a5da6a5f5a904be",
       "复用 task 的 candidate/step/receipt 无法按共享算法重算",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The candidate, step, and receipt of the reused task cannot be recalculated using the shared algorithm (candidate/step/receipt)",
+      "Le candidat, l’étape et le reçu de la tâche réutilisée ne peuvent pas être recalculés à l’aide de l’algorithme commun (candidate/step/receipt)",
+      "Kandidat, Schritt und Beleg der wiederverwendeten Aufgabe lassen sich mit dem gemeinsamen Algorithmus nicht neu berechnen (candidate/step/receipt)",
+      "Il candidato, il passaggio e la ricevuta dell’attività riutilizzata non possono essere ricalcolati con l’algoritmo condiviso (candidate/step/receipt)",
+      "No se pueden recalcular el candidato, el paso y el comprobante de la tarea reutilizada con el algoritmo compartido (candidate/step/receipt)"
     ],
     [
       "domain:project-source",
@@ -544336,11 +544336,11 @@
       "domain:project-source",
       "/source_63c12d29b8a3ca361019828e",
       "fixture/mock/simulated 身份只能验证协议，不能冻结真实质量校准回执。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Identities of type fixture, mock, or simulated can only verify the protocol; they cannot freeze a real quality calibration receipt. (fixture/mock/simulated)",
+      "Les identités de type fixture, mock ou simulated ne peuvent que vérifier le protocole ; elles ne peuvent pas figer un véritable reçu d’étalonnage de la qualité. (fixture/mock/simulated)",
+      "Identitäten vom Typ fixture, mock oder simulated können nur das Protokoll überprüfen; sie können keinen echten Beleg für die Qualitätskalibrierung einfrieren. (fixture/mock/simulated)",
+      "Le identità di tipo fixture, mock o simulated possono solo verificare il protocollo; non possono congelare una ricevuta reale di calibrazione della qualità. (fixture/mock/simulated)",
+      "Las identidades de tipo fixture, mock o simulated solo pueden verificar el protocolo; no pueden congelar un comprobante real de calibración de la calidad. (fixture/mock/simulated)"
     ],
     [
       "domain:project-source",
@@ -554496,11 +554496,11 @@
       "domain:project-source",
       "/source_b7e8373db7cf1197596ae4f7",
       "item/reward demands不是上游确定性投影",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The item and reward demands are not a deterministic projection of the upstream data (item/reward)",
+      "Les besoins en objets et en récompenses ne sont pas une projection déterministe des données en amont (item/reward)",
+      "Die Anforderungen an Gegenstände und Belohnungen sind keine deterministische Projektion der vorgelagerten Daten (item/reward)",
+      "I requisiti relativi a oggetti e ricompense non sono una proiezione deterministica dei dati a monte (item/reward)",
+      "Los requisitos de objetos y recompensas no son una proyección determinista de los datos de origen (item/reward)"
     ],
     [
       "domain:project-source",
@@ -559146,11 +559146,11 @@
       "domain:project-source",
       "/source_a99185bddd0cca18fe5350fd",
       "{p0}必须是无cost/failure的玩家任务实例Action",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} must be an Action for a player quest instance with neither cost nor failure (cost/failure)",
+      "{p0} doit être une Action d’instance de quête du joueur, sans cost ni failure (cost/failure)",
+      "{p0} muss eine Action für eine Quest-Instanz des Spielers sein, ohne cost oder failure (cost/failure)",
+      "{p0} deve essere un’Action di un’istanza di missione del giocatore, senza cost né failure (cost/failure)",
+      "{p0} debe ser una Action de una instancia de misión del jugador, sin cost ni failure (cost/failure)"
     ],
     [
       "domain:project-source",
@@ -575776,11 +575776,11 @@
       "domain:project-source",
       "/source_6482b10c07236a26b652968e",
       "另设计1到6个状态词典项，只给title、description、polarity(beneficial/harmful/neutral)，用于后序技能/战斗选择，不代表已绑定Effect。技能和状态标题均不得重复。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Also design 1 to 6 entries for the status dictionary. Provide only title, description, and polarity (beneficial, harmful, or neutral). These entries are for later skill or combat choices and do not indicate that an Effect is already bound. Skill and status titles must not be repeated. (beneficial/harmful/neutral)",
+      "Concevez aussi de 1 à 6 entrées pour le dictionnaire des états. Indiquez uniquement title, description et polarity (beneficial, harmful ou neutral). Ces entrées servent aux choix ultérieurs de compétences ou de combat et n’indiquent pas qu’un Effect est déjà associé. Les titres des compétences et des états ne doivent pas se répéter. (beneficial/harmful/neutral)",
+      "Entwirf zusätzlich 1 bis 6 Einträge für das Zustandsverzeichnis. Gib nur title, description und polarity (beneficial, harmful oder neutral) an. Die Einträge dienen späteren Fertigkeits- oder Kampfentscheidungen und bedeuten nicht, dass bereits ein Effect gebunden ist. Die Titel von Fertigkeiten und Zuständen dürfen sich nicht wiederholen. (beneficial/harmful/neutral)",
+      "Progetta anche da 1 a 6 voci per il dizionario degli stati. Fornisci solo title, description e polarity (beneficial, harmful o neutral). Le voci servono per le successive scelte di abilità o di combattimento e non indicano che sia già associato un Effect. I titoli delle abilità e degli stati non devono ripetersi. (beneficial/harmful/neutral)",
+      "Diseña también entre 1 y 6 entradas para el diccionario de estados. Proporciona solo title, description y polarity (beneficial, harmful o neutral). Las entradas sirven para las decisiones posteriores sobre habilidades o combate y no indican que ya se haya vinculado un Effect. Los títulos de las habilidades y los estados no deben repetirse. (beneficial/harmful/neutral)"
     ],
     [
       "domain:project-source",
@@ -578885,12 +578885,12 @@
     [
       "domain:project-source",
       "/source_29ef3fd908bde65cd16a5f56",
-      null,
+      "P6 中的 targetSemanticKey 是早期语义占位符，不是运行时人物。绝不要根据叙事线编号推断人物。consequenceSelections 必须选择目录中实际存在的目标。将数值变化明确为 increase 或 decrease，区域变化则可以保留为 change；保留所有已明确的方向。 (increase/decrease)",
       "P6 targetSemanticKey is an early semantic placeholder, not a runtime person. Never infer people from thread numbers. consequenceSelections must select actual catalog targets. Resolve numerical change to increase/decrease, while regional change may remain; preserve every already explicit direction.",
-      null,
-      null,
-      null,
-      null
+      "Dans P6, targetSemanticKey est un marqueur sémantique provisoire, pas une personne à l’exécution. Ne déduisez jamais l’identité de personnes à partir des numéros des fils narratifs. consequenceSelections doit sélectionner des cibles réellement présentes dans le catalogue. Pour toute variation numérique, précisez increase ou decrease ; un changement régional peut rester change. Conservez tout sens de variation déjà explicite. (increase/decrease)",
+      "In P6 ist targetSemanticKey ein früher semantischer Platzhalter und keine Person zur Laufzeit. Leite niemals Personen aus den Nummern von Handlungssträngen ab. consequenceSelections muss tatsächlich vorhandene Katalogziele auswählen. Gib bei numerischen Änderungen increase oder decrease an; regionale Änderungen dürfen bei change bleiben. Behalte jede bereits ausdrücklich angegebene Richtung bei. (increase/decrease)",
+      "In P6, targetSemanticKey è un segnaposto semantico preliminare, non una persona in fase di esecuzione. Non dedurre mai le persone dai numeri dei filoni narrativi. consequenceSelections deve selezionare destinazioni effettivamente presenti nel catalogo. Specifica increase o decrease per le variazioni numeriche; per le variazioni regionali può rimanere change. Mantieni ogni direzione già esplicitata. (increase/decrease)",
+      "En P6, targetSemanticKey es un marcador semántico provisional, no una persona en tiempo de ejecución. Nunca deduzcas quiénes son las personas a partir de los números de los hilos narrativos. consequenceSelections debe seleccionar objetivos que existan en el catálogo. Especifica increase o decrease para los cambios numéricos; los cambios regionales pueden quedarse en change. Conserva toda dirección que ya se haya indicado de forma explícita. (increase/decrease)"
     ],
     [
       "domain:project-source",
@@ -579016,11 +579016,11 @@
       "domain:project-source",
       "/source_a2315e72f781759dd2a81622",
       "quests按{p0}项顺序输出questNumber/description/tags；objectives按{p1}项顺序输出objectiveNumber/description/successDescription/timeCostMinutes(0-60)。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "For quests, output questNumber, description, and tags in entry order (count: {p0}); for objectives, output objectiveNumber, description, successDescription, and timeCostMinutes (0–60) in entry order (count: {p1}). (description/tags)",
+      "Pour quests, renvoyez questNumber, description et tags dans l’ordre des entrées (nombre : {p0}) ; pour objectives, renvoyez objectiveNumber, description, successDescription et timeCostMinutes (0 à 60) dans l’ordre des entrées (nombre : {p1}). (description/tags)",
+      "Gib für quests questNumber, description und tags in der Reihenfolge der Einträge aus (Anzahl: {p0}); gib für objectives objectiveNumber, description, successDescription und timeCostMinutes (0–60) in der Reihenfolge der Einträge aus (Anzahl: {p1}). (description/tags)",
+      "Per quests, restituisci questNumber, description e tags nell’ordine delle voci (numero: {p0}); per objectives, restituisci objectiveNumber, description, successDescription e timeCostMinutes (0–60) nell’ordine delle voci (numero: {p1}). (description/tags)",
+      "Para quests, devuelve questNumber, description y tags en el orden de las entradas (cantidad: {p0}); para objectives, devuelve objectiveNumber, description, successDescription y timeCostMinutes (0–60) en el orden de las entradas (cantidad: {p1}). (description/tags)"
     ],
     [
       "domain:project-source",
@@ -579046,11 +579046,11 @@
       "domain:project-source",
       "/source_040f32c5aa038b2f3cd33356",
       "randomEvents按{p0}项顺序输出seedNumber/description/kind({p1})/intensity/weight/cooldownMinutes/upgradeTemplateNumber；只有quest-upgrade必须且只能选择本地区模板编号。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Output {p0} entries for randomEvents, with fields in this order: seedNumber/description/kind({p1})/intensity/weight/cooldownMinutes/upgradeTemplateNumber; only quest-upgrade must select a template number, and it must be from this region.",
+      "Produisez {p0} élément(s) pour randomEvents, avec les champs dans cet ordre : seedNumber/description/kind({p1})/intensity/weight/cooldownMinutes/upgradeTemplateNumber ; seul quest-upgrade doit sélectionner un numéro de modèle, et celui-ci doit appartenir à cette région.",
+      "Gib für randomEvents Einträge aus (Anzahl: {p0}), mit den Feldern in dieser Reihenfolge: seedNumber/description/kind({p1})/intensity/weight/cooldownMinutes/upgradeTemplateNumber. Nur quest-upgrade muss eine Vorlagennummer auswählen, und diese muss aus dieser Region stammen.",
+      "Genera le voci di randomEvents (numero di voci: {p0}) con i campi in quest’ordine: seedNumber/description/kind({p1})/intensity/weight/cooldownMinutes/upgradeTemplateNumber; solo quest-upgrade deve selezionare un numero di modello, che deve appartenere a questa regione.",
+      "Genera las entradas de randomEvents (cantidad: {p0}) con los campos en este orden: seedNumber/description/kind({p1})/intensity/weight/cooldownMinutes/upgradeTemplateNumber; solo quest-upgrade debe seleccionar un número de plantilla, y este debe ser de esta región."
     ],
     [
       "domain:project-source",
@@ -579906,11 +579906,11 @@
       "domain:project-source",
       "/source_ec1b3ddcb0ee57f70d020506",
       "每个任务写1到4个Stage，每Stage写1到5个Objective且至少一个必做。Objective的playerIntent只能是dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact；combat必须提出enemy或encounter需求。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Write 1 to 4 stages for each quest and 1 to 5 objectives for each stage, with at least one required objective per stage. An objective’s playerIntent must be one of dialogue, investigate, explore, combat, collect, craft, trade, choice, travel, or interact. For combat, specify a requirement for enemy or encounter. (dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact)",
+      "Rédigez 1 à 4 étapes par quête et 1 à 5 objectifs par étape, dont au moins un obligatoire. Le champ playerIntent d’un objectif doit prendre l’une des valeurs suivantes : dialogue, investigate, explore, combat, collect, craft, trade, choice, travel ou interact. Pour combat, indiquez un besoin de type enemy ou encounter. (dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact)",
+      "Verfasse für jede Quest 1 bis 4 Phasen und für jede Phase 1 bis 5 Ziele, von denen mindestens eines verpflichtend ist. Für playerIntent eines Ziels sind nur dialogue, investigate, explore, combat, collect, craft, trade, choice, travel oder interact zulässig. Gib für combat eine Anforderung vom Typ enemy oder encounter an. (dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact)",
+      "Scrivi da 1 a 4 fasi per ogni missione e da 1 a 5 obiettivi per fase, di cui almeno uno obbligatorio. Il campo playerIntent di un obiettivo può essere solo dialogue, investigate, explore, combat, collect, craft, trade, choice, travel o interact. Per combat, specifica un requisito di tipo enemy o encounter. (dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact)",
+      "Escribe de 1 a 4 etapas por misión y de 1 a 5 objetivos por etapa, de los cuales al menos uno debe ser obligatorio. El campo playerIntent de un objetivo solo admite dialogue, investigate, explore, combat, collect, craft, trade, choice, travel o interact. Para combat, especifica un requisito de tipo enemy o encounter. (dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact)"
     ],
     [
       "domain:project-source",
@@ -593446,11 +593446,11 @@
       "domain:project-source",
       "/source_5bd0d707b728fdd012dc8a7a",
       "每条线写3到6个顺序阶段，整线必须包含dialogue以及investigation/exploration/choice至少一种。每阶段写可游玩的playerGoals和1到4项局部后果计划；后果只能属于morality、faction-affinity、regional-state、npc-attitude、resource，不能写主线进度。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Write 3 to 6 sequential stages for each thread. The thread as a whole must include dialogue and at least one of investigation, exploration, or choice. For each stage, write playable playerGoals and 1 to 4 plans for local consequences. Consequences may only be of type morality, faction-affinity, regional-state, npc-attitude, or resource; do not include main storyline progression. (investigation/exploration/choice)",
+      "Écrivez de 3 à 6 étapes successives pour chaque fil narratif. Chaque fil doit inclure dialogue ainsi qu’au moins un des types suivants : investigation, exploration ou choice. Pour chaque étape, rédigez des playerGoals jouables et de 1 à 4 plans de conséquences locales. Les conséquences ne peuvent relever que des types morality, faction-affinity, regional-state, npc-attitude ou resource ; n’incluez aucune progression de l’intrigue principale. (investigation/exploration/choice)",
+      "Schreibe für jeden Handlungsstrang 3 bis 6 aufeinanderfolgende Phasen. Der Strang muss insgesamt dialogue und mindestens einen der Typen investigation, exploration oder choice enthalten. Formuliere für jede Phase spielbare playerGoals und 1 bis 4 Pläne für lokale Konsequenzen. Konsequenzen dürfen nur den Typen morality, faction-affinity, regional-state, npc-attitude oder resource angehören und dürfen keinen Fortschritt der Haupthandlung enthalten. (investigation/exploration/choice)",
+      "Scrivi da 3 a 6 fasi in sequenza per ogni filone narrativo. Ogni filone deve includere dialogue e almeno uno tra investigation, exploration e choice. Per ogni fase, scrivi playerGoals giocabili e da 1 a 4 piani per conseguenze locali. Le conseguenze possono essere solo di tipo morality, faction-affinity, regional-state, npc-attitude o resource; non includere la progressione della trama principale. (investigation/exploration/choice)",
+      "Escribe de 3 a 6 etapas consecutivas para cada hilo narrativo. El hilo en su conjunto debe incluir dialogue y al menos uno de estos tipos: investigation, exploration o choice. Para cada etapa, redacta playerGoals jugables y de 1 a 4 planes de consecuencias locales. Las consecuencias solo pueden ser de tipo morality, faction-affinity, regional-state, npc-attitude o resource; no incluyas avances de la trama principal. (investigation/exploration/choice)"
     ],
     [
       "domain:project-source",
@@ -594276,11 +594276,11 @@
       "domain:project-source",
       "/source_aeb4248907c7750883127d7f",
       "P1批次恢复候选与冻结binding/hash不一致:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The P1 batch recovery candidate does not match the frozen binding or hash:{p0} (binding/hash)",
+      "La proposition de reprise du lot P1 ne correspond pas à l’association ou au hachage figés :{p0} (binding/hash)",
+      "Der Wiederherstellungsvorschlag für Stapel P1 stimmt nicht mit der eingefrorenen Bindung oder dem eingefrorenen Hash überein:{p0} (binding/hash)",
+      "La proposta di ripristino del lotto P1 non corrisponde all’associazione o all’hash congelati:{p0} (binding/hash)",
+      "La propuesta de recuperación del lote P1 no coincide con la vinculación o el hash congelados:{p0} (binding/hash)"
     ],
     [
       "domain:project-source",
@@ -601866,11 +601866,11 @@
       "domain:project-source",
       "/source_b165ef724dc85f0cbc582958",
       "[product-production-artifact] image/audio 必须且只能绑定完整媒资包络",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-artifact] Each image or audio artifact must be bound to a complete media asset envelope and to nothing else (image/audio)",
+      "[product-production-artifact] Tout artefact de type image ou audio doit être lié exclusivement à une enveloppe de ressource multimédia complète (image/audio)",
+      "[product-production-artifact] Artefakte vom Typ image oder audio müssen ausschließlich an eine vollständige Medienressourcen-Hülle gebunden sein (image/audio)",
+      "[product-production-artifact] Ogni artefatto di tipo image o audio deve essere associato esclusivamente a un involucro completo della risorsa multimediale (image/audio)",
+      "[product-production-artifact] Todo artefacto de tipo image o audio debe vincularse exclusivamente a un envoltorio completo de recurso multimedia (image/audio)"
     ],
     [
       "domain:project-source",
@@ -602196,11 +602196,11 @@
       "domain:project-source",
       "/source_045eb3dd1d6fbd756edd0d96",
       "[product-production-artifact] producer checkpoint/terminal proof 不闭合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-artifact] The producer checkpoint and terminal proof do not form a consistent whole (checkpoint/terminal)",
+      "[product-production-artifact] Le point de contrôle du producteur et la preuve finale ne forment pas un ensemble cohérent (checkpoint/terminal)",
+      "[product-production-artifact] Der Prüfpunkt des Produzenten und der Abschlussnachweis ergeben kein konsistentes Ganzes (checkpoint/terminal)",
+      "[product-production-artifact] Il punto di controllo del produttore e la prova finale non formano un insieme coerente (checkpoint/terminal)",
+      "[product-production-artifact] El punto de control del productor y la prueba final no forman un conjunto coherente (checkpoint/terminal)"
     ],
     [
       "domain:project-source",
@@ -602536,11 +602536,11 @@
       "domain:project-source",
       "/source_0b09883d46dc84266a219ee6",
       "[product-production-artifact] terminal same-build lineage cycle/boundary 无效:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-artifact] Invalid cycle or boundary in the terminal lineage within the same build: {p0} (cycle/boundary)",
+      "[product-production-artifact] Cycle ou limite non valide dans la filiation finale au sein du même build : {p0} (cycle/boundary)",
+      "[product-production-artifact] Ungültiger Zyklus oder ungültige Grenze in der abschließenden Abstammungskette desselben Builds: {p0} (cycle/boundary)",
+      "[product-production-artifact] Ciclo o limite non valido nella catena di derivazione finale all’interno della stessa build: {p0} (cycle/boundary)",
+      "[product-production-artifact] Ciclo o límite no válido en el linaje final dentro de la misma compilación: {p0} (cycle/boundary)"
     ],
     [
       "domain:project-source",
@@ -602556,11 +602556,11 @@
       "domain:project-source",
       "/source_354bac9f5d10c02c3e4c78bf",
       "[product-production-artifact] terminal same-build envelope/status 不闭合:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-artifact] The terminal envelope and status for the same build do not reconcile: {p0} (envelope/status)",
+      "[product-production-artifact] L’enveloppe et le statut finaux d’un même build ne concordent pas : {p0} (envelope/status)",
+      "[product-production-artifact] Abschließender Umschlag und Status desselben Builds stimmen nicht überein: {p0} (envelope/status)",
+      "[product-production-artifact] L’involucro e lo stato finali della stessa build non sono coerenti: {p0} (envelope/status)",
+      "[product-production-artifact] La envoltura y el estado finales de la misma compilación no concuerdan: {p0} (envelope/status)"
     ],
     [
       "domain:project-source",
@@ -602896,11 +602896,11 @@
       "domain:project-source",
       "/source_4abd77c5ab8a3fc9554c16a1",
       "[product-production-artifact] terminal CAS Run events/checkpoints 已变化:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-artifact] Run events or checkpoints have changed for the terminal CAS: {p0} (events/checkpoints)",
+      "[product-production-artifact] Les événements ou les points de contrôle de Run ont changé pour le CAS final : {p0} (events/checkpoints)",
+      "[product-production-artifact] Ereignisse oder Prüfpunkte von Run haben sich beim abschließenden CAS geändert: {p0} (events/checkpoints)",
+      "[product-production-artifact] Gli eventi o i punti di controllo di Run sono cambiati per il CAS finale: {p0} (events/checkpoints)",
+      "[product-production-artifact] Los eventos o los puntos de control de Run han cambiado para el CAS final: {p0} (events/checkpoints)"
     ],
     [
       "domain:project-source",
@@ -603016,11 +603016,11 @@
       "domain:project-source",
       "/source_988800a919cc53afee614393",
       "[product-production-artifact] terminal accepted candidate/receipt/ledger 不闭合:{p0}:{p1}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-artifact] The candidate accepted in the terminal state, its receipt, and its ledger do not reconcile:{p0}:{p1} (candidate/receipt/ledger)",
+      "[product-production-artifact] La proposition acceptée à l’état terminal, son reçu et son registre ne concordent pas :{p0}:{p1} (candidate/receipt/ledger)",
+      "[product-production-artifact] Der im Endzustand angenommene Vorschlag, sein Beleg und sein Register stimmen nicht überein:{p0}:{p1} (candidate/receipt/ledger)",
+      "[product-production-artifact] La proposta accettata nello stato terminale, la relativa ricevuta e il registro non quadrano:{p0}:{p1} (candidate/receipt/ledger)",
+      "[product-production-artifact] La propuesta aceptada en el estado terminal, su comprobante y su registro no cuadran:{p0}:{p1} (candidate/receipt/ledger)"
     ],
     [
       "domain:project-source",
@@ -618596,11 +618596,11 @@
       "domain:project-source",
       "/source_633792ce609391ac20e370aa",
       "角色锚点确认缺少当前冻结文本 capability/provider/model binding",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Character anchor confirmation is missing the capability, provider, and model binding for the current frozen text (capability/provider/model)",
+      "La confirmation de l’ancrage du personnage ne dispose pas de l’association entre la capacité, le fournisseur et le modèle pour le texte actuellement figé (capability/provider/model)",
+      "Bei der Bestätigung des Figurenankers fehlt die Bindung von Fähigkeit, Anbieter und Modell für den aktuell eingefrorenen Text (capability/provider/model)",
+      "Per la conferma dell’ancoraggio del personaggio manca l’associazione tra funzionalità, fornitore e modello per il testo attualmente congelato (capability/provider/model)",
+      "A la confirmación del anclaje del personaje le falta la vinculación de capacidad, proveedor y modelo para el texto congelado actual (capability/provider/model)"
     ],
     [
       "domain:project-source",
@@ -622956,11 +622956,11 @@
       "domain:project-source",
       "/source_321464edebe03501da191fcf",
       "作者 impact 未包含 content/world-source，来源审计与私域补充决策闭包未变化",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The author’s impact did not include content or world-source; the source audit and the full set of decisions about private supplementation are unchanged (content/world-source)",
+      "Le champ impact de l’auteur ne comprenait ni content ni world-source ; l’audit des sources et l’ensemble des décisions relatives aux compléments privés restent inchangés (content/world-source)",
+      "Das Feld impact des Autors enthielt weder content noch world-source; die Quellenprüfung und der vollständige Satz an Entscheidungen zu privaten Ergänzungen sind unverändert (content/world-source)",
+      "Il campo impact dell’autore non includeva né content né world-source; la verifica delle fonti e l’insieme completo delle decisioni sulle integrazioni private non sono cambiati (content/world-source)",
+      "El campo impact del autor no incluía content ni world-source; la auditoría de fuentes y el conjunto completo de decisiones sobre complementos privados no han cambiado (content/world-source)"
     ],
     [
       "domain:project-source",
@@ -623076,11 +623076,11 @@
       "domain:project-source",
       "/source_a8e0a06c8295ab838034d12c",
       "[product-production-scheduler] Plan 与 Build epoch/number 不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[product-production-scheduler] The plan and build differ in epoch or number (epoch/number)",
+      "[product-production-scheduler] L’époque ou le numéro diffère entre le plan et la compilation (epoch/number)",
+      "[product-production-scheduler] Plan und Build stimmen in Epoche oder Nummer nicht überein (epoch/number)",
+      "[product-production-scheduler] Il piano e la build differiscono per epoca o numero (epoch/number)",
+      "[product-production-scheduler] El plan y la compilación no coinciden en la época o el número (epoch/number)"
     ],
     [
       "domain:project-source",
@@ -635085,12 +635085,12 @@
     [
       "domain:project-source",
       "/source_33403197120d4ed2a484fd5d",
-      null,
+      "PROJECT_TABLES + WorkspaceScope + 草稿修订版本 CAS + FIELD_REGISTRY roleProfilesJson/settingsJson/sourceUnitsJson + 身份、来源和权限的不可变性保护 (identity/source/permission)",
       "PROJECT_TABLES + WorkspaceScope + draft revision CAS + FIELD_REGISTRY roleProfilesJson/settingsJson/sourceUnitsJson + immutable identity/source/permission guard",
-      null,
-      null,
-      null,
-      null
+      "PROJECT_TABLES + WorkspaceScope + CAS sur la révision du brouillon + FIELD_REGISTRY roleProfilesJson/settingsJson/sourceUnitsJson + protection de l’immutabilité de l’identité, de la source et des autorisations (identity/source/permission)",
+      "PROJECT_TABLES + WorkspaceScope + CAS für die Entwurfsrevision + FIELD_REGISTRY roleProfilesJson/settingsJson/sourceUnitsJson + Schutz vor Änderungen an Identität, Quelle und Berechtigungen (identity/source/permission)",
+      "PROJECT_TABLES + WorkspaceScope + CAS sulla revisione della bozza + FIELD_REGISTRY roleProfilesJson/settingsJson/sourceUnitsJson + protezione dell’immutabilità di identità, origine e autorizzazioni (identity/source/permission)",
+      "PROJECT_TABLES + WorkspaceScope + CAS sobre la revisión del borrador + FIELD_REGISTRY roleProfilesJson/settingsJson/sourceUnitsJson + protección de la inmutabilidad de la identidad, el origen y los permisos (identity/source/permission)"
     ],
     [
       "domain:project-source",
@@ -635715,12 +635715,12 @@
     [
       "domain:project-source",
       "/source_bc883aeea9217ce9f016c36f",
-      null,
+      "PROJECT_TABLES + FIELD_REGISTRY + ADOPTION_SCHEMAS + 作品角色阵容、来源和资产的稳定键校验器 (cast/source/asset)",
       "PROJECT_TABLES + FIELD_REGISTRY + ADOPTION_SCHEMAS + Work cast/source/asset stable-key validator",
-      null,
-      null,
-      null,
-      null
+      "PROJECT_TABLES + FIELD_REGISTRY + ADOPTION_SCHEMAS + validateur de clés stables pour la distribution, les sources et les ressources de l’œuvre (cast/source/asset)",
+      "PROJECT_TABLES + FIELD_REGISTRY + ADOPTION_SCHEMAS + Validator für stabile Schlüssel der Figurenbesetzung, Quellen und Assets des Werks (cast/source/asset)",
+      "PROJECT_TABLES + FIELD_REGISTRY + ADOPTION_SCHEMAS + validatore delle chiavi stabili del cast, delle fonti e delle risorse dell’opera (cast/source/asset)",
+      "PROJECT_TABLES + FIELD_REGISTRY + ADOPTION_SCHEMAS + validador de claves estables del elenco, las fuentes y los recursos de la obra (cast/source/asset)"
     ],
     [
       "domain:project-source",
@@ -635735,12 +635735,12 @@
     [
       "domain:project-source",
       "/source_0af090e3708b25f6099001c1",
-      null,
+      "PROJECT_TABLES + 媒体能力注册表 + 哈希、权利和提供方回执 + 稳定键引用检查 (hash/rights/provider)",
       "PROJECT_TABLES + media capability registry + hash/rights/provider receipt + stable-key reference checks",
-      null,
-      null,
-      null,
-      null
+      "PROJECT_TABLES + registre des capacités multimédias + hachage, droits et reçu du fournisseur + vérification des références par clé stable (hash/rights/provider)",
+      "PROJECT_TABLES + Register der Medienfunktionen + Hash, Rechte und Anbieterbeleg + Prüfung von Referenzen über stabile Schlüssel (hash/rights/provider)",
+      "PROJECT_TABLES + registro delle funzionalità multimediali + hash, diritti e ricevuta del fornitore + controlli dei riferimenti tramite chiavi stabili (hash/rights/provider)",
+      "PROJECT_TABLES + registro de capacidades multimedia + hash, derechos y recibo del proveedor + comprobación de referencias por clave estable (hash/rights/provider)"
     ],
     [
       "domain:project-source",
@@ -635855,12 +635855,12 @@
     [
       "domain:project-source",
       "/source_678cfe086c213a6ef630f652",
-      null,
+      "PROJECT_TABLES + FIELD_REGISTRY + 镜头时长、主体和来源校验 + 双提示词 IR (duration/subject/source)",
       "PROJECT_TABLES + FIELD_REGISTRY + shot duration/subject/source validation + dual prompt IR",
-      null,
-      null,
-      null,
-      null
+      "PROJECT_TABLES + FIELD_REGISTRY + validation de la durée, du sujet et de la source du plan + double IR de prompt (duration/subject/source)",
+      "PROJECT_TABLES + FIELD_REGISTRY + Prüfung von Dauer, Motiv und Quelle der Einstellung + doppelte Prompt-IR (duration/subject/source)",
+      "PROJECT_TABLES + FIELD_REGISTRY + convalida di durata, soggetto e fonte dell’inquadratura + doppia IR dei prompt (duration/subject/source)",
+      "PROJECT_TABLES + FIELD_REGISTRY + validación de la duración, el sujeto y la fuente del plano + doble IR de prompts (duration/subject/source)"
     ],
     [
       "domain:project-source",
@@ -636225,12 +636225,12 @@
     [
       "domain:project-source",
       "/source_48a97c3940e66ea24ed6ecdf",
-      null,
+      "仅替换已冻结的现有历史关键词上选中的候选字段；绝不要新建记录、变更身份、归属记录、名称、时代类别或章节链接，也不要在所据版本已过期时覆盖作者的编辑。 (identity/owner/name/category/era/chapter)",
       "Replace only selected candidate fields on the frozen existing historical keyword; never create a row, change identity/owner/name/category/era/chapter links, or overwrite stale author edits.",
-      null,
-      null,
-      null,
-      null
+      "Ne remplacez que les champs sélectionnés du candidat dans le mot-clé historique existant et figé ; ne créez jamais de ligne, ne modifiez ni l’identité, ni l’enregistrement propriétaire, ni le nom, ni la catégorie, ni les liens vers les époques ou les chapitres, et n’écrasez pas les modifications de l’auteur sur la base d’une version obsolète. (identity/owner/name/category/era/chapter)",
+      "Ersetze beim eingefrorenen vorhandenen historischen Stichwort nur die ausgewählten Kandidatenfelder. Lege niemals eine Zeile an, ändere weder Identität, zugeordneten Besitzdatensatz, Name, Kategorie noch Verknüpfungen mit Epochen oder Kapiteln und überschreibe keine Autorenänderungen auf Grundlage eines veralteten Stands. (identity/owner/name/category/era/chapter)",
+      "Sostituisci solo i campi selezionati del candidato nella parola chiave storica esistente e congelata; non creare mai una riga, non modificare l’identità, il record proprietario, il nome, la categoria o i collegamenti a epoche o capitoli e non sovrascrivere le modifiche dell’autore sulla base di una versione obsoleta. (identity/owner/name/category/era/chapter)",
+      "Sustituye únicamente los campos seleccionados del candidato en la palabra clave histórica existente e inmovilizada; nunca crees una fila, cambies la identidad, el registro propietario, el nombre, la categoría ni los vínculos a épocas o capítulos, ni sobrescribas las ediciones del autor a partir de una versión desactualizada. (identity/owner/name/category/era/chapter)"
     ],
     [
       "domain:project-source",
@@ -641616,11 +641616,11 @@
       "domain:project-source",
       "/source_5f1d2af75b25f5e28dad587b",
       "方向/双向性由 from/to + bidirectional 表达；进入/离开/力量/带出规则来自两端世界并由 Gateway 聚合。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Direction and bidirectionality are expressed by from, to, and bidirectional; the rules for entry, exit, powers, and what can be taken out come from the worlds at both ends and are aggregated by Gateway. (from/to)",
+      "Le sens et la bidirectionnalité sont exprimés par from, to et bidirectional ; les règles d’entrée, de sortie, de pouvoirs et de ce qui peut être emporté proviennent des mondes aux deux extrémités et sont regroupées par Gateway. (from/to)",
+      "Richtung und Bidirektionalität werden durch from, to und bidirectional ausgedrückt. Die Regeln für das Betreten und Verlassen, für Kräfte und dafür, was mitgenommen werden kann, stammen aus den Welten an beiden Enden und werden von Gateway zusammengeführt. (from/to)",
+      "La direzione e la bidirezionalità sono espresse da from, to e bidirectional; le regole su ingresso, uscita, poteri e su ciò che si può portare fuori provengono dai mondi alle due estremità e sono aggregate da Gateway. (from/to)",
+      "La dirección y la bidireccionalidad se expresan mediante from, to y bidirectional; las reglas de entrada, salida, poderes y qué se puede sacar proceden de los mundos de ambos extremos y Gateway las reúne. (from/to)"
     ],
     [
       "domain:project-source",
@@ -643806,11 +643806,11 @@
       "domain:project-source",
       "/source_71c56d8b062b2284091f34ae",
       "anchorId只能从当前原文定位目录选择一个准确编号，由程序取得逐字引文；不要自行复制quote、拼接片段或返回evidence/hint，编号不能猜。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "For anchorId, select only one exact ID from the current source text’s locator index. The program retrieves the verbatim quotation. Do not copy quote yourself, stitch excerpts together, or return evidence or hint. Do not guess the ID. (evidence/hint)",
+      "Pour anchorId, sélectionnez un seul identifiant exact dans l’index de repérage du texte source actuel. Le programme récupère la citation mot pour mot. Ne copiez pas quote vous-même, n’assemblez pas d’extraits et ne renvoyez ni evidence ni hint. Ne devinez pas l’identifiant. (evidence/hint)",
+      "Wähle für anchorId genau eine Kennung aus dem Fundstellenverzeichnis des aktuellen Originaltexts. Das Programm ruft das wörtliche Zitat ab. Kopiere quote nicht selbst, setze keine Ausschnitte zusammen und gib weder evidence noch hint zurück. Rate die Kennung nicht. (evidence/hint)",
+      "Per anchorId, seleziona un solo identificativo esatto dall’indice dei riferimenti del testo originale corrente. Il programma recupera la citazione testuale. Non copiare quote, non unire frammenti e non restituire evidence né hint. Non indovinare l’identificativo. (evidence/hint)",
+      "Para anchorId, selecciona un único identificador exacto del índice de localización del texto original actual. El programa recuperará la cita literal. No copies quote por tu cuenta, no unas fragmentos ni devuelvas evidence o hint. No adivines el identificador. (evidence/hint)"
     ],
     [
       "domain:project-source",
@@ -667896,11 +667896,11 @@
       "domain:project-source",
       "/source_105a32a374f3065ac02f6455",
       "approvalBindings: 批准者必须为 human/hybrid 玩家席位 {p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "approvalBindings: The approver must be the human or hybrid player seat {p0} (human/hybrid)",
+      "approvalBindings : l’approbateur doit être le siège de joueur {p0}, de type human ou hybrid (human/hybrid)",
+      "approvalBindings: Die Genehmigung muss vom Spielerplatz {p0} des Typs human oder hybrid ausgehen (human/hybrid)",
+      "approvalBindings: l’approvazione deve provenire dal posto giocatore {p0}, di tipo human o hybrid (human/hybrid)",
+      "approvalBindings: la aprobación debe proceder del puesto de jugador {p0}, de tipo human o hybrid (human/hybrid)"
     ],
     [
       "domain:project-source",
@@ -676125,12 +676125,12 @@
     [
       "domain:project-source",
       "/source_fac0accc7b0676952e4b7a72",
-      null,
+      "S8：仅限已冻结的效果和对下一模板的引用 (effects/next-template)",
       "S8: frozen effects/next-template references only",
-      null,
-      null,
-      null,
-      null
+      "S8 : uniquement les effets figés et les références au modèle suivant (effects/next-template)",
+      "S8: nur eingefrorene Effekte und Verweise auf die nächste Vorlage (effects/next-template)",
+      "S8: solo effetti congelati e riferimenti al modello successivo (effects/next-template)",
+      "S8: solo efectos congelados y referencias a la siguiente plantilla (effects/next-template)"
     ],
     [
       "domain:project-source",
@@ -714336,11 +714336,11 @@
       "domain:project-source",
       "/source_0b70b4eca082dbb5ab9823a0",
       "{p0}: 必须绑定相同 check/attribute/dice",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0}: Must bind the same check, attribute, and dice (check/attribute/dice)",
+      "{p0} : doit être lié aux mêmes valeurs de check, attribute et dice (check/attribute/dice)",
+      "{p0}: Muss an dieselben Werte für check, attribute und dice gebunden sein (check/attribute/dice)",
+      "{p0}: deve essere associato agli stessi valori di check, attribute e dice (check/attribute/dice)",
+      "{p0}: debe vincularse a los mismos valores de check, attribute y dice (check/attribute/dice)"
     ],
     [
       "domain:project-source",
@@ -734606,11 +734606,11 @@
       "domain:project-source",
       "/source_7288d68c6221aa15a4586986",
       "legacy alias 必须绑定原世界/release hash/key",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The legacy alias must be bound to the original world, release hash, and key (hash/key)",
+      "L’ancien alias doit être lié au monde d’origine, au hachage de la version publiée et à la clé (hash/key)",
+      "Der Legacy-Alias muss an die ursprüngliche Welt, den Release-Hash und den Schlüssel gebunden sein (hash/key)",
+      "L’alias precedente deve essere associato al mondo originale, all’hash della versione pubblicata e alla chiave (hash/key)",
+      "El alias heredado debe vincularse al mundo original, al hash de la versión publicada y a la clave (hash/key)"
     ],
     [
       "domain:project-source",
@@ -738396,11 +738396,11 @@
       "domain:project-source",
       "/source_26932626612a1077997295e6",
       "WorldReference 的 release ID/hash/schema/capability 身份不再同时匹配",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The release ID, hash, schema, and capability that identify the WorldReference no longer all match (hash/schema/capability)",
+      "L’identifiant de version, le hachage, le schéma et la capacité qui identifient WorldReference ne concordent plus tous (hash/schema/capability)",
+      "Release-ID, Hash, Schema und Funktion, die WorldReference identifizieren, stimmen nicht mehr alle überein (hash/schema/capability)",
+      "L’ID della release, l’hash, lo schema e la funzionalità che identificano WorldReference non corrispondono più tutti (hash/schema/capability)",
+      "El ID de la versión publicada, el hash, el esquema y la capacidad que identifican WorldReference ya no coinciden todos (hash/schema/capability)"
     ],
     [
       "domain:project-source",
