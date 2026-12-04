@@ -428,6 +428,17 @@ test('preserves the reviewed encounter archetype vocabulary and source error fie
   assert.equal(inspectSourceMessage('arbitrary/example-options').reviewRequired, true)
 })
 
+test('preserves reviewed coordinate fields and runtime enum vocabularies', () => {
+  for (const [source, target] of [
+    ['首版装备位必须为weapon/armor/accessory', 'Initial equipment slots must be weapon/armor/accessory.'],
+    ['三属性 power/vitality/agility', 'Three attributes: power/vitality/agility.'],
+    ['坐标 x/y', 'Coordinates x/y.'],
+  ]) {
+    assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+    assert.equal(validateSourceTranslation(source, target.replace(/\/[^/.]+(?=\.)/, '/another'), { targetLocale: 'en' }).valid, false)
+  }
+})
+
 test('preserves explicit expression-kind and waiting-boolean pairs', () => {
   const source = 'expressionMode 映射：speech=speak/false，speech-awaiting-player=speak/true。'
   const target = 'expressionMode mapping: speech=speak/false, speech-awaiting-player=speak/true.'
