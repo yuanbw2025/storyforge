@@ -290,6 +290,13 @@ export interface McpToolArguments {
   storyforge_workshop_install_catalog: RequestKey & { source: { kind: 'official' } | { kind: 'community'; address: string };
     expectedRevision: string; pluginId: string; version: string; digest: string }
   storyforge_workshop_uninstall: RequestKey & { packageId: number; digest: string }
+  storyforge_extension_scope: { owner: 'work' | 'world'; offset?: number }
+  storyforge_extension_history: { owner: 'work' | 'world'; profileId: number; offset?: number }
+  storyforge_extension_open: RequestKey & { owner: 'work' | 'world'; page: 'installed' | 'workbench' | 'tools' | 'ai' }
+  storyforge_extension_change: RequestKey & { owner: 'work' | 'world'; expectedRevision: string; change:
+    { kind: 'enable'; packageId: number; digest: string } | { kind: 'disable'; profileId: number }
+    | { kind: 'upgrade'; profileId: number; packageId: number; digest: string }
+    | { kind: 'restore'; profileId: number; generation: number } }
   storyforge_world_work_list: { offset?: number }
   storyforge_world_work_select: RequestKey & { expectedRevision: string; selection:
     { kind: 'create'; title: string } | { kind: 'activate'; workId: number } }

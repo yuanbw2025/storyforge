@@ -365,6 +365,8 @@ const workshopCatalogQuery = { query: z.string().max(500).optional(), kind: z.en
 const workshopCatalogAddress = z.string().trim().min(1).max(2048)
 const workshopPluginId = z.string().max(120).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/)
 const workshopPluginVersion = z.string().max(80).regex(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+const extensionOwner = z.enum(['work', 'world'])
+const extensionPackage = { packageId: id, digest: hash }
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
   z.strictObject({ mode: z.literal('chapters'), chapterIds: z.array(id).min(1).max(1_000) }),
@@ -531,6 +533,23 @@ const registry = Object.freeze({
   storyforge_workshop_uninstall: tool(workshop, 'Uninstall one Workshop package version',
     'Ask for author confirmation. StoryForge requires the exact installed package to be inactive in every scope and preserves project data.',
     { requestKey, packageId: id, digest: hash }, { destructiveHint: true }),
+  storyforge_extension_scope: tool(workspace, 'List native plugin profiles and active contributions in the authorized scope',
+    'Read this Work or World’s profile revisions and declarations. Disabled profiles and safe mode suppress contribution discovery.',
+    { owner: extensionOwner, offset }, { readOnlyHint: true }),
+  storyforge_extension_history: tool(workspace, 'Read plugin lifecycle history and recoverable generations',
+    'Read the recorded native operations of one plugin in the authorized Work or World.',
+    { owner: extensionOwner, profileId: id, offset }, { readOnlyHint: true }),
+  storyforge_extension_open: tool(author, 'Open the authorized Workshop scope',
+    'Ask the author to open the native installed, workbench, external tool history, or AI task history page for the granted Work or World.',
+    { requestKey, owner: extensionOwner, page: z.enum(['installed', 'workbench', 'tools', 'ai']) }),
+  storyforge_extension_change: tool(author, 'Change one native plugin in the authorized Work or World',
+    'Ask the author to review this scope, the exact package, dependencies and declared permissions. Enabling, disabling, upgrading, and copying an older data generation use native Workshop operations.',
+    { requestKey, owner: extensionOwner, expectedRevision: hash, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('enable'), ...extensionPackage }),
+      z.strictObject({ kind: z.literal('disable'), profileId: id }),
+      z.strictObject({ kind: z.literal('upgrade'), profileId: id, ...extensionPackage }),
+      z.strictObject({ kind: z.literal('restore'), profileId: id, generation: id }),
+    ]) }, { destructiveHint: true }),
   storyforge_short_novel_expansion_preview: tool(workspace, 'Inspect the native short-novel expansion',
     'Read the exact short Work, manuscript, revision, original release and target word count before requesting expansion.', {}, { readOnlyHint: true }),
   storyforge_short_novel_expand: tool(author, 'Back up and expand the short novel into a longform Work',

@@ -36,6 +36,7 @@ export interface McpReceipt {
   nativeLongformDraftIntent?: import('./longform-draft').McpLongformDraftIntent
   nativeWorkshopInstall?: import('../extensions/store').ExtensionPackageIdentity[]
   nativeWorkshopRemoval?: import('./workshop').McpWorkshopRemoval
+  nativeExtensionOwner?: import('../extensions/types').ExtensionOwner
   nativeSourceDeclarationHash?: string
   nativeOriginalChapterCount?: number
   nativeVolumeUid?: string

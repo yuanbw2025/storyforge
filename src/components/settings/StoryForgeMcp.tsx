@@ -125,6 +125,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workshop_install_file: '安装选定的插件文件',
   storyforge_workshop_install_catalog: '从工坊目录安装插件',
   storyforge_workshop_uninstall: '卸载指定版本的插件包',
+  storyforge_extension_open: '打开作品或世界的插件入口',
+  storyforge_extension_change: '更改作品或世界的插件配置',
   storyforge_longform_draft_start: '炉娘一键写长篇初稿',
   storyforge_longform_draft_continue: '继续炉娘长篇初稿',
   storyforge_longform_draft_read: '披露炉娘长篇初稿原件',
@@ -500,6 +502,12 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
   'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
   'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
+}
+const EXTENSION_CHANGE_BUTTONS = {
+  enable: { zh: '信任并启用', en: 'Trust and enable' },
+  disable: { zh: '停用插件', en: 'Disable plugin' },
+  upgrade: { zh: '信任并升级', en: 'Trust and upgrade' },
+  restore: { zh: '保留现状并恢复', en: 'Keep current data and restore' },
 }
 const PROMPT_ASSET_ACTIONS = {
   read: { zh: '导出原生提示词 JSON', en: 'Export the native prompt JSON' },
@@ -1081,6 +1089,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '重装相同文件后，可以继续使用项目里的插件数据。'
         : 'Reinstall the same file to use the plugin’s existing project data again.'}</p>
     </div>}
+    {approval.extensionChange && <ExtensionChangeApproval review={approval.extensionChange} zh={zh} />}
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
@@ -2310,6 +2319,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
+            : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
             : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
             : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
@@ -2318,6 +2328,31 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </button>
     </div>
   </dialog>
+}
+
+function ExtensionChangeApproval({ review, zh }: { review: NonNullable<McpApproval['extensionChange']>; zh: boolean }) {
+  const packages = review.packages.length ? review.packages : [review.target ?? review.current].filter(value => value !== undefined)
+  return <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
+    <p>{review.owner === 'world' ? (zh ? '目标数据归当前世界' : 'The selected World owns the data')
+      : (zh ? '目标数据归当前作品' : 'The selected Work owns the data')}</p>
+    {review.profile && <p>{zh ? '当前版本和数据代' : 'Current version and data generation'} · v{review.profile.version} · {review.profile.generation}</p>}
+    {packages.map(pkg => <div key={pkg.digest} className="rounded border border-border p-2">
+      <p>{pkg.name} · {pkg.author} · v{pkg.version}</p>
+      <p>{pkg.pluginId} · <code className="break-all">{pkg.digest}</code></p>
+      <p>{zh ? '声明的权限' : 'Declared permissions'} · {pkg.permissions.join('、') || (zh ? '无' : 'None')}</p>
+      {pkg.networkOrigins.length > 0 && <p>{zh ? '网络来源' : 'Network origins'} · {pkg.networkOrigins.join('、')}</p>}
+      {pkg.connectorOrigins.length > 0 && <p>{zh ? '外部工具服务来源' : 'External tool service origins'} · {pkg.connectorOrigins.join('、')}</p>}
+    </div>)}
+    {review.packages.some(pkg => pkg.kind === 'feature') && <p>
+      {zh ? '功能插件属于可信本地代码，可访问同一浏览器中的数据。请确认你信任这些作者和文件。'
+        : 'Feature plugins run as trusted local code and can access data in this browser. Confirm you trust these authors and files.'}
+    </p>}
+    {review.kind === 'upgrade' && <p>{zh ? '升级会执行该版本的迁移并校验结果，旧数据代留作恢复。'
+      : 'Upgrade runs this version’s migration and verifies its output. Earlier data generations are kept for recovery.'}</p>}
+    {review.kind === 'restore' && <p>{zh ? '将选定数据代复制到新数据代，保留较新的编辑。'
+      : 'Copy the selected generation into a new generation and keep the newer records.'}</p>}
+    {review.generation != null && <p>{zh ? '所选数据代' : 'Selected generation'} · {review.generation} · {review.records} {zh ? '条记录' : 'records'}</p>}
+  </div>
 }
 
 export default function StoryForgeMcpProvider({ children }: { children: ReactNode }) {

@@ -1411,6 +1411,145 @@ test('MCP manages verified local and catalog Workshop packages without activatin
   } finally { await client.close() }
 })
 
+test('MCP changes Workshop plugin profiles in their actual Work or World and restores native generations', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '带插件的作品')
+  const world = await createFixture(page, 'world-engine', '带插件的世界')
+  const pluginId = 'mcp.scoped-notes'
+  const original = await readFile('public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin')
+  const workPackages = []
+  for (const version of [1, 2, 3]) {
+    const zip = await JSZip.loadAsync(original)
+    const manifest = JSON.parse(await zip.file('manifest.json')!.async('string'))
+    manifest.id = pluginId
+    manifest.name = '分范围创作便笺'
+    manifest.version = version + '.0.0'
+    manifest.content = version === 1 ? [{ schemaId: 'note', key: 'draft', payload: { text: '第一代作者记录' } }] : []
+    if (version > 1) {
+      manifest.permissions = ['data', 'flows']
+      manifest.schemas.note.version = version
+      manifest.schemas.note.schema.properties.reviewed = { type: 'boolean' }
+      manifest.schemas.note.schema.required.push('reviewed')
+    }
+    zip.file('manifest.json', JSON.stringify(manifest))
+    zip.file('main.js', version === 1 ? 'export default function(){return {activate(){}}}'
+      : 'globalThis.__mcpScopedMigrationEvaluated = true; export default function(){return {activate(){},migrate(record){'
+        + (version === 2 ? 'return {text:record.payload.text,reviewed:true}' : 'return {discarded:true}') + '}}}')
+    workPackages.push((await zip.generateAsync({ type: 'nodebuffer' })).toString('base64'))
+  }
+  const worldPackages = await Promise.all(['storyforge.calendar', 'storyforge.world-timeline']
+    .map(async id => (await readFile('public/workshop/packages/' + id + '-1.0.0.sfplugin')).toString('base64')))
+  const [first, second, invalid, calendar, timeline] = await page.evaluate(async packages => {
+    localStorage.setItem('storyforge.plugins.preview', '1')
+    const path = '/storyforge/src/lib/extensions/store.ts'
+    const { installPackage } = await import(path) as typeof import('../../src/lib/extensions/store')
+    const installed = []
+    for (const value of packages) {
+      const bytes = Uint8Array.from(atob(value), char => char.charCodeAt(0))
+      const pkg = await installPackage(bytes.buffer)
+      installed.push({ packageId: pkg.id, digest: pkg.digest })
+    }
+    return installed
+  }, [...workPackages, ...worldPackages])
+  const settings = (id: number) => './home/settings?project=' + id
+  await page.goto(settings(work.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  type Profile = { id: number; pluginId: string; version: string; generation: number; enabled: boolean; contributions: unknown }
+  const scope = async (owner: 'work' | 'world' = 'work') => (await invoke(client, 'extension_scope', { owner })).result as {
+    revision: string; profiles: Profile[]; safeMode: boolean
+  }
+  const review = async (kind: string, requestKey: string, fields: object, owner: 'work' | 'world' = 'work') =>
+    invoke(client, 'extension_change', { requestKey, owner, expectedRevision: (await scope(owner)).revision, change: { kind, ...fields } })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (label: string) => dialog.getByRole('button', { name: label, exact: true }).click()
+  try {
+    expect((await invoke(client, 'extension_scope', { owner: 'world' })).state).toBe('not_available')
+    expect((await review('enable', 'reject-world-package-in-work', timeline)).state).toBe('not_available')
+    await page.evaluate(() => sessionStorage.setItem('storyforge.plugins.safe', '1'))
+    expect((await scope()).safeMode).toBe(true)
+    expect((await review('enable', 'reject-enable-in-safe-mode', first)).state).toBe('conflict')
+    await page.evaluate(() => sessionStorage.removeItem('storyforge.plugins.safe'))
+
+    const requested = await review('enable', 'enable-scoped-notes', first)
+    expect(requested.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('分范围创作便笺')
+    expect((await scope()).profiles).toEqual([])
+    await approve('信任并启用')
+    await waitForOperation(client, requested.operationId!, 'committed')
+    const [profile] = (await scope()).profiles
+    expect(profile).toMatchObject({ version: '1.0.0', enabled: true, generation: 1,
+      contributions: { permissions: expect.arrayContaining(['data']) } })
+    expect((await review('upgrade', 'reject-upgrade-while-enabled', { profileId: profile.id, ...second })).state).toBe('conflict')
+    const disable = await review('disable', 'stop-before-migration', { profileId: profile.id })
+    await approve('停用插件')
+    await waitForOperation(client, disable.operationId!, 'committed')
+    expect((await scope()).profiles[0].contributions).toBeNull()
+
+    const stale = await review('upgrade', 'reject-stale-migration-review', { profileId: profile.id, ...second })
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async profileId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const row = (await db.extensionRecords.where('profileId').equals(profileId).first())!
+      await db.extensionRecords.update(row.id!, { payload: { text: '确认期间保存的原记录' }, revision: row.revision + 1 })
+    }, profile.id)
+    await approve('信任并升级')
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await page.evaluate(() => Reflect.get(globalThis, '__mcpScopedMigrationEvaluated'))).toBeUndefined()
+
+    const upgrade = await review('upgrade', 'migrate-scoped-notes', { profileId: profile.id, ...second })
+    await expect(dialog).toContainText('flows')
+    await approve('信任并升级')
+    const upgraded = await waitForOperation(client, upgrade.operationId!, 'committed')
+    expect(upgraded.result?.effects).toMatchObject([{ profileId: profile.id, kind: 'migrate', generation: 2, version: '2.0.0', enabled: false }])
+    await simulateMcpReplyLoss(page, upgrade.operationId!)
+    expect(await waitForOperation(client, upgrade.operationId!, 'committed')).toEqual(upgraded)
+    const failed = await review('upgrade', 'fail-invalid-plugin-migration', { profileId: profile.id, ...invalid })
+    await approve('信任并升级')
+    await waitForOperation(client, failed.operationId!, 'failed')
+    expect((await scope()).profiles[0]).toMatchObject({ generation: 2, version: '2.0.0', enabled: false })
+
+    const historical = await invoke(client, 'extension_history', { owner: 'work', profileId: profile.id })
+    expect(historical.result?.restorableGenerations).toMatchObject([{ generation: 1, digest: first.digest }])
+    const restore = await review('restore', 'copy-old-plugin-generation', { profileId: profile.id, generation: 1 })
+    await approve('保留现状并恢复')
+    const restored = await waitForOperation(client, restore.operationId!, 'committed')
+    expect(restored.result?.effects).toMatchObject([{ profileId: profile.id, kind: 'restore-generation', generation: 3, version: '1.0.0', enabled: false }])
+    const stored = await page.evaluate(async ({ profileId, projectId }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const exportPath = '/storyforge/src/lib/export/json-export.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { exportProjectJSON } = await import(exportPath) as typeof import('../../src/lib/export/json-export')
+      const records = (await db.extensionRecords.where('profileId').equals(profileId).toArray()).map(row => row.payload)
+      return { records, export: JSON.stringify(await exportProjectJSON(projectId)) }
+    }, { profileId: profile.id, projectId: work.projectId })
+    expect(stored.records).toEqual([{ text: '确认期间保存的原记录' }, { text: '确认期间保存的原记录', reviewed: true }, { text: '确认期间保存的原记录' }])
+    expect(stored.export).not.toContain(restore.operationId!)
+    expect(stored.export).not.toContain(upgrade.operationId!)
+
+    await client.close()
+    await page.goto(settings(world.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'operation_get', { operationId: restore.operationId })).state).toBe('not_available')
+    expect((await invoke(client, 'extension_history', { owner: 'work', profileId: profile.id })).state).toBe('not_available')
+    const registerWorld = await review('enable', 'enable-world-timeline-dependencies', timeline, 'world')
+    await expect(dialog).toContainText('storyforge.calendar')
+    await expect(dialog).toContainText(calendar.digest)
+    await approve('信任并启用')
+    const committed = await waitForOperation(client, registerWorld.operationId!, 'committed')
+    expect(committed.result?.scope).toMatchObject({ projectId: world.projectId, workId: null })
+    expect(committed.result?.effects).toMatchObject([{ pluginId: 'storyforge.calendar', enabled: true }, { pluginId: 'storyforge.world-timeline', enabled: true }])
+    expect((await scope()).profiles).toEqual([])
+    expect((await scope('world')).profiles.map(item => item.pluginId)).toEqual(['storyforge.calendar', 'storyforge.world-timeline'])
+    const open = await invoke(client, 'extension_open', { requestKey: 'open-native-world-workshop', owner: 'world', page: 'installed' })
+    await approve('确认执行')
+    const opened = await waitForOperation(client, open.operationId!, 'completed')
+    expect(opened.result?.path).toBe('/workshop/installed?project=' + world.projectId + '&owner=world')
+    await expect(page.getByTestId('plugin-workshop')).toBeVisible()
+  } finally { await client.close() }
+})
+
 test('MCP creates and switches native works in one world with a recoverable author receipt', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

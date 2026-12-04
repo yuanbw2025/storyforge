@@ -139,6 +139,9 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
   { table: db.worldWorkSelectionReceipts, name: 'worldWorkSelectionReceipts', owner: 'global', exportable: false,
     note: '本机短期世界作品切换回执，与原生活动指针同事务提交，不进入作品备份或世界分享包' },
 
+  { table: db.extensionScopeActionReceipts, name: 'extensionScopeActionReceipts', owner: 'global', exportable: false,
+    note: '本机工坊授权操作回执，与原生插件作用域事务一起提交；项目导出保留原生历史，MCP 操作标识仅留本机' },
+
   { table: db.extensionPackages, name: 'extensionPackages', owner: 'global', exportable: false, note: '本机插件字节，不随作品备份执行或传递' },
 
   { table: db.extensionProfiles, name: 'extensionProfiles', owner: 'project', exportable: true, exportIdField: true, introducedBackupVersion: 15,

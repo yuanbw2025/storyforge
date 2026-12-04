@@ -131,7 +131,7 @@ import type { RetrievalChunk } from '../types/retrieval-chunk'
 import type { TemporalFact } from '../types/temporal-fact'
 
 export const STORYFORGE_DATABASE_NAME = 'storyforge-core'
-export const STORYFORGE_SCHEMA_VERSION = 18
+export const STORYFORGE_SCHEMA_VERSION = 19
 
 /** The hard-cutover baseline released before independent creation releases. */
 export const STORYFORGE_STORES_V1 = {
@@ -349,14 +349,20 @@ export const STORYFORGE_STORES_V17 = {
   workspaceDeletionReceipts: '++id, &operationId, expiresAt',
 } as const satisfies Record<string, string>
 
-export const STORYFORGE_STORES = {
+export const STORYFORGE_STORES_V18 = {
   ...STORYFORGE_STORES_V17,
   worldWorkSelectionReceipts: '++id, &operationId, expiresAt',
+} as const satisfies Record<string, string>
+
+export const STORYFORGE_STORES = {
+  ...STORYFORGE_STORES_V18,
+  extensionScopeActionReceipts: '++id, &operationId, expiresAt',
 } as const satisfies Record<string, string>
 
 export class StoryForgeDB extends Dexie {
   workspaceDeletionReceipts!: Table<import('../types/project').WorkspaceDeletionReceiptV1, number>
   worldWorkSelectionReceipts!: Table<import('../types/project').WorldWorkSelectionReceiptV1, number>
+  extensionScopeActionReceipts!: Table<import('../extensions/types').ExtensionScopeActionReceiptV1, number>
   workCoverDrafts!: Table<WorkCoverDraftV1, number>
   workCoverAssets!: Table<WorkCoverAssetV1, number>
   workCoverAdoptions!: Table<WorkCoverAdoptionV1, number>
@@ -514,6 +520,7 @@ export class StoryForgeDB extends Dexie {
     this.version(15).stores(STORYFORGE_STORES_V15)
     this.version(16).stores(STORYFORGE_STORES_V16)
     this.version(17).stores(STORYFORGE_STORES_V17)
+    this.version(18).stores(STORYFORGE_STORES_V18)
     this.version(STORYFORGE_SCHEMA_VERSION).stores(STORYFORGE_STORES)
   }
 }

@@ -142,6 +142,29 @@ export interface ExtensionOperation extends ExtensionScope {
   detail: string
   createdAt: number
 }
+
+/** A device-local MCP receipt for committed native operations, excluded from project backups. */
+export interface ExtensionScopeActionReceiptV1 extends ExtensionScope {
+  id?: number
+  operationId: string
+  actorKey: string
+  workspaceUid: string
+  effects: {
+    operationId: number
+    kind: ExtensionOperation['kind']
+    profileId: number
+    pluginId: string
+    version: string
+    digest: string
+    enabled: boolean
+    generation: number
+    revision: number
+    fromGeneration: number
+    fromDigest: string
+  }[]
+  committedAt: number
+  expiresAt: number
+}
 export interface HistoryEntry {
   id: number
   title: string

@@ -10,19 +10,25 @@ import type { ExtensionContext, ExtensionDefinition, ExtensionFactory, Extension
 
 export function safeStartup(): boolean { return new URLSearchParams(location.search).get('safe-plugins') === '1' || sessionStorage.getItem('storyforge.plugins.safe') === '1' }
 export function setSafeStartup(enabled: boolean): void { if (enabled) sessionStorage.setItem('storyforge.plugins.safe', '1'); else sessionStorage.removeItem('storyforge.plugins.safe') }
-export async function loadDefinition(pkg: ExtensionPackage): Promise<{ definition: ExtensionDefinition; dispose(): void }> {
+export async function loadDefinition(
+  pkg: ExtensionPackage, assertEvaluationAuthority?: () => Promise<void>,
+): Promise<{ definition: ExtensionDefinition; dispose(): void }> {
   if (safeStartup()) throw new Error('安全模式不执行插件或迁移代码')
   const { manifest, zip } = await verifyInstalledPackage(pkg)
   if (!manifest.entry) return { definition: { activate() {} }, dispose() {} }
   const bytes = await zip.file(manifest.entry)!.async('arraybuffer')
+  if (assertEvaluationAuthority) await assertEvaluationAuthority()
   const url = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }))
   try {
-    const module = await import(/* @vite-ignore */ url) as { default?: ExtensionFactory }
+    const module = await (import(/* @vite-ignore */ url) as Promise<{ default?: ExtensionFactory }>).catch(error => {
+      throw new Error(`加载失败；请检查插件或浏览器 Blob/CSP 支持：${String(error)}`)
+    })
+    if (assertEvaluationAuthority) await assertEvaluationAuthority()
     if (typeof module.default !== 'function') throw new Error('插件入口必须导出 SDK 工厂函数')
     const definition = module.default({ react, jsxRuntime })
     if (!definition || typeof definition.activate !== 'function') throw new Error('插件缺少 activate 生命周期')
     return { definition, dispose: () => URL.revokeObjectURL(url) }
-  } catch (error) { URL.revokeObjectURL(url); throw new Error(`加载失败；请检查插件或浏览器 Blob/CSP 支持：${String(error)}`) }
+  } catch (error) { URL.revokeObjectURL(url); throw error }
 }
 export interface ExtensionSession {
   views: RegisteredView[]
