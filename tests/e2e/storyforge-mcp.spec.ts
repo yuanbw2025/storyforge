@@ -1727,6 +1727,7 @@ test('MCP saves the author-selected bookshelf source and resumes its native anal
     const disclosed = await waitForOperation(client, report.operationId!, 'completed')
     const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
     expect(JSON.parse(bytes.toString('utf8')).chunks).toMatchObject([{ narrativeStyle: analysis }])
+    expect(bytes.toString('utf8')).not.toContain(prepare.operationId)
   } finally { await client.close() }
 })
 

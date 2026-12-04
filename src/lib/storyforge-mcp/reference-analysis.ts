@@ -106,11 +106,12 @@ export type PreparedMcpReferenceSource = Awaited<ReturnType<typeof prepareMcpRef
 
 export async function recoverMcpReferenceSource(owner: Owner, referenceId: number, operationId: string, sha256: string) {
   await readReference(owner, referenceId)
-  const run = (await listReferenceAnalysisRuns(referenceId)).find(item => item.sourceAdmissionUid === operationId)
-  if (!run?.id) return undefined
-  const source = await db.referenceAnalysisSources.get(run.id)
-  if (!source || !await assertRecordInScope(owner.scope, 'referenceAnalysisSources', source, { owner: 'work' }) ||
-    source.fileHash !== run.fileHash || source.admission?.uid !== operationId || source.admission.sha256 !== sha256) return undefined
+  const runs = await listReferenceAnalysisRuns(referenceId)
+  const sources = await db.referenceAnalysisSources.bulkGet(runs.flatMap(run => run.id ? [run.id] : []))
+  const source = sources.find(item => item?.admission?.uid === operationId && item.admission.sha256 === sha256)
+  const run = source && runs.find(item => item.id === source.analysisRunId)
+  if (!source?.admission || !run || !await assertRecordInScope(owner.scope, 'referenceAnalysisSources', source, { owner: 'work' }) ||
+    source.fileHash !== run.fileHash) return undefined
   // Analysis can advance independently after the original source save.
   return { referenceId, ...describe({ ...run, status: 'analyzing', completedChunks: 0, progress: 0, updatedAt: source.createdAt }),
     sourceSha256: source.admission.sha256 }

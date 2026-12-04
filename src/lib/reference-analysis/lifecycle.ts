@@ -138,7 +138,6 @@ export async function createReferenceAnalysisRun(
     rightsConfirmed: input.rightsConfirmed,
     rightsDeclaredAt: now,
     expectedChunks: input.expectedChunks,
-    sourceAdmissionUid: input.sourceAdmission?.uid,
     completedChunks: 0,
     progress: 0,
     createdAt: now,
@@ -179,7 +178,10 @@ export async function createReferenceAnalysisRun(
       if (!firstStart) {
         const existing = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
           .filter(run => run.referenceId === ref.id)
-        if (admission && existing.some(run => run.sourceAdmissionUid === admission.uid)) throw new Error('本次原文保存已创建分析版本。')
+        if (admission) {
+          const priorSources = await db.referenceAnalysisSources.bulkGet(existing.flatMap(run => run.id ? [run.id] : []))
+          if (priorSources.some(source => source?.admission?.uid === admission.uid)) throw new Error('本次原文保存已创建分析版本。')
+        }
         row.version = existing.reduce((maximum, run) => Math.max(maximum, run.version), 0) + 1
       }
       const id = await runs.add(row) as number

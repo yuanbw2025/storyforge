@@ -198,7 +198,6 @@ export interface ReferenceAnalysisRun {
   rightsConfirmed: boolean
   rightsDeclaredAt: number
   expectedChunks: number
-  sourceAdmissionUid?: string
   completedChunks: number
   progress: number
   error?: string | null
