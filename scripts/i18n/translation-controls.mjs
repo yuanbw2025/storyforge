@@ -1805,7 +1805,7 @@ function proseNotationView(text, mode) {
   const transform = (pattern, signature, view) => text.replace(pattern, match => { tokens.push(signature(match)); return view(match) })
   if (mode === 'literal-backticks') text = transform(/\x60\x60/g, value => value, () => ' ')
   else if (mode === 'literal-json-delimiters') text = transform(/\x60\x60\x60json|\{\{|\[/g, value => value, () => ' ')
-  else if (mode === 'display-brackets') text = transform(/\[[^\[\]\r\n]*\{p\d+\}[^\[\]\r\n]*\]/g,
+  else if (mode === 'display-brackets') text = transform(/\[[^[\]\r\n]*\{p\d+\}[^[\]\r\n]*\]/g,
     value => '[' + (value.match(/\{p\d+\}/g) ?? []).join(',') + ']', value => value.slice(1, -1))
   else if (mode === 'source-interval') text = transform(/\[\{p\d+\},\{p\d+\}\)/g, value => value, value => '(' + value.slice(1))
   else if (mode === 'documented-checker-paths') text = transform(/website-docs\/\.vitepress\/check-(?:content|i18n|links|preview|feedback)\.mjs/g, value => value, () => 'checker')
