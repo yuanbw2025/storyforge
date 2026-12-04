@@ -1,8 +1,11 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
-import { parseTextOpenWorldCreatorBriefDraftV1, readTextOpenWorldCreatorBriefAuthorOperationV1, readTextOpenWorldCreatorBriefSessionV1,
-  recoverLatestTextOpenWorldCreatorBriefSessionV1, saveTextOpenWorldCreatorBriefDraftV1, startTextOpenWorldCreatorBriefSessionV1 } from '../open-world/creator-brief'
+import { confirmTextOpenWorldCreatorBriefV1, parseTextOpenWorldCreatorBriefDraftV1, readTextOpenWorldCreatorBriefAuthorOperationV1,
+  readTextOpenWorldCreatorBriefSessionV1, readTextOpenWorldCreatorOriginalBriefV1, recoverLatestTextOpenWorldCreatorBriefSessionV1,
+  saveTextOpenWorldCreatorBriefDraftV1, startTextOpenWorldCreatorBriefSessionV1, TEXT_OPEN_WORLD_CREATOR_PRODUCT_BOUNDARY_V1,
+  type TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../open-world/creator-brief'
+import { assertTextOpenWorldCreatorBriefLifecycleV1 } from '../open-world/creator-brief-lifecycle'
 import { inspectTextOpenWorldCreatorWorldSourceV1, listTextOpenWorldCreatorProtagonistChoicesV1, listTextOpenWorldCreatorWorldSourcesV1 } from '../open-world/creator-source'
 import { isTextOpenWorldCreatorEndingCountV1, TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1 } from '../open-world/creator-ending-count'
 import type { TextOpenWorldCreatorBriefDraftV1, TextOpenWorldCreatorSourceSelectionV1 } from '../types'
@@ -115,4 +118,32 @@ export async function saveMcpOpenWorldCreatorDraft(owner: Owner, auth: McpAuthor
     throw new Error('The original native Creator draft save could not be verified.')
   }
   return actual
+}
+
+export async function previewMcpOpenWorldCreatorConfirmation(owner: Owner, input: Draft) {
+  const { session, summary } = await readMcpOpenWorldCreatorDraft(owner, input)
+  if (session.sourceIssue || session.selection?.sourceKind !== 'world-release') throw mcpUnavailable()
+  if (session.draft.unresolvedQuestions.length) throw new McpActionError('conflict', 'Resolve the open questions in this native draft before confirming the Brief.')
+  if (!isTextOpenWorldCreatorEndingCountV1(session.draft.scale.endings)) throw new McpActionError('conflict', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
+  await assertTextOpenWorldCreatorBriefLifecycleV1({ scope: session.scope, production: session.production, phase: 'revise' })
+  return { session, summary, productBoundary: TEXT_OPEN_WORLD_CREATOR_PRODUCT_BOUNDARY_V1 }
+}
+
+export async function confirmMcpOpenWorldCreatorBrief(owner: Owner, auth: McpAuthorization, input: Draft, operationId: string,
+  acknowledgements: TextOpenWorldCreatorBriefAcknowledgementsV1) {
+  const { session } = await previewMcpOpenWorldCreatorConfirmation(owner, input)
+  const confirmed = await confirmTextOpenWorldCreatorBriefV1({ session, draft: session.draft, acknowledgements },
+    { operationId, expectedSequence: input.sequence, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
+  const actual = await recoverMcpOpenWorldCreatorEdit(await readAuthorizedWorkspace(auth), operationId)
+  if (!actual || actual.kind !== 'brief-confirmed' || actual.conversationId !== input.conversationId || actual.briefHash !== confirmed.confirmedBrief?.briefHash) {
+    throw new Error('The original native Creator Brief confirmation could not be verified.')
+  }
+  return actual
+}
+
+export async function readMcpOpenWorldCreatorOriginalBrief(owner: Owner, input: McpToolArguments['storyforge_open_world_creator_brief_read']) {
+  const { session } = await readMcpOpenWorldCreator(owner, input.conversationId)
+  const { brief, row } = await readTextOpenWorldCreatorOriginalBriefV1(session, input.revision, input.briefHash)
+    .catch(() => { throw mcpUnavailable() })
+  return { brief, row }
 }

@@ -114,6 +114,14 @@ interface CreatorBriefConfirmationEventV1 {
   version: 1
   sourceBindingHash: string
   brief: TextOpenWorldCreatorBriefV1
+  authorOperationId?: string
+}
+
+export interface TextOpenWorldCreatorBriefAcknowledgementsV1 {
+  sourceIdentityReviewed: boolean
+  productBoundaryReviewed: boolean
+  unresolvedItemsClosed: boolean
+  directPublishWorkflowReviewed: boolean
 }
 
 export interface TextOpenWorldCreatorBriefSessionV1 {
@@ -621,7 +629,8 @@ export async function readTextOpenWorldCreatorBriefAuthorOperationV1(scope: Work
   for (const conversation of conversations) {
     if (!conversation.id || !conversation.purpose.startsWith(TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1)) continue
     const events = (await readAgentEvents(conversation.id, scope)).map(event => ({ event, payload: parseEventPayload(event) }))
-    const matches = events.filter(item => (isSessionStart(item.payload) || isDraftEvent(item.payload)) && item.payload.authorOperationId === operationId)
+    const matches = events.filter(item => (isSessionStart(item.payload) || isDraftEvent(item.payload) || isConfirmationEvent(item.payload))
+      && item.payload.authorOperationId === operationId)
     if (!matches.length) continue
     if (matches.length !== 1) fail('event-corrupt', '作者操作对应多个简报事件')
     const { event, payload } = matches[0]
@@ -632,8 +641,25 @@ export async function readTextOpenWorldCreatorBriefAuthorOperationV1(scope: Work
     }
     if (isDraftEvent(payload)) return { kind: 'draft-saved' as const, conversationId: conversation.id, productionId: session.production.id,
       sourceBindingHash: session.sourceBindingHash, sequence: event.sequence, draftHash: payload.draftHash }
+    if (isConfirmationEvent(payload)) {
+      const { brief, row } = await readTextOpenWorldCreatorOriginalBriefV1(session, payload.brief.revision, payload.brief.briefHash)
+      if (event.durableRunId !== row.candidateRunId) fail('brief-corrupt', '正式 Brief 作者操作与原始 Run 不一致')
+      return { kind: 'brief-confirmed' as const, conversationId: conversation.id, productionId: session.production.id,
+        sourceBindingHash: session.sourceBindingHash, sequence: event.sequence, briefHash: brief.briefHash, briefRevision: brief.revision,
+        candidateRunId: row.candidateRunId }
+    }
   }
   return undefined
+}
+
+export async function readTextOpenWorldCreatorOriginalBriefV1(session: TextOpenWorldCreatorBriefSessionV1, revision: number, hash: string) {
+  const row = await db.productProductionBriefs.where('[productionId+revision]').equals([session.production.id, revision]).first()
+  if (!row || row.briefKind !== 'text-open-world-creator-v1' || row.briefHash !== hash || row.candidateRunId == null
+    || !await assertRecordInScope(session.scope, 'productProductionBriefs', row, { owner: 'work' })) fail('brief-missing', '当前会谈没有该正式简报版本')
+  const brief = await verifyTextOpenWorldCreatorBriefV1(row.briefJson)
+  if (brief.briefHash !== hash || brief.revision !== revision || brief.productInstanceKey !== session.productInstanceKey
+    || brief.sourceBindingHash !== session.sourceBindingHash) fail('brief-corrupt', '正式 Brief 与确认会谈不一致')
+  return { brief, row }
 }
 
 export async function recoverLatestTextOpenWorldCreatorBriefSessionV1(
@@ -1256,14 +1282,9 @@ async function createManualCandidateRun(input: {
 export async function confirmTextOpenWorldCreatorBriefV1(input: {
   session: TextOpenWorldCreatorBriefSessionV1
   draft: TextOpenWorldCreatorBriefDraftV1
-  acknowledgements: {
-    sourceIdentityReviewed: boolean
-    productBoundaryReviewed: boolean
-    unresolvedItemsClosed: boolean
-    directPublishWorkflowReviewed: boolean
-  }
+  acknowledgements: TextOpenWorldCreatorBriefAcknowledgementsV1
   confirmedAt?: number
-}): Promise<TextOpenWorldCreatorBriefSessionV1> {
+}, authority?: CreatorBriefAuthorAuthorityV1 & { expectedSequence: number }): Promise<TextOpenWorldCreatorBriefSessionV1> {
   input = structuredClone(input)
   assertCurrentProductEntryV1('upper.text-open-world')
   assertTextOpenWorldNewSourceV1(input.session.sourceBinding.kind, '确认制作简报')
@@ -1290,6 +1311,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   await assertTextOpenWorldCreatorProtagonistSelectionV1({ selection, mode: draft.protagonistMode,
     resourceKey: draft.protagonistSourceResourceKey })
   assertCurrentProductEntryV1('upper.text-open-world')
+  await authority?.assertMayCommit()
   let snapshot: AgentRunSnapshotV1
   let previousCandidateHash: string
   let contextManifestHashes: string[]
@@ -1402,9 +1424,24 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   snapshot = await appendRun(input.session.scope, snapshot, 'verification.accepted', {
     receiptHash: receipt.receiptHash,
   })
+  const payload: CreatorBriefConfirmationEventV1 = {
+    schema: 'storyforge.text-open-world-creator-brief-confirmation-event', version: 1,
+    sourceBindingHash: input.session.sourceBindingHash, brief, ...(authority && { authorOperationId: authority.operationId }),
+  }
+  const writeConfirmation = () => appendAgentEvent({
+    projectId: input.session.scope.projectId, conversationId: input.session.conversation.id, durableRunId: snapshot.run.id,
+    kind: 'confirmation', role: 'user', content: `作者已确认 Brief v${brief.revision}。`, payload, scope: input.session.scope,
+  })
   const saveReceipt = await executeProductProductionCommand({
     scope: input.session.scope,
     productionId: input.session.production.id,
+    assertCommitAuthority: authority?.assertMayCommit,
+    ...(authority && { briefCommit: { tables: [db.agentConversations, db.agentEvents], transactionOnly: true, finalize: async () => {
+      const events = await readAgentEvents(input.session.conversation.id, input.session.scope)
+      if (events[events.length - 1]?.sequence !== authority.expectedSequence) fail('production-state-conflict', '简报在确认期间已变化')
+      await writeConfirmation()
+      await authority.assertMayCommit()
+    } } }),
     command: {
       type: 'save-text-open-world-creator-brief',
       commandId: `creator-brief:${input.session.conversation.id}:${revision}:${brief.briefHash.slice(0, 40)}`,
@@ -1419,22 +1456,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   if (!saveReceipt.ok) {
     fail(saveReceipt.errorCode ?? 'brief-save', String(saveReceipt.result.message ?? 'Creator Brief 未能写入正式生命周期'))
   }
-  const payload: CreatorBriefConfirmationEventV1 = {
-    schema: 'storyforge.text-open-world-creator-brief-confirmation-event',
-    version: 1,
-    sourceBindingHash: input.session.sourceBindingHash,
-    brief,
-  }
-  await appendAgentEvent({
-    projectId: input.session.scope.projectId,
-    conversationId: input.session.conversation.id,
-    durableRunId: snapshot.run.id,
-    kind: 'confirmation',
-    role: 'user',
-    content: `作者已确认 Brief v${brief.revision}。`,
-    payload,
-    scope: input.session.scope,
-  })
+  if (!authority) await writeConfirmation()
   return hydrateSession(input.session.scope, input.session.conversation, { recheck: false })
 }
 

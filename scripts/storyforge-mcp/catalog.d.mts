@@ -566,6 +566,8 @@ export interface McpToolArguments {
   storyforge_open_world_creator_protagonists: { conversationId: number }
   storyforge_open_world_creator_draft_read: RequestKey & { conversationId: number; sequence: number; draftHash: string }
   storyforge_open_world_creator_draft_save: RequestKey & { conversationId: number; sequence: number; draftHash: string; draft: Record<string, unknown> }
+  storyforge_open_world_creator_brief_confirm: RequestKey & { conversationId: number; sequence: number; draftHash: string }
+  storyforge_open_world_creator_brief_read: RequestKey & { conversationId: number; revision: number; briefHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

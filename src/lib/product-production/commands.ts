@@ -3239,6 +3239,8 @@ async function assertProductProductionCommandEntryV1(
 export interface ProductBriefCommitV1 {
   tables: readonly Table[]
   finalize: (productionId: number, transaction: Transaction) => Promise<void>
+  /** Finalizer contains only IndexedDB work and can open nested Dexie scopes. */
+  transactionOnly?: boolean
 }
 
 async function executeTransaction(input: {
@@ -3487,7 +3489,8 @@ async function executeTransaction(input: {
       const resultJson = safeJson(applied.result)
       if (input.assertCommitAuthority) await input.assertCommitAuthority()
       await db.productProductionCommands.update(claimId, { status: 'succeeded', resultJson, completedAt: now })
-      if (input.briefCommit) await Dexie.waitFor(input.briefCommit.finalize(production.id, transaction))
+      if (input.briefCommit?.transactionOnly) await input.briefCommit.finalize(production.id, transaction)
+      else if (input.briefCommit) await Dexie.waitFor(input.briefCommit.finalize(production.id, transaction))
       return {
         ok: true, commandId: command.commandId, commandType: command.type, productionId: production.id,
         stateRevision: applied.production.stateRevision, result: applied.result, errorCode: null, replayed: false,
@@ -4013,7 +4016,7 @@ export async function executeProductProductionCommand(input: {
   const request = {
     saltRidgeInstall: input.saltRidgeInstall,
     assertCommitAuthority: input.assertCommitAuthority,
-    briefCommit: command.type === 'save-brief-revision' ? input.briefCommit : undefined,
+    briefCommit: command.type === 'save-brief-revision' || command.type === 'save-text-open-world-creator-brief' ? input.briefCommit : undefined,
     preparedChatConsultationWitness,
     preparedLocalNoDispatchBooking,
     preparedTtrpgContentRevision,

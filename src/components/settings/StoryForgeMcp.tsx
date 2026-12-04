@@ -6,6 +6,7 @@ import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
+import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
@@ -265,6 +266,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_open: '用封存世界建立开放世界 Creator 会谈',
   storyforge_open_world_creator_draft_read: '披露此文字开放世界 Creator 草稿',
   storyforge_open_world_creator_draft_save: '保存此文字开放世界 Creator 草稿',
+  storyforge_open_world_creator_brief_confirm: '确认此文字开放世界 Creator 正式简报',
+  storyforge_open_world_creator_brief_read: '披露此文字开放世界 Creator 正式简报原件',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -644,6 +647,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
+  const [creatorAcknowledgements, setCreatorAcknowledgements] = useState<TextOpenWorldCreatorBriefAcknowledgementsV1>({
+    sourceIdentityReviewed: false, productBoundaryReviewed: false, unresolvedItemsClosed: false, directPublishWorkflowReviewed: false,
+  })
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
@@ -1141,10 +1147,25 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.openWorldCreator.license && <p>{approval.openWorldCreator.license}</p>}
       {approval.openWorldCreator.releaseHash && <p className="break-all"><code>{approval.openWorldCreator.releaseHash}</code></p>}
       {approval.openWorldCreator.draftHash && <p className="break-all">#{approval.openWorldCreator.sequence} · <code>{approval.openWorldCreator.draftHash}</code></p>}
+      {approval.openWorldCreator.briefHash && <p className="break-all">v{approval.openWorldCreator.briefRevision} · <code>{approval.openWorldCreator.briefHash}</code></p>}
       {approval.openWorldCreator.warnings?.map(warning => <p key={warning}>{warning}</p>)}
       {!!approval.openWorldCreator.changes?.length && <p>{approval.openWorldCreator.changes.join(' · ')}</p>}
       {approval.openWorldCreator.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.draft, null, 2)}</pre>}
+      {approval.openWorldCreator.productBoundary && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.productBoundary, null, 2)}</pre>}
     </div>}
+    {approval.openWorldCreator?.confirmBrief && <fieldset className="mt-2 space-y-1 text-sm">
+      <legend>{zh ? '确认简报' : 'Review the Brief'}</legend>
+      {([
+        ['sourceIdentityReviewed', zh ? '我确认当前来源身份与 Hash' : 'I verified the source identity and hash'],
+        ['productBoundaryReviewed', zh ? '我理解首版的演绎边界与主线保护' : 'I reviewed the creative boundaries and mainline protections'],
+        ['unresolvedItemsClosed', zh ? '我确认未决问题已经清空或转为接受的假设' : 'I resolved open questions or accepted them as assumptions'],
+        ['directPublishWorkflowReviewed', zh ? '我理解质量门通过后的发布与新版本修复流程' : 'I reviewed the gated publication and revision workflow'],
+      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
+        <input type="checkbox" checked={creatorAcknowledgements[key]}
+          onChange={event => setCreatorAcknowledgements({ ...creatorAcknowledgements, [key]: event.currentTarget.checked })} />
+        <span>{label}</span>
+      </label>)}
+    </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
@@ -1543,8 +1564,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) || (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
+        (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
-        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
+        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, creatorAcknowledgements).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>

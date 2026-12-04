@@ -485,7 +485,7 @@ test('MCP uses the original open world Creator source, conversation and author d
     const save = (draft: object, requestKey: string) => invoke(client, 'open_world_creator_draft_save', { conversationId,
       sequence: first.result?.sequence, draftHash: first.result?.draftHash, draft, requestKey })
     expect((await save({ ...original, injectedField: true }, 'open-world-creator-invalid-draft')).state).toBe('invalid_input')
-    const updated = { ...original, gameTitle: '雾港守灯人', coreGoal: '寻找失踪船队并修复雾港灯塔。' }
+    const updated = { ...original, gameTitle: '雾港守灯人', coreGoal: '寻找失踪船队并修复雾港灯塔。', unresolvedQuestions: [] }
     const saving = await save(updated, 'open-world-creator-signed-draft')
     expect(saving.state, JSON.stringify(saving)).toBe('awaiting_author')
     await expect(dialog).toContainText('寻找失踪船队并修复雾港灯塔')
@@ -501,6 +501,57 @@ test('MCP uses the original open world Creator source, conversation and author d
     await simulateMcpReplyLoss(page, saving.operationId!)
     expect((await waitForOperation(client, saving.operationId!, 'committed')).result).toEqual(saved.result)
     expect(await counts()).toMatchObject({ intents: [{ id: productionId, currentBriefRevision: null }], conversations: 1, builds: 0 })
+
+    const confirmBrief = (value: ToolResponse, requestKey: string) => invoke(client, 'open_world_creator_brief_confirm', {
+      conversationId, sequence: value.result?.sequence, draftHash: value.result?.draftHash, requestKey,
+    })
+    const reviewBrief = async () => {
+      const button = dialog.getByRole('button', { name: '确认执行', exact: true })
+      await expect(button).toBeDisabled()
+      const reviews = dialog.getByRole('group', { name: '确认简报' }).getByRole('checkbox')
+      await expect(reviews).toHaveCount(4)
+      for (let index = 0; index < 3; index += 1) await reviews.nth(index).check()
+      await expect(button).toBeDisabled()
+      await reviews.nth(3).check()
+      await expect(button).toBeEnabled()
+      await approve()
+    }
+    expect((await confirmBrief(first, 'old-creator-draft-not-confirmable')).state).toBe('conflict')
+    const interruptedBrief = await confirmBrief(after, 'creator-brief-event-interruption')
+    expect(interruptedBrief.state, JSON.stringify(interruptedBrief)).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const table = db.agentEvents
+      const rejectConfirmation = (_key: unknown, event: import('../../src/lib/types').AgentEvent) => {
+        if (JSON.parse(event.payload).schema !== 'storyforge.text-open-world-creator-brief-confirmation-event') return
+        table.hook('creating').unsubscribe(rejectConfirmation)
+        throw new Error('MCP fixture interruption while finalizing native Brief')
+      }
+      table.hook('creating').subscribe(rejectConfirmation)
+    })
+    await reviewBrief()
+    await waitForOperation(client, interruptedBrief.operationId!, 'needs_verification')
+    expect(await counts()).toMatchObject({ intents: [{ id: productionId, currentBriefRevision: null }], builds: 0 })
+    const confirming = await confirmBrief(after, 'creator-brief-author-confirmed')
+    expect(confirming.state, JSON.stringify(confirming)).toBe('awaiting_author')
+    await reviewBrief()
+    const confirmed = await waitForOperation(client, confirming.operationId!, 'committed')
+    expect(confirmed.result).toMatchObject({ kind: 'brief-confirmed', briefRevision: 1, candidateRunId: expect.any(Number), sourceBindingHash: started.result?.sourceBindingHash })
+    expect((await read()).result).toMatchObject({ productionStatus: 'brief-ready', confirmedBriefHash: confirmed.result?.briefHash, confirmedBriefRevision: 1 })
+    const disclosure = await invoke(client, 'open_world_creator_brief_read', {
+      conversationId, revision: 1, briefHash: confirmed.result?.briefHash, requestKey: 'creator-native-brief-disclosure',
+    })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const actualBrief = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const originalBrief = JSON.parse((await readMcpAttachment(client, actualBrief.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(originalBrief).toMatchObject({ briefHash: confirmed.result?.briefHash, draft: updated,
+      candidateEvidence: { origin: 'author' }, confirmation: { sourceIdentityReviewed: true, productBoundaryReviewed: true,
+        unresolvedItemsClosed: true, directPublishWorkflowReviewed: true } })
+    await simulateMcpReplyLoss(page, confirming.operationId!)
+    expect((await waitForOperation(client, confirming.operationId!, 'committed')).result).toEqual(confirmed.result)
+    expect(await counts()).toMatchObject({ intents: [{ id: productionId, currentBriefRevision: 1 }], conversations: 1, builds: 0 })
   } finally { await client.close() }
 })
 
