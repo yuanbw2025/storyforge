@@ -76,6 +76,7 @@ function rangesFor(source, mode) {
       if (line && !line.startsWith('```')) {
         if (mode === 'tree') {
           const m = /^(?:.*?\S[ \t]{2,})(\S.*)$/.exec(line)
+            ?? /^[ \t]+[\w./<>-]+ (\S.*)$/.exec(line)
           if (m) add(at + line.length - m[1].length, at + line.length)
         } else if (mode === 'example-root') {
           if (line === '我的小说/') add(at, at + line.length - 1)
@@ -98,6 +99,12 @@ function rangesFor(source, mode) {
   }
   ranges.sort((a, z) => a.start - z.start)
   if (!ranges.length || ranges.some((r, i) => i && r.start < ranges[i - 1].end)) return null
+  // Every source Han occurrence belongs to a human slot or one of the exact
+  // existing selectors/references below. A missed text slot cannot silently
+  // become an immutable untranslated part of the frame.
+  const identities = [...source.matchAll(/@故事熔炉bot(?: \/生图)?|@(?:图片|音频)\d+|#variant-[甲乙]|长篇\|节点\|世界引擎\|TTRPG\|漫画/g)]
+    .map(m => ({ start: m.index, end: m.index + m[0].length }))
+  if ([...source.matchAll(/\p{Script=Han}/gu)].some(m => ![...ranges, ...identities].some(r => m.index >= r.start && m.index < r.end))) return null
   return ranges
 }
 

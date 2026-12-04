@@ -2314,7 +2314,11 @@ function validateReviewedSourceFrame(source, translated, options) {
       || !['slots', 'escapedBraces', 'templates', 'json', 'printf', 'bare', 'links', 'code'].every(field => same(before.controls[field], after.controls[field]))) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
     for (const identity of ['adopt()', 'formal', 'CONTEXT_SOURCES', 'FIELD_REGISTRY', 'PROJECT_TABLES', 'AdoptionSchema', 'CreativeArtifact', 'SourcePlan', 'ProductRelease', 'S1/S2/S3']) {
       const token = new RegExp('(?<![A-Za-z0-9_$])' + illustrativeEscape(identity) + '(?![A-Za-z0-9_$])', 'g')
-      if ([...leaf.source.matchAll(token)].length !== [...leaf.translation.matchAll(token)].length) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
+      const count = [...leaf.source.matchAll(token)].length
+      // formal is a category in the reviewed registry line, and an ordinary
+      // adjective in prose about authoritative receipts elsewhere.
+      if (identity === 'formal' && count === 0) continue
+      if (count !== [...leaf.translation.matchAll(token)].length) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
     }
     if (options.targetLocale && options.targetLocale !== 'zh-CN' && findHan(leaf.translation).length) return fail('MESSAGE_UNTRANSLATED_HAN')
   }
