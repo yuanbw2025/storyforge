@@ -23,7 +23,8 @@ exports.run = async () => {
   try {
     await write('host', { version: vscode.version })
     // Let the isolated editor start this single server from its normal picker.
-    void vscode.commands.executeCommand('workbench.mcp.listServer')
+    const selection = vscode.commands.executeCommand('workbench.mcp.listServer')
+    void Promise.resolve(selection).catch(() => undefined)
     const normalized = value => value.toLowerCase().replace(/[^a-z0-9]/g, '')
     const tool = suffix => until(() => vscode.lm.tools.find(item => normalized(item.name).endsWith(normalized(suffix))), suffix)
     const invoke = async (suffix, input) => {
