@@ -1,0 +1,212 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import ts from 'typescript'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { collectRepositorySource } from './collect-source-text.mjs'
+import { createSourceSymbolChecker } from './project-copy-bindings.mjs'
+import { findHan } from './inventory.mjs'
+import { parseReviews } from './check-changed-source.mjs'
+
+const sha = value => createHash('sha256').update(value).digest('hex')
+const names = /^(?:error|errorMessage|errorText|loadError|saveError|validationError|failureMessage|notice|message|statusMessage)$/
+
+/** Ephemeral feedback only: prove every getter read is display/emptiness and
+ * every setter use is a direct call. Controlled inputs, escaping state,
+ * comparisons, matching, memo captures and unbounded effects stay pending. */
+export function bindProjectErrorStates(file, source, occurrences) {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
+  const checker = createSourceSymbolChecker(tree), identifiers = new Set(), declarations = [], allNodes = []
+  function scan(node) {
+    allNodes.push(node)
+    if (ts.isIdentifier(node)) identifiers.add(node.text)
+    if (ts.isVariableDeclaration(node) && ts.isArrayBindingPattern(node.name) && node.name.elements.length === 2
+      && node.name.elements.every(element => ts.isBindingElement(element) && ts.isIdentifier(element.name))
+      && names.test(node.name.elements[0].name.text) && node.initializer && ts.isCallExpression(node.initializer)
+      && node.initializer.arguments.length === 1 && ts.isStringLiteralLike(node.initializer.arguments[0]) && node.initializer.arguments[0].text === '') declarations.push(node)
+    ts.forEachChild(node, scan)
+  }
+  scan(tree)
+  const unique = base => {
+    let name = base
+    for (let i = 2; identifiers.has(name); i++) name = base + i
+    identifiers.add(name); return name
+  }
+  const hook = unique('useSfProjectMessageState'), preserve = unique('preserveSfProjectMessage'), textCtor = unique('SfProjectCopyText')
+  function reactHook(node, allowed) {
+    if (!ts.isIdentifier(node)) return false
+    return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => ts.isImportSpecifier(declaration)
+      && !declaration.isTypeOnly && allowed.includes((declaration.propertyName ?? declaration.name).text)
+      && declaration.parent.parent.parent.moduleSpecifier.text === 'react') ?? false
+  }
+  function owner(node) {
+    for (let parent = node.parent; parent; parent = parent.parent) if (ts.isFunctionLike(parent)) {
+      const name = parent.name && ts.isIdentifier(parent.name) ? parent.name.text
+        : ts.isVariableDeclaration(parent.parent) && ts.isIdentifier(parent.parent.name) ? parent.parent.name.text : ''
+      return /^[A-Z]/.test(name) && parent.body ? parent : undefined
+    }
+  }
+  function references(symbol, declaration) {
+    return allNodes.filter(node => ts.isIdentifier(node) && node !== declaration
+      && (ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+        ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node)) === symbol)
+  }
+  function projectMessageTag(node) {
+    if (!ts.isIdentifier(node)) return false
+    return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => ts.isImportSpecifier(declaration)
+      && (declaration.propertyName ?? declaration.name).text === 'ProjectCopyMessage'
+      && /(?:^|\/)project-copy-react(?:\.tsx)?$/.test(declaration.parent.parent.parent.moduleSpecifier.text)) ?? false
+  }
+  function displayRead(node, scope) {
+    for (let parent = node.parent; parent && parent !== scope; parent = parent.parent) {
+      if (ts.isCallExpression(parent) && reactHook(parent.expression, ['useMemo', 'useCallback'])) return false
+    }
+    let current = node
+    for (let parent = current.parent; parent; current = parent, parent = parent.parent) {
+      if (ts.isParenthesizedExpression(parent) || ts.isNonNullExpression(parent)) continue
+      if (ts.isPrefixUnaryExpression(parent) && parent.operator === ts.SyntaxKind.ExclamationToken) return true
+      if (ts.isConditionalExpression(parent)) { if (parent.condition === current) return true; continue }
+      if (ts.isBinaryExpression(parent)) {
+        const other = parent.left === current ? parent.right : parent.left
+        if ([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken,
+          ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(parent.operatorToken.kind)) return ts.isStringLiteralLike(other) && other.text === ''
+        if ([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.PlusToken].includes(parent.operatorToken.kind)) continue
+        return false
+      }
+      if (ts.isTemplateSpan(parent)) { current = parent; continue }
+      if (ts.isTemplateExpression(parent)) continue
+      if (ts.isJsxExpression(parent)) {
+        const target = parent.parent
+        return ts.isJsxElement(target) || ts.isJsxFragment(target)
+          || ts.isJsxAttribute(target) && /^(?:title|alt|aria-label|aria-description|aria-valuetext)$/.test(target.name.getText(tree))
+      }
+      if (ts.isPropertyAssignment(parent) && parent.initializer === current) {
+        const object = parent.parent, expression = object.parent, attribute = expression?.parent
+        if (ts.isObjectLiteralExpression(object) && ts.isJsxExpression(expression) && ts.isJsxAttribute(attribute)
+          && attribute.name.getText(tree) === 'params' && projectMessageTag(attribute.parent.parent.tagName)) return true
+      }
+      return false
+    }
+    return false
+  }
+  const fixed = new Map(occurrences.filter(item => item.kind === 'string' && !item.params.length)
+    .map(item => [item.start + ':' + item.end, item.resourceKind === 'registered-table-alias' ? item.lookupKey
+      : item.references?.length === 1 && item.references[0][0] === 'domain:project-source' ? item.references[0][1] : undefined]))
+  const edits = [], states = [], skipped = [], dependencies = new Map(), removedReactUses = new Set()
+  let usesPreserve = false, usesText = false
+  function fixedOrOriginal(node) {
+    const key = fixed.get(node.getStart(tree) + ':' + node.end)
+    if (key && ts.isStringLiteralLike(node) && node.text) {
+      usesText = true
+      return 'new ' + textCtor + '(' + JSON.stringify(key) + ', ' + node.getText(tree) + ')'
+    }
+    return node.getText(tree)
+  }
+  function argument(node) {
+    if (ts.isStringLiteralLike(node)) return fixedOrOriginal(node)
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'String'
+      && !checker.getSymbolAtLocation(node.expression) && node.arguments.length === 1 && ts.isIdentifier(node.arguments[0])) {
+      usesPreserve = true
+      return preserve + '(' + node.arguments[0].getText(tree) + ', ' + node.getText(tree) + ', "string")'
+    }
+    if (ts.isConditionalExpression(node) && ts.isBinaryExpression(node.condition)
+      && node.condition.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword && ts.isIdentifier(node.condition.left)
+      && ts.isIdentifier(node.condition.right) && node.condition.right.text === 'Error' && !checker.getSymbolAtLocation(node.condition.right)
+      && ts.isPropertyAccessExpression(node.whenTrue) && node.whenTrue.name.text === 'message'
+      && node.whenTrue.expression.getText(tree) === node.condition.left.getText(tree)) {
+      usesPreserve = true
+      return preserve + '(' + node.condition.left.getText(tree) + ', ' + node.condition.getText(tree) + ' ? '
+        + node.whenTrue.getText(tree) + ' : ' + fixedOrOriginal(node.whenFalse) + ')'
+    }
+    return node.getText(tree)
+  }
+  for (const declaration of declarations) {
+    if (!reactHook(declaration.initializer.expression, ['useState'])) continue
+    const scope = owner(declaration), [state, setter] = declaration.name.elements.map(element => element.name)
+    const stateSymbol = checker.getSymbolAtLocation(state), setterSymbol = checker.getSymbolAtLocation(setter)
+    const reads = references(stateSymbol, state), writes = references(setterSymbol, setter)
+    const hooks = allNodes.filter(node => ts.isCallExpression(node) && node.getStart(tree) >= (scope?.getStart(tree) ?? Infinity)
+      && node.end <= (scope?.end ?? -1) && reactHook(node.expression, ['useEffect', 'useLayoutEffect', 'useMemo', 'useCallback']))
+    const types = declaration.initializer.typeArguments
+    let reason = types?.length && (types.length !== 1 || types[0].kind !== ts.SyntaxKind.StringKeyword) ? 'non-string-feedback-contract'
+      : !scope ? 'non-component-owner' : reads.some(node => !displayRead(node, scope)) ? 'non-display-or-captured-state-read'
+      : writes.some(node => !ts.isCallExpression(node.parent) || node.parent.expression !== node || node.parent.arguments.length !== 1) ? 'escaping-setter'
+        : writes.some(node => ts.isArrowFunction(node.parent.arguments[0]) || ts.isFunctionExpression(node.parent.arguments[0])) ? 'functional-setter-requires-review'
+        : hooks.some(call => reactHook(call.expression, ['useEffect', 'useLayoutEffect']) && !ts.isArrayLiteralExpression(call.arguments[1] ?? {})) ? 'effect-without-explicit-dependencies' : undefined
+    if (!reason) for (const call of hooks) {
+      const callback = call.arguments[0]
+      if (!callback || !writes.some(node => node.getStart(tree) >= callback.getStart(tree) && node.end <= callback.end)) continue
+      if (!call.arguments[1] || !ts.isArrayLiteralExpression(call.arguments[1])) { reason = 'setter-capture-without-explicit-dependencies'; break }
+    }
+    if (reason) { skipped.push({ line: tree.getLineAndCharacterOfPosition(declaration.getStart(tree)).line + 1, state: state.text, reason }); continue }
+    edits.push({ start: declaration.initializer.getStart(tree), end: declaration.initializer.end, text: hook + "('')" })
+    removedReactUses.add(declaration.initializer.expression)
+    for (const write of writes) {
+      const value = write.parent.arguments[0], replacement = argument(value)
+      if (replacement !== value.getText(tree)) edits.push({ start: value.getStart(tree), end: value.end, text: replacement })
+    }
+    for (const call of hooks) {
+      const callback = call.arguments[0], array = call.arguments[1]
+      if (!callback || !ts.isArrayLiteralExpression(array ?? {}) || !writes.some(node => node.getStart(tree) >= callback.getStart(tree) && node.end <= callback.end)) continue
+      if (array.elements.some(node => ts.isIdentifier(node) && checker.getSymbolAtLocation(node) === setterSymbol)) continue
+      if (!dependencies.has(array)) dependencies.set(array, new Set())
+      dependencies.get(array).add(setter.text)
+    }
+    states.push({ state: state.text, line: tree.getLineAndCharacterOfPosition(declaration.getStart(tree)).line + 1, setterCalls: writes.length })
+  }
+  if (!states.length) return { source, states, skipped }
+  for (const [array, names] of dependencies) edits.push({ start: array.getStart(tree), end: array.end,
+    text: '[' + [...array.elements.map(node => node.getText(tree)), ...names].join(', ') + ']' })
+  // Remove a React hook import only when all references were replaced.
+  for (const statement of tree.statements.filter(ts.isImportDeclaration)) {
+    const bindings = statement.importClause?.namedBindings
+    if (!bindings || !ts.isNamedImports(bindings)) continue
+    const keep = bindings.elements.filter(specifier => {
+      if ((specifier.propertyName ?? specifier.name).text !== 'useState') return true
+      const refs = references(checker.getSymbolAtLocation(specifier.name), specifier.name).filter(node => node !== specifier.propertyName)
+      return refs.some(node => !removedReactUses.has(node))
+    })
+    if (keep.length === bindings.elements.length) continue
+    if (!keep.length && !statement.importClause.name) edits.push({ start: statement.getStart(tree), end: statement.end, text: '' })
+    else edits.push({ start: bindings.getStart(tree), end: bindings.end, text: '{ ' + keep.map(node => node.getText(tree)).join(', ') + ' }' })
+  }
+  let output = source
+  for (const edit of edits.sort((a, b) => b.start - a.start)) output = output.slice(0, edit.start) + edit.text + output.slice(edit.end)
+  const relative = module => {
+    const value = path.posix.relative(path.posix.dirname(file), 'src/i18n/' + module)
+    return JSON.stringify(value.startsWith('.') ? value : './' + value)
+  }
+  const imports = ['useProjectMessageState as ' + hook, ...(usesPreserve ? ['preserveProjectUiMessage as ' + preserve] : [])]
+  output = 'import { ' + imports.join(', ') + ' } from ' + relative('project-message-state') + '\n'
+    + (usesText ? 'import { ProjectCopyText as ' + textCtor + ' } from ' + relative('project-copy-value') + '\n' : '') + output
+  if (ts.createSourceFile(file, output, ts.ScriptTarget.Latest, true).parseDiagnostics.length) throw Error('I18N_FEEDBACK_GENERATED_SYNTAX_INVALID')
+  return { source: output, states, skipped }
+}
+
+function main() {
+  const args = process.argv.slice(2), write = args.includes('--write'), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+  const files = execFileSync('git', ['ls-files', '-z', 'src/pages', 'src/components'], { cwd: root, encoding: 'utf8' }).split('\0').filter(file => file.endsWith('.tsx'))
+  const sources = new Map(files.map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]))
+  const table = JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8')), reviews = new Map()
+  for (const review of parseReviews(JSON.parse(fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8')))) {
+    if (!sources.has(review.file) || sha(sources.get(review.file)) !== review.contentHash
+      || !review.evidence.every(proof => sha(fs.readFileSync(path.join(root, proof.path))) === proof.sha256)) continue
+    if (!reviews.has(review.file)) reviews.set(review.file, [])
+    reviews.get(review.file).push(review)
+  }
+  const collected = collectRepositorySource({ table, includeEnglish: true, reviews,
+    files: files.map(file => ({ path: file, area: 'application', status: 'text-scanned', sha256: sha(sources.get(file)), han: findHan(sources.get(file)) })), readFile: file => sources.get(file) })
+  const prepared = collected.indexed.map(file => ({ path: file.path, before: sha(sources.get(file.path)),
+    ...bindProjectErrorStates(file.path, sources.get(file.path), file.occurrences) })).filter(file => file.states.length || file.skipped.length)
+  const report = args.indexOf('--report')
+  if (report >= 0) fs.writeFileSync(args[report + 1], JSON.stringify(prepared.map(file => ({ path: file.path, before: file.before,
+    after: sha(file.source), states: file.states, skipped: file.skipped })), null, 2) + '\n', { flag: 'wx' })
+  if (write) for (const file of prepared) {
+    if (sha(fs.readFileSync(path.join(root, file.path))) !== file.before) throw Error('I18N_FEEDBACK_CONCURRENT_SOURCE_CHANGE')
+    if (file.states.length) fs.writeFileSync(path.join(root, file.path), file.source)
+  }
+  console.log(JSON.stringify({ changedFiles: prepared.filter(file => file.states.length).length,
+    states: prepared.reduce((n, file) => n + file.states.length, 0), skipped: prepared.reduce((n, file) => n + file.skipped.length, 0), write }))
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()

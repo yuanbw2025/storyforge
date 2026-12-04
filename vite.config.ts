@@ -85,8 +85,15 @@ function manualChunkFor(moduleId: string): string | undefined {
     if (packagePath.startsWith('d3-hierarchy/')) return 'vendor-d3'
     if (packagePath.startsWith('lucide-react/')) return 'vendor-icons'
     if (packagePath.startsWith('zustand/')) return 'vendor-zustand'
+    if (packagePath.startsWith('zod/')) return 'vendor-schema'
     if (packagePath.startsWith('@noble/hashes/') || packagePath.startsWith('hash-wasm/')) return 'narrative-json-codec'
   }
+
+  // Keep view-only leaf panels in small synchronous chunks. They depend on
+  // React, display helpers and passive contracts, without owning runtime state
+  // or adoption. No loading state or business boundary changes are introduced.
+  if (id.endsWith('/src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx')) return 'open-world-crafting-ui'
+  if (/\/src\/components\/ttrpg\/(?:TtrpgNarrationListeningSettings|TtrpgOpenVoiceAuditionPlayer)\.tsx$/.test(id)) return 'ttrpg-listening-ui'
 
   // The streaming JSON codec and its hash backends are a leaf closure: no
   // store/adoption/runtime imports. Preserve synchronous codec calls and the
