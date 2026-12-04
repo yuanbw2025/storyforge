@@ -10996,14 +10996,14 @@
         "playerAppResourceLeak": false,
         "modelCalls": 0,
         "currentCompiledStartupRepeated": false,
-        "scope": "App V7 and player V6 validate the current source after grouped labels. Existing bootstrap checks are retained; no new per-language or business/model tests. Not full-product acceptance."
+        "scope": "App V7 and player V6 validate bb187c6fd after grouped labels; superseded by the current storyline builds. Not full-product acceptance."
       },
       "latestOwnedBuildCleanup": {
         "removedBuilds": 2,
-        "releasedAllocatedBytes": 540733440,
+        "releasedAllocatedBytes": 537649152,
         "preservedCurrentBuilds": [
-          "App V7",
-          "player V6"
+          "App V8",
+          "player V7"
         ],
         "oldReceiptsAndFileHashesRetained": true
       },
@@ -11018,7 +11018,20 @@
         "formalWritesOrPermissionsChanged": false,
         "sharedErrorsPureNode": true,
         "newRealModelCalls": 0,
-        "currentBuildPending": true
+        "currentBuildPending": false
+      },
+      "hostBuildChecksAfterStoryline": {
+        "sourceCommit": "cf3214ac1e0db7d96be30377adea0a71249bc45b",
+        "appScripts": 1023,
+        "appScriptBytes": 79662052,
+        "appAssetsMeasured": 1075,
+        "appBudgetViolations": 0,
+        "playerScripts": 337,
+        "playerScriptBytes": 42654367,
+        "playerAppResourceLeak": false,
+        "currentCompiledStartupRepeated": false,
+        "modelCalls": 0,
+        "scope": "App V8 and player V7 built from clean cf3214ac1; original App budget passed. Prior bootstrap checks retained. Full project, native platforms and human acceptance remain incomplete."
       }
     }
   }
