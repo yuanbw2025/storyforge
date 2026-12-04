@@ -887,6 +887,28 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     const status = await invoke(client, 'project_folder_snapshot_get')
     expect(status.result).toMatchObject({ bound: true, readable: true, writable: true, snapshot: null })
     expect(JSON.stringify(status.result)).not.toContain('独立作者目录')
+    const check = await invoke(client, 'project_folder_check')
+    expect(check.result).toMatchObject({ planHash: expect.stringMatching(/^[a-f0-9]{64}$/), summary: { missing: expect.any(Number) } })
+    const planHash = check.result?.planHash
+    expect((await invoke(client, 'project_folder_sync', { requestKey: 'folder-stale-plan-sync', expectedPlanHash: '0'.repeat(64) })).state).toBe('conflict')
+    const exportPlan = await invoke(client, 'project_folder_check_read', { requestKey: 'folder-native-plan-read', expectedPlanHash: planHash })
+    expect(exportPlan.state).toBe('awaiting_author')
+    await confirm.click()
+    const report = await waitForOperation(client, exportPlan.operationId!, 'completed')
+    const planBytes = await readMcpAttachment(client, report.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(planBytes.toString('utf8'))).toMatchObject({ plan: { planHash }, zeroModelCalls: true })
+    const syncing = await invoke(client, 'project_folder_sync', { requestKey: 'folder-native-plan-sync', expectedPlanHash: planHash })
+    expect(syncing.state).toBe('awaiting_author')
+    await confirm.click()
+    const synchronized = await waitForOperation(client, syncing.operationId!, 'committed')
+    const manifestHash = await page.evaluate(async () => {
+      const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录')
+      const store = await directory.getDirectoryHandle('.storyforge')
+      const manifest = await (await store.getFileHandle('manifest.json')).getFile()
+      return JSON.parse(await manifest.text()).manifestHash
+    })
+    expect(synchronized.result).toMatchObject({ summary: { missing: 0, invalid: 0, conflict: 0 },
+      receipt: { manifestHash, state: 'completed' } })
     const start = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-first-save', expectedSha256: null })
     expect(start.state).toBe('awaiting_author')
     await expect(dialog.getByText('文件夹快照属主 · 独立作者目录', { exact: true })).toBeVisible()

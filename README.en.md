@@ -190,6 +190,8 @@ Use **Authorize built-in game play** to start a journey or continue a save in th
 
 Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
 
+In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
+
 ## Choose your starting point
 
 ![Current StoryForge product hub](./docs/assets/readme/home-current.png)

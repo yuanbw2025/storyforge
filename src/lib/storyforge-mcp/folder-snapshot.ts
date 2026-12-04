@@ -37,12 +37,7 @@ export async function previewMcpFolderSnapshot(owner: Owner, auth: McpAuthorizat
 
 export async function saveMcpFolderSnapshot(owner: Owner, auth: McpAuthorization, expectedSha256: string | null,
   approved: FileSystemDirectoryHandle) {
-  const assertCurrent = async () => {
-    await assertWorkspaceCommitAuthority(auth)
-    const current = await loadProjectFolderHandle(owner.project)
-    if (!current || !await approved.isSameEntry(current) || !await folderPermissionGranted(current)) throw stale()
-    assertMcpAuthorization(auth)
-  }
+  const assertCurrent = () => assertMcpBoundFolderAuthority(owner, auth, approved)
   const written: { snapshot?: Awaited<ReturnType<typeof describeSnapshot>> } = {}
   if (!await writeProjectSnapshotToFolder(approved, owner.scope.projectId, {
     assertCommitAuthority: assertCurrent,
@@ -54,6 +49,13 @@ export async function saveMcpFolderSnapshot(owner: Owner, auth: McpAuthorization
   await assertCurrent()
   if (!written.snapshot) throw new Error('The native snapshot could not be verified after saving.')
   return { workspaceUid: owner.project.workspaceUid, snapshot: written.snapshot }
+}
+
+export async function assertMcpBoundFolderAuthority(owner: Owner, auth: McpAuthorization, approved: FileSystemDirectoryHandle) {
+  await assertWorkspaceCommitAuthority(auth)
+  const current = await loadProjectFolderHandle(owner.project)
+  if (!current || !await approved.isSameEntry(current) || !await folderPermissionGranted(current)) throw stale()
+  assertMcpAuthorization(auth)
 }
 
 export async function previewMcpFolderBinding(owner: Owner, expectedBound: boolean) {

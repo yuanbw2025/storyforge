@@ -211,7 +211,9 @@ async function writeFileAt(
   relativePath: string,
   data: string | ArrayBuffer,
   expectedByteHash?: string | null,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<void> {
+  if (assertCommitAuthority) await assertCommitAuthority()
   const parts = assertRelativePath(relativePath)
   const directory = await directoryAt(root, parts.slice(0, -1), true)
   const fileHandle = await directory.getFileHandle(parts[parts.length - 1], { create: expectedByteHash == null })
@@ -225,6 +227,7 @@ async function writeFileAt(
       )
     }
     await writable.write(data)
+    if (assertCommitAuthority) await assertCommitAuthority()
     if (expectedByteHash !== undefined) {
       // The target is unchanged until close commits the staged bytes. An edit
       // during write must abort rather than be hidden by that final commit.
@@ -1385,6 +1388,7 @@ export async function synchronizeProjectChangesToFolderV1(input: {
   approvedRemovedDocumentIds?: readonly string[]
   /** Internal proof that an invalid file is a target of the pending write saga. */
   approvedRecoveryDocumentIds?: readonly string[]
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<WorkspaceSyncReceiptV1> {
   const currentReport = await buildWorkspaceSelfCheckReportV1(input.projectId, input.root)
   if (currentReport.plan.planHash !== input.expectedPlanHash) {
@@ -1400,7 +1404,7 @@ export async function synchronizeProjectChangesToFolderV1(input: {
     version: 1,
     state: 'filesystem-pending',
     plan: currentReport.plan,
-  }, null, 2)}\n`)
+  }, null, 2)}\n`, undefined, input.assertCommitAuthority)
 
   for (const item of currentReport.plan.items) {
     if (!['project-changed', 'file-missing'].includes(item.changeKind)
@@ -1422,9 +1426,11 @@ export async function synchronizeProjectChangesToFolderV1(input: {
         input.root,
         `.storyforge/history/${currentReport.plan.planId}/${document.binding.relativePath}`,
         previous,
+        undefined,
+        input.assertCommitAuthority,
       )
     }
-    await writeFileAt(input.root, path, document.text, expectedByteHash)
+    await writeFileAt(input.root, path, document.text, expectedByteHash, input.assertCommitAuthority)
     const readBackFile = await fileAt(input.root, document.binding.relativePath)
     const readBack = readBackFile == null ? null : await boundedWorkspaceFileBytes(readBackFile, path)
     if (readBack == null || await workspaceByteHash(readBack) !== await sha256Text(document.text)
@@ -1459,10 +1465,11 @@ export async function synchronizeProjectChangesToFolderV1(input: {
     schemaVersion: binding.schemaVersion,
     canonicalHash: binding.baselineCanonicalHash,
   }))
-  await writeFileAt(input.root, '.storyforge/bindings.json', `${JSON.stringify(portableBindings, null, 2)}\n`)
+  await writeFileAt(input.root, '.storyforge/bindings.json', `${JSON.stringify(portableBindings, null, 2)}\n`, undefined, input.assertCommitAuthority)
   const manifest = await buildManifest(documents, revision)
   // Commit marker is deliberately the final disk write.
-  await writeFileAt(input.root, '.storyforge/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`)
+  await writeFileAt(input.root, '.storyforge/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`, undefined, input.assertCommitAuthority)
+  if (input.assertCommitAuthority) await input.assertCommitAuthority()
   await db.workspaceDocuments.bulkPut(nextBindings)
 
   const receiptBody = {
