@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -15,8 +17,8 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
 
   const [summary, setSummary] = useState<Summary | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
+  const [notice, setNotice] = useSfProjectMessageState('')
   const [category, setCategory] = useState<TextOpenWorldFeedbackCategoryV1>('narrative')
   const [note, setNote] = useState('')
   const [sourceExcluded, setSourceExcluded] = useState(false)
@@ -27,14 +29,14 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
     token.generation++
     setSummary(null); setNote(''); setSourceExcluded(false); setError(''); setNotice(''); setBusy(false)
     return () => { token.generation++ }
-  }, [projectId, worldId, workId, props.sessionId])
+  }, [projectId, worldId, workId, props.sessionId, setError, setNotice])
   const load = async () => {
     const id = ++request.current.generation
     setBusy(true); setError(''); setSummary(null); setNotice('')
     try {
       const value = await readTextOpenWorldExperienceV1({ scope: props.scope, sessionId: props.sessionId })
       if (request.current.generation === id) setSummary(value)
-    } catch (cause) { if (request.current.generation === id) setError(cause instanceof Error ? cause.message : '读取失败') }
+    } catch (cause) { if (request.current.generation === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_6aa27f14bff16faad05a7738", '读取失败'))) }
     finally { if (request.current.generation === id) setBusy(false) }
   }
   const exportFeedback = async () => {
@@ -46,8 +48,8 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
       if (request.current.generation !== id) return
       await downloadTextFile(JSON.stringify(value, null, 2), `open-world-feedback-${value.feedbackHash.slice(0, 12)}.json`)
       if (request.current.generation !== id) return
-      setNotice('已导出到本机文件。尚未发送给作者，也未生成试玩验收回执。')
-    } catch (cause) { if (request.current.generation === id) setError(cause instanceof Error ? cause.message : '导出失败') }
+      setNotice(new SfProjectCopyText("/source_928c9bce99d48f0383a2cee8", '已导出到本机文件。尚未发送给作者，也未生成试玩验收回执。'))
+    } catch (cause) { if (request.current.generation === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_cf9cd0252ab0c20bf4d00bab", '导出失败'))) }
     finally { if (request.current.generation === id) setBusy(false) }
   }
   return <section aria-label={sfProjectCopy.text("/source_6ceadab2b9db1ec1f2edd331")} data-testid="text-open-world-experience-feedback"

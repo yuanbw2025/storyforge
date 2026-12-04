@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -24,7 +25,7 @@ export default function SourceUnitConfirmation(props: {scope: WorkspaceScope; dr
   const config = useAIConfigStore(state => state.config)
   const [view, setView] = useState<ChatSourceUnitConfirmationViewV1 | null>(null)
   const [permissions, setPermissions] = useState<ChatSourceUnitPermissionV1[]>([])
-  const [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState('')
   const epoch = useRef({value: 0}).current
   const {projectId, worldId, workId} = props.scope
   const keysJson = canonicalStringify(props.candidate.fragments.flatMap(row => row.facts.map(fact => ({fragmentKey: row.fragmentKey, unitKey: fact.key}))))
@@ -37,16 +38,16 @@ export default function SourceUnitConfirmation(props: {scope: WorkspaceScope; dr
       if (ticket !== epoch.value) return
       setView(next)
       if (next?.context) setPermissions(keys.map(key => next.context!.permissions.find(row => row.fragmentKey === key.fragmentKey && row.unitKey === key.unitKey) ?? {...key, audienceKeys: []}))
-    }).catch(cause => {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))})
+    }).catch(cause => {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))})
     return () => {epoch.value++}
-  }, [epoch, projectId, worldId, workId, props.draft.revision, keysJson])
+  }, [epoch, projectId, worldId, workId, props.draft.revision, keysJson, setError])
   const act = async (action: () => Promise<unknown>) => {
     const ticket = ++epoch.value; setBusy(true); setError('')
-    try {await action()} catch (cause) {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))}
+    try {await action()} catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {
       if (ticket === epoch.value) {
         try {const next = await readLatestChatSourceUnitConfirmationRunV1(props.scope); if (ticket === epoch.value) setView(next)}
-        catch (cause) {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))}
+        catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
         if (ticket === epoch.value) setBusy(false)
       }
     }

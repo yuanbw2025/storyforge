@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -15,7 +16,7 @@ export default function TtrpgOpenEntityPanel(props: { input: TtrpgOpenEntityDesk
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [page, setPage] = useState<Desk>(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState(false)
+  const [page, setPage] = useState<Desk>(null), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
   const [tableKey, setTableKey] = useState(''), [question, setQuestion] = useState(''), [tier, setTier] = useState(''), [oracleSequence, setOracleSequence] = useState('')
   const [templateKey, setTemplateKey] = useState(''), [name, setName] = useState(''), [description, setDescription] = useState('')
   const [parameters, setParameters] = useState<Record<string, string>>({}), [placement, setPlacement] = useState('')
@@ -26,8 +27,8 @@ export default function TtrpgOpenEntityPanel(props: { input: TtrpgOpenEntityDesk
   const refresh = useCallback(async () => {
     const token = ++revision.current
     try { const next = await readTtrpgOpenEntityDeskV1(input()); if (live.current && token === revision.current) { setPage(next); setError('') } }
-    catch (cause) { if (live.current && token === revision.current) { setPage(null); setError(cause instanceof Error ? cause.message : String(cause)) } }
-  }, [input])
+    catch (cause) { if (live.current && token === revision.current) { setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
+  }, [input, setError])
   useEffect(() => { live.current = true; setReviewed(false); void refresh(); return () => { live.current = false; revision.current += 1 } }, [refresh, props.sequence])
   const act = (job: () => Promise<unknown>, message: string) => props.perform(async () => {
     if (locked.current) return

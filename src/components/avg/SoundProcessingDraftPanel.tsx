@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -41,7 +42,7 @@ function SavedSoundProcessingDraft({ scope, sound, saved, expectedDraftRevision,
       maximumSeconds: String((entry?.recipe.maximumDurationMs ?? (t.source.kind === 'generate-music' ? t.source.durationSeconds * 1000 : 120_000)) / 1000),
       declaration: entry?.recipe.declaration ?? '' }
   }))
-  const [baseline, setBaseline] = useState(rows), [saving, setSaving] = useState(false), [error, setError] = useState('')
+  const [baseline, setBaseline] = useState(rows), [saving, setSaving] = useState(false), [error, setError] = useSfProjectMessageState('')
   const pending = JSON.stringify(rows) !== JSON.stringify(baseline)
   useEffect(() => { onPending(pending || saving); return () => onPending(false) }, [pending, saving, onPending])
   const change = (index: number, update: Partial<typeof rows[number]>) => {
@@ -78,7 +79,7 @@ function SavedSoundProcessingDraft({ scope, sound, saved, expectedDraftRevision,
       await saveAvgSoundProcessingDraftV1({ scope, expectedDraftRevision, plan })
       setBaseline(rows); await onReload(); onNotice?.('声音音量调整要求已保存；准备制作方案时会一并核对。')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause)); throw cause
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))); throw cause
     } finally { setSaving(false) }
   })
   return <section className="lf-paper avg-sound-processing-draft" aria-label={sfProjectCopy.text("/source_c747586a3f92d4534a435faf")}>

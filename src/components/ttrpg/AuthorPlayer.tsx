@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useLocation } from 'react-router';
 import type { OnlineRoomJoinHandoffV1 } from '../../lib/online/http-transport';
@@ -24,7 +25,7 @@ export default function AuthorPlayer({
   const [onlineHandoff, setOnlineHandoff] = useState<OnlineRoomJoinHandoffV1 | null>(location.state?.onlineHandoff ?? null);
   const [releases, setReleases] = useState<ProductRelease[]>([]),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useSfProjectMessageState('');
   useEffect(() => {
     let active = true;
     setReleases([]);
@@ -40,12 +41,12 @@ export default function AuthorPlayer({
           if (active) setReleases(v);
         })
         .catch((e) => {
-          if (active) setError(String(e));
+          if (active) setError(preserveSfProjectMessage(e, String(e), "string"));
         });
     return () => {
       active = false;
     };
-  }, [scope]);
+  }, [scope, setError]);
   if (!scope || !project)
     return (
       <>
@@ -77,7 +78,7 @@ export default function AuthorPlayer({
                 title: `${r.label} · 新团局`,
               })
                 .then((s) => onSession(s.id!))
-                .catch((e) => setError(String(e)))
+                .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")))
                 .finally(() => setBusy(false));
             }}
           ><SfProjectMessage id="/source_52cb834c0774976a3a592217" params={{p0: (r.label), p1: (r.version)}} /></button>

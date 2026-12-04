@@ -54,9 +54,13 @@ export function bindProjectErrorStates(file, source, occurrences) {
   }
   function projectMessageTag(node) {
     if (!ts.isIdentifier(node)) return false
-    return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => ts.isImportSpecifier(declaration)
-      && (declaration.propertyName ?? declaration.name).text === 'ProjectCopyMessage'
-      && /(?:^|\/)project-copy-react(?:\.tsx)?$/.test(declaration.parent.parent.parent.moduleSpecifier.text)) ?? false
+    return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => {
+      if (!ts.isImportSpecifier(declaration) || (declaration.propertyName ?? declaration.name).text !== 'ProjectCopyMessage') return false
+      const specifier = declaration.parent.parent.parent.moduleSpecifier.text
+      const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+        : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+      return resolved.replace(/\.tsx?$/, '') === 'src/i18n/project-copy-react'
+    }) ?? false
   }
   function displayRead(node, scope) {
     for (let parent = node.parent; parent && parent !== scope; parent = parent.parent) {
@@ -178,8 +182,11 @@ export function bindProjectErrorStates(file, source, occurrences) {
     return JSON.stringify(value.startsWith('.') ? value : './' + value)
   }
   const imports = ['useProjectMessageState as ' + hook, ...(usesPreserve ? ['preserveProjectUiMessage as ' + preserve] : [])]
-  output = 'import { ' + imports.join(', ') + ' } from ' + relative('project-message-state') + '\n'
-    + (usesText ? 'import { ProjectCopyText as ' + textCtor + ' } from ' + relative('project-copy-value') + '\n' : '') + output
+  const statement = 'import { ' + imports.join(', ') + ' } from ' + relative('project-message-state') + '\n'
+    + (usesText ? 'import { ProjectCopyText as ' + textCtor + ' } from ' + relative('project-copy-value') + '\n' : '')
+  const first = tree.statements.find(node => !ts.isExpressionStatement(node) || !ts.isStringLiteral(node.expression))
+  const at = first?.getFullStart() ?? 0
+  output = output.slice(0, at) + statement + output.slice(at)
   if (ts.createSourceFile(file, output, ts.ScriptTarget.Latest, true).parseDiagnostics.length) throw Error('I18N_FEEDBACK_GENERATED_SYNTAX_INVALID')
   return { source: output, states, skipped }
 }

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useState,type ReactNode } from 'react'
@@ -28,16 +30,16 @@ function defaults(r:Requirement):AvgAuthorVisualEvidenceV1['checks']{return AVG_
 function ReferenceView({scope,reference,ratio,family,onObserved}:{scope:WorkspaceScope;reference:Reference;ratio:number;family:AvgVisualProductionRequirementV1['family'];onObserved:(hash:string,available:boolean)=>void}){
   const sfProjectCopy2 = useSfProjectCopy2()
 
-  const [url,setUrl]=useState(''),[error,setError]=useState('')
+  const [url,setUrl]=useState(''),[error,setError]=useSfProjectMessageState('')
   const json=JSON.stringify(reference)
   useEffect(()=>{
     let active=true,created='';setUrl('');setError('')
     const ref=JSON.parse(json) as Reference
-    void (reference2(ref)?readAvgDraftReferenceImageV2(scope,ref,family):readAvgDraftReferenceImageV1(scope,ref)).then(image=>{if(active){created=URL.createObjectURL(new Blob([image.data],{type:image.asset.mimeType}));setUrl(created)}}).catch(cause=>{if(active)setError(String(cause))})
+    void (reference2(ref)?readAvgDraftReferenceImageV2(scope,ref,family):readAvgDraftReferenceImageV1(scope,ref)).then(image=>{if(active){created=URL.createObjectURL(new Blob([image.data],{type:image.asset.mimeType}));setUrl(created)}}).catch(cause=>{if(active)setError(preserveSfProjectMessage(cause, String(cause), "string"))})
     return()=>{active=false;if(created)URL.revokeObjectURL(created)}
-  },[scope,json,family])
+  },[scope, json, family, setError])
   return <figure className="avg-review-reference"><figcaption><SfProjectMessage id="/source_2bdbfc634a7798ee115919bc" params={{p0: (reference.purpose), p1: (reference.contentHash.slice(0,12))}} /></figcaption>
-    {error?<p role="alert">{error}</p>:url?<img src={url} alt={sfProjectCopy2.text("/source_1b0d470487aa346eec675649", {p0: (`${(reference.purpose)}`)})} style={{aspectRatio:ratio}} onLoad={()=>onObserved(reference.contentHash,true)} onError={()=>{setError('参考图片无法解码，请重新打开并核对准确文件。');onObserved(reference.contentHash,false)}}/>:<p><SfProjectMessage id="/source_bb91b692005aa9feb757ca2b" /></p>}
+    {error?<p role="alert">{error}</p>:url?<img src={url} alt={sfProjectCopy2.text("/source_1b0d470487aa346eec675649", {p0: (`${(reference.purpose)}`)})} style={{aspectRatio:ratio}} onLoad={()=>onObserved(reference.contentHash,true)} onError={()=>{setError(new SfProjectCopyText("/source_9a2be0beadbeb0e880d6a38e", '参考图片无法解码，请重新打开并核对准确文件。'));onObserved(reference.contentHash,false)}}/>:<p><SfProjectMessage id="/source_bb91b692005aa9feb757ca2b" /></p>}
     <p>{reference.allowedChange}</p>{reference2(reference)&&<><p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (reference.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_5d64452018409f6f9714b04f" params={{p0: (reference.contentPolicy.excludedFeatures.join('；')||'无额外排除项')}} /></p></>}<p><SfProjectMessage id="/source_277c7c21633dbf4989a99f10" params={{p0: (reference.license)}} /></p>
   </figure>
 }

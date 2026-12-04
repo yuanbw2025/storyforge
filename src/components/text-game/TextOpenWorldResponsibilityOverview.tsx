@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -28,7 +30,7 @@ export default function TextOpenWorldResponsibilityOverview(props: TextOpenWorld
 
   const { projectId, worldId, workId } = props.scope
   const [result, setResult] = useState<TextOpenWorldResponsibilityProgressV1 | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [refresh, setRefresh] = useState(0)
   const readQueue = useRef(createLatestSnapshotReadQueue())
   useEffect(() => {
@@ -42,11 +44,11 @@ export default function TextOpenWorldResponsibilityOverview(props: TextOpenWorld
         })
         if (isCurrent()) setResult(value)
       } catch (cause) {
-        if (isCurrent()) setError(cause instanceof Error ? cause.message : '暂时无法核验生产状态')
+        if (isCurrent()) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_be9466029b800277d96d0226", '暂时无法核验生产状态')))
       }
     })
     return () => { queue.invalidate() }
-  }, [projectId, worldId, workId, props.productionId, props.buildId, props.refreshToken, refresh])
+  }, [projectId, worldId, workId, props.productionId, props.buildId, props.refreshToken, refresh, setError])
 
   return <section className="mt-5 rounded border border-border bg-bg-elevated p-4" aria-label={sfProjectCopy.text("/source_5b1e878d2bc95ac5aef8c90c")}
     data-testid="text-open-world-responsibilities">

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -42,7 +43,7 @@ export default function TtrpgOpenSituationPanel(props: { input: TtrpgOpenSituati
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
-  const [error, setError] = useState(''), [readError, setReadError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState('结合当前地点、角色身份和已经发生的变化，拟定一个有不同选择的新局势。'), [cost, setCost] = useState('0.10')
   const [disclosedHash, setDisclosedHash] = useState(''), [sending, setSending] = useState(false)
   const [includeRuntimeEntities, setIncludeRuntimeEntities] = useState(false)
@@ -61,7 +62,7 @@ export default function TtrpgOpenSituationPanel(props: { input: TtrpgOpenSituati
   const act = (job: () => Promise<string | void>, success?: string) => props.perform(async () => {
     setError(''); setNotice('')
     try { const result = await job(); if (live.current) setNotice(result ?? success ?? '进度已更新。') }
-    catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { if (live.current) await load() }
   })
   const send = (resume = false) => act(async () => {

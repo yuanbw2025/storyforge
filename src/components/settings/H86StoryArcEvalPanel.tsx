@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -77,7 +78,7 @@ export default function H86StoryArcEvalPanel() {
   const [verifierPresetId, setVerifierPresetId] = useState('')
   const [checkpoint, setCheckpoint] = useState<H86CheckpointV1 | null>(null)
   const [running, setRunning] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [copied, setCopied] = useState(false)
   const [exportDraft, setExportDraft] = useState('')
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -92,10 +93,10 @@ export default function H86StoryArcEvalPanel() {
     void loadH86CheckpointV1().then(value => {
       if (active) setCheckpoint(value)
     }).catch(cause => {
-      if (active) setError(cause instanceof Error ? cause.message : String(cause))
+      if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     })
     return () => { active = false }
-  }, [])
+  }, [setError])
 
   const generatorPreset = presets.find(item => item.id === generatorPresetId) ?? null
   const verifierPreset = presets.find(item => item.id === verifierPresetId) ?? null
@@ -151,7 +152,7 @@ export default function H86StoryArcEvalPanel() {
       })
       setCheckpoint(next)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setRunning(false)
     }
@@ -174,7 +175,7 @@ export default function H86StoryArcEvalPanel() {
       setExportDraft('')
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -191,7 +192,7 @@ export default function H86StoryArcEvalPanel() {
         setExportDraft(raw)
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -202,7 +203,7 @@ export default function H86StoryArcEvalPanel() {
       setCheckpoint(imported)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 

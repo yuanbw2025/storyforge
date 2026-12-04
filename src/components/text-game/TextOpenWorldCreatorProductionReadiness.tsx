@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -99,7 +101,7 @@ export function TextOpenWorldCreatorProductionReadiness(
   >> | null>(null)
   const [acknowledgement, setAcknowledgement] = useState(EMPTY_ACKNOWLEDGEMENT)
   const [confirmation, setConfirmation] = useState<TextOpenWorldCreatorProductionPreflightConfirmationV1 | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const generation = useRef(0)
   const brief = props.session.confirmedBrief
   const hasCatalogPrice = Boolean(preflight && knownProviderModelPrice(
@@ -132,10 +134,10 @@ export function TextOpenWorldCreatorProductionReadiness(
     }).then(result => {
       if (generation.current === current) setPreflight(result)
     }).catch(() => {
-      if (generation.current === current) setError('无法完成生产前检查；没有创建 Build 或发出模型请求。')
+      if (generation.current === current) setError(new SfProjectCopyText("/source_ffca865637a0b230b577f71c", '无法完成生产前检查；没有创建 Build 或发出模型请求。'))
     })
     return () => { generation.current += 1 }
-  }, [aiConfig, brief, presets, pricing, props.session.scope.projectId, rememberApiKey, resourceProfile, taskRoutes])
+  }, [aiConfig, brief, presets, pricing, props.session.scope.projectId, rememberApiKey, resourceProfile, taskRoutes, setError])
 
   const [usageLoad, setUsageLoad] = useState<{
     session: TextOpenWorldCreatorBriefSessionV1
@@ -186,7 +188,7 @@ export function TextOpenWorldCreatorProductionReadiness(
       setConfirmation(next)
       props.onConfirmed?.(next, preflight)
     } catch {
-      setError('当前检查尚未全部通过，或确认项不完整。')
+      setError(new SfProjectCopyText("/source_0df973126bd0826c4aa5e061", '当前检查尚未全部通过，或确认项不完整。'))
     }
   }
 

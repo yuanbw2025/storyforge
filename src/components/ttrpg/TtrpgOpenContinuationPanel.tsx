@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -19,7 +20,7 @@ export default function TtrpgOpenContinuationPanel(props: {
   const [target, setTarget] = useState(0), [choices, setChoices] = useState<Choices | null>(null)
   const [selected, setSelected] = useState<string[]>([]), [reason, setReason] = useState('')
   const [preview, setPreview] = useState<Preview | null>(null), [accepted, setAccepted] = useState(false)
-  const [created, setCreated] = useState<number | null>(null), [error, setError] = useState(''), [loading, setLoading] = useState(false)
+  const [created, setCreated] = useState<number | null>(null), [error, setError] = useSfProjectMessageState(''), [loading, setLoading] = useState(false)
   const generation = useRef(0)
   const { projectId, worldId, workId } = props.input.scope, { sessionId, viewerKey } = props.input
   useEffect(() => {
@@ -36,10 +37,10 @@ export default function TtrpgOpenContinuationPanel(props: {
       if (!rows?.some(r => r.id === target)) throw new SfProjectCopyError("/source_06de09088614c3f14423633b", '请选择本作品当前可用的发布版本。')
       const next = await readTtrpgOpenTableContinuationChoicesV1({ ...input, targetProductReleaseId: target })
       if (generation.current === token) { setChoices(next); setSelected(next.choices.filter(c => c.selected).map(c => c.templateKey)) }
-    })().catch(e => { if (generation.current === token) setError(e instanceof Error ? e.message : String(e)) })
+    })().catch(e => { if (generation.current === token) setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) })
       .finally(() => { if (generation.current === token) setLoading(false) })
     return () => { generation.current += 1 }
-  }, [expanded, target, projectId, worldId, workId, sessionId, viewerKey, props.sequence])
+  }, [expanded, target, projectId, worldId, workId, sessionId, viewerKey, props.sequence, setError])
   const invalidate = () => { setPreview(null); setAccepted(false) }
   return <details className="sf-open-table-card" onToggle={e => setExpanded(e.currentTarget.open)}>
     <summary><SfProjectMessage id="/source_4175a1abe08542f2f6963056" /></summary>

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -34,7 +36,7 @@ export default function TtrpgOpenAudioPanel(props: {
   // restore its cleared review or unlock a new visit's operation.
   if (currentIdentity.current.identity !== identity) currentIdentity.current = { identity }
   const [page, setPage] = useState<{ identity: string; value: TtrpgOpenAudioDeskV1 } | null>(null), [enabled, setEnabled] = useState(false)
-  const [working, setWorking] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [working, setWorking] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [review, setReview] = useState<{ identity: string; value: TtrpgOpenAudioReviewV1 } | null>(null), [agreed, setAgreed] = useState(false)
   const [channel, setChannel] = useState<TtrpgAudioChannelV1>('music'), [audience, setAudience] = useState<TtrpgAudioAudienceV1>('party'), [actor, setActor] = useState('')
   const [cause, setCause] = useState(''), [file, setFile] = useState<File | null>(null), [durationMs, setDurationMs] = useState<number | null>(null)
@@ -82,7 +84,7 @@ export default function TtrpgOpenAudioPanel(props: {
     const deadline = performance.now() + 3000
     const guard = localChoice.current.enabled && [...elements.current.values()].some(handle => handle.isPlaying()) ? setTimeout(() => {
       if (!current()) return
-      localChoice.current.enabled = false; stopLocal(); setEnabled(false); setNotice('音轨读取较慢，本机音频已停止；可重新开启。')
+      localChoice.current.enabled = false; stopLocal(); setEnabled(false); setNotice(new SfProjectCopyText("/source_d2d157ac45509482cea37e1a", '音轨读取较慢，本机音频已停止；可重新开启。'))
     }, 3000) : null
     try {
       const value = await readTtrpgOpenAudioDeskV1(input())
@@ -108,7 +110,7 @@ export default function TtrpgOpenAudioPanel(props: {
               if (!clip || !handle || !track || handle.element.getAttribute('src') !== clip.url) continue
               const accepted = transitions.begin(plan, handle, { follow: localChoice.current.follow, deadline,
                 release: () => { URL.revokeObjectURL(clip.url); if (live.current && currentIdentity.current === owner) setRetained(rows => rows.filter(row => row.visit !== owner || row.track.clipKey !== plan.fromClipKey)) },
-                fallback: () => { if (live.current && currentIdentity.current === owner) setNotice('旧音轨已停止，新音轨请按播放继续。') } })
+                fallback: () => { if (live.current && currentIdentity.current === owner) setNotice(new SfProjectCopyText("/source_33477f5c18c1e097b9a447a6", '旧音轨已停止，新音轨请按播放继续。')) } })
               if (accepted) {
                 clips.current.delete(plan.fromClipKey)
                 if (transitions.retains(plan.fromClipKey)) setRetained(rows => [...rows.filter(row => row.track.clipKey !== plan.fromClipKey), { visit: owner, track, url: clip.url }])
@@ -119,9 +121,9 @@ export default function TtrpgOpenAudioPanel(props: {
       }
       if (current()) { lastView.current = { visit: owner, value }; setPage({ identity, value }); setError('') }
     } catch {
-      if (current()) { localChoice.current.enabled = false; lastView.current = null; setPage(null); setEnabled(false); stopLocal(); setError('音频资料暂不可读取，请重新读取或核对原存档。') }
+      if (current()) { localChoice.current.enabled = false; lastView.current = null; setPage(null); setEnabled(false); stopLocal(); setError(new SfProjectCopyText("/source_451292ce054ab29c849f994f", '音频资料暂不可读取，请重新读取或核对原存档。')) }
     } finally { if (guard !== null) clearTimeout(guard) }
-  }, [identity, input, stopLocal, transitions])
+  }, [identity, input, stopLocal, transitions, setError, setNotice])
   useLayoutEffect(() => { live.current = true; return () => { live.current = false; localChoice.current.enabled = false; releaseLocal() } }, [identity, releaseLocal])
   useEffect(() => {
     live.current = true; operationLocked.current = false
@@ -130,7 +132,7 @@ export default function TtrpgOpenAudioPanel(props: {
     localChoice.current.enabled = false; localChoice.current.follow = false
     fileRead.current?.abort(); stopLocal()
     return () => { live.current = false; fileRead.current?.abort(); releaseLocal() }
-  }, [identity, releaseLocal, stopLocal])
+  }, [identity, releaseLocal, stopLocal, setError, setNotice])
   useEffect(() => { void refresh() }, [props.sequence, refresh])
   const view = page?.identity === identity ? page.value : null, pending = review?.identity === identity ? review.value : null
   const currentTracks = useRef<TtrpgOpenAudioDeskV1['tracks']>([])
@@ -161,7 +163,7 @@ export default function TtrpgOpenAudioPanel(props: {
     operationLocked.current = true
     const owner = currentIdentity.current
     setWorking(true); setError(''); setNotice('')
-    try { await job() } catch { if (live.current && currentIdentity.current === owner) setError('音频操作未完成。请核对原文件、接收者和当前进度；已保存的规则结果不受影响。') }
+    try { await job() } catch { if (live.current && currentIdentity.current === owner) setError(new SfProjectCopyText("/source_68f00773edf5b2224e2b8fdf", '音频操作未完成。请核对原文件、接收者和当前进度；已保存的规则结果不受影响。')) }
     finally { if (live.current && currentIdentity.current === owner) { operationLocked.current = false; setWorking(false) } }
   }
   const selectedCause = view?.causes.find(row => JSON.stringify(row.sourceRef) === cause)
@@ -192,7 +194,7 @@ export default function TtrpgOpenAudioPanel(props: {
     <h2><SfProjectMessage id="/source_db5de1d1161af5e2768be570" /></h2>
     <p><SfProjectMessage id="/source_23e9a3ebc81c5db37f1ebc0b" /></p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    <div className="sf-open-audio-actions"><button onClick={() => { localChoice.current.enabled = false; transitions.cancel(); stopLocal(); setEnabled(false); setNotice('本机音频已关闭。') }}><SfProjectMessage id="/source_fff4d5fce904910381b56103" /></button>
+    <div className="sf-open-audio-actions"><button onClick={() => { localChoice.current.enabled = false; transitions.cancel(); stopLocal(); setEnabled(false); setNotice(new SfProjectCopyText("/source_8270620951cfff81fe1444e9", '本机音频已关闭。')) }}><SfProjectMessage id="/source_fff4d5fce904910381b56103" /></button>
       <button disabled={!view || silenced || enabled} onClick={() => { localChoice.current.enabled = true; setClipFailures({}); setEnabled(true) }}><SfProjectMessage id="/source_8fd952bf17211d19ac928730" /></button>
       <button disabled={working} onClick={() => void refresh()}><SfProjectMessage id="/source_2bad104e98f275619bdfbc9e" /></button></div>
     <label><SfProjectMessage id="/source_cdc09752476d304b5b637a3d" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy.text("/source_287544f70755ddba628939a4")} disabled={!enabled || silenced} checked={follow && localChoice.current.follow} onChange={event => {
@@ -244,8 +246,8 @@ export default function TtrpgOpenAudioPanel(props: {
         <button disabled={!agreed || working || props.busy} onClick={() => void perform(async () => {
           const owner = currentIdentity.current; await confirmTtrpgOpenAudioReviewV1({ ...input(), review: pending, decision: 'confirm-this-audio-and-audience' })
           if (live.current && currentIdentity.current === owner) {
-            setReview(null); setAgreed(false); setNotice('音轨控制已保存。本机播放仍由本人开启。')
-            try { await props.onChanged(); await refresh() } catch { if (live.current && currentIdentity.current === owner) setError('音轨已保存，桌面尚未刷新，请重新读取进度。') }
+            setReview(null); setAgreed(false); setNotice(new SfProjectCopyText("/source_63be80397f151837c2935581", '音轨控制已保存。本机播放仍由本人开启。'))
+            try { await props.onChanged(); await refresh() } catch { if (live.current && currentIdentity.current === owner) setError(new SfProjectCopyText("/source_03610623a4c2230dce4eef8c", '音轨已保存，桌面尚未刷新，请重新读取进度。')) }
           }
         })}><SfProjectMessage id="/source_ca278473cb4f0b8498a62900" /></button>
         <button disabled={working} onClick={resetReview}><SfProjectMessage id="/source_4b0ab365d1a5eeb997f65dee" /></button>

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -28,7 +30,7 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
   const [stored, setPage] = useState<Page>(null), [requestKey, setRequestKey] = useState(''), [selectedKey, setSelected] = useState(''), [cost, setCost] = useState('0.10')
   const [allowed, setAllowed] = useState(false), [reviewed, setReviewed] = useState(false), [interpretation, setInterpretation] = useState<'' | 'accept' | 'reject'>('')
   const [reason, setReason] = useState(''), [choices, setChoices] = useState<Record<number, Choice>>({}), [retry, setRetry] = useState<{ owner: string; value: Review } | null>(null)
-  const [error, setError] = useState(''), [notice, setNotice] = useState(''), [working, setWorking] = useState(false), [sending, setSending] = useState(false), [stopping, setStopping] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [working, setWorking] = useState(false), [sending, setSending] = useState(false), [stopping, setStopping] = useState(false)
   const page = pageOwner.current === owner ? stored : null, request = page?.request, candidate = request?.candidate
   const originalReview = retry?.owner === owner ? retry.value : null, owns = () => live.current && currentOwner.current === owner
   const load = useCallback(async () => {
@@ -37,14 +39,14 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
       const next = await readTtrpgOpenSettledViewV1(() => read({ ...input(), ...(requestKey ? { requestKey } : {}) }), () => live.current && currentOwner.current === owner && token === revision.current)
       if (next !== undefined && live.current && currentOwner.current === owner && token === revision.current) { pageOwner.current = owner; setPage(next) }
     } catch (cause) {
-      if (live.current && currentOwner.current === owner && token === revision.current) { pageOwner.current = owner; setPage(null); setError(cause instanceof Error ? cause.message : '读取共同事实进度失败，请保留原记录。') }
+      if (live.current && currentOwner.current === owner && token === revision.current) { pageOwner.current = owner; setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_8f2f61d6c228062aacc3d62c", '读取共同事实进度失败，请保留原记录。'))) }
     }
-  }, [input, owner, requestKey])
+  }, [input, owner, requestKey, setError])
   useEffect(() => {
     live.current = true; lock.current = false; stopLock.current = false; stopped.current = false
     setPage(null); setRequestKey(''); setSelected(''); setCost('0.10'); setAllowed(false); setReviewed(false); setRetry(null); setError(''); setNotice(''); setSending(false); setStopping(false); setWorking(false)
     return () => { live.current = false; revision.current += 1; controller.current?.abort(); activeRequest.current = null }
-  }, [input])
+  }, [input, setError, setNotice])
   useEffect(() => { void load(); return () => { revision.current += 1 } }, [load, props.sequence])
   useEffect(() => { setAllowed(false); setReviewed(false) }, [input, config, cost, selectedKey, props.sequence])
   useEffect(() => { previousCandidate.current = null; setChoices({}); setInterpretation(''); setReason(''); setReviewed(false); setRetry(null) }, [input, requestKey])
@@ -56,7 +58,7 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
     if (lock.current || !owns()) return
     lock.current = true; stopped.current = false; setWorking(true); setError(''); setNotice('')
     try { await job(); if (owns() && !stopped.current) { setNotice(success); setReviewed(false) } }
-    catch (cause) { if (owns() && !stopped.current) setError(cause instanceof Error ? cause.message : '原操作尚未完成，请读取进度。') }
+    catch (cause) { if (owns() && !stopped.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_c0584ef61d9ed201bb178ae9", '原操作尚未完成，请读取进度。'))) }
     finally { if (owns()) { await load(); lock.current = false; setWorking(false) } }
   })
   const selected = page?.catalog.find(row => `${row.oracleSourceRef.sessionKey}:${row.oracleSourceRef.sequence}` === selectedKey)
@@ -84,8 +86,8 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
     let saved = false
     try {
       await finish({ ...input(), requestKey: activeRequest.current, decision: 'discard-this-common-oracle-request-and-close-window' }); saved = true
-      if (owns()) { stopped.current = true; setNotice('原共同请求已明确停止，窗口已结束；回答及可能费用保留。') }
-    } catch (cause) { if (owns()) setError(cause instanceof Error ? cause.message : '停止决定尚未保存，请读取后重试。') }
+      if (owns()) { stopped.current = true; setNotice(new SfProjectCopyText("/source_14c73c08eba48616ab164128", '原共同请求已明确停止，窗口已结束；回答及可能费用保留。')) }
+    } catch (cause) { if (owns()) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_d4d0bebdb321cb2faad00aa3", '停止决定尚未保存，请读取后重试。'))) }
     finally { if (saved) abort?.abort(); if (owns()) { stopLock.current = false; setStopping(false); await load() } }
   }
   const facts = candidate?.facts, choicesReady = Boolean(facts && interpretation && (interpretation !== 'reject' || reason.trim())
@@ -164,7 +166,7 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
       {request.canArchive && !sending && <button disabled={disabled} onClick={() => void act(() => archive({ ...input(), requestKey: request.requestKey, decision: 'archive-this-unresumable-common-oracle-window' }), '原共同请求已明确归档，窗口已结束；历史与费用保持。')}><SfProjectMessage id="/source_23d322839a784e410446a3fc" /></button>}
     </section>}
     {originalReview && <aside><p><SfProjectMessage id="/source_17ad923f593a8a48b975f86f" /></p><button disabled={disabled} onClick={() => void act(async () => { await review(originalReview); if (owns()) setRetry(null) }, '原共同审阅已核对完成。')}><SfProjectMessage id="/source_eb2bf2d8ef968e4e202f4a24" /></button>
-      {request?.canReview && <button disabled={disabled} onClick={() => { setRetry(null); setReviewed(false); setNotice('原候选尚未确认，请重新核对全部决定。') }}><SfProjectMessage id="/source_0c57b23697e07fd88cec1b72" /></button>}
+      {request?.canReview && <button disabled={disabled} onClick={() => { setRetry(null); setReviewed(false); setNotice(new SfProjectCopyText("/source_2bf139e3b2d521df3cd06c2f", '原候选尚未确认，请重新核对全部决定。')) }}><SfProjectMessage id="/source_0c57b23697e07fd88cec1b72" /></button>}
     </aside>}
   </details>
 }

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -15,7 +17,7 @@ function Consultation(props: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
   const [expanded, setExpanded] = useState(false), [page, setPage] = useState<TtrpgOpenConsultationDeskV1 | null>(null)
-  const [error, setError] = useState(''), [notice, setNotice] = useState(''), [tableKey, setTableKey] = useState(''), [tier, setTier] = useState(''), [question, setQuestion] = useState('')
+  const [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [tableKey, setTableKey] = useState(''), [tier, setTier] = useState(''), [question, setQuestion] = useState('')
   const [sourceKey, setSourceKey] = useState(''), [audience, setAudience] = useState<'private' | 'party' | 'public'>('party'), [recipients, setRecipients] = useState<string[]>([])
   const [pending, setPending] = useState<{ sequence: number; review: TtrpgOpenClueShareReviewV1 } | null>(null), [agreed, setAgreed] = useState(false)
   const isExpanded = props.open ?? expanded
@@ -27,8 +29,8 @@ function Consultation(props: Props) {
     try {
       const value = await readTtrpgOpenSettledViewV1(() => readTtrpgOpenConsultationDeskV1(input()), () => live.current && token === generation.current)
       if (value && live.current && token === generation.current) { setPage(value); setError('') }
-    } catch (cause) { if (live.current && token === generation.current) { setPage(null); setError(cause instanceof Error ? cause.message : '咨询暂时无法读取，请核对原进度。') } }
-  }, [input])
+    } catch (cause) { if (live.current && token === generation.current) { setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_a74ebcb45e184ea574524368", '咨询暂时无法读取，请核对原进度。'))) } }
+  }, [input, setError])
   useEffect(() => { live.current = true; generation.current += 1; return () => { live.current = false } }, [])
   useEffect(() => { setPending(null); setAgreed(false); if (isExpanded) void refresh() }, [isExpanded, props.sequence, refresh])
   const view = page?.sequence === props.sequence ? page : null, review = pending?.sequence === props.sequence ? pending.review : null
@@ -39,7 +41,7 @@ function Consultation(props: Props) {
     if (locked.current || !live.current) return
     locked.current = true; setError(''); setNotice('')
     try { await job(); if (live.current) setNotice(message) }
-    catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : '操作未完成，请先读取原进度。') }
+    catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_9468196449b6cd6eae9aab6a", '操作未完成，请先读取原进度。'))) }
     finally { locked.current = false; if (live.current) await refresh() }
   })
   return <details className="sf-open-table-card" data-testid="ttrpg-open-consultation-desk" open={isExpanded}

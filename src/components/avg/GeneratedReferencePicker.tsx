@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -17,16 +18,16 @@ export default function GeneratedReferencePicker(props:Props){
 
   const {scope,disabled,visible,refreshKey,onAction,onSelect}=props
   const [items,setItems]=useState<Page['items']>([]),[cursor,setCursor]=useState<number|null>(null),[choiceId,setChoiceId]=useState('')
-  const [prepared,setPrepared]=useState<Prepared|null>(null),[observed,setObserved]=useState(''),[error,setError]=useState('')
+  const [prepared,setPrepared]=useState<Prepared|null>(null),[observed,setObserved]=useState(''),[error,setError]=useSfProjectMessageState('')
   const request=useRef({generation:0})
   useEffect(()=>{setObserved('')},[visible])
   useEffect(()=>{
     const state=request.current,token=++state.generation
     setItems([]);setCursor(null);setChoiceId('');setPrepared(null);setObserved('');setError('')
     void listAvgGeneratedReferenceImagesV1(scope).then(page=>{if(token===state.generation){setItems(page.items);setCursor(page.nextCursor)}})
-      .catch(cause=>{if(token===state.generation)setError(String(cause))})
+      .catch(cause=>{if(token===state.generation)setError(preserveSfProjectMessage(cause, String(cause), "string"))})
     return()=>{state.generation++}
-  },[scope,refreshKey,props.version])
+  },[scope, refreshKey, props.version, setError])
   return <section aria-label={sfProjectCopy.text("/source_efd976e56d3cecbeea7c5165")}><p><SfProjectMessage id="/source_5b2291a6f10b49e35563c56d" /></p>
     {error&&<p role="alert">{error}</p>}
     <label><SfProjectMessage id="/source_372be78b83c0afa0f9274443" params={{p0: (<select value={choiceId} disabled={disabled} onChange={event=>{request.current.generation++;setChoiceId(event.target.value);setPrepared(null);setObserved('');onSelect(null)}}>

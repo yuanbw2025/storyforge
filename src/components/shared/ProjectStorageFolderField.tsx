@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useState } from 'react'
@@ -17,7 +19,7 @@ interface Props {
 /** Optional project-location field shared by every project creation entry. */
 export default function ProjectStorageFolderField({ value, onChange, disabled = false }: Props) {
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const supported = isFSASupported()
 
   const choose = async () => {
@@ -30,7 +32,7 @@ export default function ProjectStorageFolderField({ value, onChange, disabled = 
       })
       if (!handle) return
       if (!(await ensureFolderPermission(handle))) {
-        setError('没有获得该文件夹的读写权限')
+        setError(new SfProjectCopyText("/source_f1801254ce830a40d814456d", '没有获得该文件夹的读写权限'))
         return
       }
       onChange(handle)

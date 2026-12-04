@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -30,7 +32,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
 
   const scope = useMemo<WorkspaceScope>(() => ({ projectId: work.projectId, worldId: work.worldId, workId: work.id! }), [work.projectId, work.worldId, work.id])
   const [open, setOpen] = useState(false), [snapshot, setSnapshot] = useState<Snapshot | null>(null)
-  const [prompt, setPrompt] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [prompt, setPrompt] = useState(''), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [busy, setBusy] = useState<'generate' | 'adopt' | 'recover' | null>(null)
   const [preview, setPreview] = useState(''), [showCandidate, setShowCandidate] = useState(true), [refresh, setRefresh] = useState(0)
   const dirty = useRef(false), baseline = useRef<number | null>(null), seenRevision = useRef(0)
@@ -56,7 +58,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       error: cause => setError(message(cause)),
     })
     return () => subscription.unsubscribe()
-  }, [scope, open, busy, refresh])
+  }, [scope, open, busy, refresh, setError])
   const asset = snapshot?.asset
   const candidate = asset && asset.id !== snapshot?.draft?.adoptedAssetId ? asset : null
   useEffect(() => {
@@ -67,7 +69,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       url = URL.createObjectURL(blob); setPreview(url)
     }).catch(cause => { if (current) setError(message(cause)) })
     return () => { current = false; if (url) URL.revokeObjectURL(url) }
-  }, [scope, candidate])
+  }, [scope, candidate, setError])
   const run = snapshot?.run, pending = run?.state === 'dispatch-intent'
   const recoverable = run && ['response-observed', 'materializing'].includes(run.state)
   const visiblePreview = Boolean(candidate && preview && showCandidate)
@@ -88,7 +90,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       await submitCoverImageOnceV1(authorization, abort.signal)
       const { materializeCoverCandidateV1 } = await import('../../lib/work-cover/materialize')
       await materializeCoverCandidateV1({ scope, runId: authorization.runId })
-      if (mounted.current) { setShowCandidate(true); setNotice('图片已保存，确认后可用作封面。') }
+      if (mounted.current) { setShowCandidate(true); setNotice(new SfProjectCopyText("/source_ac3d375187cfe01f45207606", '图片已保存，确认后可用作封面。')) }
     } catch (cause) { if (mounted.current) setError(message(cause)) }
     finally { busyRef.current = false; controller.current = null; if (mounted.current) { setBusy(null); setRefresh(value => value + 1) } }
   }
@@ -98,7 +100,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
     try {
       const { materializeCoverCandidateV1 } = await import('../../lib/work-cover/materialize')
       await materializeCoverCandidateV1({ scope, runId: run.runId })
-      if (mounted.current) { setShowCandidate(true); setNotice('已恢复原请求的图片，未重新生成。') }
+      if (mounted.current) { setShowCandidate(true); setNotice(new SfProjectCopyText("/source_b4d4829a34acc949e2589e64", '已恢复原请求的图片，未重新生成。')) }
     } catch (cause) { if (mounted.current) setError(message(cause)) }
     finally { busyRef.current = false; if (mounted.current) { setBusy(null); setRefresh(value => value + 1) } }
   }
@@ -108,7 +110,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
     try {
       const { acknowledgeExpiredCoverWaitV1 } = await import('../../lib/work-cover/run')
       await acknowledgeExpiredCoverWaitV1(scope, run.runId)
-      if (mounted.current) setNotice('已结束本机等待；原请求结果仍未知，未重新发送。')
+      if (mounted.current) setNotice(new SfProjectCopyText("/source_fae0d5164eed45dffa8ffc58", '已结束本机等待；原请求结果仍未知，未重新发送。'))
     } catch (cause) { if (mounted.current) setError(message(cause)) }
     finally { busyRef.current = false; if (mounted.current) { setBusy(null); setRefresh(value => value + 1) } }
   }
@@ -119,7 +121,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       const { repairSavedWorkCoverImageV1 } = await import('../../lib/work-cover/repair')
       await repairSavedWorkCoverImageV1({ scope, sourceRunId: run.runId, draftId: snapshot.draft.id!,
         expectedDraftRevision: snapshot.draft.revision, expectedWorkUpdatedAt: snapshot.work.updatedAt })
-      if (mounted.current) { setShowCandidate(true); setNotice('已从保存原答恢复图片，未重新生成；确认后可用作封面。') }
+      if (mounted.current) { setShowCandidate(true); setNotice(new SfProjectCopyText("/source_22d21a3d1c85e7ab15770d8d", '已从保存原答恢复图片，未重新生成；确认后可用作封面。')) }
     } catch (cause) { if (mounted.current) setError(message(cause)) }
     finally { busyRef.current = false; if (mounted.current) { setBusy(null); setRefresh(value => value + 1) } }
   }
@@ -130,7 +132,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       const { selectReturnedWorkCoverCandidateV1 } = await import('../../lib/work-cover/select-candidate')
       await selectReturnedWorkCoverCandidateV1({ scope, draftId: snapshot.draft.id!, expectedDraftRevision: snapshot.draft.revision,
         expectedWorkUpdatedAt: snapshot.work.updatedAt, assetId: snapshot.returnedAsset.id })
-      if (mounted.current) { setShowCandidate(true); setNotice('已载入较早输入生成的图片供你查看；确认后才会用作封面。') }
+      if (mounted.current) { setShowCandidate(true); setNotice(new SfProjectCopyText("/source_2cbffddd2792dae7629c6b7c", '已载入较早输入生成的图片供你查看；确认后才会用作封面。')) }
     } catch (cause) { if (mounted.current) setError(message(cause)) }
     finally { busyRef.current = false; if (mounted.current) { setBusy(null); setRefresh(value => value + 1) } }
   }
@@ -145,7 +147,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
         : await prepareWorkCoverAdoptionV1({ scope, draftId: draft.id!, expectedDraftRevision: draft.revision,
           assetId: candidate.id!, expectedWorkUpdatedAt: snapshot.work.updatedAt })
       await adoptWorkCoverV1(scope, confirmation)
-      if (mounted.current) setNotice('封面已保存。')
+      if (mounted.current) setNotice(new SfProjectCopyText("/source_f61fae05bf37849b73aa88e6", '封面已保存。'))
     } catch (cause) { if (mounted.current) setError(message(cause)) }
     finally { busyRef.current = false; if (mounted.current) { setBusy(null); setRefresh(value => value + 1) } }
   }
@@ -159,7 +161,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
         : current.draft
       if (!mounted.current) return
       dirty.current = false; baseline.current = draft?.revision ?? null; seenRevision.current = draft?.revision ?? 0
-      setPrompt(current.brief?.prompt ?? ''); setShowCandidate(true); setNotice('已重新载入作品与提示词，请查看后再操作。'); setRefresh(value => value + 1)
+      setPrompt(current.brief?.prompt ?? ''); setShowCandidate(true); setNotice(new SfProjectCopyText("/source_fd63f60a6dce5704302934e9", '已重新载入作品与提示词，请查看后再操作。')); setRefresh(value => value + 1)
     } catch (cause) { if (mounted.current) setError(message(cause)) }
   }
 

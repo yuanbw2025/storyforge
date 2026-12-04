@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -513,7 +515,7 @@ function VersionPanel(props: {
   const [preview, setPreview] = useState<TextOpenWorldSaveMigrationPreviewV1 | null>(null)
   const [acknowledged, setAcknowledged] = useState(false)
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const projection = props.projection
   if (!projection) return <p className="open-world-save-settings-empty"><SfProjectMessage id="/source_04349c23455ce47cd8d33dbd" /></p>
   if (projection.availability === 'build-preview-excluded') return <section className="open-world-version-notice">
@@ -548,7 +550,7 @@ function VersionPanel(props: {
             setAcknowledged(false)
             void props.onPreview!(version.actionIdentity.productReleaseId)
               .then(setPreview)
-              .catch(() => setError('迁移预演未能通过；原存档没有变化，请刷新版本后重试。'))
+              .catch(() => setError(new SfProjectCopyText("/source_d875621c124e711067d98474", '迁移预演未能通过；原存档没有变化，请刷新版本后重试。')))
               .finally(() => setPending(false))
           }}
         ><SfProjectMessage id="/source_ad78a19c7d8b2054c37c518f" params={{p0: (pending ? <Loader2 className="is-spinning" aria-hidden="true" /> : <GitBranch aria-hidden="true" />)}} /></button>}
@@ -584,7 +586,7 @@ function VersionPanel(props: {
             preview.actionIdentity.targetProductReleaseId,
             preview.previewHash,
           ).catch(() => {
-            setError('迁移提交失败或预演已过期；原存档保持不变，请重新预演。')
+            setError(new SfProjectCopyText("/source_c8fb46d04e784e605d19e406", '迁移提交失败或预演已过期；原存档保持不变，请重新预演。'))
             setPreview(null)
             setAcknowledged(false)
           }).finally(() => setPending(false))

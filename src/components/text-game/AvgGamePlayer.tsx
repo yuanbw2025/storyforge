@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -100,7 +102,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
   const [visibleCharacters, setVisibleCharacters] = useState(0)
   const typingLine=useRef<{beat:string;text:string}|null>(null)
   const [sceneTitleVisible, setSceneTitleVisible] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useSfProjectMessageState('')
   const [savingCheckpoint, setSavingCheckpoint] = useState(false)
   const checkpointRequest = useRef<object | null>(null)
   const noticeTimer = useRef<number | null>(null)
@@ -116,7 +118,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
       checkpointRequest.current = null
       if (noticeTimer.current != null) window.clearTimeout(noticeTimer.current)
     }
-  }, [props.scope.projectId, props.scope.worldId, props.scope.workId, props.worldGroupId, store.selectedSessionId, store.selectedSourceSessionId])
+  }, [props.scope.projectId, props.scope.worldId, props.scope.workId, props.worldGroupId, store.selectedSessionId, store.selectedSourceSessionId, setNotice])
   const [catalogReleaseId, setCatalogReleaseId] = useState<number | null>(null)
   const mediaVerificationKeys = useRef(new Set<string>())
   const stageRef=useRef<HTMLDivElement>(null)
@@ -327,7 +329,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
     try {
       await current.saveCheckpoint(`快速存档 · ${node?.title ?? ''}`)
       if (checkpointRequest.current !== request || !avgPlayerSourceMatchesV1(expected, useAvgGamePlayerStore.getState())) return
-      setNotice('已快速存档')
+      setNotice(new SfProjectCopyText("/source_07e9d84ed5a41f020823a0f0", '已快速存档'))
       noticeTimer.current = window.setTimeout(() => { setNotice(''); noticeTimer.current = null }, 1500)
     } catch { /* store exposes error */ }
     finally {

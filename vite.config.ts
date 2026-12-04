@@ -93,7 +93,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   // React, display helpers and passive contracts, without owning runtime state
   // or adoption. No loading state or business boundary changes are introduced.
   if (id.endsWith('/src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx')) return 'open-world-crafting-ui'
-  if (/\/src\/components\/ttrpg\/(?:TtrpgNarrationListeningSettings|TtrpgOpenVoiceAuditionPlayer)\.tsx$/.test(id)) return 'ttrpg-listening-ui'
+  if (/\/src\/components\/ttrpg\/(?:TtrpgNarrationListeningSettings|TtrpgOpenVoiceAuditionPlayer|TtrpgOpenAudioPlayer)\.tsx$/.test(id)) return 'ttrpg-listening-ui'
 
   // The streaming JSON codec and its hash backends are a leaf closure: no
   // store/adoption/runtime imports. Preserve synchronous codec calls and the

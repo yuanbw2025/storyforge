@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -41,7 +43,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
   } = useFactLedgerStore()
   const aiConfig = useAIConfigStore(state => state.config)
   const [tab, setTab] = useState<ConstitutionTab>('candidate')
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
   const [replacementCandidateId, setReplacementCandidateId] = useState<number | null>(null)
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
   const [scanCandidate, setScanCandidate] = useState<ConstitutionExtractionCandidateV1 | null>(null)
@@ -81,13 +83,13 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
         setMessage(ADOPTION_RECOVERY_MESSAGE)
       } else if (!recoverable.safeToResume) {
         setUnsafeRunId(recoverable.snapshot.run.id)
-        setMessage('上次设定扫描停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新扫描。')
+        setMessage(new SfProjectCopyText("/source_a1ea611d68f50689797f3f28", '上次设定扫描停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新扫描。'))
       }
     })().catch(reason => {
-      if (!cancelled) setMessage(reason instanceof Error ? reason.message : String(reason))
+      if (!cancelled) setMessage(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
     })
     return () => { cancelled = true }
-  }, [load, project.id, project.activeWorldId, project.activeWorkId])
+  }, [load, project.id, project.activeWorldId, project.activeWorkId, setMessage])
 
   const constitutionFacts = useMemo(
     () => facts.filter(fact => isConstitutionPredicate(fact.predicate)),
@@ -151,7 +153,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
       setResumeAdoption(false)
       setMessage(`已原子写入 ${result.written} 条事实候选；它们仍需下方逐条确认后才会成为世界宪法。`)
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : String(reason))
+      setMessage(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
       const recoverable = await readRecoverableConstitutionExtractionRunV1({ scope }).catch(() => null)
       if (recoverable?.safeToResume && recoverable.candidate && recoverable.adoptionPending) {
         setScanCandidate(recoverable.candidate)
@@ -171,9 +173,9 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
       await rejectConstitutionExtractionCandidateV1({ scope, runId: scanRunId })
       setScanCandidate(null)
       setScanRunId(null)
-      setMessage('已否决本批扫描候选，事实库没有写入。')
+      setMessage(new SfProjectCopyText("/source_c5f2a4a352810ed98c4054dd", '已否决本批扫描候选，事实库没有写入。'))
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : String(reason))
+      setMessage(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
     } finally {
       setScanBusy(false)
     }
@@ -185,9 +187,9 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
     try {
       await abandonConstitutionExtractionRunV1({ scope, runId: unsafeRunId })
       setUnsafeRunId(null)
-      setMessage('已放弃结果不可判定的旧运行，可以重新扫描。')
+      setMessage(new SfProjectCopyText("/source_748933ff1ff44a8629350c8a", '已放弃结果不可判定的旧运行，可以重新扫描。'))
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : String(reason))
+      setMessage(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
     } finally {
       setScanBusy(false)
     }
@@ -197,7 +199,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
     const result = await confirmFact(project.id!, factId)
     if (result.confirmed) {
       setReplacementCandidateId(null)
-      setMessage('已确认为世界宪法，并会回注后续生成与一致性审校。')
+      setMessage(new SfProjectCopyText("/source_497e6806d5a55f2276760cdf", '已确认为世界宪法，并会回注后续生成与一致性审校。'))
       return
     }
     if (result.clashes.length) {
@@ -212,7 +214,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
         : '确认被阻止：来源记录或登记字段已缺失。请检查设定并重新扫描。')
       return
     }
-    setMessage('该断言当前不可确认，请刷新后重试。')
+    setMessage(new SfProjectCopyText("/source_5de9569a6ce9be324a713b22", '该断言当前不可确认，请刷新后重试。'))
   }
 
   const handleExplicitReplacement = async () => {
@@ -222,9 +224,9 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
       setMessage(`已明确取代 ${result.replaced} 条旧世界宪法；旧断言保留为“已取代”审计记录。`)
       setReplacementCandidateId(null)
     } else if (result.reason === 'locked-conflict') {
-      setMessage('旧世界宪法已锁定，不能取代。请先在事实库解除锁定或保留旧断言。')
+      setMessage(new SfProjectCopyText("/source_6f415cd7943a985fde15d9e2", '旧世界宪法已锁定，不能取代。请先在事实库解除锁定或保留旧断言。'))
     } else {
-      setMessage('取代失败：候选或来源状态已变化，请重新扫描并复核。')
+      setMessage(new SfProjectCopyText("/source_09abe8b118e1c55dc740b7ff", '取代失败：候选或来源状态已变化，请重新扫描并复核。'))
       setReplacementCandidateId(null)
     }
   }

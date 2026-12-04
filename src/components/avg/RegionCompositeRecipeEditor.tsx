@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -24,7 +26,7 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
   const savedIdentity = recipe ? `${recipe.baseReference.assetKey}:${recipe.baseReference.assetVersion}:${recipe.baseReference.contentHash}` : ''
   const [selected, setSelected] = useState(savedIdentity || (options[0] ? identity(options[0]) : ''))
   const [images, setImages] = useState<Images | null>(null), [urls, setUrls] = useState<{ raw: string; base: string } | null>(null)
-  const [loadError, setLoadError] = useState(''), [trialError, setTrialError] = useState(''), [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useSfProjectMessageState(''), [trialError, setTrialError] = useState(''), [loading, setLoading] = useState(false)
   const [index, setIndex] = useState(0), [busy, setBusy] = useState(false), [trial, setTrial] = useState<Trial | null>(null), [trialUrl, setTrialUrl] = useState('')
   const running = useRef<AbortController | null>(null), callback = useRef(onValid), pendingCallback = useRef(onPending); callback.current = onValid; pendingCallback.current = onPending
   const optionJson = JSON.stringify(options), sourceJson = JSON.stringify(source ?? null), scopeJson = JSON.stringify(scope)
@@ -39,9 +41,9 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
     setLoading(true)
     void import('../../lib/avg/image-region-editor-preview').then(api => api.readAvgRegionEditorImagesV1({ scope: JSON.parse(scopeJson),
       source: JSON.parse(sourceJson), reference: JSON.parse(referenceJson) })).then(value => { if (active) setImages(value) })
-      .catch(error => { if (active) setLoadError(error instanceof Error ? error.message : '无法读取这两张图') }).finally(() => { if (active) setLoading(false) })
+      .catch(error => { if (active) setLoadError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_8cf746b99bf1623b7c8662b2", '无法读取这两张图'))) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [scopeJson, sourceJson, referenceJson])
+  }, [scopeJson, sourceJson, referenceJson, setLoadError])
   useEffect(() => {
     if (!images) { setUrls(null); return }
     const raw = URL.createObjectURL(new Blob([images.raw.data], { type: images.raw.asset.mimeType })), base = URL.createObjectURL(new Blob([images.base.data], { type: images.base.asset.mimeType }))

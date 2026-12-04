@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
@@ -36,7 +38,7 @@ export default function NarrativeContextInspector(props: {scope: WorkspaceScope;
   const [open, setOpen] = useState(false), [revision, setRevision] = useState(0)
   const [rows, setRows] = useState<Awaited<ReturnType<typeof listChatContextInspectionsV1>>>([])
   const [runId, setRunId] = useState<number | null>(null), [inspection, setInspection] = useState<ChatContextInspectionV1 | null>(null)
-  const [loading, setLoading] = useState(false), [error, setError] = useState('')
+  const [loading, setLoading] = useState(false), [error, setError] = useSfProjectMessageState('')
   const {projectId, worldId, workId} = props.scope
   useEffect(() => {
     if (!open || props.disabled) return
@@ -44,18 +46,18 @@ export default function NarrativeContextInspector(props: {scope: WorkspaceScope;
     setLoading(true); setError(''); setInspection(null); setRunId(null)
     void listChatContextInspectionsV1({projectId, worldId, workId}, props.sessionId).then(list => {
       if (current) {setRows(list); setRunId(list[0]?.runId ?? null); setLoading(false)}
-    }).catch(() => {if (current) {setRows([]); setError('暂时无法读取调用记录，请稍后重新读取。'); setLoading(false)}})
+    }).catch(() => {if (current) {setRows([]); setError(new SfProjectCopyText("/source_56fdebaa724eccbb9e20b24e", '暂时无法读取调用记录，请稍后重新读取。')); setLoading(false)}})
     return () => {current = false}
-  }, [open, props.disabled, props.sessionId, props.sequence, projectId, worldId, workId, revision])
+  }, [open, props.disabled, props.sessionId, props.sequence, projectId, worldId, workId, revision, setError])
   useEffect(() => {
     if (!open || runId == null || props.disabled) return
     let current = true
     setLoading(true); setError(''); setInspection(null)
     void readChatContextInspectionV1({projectId, worldId, workId}, props.sessionId, runId).then(value => {
       if (current) {setInspection(value); setLoading(false)}
-    }).catch(() => {if (current) {setError('这次调用的上下文记录不完整或无法核验。现有故事不受影响。'); setLoading(false)}})
+    }).catch(() => {if (current) {setError(new SfProjectCopyText("/source_57b6395b71aeda0dd3fc383e", '这次调用的上下文记录不完整或无法核验。现有故事不受影响。')); setLoading(false)}})
     return () => {current = false}
-  }, [open, runId, props.disabled, props.sessionId, projectId, worldId, workId, revision])
+  }, [open, runId, props.disabled, props.sessionId, projectId, worldId, workId, revision, setError])
   const list = (items: string[]) => items.length ? <ul className="list-disc space-y-1 pl-4">{items.map((text, i) => <li key={i} className="whitespace-pre-wrap">{text}</li>)}</ul> : <p className="text-text-muted"><SfProjectMessage id="/source_847518b53b8c26b172a2ae01" /></p>
   return <section className="rounded border border-border bg-bg-surface p-4">
     <button disabled={props.disabled && !open} aria-expanded={open} onClick={() => setOpen(value => !value)} className="text-xs text-text-muted disabled:opacity-40">{open ? <SfProjectMessage2 id="/source_0c17b89cc0087b84ec189189" /> : <SfProjectMessage2 id="/source_f43f53ed596f65c246d0415b" />}</button>

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -20,13 +21,13 @@ function OriginalSoundPlan({ scope, productionId, planning, proposal, adopted, p
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [plan, setPlan] = useState<AvgSoundPlanV1 | null>(null), [error, setError] = useState(''), [dirty, setDirty] = useState(false), [reviewedHash, setReviewedHash] = useState('')
+  const [plan, setPlan] = useState<AvgSoundPlanV1 | null>(null), [error, setError] = useSfProjectMessageState(''), [dirty, setDirty] = useState(false), [reviewedHash, setReviewedHash] = useState('')
   useEffect(() => {
     let active = true
     void readAvgSoundProposalV1({ scope, productionId, proposal: { artifactKey: proposal.artifactKey, version: proposal.version, contentHash: proposal.contentHash } })
-      .then(value => { if (active) setPlan(structuredClone(value.payload)) }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+      .then(value => { if (active) setPlan(structuredClone(value.payload)) }).catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [scope, productionId, proposal.artifactKey, proposal.version, proposal.contentHash])
+  }, [scope, productionId, proposal.artifactKey, proposal.version, proposal.contentHash, setError])
   useEffect(() => { onPending(dirty); return () => onPending(false) }, [dirty, onPending])
   const update = (edit: (value: AvgSoundPlanV1) => void) => { setPlan(old => { const next = structuredClone(old!); edit(next); return next }); setDirty(true) }
   const hash = pending ? String(JSON.parse(pending.metadataJson).candidateHash ?? '') : ''

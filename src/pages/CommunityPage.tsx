@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
@@ -18,15 +19,15 @@ export default function CommunityPage() {
   const catalogEntry = evaluateCurrentProductEntryV1('platform.marketplace')
   const [params] = useSearchParams(), navigate = useNavigate()
   const [rows, setRows] = useState<{ project: Project; work: Work }[]>([])
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const activeWorldGroupId = useWorldGroupStore(state => state.activeGroupId)
   useEffect(() => {
     const sub = liveQuery(async () => {
       const [projects, works] = await Promise.all([db.projects.toArray(), db.works.toArray()])
       return works.flatMap(work => { const project = projects.find(p => p.id === work.projectId); return project ? [{project, work}] : [] })
-    }).subscribe({ next: setRows, error: cause => setError(String(cause)) })
+    }).subscribe({ next: setRows, error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string")) })
     return () => sub.unsubscribe()
-  }, [])
+  }, [setError])
   const selected = rows.find(row => row.project.id === Number(params.get('project')) && (params.has('work') ? row.work.id === Number(params.get('work')) : row.work.id === row.project.activeWorkId))
   const projectId = selected?.project.id, workId = selected?.work.id, worldId = selected?.work.worldId
   const scope = useMemo<WorkspaceScope | undefined>(() => projectId != null && workId != null && worldId != null ? {projectId, workId, worldId} : undefined, [projectId, workId, worldId])

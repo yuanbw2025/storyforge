@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -521,7 +523,7 @@ function StoryStageRecovery({ arc, error, onSave }: {
   const [editing, setEditing] = useState(false)
   const [original, setOriginal] = useState(arc.stages)
   const [draft, setDraft] = useState(arc.stages)
-  const [saveError, setSaveError] = useState('')
+  const [saveError, setSaveError] = useSfProjectMessageState('')
   const [saving, setSaving] = useState(false)
   const save = async () => {
     const result = inspectStages(draft)
@@ -534,7 +536,7 @@ function StoryStageRecovery({ arc, error, onSave }: {
     try {
       await onSave(result.stages, original)
     } catch (cause) {
-      setSaveError(cause instanceof Error ? cause.message : '保存失败，修复尚未保存。')
+      setSaveError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_f8666902b7f23bfecf228703", '保存失败，修复尚未保存。')))
     } finally {
       setSaving(false)
     }

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { TextOpenWorldContentRevisionV1, WorkspaceScope } from '../../lib/types'
@@ -25,15 +26,15 @@ export default function TextOpenWorldPausedTaskRevision(props: {
   const [selection, setSelection] = useState('')
   const [note, setNote] = useState('')
   const [draft, setDraft] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   useEffect(() => {
     let current = true
     setTargets(null); setSelection(''); setNote(''); setDraft(''); setError('')
     void listTextOpenWorldPausedRevisionTargetsV1({ scope: props.scope, productionId: props.productionId })
       .then(rows => { if (current) setTargets(rows) })
-      .catch(cause => { if (current) setError(cause instanceof Error ? cause.message : String(cause)) })
+      .catch(cause => { if (current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { current = false }
-  }, [props.scope, props.productionId, props.controlEpoch])
+  }, [props.scope, props.productionId, props.controlEpoch, setError])
   const selected = targets?.find(row => row.taskKey === selection)
   return <details className="mt-5 rounded border border-border bg-bg-elevated p-5" data-testid="open-world-paused-content-revision">
     <summary className="cursor-pointer text-sm font-semibold"><SfProjectMessage id="/source_d4a1a5cc332aef6b0721dc0a" /></summary>

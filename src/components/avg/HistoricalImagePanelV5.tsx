@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -25,7 +26,7 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
   const canSelect=details.production.status==='brief-ready'&&!!next?.avgVisualPlanning&&next.avgVisualPlanning.version===5
     &&details.brief!.revision>build.briefRevision&&!build.previewHash
   const initial=next?.avgVisualPlanning?.version===5?next.avgVisualPlanning.rawReuse??[]:[]
-  const [number,setNumber]=useState(build.buildNumber),[saved,setSaved]=useState<{identity:string;snapshot:Snapshot}|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(false),[expanded,setExpanded]=useState('')
+  const [number,setNumber]=useState(build.buildNumber),[saved,setSaved]=useState<{identity:string;snapshot:Snapshot}|null>(null),[error,setError]=useSfProjectMessageState(''),[loading,setLoading]=useState(false),[expanded,setExpanded]=useState('')
   const [selected,setSelected]=useState<AvgVisualRawReuseSourceV5[]>(initial)
   const candidates=details.buildHistory.filter(b=>['paused','cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(b.status)
     &&details.briefHistory.some(row=>row.revision===b.briefRevision&&row.briefHash===b.briefHash&&parseProductProductionBriefV3(row.briefJson).avgVisualPlanning?.version===5))
@@ -37,7 +38,7 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
   const fence=useRef({request:0})
   useEffect(()=>{setSelected(JSON.parse(initialJson) as AvgVisualRawReuseSourceV5[])},[owner,initialJson])
   useEffect(()=>{onPending(changed);return()=>onPending(false)},[changed,onPending])
-  useEffect(()=>{const state=fence.current;state.request++;setSaved(null);setError('');setExpanded('');setLoading(false);return()=>{state.request++}},[identity])
+  useEffect(()=>{const state=fence.current;state.request++;setSaved(null);setError('');setExpanded('');setLoading(false);return()=>{state.request++}},[identity, setError])
   useEffect(()=>setNumber(build.buildNumber),[build.id,build.buildNumber])
   const read=async()=>{
     const ticket=++fence.current.request;setSaved(null);setLoading(true);setError('')
@@ -48,7 +49,7 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
       const result=await readAvgHistoricalImageCandidatesV5({scope,productionId:details.production.id!,historical:{buildId:source.id!,expectedBuildRevision:source.stateRevision,
         expectedBriefHash:source.briefHash,expectedPlanHash:source.planHash,controlEpoch:plan.controlEpoch}})
       if(fence.current.request===ticket)setSaved({identity,snapshot:result})
-    }catch(cause){if(fence.current.request===ticket)setError(String(cause))}
+    }catch(cause){if(fence.current.request===ticket)setError(preserveSfProjectMessage(cause, String(cause), "string"))}
     finally{if(fence.current.request===ticket)setLoading(false)}
   }
   const save=()=>onAction(async()=>{

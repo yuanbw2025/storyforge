@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -19,7 +20,7 @@ export default function MistHarborPage() {
   const [edition, setEdition] = useState<MistHarborEdition>('avg')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [resumeId, setResumeId] = useState<number | null>(null)
   const [worldProjectId, setWorldProjectId] = useState<number | null>(null)
   const [player, setPlayer] = useState<Player | null>(null)
@@ -42,13 +43,13 @@ export default function MistHarborPage() {
           setWorldProjectId(installed.scope.projectId)
         }
       } catch (cause) {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause))
+        if (!cancelled) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [edition, player])
+  }, [edition, player, setError])
   async function start(resume: boolean) {
     if (busy) return
     setBusy(true)
@@ -70,7 +71,7 @@ export default function MistHarborPage() {
       setWorldProjectId(installed.scope.projectId)
       setPlayer({ project, scope: installed.scope, initialSessionId: session.id! })
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusy(false)
       setProgress('')

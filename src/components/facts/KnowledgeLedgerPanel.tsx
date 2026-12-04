@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -37,7 +39,7 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
   const [action, setAction] = useState<KnowledgeAction>('learn')
   const [belief, setBelief] = useState('')
   const [sourceChapterId, setSourceChapterId] = useState('')
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
 
   useEffect(() => {
     if (project.id != null) void load(project.id)
@@ -54,11 +56,11 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
     if (project.id == null) return
     const character = characters.find(item => item.id === Number(characterId))
     if (!character || !knowledgeKey.trim() || !statement.trim()) {
-      setMessage('请选择角色，并填写稳定知识 key 与命题文本。')
+      setMessage(new SfProjectCopyText("/source_72e0f77e64d02690d58f0a24", '请选择角色，并填写稳定知识 key 与命题文本。'))
       return
     }
     if (action === 'mislearn' && !belief.trim()) {
-      setMessage('误认事件必须填写角色实际相信的错误内容。')
+      setMessage(new SfProjectCopyText("/source_1f1bf2e43e4cfbf3f0caf4ed", '误认事件必须填写角色实际相信的错误内容。'))
       return
     }
     const result = await adopt(project.id, [{

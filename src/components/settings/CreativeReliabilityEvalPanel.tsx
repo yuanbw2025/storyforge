@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -152,7 +154,7 @@ export default function CreativeReliabilityEvalPanel() {
     loadCreativeReliabilityEvalCheckpointArchivesV1()
   ))
   const [running, setRunning] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [reviewer, setReviewer] = useState('')
   const [verdictA, setVerdictA] = useState(() => initialVerdict('', 'A'))
   const [verdictB, setVerdictB] = useState(() => initialVerdict('', 'B'))
@@ -175,13 +177,13 @@ export default function CreativeReliabilityEvalPanel() {
     const fixtures = getCreativeReliabilityFixturesV1(stored.split)
     void verifyCreativeReliabilityEvalCheckpointV1(stored, fixtures).then(valid => {
       if (!valid) {
-        setError('本机 CREL checkpoint 验签失败；请导出排查后清除。')
+        setError(new SfProjectCopyText("/source_fc09e56d526ffe0754f643e8", '本机 CREL checkpoint 验签失败；请导出排查后清除。'))
         return
       }
       setCheckpoint(stored)
       setSplit(stored.split)
     })
-  }, [])
+  }, [setError])
 
   const generatorPreset = presets.find(item => item.id === generatorPresetId) ?? null
   const verifierPreset = presets.find(item => item.id === verifierPresetId) ?? null
@@ -317,7 +319,7 @@ export default function CreativeReliabilityEvalPanel() {
       setCheckpoint(null)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -329,7 +331,7 @@ export default function CreativeReliabilityEvalPanel() {
         `storyforge-crel-${checkpoint.split}-${checkpoint.status}-${Date.now()}.json`,
       )
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -345,7 +347,7 @@ export default function CreativeReliabilityEvalPanel() {
         `storyforge-crel-${archived.split}-archived-${archived.runId}.json`,
       )
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -363,7 +365,7 @@ export default function CreativeReliabilityEvalPanel() {
       setSplit(imported.split)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -394,7 +396,7 @@ export default function CreativeReliabilityEvalPanel() {
       setCheckpoint(next)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 

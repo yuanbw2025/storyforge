@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -29,8 +31,8 @@ export default function CommunitySafetyPanel(props: {
   const [appealReportId, setAppealReportId] = useState('')
   const [appealStatement, setAppealStatement] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [requestIntents] = useState(createCommunityRequestIntentsV1)
 
   const token = () => {
@@ -56,7 +58,7 @@ export default function CommunitySafetyPanel(props: {
     await requestIntents.send(client, accessToken, 'safety.report', bodyInput, ({ requestId }) => client.createReport({
       accessToken, requestId, ...bodyInput,
     }))
-    setMessage('举报已进入治理队列；自由正文只对举报者和治理人员可见。')
+    setMessage(new SfProjectCopyText("/source_11a80e2644f5f8d3ed208405", '举报已进入治理队列；自由正文只对举报者和治理人员可见。'))
     setReports(await client.myReports(accessToken))
   })
   const submitAppeal = () => run(async () => {
@@ -67,7 +69,7 @@ export default function CommunitySafetyPanel(props: {
     await requestIntents.send(client, accessToken, 'safety.appeal', bodyInput, ({ requestId }) => client.createAppeal({
       accessToken, requestId, ...bodyInput,
     }))
-    setMessage('申诉已提交到独立复核队列。')
+    setMessage(new SfProjectCopyText("/source_a7cb65482708314ace619b42", '申诉已提交到独立复核队列。'))
     setReports(await client.myReports(accessToken))
   })
 

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -15,7 +16,7 @@ export default function TtrpgOpenOriginalResponseHandoff(props: {
   onDraft: (text: string, source: TtrpgOpenOriginalResponseRefV1) => void
 }) {
   const [captured, setCaptured] = useState<Captured | null>(null), [busy, setBusy] = useState(false)
-  const [error, setError] = useState(''), [upperBound, setUpperBound] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [upperBound, setUpperBound] = useState(false)
   const current = useRef(props), active = useRef(true), serial = useRef(0), inFlight = useRef(false)
   current.current = props
   useEffect(() => { const token = serial; active.current = true; return () => { active.current = false; token.current++ } }, [])
@@ -27,7 +28,7 @@ export default function TtrpgOpenOriginalResponseHandoff(props: {
     const before = current.current, token = ++serial.current
     setBusy(true); setError(''); before.onBusy(true)
     try { await action(before, token) }
-    catch (e) { if (valid(before, token)) setError(e instanceof Error ? e.message : String(e)) }
+    catch (e) { if (valid(before, token)) setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) }
     finally { inFlight.current = false; before.onBusy(false); if (valid(before, token)) setBusy(false) }
   }
   const retain = () => perform(async (before, token) => {

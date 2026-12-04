@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -10,7 +11,7 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
   receipt: AvgOnceAudioReceiptV1 | null; src: string; paused: boolean; volume: number; durationMs: number }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [attempt, setAttempt] = useState(0), [generation, setGeneration] = useState<number | null>(null), [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0), [generation, setGeneration] = useState<number | null>(null), [error, setError] = useSfProjectMessageState('')
   const reported = useRef<number | null>(null)
   const audio = useRef<HTMLAudioElement>(null), starts = useRef(new Map<number, Promise<number>>())
   const budget = useRef({ generation: 0, remaining: Math.min(86_400_000, Math.max(10_000, props.durationMs + 10_000)) })
@@ -24,9 +25,9 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
       starts.current.set(attempt, request)
     }
     void request.then(value => { if (active) { setGeneration(value); setError('') } })
-      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+      .catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [attempt, props.paused]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [attempt, props.paused, setError]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (audio.current) audio.current.volume = Math.max(0, Math.min(1, props.volume)) }, [props.volume, props.src, generation])
   useEffect(() => {
     const element = audio.current
@@ -40,7 +41,7 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
       void useAvgGamePlayerStore.getState().onceAudioCommand({ type: 'observe', expectedSessionId: props.sessionId,
         cueKey: props.cueKey, visit: props.visit, generation, outcome, reason,
         playedMs: Math.max(0, Math.round((Number.isFinite(element.currentTime) ? element.currentTime : 0) * 1000)) })
-        .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+        .catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     }
     const ended = () => report('ended', '')
     const failed = () => report('failed', `音频解码/加载失败:${element.error?.code ?? 'unknown'}`)
@@ -51,7 +52,7 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
       active = false; window.clearTimeout(timeout); element.removeEventListener('ended', ended); element.removeEventListener('error', failed); element.pause()
       budget.current.remaining = Math.max(0, budget.current.remaining - (performance.now() - started))
     }
-  }, [generation, props.receipt?.generation, status, props.src, props.paused]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [generation, props.receipt?.generation, status, props.src, props.paused, setError]) // eslint-disable-line react-hooks/exhaustive-deps
   const unknown = status === 'requested' && generation === null && starts.current.size === 0
   const recover = unknown || status === 'failed' || !!error
   const channelLabel = { bgm: '音乐', ambience: '环境音', sfx: '音效', voice: '配音' }[props.channel]

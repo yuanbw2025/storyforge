@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -197,7 +199,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   const [safetyReason, setSafetyReason] =
     useState("需要暂停并重新确认内容边界。");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useSfProjectMessageState('');
   const diceValidationError = useMemo(() => {
     try {
       parseTtrpgDiceExpressionV2(diceExpression);
@@ -215,12 +217,12 @@ export default function TtrpgOnlineRoomPanel(props: {
     appliedHandoffRef.current = key;
     if (handoff.releaseHash !== props.releaseHash) {
       setError(
-        "该招募席位绑定了另一份 ProductRelease，请先下载并从对应发布进入。",
+        new SfProjectCopyText("/source_1c940a80b855c6ccb704098b", "该招募席位绑定了另一份 ProductRelease，请先下载并从对应发布进入。"),
       );
       return;
     }
     if (handoff.expiresAt <= Date.now()) {
-      setError("该招募席位已经过期，请联系主持人重新分配。");
+      setError(new SfProjectCopyText("/source_5790020ed6fbbf568302de04", "该招募席位已经过期，请联系主持人重新分配。"));
       return;
     }
     setRoomId(handoff.roomId);
@@ -231,7 +233,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     setInviteActorKey(handoff.actorKey);
     setClueActorKey(handoff.actorKey);
     setError("");
-  }, [props.initialHandoff, props.releaseHash]);
+  }, [props.initialHandoff, props.releaseHash, setError]);
 
   useEffect(() => {
     const credentials = credentialsRef.current;
@@ -279,7 +281,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       stopped = true;
       controller.abort();
     };
-  }, [snapshot?.connection, snapshot?.cursor, transport]);
+  }, [snapshot?.connection, snapshot?.cursor, transport, setError]);
 
   const run = async (operation: () => Promise<void>) => {
     setBusy(true);

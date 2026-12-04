@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import {
@@ -14,11 +15,11 @@ export default function TextOpenWorldBudgetRecovery(props: {
 
   const [prepared, setPrepared] = useState<Awaited<ReturnType<typeof previewTextOpenWorldCreatorBudgetRecoveryV1>> | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   async function preview() {
     setBusy(true); setError(''); setPrepared(null)
     try { setPrepared(await previewTextOpenWorldCreatorBudgetRecoveryV1(props)) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setBusy(false) }
   }
   async function authorize() {
@@ -29,7 +30,7 @@ export default function TextOpenWorldBudgetRecovery(props: {
       if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode))
       setPrepared(null)
       await props.onAuthorized()
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setBusy(false) }
   }
   const remaining = prepared?.targetPlan.tasks.filter(task => !task.reuse) ?? []

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -70,7 +72,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
   const [rightsNote, setRightsNote] = useState('')
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [statusMessage, setStatusMessage] = useState('')
+  const [statusMessage, setStatusMessage] = useSfProjectMessageState('')
   const [activityLog, setActivityLog] = useState<{ level: string; msg: string }[]>([])
   const [running, setRunning] = useState(false)
   const [preparing, setPreparing] = useState(false)
@@ -110,9 +112,9 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       setRunning(isRefAnalysisPipelineRunning() && getActiveRefAnalysisRunId() === selected?.id)
     } catch (error) {
       if (!mountedRef.current || requestId !== reloadRequestRef.current) return
-      setStatusMessage(error instanceof Error ? error.message : String(error))
+      setStatusMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)))
     }
-  }, [getChunkAnalyses, reference.id])
+  }, [getChunkAnalyses, reference.id, setStatusMessage])
 
   useEffect(() => {
     reloadRuns()
@@ -137,13 +139,13 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
           if (mountedRef.current) await loadAll(reference.projectId)
         })().catch(error => {
           if (mountedRef.current) {
-            setStatusMessage(error instanceof Error ? error.message : String(error))
+            setStatusMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)))
           }
         })
       },
     })
     return () => setRefAnalysisPipelineListener({})
-  }, [loadAll, reference.id, reference.projectId, reloadRuns])
+  }, [loadAll, reference.id, reference.projectId, reloadRuns, setStatusMessage])
 
   useEffect(() => {
     if ((sourceKind === 'research' || sourceKind === 'unknown') && usageScope !== 'analysis-only') {
@@ -230,7 +232,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
     if (!reference.id || !selectedRun?.id) return
     setRunning(true)
     setProgress(selectedRun.progress)
-    setStatusMessage('从本地断点原文继续分析')
+    setStatusMessage(new SfProjectCopyText("/source_bee100b733b9689cb3596200", '从本地断点原文继续分析'))
     void runRefAnalysis(reference.id, selectedRun.id)
   }
 
@@ -242,7 +244,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       await loadAll(reference.projectId)
       setStatusMessage(`v${selectedRun.version} 已激活`)
     } catch (error) {
-      setStatusMessage(error instanceof Error ? error.message : String(error))
+      setStatusMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)))
     }
   }
 
@@ -252,7 +254,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       await discardReferenceAnalysisRun(selectedRun.id)
       await reloadRuns(activeRun?.id)
     } catch (error) {
-      setStatusMessage(error instanceof Error ? error.message : String(error))
+      setStatusMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)))
     }
   }
 

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -80,7 +81,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   const queryMode = params.get('mode') === 'production' ? 'production' : null
   const encodedHandoff = params.get('worldHandoff')
   const [projects, setProjects] = useState<Project[]>([])
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const mode: PageMode = encodedHandoff || queryMode ? 'production' : page.mode
   const [lastAdventureWorkspace, setLastAdventureWorkspace] = useState(readAdventureWorkspace)
   const [workOwners, setWorkOwners] = useState<Array<{ id?: number; projectId: number; worldId: number }>>([])
@@ -95,19 +96,19 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   useEffect(() => {
     const subscription = liveQuery(() => db.projects.toArray()).subscribe({
       next: setProjects,
-      error: cause => setError(String(cause)),
+      error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string")),
     })
     return () => subscription.unsubscribe()
-  }, [])
+  }, [setError])
 
   useEffect(() => {
     if (openWorld) return
     const subscription = liveQuery(() => db.works.toArray()).subscribe({
       next: rows => setWorkOwners(rows.map(({ id, projectId, worldId }) => ({ id, projectId, worldId }))),
-      error: cause => setError(String(cause)),
+      error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string")),
     })
     return () => subscription.unsubscribe()
-  }, [openWorld])
+  }, [openWorld, setError])
 
   const returnProjectId = settingsReturn?.sourceKind === 'novel'
     ? settingsReturn.activeWorkProjectId
@@ -165,9 +166,9 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
         next.set('project', String(release.projectId))
         navigate({ search: next.toString() }, { replace: true })
       }
-    })().catch(cause => { if (active) setError(String(cause)) })
+    })().catch(cause => { if (active) setError(preserveSfProjectMessage(cause, String(cause), "string")) })
     return () => { active = false }
-  }, [encodedHandoff, navigate, params, routeProduct])
+  }, [encodedHandoff, navigate, params, routeProduct, setError])
 
   const productionDecision = evaluateProductPlatformCapabilityV1('product-production-v3', {
     environment: currentProductPlatformEnvironmentV1(),
@@ -316,7 +317,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
                       ...project!.productPlatformOptIns,
                       productProductionV3: true,
                     },
-                  }).catch(cause => setError(String(cause)))}
+                  }).catch(cause => setError(preserveSfProjectMessage(cause, String(cause), "string")))}
                 >
                   <SfProjectMessage id="/source_d6fc74399b4d61c576cf4e1f" /></button>
               </div>

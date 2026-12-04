@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -26,7 +27,7 @@ export default function VoiceProcessingDraftPanel({ requirements, saved, disable
       dynamics: { ...(advanced?.dynamics ?? { processor: 'linked-lookahead-peak-limit.v1' as const, ceilingMilliDbfs: -1500, lookaheadMs: 3, releaseMs: 80 }) },
       declaration: entry?.recipe.declaration ?? '' }
   }))
-  const [baseline, setBaseline] = useState(rows), [saving, setSaving] = useState(false), [error, setError] = useState('')
+  const [baseline, setBaseline] = useState(rows), [saving, setSaving] = useState(false), [error, setError] = useSfProjectMessageState('')
   const pending = JSON.stringify(rows) !== JSON.stringify(baseline)
   useEffect(() => { onPending(pending || saving); return () => onPending(false) }, [pending, saving, onPending])
   const change = (index: number, update: Partial<typeof rows[number]>) => {
@@ -57,7 +58,7 @@ export default function VoiceProcessingDraftPanel({ requirements, saved, disable
       })
       const plan = entries.length ? assertAvgVoiceProcessingDraft({ schema: 'storyforge.avg.audio-production-processing-plan', version: entries.some(e => e.recipe.version === 2) ? 2 : 1, entries }, requirements) : null
       if (await onSave(plan)) setBaseline(rows)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setSaving(false) }
   }
   return <section aria-label={sfProjectCopy.text("/source_a52de785526b98371d46f326")}><h4><SfProjectMessage id="/source_66d5cabf2611b57f1d5a9400" params={{p0: (<small><SfProjectMessage id="/source_5e42855db36df8e95a65b4c8" /></small>)}} /></h4>

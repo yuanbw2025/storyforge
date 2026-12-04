@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -50,7 +52,7 @@ export default function TextOpenWorldVisualReview(props: {
   const [viewed, setViewed] = useState<Set<string>>(new Set())
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [revision, setRevision] = useState(0)
   const request = useRef({ generation: 0 })
   const readQueue = useRef(createLatestSnapshotReadQueue())
@@ -67,11 +69,11 @@ export default function TextOpenWorldVisualReview(props: {
         })
         if (active && isCurrent()) setWorkspace(value)
       } catch (cause) {
-        if (active && isCurrent()) setError(cause instanceof Error ? cause.message : '图片审查暂不可用')
+        if (active && isCurrent()) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_df8f27b8545ee57b3aa750a3", '图片审查暂不可用')))
       }
     })
     return () => { active = false; token.generation++; queue.invalidate() }
-  }, [scope, props.productionId, props.buildId, revision])
+  }, [scope, props.productionId, props.buildId, revision, setError])
   const complete = workspace && workspace.assets.length > 0 && workspace.assets.every(asset => viewed.has(asset.artifactKey)
     && decisions[asset.artifactKey] && (decisions[asset.artifactKey].decision !== 'rejected'
       || decisions[asset.artifactKey].note.trim().length >= 5))
@@ -89,7 +91,7 @@ export default function TextOpenWorldVisualReview(props: {
       if (request.current.generation !== id) return
       setWorkspace(result)
       await props.onChanged?.()
-    } catch (cause) { if (request.current.generation === id) setError(cause instanceof Error ? cause.message : '保存失败') }
+    } catch (cause) { if (request.current.generation === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : '保存失败')) }
     finally { if (request.current.generation === id) setBusy(false) }
   }
   return <section aria-label={sfProjectCopy.text("/source_84360581f83cd45378714ed8")} className="mt-5 rounded border border-border bg-bg-elevated p-4">

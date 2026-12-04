@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { canonicalProductProductionJsonV2 } from '../../lib/product-production/hash'
@@ -26,7 +27,7 @@ export default function SoundLocalRepairPanel({ scope, workspace, view, enabled 
 
   const [assetKey, setAssetKey] = useState(''), [gain, setGain] = useState('-3'), [declaration, setDeclaration] = useState('')
   const [limitPeaks, setLimitPeaks] = useState(false), [sampleRatePolicy, setSampleRatePolicy] = useState<'preserve' | 'explicit'>('preserve')
-  const [targetSampleRateHz, setTargetSampleRateHz] = useState('48000'), [saving, setSaving] = useState(false), [error, setError] = useState('')
+  const [targetSampleRateHz, setTargetSampleRateHz] = useState('48000'), [saving, setSaving] = useState(false), [error, setError] = useSfProjectMessageState('')
   const [loaded, setLoaded] = useState<{ identity: string; value: Target } | null>(null)
   const repair = workspace.soundLocalRepair, parent = view.details?.build
   const source = workspace.presentation.inheritedSounds?.find(entry => entry.assetKey === assetKey)?.source
@@ -38,13 +39,13 @@ export default function SoundLocalRepairPanel({ scope, workspace, view, enabled 
     setLoaded(null); setError('')
     if (enabled && identity && !repair) void readAvgAdoptedGeneratedSoundV1({ scope, source: JSON.parse(identity)[1] }).then(value => {
       if (alive) setLoaded({ identity, value })
-    }).catch(cause => { if (alive) setError(cause instanceof Error ? cause.message : String(cause)) })
+    }).catch(cause => { if (alive) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { alive = false }
-  }, [scope, identity, enabled, repair])
+  }, [scope, identity, enabled, repair, setError])
   const action = (task: () => Promise<void>) => onAction(async () => {
     setSaving(true); setError('')
     try { await task() }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); throw cause }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))); throw cause }
     finally { setSaving(false) }
   })
   if (repair) {

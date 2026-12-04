@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -59,7 +61,7 @@ export default function RacesGatewayEvalPanel() {
   const [checkpoint, setCheckpoint] = useState<RacesGatewayEvalCheckpointV1 | null>(null)
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [generatorPresetId, setGeneratorPresetId] = useState('')
   const [graderPresetId, setGraderPresetId] = useState('')
   const [graderModel, setGraderModel] = useState('')
@@ -128,13 +130,13 @@ export default function RacesGatewayEvalPanel() {
     if (!stored) return
     void verifyRacesGatewayEvalCheckpointV1(stored).then(valid => {
       if (!valid) {
-        setError('RACE-6 checkpoint 验签失败；请先导出浏览器存储后清除。')
+        setError(new SfProjectCopyText("/source_2c74044428bfa07ead074192", 'RACE-6 checkpoint 验签失败；请先导出浏览器存储后清除。'))
         return
       }
       setCheckpoint(stored)
       setProgress(`${stored.nextIndex}/100`)
     })
-  }, [])
+  }, [setError])
 
   const refreshGraderModels = async () => {
     setDiscoveringModels(true)
@@ -149,7 +151,7 @@ export default function RacesGatewayEvalPanel() {
       if (!models.length) throw new SfProjectCopyError("/source_835372c80d4ba78fedb37127", '模型服务返回了空目录')
       setLiveGraderModels(models)
     } catch (value) {
-      setError(value instanceof Error ? value.message : String(value))
+      setError(preserveSfProjectMessage(value, value instanceof Error ? value.message : String(value)))
     } finally {
       setDiscoveringModels(false)
     }
@@ -248,7 +250,7 @@ export default function RacesGatewayEvalPanel() {
       setCheckpoint(next)
       setProgress(`${next.nextIndex}/100`)
     } catch (value) {
-      setError(value instanceof Error ? value.message : String(value))
+      setError(preserveSfProjectMessage(value, value instanceof Error ? value.message : String(value)))
       const stored = loadRacesGatewayEvalCheckpointV1()
       if (stored && await verifyRacesGatewayEvalCheckpointV1(stored)) setCheckpoint(stored)
     } finally {
@@ -271,7 +273,7 @@ export default function RacesGatewayEvalPanel() {
       setProgress('')
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 

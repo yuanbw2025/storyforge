@@ -1,5 +1,7 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import maleSample from '../../assets/ttrpg/narration-qwen-uncle_fu-v1.wav'
 import femaleSample from '../../assets/ttrpg/narration-qwen-serena-v1.wav'
 import legacySample from '../../assets/ttrpg/narration-preview.wav'
@@ -14,7 +16,7 @@ export default function TtrpgNarrationListeningSettings({ paused = false }: { pa
 
   const rate = useTtrpgNarrationRateV1(), audio = useRef<HTMLAudioElement | null>(null)
   const voice = useTtrpgNarratorVoiceV1()
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   useLayoutEffect(() => { if (audio.current) applyTtrpgNarrationRateV1(audio.current, rate) }, [rate, voice, paused])
   useLayoutEffect(() => {
     const element = audio.current
@@ -41,7 +43,7 @@ export default function TtrpgNarrationListeningSettings({ paused = false }: { pa
     <audio key={voice} ref={audio} src={paused ? undefined : samples[voice]} controls preload="none" aria-label={sfProjectCopy.text("/source_103a4cce457bc1bc08bb485f")} onPlay={event => {
       if (paused) event.currentTarget.pause()
       else applyTtrpgNarrationRateV1(event.currentTarget, rate)
-    }} onError={() => setError('试听暂不可用，仍可继续文字游玩。')}/>
+    }} onError={() => setError(new SfProjectCopyText("/source_a22c02ec4af16903fe62d67f", '试听暂不可用，仍可继续文字游玩。'))}/>
     {error && <p role="status">{error}</p>}
   </section>
 }

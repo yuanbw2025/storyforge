@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -69,7 +70,7 @@ export default function TidemarkPage() {
   const sfProjectCopy2 = useSfProjectCopy()
 
   const store=useAdventureGamePlayerStore();const api=useRef<TidemarkScene|null>(null);const dialogueRef=useRef<HTMLElement|null>(null)
-  const [playing,setPlaying]=useState(false),[installing,setInstalling]=useState(false),[progress,setProgress]=useState(''),[error,setError]=useState('')
+  const [playing,setPlaying]=useState(false),[installing,setInstalling]=useState(false),[progress,setProgress]=useState(''),[error,setError]=useSfProjectMessageState('')
   const [checkingSave,setCheckingSave]=useState(true)
   const [preferences] = useState(readTidemarkPreferences)
   const [releaseId,setReleaseId] = useState<number|null>(null)
@@ -89,7 +90,7 @@ export default function TidemarkPage() {
   const inventory=adventure?.inventory.filter(item=>item.ownerKey==='player'&&item.quantity>0)??[]
   const atQuest=fallback?currentPlace.key===currentScene.place:nearby===currentScene.place&&currentPlace.key===nearby
   const busy=store.busy||store.loading||performing
-  const run=async(operation:()=>Promise<unknown>)=>{if(operationInFlight.current||useAdventureGamePlayerStore.getState().busy)return;operationInFlight.current=true;setPerforming(true);setError('');try{await operation()}catch(problem){setError(problem instanceof Error?problem.message:String(problem))}finally{operationInFlight.current=false;setPerforming(false)}}
+  const run=async(operation:()=>Promise<unknown>)=>{if(operationInFlight.current||useAdventureGamePlayerStore.getState().busy)return;operationInFlight.current=true;setPerforming(true);setError('');try{await operation()}catch(problem){setError(preserveSfProjectMessage(problem, problem instanceof Error ? problem.message : String(problem)))}finally{operationInFlight.current=false;setPerforming(false)}}
   const interact=useCallback(()=>{if(!playing)return;if(finished||atQuest){setStory(true)}else if(nearby){setToast(PLACES.find(place=>place.key===nearby)?.description??'')}},[playing,finished,atQuest,nearby])
   useEffect(() => {
     let active = true
@@ -100,10 +101,10 @@ export default function TidemarkPage() {
       // the selected session belong to the explicit Continue action.
       const sessions = await readBoundInstances(installed.scope)
       if (active) setHasSave(tidemarkSessions(sessions, installed.releaseId).length > 0)
-    })().catch(problem => { if (active) setError(problem instanceof Error ? problem.message : String(problem)) })
+    })().catch(problem => { if (active) setError(preserveSfProjectMessage(problem, problem instanceof Error ? problem.message : String(problem))) })
       .finally(() => { if (active) setCheckingSave(false) })
     return () => { active = false }
-  }, [])
+  }, [setError])
   useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),5000);return()=>window.clearTimeout(timer)},[toast])
   useEffect(() => { saveTidemarkPreferences({ low, fallback, fullText }) }, [low, fallback, fullText])
   useEffect(() => {
@@ -136,14 +137,14 @@ export default function TidemarkPage() {
       setProgress('正在载入旅程与存档…')
       await openTidemarkPlayer(installed, fresh)
       setReleaseId(installed.releaseId); setPlaying(true); setHasSave(true); setStory(false); setReading(0)
-    } catch (problem) { setError(problem instanceof Error ? problem.message : String(problem)) }
+    } catch (problem) { setError(preserveSfProjectMessage(problem, problem instanceof Error ? problem.message : String(problem))) }
     finally { operationInFlight.current = false; setInstalling(false) }
   }
   const go=(place:PlaceKey)=>{if(finished){setPanel('journal');return}setPanel(null);if(place===currentPlace.key&&atQuest){interact();return}setStory(false);if(fallback)void run(()=>store.act(`move.${currentPlace.key}.${place}`));else{api.current?.travel(place);setToast(`正在前往${PLACES.find(item=>item.key===place)?.title}`)}}
   const collect=async(key:string)=>{await run(async()=>{await store.act(`inspect.${key}`);setToast(`已收录：${CLUES.find(clue=>clue.key===key)?.title}`)})}
   const choose=(choiceKey:string)=>void run(async()=>{await store.choose(choiceKey);const next=useAdventureGamePlayerStore.getState().runtimeState.narrative;setReading(0);const nextScene=SCENES.find(scene=>scene.key===next?.currentNodeKey);setStory(Boolean(next?.completed)||nextScene?.place===currentPlace.key)})
   useEffect(()=>{if(dialogueRef.current){dialogueRef.current.scrollTop=0;const script=dialogueRef.current.querySelector('.tm-script');if(script)script.scrollTop=0}},[narrative?.currentNodeKey])
-  const sceneFailure=useCallback((message:string)=>{setError(message);setFallback(true)},[])
+  const sceneFailure=useCallback((message:string)=>{setError(message);setFallback(true)},[setError])
   return <main aria-busy={busy||installing||checkingSave} className={`tm-game ${playing?'tm-playing':'tm-title-screen'}`}>
     {!fallback&&<TidemarkCanvas key={playing?`play-${store.selectedSessionId}`:'preview'} playing={playing} initialPlace={currentPlace.key} paused={Boolean(panel||story||puzzle||installing||busy||checkingSave)} low={low} quest={currentScene.place} speaker={currentScene.speaker} ending={finished} onNearby={setNearby} onFailure={sceneFailure} apiRef={api} onInteract={interact}/>}
     <div className="tm-vignette"/>

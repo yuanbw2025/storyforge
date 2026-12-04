@@ -1,6 +1,7 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import type { TtrpgOpenAuthoringSeatPlanV1 } from '../../lib/ttrpg/open-authoring-seat-plan'
 import type { TtrpgOpenCompanionPolicyV1 } from '../../lib/ttrpg/open-contract'
@@ -21,8 +22,8 @@ export default function TtrpgOpenSeatApprovalEditor({ owner, revision, value, on
 
   const pending = useSyncExternalStore(subscribeSeatApprovalDraft, readSeatApprovalDraft)
   const draft = pending && seatApprovalOwnerKey(pending.owner) === seatApprovalOwnerKey(owner) ? pending : null
-  const [error, setError] = useState('')
-  const run = (action: () => void) => { try { action(); setError('') } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }
+  const [error, setError] = useSfProjectMessageState('')
+  const run = (action: () => void) => { try { action(); setError('') } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }
   const update = (proposal: SeatApprovalProposal) => { if (draft) run(() => updateSeatApprovalDraft(draft, proposal)) }
   const human = value.wizard.seats.filter(seat => seat.role === 'player' && seat.controller === 'human')
   const proposal = draft?.proposal, policy = proposal?.policy

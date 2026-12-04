@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -27,7 +28,7 @@ export default function TtrpgOpenContentRevision(props: {
 
   const [inspection, setInspection] = useState<Inspection | null>(null), [source, setSource] = useState<Source | null>(null)
   const [selected, setSelected] = useState<Key>('ttrpg.open.situation-layer'), [draft, setDraft] = useState(''), [note, setNote] = useState('')
-  const [proposal, setProposal] = useState<Proposal | null>(null), [busy, setBusy] = useState(true), [error, setError] = useState('')
+  const [proposal, setProposal] = useState<Proposal | null>(null), [busy, setBusy] = useState(true), [error, setError] = useSfProjectMessageState('')
   const [localProposal, setLocalProposal] = useState<LocalProposal | null>(null)
   const current = useRef(props), active = useRef(true), serial = useRef(0), inFlight = useRef(false)
   const fields = useRef({ selected, draft, note }); fields.current = { selected, draft, note }; current.current = props
@@ -43,17 +44,17 @@ export default function TtrpgOpenContentRevision(props: {
       if (viewKey(value.owner) !== viewKey(before.view)) throw new SfProjectCopyError("/source_7a6ac0693d0d99481c651283", '制作状态已变化，请刷新后读取。')
       setInspection(value); setSelected(value.choices.find(choice => choice.artifactKey === 'ttrpg.open.situation-layer')?.artifactKey
         ?? value.choices[value.choices.length - 1]?.artifactKey ?? 'ttrpg.open.source-facts')
-    }).catch(cause => { if (valid(before, token)) setError(cause instanceof Error ? cause.message : String(cause)) })
+    }).catch(cause => { if (valid(before, token)) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
       .finally(() => { if (valid(before, token)) setBusy(false) })
     return () => { active.current = false; counter.current++ }
-  }, [key, valid])
+  }, [key, valid, setError])
   const perform = async (action: (before: typeof props, token: number) => Promise<void>) => {
     if (inFlight.current || current.current.disabled || !inspection) return
     inFlight.current = true
     const before = current.current, token = ++serial.current
     setBusy(true); setError(''); before.onBusy(true)
     try { await action(before, token) }
-    catch (cause) { if (valid(before, token)) setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { if (valid(before, token)) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { inFlight.current = false; before.onBusy(false); if (valid(before, token)) setBusy(false) }
   }
   const changed = (next: string) => { fields.current.draft = next; setDraft(next); setProposal(null) }

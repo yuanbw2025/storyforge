@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -43,8 +45,8 @@ export default function CommunityReviewPanel(props: {
   const [respondingReviewId, setRespondingReviewId] = useState<string | null>(null)
   const [response, setResponse] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [requestIntents] = useState(createCommunityRequestIntentsV1)
 
   const run = async (operation: () => Promise<void>) => {
@@ -72,7 +74,7 @@ export default function CommunityReviewPanel(props: {
     if (props.client) void run(load)
   // Target identity is the reload boundary; load is intentionally local to keep credentials out of effects.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.client, props.subjectType, props.releaseHash, props.postId])
+  }, [props.client, props.subjectType, props.releaseHash, props.postId, setMessage, setError])
 
   const submit = () => run(async () => {
     const client = props.client
@@ -98,7 +100,7 @@ export default function CommunityReviewPanel(props: {
     await requestIntents.send(client, accessToken, 'review.withdraw', bodyInput, ({ requestId }) => client.withdrawReview({
       accessToken, requestId, ...bodyInput,
     }))
-    await load(); setMessage('评价已撤回，不再计入公开聚合。')
+    await load(); setMessage(new SfProjectCopyText("/source_0b36a43109f9bcae964852f9", '评价已撤回，不再计入公开聚合。'))
   })
   const respond = (reviewId: string) => run(async () => {
     const client = props.client
@@ -108,7 +110,7 @@ export default function CommunityReviewPanel(props: {
     await requestIntents.send(client, accessToken, 'review.respond', bodyInput, ({ requestId }) => client.respondToReview({
       accessToken, requestId, ...bodyInput,
     }))
-    setRespondingReviewId(null); setResponse(''); await load(); setMessage('公开回应已发布。')
+    setRespondingReviewId(null); setResponse(''); await load(); setMessage(new SfProjectCopyText("/source_84c83c4413c1d5826bd5df04", '公开回应已发布。'))
   })
 
   return <section className="rounded-lg border border-accent/30 bg-bg-elevated p-5" data-testid="community-review-panel">

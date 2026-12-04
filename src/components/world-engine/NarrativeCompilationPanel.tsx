@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -24,7 +26,7 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
   const [includeWork, setIncludeWork] = useState(false)
   const [baseRevisionId, setBaseRevisionId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
   const controller = useRef<AbortController | null>(null)
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; controller.current?.abort() } }, [])
@@ -35,13 +37,13 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
     const loaded = selected == null ? null : await readNarrativeCompilationTaskV1(scope, selected)
     if (mounted.current) { setTasks(rows); setTask(loaded) }
   }, [scope])
-  useEffect(() => { void reload().catch(error => setMessage(error instanceof Error ? error.message : '读取编译任务失败')) }, [reload])
+  useEffect(() => { void reload().catch(error => setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_114d39d126d25fabcd058075", '读取编译任务失败')))) }, [reload, setMessage])
 
   const act = async (action: () => Promise<void>) => {
     if (busy || disabled) return
     setBusy(true); setMessage('')
     try { await flushPendingEditsV1(); await action() }
-    catch (error) { if (mounted.current) setMessage(error instanceof Error ? error.message : '编译操作失败') }
+    catch (error) { if (mounted.current) setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_254c580776144fd11df6220b", '编译操作失败'))) }
     finally { if (mounted.current) setBusy(false) }
   }
   const compile = (create: boolean) => act(async () => {
@@ -56,8 +58,8 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
     const abort = new AbortController(); controller.current = abort
     try {
       await continueNarrativeCompilationTaskV1({ scope, runId, signal: abort.signal,
-        onProgress: () => { if (mounted.current) setMessage('正在整理并核验选定内容，离开页面后可回来继续。') } })
-      if (mounted.current) setMessage('编译完成。确认后可将这份快照冻结为修订。')
+        onProgress: () => { if (mounted.current) setMessage(new SfProjectCopyText("/source_d63b6c26fa5675c5157f4504", '正在整理并核验选定内容，离开页面后可回来继续。')) } })
+      if (mounted.current) setMessage(new SfProjectCopyText("/source_958c3e86dc9ef98f087f7749", '编译完成。确认后可将这份快照冻结为修订。'))
     } finally { controller.current = null; await reload(runId) }
   })
   const state = task?.snapshot.projection.state
@@ -111,7 +113,7 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
         <button className="sf-button sf-button-secondary" disabled={busy || disabled || Boolean(terminal) || unavailable} onClick={() => compile(false)}><SfProjectMessage id="/source_71b1465600ab501ab22368ce" /></button>
         <button className="sf-button sf-button-secondary" disabled={disabled || Boolean(terminal) || task.historicalOnly}
           onClick={() => { void cancelNarrativeCompilationTaskV1(scope, task.snapshot.run.id).then(() => reload(task.snapshot.run.id))
-            .catch(error => setMessage(error instanceof Error ? error.message : '取消失败')) }}><SfProjectMessage id="/source_537d17f1c5313861fc1d1244" /></button>
+            .catch(error => setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_2a5d88777b6f9a4ec5047bb4", '取消失败')))) }}><SfProjectMessage id="/source_537d17f1c5313861fc1d1244" /></button>
         <button className="sf-button sf-button-secondary" disabled={busy || disabled} onClick={() => void act(() => reload(task.snapshot.run.id))}><SfProjectMessage id="/source_b2786a12592cc5e796da4997" /></button>
         <button className="sf-button sf-button-primary" disabled={busy || disabled || state !== 'completed' || unavailable || Boolean(sealed)} onClick={() => void act(async () => {
           const revision = await sealNarrativeCompilationTaskV1({ scope, runId: task.snapshot.run.id, label, parentRevisionId: comparisonParent })

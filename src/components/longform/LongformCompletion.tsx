@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -14,11 +16,11 @@ export default function LongformCompletion({ project }: { project: Project }) {
   const [report, setReport] = useState<Awaited<ReturnType<typeof readLongformCompletionV1>> | null>(null)
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
   useEffect(() => {
-    const sub = liveQuery(async () => readLongformCompletionV1(await resolveScope({ projectId: project.id! }))).subscribe({ next: setReport, error: cause => setMessage(String(cause)) })
+    const sub = liveQuery(async () => readLongformCompletionV1(await resolveScope({ projectId: project.id! }))).subscribe({ next: setReport, error: cause => setMessage(preserveSfProjectMessage(cause, String(cause), "string")) })
     return () => sub.unsubscribe()
-  }, [project.id])
+  }, [project.id, setMessage])
   useEffect(() => setAccepted(false), [report?.contentHash])
   const complete = async () => {
     if (!accepted || !report?.ready || busy) return
@@ -33,8 +35,8 @@ export default function LongformCompletion({ project }: { project: Project }) {
       await downloadJSON(backup, `${fresh.work.title}-完稿备份.json`)
       await commitLongformCompletionV1(scope, report.contentHash)
       await useProjectStore.getState().loadProjects()
-      setMessage('已记录作品完成，并生成完稿前的完整备份。下方仍可导出正文及最新状态。')
-    } catch (cause) { setMessage(cause instanceof Error ? cause.message : String(cause)) }
+      setMessage(new SfProjectCopyText("/source_08ff3bff339714341cb00af2", '已记录作品完成，并生成完稿前的完整备份。下方仍可导出正文及最新状态。'))
+    } catch (cause) { setMessage(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setBusy(false) }
   }
   if (!report) return null

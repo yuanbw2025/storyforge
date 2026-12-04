@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -32,25 +33,25 @@ export default function RoleProfiles(props: {
   const [actorKey, setActorKey] = useState('')
   const [context, setContext] = useState<ChatSourceReviewContextV1 | null>(null)
   const [traits, setTraits] = useState<Trait[]>([])
-  const [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState('')
   const epoch = useRef({value: 0}).current
   const {projectId, worldId, workId} = props.scope
   useEffect(() => {
     const ticket = ++epoch.value
     setContext(null); setTraits([]); setActorKey(''); setBusy(false); setError(''); setAIOrigin(null); setView(null)
     void readLatestChatRoleProfileRunV1({projectId, worldId, workId}).then(next => {if (ticket === epoch.value) setView(next)})
-      .catch(cause => {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))})
+      .catch(cause => {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))})
     return () => {epoch.value++}
-  }, [epoch, projectId, worldId, workId, props.draft.revision, props.projection.projectionHash])
+  }, [epoch, projectId, worldId, workId, props.draft.revision, props.projection.projectionHash, setError])
   let saved: ReturnType<typeof parseChatRoleProfileSetV1> | undefined, invalid = ''
   try {saved = props.draft.roleProfilesJson === undefined ? undefined : parseChatRoleProfileSetV1(JSON.parse(props.draft.roleProfilesJson))}
   catch (cause) {invalid = cause instanceof Error ? cause.message : String(cause)}
   const act = async (action: (ticket: number) => Promise<void>) => {
     const ticket = ++epoch.value; setBusy(true); setError('')
-    try {await action(ticket)} catch (cause) {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))}
+    try {await action(ticket)} catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {if (ticket === epoch.value) {
       try {const next = await readLatestChatRoleProfileRunV1(props.scope); if (ticket === epoch.value) setView(next)}
-      catch (cause) {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))}
+      catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
       if (ticket === epoch.value) setBusy(false)
     }}
   }

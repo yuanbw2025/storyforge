@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -24,14 +26,14 @@ export default function PrototypeReleasePanel({ scope, productionId, build, disa
   const sfProjectCopy = useSfProjectCopy()
 
     const [evidence, setEvidence] = useState<Awaited<ReturnType<typeof readEvidence>> | null>(null), [sessionId, setSessionId] = useState<number | null>(null);
-    const [confirmed, setConfirmed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+    const [confirmed, setConfirmed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('');
     const [progress, setProgress] = useState(''), [prepared, setPrepared] = useState<Awaited<ReturnType<typeof prepareProductProductionAdoption>> | null>(null), [publishConfirmed, setPublishConfirmed] = useState(false);
     const generation = useRef(0), operation = useRef(false), abort = useRef<AbortController | null>(null);
     const refresh = useCallback(async () => { const token = ++generation.current; const next = await readEvidence(scope, build.id!); if (token === generation.current) {
         setEvidence(next);
         setSessionId(current => next.sessions.some(row => row.sessionId === current) ? current : next.sessions[0]?.sessionId ?? null);
     } }, [scope, build.id]);
-    useEffect(() => { const requests = generation; void refresh().catch(cause => setError(String(cause))); return () => { ++requests.current; }; }, [refresh, build.stateRevision]);
+    useEffect(() => { const requests = generation; void refresh().catch(cause => setError(preserveSfProjectMessage(cause, String(cause), "string"))); return () => { ++requests.current; }; }, [refresh, build.stateRevision, setError]);
     useEffect(() => () => { abort.current?.abort(); }, [scope, build.id, build.previewHash]);
     const run = async (task: (signal: AbortSignal) => Promise<void>) => {
         if (operation.current)
@@ -49,7 +51,7 @@ export default function PrototypeReleasePanel({ scope, productionId, build, disa
         }
         catch (cause) {
             if (!controller.signal.aborted)
-                setError(cause instanceof Error ? cause.message : String(cause));
+                setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)));
         }
         finally {
             operation.current = false;
@@ -63,16 +65,16 @@ export default function PrototypeReleasePanel({ scope, productionId, build, disa
     <p><SfProjectMessage id="/source_26a6746264a06a759dc87498" /></p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}{progress && <p role="status">{progress}</p>}
     {!released && <>
-      <button className="lf-action" disabled={locked} onClick={() => void run(async () => { invalidateReview(); await refresh(); setNotice('已重新读取当前预览的完整试玩与验收结果。'); })}><SfProjectMessage id="/source_f461ab16817d21333185c787" /></button>
+      <button className="lf-action" disabled={locked} onClick={() => void run(async () => { invalidateReview(); await refresh(); setNotice(new SfProjectCopyText("/source_d39a0a870ebbdfcba624cb02", '已重新读取当前预览的完整试玩与验收结果。')); })}><SfProjectMessage id="/source_f461ab16817d21333185c787" /></button>
       <label><SfProjectMessage id="/source_0fcf4e92f8f6f3d05ddbdfe8" params={{p0: (<select disabled={locked} value={sessionId ?? ''} onChange={event => { setSessionId(event.target.value ? Number(event.target.value) : null); setConfirmed(false); }}><option value=""><SfProjectMessage2 id="/source_b6ed7d2b8d853d68a155cd56" /></option>{evidence?.sessions.map(session => <option value={session.sessionId} key={session.sessionId}><SfProjectMessage id="/source_51429212eecc7c66ec124778" params={{p0: (session.sessionId), p1: (session.endingKey), p2: (session.choiceCount)}} /></option>)}</select>)}} /></label>
       {!evidence?.sessions.length && <p><SfProjectMessage id="/source_a1a9d6415909289bb8dd9edd" /></p>}
       <label><SfProjectMessage id="/source_761e4ea5bbb5eba64413dbfa" params={{p0: (<input type="checkbox" checked={confirmed} disabled={writeLocked || !sessionId} onChange={event => setConfirmed(event.target.checked)}/>)}} /></label>
-      <button className="lf-action" disabled={writeLocked || !confirmed || !sessionId} onClick={() => void run(async () => { invalidateReview(); await recordProductBuildMainRoutePlaythroughV1({ scope, productBuildId: build.id!, productRuntimeSessionId: sessionId!, authorConfirmation: 'author-confirmed-main-route', environment: browserEnvironment() }); await refresh(); await onChanged(); setNotice('准确预览路线已确认，原试玩存档继续保留。'); })}><SfProjectMessage id="/source_1956fed088e7657386bcd21e" /></button>
+      <button className="lf-action" disabled={writeLocked || !confirmed || !sessionId} onClick={() => void run(async () => { invalidateReview(); await recordProductBuildMainRoutePlaythroughV1({ scope, productBuildId: build.id!, productRuntimeSessionId: sessionId!, authorConfirmation: 'author-confirmed-main-route', environment: browserEnvironment() }); await refresh(); await onChanged(); setNotice(new SfProjectCopyText("/source_eb7268489e74ca359bd5156a", '准确预览路线已确认，原试玩存档继续保留。')); })}><SfProjectMessage id="/source_1956fed088e7657386bcd21e" /></button>
       <button className="lf-action" disabled={writeLocked} onClick={() => void run(async (signal) => { invalidateReview(); const gate = await scanAvgPrototypeMediaV1({ scope, buildId: build.id!, expectedPreviewHash: build.previewHash, environment: browserEnvironment(), signal, onProgress: (done, total) => setProgress(`全目录媒资解码 ${done} / ${total}`) }); await refresh(); await onChanged(); setNotice(gate ? gate.evidence.passed ? '全部冻结媒资已实际解码。' : '部分媒资解码失败，已保存失败结果；请修复来源后重新验收。' : '此预览没有媒资，无需解码验收。'); })}><SfProjectMessage id="/source_f894ea18500bbad4048c54d0" /></button>
       <p><SfProjectMessage id="/source_88385d1e670ceea04730f331" params={{p0: (evidence?.route?.gateReceipt.status === 'passed' ? '已确认' : '待确认'), p1: (evidence?.media ? evidence.media.evidence.passed ? '通过' : '未通过' : '未记录（无媒资时免验）')}} /></p>
       <button className="lf-action" disabled={writeLocked} onClick={() => void run(async () => {
         invalidateReview(); setProgress('正在核对预览和素材，请稍候。');
-        try { const next = await prepareProductProductionAdoption({ scope, productionId }); setPrepared(next); setNotice('本地原型版本已准备，请核对后保存。'); }
+        try { const next = await prepareProductProductionAdoption({ scope, productionId }); setPrepared(next); setNotice(new SfProjectCopyText("/source_2ef86a5216f111a0056a25e8", '本地原型版本已准备，请核对后保存。')); }
         finally { setProgress(''); }
       })}><SfProjectMessage id="/source_7f0bcc4c8f0f299b1a524cb0" /></button>
       {prepared && <div><p><SfProjectMessage id="/source_981e2bdfd27957b0ecea1257" params={{p0: (prepared.intent.buildNumber), p1: (prepared.releaseVersion), p2: (prepared.mediaAssetKeys.length)}} /></p><p><SfProjectMessage id="/source_0964652bcc39598796e8104d" params={{p0: (build.previewHash.slice(0, 12)), p1: (prepared.adoptionIntentHash.slice(0, 12))}} /></p>

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import TtrpgOpenContinuationPanel from './TtrpgOpenContinuationPanel'
@@ -30,7 +32,7 @@ const steps: Record<string,string> = { rule: '规则裁定',mechanics: '规则�
 export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { viewerKey: string; onExit: () => void }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [view,setView] = useState<TtrpgOpenHostTableViewV1 | null>(null),[error,setError] = useState(''),[notice,setNotice] = useState(''),[busy,setBusy] = useState(false)
+  const [view,setView] = useState<TtrpgOpenHostTableViewV1 | null>(null),[error,setError] = useSfProjectMessageState(''),[notice,setNotice] = useSfProjectMessageState(''),[busy,setBusy] = useState(false)
   const [accepted,setAccepted] = useState(false),[draft,setDraft] = useState('')
   const live = useRef(true),generation = useRef(0),locked = useRef(false)
   const { projectId,worldId,workId } = props.scope,sessionId = props.session.id!,viewerKey = props.viewerKey
@@ -39,14 +41,14 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
   const refresh = useCallback(async () => {
     const token = ++generation.current
     try { const next = await readTtrpgOpenSettledViewV1(() => readTtrpgOpenHostTableV1(input()), () => live.current && token === generation.current);if (next && live.current && token === generation.current) setView(next) }
-    catch (e) { if (live.current && token === generation.current) { setView(null);setError(e instanceof Error ? e.message : String(e)) } }
-  },[input])
+    catch (e) { if (live.current && token === generation.current) { setView(null);setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }
+  },[input, setError])
   useLayoutEffect(() => { live.current = true;setView(null);return () => { live.current = false;generation.current += 1 } },[refresh,authorityKey])
   useEffect(() => { void refresh() },[refresh,authorityKey,props.state.lastSequence])
   const perform = async (job: () => Promise<void>) => {
     if (locked.current) return
     locked.current = true;setBusy(true);setError('');setNotice('');props.onBusyChange?.(true)
-    try { await job() } catch (e) { if (live.current) setError(e instanceof Error ? e.message : String(e)) }
+    try { await job() } catch (e) { if (live.current) setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) }
     finally {
       locked.current = false
       if (live.current) {
@@ -113,7 +115,7 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
         {host.gateRecovery?.canAttempt && host.gateRecovery.proof && <button disabled={busy} onClick={() => void perform(async () => { await recoverTtrpgOpenTableGatesV1({ ...input(),operationKey: op.operationKey,proof: host.gateRecovery!.proof }) })}><SfProjectMessage id="/source_63b562e19998aa4e5e9a760a" /></button>}
         {op.nextStepKey === 'narration' && !op.narrationRecorded && <fieldset disabled={busy || view.safetyStatus === 'paused'}><legend><SfProjectMessage id="/source_4924f7504428b7c949de6236" /></legend><p><SfProjectMessage id="/source_a21fff8330d77d56b00e84c1" /></p>
           <label><SfProjectMessage id="/source_459e9495db4cc2bf2244e9b2" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_cfb642e274ef036087695376")} maxLength={16000} value={draft} onChange={e => setDraft(e.target.value)} />)}} /></label>
-          <button disabled={!draft.trim()} onClick={() => void perform(async () => { await recordTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey: op.operationKey,text: draft,reason: 'host-authored' });setDraft('');setNotice('主持叙述已保存。') })}><SfProjectMessage id="/source_6231a05a6b0e715806a1ef1d" /></button>
+          <button disabled={!draft.trim()} onClick={() => void perform(async () => { await recordTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey: op.operationKey,text: draft,reason: 'host-authored' });setDraft('');setNotice(new SfProjectCopyText("/source_43654f367d10859b255dc33d", '主持叙述已保存。')) })}><SfProjectMessage id="/source_6231a05a6b0e715806a1ef1d" /></button>
         </fieldset>}
       </section>}
       {!op && <p>{host.blockedByEntity ? <SfProjectMessage2 id="/source_f042b40c1c92baa9781b6ca4" /> : <SfProjectMessage2 id="/source_9f2a88656ec5ff55146a52cf" />}</p>}

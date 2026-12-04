@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useRef, useState} from 'react'
@@ -15,7 +16,7 @@ type Props = {scope: WorkspaceScope; sessionId: number; interaction: CharacterIn
 export default function MemoryPanel(props: Props) {
   const [plan, setPlan] = useState<ChatMemoryManagementPlanV1 | null>(null)
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const cards = useRef(new Map<string, HTMLElement>())
   const entries = props.interaction.memories.map(m => chatMemoryPlayerViewV1(props.interaction, m)).filter((m): m is ChatMemoryPlayerViewV1 => m !== null)
   const current = entries.filter(m => ['accepted', 'disabled', 'proposed'].includes(m.status))
@@ -24,7 +25,7 @@ export default function MemoryPanel(props: Props) {
   async function perform(action: () => Promise<void>) {
     if (disabled) return
     setPending(true); setError('')
-    try {await action()} catch (reason) {setError(reason instanceof Error ? reason.message : String(reason))}
+    try {await action()} catch (reason) {setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))}
     finally {setPending(false)}
   }
   const read = (memoryId: string) => readChatMemoryManagementPlanV1(props.scope, props.sessionId, memoryId)

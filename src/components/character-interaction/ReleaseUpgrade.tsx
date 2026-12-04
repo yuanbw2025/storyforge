@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
@@ -24,7 +25,7 @@ export default function ReleaseUpgrade({scope, sessionId, disabled, releases, ro
 }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [target, setTarget] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  const [target, setTarget] = useState(''), [error, setError] = useSfProjectMessageState(''), [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<{plan: ChatReleaseUpgradePlanV1; commandId: string} | null>(null)
   const generation = useRef(0), working = useRef(false)
   useEffect(() => () => {generation.current++}, [])
@@ -33,7 +34,7 @@ export default function ReleaseUpgrade({scope, sessionId, disabled, releases, ro
     const id = generation.current
     working.current = true; setBusy(true); setError('')
     try {await operation(id)}
-    catch (cause) {if (generation.current === id) setError(cause instanceof Error ? cause.message : String(cause))}
+    catch (cause) {if (generation.current === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {if (generation.current === id) {working.current = false; setBusy(false)}}
   }
   if (!releases.length && !rollback) return null

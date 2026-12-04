@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -64,7 +66,7 @@ function JsonField({
   onChange: (v: unknown) => void;
 }) {
   const [text, setText] = useState(JSON.stringify(value, null, 2)),
-    [error, setError] = useState("");
+    [error, setError] = useSfProjectMessageState('');
   useEffect(() => setText(JSON.stringify(value, null, 2)), [value]);
   return (
     <label>
@@ -79,7 +81,7 @@ function JsonField({
             onChange(JSON.parse(text));
             setError("");
           } catch {
-            setError("格式有误，尚未保存此字段");
+            setError(new SfProjectCopyText("/source_f1c2bed21ca6cd07937ad0b8", "格式有误，尚未保存此字段"));
           }
         }}
       />
@@ -102,8 +104,8 @@ export default function BuildInspector({
 
   const [pkg, setPkg] = useState<ProductRuntimePackageV1 | null>(null),
     [baseHash, setBaseHash] = useState(""),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
+    [notice, setNotice] = useSfProjectMessageState(''),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false),
     [selected, setSelected] = useState(""),
@@ -129,7 +131,7 @@ export default function BuildInspector({
         "avg",
       ]);
       if (!d.build?.previewManifestJson) {
-        setNotice("尚未生成可编辑版本；请先完成制作。");
+        setNotice(new SfProjectCopyText("/source_b044fa901222636bfe349687", "尚未生成可编辑版本；请先完成制作。"));
         return;
       }
       const preview = await verifyProductBuildPreviewManifestV1(
@@ -172,13 +174,13 @@ export default function BuildInspector({
           );
       }
     })()
-      .catch((e) => active && setError(String(e)))
+      .catch((e) => active && setError(preserveSfProjectMessage(e, String(e), "string")))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
       void resolver?.dispose();
     };
-  }, [scope?.projectId, scope?.workId, productionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scope?.projectId, scope?.workId, productionId, setError, setNotice]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (edit: (next: ProductRuntimePackageV1) => void) => {
     if (!pkg || !scope) return;
     const next = structuredClone(pkg);
@@ -194,9 +196,9 @@ export default function BuildInspector({
           next,
         );
         revision.current = row.revision;
-        setNotice("编辑草稿已保存");
+        setNotice(new SfProjectCopyText("/source_af454c20932979ef18f5622e", "编辑草稿已保存"));
       })
-      .catch((e) => {saveFailure.current=String(e);setError(String(e))})
+      .catch((e) => {saveFailure.current=String(e);setError(preserveSfProjectMessage(e, String(e), "string"))})
       .finally(() => setSaving(false));
   };
   const submit = async () => {
@@ -215,7 +217,7 @@ export default function BuildInspector({
       });
       onProduction();
     } catch (e) {
-      setError(String(e));
+      setError(preserveSfProjectMessage(e, String(e), "string"));
     } finally {
       setBusy(false);
     }
@@ -242,9 +244,9 @@ export default function BuildInspector({
       const url = URL.createObjectURL(file);
       draftUrls.current.push(url);
       setUrls((v) => ({ ...v, [asset.assetKey]: url }));
-      setNotice("素材已保存；在演出中绑定到对应对白后提交修订。");
+      setNotice(new SfProjectCopyText("/source_7387dcf1cec861fc6d110e38", "素材已保存；在演出中绑定到对应对白后提交修订。"));
     } catch (e) {
-      setError(String(e));
+      setError(preserveSfProjectMessage(e, String(e), "string"));
     } finally {
       setBusy(false);
     }
@@ -321,9 +323,9 @@ export default function BuildInspector({
               onClick={() => {
                 try {
                   validateAvgEditorV1(pkg);
-                  setNotice("结构与引用检查通过；请继续提交修订并试玩验收。");
+                  setNotice(new SfProjectCopyText("/source_2f964d7668a174839a96c7ee", "结构与引用检查通过；请继续提交修订并试玩验收。"));
                 } catch (e) {
-                  setError(String(e));
+                  setError(preserveSfProjectMessage(e, String(e), "string"));
                 }
               }}
             >

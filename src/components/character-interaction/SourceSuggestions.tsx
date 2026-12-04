@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -21,7 +22,7 @@ export default function SourceSuggestions(props: {
   const catalogAllowsAuthoring = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
   const config = useAIConfigStore(state => state.config)
   const [view, setView] = useState<ChatSourceReviewRunViewV1 | null>(null)
-  const [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState('')
   const [actorKey, setActorKey] = useState('')
   const epoch = useRef({value: 0}).current
   const {projectId, worldId, workId} = props.scope
@@ -29,17 +30,17 @@ export default function SourceSuggestions(props: {
     const ticket = ++epoch.value
     setView(null); setBusy(false); setError(''); setActorKey('')
     void readLatestChatSourceReviewRunV1({projectId, worldId, workId}).then(next => {if (ticket === epoch.value) setView(next)})
-      .catch(cause => {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))})
+      .catch(cause => {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))})
     return () => {epoch.value++}
-  }, [epoch, projectId, workId, worldId, props.revision, props.projectionHash])
+  }, [epoch, projectId, workId, worldId, props.revision, props.projectionHash, setError])
   const act = async (action: () => Promise<unknown>) => {
     const ticket = ++epoch.value
     setBusy(true); setError('')
-    try {await action()} catch (cause) {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))}
+    try {await action()} catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {
       if (ticket === epoch.value) {
         try {const next = await readLatestChatSourceReviewRunV1(props.scope); if (ticket === epoch.value) setView(next)}
-        catch (cause) {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))}
+        catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
         if (ticket === epoch.value) setBusy(false)
       }
     }

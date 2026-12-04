@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -21,8 +23,8 @@ export default function CommercialOperationsPanel(props: { client: OperationsCli
 
   const [mode, setMode] = useState<'status' | 'support' | 'settlement' | 'privacy'>('status')
   const [busy, setBusy] = useState<string | null>(null)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [incidents, setIncidents] = useState<CommercialIncidentV1[]>([])
   const [tickets, setTickets] = useState<CommercialSupportTicketV1[]>([])
   const [ticketSubject, setTicketSubject] = useState('')
@@ -47,8 +49,8 @@ export default function CommercialOperationsPanel(props: { client: OperationsCli
   }
   const run = useCallback(async (key: string, operation: () => Promise<void>) => {
     setBusy(key); setError(''); setMessage('')
-    try { await operation() } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) } finally { setBusy(null) }
-  }, [])
+    try { await operation() } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } finally { setBusy(null) }
+  }, [setMessage, setError])
   const token = props.accessToken.trim()
   const requireAccount = () => {
     if (!props.client) throw new SfProjectCopyError("/source_053aee2cab2ccce9fa930929", '请先配置平台服务地址。')
@@ -63,7 +65,7 @@ export default function CommercialOperationsPanel(props: { client: OperationsCli
   const loadTickets = () => run('tickets', async () => setTickets(await requireAccount().myTickets(token)))
   const openTicket = () => run('ticket-open', async () => {
     const ticket = await requireAccount().openTicket({ accessToken: token, requestId: requestId(`ticket:${ticketSubject}:${ticketBody}`), category: 'technical', subject: ticketSubject.trim(), body: ticketBody.trim(), orderId: null, priority: 'normal' })
-    setTickets(current => [ticket, ...current]); setSelectedTicketId(ticket.ticketId); setMessage('工单已提交，正文只对你和客服可见。')
+    setTickets(current => [ticket, ...current]); setSelectedTicketId(ticket.ticketId); setMessage(new SfProjectCopyText("/source_5c78a379bd487970f22bb0ef", '工单已提交，正文只对你和客服可见。'))
   })
   const reply = () => run('ticket-reply', async () => {
     if (!selectedTicketId) throw new SfProjectCopyError("/source_5c95530c0bddf15dac03d8f3", '请先选择工单。')
@@ -77,18 +79,18 @@ export default function CommercialOperationsPanel(props: { client: OperationsCli
   })
   const registerAccount = () => run('account-register', async () => {
     const account = await requireAccount().registerPayoutAccount({ accessToken: token, requestId: requestId(`account:${providerAccountKey}`), providerAccountKey: providerAccountKey.trim(), countryCode: 'CN', currencies: ['CNY'] })
-    setAccounts(current => [account, ...current]); setMessage('结算账户令牌已登记，须经财务验证后才能提现。')
+    setAccounts(current => [account, ...current]); setMessage(new SfProjectCopyText("/source_5449db1310aafa1a1990970d", '结算账户令牌已登记，须经财务验证后才能提现。'))
   })
   const requestPayout = () => run('payout', async () => {
     const account = accounts.find(row => row.status === 'verified')
     if (!account) throw new SfProjectCopyError("/source_1b8bdb19734afff5cf786f2c", '没有已验证的 CNY 结算账户。')
     const payout = await requireAccount().requestPayout({ accessToken: token, requestId: requestId(`payout:${account.accountId}:${payoutAmount}`), accountId: account.accountId, currency: 'CNY', amountMinor: payoutAmount })
-    setPayouts(current => [payout, ...current]); setBalance(current => current - payout.amountMinor); setMessage('提现申请已创建，金额已从可用余额预留。')
+    setPayouts(current => [payout, ...current]); setBalance(current => current - payout.amountMinor); setMessage(new SfProjectCopyText("/source_c7b2397f92c1c994cd47e74e", '提现申请已创建，金额已从可用余额预留。'))
   })
   const loadPrivacy = () => run('privacy', async () => setDeletions(await requireAccount().myDeletions(token)))
   const requestDeletion = () => run('deletion', async () => {
     const deletion = await requireAccount().requestDeletion({ accessToken: token, requestId: requestId(`deletion:${deletionScope}:${deletionReason}`), scope: deletionScope, reason: deletionReason.trim() })
-    setDeletions(current => [deletion, ...current]); setMessage('数据删除请求已登记；依法保留的数据会在完成回执中单列。')
+    setDeletions(current => [deletion, ...current]); setMessage(new SfProjectCopyText("/source_a5569fcb009f723132c39a95", '数据删除请求已登记；依法保留的数据会在完成回执中单列。'))
   })
   const selectedTicket = tickets.find(row => row.ticketId === selectedTicketId) ?? null
 

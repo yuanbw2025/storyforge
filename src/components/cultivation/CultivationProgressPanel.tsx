@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -63,7 +65,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
   const [resumeAdoption, setResumeAdoption] = useState(false)
   const [unsafeRunId, setUnsafeRunId] = useState<number | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
 
   const chapterScope = useChapterStore(state => state.loadedScope)
   const outlineScope = useOutlineStore(state => state.loadedScope)
@@ -123,16 +125,16 @@ export default function CultivationProgressPanel({ project }: { project: Project
         setSelectedCandidates(new Set(recoverable.selectedIndexes ?? []))
         setSelectionFrozen(true)
         setResumeAdoption(true)
-        setMessage('上次选择已冻结但尚未完成写入；继续确认会沿原运行幂等收敛，不会重复调用模型。')
+        setMessage(new SfProjectCopyText("/source_47ac526cebc48f4c013ae3c6", '上次选择已冻结但尚未完成写入；继续确认会沿原运行幂等收敛，不会重复调用模型。'))
       } else if (!recoverable.safeToResume) {
         setUnsafeRunId(recoverable.snapshot.run.id)
-        setMessage('上次分析停在模型结果不可判定窗口，系统不会自动重试。请先放弃旧运行。')
+        setMessage(new SfProjectCopyText("/source_b6a5f89ab1e6a636c84dc867", '上次分析停在模型结果不可判定窗口，系统不会自动重试。请先放弃旧运行。'))
       }
     })().catch(error => {
-      if (!cancelled) setMessage(error instanceof Error ? error.message : String(error))
+      if (!cancelled) setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)))
     })
     return () => { cancelled = true }
-  }, [project.id, project.activeWorldId, project.activeWorkId])
+  }, [project.id, project.activeWorldId, project.activeWorkId, setMessage])
 
   const sequence = useMemo(
     () => resolveCanonicalChapterSequence(outlineNodes, chapters).sequence,
@@ -220,7 +222,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
         ? `发现 ${generated.candidate.events.length} 条严格证据候选；可取消不采纳项后批次确认。`
         : '没有发现可可靠确认的境界变化；确认空批次即可留下完整审计回执。')
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '分析失败')
+      setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_304b75c2c7f55425697289c4", '分析失败')))
       const scope = await resolveScopeLike(project.id)
       const pending = await readPendingCultivationProgressExtractionCandidateV1({ scope }).catch(() => null)
       if (pending) {
@@ -266,7 +268,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
       setResumeAdoption(false)
       setMessage(`已原子写入 ${result.written} 条修炼历程并完成终验。`)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '确认失败')
+      setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_c33f6fccc13f5d853b8b84c4", '确认失败')))
       const scope = await resolveScopeLike(project.id)
       const recoverable = await readRecoverableCultivationProgressExtractionRunV1({ scope }).catch(() => null)
       if (recoverable?.safeToResume && recoverable.candidate && recoverable.adoptionPending) {
@@ -290,9 +292,9 @@ export default function CultivationProgressPanel({ project }: { project: Project
       setExtractCandidate(null)
       setExtractRunId(null)
       setSelectedCandidates(new Set())
-      setMessage('已拒绝本批候选；正式修炼历程没有写入。')
+      setMessage(new SfProjectCopyText("/source_ceab82882fe8a54007d79cda", '已拒绝本批候选；正式修炼历程没有写入。'))
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '拒绝失败')
+      setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_22757b0e352559156729647c", '拒绝失败')))
     } finally {
       setAnalyzing(false)
     }
@@ -305,9 +307,9 @@ export default function CultivationProgressPanel({ project }: { project: Project
       const scope = await resolveScopeLike(project.id)
       await abandonCultivationProgressExtractionRunV1({ scope, runId: unsafeRunId })
       setUnsafeRunId(null)
-      setMessage('已放弃结果不可判定的旧运行，可以重新分析。')
+      setMessage(new SfProjectCopyText("/source_e2e7eaa0243fb834c8184cb9", '已放弃结果不可判定的旧运行，可以重新分析。'))
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '放弃失败')
+      setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_dff6fea64b82d8d903225fc5", '放弃失败')))
     } finally {
       setAnalyzing(false)
     }

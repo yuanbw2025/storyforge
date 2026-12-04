@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -49,7 +51,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
   const [selected, setSelected] = useState(''), [viewerKey, setViewerKey] = useState(''), [accepted, setAccepted] = useState(false), [aiAllowed, setAiAllowed] = useState(false)
   const [hostViewer,setHostViewer] = useState(''),[selectedHost,setSelectedHost] = useState(''),[hostAccepted,setHostAccepted] = useState(false)
   const [manualDraft, setManualDraft] = useState(''), [manualReason, setManualReason] = useState<'host-authored' | 'budget-exhausted' | 'model-unavailable' | 'replace-candidate'>('host-authored')
-  const [draft, setDraft] = useState(''), [costLimit, setCostLimit] = useState('0.10'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [draft, setDraft] = useState(''), [costLimit, setCostLimit] = useState('0.10'), [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [hostingAccepted, setHostingAccepted] = useState(false), [hostingStopping, setHostingStopping] = useState(false)
   const [contextTrace, setContextTrace] = useState<TtrpgOpenTableContextTraceV1>(null)
   useEffect(() => { setContextTrace(null) }, [viewerKey, props.session.id, props.state.lastSequence])
@@ -66,8 +68,8 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
       const next = await readTtrpgOpenSettledViewV1(() => readTtrpgOpenTableV1({ scope: { projectId, worldId, workId }, sessionId,
         ...(activeViewer.current ? { viewerKey: activeViewer.current } : {}) }), () => live.current && revision.current === current)
       if (next && live.current && revision.current === current) { setView(next) }
-    } catch (cause) { if (live.current && revision.current === current) { setView(null);setError(cause instanceof Error ? cause.message : String(cause)) } }
-  }, [projectId, worldId, workId, sessionId])
+    } catch (cause) { if (live.current && revision.current === current) { setView(null);setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
+  }, [projectId, worldId, workId, sessionId, setError])
   // Identity/source changes clear private views before paint. A new receipt in
   // the same identity only refreshes data; it must not unmount active editors.
   useLayoutEffect(() => { live.current = true;setView(null);return () => { live.current = false;revision.current += 1;controller.current?.abort() } }, [refresh, viewerKey, authorityKey])
@@ -113,10 +115,10 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
       await stopTtrpgOpenTableHostingV1({ ...input(), epochKey: hosting.epochKey, hostingDelegationRef: hosting.permission.sourceRef }, () => {
         if (running?.signal === hostingSignal.current) running?.abort()
       })
-      setNotice('本轮自动主持已停止。已结算的行动和已发送的请求记录会保留。')
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+      setNotice(new SfProjectCopyText("/source_8224b3851a856ca0565515ca", '本轮自动主持已停止。已结算的行动和已发送的请求记录会保留。'))
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally {
-      try { await props.onChanged();await refresh() } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+      try { await props.onChanged();await refresh() } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
       setHostingStopping(false);if (!running) { setBusy(false);props.onBusyChange?.(false) }
     }
   }
@@ -154,7 +156,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
       {view.agreement.lines.length > 0 && <p><SfProjectMessage id="/source_1c847f0dbd3fb6488601f29e" params={{p0: (view.agreement.lines.join('、'))}} /></p>}{view.agreement.veils.length > 0 && <p><SfProjectMessage id="/source_efb5393c53ca8df871a95e75" params={{p0: (view.agreement.veils.join('、'))}} /></p>}
       <p><SfProjectMessage id="/source_c6cfd0b3d73fb818c02771d9" params={{p0: (view.agreement.pauseSignal)}} /></p>
       <label><SfProjectMessage id="/source_7abb895feac0df1946950b21" params={{p0: (<input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />)}} /></label>
-      <button disabled={!accepted} onClick={() => void perform(async () => { await startTtrpgOpenTableV1({ ...input(), acceptedItemKeys: view.requiredItemKeys });setNotice('冒险已经开始。') })}>{view.continuationOpening ? <SfProjectMessage2 id="/source_988f00115227aa20dc01e895" /> : <SfProjectMessage2 id="/source_63659616a8117949d9b35659" />}</button>
+      <button disabled={!accepted} onClick={() => void perform(async () => { await startTtrpgOpenTableV1({ ...input(), acceptedItemKeys: view.requiredItemKeys });setNotice(new SfProjectCopyText("/source_462103d430af03db7de1c704", '冒险已经开始。')) })}>{view.continuationOpening ? <SfProjectMessage2 id="/source_988f00115227aa20dc01e895" /> : <SfProjectMessage2 id="/source_63659616a8117949d9b35659" />}</button>
     </fieldset>}
     {view?.sessionZeroComplete && viewerKey && props.state.ttrpg && 'openRun' in props.state.ttrpg && Boolean(props.state.ttrpg.openRun) && <TtrpgOpenTableConversation key={`${sessionId}:${viewerKey}`} input={input()} sequence={props.state.lastSequence} busy={busy} perform={job => perform(async () => { await job() })} />}
     {view?.sessionZeroComplete && viewerKey && props.state.ttrpg && 'openRun' in props.state.ttrpg && Boolean(props.state.ttrpg.openRun) && <TtrpgOpenMemoryPanel key={`memory:${sessionId}:${viewerKey}`} input={input()} sequence={props.state.lastSequence} busy={busy} perform={job => perform(() => job())} />}
@@ -192,7 +194,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
         <button disabled={busy} onClick={() => void perform(async () => {})}><SfProjectMessage id="/source_0f5ae0c34648f4461677d653" /></button>
         <button disabled={busy} onClick={() => void perform(async () => { await changeTtrpgOpenTableSafetyV1({ ...input(), status: view.safetyStatus === 'paused' ? 'active' : 'paused', reason: view.safetyStatus === 'paused' ? '真人明确恢复冒险' : '真人使用安全暂停' }) })}>{view.safetyStatus === 'paused' ? <SfProjectMessage2 id="/source_f3f22642098838161f38a077" /> : <SfProjectMessage2 id="/source_592d77c9c1c4892c15032513" />}</button>
         <button disabled={busy} onClick={() => { ++revision.current;activeViewer.current = '';setViewerKey('');setSelected('');setView(null);setDraft('');setManualDraft('');setError('');setNotice('') }}><SfProjectMessage id="/source_96a95960f94cac7977af7516" /></button>
-        <button disabled={busy} onClick={() => void perform(async () => { await props.onCheckpoint(`开放冒险 · 第 ${p.view.authority.worldTurn} 轮`);setNotice('进度已保存。') })}><SfProjectMessage id="/source_5ea11db9fc7fc4dcf809f06c" /></button>
+        <button disabled={busy} onClick={() => void perform(async () => { await props.onCheckpoint(`开放冒险 · 第 ${p.view.authority.worldTurn} 轮`);setNotice(new SfProjectCopyText("/source_badc6b96bd7993721f854021", '进度已保存。')) })}><SfProjectMessage id="/source_5ea11db9fc7fc4dcf809f06c" /></button>
       </div>
       <details className="sf-open-table-card"><summary><SfProjectMessage id="/source_6d1a8e5df2dac5b0a15c9bea" /></summary><p>{p.view.self.playerProfile?.privateGoal}</p><p>{p.view.self.playerProfile?.secret}</p><p>{p.view.self.playerProfile?.portrayal}</p></details>
       <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_48860f6e7b84049008e40009")}><h2><SfProjectMessage id="/source_48860f6e7b84049008e40009" /></h2>
@@ -217,7 +219,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
       {p.humanNarrationRepairs.map(operationKey => <aside className="sf-open-table-card" key={operationKey}><p><SfProjectMessage id="/source_e2b04f8157ff700df8e6308b" /></p><button disabled={busy} onClick={() => void perform(async () => { await repairTtrpgOpenTableHumanNarrationV1({ ...input(), operationKey }) })}><SfProjectMessage id="/source_ecb7bf15bbe97c240491e620" /></button></aside>)}
       <fieldset className="sf-open-table-actions" disabled={view.safetyStatus === 'paused' || p.passiveRecap}>
       <section className="sf-open-table-card"><h2><SfProjectMessage id="/source_f2e7438d2cc2e974ac4b3c7d" /></h2>
-        <button disabled={busy} onClick={() => void perform(async () => { const trace = await readTtrpgOpenTableContextTraceV1(input());setContextTrace(trace);if (!trace) setNotice('当前身份还没有模型请求记录。') })}><SfProjectMessage id="/source_090bac33b0e8c306f01704e1" /></button>
+        <button disabled={busy} onClick={() => void perform(async () => { const trace = await readTtrpgOpenTableContextTraceV1(input());setContextTrace(trace);if (!trace) setNotice(new SfProjectCopyText("/source_9fd1f9ed601855a389babdaf", '当前身份还没有模型请求记录。')) })}><SfProjectMessage id="/source_090bac33b0e8c306f01704e1" /></button>
         {contextTrace?.generation === 'legacy' && <p><SfProjectMessage id="/source_b9b52cb7e88f1dcadf758122" /></p>}
         {contextTrace?.generation === 'p7' && <div aria-label={sfProjectCopy.text("/source_30b9035b5b0ec48d9e0f2093")}>{contextTrace.historical && <p><SfProjectMessage id="/source_d60f10de3f903e45933df73c" /></p>}<p><SfProjectMessage id="/source_491e00a3526932bac7caa8f5" params={{p0: (contextTrace.worldTurn), p1: (contextTrace.resourceCount), p2: (contextTrace.contextTokens), p3: (contextTrace.budgetTokens), p4: (contextTrace.triggerCount)}} /></p>
           <ul>{contextTrace.tiers.filter(tier => tier.tokens > 0 || tier.omitted).map(tier => <li key={tier.tierKey}>{{ rules: '规则', 'authority-state': '权限与当前状态', 'active-situations': '当前预警', 'known-facts': '已知资料', 'recent-events': '近期叙述', 'memory-summary': '记忆摘要', 'dynamic-injection': '情境指引', flavor: '氛围资料' }[tier.tierKey]}：{tier.omitted ? <SfProjectMessage2 id="/source_8f9df8aa8d7c0996d6825289" /> : <SfProjectMessage2 id="/source_90f4b548799ffe7d2f81b609" params={{p0: (`${(tier.tokens)}`)}} />}</li>)}</ul>
@@ -234,7 +236,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
         <p><SfProjectMessage id="/source_b397e4b5cf93d2ebb7902b76" params={{p0: (saved.purpose)}} /></p>
         <button disabled={busy} onClick={() => void perform(async () => {
           await recoverTtrpgOpenTableResponseV1({ ...input(), runId: saved.runId, requestKey: saved.requestKey })
-          setNotice('已恢复保存的回复，请检查结果后再确认。')
+          setNotice(new SfProjectCopyText("/source_02ed20043f5ed9860324f434", '已恢复保存的回复，请检查结果后再确认。'))
         })}><SfProjectMessage id="/source_6ba4eb58e426e609351906ad" /></button>
       </section>)}
       {p.candidates.map(candidate => <section className="sf-open-table-card" key={candidate.candidateHash} aria-label={sfProjectCopy2.text("/source_ead8cc295b25966255fc42b5")}><h2>{candidate.schema === 'storyforge.ttrpg-open-kp-candidate' ? <SfProjectMessage2 id="/source_f46de8e4f1d38eeb0199b867" /> : <SfProjectMessage2 id="/source_13b6d8a7eb8676031348ab21" />}</h2>
@@ -265,19 +267,19 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
         {p.canHumanHost && op.risk.privateRoll && ['effect','knowledge'].includes(op.nextStepKey ?? '') && <TtrpgOpenPrivateChoicePanel input={input()} operationKey={op.operationKey} sequence={view.sequence} busy={busy} perform={job => perform(async () => { await job() })} />}
         <TtrpgOpenConsequencePanel key={`${viewerKey}:${op.operationKey}`} input={input()} player={p} sequence={view.sequence} busy={busy} perform={job => perform(async () => { await job() })} />
         {p.preauthorizationAvailable && <button disabled={busy} onClick={() => void perform(async () => { await preauthorizeTtrpgOpenTableCompanionV1({ ...input(), operationKey: op.operationKey }) })}><SfProjectMessage id="/source_32272e089ea4d2cf25aa1999" /></button>}
-        {op.risk.choices.map(c => <fieldset key={`${c.kind}:${c.templateKey}`} disabled={busy || !c.canChoose}><legend>{c.kind === 'knowledge' ? <SfProjectMessage2 id="/source_459580e44c0180af210395db" /> : <SfProjectMessage2 id="/source_00de900353b22779731f519e" />}</legend>{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{a.lines.join('；') || <SfProjectMessage2 id="/source_45a23cbc5111fa9d942e8516" />}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(), operationKey: op.operationKey, kind: c.kind, templateKey: c.templateKey, alternativeKey: a.alternativeKey, riskHash: op.riskHash, ...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) });setNotice('选择已保存；继续结算后才会应用对应后果。') })}><SfProjectMessage id="/source_6dbb9760b950f10995f007de" params={{p0: (a.title)}} /></button></div>)}</fieldset>)}
+        {op.risk.choices.map(c => <fieldset key={`${c.kind}:${c.templateKey}`} disabled={busy || !c.canChoose}><legend>{c.kind === 'knowledge' ? <SfProjectMessage2 id="/source_459580e44c0180af210395db" /> : <SfProjectMessage2 id="/source_00de900353b22779731f519e" />}</legend>{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{a.lines.join('；') || <SfProjectMessage2 id="/source_45a23cbc5111fa9d942e8516" />}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(), operationKey: op.operationKey, kind: c.kind, templateKey: c.templateKey, alternativeKey: a.alternativeKey, riskHash: op.riskHash, ...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) });setNotice(new SfProjectCopyText("/source_3018ed367ec2e987e27a3819", '选择已保存；继续结算后才会应用对应后果。')) })}><SfProjectMessage id="/source_6dbb9760b950f10995f007de" params={{p0: (a.title)}} /></button></div>)}</fieldset>)}
         {op.status === 'executing' && op.isStarter && <button disabled={busy} onClick={() => void perform(async () => { const result = await resumeTtrpgOpenTableV1({ ...input(), operationKey: op.operationKey });setNotice(waits[result.status] ?? (result.status === 'awaiting-narration' ? '行动已结算，可以生成本次 KP 叙述。' : '进度已保存。')) })}><SfProjectMessage id="/source_f92c4ff6b8b3d90e2ff564e2" /></button>}
         {op.nextStepKey === 'narration' && !op.narrationRecorded && p.canHumanHost && <details className="sf-open-table-manual"><summary><SfProjectMessage id="/source_c6a0339ddf2022e3e32671ac" /></summary>
           <p><SfProjectMessage id="/source_d0ba2f4869e34371cb8f8928" /></p>
           <label><SfProjectMessage id="/source_18c2fbc104a413913eb66f3d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_4b5cb564a5555ff46d1049cb")} value={manualReason} onChange={e => setManualReason(e.target.value as typeof manualReason)}><option value="host-authored"><SfProjectMessage id="/source_53a140581a903feddffb6bfc" /></option><option value="budget-exhausted"><SfProjectMessage id="/source_aca27ccbaf8ba1b6c0bc14e0" /></option><option value="model-unavailable"><SfProjectMessage id="/source_70197ce13f9dfd6187f05493" /></option><option value="replace-candidate"><SfProjectMessage id="/source_57ec11471191951b54f86d9b" /></option></select>)}} /></label>
           <label><SfProjectMessage id="/source_5b3a7e9753049716dff8bdd1" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_07045528538f023c01e6fb39")} maxLength={16000} value={manualDraft} onChange={e => setManualDraft(e.target.value)} />)}} /></label>
           {p.hasPendingModelRequest && <p><SfProjectMessage id="/source_e0de54fab9b68b8f57035182" /></p>}
-          <button disabled={busy || p.hasPendingModelRequest || !manualDraft.trim()} onClick={() => void perform(async () => { await recordTtrpgOpenTableHumanNarrationV1({ ...input(), operationKey: op.operationKey, text: manualDraft, reason: manualReason });setManualDraft('');setNotice('人工叙述已保存；原模型记录会继续保留。') })}><SfProjectMessage id="/source_d9251c66a5f0fc1b0ed40ff0" /></button>
+          <button disabled={busy || p.hasPendingModelRequest || !manualDraft.trim()} onClick={() => void perform(async () => { await recordTtrpgOpenTableHumanNarrationV1({ ...input(), operationKey: op.operationKey, text: manualDraft, reason: manualReason });setManualDraft('');setNotice(new SfProjectCopyText("/source_62bafdca89acabb7cd6c24f1", '人工叙述已保存；原模型记录会继续保留。')) })}><SfProjectMessage id="/source_d9251c66a5f0fc1b0ed40ff0" /></button>
         </details>}
         {op.nextStepKey === 'narration' && !op.narrationRecorded && p.canRequestKp && p.hostingAllowed && <button disabled={busy || p.blockedByModel || p.remainingCalls <= 0 || p.candidates.length > 0} onClick={() => void request('kp')}><SfProjectMessage id="/source_e8795e72bc9608756a35783d" /></button>}
       </section>}
       {!op && !p.blockedByEntity && !p.manualEpoch && p.isEpochStarter && p.handoff?.kind === 'companion-ready' && <button disabled={busy || p.stageStatus === 'closed' || p.blockedByModel || p.remainingCalls <= 0 || p.candidates.length > 0} onClick={() => void request('companion', p.handoff!.actorKey!)}><SfProjectMessage id="/source_da56e24709e1d1f2f3342579" /></button>}
-      {!op && !p.blockedByEntity && !p.passiveRecap && p.epochKey && p.isEpochStarter && <button disabled={busy || p.hasPendingModelRequest || p.candidates.length > 0 || (p.candidateRecoveries?.length ?? 0) > 0} onClick={() => void perform(async () => { await finishTtrpgOpenTableWindowV1(input());setDraft('');setNotice('本轮主持已结束，可以输入下一次行动。') })}>{p.hasUnknownModelResult ? <SfProjectMessage2 id="/source_a35d46b023abd1e5aee10afa" /> : <SfProjectMessage2 id="/source_45ace3722e89e36d0fd88247" />}</button>}
+      {!op && !p.blockedByEntity && !p.passiveRecap && p.epochKey && p.isEpochStarter && <button disabled={busy || p.hasPendingModelRequest || p.candidates.length > 0 || (p.candidateRecoveries?.length ?? 0) > 0} onClick={() => void perform(async () => { await finishTtrpgOpenTableWindowV1(input());setDraft('');setNotice(new SfProjectCopyText("/source_ec70fd510a31c5fbf6b84ab7", '本轮主持已结束，可以输入下一次行动。')) })}>{p.hasUnknownModelResult ? <SfProjectMessage2 id="/source_a35d46b023abd1e5aee10afa" /> : <SfProjectMessage2 id="/source_45ace3722e89e36d0fd88247" />}</button>}
       {!op && p.manualActionPending && <aside className="sf-open-table-card"><p><SfProjectMessage id="/source_d148dfbe09c323810c9aaf3b" /></p><button disabled={busy} onClick={() => void perform(async () => { await resumeTtrpgOpenManualActionV1({ ...input(),epochKey: p.manualActionPending!.epochKey }) })}><SfProjectMessage id="/source_e5e654dbf70eb9a6ac58701f" /></button></aside>}
       {!op && !p.epochKey && p.stageStatus === 'open' && <TtrpgOpenManualAction key={`${sessionId}:${viewerKey}`} input={input()} sequence={view.sequence} busy={busy} perform={job => perform(async () => { await job() })} />}
       {!op && <fieldset disabled={busy || p.stageStatus === 'closed' || p.blockedByModel || p.candidates.length > 0 || p.remainingCalls <= 0 || !p.aiAllowed || Boolean(p.epochKey)} className="sf-open-table-card"><legend><SfProjectMessage id="/source_c9fe86c3dc568810463b1348" /></legend>

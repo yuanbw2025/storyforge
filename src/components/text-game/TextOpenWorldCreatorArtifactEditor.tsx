@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -238,8 +240,8 @@ export default function TextOpenWorldCreatorArtifactEditor(
   const [repairAcknowledged, setRepairAcknowledged] = useState(false)
   const [repairCreated, setRepairCreated] = useState(false)
   const [abandonUnknownOutcomeArmed, setAbandonUnknownOutcomeArmed] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
+  const [notice, setNotice] = useSfProjectMessageState('')
 
   const restore = useCallback(async () => {
     if (!props.eligible) return
@@ -271,14 +273,14 @@ export default function TextOpenWorldCreatorArtifactEditor(
       setAbandonUnknownOutcomeArmed(false)
       setAcknowledgedWarnings(nextState.intent?.warningAcknowledgementCodes ?? [])
       if (nextState.intent) {
-        setNotice('修改意图已确认，等待影响分析；当前 Build 未被改写。')
+        setNotice(new SfProjectCopyText("/source_7ea6c073229f4f7c7117bf8b", '修改意图已确认，等待影响分析；当前 Build 未被改写。'))
       }
     } catch (cause) {
       if (generation.current === current) setError(errorMessage(cause))
     } finally {
       if (generation.current === current) setLoading(false)
     }
-  }, [props.eligible, props.selection])
+  }, [props.eligible, props.selection, setError, setNotice])
 
   useEffect(() => {
     setContext(null)
@@ -305,7 +307,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
     setNotice('')
     void restore()
     return () => { generation.current += 1 }
-  }, [restore, selectionKey])
+  }, [restore, selectionKey, setError, setNotice])
 
   const loadRepairPreview = useCallback(async () => {
     if (!state.intent || repairCreated) return
@@ -327,7 +329,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
     } finally {
       if (generation.current === current) setRepairPreviewLoading(false)
     }
-  }, [props.selection, repairCreated, state.intent])
+  }, [props.selection, repairCreated, state.intent, setError])
 
   useEffect(() => {
     if (state.intent && !repairPreview && !repairPreviewLoading
@@ -373,7 +375,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
     setFields(current => current.map(field => ({ ...field, value: field.baseValue })))
     setAuthorInstruction('')
     setError('')
-    setNotice('已恢复本次目标的基线字段；当前 Build 始终未被改写。')
+    setNotice(new SfProjectCopyText("/source_7f26bf88c7bbe9404acebffc", '已恢复本次目标的基线字段；当前 Build 始终未被改写。'))
   }
 
   const acceptCandidateResult = (raw: unknown) => {
@@ -442,7 +444,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
       setMode('direct')
       setAuthorInstruction('')
       setAcknowledgedWarnings([])
-      setNotice('修改方案已拒绝；当前 Build 未被改写。')
+      setNotice(new SfProjectCopyText("/source_bee302d3a116b7110329218c", '修改方案已拒绝；当前 Build 未被改写。'))
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {
@@ -470,7 +472,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         candidate: next.candidate ?? current.candidate,
         intent: next.intent,
       }))
-      setNotice('修改意图已确认，等待影响分析；当前 Build 未被改写。')
+      setNotice(new SfProjectCopyText("/source_7ea6c073229f4f7c7117bf8b", '修改意图已确认，等待影响分析；当前 Build 未被改写。'))
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {
@@ -511,7 +513,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         runId: state.runId,
       })
       await restore()
-      setNotice('尚未调用模型的修改请求已取消；没有产生模型费用，当前 Build 未被改写。')
+      setNotice(new SfProjectCopyText("/source_38669e29ebc677f7ee790163", '尚未调用模型的修改请求已取消；没有产生模型费用，当前 Build 未被改写。'))
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {
@@ -532,7 +534,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
       })
       setAbandonUnknownOutcomeArmed(false)
       await restore()
-      setNotice('结果未知的模型请求已由作者明确放弃；系统没有自动重发。当前 Build 未被改写。')
+      setNotice(new SfProjectCopyText("/source_5152a1b140bda7ad443e90b1", '结果未知的模型请求已由作者明确放弃；系统没有自动重发。当前 Build 未被改写。'))
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -19,14 +21,14 @@ export default function TtrpgOpenSavePanel(props: {
 
   const [checkpointName, setCheckpointName] = useState('冒险检查点')
   const [branchTitle, setBranchTitle] = useState('新的冒险分支')
-  const [pending, setPending] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [pending, setPending] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const locked = useRef(false), live = useRef(true)
   useEffect(() => { live.current = true; return () => { live.current = false } }, [])
   const run = async (job: () => Promise<unknown>, message: string) => {
     if (locked.current || props.busy) return
     locked.current = true; setPending(true); setError(''); setNotice(''); props.onBusyChange(true)
     try { await job(); if (live.current) setNotice(message) }
-    catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : '存档操作未完成，请保留当前进度并重试。') }
+    catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_333402e5d50456ad79311ddd", '存档操作未完成，请保留当前进度并重试。'))) }
     finally { locked.current = false; props.onBusyChange(false); if (live.current) setPending(false) }
   }
   return <section className="rounded border border-border bg-bg-base p-4" data-testid="ttrpg-open-save-and-branch">

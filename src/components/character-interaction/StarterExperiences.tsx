@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
@@ -7,7 +8,7 @@ import {createChatStarterDraftV1, listChatStarterExperiencesV1, previewChatStart
 export default function StarterExperiences({disabled, onCreated}: {disabled: boolean; onCreated: (scope: WorkspaceScope) => void | Promise<void>}) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [enabled, setEnabled] = useState(false), [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  const [enabled, setEnabled] = useState(false), [error, setError] = useSfProjectMessageState(''), [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<ReturnType<typeof previewChatStarterExperienceV1> | null>(null)
   const working = useRef(false), generation = useRef(0), created = useRef<WorkspaceScope | null>(null)
   useEffect(() => () => {generation.current++}, [])
@@ -20,7 +21,7 @@ export default function StarterExperiences({disabled, onCreated}: {disabled: boo
       const scope = created.current ?? (await createChatStarterDraftV1(preview.id)).scope
       created.current = scope
       if (generation.current === id) await onCreated(scope)
-    } catch (cause) {if (generation.current === id) setError(cause instanceof Error ? cause.message : String(cause))}
+    } catch (cause) {if (generation.current === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {if (generation.current === id) {working.current = false; setBusy(false)}}
   }
   return <section className="lf-paper" aria-label={sfProjectCopy.text("/source_17d741911ed516e96024054a")}>

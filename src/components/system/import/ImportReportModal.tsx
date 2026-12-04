@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
@@ -271,7 +272,7 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
   const sfProjectCopy2 = useSfProjectCopy()
 
   const [draft, setDraft] = useState(() => structuredClone(review.candidate.result))
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [saving, setSaving] = useState(false)
   /** 032-L1-d-CHAR：候选角色/大纲与目标世界既有条目的同名清单（只读展示）。 */
   const [sameNameConflicts, setSameNameConflicts] = useState<SameNameConflictItemV1[]>([])
@@ -316,7 +317,7 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
     setSaving(true)
     setError('')
     try { await review.onConfirm(draft) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setSaving(false) }
   }
   return (

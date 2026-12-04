@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -64,7 +66,7 @@ export default function WorldNarrativeReleasePanel({
     changed: string[]
   } | null>(null)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
   const narrativePreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('narrative-preview')
 
   const load = useCallback(async () => {
@@ -86,8 +88,8 @@ export default function WorldNarrativeReleasePanel({
   }, [projectId])
 
   useEffect(() => {
-    void load().catch(cause => setMessage(cause instanceof Error ? cause.message : '读取世界版本失败'))
-  }, [activeWorkId, load])
+    void load().catch(cause => setMessage(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_2df8db4e9968b422cfe06fad", '读取世界版本失败'))))
+  }, [activeWorkId, load, setMessage])
 
   const latestRevision = revisions[0] ?? null
   const latestRelease = releases[0] ?? null
@@ -102,7 +104,7 @@ export default function WorldNarrativeReleasePanel({
       await flushPendingEditsV1()
       await action()
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : '操作失败')
+      setMessage(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : '操作失败'))
     } finally {
       setBusy(false)
     }
@@ -118,7 +120,7 @@ export default function WorldNarrativeReleasePanel({
     })
     setSelectedRevisionId(created.id!)
     setRevisionLabel('')
-    setMessage('已冻结新的纯语义世界修订；上层产品、媒资和运行状态均未进入。')
+    setMessage(new SfProjectCopyText("/source_74d05dcab60c810736b04374", '已冻结新的纯语义世界修订；上层产品、媒资和运行状态均未进入。'))
     await load()
   })
 
@@ -131,7 +133,7 @@ export default function WorldNarrativeReleasePanel({
     })
     if (!confirmed) return
     await publishWorldRevision(selectedRevision.id)
-    setMessage('不可变 WorldRelease 已发布，可在具体产品内引用。')
+    setMessage(new SfProjectCopyText("/source_3dec0361a8a44910ff5f3aca", '不可变 WorldRelease 已发布，可在具体产品内引用。'))
     await load()
     await onChanged()
   })

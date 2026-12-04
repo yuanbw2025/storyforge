@@ -1,7 +1,9 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useForeshadowStore } from '../../stores/foreshadow'
 import type { Foreshadow, ForeshadowStatus, ForeshadowType, WorkspaceScope } from '../../lib/types'
-import { useState } from 'react'
+
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 
 const STATUS_COLUMNS: { key: ForeshadowStatus; label: string; dot: string; accent: string; border: string }[] = [
@@ -26,13 +28,13 @@ export default function ForeshadowKanban({ onSelectForeshadow, scope }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
   const { foreshadows, updateStatus, loadedScope } = useForeshadowStore()
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const persistStatus = async (f: Foreshadow, status: ForeshadowStatus) => {
     try {
       await flushPendingEditsV1()
       await updateStatus(f.id!, status, { scope: scope ?? loadedScope ?? undefined, expected: { status: f.status } })
       setError('')
-    } catch (error) { setError(error instanceof Error ? error.message : '伏笔状态未保存，请重试。') }
+    } catch (error) { setError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_58108df1f46d840acb5175f8", '伏笔状态未保存，请重试。'))) }
   }
 
   const getColumnItems = (status: ForeshadowStatus) =>

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -33,8 +35,8 @@ export default function AuthorProposal({
     > | null>(null),
     [design, setDesign] = useState<TtrpgCampaignDesignV2 | null>(null),
     [openBrief, setOpenBrief] = useState<ProductProductionBriefV3 | null>(null),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
+    [notice, setNotice] = useSfProjectMessageState(''),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false);
   const config = useAIConfigStore((s) => s.config);
@@ -54,12 +56,12 @@ export default function AuthorProposal({
         }
       })
       .catch((e) => {
-        if (active) setError(String(e));
+        if (active) setError(preserveSfProjectMessage(e, String(e), "string"));
       });
     return () => {
       active = false;
     };
-  }, [scope, productionId]);
+  }, [scope, productionId, setError]);
   const save = async (next: TtrpgCampaignDesignV2) => {
     assertCurrentProductEntryV1('upper.ttrpg')
     if (!details?.brief || details.build)
@@ -97,7 +99,7 @@ export default function AuthorProposal({
     );
     setDesign(next);
     setDirty(false);
-    setNotice("提案已保存，开始制作仍需明确授权。");
+    setNotice(new SfProjectCopyText("/source_355006c2f220191cb133431e", "提案已保存，开始制作仍需明确授权。"));
   };
   const flushRef = useRef<() => Promise<void>>(async () => {});
   flushRef.current = async () => {
@@ -119,7 +121,7 @@ export default function AuthorProposal({
     try {
       await action();
     } catch (e) {
-      setError(String(e));
+      setError(preserveSfProjectMessage(e, String(e), "string"));
     } finally {
       setBusy(false);
     }

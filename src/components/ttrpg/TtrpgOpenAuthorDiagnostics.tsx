@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -16,16 +18,16 @@ export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevi
   const [sessions,setSessions] = useState<Awaited<ReturnType<typeof listTtrpgOpenAuthorPlaytestsV1>> | null>(null)
   const [sessionId,setSessionId] = useState<number | null>(null)
   const [diagnostics,setDiagnostics] = useState<TtrpgOpenAuthorDiagnosticsV1 | null>(null)
-  const [busy,setBusy] = useState(false), [error,setError] = useState(''), [notice,setNotice] = useState('')
+  const [busy,setBusy] = useState(false), [error,setError] = useSfProjectMessageState(''), [notice,setNotice] = useSfProjectMessageState('')
   const generation = useRef({ value: 0 }).current
   useEffect(() => {
     generation.value++;setSessions(null);setSessionId(null);setDiagnostics(null);setError('');setNotice('');setBusy(false)
     return () => { generation.value++ }
-  }, [scope.projectId,scope.worldId,scope.workId,productionId,generation])
+  }, [scope.projectId, scope.worldId, scope.workId, productionId, generation, setError, setNotice])
   async function run(action: (current: () => boolean) => Promise<void>) {
     const token = ++generation.value, current = () => generation.value === token
     setBusy(true);setError('');setNotice('')
-    try { await action(current) } catch (e) { if (current()) setError(String(e)) }
+    try { await action(current) } catch (e) { if (current()) setError(preserveSfProjectMessage(e, String(e), "string")) }
     finally { if (current()) setBusy(false) }
   }
   const locator = sessionId === null ? null : { scope,productionId,sessionId }
@@ -68,14 +70,14 @@ export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevi
       <button className="lf-action" disabled={busy} onClick={() => void run(async current => {
         if (!locator) return
         const file = await exportTtrpgOpenAuthorDiagnosticsV1({ ...locator,expectedReceipt: diagnostics.receipt })
-        if (current()) { downloadTextFile(file.content,file.filename,'application/json');setNotice('诊断已导出，包含全部检查和恢复历史。') }
+        if (current()) { downloadTextFile(file.content,file.filename,'application/json');setNotice(new SfProjectCopyText("/source_4b56d497d714398904e3c582", '诊断已导出，包含全部检查和恢复历史。')) }
       })}><SfProjectMessage id="/source_2155ff58d68abafc56e9668a" /></button>
       <button className="lf-action" disabled={busy} onClick={() => void run(async current => {
         if (!locator) return
         const text = await draftTtrpgOpenAuthorRevisionV1({ ...locator,expectedReceipt: diagnostics.receipt })
         if (current()) {
-          if (onRevisionDraft(text)) setNotice('已加入下方修订要求；检查并明确创建修订轮次后才开始新的制作。')
-          else setError('现有修订要求加上诊断超过一万字。已保留原文，请导出诊断并整理修订要求。')
+          if (onRevisionDraft(text)) setNotice(new SfProjectCopyText("/source_4a2909be90619c6c949efc03", '已加入下方修订要求；检查并明确创建修订轮次后才开始新的制作。'))
+          else setError(new SfProjectCopyText("/source_ef50395e77cbf7d2a36251b8", '现有修订要求加上诊断超过一万字。已保留原文，请导出诊断并整理修订要求。'))
         }
       })}><SfProjectMessage id="/source_f800c2629939f8b1cf741484" /></button>
       <p><SfProjectMessage id="/source_32676372933b6814cf36acdd" /></p>

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -357,7 +358,7 @@ export default function TtrpgCampaignGuide(props: {
   >({});
   const [selectedTokenKey, setSelectedTokenKey] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useSfProjectMessageState('');
   const [aiExperimentEnabled, setAiExperimentEnabled] = useState(false);
   const [participants, setParticipants] = useState<
     TtrpgSessionParticipantRecordV2[]
@@ -466,23 +467,12 @@ export default function TtrpgCampaignGuide(props: {
         });
     })().catch((cause) => {
       if (!cancelled)
-        setError(cause instanceof Error ? cause.message : String(cause));
+        setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)));
     });
     return () => {
       cancelled = true;
     };
-  }, [
-    productCampaignKey,
-    productRulePackContentHash,
-    props.session.productBuildId,
-    props.session.productReleaseId,
-    props.session.projectId,
-    props.session.workId,
-    props.session.worldId,
-    props.workspaceScope?.projectId,
-    props.workspaceScope?.workId,
-    props.workspaceScope?.worldId,
-  ]);
+  }, [productCampaignKey, productRulePackContentHash, props.session.productBuildId, props.session.productReleaseId, props.session.projectId, props.session.workId, props.session.worldId, props.workspaceScope?.projectId, props.workspaceScope?.workId, props.workspaceScope?.worldId, setError]);
 
   useEffect(() => {
     let cancelled = false;
@@ -560,7 +550,7 @@ export default function TtrpgCampaignGuide(props: {
     return () => {
       cancelled = true;
     };
-  }, [props.session.id, product?.sessionZero.completed]);
+  }, [props.session.id, product?.sessionZero.completed, setError]);
 
   useEffect(() => {
     if (!product) return;
@@ -873,7 +863,7 @@ export default function TtrpgCampaignGuide(props: {
       await action();
       if (options.refresh !== false) await props.onChanged();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)));
     } finally {
       setBusy(false);
     }

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -19,7 +20,7 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(state => state.config)
-  const [page, setPage] = useState<Desk>(null), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [page, setPage] = useState<Desk>(null), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState('请回顾当前阶段的重要经历、变化和仍未确认的推测。'), [cost, setCost] = useState('0.10'), [sending, setSending] = useState(false)
   const live = useRef(true), revision = useRef(0), controller = useRef<AbortController | null>(null)
@@ -28,13 +29,13 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
   const load = useCallback(async () => {
     const current = ++revision.current
     try { const next = await readTtrpgOpenBriefDeskV1(input()); if (live.current && current === revision.current) { setPage(next); setError('') } }
-    catch (cause) { if (live.current && current === revision.current) { setPage(null); setError(cause instanceof Error ? cause.message : String(cause)) } }
-  }, [input])
+    catch (cause) { if (live.current && current === revision.current) { setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
+  }, [input, setError])
   useEffect(() => { live.current = true; setPage(null); void load(); return () => { live.current = false; revision.current += 1; controller.current?.abort() } }, [load, props.sequence])
   const act = (job: (signal?: AbortSignal) => Promise<unknown>, success: string) => props.perform(async signal => {
     setError(''); setNotice('')
     try { await job(signal); if (live.current) setNotice(success) }
-    catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { if (live.current) await load() }
   })
   const send = (resume: boolean) => act(async parentSignal => {

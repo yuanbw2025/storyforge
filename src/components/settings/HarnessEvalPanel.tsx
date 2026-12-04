@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -277,7 +279,7 @@ export default function HarnessEvalPanel() {
     'held-out': '',
   })
   const [progress, setProgress] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const importInputRefs = useRef<Record<EvalSplit, HTMLInputElement | null>>({
     development: null,
     'held-out': null,
@@ -294,7 +296,7 @@ export default function HarnessEvalPanel() {
         state ?? { checkpoint: null, score: null },
       ])) as Record<EvalSplit, SplitViewState>)
     }).catch(cause => {
-      if (active) setError(cause instanceof Error ? cause.message : String(cause))
+      if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     })
 
     void Promise.all((['development', 'held-out'] as const).map(async split => (
@@ -306,7 +308,7 @@ export default function HarnessEvalPanel() {
         state ?? { checkpoint: null, score: null },
       ])) as Record<EvalSplit, AdjudicationSplitViewState>)
     }).catch(cause => {
-      if (active) setError(cause instanceof Error ? cause.message : String(cause))
+      if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     })
 
     const stored = readContextCompressionRecords()
@@ -317,7 +319,7 @@ export default function HarnessEvalPanel() {
       setCompressionRecords(records.filter((item): item is ContextCompressionEvalRecordV1 => item !== null))
     })
     return () => { active = false }
-  }, [])
+  }, [setError])
 
   const updateSplit = (
     split: EvalSplit,
@@ -378,7 +380,7 @@ export default function HarnessEvalPanel() {
       updateSplit(split, checkpoint, score)
     } catch (cause) {
       if (cause instanceof H4CheckpointWriteErrorV1) updateSplit(split, cause.checkpoint)
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setRunningSplit(null)
     }
@@ -398,7 +400,7 @@ export default function HarnessEvalPanel() {
       updateSplit(split, null)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -409,7 +411,7 @@ export default function HarnessEvalPanel() {
       const raw = await exportH4LongConsistencyRunCheckpointV1(checkpoint)
       downloadJson(raw, `storyforge-h4-${split}-${checkpoint.runId}.json`)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -422,7 +424,7 @@ export default function HarnessEvalPanel() {
       setCopiedSplit(split)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -446,7 +448,7 @@ export default function HarnessEvalPanel() {
       setImportingSplit(null)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -501,7 +503,7 @@ export default function HarnessEvalPanel() {
       const score = await scoreH4SubtypeAdjudicationCheckpointV1({ checkpoint })
       updateAdjudicationSplit(split, checkpoint, score)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setRunningAdjudicationSplit(null)
     }
@@ -521,7 +523,7 @@ export default function HarnessEvalPanel() {
       updateAdjudicationSplit(split, null)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -532,7 +534,7 @@ export default function HarnessEvalPanel() {
       const raw = await exportH4SubtypeAdjudicationCheckpointV1(checkpoint)
       downloadJson(raw, `storyforge-h85-${split}-${checkpoint.runId}.json`)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -545,7 +547,7 @@ export default function HarnessEvalPanel() {
       setCopiedAdjudicationSplit(split)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -561,7 +563,7 @@ export default function HarnessEvalPanel() {
       setAdjudicationExportJson(current => ({ ...current, [split]: raw }))
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -576,9 +578,9 @@ export default function HarnessEvalPanel() {
       setLastCompressionAttempt(readLastH17Attempt())
       unsavedCompressionEvidence.current = null
       setCompressionSaveBlocked(false)
-      setError('评测证据已保存。原请求没有重新发送。')
+      setError(new SfProjectCopyText("/source_b012c4d2a75d188918c2241c", '评测证据已保存。原请求没有重新发送。'))
     } catch {
-      setError('仍无法保存评测证据，请在此页重试保存。')
+      setError(new SfProjectCopyText("/source_97d80452cc1b08a81038802f", '仍无法保存评测证据，请在此页重试保存。'))
     }
   }
   const runCompressionMatrix = async () => {
@@ -616,7 +618,7 @@ export default function HarnessEvalPanel() {
       })
       setCompressionRecords(records)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setCompressionRunning(false)
     }

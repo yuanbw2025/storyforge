@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -62,7 +63,7 @@ function CurrentVoiceReview({ scope, productionId, raw, processed, processingReq
   disabled, canAdopt, declaration, onPending, onAction, onReload }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [selected, setSelected] = useState<Selected | null>(null), [error, setError] = useState('')
+  const [selected, setSelected] = useState<Selected | null>(null), [error, setError] = useSfProjectMessageState('')
   const [observation, setObservation] = useState<Observation | null>(null), [checks, setChecks] = useState(defaults)
   const [note, setNote] = useState(''), [repair, setRepair] = useState(''), [dirty, setDirty] = useState(false)
   const [audioMode, setAudioMode] = useState<'candidate' | 'original'>('candidate')
@@ -76,9 +77,9 @@ function CurrentVoiceReview({ scope, productionId, raw, processed, processingReq
     void readAvgVoiceCandidateV3({ scope, productionId, requirementKey: raw.artifactKey.slice('avg.voice.raw.'.length),
       version: raw.version, contentHash: raw.contentHash,
       ...(processedVersion !== undefined && processedContentHash ? { processed: { version: processedVersion, contentHash: processedContentHash } } : {}) }).then(value => { if (active) setSelected(value) })
-      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+      .catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [scope, productionId, raw.artifactKey, raw.version, raw.contentHash, waitingForProcessing, processedVersion, processedContentHash])
+  }, [scope, productionId, raw.artifactKey, raw.version, raw.contentHash, waitingForProcessing, processedVersion, processedContentHash, setError])
   useEffect(() => { onPending(dirty); return () => onPending(false) }, [dirty, onPending])
   useEffect(() => { if (locked) setDirty(false) }, [locked])
   const observe = useCallback((value: Observation | null) => {

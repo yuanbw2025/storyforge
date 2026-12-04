@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -9,7 +10,7 @@ export default function CharacterCardImport({disabled, onImport}: {disabled: boo
   const sfProjectCopy = useSfProjectCopy()
 
   const [preview, setPreview] = useState<ChatCharacterCardPreviewV1 | null>(null), [identity, setIdentity] = useState('')
-  const [error, setError] = useState(''), [reading, setReading] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [reading, setReading] = useState(false)
   const generation = useRef(0), confirmed = useRef(false)
   useEffect(() => () => {generation.current++}, [])
   const read = async (file: File | undefined) => {
@@ -21,7 +22,7 @@ export default function CharacterCardImport({disabled, onImport}: {disabled: boo
       if (file.size > CHAT_CARD_FILE_LIMIT) throw new SfProjectCopyError("/source_dc65e29587de8f9cafe1c9b8", '角色卡文件不能超过 16 MiB')
       const next = await previewChatCharacterCardV2({bytes: await file.arrayBuffer(), fileName: file.name})
       if (id === generation.current) setPreview(next)
-    } catch (cause) {if (id === generation.current) setError(cause instanceof Error ? cause.message : String(cause))}
+    } catch (cause) {if (id === generation.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {if (id === generation.current) setReading(false)}
   }
   return <details className="rounded border border-border p-3" aria-label={sfProjectCopy.text("/source_f902bbc2c9b7ed8eb367d1cf")}>
@@ -49,7 +50,7 @@ export default function CharacterCardImport({disabled, onImport}: {disabled: boo
         try {
           const character = confirmChatCharacterCardPreviewV1(preview, identity)
           confirmed.current = true; onImport(character); setPreview(null); setIdentity('')
-        } catch (cause) {setError(cause instanceof Error ? cause.message : String(cause))}
+        } catch (cause) {setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
       }}><SfProjectMessage id="/source_677fd227a19e211344ef61f8" /></button>
       <button className="lf-action" type="button" onClick={() => {generation.current++; setPreview(null); setIdentity(''); setError('')}}><SfProjectMessage id="/source_eca312b864da1b59bfeb8a3c" /></button>
       <p><SfProjectMessage id="/source_a738e66726a27ddc10123588" /></p>

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -17,7 +18,7 @@ export default function TtrpgOpenMemoryPanel(props: {
 }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [page, setPage] = useState<MemoryPage | null>(null), [error, setError] = useState(''), [saved, setSaved] = useState(false)
+  const [page, setPage] = useState<MemoryPage | null>(null), [error, setError] = useSfProjectMessageState(''), [saved, setSaved] = useState(false)
   const [summary, setSummary] = useState(''), [observer, setObserver] = useState<'self' | 'gm' | 'table'>('self')
   const [reliability, setReliability] = useState<TtrpgOpenMemoryDraftV1['reliability']>('observed')
   const [audience, setAudience] = useState<TtrpgOpenMemoryDraftV1['audience']>('private'), [recipients, setRecipients] = useState<string[]>([])
@@ -37,8 +38,8 @@ export default function TtrpgOpenMemoryPanel(props: {
           setObserver(next.actorKey ? 'self' : 'gm'); setAudience(next.actorKey ? 'private' : 'gm-only')
         }
       }
-    } catch (cause) { if (live.current && generation.current === token) setError(cause instanceof Error ? cause.message : String(cause)) }
-  }, [projectId, worldId, workId, sessionId, viewerKey])
+    } catch (cause) { if (live.current && generation.current === token) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
+  }, [projectId, worldId, workId, sessionId, viewerKey, setError])
   useEffect(() => { live.current = true; void load(); return () => { live.current = false; generation.current += 1 } }, [load, props.sequence])
   const clearAttempt = () => { pending.current = null; setAttempted(false); setSaved(false); setError('') }
   const save = () => props.perform(async () => {
@@ -55,7 +56,7 @@ export default function TtrpgOpenMemoryPanel(props: {
       }
       await recordTtrpgOpenDeskMemoryV1(pending.current)
       if (live.current) { clearAttempt(); setSummary(''); setRecipients([]); setSaved(true); await load() }
-    } catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   })
   return <details className="sf-open-table-card" data-testid="ttrpg-open-memory"><summary><SfProjectMessage id="/source_70274ca5928786533ad5aaae" /></summary>
     <p><SfProjectMessage id="/source_53b00f1fc3d87de05cddfab9" /></p>

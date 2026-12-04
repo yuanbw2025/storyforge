@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import ProductFrame from '../components/navigation/ProductFrame'
@@ -18,7 +19,7 @@ export default function TtrpgCommunityPage({ embedded = false }: { embedded?: bo
   const gameKey = routeGameKey ?? params.get('game')
   const [games, setGames] = useState<CommunityTtrpgGameV1[]>([])
   const [sessions, setSessions] = useState<ProductRuntimeSession[]>([])
-  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(''), [error, setError] = useState('')
+  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(''), [error, setError] = useSfProjectMessageState('')
   const [catalogError, setCatalogError] = useState(''), [savesError, setSavesError] = useState('')
   const [catalogAttempt, setCatalogAttempt] = useState(0), [savesAttempt, setSavesAttempt] = useState(0)
   useEffect(() => {
@@ -41,7 +42,7 @@ export default function TtrpgCommunityPage({ embedded = false }: { embedded?: bo
     if (busy) return
     setBusy(game.key); setError('')
     try { const bundle = await readCommunityTtrpgBundleV1(game); const sessionId = await startCommunityTtrpgGameV1(game, bundle); const session = await db.productRuntimeSessions.get(sessionId); navigate(session ? `/ttrpg/play?project=${session.projectId}&work=${session.workId}&session=${sessionId}` : '/ttrpg/library') }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setBusy('') }
   }
   const visible = gameKey ? games.filter(game => game.key === gameKey) : games

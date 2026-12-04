@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -39,7 +41,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [url, setUrl] = useState(''), [error, setError] = useState('')
+  const [url, setUrl] = useState(''), [error, setError] = useSfProjectMessageState('')
   const [processingEvidence,setProcessingEvidence]=useState<AvgV5ProcessedImageDisplayEvidence|null>(null)
   const [backdrop, setBackdrop] = useState<PreviewBackdrop>('original')
   const [readAttempt, setReadAttempt] = useState(0)
@@ -108,9 +110,9 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
     void read().then(bytes => {
       if (!alive) return
       created = URL.createObjectURL(new Blob([bytes], { type: current.mimeType })); setUrl(created)
-    }).catch(cause => { if (alive){setError(String(cause));unavailable.current?.()} })
+    }).catch(cause => { if (alive){setError(preserveSfProjectMessage(cause, String(cause), "string"));unavailable.current?.()} })
     return () => { alive = false; element?.pause(); if (created) URL.revokeObjectURL(created) }
-  }, [scope, assetJson, productionId, requirementKey, version, contentHash, retained, processed, visualVersion, historicalV5Json, historicalJson, historicalSourceJson, generatedSourceJson, generatedVoiceSourceJson, rawSoundJson, readAttempt])
+  }, [scope, assetJson, productionId, requirementKey, version, contentHash, retained, processed, visualVersion, historicalV5Json, historicalJson, historicalSourceJson, generatedSourceJson, generatedVoiceSourceJson, rawSoundJson, readAttempt, setError])
   return <figure className="avg-assembly-media-preview"><figcaption>{caption??asset.name} · {AVG_MEDIA_KIND_LABELS[asset.kind]}</figcaption>
     {error && <><p role="alert">{error}</p><button className="lf-action" aria-label={sfProjectCopy3.text("/source_bcdf065141d385bbad5ae9c1", {p0: (`${(asset.name)}`)})} onClick={()=>setReadAttempt(value=>value+1)}><SfProjectMessage id="/source_72603b363b1c0a798fe66437" /></button><p><SfProjectMessage id="/source_455c1c764cd38bea79e28474" /></p></>}
     {asset.mimeType.startsWith('audio/') ? <audio ref={audio} controls src={url || undefined} preload="metadata" />
@@ -120,7 +122,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
               aria-pressed={backdrop===value} onClick={()=>setBackdrop(value)}>{previewBackdrops[value].label}</button>)}
           </div><p><SfProjectMessage id="/source_a8633707682d0f604bfee542" /></p>
         </details>}
-        <img key={url} src={url} alt={asset.altText || asset.name} onLoad={onObserved} onError={historicalJson||historicalV5Json||visualVersion===5||generatedSourceJson||onUnavailable?()=>{setError('原图无法解码，请重新读取并核对文件。');setProcessingEvidence(null);unavailable.current?.()}:undefined}
+        <img key={url} src={url} alt={asset.altText || asset.name} onLoad={onObserved} onError={historicalJson||historicalV5Json||visualVersion===5||generatedSourceJson||onUnavailable?()=>{setError(new SfProjectCopyText("/source_f7ad61e35d0a99a3f87b50bb", '原图无法解码，请重新读取并核对文件。'));setProcessingEvidence(null);unavailable.current?.()}:undefined}
           style={{...previewBackdrops[backdrop].style,...(comparisonAspectRatio?{aspectRatio:comparisonAspectRatio}:{})}}/>
         {processingEvidence?.contentHash===asset.contentHash&&<ProcessingEvidenceView evidence={processingEvidence}/>}
         {smallImageSizes&&<div className="avg-review-icon-sizes">{smallImageSizes.map(size=><img key={size} src={url} alt={sfProjectCopy3.text("/source_ecb00a78db43a9e3a2d35a4a", {p0: (`${(asset.name)}`), p1: (`${(size)}`)})} style={{width:size,height:size,objectFit:'contain',...previewBackdrops[backdrop].style}}/>)}</div>}</> : <p><SfProjectMessage id="/source_a4f353a6c6ad9a26cada90b6" /></p>}

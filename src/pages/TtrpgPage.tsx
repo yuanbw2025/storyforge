@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
@@ -98,8 +100,8 @@ export default function TtrpgPage() {
   const newOpen = openPreview && !projectId && !workId && params.get('format') === 'open';
   const [rows, setRows] = useState<Row[]>([]),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
+    [notice, setNotice] = useSfProjectMessageState(''),
     [busy, setBusy] = useState(false),
     [menu, setMenu] = useState(false),
     [innerMenu, setInnerMenu] = useState(false);
@@ -207,12 +209,12 @@ export default function TtrpgPage() {
         setLoading(false);
       },
       error: (e) => {
-        setError(String(e));
+        setError(preserveSfProjectMessage(e, String(e), "string"));
         setLoading(false);
       },
     });
     return () => sub.unsubscribe();
-  }, []);
+  }, [setError]);
   useEffect(() => {
     if (!dirty) {
       if (!row && readCreatedRouteHandoff()) return;
@@ -227,8 +229,8 @@ export default function TtrpgPage() {
   useEffect(() => {
     void listLocalWorldReferenceChoicesV1({ purpose: 'ttrpg' })
       .then(setWorlds)
-      .catch((e) => setError(String(e)));
-  }, [pageId]);
+      .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")));
+  }, [pageId, setError]);
   useEffect(() => {
     let active = true;
     setSources(null);
@@ -256,17 +258,12 @@ export default function TtrpgPage() {
           );
         })
         .catch((e) => {
-          if (active) setError(String(e));
+          if (active) setError(preserveSfProjectMessage(e, String(e), "string"));
         });
     return () => {
       active = false;
     };
-  }, [
-    scope,
-    row?.draft?.worldReleaseId,
-    row?.draft?.selectionJson,
-    row?.draft?.suggestionKey,
-  ]);
+  }, [scope, row?.draft?.worldReleaseId, row?.draft?.selectionJson, row?.draft?.suggestionKey, setError]);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (dirty) {
@@ -299,7 +296,7 @@ export default function TtrpgPage() {
     try {
       await action();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e)));
     } finally {
       activeMutation.current = false;
       setBusy(false);
@@ -628,7 +625,7 @@ export default function TtrpgPage() {
                   setRows(current => current.map(item => item.work.id === scope.workId &&
                     (!item.draft || item.draft.revision <= latest.revision) ? { ...item, draft: latest, work } : item));
                   setSettings(settingsFromTtrpgDraft(latest)); setTitle(work.title); setEditBasis({ scope, revision: latest.revision }); setDirty(false);
-                  setNotice('最新方案已载入；修改副本可用于人工比对，不是完整作品备份。');
+                  setNotice(new SfProjectCopyText("/source_a591dd6a2cf63a73761428e7", '最新方案已载入；修改副本可用于人工比对，不是完整作品备份。'));
                 })}><SfProjectMessage id="/source_eb6ffc408dd24268e9acf5c4" /></button>
               </div>
             </section>}
@@ -666,7 +663,7 @@ export default function TtrpgPage() {
                       </div>
                       <div className="ttrpg-library-options">
                         {import.meta.env.VITE_ENABLE_TTRPG_OPEN_PREVIEW !== '1' && <label className="flex items-center gap-2 text-sm"><SfProjectMessage id="/source_a410b402fbecfc3aa86d7557" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy.text("/source_b691c9979897446ee24012b9")} checked={openPreview} disabled={busy || draftConflict} onChange={event => {
-                            if (!saveTtrpgOpenPreviewEnabledV1(event.target.checked)) setError('未能保存试用偏好，请检查浏览器存储。');
+                            if (!saveTtrpgOpenPreviewEnabledV1(event.target.checked)) setError(new SfProjectCopyText("/source_58889b0f4e404e4cec408384", '未能保存试用偏好，请检查浏览器存储。'));
                           }} />)}} /></label>}
                         <details><summary><SfProjectMessage id="/source_bdcef2b438d0d304d0f58257" /></summary><p><SfProjectMessage id="/source_9a42304e8f854bd2ace736e9" /></p></details>
                       </div>
@@ -811,7 +808,7 @@ export default function TtrpgPage() {
                                 navigate(path(page[0], target), {
                                   replace: true,
                                 });
-                                setNotice("制作配置已保存");
+                                setNotice(new SfProjectCopyText("/source_d7b4cfdd01787518b670e940", "制作配置已保存"));
                               })
                             }
                           >
@@ -898,7 +895,7 @@ export default function TtrpgPage() {
                                 const d = await readTtrpgDraft(sc);
                                 await selectTtrpgWorld(sc, d.revision, w.id, w.sourceDeclarationHash);
                                 navigate(path("source", target));
-                                setNotice("世界版本已选择");
+                                setNotice(new SfProjectCopyText("/source_bdf94e74ca64946d726b64b3", "世界版本已选择"));
                               })
                             }
                           >
@@ -994,7 +991,7 @@ export default function TtrpgPage() {
                                     suggestionKey,
                                     selection,
                                   );
-                                  setNotice("出口范围已保存");
+                                  setNotice(new SfProjectCopyText("/source_0b9a5c9c475e052795a71f1e", "出口范围已保存"));
                                 })
                               }
                             >
@@ -1051,7 +1048,7 @@ export default function TtrpgPage() {
                                       productProductionV3: true,
                                     },
                                   });
-                                  setNotice("已启用自动制作，仍需单独授权开始");
+                                  setNotice(new SfProjectCopyText("/source_b037bc8e339b0c818f13ea84", "已启用自动制作，仍需单独授权开始"));
                                 })
                               }
                             >

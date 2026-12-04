@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -15,7 +17,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
-  const [error, setError] = useState(''), [readError, setReadError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState('结合大家已知的信息，拟定一个可以调查并有不同选择的新局势。'), [cost, setCost] = useState('0.10')
   const [shared, setShared] = useState(false), [delegated, setDelegated] = useState(false), [sending, setSending] = useState(false)
   const [includeRuntimeEntities, setIncludeRuntimeEntities] = useState(false)
@@ -34,7 +36,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
   const act = (job: () => Promise<string | void>, success?: string) => props.perform(async () => {
     setError(''); setNotice('')
     try { const result = await job(); if (live.current) setNotice(result ?? success ?? '进度已更新。') }
-    catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : '本次操作尚未完成，请保留原记录。') }
+    catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_f58560e4c9c3dd077ba3a718", '本次操作尚未完成，请保留原记录。'))) }
     finally { if (live.current) await load() }
   })
   const send = (resume = false) => act(async () => {

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
@@ -14,7 +15,7 @@ export default function ConsultationEvidence({scope, productionId}: {scope: Work
   const sfProjectCopy = useSfProjectCopy()
 
   const [result, setResult] = useState<{total: number; rows: ChatConsultationProductionEvidenceV1[]} | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   useEffect(() => {
     setResult(null); setError('')
     const subscription = liveQuery(async () => {
@@ -22,9 +23,9 @@ export default function ConsultationEvidence({scope, productionId}: {scope: Work
       if (!details.brief) return null
       const brief = parseProductProductionBriefV3(details.brief.briefJson), source = await parseProductProductionSourcePlanV1(details.brief)
       return {total: source.consultationContextManifests.length, rows: await readChatConsultationProductionEvidenceV1(scope, brief, source.consultationContextManifests)}
-    }).subscribe({next: setResult, error: cause => setError(String(cause))})
+    }).subscribe({next: setResult, error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string"))})
     return () => subscription.unsubscribe()
-  }, [scope, productionId])
+  }, [scope, productionId, setError])
   if (!result && !error) return null
   return <section className="lf-paper space-y-3" aria-label={sfProjectCopy.text("/source_81a5816b4204e78b303e584f")}>
     <h3><SfProjectMessage id="/source_81a5816b4204e78b303e584f" /></h3>

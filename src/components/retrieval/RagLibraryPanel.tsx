@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -59,7 +60,7 @@ export default function RagLibraryPanel({ project }: { project: Project }) {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<'rebuild' | 'clear' | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
 
   const load = async () => {
     setLoading(true)
@@ -72,7 +73,7 @@ export default function RagLibraryPanel({ project }: { project: Project }) {
       setEntries(library)
       setRecalls(recent)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason))
+      setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
     } finally {
       setLoading(false)
     }

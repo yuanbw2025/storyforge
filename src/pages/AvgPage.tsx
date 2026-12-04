@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
@@ -88,8 +90,8 @@ export default function AvgPage() {
   }, [pageId]);
   const [rows, setRows] = useState<Row[]>([]),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
+    [notice, setNotice] = useSfProjectMessageState(''),
     [busy, setBusy] = useState(false),
     [menu, setMenu] = useState(false);
   const [settings, setSettings] = useState<AvgAuthoringSettingsV1>({
@@ -149,12 +151,12 @@ export default function AvgPage() {
         setLoading(false);
       },
       error: (e) => {
-        setError(String(e));
+        setError(preserveSfProjectMessage(e, String(e), "string"));
         setLoading(false);
       },
     });
     return () => sub.unsubscribe();
-  }, []);
+  }, [setError]);
   useEffect(() => {
     if (!dirty) {
       setSettings(
@@ -168,8 +170,8 @@ export default function AvgPage() {
   useEffect(() => {
     void listLocalWorldReferenceChoicesV1({ purpose: 'avg', ...(narrativePreview ? { narrativeProductType: 'avg' as const } : {}) })
       .then(setWorlds)
-      .catch((e) => setError(String(e)));
-  }, [pageId, row?.draft?.worldReleaseId, narrativePreview]);
+      .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")));
+  }, [pageId, row?.draft?.worldReleaseId, narrativePreview, setError]);
   useEffect(() => {
     const before = (event: BeforeUnloadEvent) => {
       if (dirty) {
@@ -190,7 +192,7 @@ export default function AvgPage() {
     try {
       await action();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e)));
     } finally {
       setBusy(false);
     }
@@ -201,7 +203,7 @@ export default function AvgPage() {
     if (scope && row?.draft) {
       await saveAvgDraftV1(scope, row.draft.revision, settings, title);
       setDirty(false);
-      setNotice("制作方案已保存");
+      setNotice(new SfProjectCopyText("/source_3c2559b305609417f2e6ee8d", "制作方案已保存"));
       return row;
     }
     if (row)
@@ -301,7 +303,7 @@ export default function AvgPage() {
           productProductionV3: true,
         },
       });
-      setNotice("已启用本作品的自动制作；仍需确认方案并明确开始。");
+      setNotice(new SfProjectCopyText("/source_a7d79e012394f9643b6a210b", "已启用本作品的自动制作；仍需确认方案并明确开始。"));
     });
   return (
     <div
@@ -669,7 +671,7 @@ export default function AvgPage() {
                                 );
                                 navigate(path("source", target));
                                 setNotice(
-                                  "世界版本已引用，可以查看出口并确认制作。",
+                                  new SfProjectCopyText("/source_a3aba4a8128520cf04a56b49", "世界版本已引用，可以查看出口并确认制作。"),
                                 );
                               })
                             }
@@ -703,7 +705,7 @@ export default function AvgPage() {
                         setSettings(value);
                         setDirty(false);
                         navigate(path("vision"));
-                        setNotice("候选方案已确认并保存");
+                        setNotice(new SfProjectCopyText("/source_4fc660fbbf02cc396e398f93", "候选方案已确认并保存"));
                       })
                     }
                     onSource={() => go("source")}

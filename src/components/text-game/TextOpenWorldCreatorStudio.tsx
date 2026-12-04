@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -185,7 +186,7 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
     : `kind:${props.initialSourceKind ?? ''}`
   const [sourceKind, setSourceKind] = useState<CreatorSourceKindV1>(initialKind)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [worldSources, setWorldSources] = useState<TextOpenWorldCreatorWorldSourceCandidateV1[] | null>(null)
   const [selectedWorldId, setSelectedWorldId] = useState<string | null>(null)
   const [worldPreview, setWorldPreview] = useState<TextOpenWorldCreatorWorldSourceCandidateV1 | null>(null)
@@ -220,7 +221,7 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
     setError('')
     clearWorldState()
     setSourceKind(hasInitialSource ? 'world-release' : props.initialSourceKind ?? initialKind)
-  }, [hasInitialSource, initialIntentKey, initialKind, props.initialSourceKind])
+  }, [hasInitialSource, initialIntentKey, initialKind, props.initialSourceKind, setError])
 
   useEffect(() => {
     const generation = ++requestGeneration.current
@@ -275,13 +276,7 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
     return () => {
       if (generation === requestGeneration.current) requestGeneration.current += 1
     }
-  }, [
-    sourceKind,
-    worldScope,
-    novelScope,
-    props.worldGroupId,
-    initialSourceJson,
-  ])
+  }, [sourceKind, worldScope, novelScope, props.worldGroupId, initialSourceJson, setError])
 
   const selectWorld = async (candidate: TextOpenWorldCreatorWorldSourceCandidateV1) => {
     if (!worldScope || !candidate.sourcePurpose) return

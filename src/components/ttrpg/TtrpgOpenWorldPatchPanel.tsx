@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -14,7 +16,7 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [desk, setDesk] = useState<Desk>(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState(false)
+  const [desk, setDesk] = useState<Desk>(null), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
   const [includePrivate, setIncludePrivate] = useState(false), [includeGmOnly, setIncludeGmOnly] = useState(false), [selected, setSelected] = useState<string[]>([])
   const [checked, setChecked] = useState<TtrpgWorldPatchCandidateV1 | null>(null), [matches, setMatches] = useState(false), [page, setPage] = useState(0)
   const live = useRef(true), generation = useRef(0), basis = useRef('')
@@ -29,8 +31,8 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
       const nextBasis = next?.canExport ? next.reviewBasisHash : ''
       if (nextBasis !== basis.current) { setSelected([]); setPage(0); basis.current = nextBasis }
       setDesk(next); setError('')
-    } catch (cause) { if (live.current && token === generation.current) { setDesk(null); setSelected([]); setError(cause instanceof Error ? cause.message : String(cause)) } }
-  }, [input])
+    } catch (cause) { if (live.current && token === generation.current) { setDesk(null); setSelected([]); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
+  }, [input, setError])
   useEffect(() => { live.current = true; void load(); return () => { live.current = false; generation.current += 1 } }, [load, props.sequence])
   const exportFile = () => props.perform(async () => {
     if (!desk?.canExport) return
@@ -40,8 +42,8 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
       const file = await exportTtrpgWorldPatchCandidateV1({ ...input(), reviewBasisHash: desk.reviewBasisHash, selectedFactKeys: selected })
       if (!live.current || token !== generation.current) return
       downloadTextFile(file.content, file.filename, 'application/json')
-      setNotice('已导出待作者审阅的补丁。世界版本和本局事实保持原样，未勾选项仍待审。')
-    } catch (cause) { if (live.current && token === generation.current) setError(cause instanceof Error ? cause.message : String(cause)) }
+      setNotice(new SfProjectCopyText("/source_656ff3d9e4be99a2a3fc406a", '已导出待作者审阅的补丁。世界版本和本局事实保持原样，未勾选项仍待审。'))
+    } catch (cause) { if (live.current && token === generation.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   })
   const checkFile = async (file: File | undefined) => {
     if (!file) return
@@ -53,7 +55,7 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
       let matching = false
       if (desk?.canExport) { try { await verifyTtrpgWorldPatchCandidateV1(result, desk.source); matching = true } catch { /* Valid file from another release remains inspectable. */ } }
       if (live.current && token === generation.current) { setChecked(result); setMatches(matching) }
-    } catch (cause) { if (live.current && token === generation.current) setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { if (live.current && token === generation.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   }
   if (!desk && !error) return null
   return <details className="sf-open-table-card" data-testid="ttrpg-world-patch" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary><SfProjectMessage id="/source_653782b7ffe4e601fed09164" /></summary>

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -18,16 +19,16 @@ function RecoveryVoiceAudio({ scope, productionId, item, disabled, onSeen }: {
   scope: WorkspaceScope; productionId: number; item: Options['voices'][number]; disabled: boolean
   onSeen: (key: string, hash: string) => void
 }) {
-  const [clip, setClip] = useState<Awaited<ReturnType<typeof readAvgRawVoiceCandidateV3>> | null>(null), [error, setError] = useState('')
+  const [clip, setClip] = useState<Awaited<ReturnType<typeof readAvgRawVoiceCandidateV3>> | null>(null), [error, setError] = useSfProjectMessageState('')
   useEffect(() => {
     let active = true; setClip(null); setError('')
     if (item.version !== null && item.contentHash) void readAvgRawVoiceCandidateV3({ scope, productionId,
       requirementKey: item.requirementKey, version: item.version, contentHash: item.contentHash }).then(value => {
       if (!active) return
       setClip(value); onSeen(item.requirementKey, value.asset.contentHash)
-    }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+    }).catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [scope, productionId, item.requirementKey, item.version, item.contentHash, onSeen])
+  }, [scope, productionId, item.requirementKey, item.version, item.contentHash, onSeen, setError])
   return <>{error && <p role="alert">{error}</p>}{!clip && !error && <p><SfProjectMessage id="/source_6508365dc6fd23c5d7bc0453" /></p>}
     {clip && <VoiceAuditionPlayer sourceKey={clip.sourceKey} data={clip.data} assetKey={clip.asset.assetKey}
       contentHash={clip.asset.contentHash} requestIdentityHash={clip.payload.request.identityHash}
@@ -52,7 +53,7 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
     return pending?.version === 3 ? parseAvgStoredAssemblyBriefV3(pending).assembly : null
   }, [pendingBriefJson])
   const [revising, setRevising] = useState(false)
-  const [options, setOptions] = useState<Options | null>(null), [error, setError] = useState('')
+  const [options, setOptions] = useState<Options | null>(null), [error, setError] = useSfProjectMessageState('')
   const [voices, setVoices] = useState<string[]>([]), [images, setImages] = useState<string[]>([])
   const [seenVoices, setSeenVoices] = useState<Record<string, string>>({}), [seenImages, setSeenImages] = useState<Record<string, string>>({})
   const [voiceOpen, setVoiceOpen] = useState(''), [imageOpen, setImageOpen] = useState(''), [reviewed, setReviewed] = useState(false), [dirty, setDirty] = useState(false)
@@ -65,9 +66,9 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
     setSeenVoices({}); setSeenImages({})
     setVoiceOpen(''); setImageOpen(''); setReviewed(false); setDirty(false); setError('')
     if (eligible && (!pendingBrief || revising) && productionId) void readAvgVoiceRecoveryOptionsV1(scope, productionId)
-      .then(value => { if (active) setOptions(value) }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+      .then(value => { if (active) setOptions(value) }).catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [scope, productionId, build?.id, build?.stateRevision, eligible, pendingBrief, revising, savedAssembly, view.draft.revision])
+  }, [scope, productionId, build?.id, build?.stateRevision, eligible, pendingBrief, revising, savedAssembly, view.draft.revision, setError])
   useEffect(() => { onPending(dirty); return () => onPending(false) }, [dirty, onPending])
   if (!eligible || !productionId || !build) return null
   if (pendingBrief && savedAssembly && !revising) {

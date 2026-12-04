@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -117,7 +119,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
 
   const batchJson = JSON.stringify(workspace.mediaBatch ?? null)
   const [requirements, setRequirements] = useState(workspace.mediaBatch?.requirements ?? [])
-  const [pending, setPending] = useState(false), [error, setError] = useState('')
+  const [pending, setPending] = useState(false), [error, setError] = useSfProjectMessageState('')
   const [processingPending,setProcessingPending]=useState(false)
   const [rawSelectionPending,setRawSelectionPending]=useState(false)
   const editDisabled=disabled||processingPending||rawSelectionPending||view.details?.executionBrief?.avgVisualPlanning?.version===5&&!avgVisualPlanningExecutionReadyV5()
@@ -192,7 +194,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
         prompt, negativePrompt: negative, invariants: invariants.split('\n').map(s => s.trim()).filter(Boolean), forbiddenDepictions: forbidden.split('\n').map(s => s.trim()).filter(Boolean),
         width: SIZES[size].width, height: SIZES[size].height, resolutionTier: tier, alpha: alpha ? 'required' : 'not-required', references })
       setRequirements([...requirements, r]); setName(''); setPrompt(''); setReferences([]); resetReferenceConsent(); setPending(true); setFormOpen(false); setError('')
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   }
   const addReference = async () => {
     try {
@@ -204,7 +206,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
         providerInputAllowed: externalAllowed, derivativeUseAllowed: derivativeAllowed, crop: null, mask: null,
         ...(generated?{generatedSource:generated.source}:{}) }])
       setReferences(next);setReferenceNames(old=>({...old,[asset.assetKey]:asset.name})); setExternalAllowed(false); setDerivativeAllowed(false); setAllowedChange(''); changed(); setError('')
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   }
   return <section className="lf-paper avg-image-production" aria-label={sfProjectCopy.text("/source_e83b5e83cd07cd017adb96db")}><h4><SfProjectMessage id="/source_dc31506d7ef10c3277216f87" params={{p0: (<small><SfProjectMessage id="/source_5e42855db36df8e95a65b4c8" /></small>)}} /></h4>
     <p><SfProjectMessage id="/source_32b534ab7ad69898e081f756" /></p>
@@ -257,7 +259,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
     <ol>{requirements.map((r, i) => <li key={r.requirementKey}><SfProjectMessage id="/source_dd0b75c570531366822fb3a0" params={{p0: (<strong>{r.name}</strong>), p1: (KINDS.find(([key]) => key === (r.consumer.domain === 'reference' ? 'reference' : r.consumer.slot === 'icon' ? 'icon' : r.consumer.slot === 'detail' ? 'detail' : r.mediaKind))?.[1]), p2: (r.references.length)}} /><details><summary><SfProjectMessage id="/source_781c4a49a8a35bb0b10b07a7" /></summary><p>{r.prompt}</p><p><SfProjectMessage id="/source_34d30db42c201e629a843c98" params={{p0: (r.invariants.join('；') || '未另设')}} /></p><p><SfProjectMessage id="/source_1e40953d64592414b45f149a" params={{p0: ([r.negativePrompt, ...r.forbiddenDepictions].filter(Boolean).join('；') || '未另设')}} /></p><p>{r.width} × {r.height} · {r.resolutionTier} · {r.alpha === 'required' ? <SfProjectMessage2 id="/source_4f5b72ac1a25c85eb712318f" /> : <SfProjectMessage2 id="/source_e19d2100380d56e6c9353e64" />}</p><ul>{r.references.map(ref => <li key={ref.assetKey}>{ref.purpose} · {ref.allowedChange} · {ref.license}</li>)}</ul></details>
       <button className="lf-action" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily} onClick={() => { setRequirements(requirements.filter((_, j) => j !== i)); changed() }}><SfProjectMessage id="/source_4c4bf3878e17c1cc58dce043" /></button></li>)}</ol>
     <div className="avg-actions"><button className="lf-action" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily || !pending || !requirements.length} onClick={() => {
-      if (name.trim() || prompt.trim() || references.length) { setError('请先将正在填写的图片加入需求清单，再保存整批需求'); return }
+      if (name.trim() || prompt.trim() || references.length) { setError(new SfProjectCopyText("/source_8d49a24f63e1c93a5f9e8eb2", '请先将正在填写的图片加入需求清单，再保存整批需求')); return }
       void onAction(() => onSave(requirements))
     }}><SfProjectMessage id="/source_e6411d6c09b9c99d0ab7264e" /></button>
       <button className="lf-action" disabled={editDisabled || !pending} onClick={() => { setRequirements(workspace.mediaBatch?.requirements ?? []); setPending(false); setName(''); setPrompt(''); setReferences([]); setReferenceKey(''); setAllowedChange(''); resetReferenceConsent(); setError('') }}><SfProjectMessage id="/source_a6b48aefeffd8564e5ef1561" /></button>

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -23,7 +24,7 @@ function TtrpgOpenIntentReviewBody(props: Props) {
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [review,setReview] = useState<Review | null>(null),[error,setError] = useState(''),[editing,setEditing] = useState(false)
+  const [review,setReview] = useState<Review | null>(null),[error,setError] = useSfProjectMessageState(''),[editing,setEditing] = useState(false)
   const [goal,setGoal] = useState(''),[outcome,setOutcome] = useState(''),[selected,setSelected] = useState(''),[target,setTarget] = useState(''),[discoveryKey,setDiscoveryKey] = useState('')
   const [bindings,setBindings] = useState<Record<string,string>>({}),[discoveryBindings,setDiscoveryBindings] = useState<Record<string,string>>({})
   const alive = useRef(true),generation = useRef(0),submitting = useRef(false)
@@ -44,8 +45,8 @@ function TtrpgOpenIntentReviewBody(props: Props) {
       setDiscoveryKey(discovery?.key ?? '')
       setBindings(Object.fromEntries((rule?.parameters ?? []).map(p => [p.key,JSON.stringify(value.request?.effectBindings[p.templateKey]?.[p.parameterKey] ?? null)])))
       setDiscoveryBindings(Object.fromEntries((discovery?.parameters ?? []).map(p => [p.key,JSON.stringify(saved?.effectBindings[p.templateKey]?.[p.parameterKey] ?? null)])))
-    } catch (cause) { if (alive.current && generation.current === token) setError(cause instanceof Error ? cause.message : String(cause)) }
-  },[projectId,worldId,workId,sessionId,viewerKey,runId,requestKey,candidateHash,ready,candidate.intent])
+    } catch (cause) { if (alive.current && generation.current === token) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
+  },[projectId, worldId, workId, sessionId, viewerKey, runId, requestKey, candidateHash, ready, candidate.intent, setError])
   useEffect(() => { alive.current = true;void load();return () => { alive.current = false } },[load,props.sequence])
   const rule = review?.catalog.rules.find(r => key(r) === selected),paths = review?.catalog.discoveries.filter(d => d.route === rule?.route && d.ruleKey === rule.ruleKey) ?? []
   const discovery = paths.find(d => d.key === discoveryKey),form = !!review?.canClarify && (editing || !review.canConfirm)
@@ -64,7 +65,7 @@ function TtrpgOpenIntentReviewBody(props: Props) {
     if (submitting.current || busy) return
     submitting.current = true
     void props.perform(async () => { await job() }).catch(cause => {
-      if (alive.current) setError(cause instanceof Error ? cause.message : String(cause))
+      if (alive.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }).finally(() => { submitting.current = false })
   }
   const source = { ...props.input,runId,requestKey,candidateHash }

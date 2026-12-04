@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Check, X } from 'lucide-react'
@@ -20,14 +22,14 @@ export default function OutlinePreviewPanel({
 }) {
   const pending = useRef(false)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const handleConfirm = async () => {
     if (pending.current || !canConfirm) return
     pending.current = true
     setSaving(true)
     setError('')
     try { await onConfirm() }
-    catch (cause) { setError(cause instanceof Error ? cause.message : '写入失败，请重试。') }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_e9012f54be225272ad8ddab2", '写入失败，请重试。'))) }
     finally { pending.current = false; setSaving(false) }
   }
   return (

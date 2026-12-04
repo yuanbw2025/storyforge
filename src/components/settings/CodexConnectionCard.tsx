@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -13,7 +15,7 @@ export default function CodexConnectionCard() {
   const [status, setStatus] = useState<CodexStatus | null>(null)
   const [models, setModels] = useState<CodexModel[]>([])
   const [records, setRecords] = useState<CodexReceipt[]>([])
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [busy, setBusy] = useState(false)
   const [loginUrl, setLoginUrl] = useState('')
   const [disconnected, setDisconnected] = useState(false)
@@ -28,9 +30,9 @@ export default function CodexConnectionCard() {
         setLoginUrl('')
         setModels((await codexRequest<{ models: CodexModel[] }>('/models')).models)
       } else setModels([])
-    } catch (e) { setStatus(null); setModels([]); setError(e instanceof Error ? e.message : '连接失败') }
+    } catch (e) { setStatus(null); setModels([]); setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : new SfProjectCopyText("/source_89c4766afc85125fd76d094d", '连接失败'))) }
     finally { setBusy(false) }
-  }, [])
+  }, [setError])
   useEffect(() => { if (isLocalCodexHost()) void refresh() }, [refresh])
   async function action(kind: 'login' | 'disconnect') {
     setBusy(true); setError('')
@@ -42,7 +44,7 @@ export default function CodexConnectionCard() {
         await codexRequest('/disconnect', {})
         setDisconnected(true); setStatus(null); setLoginUrl(''); setRecords([])
       }
-    } catch (e) { setError(e instanceof Error ? e.message : '操作失败') }
+    } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : '操作失败')) }
     finally { setBusy(false) }
   }
   const button = 'rounded border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-40'
@@ -70,7 +72,7 @@ export default function CodexConnectionCard() {
           <p>{new Date(r.createdAt).toLocaleString()} · {r.model} · {({ accepted: '准备中', running: '生成中', completed: '已完成', failed: r.dispatched ? '已发送，生成失败' : '未发送', cancelled: '已取消', unknown: '结果未知' })[r.status]}</p>
           <p className="break-all text-text-muted">{r.id}</p>
           {r.error && <p>{r.error}</p>}
-          {['accepted', 'running'].includes(r.status) && <button type="button" className={button} onClick={() => { void codexRequest(`/requests/${r.id}/cancel`, {}).then(refresh).catch(e => setError(String(e))) }}><SfProjectMessage3 id="/source_2a07882ac07738514987ccfd" /></button>}
+          {['accepted', 'running'].includes(r.status) && <button type="button" className={button} onClick={() => { void codexRequest(`/requests/${r.id}/cancel`, {}).then(refresh).catch(e => setError(preserveSfProjectMessage(e, String(e), "string"))) }}><SfProjectMessage3 id="/source_2a07882ac07738514987ccfd" /></button>}
           {r.text && <details><summary><SfProjectMessage id="/source_26726fa5f9bdbe4efebcdf97" /></summary><textarea readOnly aria-label={sfProjectCopy.text("/source_badafc46b852e8e5fa264f0c")} value={r.text} className="mt-1 h-32 w-full rounded bg-bg-surface p-2" /></details>}
         </article>)}</div>
       </details>}

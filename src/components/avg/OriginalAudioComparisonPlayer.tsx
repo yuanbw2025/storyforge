@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -13,7 +15,7 @@ export default function OriginalAudioComparisonPlayer({ identityKey, expectedCon
   const sfProjectCopy = useSfProjectCopy()
 
   const [source, setSource] = useState<{ url: string; contentHash: string; durationMs: number } | null>(null)
-  const [error, setError] = useState(''), [attempt, setAttempt] = useState(0)
+  const [error, setError] = useSfProjectMessageState(''), [attempt, setAttempt] = useState(0)
   const audio = useRef<HTMLAudioElement | null>(null)
   useEffect(() => {
     let active = true, url: string | null = null
@@ -27,9 +29,9 @@ export default function OriginalAudioComparisonPlayer({ identityKey, expectedCon
       if (!active) return
       url = URL.createObjectURL(new Blob([data], { type: asset.mimeType }))
       setSource({ url, contentHash: asset.contentHash, durationMs: asset.durationMs })
-    })().catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+    })().catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false; if (url) URL.revokeObjectURL(url) }
-  }, [identityKey, expectedContentHash, loadSource, attempt])
+  }, [identityKey, expectedContentHash, loadSource, attempt, setError])
   useEffect(() => {
     const player = audio.current
     if (disabled) player?.pause()
@@ -46,7 +48,7 @@ export default function OriginalAudioComparisonPlayer({ identityKey, expectedCon
       : source ? <><p><SfProjectMessage id="/source_a4f8db5f8cf91dd4e962e923" params={{p0: (source.durationMs), p1: (source.contentHash.slice(0, 12))}} /></p>
         <audio ref={audio} aria-label={sfProjectCopy.text("/source_75c85b528233c55b3a16dd52")} src={source.url} controls={!disabled} preload="none" style={{ width: '100%', maxWidth: 480 }}
           onPlay={() => { if (disabled || document.visibilityState === 'hidden') audio.current?.pause() }}
-          onError={() => { audio.current?.pause(); setError('原始对照音频无法播放，请重新核对准确字节') }}/></>
+          onError={() => { audio.current?.pause(); setError(new SfProjectCopyText("/source_62a0a56b989eb9597dcaa212", '原始对照音频无法播放，请重新核对准确字节')) }}/></>
         : <p role="status"><SfProjectMessage id="/source_5132422c4db1bca253c770cb" /></p>}
   </section>
 }

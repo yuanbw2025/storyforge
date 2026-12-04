@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -40,7 +42,7 @@ export default function Consultation({
   const config = useAIConfigStore((s) => s.config);
   const [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
     [recovered, setRecovered] = useState<AiTownConversationTurnV1 | null>(null);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
@@ -62,7 +64,7 @@ export default function Consultation({
       });
       setQuestion("");
     } catch (e) {
-      setError(String(e));
+      setError(preserveSfProjectMessage(e, String(e), "string"));
     } finally {
       setBusy(false);
     }
@@ -83,7 +85,7 @@ export default function Consultation({
               <button className="lf-action" onClick={onSource}>
                 <SfProjectMessage2 id="/source_d93bfb2963a45d0648c62dab" /></button>
             )}
-            <button className="lf-action" disabled={busy||!turns.some(t=>!t.archived)} onClick={()=>void archiveAiTownConversationV1(scope,draft.revision).then(()=>setRecovered(null)).catch(e=>setError(String(e)))}><SfProjectMessage2 id="/source_68b692355984b95db9fb0ff0" /></button>
+            <button className="lf-action" disabled={busy||!turns.some(t=>!t.archived)} onClick={()=>void archiveAiTownConversationV1(scope,draft.revision).then(()=>setRecovered(null)).catch(e=>setError(preserveSfProjectMessage(e, String(e), "string")))}><SfProjectMessage2 id="/source_68b692355984b95db9fb0ff0" /></button>
             {turns.some(t=>t.archived)&&<details><summary><SfProjectMessage2 id="/source_fff988145349480271815638" /></summary>{turns.filter(t=>t.archived).map(t=><article key={t.id}><p>{t.question}</p><p>{t.answer||t.error}</p></article>)}</details>}
             <div className="avg-messages">
               {turns.filter(t=>!t.archived).map((t) => (
@@ -110,9 +112,9 @@ export default function Consultation({
                                 r.resumePayload as AiTownConversationTurnV1,
                               );
                             else
-                              setError("没有完成的候选，请重新发送本轮问题。");
+                              setError(new SfProjectCopyText("/source_9c409e604e2f1bea88996550", "没有完成的候选，请重新发送本轮问题。"));
                           })
-                          .catch((e) => setError(String(e)))
+                          .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")))
                       }
                     >
                       <SfProjectMessage2 id="/source_48848516d8e634a4c3ac84ca" /></button>

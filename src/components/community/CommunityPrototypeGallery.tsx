@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -31,8 +32,8 @@ export default function CommunityPrototypeGallery(props: {
   const [entries, setEntries] = useState<CommunityPrototypeCatalogEntryV1[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
+  const [error, setError] = useSfProjectMessageState('')
   const matching = useMemo(
     () => entries.filter(entry => entry.productType === props.productType),
     [entries, props.productType],
@@ -50,7 +51,7 @@ export default function CommunityPrototypeGallery(props: {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [])
+  }, [setError])
 
   const importPrototype = async (entry: CommunityPrototypeCatalogEntryV1) => {
     if (importing.current) return

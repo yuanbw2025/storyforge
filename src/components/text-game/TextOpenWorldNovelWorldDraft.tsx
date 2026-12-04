@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -20,7 +22,7 @@ export default function TextOpenWorldNovelWorldDraft({ sourceScope }: { sourceSc
   const [acknowledged, setAcknowledged] = useState(false)
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [refresh, setRefresh] = useState(0)
   const [derivedProjectId, setDerivedProjectId] = useState<number | null>(null)
   const generation = useRef(0)
@@ -35,12 +37,12 @@ export default function TextOpenWorldNovelWorldDraft({ sourceScope }: { sourceSc
     void previewTextOpenWorldNovelWorldDraftV1(scope).then(next => {
       if (generation.current === current) setPreview(next)
     }).catch(cause => {
-      if (generation.current === current) setError(cause instanceof Error ? cause.message : '无法检查小说来源。')
+      if (generation.current === current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_6a8ab1ad03441a7c362a5c1d", '无法检查小说来源。')))
     }).finally(() => {
       if (generation.current === current) setLoading(false)
     })
     return () => { generation.current += 1 }
-  }, [scope, refresh])
+  }, [scope, refresh, setError])
 
   const derive = async () => {
     if (!preview || !acknowledged || busy || pending.current != null) return
@@ -56,7 +58,7 @@ export default function TextOpenWorldNovelWorldDraft({ sourceScope }: { sourceSc
       setAcknowledged(false)
     } catch (cause) {
       if (generation.current === current) {
-        setError(cause instanceof Error ? cause.message : '派生世界草稿失败。')
+        setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_bcb4f8edd6ac80c79e1b3990", '派生世界草稿失败。')))
         setAcknowledged(false)
       }
     } finally {

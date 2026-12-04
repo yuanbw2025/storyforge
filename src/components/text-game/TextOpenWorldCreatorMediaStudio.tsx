@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -68,8 +70,8 @@ export default function TextOpenWorldCreatorMediaStudio(
     oldBuildImmutable: false,
   })
   const [busyKey, setBusyKey] = useState('')
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
+  const [error, setError] = useSfProjectMessageState('')
 
   const readQueue = useRef(createLatestSnapshotReadQueue())
   useEffect(() => {
@@ -88,11 +90,11 @@ export default function TextOpenWorldCreatorMediaStudio(
         })
         if (active && isCurrent()) setWorkspace(value)
       } catch (cause) {
-        if (active && isCurrent()) setError(cause instanceof Error ? cause.message : String(cause))
+        if (active && isCurrent()) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
       }
     })
     return () => { active = false; queue.invalidate() }
-  }, [props.buildId, props.productionId, props.scope])
+  }, [props.buildId, props.productionId, props.scope, setError])
 
   const resetPreview = () => {
     setPrepared(null)
@@ -130,7 +132,7 @@ export default function TextOpenWorldCreatorMediaStudio(
         [artifactKey]: { ...stored, fileName: file.name },
       }))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusyKey('')
     }
@@ -167,9 +169,9 @@ export default function TextOpenWorldCreatorMediaStudio(
         costAndProvider: false,
         oldBuildImmutable: false,
       })
-      setMessage('媒资计划已冻结预览；完成四项确认后才能创建子 Build。')
+      setMessage(new SfProjectCopyText("/source_cefb949891d5b31cd34fe3e3", '媒资计划已冻结预览；完成四项确认后才能创建子 Build。'))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusyKey('')
     }
@@ -186,7 +188,7 @@ export default function TextOpenWorldCreatorMediaStudio(
       setPrepared(null)
       await props.onChanged?.()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusyKey('')
     }

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -45,7 +47,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const problem = atlasImageConnectionProblem(connection, config)
     || (aspect < 1 / 3 || aspect > 6 ? '此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。' : '')
   const [busy, setBusy] = useState(false), [restoring, setRestoring] = useState(false)
-  const [error, setError] = useState(''), [saved, setSaved] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [saved, setSaved] = useState(false)
   const [candidateState, setCandidate] = useState<Candidate>()
   const [acceptedState, setAccepted] = useState<Surface>()
   const [stale, setStale] = useState<AtlasPaintPackageV2>()
@@ -78,15 +80,15 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         let active = true
         try { active = localStorage.getItem(modeKey) !== 'native' } catch { /* Restore adopted image by default. */ }
         setEnabled(active); if (active) onChange(image, art)
-      } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
+      } catch (cause) { if (epoch.current === ticket) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
       finally { if (epoch.current === ticket) setRestoring(false) }
     })()
     return invalidate
-  }, [key, ownerKey, geometry, seed, style, symbols, onChange, invalidate, modeKey])
+  }, [key, ownerKey, geometry, seed, style, symbols, onChange, invalidate, modeKey, setError])
 
   const changeConnection = (next: AtlasImageConnection) => {
     setConnection(next)
-    try { saveAtlasImageConnection(next) } catch { setError('图片连接选择未能保存；当前选择仍可使用。') }
+    try { saveAtlasImageConnection(next) } catch { setError(new SfProjectCopyText("/source_a8942ec55f5df0bc7bcba553", '图片连接选择未能保存；当前选择仍可使用。')) }
   }
   const prepare = async (art: AtlasPaintPreview, ticket: number) => {
     const image = new Image(); image.src = art.image; await image.decode()
@@ -121,7 +123,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       const art = await generateAtlasPaintPreview({ geometry, seed, reference: blob, aiConfig: atlasImageConfig(connection, config),
         imageModel: connection.model, protocol: connection.protocol, style, symbols, width, height, signal: abort.signal })
       await prepare(art, ticket)
-    } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { if (epoch.current === ticket) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally {
       clearTimeout(timer); if (controller.current === abort) controller.current = null
       if (epoch.current === ticket) setBusy(false)
@@ -134,7 +136,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     if (!ownerKey || captured.art.version !== 2) { setSaved(false); return }
     setBusy(true)
     try { await saveAtlasView(ownerKey, captured.art); if (currentKey.current === capturedKey) setSaved(true) }
-    catch (cause) { if (currentKey.current === capturedKey) { setSaved(false); setError(cause instanceof Error ? cause.message : String(cause)) } }
+    catch (cause) { if (currentKey.current === capturedKey) { setSaved(false); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
   const remove = async () => {
@@ -143,7 +145,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       if (ownerKey) await removeAtlasView(ownerKey, style, symbols)
       if (currentKey.current !== capturedKey) return
       setAccepted(undefined); setStale(undefined); setEnabled(false); setSaved(false); setError(''); onChange(undefined); rememberMode(false)
-    } catch { if (currentKey.current === capturedKey) setError('移除本机增强图失败，原图已保留，请重试。') }
+    } catch { if (currentKey.current === capturedKey) setError(new SfProjectCopyText("/source_4e49e5021230ce4748a4f3de", '移除本机增强图失败，原图已保留，请重试。')) }
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
   const exportPackage = (art: AtlasPaintPreview) => download(new Blob([JSON.stringify(art)], { type: 'application/json' }), '世界地图-增强底图.json')
@@ -190,7 +192,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           if (art.version === 1 && !file.name.toLowerCase().endsWith('.json')) art = { ...art, version: 2, geometryHash: fingerprint.hash, style, symbols, rendering: 'masked-v2',
             source: { provider: 'import', model: '本地图片', createdAt: Date.now(), promptRevision: ATLAS_PAINT_REVISION } }
           await prepare(art, ticket)
-        } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
+        } catch (cause) { if (epoch.current === ticket) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
         finally { if (epoch.current === ticket) setBusy(false) }
       }}/>)}} /></label>
       {accepted && <><button type="button" onClick={() => exportPackage(accepted.art)}><SfProjectMessage id="/source_a2e27d465e0104d8e896dd3c" /></button><button type="button" disabled={busy} onClick={() => { void remove() }}><SfProjectMessage id="/source_57b8a59de71f02e8afc28b5c" /></button></>}

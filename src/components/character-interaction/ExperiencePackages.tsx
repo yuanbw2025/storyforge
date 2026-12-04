@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -30,7 +32,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
   const sfProjectCopy = useSfProjectCopy()
 
   const [preview, setPreview] = useState<ChatExperiencePackagePreviewV1 | null>(null)
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [releaseId, setReleaseId] = useState('')
   const localConflict = preview?.existing.some(item => item.error && item.releaseHash === preview.releaseHash) === true
   const versionConflict = preview?.existing.some(item => item.localVersion === preview.releaseVersion && item.releaseHash !== preview.releaseHash) === true
@@ -46,7 +48,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
       if (!file.size || file.size > CHAT_EXPERIENCE_FILE_LIMIT) throw new SfProjectCopyError("/source_4683511d30fece6b74945c69", '请选择不超过 384 MiB 的完整体验包 JSON')
       const next = await previewChatExperiencePackageV1({scope, bytes: await file.arrayBuffer()})
       if (generation.current === id) setPreview(next)
-    } catch (cause) {if (generation.current === id) setError(cause instanceof Error ? cause.message : String(cause))}
+    } catch (cause) {if (generation.current === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {if (generation.current === id) {working.current = false; setBusy(false)}}
   }
   const act = async (operation: () => Promise<void>) => {
@@ -54,7 +56,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
     const id = generation.current
     working.current = true; setBusy(true); setError(''); setNotice('')
     try {await operation()}
-    catch (cause) {if (generation.current === id) setError(cause instanceof Error ? cause.message : String(cause))}
+    catch (cause) {if (generation.current === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {if (generation.current === id) {working.current = false; setBusy(false)}}
   }
   return <details className="my-4 min-w-0 rounded border border-border p-3 text-sm" aria-label={sfProjectCopy.text("/source_37d0e23338326574064598a3")}>
@@ -84,7 +86,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
         const id = generation.current
         await installChatExperiencePackageV1(preview)
         if (generation.current !== id) return
-        setPreview(null); setNotice('体验包已安装。可以选择版本开始新会话，或继续原来的存档。')
+        setPreview(null); setNotice(new SfProjectCopyText("/source_a12f6a2d2e421a12b88a59f7", '体验包已安装。可以选择版本开始新会话，或继续原来的存档。'))
         await onInstalled()
       })}><SfProjectMessage id="/source_6e45089b132bf23c38847162" /></button>
       <button type="button" className="lf-action" disabled={busy} onClick={() => {generation.current++; setPreview(null); setError('')}}><SfProjectMessage id="/source_191a09e32e312bc41026aca7" /></button>
@@ -96,7 +98,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
       if (generation.current !== id) return
       await downloadTextFile(JSON.stringify(bundle), `chat-${bundle.productRelease.contentHash.slice(0, 12)}.game.json`, 'application/json')
       if (generation.current !== id) return
-      setNotice('已导出完整体验包；聊天存档与制作草稿请使用作品完整备份保存。')
+      setNotice(new SfProjectCopyText("/source_3409e8927ccff34036f1cd29", '已导出完整体验包；聊天存档与制作草稿请使用作品完整备份保存。'))
     })}><SfProjectMessage id="/source_9945a574f426848440d89a62" /></button></div>}
   </details>
 }

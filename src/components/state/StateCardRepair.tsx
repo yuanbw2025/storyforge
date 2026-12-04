@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -19,7 +21,7 @@ export default function StateCardRepair({ card, error, onSave }: {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [expectedFields, setExpectedFields] = useState<unknown>()
-  const [saveError, setSaveError] = useState('')
+  const [saveError, setSaveError] = useSfProjectMessageState('')
   const [saving, setSaving] = useState(false)
   const [rawMode, setRawMode] = useState(false)
   const originalText = typeof card.fields === 'string' ? card.fields : JSON.stringify(card.fields, null, 2) ?? ''
@@ -45,7 +47,7 @@ export default function StateCardRepair({ card, error, onSave }: {
       await onSave(draft, expectedFields)
       setEditing(false)
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : '修复未保存，输入已保留。')
+      setSaveError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_fcd80c78a6f7d23b6b42a11e", '修复未保存，输入已保留。')))
     } finally { setSaving(false) }
   }
 

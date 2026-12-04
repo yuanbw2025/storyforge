@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -15,19 +17,19 @@ export default function TtrpgOpenGeneratedVoiceAdoption(props:{input:api.TtrpgOp
 
   const live=useRef(false),epoch=useRef<symbol|null>(null),locked=useRef(false),latest=useRef(props);latest.current=props
   const [adopted,setAdopted]=useState<Adoption>(null),[choices,setChoices]=useState<Choice[]>([]),[pending,setPending]=useState<api.TtrpgOpenAudioReviewV1|null>(null)
-  const [name,setName]=useState(''),[source,setSource]=useState(''),[license,setLicense]=useState(''),[rights,setRights]=useState(false),[working,setWorking]=useState(false),[message,setMessage]=useState('')
+  const [name,setName]=useState(''),[source,setSource]=useState(''),[license,setLicense]=useState(''),[rights,setRights]=useState(false),[working,setWorking]=useState(false),[message,setMessage]=useSfProjectMessageState('')
   const reviewedSequence=useRef(props.sequence)
   const refresh=useCallback(async()=>{
     const token=Symbol(),p=latest.current;epoch.current=token
     const result=await api.readTtrpgOpenGeneratedAudioAdoptionV1({...p.input,requestKey:p.requestKey})
     if(live.current&&token===epoch.current){setAdopted(result);setMessage('');if(result){setPending(null);setRights(false)}}
-  },[])
+  },[setMessage])
   useEffect(()=>{live.current=true;return()=>{live.current=false;epoch.current=null}},[])
-  useEffect(()=>{void refresh().catch(()=>{if(live.current)setMessage('采用记录暂不可读取，请核对当前身份。')})},[props.sequence,props.reviewed,props.candidateHash,refresh])
+  useEffect(()=>{void refresh().catch(()=>{if(live.current)setMessage(new SfProjectCopyText("/source_c57229fcc4463ece020b5482", '采用记录暂不可读取，请核对当前身份。'))})},[props.sequence, props.reviewed, props.candidateHash, refresh, setMessage])
   useEffect(()=>{if(reviewedSequence.current!==props.sequence){reviewedSequence.current=props.sequence;setPending(null);setRights(false)}},[props.sequence])
   const resetPermission=()=>{setPending(null);setRights(false);setMessage('')}
   async function perform(job:()=>Promise<void>){if(locked.current||!live.current)return;locked.current=true;setWorking(true);setMessage('')
-    try{await job()}catch{if(live.current){setPending(null);setRights(false);setMessage('本次操作尚未确认，请读取采用记录或重新核对原文件与使用权；不会自动重复加入音轨。')}}
+    try{await job()}catch{if(live.current){setPending(null);setRights(false);setMessage(new SfProjectCopyText("/source_269f0ff857cb498467f088d0", '本次操作尚未确认，请读取采用记录或重新核对原文件与使用权；不会自动重复加入音轨。'))}}
     finally{locked.current=false;if(live.current)setWorking(false)}}
   async function prepare(){const p=latest.current;if(!rights||!p.candidateHash||!p.reviewed)return
     p.stopAudition()
@@ -35,7 +37,7 @@ export default function TtrpgOpenGeneratedVoiceAdoption(props:{input:api.TtrpgOp
       rightsDeclaration:TTRPG_GENERATED_AUDIO_RIGHTS_V1,decision:'prepare-this-original-generated-voice-for-session-use'})
     if(!live.current)return
     if(result.status==='already-adopted'){setAdopted(result.adopted);resetPermission()}
-    else{setPending(result.review);setMessage('文件已准备，尚未加入音轨。请核对来源、许可和接收范围后确认。')}
+    else{setPending(result.review);setMessage(new SfProjectCopyText("/source_4b32f703f7f3b8aa00bbec51", '文件已准备，尚未加入音轨。请核对来源、许可和接收范围后确认。'))}
   }
   async function readChoices(){const p=latest.current;if(!p.candidateHash)return
     const result=await api.readTtrpgOpenPreparedGeneratedAudioV1({...p.input,requestKey:p.requestKey,candidateHash:p.candidateHash})

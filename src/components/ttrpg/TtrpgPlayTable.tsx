@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -40,8 +42,8 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [phase, setPhase] = useState('')
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
+  const [notice, setNotice] = useSfProjectMessageState('')
   const [draft, setDraft] = useState('')
   const [actionKey, setActionKey] = useState('')
   const [targetKey, setTargetKey] = useState('')
@@ -62,7 +64,7 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
       if (!stale) setContent(result)
     }).catch(cause => { if (!stale) setError(String(cause instanceof Error ? cause.message : cause)) })
     return () => { stale = true; controller.current?.abort() }
-  }, [sessionId, props.scope.projectId, props.scope.worldId, props.scope.workId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sessionId, props.scope.projectId, props.scope.worldId, props.scope.workId, setError]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let stale = false
     void readTtrpgSessionParticipantsV2(sessionId).then(rows => {
@@ -70,9 +72,9 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
       setSeats(rows)
       setHeroKey(current => rows.some(seat => seat.actorKey === current && seat.role === 'player' && (!product.sessionZero.completed || seat.controller === 'human'))
         ? current : rows.find(seat => seat.role === 'player' && seat.controller === 'human')?.actorKey || rows.find(seat => seat.role === 'player')?.actorKey || '')
-    }).catch(cause => { if (!stale) setError(cause instanceof Error ? cause.message : String(cause)) })
+    }).catch(cause => { if (!stale) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { stale = true }
-  }, [sessionId, props.state.lastSequence, product.sessionZero.completed])
+  }, [sessionId, props.state.lastSequence, product.sessionZero.completed, setError])
   useEffect(() => { transcriptEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [props.state.lastSequence])
   const hasHumanSeat = seats.some(seat => seat.actorKey === heroKey && seat.role === 'player' && seat.controller === 'human')
   const projection = useMemo(() => !content || !heroKey ? null : createTtrpgViewerProjectionV1({
@@ -129,7 +131,7 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
     const abort = new AbortController(); controller.current = abort
     setBusy(true); props.onBusyChange?.(true); setError(''); setNotice('')
     try { await job(abort.signal) }
-    catch (cause) { if (!abort.signal.aborted) setError(cause instanceof Error ? cause.message : String(cause)); else setNotice('已停止。完成的行动已经保存，可以从这里继续。') }
+    catch (cause) { if (!abort.signal.aborted) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))); else setNotice(new SfProjectCopyText("/source_43c149664934fe0498624e54", '已停止。完成的行动已经保存，可以从这里继续。')) }
     finally {
       try { await props.onChanged() }
       catch (cause) { setError(`进度暂时无法读取：${cause instanceof Error ? cause.message : String(cause)}`) }
@@ -182,7 +184,7 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
     controller.current?.abort()
     try { await changeTtrpgSafetyStatus({ ...await envelope('pause'), status: product.safety.status === 'paused' ? 'active' : 'paused',
       reason: product.safety.status === 'paused' ? null : '玩家暂停', changedBy: heroKey || 'local-owner' }); await props.onChanged() }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   }
   if (!content || !projection) return <div className="sf-ttrpg-loading">{error || <SfProjectMessage2 id="/source_bc1aeb75da7e2eeda6421359" />}</div>
   const players = content.campaign.characterTemplates.filter(actor => actor.role === 'player')

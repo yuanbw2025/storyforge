@@ -10851,7 +10851,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six columns are complete. 9,532 display/status reads and 11,915 native error identities are connected. Error presentation/capture, Node repair and worker paths still require closure; 43,149 source keys and 56,547 indexed uses remain pending. No whole-project or foreign public acceptance.",
+    "translationStatus": "All six columns are complete. 9,732 display/status reads and 11,915 error identities are connected; 42963 source keys and 56,347 indexed uses remain pending. Error capture/presentation, Node/worker/prompt and other project surfaces remain incomplete.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -10865,7 +10865,7 @@
       "resourceCommit": "60a44dfcb1c7a4ab7a9d6af8041e1129ab57dff4",
       "masterSha256": "2e86e6259fcfb7cb37a62c3e86830e1714bf6edbb8b460fb258efc7cf077ade2",
       "totalRows": 77475,
-      "unboundSourceRows": 43149,
+      "unboundSourceRows": 42963,
       "registeredRowsPreserved": 15025,
       "missingTranslationCells": 0,
       "matchingRuleTokensRequiringLocaleReview": 879,
@@ -10886,14 +10886,14 @@
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
       "additionalDirectManualCellsFromCompleteOriginals": 14,
       "webProjectionGenerated": true,
-      "webProjectedSourceKeys": 50635,
+      "webProjectedSourceKeys": 50643,
       "playerProjectedSourceKeys": 29291,
       "collectedSourceRows": 62450,
-      "actualBoundOccurrences": 21447,
-      "sourceKeysWithBindings": 19680,
-      "sourceKeysWithOnlyBoundUses": 19301,
-      "remainingBindingReviewOccurrences": 56547,
-      "actualDisplayAndStatusBindings": 9532,
+      "actualBoundOccurrences": 21647,
+      "sourceKeysWithBindings": 19870,
+      "sourceKeysWithOnlyBoundUses": 19487,
+      "remainingBindingReviewOccurrences": 56347,
+      "actualDisplayAndStatusBindings": 9732,
       "nativeErrorIdentityBindings": 11915,
       "nativeErrorPresentationComplete": false
     },
@@ -10921,7 +10921,8 @@
         "current App incremental typecheck and affected zero-warning lint passed after error bulk",
         "37 shared message-state/project-table/formal-entry checks passed",
         "two standalone player source-resource bootstrap checks passed",
-        "pure Node error import and original diagnostic/coercion/JSON contracts passed"
+        "pure Node error import and original diagnostic/coercion/JSON contracts passed",
+        "184 eligible feedback states in 145 files: App incremental types, zero-warning lint and 9 affected evaluation UI checks passed"
       ],
       "remaining": [
         "Continue actual source binding, including registered text copies, live module labels, stateful messages, complete prompts and all remaining hosts; do not infer acceptance from the host build.",
@@ -10929,11 +10930,11 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 50635,
+      "webProjectedSourceKeys": 50643,
       "playerProjectedSourceKeys": 29291,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
-      "actualBoundOccurrences": 21447,
+      "actualBoundOccurrences": 21647,
       "changedJsxFiles": 320,
       "hostBuildChecks": {
         "playerCommit": "382c9e6c052e80f9cf28ff92527ac2111afde064",
@@ -10951,10 +10952,27 @@
       "additionalRenderedExpressionBindings": 1499,
       "registeredCopyBindings": 373,
       "registeredCopyMaintenance": "Runtime addresses derive from existing flat master rows; no copied editable cells. UI common actions use declared core vocabulary; other candidate matches require identical source, parameters and all six columns.",
-      "actualDisplayAndStatusBindings": 9532,
+      "actualDisplayAndStatusBindings": 9732,
       "nativeErrorIdentityBindings": 11915,
       "nativeErrorPresentationComplete": false,
-      "playerSelectedLocalePreparationBeforeMount": true
+      "playerSelectedLocalePreparationBeforeMount": true,
+      "feedbackStatesIntegrated": 184,
+      "feedbackFilesChanged": 145,
+      "feedbackStatesPendingConsumerReview": 34,
+      "hostBuildChecksAfterErrorBulk": {
+        "appCommit": "6850f2e921ab02f3db3bb26caa014a459d5cfa2c",
+        "appAssetsMeasured": 1075,
+        "appBudgetViolations": 0,
+        "headlessCompiledStartupPassed": true,
+        "selectedLocaleChunks": 16,
+        "otherLocaleChunks": 0,
+        "pageErrors": 0,
+        "modelCalls": 0,
+        "playerCommit": "d9673657e5a75a1f5672961e9a3fbd96fa1f584c",
+        "playerBuildPassed": true,
+        "playerAppResourceLeak": false,
+        "scope": "These validated builds precede the next feedback-state batch; current latest batch has not been called a completed build."
+      }
     }
   }
 }

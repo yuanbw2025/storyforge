@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -24,7 +25,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
   const canAuthor = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
   const config = useAIConfigStore(state => state.config)
   const [view, setView] = useState<ChatConsultationViewV2 | null>(null)
-  const [question, setQuestion] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [question, setQuestion] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState('')
   const [projection, setProjection] = useState<ChatSourceProjectionDraftV1 | null>(null), [fragments, setFragments] = useState<string[]>([])
   const [fields, setFields] = useState<ChatPlanFieldV1[]>([]), [continueDiscussion, setContinueDiscussion] = useState(true)
   const epoch = useRef({value: 0}).current
@@ -38,17 +39,17 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
     const ticket = ++epoch.value
     controller.current?.abort(); setBusy(false); setError(''); setProjection(null); setFragments([]); setView(null)
     if (projectId && workId && worldId) void readLatestChatConsultationV2({projectId, workId, worldId})
-      .then(next => {if (ticket === epoch.value) accept(next)}).catch(cause => {if (ticket === epoch.value) setError(String(cause))})
+      .then(next => {if (ticket === epoch.value) accept(next)}).catch(cause => {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, String(cause), "string"))})
     return () => {epoch.value++; controller.current?.abort()}
-  }, [epoch, projectId, workId, worldId, draft?.revision])
+  }, [epoch, projectId, workId, worldId, draft?.revision, setError])
   const act = async (action: () => Promise<unknown>) => {
     if (!scope || busy) return
     const ticket = ++epoch.value
     setBusy(true); setError('')
-    try {await action()} catch (cause) {if (ticket === epoch.value) setError(cause instanceof Error ? cause.message : String(cause))}
+    try {await action()} catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally {
       if (ticket === epoch.value) {
-        try {const next = await readLatestChatConsultationV2(scope); if (ticket === epoch.value) accept(next)} catch (cause) {if (ticket === epoch.value) setError(String(cause))}
+        try {const next = await readLatestChatConsultationV2(scope); if (ticket === epoch.value) accept(next)} catch (cause) {if (ticket === epoch.value) setError(preserveSfProjectMessage(cause, String(cause), "string"))}
         if (ticket === epoch.value) setBusy(false)
       }
     }

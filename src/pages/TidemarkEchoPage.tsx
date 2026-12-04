@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
@@ -44,7 +46,7 @@ export default function TidemarkEchoPage() {
   const [panel, setPanel] = useState<Panel>(null)
   const [beat, setBeat] = useState(0)
   const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [traveling, setTraveling] = useState<PlaceKey | null>(null)
   const [endingRead, setEndingRead] = useState(false)
   const [labels, setLabels] = useState<Array<{ key: PlaceKey; x: number; y: number }>>([])
@@ -76,9 +78,9 @@ export default function TidemarkEchoPage() {
   const run = useCallback(async (fn: () => Promise<void>) => {
     if (operation.current) return
     operation.current = true; setWorking(true); setError(''); setMessage('')
-    try { await fn() } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    try { await fn() } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { operation.current = false; setWorking(false) }
-  }, [])
+  }, [setError])
 
   useEffect(() => {
     let active = true
@@ -86,9 +88,9 @@ export default function TidemarkEchoPage() {
       if (!found) return
       const saves = builtinAdventureSessions(await readBoundInstances(found.scope), found.releaseId)
       if (active) { setInstalled(found); setHasSave(saves.length > 0) }
-    }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+    }).catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [])
+  }, [setError])
   useEffect(() => { preferences.save(prefs) }, [prefs])
 
   useEffect(() => {
@@ -101,7 +103,7 @@ export default function TidemarkEchoPage() {
       })
     } catch { setPrefs(previous => ({ ...previous, fallback: true })); setMessage('使用文字探索继续这次接应。') }
     return () => { scene.current?.dispose(); scene.current = null }
-  }, [prefs.fallback])
+  }, [prefs.fallback, setError])
 
   useEffect(() => {
     scene.current?.update({ inlet:hasItem(adventure?.inventory,'state_inlet'), pressure:hasItem(adventure?.inventory,'state_pressure'), gate:hasItem(adventure?.inventory,'state_gate'), harness:hasItem(adventure?.inventory,'state_harness'), counterweight:hasItem(adventure?.inventory,'state_counterweight'), paper:hasItem(adventure?.inventory,'state_locker'), rescued:hasItem(adventure?.inventory,'state_rescued'), ending:Boolean(ending), fast:route==='fast' })
@@ -160,7 +162,7 @@ export default function TidemarkEchoPage() {
   const travel = (destination: PlaceKey) => {
     if (busy) return
     setError(''); setMessage(''); setPanel(null)
-    if (destination === 'boat' && !has('state_gate')) { setError('回流还没退去。先打开回流闸，让栈桥露出来。'); return }
+    if (destination === 'boat' && !has('state_gate')) { setError(new SfProjectCopyText("/source_4ee9a1f3b42ba778d1b4dd27", '回流还没退去。先打开回流闸，让栈桥露出来。')); return }
     if (prefs.fallback || destination === currentPlace) { arrive(destination); return }
     setTraveling(destination)
     // Resume before issuing a path: React's modal cleanup runs after this click.

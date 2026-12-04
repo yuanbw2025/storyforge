@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Globe2, LockKeyhole } from 'lucide-react'
@@ -23,7 +25,7 @@ export default function WorldDerivationActions({
   const activeWork = useActiveWork(project)
   const dialog = useDialog()
   const [busy, setBusy] = useState<'draft' | 'release' | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const narrativePreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('narrative-preview')
   if (
     !project.id
@@ -51,7 +53,7 @@ export default function WorldDerivationActions({
       const result = await deriveNovelToWorld({ sourceScope, publish, ...(narrativePreview ? { formatVersion: 4 as const } : {}) })
       await onDerived(result.targetProjectId)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : '派生世界失败')
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_e3898f3c571d64a57d79a55a", '派生世界失败')))
     } finally {
       setBusy(null)
     }

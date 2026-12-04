@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect,useRef,useState } from 'react'
@@ -10,15 +11,15 @@ export default function TtrpgOpenManualAction(props: {
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [catalog,setCatalog] = useState<Catalog | null>(null),[error,setError] = useState(''),[selected,setSelected] = useState(''),[target,setTarget] = useState(''),[discoveryKey,setDiscoveryKey] = useState(''),[rawInput,setRawInput] = useState('')
+  const [catalog,setCatalog] = useState<Catalog | null>(null),[error,setError] = useSfProjectMessageState(''),[selected,setSelected] = useState(''),[target,setTarget] = useState(''),[discoveryKey,setDiscoveryKey] = useState(''),[rawInput,setRawInput] = useState('')
   const [bindings,setBindings] = useState<Record<string,string>>({}),[discoveryBindings,setDiscoveryBindings] = useState<Record<string,string>>({})
   const live = useRef(true),generation = useRef(0),submission = useRef(crypto.randomUUID())
   const { sessionId,viewerKey,scope } = props.input,{ projectId,worldId,workId } = scope
   const refresh = useCallback(async () => {
     const token = ++generation.current
     try { const value = await readTtrpgOpenManualActionCatalogV1({ scope: { projectId,worldId,workId },sessionId,viewerKey });if (live.current && token === generation.current) { setCatalog(value);setError('');setSelected('');setTarget('');setDiscoveryKey('');setBindings({});setDiscoveryBindings({}) } }
-    catch (e) { if (live.current && token === generation.current) { setCatalog(null);setError(e instanceof Error ? e.message : String(e)) } }
-  },[sessionId,viewerKey,projectId,worldId,workId])
+    catch (e) { if (live.current && token === generation.current) { setCatalog(null);setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }
+  },[sessionId, viewerKey, projectId, worldId, workId, setError])
   useEffect(() => { live.current = true;setCatalog(null);setSelected('');setTarget('');setDiscoveryKey('');setBindings({});setDiscoveryBindings({});void refresh();return () => { live.current = false;generation.current += 1 } },[refresh,props.sequence])
   const ruleKey = (r: Catalog['rules'][number]) => JSON.stringify(r.interactionKey ? [r.route,r.ruleKey,r.interactionKey] : [r.route,r.ruleKey])
   const rule = catalog?.rules.find(r => ruleKey(r) === selected)

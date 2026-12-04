@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -41,7 +43,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
   const [selection, setSelection] = useState<Record<string, string>>({}), [confirmed, setConfirmed] = useState<string[]>([])
   const [pending, setPending] = useState(false), [busy, setBusy] = useState(false), [loading, setLoading] = useState(true)
   const [requestDirty, setRequestDirty] = useState(false)
-  const [error, setError] = useState(''), [notice, setNotice] = useState(''), [refresh, setRefresh] = useState(0)
+  const [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [refresh, setRefresh] = useState(0)
   const [unknownAck, setUnknownAck] = useState(false), [factPage, setFactPage] = useState(0)
   const [frozenOutputBudget, setFrozenOutputBudget] = useState<number | null>(null)
   const requestEdited = useRef(false)
@@ -91,7 +93,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
     })().catch(error => { if (current()) { setReview(null); setError(message(error)) } })
       .finally(() => { if (current()) setLoading(false) })
     return () => { generation.current++ }
-  }, [scope, revision, runId, refresh])
+  }, [scope, revision, runId, refresh, setError])
   const selectedId = runId ?? runs[0]?.id, selectedRun = runs.find(item => item.id === selectedId)
   const composition = useMemo(() => {
     if (!review?.candidate.proposals) return { value: null, error: '' }
@@ -126,7 +128,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
     try {
       await design.generateTtrpgOpenAuthoringDesignCandidateV1({ scope, revision: latestRevision, request, aiConfig: config, signal: abort.signal,
         onPrepared: id => { if (live.current) { setRunId(id); clearPending() } } })
-      if (live.current) setNotice('三个方向已保存为候选。请比较内容并明确选择。')
+      if (live.current) setNotice(new SfProjectCopyText("/source_db4823ff4858cf5a514590ad", '三个方向已保存为候选。请比较内容并明确选择。'))
     } finally { if (controller.current === abort) controller.current = null }
   })
   const adopt = () => void act(async () => {
@@ -213,7 +215,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
       {['paused', 'running', 'recovering'].includes(selectedRun.status) && <label><SfProjectMessage id="/source_9d88cb21a17c3c8f8ea4d47b" params={{p0: (<input type="checkbox" checked={unknownAck} onChange={event => setUnknownAck(event.target.checked)}/>)}} /></label>}
       <button className="lf-action" type="button" disabled={['paused', 'running', 'recovering'].includes(selectedRun.status) && !unknownAck} onClick={() => void act(async () => {
         await design.dismissTtrpgOpenAuthoringDesignRequestV1({ scope, runId: selectedRun.id, confirmation: 'discard-design-request-v1', acknowledgeUnknown: unknownAck })
-        if (live.current) { clearPending(); setNotice('这份请求已明确结束，原回答与记录保留。') }
+        if (live.current) { clearPending(); setNotice(new SfProjectCopyText("/source_3e98b2a2ddf33cb581337a3c", '这份请求已明确结束，原回答与记录保留。')) }
       })}><SfProjectMessage id="/source_b7ae302f5755c8e97a9d27fd" /></button>
     </fieldset>}
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -20,7 +21,7 @@ const TABS: [PlacesTab, string, string][] = [
 function PlaceLinks({ project }: { project: Project }) {
   const group = useWorldGroupStore(state => state.activeGroupId)
   const [lines, setLines] = useState<string[]>([])
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   useEffect(() => {
     let active = true
     setLines([]); setError('')
@@ -43,9 +44,9 @@ function PlaceLinks({ project }: { project: Project }) {
         }
       }
       if (active) setLines(descriptions)
-    }).catch(reason => { if (active) setError(String(reason)) })
+    }).catch(reason => { if (active) setError(preserveSfProjectMessage(reason, String(reason), "string")) })
     return () => { active = false }
-  }, [project.id, project.activeWorldId, project.enableMultiWorld, group])
+  }, [project.id, project.activeWorldId, project.enableMultiWorld, group, setError])
   return <div className="space-y-2 p-4 text-sm">{error && <p role="alert">{error}</p>}{lines.map((line, index) => <p key={index} className="rounded border border-border p-2">{line}</p>)}{!error && !lines.length && <p><SfProjectMessage id="/source_4c09a66682f3d83b5b37598f" /></p>}</div>
 }
 

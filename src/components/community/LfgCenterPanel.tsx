@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -62,8 +64,8 @@ export default function LfgCenterPanel(props: {
   const [waitlistCapacity, setWaitlistCapacity] = useState(2)
   const [audience, setAudience] = useState<'all-ages' | 'adult-only'>('all-ages')
   const [busy, setBusy] = useState<string | null>(null)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [requestIntents] = useState(createCommunityRequestIntentsV1)
 
   useEffect(() => {
@@ -105,7 +107,7 @@ export default function LfgCenterPanel(props: {
     const next = await requestIntents.send(client, accessToken, 'lfg.profile', bodyInput, ({ requestId }) => client.upsertProfile({
       accessToken, requestId, ...bodyInput,
     }))
-    setProfile(next); setMessage('社区资料已保存；年龄段只用于招募准入，不在公开卡片展示。')
+    setProfile(next); setMessage(new SfProjectCopyText("/source_666fcd10dc5f92ad4be10fb0", '社区资料已保存；年龄段只用于招募准入，不在公开卡片展示。'))
   })
   const apply = (postId: string) => run(`apply:${postId}`, async () => {
     const client = requireClient()
@@ -131,7 +133,7 @@ export default function LfgCenterPanel(props: {
       accessToken, requestId, ...bodyInput,
     }))
     setPosts(current => [{ post, accepted: 0, waitlisted: 0, availableSeats: post.playerCapacity }, ...current])
-    setMessage('招募已公开；主持人可在下方读取申请、安排正式席位和候补。')
+    setMessage(new SfProjectCopyText("/source_bef3ea5ffaa233992d621e3d", '招募已公开；主持人可在下方读取申请、安排正式席位和候补。'))
   })
   const loadApplications = (postId: string) => run(`manage:${postId}`, async () => {
     const client = requireClient()
@@ -177,7 +179,7 @@ export default function LfgCenterPanel(props: {
       accessToken: memberAccessToken, applicationId: application.applicationId,
     })
     await props.onRoomHandoff?.({ ...claimed, memberAccessToken })
-    setMessage('在线席位已载入跑团页；请核对并明确点击加入。')
+    setMessage(new SfProjectCopyText("/source_5dedc258302a8962b4b414f5", '在线席位已载入跑团页；请核对并明确点击加入。'))
   })
   const markAttendance = (applicationId: string, status: 'confirmed' | 'no-show') => run(`attendance:${applicationId}:${status}`, async () => {
     const client = requireClient()
@@ -201,7 +203,7 @@ export default function LfgCenterPanel(props: {
     setHostApplications(current => current.map(item => item.applicationId === result.absent.applicationId
       ? result.absent : item.applicationId === result.replacement.applicationId ? result.replacement : item))
     setHostAttendance(current => [result.attendance, ...current.filter(item => item.attendanceId !== result.attendance.attendanceId)])
-    setReplacementAbsentId(''); setMessage('候补已原子补入正式席位。')
+    setReplacementAbsentId(''); setMessage(new SfProjectCopyText("/source_19a697d9d738768490565b99", '候补已原子补入正式席位。'))
   })
   const closePost = (status: 'closed' | 'cancelled') => run(`close:${managedPostId}:${status}`, async () => {
     if (!managedPostId) throw new SfProjectCopyError("/source_c0adf6705227bed4358ccb01", '请先选择主持的招募。')

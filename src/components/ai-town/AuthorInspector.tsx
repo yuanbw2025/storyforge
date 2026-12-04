@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -26,7 +27,7 @@ export default function AuthorInspector({
     [details, setDetails] = useState<Awaited<
       ReturnType<typeof readProductProductionDetailsV1>
     > | null>(null),
-    [error, setError] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
     [request, setRequest] = useState(""),
     [busy, setBusy] = useState(false),
     [urls, setUrls] = useState<Record<string, string>>({});
@@ -69,13 +70,13 @@ export default function AuthorInspector({
         else created.forEach((u) => URL.revokeObjectURL(u));
         } finally { resolver.dispose(); }
       })().catch((e) => {
-        if (active) setError(String(e));
+        if (active) setError(preserveSfProjectMessage(e, String(e), "string"));
       });
     return () => {
       active = false;
       created.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [scope, productionId, page]);
+  }, [scope, productionId, page, setError]);
   const campaign = pkg?.town;
   const collections: Array<[string, unknown[]]> = campaign ? page==='characters' ? [['居民',campaign.residents],['初始关系',campaign.relationships.map(edge=>({...edge,title:`${campaign.residents.find(r=>r.residentKey===edge.fromResidentKey)?.name??edge.fromResidentKey} → ${edge.toResidentKey==='player'?'玩家':campaign.residents.find(r=>r.residentKey===edge.toResidentKey)?.name??edge.toResidentKey}`}))]] : page==='schedule' ? [['居民日程',campaign.residents.map(r=>({name:r.name,schedule:r.schedule}))],['生活事件',campaign.eventSeeds],['生活线',campaign.lifeThreads]] : page==='media' ? [['地点',campaign.map.locations],['道路',campaign.map.routes],['共同项目',[campaign.economy.sharedProject]]] : [] : [];
   return (
@@ -195,7 +196,7 @@ export default function AuthorInspector({
                   page === "media-all" ? ["visual", "audio"] : ["content", "product", "visual"],
               })
                 .then(onProduction)
-                .catch((e) => setError(String(e)))
+                .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")))
                 .finally(() => setBusy(false));
             }}
           >

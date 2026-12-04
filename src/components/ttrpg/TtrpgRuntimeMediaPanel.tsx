@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -59,7 +60,7 @@ export default function TtrpgRuntimeMediaPanel(props: {
   const [requests, setRequests] = useState<VisibleRequest[]>([]);
   const [promptAddition, setPromptAddition] = useState("");
   const [workingSlotKey, setWorkingSlotKey] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useSfProjectMessageState('');
   const onChanged = props.onChanged;
 
   const refreshRequests = useCallback(async () => {
@@ -75,12 +76,12 @@ export default function TtrpgRuntimeMediaPanel(props: {
     let cancelled = false;
     void refreshRequests().catch((cause) => {
       if (!cancelled)
-        setError(cause instanceof Error ? cause.message : String(cause));
+        setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)));
     });
     return () => {
       cancelled = true;
     };
-  }, [props.media.generatedCount, props.media.slots, refreshRequests]);
+  }, [props.media.generatedCount, props.media.slots, refreshRequests, setError]);
 
   const urls = useTtrpgMediaUrls({ scope: props.scope, sessionId: props.sessionId,
     source: props.source, viewerKey: props.viewerKey, media: props.media });
@@ -115,13 +116,13 @@ export default function TtrpgRuntimeMediaPanel(props: {
           await onChanged();
         }
       } catch (cause) {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
+        if (!cancelled) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)));
       }
     }
     void recover();
     const timer = window.setInterval(() => void recover(), 30_000);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [onChanged, processing, props.disabled, props.publicPresentation, props.sessionId, refreshRequests]);
+  }, [onChanged, processing, props.disabled, props.publicPresentation, props.sessionId, refreshRequests, setError]);
 
   const requestByKey = useMemo(
     () => new Map(requests.map((row) => [row.requestKey, row])),
@@ -135,7 +136,7 @@ export default function TtrpgRuntimeMediaPanel(props: {
       await refreshRequests();
       await props.onChanged();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)));
     } finally {
       setWorkingSlotKey("");
     }

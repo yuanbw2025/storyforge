@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import ProductFrame from '../components/navigation/ProductFrame'
@@ -24,7 +25,7 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
   const [checkpoints, setCheckpoints] = useState<ProductRuntimeCheckpoint[]>([])
   const [restoring, setRestoring] = useState(false), [playing, setPlaying] = useState(false)
   const [loaded, setLoaded] = useState<{ session: ProductRuntimeSession; state: ProductRuntimeState; scope: WorkspaceScope } | null>(null)
-  const [loadError, setLoadError] = useState(''), [restoreError, setRestoreError] = useState('')
+  const [loadError, setLoadError] = useSfProjectMessageState(''), [restoreError, setRestoreError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
   const request = useRef(0), mounted = useRef(true), restoringRef = useRef(false)
   const refresh = useCallback(async () => {
@@ -41,14 +42,14 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
     setLoaded({ session, scope, state })
     setCheckpoints(rows.sort((a, b) => b.createdAt - a.createdAt))
     setLoadError('')
-  }, [sessionId])
+  }, [sessionId, setLoadError])
   useEffect(() => {
     let stale = false
     mounted.current = true
     setLoadError('')
-    void refresh().catch(cause => { if (!stale) setLoadError(cause instanceof Error ? cause.message : String(cause)) })
+    void refresh().catch(cause => { if (!stale) setLoadError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { stale = true; mounted.current = false }
-  }, [refresh, loadAttempt])
+  }, [refresh, loadAttempt, setLoadError])
   const restore = async (checkpoint: ProductRuntimeCheckpoint) => {
     if (!loaded || restoringRef.current || playing) return
     restoringRef.current = true; setRestoring(true); setRestoreError('')

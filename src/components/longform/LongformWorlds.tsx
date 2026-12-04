@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -14,7 +15,7 @@ export default function LongformWorlds({ project, community, onOpen }: { project
   const work = useActiveWork(project)
   const [rows, setRows] = useState<{ lineage: WorldDerivationV1; project: Project; release?: WorldRelease }[]>([])
   const [selected, setSelected] = useState<number | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
   useEffect(() => {
@@ -27,15 +28,15 @@ export default function LongformWorlds({ project, community, onOpen }: { project
         if (target) result.push({ lineage, project: target, release: lineage.targetRevisionId ? await db.worldReleases.where('revisionId').equals(lineage.targetRevisionId).first() : undefined })
       }
       return result.sort((a, b) => b.lineage.createdAt - a.lineage.createdAt)
-    }).subscribe({ next: setRows, error: cause => setError(String(cause)) })
+    }).subscribe({ next: setRows, error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string")) })
     return () => sub.unsubscribe()
-  }, [work?.code, project.workspaceUid, work])
+  }, [work?.code, project.workspaceUid, work, setError])
   const current = rows.find(row => row.project.id === selected) ?? rows[0]
   const seal = async () => {
     if (!current?.lineage.targetRevisionId || busy) return
     setBusy(true); setError('')
     try { await publishWorldRevision(current.lineage.targetRevisionId); setRevision(value => value + 1) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setBusy(false) }
   }
   return <div><section className="lf-paper"><h3>{community ? <SfProjectMessage2 id="/source_df1163c0720732d75af6a559" /> : <SfProjectMessage2 id="/source_a6c964f0b82688997f68796c" />}</h3><p><SfProjectMessage id="/source_5de79f975762633e96e660e4" /></p><WorldDerivationActions project={project} onDerived={id => setSelected(id)} /></section>

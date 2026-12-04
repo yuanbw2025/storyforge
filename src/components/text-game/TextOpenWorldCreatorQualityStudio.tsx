@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -136,9 +137,9 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   const [workspace, setWorkspace] = useState<TextOpenWorldCreatorQualityWorkspaceV1 | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [calibrationFailures, setCalibrationFailures] = useState<TextOpenWorldCreatorCalibrationOutputFailureV1[]>([])
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useSfProjectMessageState('')
   const [selectedSessionIds, setSelectedSessionIds] = useState<number[]>([])
   const [playtestSessionIds, setPlaytestSessionIds] = useState<number[]>([])
   const [playtestMinutes, setPlaytestMinutes] = useState<Record<number, string>>({})
@@ -218,12 +219,12 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
           setUpdateMigratedSessionId(null)
         }
       } catch (cause) {
-        if (isCurrent()) setError(cause instanceof Error ? cause.message : String(cause))
+        if (isCurrent()) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
       } finally {
         if (isCurrent()) setLoading(false)
       }
     })
-  }, [props.scope, props.productionId, props.buildId])
+  }, [props.scope, props.productionId, props.buildId, setError])
 
   useEffect(() => {
     const queue = readQueue.current
@@ -286,7 +287,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       if (cause instanceof TextOpenWorldCreatorCalibrationOutputErrorV1) {
         setCalibrationFailures(previous => [...previous, cause.diagnostic])
       }
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusy(false)
     }

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
@@ -137,8 +139,8 @@ export default function AiTownPage() {
     workId = Number(params.get("work")) || null;
   const [rows, setRows] = useState<Row[]>([]),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
+    [notice, setNotice] = useSfProjectMessageState(''),
     [busy, setBusy] = useState(false),
     [menu, setMenu] = useState(false),
     [innerMenu, setInnerMenu] = useState(false);
@@ -269,12 +271,12 @@ export default function AiTownPage() {
         setLoading(false);
       },
       error: (e) => {
-        setError(String(e));
+        setError(preserveSfProjectMessage(e, String(e), "string"));
         setLoading(false);
       },
     });
     return () => sub.unsubscribe();
-  }, []);
+  }, [setError]);
   useEffect(() => {
     let active = true;
     const generation = ++readGeneration.current;
@@ -296,18 +298,18 @@ export default function AiTownPage() {
         applyFrame(next, true);
       }).catch(cause => {
         if (active && mounted.current && viewKeyRef.current === viewKey
-          && readGeneration.current === generation) setError(cause instanceof Error ? cause.message : String(cause));
+          && readGeneration.current === generation) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)));
       });
     }
     return () => { active = false; };
-  }, [viewKey, scope, hasDraft, row?.draft?.revision, row?.draft?.id, row?.work.title, applyFrame]);
+  }, [viewKey, scope, hasDraft, row?.draft?.revision, row?.draft?.id, row?.work.title, applyFrame, setError, setNotice]);
   useEffect(() => {
     let active = true;
     void listLocalWorldReferenceChoicesV1({ purpose: 'ai-town' })
       .then(value => { if (active && viewKeyRef.current === viewKey) setWorlds(value); })
-      .catch(e => { if (active && viewKeyRef.current === viewKey) setError(String(e)); });
+      .catch(e => { if (active && viewKeyRef.current === viewKey) setError(preserveSfProjectMessage(e, String(e), "string")); });
     return () => { active = false; };
-  }, [pageId, viewKey]);
+  }, [pageId, viewKey, setError]);
   useEffect(() => {
     let active = true;
     setSources(null);
@@ -336,19 +338,12 @@ export default function AiTownPage() {
           );
         })
         .catch((e) => {
-          if (active && viewKeyRef.current === viewKey) setError(String(e));
+          if (active && viewKeyRef.current === viewKey) setError(preserveSfProjectMessage(e, String(e), "string"));
         });
     return () => {
       active = false;
     };
-  }, [
-    scope,
-    row?.draft?.worldReleaseId,
-    row?.draft?.selectionJson,
-    row?.draft?.suggestionKey,
-    viewKey,
-    sourceReload,
-  ]);
+  }, [scope, row?.draft?.worldReleaseId, row?.draft?.selectionJson, row?.draft?.suggestionKey, viewKey, sourceReload, setError]);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (dirty || sourceDirty || hasRetainedEdits) {
@@ -373,7 +368,7 @@ export default function AiTownPage() {
     try {
       await action();
     } catch (e) {
-      if (ownsUi()) setError(e instanceof Error ? e.message : String(e));
+      if (ownsUi()) setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e)));
     } finally {
       if (ownsUi()) { busyOperation.current = null; setBusy(false); }
     }
@@ -488,7 +483,7 @@ export default function AiTownPage() {
     const loaded = { ...latest, key: local.key };
     applyFrame(loaded); setCommitted(loaded);
     setSourceReload(value => value + 1);
-    setNotice("已载入已提交版本；原本地输入仍保留为内存副本，可下载后自行对照修改。尚未写入任何新方案。");
+    setNotice(new SfProjectCopyText("/source_4deba3de0c60f67dbe46ba83", "已载入已提交版本；原本地输入仍保留为内存副本，可下载后自行对照修改。尚未写入任何新方案。"));
   });
   const leave = (url: string) => void run(async () => {
     const isCurrent = currentAction();
@@ -561,7 +556,7 @@ export default function AiTownPage() {
       if (!isCurrent()) return;
       acknowledgeRevision(prepared.draft, captured, isCurrent);
       navigate(path("production", target, `&production=${prepared.productionId}`));
-      setNotice("审查方案已保存，核对后明确授权才会开始制作。");
+      setNotice(new SfProjectCopyText("/source_7e88f2ffa65a6b3b78e01f00", "审查方案已保存，核对后明确授权才会开始制作。"));
     });
   let handoffId: number | null = null,
     handoffError = "";
@@ -836,7 +831,7 @@ export default function AiTownPage() {
                                 navigate(path(page[0], target), {
                                   replace: true,
                                 });
-                                setNotice("制作配置已保存");
+                                setNotice(new SfProjectCopyText("/source_d7b4cfdd01787518b670e940", "制作配置已保存"));
                               })
                             }
                           >
@@ -916,7 +911,7 @@ export default function AiTownPage() {
                                 const next = await selectAiTownWorld(sc, captured.basis.revision, w.id, w.sourceDeclarationHash);
                                 acknowledgeRevision(next, captured, isCurrent, undefined, savedSource);
                                 navigate(path("source", target));
-                                setNotice("世界版本已选择");
+                                setNotice(new SfProjectCopyText("/source_bdf94e74ca64946d726b64b3", "世界版本已选择"));
                               })
                             }
                           >
@@ -1008,7 +1003,7 @@ export default function AiTownPage() {
                                 void run(async () => {
                                   const isCurrent = currentAction();
                                   await saveSource();
-                                  if (isCurrent()) setNotice("出口范围已保存");
+                                  if (isCurrent()) setNotice(new SfProjectCopyText("/source_0b9a5c9c475e052795a71f1e", "出口范围已保存"));
                                 })
                               }
                             >
@@ -1022,7 +1017,7 @@ export default function AiTownPage() {
                   <><button className="lf-action" disabled={(busy || !formReady) || !canAuthor} onClick={()=>void run(async()=>{
                     const isCurrent = currentAction(), target = await save();
                     if (!isCurrent()) return;
-                    navigate(path('agent',target));setNotice('制作方案已保存');
+                    navigate(path('agent',target));setNotice(new SfProjectCopyText("/source_3c2559b305609417f2e6ee8d", '制作方案已保存'));
                   })}><SfProjectMessage id="/source_2ec78312a8a20e894691a75e" /></button>
                   <Proposal key={row?.work.id ?? 'new'} scope={scope} draft={row?.draft} settings={settings} onSource={()=>go('source')} onConfirm={value=>void run(async()=>{
                     const captured = captureEditingFrame(scope ?? undefined), isCurrent = currentAction();
@@ -1032,7 +1027,7 @@ export default function AiTownPage() {
                       const next = await saveAiTownDraft(captured.basis.scope, captured.basis.revision,
                         structuredClone(value), writtenTitle, { expectedWorkTitle: captured.basis.workTitle });
                       acknowledgeRevision(next, captured, isCurrent, savedEdits, undefined, writtenTitle.trim());
-                      setNotice('候选已回填，可在各配置页继续编辑');
+                      setNotice(new SfProjectCopyText("/source_3c2e94ecdc7e5b7513326710", '候选已回填，可在各配置页继续编辑'));
                     } catch (cause) {
                       await rememberCommitted(captured.basis.scope, isCurrent);
                       throw cause;
@@ -1068,7 +1063,7 @@ export default function AiTownPage() {
                                       productProductionV3: true,
                                     },
                                   });
-                                  if (isCurrent()) setNotice("已启用自动制作，仍需单独授权开始");
+                                  if (isCurrent()) setNotice(new SfProjectCopyText("/source_b037bc8e339b0c818f13ea84", "已启用自动制作，仍需单独授权开始"));
                                 })
                               }
                             >

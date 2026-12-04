@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -10,7 +11,7 @@ export function NativeVoice(props: { sessionId:number; lineKey: string; visit: n
   src: string | undefined; missing: boolean; paused: boolean; muted: boolean; volume: number }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [retry, setRetry] = useState(0), [generation, setGeneration] = useState<string | null>(null), [error, setError] = useState('')
+  const [retry, setRetry] = useState(0), [generation, setGeneration] = useState<string | null>(null), [error, setError] = useSfProjectMessageState('')
   const starts = useRef(new Map<number, Promise<string>>()), audio = useRef<HTMLAudioElement>(null)
   const budget = useRef({ generation: '', remaining: props.plan.maximumVoiceWaitMs })
   const c = props.current?.lineKey === props.lineKey && props.current.visit === props.visit ? props.current : null
@@ -23,9 +24,9 @@ export function NativeVoice(props: { sessionId:number; lineKey: string; visit: n
       request = useAvgGamePlayerStore.getState().voiceCommand({ type: 'start', lineKey: props.lineKey, visit: props.visit, expectedSessionId:props.sessionId })
       starts.current.set(retry, request)
     }
-    void request.then(value => { if (active) { setGeneration(value); setError('') } }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+    void request.then(value => { if (active) { setGeneration(value); setError('') } }).catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [retry, props.paused]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [retry, props.paused, setError]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (audio.current) audio.current.volume = props.muted ? 0 : Math.max(0, Math.min(1, props.volume)) }, [props.volume, props.muted, generation])
   useEffect(() => {
     const element = audio.current
@@ -37,7 +38,7 @@ export function NativeVoice(props: { sessionId:number; lineKey: string; visit: n
       if (!active || sent) return
       sent = true; element.pause()
       void useAvgGamePlayerStore.getState().voiceCommand({ type: 'observe', lineKey: props.lineKey, visit: props.visit, expectedSessionId:props.sessionId, generation, outcome, reason, playedMs: Math.max(0, Math.round((Number.isFinite(element.currentTime) ? element.currentTime : 0)*1000)) })
-        .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+        .catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     }
     const ended = () => report('ended', '')
     const failed = () => report('failed', `音频解码/加载失败:${element.error?.code ?? 'unknown'}`)
@@ -50,14 +51,14 @@ export function NativeVoice(props: { sessionId:number; lineKey: string; visit: n
       active = false; window.clearTimeout(timeout); element.removeEventListener('ended', ended); element.removeEventListener('error', failed); element.pause()
       budget.current.remaining = Math.max(0, budget.current.remaining - (performance.now() - started))
     }
-  }, [generation, c?.generation, status, props.src, props.missing, props.paused, props.muted]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [generation, c?.generation, status, props.src, props.missing, props.paused, props.muted, setError]) // eslint-disable-line react-hooks/exhaustive-deps
   const failed = status === 'failed' || !!error
   return <div className="avg-voice-transport" data-status={error ? 'failed' : status ?? 'loading'}>
     <audio ref={audio} src={props.src} preload="auto" data-channel="voice" data-generation={generation ?? ''} />
     {failed && <div className="avg-voice-recovery" role="status" aria-label={sfProjectCopy.text("/source_10cbe23ef50d06de98fea711")}><strong><SfProjectMessage id="/source_41318cd30bbc3cc22ed43940" /></strong><span>{error || c?.reason || <SfProjectMessage2 id="/source_4f74aa6de3e9c13150899b7e" />}</span>
       <button type="button" onClick={() => { audio.current?.pause(); setError(''); setGeneration(null); setRetry(n => n+1) }}><SfProjectMessage id="/source_4641e62be0532e8ab9b7f491" /></button>
       {props.plan.manualVoice === 'interrupt' && c?.generation && <button type="button" onClick={() => {
-        void useAvgGamePlayerStore.getState().voiceCommand({ type: 'observe', expectedSessionId:props.sessionId, lineKey: props.lineKey, visit: props.visit, generation: c.generation, outcome: 'interrupted', reason: '用户确认静音继续', playedMs: c.playedMs ?? 0 }).catch(cause => setError(String(cause)))
+        void useAvgGamePlayerStore.getState().voiceCommand({ type: 'observe', expectedSessionId:props.sessionId, lineKey: props.lineKey, visit: props.visit, generation: c.generation, outcome: 'interrupted', reason: '用户确认静音继续', playedMs: c.playedMs ?? 0 }).catch(cause => setError(preserveSfProjectMessage(cause, String(cause), "string")))
       }}><SfProjectMessage id="/source_ee0f18a116fa9173f6a086b9" /></button>}
     </div>}
   </div>

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from "react";
@@ -27,7 +28,7 @@ export default function AuthorInspector({
     [details, setDetails] = useState<Awaited<
       ReturnType<typeof readProductProductionDetailsV1>
     > | null>(null),
-    [error, setError] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
     [request, setRequest] = useState(""),
     [busy, setBusy] = useState(false),
     [urls, setUrls] = useState<Record<string, string>>({});
@@ -71,13 +72,13 @@ export default function AuthorInspector({
         else created.forEach((u) => URL.revokeObjectURL(u));
         } finally { resolver.dispose(); }
       })().catch((e) => {
-        if (active) setError(String(e));
+        if (active) setError(preserveSfProjectMessage(e, String(e), "string"));
       });
     return () => {
       active = false;
       created.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [scope, productionId, page]);
+  }, [scope, productionId, page, setError]);
   useEffect(() => { setRequest(''); }, [scope?.projectId, scope?.worldId, scope?.workId, productionId]);
   const campaign = pkg?.ttrpg?.campaign;
   const collections = campaign
@@ -225,7 +226,7 @@ export default function AuthorInspector({
                     : ["content", "product"],
               })
                 .then(onProduction)
-                .catch((e) => setError(String(e)))
+                .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")))
                 .finally(() => setBusy(false));
             }}
           >

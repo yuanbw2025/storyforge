@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect,useRef,useState } from 'react'
@@ -8,7 +9,7 @@ export default function TtrpgOpenTableConversation(props: {
 }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [page,setPage] = useState<Page | null>(null),[error,setError] = useState(''),[text,setText] = useState(''),[reply,setReply] = useState<string | null>(null)
+  const [page,setPage] = useState<Page | null>(null),[error,setError] = useSfProjectMessageState(''),[text,setText] = useState(''),[reply,setReply] = useState<string | null>(null)
   const [kind,setKind] = useState<'out-of-character' | 'rules-question'>('out-of-character'),[audience,setAudience] = useState<'party' | 'host-private'>('party'),[saved,setSaved] = useState('')
   const live = useRef(true),generation = useRef(0),submission = useRef(crypto.randomUUID())
   const { sessionId,viewerKey,scope } = props.input,{ projectId,worldId,workId } = scope
@@ -17,8 +18,8 @@ export default function TtrpgOpenTableConversation(props: {
     try {
       const value = await readTtrpgOpenTableConversationV1({ scope: { projectId,worldId,workId },sessionId,viewerKey,beforeMessageKey })
       if (live.current && generation.current === token) { setPage(value);setError('') }
-    } catch (e) { if (live.current && generation.current === token) { setPage(null);setError(e instanceof Error ? e.message : String(e)) } }
-  },[sessionId,viewerKey,projectId,worldId,workId])
+    } catch (e) { if (live.current && generation.current === token) { setPage(null);setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }
+  },[sessionId, viewerKey, projectId, worldId, workId, setError])
   useEffect(() => { live.current = true;setPage(null);void load();return () => { live.current = false;generation.current += 1 } },[load,props.sequence])
   const reset = () => { setText('');setReply(null);setSaved('');submission.current = crypto.randomUUID() }
   return <details className="sf-open-table-card" data-testid="ttrpg-open-table-conversation"><summary><SfProjectMessage id="/source_499cad6e3cb5db3598fd9f81" /></summary>

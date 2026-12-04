@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -12,7 +14,7 @@ import { createStoryForgeOpenRulePackV2 } from '../../lib/ttrpg/storyforge-open-
 export default function TtrpgOpenRuleImport({ scope,onSaved }: {
   scope: WorkspaceScope;onSaved: (record: TtrpgRulePackRecordV1) => void
 }) {
-  const [candidate,setCandidate] = useState<RulePackV2 | null>(null),[error,setError] = useState(''),[busy,setBusy] = useState(false)
+  const [candidate,setCandidate] = useState<RulePackV2 | null>(null),[error,setError] = useSfProjectMessageState(''),[busy,setBusy] = useState(false)
   const revision = useRef(0),active = useRef(true),saved = useRef(onSaved)
   useEffect(() => { saved.current = onSaved },[onSaved])
   useEffect(() => { active.current = true;return () => { active.current = false } },[])
@@ -21,17 +23,17 @@ export default function TtrpgOpenRuleImport({ scope,onSaved }: {
     <p><SfProjectMessage id="/source_2feca728a34f573932c955d9" /></p>
     <button className="lf-action" type="button" disabled={busy} onClick={() => {
       ++revision.current;setCandidate(null);setError('')
-      try { setCandidate(createStoryForgeOpenRulePackV2()) } catch (e) { setError(String(e)) }
+      try { setCandidate(createStoryForgeOpenRulePackV2()) } catch (e) { setError(preserveSfProjectMessage(e, String(e), "string")) }
     }}><SfProjectMessage id="/source_5823d58d5a7bdb914c00b423" /></button>
     <label><SfProjectMessage id="/source_028098168bc473bf290881ee" params={{p0: (<input type="file" accept=".json,application/json" disabled={busy} onChange={event => {
       const file = event.target.files?.[0],request = ++revision.current
       setCandidate(null);setError('')
       if (!file) return
-      if (file.size > 1_048_576) { setError('规则文件不能超过 1 MB');return }
+      if (file.size > 1_048_576) { setError(new SfProjectCopyText("/source_e78c8927c13e3ce7c43ff65e", '规则文件不能超过 1 MB'));return }
       void file.text().then(text => {
         const parsed = parseRulePackV2(JSON.parse(text))
         if (active.current && request === revision.current) setCandidate(parsed)
-      }).catch(e => { if (active.current && request === revision.current) setError(String(e)) })
+      }).catch(e => { if (active.current && request === revision.current) setError(preserveSfProjectMessage(e, String(e), "string")) })
     }} />)}} /></label>
     {candidate && <div data-testid="ttrpg-open-rule-candidate">
       <p><SfProjectMessage id="/source_cd5d4a3c8ec234f49452e70e" params={{p0: (candidate.title), p1: (candidate.ruleSystemVersion), p2: (candidate.actions.length), p3: (candidate.interactionBindings?.length ?? 0)}} /></p>
@@ -45,7 +47,7 @@ export default function TtrpgOpenRuleImport({ scope,onSaved }: {
         setBusy(true);setError('')
         void saveTtrpgRulePackV2({ scope,rulePack: candidate,status: 'validated',immutable: true }).then(record => {
           if (active.current) { saved.current(record);setCandidate(null) }
-        }).catch(e => { if (active.current) setError(String(e)) }).finally(() => { if (active.current) setBusy(false) })
+        }).catch(e => { if (active.current) setError(preserveSfProjectMessage(e, String(e), "string")) }).finally(() => { if (active.current) setBusy(false) })
       }}>{busy ? <SfProjectMessage3 id="/source_047865d369729ee2b1ed46e1" /> : <SfProjectMessage2 id="/source_41ca5db8c3f1b10319ab3772" />}</button>
     </div>}
     {error && <p role="alert">{error}</p>}

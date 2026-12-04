@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Database, Loader2, RefreshCw, Search } from 'lucide-react'
@@ -21,7 +22,7 @@ export default function RagEntrySelector(props: {
 
   const [entries, setEntries] = useState<RagLibraryEntry[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [query, setQuery] = useState('')
 
   const load = async () => {
@@ -33,7 +34,7 @@ export default function RagEntrySelector(props: {
         worldGroupId: props.worldGroupId,
       }))
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason))
+      setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
     } finally {
       setLoading(false)
     }

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -20,7 +21,7 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
   const [axis, setAxis] = useState(''), [timeline, setTimeline] = useState(authorAccess.capabilities.timeChoices?.timelines[0]?.key ?? '')
   const [day, setDay] = useState(''), [character, setCharacter] = useState(''), [causal, setCausal] = useState(false)
   const [result, setResult] = useState<WorldQueryResultV1 | null>(null), [original, setOriginal] = useState<string[]>([])
-  const [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [busy, setBusy] = useState(false)
   const ticket = useRef(0), additionalAccess = useRef<WorldQueryAccessV1 | null>(null), lastQuery = useRef<WorldQueryV1 | null>(null)
   useEffect(() => () => { ticket.current++; if (additionalAccess.current) void closeWorldQueryAccessV1(additionalAccess.current) }, [])
   useEffect(() => {
@@ -33,9 +34,9 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
         rows.push(...page.items); cursor = page.nextCursor ?? undefined
       } while (cursor && active)
       if (active) setCatalog(rows)
-    })().catch(reason => { if (active) setError(String(reason)) })
+    })().catch(reason => { if (active) setError(preserveSfProjectMessage(reason, String(reason), "string")) })
     return () => { active = false }
-  }, [access])
+  }, [access, setError])
 
   const run = async (next = false) => {
     const current = ++ticket.current
@@ -55,7 +56,7 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
       }
       const found = await queryWorldReleaseV1(access, query)
       if (ticket.current === current) { lastQuery.current = query; setResult(found) }
-    } catch (reason) { if (ticket.current === current) setError(reason instanceof Error ? reason.message : String(reason)) }
+    } catch (reason) { if (ticket.current === current) setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason))) }
     finally { if (ticket.current === current) setBusy(false) }
   }
   const changePerspective = async (view: 'canon' | 'author-plan' | 'development' | 'character') => {
@@ -71,7 +72,7 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
       if (ticket.current !== current) { await closeWorldQueryAccessV1(opened); return }
       if (additionalAccess.current) await closeWorldQueryAccessV1(additionalAccess.current)
       additionalAccess.current = opened; setAccess(opened)
-    } catch (reason) { if (ticket.current === current) setError(String(reason)) }
+    } catch (reason) { if (ticket.current === current) setError(preserveSfProjectMessage(reason, String(reason), "string")) }
     finally { if (ticket.current === current) setBusy(false) }
   }
   const readOriginal = async (item: WorldQueryItemV1) => {
@@ -92,7 +93,7 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
         if (!texts.includes(read.content)) texts.push(read.content)
       }
       if (ticket.current === current) setOriginal(texts)
-    } catch (reason) { if (ticket.current === current) setError(String(reason)) }
+    } catch (reason) { if (ticket.current === current) setError(preserveSfProjectMessage(reason, String(reason), "string")) }
     finally { if (ticket.current === current) setBusy(false) }
   }
 

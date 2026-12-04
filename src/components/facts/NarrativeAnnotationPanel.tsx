@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -98,7 +100,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
   const [draft, setDraft] = useState<NarrativeAnnotationProposalV1 | null>(null)
   const [runs, setRuns] = useState<Array<{ id: number; status: string }>>([])
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
   const names = useMemo(() => new Map(entries.map(entry => [entry.documentId, entry.title])), [entries])
   const targets = useMemo(() => [...new Map(entries.filter(entry => REGISTRY_BY_NAME.get(entry.tableName)?.worldSemantic?.projector)
     .map(entry => [entry.tableName + ':' + entry.documentId, entry])).entries()], [entries])
@@ -126,15 +128,15 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
       if (!active) return
       setScope(current); setEntries(available)
       await refresh(current)
-    })().catch(error => { if (active) setMessage(error instanceof Error ? error.message : String(error)) })
+    })().catch(error => { if (active) setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error))) })
     return () => { active = false }
-  }, [project.id, project.activeWorkId, project.activeWorldId, groupId, refresh])
+  }, [project.id, project.activeWorkId, project.activeWorldId, groupId, refresh, setMessage])
   const act = async (action: () => Promise<void>) => {
     if (busy) return
     setBusy(true); setMessage('')
     try { await action() }
     catch (error) {
-      setMessage(error instanceof Error ? error.message : String(error))
+      setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)))
       // A failed validation must keep the author's unsaved correction. A failed
       // generation must still reveal its persisted unknown-call run.
       if (scope) await refresh(scope, run?.snapshot.run.id, run ? {
@@ -152,7 +154,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
       selection: { table: targetEntry.tableName, sourceUid: targetEntry.documentId,
         owner: { kind: 'work', workCode: work.code }, entryKeys: selected } })
     await refresh(scope, generated.snapshot.run.id)
-    setMessage('候选已保存。核对原文和修改内容后，再确认写入。')
+    setMessage(new SfProjectCopyText("/source_6fd3510bbeebdca5f5eb6a76", '候选已保存。核对原文和修改内容后，再确认写入。'))
   })
   return <section className="mx-auto max-w-4xl space-y-5 p-6" aria-label={sfProjectCopy.text("/source_d2c683883871a9676bc2e96d")}>
     <div className="flex items-center justify-between gap-3"><h1 className="text-lg font-semibold"><SfProjectMessage id="/source_7b86e7d115692fac71d0d623" /></h1><button className={button} onClick={onBack} disabled={busy}><SfProjectMessage id="/source_48032e478751ee34683241a9" /></button></div>
@@ -191,21 +193,21 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
       <div className="flex flex-wrap gap-2">
         {run.needsReverification && !run.staleReason && <button className={button} disabled={busy} onClick={() => void act(async () => {
           await adoptNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash })
-          await refresh(scope!, run.snapshot.run.id); setMessage('已核验恢复后的内容，原采纳内容没有重写。')
+          await refresh(scope!, run.snapshot.run.id); setMessage(new SfProjectCopyText("/source_9005bb4cfa33f4b3f80f6891", '已核验恢复后的内容，原采纳内容没有重写。'))
         })}><SfProjectMessage id="/source_1d5f5ba98a1c28af29f67295" /></button>}
         {reviewable && <><button className={button} disabled={busy || !dirty || !draft} onClick={() => void act(async () => {
           await reviseNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, expectedCandidateHash: run.candidate!.candidateHash, draft: canonicalNarrativeJsonV1(draft) })
-          await refresh(scope!, run.snapshot.run.id); setMessage('修改已保存并通过校验，请确认这一版本。')
+          await refresh(scope!, run.snapshot.run.id); setMessage(new SfProjectCopyText("/source_a460063803796ae87f8350ea", '修改已保存并通过校验，请确认这一版本。'))
         })}><SfProjectMessage id="/source_40bb9312d35ca27da9bc17b8" /></button>
         <button className={button + ' bg-emerald-600/20'} disabled={busy || dirty || !run.candidate || !creativeArtifactCanAdoptV1(run.candidate.artifact)} onClick={() => void act(async () => {
           await adoptNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash })
-          await refresh(scope!, run.snapshot.run.id); setMessage('已确认并写入原领域记录，节点和分步骤将读取同一份注释。')
+          await refresh(scope!, run.snapshot.run.id); setMessage(new SfProjectCopyText("/source_5e79f1c4c118322de3ad676d", '已确认并写入原领域记录，节点和分步骤将读取同一份注释。'))
         })}><SfProjectMessage id="/source_ec65fa853f07447b47803434" /></button>
         <button className={button} disabled={busy} onClick={() => void act(async () => {
-          await rejectNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash }); await refresh(scope!); setMessage('已拒绝，原记录未改变。')
+          await rejectNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash }); await refresh(scope!); setMessage(new SfProjectCopyText("/source_70734a37da6f71ffeb4aa1bd", '已拒绝，原记录未改变。'))
         })}>拒绝候选</button></>}
         {(['running', 'paused'].includes(run.snapshot.projection.state) || (run.staleReason && run.snapshot.projection.state === 'awaiting_confirmation')) && <button className={button} disabled={busy} onClick={() => void act(async () => {
-          await abandonNarrativeAnnotationRunV1({ scope: scope!, runId: run.snapshot.run.id }); await refresh(scope!); setMessage('已放弃此次运行。原始响应和来源记录仍可查看。')
+          await abandonNarrativeAnnotationRunV1({ scope: scope!, runId: run.snapshot.run.id }); await refresh(scope!); setMessage(new SfProjectCopyText("/source_0c5ca3fada25e3211a96a340", '已放弃此次运行。原始响应和来源记录仍可查看。'))
         })}><SfProjectMessage id="/source_31bee8690113f242b3b7b9f5" /></button>}
         {!['running', 'paused', 'awaiting_confirmation'].includes(run.snapshot.projection.state) && <button className={button} disabled={busy} onClick={() => edit(null)}><SfProjectMessage id="/source_73cad70c1db079bfa2aa9131" /></button>}
       </div>

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -17,10 +18,10 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
   disabled: boolean
 }) {
   const taskKey = props.owner?.taskKey ?? props.taskKey!
-  const [reading, setReading] = useState(false), [error, setError] = useState(''), [page, setPage] = useState(0)
+  const [reading, setReading] = useState(false), [error, setError] = useSfProjectMessageState(''), [page, setPage] = useState(0)
   const active = useRef(true), serial = useRef(0), current = useRef(props)
   current.current = props
-  useEffect(() => { setError('') }, [props.value])
+  useEffect(() => { setError('') }, [props.value, setError])
   useEffect(() => {
     const generation = serial
     active.current = true
@@ -50,7 +51,7 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
       if (current.current.value !== captured.value) throw new SfProjectCopyError("/source_8dcb2c3b1f10092ce624377c", '读取期间修订稿已变化，保留你的修改；需要时可清空后重新读取。')
       captured.onChange(text); setPage(0)
     } catch (e) {
-      if (active.current && token === serial.current) setError(e instanceof Error ? e.message : String(e))
+      if (active.current && token === serial.current) setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e)))
     } finally { if (active.current && token === serial.current) setReading(false) }
   }
   const checkboxClass = 'mr-2 accent-accent'

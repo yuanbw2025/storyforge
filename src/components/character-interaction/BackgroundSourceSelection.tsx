@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
@@ -23,16 +24,16 @@ export default function BackgroundSourceSelection(props: {
 
   const {projectId, worldId, workId} = props.scope
   const [options, setOptions] = useState<Awaited<ReturnType<typeof loadChatBackgroundOptionsV1>>>([])
-  const [error, setError] = useState(''), [loading, setLoading] = useState(false), [query, setQuery] = useState(''), [limit, setLimit] = useState(40)
+  const [error, setError] = useSfProjectMessageState(''), [loading, setLoading] = useState(false), [query, setQuery] = useState(''), [limit, setLimit] = useState(40)
   useEffect(() => {
     let active = true
     setOptions([]); setError(''); setQuery(''); setLimit(40); setLoading(!!props.worldReleaseId)
     if (props.worldReleaseId) void loadChatBackgroundOptionsV1({projectId, worldId, workId}, props.worldReleaseId)
       .then(rows => {if (active) setOptions(rows)})
-      .catch(reason => {if (active) setError(reason instanceof Error ? reason.message : String(reason))})
+      .catch(reason => {if (active) setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))})
       .finally(() => {if (active) setLoading(false)})
     return () => {active = false}
-  }, [projectId, worldId, workId, props.worldReleaseId])
+  }, [projectId, worldId, workId, props.worldReleaseId, setError])
   if (props.settings.version === 1) return <p><SfProjectMessage id="/source_3297248f1c918beca9e90445" /></p>
   const selected = props.settings.backgroundResourceKeys ?? []
   const shown = options.filter(option => `${option.label} ${CHAT_BACKGROUND_LABELS[option.resourceKind] ?? '世界资料'}`.includes(query.trim()))

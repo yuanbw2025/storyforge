@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -60,12 +61,12 @@ export default function SourceReview(props: {
   const [decisions, setDecisions] = useState<ChatSourceClassificationV1[]>([])
   const [viewer, setViewer] = useState('player')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [suggestionKeys, setSuggestionKeys] = useState<string[]>([])
   const generation = useRef({value: 0}).current
   useEffect(() => { generation.value++; setProjection(null); setDecisions([]); setSuggestionKeys([]); setError(''); setViewer('player'); setBusy(false)
     return () => { generation.value++ }
-  }, [generation, props.scope.workId, props.draft.revision])
+  }, [generation, props.scope.workId, props.draft.revision, setError])
   const load = async () => {
     const ticket = ++generation.value
     setBusy(true); setError('')
@@ -81,7 +82,7 @@ export default function SourceReview(props: {
       readPreparedChatSourceProjectionViewV1({draft: next, review: {projectionHash: next.projectionHash, classifications: nextDecisions}, viewerKey: 'player'})
       if (ticket !== generation.value) return
       setProjection(next); setDecisions(nextDecisions); setSuggestionKeys([])
-    } catch (reason) { if (ticket === generation.value) setError(reason instanceof Error ? reason.message : String(reason)) }
+    } catch (reason) { if (ticket === generation.value) setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason))) }
     finally { if (ticket === generation.value) setBusy(false) }
   }
   const change = (fragmentKey: string, patch: Partial<ChatSourceClassificationV1>) => {
@@ -107,7 +108,7 @@ export default function SourceReview(props: {
       if (ticket !== generation.value) return
       setProjection(null)
       props.onConfirmed()
-    } catch (reason) { if (ticket === generation.value) setError(reason instanceof Error ? reason.message : String(reason)) }
+    } catch (reason) { if (ticket === generation.value) setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason))) }
     finally { if (ticket === generation.value) setBusy(false) }
   }
   const disabled = busy || props.dirty

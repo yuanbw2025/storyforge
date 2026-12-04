@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -47,7 +49,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
   }, [expanded])
   const camera = useRef({ zoom: 1, x: 0, y: 0 })
   const [auto, setAuto] = useState(true)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [loading, setLoading] = useState(false)
   const [revision, redraw] = useState(0)
   const [layers, setLayers] = useState<AtlasLayers>({
@@ -79,12 +81,12 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
         if (active) setSheet(img)
       })
       .catch(() => {
-        if (active) setError('插画素材未加载，已使用程序符号。')
+        if (active) setError(new SfProjectCopyText("/source_157b3a747d634b2aa9ba1d88", '插画素材未加载，已使用程序符号。'))
       })
     return () => {
       active = false
     }
-  }, [symbolStyle, usesSymbols])
+  }, [symbolStyle, usesSymbols, setError])
   const result = useMemo(() => {
     try {
       const geometry = reference
@@ -351,7 +353,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
                   await onReference(ref)
                   setAuto(false)
                 } catch (cause) {
-                  setError(cause instanceof Error ? cause.message : String(cause))
+                  setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
                 } finally {
                   setLoading(false)
                 }

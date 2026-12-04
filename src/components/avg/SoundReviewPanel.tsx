@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -38,7 +39,7 @@ export default function SoundReviewPanel(props: Props) {
 function CurrentSoundReview({ scope, productionId, raw, processed, processingRequired = false, review, pendingReview, choice, pendingChoice, disabled, canAdopt, declaration, onPending, onAction, onReload }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [selected, setSelected] = useState<Selected | null>(null), [error, setError] = useState('')
+  const [selected, setSelected] = useState<Selected | null>(null), [error, setError] = useSfProjectMessageState('')
   const [observation, setObservation] = useState<SoundObservation | null>(null), [checks, setChecks] = useState<AvgAuthorSoundEvidenceV1['checks']>([])
   const [note, setNote] = useState(''), [repair, setRepair] = useState(''), [dirty, setDirty] = useState(false)
   const [audioMode, setAudioMode] = useState<'candidate' | 'original'>('candidate')
@@ -50,9 +51,9 @@ function CurrentSoundReview({ scope, productionId, raw, processed, processingReq
     void readAvgSoundCandidateV1({ scope, productionId, raw: { artifactKey: raw.artifactKey, version: raw.version, contentHash: raw.contentHash },
       ...(processedKey && processedVersion !== undefined && processedHash ? { processed: { artifactKey: processedKey, version: processedVersion, contentHash: processedHash } } : {}) }).then(value => {
       if (active) { setSelected(value); setChecks(avgSoundReviewCriteriaV1(value.payload).map(criterion => ({ criterion, result: 'unknown', note: '' }))) }
-    }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : String(cause)) })
+    }).catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { active = false }
-  }, [scope, productionId, raw.artifactKey, raw.version, raw.contentHash, waitingForProcessing, processedKey, processedVersion, processedHash])
+  }, [scope, productionId, raw.artifactKey, raw.version, raw.contentHash, waitingForProcessing, processedKey, processedVersion, processedHash, setError])
   useEffect(() => { onPending(dirty); return () => onPending(false) }, [dirty, onPending])
   useEffect(() => { if (choice) setDirty(false) }, [choice])
   const observe = useCallback((value: SoundObservation | null) => {

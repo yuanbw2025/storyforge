@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -56,12 +58,12 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
   const [original, setOriginal] = useState<unknown>(() => structuredClone(location.tags))
   const [loadedIssue, setLoadedIssue] = useState(issue)
   const [draft, setDraft] = useState(() => rawTagText(location.tags))
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [busy, setBusy] = useState(false)
   const repair = async () => {
     setError(''); setBusy(true)
     try { readLocationTagsV1(draft); await onRepair(draft, original) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : '标签修复未保存，输入已保留。') }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_1d836e309d895e278bc4ee6b", '标签修复未保存，输入已保留。'))) }
     finally { setBusy(false) }
   }
   const exportOriginal = async () => {
@@ -70,7 +72,7 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
       await saveFile(new Blob([JSON.stringify({ locationId: location.id, field: 'tags',
         storedType: typeof original, value: original }, null, 2)], { type: 'application/json' }),
       `storyforge-location-${location.id}-tags-original.json`)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : '原值导出失败，记录仍已保留。') }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_b880a033f35ce345792447bf", '原值导出失败，记录仍已保留。'))) }
   }
   const reloadOriginal = async () => {
     setError(''); setBusy(true)
@@ -82,7 +84,7 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
         if (!(cause instanceof LocationTagsParseError)) throw cause
         setLoadedIssue(cause.message)
       }
-    } catch (cause) { setError(cause instanceof Error ? cause.message : '原值重读失败，修复输入已保留。') }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_ec1352c7b42dd1156eabd00d", '原值重读失败，修复输入已保留。'))) }
     finally { setBusy(false) }
   }
   return <div role="alert" className="mb-3 space-y-2 rounded border border-warning/50 bg-bg-surface p-3 text-sm">

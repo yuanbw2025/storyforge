@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -265,7 +266,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
   const [selectedLocator, setSelectedLocator] = useState<string | null>(null)
   const [mobileDetail, setMobileDetail] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const readQueue = useRef(createLatestSnapshotReadQueue())
   const editPreflightGeneration = useRef(0)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
@@ -289,13 +290,13 @@ export function TextOpenWorldCreatorArtifactBrowser(
         if (isCurrent()) setProjection(next)
       } catch (cause) {
         if (isCurrent()) {
-          setError(cause instanceof Error ? cause.message : String(cause))
+          setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
         }
       } finally {
         if (isCurrent()) setLoading(false)
       }
     })
-  }, [props.productionId, scope])
+  }, [props.productionId, scope, setError])
 
   useEffect(() => {
     setProjection(null)

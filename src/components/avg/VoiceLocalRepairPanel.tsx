@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -21,7 +22,7 @@ export default function VoiceLocalRepairPanel({ scope, workspace, view, disabled
   const [assetKey, setAssetKey] = useState(''), [gain, setGain] = useState('-3'), [declaration, setDeclaration] = useState('')
   const [limitPeaks, setLimitPeaks] = useState(false), [sampleRatePolicy, setSampleRatePolicy] = useState<'preserve' | 'explicit'>('preserve')
   const [targetSampleRateHz, setTargetSampleRateHz] = useState('48000')
-  const [target, setTarget] = useState<Awaited<ReturnType<typeof readAvgAdoptedGeneratedVoice>> | null>(null), [error, setError] = useState('')
+  const [target, setTarget] = useState<Awaited<ReturnType<typeof readAvgAdoptedGeneratedVoice>> | null>(null), [error, setError] = useSfProjectMessageState('')
   const repair = workspace.voiceLocalRepair, parent = view.details?.build
   const source = workspace.presentation.inheritedVoices?.find(e => e.assetKey === assetKey)?.source
   const sourceJson = source ? JSON.stringify(source) : ''
@@ -31,9 +32,9 @@ export default function VoiceLocalRepairPanel({ scope, workspace, view, disabled
     setTarget(null); setError('')
     if (sourceJson && !repair) void readAvgAdoptedGeneratedVoice({ scope, source: JSON.parse(sourceJson) }).then(result => {
       if (alive) setTarget(result)
-    }).catch(cause => { if (alive) setError(cause instanceof Error ? cause.message : String(cause)) })
+    }).catch(cause => { if (alive) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     return () => { alive = false }
-  }, [scope, sourceJson, repair])
+  }, [scope, sourceJson, repair, setError])
   if (repair) return <section aria-label={sfProjectCopy.text("/source_46e65334f19ae7966464ecef")}><h4><SfProjectMessage id="/source_a4818b4313931f6f77069362" /></h4>
     <p>{workspace.voiceProduction && readAvgVoiceDraftV1(workspace.voiceProduction).voice.batch.requirements[0].text}</p>
     <p><SfProjectMessage id="/source_fd741876c3095b40b6599342" params={{p0: (repair.parentBuildNumber)}} /></p>

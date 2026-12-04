@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -130,8 +132,8 @@ export default function MarketplacePanel(props: {
   const [allowRemix, setAllowRemix] = useState(false)
   const [requiresAttribution, setRequiresAttribution] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [message, setMessage] = useSfProjectMessageState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [checkout, setCheckout] = useState<{ listingId: string; url: string } | null>(null)
   const [reviewListingId, setReviewListingId] = useState<string | null>(null)
   const [socialEdges, setSocialEdges] = useState<CommunitySocialEdgeV1[] | null>(null)
@@ -178,7 +180,7 @@ export default function MarketplacePanel(props: {
     setBusy(previous => previous?.startsWith('social:') ? null : previous)
     setMessage(''); setError('')
     return () => { socialOwner.current = false }
-  }, [socialOwner])
+  }, [socialOwner, setMessage, setError])
 
   const refreshSocial = async () => {
     if (!socialOwner.current || !socialOwner.client || !socialOwner.token) return
@@ -307,7 +309,7 @@ export default function MarketplacePanel(props: {
     const result = await client.acquire({ accessToken: accessToken.trim(), requestId, listingId: listing.listingId })
     if (result.checkout) {
       setCheckout({ listingId: listing.listingId, url: result.checkout.checkoutUrl })
-      setMessage('订单已创建。请在支付页完成支付，收到确认后点击“下载已拥有版本”。')
+      setMessage(new SfProjectCopyText("/source_46b16521568b43d5abc165af", '订单已创建。请在支付页完成支付，收到确认后点击“下载已拥有版本”。'))
       return
     }
     await download(listing)
@@ -389,7 +391,7 @@ export default function MarketplacePanel(props: {
       scope: props.scope, productReleaseId: selectedReleaseId,
     })
     setTextAdventureCandidate(candidate.dossier)
-    setMessage('本地社区候选资格已通过；远程提交后仍需人工审核。')
+    setMessage(new SfProjectCopyText("/source_36735ef011fc0357e65cc27e", '本地社区候选资格已通过；远程提交后仍需人工审核。'))
   })
 
   const loadCreatorListings = () => run('creator-listings', async () => {
@@ -410,7 +412,7 @@ export default function MarketplacePanel(props: {
     setReviewCandidates(current => ({
       ...current, [`${listing.listingId}\u0000${listing.releaseHash}`]: review,
     }))
-    setMessage('已读取服务端重新验证并冻结的文字冒险候选证据。')
+    setMessage(new SfProjectCopyText("/source_582f6bd1311c6735f5ccb720", '已读取服务端重新验证并冻结的文字冒险候选证据。'))
   })
   const approveListing = (listingId: string) => run(`approve:${listingId}`, async () => {
     assertCurrentProductEntryV1('platform.marketplace')

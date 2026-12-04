@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -26,7 +28,7 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
   const live=useRef(false),revision=useRef(0),previewEpoch=useRef(0),locked=useRef(false),stopLocked=useRef(false),previewStop=useRef<()=>void>(()=>undefined)
   const life=useRef<{url:string;dispose:()=>void}|null>(null),generation=useRef<Generation|null>(null)
   const previewAbort=useRef<AbortController|null>(null)
-  const [desk,setDesk]=useState<Desk|null>(null),[selected,setSelected]=useState(''),[message,setMessage]=useState(''),[working,setWorking]=useState(false),[sending,setSending]=useState(false),[stopping,setStopping]=useState(false)
+  const [desk,setDesk]=useState<Desk|null>(null),[selected,setSelected]=useState(''),[message,setMessage]=useSfProjectMessageState(''),[working,setWorking]=useState(false),[sending,setSending]=useState(false),[stopping,setStopping]=useState(false)
   const [cause,setCause]=useState(''),[audience,setAudience]=useState<'party'|'private'|'gm-only'>('party'),[actor,setActor]=useState('')
   const [source,setSource]=useState<TtrpgOpenVoiceScriptReviewV1|null>(null),[part,setPart]=useState<{textOffset:number;textLength:number}|null>(null),[overrides,setOverrides]=useState<TtrpgOpenVoicePronunciationV1[]>([])
   const [reading,setReading]=useState<TtrpgOpenVoiceReadingReviewV1|null>(null),[agreed,setAgreed]=useState(false),[spoken,setSpoken]=useState('')
@@ -42,7 +44,7 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
   useLayoutEffect(()=>{live.current=true;registerStop(stop);return()=>{disposeStudio();registerStop(null)}},[registerStop,stop,disposeStudio])
   useLayoutEffect(()=>{if(!props.enabled)stop()},[props.enabled,stop])
   useEffect(()=>{const close=()=>{if(document.hidden)stop()};document.addEventListener('visibilitychange',close);window.addEventListener('pagehide',stop);return()=>{document.removeEventListener('visibilitychange',close);window.removeEventListener('pagehide',stop)}},[stop])
-  const refresh=useCallback(async()=>{const token=++revision.current;try{const value=await api.readTtrpgOpenVoiceRequestDeskV1(current.current.input);if(live.current&&revision.current===token)setDesk(value)}catch{if(live.current&&revision.current===token){setDesk(null);stop();setMessage('配音记录暂不可读取，请核对当前身份。')}}},[stop])
+  const refresh=useCallback(async()=>{const token=++revision.current;try{const value=await api.readTtrpgOpenVoiceRequestDeskV1(current.current.input);if(live.current&&revision.current===token)setDesk(value)}catch{if(live.current&&revision.current===token){setDesk(null);stop();setMessage(new SfProjectCopyText("/source_9e82c6f148d0cb0399202100", '配音记录暂不可读取，请核对当前身份。'))}}},[stop, setMessage])
   useEffect(()=>{void refresh()},[props.sequence,refresh])
   const row=desk?.requests.find(r=>r.requestKey===selected),busy=working||sending||props.busy
   const clearDraft=()=>{setSource(null);setPart(null);setOverrides([]);setReading(null);setAgreed(false);setSpoken('')}
@@ -55,7 +57,7 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
     if(!live.current)return
     setSource(reviewed)
     const selection=part??(reviewed.script.text.length<=2000?{textOffset:0,textLength:reviewed.script.text.length}:null)
-    if(!selection){setMessage('请在原文中选取本次朗读片段，最多 2000 字符。');return}
+    if(!selection){setMessage(new SfProjectCopyText("/source_b4c50eb31e434f898ff3197f", '请在原文中选取本次朗读片段，最多 2000 字符。'));return}
     setPart(selection);previewAbort.current?.abort();const controller=new AbortController();previewAbort.current=controller
     const result=await api.previewTtrpgOpenVoiceReadingV1({...props.input,sourceReview:reviewed,part:selection,overrides,decision:'preview-this-original-voice-reading',signal:controller.signal})
     if(live.current&&!controller.signal.aborted){setReading(result);setAgreed(false)}
@@ -66,9 +68,9 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
     operation.phase='running';await refresh()
     const result=await api.generateTtrpgOpenLocalVoiceV1({...props.input,requestKey:operation.key,decision:'generate-this-original-confirmed-local-voice',signal:operation.controller.signal})
     if(result.result.status==='raw-response-recorded'&&!operation.stopRequested&&!operation.controller.signal.aborted&&live.current){const review=await api.prepareTtrpgOpenVoiceCandidateV1({...props.input,requestKey:operation.key,decision:'review-this-original-local-voice-result'});if(live.current){setCandidate(review.candidate);setQuality(null)}}
-    if(live.current&&!operation.stopRequested)setMessage('原任务状态已保存，请核对候选；播放仍须单独准备。')
+    if(live.current&&!operation.stopRequested)setMessage(new SfProjectCopyText("/source_fadd9a3d93fe11101756b714", '原任务状态已保存，请核对候选；播放仍须单独准备。'))
   }
-  async function finishGeneration(operation:Generation){if(generation.current===operation)generation.current=null;if(live.current){setSending(false);setAgreed(false);await refresh();try{await props.onChanged()}catch{if(live.current)setMessage('原记录已保存，桌面尚未刷新，请重新读取。')}}}
+  async function finishGeneration(operation:Generation){if(generation.current===operation)generation.current=null;if(live.current){setSending(false);setAgreed(false);await refresh();try{await props.onChanged()}catch{if(live.current)setMessage(new SfProjectCopyText("/source_26d706431315d6bdaa3a5d34", '原记录已保存，桌面尚未刷新，请重新读取。'))}}}
   async function generate(){if(!source||!part||!reading||!agreed||generation.current)return
     const operation:Generation={controller:new AbortController(),key:'',phase:'checking',stopRequested:false,voice:readTtrpgNarratorVoiceV1()};generation.current=operation;setSending(true);setMessage('')
     try{
@@ -84,22 +86,22 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
   }
   async function generateExisting(){if(generation.current||locked.current||!selected||!live.current)return
     const operation:Generation={controller:new AbortController(),key:selected,phase:'preparing',stopRequested:false,voice:readTtrpgNarratorVoiceV1()};generation.current=operation;setSending(true);setMessage('')
-    try{await continueGeneration(operation)}catch{if(live.current&&!operation.stopRequested)setMessage('原生成已结束等待或结果未知，请读取原任务，不会自动重发。')}finally{await finishGeneration(operation)}
+    try{await continueGeneration(operation)}catch{if(live.current&&!operation.stopRequested)setMessage(new SfProjectCopyText("/source_5bfece4260b510387d0488fb", '原生成已结束等待或结果未知，请读取原任务，不会自动重发。'))}finally{await finishGeneration(operation)}
   }
   async function requestStop(){const operation=generation.current,key=operation?.key||selected;if(!key&&!operation)return
     if(stopLocked.current)return
-    if(operation){operation.stopRequested=true;if(operation.phase!=='running'){operation.controller.abort();setMessage('正在停止本次准备，原记录会保留。');return}}
-    stopLocked.current=true;setStopping(true);stop();try{const result=await api.stopTtrpgOpenLocalVoiceJobV1({...props.input,requestKey:key,decision:'stop-this-original-local-voice-execution'});if(live.current){setJob(jobLabels[result.backend.status]??'原任务需要核对');setMessage(result.cancellationConfirmed?'原任务已确认停止。':'已请求停止，请核对是否实际关闭。')}}catch{if(live.current)setMessage('停止结果尚需核对，请保留原任务。')}finally{operation?.controller.abort();stopLocked.current=false;if(live.current){setStopping(false);await refresh()}}}
+    if(operation){operation.stopRequested=true;if(operation.phase!=='running'){operation.controller.abort();setMessage(new SfProjectCopyText("/source_e51f1fe400606131c2793d7c", '正在停止本次准备，原记录会保留。'));return}}
+    stopLocked.current=true;setStopping(true);stop();try{const result=await api.stopTtrpgOpenLocalVoiceJobV1({...props.input,requestKey:key,decision:'stop-this-original-local-voice-execution'});if(live.current){setJob(jobLabels[result.backend.status]??'原任务需要核对');setMessage(result.cancellationConfirmed?'原任务已确认停止。':'已请求停止，请核对是否实际关闭。')}}catch{if(live.current)setMessage(new SfProjectCopyText("/source_0b2499500890095aca9f4b79", '停止结果尚需核对，请保留原任务。'))}finally{operation?.controller.abort();stopLocked.current=false;if(live.current){setStopping(false);await refresh()}}}
   async function prepareAudition(){if(!candidate||!props.enabled)return;stop();const token=previewEpoch.current
     const value=await api.prepareTtrpgOpenVoiceAuditionV1({...props.input,requestKey:selected,candidateHash:candidate.candidateHash,decision:'prepare-audition-for-this-original-voice-candidate'})
     if(!live.current||!current.current.enabled||previewEpoch.current!==token)return
-    const observer=api.observeTtrpgOpenVoiceAuditionV1(value,()=>{stop();if(live.current)setMessage('本次试听已关闭，请重新核对权限或原记录。')})
+    const observer=api.observeTtrpgOpenVoiceAuditionV1(value,()=>{stop();if(live.current)setMessage(new SfProjectCopyText("/source_6d83e5378b2a42d22b92e91c", '本次试听已关闭，请重新核对权限或原记录。'))})
     try{await observer.ready;if(!live.current||!current.current.enabled||previewEpoch.current!==token){observer.dispose();return}const url=URL.createObjectURL(value.blob);life.current={url,dispose:observer.dispose};setAudition({value,url})}catch(error){observer.dispose();throw error}
   }
   async function readRejection(){const saved=await api.readTtrpgOpenVoiceCandidateRejectionV1({...props.input,requestKey:selected})
     if(!live.current)return
     if(saved){stop();setRejection(saved);setRejectReason(saved.rejection.reason);setCandidate(null);setQuality(null)}
-    else setMessage('未发现原拒绝决定；可继续核对原音频候选。')
+    else setMessage(new SfProjectCopyText("/source_929f5d2a99af7e7b96445f9f", '未发现原拒绝决定；可继续核对原音频候选。'))
     await refresh();return saved
   }
   async function readCandidate(){
@@ -114,7 +116,7 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
     stop()
     const saved=await api.acceptTtrpgOpenVoiceCandidateReviewV1({...props.input,requestKey:selected,candidateHash:candidate.candidateHash,
       decision:'accept-this-original-voice-candidate-for-review',listening:'self-reported-original-listening',judgment:'acceptable-to-me'})
-    if(live.current){setQuality(saved);setListened(false);setMessage('本人试听确认已保存，原生成任务已核验完成；尚未加入本局音轨。');await refresh();await props.onChanged()}
+    if(live.current){setQuality(saved);setListened(false);setMessage(new SfProjectCopyText("/source_ad22bb4633f03991e4d4b589", '本人试听确认已保存，原生成任务已核验完成；尚未加入本局音轨。'));await refresh();await props.onChanged()}
   }
   async function rejectQuality(){const candidateHash=rejection?.rejection.candidateHash??candidate?.candidateHash;if(!candidateHash)return
     stop()
@@ -128,13 +130,13 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
   const rejectionPaused=!!rejection&&['paused','recovering'].includes(rejection.runState)
   async function resumeReview(){if(!reviewCandidateHash)return;stop()
     await api.resumeTtrpgOpenVoiceCandidateReviewV1({...props.input,requestKey:selected,candidateHash:reviewCandidateHash,decision:'resume-this-original-voice-review-without-inference'})
-    if(live.current){await readCandidate();setMessage('原审阅已恢复，不会重新生成或自动确认听感。')}
+    if(live.current){await readCandidate();setMessage(new SfProjectCopyText("/source_5f53e17bd5d1317daf1e5831", '原审阅已恢复，不会重新生成或自动确认听感。'))}
   }
   return <details data-testid="ttrpg-open-voice-studio"><summary><SfProjectMessage id="/source_60d3acd323be1f9bfe3ae20a" /></summary>
     <p><SfProjectMessage id="/source_e6abb48742a1fab5719ee177" params={{p0: (TTRPG_NARRATOR_VOICES_V1.find(v=>v.id===narratorVoice)?.label)}} /></p>{message&&<p role="status">{message}</p>}
     <button disabled={busy||!props.view.canPlay} onClick={()=>void perform(async()=>{
       await probeTtrpgOpenLocalVoiceProfileV1(currentTtrpgOpenVoiceProductProfileV1(narratorVoice))
-      if(live.current)setMessage('所选声线已就绪。检查没有生成配音；选择原文并确认读法后才能开始。')
+      if(live.current)setMessage(new SfProjectCopyText("/source_67af304fa9a2a29b76a76f99", '所选声线已就绪。检查没有生成配音；选择原文并确认读法后才能开始。'))
     })}><SfProjectMessage id="/source_59c5b18af1c5c05ea14103d4" /></button>
     <aside aria-label={sfProjectCopy.text("/source_60f920efd1fe41b719955039")}><p><strong><SfProjectMessage id="/source_60f920efd1fe41b719955039" /></strong></p>
       <p><SfProjectMessage id="/source_b488cab9c0a2cc27f8cf10f2" /></p>
@@ -184,6 +186,6 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
     {selected&&!rejection&&<TtrpgOpenGeneratedVoiceAdoption key={JSON.stringify([props.input.scope,props.input.sessionId,props.input.viewerKey,selected])}
       input={props.input} requestKey={selected} candidateHash={candidate?.candidateHash} reviewed={!!quality?.complete} canPlay={props.view.canPlay}
       busy={busy} sequence={props.sequence} stopAudition={stop} onChanged={props.onChanged}/>}
-    {audition&&<TtrpgOpenVoiceAuditionPlayer audition={audition.value} url={audition.url} register={registerPlayer} onFailure={()=>{stop();setMessage('本次音频无法播放，原候选保留。')}}/>}
+    {audition&&<TtrpgOpenVoiceAuditionPlayer audition={audition.value} url={audition.url} register={registerPlayer} onFailure={()=>{stop();setMessage(new SfProjectCopyText("/source_42232fd3b7c42116992285c9", '本次音频无法播放，原候选保留。'))}}/>}
   </details>
 }

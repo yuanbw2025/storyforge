@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -14,12 +15,12 @@ export default function MediaRecoveryPanel({scope,view,disabled,visible,onAction
   const build=view.details?.build,productionId=view.details?.production.id
   const eligible=!!build&&!build.previewHash&&['cancelled','failed','recovery-required'].includes(build.status)
   const pendingBrief=!!build&&view.details?.production.status==='brief-ready'&&view.details.brief?.revision!==build.briefRevision
-  const [options,setOptions]=useState<Options|null>(null),[error,setError]=useState(''),[selected,setSelected]=useState<string[]>([]),[observed,setObserved]=useState<Record<string,string>>({}),[expanded,setExpanded]=useState(''),[reviewed,setReviewed]=useState(false)
+  const [options,setOptions]=useState<Options|null>(null),[error,setError]=useSfProjectMessageState(''),[selected,setSelected]=useState<string[]>([]),[observed,setObserved]=useState<Record<string,string>>({}),[expanded,setExpanded]=useState(''),[reviewed,setReviewed]=useState(false)
   useEffect(()=>{
     let active=true;setOptions(null);setSelected([]);setObserved({});setReviewed(false);setError('')
-    if(eligible&&productionId)void readAvgImageRecoveryOptionsV1(scope,productionId).then(value=>{if(active)setOptions(value)}).catch(cause=>{if(active)setError(String(cause))})
+    if(eligible&&productionId)void readAvgImageRecoveryOptionsV1(scope,productionId).then(value=>{if(active)setOptions(value)}).catch(cause=>{if(active)setError(preserveSfProjectMessage(cause, String(cause), "string"))})
     return()=>{active=false}
-  },[scope,productionId,build?.id,build?.stateRevision,eligible])
+  },[scope, productionId, build?.id, build?.stateRevision, eligible, setError])
   if(!eligible||!productionId||!build)return null
   if(pendingBrief){
     const assembly=view.details?.executionBrief?.avgAssembly

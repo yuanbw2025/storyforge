@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -13,7 +14,7 @@ export default function TextOpenWorldCreatorBriefEvidence({ session }: { session
 
   const [runs, setRuns] = useState<Awaited<ReturnType<typeof listTextOpenWorldCreatorBriefRunsV1>>>([])
   const [evidence, setEvidence] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const generation = useRef(0)
   useEffect(() => {
     const current = ++generation.current
@@ -21,10 +22,10 @@ export default function TextOpenWorldCreatorBriefEvidence({ session }: { session
     void listTextOpenWorldCreatorBriefRunsV1(session).then(rows => {
       if (current === generation.current) setRuns(rows.sort((a, b) => b.createdAt - a.createdAt))
     }).catch(cause => {
-      if (current === generation.current) setError(cause instanceof Error ? cause.message : String(cause))
+      if (current === generation.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     })
     return () => { generation.current += 1 }
-  }, [session])
+  }, [session, setError])
 
   const inspect = async (runId: number) => {
     const current = ++generation.current
@@ -45,7 +46,7 @@ export default function TextOpenWorldCreatorBriefEvidence({ session }: { session
       }))
       if (current === generation.current) setEvidence(JSON.stringify({ snapshot, checkpoint, exactResponses: exact }, null, 2))
     } catch (cause) {
-      if (current === generation.current) setError(cause instanceof Error ? cause.message : String(cause))
+      if (current === generation.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 

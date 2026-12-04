@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { sumProductTaskBudgetReservationsV1 } from '../../lib/product-production/task-budget-totals'
@@ -64,7 +65,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
   const [rightsNote, setRightsNote] = useState('')
   const [preparation, setPreparation] = useState<TextOpenWorldCreatorStartPreparationV1 | null>(null)
   const [busy, setBusy] = useState<'preview' | 'start' | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const nonce = useRef(crypto.randomUUID())
   const authorizedAt = useRef<number | null>(null)
   const sourceLocator = useMemo(() => (
@@ -103,7 +104,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
     } catch (cause) {
       authorizedAt.current = null
       setPreparation(null)
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusy(null)
     }
@@ -134,7 +135,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
     } catch (cause) {
       setPreparation(null)
       authorizedAt.current = null
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusy(null)
     }

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -137,8 +139,8 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
   } | null>(null)
   const [followUp, setFollowUp] = useState('')
   const [busy, setBusy] = useState<BusyAction>(props.initialSession ? null : 'opening')
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
+  const [notice, setNotice] = useSfProjectMessageState('')
   const [acknowledgements, setAcknowledgements] = useState({
     sourceIdentityReviewed: false,
     productBoundaryReviewed: false,
@@ -178,7 +180,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       setBusy(null)
     })
     return () => { generation.current += 1 }
-  }, [props.initialSession, props.selection, readOnly])
+  }, [props.initialSession, props.selection, readOnly, setError])
 
   const endingCountReady = draft != null && isTextOpenWorldCreatorEndingCountV1(draft.scale.endings)
   const selectedSource = session?.selection
@@ -233,7 +235,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     setBusy('saving'); setError(''); setNotice('')
     try {
       const next = await saveTextOpenWorldCreatorBriefDraftV1({ session, draft })
-      setSession(next); setDraft(next.draft); setNotice('草稿已保存，可刷新后继续。')
+      setSession(next); setDraft(next.draft); setNotice(new SfProjectCopyText("/source_3d71df6d3691f21de815fe13", '草稿已保存，可刷新后继续。'))
     } catch (cause) { setError(errorMessage(cause, '保存草稿失败。')) }
     finally { setBusy(null) }
   }
@@ -246,7 +248,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
         session, draft, followUp, aiConfig,
       })
       setSession(next); setDraft(next.draft); setFollowUp('')
-      setNotice('主 Agent 已形成理解候选。请审阅后决定是否采纳。')
+      setNotice(new SfProjectCopyText("/source_2678519bfb601245dad73957", '主 Agent 已形成理解候选。请审阅后决定是否采纳。'))
     } catch (cause) {
       const failure = describeTextOpenWorldProviderFailureV1(cause)
       setError(`${failure.message} ${failure.retryHint} 你仍可人工填写并确认 Brief。`)
@@ -257,7 +259,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
   const applyCandidate = () => {
     if (readOnly || !session?.candidate || !draft) return
     setDraft(applyTextOpenWorldCreatorBriefSynthesisV1(draft, session.candidate.synthesis))
-    setNotice('已把 Agent 建议合入当前表单；正式确认前仍可继续修改。')
+    setNotice(new SfProjectCopyText("/source_36f61c497f7014a5271e2826", '已把 Agent 建议合入当前表单；正式确认前仍可继续修改。'))
   }
 
   const resetDraft = () => {
@@ -271,7 +273,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       directPublishWorkflowReviewed: false,
     })
     setError('')
-    setNotice('已恢复为当前来源的预填内容，尚未保存。')
+    setNotice(new SfProjectCopyText("/source_cae56c37a11d14049e4124c3", '已恢复为当前来源的预填内容，尚未保存。'))
   }
 
   const confirm = async () => {

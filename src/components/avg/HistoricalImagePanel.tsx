@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useRef,useState } from 'react'
@@ -32,13 +34,13 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
   const owner=`${scope.projectId}:${scope.worldId}:${scope.workId}:${details.production.id}:${build.id}:${build.stateRevision}:${details.brief?.briefHash??''}:${view.draft?.revision??0}`
   const identity=`${owner}:${sourceBuild.id}:${sourceBuild.stateRevision}:${sourceBuild.briefHash}:${sourceBuild.planHash}`
   const fence=useRef({request:0}),identityRef=useRef(identity);identityRef.current=identity
-  const [saved,setSaved]=useState<{identity:string;snapshot:Snapshot}|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[expanded,setExpanded]=useState('')
+  const [saved,setSaved]=useState<{identity:string;snapshot:Snapshot}|null>(null),[loading,setLoading]=useState(false),[error,setError]=useSfProjectMessageState(''),[expanded,setExpanded]=useState('')
   const changed=canSelect&&JSON.stringify(selected)!==JSON.stringify(initial)
   const initialJson=JSON.stringify(initial)
   useEffect(()=>{setSelected(JSON.parse(initialJson) as AvgVisualRawReuseSourceV4[])},[owner,initialJson])
   useEffect(()=>{setSourceNumber(build.buildNumber)},[owner,build.buildNumber])
   useEffect(()=>{onPending?.(changed);return()=>onPending?.(false)},[changed,onPending])
-  useEffect(()=>{const state=fence.current;state.request++;setSaved(null);setError('');setExpanded('');setLoading(false);return()=>{state.request++}},[identity])
+  useEffect(()=>{const state=fence.current;state.request++;setSaved(null);setError('');setExpanded('');setLoading(false);return()=>{state.request++}},[identity, setError])
   const snapshot=saved?.identity===identity?saved.snapshot:null
   const read=async()=>{
     const ticket=++fence.current.request,currentIdentity=identity
@@ -48,7 +50,7 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
       const result=await readAvgHistoricalImageCandidatesV4({scope,productionId:details.production.id!,buildId:sourceBuild.id!,
         expectedBuildRevision:sourceBuild.stateRevision,expectedBriefHash:sourceBuild.briefHash,expectedPlanHash:sourceBuild.planHash})
       if(fence.current.request===ticket&&identityRef.current===currentIdentity){setSaved({identity:currentIdentity,snapshot:result});setExpanded('')}
-    }catch(cause){if(fence.current.request===ticket&&identityRef.current===currentIdentity)setError(cause instanceof Error?cause.message:'原图来源读取失败')}
+    }catch(cause){if(fence.current.request===ticket&&identityRef.current===currentIdentity)setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_17212ce6cfe28677f4183198", '原图来源读取失败')))}
     finally{if(fence.current.request===ticket&&identityRef.current===currentIdentity)setLoading(false)}
   }
   const save=()=>onAction?.(async()=>{

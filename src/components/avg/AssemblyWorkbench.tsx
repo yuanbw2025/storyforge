@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -53,7 +55,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   const { lang } = useTranslation()
   const [view,setView]=useState<View|null>(null),[model,setModel]=useState<AvgAuthorWorkspaceV1>(()=>createAvgAuthoringPresetV1())
   const [section,setSection]=useState<Section>(sectionForPage(page)),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false)
-  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[sceneKey,setSceneKey]=useState('')
+  const [error,setError]=useSfProjectMessageState(''),[notice,setNotice]=useState(''),[sceneKey,setSceneKey]=useState('')
   const [progressReadError,setProgressReadError]=useState('')
   const [advanced,setAdvanced]=useState(''),[jsonPending,setJsonPending]=useState(false),[reviewed,setReviewed]=useState<Record<string,boolean>>({})
   const [declaration,setDeclaration]=useState('使用原创工程校准文本及我提供的合法媒资；已核对当前候选及素材来源授权。')
@@ -80,7 +82,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
     setView(next);setModel(workspace);setAdvanced(JSON.stringify(workspace,null,2));setJsonPending(false);setDirty(false)
     setSceneKey(current=>workspace.systemPlan.scenes.some(scene=>scene.key===current)?current:workspace.systemPlan.entrySceneKey)
   },[scope,productionId])
-  useEffect(()=>{alive.current=true;void reload().catch(cause=>{if(alive.current)setError(String(cause))});return()=>{alive.current=false;mediaAbort.current?.abort()}},[reload])
+  useEffect(()=>{alive.current=true;void reload().catch(cause=>{if(alive.current)setError(preserveSfProjectMessage(cause, String(cause), "string"))});return()=>{alive.current=false;mediaAbort.current?.abort()}},[reload, setError])
   useEffect(()=>{
     if(!mediaRunning){setProgressReadError('');return}
     let active=true,reading=false
@@ -94,7 +96,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   const run=async(task:()=>Promise<void>)=>{
     if(busyRef.current)return
     busyRef.current=true;setBusy(true);setError('');setNotice('')
-    try{await task()}catch(cause){if(alive.current)setError(cause instanceof Error?cause.message:String(cause))}
+    try{await task()}catch(cause){if(alive.current)setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))}
     finally{busyRef.current=false;if(alive.current)setBusy(false)}
   }
   const edit=(change:(next:AvgAuthorWorkspaceV1)=>void)=>{
@@ -112,9 +114,9 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
     if(mediaPending)throw new SfProjectCopyError("/source_229927d2c639ef9b914209be", '请先保存或撤销媒资需求及审听观察，再切换页面')
     if(!dirty&&!jsonPending)return
     busyRef.current=true;setBusy(true)
-    try{await persist()}catch(cause){if(alive.current)setError(String(cause));throw cause}
+    try{await persist()}catch(cause){if(alive.current)setError(preserveSfProjectMessage(cause, String(cause), "string"));throw cause}
     finally{busyRef.current=false;if(alive.current)setBusy(false)}
-  },[dirty,jsonPending,mediaPending,persist])
+  },[dirty, jsonPending, mediaPending, persist, setError])
   useEffect(()=>{onRegisterFlush?.(flush);return()=>onRegisterFlush?.(null)},[onRegisterFlush,flush])
 
   const build=view?.details?.build,details=view?.details
@@ -186,7 +188,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   const updateCue=(index:number,patch:Partial<AvgPresentationCue>)=>edit(next=>Object.assign(next.presentation.stage.cues[index],patch))
   const addCue=(type:'set-background'|'show-actor'|'show-cg'|'play-audio'|'wait')=>{
     const beatKey=script?.lines[0]?.lineKey??lines[0]?.lineKey
-    if(!beatKey){setError('请先添加场景对白，再配置演出位置');return}
+    if(!beatKey){setError(new SfProjectCopyText("/source_520ab4bc5c2592a493028749", '请先添加场景对白，再配置演出位置'));return}
     edit(next=>{
     const asset=next.presentation.stage.assets.find(asset=>type==='set-background'?asset.kind==='background':type==='show-actor'?asset.kind.startsWith('character-'):type==='show-cg'?asset.kind==='cg':['bgm','ambience','sfx'].includes(asset.kind))
     next.presentation.stage.cues.push({cueKey:`cue.${crypto.randomUUID()}`,beatKey,type,phase:'before',
@@ -310,7 +312,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
         <h4><SfProjectMessage id="/source_414a0c6733a6e7bd9366b6cd" /></h4><p><SfProjectMessage id="/source_fc7cc2d56e9416be0a3a7fe9" /></p>
         <label><SfProjectMessage id="/source_671e366ce2b8bfc343d6a6f2" params={{p0: (<select value={currentScene?.key??''} onChange={event=>setSceneKey(event.target.value)}>{model.systemPlan.scenes.map(scene=><option key={scene.key} value={scene.key}>{scene.title}</option>)}</select>)}} /></label>
         <label><SfProjectMessage id="/source_4cdfaf06e5869976d5d713b0" params={{p0: (<select value={model.presentation.reading?.manualVoice??'wait'} onChange={event=>edit(next=>{if(next.presentation.reading)next.presentation.reading.manualVoice=event.target.value as 'wait'|'interrupt'})}><option value="wait"><SfProjectMessage id="/source_e94fb701b58d3b919aff409d" /></option><option value="interrupt"><SfProjectMessage id="/source_3ec17a34b85f25fb1f0e0083" /></option></select>)}} /></label>
-        {script?.lines.map(line=>{const voice=model.presentation.reading?.voices.find(voice=>voice.lineKey===line.lineKey);return <div className="avg-assembly-row" key={line.lineKey}><span>{line.text}</span><label><SfProjectMessage id="/source_9561b63279c241bdaea0c33b" params={{p0: (<select value={voice?.assetKey??''} disabled={!accepted(`avg.content.scene-script.${script.sceneKey}`)} onChange={event=>{try{bindVoice(line.lineKey,event.target.value)}catch(cause){setError(String(cause))}}}><option value=""><SfProjectMessage id="/source_f75038290e3836fe29de5531" /></option>{assets.filter(asset=>asset.kind==='voice').map(asset=><option key={asset.assetKey} value={asset.assetKey}>{asset.name}</option>)}</select>)}} /></label>{voice&&<button className="lf-action" onClick={()=>{try{bindVoice(line.lineKey,voice.assetKey)}catch(cause){setError(String(cause))}}}><SfProjectMessage id="/source_40d84e5c1c59829ac917fe0e" /></button>}</div>})}
+        {script?.lines.map(line=>{const voice=model.presentation.reading?.voices.find(voice=>voice.lineKey===line.lineKey);return <div className="avg-assembly-row" key={line.lineKey}><span>{line.text}</span><label><SfProjectMessage id="/source_9561b63279c241bdaea0c33b" params={{p0: (<select value={voice?.assetKey??''} disabled={!accepted(`avg.content.scene-script.${script.sceneKey}`)} onChange={event=>{try{bindVoice(line.lineKey,event.target.value)}catch(cause){setError(preserveSfProjectMessage(cause, String(cause), "string"))}}}><option value=""><SfProjectMessage id="/source_f75038290e3836fe29de5531" /></option>{assets.filter(asset=>asset.kind==='voice').map(asset=><option key={asset.assetKey} value={asset.assetKey}>{asset.name}</option>)}</select>)}} /></label>{voice&&<button className="lf-action" onClick={()=>{try{bindVoice(line.lineKey,voice.assetKey)}catch(cause){setError(preserveSfProjectMessage(cause, String(cause), "string"))}}}><SfProjectMessage id="/source_40d84e5c1c59829ac917fe0e" /></button>}</div>})}
       </fieldset></section>}
       {(avgVisualPlanningExecutionReadyV4()||visualPlanning)&&<div hidden={section!=='media'}><Suspense fallback={<p><SfProjectMessage id="/source_f0f2c86ea91fb7bf6f9ec8e4" /></p>}><VisualPlanningPanel scope={scope} view={view} workspace={model} visible={section==='media'}
         disabled={busy||dirty||jsonPending||imagePending||voicePending||soundPending} activeBuild={activeBuild} sourcesReady={sourcesReady} declaration={declaration} generating={mediaRunning}
@@ -436,7 +438,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
       </section>}
       <section className="lf-paper"><details><summary><SfProjectMessage id="/source_ade72fb1f836411c7b3a47c0" /></summary><p><SfProjectMessage id="/source_2d4d40156cab9ba3cca48860" /></p>
         <textarea aria-label={sfProjectCopy.text("/source_ed5e8ca0dbc05364ab015912")} className="avg-assembly-json" spellCheck={false} disabled={busy||mediaPending} value={advanced} onChange={event=>{setAdvanced(event.target.value);setJsonPending(true)}}/>
-        <div className="avg-actions"><button className="lf-action" disabled={busy||!jsonPending} onClick={()=>{try{const next=parseAvgAuthorWorkspaceV1(advanced);setModel(next);setDirty(true);setJsonPending(false);setError('')}catch(cause){setError(String(cause))}}}><SfProjectMessage id="/source_45753d5b08edf87d1e05da47" /></button><button className="lf-action" disabled={busy||!jsonPending} onClick={()=>{setAdvanced(JSON.stringify(model,null,2));setJsonPending(false)}}><SfProjectMessage id="/source_440bcfa83e6d0ce45a7551b4" /></button></div>
+        <div className="avg-actions"><button className="lf-action" disabled={busy||!jsonPending} onClick={()=>{try{const next=parseAvgAuthorWorkspaceV1(advanced);setModel(next);setDirty(true);setJsonPending(false);setError('')}catch(cause){setError(preserveSfProjectMessage(cause, String(cause), "string"))}}}><SfProjectMessage id="/source_45753d5b08edf87d1e05da47" /></button><button className="lf-action" disabled={busy||!jsonPending} onClick={()=>{setAdvanced(JSON.stringify(model,null,2));setJsonPending(false)}}><SfProjectMessage id="/source_440bcfa83e6d0ce45a7551b4" /></button></div>
       </details></section>
     </>}
   </section>

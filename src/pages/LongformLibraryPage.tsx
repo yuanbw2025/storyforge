@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -68,7 +69,7 @@ export default function LongformLibraryPage() {
   const [title, setTitle] = useState('')
   const [projectFolder, setProjectFolder] = useState<FileSystemDirectoryHandle | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   useEffect(() => {
     const sub = liveQuery(async () => {
       const projects = await db.projects.toArray()
@@ -79,9 +80,9 @@ export default function LongformLibraryPage() {
         for (const work of works) if (effectiveWorkKind(work) === 'novel' && effectiveNovelProfile(work) === 'long') result.push({ project, work: await readWorkLibraryProjectionV1(work) })
       }
       return result.sort((a, b) => b.work.updatedAt - a.work.updatedAt)
-    }).subscribe({ next: value => { setRows(value); setLoading(false) }, error: cause => { setError(String(cause)); setLoading(false) } })
+    }).subscribe({ next: value => { setRows(value); setLoading(false) }, error: cause => { setError(preserveSfProjectMessage(cause, String(cause), "string")); setLoading(false) } })
     return () => sub.unsubscribe()
-  }, [])
+  }, [setError])
   const create = async () => {
     if (!title.trim() || busy) return
     setBusy(true); setError('')
@@ -93,7 +94,7 @@ export default function LongformLibraryPage() {
       }
       await useProjectStore.getState().loadProjects()
       navigate(destination(result.project.id!))
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setBusy(false) }
   }
   const rename = (project: Project, work: Work) => {
@@ -113,14 +114,14 @@ export default function LongformLibraryPage() {
   }
   const open = async (project: Project, work: Work, path = destination(project.id!)) => {
     try { await switchActiveWork(project.id!, work.id!); navigate(path) }
-    catch (cause) { setError(String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, String(cause), "string")) }
   }
   const remove = async (project: Project, work: Work) => {
     try {
       if (await db.works.where('projectId').equals(project.id!).count() === 1) await useProjectStore.getState().deleteProject(project.id!)
       else if (await requireBackupBefore({ operation: () => displayBackupSafety(getLang(), 'deleteLongform'), projectId: project.id!, details: () => displayBackupSafety(getLang(), 'deleteLongformDetails') })) { await deleteWork(work.id!); await useProjectStore.getState().loadProjects() }
     }
-    catch (cause) { setError(String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, String(cause), "string")) }
   }
   const visibleRows = rows.filter(({ work }) => `${work.title} ${work.description}`.toLowerCase().includes(search.toLowerCase()))
   return <LongformLayout section={section} mode={mode} module={module} onHome={() => navigate('/')}

@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -20,7 +22,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
 
   const [text, setText] = useState(() => JSON.stringify(value, null, 2)), [pending, setPending] = useState(false)
   const [candidate, setCandidate] = useState<TtrpgOpenAuthoringV1 | null>(null), [confirmed, setConfirmed] = useState<string[]>([])
-  const [error, setError] = useState(''), [reading, setReading] = useState(false), [factPage, setFactPage] = useState(0)
+  const [error, setError] = useSfProjectMessageState(''), [reading, setReading] = useState(false), [factPage, setFactPage] = useState(0)
   const [publishedBase, setPublishedBase] = useState<Awaited<ReturnType<typeof readTtrpgCompatibleOpeningAuthoringBaseV1>> | null>(null)
   const [baseLoading, setBaseLoading] = useState(false), [copyFrom, setCopyFrom] = useState('')
   const baseGeneration = useRef(0)
@@ -60,7 +62,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
       const next = reviewTtrpgOpenAuthoringEditV1(candidate, confirmed)
       epoch.current++; blocked.current = false; setPending(false); setCandidate(null); setConfirmed([]); setError('')
       onChange(next)
-    } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) }
   }
   const change = (next: TtrpgOpenAuthoringV1) => { setError(''); onChange(next) }
   const policy = value.runtimePolicy
@@ -75,7 +77,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
         const token = ++baseGeneration.current; setBaseLoading(true); setError(''); setPublishedBase(null)
         void readTtrpgCompatibleOpeningAuthoringBaseV1(releaseBase).then(next => {
           if (active.current && baseGeneration.current === token) setPublishedBase(next)
-        }).catch(e => { if (active.current && baseGeneration.current === token) setError(e instanceof Error ? e.message : String(e)) })
+        }).catch(e => { if (active.current && baseGeneration.current === token) setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) })
           .finally(() => { if (active.current && baseGeneration.current === token) setBaseLoading(false) })
       }}><SfProjectMessage id="/source_93ba1246ca3c5e26f5c67cb4" /></button>
       {publishedBase && <><p><SfProjectMessage id="/source_e42e600a3e3e63b8b6f6b787" params={{p0: (publishedBase.label), p1: (publishedBase.version), p2: (publishedBase.authoring.situationTemplates.length)}} /></p>
@@ -94,7 +96,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
           change(parseTtrpgOpenAuthoringV1({ ...value, situationTemplates: [...value.situationTemplates, copied.template],
             effectPlanTemplates: [...value.effectPlanTemplates, ...copied.effectPlanTemplates], openingSituationKeys: [templateKey] }))
           setCopyFrom('')
-        } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+        } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) }
       }}><SfProjectMessage id="/source_5e0e609712b77f36cf15a9eb" /></button>
       <p><SfProjectMessage id="/source_efdeedc7600b00a20575e540" /></p>
     </fieldset>}
@@ -141,18 +143,18 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
       <label><SfProjectMessage id="/source_13d8fbf58b3f346e795fafca" params={{p0: (<input type="file" accept=".json,application/json" disabled={reading} onChange={event => {
         const file = event.target.files?.[0]; if (!file) return
         const token = ++epoch.current; markPending(); setCandidate(null); setConfirmed([]); setReading(true)
-        if (file.size > MAX_TTRPG_OPEN_AUTHORING_EDIT_BYTES_V1) { setReading(false); setError('开放设计文件不能超过 4 MB；原草稿保持不变'); return }
+        if (file.size > MAX_TTRPG_OPEN_AUTHORING_EDIT_BYTES_V1) { setReading(false); setError(new SfProjectCopyText("/source_d01ba69151989b0dc0debae3", '开放设计文件不能超过 4 MB；原草稿保持不变')); return }
         void file.text().then(source => {
           if (!active.current || token !== epoch.current) return
           setText(source); inspect(source)
-        }).catch(e => { if (active.current && token === epoch.current) setError(e instanceof Error ? e.message : String(e)) })
+        }).catch(e => { if (active.current && token === epoch.current) setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) })
           .finally(() => { if (active.current && token === epoch.current) setReading(false) })
       }}/>)}} /></label>
       <label><SfProjectMessage id="/source_6b7925d500d2bdd60bf45d7c" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_5a2d633e2b09292706a9d9de")} rows={12} value={text} disabled={reading} onChange={event => {
         epoch.current++; markPending(); setText(event.target.value); setCandidate(null); setConfirmed([])
       }}/>)}} /></label>
-      <div className="avg-actions"><button className="lf-action" type="button" disabled={reading || !pending} onClick={() => { try { setError(''); inspect(text) } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }}><SfProjectMessage id="/source_0736df72227ce213d7e043cf" /></button>
-        <button className="lf-action" type="button" disabled={reading} onClick={() => { try { downloadTextFile(JSON.stringify(parseTtrpgOpenAuthoringV1(value), null, 2), '开放设计草稿.json', 'application/json') } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }}><SfProjectMessage id="/source_04471cc84455f82465414d6b" /></button></div>
+      <div className="avg-actions"><button className="lf-action" type="button" disabled={reading || !pending} onClick={() => { try { setError(''); inspect(text) } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }}><SfProjectMessage id="/source_0736df72227ce213d7e043cf" /></button>
+        <button className="lf-action" type="button" disabled={reading} onClick={() => { try { downloadTextFile(JSON.stringify(parseTtrpgOpenAuthoringV1(value), null, 2), '开放设计草稿.json', 'application/json') } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }}><SfProjectMessage id="/source_04471cc84455f82465414d6b" /></button></div>
     </details>
     {candidate && <section data-testid="ttrpg-open-authoring-candidate"><h5><SfProjectMessage id="/source_d9acf4a3536d968d2e4a194c" /></h5>
       <p><SfProjectMessage id="/source_558e62732e3c24bfa90a064e" params={{p0: (candidate.situationTemplates.length), p1: (candidate.pressure.clocks.length), p2: (candidate.effectPlanTemplates.length), p3: (facts.length)}} /></p>

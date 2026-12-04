@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
@@ -48,7 +49,7 @@ export default function TextOpenWorldCreatorReleaseStudio(props: {
   const [acknowledgement, setAcknowledgement] = useState(EMPTY_ACKNOWLEDGEMENT)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [receipt, setReceipt] = useState<ProductProductionPublishReceiptV1 | null>(null)
   const loadGeneration = useRef(0)
   const readQueue = useRef(createLatestSnapshotReadQueue())
@@ -72,12 +73,12 @@ export default function TextOpenWorldCreatorReleaseStudio(props: {
       } catch (cause) {
         if (!isCurrent() || generation !== loadGeneration.current) return
         setPrepared(null)
-        setError(cause instanceof Error ? cause.message : String(cause))
+        setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
       } finally {
         if (isCurrent() && generation === loadGeneration.current) setLoading(false)
       }
     })
-  }, [props.buildId, props.productionId, props.scope])
+  }, [props.buildId, props.productionId, props.scope, setError])
 
   useEffect(() => {
     const queue = readQueue.current
@@ -106,7 +107,7 @@ export default function TextOpenWorldCreatorReleaseStudio(props: {
       setReceipt(result.receipt)
       await props.onPublished(result.receipt)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusy(false)
     }
