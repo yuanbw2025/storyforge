@@ -457,6 +457,18 @@ test('preserves reviewed coordinate fields and runtime enum vocabularies', () =>
   }
 })
 
+test('keeps reviewed inline field, type and command names separate from JSON value roles', () => {
+  const source = '字段 `name`、类型 `WorldReference`；运行 `storyforge`。'
+  const target = 'Field `name`, type `WorldReference`; run `storyforge`.'
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const [from, to] of [['name', 'nom'], ['WorldReference', 'WorldSource'], ['storyforge', 'story-forge']]) {
+    assert.equal(validateSourceTranslation(source, target.replace('`' + from + '`', '`' + to + '`'), { targetLocale: 'en' }).valid, false)
+  }
+  assert.equal(inspectSourceMessage('Unknown `unreviewedword`').reviewRequired, true)
+  assert.equal(inspectSourceMessage('示例 `用户标题`').reviewRequired, true)
+  assert.ok(inspectSourceMessage('{"name":"角色名"}').reviews.some(issue => issue.code === 'JSON_STRING_ROLE_UNRESOLVED'))
+})
+
 test('preserves explicit expression-kind and waiting-boolean pairs', () => {
   const source = 'expressionMode 映射：speech=speak/false，speech-awaiting-player=speak/true。'
   const target = 'expressionMode mapping: speech=speak/false, speech-awaiting-player=speak/true.'
