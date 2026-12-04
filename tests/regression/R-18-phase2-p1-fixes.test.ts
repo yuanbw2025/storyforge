@@ -157,7 +157,7 @@ describe('R-18: onboarding settings route', () => {
     const app = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8')
     const home = readFileSync(resolve(process.cwd(), 'src/pages/HomePage.tsx'), 'utf8')
     expect(app).toContain('path="/settings"')
-    expect(home).toContain("['settings','设置'")
+    expect(home).toContain("['settings',")
     expect(home).not.toContain("navigate('/workspace/settings')")
   })
 })

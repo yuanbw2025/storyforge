@@ -1,17 +1,10 @@
-import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { useHomeLabels } from './home-labels'
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy } from "../../i18n/project-copy-react"
 import type { ReactNode } from 'react'
 import { workLabel, workPath, type HomeWork } from '../../lib/home/catalog'
 import type { HomeOpen } from './HomeTools'
 import type { HomeData } from './useHomeData'
 
-const PRODUCT_LABELS: Record<string, string> = {
-  ttrpg: '跑团',
-  'character-interaction': '角色聊天',
-  'ai-town': 'AI 小镇',
-  avg: 'AVG',
-  'text-adventure': '文字冒险',
-  'open-world': '文字开放世界',
-}
 
 const PRODUCT_RESULT_ROUTES = new Map<HomeData['products'][number]['productType'], string>([
   ['ttrpg', 'ttrpg/release'],
@@ -26,6 +19,17 @@ export function HomeResults({ data, open, renderWorkCard }: {
   open: HomeOpen
   renderWorkCard: (row: HomeWork) => ReactNode
 }) {
+  const copy=useProjectCopy()
+  const {workLabel:nativeWorkLabel}=useHomeLabels()
+const PRODUCT_LABELS: Record<string, string> = {
+  ttrpg: copy.text("/source_0f6269e3d60e6a02069ccd86"),
+  'character-interaction': copy.text("/source_22b735e5c74bb1573b885323"),
+  'ai-town': copy.text("/source_4e29953d0fcc6c7b69d144ab"),
+  avg: copy.text("/source_c100d745af0e93dd28196f59"),
+  'text-adventure': copy.text("/source_fdd98c4e5429081e3775c316"),
+  'open-world': copy.text("/source_78aae56382b0cb425ad90007"),
+  'text-open-world': copy.text("/source_78aae56382b0cb425ad90007"),
+}
   const completedLongform = data.works.filter(row => workLabel(row.work) === '长篇' && row.work.status === 'completed')
 
   return (
@@ -38,7 +42,7 @@ export function HomeResults({ data, open, renderWorkCard }: {
           return (
             <article className="home-task" key={release.id}>
               <div>
-                <small>{workLabel(row.work)} · {new Date(release.createdAt).toLocaleString()}</small>
+                <small>{nativeWorkLabel(row.work)} · {new Date(release.createdAt).toLocaleString()}</small>
                 <h4><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (row.work.title), p1: (release.version)}} /></h4>
                 <p>{release.label}</p>
               </div>
