@@ -382,7 +382,35 @@ const contractIdentityGroups = new Set([
   "work/instance",
   "work/revision/range/hash",
   "world/work",
-  "x/y"
+  "x/y",
+  "candidate/output",
+  "page/panel/visual",
+  "confirmed/superseded",
+  "field/schema/extension",
+  "context/write",
+  "memory/retrieval",
+  "field/schema",
+  "draft/intent",
+  "build/quality",
+  "checkpoint/attempt",
+  "build/release",
+  "feedback/diagnostics",
+  "shared/native",
+  "paused/unknown",
+  "env/uploads",
+  "chat/completions",
+  "crop/mask",
+  "beliefs/possibilities",
+  "category/help",
+  "critical/unique",
+  "checkpoint/ledger",
+  "cg/background",
+  "audiences/recipients",
+  "frozen/session",
+  "fix/avg-production-world-media-reuse",
+  "feat/application-dossier",
+  "feat/harness-creative-reliability",
+  "check/pack"
 ])
 
 // Natural alternatives reviewed at the callers recorded in
@@ -443,7 +471,11 @@ const proseChoiceGroups = new Set([
   "destinations/tools",
   "history/story",
   "author/license",
-  "old/new"
+  "old/new",
+  "store/service",
+  "access/refresh",
+  "tokenizer/codec",
+  "js/npm"
 ])
 
 // Exact inline-code identities reviewed in the same caller-provenance fixture.

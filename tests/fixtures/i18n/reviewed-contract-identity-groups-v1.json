@@ -8071,6 +8071,570 @@
           ]
         }
       ]
+    },
+    {
+      "identity": "candidate/output",
+      "uses": [
+        {
+          "key": "/source_621dc5685fe370d7774ad9d7",
+          "sourceSha256": "621dc5685fe370d7774ad9d7cadfa18f2a439657c7b444d8bd73688e9e0ab852",
+          "utf16Offset": 716,
+          "evidence": [
+            {
+              "path": "docs/AI-FUNCTIONS-MANUAL.semantic.md",
+              "sha256": "9f9c5cf1054ad85997c321d28f1eebda0b1d6181ce36ea30ebae46ca6872d7d4",
+              "line": 93
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "page/panel/visual",
+      "uses": [
+        {
+          "key": "/source_ccf5dc10de7fc711ac740011",
+          "sourceSha256": "ccf5dc10de7fc711ac740011a9c1c6e609fd78a45c5bcbc1441e24edab49c0e9",
+          "utf16Offset": 82,
+          "evidence": [
+            {
+              "path": "docs/ARCHITECTURE.md",
+              "sha256": "62a8ba9299e07b4086d8d4c3902842d2e7a00658e492820048367a3fc97076b4",
+              "line": 181
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "confirmed/superseded",
+      "uses": [
+        {
+          "key": "/source_cafb19e518df6ecf5d8a44ab",
+          "sourceSha256": "cafb19e518df6ecf5d8a44abe950bd43a3cfa6a4558d82af5dde96dec3e13e53",
+          "utf16Offset": 1316,
+          "evidence": [
+            {
+              "path": "docs/CONSISTENCY-COVERAGE-MAP.md",
+              "sha256": "faecea16add791957878186950c41eb8c4e03ad385a5f63854ca6eb461f60db5",
+              "line": 24
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "field/schema/extension",
+      "uses": [
+        {
+          "key": "/source_d37452c778046d54346ccd7b",
+          "sourceSha256": "d37452c778046d54346ccd7bb7cdc0d9ee4b4ea8c18ce32f28514956d715a2cd",
+          "utf16Offset": 598,
+          "evidence": [
+            {
+              "path": "docs/CONTEXT-ROUTING.md",
+              "sha256": "b770495d3e92ca0875489ab9f8c8c92569f9a1a82ab6e8404e13651f432de26f",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "context/write",
+      "uses": [
+        {
+          "key": "/source_d37452c778046d54346ccd7b",
+          "sourceSha256": "d37452c778046d54346ccd7bb7cdc0d9ee4b4ea8c18ce32f28514956d715a2cd",
+          "utf16Offset": 762,
+          "evidence": [
+            {
+              "path": "docs/CONTEXT-ROUTING.md",
+              "sha256": "b770495d3e92ca0875489ab9f8c8c92569f9a1a82ab6e8404e13651f432de26f",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "memory/retrieval",
+      "uses": [
+        {
+          "key": "/source_d37452c778046d54346ccd7b",
+          "sourceSha256": "d37452c778046d54346ccd7bb7cdc0d9ee4b4ea8c18ce32f28514956d715a2cd",
+          "utf16Offset": 851,
+          "evidence": [
+            {
+              "path": "docs/CONTEXT-ROUTING.md",
+              "sha256": "b770495d3e92ca0875489ab9f8c8c92569f9a1a82ab6e8404e13651f432de26f",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "field/schema",
+      "uses": [
+        {
+          "key": "/source_daaae47ca576af9889fd2890",
+          "sourceSha256": "daaae47ca576af9889fd2890819939b3cb7498887ac69bfc70ca08acebb50193",
+          "utf16Offset": 5,
+          "evidence": [
+            {
+              "path": "docs/DATA-GOVERNANCE.md",
+              "sha256": "e6bd59f64521d2c21b74528a0ff4c8a5521df56013c9aad7dbf03d5540b73dd6",
+              "line": 44
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "draft/intent",
+      "uses": [
+        {
+          "key": "/source_f8a937014ea6c2b3e1436a78",
+          "sourceSha256": "f8a937014ea6c2b3e1436a78cc7f27ada8e7902c718b60221ccc7557c475637d",
+          "utf16Offset": 236,
+          "evidence": [
+            {
+              "path": "docs/DATA-GOVERNANCE.md",
+              "sha256": "e6bd59f64521d2c21b74528a0ff4c8a5521df56013c9aad7dbf03d5540b73dd6",
+              "line": 108
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "build/quality",
+      "uses": [
+        {
+          "key": "/source_8b9a3f1a0aba7ae737fb8f9a",
+          "sourceSha256": "8b9a3f1a0aba7ae737fb8f9af1b59c6cfbcd88f8138bc32cbd91184d1e2af209",
+          "utf16Offset": 111,
+          "evidence": [
+            {
+              "path": "docs/DATA-GOVERNANCE.md",
+              "sha256": "e6bd59f64521d2c21b74528a0ff4c8a5521df56013c9aad7dbf03d5540b73dd6",
+              "line": 137
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "checkpoint/attempt",
+      "uses": [
+        {
+          "key": "/source_13fe81f017f7f71e20fed838",
+          "sourceSha256": "13fe81f017f7f71e20fed83825219f1e61d24be1fceaf830ef99a0987dfc2200",
+          "utf16Offset": 13,
+          "evidence": [
+            {
+              "path": "docs/HARNESS-QUALITY-STANDARD.md",
+              "sha256": "3cf6b8ad8c6bf23dec75f2fa4b08b21645f6a9c03209cecf6a25fce633754e52",
+              "line": 106
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "build/release",
+      "uses": [
+        {
+          "key": "/source_c772ac188a27df145fd6173e",
+          "sourceSha256": "c772ac188a27df145fd6173e42c7c587438c333882139fc48b933c846b6389a9",
+          "utf16Offset": 460,
+          "evidence": [
+            {
+              "path": "docs/PROJECT-MASTER-CHARTER.md",
+              "sha256": "1b92aa7151bf27ca5959d8d975064a0ab2e43b314c8aaf52d1c50077fa96756c",
+              "line": 361
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "feedback/diagnostics",
+      "uses": [
+        {
+          "key": "/source_0533f9774f332a2a90596aa0",
+          "sourceSha256": "0533f9774f332a2a90596aa0d58c487d0eda07d21ed290b875072835ed72451c",
+          "utf16Offset": 180,
+          "evidence": [
+            {
+              "path": "docs/guides/CLIENT-DISTRIBUTION.md",
+              "sha256": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+              "line": 117
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "shared/native",
+      "uses": [
+        {
+          "key": "/source_3efbea88815f9e4c1dbfbd73",
+          "sourceSha256": "3efbea88815f9e4c1dbfbd73bb3ee513bb5f17c420e8e98f65ebff1559718583",
+          "utf16Offset": 228,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/README.md",
+              "sha256": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+              "line": 134
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "paused/unknown",
+      "uses": [
+        {
+          "key": "/source_2c1fac6484bc74fadee8d2f2",
+          "sourceSha256": "2c1fac6484bc74fadee8d2f26b504d4031bd3839a3fdccc6d9555f2caef87856",
+          "utf16Offset": 113,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/README.md",
+              "sha256": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+              "line": 57
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "env/uploads",
+      "uses": [
+        {
+          "key": "/source_1f5740cf128fc5f1ca28748e",
+          "sourceSha256": "1f5740cf128fc5f1ca28748ead6da634e27d4840fa1715825e06f6240d7b650c",
+          "utf16Offset": 190,
+          "evidence": [
+            {
+              "path": "services/feedback/README.md",
+              "sha256": "606c4cadbea78a41616f7ee903442fe3bb50b2f3c8303d33360fc9f8ffba0c4d",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "chat/completions",
+      "uses": [
+        {
+          "key": "/source_04f262f050418fac666134c5",
+          "sourceSha256": "04f262f050418fac666134c5b0345722f542635b1ce7837e3fe87e8c31d8f0b8",
+          "utf16Offset": 96,
+          "evidence": [
+            {
+              "path": "src/components/settings/AIConfigPanel.tsx",
+              "sha256": "4da4c69aed3a39ed33ba2b805f57d82cdd95fe81f718a247e0bdd4e7370dd3e2",
+              "line": 320
+            }
+          ]
+        },
+        {
+          "key": "/source_56cac59252596fe91ec50298",
+          "sourceSha256": "56cac59252596fe91ec502980bf4d7611d69d4928da9ccff7b0638fee7ccd95b",
+          "utf16Offset": 22,
+          "evidence": [
+            {
+              "path": "src/components/settings/RacesGatewayEvalPanel.tsx",
+              "sha256": "c3106ff78e29940149ee514dd3ae9dc5b57cc94c288b01b1a83803edf41c9822",
+              "line": 438
+            }
+          ]
+        },
+        {
+          "key": "/source_411e2f6a611d768946d2af05",
+          "sourceSha256": "411e2f6a611d768946d2af054316ce4bf6a16bf55d0dd050c6c61aecb262517e",
+          "utf16Offset": 5,
+          "evidence": [
+            {
+              "path": "src/lib/ai/client.ts",
+              "sha256": "5f4ecb1b0c49a06732e0e79ff1925146b8e79cb3c4aa2ccba6d913c3395cc632",
+              "line": 639
+            }
+          ]
+        },
+        {
+          "key": "/source_df921fa82049e45e655f79a4",
+          "sourceSha256": "df921fa82049e45e655f79a484df8e25a3e443295fa2d928642e1bf258b1bfc9",
+          "utf16Offset": 14,
+          "evidence": [
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 149
+            },
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 150
+            },
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 151
+            },
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 152
+            },
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 153
+            },
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 154
+            },
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 155
+            },
+            {
+              "path": "src/lib/types/ai.ts",
+              "sha256": "8ec475d663884aa5f157bb50191211993f4f89b8bc382212011d5d2d0e94b02b",
+              "line": 156
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "crop/mask",
+      "uses": [
+        {
+          "key": "/source_bca51d77fb3560260ee06556",
+          "sourceSha256": "bca51d77fb3560260ee06556b763748011e1f577d6ac09372c5c4703fae7c2d6",
+          "utf16Offset": 22,
+          "evidence": [
+            {
+              "path": "src/lib/avg/media-reference-contract.ts",
+              "sha256": "c3224ed10dd3809967fd75f73f124256832673b2c23767078cd4c3c38e213f42",
+              "line": 72
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "beliefs/possibilities",
+      "uses": [
+        {
+          "key": "/source_1bfa7a6c36d8c605a6d24f4b",
+          "sourceSha256": "1bfa7a6c36d8c605a6d24f4ba27fc92fac9af52373a1dcddb0be34cd3a6c0bb9",
+          "utf16Offset": 93,
+          "evidence": [
+            {
+              "path": "src/lib/character-interaction/narrative-replanning.ts",
+              "sha256": "2826eaffa5d875ea71651d90941edb2f0e12cdc891793bd2464d79978e32f304",
+              "line": 23
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "category/help",
+      "uses": [
+        {
+          "key": "/source_2ceffec370a3143e7624922c",
+          "sourceSha256": "2ceffec370a3143e7624922c5e36696e2225371405d9bc0b54d5e90f943d20c3",
+          "utf16Offset": 34,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3313
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "critical/unique",
+      "uses": [
+        {
+          "key": "/source_a17454c3c714d3ddbb5d6266",
+          "sourceSha256": "a17454c3c714d3ddbb5d62667a3918fdca2a463a20922680e37c3f04df74611c",
+          "utf16Offset": 248,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3345
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "checkpoint/ledger",
+      "uses": [
+        {
+          "key": "/source_6294090ac8d4d2fadfda2aaf",
+          "sourceSha256": "6294090ac8d4d2fadfda2aafacf6ffcad5e9318e92ab61692252c729a4615841",
+          "utf16Offset": 23,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/artifact-store.ts",
+              "sha256": "0f093ce30aa9d1758bfe1cf5c9c0b80d10d20c908122abf2e54b9988469061be",
+              "line": 3788
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "cg/background",
+      "uses": [
+        {
+          "key": "/source_886d835d5897114cc9604ad4",
+          "sourceSha256": "886d835d5897114cc9604ad4f459e8b944df3eb752da16fcf003c969fd5f1a72",
+          "utf16Offset": 1144,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/production-executor.ts",
+              "sha256": "53706f3e36296b8278c3a61fd854a254c7e0a15bc6656517373f73f9bd8991bc",
+              "line": 9801
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "audiences/recipients",
+      "uses": [
+        {
+          "key": "/source_b86e97b26c452f26d4e475a0",
+          "sourceSha256": "b86e97b26c452f26d4e475a06bf6bb0268ea0d8b592e3da25b672a5b60a9ac0d",
+          "utf16Offset": 13,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/open-generated-situation-context.ts",
+              "sha256": "2f1ed7ce35eb96ceadcfc8649c6e3a7461b62f10f9cc4a5cdcbddaa18f0dbf6a",
+              "line": 78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "frozen/session",
+      "uses": [
+        {
+          "key": "/source_948c2473a9793802e9b95b62",
+          "sourceSha256": "948c2473a9793802e9b95b62d47b373fae06185fce538d2a972da3dc99d56a40",
+          "utf16Offset": 0,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/open-session-situation-catalog.ts",
+              "sha256": "d9bb699076c59b059a8bbab1de7ade7807927bbd2557a34163c25ceaa2577050",
+              "line": 57
+            }
+          ]
+        },
+        {
+          "key": "/source_2df25ddca9307e46e7a6eb5a",
+          "sourceSha256": "2df25ddca9307e46e7a6eb5aefad92a86cb1b6a6a4d9ec04515b4f31a8849890",
+          "utf16Offset": 0,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/open-session-situation-catalog.ts",
+              "sha256": "d9bb699076c59b059a8bbab1de7ade7807927bbd2557a34163c25ceaa2577050",
+              "line": 58
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "fix/avg-production-world-media-reuse",
+      "uses": [
+        {
+          "key": "/source_ec78e4beae69896b3d4d6d1f",
+          "sourceSha256": "ec78e4beae69896b3d4d6d1f30a9d22943cfc4c329d1db6fbbdd13e721c1f141",
+          "utf16Offset": 357,
+          "evidence": [
+            {
+              "path": "website-docs/updates/development-status-20261004.md",
+              "sha256": "2baf3e7da4d8d0419a7ef2ad4de647d600469ed7dfdb2e90866eda8fb00f819b",
+              "line": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "feat/application-dossier",
+      "uses": [
+        {
+          "key": "/source_ec78e4beae69896b3d4d6d1f",
+          "sourceSha256": "ec78e4beae69896b3d4d6d1f30a9d22943cfc4c329d1db6fbbdd13e721c1f141",
+          "utf16Offset": 1219,
+          "evidence": [
+            {
+              "path": "website-docs/updates/development-status-20261004.md",
+              "sha256": "2baf3e7da4d8d0419a7ef2ad4de647d600469ed7dfdb2e90866eda8fb00f819b",
+              "line": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "feat/harness-creative-reliability",
+      "uses": [
+        {
+          "key": "/source_297a687986742c5906a55be7",
+          "sourceSha256": "297a687986742c5906a55be734a63d16a55fbc1d637c9894a327cc10c1abe821",
+          "utf16Offset": 6,
+          "evidence": [
+            {
+              "path": "website-docs/updates/historical-feature-updates.md",
+              "sha256": "4276130c47defb2b253e93a7445a663839867a2e0e2448e23b53eaab8bfe2336",
+              "line": 97
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "check/pack",
+      "uses": [
+        {
+          "key": "/source_a3b8345653d3c8e035571c29",
+          "sourceSha256": "a3b8345653d3c8e035571c29847a44605360c850fd754e0efcde7a34069a1be7",
+          "utf16Offset": 467,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-WORKSHOP-V1.md",
+              "sha256": "2b4022560093bf99376b69c3598c39ce10a83e0b90324a84d3e22a576792d652",
+              "line": 45
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-WORKSHOP-V1.md",
+              "sha256": "2b4022560093bf99376b69c3598c39ce10a83e0b90324a84d3e22a576792d652",
+              "line": 45
+            }
+          ]
+        }
+      ]
     }
   ],
   "partialPrefixesExcluded": true,
@@ -22262,6 +22826,74 @@
               "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/troubleshooting.md",
               "sha256": "72da1ba1399d9273361f57388e135336674f4a14e6c111b884032ffa5717534d",
               "line": 31
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "store/service",
+      "uses": [
+        {
+          "key": "/source_d37452c778046d54346ccd7b",
+          "sourceSha256": "d37452c778046d54346ccd7bb7cdc0d9ee4b4ea8c18ce32f28514956d715a2cd",
+          "utf16Offset": 311,
+          "evidence": [
+            {
+              "path": "docs/CONTEXT-ROUTING.md",
+              "sha256": "b770495d3e92ca0875489ab9f8c8c92569f9a1a82ab6e8404e13651f432de26f",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "access/refresh",
+      "uses": [
+        {
+          "key": "/source_04e4937f1c9a1fe846ce2642",
+          "sourceSha256": "04e4937f1c9a1fe846ce26428e6e842ec6e4aa8dfd6d2c19def06b7d78e7a041",
+          "utf16Offset": 131,
+          "evidence": [
+            {
+              "path": "docs/guides/CLIENT-DISTRIBUTION.md",
+              "sha256": "e0e1232be778b1957fbcec18296cbe3b5efdc810354c1034659531412736fac4",
+              "line": 198
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "tokenizer/codec",
+      "uses": [
+        {
+          "key": "/source_e5d799d2dad7f7469eaecd9a",
+          "sourceSha256": "e5d799d2dad7f7469eaecd9a97f1a47980d9e2b3040653a11bfcbc2124b31e89",
+          "utf16Offset": 68,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/README.md",
+              "sha256": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+              "line": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "js/npm",
+      "uses": [
+        {
+          "key": "/source_bafad8fad8c0ea8daeb9580b",
+          "sourceSha256": "bafad8fad8c0ea8daeb9580b996a0450b8d035c92a0df8f4fb3cb91df28ec1a6",
+          "utf16Offset": 819,
+          "evidence": [
+            {
+              "path": "scripts/distribution/build-portable.py",
+              "sha256": "3a9ca1d050143fd51721ab350811aa99f7ec91aaa026f07163b87499386f4c56",
+              "line": 56
             }
           ]
         }

@@ -428,6 +428,18 @@ test('translates reviewed prose alternatives while preserving code and unknown e
   assert.equal(validateSourceTranslation('Invalid schema/version', 'Schéma ou version invalide', { targetLocale: 'fr' }).valid, false)
 })
 
+test('retains reviewed field pairs, API routes and branch identities within localized prose', () => {
+  for (const identity of ['field/schema/extension', 'confirmed/superseded', 'chat/completions', 'feat/harness-creative-reliability']) {
+    const source = `检查 ${identity}。`, translated = `Check ${identity}.`
+    assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+    assert.equal(validateSourceTranslation(source, translated.replace(identity, 'other/unknown'), { targetLocale: 'en' }).valid, false)
+    assert.equal(inspectSourceMessage(identity + '/unexpected').reviewRequired, true)
+  }
+  assert.equal(validateSourceTranslation('Node.js/npm access/refresh', 'Node.js et npm, accès et renouvellement', { targetLocale: 'fr' }).valid, true)
+  assert.equal(validateSourceTranslation('组件 store/service', 'Composants de stockage et services', { targetLocale: 'fr' }).valid, true)
+  assert.equal(inspectSourceMessage('node scripts/serve-e2e-snapshot.mjs --port {p0}').reviewRequired, true)
+})
+
 test('treats numeric Markdown labels as prose and independently preserves their targets', () => {
   const source = '参见 [2026-09-04 架构审计](./audits/20260903.md) 和 [1.7B 模型](https://example.invalid/models/1.7B)。'
   const target = 'See [Architecture audit of 2026-09-04](./audits/20260903.md) and [1.7B model](https://example.invalid/models/1.7B).'
