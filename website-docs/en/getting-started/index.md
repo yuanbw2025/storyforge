@@ -1,17 +1,18 @@
-# Getting started
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="getting-started" class="project-doc-anchor" aria-hidden="true"></span>Getting started {#开始使用}
 
-Use [tutorials by task](/en/guides/tutorials) to choose a product and follow prerequisites, actual actions, result checks and recovery. AVG has separate [author assembly](/en/guides/avg-first-game) and [image/audio](/en/guides/avg-ai-media) walkthroughs.
+Select a product in [Tutorials by task](/en/guides/tutorials), then follow the prerequisites, hands-on steps, result checks, and recovery instructions to complete your task. AVG also has two hands-on tutorials: [Assembly for authors](/en/guides/avg-first-game) and [Images and sound](/en/guides/avg-ai-media).
 
 
-For your first small project:
+For your first time, we recommend completing a small creative project in the order below:
 
-1. [What is StoryForge?](/en/getting-started/what-is-storyforge): local-first storage, author confirmation, and separate products.
-2. [Choose a product](/en/getting-started/choose-product): start with the output you want.
-3. [Install and launch](/en/getting-started/install): open the app.
-4. [Quick start](/en/getting-started/quick-start): complete a first manual writing cycle.
-5. [Models and APIs](/en/getting-started/model-config): connect your provider when you need generation.
-6. [Backup and recovery](/en/guides/backup-restore): keep an independent copy.
+1. [What is StoryForge?](/en/getting-started/what-is-storyforge): learn about the local-first approach, author confirmation, and the different products.
+2. [Choose a product](/en/getting-started/choose-product): start with what you want to deliver.
+3. [Installation and startup](/en/getting-started/install): open the application.
+4. [Five-minute quick start](/en/getting-started/quick-start): complete your first round of hands-on creation.
+5. [Model and API configuration](/en/getting-started/model-config): connect your own service when you need generation.
+6. [Backup and recovery](/en/guides/backup-restore): keep your first independent backup.
 
-Already familiar with the project? Go to [product guides](/en/features/) or the [latest changes](/en/updates/changelog).
+Already familiar with the project? Go straight to the [product guide](/en/features/) and [latest updates](/en/updates/changelog).
 
-After your first cycle, use [Home and task center](/en/guides/workspace) to find works, candidates and unfinished tasks, then choose your next tool from [current capabilities](/en/features/current-capabilities).
+After the first round, go to [Home and Task Center](/en/guides/workspace) to find your works, candidates, and unfinished tasks. Use [Current Capabilities](/en/features/current-capabilities) to choose your next tool.

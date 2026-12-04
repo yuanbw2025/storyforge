@@ -55,6 +55,17 @@ test('dispositions cover native/client/player/public sources and explicitly sepa
   assert.equal(sourceArea('android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java'), 'engineering-evidence')
   assert.equal(sourceArea('android/app/src/androidTest/java/com/storyforge/client/ClientStorageTest.java'), 'engineering-evidence')
   assert.equal(sourceArea('docs/guides/I18N.md'), 'engineering-evidence')
+  for (const locale of ['en', 'fr', 'de', 'it', 'es']) assert.equal(sourceArea('website-docs/' + locale + '/guide.md'), 'validated-language-resource')
+  assert.equal(sourceArea('website-docs/guide.md'), 'product-source')
+  assert.equal(sourceArea('website-docs/pt/guide.md'), 'product-source')
+  assert.equal(sourceArea('website-docs/.vitepress/check-feedback.mjs'), 'engineering-evidence')
+  assert.equal(sourceArea('website-docs/.vitepress/project-doc-theme.mjs'), 'product-source')
+})
+
+test('declarative resource addresses are identities; ordinary title strings remain checked', () => {
+  assert.deepEqual(literals('const x={title:"/source_0123456789abcdef01234567"}'), [])
+  assert.equal(literals('const x={title:"/source_not_a_valid_key"}').length, 1)
+  assert.equal(literals('const x={title:"Main navigation"}').length, 1)
 })
 
 /** @param {(repo: {root: string, write: (file: string, value: string | Buffer) => void, git: (...args: string[]) => string, commit: () => string, base: string}) => Promise<void>} action */

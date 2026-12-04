@@ -1,124 +1,125 @@
 ---
-title: StoryForge QQ bot guide
-description: Historical instructions for the discontinued QQ group bot
+title: StoryForge bot user guide
+description: Historical record of how to use the now-retired QQ group bot
 lastVerified: 2026-12-02
 ---
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 
-# StoryForge QQ bot guide
+# <span id="storyforge-qq-bot-guide" class="project-doc-anchor" aria-hidden="true"></span><span id="storyforge-bot-user-guide" class="project-doc-anchor" aria-hidden="true"></span>StoryForge bot user guide {#故事熔炉-bot-使用说明}
 
-::: warning Discontinued — historical instructions only
-The QQ group bot was removed on November 28, 2026. It no longer provides Q&A, image generation or update pushes. Do not follow the old commands or wait for its queue. Use [official feedback](/en/feedback/) and [changelog](/en/updates/changelog). The October 12 instructions below remain as history.
+::: warning Discontinued: the information below is for historical reference only
+The QQ group bot was removed on November 28, 2026, by decision of the maintainers. It no longer answers questions, generates images, or sends update notifications. Do not follow the instructions below to look for the bot or wait in the queue. For project issues, use the [official feedback channel](/en/feedback/). For updates, see the [changelog](/en/updates/changelog). The October 12 instructions are retained below to help identify older records.
 :::
 
 
-Historically, the discontinued QQ group bot **故事熔炉bot** provided **StoryForge project Q&A, update notifications and text-to-image generation**. This guide applies to groups where a maintainer has added and configured the bot. Its running features were checked on **October 12, 2026**.
+The following describes a discontinued feature. The StoryForge bot was the StoryForge project assistant in QQ groups, offering **answers to project questions, update notifications, and text-to-image generation**. This article applies to groups where the bot had been added and configured by maintainers. It was checked against the features in operation on **October 12, 2026**.
 
-The bot runs independently. Group members do not need to provide a model API key, and the bot cannot read or operate works saved in your StoryForge app. For models inside the app, see [model and API configuration](/en/getting-started/model-config).
+This group assistant runs independently. Group members do not need to enter a model API key, and the assistant cannot read or interact with works you have saved in the StoryForge app. For in-app model settings, see [Model and API Configuration](/en/getting-started/model-config).
 
-## 1. Mention the bot
+## <span id="_1-mention-the-bot" class="project-doc-anchor" aria-hidden="true"></span><span id="_1-how-to-call-the-bot" class="project-doc-anchor" aria-hidden="true"></span>1. How to call the bot {#_1-怎么叫机器人}
 
-Type `@` in QQ and select **故事熔炉bot** from the member list. You can search using characters such as 故事 or 熔炉, then select the bot and enter your question or command.
+Type `@` in the QQ message box and select **“故事熔炉bot”** from the member list. You can also search for keywords such as “故事” or “熔炉” and then select the bot. Then enter a question or command.
 
-**Select the actual bot mention.** Copying the literal `@故事熔炉bot` from these examples may not trigger it. The bot does not interrupt ordinary chat; questions and commands require a mention.
+**You must actually select the bot.** Simply copying the text `@故事熔炉bot` from the examples below may not trigger it. The bot won’t chime in during ordinary chat. Mention it with @ before asking a question or using a command.
 
-## 2. Project Q&A
+## <span id="_2-project-q-a" class="project-doc-anchor" aria-hidden="true"></span>2. Project Q&A {#_2-项目答疑}
 
-Mention the bot and ask directly, without another command:
+Ask your question by @mentioning the bot directly. No extra commands are needed. For example:
 
 ```text
-@故事熔炉bot What is StoryForge, and how should a new user start?
+@故事熔炉bot What is StoryForge? How do I get started as a beginner?
 @故事熔炉bot How do I configure a model?
 @故事熔炉bot How do I back up and export my work?
-@故事熔炉bot What features have changed recently?
+@故事熔炉bot Which features have been updated recently?
 ```
 
-Topics include project basics, features and limitations, getting started, installation, model configuration, backup and export, common problems and development progress. For troubleshooting, describe the **feature, steps and error text**.
+We answer questions about the project, its features and limitations, getting started, installation, model configuration, backup and export, common issues, and development progress. If you run into a problem, please include **the specific feature, the steps you took, and the error message**.
 
-Ordinary Q&A currently processes only the first **1,000 characters** of each question. Summarize long error reports first, then provide necessary details in follow-up questions; this limit does not apply to image descriptions.
+General Q&A currently processes only the first **1,000 characters** of each question. For long troubleshooting logs, summarize the problem first, then provide the necessary details in separate messages. This limit does not apply to image generation descriptions.
 
-The bot can use relevant group discussion from the previous **10 minutes**, but does not remember every message or maintain long-term chat memory. Answers use the public knowledge base and GitHub; members' statements are not substitutes for verified project facts.
+The bot can use **relevant group chat messages from the past 10 minutes** to understand the context, but it does not remember the entire discussion and has no long-term chat memory. Its answers are based on the public knowledge base and GitHub materials. Claims by group members cannot substitute for verified project facts.
 
-Synchronization takes time and answers can be wrong. Main-branch changes, tagged releases and live website deployments are different states; an answer is not a promise that a feature is live.
+Information may take time to sync, and answers can be wrong. An update to the main code branch, a new version release, and deployment to the official website are separate states. An answer is not a promise that a feature is already live.
 
-## 3. Public commands
+## <span id="_3-public-commands" class="project-doc-anchor" aria-hidden="true"></span><span id="_3-public-instructions" class="project-doc-anchor" aria-hidden="true"></span>3. Public instructions {#_3-公开指令}
 
-Mention the bot before every command. The command keywords remain in Chinese in both languages.
+Start every command by @mentioning the bot.
 
 | Command | Purpose |
 | --- | --- |
-| `/帮助` | Show ordinary-member help and commands |
-| `/状态` | Show Q&A availability, update subscription and knowledge synchronization status |
-| `/最新` | Show the most recently synchronized main branch, release and website update records |
-| `/生图 description` | Generate one image from a complete text description |
+| `/帮助` | View instructions and commands for regular members |
+| `/状态` | Check whether Q&A is enabled and view the status of update subscriptions and knowledge base sync |
+| `/最新` | View the latest synced updates from the GitHub main branch, release packages, and the official website |
+| `/生图` description | Generate an image from a complete text description |
 
-Example: `@故事熔炉bot /最新`.
+For example: `@故事熔炉bot /最新`.
 
-## 4. Text-to-image generation
+## <span id="_4-text-to-image-generation" class="project-doc-anchor" aria-hidden="true"></span>4. Text-to-image generation {#_4-文字生图}
 
-### Basic use and resolution
+### <span id="basic-use-and-resolution" class="project-doc-anchor" aria-hidden="true"></span><span id="basic-usage-and-dimensions" class="project-doc-anchor" aria-hidden="true"></span>Basic usage and dimensions {#基本用法与尺寸}
 
 ```text
-@故事熔炉bot /生图 An orange cat looking at stars beside a window, picture-book style, no text
-@故事熔炉bot /生图 16:9 A floating city above a sea of clouds, morning light, cinematic
-@故事熔炉bot /生图 4K 2:3 An adult wearing a dark blue trench coat, full body, both feet and shoes fully visible, realistic photography
+@故事熔炉bot /生图 A ginger cat sits by a window looking at the starry sky, picture book style, no text
+@故事熔炉bot /生图 16:9 A floating city above a sea of clouds, morning light, cinematic look
+@故事熔炉bot /生图 4K 2:3 An adult wearing a dark blue trench coat, full-body shot, both feet and shoes fully in frame, realistic photography
 ```
 
-- Each request generates **one image**, sent directly to the group without an image link.
-- Without explicit settings, the **aspect ratio follows the description and resolution defaults to 2K**. You can select `1K, 2K, 3K or 4K`; resolution and ratio options can appear in either order.
-- Supported ratios: `1:1, 16:9, 9:16, 3:4, 4:3, 2:3, 3:2 and 21:9`. These are provider-supported ratios and resolution tiers, not a promise of arbitrary exact pixel dimensions.
-- **The bot imposes no prompt character limit and does not deliberately truncate image descriptions.** QQ's single-message limits and provider limits still apply. Prioritize essential requirements and avoid repetition or contradictions in long prompts.
-- `/生图，description` and `/生图：description` also work. Use the `/生图` command; an ordinary request such as “draw something for me” does not start generation.
-- Only **text-to-image** is supported. Reference-image editing is unavailable, and neither group images nor recent group discussion is automatically added to an image prompt. Put the complete requirements into each command.
+- Generate **one image** at a time and send the image itself, not a link.
+- If unspecified, **the aspect ratio is chosen automatically from the description and the size defaults to 2K**. You can specify `1K、2K、3K、4K`; the size and aspect ratio can be given in either order.
+- Supported aspect ratios: `1:1、16:9、9:16、3:4、4:3、2:3、3:2、21:9`. These are the aspect ratios and size tiers the model supports; arbitrary exact pixel dimensions are not guaranteed.
+- **The bot sets no character limit on prompts and does not truncate image descriptions itself**. QQ’s single-message limit and the model service’s own limits still apply. If the description gets too long, prioritize the essential requirements and avoid repetition or contradictions.
+- `/生图，` description and `/生图：` description are both accepted. You still need to use the `/生图` command; just saying “Draw me a picture” won’t start generation.
+- Currently, only **text-to-image generation** is supported. You can’t upload a reference image to edit it, and the bot won’t automatically include group chat context or images from the chat in the description. State all your requirements in each command.
 
-### Automatic prompt refinement
+### <span id="automatic-prompt-refinement" class="project-doc-anchor" aria-hidden="true"></span>Automatic prompt refinement {#自动细化提示词}
 
-Before generation, the bot fills in unspecified composition, ratio, style, background, lighting and quality requirements. It retains the complete original description, and **explicit user requirements take priority**.
+Before generation, the bot fills in any unspecified requirements for composition, proportions, style, background, lighting, and image quality while preserving the full original description. **The user’s explicit requirements take precedence**.
 
-For example, a person description requiring heels, stockings or leg details without a crop instruction favors a full-body composition. An explicit half-body request stays half-body. If shoes must appear, explicitly ask for “full body, both feet and shoes fully visible”; do not simultaneously request a half-body portrait.
+For example, if a character description mentions high heels, shoes and socks, or showing the legs without specifying the framing, a full-body composition is preferred. If you explicitly write “half-length portrait,” the half-length framing is kept. If the shoes must be visible, write “full body, with both feet and shoes entirely in frame,” and do not also write “half-length portrait.”
 
-If refinement fails, a basic template is used and the result identifies this fallback. Agnes handles both refinement and image generation; it cannot guarantee that every image will reproduce every detail accurately.
+If the refinement service fails, generation will continue using the basic template, and this will be noted in the result description. Both refinement and image generation are handled by the Agnes model service, so not every image is guaranteed to reproduce every detail accurately.
 
-### Queue and result attribution
+### <span id="queue-and-result-attribution" class="project-doc-anchor" aria-hidden="true"></span><span id="queuing-and-result-ownership" class="project-doc-anchor" aria-hidden="true"></span>Queuing and result ownership {#排队与结果归属}
 
-A request is accepted only when the bot says it **has joined the image queue** and gives a task number. The acknowledgement also shows how many tasks are ahead.
+The task has been accepted only when you receive “**Added to the image generation queue**” with a task number. The notice shows how many tasks are ahead of yours.
 
-- One member can submit **different descriptions consecutively**, such as orange, yellow and black cats, without waiting for the previous image.
-- Only one image is generated globally at a time, in arrival order. Limits are **5 unfinished tasks per member in a group, 10 per group and 20 globally**.
-- The same member's identical description is not accepted again while queued or generating; there is also a 60-second repeat interval after acceptance. Different descriptions do not share this interval, and different members can submit the same description separately.
-- A duplicate or full queue produces a reason and says **this request did not join the queue**. It will not be added later automatically; resubmit when eligible. Reason notices are limited to one per member every 30 seconds, so repeated submissions do not generate continuous warnings.
-- The **image, task number, description summary and sender nickname (when QQ provides it) are combined into one image-and-text result**. Attribution uses plain nicknames; reliable native QQ mention notifications and visible references to the original command are not implemented. Match images using task numbers and descriptions.
+- The same person can submit **different descriptions** in succession, such as separate requests for an orange cat, a yellow cat and a black cat, without waiting for the previous image to finish.
+- Only one image is generated at a time across all groups, and requests are processed in the order received. **The limits for unfinished tasks are 5 per person in the same group, 10 in this group and 20 across all groups**.
+- An identical description from the same member will not be accepted while it is queued or being generated, or within 60 seconds of acceptance. Different descriptions are not subject to this interval, and different members can each submit the same description.
+- If a request is a duplicate or the queue is full, the bot will explain why and say “**This request was not queued**.” These requests will not be queued automatically later. Submit them again once the conditions are met. Each person can receive at most one notice explaining the reason every 30 seconds; repeatedly sending the same request will not trigger a notice each time.
+- When generation finishes, **the image, task number, description summary and submitter’s nickname (when provided by QQ) are combined into a single image-and-text result**. Currently, attribution uses a plain nickname. There is no reliable native QQ @ notification or quoting of the original message. Check the task number and description to identify the image.
 
-Queue waiting time is additional. Refinement and generation may take tens of seconds or longer, rather than returning instantly. Do not resubmit an accepted task because its image has not arrived yet. A long queue can also exceed QQ's window for replying to the original command; delivery depends on platform permissions and limits.
+Queue time is separate. Refinement and generation can take tens of seconds or longer, so results are not immediate. Do not resubmit the same task just because the image is not ready yet. A long queue may also exceed QQ’s time limit for replying to the original command. Whether the result can be delivered ultimately depends on the platform’s permissions and restrictions.
 
-### Upload and delivery failures
+### <span id="upload-and-delivery-failures" class="project-doc-anchor" aria-hidden="true"></span><span id="what-if-uploading-or-sending-fails" class="project-doc-anchor" aria-hidden="true"></span>What if uploading or sending fails? {#上传与发送失败怎么办}
 
-| Notice or situation | Meaning and action |
+| Message or situation | Meaning and what to do |
 | --- | --- |
-| Retrying the upload once | Generation finished, but a temporary network error interrupted upload to QQ. The same image will be uploaded once more; wait |
-| Image generated, but QQ upload failed | Upload still failed; the image was not sent to the group and the task ended. Resubmit later |
-| QQ rejected delivery, with an error code | Generation and upload finished, but QQ rejected the final group message. The task ended; adjust the description or provide the maintainer with the task number and error code |
-| Generation result uncertain | A generation API or another step returned no confirmable result. Generation is not repeated automatically; check group messages before deciding whether to resubmit |
-| No reply | Check that you selected the bot mention and used `/生图`. Check queue/rejection notices, wait, then query `/状态`; avoid repeated submissions |
+| Retrying upload once | The image was generated, but a temporary network error interrupted the upload to QQ. The bot will retry once with the same image. Please wait. |
+| Image generated, but upload to QQ failed | The upload still hasn’t succeeded. The image was not sent to the group and the task has ended. You can resubmit later. |
+| QQ refused to send, with an error code | Generation and upload succeeded, but the platform refused the final send to the group. The task has ended. Revise the description and resubmit, or give the maintainer the task ID and error code. |
+| Image generation result uncertain | A step such as the image generation API call did not return a verifiable result. The image will not be regenerated automatically. Check the group messages later before deciding whether to resubmit. |
+| No reply | Make sure you actually @mentioned the bot and used `/生图`. Check for queue or rejection notices, wait a little, then use `/状态`. Avoid sending the same request repeatedly. |
 
-A temporary upload failure allows at most one additional upload, each with a 60-second deadline. This reuses the generated image and **does not generate it again**. Permission, quota and explicit rejections are not automatically retried; uncertain final delivery is not blindly resent. A definite failure releases the description's repeat protection and the next queued task can continue. A maintainer pause or a restart during generation may stop tasks without automatically generating them again.
+If an upload fails temporarily, it can be retried at most once, with a wait of no more than 60 seconds per attempt. The retry uses only the image already generated and **does not generate a new one**. There is no automatic retry for permission issues, quota limits, or explicit rejection. If it is unclear whether the final post to the group went through, it will not be sent again without confirmation. Once failure is confirmed, the duplicate-prevention restriction on this description is lifted and processing continues with the rest of the queue. If a maintainer pauses the service or it restarts while generation is in progress, some jobs may stop and will not automatically be run again.
 
-## 5. Updates and knowledge synchronization
+## <span id="_5-updates-and-knowledge-synchronization" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-update-notifications-and-material-syncing" class="project-doc-anchor" aria-hidden="true"></span>5. Update notifications and material syncing {#_5-更新通知与资料同步}
 
-After a maintainer enables the group's update subscription:
+Once the maintainer enables the update subscription for this group:
 
-- The knowledge-base changelog is checked every day at **20:00 Beijing time (UTC+8)**, with notifications only for newly added records.
-- GitHub main-branch and release changes are checked separately, normally about every **5 minutes**.
-- Records from before subscription are not replayed. Editing the body of an existing record alone does not trigger a new-record notification.
-- QQ must allow proactive bot messages; permissions and sending limits also affect delivery. If a notification is missing, mention the bot with `/最新` to query actively.
+- The knowledge base changelog is checked daily at **20:00 Beijing time**. Notifications are sent only when there are new entries.
+- Updates to the main branch on GitHub and to release packages are checked separately, normally about every **5 minutes**.
+- Updates from before you subscribed are not sent retroactively. Editing only the text of an existing entry does not trigger a new-entry notification.
+- On QQ, the bot must be allowed to send messages proactively. Delivery also depends on platform permissions and sending limits. If you don’t receive a notification, mention the bot with @ and use `/最新` to check on demand.
 
-The Q&A knowledge collection is fully synchronized about every **30 minutes**, and the changelog page normally refreshes about every **5 minutes**. Network failures preserve previous information; clearly overdue data is marked as potentially stale. A newly published guide does not enter the Q&A index immediately in every case.
+The help materials are fully synced about every **30 minutes**, and the changelog page normally refreshes about every **5 minutes**. If the network fails, the previous materials remain available. If the delay is significant, you’ll see a warning that the materials may be out of date. Newly uploaded documentation in the knowledge base may not appear in the help index right away.
 
-## 6. Flood protection and privacy
+## <span id="_6-flood-protection-and-privacy" class="project-doc-anchor" aria-hidden="true"></span><span id="_6-flood-prevention-and-privacy" class="project-doc-anchor" aria-hidden="true"></span>6. Flood prevention and privacy {#_6-防刷屏与隐私}
 
-- There is no daily Q&A request cap. Ordinary Q&A has **10-second group and 15-second member intervals**, plus queue and outbound limits. Excessively frequent requests may be silently ignored.
-- Image requests use the separate queue and duplicate rules above. An upload retry does not call the image model again.
-- All bot text sent to groups excludes links; sources show document names only. Links on this web page are for reading in the knowledge base.
-- Ordinary group discussion from the previous 10 minutes is temporarily retained in server memory, expires, and clears on restart. There is no long-term group-chat history. Pending mentioned questions and image descriptions temporarily enter a private server task queue; original text is removed when processing completes or ends. Operational records, including task numbers, states, send receipts and some sender nicknames, remain.
-- For Q&A, **the current question, relevant recent discussion and public sources are sent to Agnes**. Image descriptions are sent to Agnes for refinement and generation. Generated images stay in memory and are uploaded to QQ for group delivery, rather than written to the website or project knowledge base. Save images received in QQ yourself if you need long-term copies.
+- There is no daily limit on questions. For standard Q&A, **requests must be at least 10 seconds apart in the same group and 15 seconds apart for the same member**. Queueing and send rate limits are also in place; requests that come in too quickly may simply be ignored.
+- Image generation follows the separate queueing and duplicate protection rules above. Retrying an upload does not call the image generation model again.
+- None of the bot’s text messages in groups contain links. Sources are shown by document name only. The web links on this page are intended for use when reading in the knowledge base.
+- Regular group chat messages from the last 10 minutes are held temporarily in server memory. They are removed when they expire and cleared on restart. No long-term group chat history is kept. Pending questions that @mention the bot and image descriptions are held briefly in the server’s private task queue. The original text is deleted once the task is completed or otherwise ends. Operational records such as task IDs, statuses, delivery logs, and submitter nicknames for some tasks are retained.
+- For Q&A, **the current question, relevant group chat excerpts, and public reference materials are sent to Agnes**. For image generation, the text description is sent to Agnes for refinement and generation. Generated images are handled in memory and uploaded to QQ for posting in the group. They are not written to the official website or the project knowledge base. To keep an image long term, save the copy you received in QQ.
 
-**Do not submit API keys, passwords, private manuscripts or other sensitive information.** The bot cannot operate servers, modify the project, run administrative tasks, or directly access personal works or local files. Its image service does not mean that the StoryForge web app automatically provides the same service.
+**Do not send API keys, passwords, private manuscripts, or other sensitive information.** The bot cannot operate servers, modify projects, or perform administrative tasks on anyone’s behalf, nor can it directly access personal works or local files. The group assistant’s ability to generate images does not mean the StoryForge web app automatically gets the same service.

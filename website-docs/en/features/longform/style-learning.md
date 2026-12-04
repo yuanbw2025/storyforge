@@ -1,62 +1,63 @@
-# Style learning and interactive calibration
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="style-learning-and-interactive-calibration" class="project-doc-anchor" aria-hidden="true"></span><span id="writing-style-learning-and-interaction-calibration" class="project-doc-anchor" aria-hidden="true"></span>Writing Style Learning and Interaction Calibration {#文风学习与互动校准}
 
-## Choosing samples and evaluating the result
+## <span id="choosing-samples-and-evaluating-the-result" class="project-doc-anchor" aria-hidden="true"></span><span id="which-samples-to-choose-and-how-to-check-the-results-afterward" class="project-doc-anchor" aria-hidden="true"></span>Which samples to choose and how to check the results afterward {#选什么样的样本-以及学完怎样验收}
 
-Prepare a short before-and-after pair for the same writing task. For example, change “She was furious and felt betrayed” to “She put the key on the corner of the table and did not look at him again,” with the note “Express emotion through action and pauses; preserve the event and add no new motive.” This illustrates a decision, not a required style for every work.
+Prepare a short before-and-after example of the same writing task. For instance, change “She was furious and felt betrayed” to “She put the key back on the corner of the table and didn’t look at him again,” and explain: “Use actions and pauses to convey emotion, keep the events intact, and don’t add new motives.” This illustrates an editorial choice; it doesn’t mean every work has to use this style.
 
-Check the current work, save representative chapters or edit pairs, then learn. If a pending profile turns “less explanation” into “no interior thought,” correct it before confirmation. Verify the formal profile and enable injection separately. Calibrate with comparable subject matter and length rather than judging a battle scene against dialogue samples.
+Before starting learning, check that you’re in the right work and save the chapters or comparisons you approve of. If the profile awaiting confirmation says “no descriptions of thoughts or feelings” when it should say “use fewer explanations,” edit the profile before confirming it. After confirmation, check the finalized profile and enable injection. For interactive calibration, also use short passages of similar subject matter and length. Don’t use a dialogue sample to judge a long war scene.
 
-When results disappoint, record specific deviations and improve samples before relearning. Disable injection to compare while preserving the profile. Deletion also removes this work’s samples and calibration feedback; retain a backup first.
-
-
-## Run one learning and calibration cycle
-
-1. Save representative polished chapters/edit pairs with reasons rather than unreviewed AI output.
-
-2. Check available material in Style learning, then Learn/relearn my style. Wait for a pending profile; it has not replaced the formal profile.
-
-3. Read/edit and explicitly confirm the profile. Enable injection where wanted; profile existence does not guarantee every call reads it.
-
-4. Enter a short text in Interactive calibration, compare the rewrite and record closer/still needs adjustment with reasons. Save approved pairs and decide whether to relearn; calibration does not overwrite chapters.
+If the results aren’t what you want, note the specific discrepancies, adjust the samples, and then decide whether to retrain. You can turn off injection while keeping the profile for comparison; don’t delete all the samples first. Deletion removes the profile for this work, its samples, and its calibration feedback together, so keep a backup before deciding.
 
 
-Entry: Longform workbench → Style learning (文风学习). It summarizes writing habits you approve into a style profile for the current work, which later generation can reference. It does not train or fine-tune a model, and does not automatically rewrite completed prose.
+## <span id="run-one-learning-and-calibration-cycle" class="project-doc-anchor" aria-hidden="true"></span><span id="run-a-hands-on-learning-and-calibration-session" class="project-doc-anchor" aria-hidden="true"></span>Run a hands-on learning and calibration session {#实际做一次学习与校准}
 
-## What it learns from
+1. First, save polished chapters or before-and-after revisions that reflect your writing style. Explain why you made the changes; don't just pick unreviewed AI drafts.
 
-The corpus comes from polished chapters and saved before/after revision samples. Chapters must be marked Modified, Polished, or Final (已修改 / 已润色 / 定稿); a raw draft may not represent the style you want to retain.
+2. Check the available writing samples on the Style Learning page, then click “Learn My Writing Style in One Click” or “Relearn My Writing Style.” Wait for the model to return a style profile for confirmation. The official profile has not yet been overwritten.
 
-Revision samples contain the before text, after text, and author notes. “Remove explanatory narration; express emotion through action” explains your choices better than two texts alone. Currently, up to eight sample pairs can be saved; samples with author notes are prioritized. Each learning run has count and length limits shown in the UI.
+3. Review and edit the profile, then explicitly confirm it. Turn on “Injection active” only when the profile is needed downstream. Having a profile does not guarantee that every call will read it.
 
-## The profile and its switch are separate
+4. Enter a short text in “Interactive Calibration”. Once the result is generated, compare it with the original and note whether it comes closer or still needs adjustment, and why. You can save an approved revision as a sample, then decide whether to run style learning again. Calibration does not directly overwrite chapters.
 
-“Learn my style” or “Relearn my style” first produces a pending profile. Before confirmation, it neither replaces the official profile nor enables downstream injection.
 
-After confirmation, edit My style profile (我的文风画像); edits save on blur. The Injecting/Off (注入中 / 已关闭) switch controls use in supported later generation. Turning it off preserves the profile; deleting it also deletes the current work's revision samples and calibration feedback.
+Go to Long Fiction Workspace → Style Learning. This brings together the writing habits you approve into a style profile for the current work, which serves as a reference for future generation. It does not train or fine-tune the model, and it does not automatically rewrite any finished manuscript text.
 
-A saved profile does not mean every AI call uses it. Task purpose and actual context still determine use.
+## <span id="what-it-learns-from" class="project-doc-anchor" aria-hidden="true"></span><span id="what-you-ll-learn" class="project-doc-anchor" aria-hidden="true"></span>What you’ll learn {#学习什么}
 
-## Test it with interactive calibration
+The corpus draws on chapters you’ve already refined and saved samples comparing drafts before and after revision. Chapters must have the status “Revised”, “Polished”, or “Final”; a first draft alone may not reflect the style you want to preserve.
 
-Interactive calibration (互动校准) accepts a short passage, currently up to 1,600 characters. Generation rewrites only that passage to test the profile; it does not directly overwrite a chapter.
+A revision sample includes the before and after versions and an author’s note. A note like “Remove the explanatory narration and let the action convey the emotion” makes your choices clearer than saving the two versions alone. You can currently save 8 sets of samples. Samples with author notes are given priority as references. The number and length of samples actually included in each round are limited; see the guidance in the interface.
 
-Compare the rewrite with the original, mark Closer or Needs adjustment, and explain why. Approved edits can be saved as revision samples for the next relearning run. Saving feedback does not itself regenerate the profile.
+## <span id="the-profile-and-its-switch-are-separate" class="project-doc-anchor" aria-hidden="true"></span><span id="profiles-and-toggles-are-separate" class="project-doc-anchor" aria-hidden="true"></span>Profiles and toggles are separate {#画像与开关是两回事}
 
-## Division of responsibilities
+Click “Learn my writing style in one click” or “Relearn my writing style” to first get a “Writing style profile pending confirmation”. Until you confirm it, the confirmed profile will not be overwritten and downstream injection will not be enabled.
+
+After confirming, you can edit the profile under “My Writing Style Profile”. Changes are saved when the field loses focus. “Injection on” and “Off” control whether the profile is used in later generations that support it. Turning it off keeps the profile; deleting it also removes the current work’s profile, revision samples, and calibration feedback.
+
+Don’t assume every AI call will refer to the profile just because it exists. Whether it’s used still depends on the purpose of the task and the actual context.
+
+## <span id="test-it-with-interactive-calibration" class="project-doc-anchor" aria-hidden="true"></span><span id="assessing-results-with-interactive-calibration" class="project-doc-anchor" aria-hidden="true"></span>Assessing Results with Interactive Calibration {#用互动校准判断效果}
+
+“Interactive Calibration” accepts a short passage, currently limited to 1,600 characters. Generation rewrites only that passage to test the profile; it does not directly overwrite the chapter.
+
+Compare the rewrite with the original, record “Closer” or “Still needs adjustment,” and explain why. You can save changes you genuinely approve of as before-and-after revision samples to inform the next round of learning. Saving feedback does not mean the profile has already been regenerated.
+
+## <span id="division-of-responsibilities" class="project-doc-anchor" aria-hidden="true"></span><span id="how-responsibilities-are-divided-among-features" class="project-doc-anchor" aria-hidden="true"></span>How responsibilities are divided among features {#与其他功能的分工}
 
 | Feature | Main purpose |
 | --- | --- |
-| Creative rules | Viewpoint, tone, prohibitions, and requirements for the work |
-| Style profile | Approved language and expression habits |
-| Project reference analysis | Structure, techniques, and research from a particular work |
-| Current generation instructions | What this call may change and must preserve |
+| Writing rules | Define the point of view, tone, restrictions, and requirements for this work |
+| Writing style profile | Summarize the language and stylistic habits you approve of |
+| Project reference analysis | Study the structure and techniques of specific works and examine research materials |
+| Requirements for this generation | Specify what may change this time and what must be kept |
 
-Resolve conflicting requirements before repeated test generations. Learning and calibration call models; a small representative corpus makes results easier to judge than indiscriminate repeated analysis.
+If the three conflict with each other, organize the requirements first to avoid repeated trial generation. Learning and calibration both invoke models; selecting a small amount of representative corpus is easier to judge the effect than indiscriminate repetitive analysis.
 
 Related: [Project references](/en/features/longform/references) · [Costs](/en/guides/token-cost).
 
-## When sample statistics show “not recorded”
+## <span id="when-sample-statistics-show-not-recorded" class="project-doc-anchor" aria-hidden="true"></span>Sample statistics show “Not recorded” {#sample-statistics-not-recorded}
 
-An existing profile without a recorded chapter or character count shows “未记录” (not recorded). You can still read and edit the profile; changes save on blur. Do not delete or relearn a profile merely to fill statistics. Missing counts do not mean the profile is absent and do not trigger automatic changes to work data. Existing zero and valid numeric counts retain their actual values. Reopen the page to verify the content, and use Enabled / Disabled (注入中 / 已关闭) to control later generation.
+If an existing style profile is missing its sample chapter count or character count, the corresponding statistic shows “Not recorded.” You can still read and edit the profile, and edits are saved when the field loses focus. You don’t need to delete the profile or repeat the style analysis just to fill in the statistics. “Not recorded” does not mean the profile is missing, and it will not automatically fill in the work’s data. Existing zeroes and other valid numeric values are shown as they are. Reopen the page to check the content, then use “Injection active” or “Off” to decide whether to include the profile in future generations.
 
-Repair reference: [PR #171](https://github.com/yuanbw2025/storyforge/pull/171).
+Basis for the fix: [PR #171](https://github.com/yuanbw2025/storyforge/pull/171).

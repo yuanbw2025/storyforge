@@ -1,185 +1,186 @@
-# Longform: outlines, scene beats, and prose
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="long-fiction-outline-detailed-outline-and-main-text" class="project-doc-anchor" aria-hidden="true"></span>Long fiction: Outline, detailed outline, and main text {#长篇-大纲、细纲与正文}
 
-## Write the first chapter in this order
+## <span id="write-the-first-chapter-in-this-order" class="project-doc-anchor" aria-hidden="true"></span><span id="writing-a-chapter-for-the-first-time-check-each-item-in-this-order" class="project-doc-anchor" aria-hidden="true"></span>Writing a chapter for the first time: check each item in this order {#第一次写章-按这条顺序逐项检查}
 
-1. Create/select a volume and chapter in the outline, then state the change achieved by its end. A title is not an outline; specify goal, obstacle and turn.
-2. Select the same chapter under scene detail, arrange scenes in order and inspect cast, place, action and ending state. Review batch candidates individually against their target chapters.
-3. Recheck the title under **Prose → Chapters and prose**. Write manually or inspect model, sources and local requirements before generating.
-4. Read the candidate for identity, time continuity and the intended ending. Save edits, explicitly adopt, then inspect actual prose content.
-5. Select a scope before continuation/rewrite, with concrete instructions such as “Dialogue only; no new characters.” For whole-chapter review or targeted revision, inspect evidence and replacement scope first.
-6. Save and perform post-chapter maintenance. Confirm state, items, facts and timeline individually through the [post-chapter tools](/en/guides/longform-tools), then keep an external backup.
+1. In “Outline and Chapter Outlines → Volume and Chapter Outlines,” create or select the current volume and chapter. Start with one sentence about what changes by the end of the chapter. A chapter title is not an outline: make at least the goal, obstacle, and turning point clear.
+2. In “Detailed Scene Outlines,” select the same chapter and break it into scenes in the order they occur. Check the characters, locations, actions, and end states. When generating in batches, review each candidate individually. Don’t adopt a candidate for chapter one in another chapter.
+3. In “Manuscript → Chapters and Manuscript Text,” check the chapter title again. You can write by hand. If you need a model, check the current model, reference materials, and any extra requirements for this chapter before generating.
+4. Read the manuscript candidate: are the characters still the same people, does the timeline follow on from what came before, and does the ending actually meet the outline’s goal? After editing the candidate, wait for it to save, explicitly accept it, then check the actual content in the manuscript area.
+5. Before continuing or rewriting part of the text, select the range and give specific instructions, such as “Change only the dialogue; don’t add characters.” For a full-chapter review or targeted revision, first check the evidence for the issues and the range that will be replaced this time.
+6. After saving, complete the post-chapter cleanup. Confirm statuses, items, facts, and timeline entries one by one. See the [post-chapter tools](/en/guides/longform-tools) for instructions. Finally, download a backup; don’t rely on the browser cache in place of an external backup.
 
-If a chapter is missing, check work, volume and filters. Disabled controls may indicate missing outlines, unsaved drafts, pending candidates or malformed state. Preserve writing before troubleshooting instead of repeatedly creating chapters or resending generation.
-
-
-## Outline diagnosis and selective rewriting
-
-Open AI chapter-outline diagnosis, start diagnosis, then expand an issue to choose AI repair, manual editing or ignore. A valid empty issue list reports that this diagnosis located no issue so the author can continue reviewing the original. Empty responses, invalid reports and call failures show their actual errors. Inspect any received raw response before explicitly restarting diagnosis or rewriting.
-
-Check the selected outline and the after-application preview before confirming. Preview and adoption use the frozen real outline and uniquely located patches, preserving unselected content verbatim. Resolve mismatched model quotations, ambiguous locations or changed sources while retaining the candidate. See [PR #303](https://github.com/yuanbw2025/storyforge/pull/303).
-
-## Confirming batch detailed outlines individually
-
-Inspect each current candidate after batch generation and explicitly adopt it before continuing. After reload, return to a pending chapter to recover a saved candidate. Refresh and inspect a changed candidate or target before confirming again. Failed adoption retains its error, and completion requires a full readback of the written result. Outlines or prose still referenced by historical runs are protected before local deletion to retain history and backup references. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
-
-## Completing previously confirmed content after interruption
-
-After interrupted prose, detailed-outline or impact-patch adoption, inspect the candidate, task and recovery prompt first. Recovery checks the original author decision, source and target before continuing that confirmation. Use Continue completing confirmed content when offered instead of starting generation again. Failed writes or completion-event saves roll back together, retaining the candidate for confirmation. An existing completion proof reuses the original result. See [#255](https://github.com/yuanbw2025/storyforge/pull/255).
-
-## Malformed encyclopedia references and chapter entry
-
-Encyclopedia names and summaries provide read-only reference previews in prose. [PR #231](https://github.com/yuanbw2025/storyforge/pull/231) fixes malformed names or preview values blocking chapter entry: invalid names do not participate in references, non-text previews are treated as empty, and original encyclopedia records stay unchanged. Continue editing, saving and reloading the chapter to check prose persistence. If an error remains, preserve the original records and report the version, error text and steps. The source of malformed writes remains unknown; unrelated native exits are not declared resolved.
+If you can’t find a chapter, first check the current work, volume, and filters. If a button is grayed out, first check for a missing chapter outline, unsaved changes, pending candidates, or an unexpected status. **Keep a copy of your draft before troubleshooting, and avoid repeatedly creating chapters or resubmitting generation requests.**
 
 
-![Current longform outline workbench: authoring steps on the left, volume/chapter structure on the right](/assets/current/longform-outline-current.png)
+## <span id="outline-diagnosis-and-selective-rewriting" class="project-doc-anchor" aria-hidden="true"></span><span id="chapter-outline-review-and-selective-rewriting" class="project-doc-anchor" aria-hidden="true"></span>Chapter outline review and selective rewriting {#章纲诊断与选择性改写}
 
-## Three levels
+Open “AI Chapter Outline Diagnosis” and click “Start diagnosis.” Expand an issue and choose to fix it with AI, edit it manually, or ignore it. If the issue list is valid and empty, “No issues found in this diagnosis” appears, and you can still review the original draft. An empty response, an invalid report, or a failed call displays a specific error. If a raw response was received, you can expand it to inspect it. The author can then explicitly choose to run the diagnosis again or redo the edits.
 
-| Level | Question | Recommended content |
+Check the selected chapter outline before rewriting, then review the “Preview after applying” before confirming. The preview and final application are based on the actual frozen chapter outline and a patch that can be located unambiguously. Unselected content is preserved verbatim. If the model’s restatement differs from the original, the target location is ambiguous, or the source has changed, resolve the error first and keep the current candidate. See [PR #303](https://github.com/yuanbw2025/storyforge/pull/303).
+
+## <span id="confirming-batch-detailed-outlines-individually" class="project-doc-anchor" aria-hidden="true"></span><span id="confirm-detailed-outlines-in-the-batch-one-by-one" class="project-doc-anchor" aria-hidden="true"></span>Confirm detailed outlines in the batch one by one {#批量细纲逐项确认}
+
+After batch generation, review the current candidate and explicitly accept it before continuing. After refreshing, you can return to a chapter awaiting confirmation to recover its saved candidate. If the candidate or target has changed, refresh and check before confirming again. If acceptance fails, the error is retained. The write is not complete until the full result has been read back. Chapter outlines and manuscript text still referenced by past runs are protected before partial deletion, preserving history and backup references. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
+
+## <span id="completing-previously-confirmed-content-after-interruption" class="project-doc-anchor" aria-hidden="true"></span><span id="resume-and-finish-the-confirmed-content-after-an-interruption" class="project-doc-anchor" aria-hidden="true"></span>Resume and finish the confirmed content after an interruption {#中断后继续完成已经确认的内容}
+
+If an interruption occurs after you confirm the use of narrative text, a detailed outline, or an impact patch, first check the current candidate, the task, and the recovery guidance. The system verifies the author’s original decision, the source, and the target before resuming the same confirmation. When you see “Continue completing confirmed content”, use that option instead of starting a new generation. If writing the content or saving the completion event fails, the entire operation is rolled back and the candidate remains available for confirmation again. If proof of completion already exists for the same confirmation, the original result is reused. See [#255](https://github.com/yuanbw2025/storyforge/pull/255) for the fix on the main branch.
+
+## <span id="malformed-encyclopedia-references-and-chapter-entry" class="project-doc-anchor" aria-hidden="true"></span><span id="encyclopedia-reference-issues-and-access-to-the-main-text" class="project-doc-anchor" aria-hidden="true"></span>Encyclopedia reference issues and access to the main text {#百科引用异常与正文入口}
+
+Encyclopedia entry names and summaries in the manuscript are used for read-only reference previews. [PR #231](https://github.com/yuanbw2025/storyforge/pull/231) fixed an issue where malformed encyclopedia entry names or preview values blocked access to the manuscript. Invalid names are excluded from references, non-text preview values are treated as empty, and the original encyclopedia records remain unchanged. After opening the chapter, you can continue editing, save, and refresh to check the manuscript. If the error persists, keep the original records and provide the version, error text, and steps you took. This fix did not determine where the anomalous values came from when they were written, nor does it mean that other native exits have been resolved.
+
+
+![Overall outline and chapter outlines in the current long fiction workspace: select a writing step on the left and edit the volume and chapter structure on the right](/assets/current/longform-outline-current.png)
+
+## <span id="three-levels" class="project-doc-anchor" aria-hidden="true"></span><span id="first-distinguish-the-three-levels" class="project-doc-anchor" aria-hidden="true"></span>First, distinguish the three levels {#先分清三个层次}
+
+| Level | Question it answers | Recommended content |
 | --- | --- | --- |
-| Volume and chapter plans | How does the story progress? | Volume goal, chapter events, turns, and continuity |
-| Scene beats | How does this chapter unfold? | Character actions, conflict, scene changes, and exit state |
-| Prose | What does the reader actually read? | Narration, action, dialogue, and concrete detail |
+| Volume and chapter outlines | How does the story move forward? | Goals for this volume, events in this chapter, turning points, and transitions |
+| Detailed scene outline | How does this chapter unfold? | Character actions, conflict, changes in the scene, and the state at its end |
+| Manuscript text | What does the reader actually read? | Narration, action, dialogue, and concrete details |
 
-## Recommended sequence
+## <span id="recommended-sequence" class="project-doc-anchor" aria-hidden="true"></span><span id="recommended-order-of-steps" class="project-doc-anchor" aria-hidden="true"></span>Recommended order of steps {#推荐操作顺序}
 
-The optional scene tasks, whole-chapter review, and scoped revision below apply to source versions containing [PR #141](https://github.com/yuanbw2025/storyforge/pull/141), merged into main on October 20, 2026.
+The optional scene tasks, full-chapter review, and scope revisions below apply to source code versions that include [PR #141](https://github.com/yuanbw2025/storyforge/pull/141), which was merged into main on 2026-10-20.
 
-1. Select a volume or chapter in Outline and chapter plans (大纲与章纲); establish the current level.
-2. Write or generate outline candidates; check continuity with completed content before confirming.
-3. In Scene beats (场景细纲), check characters, locations, conflicts, turns, and the chapter ending.
-4. In Prose (正文), select the correct chapter; inspect this round's requirements and visible generation evidence.
-5. Review the candidate, edit unsuitable passages, then confirm writing it back.
-6. Check the actual prose and save state, then perform [post-chapter review](/en/features/longform/continuity).
+1. In “Outline and Chapter Outlines,” select a volume or chapter to set the current level.
+2. Write an outline by hand or generate a candidate. Check that it follows on from what you’ve already written, then confirm it.
+3. Go to “Detailed Scene Outlines” and check the characters, locations, conflicts, turning points, and chapter ending.
+4. Go to “Manuscript” and select the correct chapter. Before generating, check the requirements for this round and the visible material the generation will draw on.
+5. Review the candidate, revise any passages that don’t fit, then confirm that it should be written to the manuscript.
+6. Check the actual manuscript and its save status, then complete the [post-chapter cleanup](/en/features/longform/continuity).
 
-## Add chapter instructions before generating prose
+## <span id="add-chapter-instructions-before-generating-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="add-requirements-for-this-chapter-before-generating-the-main-text" class="project-doc-anchor" aria-hidden="true"></span>Add requirements for this chapter before generating the main text {#正文生成前补充本章要求}
 
-After choosing generation or continuation, use Prose generation instructions (正文生成提示) for this chapter's focus, pace, viewpoint, or length. The text shares the chapter's custom instruction; leaving it blank uses existing material. Confirmation enters the existing save, budget, and generation flow. Cancelling retains temporary input for the chapter without a model request.
+After clicking Generate Prose or Continue Writing, specify the chapter’s focus, pacing, point of view, or length in “Prose Generation Prompt.” Your input is kept in sync with the chapter’s custom instructions. Leave it blank to use the existing materials. The existing save, budget, and generation workflow starts only after you confirm. Canceling keeps your temporary input for this chapter available without sending a request to the model.
 
-Check the chapter name and instructions after switching chapters. Results still require review and explicit adoption. A custom template omitting the hint variable still receives the current instructions. Source: [PR #209](https://github.com/yuanbw2025/storyforge/pull/209).
+After switching chapters, first check the chapter title and requirements in the dialog. Generated results still need to be reviewed and explicitly adopted. The requirements for this run will be sent even if the custom template omits the prompt variable. Reference: [PR #209](https://github.com/yuanbw2025/storyforge/pull/209).
 
-## Scene outlines and chapter tasks
+## <span id="scene-outlines-and-chapter-tasks" class="project-doc-anchor" aria-hidden="true"></span><span id="detailed-outline-and-tasks-for-this-chapter" class="project-doc-anchor" aria-hidden="true"></span>Detailed outline and tasks for this chapter {#细纲与本章任务}
 
-Select the chapter in Outline and chapter plans, then open the separate Scene beats page. Expand optional scene tasks (场景任务) to record the entering state, scene goal, key choice, consequences, leaving state, and scene function / reader expectations. Fields may remain blank. Everyday, transition, and closing scenes are supported without requiring a punishment, enemy, or reward in every scene.
+Select this chapter in “Outline and Chapter Outlines,” then open its dedicated “Detailed Scene Outline.” Expand “Scene Tasks (optional, can be left blank)” and record the entry state, scene goal, key choices, consequences of actions, exit state, scene function, and reader expectations as needed. This also works for everyday scenes, breathing room, and wrap-ups. Not every scene needs penalties, enemies, or rewards.
 
-Use Edit this chapter’s scene outline (编辑本章细纲), Write this chapter (写本章正文), and View this chapter’s scene outline (查看本章细纲) to move within the same chapter. Wait for current edits to save. Check requirements, sources, and target length before generation; requested length is not an exact guarantee.
+Use “Edit Chapter Outline,” “Write Chapter Text,” and “View Chapter Outline” to switch between views of the same chapter. First, wait for your current input to be saved. Before generating, review the requirements for this round, the reference materials, and the target character count. The target is not a guarantee of exact length.
 
-## Whole-chapter review and scoped revision
+## <span id="whole-chapter-review-and-scoped-revision" class="project-doc-anchor" aria-hidden="true"></span><span id="full-chapter-review-and-targeted-revision" class="project-doc-anchor" aria-hidden="true"></span>Full-chapter review and targeted revision {#全章评审与定向修订}
 
-1. Save the prose, open Quality review (质量审校), and choose Review, Expression and repetition, or Read-on appeal. Optionally enter Review instructions (本轮评审补充要求), then choose Start detection (开始检测). Incomplete chapter coverage blocks review; complete coverage can still miss or misjudge issues.
-2. Check quotations and select the issues to address. By default, only issue paragraphs may change. Expand Select other editable paragraphs (选择其它可改段落) when needed. In Protected quotations (保护原句), enter one exact original quotation per line; each must occur only once in the original.
-3. Optionally enter Revision instructions (本轮修稿要求), including actions, character expression, or closure to preserve. Choose Generate revision and recheck (生成修订并复核). A round permits one revision and one recheck, at most two additional model requests.
-4. Wait for the saved candidate and complete recheck, compare the versions, then confirm adoption or discard. A failed recheck retains a read-only preview and preserves the original. Authors must judge improvement even when the model reports it.
-5. Refreshing restores reports, instructions, and decisions without resending. Changed prose or sources can invalidate older reports and candidates. Inspect changes before explicitly starting another round.
+1. Save the main text, open “Quality Review” in the toolbar, and select “Review,” “Wording and Repetition,” or “Reader Engagement.” Fill in “Additional Requirements for This Review” if needed, then click “Start Check.” The check is blocked if the full text cannot be submitted for review. Even with the full text, the check may miss or misidentify issues.
+2. Verify the passages cited for each issue and select the issues you want to fix in this round. By default, only the paragraphs containing those issues may be edited. To allow other paragraphs to be edited, expand “Choose Other Editable Paragraphs.” Under “Protect Original Sentences,” enter one sentence from the original per line. Each must match exactly and occur only once in the original draft.
+3. Fill in “Revision Requirements for This Round” if needed, specifying any actions, character expressions, or endings to preserve. Click “Generate and Recheck Revision.” Each round allows at most one revision and one recheck, with no more than two additional model requests.
+4. Wait for the formal revision candidate and the completed recheck, compare the original and revised drafts, then choose “Confirm and Adopt Revision” or “Discard Revision.” If the revision fails the recheck, only a read-only preview is retained, and the original draft is not overwritten. Even if the model considers the revision an improvement, the author still needs to make that judgment.
+5. After refreshing, you can revisit the report, requirements, and decision; nothing is automatically resubmitted. If the main text or related material changes, the old report and candidate may be out of date. Check what changed before explicitly starting a new round.
 
-Node mode uses the same workflow. Connect Whole-chapter review and revision (全文评审与修订) and Scoped revision and recheck (定向修订与复核); select issues, scope, prompt, temperature, output limit, and AI configuration. Wait for official output before adopting or rejecting, then verify the same prose and formatting in step mode. Continuing after upstream adoption rereads current sources. Changed targets, sources, or links can still invalidate older candidates. Node mode as a whole remains a preview.
+Node mode runs the same workflow: connect “Full-Text Review and Revision” and “Targeted Revision and Recheck,” select the issues, scope, prompt, temperature, output limit, and AI configuration, wait for the formal output, then confirm whether to adopt or reject it. Return to step-by-step mode to check the same main text and formatting. Once you confirm the upstream step, proceeding downstream reloads the current materials. Changing the target, materials, or connections still causes earlier candidates to expire. Node mode as a whole remains in preview.
 
-These controls improve source handoff and author control; they do not guarantee a more engaging story or platform acceptance. Independent reader review and author timing are optional follow-up evaluations for this delivery. No questionnaire is required to use the features.
+These actions improve the handoff of materials and give authors more control. They do not guarantee a more engaging story or compliance with platform standards. This round’s blind reviews by independent readers and author timing are deferred to optional follow-up evaluations. No questionnaire is required to use the feature.
 
-## Continuation and rewriting
+## <span id="continuation-and-rewriting" class="project-doc-anchor" aria-hidden="true"></span><span id="continuing-and-rewriting" class="project-doc-anchor" aria-hidden="true"></span>Continuing and Rewriting {#续写与改写}
 
-Continuation should follow the existing ending; polishing focuses on expression; rewriting may change events and characterization. Define the scope before calling AI, and keep the original or a version record.
+A continuation should pick up where the existing text ends. Polishing focuses on the wording, while rewriting may change events and how characters are portrayed. Before invoking the feature, define the scope and keep the original draft or a version history.
 
-If important facts change, do not judge only the revised passage's fluency. Check effects on later chapter plans, foreshadowing, and character states.
+If you change an important fact, don’t just check whether this passage reads smoothly. Check the impact on later chapter outlines, foreshadowing and character states as well.
 
-## When continuation preparation or outline dismissal fails
+## <span id="when-continuation-preparation-or-outline-dismissal-fails" class="project-doc-anchor" aria-hidden="true"></span><span id="could-not-prepare-to-continue-writing-or-reject-the-detailed-outline" class="project-doc-anchor" aria-hidden="true"></span>Could not prepare to continue writing or reject the detailed outline {#续写准备或拒绝细纲失败}
 
-If saving current edits, preparing continuity material, or assembling generation context fails after you choose Continue, the prose area shows the reason. Preserve the current text, address the indicated saving, material, or configuration issue, then explicitly retry. Generation not starting is not a save or completion acknowledgment.
+After you click Continue Writing, the main text area will show the specific reason if saving your current edits, preparing continuity material, or assembling the context for generation fails. Keep the current text first, follow the guidance to resolve the save, material, or configuration issue, and then explicitly retry. If generation never started, don’t assume anything was saved or completed.
 
-When dismissing a scene-outline or batch-outline candidate, a failed save of the rejection shows an error and retains the pending candidate for inspection and retry. The candidate is cleared only after rejection succeeds; failure is not recorded as successful dismissal. Preserve useful content rather than clearing the work.
+When you reject a candidate for a detailed scene outline or a batch of detailed outlines, if the rejection cannot be saved, the interface displays an error and keeps the candidate pending confirmation so you can review it and try again. The candidate is cleared only after the rejection succeeds. A failed attempt is not treated as a rejection. If you see this message, keep the content for now; there is no need to clear the work.
 
-Both fixes are documented in [PR #166](https://github.com/yuanbw2025/storyforge/pull/166).
+See [PR #166](https://github.com/yuanbw2025/storyforge/pull/166) for these two fixes.
 
-## Recovering malformed story-arc stages
+## <span id="recovering-malformed-story-arc-stages" class="project-doc-anchor" aria-hidden="true"></span><span id="invalid-data-format-in-the-storyline-prompt-stage" class="project-doc-anchor" aria-hidden="true"></span>Invalid data format in the storyline prompt stage {#故事线提示阶段数据格式异常}
 
-A Stage data format error preserves the original data. Pause AI generation for that story arc and export a complete backup first. Open the affected arc and choose Inspect and repair stage data (检查并修复阶段数据), comparing each stage and its key events with the original JSON.
+If you see “Invalid stage data format,” the original data is retained. First, pause AI generation for that storyline and export a full backup. Switch to the affected storyline, expand “Check and repair stage data,” and compare each stage and key event with the original JSON.
 
-Keep valid stage IDs, existing events, and other content. Use an empty array only when there were no key events; do not erase events merely to remove an error. Once checked, choose Confirm stage repair save (确认保存阶段修复). A failed save or changed original is not a completed repair: review the error and current content. Discard edit draft (放弃编辑稿) restores the original content. Deleting a stage detaches associated progress references, so check its effects first. Preserve the original and report uncertainty when the format cannot be determined.
+Keep valid stage IDs, existing events, and other content. Use an empty array only if there were no key events to begin with; do not clear events to get rid of errors. After confirming that the content is correct, click “Confirm and save stage repair”. If saving fails or the original text has changed, check again as directed by the error message. Do not treat the stage as repaired. “Discard edits” returns you to the original content. Deleting a stage will unlink the associated progress references, so confirm the impact first. If you cannot determine the format, keep the original before sending feedback.
 
-This addresses malformed reads and explicit author recovery. The original malformed writer remains unconfirmed, and the repair does not resolve native exits or every longform issue. Source: [PR #226](https://github.com/yuanbw2025/storyforge/pull/226).
+This fix handles anomalous reads and explicit recovery by the author. The original source that wrote the invalid value has not yet been identified, and the fix does not mean that native exit issues or all long fiction failures have been resolved. Based on [PR #226](https://github.com/yuanbw2025/storyforge/pull/226).
 
-## After outline changes
+## <span id="after-outline-changes" class="project-doc-anchor" aria-hidden="true"></span><span id="what-to-check-after-revising-the-outline" class="project-doc-anchor" aria-hidden="true"></span>What to check after revising the outline {#大纲调整后检查什么}
 
-After moving or editing chapters, check order, prose correspondence, foreshadowing links, and the story timeline. Existing prose is important evidence; regenerating an outline should not make you disregard the story already written.
+After moving or editing chapters, check their order, which manuscript text belongs to each chapter, how foreshadowing ties in, and the story timeline. The existing manuscript is an important reference: regenerating the outline shouldn’t make you overlook the story you’ve already written.
 
-## Why generation was not saved directly
+## <span id="why-generation-was-not-saved-directly" class="project-doc-anchor" aria-hidden="true"></span><span id="why-the-generated-output-wasn-t-saved-directly" class="project-doc-anchor" aria-hidden="true"></span>Why the generated output wasn’t saved directly {#为什么生成没有直接保存}
 
-Formal AI results usually require candidate confirmation. The end of streaming only means generation ended; adoption determines whether content became official. If a result fails or becomes stale, preserve usable text and read the reason first.
+AI results intended for the project usually go through candidate confirmation first. The end of streamed output only means generation is complete. Whether the result becomes part of the project’s accepted content depends on whether the author accepts it. If you see a failure or expiration notice, first keep any usable text and read the reason.
 
-Details: [AI candidates and recovery](/en/guides/ai-workflow) · [Export and delivery](/en/guides/export).
+See also: [AI candidates and recovery](/en/guides/ai-workflow) · [Export and delivery](/en/guides/export).
 
-## Scene generation has ended but the candidate is still being saved
+## <span id="scene-generation-has-ended-but-the-candidate-is-still-being-saved" class="project-doc-anchor" aria-hidden="true"></span><span id="the-candidate-is-still-being-saved-after-the-detailed-scene-outline-was-generated" class="project-doc-anchor" aria-hidden="true"></span>The candidate is still being saved after the detailed scene outline was generated {#场景细纲生成后仍在保存候选}
 
-After “Split into scenes” or “Improve scene outline” stops streaming, the interface may still say that it is validating and saving the candidate or establishing a recoverable candidate. Wait: editing, adoption, dismissal, and retry are not yet available. Review and confirm only after the candidate is successfully saved. Fully displayed text is not a save acknowledgment that makes it safe to close the page.
+After “Split into Scenes in One Click” or “Refine Detailed Outline” finishes generating text, the interface may still show “Validating and saving candidate” or “Creating a recoverable candidate.” Wait: the options to edit, adopt, ignore, or retry are not available yet. Review and confirm the candidate once it has been saved successfully. Don’t take the full text appearing on screen as proof that it has been saved and you can close the page.
 
-This waiting-state protection entered main on October 5, 2026 through [PR #107](https://github.com/yuanbw2025/storyforge/pull/107). It does not adopt the candidate for you.
+This safeguard for the waiting period was merged into the main branch on 2026-10-05 with [PR #107](https://github.com/yuanbw2025/storyforge/pull/107). It does not automatically accept a candidate on the author’s behalf.
 
-## Saving, dragging, and switching chapters
+## <span id="saving-dragging-and-switching-chapters" class="project-doc-anchor" aria-hidden="true"></span><span id="tips-for-saving-dragging-and-switching-chapters" class="project-doc-anchor" aria-hidden="true"></span>Tips for saving, dragging, and switching chapters {#保存、拖动和切章提示}
 
-Work-information and story-core editors preserve the current draft; use the displayed save action and verify persisted content. Dragging a chapter near a list edge scrolls the list. Check ownership after moving between volumes. When switching chapters quickly, generation status and recoverable candidates should match the current target, not the previous chapter.
+Editing the work overview and story core keeps the current draft available. Use the interface to save, then check the official content. Dragging a chapter near the edge of the list can scroll it automatically. After moving a chapter between volumes, still check which volume it belongs to. When switching chapters quickly, the generation status and the candidate available for recovery should match the current chapter so that the previous chapter’s result is not mistaken for this chapter’s content.
 
-Read streaming output progressively. Edit prose candidates before adoption while retaining revision evidence. Generation, adoption, and persistence are separate states; check the save acknowledgment before leaving or refreshing.
+You can read streamed output as it arrives. You can edit proposed text before accepting it, and the basis for the revisions is retained. Generation complete, acceptance complete, and data saved are distinct states. Check the save notification before exiting or refreshing.
 
-The October 4 mainline fix corrects cases where existing material was incorrectly reported as a missing mandatory resource, and reduces false conflicts between events that can coexist. Actual missing information and conflicting states still require attention; do not delete facts to bypass a block.
+On October 4, 2026, the main branch fixed an issue that incorrectly flagged required reading material as missing when it was already present. It also reduced cases where events that can coexist were wrongly flagged as conflicts over a single state. Actual omissions or conflicts still need to be addressed. Do not delete factual records to bypass the block.
 
-## Adopting outline Agent candidates and stale notices
+## <span id="adopting-outline-agent-candidates-and-stale-notices" class="project-doc-anchor" aria-hidden="true"></span><span id="accepting-outline-agent-proposals-and-expiry-notices" class="project-doc-anchor" aria-hidden="true"></span>Accepting outline agent proposals and expiry notices {#大纲-agent-候选的采纳与过期提示}
 
-Give the main Agent an outline goal, choose “Discuss and plan” (讨论与规划), review the proposed plan, then choose “Confirm plan and start” (确认计划并开始). Review candidate titles and content; only “Adopt” (采纳) writes them into the work. Refreshing should restore a still-pending candidate without automatically generating or adopting it again.
+Enter the outline goal in the main agent. Select “Discuss and Plan” first, review the plan awaiting confirmation, then select “Confirm Plan and Start.” Once generation is complete, review the title and content. They are written into the project only when you click “Adopt.” After refreshing, you should return to the candidate still awaiting confirmation; it will not be generated again or adopted automatically.
 
-[PR #158](https://github.com/yuanbw2025/storyforge/pull/158), merged on October 16, 2026 in China, fixes a mismatch between the generation and adoption policy identities during automatic volume/chapter outline composition that incorrectly marked valid candidates as stale. Actual changes to sources, permissions, or content still invalidate candidates. Preserve useful text and inspect the reason; do not clear the work or disable freshness checks to bypass a notice.
+[PR #158](https://github.com/yuanbw2025/storyforge/pull/158) on October 16, 2026 fixed an issue in automatic volume and chapter outlining: generation and acceptance used different strategy identities, causing valid candidates to be incorrectly flagged as stale. Actual changes to sources, permissions, or content still make candidates stale. If you see a notice, keep any usable text and check the cause first. Don’t bypass the check by clearing the work or disabling the staleness check.
 
 
-## Search, bulk replacement, and saving
+## <span id="search-bulk-replacement-and-saving" class="project-doc-anchor" aria-hidden="true"></span><span id="find-bulk-replace-and-save" class="project-doc-anchor" aria-hidden="true"></span>Find, bulk replace, and save {#查找、批量替换与保存}
 
-Prose search/replace and the global replacement tool share one interface. Text replacement (文字替换) handles the current chapter or whole book; Entity rename (智能实体改名) updates character, location, and entry references; Across setting fields (跨设定字段) edits descriptive text in selected areas.
+Find and Replace in the manuscript and Global Replace in Tools use the same interface: “Text Replacement” works on the current chapter or the whole book, “Smart Entity Rename” keeps references to characters, locations, and entries in sync, and “Across Setting Fields” handles descriptive text within the selected scope.
 
-Preview each record's before/after text, then confirm snapshot creation and replacement. HTML tags, entity names, entry references, numeric fields, and option fields are not ordinary text targets. Multiple text fields in one entry save together. Changes after preview stop the replacement; preview again. Undo refuses to overwrite later edits. After closing the page, find the pre-replacement snapshot in version history.
+When replacing text across setting entries, first preview the before-and-after content of each record, then confirm to create a snapshot and apply the replacement. Body text tags, entity names, entry references, and numeric and option fields are not changed as plain text. Multiple text fields in the same entry are saved together. If the material changes after the preview, the replacement stops. Simply run the preview again. Undoing the replacement does not overwrite newer edits. After closing the page, you can find the pre-replacement snapshot in the version history.
 
-Scene-outline and emotion-beat coordination reports the actual save result. Pending saves do not report success early; failures preserve the original and allow retry.
+The operation to align the detailed scene outline with the emotional beats depends on the actual save result: do not show success while waiting. On failure, the operation can be retried and the original draft is retained.
 
-In generation previews and run details, expand Prompt and style sources / overrides (提示词与文风来源、覆盖关系) to inspect the frozen template, parameters, and whether creative rules or style profiles were included. Missing evidence does not establish that a source was read.
+In the pre-generation preview and run details, expand “Prompt and writing style sources and override order” to see whether templates, parameters, writing rules, writing style profiles, and other inputs were actually included in this run. If you see “No evidence provided for this run,” that does not mean the source was read.
 
-## Continuing after detailed outline generation stops
+## <span id="continuing-after-detailed-outline-generation-stops" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-resume-a-detailed-chapter-outline-after-an-interruption" class="project-doc-anchor" aria-hidden="true"></span>How to resume a detailed chapter outline after an interruption {#精细章纲中断后怎样继续}
 
-When generating detailed chapter plans in chunks from Outline and chapter plans, preserve existing candidates. If a predecessor snapshot or source notice appears, read the error, check the target chapter and related content, address the cause, then explicitly retry from the original action. Do not clear the work or disable validation. Review and adopt the completed candidate explicitly.
+When generating detailed chapter outlines in chunks in “Outline and Chapter Outlines,” first keep the candidates already generated. If you see a message about an earlier candidate’s snapshot or source, read the error, check the target chapter and the related content, address the cause, then explicitly retry from the same entry point. Do not clear the work or disable validation to continue. Once generation is complete, you still need to review the candidates and confirm which to adopt.
 
-[PR #171](https://github.com/yuanbw2025/storyforge/pull/171) preserves the predecessor candidate text needed by chunked generation, fixing interruptions caused by missing snapshots after context truncation. Actual candidate or source changes still block the operation and require another review.
+[PR #171](https://github.com/yuanbw2025/storyforge/pull/171) retains the original text from earlier candidates needed for generation in chunks, fixing an interruption caused by missing snapshots after content was truncated. If the candidate content or source actually changes, generation is still blocked. Check again after making changes.
 
-## December 1: Read character introductions, author notes and notes
+## <span id="december-1-read-character-introductions-author-notes-and-notes" class="project-doc-anchor" aria-hidden="true"></span><span id="december-1-reading-character-bios-author-s-notes-and-sticky-notes" class="project-doc-anchor" aria-hidden="true"></span>December 1: Reading character bios, author’s notes, and sticky notes {#_12月1日-人物简介、作者笔记和便签阅读}
 
-Secondary-character introductions, chapter author notes and note content now support safe Markdown reading. Editing retains complete source and original domain saving; names, identifiers, enums and active input are not rendered automatically. Failed saves keep drafts (#905). Cancelling a large paste before confirmation ends normally without changing prose/database. Actual parsing failures remain visible rather than becoming adoptable drafts (#892).
+Safe Markdown rendering is now available when reading supporting character bios, chapter author notes, and sticky notes. Editing still uses the full original source and the existing save workflow for each type of content. Names, numbers, enum values, and text while it is being typed are not rendered automatically. If saving fails, the draft remains available (#905). Canceling a large paste before confirmation ends the operation normally without changing the main text or the database. Actual parsing failures are still reported, and drafts that fail are not treated as results eligible for adoption (#892).
 
 
-## November 29: Confirm prose, note and summary persistence
+## <span id="november-29-confirm-prose-note-and-summary-persistence" class="project-doc-anchor" aria-hidden="true"></span><span id="november-29-confirmation-that-the-main-text-notes-and-summary-were-saved" class="project-doc-anchor" aria-hidden="true"></span>November 29: Confirmation that the main text, notes, and summary were saved {#_11月29日-正文、笔记与摘要保存确认}
 
-Automatic drafts, manual prose saves and status saves verify the current chapter and actual update. Missing/cross-work chapters or zero-row updates no longer report success. New input and composition tails entered while waiting remain; failures keep the draft for explicit retry. Volume/chapter summaries, outline previews, author notes, scene outlines and story arcs/stages also show actual field persistence; wait before closing (#732/#740/#743/#758/#767).
+Automatic drafts of the main text, manual saves, and state saves now verify the current chapter and what was actually updated. They no longer report success if the chapter is missing, belongs to another work, or the write affects zero rows. New input entered while a save is pending and the final characters from the input method are retained. If the save fails, the draft isn’t cleared; follow the prompt to retry first. Volume and chapter summaries, outline previews, author notes, detailed scene outlines, and storylines and phases also show the actual save status in their existing fields. Wait for saving to finish before closing (#732/#740/#743/#758/#767).
 
-Character/outline/scene long descriptions, work synopsis, creative rules and world candidates expand safe Markdown reading with original source editors. Names, numbers, enums and JSON do not automatically become Markdown. A normal same-field rerender no longer cancels the first edit click; double-click selection protection remains. Dense long-chapter input avoids unnecessary index allocation; measured performance is not acceptance on every device (#699/#701/#702/#703/#725/#810).
+Support for safe Markdown reading and raw source editing continues to expand across long descriptions of characters, outlines and scenes, work synopses, writing rules and world candidates. Names, numbers, enumerations and JSON are not automatically converted to Markdown. A normal redraw of the same field no longer cancels editing started with the first click; double-click text selection is still protected. Intensive typing in long chapters now causes fewer unnecessary index allocations. Test performance is not representative of all devices (#699/#701/#702/#703/#725/#810).
 
 
-## November 27 follow-up: long prose instructions and automatic output
+## <span id="november-27-follow-up-long-prose-instructions-and-automatic-output" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-addendum-requirements-for-long-form-body-text-and-automatic-output" class="project-doc-anchor" aria-hidden="true"></span>November 27 addendum: requirements for long-form body text and automatic output {#_11月27日追加-长正文要求与自动输出}
 
-The prose copilot accepts complete long instructions without requiring the tail to be removed for an old fixed length cap. New requests do not reuse old API output caps from global, preset or per-call configurations. Output follows verified service capability; the service decides when that capability is unknown. To control manuscript length, use the task's length target and inspect the actual draft; a target does not guarantee completion in one response.
+The drafting copilot accepts long instructions in full. You no longer need to trim the end to fit the old fixed length cap. New requests do not inherit the old API output cap from global settings, presets, or per-request settings. Output is based on the service’s verified capabilities; when those are unknown, the service determines the output length. To control the work’s character count, set a length target for the task and then check the actual draft. The target does not guarantee that the service can finish in one go.
 
-Whole-chapter quality reviews/rechecks preserve complete long reports, strengths and issue lists. Report structure, quotation positions, work permissions and author adoption remain checked. Unknown original requests are not automatically resent; historical tasks recover from saved evidence. Based on #695; see [usage](/en/guides/token-cost) for charges.
+Full-chapter quality editing and review retain the complete, detailed report and the lists of strengths and issues. The report structure, quote locations, work permissions, and author acceptance are still checked. If the original request is unknown, it is not resent automatically; older tasks are restored from saved evidence. Per #695, see [Usage guide](/en/guides/token-cost) for costs.
 
 
-## November 27: duplicated-prose review and Markdown adoption
+## <span id="november-27-duplicated-prose-review-and-markdown-adoption" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-duplicate-body-text-review-and-markdown-adoption" class="project-doc-anchor" aria-hidden="true"></span>November 27: Duplicate body text review and Markdown adoption {#_11月27日-重复正文审阅与-markdown-采纳}
 
-When a model repeats prose around a reasoning separator, the full response now remains a reviewable candidate. Do not adopt the duplicated whole: compare both portions, use the offered Keep later portion action to create an author-revised candidate, then explicitly adopt. Reload retains the original response; selecting a portion adds no model request. Incomplete replies/other validation failures retain their actual status. Based on #668.
+When the model repeats the main text before and after the reasoning delimiter, the full response is now retained as a candidate for review. Do not adopt the duplicated text as-is: review both passages, use the option in the interface to keep the latter passage and create an author-revised candidate, then explicitly adopt it. The original response remains available after refreshing and resuming; selecting the passage does not make another model request. Incomplete content or content that fails other checks is still handled according to its actual state. Based on #668.
 
-Generation/continuation candidates in Markdown preview/source first pass existing version checks and the adoption transaction, then synchronize the current session. They no longer silently return because a rich-text reference is absent. Failures retain originals/candidates; resolve the message before retrying. Long-chapter input caches unchanged fragments to reduce whole-document reparsing per key; save, undo/redo and formatting retain their rules. Based on #671/#677.
+In Markdown live preview and source modes, candidates for generated text and continuations are first written through the existing version check and adoption transaction, then synced to the current session. The action still responds when no rich-text reference is available. If it fails, the original draft and candidate are retained; address the issue shown before retrying. When typing in long chapters, unchanged segments are cached to avoid reparsing the entire text on every keystroke. Saving, undo and redo, and body formatting follow the existing rules. Based on #671/#677.
 
-## November 25: three editing modes and prose length
+## <span id="november-25-three-editing-modes-and-prose-length" class="project-doc-anchor" aria-hidden="true"></span><span id="november-25-three-editing-modes-and-main-text-length" class="project-doc-anchor" aria-hidden="true"></span>November 25: Three editing modes and main text length {#_11月25日-三种编辑模式与正文篇幅}
 
-Independent longform chapters offer Rich text, Live preview and Markdown source. New empty chapters default to preview; existing nonempty chapters retain rich text. Short fiction, world narratives and unresolved ownership do not admit this switch. Source and preview share undo history; switching to rich text first saves the draft and starts a new undo segment. If saving fails, retain the draft and resolve the message before switching. Headings support levels one through six.
+The body text editor for standalone long fiction offers “Rich Text”, “Live Preview”, and “Markdown Source”. New blank chapters open in Live Preview by default, while existing chapters with content stay in Rich Text. Mode switching is not available for short fiction, in-world narratives, or chapters whose parent work has not been confirmed. Markdown Source and Live Preview share the same undo history. Switching to Rich Text saves the draft first and starts a new undo segment. If saving fails, keep the draft and address the issue shown instead of forcing the switch. Heading levels one through six are supported.
 
-Large pastes show a character count and Confirm/Cancel paste. Confirmation enters the existing draft/save flow; cancellation, chapter changes or leaving do not leave a partial paste. Selection AI in Markdown still uses candidate review and explicit adoption; unsupported ranges reject previews. Externally committed prose synchronizes into the same session; resolve conflicts while retaining unsaved drafts. Based on #591/#603/#609/#612/#620; #616 supplies path evidence, not another feature.
+For large pastes, first display the character count and "Confirm paste / Cancel paste"; only proceed to the original draft and save workflow after confirmation. If cancelled, switching chapters, or leaving, do not leave a half-finished manuscript. In Markdown mode, AI selection still follows the original candidate review and explicit adoption; unsupported ranges will reject preview. When external submitted text syncs back to the same session, handle conflicts by preserving unsaved drafts and processing prompts first. Based on #591/#603/#609/#612/#620; #616 is an actual path verification, not another feature.
 
-Generation/continuation use length controls and actual body/new-fragment counts. Revisions for unmet explicit intent must improve deviation; complete rounds and the best draft are recoverable. Unknown requests are not resent; edit and explicitly adopt. Prose copilots, whole-volume plans and outlines use actual connection capacity while retaining explicit author limits. Based on #592/#597/#602/#604. See [models](/en/getting-started/model-config) for budget semantics.
+Standard generation and continuation use length controls and check the actual character count of the main text or newly added passage. If an explicit requirement is not met, revisions must bring the draft closer to it. All complete rounds and the best draft can be recovered. Requests with an unknown outcome are not resent automatically; the author explicitly accepts the draft after editing it. The main-text copilot, full-volume planning, and outline dispatch use the capabilities actually available through the connection, and explicit author-set limits still apply. Based on #592/#597/#602/#604. For more on how budgets are measured, see [Model configuration](/en/getting-started/model-config).
 
-## November 13: saving, recovery and usage checks
+## <span id="november-13-saving-recovery-and-usage-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="november-13-checking-saving-restoration-and-use" class="project-doc-anchor" aria-hidden="true"></span>November 13: Checking saving, restoration, and use {#_11月13日-保存、恢复与使用核对}
 
-Before renaming an entity, review affected content for the initiating work and confirm explicitly. Switching works or editing the new name requires a fresh preview. Prose, state and undo records check the original work and stable identities instead of including another work’s chapters. Source: [#352](https://github.com/yuanbw2025/storyforge/pull/352).
+Before renaming an entity, preview the impact on the work where the rename was initiated, then explicitly confirm. Preview again after switching works or changing the proposed name. Check the main text, state and undo records against the original work and the stable identity so that chapters from another work do not appear in the current result. Based on [#352](https://github.com/yuanbw2025/storyforge/pull/352).
 
-Zero-width search advances safely through prose containing emoji. After recovering a review/revision candidate, switching chapters or workspaces immediately hides the previous chapter's prose, candidate and adopt/finish actions. Return to its original chapter to continue the saved candidate. Review input remains chapter-owned and late results do not refresh another chapter. Context preview shows the actual content fixed for this operation. Sources: [#302](https://github.com/yuanbw2025/storyforge/pull/302), [#404](https://github.com/yuanbw2025/storyforge/pull/404), [#442](https://github.com/yuanbw2025/storyforge/pull/442).
+When the body text contains emoji, a zero-width search no longer gets stuck repeatedly matching at the same character. After review or revision generation resumes, switching to another chapter or workspace immediately hides the previous chapter’s original draft, candidates, and controls for accepting a candidate or ending the process. Return to the original chapter to continue viewing its saved candidates. Each chapter’s review input stays with that chapter, and late results do not refresh another chapter. The context preview shows exactly what was locked in for this operation; check it before proceeding. Based on [#302](https://github.com/yuanbw2025/storyforge/pull/302), [#404](https://github.com/yuanbw2025/storyforge/pull/404), and [#442](https://github.com/yuanbw2025/storyforge/pull/442).

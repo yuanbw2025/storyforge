@@ -1,131 +1,132 @@
-# Models and APIs
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="model-and-api-configuration" class="project-doc-anchor" aria-hidden="true"></span>Model and API configuration {#模型与-api-配置}
 
-## Connect one text service, then route tasks
+## <span id="connect-one-text-service-then-route-tasks" class="project-doc-anchor" aria-hidden="true"></span><span id="set-up-a-text-connection-first-then-choose-a-model-for-the-task" class="project-doc-anchor" aria-hidden="true"></span>Set up a text connection first, then choose a model for the task {#先接通一条文本连接-再给任务选模型}
 
-1. Open model configuration in **General settings**. Choose a provider you can access, or first ensure your local compatible service is running.
-2. Check **API key, Base URL and model ID**. Use an API base, not a console webpage or `/models`/`/chat/completions` endpoint. Use an ID your account actually supports.
-3. Save a preset and test the connection. After loading models, verify the current address/model; a failed model-list request does not prove every service operation is unavailable.
-4. Under **Task model routing**, bind saved presets to creation, extraction, analysis, review or Agent roles. Unbound tasks generally use the global model; missing/deleted cloud presets may also fall back. Check the actual connection before running. Codex login/connection failure stops instead of falling back to a paid API.
-5. Try a small non-private sample in the intended task. Inspect output, actual model and usage before long work. Connection testing does not establish structured-output, image or speech support.
+1. Open model configuration from “General settings” and choose a provider you already have access to. If you need a compatible local service, first check that it is running.
+2. Check the **API key, base URL and model ID**. The base URL is the base address of the API, not the console webpage. Do not use `/models` or `/chat/completions` as the base address. Use a model ID actually available to your account.
+3. Save the configuration as a preset, then run the connection test. If you fetch the model list, double-check the current address and model when you return. Failure to fetch the list does not mean the service is entirely unavailable.
+4. In “Task model routing”, assign a saved preset to writing, extraction, analysis, review or the corresponding agent. Without an assignment, the global model is usually used. A dedicated cloud preset that lacks a key or has been deleted may also trigger a fallback, so check the actual connection before running the task. If Codex sign-in or connection fails, execution stops without falling back to a paid API.
+5. Run the target task once with a short piece of non-private test material. Check the output, the model actually used and the usage record before using it for long tasks. A connection test does not replace tests of structured output, image or voice capabilities.
 
-| Setting | Supply/check |
+| Setting | What to enter / how to tell |
 | --- | --- |
-| Base URL | Provider API base or the local service’s actual listening address |
-| Model | An accessible exact ID; a preserved old value may be retired |
-| Task preset | The saved connection for that task, not merely its display name |
-| Context input profile | Controls task preparation, not the provider’s real window |
-| Output | New requests use service capacity; the old `maxTokens` slider is removed |
-| Image/speech/embedding | Configure their own entries; text access does not grant them |
+| Base URL | The current provider’s API base URL; for a local service, use the address it actually listens on |
+| Model | The exact model your account can call; an old value still shown in the interface does not mean the model is still available |
+| Task preset | The saved connection you want this type of task to use; simply changing the display name in the dropdown is not enough |
+| Context input tier | Affects how the task prepares its materials; it does not increase the provider’s actual context window |
+| Output | New requests are now handled according to service capacity; do not look for the old `maxTokens` slider, which has been removed |
+| Images / voice / embeddings | Configure each in its own section; a text connection does not automatically provide these capabilities |
 
-Inspect actual errors and the original task after authentication, permission, balance, rate-limit or unknown-outcome failures. Increasing numbers, cycling services or repeatedly generating is not diagnosis. Keep keys only in settings.
-
-
-## Custom relay connections in the desktop client
-
-After configuring a custom model service, check the original endpoint and parameters separately for model lists, streaming chat and embeddings. Mainline desktop clients now provide a restricted HTTP connection path for CORS-blocked requests in these three categories. Web clients follow browser connection restrictions. Authentication failures, cancellation and rejected redirects retain their actual results. Correct the configuration based on the error before explicitly retrying. New Doubao configurations also have an updated default model and official retirement notices; authors continue to review existing configurations. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
-
-## Configuration identity and embedding results
-
-Credentials follow the saved provider-configuration identity. Recheck the selected provider and model after switching or updating a configuration. Embedding responses with invalid indices or vector shapes are rejected before caching, with an error available for inspection. Check the embedding configuration and service response before continuing retrieval. See [#255](https://github.com/yuanbw2025/storyforge/pull/255) and [#256](https://github.com/yuanbw2025/storyforge/pull/256).
-
-## First configuration
-
-1. Open “Models and local settings” (模型与本地设置) at the top right of Home, or “General settings” (通用设置) within a product.
-2. Select a provider. For API services, enter the API key, base URL, and model supported by your account; for local Codex, follow the subscription steps below.
-3. Check automatically discovered capacity and current task settings; the old output-limit slider is removed.
-4. Test the connection, then run a small generation task.
-5. Inspect the actual model, output, and usage before starting long production tasks.
-
-A successful connection test only confirms that particular test. Balance, permissions, model formats, and output limits can still cause failures.
-
-## Codex with a local ChatGPT login
-
-This feature is delivered in the Codex provider development branch; see [development status](/en/updates/development-status) for merge and deployment status. It provides local text generation and cannot run directly on a hosted static site.
-
-1. Install a Codex CLI that supports the isolation protocol (minimum 0.162.0; currently tested with 0.162.0-alpha.2), and sign in locally with ChatGPT. An existing login can usually be reused; opening the repository in Codex does not replace connection detection.
-2. Run `npm run dev` in the StoryForge project directory, or run `npm run build` followed by `npm run preview`. The service must find `codex` on PATH. Otherwise install the CLI or set `STORYFORGE_CODEX_BIN` to its executable path.
-3. Select **Codex（本机 ChatGPT 登录）** in settings and wait for the detected account status. No API key or base URL is required.
-4. Select a model from the local catalog and run the minimal connection test. The test consumes a small amount of plan usage. Save a preset and assign it to writing, extraction, or other task routes as needed.
-5. Only when no login is detected, choose “Sign in with ChatGPT” and open the official OpenAI login page, or run `codex login` in a local terminal. Click connection detection after signing in. Signing in may change the account currently used by local Codex.
-
-Codex manages authentication; StoryForge does not save login tokens. API-key authentication is rejected. Quota exhaustion or connection failure never switches to a paid API automatically. Stopping the connection does not sign out of Codex; the next detection or generation can reconnect.
-
-Subscriptions have usage limits and model permissions; they are not free or unlimited. This channel supports text and structured output only; evaluations that require API cost accounting are not supported yet. Images, audio, and embeddings require separate configuration. Temperature and API output-token limits do not apply; local context budgeting still applies. Long tasks, batch production, and literary quality require separate validation, and subscription selection does not remove monetary budget requirements.
-
-After a reload or disconnection, inspect recent requests before retrying. The local service retains at most 100 request statuses and returned texts for up to 24 hours, without input prompts or credentials. Copied text still requires review and the original adoption workflow. Unfinished requests become “result unknown” after a service restart and are never automatically resubmitted. Transport recovery records are not included in work backups.
-
-Keep the original browser address and port. Changing addresses does not migrate data: IndexedDB manuscripts are separate across origins. Follow the [backup guide](/en/guides/backup-restore) before switching. This integration is limited to local personal/open-source applications, not commercial hosted APIs or shared subscription pools; see [OpenAI app-server documentation](https://learn.chatgpt.com/docs/app-server).
-
-## Local and custom services
-
-A local model or custom OpenAI-compatible service requires a running endpoint and an available model. Try the settings page's model-list lookup; if it fails, enter the name provided by the service.
-
-Local services without authentication and cloud providers have different key requirements. A cloud authentication error does not necessarily mean the software is unsupported. Do not expose a local service to unrelated visitors.
-
-## Custom model IDs, retirement notices, and usage
-
-A manually entered model ID outside the list is preserved across loading, saving, and list refreshes. A blank ID remains incomplete instead of silently becoming a preset. After applying a provider preset, check the exact model and task routing. Confirmed retired official model IDs display a notice; private endpoints do not automatically inherit official lifecycle judgments.
-
-Older Poe requests sent a positive output limit or used service defaults for zero. Current new requests no longer use that old setting; service capacity applies, while historical runs retain their frozen parameters. Official Poe/Gemini streaming requests ask for usage, but missing usage remains unknown rather than zero. Check configuration after authentication, permission, or 400/404 failures instead of repeatedly resending. Source: [PR #217](https://github.com/yuanbw2025/storyforge/pull/217).
-
-## Task models and media models
-
-Configure writing, extraction, analysis, and review routes where offered in settings. Check the model used by the actual task, not only the global default.
-
-Text settings do not automatically configure images, audio, or external video tools. See the relevant [product guide](/en/features/) for comic and motion-comic services.
-
-## Cross-origin access and proxies
-
-Browsers may restrict direct calls to third-party APIs. When running locally through `npm run dev` or the v4.0.0 portable launcher, supported providers can use a local proxy through settings. The launcher listens only on the local machine and limits supported routes in code. Ordinary hosted deployments do not include these proxies and do not show the switch-to-local-proxy button.
-
-Semantic retrieval presets in deployed builds use the provider's direct endpoint, which still requires the provider to allow browser cross-origin requests. If your deployment supplies a same-origin reverse proxy, enter its Base URL manually. Saved proxy addresses are preserved, and you can explicitly switch back to direct access; opening settings never automatically rewrites saved configuration.
-
-Never put API keys in work descriptions, Prompts, or public feedback. Your model provider determines billing.
-
-Continue: [Costs and tokens](/en/guides/token-cost) · [Troubleshooting](/en/guides/troubleshooting).
-
-## December 1: Legacy Sonnet notices follow the exact connection
-
-Exact official legacy Sonnet 4.5 connections now show retirement notices, without applying the same status indiscriminately to private compatible endpoints, other providers or Bedrock. Saved models, addresses, credentials, defaults and transport are not automatically replaced. Check the actual service/original request rather than implicitly switching or regenerating. This #910 mainline follow-up is outside fixed v4.0.11 and does not establish availability of a real connection (#886/#910).
+If there’s an authentication, permissions, balance, or rate-limit issue, or if the outcome is unknown, first check the actual error and the original task. Don’t troubleshoot by raising the limit, switching between multiple services, or repeatedly clicking Generate. Enter keys only in Settings, never in works or feedback.
 
 
-## November 29: New Kimi defaults and legacy-model notices
+## <span id="custom-relay-connections-in-the-desktop-client" class="project-doc-anchor" aria-hidden="true"></span><span id="custom-relay-connections-in-the-desktop-app" class="project-doc-anchor" aria-hidden="true"></span>Custom relay connections in the desktop app {#桌面客户端的自定义中转连接}
 
-New Kimi connections default to `kimi-k3`; saved legacy models, addresses, credentials, presets and routes are not migrated automatically. Notices apply only to registered official endpoints/same-origin proxies, without assuming private compatible addresses share that lifecycle. K3 follows its fixed sampling protocol without sending the retained temperature. Explicit output constraints use the appropriate parameter; unknown independent output capability does not invent a cap. Reasoning/prose remain separate, with actual usage and request receipts checked (#882).
+After configuring a custom model service, verify the original URLs and parameters used for the model list, streaming chat, and embeddings separately. The desktop client on the main branch now has a restricted HTTP connection route for these types of requests when CORS blocks them; ordinary web pages are still subject to browser connection restrictions. Authentication failures, cancellations, and redirect refusals preserve the actual outcome. Use the error to correct the configuration, then explicitly retry. The default model and official retirement notice for new Doubao configurations have also been updated. Authors still need to review existing configurations themselves. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
 
-Legacy DeepSeek notices for official/registered Volcano endpoints are updated too, without automatic model changes or hidden retries. For authentication, balance or 400/404 errors, check the original connection and notice rather than repeatedly generating. Actual service availability and content quality still require verification (#735).
+## <span id="configuration-identity-and-embedding-results" class="project-doc-anchor" aria-hidden="true"></span>Configuration identity and embedding results {#配置身份与嵌入结果}
+
+The key is used in association with the identity of the saved provider configuration. After switching or updating configurations, check the current provider and model before starting a task. If the embedding service returns invalid indices or vector shapes, the response is rejected before caching and the error is retained for troubleshooting. If you encounter this kind of error, first check the embedding configuration and the service response. Do not treat failed results as valid retrieval data. See [#255](https://github.com/yuanbw2025/storyforge/pull/255) and [#256](https://github.com/yuanbw2025/storyforge/pull/256).
+
+## <span id="first-configuration" class="project-doc-anchor" aria-hidden="true"></span><span id="initial-setup" class="project-doc-anchor" aria-hidden="true"></span>Initial setup {#第一次配置}
+
+1. Open “Model and local settings” in the upper-right corner of the home page, or “General settings” in the product.
+2. Choose a provider. For an API service, enter the API Key, Base URL and model name your account actually supports. For local Codex, follow the subscription connection steps below.
+3. Check the automatically detected model capacity and the current task settings. Don’t look for the old output limit slider; it has been removed.
+4. Run the connection test, then try a small generation task.
+5. Check the model actually used, its output and usage before using it for a full-length production task.
+
+A successful connection test only means this check passed. It does not guarantee that every task can run. The account balance, permissions, model format, and output limits can still cause failures.
+
+## <span id="codex-with-a-local-chatgpt-login" class="project-doc-anchor" aria-hidden="true"></span><span id="local-chatgpt-sign-in-for-codex" class="project-doc-anchor" aria-hidden="true"></span>Local ChatGPT sign-in for Codex {#codex-本机-chatgpt-登录}
+
+This feature ships with the Codex provider development branch; see the [development log](/en/updates/development-status) for merge and deployment status. It connects to local text generation and cannot be used directly in the fully static online version.
+
+1. Install a version of Codex CLI that supports the current isolation protocol (minimum: 0.162.0; currently tested: 0.162.0-alpha.2) and sign in locally with your ChatGPT account. If you're already signed in, you usually don't need to sign in again. Simply opening the project with Codex does not replace checking the connection.
+2. Run `npm run dev` in the StoryForge project directory. You can also run `npm run build` followed by `npm run preview`. The service must be able to find `codex` on PATH. If it can't, install the CLI or set `STORYFORGE_CODEX_BIN` to the path of the executable.
+3. In Settings, select **Codex (local ChatGPT sign-in)** and wait for the actual sign-in status to appear. You don't need to enter an API key or base URL.
+4. Select a model from the local directory and click “Run minimal connection test.” The test uses a small amount of your plan allowance. You can save a preset and then assign it to tasks such as writing or extraction.
+5. Only if no sign-in is detected, use “Sign in with ChatGPT” → “Open the official OpenAI sign-in page” in the panel, or run `codex login` in a local terminal. When you're done, click “Check connection.” Signing in may change the account currently used by the local Codex installation.
+
+Login is managed by Codex; StoryForge does not store login tokens. API Key login mode will be rejected. Insufficient quota or connection failures will not automatically switch to another paid API. \"Stop Connection\" will not log out of the Codex account; it can reconnect on the next check or generation.
+
+Subscriptions come with usage quotas and model access restrictions; they do not mean free or unlimited use. This channel accepts only text and structured output and does not yet support model evaluations that track API costs. Images, audio, and vector embeddings require separate configuration. Temperature and the API output token limit do not apply to this channel; the local context budget still applies. Long-running tasks, batch production, and literary quality need to be validated separately, and a subscription does not automatically waive spending limits.
+
+After refreshing or losing the connection, check the “Recent Requests” panel first. The local service retains the status and response text for up to 100 requests for up to 24 hours (it does not store input prompts or login credentials). Anything you copy still needs to be reviewed and accepted through the original workflow. If the service restarts, it marks unfinished requests as “Result Unknown” and does not resend them automatically. Recovery records are not included in work backups.
+
+Keep the original browser address and port, and don’t mistake a change of address for a data migration. Manuscripts in IndexedDB are not shared across origins. Before switching, follow the [backup guide](/en/guides/backup-restore) to protect your work. Based on the [OpenAI app-server documentation](https://learn.chatgpt.com/docs/app-server), this feature is limited to connections from local personal or open-source apps and is not intended for use as a hosted commercial API or a shared subscription pool.
+
+## <span id="local-and-custom-services" class="project-doc-anchor" aria-hidden="true"></span>Local and custom services {#本地与自定义服务}
+
+To use a local model or a custom OpenAI-compatible service, you need the address of a running service and an available model. Use the Settings page to retrieve the model list. If that fails, enter the model name as specified by your service.
+
+Local services without authentication and cloud services have different key requirements. Don’t mistake a cloud model’s authentication error for a lack of software support, and don’t expose local addresses to unrelated visitors.
+
+## <span id="custom-model-ids-retirement-notices-and-usage" class="project-doc-anchor" aria-hidden="true"></span><span id="manual-model-entry-retirement-notices-and-actual-usage" class="project-doc-anchor" aria-hidden="true"></span>Manual model entry, retirement notices, and actual usage {#手填型号、退役提示与实际用量}
+
+If you manually enter a model that isn’t on the list, loading, saving, or refreshing the list retains the original value. If the model field is blank, you still need to fill it in; it won’t be silently replaced with a preset. After applying a provider preset, check the specific model and the current task routing. A notice appears for models whose official retirement has been confirmed. Official lifecycle determinations do not apply directly to private endpoints.
+
+The previous Poe integration sent positive output limits with requests and used the service default when the limit was 0. New requests no longer use that legacy setting and are handled according to the service’s actual capacity. Past tasks resume with their original frozen parameters. Streaming requests to the official Poe and Gemini services ask for usage data, but if the service does not return it, usage is recorded as unknown, not zero. For authentication errors, insufficient permissions, 400 or 404 errors, and the like, check the configuration first instead of repeatedly resending the request. Reference: [PR #217](https://github.com/yuanbw2025/storyforge/pull/217).
+
+## <span id="task-models-and-media-models" class="project-doc-anchor" aria-hidden="true"></span><span id="task-and-media-asset-models" class="project-doc-anchor" aria-hidden="true"></span>Task and media asset models {#任务模型与媒资模型}
+
+For tasks such as writing, extraction, analysis and review, you can configure routing using the options on the current settings page. Check which model the task actually uses, not just the global default.
+
+Configuring text does not automatically configure images, audio, or external video tools. For details on service capabilities for comics and motion comics, see the relevant [product guide](/en/features/).
+
+## <span id="cross-origin-access-and-proxies" class="project-doc-anchor" aria-hidden="true"></span>Cross-Origin Access and Proxies {#跨域与代理}
+
+Your browser may restrict direct access to third-party APIs. When running locally with `npm run dev` or the v4.0.0 portable launcher, you can switch supported providers to the local proxy in Settings. The launcher listens only on the local machine, and the application determines which routes are supported. Standard online deployments do not include these proxies and do not show the toggle.
+
+The online version’s semantic search preset connects directly to the provider’s URL. The provider still needs to allow cross-origin access from the browser. If the deployment operator provides a same-origin reverse proxy, enter its base URL manually. Any existing proxy URL is kept, and you can explicitly switch back to a direct connection. Opening Settings does not automatically change the saved configuration.
+
+Do not put your API key in a work synopsis, prompts, or public feedback. The model provider determines the actual charges.
+
+Further reading: [Costs and tokens](/en/guides/token-cost) · [Troubleshooting](/en/guides/troubleshooting).
+
+## <span id="december-1-legacy-sonnet-notices-follow-the-exact-connection" class="project-doc-anchor" aria-hidden="true"></span><span id="december-1-accurate-connection-guidance-for-older-sonnet-models" class="project-doc-anchor" aria-hidden="true"></span>December 1: Accurate connection guidance for older Sonnet models {#_12月1日-旧-sonnet-型号按准确连接提示}
+
+A retirement notice is added for connections that match the official legacy Sonnet 4.5 offering exactly; private compatible endpoints, other providers, and Bedrock are not all assigned the same status. Saved models, endpoints, credentials, default configurations, and transports are not replaced automatically. If you see the notice, first check the actual service and the original request. The app does not implicitly switch services or regenerate content. This fix is on the main branch after #910, is not included in the pinned v4.0.11 release, and does not establish that your actual connection works (#886/#910).
 
 
-## November 27 follow-up: complete sources and unknown capacity
+## <span id="november-29-new-kimi-defaults-and-legacy-model-notices" class="project-doc-anchor" aria-hidden="true"></span><span id="november-29-new-kimi-configuration-and-a-note-on-older-models" class="project-doc-anchor" aria-hidden="true"></span>November 29: New Kimi configuration and a note on older models {#_11月29日-kimi新配置与旧型号提示}
 
-New tasks assemble all selected registered materials without silently clipping them by old per-source/role quotas or source proportions. Proven model capacity governs physical-window checks. Unknown capacity no longer pretends to be a 4k/8k window: a complete request may be attempted, but the service may still reject it. Actual overflow determines semantic compression; entering a larger number cannot bypass service limits.
+New Kimi connections select `kimi-k3` by default. Saved legacy models, addresses, credentials, presets, and routes are not migrated automatically. The interface shows notices about the retirement of the corresponding legacy models only for registered official addresses or same-origin proxies. The same conclusions do not apply to private compatible addresses. K3 follows its fixed sampling protocol, so the retained temperature value is not sent. Explicit output constraints use the corresponding parameters. If the standalone output capacity is unknown, no limit is made up. Reasoning and the main response are shown separately, and actual usage is checked against the request receipt (#882).
 
-Ordinary, streaming and domain requests remove additional fixed output caps. The subsequently merged #695 also makes new requests ignore old `maxTokens` saved globally, in connection presets or per call. Output follows verified service capacity; the service decides when independent output capability is unknown. Settings no longer offer the old cap slider. Specify a desired word count in the particular creative task. Field structure, source permissions, versions, balance, author authorization and actual usage remain checked. Historical tasks recover under their frozen contracts; unknown requests are not automatically resent. Based on #681/#695; see [usage](/en/guides/token-cost) for charges and resending.
-
-Work covers use a separate Work cover image connection, currently a saved official Agnes preset with the `agnes-image-2.1-flash` recipe. A text connection does not automatically provide image permission. See [work covers](/en/features/longform/planning) for generation and local recovery.
+The notices about older DeepSeek models for the official Volcengine service and registered proxies have also been updated. This does not mean automatic model switching or hidden retries. If you encounter an authentication or balance issue, or a 400/404 error, first check the original connection and announcements instead of repeatedly clicking Generate. Connection availability and the quality of model output still need to be verified against the actual service (#735).
 
 
-## November 25: capacity follows the actual connection
+## <span id="november-27-follow-up-complete-sources-and-unknown-capacity" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-addendum-complete-materials-and-unknown-capacity" class="project-doc-anchor" aria-hidden="true"></span>November 27 addendum: Complete materials and unknown capacity {#_11月27日追加-完整资料与未知容量}
 
-Multiple longform, independent-creation and interactive-product paths now allocate input from evidenced capacity of the actual routed connection, reserving output/safety space. Some unknown-capacity paths retain old values only as conservative references. Full requests must pass admission; a large reference cannot force a request into a small window. Automatic output does not fabricate a small author limit. Explicit author/template overrides, Skill governance and service limits remain. Product-specific scope is in each guide.
+New tasks include all the selected registered material in full, without silently trimming it according to the old per-source or per-character quotas or source ratios. Verified model capacity is used to check the actual context window. If the capacity is unknown, the system no longer pretends the window is 4k or 8k. It lets you try the full request, but the service can still reject it. If the material really does not fit, semantic compression addresses the actual overflow instead of bypassing service limits by entering a large number.
 
-World queries retain task-remaining and Provider record/byte/token boundaries. Semantic compression sizes output from actual overage while preserving source anchors. Historical runs restore under their own frozen contracts/tool identities; unknown requests are not resent. This does not remove every product/evaluation limit. Based on #605–#615/#625/#627/#629–#632/#636/#638/#639/#641/#643/#649/#650.
+The additional fixed output cap has been removed from standard, streaming, and domain requests. The subsequent merge of #695 also makes new requests ignore legacy `maxTokens` values saved globally, in connection presets, or for individual calls. Output is allocated according to verified service capacity. If the standalone output capacity is unknown, the service determines the allocation. The settings page no longer offers the old cap slider. To specify a character count for the content, set the length in the individual writing task. Field structure, source permissions, versions, balance, author authorization, and actual usage are still checked. Historical tasks are restored under their original frozen contracts, and requests with unknown outcomes are not resent automatically. Based on #681/#695; the [usage guide](/en/guides/token-cost) explains charges and how resending differs.
 
-## November 23: service capacity and complete-content boundaries
-
-New tasks using the admitted service-capacity policy no longer truncate plans/materials at old software call-count, item-count or candidate-length quotas. Necessary semantic compression no longer mistakes this policy's zero software quota for exhausted calls. Actual service windows/output capability, permissions, balance and author authorization remain; unknown capacity stays unknown, not unlimited or free. Explicit finite caller budgets, accumulated usage and frozen historical constraints still apply. Based on #566/#567/#569.
-
-Applicable paths retain complete returned raw responses, author edits and structured evidence including their tails. Disconnected/incomplete responses keep their actual status without fabricated missing content. Independent products' explicit limits are not universally removed. See [settings](/en/features/longform/worlds-maps) and [imports](/en/guides/import) for length and recovery.
-
-## November 19: automatic capacity and compact configuration
-
-Context capacity is discovered from evidence for the actual selected connection; the manual window field is removed. Preview and dispatch share input/output allocations. If capacity is unknown or insufficient, check the connection and model rather than entering a larger number. Task routing, provider/key/endpoint fields and the main Agent's six roles use compact rows, stacking on narrow screens and wrapping long names while retaining saved choices. Based on #469/#470/#471/#472.
-
-Expand / Rewrite / Polish selection is clearer across themes. Legacy Gemini descriptions now point to Google official API retirement/automatic-routing notices. Check official notices, parameters and costs; do not apply them to private compatible endpoints. Saved models are not automatically replaced. Based on #494/#502.
-
-## November 13: saving, recovery and usage checks
-
-After changing a service endpoint, a late model list from the old endpoint does not overwrite the current catalog. Check the current endpoint, model and capabilities when refreshing. Text and vision tasks use the provider/configuration actually authorized for that operation. Observed usage remains after interrupted/stopped streaming; estimates stay separate from provider measurements, and unknown usage is not shown as verified zero cost. Sources: [#340](https://github.com/yuanbw2025/storyforge/pull/340), [#358](https://github.com/yuanbw2025/storyforge/pull/358), [#402](https://github.com/yuanbw2025/storyforge/pull/402), [#314](https://github.com/yuanbw2025/storyforge/pull/314).
+Work covers use a separate “Work Cover Image Connection.” The saved official Agnes preset and the `agnes-image-2.1-flash` recipe are currently selected. A text connection does not automatically grant image permissions. See [Work covers](/en/features/longform/planning) for generation and local recovery steps.
 
 
-AI generation requires your own model service. You can begin with manual writing and built-in works that need no API.
+## <span id="november-25-capacity-follows-the-actual-connection" class="project-doc-anchor" aria-hidden="true"></span><span id="november-25-allocate-capacity-based-on-actual-connections" class="project-doc-anchor" aria-hidden="true"></span>November 25: Allocate capacity based on actual connections {#_11月25日-按实际连接分配容量}
+
+Several pipelines for long fiction, standalone creative work and interactive products now budget input according to the verified capacity of the connection actually used by the route, reserving room for output and a safety margin. The old fixed values are retained only as conservative reference points on some paths with unknown capacity. The full request must still pass the admission check: a large reference value cannot force it into a small window. The “Auto” output setting will not pretend the author set a low cap. Explicit author or template overrides, skill governance and service limits still apply. See the relevant guide for each product’s scope.
+
+World queries remain subject to the task’s remaining budget and to the provider contract’s limits on records, bytes, and tokens. Semantic compression adjusts output based on actual overflow without arbitrarily discarding source anchors. Past runs resume using their own frozen contracts and tool identities. Unknown requests are not automatically resent. These changes do not lift all product or evaluation limits. Based on #605–#615/#625/#627/#629–#632/#636/#638/#639/#641/#643/#649/#650.
+
+## <span id="november-23-service-capacity-and-complete-content-boundaries" class="project-doc-anchor" aria-hidden="true"></span><span id="november-23-service-capacity-and-boundaries-of-full-content" class="project-doc-anchor" aria-hidden="true"></span>November 23: Service capacity and boundaries of full content {#_11月23日-服务容量与完整内容边界}
+
+New tasks that use the service capacity policy no longer cut plans and materials short based on legacy quotas for total software calls, number of content items, or candidate length. When semantic compression is necessary, it no longer mistakes a zero software quota under that policy for an exhausted call budget. Actual service windows, output capabilities, permissions, balances, and author authorization still apply. Unknown capacity remains unknown and does not imply that the service is unlimited or free. Explicitly supplied finite budgets from callers, cumulative usage, and frozen constraints from past runs are still retained. Based on #566/#567/#569.
+
+Where applicable, original answers that were returned in full, edited drafts, and structured evidence are retained in their entirety, including their endings. If the service stream is interrupted or an answer is incomplete, the actual status is shown without fabricating missing content. Explicit limits set by other standalone products or callers have not been lifted across the board. For length and candidate recovery, see [Worldbuilding](/en/features/longform/worlds-maps) and [Import](/en/guides/import).
+
+## <span id="november-19-automatic-capacity-and-compact-configuration" class="project-doc-anchor" aria-hidden="true"></span>November 19: Automatic capacity and compact configuration {#_11月19日-自动容量与紧凑配置}
+
+The model’s context capacity is detected automatically from capability evidence for the connection actually selected. You no longer enter the context window manually. Previewing and sending use the same input and output budgets. If capacity is unknown or insufficient, check the connection and model first. Entering a larger number cannot bypass the limit. Task routing, the provider, key and address fields, and the six-role configuration for the main agent now use a compact layout. They stack on narrow screens, long names can wrap, and your existing selections remain saved. Based on #469/#470/#471/#472.
+
+The selected state for “Expand,” “Rewrite,” and “Polish” is clearer in every theme. The notes on older Gemini models now reflect the official Google API guidance on retirement and automatic routing. Check the official announcements, parameters, and fees, and do not apply the official guidance to private compatible endpoints. Saved models are not automatically replaced as a result. Based on #494/#502.
+
+## <span id="november-13-saving-recovery-and-usage-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="november-13-checking-saving-restoration-and-use" class="project-doc-anchor" aria-hidden="true"></span>November 13: Checking saving, restoration, and use {#_11月13日-保存、恢复与使用核对}
+
+After the service address changes, a model catalog returned late by the old address will not overwrite the current catalog. When reloading, verify the current address, model, and capabilities. Text and vision tasks are dispatched using the provider and configuration actually authorized for this run. If streaming generation is interrupted or stopped, the usage already observed is retained. When provider measurements are unavailable, distinguish estimates from measured values, and do not display unknown usage as a verified zero cost. Based on [#340](https://github.com/yuanbw2025/storyforge/pull/340), [#358](https://github.com/yuanbw2025/storyforge/pull/358), [#402](https://github.com/yuanbw2025/storyforge/pull/402), and [#314](https://github.com/yuanbw2025/storyforge/pull/314).
+
+
+AI generation requires your own model service. You can get started with manual creation and built-in works that don’t require an API.

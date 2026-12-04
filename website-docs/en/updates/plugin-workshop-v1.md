@@ -1,37 +1,38 @@
-# Plugins and Workshop 1.0 trial brief
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="plugins-and-workshop-1-0-trial-brief" class="project-doc-anchor" aria-hidden="true"></span><span id="plugins-and-workshop-1-0-preview-briefing" class="project-doc-anchor" aria-hidden="true"></span>Plugins and Workshop 1.0 Preview Briefing {#插件与创意工坊-1-0-体验版简报}
 
-> Reviewed: 2026-10-08 · Development commit `53c276f3` · API 1 / SDK 0.1 (developer preview).
+> Verification date: 2026-10-08 · Development commit `53c276f3` · API 1 / SDK 0.1 (developer preview).
 
-::: warning Historical acceptance snapshot from 2026-10-08
-This page preserves the 2026-10-08 review. See the [Workshop guides](/en/workshop/) for current instructions and the PR for latest delivery and check status.
+::: warning 2026-10-08 Historical acceptance snapshot
+This page preserves the verification record from 2026-10-08. See the [workshop guide](/en/workshop/) for the current workflow and the PR for the latest delivery and check status.
 
-At that review, [PR #113](https://github.com/yuanbw2025/storyforge/pull/113) remained an unmerged draft. A follow-up check at 16:14 (UTC+8) found that [remote CI](https://github.com/yuanbw2025/storyforge/actions/runs/37734889246) failed: 229 browser tests passed, 1 failed, and 2 were skipped. The complete text-open-world journey did not reach the expected combat result, including on retry. The cause still needs investigation; this result alone does not establish that plugins caused it. This page describes that branch and its local validation, not functionality already available in main, a tagged release, or the online application. “1.0” identifies the plugin and Workshop trial, not a new official StoryForge version.
+At the time of the check, [PR #113](https://github.com/yuanbw2025/storyforge/pull/113) was still an unmerged draft. Follow-up check at 16:14 (Beijing time): [remote CI](https://github.com/yuanbw2025/storyforge/actions/runs/37734889246) had failed. In the browser regression suite, 229 tests passed, 1 failed, and 2 were skipped. The full text-based open-world journey did not get the expected combat result and still failed on retry. The cause has yet to be identified, so this cannot be attributed directly to the plugin. The description below covers the implementation and local verification on this branch; it does not mean that these features are already available on the current main branch, in an official release, or in the online app. “1.0” identifies the preview edition of the plugin and Workshop, not a new official StoryForge version number.
 :::
 
-Plugins let community authors deliver interfaces, processing logic, owned data, AI tasks, and external tools as independent packages, enabled per work or world. Workshop provides discovery, search, file installation, trust confirmation, enabling, disabling, uninstalling, and version management. This reduces the need to absorb every community feature into the core project. This iteration uses local management and static HTTPS catalogs, without an online authoring server.
+Plugins let community authors bundle interfaces, processing logic, their own data, AI tasks, and external tools into standalone feature packages that users can enable for each work or world. The Workshop supports discovery, search, installation from files, trust confirmation, enabling and disabling, uninstallation, and version management, reducing the need to bring every community feature into the core project. This release uses local management and distribution through a static HTTPS catalog, so no online authoring server is needed.
 
-## Implemented trial scope
+## <span id="implemented-trial-scope" class="project-doc-anchor" aria-hidden="true"></span><span id="scope-of-the-implemented-experience" class="project-doc-anchor" aria-hidden="true"></span>Scope of the implemented experience {#已实现的体验范围}
 
-The framework handles feature integration, exact dependency composition, storage, upgrades, and recovery; Workshop handles discovery and management. Initial module replacements cover **world history** and **story progression**. The history workbench can call a separate calendar service, demonstrating cooperation between plugins. Other authoring products expose a general plugin workbench; this does not open every product's specialist algorithms to replacement.
+The plugin framework handles feature integration, exact combinations of dependencies, data storage, upgrades and recovery. The Workshop handles discovery and management. The first modules open to replacement are **World history** and **Story progression**. The history workbench can call an independent calendar service to verify that multiple plugins work together. Other authoring products provide a general-purpose plugin workbench; this does not mean that every product’s specialized algorithms are replaceable.
 
-The delivery contains **12 reference packages**, covering calendar services, notes, timelines, plot flows, content cards, bundles, AI ideas, world festivals, tabletop rules, and MCP tools. They illustrate interfaces and exercise extension types rather than restrict what the community may build. They are not stable third-party dependencies.
+The delivery includes **12 reference packages** covering uses such as calendar services, notes, timelines, plot flows, content cards, bundles, AI inspiration, world festivals, tabletop role-playing rules, and MCP tools. The reference packages demonstrate interfaces and validate extension types. They neither limit the community to developing these features nor constitute stable third-party dependencies.
 
-## How to try it
+## <span id="how-to-try-it" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-try-it-out" class="project-doc-anchor" aria-hidden="true"></span>How to try it out {#如何试用}
 
-These steps apply to a development build containing the stated commit.
+The following steps apply to development builds that include the commits above.
 
-1. Open `/workshop/discover` after your development application's base path; for an application hosted under `/storyforge/`, use `/storyforge/workshop/discover`. The entry is hidden by default. Select “开启工坊开发预览” (Enable Workshop developer preview) to show the home entry.
-2. Select “创建体验作品” (Create trial work) or “创建体验世界” (Create trial world). Confirmation creates separate test content and enables reference plugins. This creation action does not call AI or consume model credits.
-3. Try adding history, editing notes, and refreshing. In Installed, disable, re-enable, or uninstall and reinstall plugins to check the interface and data recovery. For ordinary installation, install a `.sfplugin` file or a catalog package, select a work/world, and explicitly confirm trust before enabling it. Installation alone does not execute plugin code.
-4. For AI features, configure your model service, explicitly start a task, review its candidate, and confirm adoption. External tools require host confirmation; local programs additionally require the optional local bridge.
+1. Open `/workshop/discover` under the development app’s own base path. For example, if the app is deployed under `/storyforge/`, use `/storyforge/workshop/discover`. The entry is hidden by default. Click “Enable Workshop Development Preview” to show the entry on the home page.
+2. In the Workshop, select “Create a Sample Work” or “Create a Sample World”. After you confirm, separate test content is created and the reference plugin is enabled. Creating this sample does not call AI or consume any model quota.
+3. Try adding a history entry, editing a note, and refreshing. Then, in “Installed”, try disabling the plugin, restarting, or uninstalling and reinstalling it, and check whether the interface and data recover. For a regular installation, install from an `.sfplugin` file or directory, choose a work or world, and explicitly confirm that you trust the plugin before enabling it. Installation itself does not execute plugin code.
+4. Before using AI features, configure your own model. The author must explicitly start the operation, review the candidates, and then confirm the write. External tools run only after confirmation through the host. If a local program is needed, configure the optional local bridge separately.
 
-Packages are stored in the current browser's site data. Changing browser, port, or site address does not migrate them automatically. Ordinary plugin users need no extra Node or Python installation. The optional local stdio bridge requires Node.js 22+, allowed origins and commands, and a temporary pairing token.
+Plugin installation packages are stored in the current browser’s site data. They won’t transfer automatically if you change browsers, ports, or site addresses. For standard plugin use, you don’t need to install Node or Python. The optional local stdio bridge requires Node.js 22+, allowlists for origins and commands, and a temporary pairing token.
 
-## How developers deliver a plugin
+## <span id="how-developers-deliver-a-plugin" class="project-doc-anchor" aria-hidden="true"></span><span id="how-developers-deliver" class="project-doc-anchor" aria-hidden="true"></span>How developers deliver {#开发者如何交付}
 
-Developers use the public SDK to declare interfaces, data schemas, dependencies, and required capabilities, validate them, and produce a `.sfplugin` package. Code and dependencies ship together; installation does not run npm or fetch runtime dependencies from a CDN. Development uses the repository's required Node environment and dependencies.
+Developers create plugins using the public SDK, declare their interfaces, data structures, dependencies, and required capabilities, and package them as `.sfplugin` files after verification. The code and dependencies ship with the package. Installation does not run npm install or fetch runtime dependencies from a CDN. The development environment uses the Node version and dependencies specified by the repository.
 
-In this development-version repository, the basic sequence is:
+In this development repository, the basic workflow is:
 
 ```sh
 node tools/plugin-sdk/cli.mjs create ../my-plugin
@@ -39,58 +40,58 @@ node tools/plugin-sdk/cli.mjs check ../my-plugin
 node tools/plugin-sdk/cli.mjs pack ../my-plugin ../my-plugin.sfplugin
 ```
 
-Communities may distribute files or maintain static HTTPS catalogs; additions to the official catalog go through PRs. Specialist module replacement still needs individually designed interfaces. Plugins must not depend directly on private host components, stores, databases, or internal AI modules. See the pinned development guide below for interface details and complete examples.
+The community can distribute files or maintain a static HTTPS directory. Entries are added to the official directory through PRs. Replacing specialized modules still requires designing an interface for each one. Plugins must not depend directly on the host’s private components, Store, database, or internal AI modules. See the version-pinned development guide at the end of this document for interface details and complete examples.
 
-## Changes to the existing project
+## <span id="changes-to-the-existing-project" class="project-doc-anchor" aria-hidden="true"></span>Changes to the existing project {#对现有项目的改动}
 
-This extends shared infrastructure across installation, data, interfaces, and execution, beyond adding a download page. Existing ownership boundaries for works, worlds, media, and product releases remain. Plugins do not bypass world sealing, product orientation, or product execution.
+This extends the shared technical foundation and covers installation, data, the interface, and execution workflows, not just the download page. The existing data ownership boundaries for works, worlds, media assets, and product releases remain in place. Plugins do not bypass the workflows for archiving worlds, targeting products, or executing products.
 
-| Area | Development-branch change and impact |
+| Area | Changes and impact in the development branch |
 | --- | --- |
-| Database and backups | Five plugin tables; database version 10 → 11 and backup version 14 → 15. The database migration only adds tables. Complete version 14 backups have an explicit conversion path; this does not imply compatibility with damaged or other older formats. |
-| Plugin infrastructure | SDK, package loading, declaration validation, dependency management, version locking, migration, and recovery; owned data is isolated by work or world. |
-| Product interfaces | Hidden-by-default Workshop, optional extension entries, initial history/progression replacements, and general authoring workbenches. |
-| AI and data governance | Reuses the context, writable-field, and table-lifecycle registries. AI produces candidates for author confirmation before adoption, with existing Harness execution records. |
-| World and product releases | Authors explicitly confirm plugin semantics into world entries; later edits do not synchronize automatically. Tabletop rules use the existing RulePack interface and freeze with product releases; older releases and sessions retain their versions. |
-| External capabilities | MCP client with task querying and cancellation; optional local stdio bridge. No account, payment, or online authoring service. |
+| Database and backups | Adds 5 plugin-related tables. Database version: 10 → 11; backup version: 14 → 15. The database change only adds tables, and complete version 14 backups have a defined conversion path. This does not establish compatibility for damaged backups or other older formats. |
+| Plugin infrastructure | SDK, package loading, declaration validation, dependency management, version locking, migration, and recovery. Plugins’ own data is isolated by work or world. |
+| Product UI | A workshop hidden by default, an extensions entry point that can be disabled, initial replacements for history and story progression, and a shared workbench for authoring products. |
+| AI and data governance | Reuses three registries: context, writable fields, and table lifecycle. AI generates candidates first; they are written only after author confirmation. Execution continues to use the existing Harness records. |
+| Worlds and product releases | Plugin semantics become world entries after author confirmation; later changes are not synced automatically. Tabletop role-playing rules are frozen with the product version through the existing RulePack interface. Older releases and sessions retain their original versions. |
+| External capabilities | MCP client, task lookup and cancellation, and an optional local stdio bridge. No accounts, payments, or online authoring services are added. |
 
-## Data retention and recovery
+## <span id="data-retention-and-recovery" class="project-doc-anchor" aria-hidden="true"></span>Data retention and recovery {#数据保留与恢复}
 
-Disabling or uninstalling retains creative data. Work backups include configuration, data, contracts, and operation records, **but not executable packages**. Imported plugins default to disabled and run only after matching packages are reinstalled and confirmed. Historical AI candidates, author edits, and tool results remain read-only records; importing does not restore write authority over the original work or control of its external tasks.
+Disabling or uninstalling a plugin preserves creative data. Work backups include configuration, data, contracts, and operation logs, but **do not include executable installation packages**. Plugins are disabled by default after import and run only once the matching version has been reinstalled and confirmed. Past AI candidates, author edits, and tool results are retained as read-only records. Write permissions for the original work and control of external tasks are not restored automatically.
 
-Installation identity includes the exact version and SHA-256, with dependencies locked to versions. Different bytes cannot overwrite the same version. Migration writes a new data generation and switches only after validation; failure retains old data. Recovery also preserves newer edits instead of overwriting them with an older state. Missing plugins leave works and data intact, but plugin-specific interactions require the corresponding plugin to be restored.
+The installation identity includes the exact version and SHA-256 hash. Dependencies are pinned by version, and content with different bytes cannot overwrite an installation of the same version. Migration writes to a new data generation and switches over only after successful validation. If validation fails, the old data is retained. Recovery also preserves newer edits instead of overwriting them with an older state. If a plugin is missing, the work and its data are retained, but the interactions specific to that plugin can only be restored with the corresponding plugin.
 
-Safe startup skips plugin loading before execution. Use Workshop's “安全模式” (Safe mode) or `?safe-plugins=1` in the application URL, then disable the faulty plugin. This cannot terminate a main-thread infinite loop that has already started.
+Safe startup skips plugin loading before execution. To enter it, use “Safe Mode” in the Workshop or add `?safe-plugins=1` to the app URL, then disable the faulty plugin. It cannot stop an infinite loop already running on the main thread.
 
-## Current limits
+## <span id="current-limits" class="project-doc-anchor" aria-hidden="true"></span><span id="current-limitations" class="project-doc-anchor" aria-hidden="true"></span>Current limitations {#当前限制}
 
-- Native UI plugins execute in the host's origin as trusted code. Capability declarations are interface contracts, **not a security sandbox against malicious code**. Install only trusted sources.
-- The SDK is a developer preview without a long-term compatibility promise across major versions. A general workbench does not mean every specialist module's internals are replaceable.
-- This delivery excludes MCP Apps, sampling, roots, a standard Worker plugin protocol, automatic background updates, online accounts, payments, ratings, and an upload server.
-- AI and HTTP regression tests use reproducible simulations, without calling the author's paid models. Passing tests does not establish real-model quality or external-service availability.
-- Long-term memory endurance, performance across devices, and Windows/Linux delivery remain unverified.
+- Native UI plugins run with the same origin as the host and are treated as trusted code. Capability declarations are an interface contract, **not a security sandbox that protects against malicious code**. Install plugins only from trusted sources.
+- The SDK is still a developer preview, with no commitment yet to long-term compatibility across major versions. A general-purpose workbench does not mean that the internals of every specialized module are already open to replacement.
+- This release does not include MCP Apps, sampling, roots, a standard Worker plugin protocol, automatic background updates, online accounts, payments, ratings, or uploads to a server.
+- AI and HTTP regression tests use repeatable simulations and did not call the author’s paid models. Passing these tests does not guarantee the quality of real models or the availability of external services.
+- Long-term memory durability, performance across devices, and delivery on Windows and Linux still need to be verified.
 
-## Validation and evidence limits
+## <span id="validation-and-evidence-limits" class="project-doc-anchor" aria-hidden="true"></span><span id="verification-results-and-limits-of-the-evidence" class="project-doc-anchor" aria-hidden="true"></span>Verification Results and Limits of the Evidence {#验证结果与证据边界}
 
-These are **local results for development commit `53c276f3`**, recorded in the delivery brief and corresponding logs. They are not plugin tests rerun by this documentation edit and do not replace final remote PR acceptance.
+The following are the **local results for development commit `53c276f3`** recorded in the delivery brief and corresponding logs. They are not plugin tests rerun for this knowledge base edit and cannot replace final remote acceptance of the PR.
 
-| Validation | Recorded result |
+| Verification | Recorded results |
 | --- | --- |
-| Full local CI | 784 test files and 4,252 tests passed, along with architecture, registry, documentation, typing, build, and size checks. |
-| Full browser regression | 230 passed and 2 skipped; CSP and offline PWA cases passed separately against a production build. |
-| Final-commit production plugin acceptance | 14 passed and 1 skipped; the development-only product fixture was covered in the complete development suite. |
-| Development and data flows | SDK creation, checking, packing, and prohibited-import rejection; regression coverage for composition, recovery, import isolation, and version migration. |
-| External capabilities | Simulated AI/HTTP; an actual local stdio subprocess was verified on macOS. |
+| Full local CI | 784 test files and 4,252 tests passed; architecture, registry, documentation, type, build, and size checks passed. |
+| Full browser regression suite | 230 passed, 2 skipped; the CSP and offline PWA cases passed separately in the production build. |
+| Production plugin acceptance testing for the final commit | 14 passed, 1 skipped; this development-only product fixture was verified with the full suite in the development environment. |
+| Development and data workflows | SDK creation, checking, and packaging, plus rejection of out-of-scope imports; regression coverage for plugin composition, recovery, import isolation, and version migration. |
+| External capabilities | AI and HTTP were mocked; a local stdio subprocess was verified on macOS. |
 
-Performance is a sample from one development machine: alternating cold starts with 2 warm-up pairs and 12 measurement pairs. With no plugins, median home DOM readiness changed from 463.7 to 470.6 ms (+1.49%), and first contentful paint from 176 to 184 ms (+4.55%); the Workshop runtime was not loaded when plugins were disabled. A standard-plugin prose-input sample included 59 events, with response p95 around 16.3 ms and no observed main-thread long task over 50 ms. These results are not a performance promise for every device.
+Performance figures are samples from a single development machine: 2 warm-up sets and 12 measurement sets of alternating cold starts. With plugins disabled, median time to DOM readiness on the home page went from 463.7 to 470.6 ms (+1.49%), and first contentful paint from 176 to 184 ms (+4.55%); the Workshop runtime was not loaded. With the standard plugin set, the body-text input sample comprised 59 events, with a p95 response time of about 16.3 ms. No main-thread task longer than 50 ms was observed. These results do not guarantee performance on all devices.
 
-Next steps are to test installation, use, disabling, upgrades, and recovery with separate trial data, then improve Workshop and specialist interfaces from feedback, complete endurance and cross-platform validation, and define compatibility policy. Mainline integration and online availability remain subject to PR and deployment results.
+Next, use independent hands-on data to check installation, use, deactivation, upgrades and recovery. Then use feedback to improve the workshop, specialist module interfaces, long-running operation and cross-platform validation, and clarify the compatibility policy. Pull requests and deployment results remain the authority on merges into the main branch and go-live status.
 
-## Pinned references
+## <span id="pinned-references" class="project-doc-anchor" aria-hidden="true"></span><span id="fixed-version-materials" class="project-doc-anchor" aria-hidden="true"></span>Fixed-version materials {#固定版本资料}
 
-- [PR #113: code and current checks](https://github.com/yuanbw2025/storyforge/pull/113)
+- [PR #113: Code and current check status](https://github.com/yuanbw2025/storyforge/pull/113)
 - [Delivery commit 53c276f3](https://github.com/yuanbw2025/storyforge/commit/53c276f350e66e58a9e83fc3a3f7b4826b5632d7)
-- [Plugin development guide (Chinese)](https://github.com/yuanbw2025/storyforge/blob/53c276f350e66e58a9e83fc3a3f7b4826b5632d7/docs/guides/PLUGIN-DEVELOPMENT.md)
-- [Plugin and Workshop phase-one roadmap (Chinese)](https://github.com/yuanbw2025/storyforge/blob/53c276f350e66e58a9e83fc3a3f7b4826b5632d7/docs/roadmap/PLUGIN-WORKSHOP-V1.md)
+- [Plugin development guide](https://github.com/yuanbw2025/storyforge/blob/53c276f350e66e58a9e83fc3a3f7b4826b5632d7/docs/guides/PLUGIN-DEVELOPMENT.md)
+- [Plugins and Workshop: Phase 1 roadmap](https://github.com/yuanbw2025/storyforge/blob/53c276f350e66e58a9e83fc3a3f7b4826b5632d7/docs/roadmap/PLUGIN-WORKSHOP-V1.md)
 
-Continue: [Pending development](/en/updates/development-status) · [Changelog](/en/updates/changelog) · [Backup and recovery](/en/guides/backup-restore).
+Read more: [Development notes pending merge](/en/updates/development-status) · [Changelog](/en/updates/changelog) · [Backup and restore](/en/guides/backup-restore).

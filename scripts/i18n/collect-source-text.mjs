@@ -298,14 +298,15 @@ export function sourceDisposition(file, status) {
   if (/^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'i18n/README.md'
     || file === 'docs/guides/I18N.md' || /^\.(?:gitignore|gitattributes)$/.test(file)) return 'engineering-instructions-retained'
   if (/^README\.(?:en|fr|de|it|es|ja|ko|pt)\.md$/.test(file)
-    || /^website-docs\/en\//.test(file)
+    || /^website-docs\/(?:en|fr|de|it|es)\//.test(file)
     || /(?:^|\/)locales\/(?:en|fr|de|it|es)(?:\/|\.(?:md|html|txt|fountain|fdx)$)/.test(file)) return 'existing-foreign-document-retained'
   if (file.startsWith('src/i18n/') && file.endsWith('.json')
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json'
+    || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)
     || file === 'public/demo-assets/last-letter/locales.json') return 'registered-language-resource'
   if (status === 'archive-indexed') return 'archive-indexed-requires-binding-review'
   if (status !== 'text-scanned') return /\.(?:woff2?|ttf|otf|ico|icns)$/i.test(file) ? 'font-or-icon-review' : 'binary-archive-or-media-review'
-  if (sourceMap.test(file)) return 'generated-or-lock-retained'
+  if (sourceMap.test(file) || /^website-docs\/\.vitepress\/i18n-(?:source-manifest|legacy-anchors)\.json$/.test(file)) return 'generated-or-lock-retained'
   return 'project-source'
 }
 
@@ -382,6 +383,26 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
         kind: diagnostic.kind === 'project-copy-error' ? 'legacy-diagnostic-original' : 'fixed-message-original', lookupKey: diagnostic.key })
       literalRanges.push([node.getStart(tree), node.end])
       return
+    }
+    if (ts.isStringLiteralLike(node) && /^\/source_[a-f0-9]{24}$/.test(node.text)) {
+      // A declarative translation address is a machine identity, not another
+      // English sentence to translate. This does not claim a bound consumer;
+      // imported readers and host-specific projections validate its actual use.
+      retained.push({ start: node.getStart(tree), end: node.end, kind: 'translation-key-reference', lookupKey: node.text })
+      literalRanges.push([node.getStart(tree), node.end])
+      return
+    }
+    if (ts.isStringLiteralLike(node) && /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i.test(node.text)
+      && ts.isPropertyAssignment(node.parent) && node.parent.name.getText(tree).replace(/^["']|["']$/g, '') === 'content') {
+      const object = node.parent.parent, tuple = object.parent
+      if (ts.isObjectLiteralExpression(object) && ts.isArrayLiteralExpression(tuple) && tuple.elements[1] === object
+        && ts.isStringLiteralLike(tuple.elements[0]) && tuple.elements[0].text === 'meta'
+        && object.properties.some(p => ts.isPropertyAssignment(p) && p.name.getText(tree).replace(/^["']|["']$/g, '') === 'name'
+          && ts.isStringLiteralLike(p.initializer) && p.initializer.text === 'theme-color')) {
+        retained.push({ start: node.getStart(tree), end: node.end, kind: 'html-theme-color-control' })
+        literalRanges.push([node.getStart(tree), node.end])
+        return
+      }
     }
     if (ts.isStringLiteralLike(node) || ts.isRegularExpressionLiteral(node) || ts.isJsxText(node)
       || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {

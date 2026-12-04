@@ -23944,6 +23944,76 @@
           "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
         }
       ]
+    },
+    {
+      "file": "website-docs/.vitepress/project-doc-theme.mjs",
+      "contentHash": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+      "literalHash": "b2537c7ba709e2e20d71c9f1253c57bb3c5a98f990a1d072e6b54774f1beb875",
+      "count": 1,
+      "reason": "Vue script setup injection: import and destructuring only. It contains no human label; native labels are read from the master-backed theme bundle. The exact upstream slots and changed-slot rejection are checked by project-documents.test.mjs.",
+      "category": "machine-contract",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.test.mjs",
+          "sha256": "fa1e9a67992abb5cdd6c373b678cf76141943623b743da8b5a1672fdf158d0bf"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/.vitepress/project-doc-theme.mjs",
+      "contentHash": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+      "literalHash": "50c9f58ea5b59ea33fb6928c20000539ad6674126bbf278a2299bae349ae9482",
+      "count": 1,
+      "reason": "Exact upstream Vue markup matcher, script tag or Vite plugin identity; it is used only as code control in the tested build adapter. All rendered human labels use the native master bundle.",
+      "category": "machine-contract",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.test.mjs",
+          "sha256": "fa1e9a67992abb5cdd6c373b678cf76141943623b743da8b5a1672fdf158d0bf"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/.vitepress/project-doc-theme.mjs",
+      "contentHash": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+      "literalHash": "d9954fe8acad1929368a14cf45a58f4feff1a971327368879946bb891ffd17fb",
+      "count": 1,
+      "reason": "Exact upstream Vue markup matcher, script tag or Vite plugin identity; it is used only as code control in the tested build adapter. All rendered human labels use the native master bundle.",
+      "category": "machine-contract",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.test.mjs",
+          "sha256": "fa1e9a67992abb5cdd6c373b678cf76141943623b743da8b5a1672fdf158d0bf"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/.vitepress/project-doc-theme.mjs",
+      "contentHash": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+      "literalHash": "f16e7b44f240485fcc5e8231794530e602b005c6d529e1a0ce7124d1d37a714f",
+      "count": 1,
+      "reason": "Exact upstream Vue markup matcher, script tag or Vite plugin identity; it is used only as code control in the tested build adapter. All rendered human labels use the native master bundle.",
+      "category": "machine-contract",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.test.mjs",
+          "sha256": "fa1e9a67992abb5cdd6c373b678cf76141943623b743da8b5a1672fdf158d0bf"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/.vitepress/project-doc-theme.mjs",
+      "contentHash": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+      "literalHash": "cd9fe64f95bc07f3d4c554b80d8847e11d343a4b648f75db6328c9039dad872c",
+      "count": 1,
+      "reason": "Exact upstream Vue markup matcher, script tag or Vite plugin identity; it is used only as code control in the tested build adapter. All rendered human labels use the native master bundle.",
+      "category": "machine-contract",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.test.mjs",
+          "sha256": "fa1e9a67992abb5cdd6c373b678cf76141943623b743da8b5a1672fdf158d0bf"
+        }
+      ]
     }
   ]
 }

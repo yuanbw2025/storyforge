@@ -1,36 +1,37 @@
-# Home, tasks, covers and general settings
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="home-tasks-covers-and-general-settings" class="project-doc-anchor" aria-hidden="true"></span>Home, tasks, covers, and general settings {#首页、任务、封面与通用设置}
 
-## Find and open the intended work
+## <span id="find-and-open-the-intended-work" class="project-doc-anchor" aria-hidden="true"></span><span id="find-and-open-the-correct-work" class="project-doc-anchor" aria-hidden="true"></span>Find and open the correct work {#找到并打开正确作品}
 
-1. Under **Home → Work library**, search names/descriptions and filter by type or status. Clear filters before creating another work because a result appears missing.
-2. Open work details and check title, description, type and word count before entering its workbench. Recent results show existing output; opening a card does not publish it.
-3. Use **Search → Search local content**, filtering by text, type and work, to find prose, characters or settings. Frozen-world text is searched separately in the world engine’s data outlet.
-4. Different browsers, origins and clients may hold different local content. Check the original environment and backups. Signing in does not automatically download local manuscripts.
+1. Go to “Home → Works Overview” and search by name or synopsis. You can filter by work type or status and adjust the sort order. If there are no results, clear the filters first rather than immediately creating a work with the same name.
+2. Select a work to open “Work Details”. Check the title, synopsis, type, and character count, then click “Open Workbench”. Use “Recent Outputs” to view existing outputs. Opening a card does not automatically publish anything.
+3. Use “Search → Search Local Content” to find manuscript text, characters, or setting details by text, type, and work. The results reflect content visible on this device. To search the original text of a frozen world version, go to “Data Exports” in the World Engine.
+4. If the content differs after you switch browsers, domains, or clients, check the original environment and your backups first. Signing in does not automatically download your local works.
 
-## Inspect unfinished tasks without duplicating generation
+## <span id="inspect-unfinished-tasks-without-duplicating-generation" class="project-doc-anchor" aria-hidden="true"></span><span id="check-unfinished-tasks-to-avoid-generating-duplicates" class="project-doc-anchor" aria-hidden="true"></span>Check unfinished tasks to avoid generating duplicates {#查看未完成任务-避免重复生成}
 
-Open **Home → Task center** and inspect Needs attention before Running, Finished or All. Open task details, check status, recent events and any terminal receipt, then return to the owning product for candidates, confirmation or recovery. Viewing a task neither adopts output nor calls the model again.
+Open “Home → Task Center.” Check “Pending” first, then “In Progress,” “Ended,” and “All.” Open the task details to check its status, recent events, and whether there’s already a receipt for a final state. Then return to the product the task belongs to to review candidates, confirm, or resume. Home won’t accept candidates on your behalf or call the model again just because you opened a task.
 
-Review candidates when confirmation is pending; inspect the exact stage after failure; inspect the original request for unknown outcomes. Document imports separately show parsing, pending confirmation, imported or failed. Gameplay turns remain in the product’s saves, not a new authoring task.
+For “Awaiting confirmation”, review the candidate first. If something failed, check which stage failed first. If the outcome is unknown, check the original request record first. Document import records separately indicate whether an import is being parsed, awaiting confirmation, imported or failed. Look up gameplay turns in the corresponding product save; don’t restart them from the authoring task list.
 
-## Upload and save a cover
+## <span id="upload-and-save-a-cover" class="project-doc-anchor" aria-hidden="true"></span><span id="upload-and-save-the-work-s-cover" class="project-doc-anchor" aria-hidden="true"></span>Upload and save the work’s cover {#上传并保存作品封面}
 
-1. Choose **Change work cover** in work details, or open Work cover after selecting a work. Check its title.
-2. Choose a PNG/JPEG/WebP image no larger than **5 MB or 20 million pixels**. Selection changes the preview only.
-3. Check composition and text, choose **Save cover**, wait for “Cover saved,” then inspect the library. Removing a cover also requires saving.
-4. Use **Reload saved cover** to discard the preview. On a version conflict, retain your source image and read the current cover before deciding.
+1. In the work details, click “Change work cover”, or select the work and open “Work cover”. Check the work’s title on the page first.
+2. Click “Choose cover” and select a **PNG, JPEG or WebP image no larger than 5 MB and no more than 20 megapixels**. Choosing an image only updates the preview.
+3. Check the composition and text, then click “Save cover”. Once you see “Cover saved”, return to the work overview and check it. Removing a cover also requires saving to take effect.
+4. To discard the preview, click “Reload saved cover”. If there’s a version conflict, keep the image you intend to use, then load the current cover rather than overwriting it repeatedly.
 
-This is an upload entry, not a spine/back-cover or print-layout tool. Covers are included in complete work backups. AI cover generation elsewhere is a separate task; inspect unknown outcomes before paying for another request.
+Upload your front cover here. This option does not provide a spine, back cover, or print binding. The cover is included in the backup of the complete work. AI cover generation on other pages is a separate task. If you don’t know the result, check the original task first rather than paying to generate the cover again.
 
-## Theme, fonts and workspace background
+## <span id="theme-fonts-and-workspace-background" class="project-doc-anchor" aria-hidden="true"></span><span id="themes-fonts-and-workspace-backgrounds" class="project-doc-anchor" aria-hidden="true"></span>Themes, fonts, and workspace backgrounds {#主题、字体和工作区底板}
 
-Open **General settings → Appearance**, select a theme and check prose, inputs and dialogs for readability. Supported themes expose workspace background opacity: 0% reveals the background, 100% is solid, and reset uses 100%. Each theme remembers local preferences. These controls change the interface, not manuscript content.
+Open “General settings → Theme appearance”, choose a theme and check that body text, input fields and dialogs are readable. If the theme supports adjusting the workspace backing, drag the “Workspace backing opacity” slider. At 0% the background shows through; at 100% the backing is solid. Restoring the default sets it to 100%. Each theme remembers its own local preference. This changes the appearance of the interface, not the manuscript’s font files or the content of the work.
 
-An explicitly selected prose font remains governed by the prose setting. The old light-ink brush theme was removed; the WenKai theme remains. Local preferences may differ on another device.
+If the body text already uses a custom font, continue checking it with the body-text settings. The old “Warm Xuan Light Ink” has been removed; “Warm Xuan WenKai” is still available. Local preferences may differ when you switch devices.
 
-## Account, backup and feedback
+## <span id="account-backup-and-feedback" class="project-doc-anchor" aria-hidden="true"></span><span id="account-backups-and-feedback" class="project-doc-anchor" aria-hidden="true"></span>Account, backups, and feedback {#账号、备份与反馈}
 
-- New clients expose sign-in, switching and sign-out under StoryForge account. Switching accounts does not separate or erase local works; use separate OS accounts on shared computers.
-- Under **Home → Data and backups**, select the workspace first. Keep a full backup before moving devices; see [backup and restore](/en/guides/backup-restore).
-- Use **General settings → Problems and suggestions** to report problems, propose improvements or inspect My feedback; see [feedback](/en/feedback/).
-- See [model configuration](/en/getting-started/model-config), [costs](/en/guides/token-cost) and [prompt operations](/en/guides/using-prompts) for their separate controls.
+- In the new client, go to “StoryForge Account” to check your sign-in status, switch accounts, or sign out. Switching accounts does not isolate or delete local works. Use separate operating system accounts on shared computers.
+- Under “Home → Data & Backups,” select a workspace before proceeding. Save a full backup before switching devices. See [Backup and restore](/en/guides/backup-restore) for the steps.
+- Under “General Settings → Issues & Suggestions,” report an issue, suggest a feature, or view “My Feedback.” See the [Feedback Center](/en/feedback/) for how to access it and what is publicly visible.
+- For models, usage, and prompts, see [Model configuration](/en/getting-started/model-config), [Costs](/en/guides/token-cost), and [Using prompts](/en/guides/using-prompts), respectively.

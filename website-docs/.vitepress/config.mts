@@ -1,317 +1,302 @@
-import { defineConfig } from 'vitepress'
-import type { DefaultTheme } from 'vitepress'
-import { enLabels } from './en-labels'
+import { defineConfig, type DefaultTheme } from 'vitepress'
+import type { LangCode } from '../../src/i18n/catalog'
+import type { ProjectCopyKey } from '../../src/i18n/project-copy-core.mjs'
+import { readFileSync } from 'node:fs'
+import catalog from '../../src/i18n/catalog.json'
+import { projectDocText, type ProjectDocBundle } from './project-doc-copy.mjs'
+import { installProjectDocMarkdown } from './project-doc-markdown.mjs'
+import { projectDocThemeLabels } from './project-doc-theme.mjs'
+import anchorCompatibility from './i18n-legacy-anchors.json'
 
 const githubUrl = 'https://github.com/yuanbw2025/storyforge'
-
-const zhNav = [
-  { text: '回到官网', link: 'https://storyforge-lab.com/', target: '_self' },
-  { text: '知识库首页', link: '/' },
-  { text: 'Prompt 与创作方法', link: '/prompts/' },
-  { text: '更新日志', link: '/updates/changelog' },
-  { text: 'Bug、功能与文档纠错反馈', link: '/feedback/' },
+const zhNav: DefaultTheme.NavItem[] = [
+  { text: "/source_650738feecf7947858861b74", link: 'https://storyforge-lab.com/', target: '_self' },
+  { text: "/source_f56819a30de2c139f521cf58", link: '/' },
+  { text: "/source_0baf29ea55a64d86a0784f57", link: '/prompts/' },
+  { text: "/source_de6811e73d40317272b87eab", link: '/updates/changelog' },
+  { text: "/source_8b2106ca13719cb2d606feab", link: '/feedback/' },
   { text: 'GitHub', link: githubUrl },
 ]
-
-const zhSidebar = [
+const zhSidebar: DefaultTheme.SidebarItem[] = [
   {
-    text: '开始使用',
+    text: "/source_715ee9dc842f34e48f267f0b",
     collapsed: false,
     items: [
-      { text: '概览', link: '/getting-started/' },
-      { text: 'StoryForge 是什么', link: '/getting-started/what-is-storyforge' },
-      { text: '根据目标选择产品', link: '/getting-started/choose-product' },
-      { text: '五分钟上手', link: '/getting-started/quick-start' },
-      { text: '安装与启动', link: '/getting-started/install' },
-      { text: '模型与 API 配置', link: '/getting-started/model-config' },
-      { text: '文档站说明', link: '/getting-started/basics/site-overview' },
+      { text: "/source_fea405f9b01d14166e102eba", link: '/getting-started/' },
+      { text: "/source_6cc775a748451f04e72154bb", link: '/getting-started/what-is-storyforge' },
+      { text: "/source_b8a2d0e01c50b8afe634d936", link: '/getting-started/choose-product' },
+      { text: "/source_73bd4b69f5f808bf1480c997", link: '/getting-started/quick-start' },
+      { text: "/source_c4b256ec54c67a996f32bc0f", link: '/getting-started/install' },
+      { text: "/source_02b4e5fdaa449067eded06c5", link: '/getting-started/model-config' },
+      { text: "/source_9bcecf190937d868412d8de3", link: '/getting-started/basics/site-overview' },
     ],
   },
   {
-    text: '功能指南',
+    text: "/source_dd6b4dcc7d9d46d302a72c3f",
     collapsed: false,
     items: [
-      { text: '功能指南概览', link: '/features/' },
-      { text: '当前产品能力', link: '/features/current-capabilities' },
+      { text: "/source_1c9d815195919ff6e7d0d004", link: '/features/' },
+      { text: "/source_42624217dbecd731eaff480b", link: '/features/current-capabilities' },
       {
-        text: '分步骤长篇', collapsed: true, items: [
-          { text: '长篇完整流程', link: '/features/longform/' },
-          { text: '设定、人物与故事设计', link: '/features/longform/planning' },
-          { text: '大纲、细纲与正文', link: '/features/longform/writing' },
-          { text: '连续性与改稿', link: '/features/longform/continuity' },
-          { text: '文风学习与校准', link: '/features/longform/style-learning' },
-          { text: '项目参考与作品分析', link: '/features/longform/references' },
-          { text: '角色驱动剧情', link: '/features/longform/character-driven' },
-          { text: '伏笔、事实与认知', link: '/features/longform/facts-foreshadowing' },
-          { text: '多世界、地点与地图', link: '/features/longform/worlds-maps' },
+        text: "/source_ef141bee11f841b283924079", collapsed: true, items: [
+          { text: "/source_0af6c346e455af289b21718b", link: '/features/longform/' },
+          { text: "/source_7cf08ac09525564550b8d38c", link: '/features/longform/planning' },
+          { text: "/source_11dee9ce035acb8ddbefe698", link: '/features/longform/writing' },
+          { text: "/source_aa6fb2a4c2c9d897a82c7d3e", link: '/features/longform/continuity' },
+          { text: "/source_5a7ec045b4d4eac557bd1db8", link: '/features/longform/style-learning' },
+          { text: "/source_fa29f8200904c4c8ebcebfe5", link: '/features/longform/references' },
+          { text: "/source_2f6c8ee744730b2d31c10fe7", link: '/features/longform/character-driven' },
+          { text: "/source_2fa884ef51b11e4ddfd61399", link: '/features/longform/facts-foreshadowing' },
+          { text: "/source_5973b8426da3ac8640d2fdf9", link: '/features/longform/worlds-maps' },
         ],
       },
-      { text: '短篇小说', link: '/features/shortform' },
-      { text: '小说转剧本', link: '/features/screenplay' },
-      { text: '小说转漫画', link: '/features/comic' },
-      { text: '漫剧素材与前期生产', link: '/features/motion-drama' },
-      { text: '世界引擎', link: '/features/world-engine' },
-      { text: '节点创作（预览）', link: '/features/nodes' },
+      { text: "/source_d18020c1a735614b0584b0d4", link: '/features/shortform' },
+      { text: "/source_881480be1980b2d218ecbf1e", link: '/features/screenplay' },
+      { text: "/source_7d5a83c331a59cca1f7c580b", link: '/features/comic' },
+      { text: "/source_1bf8d9fd3dfeb3749b3bcdd6", link: '/features/motion-drama' },
+      { text: "/source_dc56e026267bb90e51406c01", link: '/features/world-engine' },
+      { text: "/source_87aa8481fb75dada5b3ea963", link: '/features/nodes' },
       {
-        text: '互动产品（预览）', collapsed: true, items: [
-          { text: '共同流程与边界', link: '/features/interactive/' },
-          { text: '跑团与 AI KP', link: '/features/interactive/ttrpg' },
-          { text: '角色聊天', link: '/features/interactive/character-chat' },
-          { text: 'AI 小镇', link: '/features/interactive/ai-town' },
-          { text: 'AVG 与视觉小说', link: '/features/interactive/avg' },
-          { text: '文字冒险（开发中）', link: '/features/interactive/text-adventure' },
-          { text: '文字开放世界（开发中）', link: '/features/interactive/open-world' },
+        text: "/source_99176518932f23fa86d90aef", collapsed: true, items: [
+          { text: "/source_24e725dbe8e361f6881d3958", link: '/features/interactive/' },
+          { text: "/source_c6637f8a1f9b59724168b279", link: '/features/interactive/ttrpg' },
+          { text: "/source_22b735e5c74bb1573b885323", link: '/features/interactive/character-chat' },
+          { text: "/source_4e29953d0fcc6c7b69d144ab", link: '/features/interactive/ai-town' },
+          { text: "/source_26695cf7afe0b01721a7e798", link: '/features/interactive/avg' },
+          { text: "/source_c9234fa3aa882f821f21c504", link: '/features/interactive/text-adventure' },
+          { text: "/source_5a35febd057c94bb153bc9b0", link: '/features/interactive/open-world' },
         ],
       },
-      { text: '本地记忆工作区', link: '/features/memory-workspace' },
+      { text: "/source_0a57aea40b3de5ff1fe645f5", link: '/features/memory-workspace' },
     ],
   },
   {
-    text: '插件与创意工坊', collapsed: false, items: [
-      { text: '工坊能力与入口', link: '/workshop/' },
-      { text: '安装与使用插件', link: '/workshop/install' },
-      { text: '用 AI 开发插件', link: '/workshop/ai' },
-      { text: '开发第一个插件', link: '/workshop/develop' },
-      { text: '发布与维护插件', link: '/workshop/publish' },
-      { text: '插件故障与恢复', link: '/workshop/troubleshooting' },
+    text: "/source_6e2bd39c6b5c284a31b8511a", collapsed: false, items: [
+      { text: "/source_c4936bc094d62ae90b8cb337", link: '/workshop/' },
+      { text: "/source_a4b766c85762e8a35f924059", link: '/workshop/install' },
+      { text: "/source_e8b1d0519ec275b650eeb770", link: '/workshop/ai' },
+      { text: "/source_9070c91f62458f011e442c4e", link: '/workshop/develop' },
+      { text: "/source_3096627f4ad656ed81f71af9", link: '/workshop/publish' },
+      { text: "/source_2b56ac1fba6a79232c5f9921", link: '/workshop/troubleshooting' },
     ],
   },
   {
-    text: '核心概念', collapsed: true, items: [
-      { text: '核心概念概览', link: '/concepts/' },
-      { text: '项目、作品与世界', link: '/concepts/work-world' },
-      { text: '封存、制作、发布与存档', link: '/concepts/versions' },
+    text: "/source_011b22ad82036fe134aecc84", collapsed: true, items: [
+      { text: "/source_a770b69913a1b783ee51ef1e", link: '/concepts/' },
+      { text: "/source_a650fa9189a868363abda6ed", link: '/concepts/work-world' },
+      { text: "/source_c8be876fbc65266ea5d93a06", link: '/concepts/versions' },
     ],
   },
   {
-    text: '使用指南',
+    text: "/source_b6e77060db53ade40c9cd7eb",
     collapsed: false,
     items: [
-      { text: '使用指南概览', link: '/guides/' },
-      { text: '按任务查操作教程', link: '/guides/tutorials' },
-      { text: '首页、任务与封面', link: '/guides/workspace' },
-      { text: '炉娘、讨论与语音', link: '/guides/assistant' },
-      { text: '章后工具逐步操作', link: '/guides/longform-tools' },
-      { text: '制作第一个AVG', link: '/guides/avg-first-game' },
-      { text: 'AVG图像与声音', link: '/guides/avg-ai-media' },
-      { text: '制作并跑完第一次跑团', link: '/guides/ttrpg-first-campaign' },
-      { text: '制作第一款文字冒险', link: '/guides/text-adventure-first-game' },
-      { text: '制作第一个文字开放世界', link: '/guides/open-world-first-game' },
-      { text: '群机器人历史说明（已停用）', link: '/guides/qqbot' },
-      { text: '内置作品与示例', link: '/guides/examples' },
-      { text: '导入小说与参考资料', link: '/guides/import' },
-      { text: 'AI 候选、确认与恢复', link: '/guides/ai-workflow' },
-      { text: '保存、备份与恢复', link: '/guides/backup-restore' },
-      { text: '导出、交付与分享', link: '/guides/export' },
-      { text: '费用、Token 与省钱方法', link: '/guides/token-cost' },
-      { text: '本地数据与隐私', link: '/guides/privacy' },
-      { text: '如何使用 Prompt', link: '/guides/using-prompts' },
-      { text: '故障排查', link: '/guides/troubleshooting' },
-      { text: '常见问题', link: '/guides/faq' },
+      { text: "/source_8ad7c92aaf921be307ba9558", link: '/guides/' },
+      { text: "/source_65eb0278d4dda8d79bc34430", link: '/guides/tutorials' },
+      { text: "/source_ec3e482ff4944565d69d6baf", link: '/guides/workspace' },
+      { text: "/source_5560a4d42989c584d77e71a5", link: '/guides/assistant' },
+      { text: "/source_ba76c3dc147e45e6eaa4205d", link: '/guides/longform-tools' },
+      { text: "/source_2a014b7abd540fde90608daa", link: '/guides/avg-first-game' },
+      { text: "/source_e46e54273230da04ac1fed5c", link: '/guides/avg-ai-media' },
+      { text: "/source_7a0d62ff28ac7e6cb3559156", link: '/guides/ttrpg-first-campaign' },
+      { text: "/source_84aa73e225b8c00ca03c8d44", link: '/guides/text-adventure-first-game' },
+      { text: "/source_206c4b2195d9d36d815e99bb", link: '/guides/open-world-first-game' },
+      { text: "/source_64c935ed7b304480374ac680", link: '/guides/qqbot' },
+      { text: "/source_10448ed4c4ccfb296fd00348", link: '/guides/examples' },
+      { text: "/source_53af26d08afd13f5cffda894", link: '/guides/import' },
+      { text: "/source_9dfdf1985083f0fa627939c3", link: '/guides/ai-workflow' },
+      { text: "/source_aa08520a95dc07c788d47e99", link: '/guides/backup-restore' },
+      { text: "/source_c9f9936b9503b9f63e2db29b", link: '/guides/export' },
+      { text: "/source_bbc399bd50689f5a2af90ba3", link: '/guides/token-cost' },
+      { text: "/source_07eb1f1405e4b604d120f29c", link: '/guides/privacy' },
+      { text: "/source_c956e59797b7b8999c4a3bda", link: '/guides/using-prompts' },
+      { text: "/source_1b6ce97224ee4f954f3f505a", link: '/guides/troubleshooting' },
+      { text: "/source_45a6d115fdfb29bf65d7fd24", link: '/guides/faq' },
     ],
   },
   {
-    text: 'Prompt 与创作方法',
+    text: "/source_9535bf333df198cbcb3398b7",
     collapsed: true,
     items: [
-      { text: 'Prompt 资料库说明', link: '/prompts/' },
+      { text: "/source_9ddf4d0206a14044df502a58", link: '/prompts/' },
       {
-        text: 'A · 总蓝图与规范',
+        text: "/source_f74ebfa92f36301382b8cbd1",
         collapsed: true,
         items: [
-          { text: '小说 Prompt 体系总目录', link: '/prompts/a/a-index' },
-          { text: 'A-1 总蓝图', link: '/prompts/a/a-1' },
-          { text: 'A-2 资产结构与质量闸门', link: '/prompts/a/a-2' },
+          { text: "/source_867fe6f440757c2d3c7c51f9", link: '/prompts/a/a-index' },
+          { text: "/source_3dbc77e2b196fb4dc6468a27", link: '/prompts/a/a-1' },
+          { text: "/source_1ef68417547c2a6db9da8b6a", link: '/prompts/a/a-2' },
         ],
       },
       {
-        text: 'B · Prompt 方法论与元提示词',
+        text: "/source_889cfb2d3cc9ee780e27dba3",
         collapsed: true,
         items: [
-          { text: '小说创作 Prompt 方法论基础', link: '/prompts/b/b-foundation' },
-          { text: 'B-1 创作型 Prompt 构造规则', link: '/prompts/b/b-1' },
-          { text: 'B-2 创作型 Prompt 构建器', link: '/prompts/b/b-2' },
-          { text: 'B-3 素材与 Prompt 适配器', link: '/prompts/b/b-3' },
-          { text: 'B-4 Prompt 审查诊断与优化', link: '/prompts/b/b-4' },
-          { text: 'B-5 Prompt 仿写与语义保真', link: '/prompts/b/b-5' },
-          { text: 'B-6 优质 Prompt 逆向拆解', link: '/prompts/b/b-6' },
-          { text: 'B-7 Prompt 流水线规划', link: '/prompts/b/b-7' },
-          { text: 'B-8 SFT 优改差异归因', link: '/prompts/b/b-8' },
-          { text: 'B-9 脚本反向 Prompt 构建', link: '/prompts/b/b-9' },
-          { text: 'B-10 漫剧方法迁移到小说', link: '/prompts/b/b-10' },
+          { text: "/source_86cab3ad954092467798f242", link: '/prompts/b/b-foundation' },
+          { text: "/source_3b591586677ec32415ed5e59", link: '/prompts/b/b-1' },
+          { text: "/source_fc66a1cf49c8062cbafddf9b", link: '/prompts/b/b-2' },
+          { text: "/source_24d773624f2a8f7b0b2cf2aa", link: '/prompts/b/b-3' },
+          { text: "/source_5ea8d3bcf17f0679b15a51d2", link: '/prompts/b/b-4' },
+          { text: "/source_cab6b1a3858478cc6efeeb79", link: '/prompts/b/b-5' },
+          { text: "/source_2c1e4f63e65a16d8f1bf6f56", link: '/prompts/b/b-6' },
+          { text: "/source_6fb89f62c565ef382a86e36d", link: '/prompts/b/b-7' },
+          { text: "/source_05abcff620f2418aa169cd1b", link: '/prompts/b/b-8' },
+          { text: "/source_c0ce6ef4f70e651865bf3749", link: '/prompts/b/b-9' },
+          { text: "/source_46514f7696157aba9904f0a0", link: '/prompts/b/b-10' },
         ],
       },
       {
-        text: 'C · 小说创作流水线',
+        text: "/source_5d62158147d1042e9259196b",
         collapsed: true,
         items: [
-          { text: '调用指南', link: '/prompts/c/c-guide' },
-          { text: 'P00 创作任务简报与缺口诊断', link: '/prompts/c/c-01' },
-          { text: 'P01 素材净化与原创灵感卡', link: '/prompts/c/c-02' },
-          { text: 'P02 题材读者承诺与差异化', link: '/prompts/c/c-03' },
-          { text: 'P03 概念筛选与前提压力测试', link: '/prompts/c/c-04' },
-          { text: 'P04 事实边界与创作考证', link: '/prompts/c/c-05' },
-          { text: 'P05 因果型世界构建与一致性', link: '/prompts/c/c-06' },
-          { text: 'P06 人物动力关系与弧线', link: '/prompts/c/c-07' },
-          { text: 'P07 冲突升级信息释放与复线', link: '/prompts/c/c-08' },
-          { text: 'P08 结构模型选择与全书转折', link: '/prompts/c/c-09' },
-          { text: 'P09L 长篇卷级承诺复线与中段', link: '/prompts/c/c-10' },
-          { text: 'P09S 短篇单一效果压缩与结尾', link: '/prompts/c/c-11' },
-          { text: 'P09R 连载阅读回报断点与生产', link: '/prompts/c/c-12' },
-          { text: 'P10 章节功能场景转折与情绪', link: '/prompts/c/c-13' },
-          { text: 'P11 首章续写对白动作与叙述', link: '/prompts/c/c-14' },
-          { text: 'P12 章节记忆事实状态时间线与伏笔', link: '/prompts/c/c-15' },
-          { text: 'P13 发展性编辑因果人物与结局', link: '/prompts/c/c-16' },
-          { text: 'P14 场景对白视角节奏与定向改写', link: '/prompts/c/c-17' },
-          { text: 'P15 首章盲读期待兑现与贝塔模拟', link: '/prompts/c/c-18' },
-          { text: 'P16 书名简介梗概标签与投稿', link: '/prompts/c/c-19' },
-          { text: 'P17 运行复盘版本评测与 Prompt 生成', link: '/prompts/c/c-20' },
+          { text: "/source_566df4563b7071cde6c7aa74", link: '/prompts/c/c-guide' },
+          { text: "/source_17a2a3379bd0a2d81a551df6", link: '/prompts/c/c-01' },
+          { text: "/source_b094e15cbbbce2f8326255b1", link: '/prompts/c/c-02' },
+          { text: "/source_86cf893f3fa6b552cfe329fd", link: '/prompts/c/c-03' },
+          { text: "/source_fa4bd61b28c650b0fee51607", link: '/prompts/c/c-04' },
+          { text: "/source_20d9ea1717f0a283a1aae79a", link: '/prompts/c/c-05' },
+          { text: "/source_b72d161b4ab33a4181f9a3ae", link: '/prompts/c/c-06' },
+          { text: "/source_01945cc6217d534877e68a60", link: '/prompts/c/c-07' },
+          { text: "/source_7b0a1271293102e972ce78ce", link: '/prompts/c/c-08' },
+          { text: "/source_2d51655626d4d07f89317515", link: '/prompts/c/c-09' },
+          { text: "/source_b4f6ddb3cdcbacb40027926a", link: '/prompts/c/c-10' },
+          { text: "/source_661af6ed5b88a4945ebee2f3", link: '/prompts/c/c-11' },
+          { text: "/source_e1ec13e44bf372df3e78b609", link: '/prompts/c/c-12' },
+          { text: "/source_fa46053b2ceef8db7ae06eba", link: '/prompts/c/c-13' },
+          { text: "/source_21446aa9283729745f01364d", link: '/prompts/c/c-14' },
+          { text: "/source_49700eace8ab11a512412072", link: '/prompts/c/c-15' },
+          { text: "/source_df0b768040afbd4d97fe6118", link: '/prompts/c/c-16' },
+          { text: "/source_bdc0a49f740f8edf83b9891a", link: '/prompts/c/c-17' },
+          { text: "/source_2c503d82ace43e5f2cdfcd71", link: '/prompts/c/c-18' },
+          { text: "/source_dfaf58fc5d6ee24c18e6c23b", link: '/prompts/c/c-19' },
+          { text: "/source_f5adec7ed658aeea7b51da64", link: '/prompts/c/c-20' },
         ],
       },
       {
-        text: 'C · 类型专项',
+        text: "/source_caceb202746441fba912dae2",
         collapsed: true,
         items: [
-          { text: '推理：谜底线索误导与揭示', link: '/prompts/c/c-21' },
-          { text: '爱情：吸引阻力亲密与结局', link: '/prompts/c/c-22' },
-          { text: '成长升级：能力资源挑战与代价', link: '/prompts/c/c-23' },
-          { text: '历史小说：史实锚点与时代质感', link: '/prompts/c/c-24' },
-          { text: '科幻：新设定技术约束与后果', link: '/prompts/c/c-25' },
-          { text: '奇幻：魔法规则神话文化与奇观', link: '/prompts/c/c-26' },
-          { text: '群像：多视角角色权重与信息拼图', link: '/prompts/c/c-27' },
-          { text: '现实文学：日常压力与开放意义', link: '/prompts/c/c-28' },
-          { text: '恐怖：威胁未知升级与余悸', link: '/prompts/c/c-29' },
-          { text: '喜剧：反差误会升级与人物尊严', link: '/prompts/c/c-30' },
+          { text: "/source_5c5890d717109c5660d7c59d", link: '/prompts/c/c-21' },
+          { text: "/source_94d46ce1f5293eb0f37f7011", link: '/prompts/c/c-22' },
+          { text: "/source_0b81ef3003bb20a2a773f651", link: '/prompts/c/c-23' },
+          { text: "/source_ce9798e8cc08800d7a4d67c9", link: '/prompts/c/c-24' },
+          { text: "/source_3eb9fae0312d7bdb8aab490f", link: '/prompts/c/c-25' },
+          { text: "/source_1c8c51bda46059d75399ede0", link: '/prompts/c/c-26' },
+          { text: "/source_78531e91bf5bf89461eecd6f", link: '/prompts/c/c-27' },
+          { text: "/source_b2b4013c8431b5f9000e2bd2", link: '/prompts/c/c-28' },
+          { text: "/source_3cdbb07fbe00214d58c0b089", link: '/prompts/c/c-29' },
+          { text: "/source_362aea69d4d77131852ad39a", link: '/prompts/c/c-30' },
         ],
       },
       {
-        text: 'D · 漫剧 Prompt 工程',
+        text: "/source_aeea779285eda7c04fc57df9",
         collapsed: true,
         items: [
-          { text: '漫剧 Prompt 工程与质量规则', link: '/prompts/d/d-rules' },
-          { text: 'D-01 逐章节摘要提取', link: '/prompts/d/d-01' },
-          { text: 'D-02 起承转合阶段划分', link: '/prompts/d/d-02' },
-          { text: 'D-03 情节点分组与集数分配', link: '/prompts/d/d-03' },
-          { text: 'D-04 本集动态人物状态', link: '/prompts/d/d-04' },
-          { text: 'D-05 伏笔呼应与视觉物理连贯', link: '/prompts/d/d-05' },
-          { text: 'D-06 基于诊断结果的定向修正', link: '/prompts/d/d-06' },
-          { text: 'D-07 小说素材到标准漫剧剧本', link: '/prompts/d/d-07' },
-          { text: 'D-08 标准剧本到 AIGC 分镜', link: '/prompts/d/d-08' },
-          { text: 'D-09 治愈系竖屏漫剧剧本', link: '/prompts/d/d-09' },
-          { text: 'D-10 漫剧时长逻辑角色与制作质检', link: '/prompts/d/d-10' },
+          { text: "/source_1cf9d09db0d51aa340a19b96", link: '/prompts/d/d-rules' },
+          { text: "/source_6169438addf3324fc671e5fe", link: '/prompts/d/d-01' },
+          { text: "/source_0e16da6009a4bff1579ed366", link: '/prompts/d/d-02' },
+          { text: "/source_2bb3fa1f267b12143668c125", link: '/prompts/d/d-03' },
+          { text: "/source_35ce326c61fb2a774f9db5e2", link: '/prompts/d/d-04' },
+          { text: "/source_7e8fd4c1b5707b3c869574a1", link: '/prompts/d/d-05' },
+          { text: "/source_79df32dc969926708d09aeb6", link: '/prompts/d/d-06' },
+          { text: "/source_9ff4653955662a2971ab220e", link: '/prompts/d/d-07' },
+          { text: "/source_b892af77419435941953002c", link: '/prompts/d/d-08' },
+          { text: "/source_1086eb35f1c377245c5559bf", link: '/prompts/d/d-09' },
+          { text: "/source_9f9d32abd91198d63fe53883", link: '/prompts/d/d-10' },
         ],
       },
     ],
   },
   {
-    text: '项目动态',
+    text: "/source_bccb9ee7cdf816412d083dc2",
     collapsed: false,
     items: [
-      { text: '项目动态概览', link: '/updates/' },
-      { text: '更新日志', link: '/updates/changelog' },
-      { text: '待合并开发记录', link: '/updates/development-status' },
-      { text: '插件与工坊体验版简报', link: '/updates/plugin-workshop-v1' },
-      { text: '版本、升级与兼容', link: '/updates/compatibility' },
+      { text: "/source_4acfb357fc1852f6e25ce19c", link: '/updates/' },
+      { text: "/source_de6811e73d40317272b87eab", link: '/updates/changelog' },
+      { text: "/source_e8ab5cf2c9ae0366772f2974", link: '/updates/development-status' },
+      { text: "/source_64544857e08e6642423a0d2b", link: '/updates/plugin-workshop-v1' },
+      { text: "/source_b1aaeb97f6e923eeba8acfac", link: '/updates/compatibility' },
     ],
   },
   {
-    text: 'Bug、功能与文档纠错反馈',
+    text: "/source_576b3e02aaff4e8d1a0a2f4d",
     collapsed: false,
     items: [
-      { text: '反馈中心', link: '/feedback/' },
-      { text: 'Bug 报告', link: '/feedback/bug' },
-      { text: '功能建议', link: '/feedback/feature' },
-      { text: '文档纠错', link: '/feedback/documentation' },
+      { text: "/source_2f2fee6399a4cf9fd8232147", link: '/feedback/' },
+      { text: "/source_1592b614a4093c3bb4d0d201", link: '/feedback/bug' },
+      { text: "/source_84d5b86f3bfe250eca1ac219", link: '/feedback/feature' },
+      { text: "/source_b6ed8c197eb5e35419385a18", link: '/feedback/documentation' },
     ],
   },
   {
-    text: '历史归档',
+    text: "/source_8b9e3f6df1d4c1d95f6f29b7",
     collapsed: true,
     items: [
-      { text: '归档说明', link: '/archive/' },
-      { text: '2026-05-28 功能全景指南', link: '/archive/panorama-2026-05-28' },
-      { text: '历史功能更新全文', link: '/updates/historical-feature-updates' },
-      { text: '历史费用指南', link: '/archive/token-cost-2026-07-06' },
-      { text: '旧 Bug 收集', link: '/archive/legacy-bugs' },
-      { text: '旧功能建议收集', link: '/archive/legacy-feature-ideas' },
+      { text: "/source_e9ac8caac870e6432bbe8eb4", link: '/archive/' },
+      { text: "/source_29100f97f61d87b507f34f53", link: '/archive/panorama-2026-05-28' },
+      { text: "/source_b88fa96425baae128993eb95", link: '/updates/historical-feature-updates' },
+      { text: "/source_42e6ab82ed9a8d0504f53204", link: '/archive/token-cost-2026-07-06' },
+      { text: "/source_cd18eb7a3d30a6da35cbe760", link: '/archive/legacy-bugs' },
+      { text: "/source_37627eec76d5c87b90bd9fd2", link: '/archive/legacy-feature-ideas' },
     ],
   },
 ]
 
-function translateSidebar(items: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] {
-  return items.map(item => {
-    const text = item.text ? enLabels[item.text] : undefined
-    if (item.text && !text) throw new Error(`Missing English navigation label: ${item.text}`)
-    return {
-      ...item, text,
-      link: item.link?.startsWith('/') ? '/en' + item.link : item.link,
-      items: item.items ? translateSidebar(item.items) : undefined,
-    }
-  })
-}
-const enSidebar = translateSidebar(zhSidebar)
-const enNav = zhNav.map(item => ({ ...item, text: enLabels[item.text], link: item.link.startsWith('/') ? '/en' + item.link : item.link }))
+// This structure contains identities and navigation only; all wording is generated from the master.
+const rootLocaleSource = {link: '/',
+title: "/source_83474e4c7c92a597a3b45e2d",
+description: "/source_147bb35db26138a2ff835a74",
+themeConfig: {
+        logo: '/brand/storyforge-mark.svg', siteTitle: "/source_7f9f135e11f75c58f453f2ae", nav: zhNav, sidebar: zhSidebar,
+        outline: { level: [2, 4] as [number, number], label: "/source_a610e0c62b3e1e39e09d7f9d" },
+        docFooter: { prev: "/source_e2b31088013cf2294824ecfa", next: "/source_9b6cb8c0cf1e185ebc7dc1c0" },
+        lastUpdated: { text: "/source_c3746a6696c4db960166b485", formatOptions: { dateStyle: 'medium', timeStyle: 'short' } },
+        darkModeSwitchLabel: "/source_699c751b451adcae1c440b5a", lightModeSwitchTitle: "/source_a2122435e95c3be2a5de0376", darkModeSwitchTitle: "/source_abf62b7d33d3af3225a2bfd0", sidebarMenuLabel: "/source_08dea40a54448a38774aa75c", returnToTopLabel: "/source_071b374af1b861ac7a435ee9", langMenuLabel: "/source_1d3a69cc0b1afe40ff63c6a0", skipToContentLabel: "/source_bf95a4da167f8a5493d162a6",
+        socialLinks: [{ icon: 'github', link: githubUrl }],
+        footer: { message: "/source_eac7dcd22c9788bdda5778fb", copyright: "/source_5f8e07fc811fc16d2f08b636" },
+      }} satisfies {link:string;title:string;description:string;themeConfig:DefaultTheme.Config}
+const searchSource = {
+          button: { buttonText: "/source_74c43e2e98f59e1c961c3786", buttonAriaLabel: "/source_74c43e2e98f59e1c961c3786" },
+          modal: {
+            displayDetails: "/source_0a070dbe846ef8c97872b047", resetButtonTitle: "/source_ada5e42a5effe3952ea490d3", backButtonTitle: "/source_ab008ef18dac8f830cfd4c58", noResultsText: "/source_ccb0650b97aa857ba7daddab",
+            footer: { selectText: "/source_83d2dd4b164e661254c3c108", selectKeyAriaLabel: "/source_fa6686e96460ad32b34556a3", navigateText: "/source_eff514b8b83f29ff45208a90", navigateUpKeyAriaLabel: "/source_0ad9fc2dfddab37f7e15fafc", navigateDownKeyAriaLabel: "/source_967a206e3aa79adab548a294", closeText: "/source_49d87c0ac9f440b68c6d14f1", closeKeyAriaLabel: "/source_52f878edb34fa14fa5597bf7" },
+          },
+        }
+const languages = Object.keys(catalog) as LangCode[]
+const bundles = Object.fromEntries(languages.map(locale => [locale, JSON.parse(readFileSync(new URL('./i18n/' + locale + '.json', import.meta.url), 'utf8'))])) as Record<LangCode,ProjectDocBundle>
 
+function localizeUi<T>(locale:LangCode, value:T, field=''):T {
+ if(typeof value==='string') {
+  if(/^\/source_[a-f0-9]{24}$/.test(value)) return projectDocText(locale,bundles[locale],value as ProjectCopyKey) as T
+  if(field==='link') return ((value.startsWith('/') && locale!=='zh-CN' ? '/'+locale : '')+value) as T
+  if(['logo','icon','target','dateStyle','timeStyle'].includes(field) || value==='GitHub' || value==='Esc') return value
+  throw Object.assign(new Error('DOC_STATIC_TEXT_UNREGISTERED'), {field})
+ }
+ if(Array.isArray(value)) return value.map(item=>localizeUi(locale,item,field)) as T
+ if(value && typeof value==='object') return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,localizeUi(locale,item,key)])) as T
+ return value
+}
+const codeCopyKey: ProjectCopyKey = '/source_783560463001bd59d6919e97'
+const codeCopiedKey: ProjectCopyKey = '/source_b3d68863cc36e070e42401b1'
+const copiedStyles = languages.map(locale => 'html[lang="'+catalog[locale].htmlLang+'"]{--vp-code-copy-copied-text-content:'+JSON.stringify(projectDocText(locale,bundles[locale],codeCopiedKey)).replaceAll('<','\\3c ')+'}').join('\n')
+const locales = Object.fromEntries(languages.map(locale=>{
+ const native=localizeUi(locale,rootLocaleSource)
+ return [locale==='zh-CN'?'root':locale,{...native,label:catalog[locale].name,lang:catalog[locale].htmlLang,themeConfig:{...native.themeConfig,projectDocsCopy:bundles[locale],projectDocsNative:{navigation:projectDocText(locale,bundles[locale],'/source_08dea40a54448a38774aa75c'),more:projectDocText(locale,bundles[locale],'/source_38844b135cf70dfce3b4fa55')},notFound:{title:projectDocText(locale,bundles[locale],'/source_e75737c1ab90e168e9e4364e'),quote:projectDocText(locale,bundles[locale],'/source_cffe86fed79182c4b99114fa'),linkLabel:projectDocText(locale,bundles[locale],'/source_1d9a82e5e4555947f4169d1b'),linkText:projectDocText(locale,bundles[locale],'/source_1d9a82e5e4555947f4169d1b')}}}]
+}))
 export default defineConfig({
-  srcExclude: ['**/AGENTS.md'],
-  cleanUrls: true,
-  lastUpdated: true,
-  appearance: 'dark',
-  sitemap: { hostname: 'https://docs.storyforge-lab.com' },
-  head: [
+vite:{plugins:[projectDocThemeLabels()]},
+srcExclude: ['**/AGENTS.md'],
+cleanUrls: true,
+lastUpdated: true,
+appearance: 'dark',
+sitemap: { hostname: 'https://docs.storyforge-lab.com' },
+head: [
     ['script', { defer: '', src: 'https://storyforge-lab.com/site-metrics.js' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/brand/storyforge-mark.svg' }],
     ['meta', { name: 'theme-color', content: '#0b1d1a' }],
+    ['style', {}, copiedStyles],
   ],
-  themeConfig: {
-    i18nRouting: true,
-    search: {
-      provider: 'local',
-      options: {
-        locales: {
-          en: {
-            translations: {
-              button: { buttonText: 'Search docs', buttonAriaLabel: 'Search docs' },
-              modal: {
-                displayDetails: 'Display details', resetButtonTitle: 'Clear query', backButtonTitle: 'Close search', noResultsText: 'No results found',
-                footer: { selectText: 'Select', selectKeyAriaLabel: 'Enter', navigateText: 'Navigate', navigateUpKeyAriaLabel: 'Up', navigateDownKeyAriaLabel: 'Down', closeText: 'Close', closeKeyAriaLabel: 'Escape' },
-              },
-            },
-          },
-        },
-        translations: {
-          button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
-          modal: {
-            displayDetails: '显示详细列表', resetButtonTitle: '清除查询', backButtonTitle: '关闭搜索', noResultsText: '没有找到相关结果',
-            footer: { selectText: '选择', selectKeyAriaLabel: '回车', navigateText: '切换', navigateUpKeyAriaLabel: '向上', navigateDownKeyAriaLabel: '向下', closeText: '关闭', closeKeyAriaLabel: 'Esc' },
-          },
-        },
-      },
-    },
-  },
-  locales: {
-    root: {
-      label: '简体中文', lang: 'zh-CN', link: '/', title: 'StoryForge 官方文档', description: 'StoryForge 故事熔炉官方用户文档中心',
-      themeConfig: {
-        logo: '/brand/storyforge-mark.svg', siteTitle: 'StoryForge 文档', nav: zhNav, sidebar: zhSidebar,
-        outline: { level: [2, 4], label: '本页目录' },
-        docFooter: { prev: '上一页', next: '下一页' },
-        lastUpdated: { text: '最后更新', formatOptions: { dateStyle: 'medium', timeStyle: 'short' } },
-        darkModeSwitchLabel: '外观', lightModeSwitchTitle: '切换为浅色模式', darkModeSwitchTitle: '切换为深色模式', sidebarMenuLabel: '目录', returnToTopLabel: '返回顶部', langMenuLabel: '切换语言', skipToContentLabel: '跳到正文',
-        socialLinks: [{ icon: 'github', link: githubUrl }],
-        footer: { message: 'StoryForge · 故事熔炉官方用户文档', copyright: '文档内容以当前发布版本与仓库现状为准' },
-      },
-    },
-    en: {
-      label: 'English', lang: 'en-US', link: '/en/', title: 'StoryForge Documentation', description: 'Official StoryForge user documentation',
-      themeConfig: {
-        logo: '/brand/storyforge-mark.svg', siteTitle: 'StoryForge Docs', nav: enNav, sidebar: enSidebar,
-        outline: { level: [2, 4], label: 'On this page' },
-        docFooter: { prev: 'Previous page', next: 'Next page' },
-        lastUpdated: { text: 'Last updated', formatOptions: { dateStyle: 'medium', timeStyle: 'short' } },
-        socialLinks: [{ icon: 'github', link: githubUrl }],
-        footer: { message: 'Official StoryForge user documentation', copyright: 'Refer to the current release and repository state for applicability.' },
-      },
-    },
-  },
+ themeConfig:{i18nRouting:true,search:{provider:'local',options:{translations:localizeUi('zh-CN',searchSource),locales:Object.fromEntries(languages.map(locale=>[locale==='zh-CN'?'root':locale,{translations:localizeUi(locale,searchSource)}]))}}},
+ locales,
+ markdown:{config(md){installProjectDocMarkdown(md,(locale)=>projectDocText(locale,bundles[locale],codeCopyKey),anchorCompatibility)}},
 })

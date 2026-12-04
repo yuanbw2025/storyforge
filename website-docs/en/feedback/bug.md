@@ -2,32 +2,34 @@
 title: Bug report
 description: Submit a StoryForge bug report
 ---
-# Bug report
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 
-## Provide reproducible information, not only “it does not work”
+# <span id="bug-report" class="project-doc-anchor" aria-hidden="true"></span>Bug report {#bug-报告}
 
-1. Search first. Add to an existing issue only when symptom, version and trigger match; explain differences when the cause is uncertain.
-2. Name the entry and symptom: “Saving fails after adopting longform chapter two.” Supply version, OS, run method and module. For model problems name service type/model, never the key.
-3. List actions in click order and separate expected from actual behavior. Do not present a guessed cause as fact.
-4. Redact accounts, credentials and private manuscript text from screenshots/logs. Do not upload the only backup.
-5. Review and submit the form, then retain the issue URL. For timeout/unknown outcomes inspect the original issue/receipt before retrying the same draft.
+## <span id="provide-reproducible-information-not-only-it-does-not-work" class="project-doc-anchor" aria-hidden="true"></span><span id="give-enough-detail-to-reproduce-the-issue-rather-than-just-saying-it-doesn-t-work" class="project-doc-anchor" aria-hidden="true"></span>Give enough detail to reproduce the issue rather than just saying “it doesn’t work” {#填写到可以复现-而不是只写-不能用}
 
-This webpage creates a **public GitHub issue**; in-app Problems and suggestions go to the maintainer’s private inbox. A local Agent can check duplicates, redact and submit through official feedback, then return the issue number/link without a separate group report.
+1. Search for the same issue first. If the symptom, version, and trigger conditions match, you can add to the original ticket. If you’re unsure whether the root cause is the same, explain the differences.
+2. Give the entry point and the symptom in the title, for example, “Save failed message after adoption in Chapter 2 of Long fiction.” Enter the version, operating system, how the app is running, and the relevant modules. For model-related issues, enter the service type and model name, but not the key.
+3. List the steps to reproduce the issue in click order: which test work you open, which page you go to, what action you take, and when the error occurs. Give the expected and actual results separately, and don’t present suspected causes as facts.
+4. Keep the error message and necessary context in screenshots or logs, but remove accounts, keys, private manuscripts, and anything you don’t want to make public. Don’t upload your only backup.
+5. Review the form below before submitting it and keep the ticket link returned on success. If the request times out or the outcome is unknown, check the receipt and the original ticket before retrying with the same draft to avoid duplicate submissions.
 
-
-## November 27 follow-up: My feedback network state
-
-The Check progress button and offline notice in My feedback now update as connectivity changes. Offline mode retains existing records without sending check requests; reconnection resumes the existing bounded catch-up policy. Read state, reminder deduplication, stopping follow-up and retention periods remain unchanged. Check the network when the offline notice appears rather than submitting the same bug repeatedly. Based on #691.
+This webpage creates a **public GitHub Issue**. In the app, “Issues and Suggestions” sends feedback to the maintainers’ private inbox, so the two have different visibility. When asking a local agent for help, you can have it check for duplicates, remove sensitive information, submit your feedback directly through the official channel, and give you the issue number or link. There’s no need to relay it in the group chat.
 
 
-Provide a reproducible description, steps, and expected result where possible. Remove API keys, tokens, passwords, and other sensitive information before attaching screenshots or logs.
+## <span id="november-27-follow-up-my-feedback-network-state" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-update-my-feedback-connection-status" class="project-doc-anchor" aria-hidden="true"></span>November 27 update: “My Feedback” connection status {#_11月27日追加-我的反馈-联网状态}
 
-In v4.0.2, use General settings → Problems and suggestions → Report a problem (报告问题), fill in the details, and confirm sending. In-app feedback enters a private maintainer inbox. Feature suggestions can also be submitted without a crash. Preview the failure summary and choose whether to attach it; see the [instructions](/en/guides/troubleshooting#problems-and-failure-reports-in-downloaded-builds).
+The “Check Progress” button and the offline notice in “My Feedback” update immediately when the connection is lost or restored. While offline, existing records remain available and no check requests are sent. When the connection returns, the existing bounded catch-up process resumes. Read status, reminder deduplication, stopping follow-up, and retention periods are unchanged. If you see an offline notice, check your connection first rather than submitting the same bug repeatedly. Based on #691.
 
-Feedback follow-up: opt in separately when submitting a report, then open “My feedback” (我的反馈) to see acknowledgment, investigation, merge awaiting release, and a verified repair version. The app checks within limits on startup, foregrounding, or reconnection. Dismissing a notice does not repeatedly show the same update; marking it read is recorded separately. Immediate delivery while the app is closed is not guaranteed. Open General settings → Problems and suggestions → My feedback (我的反馈). Available versions and safe upgrade steps are listed in [compatibility](/en/updates/compatibility).
 
-Follow-up credentials stay in the current browser or client for up to 90 days; clearing browser data loses them. You can stop follow-up, with withdrawal queued while offline. Expiration or unavailability does not mean the bug is fixed. Older reports without opt-in cannot be claimed automatically.
+Whenever possible, describe the issue so it can be reproduced, include the steps to reproduce it, and state the expected result. Before submitting screenshots or logs, remove sensitive information such as API keys, tokens, and passwords.
 
-**The web form below creates a public GitHub Issue.** When using “Open official feedback form with summary”, inspect Additional information and remove anything you do not want public before submitting. See the [client User Agreement](/en/guides/privacy#in-app-feedback-and-usage-reporting-in-development) for privacy information.
+In v4.0.2, go to “General Settings → Issues and Suggestions → Report an Issue” to fill out the form and confirm sending it. In-app feedback goes to the maintainer’s private inbox. You can also submit a feature suggestion directly via “Suggest a Feature”, even if the app hasn’t crashed. You can preview the crash summary before deciding whether to include it. See the [instructions](/en/guides/troubleshooting#下载版的问题与故障反馈).
+
+Feedback tracking: When submitting feedback, you can select “Receive progress updates for this feedback” for each item. Then use “My Feedback” to see which items have been accepted, are under investigation, or have been merged and are awaiting release, as well as the verified versions containing fixes. The app runs a bounded check when it starts, returns to the foreground, or connects to the internet. Choosing “View Later” prevents the same update from popping up again; “Mark as Read” is tracked separately. Immediate delivery is not guaranteed while the app is closed. Go to “General Settings → Issues and Suggestions → My Feedback.” For available versions and safe upgrade steps, see [Version Compatibility](/en/updates/compatibility).
+
+Follow-up records are stored only in the current browser or client for up to 90 days. Clearing browser data will remove your credentials. You can stop following up; if you’re offline, the withdrawal will remain queued. Expiration or unavailability does not mean the issue has been resolved. Feedback you previously chose not to follow will not be claimed automatically.
+
+**The web form below creates a public GitHub issue.** When using “Open the official feedback form with summary,” review “Additional information” before submitting and remove anything you do not want to make public. For privacy details, see the [client user agreement](/en/guides/privacy#开发中的应用内反馈与使用统计).
 
 <FeedbackForm type="bug" />

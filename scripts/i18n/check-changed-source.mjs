@@ -22,10 +22,14 @@ const sha = value => createHash('sha256').update(value).digest('hex')
  * exhaustive inventory; this gate does not pretend it is shipped product text.
  * @param {string} file */
 export function sourceArea(file) {
+  if (/^website-docs\/\.vitepress\/i18n-(?:source-manifest|legacy-anchors)\.json$/.test(file)) return 'engineering-evidence'
   if (/^(?:docs|tests)\//.test(file) || /^android\/app\/src\/(?:test|androidTest)\//.test(file)
+    || /^website-docs\/\.vitepress\/check-[^/]+\.mjs$/.test(file)
     || /(?:^|\/)AGENTS\.md$/.test(file) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)) return 'engineering-evidence'
   if (/^src\/i18n\/(?:locales|domains\/[^/]+|preview|prompts|workflows)\/(?:zh-CN|en|fr|de|it|es|catalog)\.json$/.test(file)
     || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json' || file === 'src/i18n/shared-error-copy.json'
+    || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)
+    || /^website-docs\/(?:en|fr|de|it|es)\/.+\.md$/.test(file)
     || /^src\/i18n\/project-copy(?:-player)?\/(?:(?:zh-CN|en|fr|de|it|es)\/[a-f0-9]|catalog)\.json$/.test(file)
     || file === 'public/demo-assets/last-letter/locales.json' || file === 'i18n/translations.json'
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json') return 'validated-language-resource'
@@ -60,7 +64,7 @@ export function codeLiterals(file, text, ts) {
       const errorCall = parent && (ts.isCallExpression(parent) || ts.isNewExpression(parent))
         && /^(?:Error|TypeError|RangeError|alert|confirm|prompt|toast(?:\.(?:error|success|info|warning))?)$/.test(parent.expression.getText(ast)) && !/^[A-Z][A-Z0-9_]+$/.test(value)
       const visible = ts.isJsxText(node) || visibleNames.test(attribute) || parent && ts.isJsxExpression(parent) && (ts.isJsxElement(parent.parent) || ts.isJsxFragment(parent.parent)) || visibleNames.test(key) || errorCall
-      const machineAtom = /^[A-Za-z_][\w-]*(?:[.:/][\w.-]+)+$/.test(value)
+      const machineAtom = /^[A-Za-z_][\w-]*(?:[.:/][\w.-]+)+$/.test(value) || /^\/source_[a-f0-9]{24}$/.test(value)
       if (value && !moduleSpecifier && !propertyName && !style && (han.test(value) || !machineAtom && (naturalWords.test(value) || visible && /\p{Letter}/u.test(value)))) {
         found.push({ hash: sha(value), line: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1, kind: han.test(value) ? 'han-literal' : 'natural-language-literal' })
       }

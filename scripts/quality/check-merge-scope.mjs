@@ -63,6 +63,10 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => path === 'i18n/translations.json' || path === 'scripts/i18n/project-documents.mjs'
+    || /^website-docs\/\.vitepress\/(?:project-doc-[^/]+\.[cm]?[jt]s|config\.mts|theme\/components\/FeedbackForm\.vue)$/.test(path))) {
+    nodeTests.add('scripts/i18n/project-documents.test.mjs')
+  }
   if (paths.some(path => ['scripts/i18n/inventory.mjs', 'scripts/i18n/collect-source-text.mjs', 'scripts/i18n/read-source-containers.py'].includes(path))) {
     nodeTests.add('scripts/i18n/collect-source-text.test.mjs')
   }
@@ -1229,6 +1233,8 @@ async function main() {
   console.log('Changed paths:', JSON.stringify(paths))
   // Pure Node: every PR, including docs-only changes, checks all locale resources.
   run('node', ['scripts/i18n/check-resources.mjs'])
+  // Generated help text and native controls share the same master table.
+  run('node', ['scripts/i18n/project-documents.mjs', '--check'])
   if (checks.npm && (option === '--install' || option === '--ci')) run('npm', ['ci', '--no-audit', '--no-fund'])
   if (checks.npm) run('node', ['scripts/i18n/translation-table.mjs', '--check'])
   // Every PR checks actual merge-tree source additions, even without UI changes.

@@ -777956,11 +777956,11 @@
       "domain:project-source",
       "/source_efb82b6d544c67ba7d07fc00",
       "{p0} 超过{p1}单个 {p2} 的限制。",
-      "{p0} exceeds the limit of {p1} per {p2}.",
-      "{p0} dépasse la limite de {p1} par {p2}.",
-      "{p0} überschreitet das Limit von {p1} pro {p2}.",
-      "{p0} supera il limite di {p1} per singolo {p2}.",
-      "{p0} supera el límite de {p1} por {p2}."
+      "{p0} exceeds the per-file limit of {p2} for {p1} files.",
+      "{p0} dépasse la taille maximale de {p2} par fichier ({p1}).",
+      "{p0} überschreitet die maximale Dateigröße von {p2} für Dateien des Typs {p1}.",
+      "{p0} supera il limite di {p2} per i singoli file di tipo {p1}.",
+      "{p0} supera el límite de {p2} por archivo de tipo {p1}."
     ],
     [
       "domain:project-source",
@@ -801056,11 +801056,11 @@
       "domain:project-source",
       "/source_0bd54836bf0cea9a65e5a045",
       "## 想试开放跑团，再走这条路线",
-      "Want to try an open campaign? Follow this path instead.",
-      "Vous souhaitez essayer une campagne ouverte ? Suivez plutôt ce chemin.",
-      "Möchten Sie eine offene Kampagne ausprobieren? Befolgen Sie stattdessen diesen Weg.",
-      "Vuoi provare una campagna aperta? Segui invece questo percorso.",
-      "¿Quiere probar una campaña abierta? Siga esta ruta en su lugar."
+      "## Want to try an open campaign? Follow this path instead.",
+      "## Vous souhaitez essayer une campagne ouverte ? Suivez plutôt ce chemin.",
+      "## Möchten Sie eine offene Kampagne ausprobieren? Befolgen Sie stattdessen diesen Weg.",
+      "## Vuoi provare una campagna aperta? Segui invece questo percorso.",
+      "## ¿Quiere probar una campaña abierta? Siga esta ruta en su lugar."
     ],
     [
       "domain:project-source",
@@ -843971,6 +843971,46 @@
       "Nicht enthalten sind ein Online-Server zum Schreiben, Konten, Abrechnung, Bewertungen, automatische Hintergrundupdates, beliebige JS-Spielregeln, ein Standardprotokoll für Worker-Plugins, ein iframe-Host für Apps oder ein signiertes plattformübergreifendes Installationsprogramm. Plugin-Berechtigungserklärungen sind ein Vertrag, keine Sandbox, die die native Benutzeroberfläche vor Schadcode schützt. Einzelheiten zu Entwicklung und Vertrieb finden Sie in den [Konventionen zur Plugin-Entwicklung](../guides/PLUGIN-DEVELOPMENT.md).\n",
       "Non include un server di scrittura online, account, fatturazione, valutazioni, aggiornamenti automatici in background, regole di gioco arbitrarie in JS, un protocollo standard per i plugin Worker, un host iframe per Apps o un programma di installazione multipiattaforma firmato. Le dichiarazioni di autorizzazione dei plugin costituiscono un contratto, non una sandbox che protegge l’interfaccia nativa dal codice dannoso. Per i dettagli sullo sviluppo e sulla distribuzione, consulta le [Convenzioni di sviluppo dei plugin](../guides/PLUGIN-DEVELOPMENT.md).\n",
       "No incluye un servidor de creación en línea, cuentas, facturación, valoraciones, actualizaciones automáticas en segundo plano, reglas de juego arbitrarias en JS, un protocolo estándar de plugins de Worker, un anfitrión iframe para Apps ni un instalador multiplataforma firmado. Las declaraciones de permisos de los plugins constituyen un contrato, no un entorno aislado que proteja la interfaz nativa del código malicioso. Para más detalles sobre el desarrollo y la distribución, consulta las [Convenciones de desarrollo de plugins](../guides/PLUGIN-DEVELOPMENT.md).\n"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c3197b51c0e3b7e7fed84d2",
+      "本历史记录保留中文原文，不作为现行产品指南翻译或更新，其中可能包含已停用功能、旧价格或过时的完成声明。",
+      "This historical record is preserved in its original Chinese, not translated or updated as a current product guide. It may contain retired features, old prices, or outdated completion claims.",
+      "Ce document historique est conservé dans sa version chinoise d’origine. Il n’est ni traduit ni mis à jour comme guide actuel du produit. Il peut mentionner des fonctions abandonnées, d’anciens tarifs ou des affirmations de réalisation dépassées.",
+      "Dieses historische Dokument bleibt im chinesischen Original erhalten und wird weder als aktueller Produktleitfaden übersetzt noch aktualisiert. Es kann eingestellte Funktionen, frühere Preise oder überholte Aussagen zum Fertigstellungsstand enthalten.",
+      "Questo documento storico è conservato nell’originale cinese e non viene tradotto o aggiornato come guida attuale al prodotto. Può contenere funzioni dismesse, prezzi precedenti o dichiarazioni di completamento ormai superate.",
+      "Este documento histórico se conserva en su versión original en chino y no se traduce ni se actualiza como guía vigente del producto. Puede contener funciones retiradas, precios antiguos o afirmaciones de finalización desactualizadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_943be7d30f1550ecbd8fbe92",
+      "阅读中文原文",
+      "Read the Chinese original",
+      "Lire l’original chinois",
+      "Chinesisches Original lesen",
+      "Leggi l’originale cinese",
+      "Leer el original en chino"
+    ],
+    [
+      "domain:project-source",
+      "/source_650738feecf7947858861b74",
+      "官网",
+      "Website",
+      "Site officiel",
+      "Website",
+      "Sito ufficiale",
+      "Sitio web"
+    ],
+    [
+      "domain:project-source",
+      "/source_8b2106ca13719cb2d606feab",
+      "反馈",
+      "Feedback",
+      "Retours",
+      "Rückmeldungen",
+      "Commenti",
+      "Comentarios"
     ]
   ]
 }

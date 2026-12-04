@@ -14,20 +14,21 @@
 
 ## 语言与同步
 
-中文 `/` 是唯一权威源，英文 `/en/` 为同步维护的派生版本。
+中文 `/` 是唯一权威源，英文 `/en/`、法文 `/fr/`、德文 `/de/`、意大利文 `/it/`、西班牙文 `/es/` 为派生版本。项目固定文案及完整段落仅在 `i18n/translations.json` 维护；派生 Markdown 和 `.vitepress/i18n/*.json` 由 `node scripts/i18n/project-documents.mjs --write` 生成，不另建词典或手改派生文件。
 新增、修改、删除、移动中文页面必须在同一任务中同步所有已启用语言的对应页面、链接、nav 和 sidebar；未来新语言继续遵循此规则。
 派生语言不得反向覆盖中文；不能只更新中文而留下已启用的翻译过期。启用语言时先建立完整页面映射。
-历史归档保持中文原件，英文对应入口只说明历史性质并链接原件，不冒充完整翻译。其他现行文档与 Prompt 正文须完整翻译，保留约束、步骤、输出格式与语义强度。代码标识符和 API 字段不翻译。
+历史归档保持中文原件，五种外文对应入口只说明历史性质并链接原件，不冒充完整翻译。其他现行文档与 Prompt 正文须完整翻译，保留约束、步骤、输出格式与语义强度。代码标识符和 API 字段不翻译。
 
 ## 验证
 
 1. node website-docs/.vitepress/check-content.mjs：产品覆盖、状态、日期与导航检查。
-   同时运行 node website-docs/.vitepress/check-i18n.mjs：中英文页面对应、语言内链接及 Prompt 变量/资产标识检查；该检查不能替代翻译语义审查。
-2. npm run docs:build：VitePress 构建和死链接检查。
-3. node website-docs/.vitepress/check-links.mjs：构建后检查正文、导航、静态资源与页内锚点。
-4. npm run docs:preview -- --host 127.0.0.1 --port 4173 后运行 node website-docs/.vitepress/check-preview.mjs，检查全部路由和关键页面的桌面/窄屏布局。
-5. git diff --check；不向正式反馈 API 提交测试 Issue。
-   反馈组件改动后运行 node website-docs/.vitepress/check-feedback.mjs，仅拦截本地请求验证两种语言、字段和附件逻辑，不触达正式 API。
+   同时运行 node website-docs/.vitepress/check-i18n.mjs：六语言页面对应、总表投影一致性、语言内链接及 Prompt 变量/资产标识检查；该检查不能替代翻译语义审查。
+2. node scripts/i18n/project-documents.mjs --check：核对全部派生字节、源/译文/旧英文锚点及 UI 资源；保留旧路由和语言切换的锚点。禁止硬编码或中文兜底。
+3. npm run docs:build：VitePress 构建和死链接检查。
+4. node website-docs/.vitepress/check-links.mjs：构建后检查正文、导航、静态资源与页内锚点。
+5. npm run docs:preview -- --host 127.0.0.1 --port 4173 后运行 node website-docs/.vitepress/check-preview.mjs，检查全部路由和关键页面的桌面/窄屏布局。
+6. git diff --check；不向正式反馈 API 提交测试 Issue。
+   反馈组件改动后运行 node website-docs/.vitepress/check-feedback.mjs，仅拦截本地请求以英文验证共享字段和附件逻辑、六语言检查资源和显示，不触达正式 API。
 
 用户可见入口或能力变化时，同步产品指南和 updates/changelog.md；更新记录引用可核对的提交。定期核对基线日期，日期代表人工检查而非自动刷新。
 
@@ -35,6 +36,6 @@
 
 每次定期维护都枚举全部本地分支和关联 worktree，获取最新远程引用，检查未提交、未推送、未合并内容。用祖先关系、补丁等价性、实际实现及 PR 状态排除重复；不把分支领先提交数直接当成缺失功能数。
 
-对照产品指南与用户更新日志补齐主干已交付变化；已确认但未合并的开发写入 `updates/development-status.md` 并同步英文，明确未上线与待核对边界。未提交内容只登记观察到的范围，不冒充已完成实现。通知维护者检查这些内容，不自动提交、推送或合并其他开发分支。
+对照产品指南与用户更新日志补齐主干已交付变化；已确认但未合并的开发写入 `updates/development-status.md` 并同步全部五种外文，明确未上线与待核对边界。未提交内容只登记观察到的范围，不冒充已完成实现。通知维护者检查这些内容，不自动提交、推送或合并其他开发分支。
 
 保留本轮基线、分支核对结果和验证证据；只有文档交付成功后才推进上次成功处理位置。合入 main 与官网部署成功分别核对。无实质变化时不刷新核对日期、不制造空更新、不重复通知。

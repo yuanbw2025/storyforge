@@ -3,112 +3,113 @@ productId: upper.character-interaction
 status: preview
 lastVerified: 2026-12-02
 ---
-# Character chat
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="character-chat" class="project-doc-anchor" aria-hidden="true"></span>Character chat {#角色聊天}
 
-## From production tabs to a conversation you can resume
+## <span id="from-production-tabs-to-a-conversation-you-can-resume" class="project-doc-anchor" aria-hidden="true"></span><span id="check-in-from-the-production-page-to-a-session-where-you-can-keep-chatting" class="project-doc-anchor" aria-hidden="true"></span>Check in from the production page to a session where you can keep chatting {#从制作页签到一段能接着聊的会话}
 
-1. Under **Interaction goal**, specify an experience such as “Discuss a disappearance with the lighthouse keeper; build trust before approaching the secret.” Choose a frozen world and the player’s role. Source material is not automatically player knowledge.
-2. Under **Cast and scenes**, choose speakers, opening location and relationships. Under **Memory and boundaries**, specify memory expectations and topic limits. Character secrets are not public background by default.
-3. Resolve gaps in **Plan discussion**, review **Confirm production plan**, then explicitly start. Character snapshots, scene/rules and media pages show produced output rather than initial wishes.
-4. Check identity, opening and media in **Checks and playtest**, then freeze a version under releases. Verify version and session when starting dialogue.
-5. Ask one clear opening question and inspect the character’s knowledge and relationship. Review formed content under **Relationships and memory**, and retrieve sessions or branches under **Sessions and branches**.
-6. Close and reopen the same session to verify messages and relationships. Use supported branch/new-session controls for alternatives rather than treating one edited save as universal history.
+1. In “Interaction goal”, describe the experience clearly, for example: “Talk to the lighthouse keeper about a disappearance, earning their trust before getting close to the secret.” Start by choosing a frozen world and specifying who the player plays. Don’t assume the player knows everything in the source material.
+2. In “Characters and scenes”, choose the cast, opening location and relationships. In “Memory and boundaries”, specify what may be remembered and which topics need limits. Character secrets are not background information shared with the player by default.
+3. In “Plan discussion”, work through what’s missing. Review the plan in “Confirm production plan”, then explicitly start production. “Character snapshots”, “Scenes and rules” and “Character and scene assets” show what was actually produced, not what you asked for earlier.
+4. In “Review and playtest”, check character identities, the opening and the available assets, then freeze the version in “Publishing and versions”. When you enter “Start conversation”, check the current version and session.
+5. In the first round, ask just one clear question. See whether the character’s answer fits what they know and their relationships. Then check what has developed in “Relationships and memory”. In “Sessions and branches”, return to the original session or choose a branch.
+6. Close and reopen the original session and check that the messages and relationships are still there. To try a different ending, use the product’s branch or new session option. Rewriting one save does not make it the shared history of all sessions.
 
-Confirm generated visual candidates before using them. Missing images do not prove text history was lost. Preserve records on model failure, session expiry or source changes, then follow the allowed recovery path.
-
-
-## From character source to resumable conversation
-
-1. Create in Character chat library, choose a sealed world and set interaction goal, characters/scene and memory/boundaries. Define what the character may know.
-
-2. Review direction in Plan consultation, confirm and explicitly start. Inspect character snapshots/scene/rules; verify image/audio requirements separately from text service.
-
-3. Complete Check/playtest, resolve blockers and preserve the exact release, then Play → Start conversation. Send the first message and wait for the turn to finish.
-
-4. Inspect promises/secrets/relationship changes in Relations and memory. Choose your session or branch under Sessions and branches; branch progress does not rewrite source-world characters.
-
-5. For unknown dialogue/image outcomes inspect the original record/recovery notice. Read saved images and handle genuine failures by their slots. Recheck changed sources without bringing another save’s result into this session.
-
-At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
+When a character image or an illustration for a run is proposed, confirm it before using it in the experience. A missing image should not be reported as lost text dialogue. If the model fails, the session expires or the source changes, keep the original record and follow the recovery options available on the page.
 
 
-## Produce and start a conversation
+## <span id="from-character-source-to-resumable-conversation" class="project-doc-anchor" aria-hidden="true"></span><span id="from-the-character-source-to-the-first-resumable-dialogue" class="project-doc-anchor" aria-hidden="true"></span>From the character source to the first resumable dialogue {#从角色来源到第一段可恢复对话}
 
-1. In Production (制作台), define interaction goals, characters/scenes, memory, and boundaries.
-2. Select required world versions; organize candidates in Planning conversation (方案会谈) and confirm the production plan.
-3. Enter Production flow (制作流程), checking character snapshots, scenes, and rules.
-4. Run Checks and playtest (检查与试玩); resolve blockers before Publishing and versions (发布与版本).
-5. Start a session under Play → Start conversation (游玩 → 开始对话).
-6. Inspect progress/history under Relationships and memory (关系与记忆) and Sessions and branches (会话与分支).
+1. Create a work in the character chat library, select an archived world version, and use the workbench to set the interaction goals, characters, scenes, memory and boundaries. First clarify what the characters can and cannot know.
 
-## How characters remember
+2. Use the “Plan Consultation” to check the direction, then confirm the plan and explicitly start production. Review character snapshots, scenes, and rules. Check image and sound requirements separately; don’t treat the text connection as a service for all media assets.
 
-Sessions can record promises, secrets, conflicts, and relationship changes. Characters can use only information they are allowed to know. Sessions and branches own independent state; they do not automatically rewrite original world character profiles.
+3. Complete “Checks and Playtesting”. Once you’ve resolved any blockers, keep the exact version under “Publishing and Versions”, then go to “Play → Start Conversation”. Send your first message on the session page and wait for this turn to end before continuing.
 
-These records support ongoing dialogue, but do not guarantee consistent characterization on every call. If behavior drifts, inspect snapshots, scene constraints, and relevant memories before deciding to branch or reproduce the work.
+4. In “Relationships and Memories,” review promises, secrets, and changes in relationships. In “Sessions and Branches,” select your own session or create a branch. Branches keep their own progress and do not automatically rewrite the characters in the original world.
 
-## Important boundaries
+5. If the outcome of a conversation or illustration is unknown, return to the original record for recovery guidance. Saved images can be retrieved. Only handle an issue in the corresponding slot if it actually failed. After switching sources, verify the new source first, and do not bring results from another save into the current session.
 
-A newer world version does not automatically replace existing session sources. Production drafts, releases, and play saves are managed separately. Confirm the object you are operating on when switching works.
-
-<span id="new-flows-in-the-development-branch-unreleased"></span>
-
-## Single-character technical preview and experience packages
-
-The single-character technical preview is merged through [PR #172](https://github.com/yuanbw2025/storyforge/pull/172). Production hides it by default. In an available development environment, explicitly enable the new single-character story flow (启用单角色故事新流程（技术预览）) in the library. Older flows and published works remain. See [development status](/en/updates/development-status) for acceptance scope.
-
-### Three-track production, runtime images, and recovery
-
-1. Select a frozen world, review characters, permitted knowledge, and situation, then save the plan. Content, system-settings, and media tracks assemble one Build. Add optional appearance requirements, then explicitly start image tasks.
-2. Inspect the unified art design and provider originals, check purpose and licensing, and confirm images before publishing. Resolve missing image configuration or blocking issues rather than treating placeholders as completed real media.
-3. If story-driven scene, expression, and illustration generation is enabled, only committed, player-visible events drive images. Runtime images belong to the current save without rewriting the world or older releases. Each save allows at most 60 images, with generation pausable during play.
-4. Failed image tasks retain records. Explicitly failed slots allow user-initiated retries, up to three attempts per slot; unknown outcomes are not automatically resent. Image recovery and pending-dialogue recovery are separate. Inspect existing results after refresh, branching, or import before continuing.
-5. Confirm speech transcription before sending and stop narration when needed. Browser voice capabilities differ from external services.
-
-Real image records do not establish character consistency across images or stable multi-turn narrative. Reference-image conditioning is absent, and rate-limit/domain-rejection failures remain. Continuous dialogue, visual consistency, and commercial experience have no passing acceptance conclusion.
-
-### Prepare a work from an original starter or character card
-
-In the library, explicitly enable “View original starter drafts (experimental)” (查看原创体验起稿（实验性）) to preview original seeds for individual action, relationship development, or a group investigation. Confirmation creates a new work without replacing an existing one. These are still production drafts: select a frozen world, review character information and knowledge boundaries, explicitly start production, then review and publish. They are not ready-to-play experience packages.
-
-In private-character settings, convert a local Character Card V2 JSON or PNG into a character draft. Check the name, background, personality, and speaking style, enter the character’s identity in this experience, and confirm; then save the plan. System prompts, history instructions, world books, extensions, macros, and opening messages are not automatically executed. A PNG image does not also become a portrait. Keep the original card and license information; attribution does not grant redistribution rights.
-
-### Supply authorship and usage statements
-
-In an experimental v3 production plan, explicitly enable “Include authorship and usage statements in the experience package” (随体验包提供作品署名与使用说明). Enter the author credit, optional material attribution and acknowledgements, and the applicable license or usage restrictions, then save the plan. These statements are public in newly published versions and are excluded from character story knowledge. Editing a production draft does not rewrite an existing release. Omitted statements are shown as not supplied; omission does not grant usage or redistribution rights, or indicate that the platform has verified identity or ownership.
-
-### Install and export experience packages
-
-Under “Install, compare, and export experience packages” (安装、比较与导出体验包), select a complete package JSON, review characters, openings, action triggers, pictures, and license information, then confirm installation. Installation makes no AI calls. Chatting still uses your configured model service; credentials and device voices are not included in the package.
-
-Release version numbers do not change with installation order. If different content uses the same release version number, install it in another work; the existing version and saves will not be overwritten.
-
-Different versions of the same work coexist. An identical, intact version can be reused; a damaged local copy explicitly blocks replacement. Exporting a complete experience package includes published content and pictures, **not chat saves or production drafts**. Use a [complete backup](/en/guides/backup-restore) for those. If the system save is cancelled or fails, follow the message and retry.
-
-### Continue a save in a compatible new version
-
-Select a formal save, open “Check a new version for this save” (为当前存档检查新版本), choose an installed version, and check compatibility. Only a compatible direct successor permits “Confirm creation of an upgraded copy” (确认创建升级副本). Descriptions or pictures may change; changes to character knowledge, story, permissions, or world sources require a new story in the new version.
-
-If authorship or usage statements change, both the original and target statements are shown before confirmation. An upgrade retains the original save and continues dialogue in a separate copy. “Return to the original save” (返回原存档) returns to its original progress without merging new conversations from the two saves. Unsent drafts stay in the original save; return there to rewrite inherited messages. Resolve unfinished generation or pending situations before checking an upgrade.
-
-Continue: [Works and worlds](/en/concepts/work-world) · [AI candidates](/en/guides/ai-workflow).
-
-## November 27 follow-up: recover original responses and usage evidence
-
-Recovery of an already returned action choice reuses its response and manifest accounting evidence and rechecks sources, without requesting the model again to rebuild the display. Shared per-source/role proportions no longer silently clip complete selected materials. Proven service windows, explicit consumption authorization, scene action units, versions and character-knowledge permissions remain. Keep the original task when the outcome is unknown; it is not automatically resent. This fix does not establish long-running interaction or acceptance of every historical contract. Based on #681.
+At the end of each step, check the actual result and whether it was saved. Generated candidates, committed changes, published versions and player saves are stored separately. See below for failure recovery and current experimental limitations.
 
 
-## November 25: dialogue input and full read-aloud text
+## <span id="produce-and-start-a-conversation" class="project-doc-anchor" aria-hidden="true"></span><span id="create-and-start-a-conversation" class="project-doc-anchor" aria-hidden="true"></span>Create and start a conversation {#制作与开始对话}
 
-Except for the action-choice family with its own frozen evidence constraints, dialogue Skills use evidenced bound-connection capacity rather than a uniform old 16k window. Unknown capacity keeps conservative references. The action-choice family's 16k evidence boundary remains, along with character knowledge, history isolation, explicit actions and save recovery. Based on #636.
+1. In “Production Desk,” define the interaction goals, characters and scenes, memory, and boundaries.
+2. Select the world version you need. Use “Planning Session” to organize the candidates and confirm the production plan.
+3. Go to “Production Workflow” and check the character snapshots, scenes, and rules.
+4. Run “Checks and Playtesting,” resolve any blockers, then proceed to “Publishing and Versions.”
+5. Start a session under “Play → Start Conversation.”
+6. Use “Relationships and Memory” and “Sessions and Branches” to review progress and history.
 
-Read-aloud cleanup retains complete messages instead of silently taking only 2,000 characters. Actual TTS per-call limits may explicitly reject long text. Dictation and recording/image/audio resource limits remain. For an explicit length error, split text yourself after checking the full original message. Based on #642.
+## <span id="how-characters-remember" class="project-doc-anchor" aria-hidden="true"></span><span id="why-characters-remember" class="project-doc-anchor" aria-hidden="true"></span>Why characters remember {#角色为什么会记得}
 
-## November 13: saving, recovery and usage checks
+Sessions can track promises, secrets, conflicts, and changes in relationships. Characters can only use information they are allowed to know. Sessions and branches have independent state and do not automatically rewrite the original character profiles in the world.
 
-When an image was saved but final verification was interrupted, reload to view the original image. Explicit completion finishes that task's remaining verification without requesting the same image again. Confirmed generation failures and unknown outcomes remain distinct; unknown results are not automatically resent. Production uses the confirmed source plan, requiring review after source changes and keeping other saves' private material out of the current conversation. Sources: [#368](https://github.com/yuanbw2025/storyforge/pull/368), [#381](https://github.com/yuanbw2025/storyforge/pull/381).
+These records help maintain continuity in the conversation, but they do not guarantee that the model will stay in character every time. If it strays, check the character snapshot, scene constraints, and relevant memories before deciding whether to branch or produce it again.
+
+## <span id="important-boundaries" class="project-doc-anchor" aria-hidden="true"></span><span id="things-to-keep-in-mind" class="project-doc-anchor" aria-hidden="true"></span>Things to keep in mind {#需要注意}
+
+A new world version does not automatically replace the source of existing sessions. Production drafts, published versions, and playthrough saves are managed separately. When switching works, first check which item you’re working on.
+
+<span id="开发分支中的新流程-尚未发布"></span>
+
+## <span id="single-character-technical-preview-and-experience-packages" class="project-doc-anchor" aria-hidden="true"></span><span id="single-character-technical-preview-and-experience-pack" class="project-doc-anchor" aria-hidden="true"></span>Single-character technical preview and experience pack {#单角色技术预览与体验包}
+
+The single-character technical preview was merged into the main branch in [PR #172](https://github.com/yuanbw2025/storyforge/pull/172). It is hidden by default in production. To use it, explicitly turn on “Enable the new single-character story workflow (technical preview)” in the work library of a supported development environment. The legacy workflow and published works remain available. See the [development log](/en/updates/development-status) for the current acceptance scope.
+
+### <span id="three-track-production-runtime-images-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="three-track-production-runtime-illustrations-and-recovery" class="project-doc-anchor" aria-hidden="true"></span>Three-track production, runtime illustrations, and recovery {#三线制作、运行配图与恢复}
+
+1. Select a frozen world, review its characters, the information that can be known, and the situation, then save the production plan. Content, system configuration, and media assets come together in a single build. You can add appearance requirements, but you must explicitly start the image task.
+2. Check the unified art direction and the original images returned by the service, verify their intended use and licenses, then confirm the images and the release. If no image service is configured or blockers remain, follow the instructions on the page. Do not use placeholders to pretend the actual media assets are complete.
+3. If you enable “Generate scenes, expressions, and illustrations based on story events that have already happened,” only formally committed story events visible to the player drive image generation. The images belong to the current save and are not written back to the world or older releases. Each save can hold up to 60 images, and generation can be paused during play.
+4. If an image fails, keep the record. The user can retry a slot with a confirmed failure, up to 3 times per slot. If the outcome is unknown, do not resend automatically. Recovering illustrations and resuming conversations awaiting recovery are handled separately. After refreshing, branching, or importing, check the existing results before continuing.
+5. For device voice input, confirm the transcription before sending. You can stop read-aloud playback. Browser voice capabilities differ from what external services support.
+
+Records of actual images do not establish character consistency across images or plot stability over multiple turns. There is currently no reference image input for conditioning, and failures due to rate limiting and domain validation rejections remain on record. No passing verdict has been reached for multi-turn dialogue, visual consistency, or the commercial experience.
+
+### <span id="prepare-a-work-from-an-original-starter-or-character-card" class="project-doc-anchor" aria-hidden="true"></span><span id="prepare-your-work-from-an-original-draft-or-a-character-sheet" class="project-doc-anchor" aria-hidden="true"></span>Prepare your work from an original draft or a character sheet {#从原创起稿或角色卡准备作品}
+
+Explicitly enable “View drafts for original experiences (experimental)” in the works library to preview three kinds of original seeds: single-character action, relationship development, and multi-person investigation. Confirming creates a new work without overwriting any existing work. These are still production drafts. You need to select a frozen world, check character profiles and who knows what, explicitly start production, then review and publish. The drafts cannot be used directly as playable experience packs.
+
+In the private character settings, you can convert a local Character Card V2 JSON or PNG file into a character draft. First check the name, background, personality, and way of speaking. Then enter and confirm the character’s identity in this experience, and save the plan. System prompts, instructions from the history, world books, extensions, macros, and opening lines are not executed automatically, and the PNG image does not also become character art. Keep the original card and its license notice; giving credit does not mean you have permission to redistribute it.
+
+### <span id="supply-authorship-and-usage-statements" class="project-doc-anchor" aria-hidden="true"></span><span id="enter-the-work-s-credits-and-usage-instructions" class="project-doc-anchor" aria-hidden="true"></span>Enter the work’s credits and usage instructions {#填写作品署名与使用说明}
+
+In the experimental v3 production plan, explicitly select “Include credits and usage instructions for the work with the experience pack,” enter the work’s credits, optional asset attribution and acknowledgments, and any applicable license or usage restrictions, then save the plan. These details will be made public with the newly published version and cannot count as knowledge the characters have within the story. Editing the production draft will not change versions that are already published. If these details are left blank, “Not provided” is displayed. This does not grant permission to use or redistribute the work by default, nor does it mean the platform has verified the author’s identity or rights.
+
+### <span id="install-and-export-experience-packages" class="project-doc-anchor" aria-hidden="true"></span><span id="installing-and-exporting-experience-packs" class="project-doc-anchor" aria-hidden="true"></span>Installing and exporting experience packs {#安装与导出体验包}
+
+In “Install, Compare, and Export Experience Packs,” select the complete pack JSON, review the characters, opening, character action timing, images, and licensing information, then confirm installation. Installation itself doesn’t call AI. When you start chatting, StoryForge still uses the model service you configured, and service credentials and device voices aren’t transferred with the pack.
+
+Release version numbers do not change with the installation order. If different content has the same release version number, select another work as the installation target. The original version and saved games will not be overwritten.
+
+Different versions of the same work are kept side by side. A complete version with identical content can be reused, and a damaged local copy explicitly blocks overwriting. The exported full experience package includes published content and images, but **does not include chat archives or production drafts**. To save those, use a [full backup](/en/guides/backup-restore). If the system save is canceled or fails, follow the prompts to try again.
+
+### <span id="continue-a-save-in-a-compatible-new-version" class="project-doc-anchor" aria-hidden="true"></span><span id="continue-a-saved-game-in-a-compatible-newer-version" class="project-doc-anchor" aria-hidden="true"></span>Continue a saved game in a compatible newer version {#在兼容新版本中继续存档}
+
+After selecting the official save, open “Check for a new version for the current save,” select an installed version, and check compatibility. You can choose “Confirm creation of an upgraded copy” only for a direct successor version found to be compatible. The work’s description or images may change, but changes to character knowledge, the plot, permissions, or the world’s source require starting a new story from the new version.
+
+If the author and usage information changes, the statements for both the original and target versions will be shown before you confirm. Upgrading keeps the original save and continues the conversation in a new copy. “Return to Original Save” takes you back to your original progress without merging new conversations from the two copies. Unsent drafts stay in the original save. To rewrite older messages inherited by the new copy, return to the original save as well. If generation is still in progress or any situations are pending, resolve them before checking for an upgrade.
+
+Read more: [Works and worlds](/en/concepts/work-world) · [AI candidates](/en/guides/ai-workflow).
+
+## <span id="november-27-follow-up-recover-original-responses-and-usage-evidence" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-addendum-restoring-the-original-response-and-usage-evidence" class="project-doc-anchor" aria-hidden="true"></span>November 27 addendum: Restoring the original response and usage evidence {#_11月27日追加-恢复原答与用量证据}
+
+When restoring an action choice that has already been returned, recover usage from the original response and the reference manifest, and verify the sources again. Do not call the model again just to rebuild the display. The full set of selected references is no longer silently trimmed by the shared per-source or per-character ratio limits. Verified service windows, explicit authorization to consume, scene action units, versions, and character knowledge permissions still apply. If the outcome is unknown, retain the original task for now and do not resend it automatically. Do not treat this fix as acceptance of long-term interaction or of all historical contracts. Based on #681.
 
 
-> Preview: text conversations and the single-character illustrated technical flow are connected, with enhanced entries hidden by default. Stable multi-turn dialogue, cross-image character consistency, and long-term behavior remain unverified.
+## <span id="november-25-dialogue-input-and-full-read-aloud-text" class="project-doc-anchor" aria-hidden="true"></span><span id="november-25-dialogue-input-and-full-read-aloud" class="project-doc-anchor" aria-hidden="true"></span>November 25: Dialogue input and full read-aloud {#_11月25日-对话输入与完整朗读}
 
-Entry: Character chat → Library (角色聊天 → 作品库). Let defined characters interact within a background and scene while preserving independent relationships and memories.
+Except for the action-selection family, which is subject to its own frozen-evidence constraints, the relevant dialogue skills size their inputs according to the verified capacity of the connection they are bound to. The old 16k window no longer applies across the board; a conservative reference value is retained where capacity is unknown. The original 16k evidence boundary for the action-selection family remains in place, as do limits on what characters can know, history isolation, explicit actions, and restoration from saves. Based on #636.
+
+Cleanup for read-aloud keeps the full message instead of silently truncating it to the first 2000 characters. The actual per-request TTS limit may still cause long messages to be explicitly rejected. The dictation length limit and the limits on recording, image, and audio resources remain unchanged. If you get an explicit limit error, first check the full original message, then split it into sections to read aloud. Based on #642.
+
+## <span id="november-13-saving-recovery-and-usage-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="november-13-checking-saving-restoration-and-use" class="project-doc-anchor" aria-hidden="true"></span>November 13: Checking saving, restoration, and use {#_11月13日-保存、恢复与使用核对}
+
+If the illustration has already been saved and the subsequent final validation is interrupted, refresh to view the original image again. Explicitly completing the pending steps only finishes the remaining confirmations for the original task; it does not request the same image again. Actual generation failures are handled separately from unknown outcomes, and requests with unknown outcomes are not automatically resent. Production continues with the confirmed source plan. If you switch or edit sources, review them again. Material from other saves is not brought into the current conversation. Based on [#368](https://github.com/yuanbw2025/storyforge/pull/368) and [#381](https://github.com/yuanbw2025/storyforge/pull/381).
+
+
+> Preview: The text chat and the technical workflow for text and images featuring a single character are now connected. Access to enhanced features is hidden by default. Stable multi-turn dialogue, character consistency across images, and long-term results still need to be verified.
+
+Access: “Character Chat → Works Library”. Use it to let selected characters interact in a given setting and scene, and to save separate relationships and memories.

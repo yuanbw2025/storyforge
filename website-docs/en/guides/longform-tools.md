@@ -1,55 +1,56 @@
-# Post-chapter tools: state, items, timeline, cultivation and research
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="post-chapter-tools-state-items-timeline-cultivation-and-research" class="project-doc-anchor" aria-hidden="true"></span><span id="after-chapter-tools-status-items-timeline-cultivation-and-fact-checking" class="project-doc-anchor" aria-hidden="true"></span>After-chapter tools: status, items, timeline, cultivation and fact-checking {#章后工具-状态、物品、年表、修炼与考证}
 
-These tools are in the longform workbench sidebar; expand auxiliary entries if necessary. Check the current work and saved prose first. An empty chapter provides no events to extract. Examples explain operations; the author judges factual correctness.
+You’ll find these tools in the sidebar of the “Long fiction workbench.” You may need to expand the auxiliary options. First check the current work and the saved manuscript text; empty chapters have no events to extract. The examples below only show how to use the tools. The author decides whether they fit the facts of the work.
 
-## State table: record dynamic conditions at chapter end
+## <span id="state-table-record-dynamic-conditions-at-chapter-end" class="project-doc-anchor" aria-hidden="true"></span><span id="status-table-record-how-things-stand-at-the-end-of-this-chapter" class="project-doc-anchor" aria-hidden="true"></span>Status table: Record how things stand at the end of this chapter {#状态表-记录本章结束时的动态情况}
 
-1. Save characters under Characters and relationships, save the chapter, then choose **Extract state** in the chapter editor.
-2. Inspect candidate identity, source chapter and fields such as location, injury or allegiance, then confirm.
-3. Open **State and items → State table**. Distinguish upstream character design from current conditions: “Can swim” is a trait; “right arm injured this chapter” is dynamic state.
-4. Choose **Edit state** to change field/current-value pairs and inspect save feedback. If another page changed the record, read the external version before deciding which input to preserve.
-5. Use repair cards to retain and repair malformed raw fields. A blocked export is not a reason to erase state.
+1. Save the character in “Characters and Relationships” first, then return to the chapter editor and click “Extract Status”. Save the chapter text first to avoid extracting from an old draft.
+2. Review the status candidate. Check the character, source chapter, and fields such as location, injuries, and stance before confirming.
+3. Go to “Status and Items → Status Table” to check the character card. Distinguish the original character profile from the current status extracted from the chapter text. For example, “good at swimming” is a character trait, while “right arm injured in this chapter” is a current condition.
+4. To make a manual correction, click “Edit Status”, update each “Field and Current Value” as needed, and check the save feedback. If someone else or another page has already made changes, review the latest version from that source before deciding which version to keep. Don’t overwrite blindly.
+5. If a field is corrupted, use the repair card on the page to keep the original field and follow the repair prompts. A blocked export does not mean you can clear the status.
 
-## Inventory: check quantities and gain/consumption history
+## <span id="inventory-check-quantities-and-gain-consumption-history" class="project-doc-anchor" aria-hidden="true"></span><span id="inventory-check-quantities-and-the-log-of-items-acquired-and-consumed" class="project-doc-anchor" aria-hidden="true"></span>Inventory: Check quantities and the log of items acquired and consumed {#物品栏-检查数量与获得消耗流水}
 
-1. Under **State and items → Inventory**, choose all written chapters or a custom start/end range. Begin with a small completed range.
-2. Choose **Extract inventory from prose**, review candidates and confirm. Filter the view by all characters or one character.
-3. Expand gain/consumption history and check holder, chapter, quantity and event type. If chapter one grants three coins and chapter two consumes one, check whether the history supports the remainder rather than merely checking that “coins” exists.
-4. After manually changing name, holder, quantity, gain/consumption or notes, reopen the record to verify saving. Compare questionable events with prose; designed equipment is not automatically current inventory.
+1. Go to “Status and items → Inventory”. Under “Extraction range”, select all written chapters or set the first and last chapters yourself. Try a short run of completed chapters first to check the results.
+2. Click “Extract inventory from text”, review the candidates, and confirm. Filter the view to show all characters or just one.
+3. Expand the item’s “Acquisition and consumption timeline” and check the holder, chapter, quantity, and transaction type. For example, if a character gains 3 copper coins in chapter 1 and spends 1 in chapter 2, check that the transactions account for the remaining balance. The item name alone is not enough.
+4. If you manually change the item name, holder, quantity, acquisition or consumption type, or notes, save and reopen the item to check. Incorrect transactions can mislead later interpretation. Check the text first rather than assuming that equipment in a character profile is currently in inventory.
 
-## Story timeline: narrative time, not file-editing time
+## <span id="story-timeline-narrative-time-not-file-editing-time" class="project-doc-anchor" aria-hidden="true"></span><span id="story-timeline-organize-events-by-when-they-happen-in-the-story-not-when-files-were-edited" class="project-doc-anchor" aria-hidden="true"></span>Story timeline: Organize events by when they happen in the story, not when files were edited {#故事年表-整理剧情时间-而非文件编辑时间}
 
-1. Use **Add manually**, or choose **Extract timeline from prose** after writing chapters. Long extraction may proceed in blocks.
-2. Check event content, time, linked chapter and importance, then confirm selected items. Preserve unknown dates rather than substituting today’s date.
-3. Follow the chapter link to inspect evidence. In nonlinear stories, distinguish presentation order from event order.
-4. Read completed-block counts before resuming. Continue only when the run is safely recoverable. Preserve evidence for indeterminate outcomes and follow the allowed abandonment path instead of repeatedly resending.
+1. Go to “Story Timeline” and use “Add Manually”, or click “Extract Timeline from Text” after existing body text. Long-text tasks can be run in chunks.
+2. Review the content, time, linked chapters, and importance of candidate events, then confirm the selected entries. When no explicit date exists, preserve the uncertainty; do not edit the day’s date to fill it in.
+3. Click linked chapters to trace evidence; in non-linear narratives, view the narrative order and event order separately.
+4. If interrupted, look for “Continue Extraction” and clearly note how many chunks have been completed; only continue when it is safe and recoverable. If results cannot be judged, preserve the record and decide to abandon the run per page instructions—do not retry continuously.
 
-## Cultivation progress: confirm changes that actually occurred
+## <span id="cultivation-progress-confirm-changes-that-actually-occurred" class="project-doc-anchor" aria-hidden="true"></span><span id="cultivation-progress-confirm-actual-breakthroughs-and-the-costs-paid" class="project-doc-anchor" aria-hidden="true"></span>Cultivation progress: confirm actual breakthroughs and the costs paid {#修炼进度-确认发生过的突破与代价}
 
-1. Open **Cultivation progress**, select a written chapter and choose **Analyze this chapter**.
-2. Review characters, changes, before/after stages and prose evidence, then confirm selected events or reject incorrect ones.
-3. The character card’s designed realm remains upstream information. A planned breakthrough is not a completed event.
-4. Enable **Feed into subsequent writing (off by default)** only when desired. The toggle neither rewrites prose nor confirms candidates.
+1. Go to “Cultivation Progress,” pick a chapter from “Select a Written Chapter,” and click “Analyze This Chapter.”
+2. Review the characters, changes, stages before and after, and supporting passages from the text. Check the events you want and confirm them; reject any incorrect entries. Only confirmed events in the list count toward the progression recorded in the manuscript.
+3. The “Current Cultivation Stage on the Character Sheet” remains an upstream setting. Do not record a planned breakthrough as having already happened.
+4. If you want later writing to draw on this history, turn on “Use Progression History in Later Writing (Off by Default).” This switch does not rewrite the manuscript or replace candidate confirmation.
 
-## Scene research: provide a concrete question and materials
+## <span id="scene-research-provide-a-concrete-question-and-materials" class="project-doc-anchor" aria-hidden="true"></span><span id="scene-research-clarifying-the-problem-and-materials" class="project-doc-anchor" aria-hidden="true"></span>Scene Research: Clarifying the Problem and Materials {#场景考证-把问题和材料说清楚}
 
-1. Open **Scene research** and select scene/settings analysis, research planning or review of supplied sources.
-2. Fill the scene, era/time and place. “How would a silk merchant bargain in a Northern Song Kaifeng tavern?” is more checkable than “Life in the Song dynasty.”
-3. Preserve source text, date, region and provenance in the supplied-materials field before running.
-4. Inspect the answer and actual source selection. Separate supported conclusions, model inference and items needing further verification. Completion is not a guarantee of web research and does not automatically rewrite settings or prose.
+1. Go to “Scene Verification”, choose “Scene & Setting Analysis”, “Research Plan”, or “Existing Materials Review”.
+2. Fill in the current scene, era / time background, and location. For example, “How silk merchants negotiated prices in a Bianjing tavern during the Northern Song” yields more checkable conclusions than “How people lived in the Song dynasty.”
+3. Keep the original text, time, region, and source of any provided materials in “Current Materials & Sources”, then execute this round.
+4. Read the answer alongside the actually accessed materials, distinguishing between sourced conclusions, model speculation, and conclusions requiring further investigation. This does not guarantee automatic online fact-checking, nor will completing the answer automatically rewrite settings or main text.
 
-## Materials and retrieval: inspect what generation actually read
+## <span id="materials-and-retrieval-inspect-what-generation-actually-read" class="project-doc-anchor" aria-hidden="true"></span><span id="reference-materials-and-retrieval-check-what-the-generation-process-actually-read" class="project-doc-anchor" aria-hidden="true"></span>Reference materials and retrieval: check what the generation process actually read {#资料与检索-确认生成实际读到了什么}
 
-Search by source, record, field or prose. Enabling source groups or fields changes retrieval policy, not original content. Check the current world and work before enabling relevant material.
+Open “Materials and Search” and search by source, record, field, or body text. Selecting source groups or fields changes the search strategy without rewriting the original content. First confirm the current world and work, then enable the materials relevant to the task.
 
-Recent actual retrieval comes from saved node-run snapshots. Inspect included, omitted and trimmed material. No record does not prove a source is absent, and later edits do not recompute an old snapshot. Investigate visibility and task inputs before starting a new task to address missing context.
+“Latest actual retrieval” is based on saved snapshots of node runs. Review the included, omitted, and trimmed material separately. No record does not mean the source is missing. Later updates to the material do not automatically recompute old run snapshots. If you notice material was missed, check which sources are visible and review the task input before deciding whether to start a new task.
 
-## Main and subplots: track narrative progress, not only chapter order
+## <span id="main-and-subplots-track-narrative-progress-not-only-chapter-order" class="project-doc-anchor" aria-hidden="true"></span><span id="main-plot-subplots-and-progress-check-how-the-story-advances-not-just-how-the-chapters-are-arranged" class="project-doc-anchor" aria-hidden="true"></span>Main plot, subplots, and progress: Check how the story advances, not just how the chapters are arranged {#主支线与进度-检查剧情推进-而非只排章节}
 
-Open Storylines → Main/subplot progress. Add a main/subplot manually or select the matching generation mode. Name and describe the arc, then fill stage titles, descriptions, turning points and key events. Supply a stage description before requesting its AI suggestions.
+Go to “Storylines → Main and side storylines and progress”. Use “+ Main or side storyline” to create one manually, or choose to generate a main or side storyline. First enter the storyline name and overall description, then fill in the title, description, turning points, and key events for each stage. If a stage has no description, add one before requesting AI suggestions for that stage.
 
-Adding, appending and reordering events are different operations; inspect the selected stage before adoption. If story-core edits trigger changed-intent or missing-source warnings, compare the existing arc with current intent rather than overwriting automatically. After a chapter, check which arc and stage actually advanced; future plans are not completed progress.
+Creating a new event, appending an event, and reordering events are distinct actions. Before accepting a proposed change, check which stage this pass is addressing. If a change to the core of the story is marked “Intent changed” or “Source missing,” check the previous storyline against your current intent rather than overwriting it automatically. After the chapter, check which storyline it advanced and how far it got. A future plan does not count as progress already made.
 
-## Verify the completed round
+## <span id="verify-the-completed-round" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-review-and-approve-a-round-at-its-end" class="project-doc-anchor" aria-hidden="true"></span>How to review and approve a round at its end {#一轮结束怎样验收}
 
-Read the original chapter and confirmed state, item history, timeline and cultivation events. Preserve remaining candidates as pending. Recheck affected records after revising earlier prose, then export a [complete backup](/en/guides/backup-restore). See [foreshadowing, facts and knowledge](/en/features/longform/facts-foreshadowing) for their separate tools.
+Return to the original chapter and check the text. Verify the confirmed states, item transactions, chronology and cultivation events one by one, and keep any candidates still awaiting confirmation. After editing earlier passages, recheck the affected records. Finally, export a [full backup](/en/guides/backup-restore). For foreshadowing and objective facts, see [Foreshadowing, facts and perceptions](/en/features/longform/facts-foreshadowing).

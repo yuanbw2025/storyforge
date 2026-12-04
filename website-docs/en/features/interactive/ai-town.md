@@ -3,74 +3,75 @@ productId: upper.ai-town
 status: preview
 lastVerified: 2026-12-02
 ---
-# Epilogue AI town
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span>Epilogue AI Town {#后日谈-ai-小镇}
 
-## Make separate decisions during town production
+## <span id="make-separate-decisions-during-town-production" class="project-doc-anchor" aria-hidden="true"></span><span id="what-to-decide-separately-during-production" class="project-doc-anchor" aria-hidden="true"></span>What to Decide Separately During Production {#制作时分别决定什么}
 
-Use an observable life goal, such as “rebuild trust after a flood,” rather than “make the town lively.” The source remains a sealed world; daily events and relationship changes belong to the town’s own run.
+First, phrase the “life goal” as an observable change. For example, “rebuild trust among residents after the flood,” rather than “make the town livelier.” The sealed world remains the source; everyday events and changes in relationships are stored within the town’s own run.
 
-1. Create a town, verify its world version and save direction in the workbench. Define timespan, life theme and tensions to observe.
-2. Inspect resident identity, relationships and knowledge. Check which places and activities are actually available. Not every person in the source world must become a resident.
-3. Use direction pages such as **Endings and life** to specify intended continuity and boundaries. Review gaps in plan discussion, confirm the production plan and explicitly start.
-4. Review actual residents, scenes, rules and candidates after production. Resolve missing requirements in checks/playtest, publish, then start from the selected product version.
-5. Observe a life cycle and inspect evidence for events, relationships and state. Pause and continue the original save. On service failure, inspect the original event state before repeating a cycle with an unknown outcome.
+1. After creating a town, verify the source version first, then go to the production workspace and save the current direction. Decide on the time span, the themes of daily life, and the tensions you want to observe.
+2. When configuring residents, check their identities, relationships with one another, and what they can know. When configuring places and activities, check where residents can actually go and what they can do. Don’t assume everyone in the world has to be included in the town.
+3. On direction-setting pages such as “Endings and Daily Life,” describe the living conditions you want to maintain and the boundaries you want to set. Then use the planning discussion to check for gaps, confirm the production plan, and explicitly start production.
+4. Once production is complete, first review the actual residents, scenes, rules, and candidates. Address anything missing during review and playtesting. Only after publication should you start a run from the selected product version.
+5. Observe daily life for part of a cycle and check whether events, relationships, and states have a basis. After pausing, resume from the original save. If the model service fails, check the status of the original event first. Repeatedly starting the cycle does not resolve an unknown outcome.
 
-Changing direction does not rewrite old releases or saves. Private town evolution does not automatically become shared-world Canon; revise and reseal the world explicitly if needed.
-
-
-## Build and observe a town life cycle
-
-1. Create in AI town library, select a sealed world and state player identity/goal in Ending and life. Start with a few residents and one cycle.
-
-2. Specify residence, work/rest schedules and interaction boundaries in Residents/places and Schedule/life rules. Check world/media sources and consult on gaps.
-
-3. Confirm/start production and inspect residents, schedules/events, town/facilities and candidates. Resolve missing dependencies before playtesting; visible names are not a release.
-
-4. Save an eligible release and Play → Enter town. Advance time/action once and inspect locations/events/conversation against confirmed schedules.
-
-5. Inspect relationships/history under Neighborhood changes/Town archive and resume the same life save. Offline catch-up is not continuous server simulation. Review one cycle’s usage/behavior before extending it.
-
-At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
+Changing the production direction does not automatically change published versions or saves. Changes in the town’s private domain do not automatically become shared world facts either. If you need to modify the world, return to the world engine to make the changes separately and seal the world again.
 
 
-## Produce a town
+## <span id="build-and-observe-a-town-life-cycle" class="project-doc-anchor" aria-hidden="true"></span><span id="create-and-observe-one-cycle-of-small-town-life" class="project-doc-anchor" aria-hidden="true"></span>Create and observe one cycle of small-town life {#制作并观察一次小镇生活循环}
 
-1. Under Ending and life (结局与生活), define the starting ending and life goals.
-2. Configure residents, locations, and routines under Residents and locations (居民与地点) and Schedules and life rules (日程与生活规则).
-3. Check world sources and audiovisual plans; confirm candidates through Planning conversation (方案会谈).
-4. Confirm the production plan; in Production flow (制作流程), produce and inspect resident profiles, schedules/events, town, and facilities.
-5. Complete Checks and playtest (检查与试玩) and save a release.
-6. Start at Play → Enter town (游玩 → 进入小镇); inspect Neighborhood and changes (邻里与变化) and Town archive (小镇档案).
+1. Create a new work from the AI Town library, select an archived world, and describe the player’s identity and experience goals in “Ending and Life.” Start with one round involving just a few residents before scaling up.
 
-## What to observe
+2. In “Residents and Locations” and “Schedules and Daily Life Rules,” specify who lives where, when they work and rest, and the boundaries for interactions. Verify the world source and the audiovisual plan, then use the plan discussion to check for omissions.
 
-Residents follow time-slot and location rules, with individual knowledge, conversation memories, and relationships. Light management, time advancement, event replay, and checkpoints track changes; confirm important changes as prompted.
+3. Confirm the plan and explicitly start production. On the production page, review resident profiles, schedules and events, the town and its facilities, and candidates. Fill in missing upstream content before reviewing and playtesting. A resident’s name appearing in the interface does not mean they’ve been published.
 
-Offline catch-up does not mean a server continuously runs your world, nor does it mean an online multiplayer community.
+4. Save the version that meets the release criteria, then go to “Play → Enter town”. Advance time by one step or take one action. Observe the residents’ locations, events and conversations, and check them against the confirmed schedule.
 
-## Trial advice
+5. View relationships and history in “Neighborhood and Changes” and “Town Archives,” then save and continue the same life simulation save. Offline catch-up does not mean the server keeps running the simulation. Check one cycle’s usage and behavior before extending it.
 
-Start with a few residents and clear schedules to verify one life cycle. Inspect usage and behavior before extending the run. Runtime, images, and audio may have different settings and costs; example assets are not a guarantee for every provider.
-
-Continue: [Costs and tokens](/en/guides/token-cost) · [Versions and saves](/en/concepts/versions).
-
-## November 25: director-task input capacity
-
-Director tasks assemble resident state, events and memory using evidenced bound-connection capacity, with the same budget in the contract and request. The 20k value remains an unknown/default reference; it does not enlarge author limits or bypass admission. Knowledge, event versions, explicit start and life-save rules remain; larger capacity does not establish long-run quality or cost acceptance. Based on #638.
-
-## November 23: library search and compact authoring
-
-New and search sit in the library toolbar. Use Clear search when no work matches; an empty library still offers a new production plan or community works. Current page/work titles remain visible with long-title wrapping. Forms, actions and community cards use tighter spacing, with single-column mobile forms. Player name retains its editable, resizable textarea and original 1,000-character limit. Work versions and life saves remain separate; source selection, explicit start, save-conflict handling and publication keep their existing rules. Based on [#582](https://github.com/yuanbw2025/storyforge/pull/582).
-
-## November 21: source-consultation readback
-
-When source consultation and saved-draft hydration finish in the same batch, newly loaded world-resource selections are no longer overwritten by old empty selections. Work switching/explicit loading still update the target form. Confirm saving after changing sources; frozen worlds and formal start remain unchanged. Based on [#519](https://github.com/yuanbw2025/storyforge/pull/519).
-
-## November 13: saving, recovery and usage checks
-
-Runtime actions such as resident movement use the product's available-action entry points, rejecting mismatched destinations, permissions or versions. A generic event entry cannot replace these checks. Saved branches keep complete events and original session ownership; late results do not enter another save. Sources: [#316](https://github.com/yuanbw2025/storyforge/pull/316), [#326](https://github.com/yuanbw2025/storyforge/pull/326).
+At the end of each step, check the actual result and whether it was saved. Generated candidates, committed changes, published versions and player saves are stored separately. See below for failure recovery and current experimental limitations.
 
 
-> Preview: schedules, resident relationships, events, checkpoints, and replay exist. Long-term real-model behavior, media quality, and cost still require focused validation.
+## <span id="produce-a-town" class="project-doc-anchor" aria-hidden="true"></span><span id="create-a-small-town" class="project-doc-anchor" aria-hidden="true"></span>Create a small town {#制作一座小镇}
 
-Explore how characters live after the original ending. Entry: AI town → Library (AI 小镇 → 作品库).
+1. In “Ending and Daily Life,” specify which ending the story continues from and what the goal in daily life is.
+2. In “Residents and Places” and “Schedules and Rules for Daily Life,” set up residents, places, and daily routines.
+3. Check the source of the world and the audiovisual plan, then confirm the candidates through “Plan Discussion.”
+4. Confirm the production plan. In “Production Workflow,” produce and review resident profiles, schedules and events, and the town and its facilities.
+5. Complete “Review and Playtest” and save the release version.
+6. Start from “Play → Enter Town” and view “Neighbors and Changes” and “Town Archives.”
+
+## <span id="what-to-observe" class="project-doc-anchor" aria-hidden="true"></span><span id="which-changes-to-watch-for" class="project-doc-anchor" aria-hidden="true"></span>Which changes to watch for {#观察哪些变化}
+
+Residents act according to rules for the time of day and location. Each has their own knowledge, memories of conversations, and relationships. Light management, time progression, event replay, and checkpoints help you track changes. Important changes must be confirmed in the interface.
+
+Catching up on offline time does not mean the server keeps your world running, nor does it make your world an online multiplayer community.
+
+## <span id="trial-advice" class="project-doc-anchor" aria-hidden="true"></span><span id="trial-recommendations" class="project-doc-anchor" aria-hidden="true"></span>Trial recommendations {#试用建议}
+
+First, test one daily life cycle with a few residents and a clear schedule. Check usage and how the characters behave before extending the run. The simulation, images, and audio may have different settings and costs. Do not assume that all providers will match the results shown in the sample assets.
+
+Read more: [Costs and tokens](/en/guides/token-cost) · [Versions and archives](/en/concepts/versions).
+
+## <span id="november-25-director-task-input-capacity" class="project-doc-anchor" aria-hidden="true"></span><span id="november-25-input-capacity-for-director-tasks" class="project-doc-anchor" aria-hidden="true"></span>November 25: Input capacity for director tasks {#_11月25日-导演任务输入容量}
+
+The director task assembles resident states, events, and memories according to the verified capacity of the bound connection. The contract and the actual request use the same budget. 20k is retained as a reference for unknown or default capacity; it cannot be used to raise the author’s limit or bypass request admission checks. The rules on what characters can know, event versions, author initiation, and life simulation saves remain in place. Higher capacity does not establish that long-term simulation quality or cost has been accepted. Based on #638.
+
+## <span id="november-23-library-search-and-compact-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="november-23-work-library-search-and-compact-production-page" class="project-doc-anchor" aria-hidden="true"></span>November 23: Work library search and compact production page {#_11月23日-作品库搜索与紧凑制作页}
+
+“New” and search are in the work library toolbar. If no works match, you can click “Clear search.” If the library is empty, you can still start with a new production plan or a community work. The current page title and work name are retained, and long titles can wrap. Spacing is tighter in the production form, action area, and community showcase, and the form uses a single column on phones. The player name still uses the original editable, resizable multiline input, with its original 1,000-character limit. Work versions and life saves are still saved separately; the existing rules for provenance, officially starting, save conflicts, and publishing remain unchanged. Based on [#582](https://github.com/yuanbw2025/storyforge/pull/582).
+
+## <span id="november-21-source-consultation-readback" class="project-doc-anchor" aria-hidden="true"></span><span id="november-21-review-of-the-source-consultation" class="project-doc-anchor" aria-hidden="true"></span>November 21: Review of the source consultation {#_11月21日-来源咨询回读}
+
+When source consultation and saved-draft loading finish in the same batch, the old empty selection no longer overwrites the world resources just selected by the load. Switching works or explicitly loading one still updates the entire form for the target work. Check the save status after changing sources. The procedures for freezing a world and formally starting are unchanged. Based on [#519](https://github.com/yuanbw2025/storyforge/pull/519).
+
+## <span id="november-13-saving-recovery-and-usage-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="november-13-checking-saving-restoration-and-use" class="project-doc-anchor" aria-hidden="true"></span>November 13: Checking saving, restoration, and use {#_11月13日-保存、恢复与使用核对}
+
+Runtime operations such as moving residents still go through the product’s own available-action entry points. Requests are explicitly rejected if the destination, permissions, or current version do not match. The generic event entry point cannot replace these checks. Runtime branches are saved based on complete events and their association with the original session; late results are not written to a different save. Based on [#316](https://github.com/yuanbw2025/storyforge/pull/316) and [#326](https://github.com/yuanbw2025/storyforge/pull/326).
+
+
+> Preview: Schedules, relationships between residents, events, checkpoints, and a replay workflow are already in place. The long-term performance of real models, the quality of media assets, and costs still need dedicated validation.
+
+Use this to explore how the characters carry on after the original work ends. Go to “AI Town → Works Library”.

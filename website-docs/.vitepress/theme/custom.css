@@ -43,7 +43,11 @@ body { background-image:radial-gradient(circle at 12% 0%,rgba(51,139,118,.12),tr
   .VPNavBar .VPNavBarMenuLink{font-size:12px;padding:6px}
   .VPNavBar .wrapper{padding:0 12px}
   .VPNavBarTitle .logo{margin-right:6px;width:24px;height:24px}
-  .VPNavBarTitle .title{font-size:14px}
+  .VPNavBar .container>.title{min-width:0;flex:1}
+  .VPNavBarTitle .title{font-size:14px;min-width:0}
+  .VPNavBarTitle .title>span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+  .VPNavBarTitle .logo{flex-shrink:0}
+  .VPNavBar .container>.content{flex:0 0 auto}
   .VPNavBar .VPNavBarAppearance{margin-left:8px}
   .VPNavBar .VPNavBarTranslations{padding-left:6px;margin-right:0}
   .VPNavBar .content-body{column-gap:4px}
@@ -56,7 +60,7 @@ body { background-image:radial-gradient(circle at 12% 0%,rgba(51,139,118,.12),tr
 .knowledge-banner{display:flex;align-items:center;gap:20px;min-height:156px;margin:0 0 32px;padding:26px 30px;border:1px solid var(--vp-c-border);border-left:4px solid var(--vp-c-brand-1);border-radius:16px;background:var(--vp-c-bg-soft);box-sizing:border-box}
 .knowledge-banner__mark{width:64px;height:64px;flex:none;object-fit:contain}
 .vp-doc .knowledge-banner__eyebrow{margin:0 0 4px;color:var(--vp-c-brand-1);font-size:13px;font-weight:700;line-height:1.4;letter-spacing:.08em}
-.knowledge-banner h1{margin:0;color:var(--vp-c-text-1);font-size:clamp(1.5rem,3vw,2rem);line-height:1.25}
+.knowledge-banner h1{hyphens:auto;overflow-wrap:anywhere;margin:0;color:var(--vp-c-text-1);font-size:clamp(1.5rem,3vw,2rem);line-height:1.25}
 .knowledge-banner p:last-child{margin:8px 0 0;color:var(--vp-c-text-2);line-height:1.7}
 .knowledge-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0 30px}
 .knowledge-card{display:flex;flex-direction:column;gap:7px;min-height:104px;padding:18px;border:1px solid var(--vp-c-border);border-radius:12px;background:var(--vp-c-bg-soft);color:var(--vp-c-text-1)!important;text-decoration:none!important;transition:border-color .2s ease,background .2s ease}
@@ -114,3 +118,4 @@ body { background-image:radial-gradient(circle at 12% 0%,rgba(51,139,118,.12),tr
   .feedback-field--full,.feedback-field-grid .feedback-field--full{grid-column:auto}
   .feedback-upload-heading{align-items:flex-start;flex-direction:column;gap:5px}
 }
+.project-doc-anchor { scroll-margin-top: 96px; }

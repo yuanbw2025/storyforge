@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('master, help projection and native help controls retain the pure shared document contracts', () => {
+  for (const file of ['i18n/translations.json', 'scripts/i18n/project-documents.mjs', 'website-docs/.vitepress/config.mts',
+    'website-docs/.vitepress/project-doc-copy.mjs', 'website-docs/.vitepress/project-doc-markdown.mjs',
+    'website-docs/.vitepress/project-doc-theme.mjs', 'website-docs/.vitepress/theme/components/FeedbackForm.vue']) {
+    assert.ok(plan([file], present).nodeTests.includes('scripts/i18n/project-documents.test.mjs'), file)
+  }
+  assert.ok(!plan(['src/lib/diagnostics/runtime-errors.ts'], present).nodeTests.includes('scripts/i18n/project-documents.test.mjs'))
+})
+
 test('shared diagnostic values and their transformer retain the pure Node and non-escaping helper contracts', () => {
   for (const file of ['src/i18n/project-copy-value.ts', 'scripts/i18n/bind-project-error-details.mjs', 'scripts/i18n/bind-project-error-details.test.mjs']) {
     const selected = plan([file], present)

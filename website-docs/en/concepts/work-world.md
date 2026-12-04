@@ -1,36 +1,37 @@
-# Projects, works, and worlds
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="projects-works-and-worlds" class="project-doc-anchor" aria-hidden="true"></span>Projects, Works, and Worlds {#项目、作品与世界}
 
-## Choose the right creation entry
+## <span id="choose-the-right-creation-entry" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-choose-when-creating-a-work" class="project-doc-anchor" aria-hidden="true"></span>How to choose when creating a work {#建作品时实际怎么选}
 
-- **Write a novel:** create a longform or shortform work with a title and goal; a shared world is not required.
-- **Study someone else’s writing:** use project references rather than importing their characters/prose as your own formal content.
-- **Adapt your novel:** choose source scope in screenplay, comic or motion-drama production and retain a separate adaptation work.
-- **Produce an interactive experience:** prepare/seal a world, then choose its version and start direction/production inside the target product.
+- **Just write fiction:** Create a work in the Long fiction or Short fiction library and enter its title and creative goal. You don’t need to create a shared world first.
+- **Study other people’s work:** Use project references in your own long fiction project without importing the reference text as canonical characters or main text of your work.
+- **Adapt your own novel:** Select the scope of the original work in the Screenplay, Comics, or motion-comic assets product, and save each adaptation separately.
+- **Create an interactive work from a setting:** Prepare and seal the world first, then go to the corresponding product, select the world version, set the direction, and start production.
 
-If a different browser has no works, export a full backup from the original environment. Creating the same title does not recover data. Selecting a folder does not import every work inside it. See [Home and workspace operations](/en/guides/workspace).
+If you don't see any works after switching browsers, first export a full backup from the original environment. Creating a new work with the same name won't recover the old content. Selecting a folder only sets the local storage location; it doesn't mean that all the works in the folder have been imported. See also: [Home page and workspace operations](/en/guides/workspace).
 
 
-| Name | Meaning | Not the same as |
+| Name | How to think about it | Not to be confused with |
 | --- | --- | --- |
-| Project / Workspace | Local organization and management container | A novel's title, prose, or ownership itself |
-| Work | A longform, short-fiction, screenplay, comic, or interactive work | One shared body of content all products may overwrite |
-| World | Semantic settings, characters, rules, and relationships | Images, game progress, or online rooms |
-| World version | Definite world content sealed by the author | A live reference that follows draft edits automatically |
+| Project or workspace | A container for local organization and management | A novel’s title, manuscript, and ownership themselves |
+| Work | A work of long or short fiction, a screenplay, a comic, or an interactive product | A single piece of content shared by all products that can be overwritten at will |
+| World | Semantic material such as setting details, characters, rules, and relationships | Image assets, game progress, or an online room |
+| World version | A fixed set of world content sealed by the author | A live reference that changes automatically with the draft |
 
-## Fiction does not require a separate world first
+## <span id="fiction-does-not-require-a-separate-world-first" class="project-doc-anchor" aria-hidden="true"></span><span id="you-don-t-need-to-build-a-separate-world-before-writing-a-novel" class="project-doc-anchor" aria-hidden="true"></span>You don’t need to build a separate world before writing a novel {#写小说不需要先造独立世界}
 
-Longform and short fiction can start directly; their internal settings support creation. When other products need to reference that content, the author explicitly derives a world.
+You can start writing long fiction or short fiction right away. The setting within the work itself is enough to support the writing. Only when other products need to reference that material does the author explicitly derive a world from it.
 
-Derivation preserves provenance without changing source ownership. Later edits to source and world remain separate.
+Derivation keeps a record of the source without changing ownership of the original work. Subsequent edits to the original work and the world are made separately.
 
-## Adaptation does not overwrite the source
+## <span id="adaptation-does-not-overwrite-the-source" class="project-doc-anchor" aria-hidden="true"></span><span id="adapting-does-not-overwrite-the-original-text" class="project-doc-anchor" aria-hidden="true"></span>Adapting does not overwrite the original text {#改编不是覆盖原文}
 
-Screenplays, comics, and motion-comic materials retain the source scope/version used by the adaptation. Outputs belong to their own works. Editing a screenplay scene does not edit novel prose.
+Screenplay, comics, and motion comic materials retain the source scope and version for this adaptation. The outputs belong to their respective works. Editing a screenplay scene does not change the novel text.
 
-## Game results do not automatically become shared settings
+## <span id="game-results-do-not-automatically-become-shared-settings" class="project-doc-anchor" aria-hidden="true"></span><span id="game-outcomes-do-not-automatically-become-part-of-the-public-setting" class="project-doc-anchor" aria-hidden="true"></span>Game outcomes do not automatically become part of the public setting {#游戏结果不会自动变成公共设定}
 
-TTRPGs, character chat, towns, and text games own their sessions, relationships, and events. They reference frozen worlds, but player choices affect only the relevant work or save.
+Tabletop role-playing sessions, character chats, towns, and text games have their own sessions, character relationships, and events. They reference the frozen world, but player choices affect only the corresponding work or save.
 
-To change a shared world, the author must explicitly edit it. One playthrough's outcome cannot be treated as a fact accepted by all works.
+To change the shared world, the author must explicitly make the change in the world editor. The outcome of a single play session cannot be treated as a fact accepted by all works.
 
-Continue: [Sealing, production, and release](/en/concepts/versions).
+Read on: [Archiving, production, and publishing](/en/concepts/versions).

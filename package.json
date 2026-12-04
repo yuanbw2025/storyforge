@@ -16,8 +16,8 @@
     "predev": "node scripts/check-dev-checkout.mjs",
     "dev": "vite",
     "avg:local-foreground": "bash scripts/avg-local-foreground/start.sh",
-    "docs:dev": "vitepress dev website-docs",
-    "docs:build": "vitepress build website-docs",
+    "docs:dev": "node scripts/i18n/project-documents.mjs --check && vitepress dev website-docs",
+    "docs:build": "node scripts/i18n/project-documents.mjs --check && node website-docs/.vitepress/check-content.mjs && node website-docs/.vitepress/check-i18n.mjs && vitepress build website-docs",
     "docs:preview": "vitepress preview website-docs",
     "build": "tsc -b && tsc -p ui-preview/tsconfig.json && npm run build:adventure-player && vite build",
     "preview": "vite preview",
@@ -95,10 +95,10 @@
     "test:engineering-gate": "node --test scripts/quality/check-engineering.test.mjs scripts/quality/check-dev-dependency-report.test.mjs",
     "check:types:open-world-experience": "tsc --noEmit -p tsconfig.tests.open-world-experience.json",
     "check:dev-dependencies": "node scripts/quality/check-dev-dependency-report.mjs --approved scripts/quality/dev-dependency-approvals.json",
-    "check:i18n": "node scripts/i18n/project-source-projection.mjs --check && node scripts/i18n/storyline-copy-resources.mjs --check && node scripts/i18n/shared-error-copy.mjs --check && node scripts/i18n/translation-table.mjs --check && node scripts/i18n/check-resources.mjs",
+    "check:i18n": "node scripts/i18n/project-source-projection.mjs --check && node scripts/i18n/storyline-copy-resources.mjs --check && node scripts/i18n/shared-error-copy.mjs --check && node scripts/i18n/translation-table.mjs --check && node scripts/i18n/check-resources.mjs && node scripts/i18n/project-documents.mjs --check",
     "check:i18n-source": "node scripts/i18n/check-changed-source.mjs",
     "i18n:table": "node scripts/i18n/translation-table.mjs --check",
-    "i18n:generate": "node scripts/i18n/translation-table.mjs --write && node scripts/i18n/project-source-projection.mjs --write",
+    "i18n:generate": "node scripts/i18n/translation-table.mjs --write && node scripts/i18n/project-source-projection.mjs --write && node scripts/i18n/project-documents.mjs --write",
     "i18n:refresh": "node scripts/i18n/translation-table.mjs --refresh"
   },
   "dependencies": {

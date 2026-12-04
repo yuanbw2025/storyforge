@@ -6,6 +6,17 @@ import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 
+test('declarative translation addresses and exact theme-color metadata remain controls while adjacent UI copy stays collected', () => {
+  const source = 'const head = [["meta", {name:"theme-color",content:"#0b1d1a"}],["meta",{name:"description",content:"页面说明"}]]; const label="/source_0123456789abcdef01234567"; const x="保存"'
+  const result = collectCodeText('website-docs/.vitepress/config.mts', source, { includeEnglish: true })
+  assert.equal(result.retained.filter(o => o.kind === 'html-theme-color-control').length, 1)
+  assert.equal(result.retained.filter(o => o.kind === 'translation-key-reference').length, 1)
+  assert.ok(result.records.some(o => o.text === '页面说明'))
+  assert.ok(result.records.some(o => o.text === '保存'))
+  const other = collectCodeText('config.mts', 'const head=[["meta",{name:"description",content:"#0b1d1a"}]]', { includeEnglish:true })
+  assert.equal(other.retained.filter(o => o.kind === 'html-theme-color-control').length, 0)
+})
+
 test('exact source-owner reviews retain original data without exempting other copy, duplicate uses or changed files', () => {
   const sha = value => createHash('sha256').update(value).digest('hex')
   const story = 'export const STORY = { title: "原作标题", text: "原作正文" }', ui = 'const label = "界面说明"'

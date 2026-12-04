@@ -879,7 +879,7 @@
       ],
       "prerequisiteRule": "01、对应产品",
       "acceptance": "页面/导航/搜索/反馈/下载/截图及语义审校通过，中文权威源保持",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -888,7 +888,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "batch": "public-documents-projection-20261205",
+          "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
+          "result": "Six-language help source, native controls and focused checks integrated. README/legal/service response and whole-project acceptance remain pending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -10816,6 +10822,55 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "public-documents-projection-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "aca828b70",
+      "status": "six-language-help-source-and-controls-integrated;whole-project-pending",
+      "scope": [
+        "136 canonical Chinese pages; 131 current pages derive five complete foreign bodies, 5 historical originals retain native archive wrappers. 680 foreign pages, 5347 exact paragraph/Prompt projections, 269 master-backed theme/form keys in six bundles. Old Chinese/English routes and section identities preserved.",
+        "Navigation/search/404/copy controls and feedback fixed text use the selected documentation locale. All generated Markdown and UI JSON have one maintenance source, i18n/translations.json. English shared feedback flow; all six resources/displays; author values and submission logic preserved.",
+        "Added 4 six-column master rows; repaired one heading control and one attachment-limit wording in five languages. Retired handwritten English navigation dictionary. Added exact generation/source/target receipts, edited-target and concurrent-source guards, orphan rejection, and persistent change-check routing."
+      ],
+      "evidence": [
+        {
+          "command": "project-documents.mjs --check; check-content; check-i18n; check-links",
+          "result": "136 source pages / 680 mirrors / 6 UI bundles; 816 pages, 78 product guides; 817 rendered HTML including 404; 144944 internal links/assets/anchors pass."
+        },
+        {
+          "command": "VitePress build; check-preview; check-feedback",
+          "result": "Final build V4 passes in 67.68s with existing chunk-size advisory. 816 HTTP routes; 9 shared English pages at 1440/320 plus all six locale displays pass. Mock English feedback covers 3 types, concurrency, multipart, safe handoff, newer draft preservation, error/attachment limits; six resource/display/input checks pass. No real API submission/model call or foreground window."
+        },
+        {
+          "command": "Node contracts/routing; focused lint and help config types; changed-source gate",
+          "result": "172 tests pass; 18 source/tool/declaration files lint with zero warnings; help configuration and declarations type-check; 717 paths / 0 unreviewed additions with this batch."
+        },
+        {
+          "command": "npm run check:i18n",
+          "result": "Not a whole-project pass: all 77479 rows have no missing translations, but source rows remain in construction. Same six pre-existing registered catalog differences confirmed against aca828b70; app/player projections unchanged. This docs batch does not conceal that final gate."
+        },
+        {
+          "command": "Owned preview cleanup",
+          "result": "Removed 3 superseded document previews after process/ownership checks; retained manifests and receipts. Released34648064allocated bytes; current valid App/player/docs builds and accepted screenshots retained."
+        },
+        {
+          "command": "Final compiled CSS and theme labels",
+          "result": "All six native navigation labels match the master. At320px, title and document overflow0, page errors0; final German narrow screenshot retained. Common feedback logic was not rerun for the final CSS-only correction."
+        }
+      ],
+      "remaining": [
+        "Whole-project runtime/source binding and actual language-sensitive rules remain in progress. README/legal/service responses and other non-help surfaces must complete the same selected-language integration.",
+        "Global source discovery index is an earlier snapshot and still queues canonical documentation; the current hash-bound documentation manifest is the authoritative record for this batch, not a fabricated reduction of global pending counts.",
+        "Selected project language controls fixed project content. Author Works, user input in any language, drafts, stable IDs and original historical evidence remain untouched. No extra work-language setting, input detection or enforced output-language instruction."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -10851,7 +10906,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six columns are complete. 10,446 display/status reads and 11,915 error identities are connected; 42633 source keys and 55,662 indexed uses remain pending. Error capture/presentation, Node/worker/prompt and other project surfaces remain incomplete.",
+    "translationStatus": "All six master columns are complete: 77479 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11074,6 +11129,15 @@
         "releasedAllocatedBytes": 19116032,
         "finalSourceAndProofsRetained": true
       }
+    },
+    "documentProjection": {
+      "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
+      "manifestHash": "367dbc38f7d8e7716fba3fb2478ffc7785402d522d694e7706ac7c340835ede7",
+      "canonicalPages": 136,
+      "translatedPages": 680,
+      "canonicalBindings": 5347,
+      "uiKeys": 269,
+      "status": "integrated-and-focused-checks-passed;not-global-acceptance"
     }
   }
 }
