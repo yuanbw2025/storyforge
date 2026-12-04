@@ -224,6 +224,16 @@ export async function checkActiveProfile(profile: ExtensionProfile): Promise<Ext
   await assertExtensionScope(latest)
   return latest
 }
+
+export function isCurrentSavedExtensionRecord(profile: ExtensionProfile, record: ExtensionRecord): boolean {
+  return profile.id === record.profileId && profile.pluginId === record.pluginId
+    && profile.generation === record.generation && matchesExtensionScope(profile, record)
+}
+
+export function formatSavedExtensionRecord(record: ExtensionRecord): string {
+  return JSON.stringify(record.payload, null, 2)
+}
+
 export async function listExtensionRecords(profile: ExtensionProfile, schemaId?: string): Promise<ExtensionRecord[]> {
   await checkActiveProfile(profile)
   return (await db.extensionRecords.where('profileId').equals(profile.id!).toArray()).filter(row => row.generation === profile.generation && (!schemaId || row.schemaId === schemaId))

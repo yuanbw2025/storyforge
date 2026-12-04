@@ -1633,6 +1633,128 @@ test('MCP discovers enabled Workshop workflows and copies the native graph after
   } finally { await client.close() }
 })
 
+test('MCP discloses exact saved Workshop JSON only after approval in the owning Work or World', async ({ page }) => {
+  test.setTimeout(80_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '工坊记录的作品')
+  const world = await createFixture(page, 'world-engine', '工坊记录的世界')
+  const packages = await Promise.all(['storyforge.writing-notes', 'storyforge.calendar', 'storyforge.world-timeline']
+    .map(async name => (await readFile(`public/workshop/packages/${name}-1.0.0.sfplugin`)).toString('base64')))
+  const workText = '本地创作原文\n  换行与缩进  🌒'
+  const worldText = '原来的世界日期资料'
+  const fixture = await page.evaluate(async ({ packages, workProject, worldProject, workText, worldText }) => {
+    const storePath = '/storyforge/src/lib/extensions/store.ts'
+    const preferencesPath = '/storyforge/src/lib/extensions/workshop-preferences.ts'
+    const runtimePath = '/storyforge/src/lib/extensions/runtime.ts'
+    const store = await import(storePath) as typeof import('../../src/lib/extensions/store')
+    const { enableWorkshopPreview } = await import(preferencesPath) as typeof import('../../src/lib/extensions/workshop-preferences')
+    const { setSafeStartup } = await import(runtimePath) as typeof import('../../src/lib/extensions/runtime')
+    enableWorkshopPreview()
+    const [notes, , timeline] = await Promise.all(packages.map(value => store.installPackage(Uint8Array.from(atob(value), char => char.charCodeAt(0)).buffer)))
+    const workScope = await store.extensionScope(workProject, 'work')
+    const worldScope = await store.extensionScope(worldProject, 'world')
+    await store.enablePackage(notes, workScope)
+    await store.enablePackage(timeline, worldScope)
+    const [{ profile: workProfile }] = await store.activePackages(workScope)
+    const worldProfile = (await store.activePackages(worldScope)).find(({ pkg }) => pkg.pluginId === timeline.pluginId)!.profile
+    const workRow = await store.putExtensionRecord(workProfile, notes.manifest, { key: 'original-note', schemaId: 'note',
+      expectedRevision: null, payload: { text: workText } })
+    await Promise.all(Array.from({ length: 25 }, (_, index) => store.putExtensionRecord(workProfile, notes.manifest, {
+      key: `page-note-${index}`, schemaId: 'note', expectedRevision: null, payload: { text: `记录 ${index}` },
+    })))
+    const worldRow = await store.putExtensionRecord(worldProfile, timeline.manifest, { key: 'world-date', schemaId: 'settings',
+      expectedRevision: null, payload: { text: worldText } })
+    await store.disablePackage(workProfile)
+    await store.uninstallPackage(notes)
+    setSafeStartup(true)
+    return { workProfile: workProfile.id!, worldProfile: worldProfile.id!, workRecordId: workRow.id!, worldRecordId: worldRow.id! }
+  }, { packages, workProject: work.projectId, worldProject: world.projectId, workText, worldText })
+
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const disclose = () => dialog.getByRole('button', { name: '披露记录 JSON', exact: true }).click()
+  const workRequest = { owner: 'work', profileId: fixture.workProfile, recordId: fixture.workRecordId,
+    expectedRevision: 1, expectedGeneration: 1, requestKey: 'disclose-workshop-original-work' }
+  await page.goto(settings(work.projectId))
+  let client = await connect(page, '授权读取当前工作区')
+  try {
+    const result = await invoke(client, 'extension_records', { owner: 'work', profileId: fixture.workProfile })
+    expect(result.state).toBe('available')
+    expect(result.result?.profile).toMatchObject({ pluginId: 'storyforge.writing-notes', enabled: false, generation: 1 })
+    expect(result.result?.records).toHaveLength(25)
+    expect(JSON.stringify(result)).not.toContain(workText)
+    const remaining = await invoke(client, 'extension_records', { owner: 'work', profileId: fixture.workProfile,
+      afterRecordId: result.result?.nextAfterRecordId })
+    expect(remaining.result?.records).toHaveLength(1)
+    expect(remaining.result?.nextAfterRecordId).toBeNull()
+    expect((await invoke(client, 'extension_record_read', workRequest)).state).toBe('not_available')
+    expect((await invoke(client, 'extension_records', { owner: 'work', profileId: fixture.workProfile,
+      afterRecordId: fixture.worldRecordId })).state).toBe('not_available')
+  } finally { await client.close() }
+
+  await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+  client = await connect(page, '授权操作当前工作区')
+  let originalAttachment: McpTestAttachment
+  try {
+    const pending = await invoke(client, 'extension_record_read', workRequest)
+    expect(pending.state).toBe('awaiting_author')
+    expect(pending.result?.attachment).toBeUndefined()
+    await dialog.getByText('核对保存的 JSON', { exact: true }).click()
+    const exactJson = JSON.stringify({ text: workText }, null, 2)
+    expect(await dialog.locator('pre').textContent()).toBe(exactJson)
+    await disclose()
+    const confirmed = await waitForOperation(client, pending.operationId!, 'completed')
+    originalAttachment = confirmed.result?.attachment as unknown as McpTestAttachment
+    expect((await readMcpAttachment(client, originalAttachment)).toString('utf8')).toBe(exactJson)
+    expect((await invoke(client, 'extension_record_read', workRequest)).result).toEqual(confirmed.result)
+
+    const open = await invoke(client, 'extension_open', { owner: 'work', page: 'workbench', requestKey: 'open-native-record-workbench' })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await waitForOperation(client, open.operationId!, 'completed')
+    const workbench = page.getByTestId('plugin-workshop')
+    await workbench.getByText('storyforge.writing-notes · 数据代 1', { exact: true }).click()
+    const visibleRecord = workbench.locator('article').filter({ has: page.getByRole('heading', { name: 'original-note', exact: true }) })
+    expect(await visibleRecord.locator('pre').textContent()).toBe(exactJson)
+  } finally { await client.close() }
+
+  await page.goto(settings(world.projectId))
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invoke(client, 'extension_records', { owner: 'world', profileId: fixture.workProfile })).state).toBe('not_available')
+    expect((await invoke(client, 'attachment_read', { attachmentId: originalAttachment!.id, offset: 0, length: 4096 })).state).toBe('not_available')
+    const worldRequest = { owner: 'world', profileId: fixture.worldProfile, recordId: fixture.worldRecordId,
+      expectedRevision: 1, expectedGeneration: 1, requestKey: 'disclose-workshop-original-world' }
+    const wrongGeneration = await invoke(client, 'extension_record_read', { ...worldRequest, expectedGeneration: 2, requestKey: 'reject-obsolete-record-generation' })
+    expect(wrongGeneration.state).toBe('conflict')
+    const stale = await invoke(client, 'extension_record_read', worldRequest)
+    expect(stale.state).toBe('awaiting_author')
+    const newWorldText = '世界作者重新保存的原文\n几何：潮汐'
+    await page.evaluate(async ({ profileId, text }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/lib/extensions/store.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { putExtensionRecord } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+      const profile = (await db.extensionProfiles.get(profileId))!
+      const contract = (await db.extensionContracts.where('[profileId+digest]').equals([profileId, profile.digest]).first())!
+      await putExtensionRecord(profile, contract.manifest, { key: 'world-date', schemaId: 'settings', expectedRevision: 1, payload: { text } })
+    }, { profileId: fixture.worldProfile, text: newWorldText })
+    await disclose()
+    const conflict = await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(conflict.result?.attachment).toBeUndefined()
+    const latest = await invoke(client, 'extension_records', { owner: 'world', profileId: fixture.worldProfile })
+    expect(latest.result?.records).toMatchObject([{ id: fixture.worldRecordId, revision: 2 }])
+    expect(JSON.stringify(latest)).not.toContain(newWorldText)
+    const fresh = await invoke(client, 'extension_record_read', { ...worldRequest, expectedRevision: 2, requestKey: 'disclose-updated-world-record' })
+    await disclose()
+    const finished = await waitForOperation(client, fresh.operationId!, 'completed')
+    expect(finished.result?.scope).toMatchObject({ projectId: world.projectId, workId: null })
+    const attachment = finished.result?.attachment as unknown as McpTestAttachment
+    expect((await readMcpAttachment(client, attachment)).toString('utf8')).toBe(JSON.stringify({ text: newWorldText }, null, 2))
+    await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+    expect((await invoke(client, 'operation_get', { operationId: fresh.operationId })).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 test('MCP creates and switches native works in one world with a recoverable author receipt', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

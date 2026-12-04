@@ -292,6 +292,9 @@ export interface McpToolArguments {
   storyforge_workshop_uninstall: RequestKey & { packageId: number; digest: string }
   storyforge_extension_scope: { owner: 'work' | 'world'; offset?: number }
   storyforge_extension_history: { owner: 'work' | 'world'; profileId: number; offset?: number }
+  storyforge_extension_records: { owner: 'work' | 'world'; profileId: number; afterRecordId?: number }
+  storyforge_extension_record_read: RequestKey & { owner: 'work' | 'world'; profileId: number; recordId: number;
+    expectedGeneration: number; expectedRevision: number }
   storyforge_extension_open: RequestKey & { owner: 'work' | 'world'; page: 'installed' | 'workbench' | 'tools' | 'ai' }
   storyforge_extension_change: RequestKey & { owner: 'work' | 'world'; expectedRevision: string; change:
     { kind: 'enable'; packageId: number; digest: string } | { kind: 'disable'; profileId: number }

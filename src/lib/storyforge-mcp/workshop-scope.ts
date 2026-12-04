@@ -35,7 +35,7 @@ export async function resolveAuthorizedScope(auth: McpAuthorization, owner: Exte
   return { scope, workspaceUid: workspace.workspaceUid }
 }
 
-function profileView(profile: ExtensionProfile) {
+export function profileView(profile: ExtensionProfile) {
   const { id, pluginId, version, digest, enabled, generation, revision, updatedAt } = profile
   if (id === undefined) throw mcpUnavailable()
   return { id, pluginId, version, digest, enabled, generation, revision, updatedAt }
