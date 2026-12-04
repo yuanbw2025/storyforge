@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { inspectSourceMessage, validateSourceTranslation } from './translation-controls.mjs'
 
 const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
@@ -678,15 +679,68 @@ test('retains nested object identities, numbers and parameter slots in reviewed 
 test('binds the object illustration review to exact source hashes without exempting unknown programs', () => {
   const fixture = JSON.parse(readFileSync(new URL('../../tests/fixtures/i18n/reviewed-contract-identity-groups-v1.json', import.meta.url), 'utf8'))
   const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
-  assert.equal(fixture.illustrativeObjects.length, 56)
+  assert.equal(fixture.illustrativeObjects.length, 58)
   for (const review of fixture.illustrativeObjects) {
-    const row = table.rows.find(row => row[1] === review.sourceKey), source = row[2] ?? row[3]
+    const row = table.rows.find(row => row[1] === review.sourceKey)
+    const column = row.findIndex((value, index) => index >= 2 && typeof value === 'string' && createHash('sha256').update(value).digest('hex').startsWith(row[1].slice(8)))
+    assert.ok(column >= 2, review.sourceKey)
+    const source = row[column]
     assert.equal(inspectSourceMessage(source).errors.length, 0, review.sourceKey)
     assert.equal(inspectSourceMessage(source).reviewRequired, false, review.sourceKey)
-    assert.equal(validateSourceTranslation(source, source, { targetLocale: row[2] ? 'zh-CN' : 'en' }).valid, true, review.sourceKey)
+    assert.equal(validateSourceTranslation(source, source, { targetLocale: table.columns[column] }).valid, true, review.sourceKey)
   }
   assert.equal(inspectSourceMessage('例子 {{unreviewed:"显示说明",realId:"fixed"}}').reviewRequired, true)
   assert.equal(validateSourceTranslation('例子 {{unreviewed:"显示说明",realId:"fixed"}}', 'Example {{unreviewed:"Display text",realId:"changed"}}', { targetLocale: 'en' }).valid, false)
+})
+
+test('localizes reviewed program labels while preserving commands, markup and author-content parameters', () => {
+  const fixture = JSON.parse(readFileSync(new URL('../../tests/fixtures/i18n/reviewed-contract-identity-groups-v1.json', import.meta.url), 'utf8'))
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const get = prefix => {
+    const row = table.rows.find(r => r[1].startsWith('/source_' + prefix))
+    return row.slice(2).find(value => typeof value === 'string' && createHash('sha256').update(value).digest('hex').startsWith(row[1].slice(8)))
+  }
+  assert.equal(fixture.sourceFrames.length, 20)
+  for (const review of fixture.sourceFrames) {
+    const row = table.rows.find(r => r[1] === review.sourceKey)
+    const column = row.findIndex((value, index) => index >= 2 && typeof value === 'string' && createHash('sha256').update(value).digest('hex') === review.sourceSha256)
+    assert.ok(column >= 2, review.sourceKey)
+    const source = row[column]
+    assert.equal(inspectSourceMessage(source).reviewRequired, false, review.sourceKey)
+    assert.equal(inspectSourceMessage(source).errors.length, 0, review.sourceKey)
+    assert.equal(validateSourceTranslation(source, source, { targetLocale: table.columns[column] }).valid, true, review.sourceKey)
+  }
+  const html = get('89f2b316'), fr = html.replace('Authorize</button>', 'Autoriser</button>').replace('Write fixture</button>', 'Écrire les données de test</button>').replace('Drop</div>', 'Déposer</div>')
+  assert.equal(validateSourceTranslation(html, fr, { targetLocale: 'fr' }).valid, true)
+  for (const value of [fr.replace("'readwrite'", "'read'"), fr.replace("'explicit.txt'", "'other.txt'"), fr.replace('Autoriser', '<img src=x>'), fr.replace('Autoriser', ''), fr.replace('Autoriser', '授权')]) assert.equal(validateSourceTranslation(html, value, { targetLocale: 'fr' }).valid, false)
+  const bash = get('0da5f169')
+  for (const value of [bash.replace('长篇|节点|世界引擎|TTRPG|漫画', 'novel|node|world|TTRPG|comic'), bash.replace('git blame', 'git reset'), bash.replace('START,END', 'START,ALL')]) assert.equal(validateSourceTranslation(bash, value, { targetLocale: 'zh-CN' }).valid, false)
+  const svg = get('5af81958')
+  assert.equal(validateSourceTranslation(svg, svg.replace('{p0}', '{p1}'), { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(svg, svg.replace('width="960"', 'width="961"'), { targetLocale: 'en' }).valid, false)
+  const blind = get('291e182e')
+  assert.equal(validateSourceTranslation(blind, blind.replace('{p2}', '{p0}'), { targetLocale: 'zh-CN' }).valid, false)
+  assert.equal(validateSourceTranslation(blind, blind.replace('href="#variant-甲"', 'href="#variant-A"'), { targetLocale: 'zh-CN' }).valid, false)
+  const program = get('e1f32dc1')
+  assert.equal(validateSourceTranslation(program, program.replace('git push origin', 'git push --force origin'), { targetLocale: 'zh-CN' }).valid, false)
+  assert.equal(validateSourceTranslation(program, program.replace('Archive deletion refused', "Archive'; execute; echo 'deletion refused"), { targetLocale: 'zh-CN' }).valid, false)
+  assert.equal(validateSourceTranslation(program, program.replace('归档 ', '$(execute) '), { targetLocale: 'zh-CN' }).valid, false)
+  const motion = get('5de648f9')
+  for (const value of [motion.replace('[2.0s-7.5s]', '[2.0s-9.5s]'), motion.replace('@图片2', '@image2'), motion.replace('8.6', '9.6')]) assert.equal(validateSourceTranslation(motion, value, { targetLocale: 'zh-CN' }).valid, false)
+  assert.equal(validateSourceTranslation('```bash\necho "未知说明"\n```', '```bash\necho "Unknown description"\n```', { targetLocale: 'en' }).valid, false)
+})
+
+test('keeps fenced JSON structure and binds only the existing language example to the project locale', () => {
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const get = prefix => table.rows.find(r => r[1].startsWith('/source_' + prefix))[2]
+  for (const prefix of ['84920723', '17879369']) {
+    const source = get(prefix)
+    assert.equal(validateSourceTranslation(source, source, { targetLocale: 'zh-CN' }).valid, true)
+    for (const value of [source.replace('```json', '```text'), source.replace('{p0}', '{p1}'), source.replace('"title"', '"name"').replace('"originalSummary"', '"previousSummary"')]) assert.equal(validateSourceTranslation(source, value, { targetLocale: 'zh-CN' }).valid, false)
+  }
+  const source = get('94e2bc9c'), en = source.replace('返回：', 'Return: ').replace('"contentLanguage":"zh-CN"', '"contentLanguage":"en"')
+  assert.equal(validateSourceTranslation(source, en, { targetLocale: 'en' }).valid, true)
+  for (const value of [en.replace('"contentLanguage":"en"', '"contentLanguage":"zh-CN"'), en.replace('"version":1', '"version":2'), en.replace('"fallbackTexts"', '"texts"')]) assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
 })
 
 test('localizes source-bound display notation without accepting changed slots, intervals or literal syntax', () => {

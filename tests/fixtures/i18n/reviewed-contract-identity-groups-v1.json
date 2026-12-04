@@ -24012,6 +24012,30 @@
           "purpose": "project-fixed-text"
         }
       ]
+    },
+    {
+      "sourceKey": "/source_84920723862480a73a9fbb66",
+      "sourceSha256": "84920723862480a73a9fbb66160713749f8b8d296dcb040e76bb5544c3d34387",
+      "evidence": [
+        {
+          "path": "src/lib/outline/chapter-reviewer.ts",
+          "sha256": "bdfb2e064d5c207a1351ee684b96f50e0fd55f2f6e7dee707328ae461858d83d",
+          "line": 152
+        }
+      ],
+      "purpose": "Full fenced JSON illustration; only human explanatory values translate. Exact marker sequence, fields, identifiers, numbers and parameters remain."
+    },
+    {
+      "sourceKey": "/source_17879369d386666ed8c933a2",
+      "sourceSha256": "17879369d386666ed8c933a247a3232341fa53a82fb8f6c171c90d0fb8239ba2",
+      "evidence": [
+        {
+          "path": "src/lib/outline/direction-template.ts",
+          "sha256": "328a561982ca2163151d8af4ffba8d54a789659885f27f39c02f00e4780cd62b",
+          "line": 90
+        }
+      ],
+      "purpose": "Full fenced JSON illustration; only human explanatory values translate. Exact marker sequence, fields, identifiers, numbers and parameters remain."
     }
   ],
   "proseNotations": [
@@ -24162,6 +24186,283 @@
           "file": "website-docs/feedback/index.md",
           "fileSha256": "694e59de10233322cbbf429ab00f78c4c44f616ca820bdf9fa7b687489b47e3a",
           "line": 43
+        }
+      ]
+    }
+  ],
+  "sourceFrames": [
+    {
+      "sourceKey": "/source_e1f32dc1b74c5334b492fd41",
+      "sourceSha256": "e1f32dc1b74c5334b492fd41f7b5bac069cb0fc14a6c4a26d2db983cc204fdf7",
+      "mode": "archive-program",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": ".github/workflows/traffic-archive.yml",
+          "sha256": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_659b878d2eda9ecbc5a8c979",
+      "sourceSha256": "659b878d2eda9ecbc5a8c97919727421726fc43d261fd938167f878f409aacb2",
+      "mode": "shell-comments",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+          "line": 627
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_026b4218bf13d34ec4eb7ca0",
+      "sourceSha256": "026b4218bf13d34ec4eb7ca0cde798e7634fc084338852c1b3bb277cf7f9b281",
+      "mode": "flow",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "62a8ba9299e07b4086d8d4c3902842d2e7a00658e492820048367a3fc97076b4",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_2f589792fe5975e310ac8e97",
+      "sourceSha256": "2f589792fe5975e310ac8e979e40a721405bfa0c63714e82c30afbfc576a81b8",
+      "mode": "tree",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "62a8ba9299e07b4086d8d4c3902842d2e7a00658e492820048367a3fc97076b4",
+          "line": 226
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_0da5f1699770cee8059e957d",
+      "sourceSha256": "0da5f1699770cee8059e957d970c21455e38bdf15c148f65a6a9b9d67280f71d",
+      "mode": "shell-comments",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/CONTEXT-ROUTING.md",
+          "sha256": "b770495d3e92ca0875489ab9f8c8c92569f9a1a82ab6e8404e13651f432de26f",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_a21ba128b59c0bd2aebb9ef8",
+      "sourceSha256": "a21ba128b59c0bd2aebb9ef873d203bc18853ad692a85ba85a915161f2ce65e0",
+      "mode": "flow",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/CONTEXT-ROUTING.md",
+          "sha256": "b770495d3e92ca0875489ab9f8c8c92569f9a1a82ab6e8404e13651f432de26f",
+          "line": 70
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_7a4d5747389c1618eaebd5c9",
+      "sourceSha256": "7a4d5747389c1618eaebd5c9fe6764194ecb9b1508f65cb2594d5beddf216932",
+      "mode": "api-description",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/DATA-GOVERNANCE.md",
+          "sha256": "e6bd59f64521d2c21b74528a0ff4c8a5521df56013c9aad7dbf03d5540b73dd6",
+          "line": 122
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_0f9dc012e64976352d8da717",
+      "sourceSha256": "0f9dc012e64976352d8da71799b920981267e84dcec6f910ea272b9cdfd40f31",
+      "mode": "flow",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/HARNESS-QUALITY-STANDARD.md",
+          "sha256": "3cf6b8ad8c6bf23dec75f2fa4b08b21645f6a9c03209cecf6a25fce633754e52",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_de9785ac6a16973acf10b3ab",
+      "sourceSha256": "de9785ac6a16973acf10b3ab6bc0eb45a68c4fc288af4900384d15086271ef6c",
+      "mode": "tree",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/LOCAL-API-CONFIG.md",
+          "sha256": "360ef2cf36f5f0d647fddc77e28782b61b9d8d63efbbcfd6ff08f507e1f0eb7e",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_3839c30070a3625c9a0f3235",
+      "sourceSha256": "3839c30070a3625c9a0f32359e713ce32aca6196640837f7d162d20ba94c8cd8",
+      "mode": "example-root",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/MEMORY-WORKSPACE-GUIDE.md",
+          "sha256": "7585f82f073dbb114b0d05394c0e1793778443a74ba1437bb533a5de264a405e",
+          "line": 21
+        },
+        {
+          "path": "website-docs/features/memory-workspace.md",
+          "sha256": "e3ef04eae94bae031a3b2baa43e15ccfd9eeb1092b13407c3b65378cf90adc1e",
+          "line": 46
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_630ec1dc6b84adc8561ac8b5",
+      "sourceSha256": "630ec1dc6b84adc8561ac8b51dd611179476b8d269fc66512708ca0633a8bbff",
+      "mode": "flow",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "docs/PROJECT-MASTER-CHARTER.md",
+          "sha256": "1b92aa7151bf27ca5959d8d975064a0ab2e43b314c8aaf52d1c50077fa96756c",
+          "line": 342
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_bc88bbe2d5631a5969ea9a6d",
+      "sourceSha256": "bc88bbe2d5631a5969ea9a6d90aed9f2bdfe243713160aa37cd3f6fc1f1348b6",
+      "mode": "tsx-label",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+          "sha256": "dea86180cbbe499fde3592f652e47f86605ffe11c9fdf1ffc435f9926ebf04e7",
+          "line": 35
+        },
+        {
+          "path": "docs/guides/PLUGIN-DEVELOPMENT.md",
+          "sha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+          "line": 35
+        },
+        {
+          "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+          "sha256": "dea86180cbbe499fde3592f652e47f86605ffe11c9fdf1ffc435f9926ebf04e7",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_89f2b3167ab1a4705be5bc63",
+      "sourceSha256": "89f2b3167ab1a4705be5bc63620e4b7d5d3af7be0febfcc4b360cc6f7f2b0e59",
+      "mode": "markup",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "scripts/desktop/file-system-permissions-smoke.mjs",
+          "sha256": "065564afdd67455f1860b8097a2c0fd88aa6d31cc78d9d2422862384f6567cac",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_5af81958d0dfbf80a2e6cefd",
+      "sourceSha256": "5af81958d0dfbf80a2e6cefdcdde7734d462743f3e655e7b2cf70daaa2011194",
+      "mode": "markup",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "scripts/generate-star-history.mjs",
+          "sha256": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_291e182ed9afaeff62347049",
+      "sourceSha256": "291e182ed9afaeff623470491cec2235e952ecc261b3170d973f124b1089d2d1",
+      "mode": "markup",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "scripts/narrative-author-quality-review.mjs",
+          "sha256": "e3863c33555dee35cdade4038d1e7c474e06fbbdee05f20ebecdb92058111647",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_5de648f975b3deb72be07031",
+      "sourceSha256": "5de648f975b3deb72be07031b8b8bcb8731bdb6b00fe8ca470f67c94eea22028",
+      "mode": "motion-example",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "showcase/motion-drama/last-train-echo/seedance-execution-pack.md",
+          "sha256": "6785852922f17b5d90071a7f3da3d444dd8194006e5bd6e8daf516b57a3fef4c",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_64e2b17da9246f041a1cfbed",
+      "sourceSha256": "64e2b17da9246f041a1cfbed08135f2e6fa36355207fb2b7b7f13e6113958ff2",
+      "mode": "motion-example",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "showcase/motion-drama/last-train-echo/seedance-execution-pack.md",
+          "sha256": "6785852922f17b5d90071a7f3da3d444dd8194006e5bd6e8daf516b57a3fef4c",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_ffa98e41ddd2b34a7506d626",
+      "sourceSha256": "ffa98e41ddd2b34a7506d62617eeb2d43659787c3562ec5713510ce07815feb6",
+      "mode": "service-example",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "website-docs/guides/qqbot.md",
+          "sha256": "0d7b0517bd9356a69a272a6e6b29a1eaf6d0b0a4435c07ee141e9e7bd32f6946",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_1c61551e027af0b0ba6a63ea",
+      "sourceSha256": "1c61551e027af0b0ba6a63eaaa0e8557a4cb68500a71dc0fdb1cf57911839d5f",
+      "mode": "service-example",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "website-docs/guides/qqbot.md",
+          "sha256": "0d7b0517bd9356a69a272a6e6b29a1eaf6d0b0a4435c07ee141e9e7bd32f6946",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_94e2bc9c2aaca919067181b7",
+      "sourceSha256": "94e2bc9c2aaca919067181b76857093f6833976420dda3e2bf44ddf63d149b3c",
+      "mode": "locale-example",
+      "purpose": "Only reviewed human labels, comments and instructions translate; executable frames, concrete paths, identities, original author-content parameters and upload/service references remain fixed. The existing presentation language example follows the selected project locale, without adding or rewriting Work settings.",
+      "evidence": [
+        {
+          "path": "src/lib/open-world/presentation-profile.ts",
+          "sha256": "3f776b7d2da04a03663c633624c4b6e71d7a98753a7b5b43943a58d9a755e0e0",
+          "line": 293
         }
       ]
     }

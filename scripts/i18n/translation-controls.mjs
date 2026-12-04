@@ -2,6 +2,7 @@ import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { findHan } from './inventory.mjs'
 import ts from 'typescript'
 import { createHash } from 'node:crypto'
+import { reviewedSourceFrame, reviewedSourceFrameMode } from './reviewed-source-frames.mjs'
 
 const textFields = new Set(['title', 'description', 'label', 'text', 'content', 'message', 'summary', 'instruction', 'prompt', 'systemPrompt', 'userPromptTemplate', 'note', 'placeholder', 'helpText'])
 const machineFields = new Set(['id', 'key', 'type', 'kind', 'status', 'mode', 'action', 'format', 'path', 'url', 'uri', 'href', 'src', 'mime', 'role', 'method', 'operation', 'event', 'code', 'locale', 'language', 'field', 'sourceKey', 'moduleKey', 'assetId', '$id', '$ref', '$schema'])
@@ -1835,6 +1836,8 @@ function validateReviewedProseNotation(source, translated, options, mode) {
 // Exact caller-reviewed object/type illustrations. Human placeholders can be
 // translated; the complete surrounding code signature remains immutable.
 const reviewedIllustrativeObjectSources = new Set([
+  "84920723862480a73a9fbb66160713749f8b8d296dcb040e76bb5544c3d34387",
+  "17879369d386666ed8c933a247a3232341fa53a82fb8f6c171c90d0fb8239ba2",
   "c81bc19fc7fe5fdb862be025bb98710907105a592bc1087b5bd239a8cc62c0f4",
   "34f8d625e06aac206983013dae8c4232407c72df22d0ec3f5dc79de5b28b9589",
   "720e5c056673755eb001892e050611b37dffa3ac1fcac14737aacb96808b388c",
@@ -1895,6 +1898,10 @@ const reviewedIllustrativeObjectSources = new Set([
 function isReviewedIllustrativeObject(source) {
   return typeof source === 'string' && reviewedIllustrativeObjectSources.has(createHash('sha256').update(source).digest('hex'))
 }
+const reviewedFencedIllustrations = new Set([
+  "84920723862480a73a9fbb66160713749f8b8d296dcb040e76bb5544c3d34387",
+  "17879369d386666ed8c933a247a3232341fa53a82fb8f6c171c90d0fb8239ba2",
+])
 function illustrativeObjectRanges(text) {
   const ranges = []
   for (let i = 0; i < text.length;) {
@@ -1974,7 +1981,16 @@ function illustrativeObjectViews(source, translated) {
     for (let j = 0; j < shape.holes.length; j++) if (!illustrativeHumanControls(shape.holes[j].body, match[j + 1])) return null
   }
   const view = (text, ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + '( )' + text.slice(ranges[i].end); return text }
-  return { source: view(source, before), translated: view(translated, after) }
+  const views = { source: view(source, before), translated: view(translated, after) }
+  // These two complete prompts contain both a JSON example and literal fence
+  // instructions. Keep every marker, including the literal ones, in order.
+  if (reviewedFencedIllustrations.has(createHash('sha256').update(source).digest('hex'))) {
+    const markers = value => value.match(/`{3}(?:json)?/g) ?? []
+    if (!same(markers(source), markers(translated))) return null
+    views.source = views.source.replace(/`{3}(?:json)?/g, ' ')
+    views.translated = views.translated.replace(/`{3}(?:json)?/g, ' ')
+  }
+  return views
 }
 function inspectReviewedIllustrativeObject(source) {
   const views = illustrativeObjectViews(source, source)
@@ -2117,6 +2133,13 @@ function inspectMessage(source, reviewedJsonRoles) {
 }
 
 export function inspectSourceMessage(source) {
+  if (reviewedSourceFrameMode(source)) {
+    const frame = reviewedSourceFrame(source)
+    if (frame) {
+      const inspected = inspectMessage('Reviewed source frame')
+      return freeze({ ...inspected, controls: { ...inspected.controls, reviewedFrame: createHash('sha256').update(source).digest('hex') } })
+    }
+  }
   const notation = proseNotationMode(source)
   if (notation) return inspectReviewedProseNotation(source, notation)
   if (isReviewedIllustrativeObject(source)) return inspectReviewedIllustrativeObject(source)
@@ -2265,7 +2288,40 @@ function reviewedServiceIdentityRanges(source, translated) {
  * unresolved syntax/ownership. Optional targetLocale additionally rejects Han
  * leakage in project translations; this does not detect or constrain author input.
  */
+function validateReviewedSourceFrame(source, translated, options) {
+  const fail = code => freeze({ valid: false, errors: [{ code }], reviewRequired: false, reviews: [] })
+  const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+  if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(key => key !== 'targetLocale')) return fail('MESSAGE_TRANSLATION_OPTIONS_INVALID')
+  if (options.targetLocale !== undefined && !locales.includes(options.targetLocale)) return fail('MESSAGE_TARGET_LOCALE_INVALID')
+  const frame = reviewedSourceFrame(source, translated)
+  if (!frame) return fail('MESSAGE_REVIEWED_SOURCE_FRAME_CHANGED')
+  for (const leaf of frame.leaves) {
+    if (leaf.role === 'locale') {
+      if (!locales.includes(leaf.translation) || options.targetLocale && leaf.translation !== options.targetLocale) return fail('MESSAGE_REVIEWED_EXAMPLE_LOCALE_CHANGED')
+      continue
+    }
+    if (!leaf.translation.trim()) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_EMPTY')
+    // Quoted program literals and markup cannot gain executable delimiters.
+    if (leaf.role === 'single-quoted' && /['\\]/.test(leaf.translation)
+      || leaf.role === 'double-quoted' && /["\\$`]/.test(leaf.translation)
+      || leaf.role === 'attribute' && /["<>]/.test(leaf.translation)
+      || frame.mode === 'markup' && /[<>]/.test(leaf.translation)) return fail('MESSAGE_REVIEWED_SOURCE_FRAME_CHANGED')
+    const before = inspectMessage(leaf.source), after = inspectMessage(leaf.translation)
+    // Slash-separated natural labels in these exact reviewed text slots are
+    // prose. All parsed field identities, slots, links and values still match.
+    if (before.errors.length || after.errors.length || [...before.reviews, ...after.reviews].some(r => r.code !== 'BARE_CHOICE_REQUIRES_REVIEW')
+      || !same(bag(leaf.source.match(/\d+(?:[.,]\d+)*/g) ?? []), bag(leaf.translation.match(/\d+(?:[.,]\d+)*/g) ?? []))
+      || !['slots', 'escapedBraces', 'templates', 'json', 'printf', 'bare', 'links', 'code'].every(field => same(before.controls[field], after.controls[field]))) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
+    for (const identity of ['adopt()', 'formal', 'CONTEXT_SOURCES', 'FIELD_REGISTRY', 'PROJECT_TABLES', 'AdoptionSchema', 'CreativeArtifact', 'SourcePlan', 'ProductRelease', 'S1/S2/S3']) {
+      if (leaf.source.split(identity).length !== leaf.translation.split(identity).length) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
+    }
+    if (options.targetLocale && options.targetLocale !== 'zh-CN' && findHan(leaf.translation).length) return fail('MESSAGE_UNTRANSLATED_HAN')
+  }
+  return freeze({ valid: true, errors: [], reviewRequired: false, reviews: [] })
+}
+
 export function validateSourceTranslation(source, translated, options = {}) {
+  if (reviewedSourceFrameMode(source)) return validateReviewedSourceFrame(source, translated, options)
   const notation = proseNotationMode(source)
   if (notation) return validateReviewedProseNotation(source, translated, options, notation)
   if (isReviewedIllustrativeObject(source)) return validateReviewedIllustrativeObject(source, translated, options)
