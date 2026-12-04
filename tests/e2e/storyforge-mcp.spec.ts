@@ -6583,15 +6583,41 @@ test('MCP preserves native Codex model originals and requires separate adoption 
     evidenceQuotes: [], provenance: 'ai-created-suggestion' }
   const extractRaw = '\n' + JSON.stringify([extracted, second], null, 2) + '\n'
   const enrichRaw = '\n' + JSON.stringify([suggestion], null, 2) + '\n'
+  const recoverySource = '退潮后见青帆石。'
+  const recoveryRaw = '\n' + JSON.stringify([{ ...extracted, name: '青帆石', description: recoverySource,
+    evidenceQuotes: ['青帆石'] }], null, 2) + '\n'
+  const unknownSource = '断航样本为霜潮灯。'
+  const liveSource = '待停止的原文记有眠灯石。'
+  let releaseModel!: () => void
+  const waitingModel = new Promise<void>(resolve => { releaseModel = resolve })
   const calls: string[] = []
   await page.route(baseUrl + '/chat/completions', async route => {
     const request = route.request().postDataJSON()
     expect(request).toMatchObject({ model })
     const prompt = JSON.stringify(request.messages)
+    if (prompt.includes(liveSource)) {
+      calls.push('live')
+      await waitingModel
+      await route.abort('aborted').catch(() => undefined)
+      return
+    }
+    if (prompt.includes(unknownSource)) {
+      calls.push('unknown')
+      await route.abort('timedout')
+      return
+    }
+    if (prompt.includes(recoverySource)) {
+      calls.push('recovery')
+      await route.fulfill({ json: { choices: [{ message: { content: recoveryRaw }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 90, completion_tokens: 66, total_tokens: 156 } } })
+      return
+    }
     const enrichment = prompt.includes(direction)
     calls.push(enrichment ? 'enrich' : 'extract')
     expect(prompt).toContain(enrichment ? '雾岸村已有约定' : '月栖花生于雾海湿地')
-    await route.fulfill({ json: { choices: [{ message: { content: enrichment ? enrichRaw : extractRaw }, finish_reason: 'stop' }],
+    const raw = enrichment && prompt.includes('作废试稿') ? JSON.stringify([{ ...suggestion, name: '试稿灯礼' }])
+      : enrichment ? enrichRaw : extractRaw
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 90, completion_tokens: 66, total_tokens: 156 } } })
   })
   await openHome(page)
@@ -6618,6 +6644,25 @@ test('MCP preserves native Codex model originals and requires separate adoption 
     }), 'completed')).attachment as McpTestAttachment)).toString('utf8')
   const control = (client: Client, run: Record<string, unknown>, requestKey: string, change: object) =>
     invoke(client, 'codex_production_control', { runId: run.runId, expectedLastSequence: run.lastSequence, requestKey, change })
+  const readRun = async (client: Client, runId: unknown) => {
+    const reply = await invoke(client, 'codex_production_status', { target: { runId } })
+    expect(reply.state, JSON.stringify(reply)).toBe('available')
+    return reply.result!
+  }
+  const failReceiptOnce = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const failOnce = () => {
+      db.codexRunOperationReceipts.hook('creating').unsubscribe(failOnce)
+      throw new Error('Injected rejection of the native Codex operation receipt')
+    }
+    db.codexRunOperationReceipts.hook('creating', failOnce)
+  })
+  const setModel = (nextModel: string) => page.evaluate(async modelName => {
+    const path = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.setState(state => ({ config: { ...state.config, model: modelName } }))
+  }, nextModel)
   const provenance = async (client: Client, categoryId: number, name: string) => {
     const item = (await rows(client, categoryId)).find(row => row.name === name)!
     const result = await settle(client, await invoke(client, 'codex_entry_read', {
@@ -6645,18 +6690,85 @@ test('MCP preserves native Codex model originals and requires separate adoption 
     expect(await readPart(client, run, { kind: 'source' }, 'disclose-source-with-format')).toBe(source)
     const [response] = run.originalResponses as Array<{ responseHash: string }>
     expect(await readPart(client, run, { kind: 'response', responseHash: response.responseHash }, 'disclose-extract-original')).toBe(extractRaw)
-    const revised = await settle(client, await control(client, run, 'save-extraction-author-draft', {
+    const revision = {
       kind: 'revise', candidateHash: run.candidateHash, selectedIndexes: [0, 1], edits: [{ index: 1, fields: { summary: '作者复核后的原文词条' } }],
-    }), 'candidate_ready')
+    }
+    await failReceiptOnce()
+    await settle(client, await control(client, run, 'rollback-native-author-draft', revision), 'needs_verification')
+    expect(await readRun(client, run.runId)).toMatchObject({ lastSequence: run.lastSequence, draftHash: null })
+    const revisionRequest = await control(client, run, 'save-extraction-author-draft', revision)
+    const revised = await settle(client, revisionRequest, 'candidate_ready')
     expect((await control(client, run, 'stale-extract-selection', { kind: 'adopt', candidateHash: run.candidateHash, selectedIndexes: [0] })).state).toBe('conflict')
-    const confirmed = await settle(client, await control(client, revised, 'adopt-reviewed-extraction', {
+    const adoption = await control(client, revised, 'adopt-reviewed-extraction', {
       kind: 'adopt', candidateHash: run.candidateHash, draftHash: revised.draftHash, selectedIndexes: [0],
-    }), 'committed')
+    })
+    const confirmed = await settle(client, adoption, 'committed')
     expect(confirmed).toMatchObject({ written: 1, runState: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
     expect(await provenance(client, categoryId, '月栖花')).toMatchObject({ producerRunId: longRunId,
       origin: 'verbatim-extraction', sourceEvidenceQuotes: JSON.stringify(extracted.evidenceQuotes) })
     expect((await rows(client, categoryId)).map(row => row.name)).toEqual(['月栖花'])
-  } finally { await client.close() }
+    await Promise.all([pending.operationId!, revisionRequest.operationId!, adoption.operationId!].map(id => simulateMcpReplyLoss(page, id)))
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, pending.operationId!, 'candidate_ready')).result).toEqual(run)
+    expect((await waitForOperation(client, revisionRequest.operationId!, 'candidate_ready')).result).toEqual(revised)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(confirmed)
+    const backedUpReceipts = await page.evaluate(async ({ projectId, operationId }) => {
+      const path = '/storyforge/src/lib/export/json-export.ts'
+      const { exportProjectJSON } = await import(path) as typeof import('../../src/lib/export/json-export')
+      const backup = await exportProjectJSON(projectId)
+      return JSON.stringify(backup).includes(operationId) || Object.hasOwn(backup, 'codexRunOperationReceipts')
+    }, { projectId: story.projectId, operationId: adoption.operationId })
+    expect(backedUpReceipts).toBe(false)
+
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const failOnce = (_id: number, row: { artifactKind: string; content?: string | null }) => {
+        if (row.artifactKind !== 'tool-result' || JSON.parse(row.content ?? 'null')?.version !== 'codex-extraction-verified-result-v2') return
+        db.agentRunArtifacts.hook('creating').unsubscribe(failOnce)
+        throw new Error('Injected Codex postprocessing failure after saving the model response')
+      }
+      db.agentRunArtifacts.hook('creating', failOnce)
+    })
+    const start = (text: string, requestKey: string) =>
+      invoke(client, 'codex_production_start', { categoryId, categoryRevision, mode: 'extract', text, requestKey })
+    const incomplete = await settle(client, await start(recoverySource, 'codex-saved-reply-interruption'), 'needs_verification')
+    expect(incomplete).toMatchObject({ recovery: 'original-checkpoint', recoverySource: 'saved-response',
+      originalResponses: [{ responseHash: expect.any(String) }] })
+    await setModel('')
+    const resume = await control(client, incomplete, 'resume-original-model-result', { kind: 'resume' })
+    await expect(dialog.getByText('使用已保存的模型原答')).toBeVisible()
+    const resumed = await settle(client, resume, 'candidate_ready')
+    await setModel(model)
+    expect(resumed).toMatchObject({ runId: incomplete.runId, originalResponses: incomplete.originalResponses })
+    expect(await readPart(client, resumed, { kind: 'response',
+      responseHash: (resumed.originalResponses as Array<{ responseHash: string }>)[0].responseHash }, 'disclose-reused-codex-reply')).toBe(recoveryRaw)
+    const rejection = await control(client, resumed, 'reject-recovered-candidate', { kind: 'reject', candidateHash: resumed.candidateHash })
+    const rejected = await settle(client, rejection, 'cancelled')
+    await Promise.all([resume.operationId!, rejection.operationId!].map(id => simulateMcpReplyLoss(page, id)))
+    expect((await waitForOperation(client, resume.operationId!, 'candidate_ready')).result).toEqual(resumed)
+    expect((await waitForOperation(client, rejection.operationId!, 'cancelled')).result).toEqual(rejected)
+    expect((await rows(client, categoryId)).map(row => row.name)).toEqual(['月栖花'])
+
+    const unknown = await settle(client, await start(unknownSource, 'codex-http-result-unknown'), 'needs_verification')
+    expect(unknown).toMatchObject({ recovery: 'blocked', originalResponses: [{ completion: 'unknown', responseHash: expect.any(String) }] })
+    expect((await control(client, unknown, 'deny-unknown-http-replay', { kind: 'resume' })).state).toBe('conflict')
+    const end = await control(client, unknown, 'end-unknown-codex-run', { kind: 'end' })
+    const ended = await settle(client, end, 'cancelled')
+    await simulateMcpReplyLoss(page, end.operationId!)
+    expect((await waitForOperation(client, end.operationId!, 'cancelled')).result).toEqual(ended)
+    const pendingModel = await start(liveSource, 'codex-issued-request-stop')
+    expect(pendingModel.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => calls.at(-1)).toBe('live')
+    const live = (await target(client, categoryId, 'extract')).run as Record<string, unknown>
+    expect(live.runState).toBe('running')
+    await settle(client, await control(client, live, 'stop-awaiting-codex-model', { kind: 'end' }), 'cancelled')
+    await waitForOperation(client, pendingModel.operationId!, 'cancelled')
+    expect(calls).toEqual(['extract', 'recovery', 'unknown', 'live'])
+  } finally { releaseModel(); await client.close() }
 
   await page.goto('./home/settings?project=' + world.projectId)
   client = await connect(page, '授权操作当前工作区')
@@ -6672,18 +6784,33 @@ test('MCP preserves native Codex model originals and requires separate adoption 
       categoryId, categoryRevision, mode: 'enrich', text: direction, requestKey: 'world-native-enrichment',
     })
     expect(pending.state).toBe('awaiting_author')
-    expect(calls).toEqual(['extract'])
+    expect(calls).toEqual(['extract', 'recovery', 'unknown', 'live'])
     const run = await settle(client, pending, 'candidate_ready')
     expect(run).toMatchObject({ mode: 'enrich', nativeVersion: 1, candidateCount: 1, runState: 'awaiting_confirmation' })
     expect((await rows(client, categoryId)).map(row => row.name)).toEqual(['雾岸约定'])
     const [response] = run.originalResponses as Array<{ responseHash: string }>
     expect(await readPart(client, run, { kind: 'response', responseHash: response.responseHash }, 'disclose-enrich-original')).toBe(enrichRaw)
-    await settle(client, await control(client, run, 'adopt-reviewed-enrichment', {
+    const adoption = await control(client, run, 'adopt-reviewed-enrichment', {
       kind: 'adopt', candidateHash: run.candidateHash, selectedIndexes: [0],
-    }), 'committed')
+    })
+    const confirmed = await settle(client, adoption, 'committed')
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(confirmed)
     expect(await provenance(client, categoryId, '双灯换闻礼')).toMatchObject({ producerRunId: run.runId,
       origin: 'ai-created-suggestion', sourceEvidenceQuotes: '[]' })
-    expect(calls).toEqual(['extract', 'enrich'])
+    const another = await settle(client, await invoke(client, 'codex_production_start', {
+      categoryId, categoryRevision, mode: 'enrich', text: direction + '作废试稿', requestKey: 'world-enrichment-to-reject',
+    }), 'candidate_ready')
+    await failReceiptOnce()
+    const reject = { kind: 'reject', candidateHash: another.candidateHash }
+    await settle(client, await control(client, another, 'world-reject-rolled-back', reject), 'needs_verification')
+    expect(await readRun(client, another.runId)).toMatchObject({ runState: 'awaiting_confirmation', lastSequence: another.lastSequence })
+    const rejected = await control(client, another, 'world-reject-native-candidate', reject)
+    const cancelled = await settle(client, rejected, 'cancelled')
+    await simulateMcpReplyLoss(page, rejected.operationId!)
+    expect((await waitForOperation(client, rejected.operationId!, 'cancelled')).result).toEqual(cancelled)
+    expect((await rows(client, categoryId)).map(row => row.name).sort()).toEqual(['双灯换闻礼', '雾岸约定'])
+    expect(calls).toEqual(['extract', 'recovery', 'unknown', 'live', 'enrich', 'enrich'])
   } finally { await client.close() }
 })
 

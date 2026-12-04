@@ -86,6 +86,11 @@ export interface CreateAgentRunV1Input {
   now?: number
 }
 
+export interface AgentRunEventCommitRecordV1 {
+  tables: readonly Table[]
+  write(transaction: Transaction, snapshot: AgentRunSnapshotV1, event: AnyAgentRunEventV1): Promise<void>
+}
+
 export interface AppendAgentRunEventV1Input<T extends AgentRunEventTypeV1> {
   scope: AgentRunOwnerScopeV1
   runId: number
@@ -96,6 +101,7 @@ export interface AppendAgentRunEventV1Input<T extends AgentRunEventTypeV1> {
   expectedLastSequence?: number
   now?: number
   assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
+  commitRecord?: AgentRunEventCommitRecordV1
 }
 
 const RESERVED_EVENT_TYPES = new Set<AgentRunEventTypeV1>([
@@ -1040,6 +1046,7 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
   if (RESERVED_EVENT_TYPES.has(input.type)) {
     fail('reserved_event', `${input.type} 只能通过专用运行 API 写入`)
   }
+  const commitTables = input.commitRecord?.tables ?? []
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
     'rw',
     input.productRuntimeSessionId == null
@@ -1049,12 +1056,14 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
           db.agentRunEvents,
           db.worlds,
           db.works,
+          ...commitTables,
         )
       : instanceAgentRunScopeTransactionTablesV1(
           db.agentRuns,
           db.agentRunEvents,
           db.worlds,
           db.works,
+          ...commitTables,
         ),
     async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
@@ -1083,6 +1092,13 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
       })
       const append = () => appendAgentRunEventWithSettlementInTransactionV1({ snapshot, event, scope: input.scope, workspaceDirty: true })
       const assertCommit = input.assertCommitAuthority
+      if (input.commitRecord) {
+        await assertCommit?.(transaction)
+        const updated = await Dexie.Promise.resolve(append())
+        await Dexie.Promise.resolve(input.commitRecord.write(transaction, updated, event))
+        await assertCommit?.(transaction)
+        return updated
+      }
       if (!assertCommit) return append()
       return Dexie.waitFor(assertCommit(transaction)).then(() => Dexie.Promise.resolve(append()))
         .then(updated => Dexie.waitFor(assertCommit(transaction)).then(() => updated))

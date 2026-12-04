@@ -2302,10 +2302,11 @@ export class McpApplication {
       if (actual) return { state: 'committed', result: actual, operationId: row.id }
       return { state: 'needs_verification', operationId: row.id, message: 'The native Codex category receipt has not been found.' }
     }
-    if (row.name === 'storyforge_codex_production_start' && row.nativeRunId
+    if ((row.name === 'storyforge_codex_production_start' || row.name === 'storyforge_codex_production_control') && row.nativeRunId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpCodexProduction } = await import('./codex-production')
-      const actual = await recoverMcpCodexProduction(await readAuthorizedWorkspace(this.auth), { runId: row.nativeRunId })
+      const actual = await recoverMcpCodexProduction(await readAuthorizedWorkspace(this.auth), row, row.nativeRunId,
+        row.name === 'storyforge_codex_production_start')
       if (actual) return { ...actual, operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
@@ -5417,7 +5418,7 @@ export class McpApplication {
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
         || command.name === 'storyforge_extension_tool_task'
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
-          && Boolean(pending.codexProduction?.modelCategory))
+          && Boolean(pending.codexProduction?.modelCategory || pending.codexProduction?.recoverySource === 'provider-receipt'))
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() =>
@@ -6483,7 +6484,7 @@ export class McpApplication {
     if (command.name === 'storyforge_codex_production_start') {
       if (!pending.codexProduction) throw mcpUnavailable()
       const { startMcpCodexProduction } = await import('./codex-production')
-      return startMcpCodexProduction(owner, this.auth, command.args, pending.codexProduction, pending.model, async nativeRunId => {
+      return startMcpCodexProduction(owner, this.auth, command.args, pending.codexProduction, pending.model, row, async nativeRunId => {
         const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!saved) throw mcpUnavailable()
       })
@@ -6497,7 +6498,7 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_codex_production_control') {
       const { controlMcpCodexProduction } = await import('./codex-production')
-      return controlMcpCodexProduction(owner, this.auth, command.args, pending.model)
+      return controlMcpCodexProduction(owner, this.auth, command.args, row, pending.model)
     }
     if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
       const { runMcpLocationExtraction } = await import('./location-extraction')

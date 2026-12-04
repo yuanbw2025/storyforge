@@ -36,14 +36,19 @@ import { isPortableResourceUidV1 } from '../../context-gateway/resource-uid'
 import { readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
 import {
   appendAgentRunEventV1,
+  agentRunScopeTransactionTablesV1,
   createAgentRunV1,
   readAgentRunV1,
+  readVerifiedAgentRunInTransactionV1,
   staleAgentRunVerificationV1,
+  withAgentRunMutationLockV1,
+  type AgentRunEventCommitRecordV1,
   type AgentRunSnapshotV1,
 } from './event-store'
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { createVerificationReceiptV1 } from './verification-receipt'
+import { cancelCodexRunInTransactionV1, codexRunCommitRecordV1, type CodexRunOperationAuthorityV1 } from './codex-run-operation'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { assertCodexExtractionRequestBudgetV1, CodexExtractionRequestChangedErrorV1, CodexExtractionRequestBudgetErrorV1,
   parseCodexExtractionRequestBindingV1, prepareCodexExtractionRequestV1,
@@ -60,7 +65,7 @@ const DEFINITIVE_HTTP_REFUSALS = new Set([400, 401, 402, 403, 404, 405, 413, 414
 
 type RunAI = (messages: ChatMessage[], callIndex: number, options?: ChatRequestOptions) => Promise<string>
 
-interface CodexDispatchAuthorityV1 {
+interface CodexDispatchAuthorityV1 extends CodexRunOperationAuthorityV1 {
   signal?: AbortSignal
   assertDispatchAuthority?: () => Promise<void>
   expectedContextHash?: string
@@ -246,10 +251,11 @@ async function append(
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
   assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
+  commitRecord?: AgentRunEventCommitRecordV1,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
-    expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority,
+    expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority, commitRecord,
   } as any)
 }
 
@@ -939,7 +945,7 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
   snapshot = await append(input.scope, snapshot, 'candidate.persisted', {
     stepId: CODEX_EXTRACTION_STEP_ID_V1, attempt: 1,
     candidateHash: candidate.candidateHash, requiresConfirmation: true,
-  })
+  }, input.assertCommitAuthority, codexRunCommitRecordV1(input.operationReceipt, { kind: 'candidate', candidateHash: candidate.candidateHash }))
   await input.onDurableBoundary?.('candidate.persisted', snapshot, progress.plan.chunks.length)
   const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: candidate })
   snapshot = saved.snapshot
@@ -1369,12 +1375,11 @@ async function writeFormalItemsAtomic(
   })
 }
 
-export async function adoptCodexExtractionCandidateV1(input: {
+export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAuthorityV1 & {
   scope: WorkspaceScope
   runId: number
   selectedIndexes: number[]
   expectedLastSequence?: number
-  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
   onDurableBoundary?: (boundary: CodexExtractionAdoptionBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -1509,18 +1514,20 @@ export async function adoptCodexExtractionCandidateV1(input: {
       { id: 'codex.post-state', status: 'passed', evidenceRefs: [`post-state:${postStateHash}`] },
     ], acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  if (!adoptionHash) throw new Error('缺少原词条采用证明。')
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash },
+    input.assertCommitAuthority, codexRunCommitRecordV1(input.operationReceipt, { kind: 'adopted', draftHash: null,
+      candidateHash: candidate.candidateHash, adoptionHash, receiptHash: receipt.receiptHash, written: intent.formalItems.length }))
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, receiptHash: receipt.receiptHash, written: intent.formalItems.length }
 }
 
-export async function abandonCodexExtractionV1(input: {
+export async function abandonCodexExtractionV1(input: CodexRunOperationAuthorityV1 & {
   scope: WorkspaceScope
   runId: number
   expectedLastSequence?: number
-  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
-  let snapshot = await readAgentRunV1(input.scope, input.runId)
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
   if (!isLegacyCodexRunV1(snapshot.run.contractJson)) throw new Error('该运行需要其准确版本的弃用入口。')
   if (snapshot.projection.state === 'completed' || snapshot.projection.state === 'cancelled' || snapshot.projection.state === 'failed') {
@@ -1530,15 +1537,15 @@ export async function abandonCodexExtractionV1(input: {
   if (state?.intent || snapshot.projection.steps[CODEX_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new Error('Codex 采纳选择已冻结，不能取消；请沿同一选择继续写入与终验。')
   }
-  if (snapshot.projection.state === 'awaiting_confirmation') {
-    if (!state?.candidate) throw new Error('Codex 候选检查点无效。')
-    snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-      stepId: CODEX_EXTRACTION_STEP_ID_V1,
-      candidateHash: state.candidate.candidateHash,
-      decision: 'reject',
-    }, input.assertCommitAuthority)
-  }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-codex-extraction' }, input.assertCommitAuthority)
+  if (snapshot.projection.state === 'awaiting_confirmation' && !state?.candidate) throw new Error('Codex 候选检查点无效。')
+  return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
+    agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, ...(input.operationReceipt?.tables ?? [])),
+    async transaction => {
+      const current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('原词条运行已推进。')
+      return cancelCodexRunInTransactionV1({ ...input, snapshot: current, transaction,
+        stepId: CODEX_EXTRACTION_STEP_ID_V1, reason: 'author-abandoned-codex-extraction' })
+    }))
 }
 
 export {

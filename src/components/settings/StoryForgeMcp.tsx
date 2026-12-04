@@ -899,6 +899,11 @@ function CodexProductionReview({ production, zh }: { production: NonNullable<Mcp
     {production.action === 'start' && <p>{production.supplementTags
       ? (zh ? '允许补充标签' : 'Allow supplementary tags') : (zh ? '补充标签关闭' : 'Supplementary tags off')}</p>}
     {production.context && <p>{zh ? '已登记的世界上下文' : 'Registered World context'} · {production.context.sources.join(', ')}</p>}
+    {production.recoverySource && <p>{({
+      'saved-response': zh ? '使用已保存的模型原答' : 'Use the saved model response',
+      'provider-receipt': zh ? '查询原模型请求回执' : 'Check the original model request receipt',
+      'original-model': zh ? '用原模型继续尚未派发的内容' : 'Send the remaining input to the original model',
+    })[production.recoverySource]}</p>}
     {production.disclosure && <p className="break-all">
       {({ candidate: zh ? '模型候选' : 'Model candidate', draft: zh ? '作者稿' : 'Author draft',
         source: zh ? '原输入' : 'Original input', response: zh ? '模型原答' : 'Original model response' })[production.disclosure.kind]}

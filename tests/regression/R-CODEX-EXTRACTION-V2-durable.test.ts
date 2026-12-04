@@ -20,6 +20,8 @@ import { parseAgentRunContract } from '../../src/lib/agent/run/contract'
 import { sha256Text } from '../../src/lib/ai/chapter-memory/text-normalization'
 import { PreparedRequestStoppedV2 } from '../../src/lib/ai/client'
 import { setUsageLoggingEnabled } from '../../src/lib/ai/usage-log'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { controlMcpCodexProduction, recoverMcpCodexProduction } from '../../src/lib/storyforge-mcp/codex-production'
 import * as rootContracts from '../../src/lib/agent/run/codex-extraction-v2-contract'
 import * as registeredContext from '../../src/lib/registry/assemble-context'
 import { abandonCodexExtractionV2, adoptCodexExtractionCandidateV2, compileCodexExtractionReviewV2,
@@ -794,6 +796,44 @@ describe.sequential('B01 C09–C18/C21/C23/C24/C29/C30 · exact durable chain', 
     await expect(generateCodexExtractionCandidateV2(badInput)).rejects.toThrow('不重新发送')
     expect(posts).toHaveLength(1)
     expect({ runs: await db.agentRuns.toArray(), events: await db.agentRunEvents.toArray(), artifacts: await db.agentRunArtifacts.toArray() }).toEqual(before)
+  })
+
+  it('rolls back MCP adoption on author revocation and resumes the same frozen selection without an inference', async () => {
+    const fixture = await seed()
+    const posts = http()
+    const original = await generateCodexExtractionCandidateV2(fixture)
+    const grant = await prepareMcpGrant('workspace-author', fixture.scope.projectId)
+    const controller = new AbortController()
+    const auth = { ...grant, expiresAt: Date.now() + 60_000, signal: controller.signal }
+    const owner = await readAuthorizedWorkspace(auth)
+    const resolution = { expiresAt: auth.expiresAt, scopeKey: auth.scopeKey }
+    const attempt = { ...resolution, id: 'op_' + crypto.randomUUID() }
+    const revoke = () => { controller.abort() }
+    const runId = original.snapshot.run.id
+    db.codexEntries.hook('creating', revoke)
+    try {
+      await expect(controlMcpCodexProduction(owner, auth, { requestKey: 'revoked-while-adopting-codex', runId,
+        expectedLastSequence: original.snapshot.projection.lastSequence,
+        change: { kind: 'adopt', candidateHash: original.candidate.candidateHash, selectedIndexes: [0] },
+      }, attempt)).rejects.toBeDefined()
+    } finally {
+      db.codexEntries.hook('creating').unsubscribe(revoke)
+    }
+    expect(controller.signal.aborted).toBe(true)
+    expect(await db.codexEntries.count()).toBe(0)
+    expect(await db.codexRunOperationReceipts.get(attempt.id)).toBeUndefined()
+    const partial = await readCodexExtractionStateV2({ scope: fixture.scope, runId })
+    expect(partial.intent?.review.selectedIndexes).toEqual([0])
+    expect(partial.snapshot.events.some(event => event.type === 'adoption.committed')).toBe(false)
+    const approved = { ...resolution, id: 'op_' + crypto.randomUUID() }
+    const reauthorized = { ...auth, signal: new AbortController().signal }
+    const committed = await controlMcpCodexProduction(owner, reauthorized, { requestKey: 'approved-original-frozen-codex-intent',
+      runId, expectedLastSequence: partial.snapshot.projection.lastSequence, change: { kind: 'resume' } }, approved)
+    expect(committed).toMatchObject({ state: 'committed', result: { runId, selectedIndexes: [0], written: 1 } })
+    expect(await recoverMcpCodexProduction(owner, approved, runId, false)).toEqual(committed)
+    expect(await recoverMcpCodexProduction(owner, { ...approved, scopeKey: 'another-author' }, runId, false)).toBeUndefined()
+    expect(await db.codexEntries.count()).toBe(1)
+    expect(posts).toHaveLength(1)
   })
 
   it('rolls back all adopted rows and adoption.committed when a same-transaction followup fails, then retries only the frozen intent', async () => {

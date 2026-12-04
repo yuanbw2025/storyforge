@@ -14,6 +14,7 @@ import {
   saveCodexExtractionAuthorDraftV2,
 } from '../agent/run/codex-extraction-v2-runtime'
 import { CODEX_EXTRACTION_SKILL_V2 } from '../agent/run/codex-extraction-v2-contract'
+import type { CodexRunOperationAuthorityV1 } from '../agent/run/codex-run-operation'
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
 import type { ExtractedCodexEntry } from '../ai/adapters/structured-extract-adapter'
@@ -22,24 +23,70 @@ import { isAIConfigReady } from '../ai/config-readiness'
 import { readCodexExtractionBaselineV1 } from '../codex/extraction'
 import { db } from '../db/schema'
 import { codexCategoryFormatIssueV1 } from '../types/codex'
+import type { CodexRunOperationReceiptV1 } from '../types/codex'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertCodexProduct, codexCategoryRevision, codexPath, readMcpCodexGroup } from './codex'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
-import type { McpResult } from './receipts'
+import type { McpReceipt, McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Start = McpToolArguments['storyforge_codex_production_start']
 type Read = McpToolArguments['storyforge_codex_production_read']
 type Control = McpToolArguments['storyforge_codex_production_control']
-type Selector = Pick<Control, 'runId' | 'expectedLastSequence'>
+type Operation = Pick<McpReceipt, 'id' | 'expiresAt' | 'scopeKey'>
 type StatusTarget = McpToolArguments['storyforge_codex_production_status']['target']
 type Target = Exclude<StatusTarget, { runId: number }>
 type Model = Awaited<ReturnType<typeof captureMcpModel>>
+type RecoverySource = 'saved-response' | 'provider-receipt' | 'original-model'
 type Run = { version: 2; native: Awaited<ReturnType<typeof readCodexExtractionStateV2>> }
   | { version: 1; native: Awaited<ReturnType<typeof readCodexExtractionRunV1>> }
+
+const activeExecutions = new Map<number, AbortController>()
+
+function executionSignal(auth: McpAuthorization) {
+  const controller = new AbortController()
+  let currentRunId: number | undefined
+  return {
+    signal: AbortSignal.any([auth.signal, controller.signal]),
+    bind(runId: number) {
+      if (currentRunId !== undefined || activeExecutions.has(runId)) throw conflict('The original native run is already executing.')
+      currentRunId = runId
+      activeExecutions.set(runId, controller)
+    },
+    release() {
+      if (currentRunId !== undefined && activeExecutions.get(currentRunId) === controller) activeExecutions.delete(currentRunId)
+    },
+  }
+}
+
+function codexAuthorAuthority(owner: Owner, auth: McpAuthorization, operation: Operation): CodexRunOperationAuthorityV1 {
+  const guarded = new WeakSet<Transaction>()
+  const receipts = db.codexRunOperationReceipts
+  return {
+    async assertCommitAuthority(transaction) {
+      if (transaction && !guarded.has(transaction)) {
+        guardMcpTransaction(auth, transaction)
+        guarded.add(transaction)
+      }
+      await assertWorkspaceCommitAuthority(auth, transaction)
+    },
+    operationReceipt: {
+      tables: [receipts],
+      async record(transaction, snapshot, eventSequence, effect) {
+        if (operation.scopeKey !== auth.scopeKey || operation.expiresAt <= Date.now() || snapshot.run.workId !== owner.scope.workId) {
+          throw mcpUnavailable()
+        }
+        const table = transaction.table<CodexRunOperationReceiptV1, string>(receipts.name)
+        await table.where('expiresAt').belowOrEqual(Date.now()).delete()
+        await table.add({ ...owner.scope, operationId: operation.id, scopeKey: auth.scopeKey,
+          runId: snapshot.run.id, lastSequence: snapshot.projection.lastSequence, eventSequence, effect, expiresAt: operation.expiresAt })
+      },
+    },
+  }
+}
 
 export interface CodexProductionReview {
   action: 'start' | 'resume' | 'revise' | 'adopt' | 'reject' | 'end' | 'disclose'
@@ -52,6 +99,7 @@ export interface CodexProductionReview {
   sourceHash?: string
   context?: { hash: string; sources: readonly string[]; requestCount: number }
   modelCategory?: 'codex.extract' | 'codex.enrich'
+  recoverySource?: RecoverySource
   disclosure?: { kind: Read['part']['kind']; hash?: string }
   rows?: Array<ExtractedCodexEntry & { index: number }>
   supplementTags?: boolean
@@ -89,22 +137,44 @@ function describe(run: Run) {
     responseHash: ref.contentHash, byteLength: ref.byteLength, originalTextHash: body.rawTextHash, completion: body.response.completion,
   }))
   let recovery: 'frozen-adoption' | 'original-checkpoint' | 'blocked' | null = null
+  let recoverySource: RecoverySource | null = null
   if (intent && snapshot.projection.state !== 'completed') recovery = 'frozen-adoption'
   if (!candidate && ['planned', 'running', 'paused'].includes(snapshot.projection.state)) {
-    if (run.version === 1) recovery = run.native.safeToResume ? 'original-checkpoint' : 'blocked'
-    else {
-      const { calls, results, responses, materials } = run.native
-      const unresolved = calls.some(({ body: call }) => !results.some(({ body }) => body.frameHash === call.frameHash)
-        && !call.nativeRequest && !responses.some(({ body }) => body.callId === call.callId && (body.response.completion === 'complete'
-          || (body.response.completion === 'incomplete' && materials.root.productionPolicy))))
-      recovery = unresolved || snapshot.projection.state === 'paused' ? 'blocked' : 'original-checkpoint'
+    if (run.version === 1 && run.native.safeToResume && run.native.progress) {
+      recoverySource = run.native.progress.nextCallIndex === run.native.plan.chunks.length ? 'saved-response' : 'original-model'
+    } else if (run.version === 2 && snapshot.projection.state !== 'paused') {
+      recoverySource = recoverableCodexFrames(run.native)
     }
+    recovery = recoverySource ? 'original-checkpoint' : 'blocked'
   }
   return { ...target, runId: snapshot.run.id, nativeVersion: run.version, runState: snapshot.projection.state,
     lastSequence: snapshot.projection.lastSequence, candidateHash: candidate?.candidateHash ?? null,
     candidateCount: candidate?.entries.length ?? 0, draftHash: run.version === 2 ? run.native.draft?.draftHash ?? null : null,
     selectedIndexes: run.version === 2 ? run.native.intent?.review.selectedIndexes ?? null : run.native.intent?.selectedIndexes ?? null,
-    originalResponses, recovery, receiptHash: snapshot.projection.terminalReceiptHash ?? null }
+    originalResponses, recovery, recoverySource, receiptHash: snapshot.projection.terminalReceiptHash ?? null }
+}
+
+function recoverableCodexFrames(run: Extract<Run, { version: 2 }>['native']): RecoverySource | null {
+  const { calls, results, responses, materials, plan, snapshot } = run
+  let source: RecoverySource = 'saved-response'
+  for (const frame of plan.frames) {
+    if (results.some(({ body }) => body.frameHash === frame.frameHash)) continue
+    const call = calls.find(({ body }) => body.frameHash === frame.frameHash)?.body
+    if (!call) {
+      if (!materials.root.productionPolicy) return null
+      source = 'original-model'
+      continue
+    }
+    if (!snapshot.events.some(event => event.type === 'model.requested' && event.payload.bindingHash === call.callId
+      && event.generation === call.generation && event.contractHash === call.contractHash)) return null
+    const response = responses.find(({ body }) => body.callId === call.callId)?.body.response
+    if (response?.completion === 'complete') continue
+    if (response?.completion === 'incomplete' && materials.root.productionPolicy) source = 'original-model'
+    else if (!response && call.nativeRequest) {
+      if (source === 'saved-response') source = 'provider-receipt'
+    } else return null
+  }
+  return source
 }
 
 async function readTarget(owner: Owner, target: Target) {
@@ -162,7 +232,8 @@ export async function previewMcpCodexProductionStart(owner: Owner, input: Start)
 }
 
 export async function startMcpCodexProduction(owner: Owner, auth: McpAuthorization, input: Start,
-  review: CodexProductionReview, model: Model | undefined, onRunPrepared: (runId: number) => Promise<void>): Promise<McpResult> {
+  review: CodexProductionReview, model: Model | undefined, operation: Operation,
+  onRunPrepared: (runId: number) => Promise<void>): Promise<McpResult> {
   const assertDispatchAuthority = async () => {
     await readAuthorizedWorkspace(auth)
     await assertMcpModelUnchanged(model)
@@ -173,15 +244,25 @@ export async function startMcpCodexProduction(owner: Owner, auth: McpAuthorizati
     }
   }
   await assertDispatchAuthority()
-  const parameters = { scope: owner.scope, aiConfig: useAIConfigStore.getState().config, signal: auth.signal, assertDispatchAuthority }
-  const created = input.mode === 'extract' ? await generateCodexExtractionCandidateV2({ ...parameters, onRunPrepared,
-    request: { categoryId: input.categoryId, worldGroupId: input.worldGroupId ?? null,
-      sourceText: input.text, supplementTags: input.supplementTags === true } })
-    : await generateCodexEnrichmentCandidateV1({ ...parameters, request: enrichmentRequest(input),
-      expectedContextHash: review.context?.hash, onDurableBoundary: async (boundary, snapshot) => {
-        if (boundary === 'plan.checkpoint') await onRunPrepared(snapshot.run.id)
-      } })
-  return { state: 'candidate_ready', result: describe(await readRun(owner, created.snapshot.run.id)) }
+  const live = executionSignal(auth)
+  const bindRun = async (runId: number) => {
+    live.bind(runId)
+    await onRunPrepared(runId)
+  }
+  const parameters = { scope: owner.scope, aiConfig: useAIConfigStore.getState().config, signal: live.signal,
+    assertDispatchAuthority, ...codexAuthorAuthority(owner, auth, operation) }
+  try {
+    const created = input.mode === 'extract' ? await generateCodexExtractionCandidateV2({ ...parameters, onRunPrepared: bindRun,
+      request: { categoryId: input.categoryId, worldGroupId: input.worldGroupId ?? null,
+        sourceText: input.text, supplementTags: input.supplementTags === true } })
+      : await generateCodexEnrichmentCandidateV1({ ...parameters, request: enrichmentRequest(input),
+        expectedContextHash: review.context?.hash, onDurableBoundary: async (boundary, snapshot) => {
+          if (boundary === 'plan.checkpoint') await bindRun(snapshot.run.id)
+        } })
+    return readCodexOperationResult(owner, operation, created.snapshot.run.id)
+  } finally {
+    live.release()
+  }
 }
 
 export async function readMcpCodexProductionPart(owner: Owner, input: Read) {
@@ -232,8 +313,12 @@ async function inspectControl(owner: Owner, input: Control) {
   const state = snapshot.projection.state
   let edited: ExtractedCodexEntry[] | undefined
   if (change.kind === 'resume') {
-    const recovery = describe(run).recovery
-    if (recovery === 'original-checkpoint') review.modelCategory = modelCategory(target.mode)
+    if (activeExecutions.has(input.runId)) throw conflict('The original native run is still executing.')
+    const { recovery, recoverySource } = describe(run)
+    if (recovery === 'original-checkpoint' && recoverySource) {
+      review.recoverySource = recoverySource
+      if (recoverySource === 'original-model') review.modelCategory = modelCategory(target.mode)
+    }
     else if (recovery === 'frozen-adoption' && candidate) {
       const indexes = run.version === 2 ? run.native.intent?.review.selectedIndexes : run.native.intent?.selectedIndexes
       const entries = run.version === 2 ? run.native.draft?.entries ?? candidate.entries : candidate.entries
@@ -268,6 +353,7 @@ async function inspectControl(owner: Owner, input: Control) {
           candidateRef: run.native.candidateRef, entries: edited ?? entries, selectedIndexes: indexes,
           sourceText: materials.source.rawText, baseline: materials.baselineState })
           .catch(() => { throw invalid('The proposed draft or selection fails the original category and source checks.') })
+        if (change.kind === 'revise' && draft?.draftHash === compiled.draft.draftHash) throw conflict('The native author draft already matches these edits.')
         if (edited) edited = compiled.draft.entries
       }
       review.rows = (edited ?? entries).flatMap((entry, index) => indexes.includes(index)
@@ -281,55 +367,97 @@ export async function previewMcpCodexProductionControl(owner: Owner, input: Cont
   return (await inspectControl(owner, input)).review
 }
 
-export async function controlMcpCodexProduction(owner: Owner, auth: McpAuthorization, input: Control, model?: Model): Promise<McpResult> {
+export async function controlMcpCodexProduction(owner: Owner, auth: McpAuthorization, input: Control, operation: Operation, model?: Model): Promise<McpResult> {
   const { run, review, edited } = await inspectControl(owner, input)
-  const guarded = new WeakSet<Transaction>()
-  const assertCommitAuthority = async (transaction?: Transaction) => {
-    if (transaction && !guarded.has(transaction)) {
-      guardMcpTransaction(auth, transaction)
-      guarded.add(transaction)
-    }
-    await assertWorkspaceCommitAuthority(auth, transaction)
-  }
-  const parameters = { scope: owner.scope, runId: input.runId, expectedLastSequence: input.expectedLastSequence, assertCommitAuthority }
+  const parameters = { scope: owner.scope, runId: input.runId, expectedLastSequence: input.expectedLastSequence,
+    ...codexAuthorAuthority(owner, auth, operation) }
   const change = input.change
-  const reread = async () => describe(await readRun(owner, input.runId))
+  const readResult = () => readCodexOperationResult(owner, operation, input.runId)
   if (change.kind === 'end' || change.kind === 'reject') {
-    if (run.version === 2) await abandonCodexExtractionV2(parameters)
+    if (run.version === 2) await abandonCodexExtractionV2({ ...parameters, draftHash: run.native.draft?.draftHash })
     else await abandonCodexExtractionV1(parameters)
-    return { state: 'cancelled', result: await reread() }
+    activeExecutions.get(input.runId)?.abort()
+    return readResult()
   }
   if (change.kind === 'revise' && edited) {
     await saveCodexExtractionAuthorDraftV2({ ...parameters, entries: edited, selectedIndexes: change.selectedIndexes })
-    return { state: 'candidate_ready', result: await reread() }
+    return readResult()
   }
   const frozen = review.modelCategory ? null : run.version === 2
     ? run.native.intent?.review.selectedIndexes : run.native.intent?.selectedIndexes
   const selectedIndexes = change.kind === 'adopt' ? change.selectedIndexes : frozen
   if (selectedIndexes) {
-    const adopted = run.version === 2 ? await adoptCodexExtractionCandidateV2({ ...parameters, selectedIndexes })
-      : await adoptCodexExtractionCandidateV1({ ...parameters, selectedIndexes: [...selectedIndexes] })
-    return { state: 'committed', result: { ...await reread(), written: adopted.written, receiptHash: adopted.receiptHash } }
+    if (run.version === 2) await adoptCodexExtractionCandidateV2({ ...parameters, selectedIndexes })
+    else await adoptCodexExtractionCandidateV1({ ...parameters, selectedIndexes: [...selectedIndexes] })
+    return readResult()
   }
-  if (change.kind !== 'resume' || !review.modelCategory) throw conflict('Read the original recovery boundary.')
+  if (change.kind !== 'resume' || !review.recoverySource) throw conflict('Read the original recovery boundary.')
   const assertDispatchAuthority = async () => {
     await readAuthorizedWorkspace(auth)
-    await assertMcpModelUnchanged(model)
+    if (review.modelCategory) await assertMcpModelUnchanged(model)
   }
   await assertDispatchAuthority()
-  const resume = { scope: owner.scope, runId: input.runId, expectedLastSequence: input.expectedLastSequence,
-    aiConfig: useAIConfigStore.getState().config, signal: auth.signal, assertDispatchAuthority }
-  if (run.version === 2) await resumeCodexExtractionCandidateV2(resume)
-  else await resumeCodexExtractionCandidateV1(resume)
-  return { state: 'candidate_ready', result: await reread() }
+  const live = executionSignal(auth)
+  live.bind(input.runId)
+  const aiConfig = review.modelCategory ? useAIConfigStore.getState().config : undefined
+  const resume = { ...parameters, aiConfig, signal: live.signal, assertDispatchAuthority }
+  try {
+    if (run.version === 2) await resumeCodexExtractionCandidateV2(resume)
+    else await resumeCodexExtractionCandidateV1(resume)
+    return readResult()
+  } finally {
+    live.release()
+  }
 }
 
-export async function recoverMcpCodexProduction(owner: Owner, selection: Pick<Selector, 'runId'>): Promise<McpResult | undefined> {
-  const run = await readRun(owner, selection.runId).catch(() => undefined)
+function verifiedOperationResult(run: Run, receipt: CodexRunOperationReceiptV1): McpResult | undefined {
+  const snapshot = run.native.snapshot
+  const summary = describe(run)
+  const event = snapshot.events.find(event => event.sequence === receipt.eventSequence)
+  if (!event || snapshot.projection.lastSequence < receipt.lastSequence || receipt.eventSequence > receipt.lastSequence) return
+  const effect = receipt.effect
+  if (effect.candidateHash && effect.candidateHash !== summary.candidateHash) return
+  let lastSequence = receipt.lastSequence
+  if (effect.kind === 'candidate') {
+    if (event.type !== 'candidate.persisted' || event.payload.candidateHash !== effect.candidateHash) return
+    // The following native candidate checkpoint may be sealed just after the
+    // candidate event. It is safe to use its prefix for the author's next call.
+    if (snapshot.events.some(next => next.sequence === lastSequence + 1 && next.type === 'checkpoint.created')) lastSequence++
+  } else if (effect.kind === 'draft') {
+    if (event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'tool-result' || event.payload.contentHash !== effect.draftHash) return
+  } else if (effect.kind === 'cancelled') {
+    if (event.type !== 'run.cancelled') return
+  } else if (event.type !== 'verification.accepted' || event.payload.receiptHash !== effect.receiptHash
+    || !snapshot.events.some(commit => commit.sequence < event.sequence && commit.type === 'adoption.committed'
+      && commit.payload.adoptionHash === effect.adoptionHash && commit.payload.candidateHash === effect.candidateHash)) return
+  const responseHashes = new Set(snapshot.events.flatMap(row => row.sequence <= lastSequence && row.type === 'evidence.artifact.recorded'
+    && row.payload.artifactKind === 'raw-response' ? [row.payload.contentHash] : []))
+  const result = { ...summary, lastSequence, draftHash: effect.kind === 'candidate' ? null : effect.draftHash,
+    runState: effect.kind === 'cancelled' ? 'cancelled' : effect.kind === 'adopted' ? 'completed' : 'awaiting_confirmation',
+    originalResponses: summary.originalResponses.filter(response => responseHashes.has(response.responseHash)),
+    selectedIndexes: effect.kind === 'adopted' ? summary.selectedIndexes : null, recovery: null, recoverySource: null,
+    receiptHash: effect.kind === 'adopted' ? effect.receiptHash : null }
+  if (effect.kind === 'adopted') return { state: 'committed', result: { ...result, written: effect.written } }
+  return { state: effect.kind === 'cancelled' ? 'cancelled' : 'candidate_ready', result }
+}
+
+async function readCodexOperationResult(owner: Owner, operation: Operation, runId: number): Promise<McpResult> {
+  const result = await recoverMcpCodexProduction(owner, operation, runId, false)
+  if (!result) throw new Error('The native Codex operation receipt is not verifiable.')
+  return result
+}
+
+export async function recoverMcpCodexProduction(owner: Owner, operation: Operation, runId: number, isStart: boolean): Promise<McpResult | undefined> {
+  const run = await readRun(owner, runId).catch(() => undefined)
   if (!run) return undefined
+  const receipt = await db.codexRunOperationReceipts.get(operation.id)
+  if (receipt) {
+    if (receipt.scopeKey !== operation.scopeKey || receipt.runId !== runId || receipt.expiresAt <= Date.now()
+      || receipt.projectId !== owner.scope.projectId || receipt.worldId !== owner.scope.worldId || receipt.workId !== owner.scope.workId) return
+    return verifiedOperationResult(run, receipt)
+  }
   const result = describe(run)
-  if (result.runState === 'failed') return { state: 'failed', result }
-  if (result.runState === 'cancelled') return { state: 'cancelled', result }
-  if (result.runState === 'awaiting_confirmation' && result.candidateHash) return { state: 'candidate_ready', result }
+  if (isStart && result.runState === 'failed') return { state: 'failed', result }
+  if (isStart && result.runState === 'cancelled') return { state: 'cancelled', result }
   return { state: 'needs_verification', result }
 }
