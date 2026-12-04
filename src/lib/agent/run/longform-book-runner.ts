@@ -18,11 +18,11 @@ import {
 } from './longform-book-durable'
 import { assertLongformDraftFreshV1, pausedReason, startLongformDraftStepV1, withLongformDraftLockV1, type LongformDraftTarget } from './longform-draft-durable'
 import {
-  appendLongformDraftEventV1, LongformDraftStepError, MAX_DRAFT_ATTEMPTS, readLongformDraftStepV1, runLongformModelStepV1, type BookModelStage,
+  appendLongformDraftEventV1, LongformDraftOutputError, LongformDraftStepError, MAX_DRAFT_ATTEMPTS, readLongformDraftStepV1, runLongformModelStepV1, type BookModelStage,
 } from './longform-draft-writing'
 
 export interface LongformBookProgress {
-  stage: '全书设定' | '全书卷纲' | '卷内章纲与细纲' | '逐章写作' | '章节交接记忆'
+  stage: '全书设定' | '全书卷纲' | '卷内章纲与细纲' | '逐章写作' | '章节交接记忆' | '输出格式校正'
   volume: number
   volumeCount: number
   ready: number
@@ -51,7 +51,7 @@ function deliverPlanContext(messages: ChatMessage[], context: string, direction:
 type StageInput = Pick<Parameters<typeof runLongformModelStepV1>[0], 'stepId' | 'predecessors' | 'render' | 'parse'> & { stage: BookModelStage }
 
 async function runBookSection(
-  target: LongformDraftTarget, initial: AgentRunSnapshotV1, setup: BookSetup, controls: Controls,
+  target: LongformDraftTarget, initial: AgentRunSnapshotV1, setup: BookSetup, controls: Controls & { onRepair: () => void },
   execute: (run: { call: (input: StageInput) => ReturnType<typeof readLongformDraftStepV1>; snapshot: () => AgentRunSnapshotV1 }) => Promise<void>,
 ) {
   let snapshot = initial
@@ -81,10 +81,31 @@ async function runBookSection(
         if (controls.shouldPause?.() || controls.signal?.aborted) throw new BookPaused()
         activeStep = step.stepId
         snapshot = await startLongformDraftStepV1(target, snapshot, step.stepId)
-        const result = await runLongformModelStepV1({
+        const dispatch = async (correction?: string) => runLongformModelStepV1({
           ...step, scope, snapshot, model: authorization.models[step.stage], brief: authorization.brief,
           assertFresh, signal: controls.signal,
+          render: async (context, template) => {
+            const messages = await step.render(context, template)
+            if (correction) messages.push({ role: 'user', content: '上次输出未通过结构校验。' + correction
+              + '\n仍按原任务和输出约定，重新提交完整结果。' })
+            return messages
+          },
         })
+        let result
+        try {
+          result = await dispatch()
+        } catch (cause) {
+          const attempt = snapshot.projection.steps[step.stepId].attempt
+          if (!(cause instanceof LongformDraftOutputError) || attempt >= MAX_DRAFT_ATTEMPTS) throw cause
+          snapshot = await readAgentRunV1(scope, runId)
+          snapshot = await appendLongformDraftEventV1(scope, snapshot, 'step.failed', {
+            stepId: step.stepId, attempt, code: 'longform-book-output-invalid', category: 'deterministic', action: 'retry', retryable: true,
+          })
+          if (controls.shouldPause?.() || controls.signal?.aborted) throw new BookPaused()
+          controls.onRepair()
+          snapshot = await startLongformDraftStepV1(target, snapshot, step.stepId)
+          result = await dispatch(cause.message.slice(0, 650))
+        }
         snapshot = result.snapshot
         activeStep = undefined
         return result.candidate
@@ -131,7 +152,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
     })
     let root = saved.root
     if (root.projection.state !== 'completed') {
-      const certified = await runBookSection(target, root, setup, controls, async ({ call }) => {
+      const certified = await runBookSection(target, root, setup, { ...controls, onRepair: () => report('输出格式校正') }, async ({ call }) => {
         report('全书设定')
         const direction = bookFoundationPrompt(authorization.targetWords, size.volumes.length)
         const foundation = await call({
@@ -181,7 +202,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
         ? await ensureBookVolumeCheckpointV1(target, savedVolume.snapshot, root.run.id, index)
         : await createBookVolumeRunV1(target, root, design, size, index)
       savedVolume?.content.written.forEach(remember)
-      const section = await runBookSection(target, snapshot, setup, controls, async run => {
+      const section = await runBookSection(target, snapshot, setup, { ...controls, onRepair: () => report('输出格式校正', volumeNumber) }, async run => {
         const volumeContext = bookContext + '\n\n【当前写作卷】\n' + JSON.stringify(volume)
         const outlineDirection = '规划第 ' + volumeNumber + ' 卷的恰好 ' + volumeSize.length + ' 章。从全书第 '
           + volumeSize[0].number + ' 章开始。' + BOOK_CHAPTER_PLAN_FORMAT

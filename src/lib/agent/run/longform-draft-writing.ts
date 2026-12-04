@@ -2,7 +2,7 @@ import { useAIConfigStore } from '../../../stores/ai-config'
 import { usePromptStore } from '../../../stores/prompt'
 import { buildChapterContentRequestV1 } from '../../ai/adapters/chapter-adapter'
 import { buildChapterOutlinePrompt } from '../../ai/adapters/outline-adapter'
-import { describeResolvedAIRequestSettingsV1, resolveRequestConfig, type ChatResult } from '../../ai/client'
+import { describeResolvedAIRequestSettingsV1, resolveRequestConfig, type ChatRequestOptions, type ChatResult } from '../../ai/client'
 import { readAgentRunArtifactExactV1, recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import type { GeneratedOutlineItem } from '../../outline/adopt-generation'
 import { assembleContext } from '../../registry/assemble-context'
@@ -113,6 +113,13 @@ export class LongformDraftStepError extends Error {
   constructor(message: string, readonly canRetry: boolean, readonly cause?: unknown) {
     super(message)
     this.name = 'LongformDraftStepError'
+  }
+}
+
+export class LongformDraftOutputError extends LongformDraftStepError {
+  constructor(message: string, cause?: unknown) {
+    super(message, true, cause)
+    this.name = 'LongformDraftOutputError'
   }
 }
 
@@ -251,9 +258,12 @@ export async function runLongformModelStepV1(input: {
       content: JSON.stringify(manifest), expectedLastSequence: snapshot.projection.lastSequence,
     })).snapshot
     snapshot = await appendLongformDraftEventV1(scope, snapshot, 'context.assembled', { stepId, attempt, manifestHash })
+    const requestOptions: ChatRequestOptions | undefined = stage === 'foundation' || stage === 'memory'
+      ? { responseFormat: 'json_object' }
+      : undefined
     const prepared = await recordCreationModelRequestV1({
       scope, snapshot, stepId, attempt, contextManifestHash: manifestHash, messages,
-      requestSettings: describeResolvedAIRequestSettingsV1(route.resolution, false, undefined, messages),
+      requestSettings: describeResolvedAIRequestSettingsV1(route.resolution, false, requestOptions, messages),
     })
     snapshot = prepared.snapshot
     result = {
@@ -280,11 +290,11 @@ export async function runLongformModelStepV1(input: {
       } else if (stage === 'prose' || stage === 'memory') {
         raw = await executeFrozenFormalAIEntryV1('longform.book.prose', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
           messages, route.resolution.config, { ...meta, category: stage === 'prose' ? 'chapter.content' : 'chapter.memory' },
-          input.signal, result, undefined, route.resolution)
+          input.signal, result, requestOptions, route.resolution)
       } else {
         raw = await executeFrozenFormalAIEntryV1('longform.book.design', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
           messages, route.resolution.config, { ...meta, category: stage === 'foundation' ? 'story.generate' : stage === 'volumes' ? 'outline.volume' : 'outline.chapter' },
-          input.signal, result, undefined, route.resolution)
+          input.signal, result, requestOptions, route.resolution)
       }
     } catch (error) {
       const failure = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, error, result })
@@ -302,12 +312,13 @@ export async function runLongformModelStepV1(input: {
   }
 
   const truncated = stage === 'prose' && result.finishReason === 'length'
+  if (result.finishReason === 'length' && !truncated) throw new LongformDraftOutputError('结构化输出达到模型长度上限，请压缩内容并保留必填字段。')
   if (result.finishReason !== 'stop' && !truncated) throw new LongformDraftStepError('模型没有完整写完本步，已保留原始回复。', true)
   let text: string
   try {
     text = await input.parse(raw)
   } catch (error) {
-    throw new LongformDraftStepError(error instanceof Error ? error.message : '初稿格式无法验证。', true, error)
+    throw new LongformDraftOutputError(error instanceof Error ? error.message : '初稿格式无法验证。', error)
   }
   const observation = await buildCreativeCallEvidenceV1({
     callIndex: 1, purpose: 'generate', messages, modelIdentity: input.model, result: { output: raw, usage: result.usage, durationMs },

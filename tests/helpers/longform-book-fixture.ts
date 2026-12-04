@@ -24,7 +24,7 @@ export const bookFoundation = JSON.stringify({
   history: { overview: '一百年前第一艘邮船失踪后，港口用钟声统一航线。', eraSystem: '港历按灯塔点亮那一年起算。' },
   storyCore: Object.fromEntries(storyFields.map(key => [key, '季禾弄清第十三响的真相，解救邮船并恢复港口的时间。'])),
   characters: [
-    { name: '季禾', roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '背着旧工具包的修钟师。', relationships: '信任老船长。' },
+    { name: '季禾', roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '背着旧工具包的修钟师。', relationships: { 船长: '信任老船长。' }, keyEvents: ['修理钟楼。', '辨认邮戳。'] },
     { name: '船长', roleWeight: 'secondary', moralAxis: 'neutral', orderAxis: 'lawful', shortDescription: '被困在白雾里的邮船船长。' },
   ],
   storyArcs: [

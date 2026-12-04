@@ -14,9 +14,12 @@ test('炉娘接受一句话，连续生成全书，刷新后一次采纳设定�
   await installBrowserServiceCapacityFixtureV1(page, config, 100_000)
   const responses = [bookFoundation, bookVolumeOutline(1), bookChapterOutline([1, 2]), prologue, bookMemory(prologue, 1), finale, bookMemory(finale, 2)]
   const requests: string[] = []
+  const formats: (string | undefined)[] = []
   await page.route(baseUrl + '/chat/completions', async route => {
-    const messages = route.request().postDataJSON().messages as Array<{ content: string }>
+    const body = route.request().postDataJSON()
+    const messages = body.messages as Array<{ content: string }>
     const content = responses[requests.length]
+    formats.push(body.response_format?.type)
     requests.push(messages.map(message => message.content).join('\n'))
     await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }] } })
   })
@@ -40,6 +43,7 @@ test('炉娘接受一句话，连续生成全书，刷新后一次采纳设定�
     }
   })
   expect(requests).toHaveLength(7)
+  expect(formats).toEqual(['json_object', undefined, undefined, undefined, 'json_object', undefined, 'json_object'])
   expect(requests[0]).toContain(BOOK_IDEA)
   expect(requests[5]).toContain('第 1 章实际交接')
   expect(await saved()).toEqual({ titles: [], scenes: 0, characters: 0 })

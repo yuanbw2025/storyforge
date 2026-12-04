@@ -92,6 +92,9 @@ describe('炉娘全书一键写作', () => {
     expect((await db.storyCores.toArray())[0]).toMatchObject({ mainPlot: expect.stringContaining('第十三响') })
     expect(await db.storyArcs.count()).toBe(2)
     expect(await db.characters.count()).toBe(2)
+    expect((await db.characters.toArray()).find(row => row.name === '季禾')).toMatchObject({
+      keyEvents: '修理钟楼。\n辨认邮戳。', relationships: '船长：信任老船长。',
+    })
     const chapters = await db.chapters.orderBy('order').toArray()
     expect(chapters.map(chapter => htmlToPlainText(chapter.content))).toEqual([prologue, finale])
     expect(chapters[0].continuityHandoff).toMatchObject({ chapterId: chapters[0].id, sourceTextHash: chapters[0].summarySourceTextHash })
@@ -116,6 +119,18 @@ describe('炉娘全书一键写作', () => {
     expect(await db.chapters.count()).toBe(0)
     await endLongformBookV1(target, runId)
     expect((await readLongformBookV1(target, runId)).state).toBe('ended')
+  }, 25_000)
+
+  it('有确切的结构校验错误时自动校正一次，保留原始失败和重试证据', async () => {
+    const target = await bookTarget()
+    const calls = model(['{"title":"缺少世界和故事"}', ...twoChapters])
+    const runId = await createLongformBookV1(target, shortBook)
+    const stages: string[] = []
+    await continueLongformBookV1(target, runId, { onProgress: progress => stages.push(progress.stage) })
+    expect((await readLongformBookV1(target, runId)).state).toBe('review')
+    expect(stages).toContain('输出格式校正')
+    expect(calls.mock.calls[1][4].map(message => message.content).join('\n')).toContain('全书设定字段不齐全')
+    expect(calls).toHaveBeenCalledTimes(8)
   }, 25_000)
 
   it('服务因输出上限中断时从原文续写，长度达标也必须补全章尾', async () => {

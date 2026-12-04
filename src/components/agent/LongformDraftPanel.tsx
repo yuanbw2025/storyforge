@@ -162,7 +162,7 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
   const book = draft && 'targetWords' in draft ? draft as LongformBookView : null
   const progressText = progress && (pauseMode === 'now' ? '正在停止本次请求'
     : pauseMode === 'next' ? '正在完成本步，随后暂停'
-    : 'stage' in progress ? '正在生成' + progress.stage + (progress.volume ? ' · 第 ' + progress.volume + '/' + progress.volumeCount + ' 卷' : '')
+    : 'stage' in progress ? (progress.stage === '输出格式校正' ? '正在校正模型输出' : '正在生成' + progress.stage) + (progress.volume ? ' · 第 ' + progress.volume + '/' + progress.volumeCount + ' 卷' : '')
     : progress.ready ? '正在逐章写作' : '正在准备章纲和正文')
   const chapter = draft?.chapters[Math.min(previewIndex, draft.chapters.length - 1)]
   async function write(runId: number, kind: RunListItem['kind']) {
@@ -274,7 +274,7 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
             <button type="button" className={BUTTON} aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>篇幅设置</button>
           </div>
           <p className="text-text-muted">
-            {size ? goal.toLocaleString('zh-CN') + ' 字 · ' + size.volumes.length + ' 卷 · ' + size.chapterCount + ' 章 · 预计 ' + size.expectedCalls + ' 次模型调用，字数不足时会补写。' : '请填写有效的全书字数和单章字数。'}
+            {size ? goal.toLocaleString('zh-CN') + ' 字 · ' + size.volumes.length + ' 卷 · ' + size.chapterCount + ' 章 · 预计 ' + size.expectedCalls + ' 次模型调用，格式需要校正或字数不足时会增加。' : '请填写有效的全书字数和单章字数。'}
             {' '}炉娘根据一句构思自动完成设定、人物、卷章场景和整书正文。保持页面打开可连续写作，关闭后可继续。
           </p>
           {showSettings && (
