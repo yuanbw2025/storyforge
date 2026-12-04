@@ -227446,11 +227446,11 @@
       "domain:project-source",
       "/source_11522580076b12d14d0aa386",
       "读取长文件先找标题/符号行号，再取必要范围。成功测试只记录命令与数量；失败保留首个根因和附近堆栈。构建产物、覆盖率明细、重复日志和模型完整原文不进入长期文档。",
-      null,
-      null,
+      "When reading a long file, locate the headings or symbols and their line numbers first, then read only the necessary ranges. For successful tests, record only the commands and counts; for failures, retain the first root cause and the nearby stack trace. Keep build artifacts, detailed coverage reports, duplicate logs, and complete raw model responses out of long-term documentation.",
+      "Pour lire un fichier long, repérez d’abord les titres ou symboles et leurs numéros de ligne, puis lisez les plages nécessaires. Pour les tests réussis, consignez uniquement les commandes et les nombres ; en cas d’échec, conservez la première cause et la trace de pile voisine. Les artefacts de compilation, rapports détaillés de couverture, journaux en double et réponses brutes complètes des modèles ne doivent pas figurer dans la documentation à long terme.",
       "Beim Lesen langer Dateien zunächst Titelsymbolzeilennummern suchen, dann den notwendigen Bereich extrahieren. Erfolgreiche Tests zeichnen nur Befehl und Menge auf; Fehler behalten die erste Wurzelursache und nahe Stapelabläufe. Build‑Artefakte, Detailberichte zur Abdeckung, Duplikatlogs und vollständiger Modelltext gehen nicht in langfristige Dokumentation ein.",
-      null,
-      null
+      "Per leggere un file lungo, individua prima i titoli o i simboli e i relativi numeri di riga, poi leggi solo gli intervalli necessari. Per i test superati, registra soltanto i comandi e i conteggi; in caso di errore, conserva la prima causa e la traccia dello stack circostante. Gli artefatti di build, i dettagli della copertura, i log duplicati e le risposte originali complete dei modelli non devono entrare nella documentazione a lungo termine.",
+      "Para leer un archivo largo, localiza primero los encabezados o símbolos y sus números de línea; después lee los intervalos necesarios. De las pruebas superadas, registra solo los comandos y los recuentos; si fallan, conserva la primera causa y la traza de pila cercana. Los artefactos de compilación, los informes detallados de cobertura, los registros duplicados y las respuestas originales completas de los modelos deben quedar fuera de la documentación a largo plazo."
     ],
     [
       "domain:project-source",
@@ -278308,7 +278308,7 @@
       "{p0}，没有可用候选，也没有自动重发。这次调用可能已产生用量。",
       "{p0}, no candidates available and no automatic resend. This call may have incurred usage charges.",
       "{p0}, aucun candidat disponible ni réexpédition automatique. Cet appel a pu engendrer des frais d'utilisation.",
-      null,
+      "{p0}. Es gibt keinen verwendbaren Kandidaten, und es wurde nichts automatisch erneut gesendet. Bei diesem Aufruf kann bereits Nutzung angefallen sein.",
       "{p0}, nessun candidato disponibile né invio automatico. Questa chiamata potrebbe aver generato costi di utilizzo.",
       "{p0}, no hay candidatos disponibles ni reenvío automático. Esta llamada podría haber generado cargos por uso."
     ],
@@ -380030,7 +380030,7 @@
       "{{\"verdict\":\"pass|block\",\"findings\":[{{\"code\":\"Code du problème\",\"severity\":\"blocking|warning|uncertain\",\"message\":\"Brève description\",\"candidateQuote\":\"Extrait exact du texte candidat\",\"sourceKey\":\"Clé de source enregistrée ou null\",\"sourceQuote\":\"Citation littérale de la source ou null\"}}]}}",
       "{{\"verdict\":\"pass|block\",\"findings\":[{{\"code\":\"Problemcode\",\"severity\":\"blocking|warning|uncertain\",\"message\":\"Kurze Beschreibung\",\"candidateQuote\":\"Wörtliches Zitat aus dem Kandidaten\",\"sourceKey\":\"Registrierter Quellenschlüssel oder null\",\"sourceQuote\":\"Wörtliches Zitat aus der Quelle oder null\"}}]}}",
       "{{\"verdict\":\"pass|block\",\"findings\":[{{\"code\":\"Codice problema\",\"severity\":\"blocking|warning|uncertain\",\"message\":\"Breve descrizione\",\"candidateQuote\":\"Citazione testuale del candidato\",\"sourceKey\":\"Chiave della fonte registrata o null\",\"sourceQuote\":\"Citazione testuale della fonte o null\"}}]}}",
-      null
+      "{{\"verdict\":\"pass|block\",\"findings\":[{{\"code\":\"Código del problema\",\"severity\":\"blocking|warning|uncertain\",\"message\":\"Descripción breve\",\"candidateQuote\":\"Cita textual candidata\",\"sourceKey\":\"Clave de fuente de registro o null\",\"sourceQuote\":\"Cita textual de la fuente o null\"}}]}}"
     ],
     [
       "domain:project-source",
@@ -441645,12 +441645,12 @@
     [
       "domain:project-source",
       "/source_115ba5d7722027653deb8a65",
-      null,
+      "物品 assetKey",
       "item assetKey",
-      null,
-      null,
-      null,
-      null
+      "assetKey de l’objet",
+      "assetKey des Gegenstands",
+      "assetKey dell’oggetto",
+      "assetKey del objeto"
     ],
     [
       "domain:project-source",
@@ -580966,11 +580966,11 @@
       "domain:project-source",
       "/source_11c831b612845e3d37395085",
       "significant-stage-complete的minimumRevealStageNumber是significantThreads.stages整个数组的索引+1，不能用单条重要故事线内的order。两类阶段门槛所选Stage.regionKeys必须包含当前pack地区；不得为通过校验把尚未揭示的真相改成公开传闻。location类型的subjectNumber则按regionSkeleton.locations筛选本区后的顺序从1计数，与全局locationNumber不同。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The minimumRevealStageNumber for significant-stage-complete is the index within the significantThreads.stages array + 1; do not use the order field from an individual important thread. The Stage.regionKeys selected by both stage thresholds must include the current pack's region; do not convert unrevealed truths into public rumors just to pass validation. For subjectNumber of type location, count sequentially from 1 using only locations filtered from regionSkeleton.locations, which differs from the global locationNumber.",
+      "Le minimumRevealStageNumber pour significant-stage-complete correspond à l'index dans le tableau significantThreads.stages + 1 ; n'utilisez pas le champ order d'un fil important individuel. Les Stage.regionKeys sélectionnés par les deux seuils de phase doivent inclure la région du pack actuel ; ne transformez pas des vérités non encore révélées en rumeurs publiques pour passer la validation. Pour subjectNumber de type location, comptez séquentiellement à partir de 1 en utilisant uniquement les lieux filtrés depuis regionSkeleton.locations, ce qui diffère du locationNumber global.",
+      "Die minimumRevealStageNumber für significant-stage-complete ist der Index im Array significantThreads.stages + 1; verwende nicht das Feld order eines einzelnen wichtigen Thread. Die von beiden Phasen-Schwellenwerten ausgewählten Stage.regionKeys müssen die Region des aktuellen Packs enthalten; mache aus noch nicht aufgedeckten Wahrheiten keine öffentlichen Gerüchte nur um die Validierung zu bestehen. Für subjectNumber vom Typ location zähle sequentiell ab 1 nur mit den aus regionSkeleton.locations gefilterten Locations, was sich von der globalen locationNumber unterscheidet.",
+      "Il minimumRevealStageNumber per significant-stage-complete è l'indice nell'array significantThreads.stages + 1; non usare il campo order di un singolo thread importante. Gli Stage.regionKeys selezionati da entrambe le soglie di fase devono includere la regione del pacchetto corrente; non trasformare verità non ancora rivelate in voci di pubblico dominio solo per superare la convalida. Per subjectNumber di tipo location, conta sequenzialmente da 1 usando solo le località filtrate da regionSkeleton.locations, diversamente dal locationNumber globale.",
+      "El minimumRevealStageNumber para significant-stage-complete es el índice dentro del arreglo significantThreads.stages + 1; no uses el campo order de un hilo importante individual. Las Stage.regionKeys seleccionadas por ambos umbrales de fase deben incluir la región del paquete actual; no conviertas verdades no reveladas en rumores públicos solo para aprobar la validación. Para subjectNumber de tipo location, cuenta secuencialmente desde 1 usando solo las ubicaciones filtradas desde regionSkeleton.locations, lo cual difiere del locationNumber global."
     ],
     [
       "domain:project-source",
@@ -739026,11 +739026,11 @@
       "domain:project-source",
       "/source_1101a0aa1807d0d0a5883412",
       "{p0}-未保存方案比较.json",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0}-UnsavedPlanComparison.json",
+      "{p0}-ComparaisonDePlanNonEnregistree.json",
+      "{p0}-NichtGespeicherterPlanvergleich.json",
+      "{p0}-ConfrontoPianoNonSalvato.json",
+      "{p0}-ComparacionDePlanNoGuardado.json"
     ],
     [
       "domain:project-source",
@@ -796029,7 +796029,7 @@
       "Open “Staging and voice acting” and check how the current scene and dialogue connect to backgrounds, characters and audio, including their timing. Images used only as references and images used in the actual staging serve different purposes; check audio playback positions and overlaps. For a first pass, you can finish a preset that does not depend on generated media, then add your own assets one at a time to make problems easier to locate. See [AVG graphics and sound](/guides/avg-ai-media) for the AI production steps.",
       "Ouvrez « Mise en scène et doublage » et vérifiez les liens et la synchronisation de la scène et des dialogues actuels avec les arrière-plans, les personnages et le son. Les images utilisées uniquement comme références et celles employées dans la mise en scène ont des usages différents ; vérifiez les positions de lecture et les superpositions audio. Pour un premier essai, vous pouvez terminer une configuration prédéfinie sans médias générés, puis ajouter vos propres ressources une par une pour repérer plus facilement les problèmes. Pour les étapes de production par IA, voir [Images et sons des AVG](/guides/avg-ai-media).",
       "Öffnen Sie „Inszenierung und Vertonung“ und prüfen Sie die Verknüpfung sowie die zeitliche Abstimmung der aktuellen Szene und Dialoge mit Hintergründen, Figuren und Audio. Bilder, die nur als Referenz dienen, und Bilder, die tatsächlich in der Inszenierung eingesetzt werden, haben unterschiedliche Zwecke. Prüfen Sie die Wiedergabepositionen und Überlagerungen der Audiospuren. Für den ersten Durchlauf können Sie eine Voreinstellung ohne generierte Medien fertigstellen und anschließend eigene Medien einzeln ergänzen, um Probleme leichter zu finden. Die KI-Produktionsschritte stehen unter [Grafik und Ton für AVG](/guides/avg-ai-media).",
-      null,
+      "Apri “Messa in scena e doppiaggio” e verifica i collegamenti e i tempi tra la scena e i dialoghi attuali, gli sfondi, i personaggi e l’audio. Le immagini usate come riferimento e quelle effettivamente impiegate nella messa in scena hanno funzioni diverse; per i suoni, controlla i punti di riproduzione e le sovrapposizioni. La prima volta puoi completare una configurazione predefinita che non dipenda da risorse generate e aggiungere poi i tuoi materiali uno alla volta: sarà più facile individuare i problemi. Per i passaggi di produzione con IA, consulta [Immagini e suoni per AVG](/guides/avg-ai-media).",
       "Abre «Puesta en escena y doblaje» y comprueba las relaciones y la sincronización de la escena y los diálogos actuales con fondos, personajes y audio. Las imágenes usadas solo como referencias y las empleadas en la puesta en escena tienen usos distintos; revisa las posiciones de reproducción y las superposiciones de audio. Para una primera prueba puedes completar una configuración predefinida sin recursos generados y luego añadir tus propios recursos uno a uno para localizar los problemas con mayor facilidad. Consulta [Imágenes y sonido para AVG](/guides/avg-ai-media) para conocer los pasos de producción con IA."
     ],
     [
@@ -797346,11 +797346,11 @@
       "domain:project-source",
       "/source_17fd7899152fa5656bf40cbb",
       "## 漫剧素材能直接生成完整视频吗？",
-      null,
-      null,
+      "## Can motion comic assets directly generate a complete video?",
+      "## Les ressources de BD animée peuvent-elles générer directement une vidéo complète ?",
       "## Können Comic-/Drama-Assets direkt ein vollständiges Video generieren?",
-      null,
-      null
+      "## I materiali per fumetti animati possono generare direttamente un video completo?",
+      "## ¿Los materiales para cómics animados pueden generar directamente un vídeo completo?"
     ],
     [
       "domain:project-source",
@@ -797747,7 +797747,7 @@
       "/source_17be1bac9e12c646e07e3511",
       "上传后先看提取状态。未识别到可复制文本时保留原件和未完成会话，不进入分块/模型解析；可另附可复制文本或人工录入。当前不自动OCR，也不据此增加XLSX支持。CSV按逗号/引号/换行结构提供只读表格摘要及前十行预览，行列不齐或引号错误会提示，不替你改写单元格。依据 #617/#619/#624。",
       "Check extraction status first after uploading. If no copyable text is recognized, the original and incomplete session are retained; no chunking / model parsing occurs. Optionally attach copyable text or enter manually. Current version does not auto-OCR, nor does this enable additional XLSX support. CSV provides a read-only table summary and first-ten-row preview based on comma / quote / newline structure; misaligned rows / columns or incorrect quotes will trigger a warning but will not be rewritten for you. Based on #617/#619/#624.",
-      null,
+      "Après l’envoi, vérifiez d’abord l’état de l’extraction. Si aucun texte copiable n’est détecté, le fichier original et la session inachevée sont conservés, sans découpage ni analyse par le modèle ; vous pouvez joindre du texte copiable ou le saisir manuellement. Aucune reconnaissance optique de caractères n’est effectuée automatiquement, et cela n’ajoute pas la prise en charge des fichiers XLSX. Pour les fichiers CSV, les virgules, les guillemets et les sauts de ligne servent à produire un résumé du tableau en lecture seule et un aperçu des dix premières lignes. Les lignes de longueurs différentes ou les guillemets incorrects sont signalés ; les cellules ne sont pas réécrites à votre place. Voir #617/#619/#624.",
       "Prüfen Sie nach dem Hochladen zunächst den Extraktionsstatus. Wenn kein kopierbarer Text erkannt wird, bleiben das Original und die unvollständige Sitzung erhalten; keine Aufteilung/Modellanalyse erfolgt. Optional können Sie kopierbaren Text anhängen oder manuell eingeben. Die aktuelle Version führt keine automatische OCR durch, und diesaktiviert auch keine zusätzliche XLSX-Unterstützung. CSV bietet eine schreibgeschützte Tabellenübersicht sowie eine Vorschau der ersten zehn Zeilen basierend auf Komma/Anführungszeichen/Zeilenumbruch-Struktur; fehlende Ausrichtung von Zeilen/Spalten oder fehlerhafte Anführungszeichen lösen eine Warnung aus, werden jedoch nicht für Sie korrigiert. Basierend auf #617/#619/#624.",
       "Verificare prima lo stato di estrazione dopo il caricamento. Se nessun testo copiabile viene riconosciuto, l'originale e la sessione incompleta vengono mantenuti; nessuna operazione di suddivisione / parsing del modello. Facoltativamente allegare testo copiabile o inserirlo manualmente. La versione corrente non esegue OCR automatico, né ciò abilita ulteriore supporto XLSX. CSV fornisce un riepilogo della tabella in sola lettura e un'anteprima delle prime dieci righe basato su struttura virgola / virgolette / interruzione di riga; righe / colonne non allineate o virgolette errate generano un avviso ma non vengono correte per voi. Basato su #617/#619/#624.",
       "Compruebe primero el estado de extracción tras la carga. Si no se reconoce texto copiable, se conservan el original y la sesión incompleta; no se realiza segmentación ni análisis de modelo. Opcionalmente, adjunte texto copiable o ingréselo manualmente. La versión actual no realiza OCR automático, ni esto habilita soporte XLSX adicional. CSV proporciona un resumen de tabla de solo lectura y una vista previa de las primeras diez filas basada en estructura de comas / comillas / saltos de línea; filas / columnas desalineadas o comillas erróneas generarán una advertencia pero no se corregirán por usted. Basado en #617/#619/#624."
@@ -801158,7 +801158,7 @@
       "接着进入“游玩 → 跑团桌面”，按页面提示选择该版本、建立或进入团局，核对自己控制的席位和角色。开团前再确认规则、人物初始状态和信息边界。作品库、制作版本、团局与玩家进度分别保存；进入另一个团局不是继续原团。",
       "Next, enter “Play → Tabletop RPG Desktop”, select that version per the page prompts, create or join a session, and verify the seats and characters you control. Before starting, reconfirm the rules, character initial states, and information boundaries. The library, production version, sessions, and player progress are saved separately; entering another session does not continue the original one.",
       "Ensuite, entrez dans « Jouer → Bureau de JDR sur table », sélectionnez cette version selon les indications de la page, créez ou rejoignez une partie, et vérifiez les sièges et personnages dont vous avez le contrôle. Avant de lancer, reconfirmez les règles, les états initiaux des personnages et les limites informationnelles. La bibliothèque, la version de production, les parties et les progrès des joueurs sont enregistrés séparément ; entrer dans une autre partie ne continue pas la précédente.",
-      null,
+      "Öffne anschließend „Spielen → Rollenspiel-Tisch“, wähle gemäß den Hinweisen auf der Seite diese Version aus und erstelle eine Spielrunde oder tritt einer bei. Prüfe, welche Plätze und Figuren du kontrollierst. Bestätige vor dem Start noch einmal die Regeln, die Ausgangszustände der Figuren und die Informationsgrenzen. Werkbibliothek, Produktionsversionen, Spielrunden und Spielerfortschritt werden getrennt gespeichert; der Eintritt in eine andere Spielrunde setzt die bisherige Runde nicht fort.",
       "Successivamente, accedi a “Gioca → Desktop RPG da tavolo”, seleziona quella versione seguendo i prompt di pagina, crea o entra in una sessione e verifica i sedili e i personaggi sotto il tuo controllo. Prima di iniziare, riconferma le regole, gli stati iniziali dei personaggi e i confini informativi. La libreria, la versione di produzione, le sessioni e i progressi dei giocatori vengono salvati separatamente; entrare in un’altra sessione non continua la sessione originale.",
       "A continuación, entra en “Jugar → Escritorio de Rol de Mesa”, selecciona esa versión según las indicaciones de la página, crea o únete a una sesión y verifica los asientos y personajes que controlas. Antes de comenzar, reconfirma las reglas, los estados iniciales de los personajes y los límites de información. La biblioteca, la versión de producción, las sesiones y el progreso de los jugadores se guardan por separado; entrar en otra sesión no continúa la sesión original."
     ],
@@ -814096,11 +814096,11 @@
       "domain:project-source",
       "/source_18006c47c74b7f92466fd60b",
       "3.  \\<故事核心\\>&#123;&#123;story_core&#125;&#125;\\</故事核心\\>",
-      null,
-      null,
-      null,
-      null,
-      null
+      "3.  \\<StoryCore\\>&#123;&#123;story_core&#125;&#125;\\</StoryCore\\>",
+      "3.  \\<CoeurDuRecit\\>&#123;&#123;story_core&#125;&#125;\\</CoeurDuRecit\\>",
+      "3.  \\<Geschichtskern\\>&#123;&#123;story_core&#125;&#125;\\</Geschichtskern\\>",
+      "3.  \\<NucleoNarrativo\\>&#123;&#123;story_core&#125;&#125;\\</NucleoNarrativo\\>",
+      "3.  \\<NucleoNarrativo\\>&#123;&#123;story_core&#125;&#125;\\</NucleoNarrativo\\>"
     ],
     [
       "domain:project-source",
@@ -821949,7 +821949,7 @@
       "You are only responsible for determining stage boundaries; you do not rewrite chapters, add plot details, or generate chapter outlines. Each chapter must belong to exactly one stage, and the four stages must continuously cover the entire text in chapter order.",
       "Vous êtes seulement responsable de déterminer les frontières des étapes ; vous ne réécrivez pas les chapitres, n'ajoutez pas de détails d'intrigue et ne générez pas de plans de chapitres. Chaque chapitre doit appartenir à exactement une étape, et les quatre étapes doivent couvrir continuellement l'intégralité du texte dans l'ordre des chapitres.",
       "Sie sind nur für die Bestimmung der Phasengrenzen verantwortlich; Sie schreiben keine Kapitel um, ergänzen keine Handlungsdetails und erstellen keine Kapitelausrisse. Jedes Kapitel muss genau einer Phase angehören, und die vier Phasen müssen den gesamten Text fortlaufend in Kapitelreihenfolge abdecken.",
-      null,
+      "Devi soltanto determinare i confini delle fasi, senza riscrivere capitoli, aggiungere elementi alla trama o generare scalette dei capitoli. Ogni capitolo deve appartenere a una sola fase, e le quattro fasi devono coprire l’intero testo senza interruzioni, nell’ordine dei capitoli.",
       "Usted solo es responsable de determinar los límites de las etapas; usted no reescribe capítulos, no añade detalles de la trama y no genera esquemas de capítulos. Cada capítulo debe pertenecer exactamente a una etapa, y las cuatro etapas deben cubrir continuamente todo el texto en orden de capítulo."
     ],
     [
