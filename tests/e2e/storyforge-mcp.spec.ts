@@ -2303,6 +2303,163 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
   }
 })
 
+test('MCP pauses, resumes, discloses and adopts the native one-click longform draft', async ({ page }) => {
+  test.setTimeout(120_000)
+  const base = 'https://mcp-native-draft.invalid/v1'
+  const config = { provider: 'ollama', baseUrl: base, model: 'native-draft-model', temperature: 0, maxTokens: 4000, contextWindow: 100_000 }
+  await page.addInitScript(config => localStorage.setItem('storyforge-ai-config', JSON.stringify(config)), config)
+  await installBrowserServiceCapacityFixtureV1(page, config, 100_000)
+  const first = '午夜，港口所有的钟都停在第十三响。季禾打开值班室的门，一封信正躺在她脚边。信纸写着她的名字，可邮戳的日期却在三天以后。她伸手去掏怀表，发现秒针正在倒走。灯塔亮起约好的三道短光。她决定赶在落潮前去码头。'
+  const ending = '第一缕日光照到防波堤时，邮船顺着季禾留下的三道灯光驶过浓雾。船长站在最前面，手里拿着一只坏掉的表。她把信递给他，又指了指空白的落款。直到船长写下名字，镇上的时钟才重新向前走。邮船轻轻碰上木桩，终于回到了港里。'
+  const outline = JSON.stringify([{ title: '停摆', summary: '收到未来的信。' }, { title: '回港', summary: '送回原来的信。' }])
+  const responses = [outline, first, ending, outline]
+  const requests: string[] = []
+  let releasePlan!: () => void, releaseUnknown!: () => void
+  const planGate = new Promise<void>(resolve => { releasePlan = resolve })
+  const unknownGate = new Promise<void>(resolve => { releaseUnknown = resolve })
+  await page.route(base + '/chat/completions', async route => {
+    const messages = route.request().postDataJSON().messages as { content: string }[]
+    const ordinal = requests.length
+    requests.push(messages.map(message => message.content).join('\n'))
+    if (ordinal === 0) await planGate
+    if (ordinal === 3) await unknownGate
+    await route.fulfill({ json: { choices: [{ message: { content: responses[ordinal] }, finish_reason: 'stop' }] } }).catch(cause => {
+      if (ordinal !== 3) throw cause
+    })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { getOrCreateAgentConversation, appendAgentEvent } = await load<typeof import('../../src/lib/agent/conversation-channel')>('/storyforge/src/lib/agent/conversation-channel.ts')
+    const seed = (name: string) => createWorkspace({ name, description: '', genres: ['fantasy'], status: 'drafting', targetWordCount: 100_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 原有作品\n作者原来保存的正文。' })
+    const { scope } = await seed('港口初稿 MCP')
+    const other = (await seed('范围以外的港口')).scope
+    const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, purpose: 'master-authoring', worldGroupId: null })
+    await appendAgentEvent({ projectId: scope.projectId, scope, conversationId: conversation.id!, kind: 'message', role: 'user', content: '来自三天后的信是全书线索。' })
+    return { scope, other, conversationId: conversation.id! }
+  })
+  const settings = './home/settings?project=' + fixture.scope.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (operation: ToolResponse, button: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: button, exact: true }).click()
+    return operation.operationId!
+  }
+  const setModel = (model: string) => page.evaluate(async value => {
+    const path = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model: value })
+  }, model)
+  const start = (requestKey: string) => invoke(client, 'longform_draft_start', { requestKey, chapterCount: 2, wordsPerChapter: 250, instruction: '用灯塔完成结局。' })
+  const get = (runId: number) => invoke(client, 'longform_draft_get', { runId })
+  const readChapters = () => page.evaluate(async scope => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.chapters.where('projectId').equals(scope.projectId).toArray()
+  }, fixture.scope)
+  try {
+    const [originalChapter] = await readChapters()
+    expect(originalChapter.content).toContain('作者原来保存的正文')
+    expect((await invoke(client, 'longform_draft_list')).result).toMatchObject({ conversationId: fixture.conversationId, drafts: [] })
+    const outdated = await start('native-longform-stale-model')
+    await expect(dialog).toContainText('native-draft-model')
+    await setModel('new-unapproved-model')
+    await waitForOperation(client, await approve(outdated, '确认开始写作'), 'conflict')
+    expect(requests).toHaveLength(0)
+    expect((await invoke(client, 'longform_draft_list')).result?.drafts).toEqual([])
+    await setModel(config.model)
+
+    const startId = await approve(await start('native-longform-model-start'), '确认开始写作')
+    await expect.poll(() => requests.length).toBe(1)
+    const running = await waitForOperation(client, startId, 'running')
+    const runId = running.result?.runId as number
+    expect(running.result).toMatchObject({ runId: expect.any(Number), activeInWindow: true, conversationId: fixture.conversationId })
+    const pause = await invoke(client, 'longform_draft_control', { requestKey: 'native-longform-model-pause', runId,
+      control: { action: 'pause-after-step', generation: running.result?.generation } })
+    await waitForOperation(client, await approve(pause, '确认初稿任务操作'), 'completed')
+    releasePlan()
+    const paused = await waitForOperation(client, startId, 'completed')
+    expect(paused.result).toMatchObject({ state: 'paused', readyCount: 0, chapterCount: 2 })
+    expect(requests[0]).toContain('来自三天后的信是全书线索')
+    expect(requests[0]).toContain('用灯塔完成结局')
+    expect(await readChapters()).toHaveLength(1)
+
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    const resumed = await invoke(client, 'longform_draft_continue', { requestKey: 'native-longform-model-continue', runId,
+      expectedLastSequence: (await get(runId)).result?.lastSequence })
+    const resumeId = await approve(resumed, '确认继续写作')
+    const ready = await waitForOperation(client, resumeId, 'candidate_ready')
+    await simulateMcpReplyLoss(page, resumeId)
+    expect(await waitForOperation(client, resumeId, 'candidate_ready')).toEqual(ready)
+    const head = { runId, expectedLastSequence: ready.result?.lastSequence }
+    expect(ready.result).toMatchObject({ state: 'review', readyCount: 2, candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(requests).toHaveLength(3)
+    expect(requests[2]).toContain(first)
+    expect(await readChapters()).toHaveLength(1)
+    const disclose = async (requestKey: string, part: object) => {
+      const request = await invoke(client, 'longform_draft_read', { ...head, requestKey, part })
+      const result = await waitForOperation(client, await approve(request, '确认披露初稿原件'), 'completed')
+      return readMcpAttachment(client, result.result?.attachment as McpTestAttachment)
+    }
+    const raw = JSON.parse((await disclose('native-longform-model-original', { kind: 'original', chapter: 1, attempt: 1 })).toString('utf8'))
+    expect(raw.raw).toBe(first)
+    const exported = await disclose('native-longform-model-manuscript', { kind: 'manuscript' })
+    expect(exported.toString('utf8')).toBe('第 1 章 停摆\n\n' + first + '\n\n第 2 章 回港\n\n' + ending)
+    expect((await invoke(client, 'longform_draft_adopt', { ...head, requestKey: 'native-longform-wrong-candidate', candidateHash: '0'.repeat(64) })).state).toBe('conflict')
+    const adoption = await invoke(client, 'longform_draft_adopt', { ...head, requestKey: 'native-longform-model-adopt', candidateHash: ready.result?.candidateHash })
+    const adopted = await waitForOperation(client, await approve(adoption, '确认采纳为新卷'), 'committed')
+    expect(adopted.result).toMatchObject({ state: 'adopted', outcome: { liveStateMatches: true,
+      rows: { volumeId: expect.any(Number), chapters: [expect.any(Object), expect.any(Object)] }, receipt: { runId, receiptHash: expect.any(String) } } })
+    const chapters = await readChapters()
+    expect(chapters.find(row => row.id === originalChapter.id)).toEqual(originalChapter)
+    expect(chapters.filter(row => row.id !== originalChapter.id).map(row => ({ title: row.title, body: row.content }))).toEqual([
+      { title: '停摆', body: expect.stringContaining(first) }, { title: '回港', body: expect.stringContaining(ending) },
+    ])
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect(await waitForOperation(client, adoption.operationId!, 'committed')).toEqual(adopted)
+    const leakedOperationIds = await page.evaluate(async ({ projectId, operationIds }) => {
+      const path = '/storyforge/src/lib/export/json-export.ts'
+      const { exportProjectJSON } = await import(path) as typeof import('../../src/lib/export/json-export')
+      const serialized = JSON.stringify(await exportProjectJSON(projectId))
+      return operationIds.filter(id => serialized.includes(id))
+    }, { projectId: fixture.scope.projectId, operationIds: [startId, resumeId, adoption.operationId!] })
+    expect(leakedOperationIds).toEqual([])
+
+    const stopId = await approve(await start('native-longform-model-unknown'), '确认开始写作')
+    await expect.poll(() => requests.length).toBe(4)
+    const inflight = await waitForOperation(client, stopId, 'running')
+    const unknownRunId = inflight.result?.runId as number
+    const stop = await invoke(client, 'longform_draft_control', { requestKey: 'native-longform-stop-current', runId: unknownRunId,
+      control: { action: 'stop-current-request', generation: inflight.result?.generation } })
+    await waitForOperation(client, await approve(stop, '确认初稿任务操作'), 'completed')
+    const unknown = await waitForOperation(client, stopId, 'needs_verification')
+    releaseUnknown()
+    expect(unknown.result).toMatchObject({ state: 'unresolved', readyCount: 0 })
+    await expect.poll(async () => (await get(unknownRunId)).result?.activeInWindow).toBe(false)
+    expect((await invoke(client, 'longform_draft_continue', { requestKey: 'native-longform-must-not-repeat', runId: unknownRunId,
+      expectedLastSequence: unknown.result?.lastSequence })).state).toBe('conflict')
+    const end = await invoke(client, 'longform_draft_control', { requestKey: 'native-longform-end-unknown', runId: unknownRunId,
+      control: { action: 'end', expectedLastSequence: unknown.result?.lastSequence } })
+    expect((await waitForOperation(client, await approve(end, '确认初稿任务操作'), 'committed')).result).toMatchObject({ state: 'ended' })
+    expect(requests).toHaveLength(4)
+
+    await client.close()
+    await page.goto('./home/settings?project=' + fixture.other.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await get(runId)).state).toBe('not_available')
+  } finally {
+    releasePlan()
+    releaseUnknown()
+    await client.close()
+  }
+})
+
 test('MCP protects native work and workspace deletion and recovers the committed receipt', async ({ page }) => {
   test.setTimeout(90_000)
   await openHome(page)

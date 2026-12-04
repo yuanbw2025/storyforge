@@ -119,6 +119,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_snapshot_export: '向连接的客户端披露快照原件',
   storyforge_project_snapshot_delete: '永久删除指定备份快照',
   storyforge_workspace_delete: '永久删除选定工作区或作品',
+  storyforge_longform_draft_start: '炉娘一键写长篇初稿',
+  storyforge_longform_draft_continue: '继续炉娘长篇初稿',
+  storyforge_longform_draft_read: '披露炉娘长篇初稿原件',
+  storyforge_longform_draft_control: '暂停、停止或结束长篇初稿任务',
+  storyforge_longform_draft_adopt: '采纳长篇初稿为新卷',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
@@ -852,6 +857,40 @@ function CreatorVisualApprovalImage({ app, operationId, asset, onViewed, zh }: {
   </details>
 }
 
+const LONGFORM_DRAFT_APPROVAL_BUTTONS: Partial<Record<McpApproval['name'], { zh: string; en: string }>> = {
+  storyforge_longform_draft_start: { zh: '确认开始写作', en: 'Authorize drafting' },
+  storyforge_longform_draft_continue: { zh: '确认继续写作', en: 'Authorize continuation' },
+  storyforge_longform_draft_read: { zh: '确认披露初稿原件', en: 'Disclose draft evidence' },
+  storyforge_longform_draft_control: { zh: '确认初稿任务操作', en: 'Confirm draft action' },
+  storyforge_longform_draft_adopt: { zh: '确认采纳为新卷', en: 'Adopt as a new volume' },
+}
+
+const LONGFORM_DRAFT_CONTROL_LABELS = {
+  'pause-after-step': { zh: '本步完成后暂停', en: 'Pause after the current step' },
+  'stop-current-request': { zh: '停止等待当前请求', en: 'Stop waiting for the current request' },
+  end: { zh: '结束初稿任务', en: 'End the draft' },
+}
+
+function LongformDraftApproval({ review, zh }: { review: NonNullable<McpApproval['longformDraft']>; zh: boolean }) {
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{'runId' in review && review.runId != null && <>{zh ? '初稿任务' : 'Draft run'} {review.runId} · </>}
+      {review.chapterCount} {zh ? '章' : 'chapters'}
+      {'readyCount' in review && review.readyCount != null && <> · {zh ? '已完成' : 'Ready'} {review.readyCount}</>}
+      {'wordsPerChapter' in review && review.wordsPerChapter != null && <> · {zh ? '每章约' : 'Words per chapter'} {review.wordsPerChapter}</>}
+    </p>
+    {review.conversationId != null && <p>{zh ? '现有创作会谈' : 'Existing author conversation'} {review.conversationId}</p>}
+    {'plannedCalls' in review && review.plannedCalls != null && <p>{zh ? '预计模型调用' : 'Expected model calls'} {review.plannedCalls}
+      {' · '}{zh ? '含续接的授权上限' : 'Authorized maximum'} {review.maxModelCalls}</p>}
+    {'instruction' in review && review.instruction && <p className="max-h-32 overflow-auto whitespace-pre-wrap">{review.instruction}</p>}
+    {'models' in review && review.models?.map(model => <p key={model.stage}>
+      {model.stage === 'plan' ? (zh ? '章纲模型' : 'Outline model') : (zh ? '正文模型' : 'Prose model')} · {model.model} · {model.destination}
+    </p>)}
+    {'artifact' in review && review.artifact && <p>{review.artifact.filename} · {review.artifact.size} B</p>}
+    {'control' in review && review.control && <p>{LONGFORM_DRAFT_CONTROL_LABELS[review.control][zh ? 'zh' : 'en']}</p>}
+    {'candidateHash' in review && review.candidateHash && <p>{zh ? '应用将把这份初稿保存为当前作品的新卷。' : 'StoryForge will save this draft as a new volume in the current work.'}</p>}
+  </div>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -1004,6 +1043,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.workspaceDeletion.workCode && <p>{zh ? '作品' : 'Work'} · <code>{approval.workspaceDeletion.workCode}</code></p>}
       <p>{approval.workspaceDeletion.affectedWorks} {zh ? '部作品' : 'works'} · {approval.workspaceDeletion.affectedWorlds} {zh ? '个世界' : 'worlds'}</p>
     </div>}
+    {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
@@ -2230,7 +2270,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
-            : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
+            : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
     </div>
   </dialog>

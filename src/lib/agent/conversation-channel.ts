@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { AgentConversation, AgentEvent, AgentEventKind, WorkspaceScope, WorldOwnerScope } from '../types'
 import { assertRecordInScope, readOwnedRows, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
@@ -57,11 +57,12 @@ export async function getOrCreateAgentConversation(input: {
   purpose: string
   title?: string
   scope?: AgentAuthorChannelScopeV1
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<AgentConversation> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
   const purpose = input.purpose.trim()
   if (!purpose) throw new Error('Agent 对话必须声明稳定 purpose。')
-  return db.transaction('rw', scopeTransactionTables(db.agentConversations, ...(isWorkAuthorChannelScopeV1(scope) ? [] : [db.worldGroups])), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.agentConversations, ...(isWorkAuthorChannelScopeV1(scope) ? [] : [db.worldGroups])), async transaction => {
     if (input.projectId !== scope.projectId) throw new Error('Agent 对话项目与 scope 不一致。')
     // Work adoption may own a Dexie.waitFor transaction. Preserve its original
     // await sequence; even an empty async World check can stall that caller.
@@ -71,6 +72,7 @@ export async function getOrCreateAgentConversation(input: {
     // purpose cannot split into parallel ledgers.
     const rows = await channelOwned<AgentConversation>(scope, 'agentConversations')
     const current = findActiveConversation(rows, purpose, input.worldGroupId)
+    if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
     if (current) return current
 
     const now = Date.now()
@@ -84,6 +86,7 @@ export async function getOrCreateAgentConversation(input: {
       updatedAt: now,
     }) as AgentConversation
     const id = await db.agentConversations.add(row) as number
+    if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
     return { ...row, id }
   })
 }

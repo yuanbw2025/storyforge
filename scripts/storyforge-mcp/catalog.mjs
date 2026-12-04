@@ -18,6 +18,13 @@ const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const longformDraftRun = { runId: id, expectedLastSequence: id }
+const longformDraftPart = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('outline') }),
+  z.strictObject({ kind: z.literal('chapter'), chapter: id }),
+  z.strictObject({ kind: z.literal('original'), chapter: id.nullable(), attempt: id }),
+  z.strictObject({ kind: z.literal('manuscript') }),
+])
 const workspaceDeletionTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('workspace') }),
   z.strictObject({ kind: z.literal('work'), workId: id })])
 const worldNode = { worldNodeId: id }
@@ -500,6 +507,31 @@ const registry = Object.freeze({
   storyforge_short_novel_expand: tool(author, 'Back up and expand the short novel into a longform Work',
     'Ask the author to confirm the inspected plan. Download the native backup and keep the existing Work and short-novel release lineage.',
     { requestKey, expectedRevision: hash }, { destructiveHint: true }),
+  storyforge_longform_draft_list: tool(workspace, 'List the native Luniang drafts in a longform conversation',
+    'Read the active native conversation and projected draft states. In a multi-world work, select its world group. Use the returned defaults for a new draft.',
+    { worldGroupId: id.optional(), beforeRunId: id.optional() }, { readOnlyHint: true }),
+  storyforge_longform_draft_get: tool(workspace, 'Read native longform draft status',
+    'Read the real run state, completed chapter count, current sequence, candidate hash and saved original response references.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_longform_draft_start: tool(author, 'Start the native one-click longform draft',
+    'Ask the author to approve the current conversation, chapter count, writing brief and both model routes. Native writing produces a draft for separate adoption.',
+    { requestKey, worldGroupId: id.optional(), instruction: z.string().max(100_000).optional(), chapterCount: id.optional(), wordsPerChapter: id.optional() },
+    { openWorldHint: true }),
+  storyforge_longform_draft_continue: tool(author, 'Continue the exact native longform draft',
+    'Approve the frozen routes again and continue at the native checkpoint. StoryForge will not resend requests whose outcome is unknown.',
+    { requestKey, ...longformDraftRun }, { openWorldHint: true }),
+  storyforge_longform_draft_read: tool(author, 'Read approved longform draft evidence or export the draft',
+    'Approve disclosure of the native outline, a chapter, an original model reply for an exact attempt or the native TXT manuscript. Use chapter null for the original outline reply.',
+    { requestKey, ...longformDraftRun, part: longformDraftPart }, { readOnlyHint: true }),
+  storyforge_longform_draft_control: tool(author, 'Pause, stop or end the native longform draft',
+    'Pause after a step or stop waiting for the current request in this window. End a settled draft separately. A stopped provider request may still be charged.',
+    { requestKey, runId: id, control: z.discriminatedUnion('action', [
+      z.strictObject({ action: z.enum(['pause-after-step', 'stop-current-request']), generation: id }),
+      z.strictObject({ action: z.literal('end'), expectedLastSequence: id }),
+    ]) }, { destructiveHint: true }),
+  storyforge_longform_draft_adopt: tool(author, 'Adopt the verified longform draft as a new volume',
+    'Ask the author to approve the complete candidate. StoryForge writes a new volume and draft chapters through native adoption and returns its original receipt.',
+    { requestKey, ...longformDraftRun, candidateHash: hash }),
   storyforge_work_cover_get: tool(workspace, 'Read the current Work cover identity',
     'Read the native Work revision and saved cover byte count, media type and digest.', {}, { readOnlyHint: true }),
   storyforge_work_cover_export: tool(workspace, 'Export the current Work’s exact saved cover',
@@ -2449,6 +2481,7 @@ const novelProducts = ['independent.longform', 'independent.shortform']
 const adaptationProducts = ['independent.screenplay', 'independent.comic', 'independent.motion-drama']
 const mapProducts = ['independent.longform', 'world-engine']
 const productTools = /** @type {const} */ ([
+  ['storyforge_longform_draft_', ['independent.longform']],
   ['storyforge_short_novel_', ['independent.shortform']],
   ['storyforge_screenplay_', ['independent.screenplay']],
   ['storyforge_comic_', ['independent.comic']],

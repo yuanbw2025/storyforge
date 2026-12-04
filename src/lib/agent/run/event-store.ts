@@ -1,5 +1,5 @@
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../conversation-channel'
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type {
   AcceptedAgentRunContract,
@@ -78,6 +78,11 @@ export interface CreateAgentRunV1Input {
   worldGroupId?: number | null
   conversationId?: number | null
   contract: unknown
+  /** Optional initial evidence written in the same native Run transaction. */
+  initialize?: {
+    tables: readonly Table[]
+    record(snapshot: AgentRunSnapshotV1, transaction: Transaction): Promise<AgentRunSnapshotV1>
+  }
   now?: number
 }
 
@@ -792,8 +797,9 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
       ...(nodeProducer ? [db.nodeRuns, db.nodeFlows] : []),
       db.agentRuns,
       db.agentRunEvents,
+      ...(input.initialize?.tables ?? []),
     ),
-    async () => {
+    async transaction => {
       await assertContractScope(input.scope, accepted.contract, worldGroupId, productRuntimeSessionId, productBuildId)
       await assertOptionalConversationScope(input.scope, conversationId, worldGroupId)
       if (nodeProducer) {
@@ -900,12 +906,13 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
       await persistProjection(runId, projection, now)
       const run = await db.agentRuns.get(runId)
       if (!run) fail('create_failed', '运行根写入后不可见')
-      return {
+      const snapshot = {
         run: run as AgentRunRecord & { id: number },
         contract: accepted.contract,
         events: [created, acceptedEvent],
         projection,
       }
+      return input.initialize ? input.initialize.record(snapshot, transaction) : snapshot
     },
   )
   const parentRunId = contractParent(accepted.contract)?.runId

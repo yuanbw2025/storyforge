@@ -201,6 +201,15 @@ export interface McpToolArguments {
     order?: 'recent' | 'title'; offset?: number }
   storyforge_work_cover_get: Record<string, never>
   storyforge_short_novel_expansion_preview: Record<string, never>
+  storyforge_longform_draft_list: { worldGroupId?: number; beforeRunId?: number }
+  storyforge_longform_draft_get: { runId: number }
+  storyforge_longform_draft_start: RequestKey & { worldGroupId?: number; instruction?: string; chapterCount?: number; wordsPerChapter?: number }
+  storyforge_longform_draft_continue: RequestKey & { runId: number; expectedLastSequence: number }
+  storyforge_longform_draft_read: RequestKey & { runId: number; expectedLastSequence: number; part:
+    { kind: 'outline' | 'manuscript' } | { kind: 'chapter'; chapter: number } | { kind: 'original'; chapter: number | null; attempt: number } }
+  storyforge_longform_draft_control: RequestKey & { runId: number; control:
+    { action: 'pause-after-step' | 'stop-current-request'; generation: number } | { action: 'end'; expectedLastSequence: number } }
+  storyforge_longform_draft_adopt: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
   storyforge_short_novel_expand: RequestKey & { expectedRevision: string }
   storyforge_work_cover_export: RequestKey & { expectedUpdatedAt: number; coverHash: string }
   storyforge_work_cover_upload: RequestKey & { expectedUpdatedAt: number }

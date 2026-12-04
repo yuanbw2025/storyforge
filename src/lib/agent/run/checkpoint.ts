@@ -1,5 +1,5 @@
 import type { AgentRunOwnerScopeV1 } from './owner-scope'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type {
   AgentRunCheckpointRecord,
@@ -424,6 +424,7 @@ export async function createAgentRunCheckpointV1(input: {
   resumePayload?: unknown
   resumePayloadArtifact?: { content: unknown }
   expectedLastSequence?: number
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
   now?: number
 }): Promise<{ checkpoint: AgentRunCheckpointRecord & { id: number }; snapshot: AgentRunSnapshotV1 }> {
   const artifactTables = input.resumePayloadArtifact ? [db.agentRunArtifacts] : []
@@ -432,7 +433,7 @@ export async function createAgentRunCheckpointV1(input: {
     input.productRuntimeSessionId == null
       ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables)
       : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
-    async () => {
+    async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (
         input.productRuntimeSessionId != null
@@ -442,12 +443,15 @@ export async function createAgentRunCheckpointV1(input: {
         input.expectedLastSequence != null
         && input.expectedLastSequence !== snapshot.projection.lastSequence
       ) fail('sequence_conflict', '运行已推进，拒绝在过期序号创建检查点')
-      return createAgentRunCheckpointInTransactionV1({
+      if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
+      const saved = await createAgentRunCheckpointInTransactionV1({
         snapshot,
         resumePayload: input.resumePayload,
         ...(input.resumePayloadArtifact ? { resumePayloadArtifact: input.resumePayloadArtifact } : {}),
         now: input.now,
       })
+      if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
+      return saved
     },
   ))
 }

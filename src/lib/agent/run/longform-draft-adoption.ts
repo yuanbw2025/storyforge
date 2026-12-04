@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { contentRevisionTableSpecsV1 } from '../../authoring/content-revision'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
 import { db } from '../../db/schema'
@@ -12,11 +12,22 @@ import { createAgentRunCheckpointInTransactionV1 } from './checkpoint'
 import { appendAgentRunEventWithSettlementInTransactionV1, readAgentRunV1, readVerifiedAgentRunInTransactionV1, type AgentRunSnapshotV1 } from './event-store'
 import { hashCanonicalValue } from './hash'
 import {
-  assertLongformDraftFreshV1, hashLongformDraftCandidateV1, isLongformDraft, LONGFORM_DRAFT_VERIFIER, readLongformDraftContentV1,
+  assertLongformDraftFreshV1, hashLongformDraftCandidateV1, isLongformDraft, LONGFORM_DRAFT_VERIFIER, longformDraftOperationFingerprintV1, readLongformDraftContentV1,
   readLongformDraftStateV1, withLongformDraftLockV1, type LongformDraftTarget,
 } from './longform-draft-durable'
 import { REVIEW_STEP } from './longform-draft-writing'
-import { createVerificationReceiptV1 } from './verification-receipt'
+import { createVerificationReceiptV1, parseVerificationReceiptV1, verifyVerificationReceiptIntegrityV1 } from './verification-receipt'
+
+interface LongformDraftDecisionAuthorityV1 {
+  operationId: string
+  expectedLastSequence: number
+  assertCommitAuthority(transaction: Transaction): Promise<void>
+}
+
+interface LongformDraftAdoptedRowsV1 {
+  volumeId: number
+  chapters: { outlineNodeId: number; chapterId: number }[]
+}
 
 function appendInTransaction<T extends keyof AgentRunEventPayloadByTypeV1>(
   target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T],
@@ -41,15 +52,18 @@ async function addRow(target: LongformDraftTarget, table: 'outlineNodes' | 'chap
   return id
 }
 
-export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: number, visibleCandidateHash: string) {
+export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: number, visibleCandidateHash: string, authority?: LongformDraftDecisionAuthorityV1) {
   return withLongformDraftLockV1(target, async () => {
     await flushPendingEditsV1()
     const { scope } = target
-    const { authorization, snapshot, local } = await readLongformDraftStateV1(target, runId)
+    const { authorization, snapshot, local, resumePayload } = await readLongformDraftStateV1(target, runId)
+    const { continuationFingerprint } = resumePayload as { continuationFingerprint?: string }
+    const fingerprint = authority && await longformDraftOperationFingerprintV1(authority.operationId)
     const review = snapshot.projection.steps[REVIEW_STEP]
     if (!local || !review?.candidateHash || review.candidateHash !== visibleCandidateHash) {
       throw new Error('请重新打开本轮初稿并核对后采纳。')
     }
+    if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请重新核对。')
     if (snapshot.projection.state === 'completed') return
     if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('初稿当前无法采纳。')
     const content = await readLongformDraftContentV1(snapshot, authorization)
@@ -64,10 +78,11 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
       db.worldGroups, db.agentConversations, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints,
       ...adoptionTransactionTablesV1('outlineNodes'), ...adoptionTransactionTablesV1('chapters'),
       ...contentRevisionTableSpecsV1().map(spec => spec.table),
-    ), async () => {
+    ), async transaction => {
       let current = await readVerifiedAgentRunInTransactionV1(scope, runId)
       if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请重新核对。')
       await assertLongformDraftFreshV1(target, authorization)
+      if (authority) await authority.assertCommitAuthority(transaction)
       const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
       const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
       const volumes = nodes.filter(node => node.parentId == null)
@@ -119,28 +134,70 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
         acceptedAt: Date.now(),
       }))
       current = (await Dexie.Promise.resolve(createAgentRunCheckpointInTransactionV1({
-        snapshot: current, resumePayload: { portable: false, authorization, receipt },
+        snapshot: current, resumePayload: { portable: false, authorization, receipt, continuationFingerprint,
+          decision: { kind: 'adopt', fingerprint, volumeId: parentId,
+            chapters: saved.map(({ outline, chapter }) => ({ outlineNodeId: outline.id!, chapterId: chapter.id! })) } },
       }))).snapshot
       await appendInTransaction(target, current, 'verification.accepted', { receiptHash: receipt.receiptHash })
+      if (authority) await authority.assertCommitAuthority(transaction)
     })
   })
 }
 
-export async function endLongformDraftV1(target: LongformDraftTarget, runId: number) {
+export async function endLongformDraftV1(target: LongformDraftTarget, runId: number, authority?: LongformDraftDecisionAuthorityV1) {
   return withLongformDraftLockV1(target, async () => {
     const snapshot = await readAgentRunV1(target.scope, runId)
-    if (!isLongformDraft(snapshot, target) || snapshot.projection.lastCheckpointHash && !(await readLongformDraftStateV1(target, runId)).local) {
+    const fingerprint = authority && await longformDraftOperationFingerprintV1(authority.operationId)
+    const saved = snapshot.projection.lastCheckpointHash && authority ? await readLongformDraftStateV1(target, runId) : undefined
+    if (!isLongformDraft(snapshot, target) || snapshot.projection.lastCheckpointHash && !(saved ?? await readLongformDraftStateV1(target, runId)).local) {
       throw new Error('该历史初稿没有本机执行授权。')
     }
-    return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async () => {
+    return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(saved ? [db.agentRunCheckpoints] : [])), async transaction => {
       let current = await readVerifiedAgentRunInTransactionV1(target.scope, runId)
-      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请刷新。')
+      if (current.projection.lastSequence !== (authority?.expectedLastSequence ?? snapshot.projection.lastSequence)) {
+        throw new Error('初稿状态已变化，请刷新。')
+      }
       if (current.projection.state === 'cancelled') return
+      if (authority) await authority.assertCommitAuthority(transaction)
       const candidateHash = current.projection.steps[REVIEW_STEP]?.candidateHash
       if (current.projection.state === 'awaiting_confirmation' && candidateHash) {
         current = await appendInTransaction(target, current, 'confirmation.recorded', { stepId: REVIEW_STEP, candidateHash, decision: 'reject' })
       }
+      if (authority && saved) {
+        const { continuationFingerprint } = saved.resumePayload as { continuationFingerprint?: string }
+        current = (await createAgentRunCheckpointInTransactionV1({ snapshot: current, resumePayload: {
+          portable: false, authorization: saved.authorization, continuationFingerprint, decision: { kind: 'end', fingerprint },
+        } })).snapshot
+      }
       await appendInTransaction(target, current, 'run.cancelled', { reason: '作者结束炉娘长篇初稿任务' })
+      if (authority) await authority.assertCommitAuthority(transaction)
     })
   })
+}
+
+export async function readLongformDraftDecisionV1(target: LongformDraftTarget, runId: number) {
+  const { local, authorization, snapshot, resumePayload } = await readLongformDraftStateV1(target, runId)
+  if (!local) return undefined
+  const payload = resumePayload as { receipt?: unknown; decision?: { kind: 'adopt' | 'end'; fingerprint?: string } & Partial<LongformDraftAdoptedRowsV1> }
+  if (snapshot.projection.state === 'cancelled' && payload.decision?.kind === 'end') {
+    return { kind: 'end' as const, fingerprint: payload.decision.fingerprint }
+  }
+  if (snapshot.projection.state !== 'completed' || !payload.receipt) return undefined
+  const receipt = parseVerificationReceiptV1(payload.receipt)
+  if (receipt.receiptHash !== snapshot.projection.terminalReceiptHash || receipt.runId !== runId ||
+    receipt.contractHash !== snapshot.run.contractHash || !await verifyVerificationReceiptIntegrityV1(receipt)) {
+    throw new Error('初稿采纳原回执无法核对。')
+  }
+  const decision = payload.decision?.kind === 'adopt' ? payload.decision : undefined
+  if (decision?.volumeId == null || !Array.isArray(decision.chapters)) {
+    return { kind: 'adopt' as const, receipt }
+  }
+  const volume = await db.outlineNodes.get(decision.volumeId)
+  const saved = await Promise.all(decision.chapters.map(async row => ({
+    outline: await db.outlineNodes.get(row.outlineNodeId), chapter: await db.chapters.get(row.chapterId),
+  })))
+  const liveStateMatches = volume?.workId === target.scope.workId && volume.projectId === target.scope.projectId
+    && saved.length === authorization.chapterCount && await hashCanonicalValue({ volume, saved }) === receipt.postStateHash
+  return { kind: 'adopt' as const, fingerprint: decision.fingerprint, receipt,
+    rows: { volumeId: decision.volumeId, chapters: decision.chapters }, liveStateMatches }
 }

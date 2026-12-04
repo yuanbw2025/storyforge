@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appendAgentEvent, getOrCreateAgentConversation } from '../../src/lib/agent/conversations'
 import * as transport from '../../src/lib/agent/formal-ai-entry'
 import { adoptLongformDraftV1, endLongformDraftV1 } from '../../src/lib/agent/run/longform-draft-adoption'
-import { continueLongformDraftV1, createLongformDraftV1, listLongformDraftsV1, readLongformDraftV1 } from '../../src/lib/agent/run/longform-draft-durable'
+import { continueLongformDraftV1, createLongformDraftV1, describeLongformDraftV1, listLongformDraftsV1, readLongformDraftV1 } from '../../src/lib/agent/run/longform-draft-durable'
 import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { adopt } from '../../src/lib/registry/adopt'
 import { validateRegistry } from '../../src/lib/registry/validate'
@@ -157,6 +157,16 @@ describe('炉娘一键写长篇初稿', () => {
     expect(await db.chapters.count()).toBe(0)
     expect((await readLongformDraftV1(target, runId)).state).toBe('review')
     writer.mockRestore()
+    const review = await describeLongformDraftV1(target, runId)
+    const assertCommitAuthority = vi.fn<() => Promise<void>>()
+      .mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('作者在提交前撤销了连接'))
+    await expect(adoptLongformDraftV1(target, runId, draft.candidateHash!, {
+      operationId: 'op_' + crypto.randomUUID(), expectedLastSequence: review.lastSequence, assertCommitAuthority,
+    })).rejects.toThrow('作者在提交前撤销了连接')
+    expect(assertCommitAuthority).toHaveBeenCalledTimes(2)
+    expect(await describeLongformDraftV1(target, runId)).toEqual(review)
+    expect(await db.outlineNodes.count()).toBe(0)
+    expect(await db.chapters.count()).toBe(0)
     await adoptLongformDraftV1(target, runId, draft.candidateHash!)
     expect(await db.chapters.count()).toBe(2)
     expect(calls).toHaveBeenCalledTimes(3)
