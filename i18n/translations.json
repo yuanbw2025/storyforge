@@ -232446,11 +232446,11 @@
       "domain:project-source",
       "/source_382ef095ee30dc9bbfebe155",
       "一个分支只应承担一个可解释的产品增量。跨产品共享能力必须先证明共同契约，不能通过复制粘贴同时修改多个体系。与本总纲冲突的实现应先报告并请求裁决，不得静默把冲突扩大为既成事实。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "A branch should cover only one clearly explainable product increment. Shared capabilities across products must first establish a common contract; do not change multiple systems at once through copy and paste. Report implementations that conflict with this charter and request a decision first, rather than silently expanding the conflict into an accomplished fact.",
+      "Une branche ne doit porter qu’une seule évolution de produit clairement explicable. Toute capacité partagée entre produits doit d’abord reposer sur un contrat commun établi ; ne modifiez pas plusieurs systèmes à la fois par copier-coller. Signalez d’abord les implémentations qui contredisent cette charte et demandez une décision, sans étendre silencieusement le conflit pour en faire un fait accompli.",
+      "Ein Branch sollte nur eine klar erklärbare Produkterweiterung umfassen. Für produktübergreifend gemeinsam genutzte Funktionen muss zunächst ein gemeinsamer Vertrag nachgewiesen werden; mehrere Systeme dürfen nicht gleichzeitig durch Kopieren und Einfügen geändert werden. Implementierungen, die dieser Charta widersprechen, müssen zuerst gemeldet und zur Entscheidung vorgelegt werden. Der Konflikt darf nicht stillschweigend ausgeweitet werden, um vollendete Tatsachen zu schaffen.",
+      "Un ramo deve riguardare una sola evoluzione del prodotto chiaramente spiegabile. Le funzionalità condivise tra prodotti devono prima dimostrare l’esistenza di un contratto comune; non modificare più sistemi contemporaneamente tramite copia e incolla. Le implementazioni in conflitto con questa carta devono prima essere segnalate e sottoposte a una decisione, senza ampliare silenziosamente il conflitto per creare un fatto compiuto.",
+      "Una rama debe abarcar una sola mejora del producto que pueda explicarse con claridad. Las capacidades compartidas entre productos deben demostrar primero que existe un contrato común; no se deben modificar varios sistemas a la vez mediante copiar y pegar. Las implementaciones que entren en conflicto con esta carta deben comunicarse primero y someterse a una decisión, sin ampliar el conflicto silenciosamente para convertirlo en un hecho consumado."
     ],
     [
       "domain:project-source",
@@ -245826,11 +245826,11 @@
       "domain:project-source",
       "/source_382fa9ef161516098a75fe80",
       "| PROJECT_TABLES | {p0} 张表 | `project-tables.ts` |",
-      null,
-      null,
-      null,
-      null,
-      null
+      "| PROJECT_TABLES | table count: {p0} | `project-tables.ts` |",
+      "| PROJECT_TABLES | nombre de tables : {p0} | `project-tables.ts` |",
+      "| PROJECT_TABLES | Tabellenanzahl: {p0} | `project-tables.ts` |",
+      "| PROJECT_TABLES | numero di tabelle: {p0} | `project-tables.ts` |",
+      "| PROJECT_TABLES | número de tablas: {p0} | `project-tables.ts` |"
     ],
     [
       "domain:project-source",
@@ -295026,11 +295026,11 @@
       "domain:project-source",
       "/source_382c5de8e4ba5f3467dd3bb4",
       "长篇导航",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Long fiction navigation",
+      "Navigation de fiction longue",
+      "Navigation für lange Romane",
+      "Navigazione della narrativa lunga",
+      "Navegación de ficción larga"
     ],
     [
       "domain:project-source",
@@ -299406,11 +299406,11 @@
       "domain:project-source",
       "/source_382e489fbab5ae5a7c546c92",
       "交汇 · {p0} × {p1}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Intersection · {p0} × {p1}",
+      "Croisement · {p0} × {p1}",
+      "Überschneidung · {p0} × {p1}",
+      "Incrocio · {p0} × {p1}",
+      "Cruce · {p0} × {p1}"
     ],
     [
       "domain:project-source",
@@ -309396,11 +309396,11 @@
       "domain:project-source",
       "/source_3833e443ac5f16b65293e160",
       "本次自动快照未能保存。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The automatic snapshot could not be saved this time.",
+      "L’instantané automatique n’a pas pu être enregistré cette fois-ci.",
+      "Der automatische Snapshot konnte diesmal nicht gespeichert werden.",
+      "Questa volta non è stato possibile salvare l’istantanea automatica.",
+      "Esta vez no se ha podido guardar la instantánea automática."
     ],
     [
       "domain:project-source",
@@ -321546,11 +321546,11 @@
       "domain:project-source",
       "/source_2e53610a1e3bbcdc71e4fe9f",
       "这是硬上限，不是预估账单；Provider 未回传确定费用时会进入人工恢复。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "This is a hard cap, not an estimated bill. If the provider does not return a definite cost, the process enters manual recovery.",
+      "Il s’agit d’un plafond strict, pas d’une estimation de facture ; si le fournisseur ne renvoie pas un coût définitif, le processus passe en récupération manuelle.",
+      "Dies ist eine feste Obergrenze, kein geschätzter Rechnungsbetrag. Meldet der Anbieter keine endgültigen Kosten zurück, wird die manuelle Wiederherstellung eingeleitet.",
+      "È un limite massimo vincolante, non una stima della fattura; se il fornitore non restituisce un costo certo, si passa al ripristino manuale.",
+      "Es un límite estricto, no una factura estimada; si el proveedor no devuelve un coste definitivo, se pasa a la recuperación manual."
     ],
     [
       "domain:project-source",
@@ -321606,11 +321606,11 @@
       "domain:project-source",
       "/source_3832842e910c67dcd131eacf",
       "未封顶",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Uncapped",
+      "Sans plafond",
+      "Ohne Obergrenze",
+      "Senza limite massimo",
+      "Sin límite máximo"
     ],
     [
       "domain:project-source",
@@ -331596,11 +331596,11 @@
       "domain:project-source",
       "/source_2e5430f38c9a932de8f4d343",
       "当前时间线",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Current timeline",
+      "Chronologie actuelle",
+      "Aktuelle Zeitlinie",
+      "Linea temporale attuale",
+      "Línea temporal actual"
     ],
     [
       "domain:project-source",
@@ -355286,11 +355286,11 @@
       "domain:project-source",
       "/source_2e53c6c62096e81526653aad",
       "{p0}：{p1}；原创建范围：{p2}{p3}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0}: {p1}; original creation scope: {p2}{p3}",
+      "{p0} : {p1} ; périmètre de création initial : {p2}{p3}",
+      "{p0}: {p1}; ursprünglicher Erstellungsbereich: {p2}{p3}",
+      "{p0}: {p1}; ambito di creazione originale: {p2}{p3}",
+      "{p0}: {p1}; ámbito de creación original: {p2}{p3}"
     ],
     [
       "domain:project-source",
@@ -595126,11 +595126,11 @@
       "domain:project-source",
       "/source_3833e48ce6aaea17dc43fa79",
       "小说 unit 正文、计数或 Hash 不匹配",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The novel unit’s text, counts, or hash do not match.",
+      "Le texte, les compteurs ou l’empreinte de l’unité du roman ne correspondent pas.",
+      "Text, Zählwerte oder Hash der Romaneinheit stimmen nicht überein.",
+      "Il testo, i conteggi o l’hash dell’unità del romanzo non corrispondono.",
+      "El texto, los recuentos o el hash de la unidad de novela no coinciden."
     ],
     [
       "domain:project-source",
@@ -616336,11 +616336,11 @@
       "domain:project-source",
       "/source_382b73f564c8c2e1c3c63f95",
       "[chat-opening-repair] 剩余调用或时间预算不足，未请求模型",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[chat-opening-repair] The remaining call or time budget is insufficient; no model request was made.",
+      "[chat-opening-repair] Le budget restant en appels ou en temps est insuffisant ; aucune requête n’a été envoyée au modèle.",
+      "[chat-opening-repair] Das verbleibende Aufruf- oder Zeitbudget reicht nicht aus; das Modell wurde nicht angefragt.",
+      "[chat-opening-repair] Il budget residuo di chiamate o tempo è insufficiente; non è stata inviata alcuna richiesta al modello.",
+      "[chat-opening-repair] El presupuesto restante de llamadas o de tiempo es insuficiente; no se ha enviado ninguna solicitud al modelo."
     ],
     [
       "domain:project-source",
@@ -628466,11 +628466,11 @@
       "domain:project-source",
       "/source_3830cdbd0bbd691017c53a40",
       "叙事可选节点",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Available narrative nodes",
+      "Nœuds narratifs disponibles",
+      "Verfügbare Erzählknoten",
+      "Nodi narrativi disponibili",
+      "Nodos narrativos disponibles"
     ],
     [
       "domain:project-source",
@@ -674836,11 +674836,11 @@
       "domain:project-source",
       "/source_383285deb5d03ce3ae31138a",
       "停止评估来源重复",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Duplicate source references for stopped evaluations",
+      "Références de source d’évaluations interrompues en double",
+      "Doppelte Quellenverweise für gestoppte Auswertungen",
+      "Riferimenti di origine duplicati per le valutazioni interrotte",
+      "Referencias de origen duplicadas para evaluaciones detenidas"
     ],
     [
       "domain:project-source",
@@ -744636,11 +744636,11 @@
       "domain:project-source",
       "/source_2e57423335c80b73ebcc0fd1",
       "选择要去的地点",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Choose where to go",
+      "Choisir une destination",
+      "Zielort auswählen",
+      "Scegli dove andare",
+      "Elige adónde ir"
     ],
     [
       "domain:project-source",
