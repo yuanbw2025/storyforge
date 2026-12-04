@@ -91,8 +91,9 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     // 048 and 061 each add one original-Master formal binding and one dispatch site.
     // The shared detailed-outline runners retain both original bindings and add two call sites.
     // The one-click longform draft adds a plan binding and a chapter binding.
-    expect(output).toContain('87 bindings / 91 calls')
-    expect(output).toContain('formal 63, auxiliary 17, evaluation 6, experimental 1')
+    // Full-book design and writing add two formal bindings and two dispatch sites.
+    expect(output).toContain('89 bindings / 93 calls')
+    expect(output).toContain('formal 65, auxiliary 17, evaluation 6, experimental 1')
   })
 
   it('B02 binds its sole physical durable caller and refuses the old helper path or an unprepared request without a POST', async () => {
@@ -117,7 +118,7 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
 
   it('唯一注册表严格解析且每项连接 Skill、执行器、候选和调用方', () => {
     expect(registry.version).toBe(2)
-    expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries).toHaveLength(87)
+    expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries).toHaveLength(89)
     for (const retiredId of ['world.setting.lookup.qa', 'world.setting.lookup.extract']) {
       expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries.some(entry => entry.entryId === retiredId)).toBe(false)
     }
@@ -192,7 +193,7 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     expect(() => parseFormalAIEntryRegistryV1(full)).not.toThrow()
     expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries.some((entry) => entry.entryId.startsWith('longform.voice'))).toBe(false)
     delete full.limitedTransports
-    expect(parseFormalAIEntryRegistryV1(full).entries).toHaveLength(87)
+    expect(parseFormalAIEntryRegistryV1(full).entries).toHaveLength(89)
     const laterEntries = new Set([
       'ttrpg.open.local-voice', 'ttrpg.open.brief', 'ttrpg.open.situation-propose', 'ttrpg.open.public-situation-propose',
       'ttrpg.open.entity-propose', 'ttrpg.open.common-oracle-interpret', 'ttrpg.open.authoring-design', 'ttrpg.open.authoring-design.full',
@@ -200,6 +201,7 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
       'world.history-keyword-suggestions', 'world.history-keyword-content', 'world.history-keyword-refine',
       'world.codex.extract.v2', 'world.worldview-field.v2', 'prose.chapter.generate.v2', 'prose.chapter.continue.v2',
       'work-cover.image.generate', 'prose.chapter.memory.manual.v2', 'longform.draft.plan', 'longform.draft.chapter',
+      'longform.book.design', 'longform.book.prose',
     ])
     const legacy = { ...full, entries: full.entries.filter((entry: Entry) => !laterEntries.has(entry.entryId)) }
     // The historical fixture predates the V2 product entries as well as the eight TTRPG entries.
