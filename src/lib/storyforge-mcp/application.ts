@@ -1881,6 +1881,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpWorldRevisions(owner!, command.args.beforeRevision) }
           break
         }
+        case 'storyforge_world_revision_compare': {
+          const { compareMcpWorldRevisions } = await import('./world-release')
+          result = { state: 'available', result: await compareMcpWorldRevisions(owner!, this.auth, command.args) }
+          break
+        }
         case 'storyforge_world_revision_preview': {
           const { previewMcpWorldRevision } = await import('./world-release')
           result = { state: 'available', result: await previewMcpWorldRevision(owner!, command.args) }

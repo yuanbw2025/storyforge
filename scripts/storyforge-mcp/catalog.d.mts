@@ -1038,6 +1038,7 @@ export interface McpToolArguments {
   storyforge_world_release_search: Release & { query?: string; cursor?: string }
   storyforge_world_release_read: RequestKey & Release & { resourceKey: string; evidenceIndex?: number }
   storyforge_world_revision_list: { beforeRevision?: number }
+  storyforge_world_revision_compare: { before: Revision; after: Revision }
   storyforge_world_revision_preview: Sections
   storyforge_world_revision_freeze: RequestKey & Sections & { revisionHash: string; label: string; parentRevisionId?: number }
   storyforge_world_release_publish: RequestKey & Revision & { label?: string }

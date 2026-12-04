@@ -1,12 +1,14 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { openWorldReleaseAuthorBrowserV1, openWorldReleaseV1, WORLD_RELEASE_RESOURCE_PROVIDER_V1 } from '../context-gateway/world-release-provider'
 import { bindWorldQueryResourcesV1, closeWorldQueryAccessV1, describeWorldQueryAccessV1 } from '../context-gateway/world-query-client'
+import { db } from '../db/schema'
 import {
-  createWorldRevision, previewWorldRevisionV3,
+  createWorldRevision, diffWorldRevisions, previewWorldRevisionV3,
   listWorldAuthorPublicationsV1, listWorldRevisions, publishWorldRevision,
   readWorldAuthorPublicationV1, readWorldRevisionPublicationCandidateV1, WORLD_RELEASE_SECTIONS, worldReleaseSectionTables, WorldReleaseConflictError,
 } from '../world-engine/releases'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { scopeTransactionTables } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
 interface ReleaseInput {
@@ -134,6 +136,16 @@ export async function listMcpWorldRevisions(owner: WorkspaceOwnershipResolution,
   }
 }
 
+export async function compareMcpWorldRevisions(owner: WorkspaceOwnershipResolution, auth: McpAuthorization,
+  { before, after }: McpToolArguments['storyforge_world_revision_compare'],
+) {
+  const changes = await db.transaction('r', scopeTransactionTables(db.worldRevisions), async () => {
+    await Promise.all([checkMcpWorldRevision(owner, auth, before), checkMcpWorldRevision(owner, auth, after)])
+    return diffWorldRevisions(before.revisionId, after.revisionId)
+  })
+  return { before, after, ...changes, path: '/world/versions?project=' + owner.scope.projectId }
+}
+
 function releaseSelection(args: McpToolArguments['storyforge_world_revision_preview']) {
   const sections = args.sections ?? WORLD_RELEASE_SECTIONS.map(entry => entry.key)
   return { sections, selectedTables: [...new Set(sections.flatMap(section => worldReleaseSectionTables(section)))] }
@@ -146,13 +158,15 @@ export async function previewMcpWorldRevision(owner: WorkspaceOwnershipResolutio
 }
 
 export async function checkMcpWorldRevision(
-  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: McpToolArguments['storyforge_world_release_publish'],
+  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: { revisionId: number; revisionHash: string },
 ) {
   assertWorldDraft(owner)
   const revision = await readWorldRevisionPublicationCandidateV1(owner.scope, input.revisionId)
   if (!revision) throw mcpUnavailable()
-  ensureFrozenHash(revision.contentHash, input.revisionHash)
   if (!auth.narrativePreview && revision.formatVersion === 4) throw mcpUnavailable()
+  if (revision.contentHash !== input.revisionHash) {
+    throw new McpActionError('conflict', 'Select the exact sealed world revision and its content hash.')
+  }
   return revision
 }
 

@@ -5534,14 +5534,14 @@ test('MCP derives independent worlds from confirmed long and short novels and pr
   }
 })
 
-test('MCP freezes and publishes the exact author-confirmed world snapshot', async ({ page }) => {
+test('MCP freezes, compares and publishes the exact author-confirmed world snapshot', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
   const source = await createFixture(page, 'world-engine', '要封存的作者世界')
   await page.goto('./home/settings?project=' + source.projectId)
   const client = await connect(page, '授权操作当前工作区')
   try {
-    const sections = ['foundation']
+    const sections = ['foundation', 'characters']
     const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
     const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
     const preview = await invoke(client, 'world_revision_preview', { sections })
@@ -5579,6 +5579,42 @@ test('MCP freezes and publishes the exact author-confirmed world snapshot', asyn
     expect(published.result).toMatchObject({ releaseHash: frozen.result?.revisionHash, label: '作者确认的港口', version: 1 })
     expect(await invoke(client, 'world_release_publish', args)).toMatchObject({ operationId: publication.operationId, state: 'committed' })
     expect((await invoke(client, 'world_release_list')).result?.releases).toHaveLength(1)
+
+    const other = await createFixture(page, 'world-engine', '不能越权对比的世界')
+    const foreign = await page.evaluate(async ({ projectId, otherId }) => {
+      const path = '/storyforge/src/lib/world-engine/releases.ts'
+      const { createWorldRevision } = await import(path) as typeof import('../../src/lib/world-engine/releases')
+      const ownershipPath = '/storyforge/src/lib/workspace/ownership.ts'
+      const { resolveWorkspaceScope } = await import(ownershipPath) as typeof import('../../src/lib/workspace/ownership')
+      const locationPath = '/storyforge/src/stores/location.ts'
+      const { useLocationStore } = await import(locationPath) as typeof import('../../src/stores/location')
+      await useLocationStore.getState().addLocation({ projectId, name: '新建的灯塔', parentId: null, tags: '[]',
+        description: '第二次封存的地标。', significance: '', sortOrder: 1 })
+      const revision = await createWorldRevision({ scope: await resolveWorkspaceScope(otherId), label: '仅其他世界可见' })
+      return { revisionId: revision.id!, revisionHash: revision.contentHash }
+    }, { projectId: source.projectId, otherId: other.projectId })
+
+    const nextSections = ['foundation', 'outline']
+    const nextPreview = await invoke(client, 'world_revision_preview', { sections: nextSections })
+    const next = await invoke(client, 'world_revision_freeze', { requestKey: 'confirmed-world-seal-v2', sections: nextSections,
+      revisionHash: nextPreview.result?.revisionHash, label: '有灯塔的港口', parentRevisionId: args.revisionId })
+    await approve()
+    const second = await waitForOperation(client, next.operationId!, 'committed')
+    const before = { revisionId: args.revisionId, revisionHash: args.revisionHash }
+    const after = { revisionId: second.result?.revisionId, revisionHash: second.result?.revisionHash }
+    expect(await invoke(client, 'world_revision_compare', { before, after: foreign })).toMatchObject({ state: 'not_available' })
+    expect(await invoke(client, 'world_revision_compare', { before, after: { ...after, revisionHash: '0'.repeat(64) } }))
+      .toMatchObject({ state: 'conflict' })
+
+    const comparison = await invoke(client, 'world_revision_compare', { before, after })
+    expect(comparison).toMatchObject({ state: 'available', result: { before, after, changed: expect.arrayContaining(['importantLocations']),
+      added: expect.arrayContaining(['outlineNodes']), removed: expect.arrayContaining(['characters']) } })
+    const diff = comparison.result as { added: string[]; changed: string[]; removed: string[]; path: string }
+    await page.goto('.' + diff.path)
+    const visible = page.getByRole('region', { name: '最新修订差异' })
+    await expect(visible).toContainText(`新增 ${diff.added.length}`)
+    await expect(visible).toContainText(`变更 ${diff.changed.length}`)
+    await expect(visible).toContainText(`移除 ${diff.removed.length}`)
   } finally {
     await client.close()
   }
