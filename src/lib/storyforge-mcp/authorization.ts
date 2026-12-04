@@ -79,7 +79,7 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
     title: owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title,
   }
   if (capability === 'workspace-lifecycle') {
-    return { capability, workspace, scopeKey: [capability, account.id, workspace.workspaceUid].join(':'), accountSession: account.session }
+    return { capability, workspace, scopeKey: [capability, account.id, workspace.workspaceUid, workspace.projectId].join(':'), accountSession: account.session }
   }
   const narrativePreview = worldNarrativePreviewEnabled()
   return {

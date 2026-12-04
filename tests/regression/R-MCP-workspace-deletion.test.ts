@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { saveClientAccount } from '../../src/lib/account/client-account'
 import { db } from '../../src/lib/db/schema'
+import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { findMcpWorkspaceDeletion, inspectMcpWorkspaceDeletion, runMcpWorkspaceDeletion } from '../../src/lib/storyforge-mcp/workspace-deletion'
 import { createWorldWork } from '../../src/lib/workspace/works'
@@ -36,7 +37,7 @@ describe('MCP native workspace deletion authority', () => {
     expect(await db.workspaceDeletionReceipts.where('operationId').equals(operation.id).first()).toBeUndefined()
   })
 
-  it('limits receipts to the original account and expiry even after re-pairing', async () => {
+  it('keeps the original receipt with its deleted project after restoring the backup and re-pairing', async () => {
     const account = { userId: crypto.randomUUID(), token: 'a'.repeat(43), email: 'author@example.test', verifiedAt: Date.now() }
     saveClientAccount(account)
     const fixture = await seedCurrentWorkspace('回执归属样例')
@@ -44,12 +45,22 @@ describe('MCP native workspace deletion authority', () => {
     const signal = new AbortController().signal
     const author = { ...await prepareMcpGrant('workspace-lifecycle', fixture.scope.projectId), signal, expiresAt }
     const library = async () => ({ ...await prepareMcpGrant('library'), signal, expiresAt })
+    await useNoteStore.getState().addNote(fixture.scope.projectId, '备份中的原作者记录', undefined, 'yellow', fixture.scope)
+    const backup = await exportProjectJSON(fixture.scope.projectId)
     const target = { kind: 'work', workId: fixture.scope.workId } as const
     const review = await inspectMcpWorkspaceDeletion(author, target)
     expect(review).toMatchObject({ target, deleted: 'workspace', backupRequired: true })
     const operation = { id: 'op_' + crypto.randomUUID(), expiresAt }
     const original = await runMcpWorkspaceDeletion(author, review, operation)
     expect(original).toMatchObject({ workspaceUid: fixture.project.workspaceUid, target, deleted: 'workspace' })
+    const restoredId = await importProjectJSON(backup)
+    expect(restoredId).not.toBe(fixture.scope.projectId)
+    expect(await db.projects.get(restoredId)).toMatchObject({ workspaceUid: fixture.project.workspaceUid })
+    expect(await db.notes.where('projectId').equals(restoredId).first()).toMatchObject({ content: '备份中的原作者记录' })
+    const restored = { ...await prepareMcpGrant('workspace-lifecycle', restoredId), signal, expiresAt }
+    expect(restored.scopeKey).not.toBe(author.scopeKey)
+    expect(await findMcpWorkspaceDeletion(restored, operation.id)).toBeUndefined()
+    await expect(inspectMcpWorkspaceDeletion(author, { kind: 'workspace' })).rejects.toMatchObject({ state: 'not_available' })
     saveClientAccount({ ...account, verifiedAt: account.verifiedAt + 1 })
     expect(await findMcpWorkspaceDeletion(await library(), operation.id)).toEqual(original)
     saveClientAccount({ ...account, userId: crypto.randomUUID() })
