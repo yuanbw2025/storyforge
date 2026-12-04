@@ -1459,6 +1459,13 @@ const registry = Object.freeze({
     'Read the StoryForge player’s scene, map, quests, character, inventory, economy, combat, world record, notifications or compatible versions for one authorized save.',
     { sessionId: id, view: z.enum(['scene', 'map', 'quests', 'character', 'inventory', 'economy', 'combat', 'world-record', 'notifications', 'versions']).optional() },
     { readOnlyHint: true }),
+  storyforge_open_world_player_pending: tool(workspace, 'Inspect the pending native text open world command',
+    'Read the exact pending command and frozen save head. A read never settles the command.',
+    { sessionId: id }, { readOnlyHint: true }),
+  storyforge_open_world_player_resume: tool(author, 'Resume the pending native text open world command',
+    'Approve settlement of the original accepted command at the exact inspected save head, then read its native feedback.',
+    { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, commandId: z.string().min(1).max(200),
+      requestFingerprint: hash }, { destructiveHint: false }),
   storyforge_open_world_player_action: tool(author, 'Perform an available native text open world action',
     'Confirm an option offered by the selected player screen. Requires the exact frozen source and save head. StoryForge rules settle the action and return its player-visible receipt.',
     { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, action: z.union([

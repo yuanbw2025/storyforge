@@ -1,6 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
-import { executeTextOpenWorldActionV1 } from '../open-world/action-executor'
+import { executeTextOpenWorldActionV1, recoverTextOpenWorldPendingCommandV1 } from '../open-world/action-executor'
 import { createTextOpenWorldActionRegistryV1 } from '../open-world/action-registry'
 import { getTextOpenWorldCommandStatusV1 } from '../open-world/commands'
 import { readTextOpenWorldFeedbackV1 } from '../open-world/feedback'
@@ -28,6 +28,7 @@ import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAut
 type Owner = WorkspaceOwnershipResolution
 type PlayerView = McpToolArguments['storyforge_open_world_player_view']
 type Action = McpToolArguments['storyforge_open_world_player_action']
+type Resume = McpToolArguments['storyforge_open_world_player_resume']
 type PlayerOffer = { label: string; description: string; subject?: string; price?: { amount: number; currency: string } }
 
 const eventsThrough = (sessionId: number, sequence: number) => db.productRuntimeEvents.where('[sessionId+sequence]')
@@ -188,6 +189,15 @@ export async function recoverMcpOpenWorldAction(owner: Owner, sessionId: number,
   const commandId = nativePlayerCommandId(operationId)
   const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
   if (status.status !== 'committed' || status.envelope.actorKey !== 'player') return undefined
+  return readNativeOpenWorldFeedback(runtime, status)
+}
+
+async function readNativeOpenWorldFeedback(
+  runtime: Awaited<ReturnType<typeof readOpenWorldSession>>['runtime'],
+  status: Extract<Awaited<ReturnType<typeof getTextOpenWorldCommandStatusV1>>, { status: 'committed' }>,
+) {
+  const { sessionId } = runtime
+  const { commandId } = status.envelope
   const receipt = await readTextOpenWorldFeedbackV1({ sessionId, commandId })
   const sequence = receipt.resultingSequence ?? status.envelope.baseSequence
   const historical = await readProductRuntimeState(sessionId, sequence)
@@ -197,6 +207,64 @@ export async function recoverMcpOpenWorldAction(owner: Owner, sessionId: number,
     baseSequence: receipt.baseSequence, resultingSequence: receipt.resultingSequence, resultingStateHash: receipt.resultingStateHash,
     outcomeCommitted: receipt.outcomeCommitted, evidenceEventSequences: receipt.evidenceEventSequences, receiptHash: receipt.receiptHash,
     presentation: projectTextOpenWorldPlayerFeedbackV1(receipt, notifications), location: projectTextOpenWorldPlayerHudV1(historical.textOpenWorld).location }
+}
+
+export async function readMcpOpenWorldPending(owner: Owner, sessionId: number) {
+  const { session, projection, runtime } = await readOpenWorldSession(owner, sessionId)
+  const commandId = projection?.protocol.pendingCommandId
+  if (!commandId || !projection || session.status !== 'active'
+    || projection.runtimePackage.sourceManifest.kind !== 'world-release') return { ...runtime, pending: null }
+  const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
+  if (status.status !== 'committed' || status.receipt.eventSequence !== projection.protocol.pendingCommandSequence) {
+    throw new McpActionError('conflict', 'The native pending command changed. Inspect the save again.')
+  }
+  const action = createTextOpenWorldActionRegistryV1(projection.runtimePackage).get(status.envelope.actionKey)?.action
+  if (!action) throw mcpUnavailable()
+  return { ...runtime, pending: { commandId, requestFingerprint: status.receipt.requestFingerprint,
+    actor: status.envelope.actorKey, label: action.label, description: action.description,
+    location: projectTextOpenWorldPlayerHudV1(projection).location.title } }
+}
+
+export async function checkMcpOpenWorldResume(owner: Owner, input: Resume) {
+  const current = await readMcpOpenWorldPending(owner, input.sessionId)
+  const { pending } = current
+  if (!pending || current.runtimeSourceHash !== input.runtimeSourceHash ||
+    current.baseSequence !== input.baseSequence || current.baseStateHash !== input.baseStateHash ||
+    pending.commandId !== input.commandId || pending.requestFingerprint !== input.requestFingerprint) {
+    throw new McpActionError('conflict', 'Inspect the original pending command and use its exact frozen save head.')
+  }
+  return { current, review: { label: pending.label, description: pending.description, location: pending.location,
+    baseSequence: current.baseSequence, subject: pending.commandId } }
+}
+
+export async function recoverMcpOpenWorldResume(owner: Owner, sessionId: number, original: Pick<Resume, 'commandId' | 'requestFingerprint'>) {
+  const { runtime, projection } = await readOpenWorldSession(owner, sessionId)
+  if (!projection || projection.runtimePackage.sourceManifest.kind !== 'world-release') return undefined
+  const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId: original.commandId })
+  if (status.status !== 'committed' || status.receipt.requestFingerprint !== original.requestFingerprint) return undefined
+  return { ...await readNativeOpenWorldFeedback(runtime, status), requestFingerprint: status.receipt.requestFingerprint }
+}
+
+export async function resumeMcpOpenWorldCommand(owner: Owner, auth: McpAuthorization, input: Resume) {
+  await checkMcpOpenWorldResume(owner, input)
+  const receipt = await recoverTextOpenWorldPendingCommandV1(input.sessionId, {
+    commandId: input.commandId, requestFingerprint: input.requestFingerprint,
+    expectedHeadSequence: input.baseSequence, expectedHeadHash: input.baseStateHash,
+    signal: auth.signal,
+    assertMaySettle: async (session, transaction) => {
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      if (session.id !== input.sessionId || session.projectId !== owner.scope.projectId || session.worldId !== owner.scope.worldId ||
+        session.workId !== owner.scope.workId || session.runtimeSourceHash !== input.runtimeSourceHash) throw mcpUnavailable()
+    },
+  }).catch(error => {
+    if (auth.signal.aborted) throw mcpUnavailable()
+    throw error
+  })
+  const actual = await recoverMcpOpenWorldResume(await readAuthorizedWorkspace(auth), input.sessionId, input)
+  if (!receipt || actual?.phase !== 'terminal' || actual.receiptHash !== receipt.receiptHash) {
+    throw new Error('The original native command settlement could not be verified.')
+  }
+  return actual
 }
 
 export async function executeMcpOpenWorldAction(owner: Owner, auth: McpAuthorization, input: Action, operationId: string) {

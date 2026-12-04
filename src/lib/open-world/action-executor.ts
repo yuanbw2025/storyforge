@@ -10,7 +10,7 @@ import { createTextOpenWorldActionRegistryV1 } from './action-registry'
 import { ensureTextOpenWorldCombatRetryCheckpointV1 } from './checkpoints'
 import { commitTextOpenWorldCommandV1, getTextOpenWorldCommandStatusV1 } from './commands'
 import { createTextOpenWorldEffectCatalogV1 } from './effect-dsl'
-import { commitTextOpenWorldOutcomeBatchV1 } from './events'
+import { commitTextOpenWorldOutcomeBatchV1, type TextOpenWorldOutcomeAuthorityV1 } from './events'
 import { createTextOpenWorldPreflightFeedbackV1, readTextOpenWorldFeedbackV1 } from './feedback'
 import { parseTextOpenWorldModulesV1 } from './modules'
 import {
@@ -90,6 +90,7 @@ interface RuntimeDirectionSettlementOptionsV1 {
 async function settleAcceptedCommand(
   envelope: TextOpenWorldCommandEnvelopeV1,
   runtimeDirection?: RuntimeDirectionSettlementOptionsV1,
+  authority?: TextOpenWorldOutcomeAuthorityV1,
 ): Promise<TextOpenWorldFeedbackReceiptV1> {
   const state = await readProductRuntimeState(envelope.sessionId)
   const projection = parseTextOpenWorldSessionProjectionV1(state.textOpenWorld)
@@ -110,7 +111,7 @@ async function settleAcceptedCommand(
       rewardKey: definition.rewardContractKey,
       sourceKind: 'quest',
       sourceInstanceKey: instance.instanceKey,
-    })
+    }, authority)
   }
   if (action.action.category === 'combat-reward-action') {
     const encounterKey = targetFrom(envelope) ?? fail('战斗奖励Action缺少遭遇目标')
@@ -125,7 +126,7 @@ async function settleAcceptedCommand(
       rewardKey,
       sourceKind: 'combat',
       sourceInstanceKey: combat.instanceKey,
-    })
+    }, authority)
   }
   const crimeResolution = ['steal', 'deceive', 'crime'].includes(action.action.category)
     ? createTextOpenWorldCrimeCatalogV1(projection.runtimePackage, modules).prepare({
@@ -333,7 +334,7 @@ async function settleAcceptedCommand(
     outcome: crimeResolution?.outcome ?? 'success',
     reason: crimeResolution?.failureReason ?? null,
     degradation: null,
-  })
+  }, authority)
   if (directionOutcome) await runtimeDirection?.onOutcome?.(directionOutcome)
   return readTextOpenWorldFeedbackV1({ sessionId: envelope.sessionId, commandId: envelope.commandId })
 }
@@ -939,6 +940,8 @@ type RecoveredPendingCommandV1 = {
   feedback: TextOpenWorldFeedbackReceiptV1
 }
 
+interface PendingRecoveryAuthorityV1 extends TextOpenWorldOutcomeAuthorityV1 { commandId: string }
+
 /**
  * A Command can already be durable while its atomic Effect batch is still
  * pending (for example after a browser/process interruption). Recover only
@@ -946,12 +949,14 @@ type RecoveredPendingCommandV1 = {
  * derive or commit a replacement Command: that would change its sequence and
  * could repeat deterministic random draws under another identity.
  */
-async function recoverPendingCommandV1(sessionId: number): Promise<RecoveredPendingCommandV1 | null> {
+async function recoverPendingCommandV1(sessionId: number, authority?: PendingRecoveryAuthorityV1): Promise<RecoveredPendingCommandV1 | null> {
   const session = await db.productRuntimeSessions.get(sessionId)
   if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
   const runtime = await readProductRuntimeState(sessionId)
   const projection = parseTextOpenWorldSessionProjectionV1(runtime.textOpenWorld)
   const commandId = projection.protocol.pendingCommandId
+  if (authority && (commandId !== authority.commandId || runtime.lastSequence !== authority.expectedHeadSequence
+    || await hashProductRuntimeStateV1(runtime) !== authority.expectedHeadHash)) fail('已核对的待结算命令或存档头已变化')
   if (!commandId) return null
   if (session.runtimeHeadSequence > runtime.lastSequence) {
     fail(`待结算命令事件流与缓存头不一致:${commandId}`)
@@ -965,6 +970,7 @@ async function recoverPendingCommandV1(sessionId: number): Promise<RecoveredPend
   const action = modules.actions.actions.find(item => item.key === actionKey) ?? fail(`待结算Action不存在:${actionKey}`)
   const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
   if (status.status !== 'committed') fail(`待结算命令不存在:${commandId}`)
+  if (authority && status.receipt.requestFingerprint !== authority.requestFingerprint) fail('已核对的原命令回执已变化')
   const envelope = status.envelope
   if (await fingerprintTextOpenWorldCommandV1(envelope) !== status.receipt.requestFingerprint) {
     fail(`待结算命令指纹与原回执不一致:${commandId}`)
@@ -1016,7 +1022,8 @@ async function recoverPendingCommandV1(sessionId: number): Promise<RecoveredPend
     || expectsItemKey !== (projection.protocol.pendingActionItemKey != null)) {
     fail(`制作或交易待结算命令参数不完整:${commandId}`)
   }
-  const feedback = await settleAcceptedCommand(status.envelope)
+  await authority?.assertMaySettle(session)
+  const feedback = await settleAcceptedCommand(status.envelope, undefined, authority)
   if (feedback.phase !== 'terminal' || !feedback.outcomeCommitted) fail(`待结算命令恢复失败:${commandId}`)
   if (actorKey === 'system' && feedback.status !== 'succeeded') fail(`系统待结算命令恢复为非成功终态:${commandId}`)
   return { envelope, feedback }
@@ -1091,14 +1098,15 @@ async function settleCombatSystemTransitionsV1(sessionId: number): Promise<void>
  * closes the crash window between a terminal player Effect and its automatic
  * combat/quest/Director follow-ups.
  */
-export async function resumeTextOpenWorldSystemWorkV1(sessionId: number): Promise<TextOpenWorldFeedbackReceiptV1 | null> {
+export async function resumeTextOpenWorldSystemWorkV1(sessionId: number, authority?: PendingRecoveryAuthorityV1): Promise<TextOpenWorldFeedbackReceiptV1 | null> {
   const session = await db.productRuntimeSessions.get(sessionId)
   if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
   if (session.status !== 'active') {
+    if (authority) fail('已核对的存档已无法续接待结算命令')
     if (session.status === 'completed') await reconcileTextOpenWorldSessionCompletionV1(sessionId)
     return null
   }
-  const recovered = await recoverPendingCommandV1(sessionId)
+  const recovered = await recoverPendingCommandV1(sessionId, authority)
   const runtime = await readProductRuntimeState(sessionId)
   const projection = parseTextOpenWorldSessionProjectionV1(runtime.textOpenWorld)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -1132,8 +1140,8 @@ export async function resumeTextOpenWorldSystemWorkV1(sessionId: number): Promis
 }
 
 /** Compatibility name retained for callers that only need pending recovery. */
-export async function recoverTextOpenWorldPendingCommandV1(sessionId: number): Promise<TextOpenWorldFeedbackReceiptV1 | null> {
-  return resumeTextOpenWorldSystemWorkV1(sessionId)
+export async function recoverTextOpenWorldPendingCommandV1(sessionId: number, authority?: PendingRecoveryAuthorityV1): Promise<TextOpenWorldFeedbackReceiptV1 | null> {
+  return resumeTextOpenWorldSystemWorkV1(sessionId, authority)
 }
 
 export async function executeTextOpenWorldActionV1(input: ExecuteTextOpenWorldActionInputV1): Promise<TextOpenWorldFeedbackReceiptV1> {

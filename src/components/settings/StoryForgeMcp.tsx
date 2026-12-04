@@ -261,6 +261,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
   storyforge_open_world_player_action: '执行此文字开放世界玩家操作',
+  storyforge_open_world_player_resume: '续接此文字开放世界原命令',
   storyforge_open_world_player_checkpoint_save: '保存此文字开放世界检查点',
   storyforge_open_world_player_checkpoint_repair: '从原生事件修复此文字开放世界检查点',
   storyforge_open_world_player_checkpoint_delete: '备份并删除此文字开放世界检查点',

@@ -243,7 +243,7 @@ export function inspectTextOpenWorldCreatorAuthorMediaV1(data: ArrayBuffer) {
   if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp') || !dimensions) {
     throw new Error('[product-production-service] 只允许导入可验证的 PNG、JPEG 或 WebP 图片')
   }
-  return { mimeType, ...dimensions }
+  return { mimeType, width: dimensions.width, height: dimensions.height }
 }
 
 export function inspectTextOpenWorldCreatorMediaWorkspaceV1(input: {

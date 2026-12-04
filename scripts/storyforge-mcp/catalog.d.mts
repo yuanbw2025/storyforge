@@ -559,6 +559,8 @@ export interface McpToolArguments {
   storyforge_avg_player_save_delete_preview: { sessionId: number }
   storyforge_avg_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_open_world_player_view: { sessionId: number; view?: 'scene' | 'map' | 'quests' | 'character' | 'inventory' | 'economy' | 'combat' | 'world-record' | 'notifications' | 'versions' }
+  storyforge_open_world_player_pending: { sessionId: number }
+  storyforge_open_world_player_resume: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; commandId: string; requestFingerprint: string }
   storyforge_open_world_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; action:
     { surface: 'scene'; actionKey: string; targetKey: string | null; choiceKey?: string } |
     { surface: 'map' | 'quests' | 'inventory' | 'combat'; actionKey: string; targetKey: string | null } |

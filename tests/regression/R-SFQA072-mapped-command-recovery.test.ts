@@ -9,6 +9,8 @@ import { fingerprintTextOpenWorldCommandV1 } from '../../src/lib/open-world/comm
 import { getTextOpenWorldCommandStatusV1 } from '../../src/lib/open-world/commands'
 import { applyProductRuntimeEvent, hashProductRuntimeStateV1, readProductRuntimeState } from '../../src/lib/product/runtime-core'
 import { createTextOpenWorldInstance } from '../../src/lib/product/runtime-instances'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { readMcpOpenWorldPending, recoverMcpOpenWorldResume, resumeMcpOpenWorldCommand } from '../../src/lib/storyforge-mcp/open-world-player'
 import type { TextOpenWorldCommandEnvelopeV1 } from '../../src/lib/types'
 import { useTextOpenWorldPlayerStore } from '../../src/stores/text-open-world-player'
 import {
@@ -61,6 +63,47 @@ describe('SFQA072 · mapped command retains its original portable authorization 
     })
     expect((await readMappedCommandEventsV1(created.session.id!, created.request.commandId))
       .filter(event => event.type === 'text-open-world.effects.applied')).toHaveLength(1)
+    expect(created.calls.mapping).toBe(1)
+  }, 45_000)
+
+  it('settles the exact pending command through MCP and rolls back a revoked settlement', async () => {
+    const created = await commitInterruptedMappedCommandV1('mcp')
+    const sessionId = created.session.id!
+    const grant = await prepareMcpGrant('workspace-author', created.scope.projectId)
+    const authFor = (signal: AbortSignal) => ({ ...grant, signal, expiresAt: Date.now() + 40_000 })
+    const controller = new AbortController()
+    const auth = authFor(controller.signal)
+    const owner = await readAuthorizedWorkspace(auth)
+    const before = await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray()
+    const pending = await readMcpOpenWorldPending(owner, sessionId)
+    expect(pending.pending).toMatchObject({ commandId: created.request.commandId, requestFingerprint: created.commandReceipt.requestFingerprint })
+    if (!pending.pending || !pending.runtimeSourceHash) throw new Error('缺少原命令及冻结存档')
+    const { baseSequence, baseStateHash, runtimeSourceHash } = pending
+    const { commandId, requestFingerprint } = pending.pending
+    const input = { requestKey: 'resume-original', sessionId, commandId, requestFingerprint, baseSequence, baseStateHash, runtimeSourceHash }
+    await expect(resumeMcpOpenWorldCommand(owner, auth, { ...input, requestFingerprint: '0'.repeat(64) }))
+      .rejects.toMatchObject({ state: 'conflict' })
+    expect(await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray()).toEqual(before)
+
+    const revoke = () => controller.abort()
+    db.productRuntimeEvents.hook('creating', revoke)
+    try {
+      await expect(resumeMcpOpenWorldCommand(owner, auth, input)).rejects.toMatchObject({ state: 'not_available' })
+    } finally {
+      db.productRuntimeEvents.hook('creating').unsubscribe(revoke)
+    }
+    expect(await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray()).toEqual(before)
+    expect(await readMcpOpenWorldPending(owner, sessionId)).toEqual(pending)
+
+    const settled = await resumeMcpOpenWorldCommand(owner, authFor(new AbortController().signal), input)
+    expect(settled).toMatchObject({ commandId, requestFingerprint, phase: 'terminal', status: 'succeeded', outcomeCommitted: true })
+    expect(await recoverMcpOpenWorldResume(owner, sessionId, input)).toEqual(settled)
+    expect((await readMcpOpenWorldPending(owner, sessionId)).pending).toBeNull()
+    const after = await readMappedCommandEventsV1(sessionId, commandId)
+    expect(after.map(event => event.type)).toEqual(['text-open-world.command.committed', 'text-open-world.effects.applied'])
+    expect((await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray())
+      .filter(event => event.type === 'text-open-world.command.committed' && event.actorKey === 'player'))
+      .toEqual(before.filter(event => event.type === 'text-open-world.command.committed' && event.actorKey === 'player'))
     expect(created.calls.mapping).toBe(1)
   }, 45_000)
 
