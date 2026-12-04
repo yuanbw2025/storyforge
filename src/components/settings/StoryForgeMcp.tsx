@@ -271,6 +271,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_history_read: '披露选定历史条目',
   storyforge_history_text_read: '披露历史总述或纪年原文',
   storyforge_history_text_save: '核对并保存历史总述或纪年',
+  storyforge_history_text_run_start: '确认起草历史总述或纪年',
+  storyforge_history_text_run_read: '披露历史候选或模型原答',
+  storyforge_history_text_run_change: '核对原历史候选或任务的处理',
   storyforge_history_analysis_start: '确认历史条目的 AI 任务',
   storyforge_history_analysis_read: '披露历史任务原件',
   storyforge_history_analysis_control: '确认历史任务处理',
@@ -1518,6 +1521,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {field.original !== undefined && <><p>{zh ? '已保存原文' : 'Saved text'}</p><pre className="whitespace-pre-wrap">{field.original}</pre></>}
         {field.proposed !== undefined && <><p>{zh ? '拟保存内容' : 'Proposed text'}</p><pre className="whitespace-pre-wrap">{field.proposed}</pre></>}
       </section>)}
+    </div>}
+    {approval.historyTextRun && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.historyTextRun.label}{approval.historyTextRun.group && ' · ' + approval.historyTextRun.group}</p>
+      <p>{(zh ? { start: '起草候选', candidate: '披露候选', response: '披露模型原答', edit: '保存候选修改', adopt: '采纳已选字段',
+        reject: '拒绝候选', resume: '恢复原生成', stop: '停止生成', end: '结束原任务' } : {
+        start: 'Draft a candidate', candidate: 'Disclose the candidate', response: 'Disclose the original response', edit: 'Save the candidate edit',
+        adopt: 'Adopt the selected fields', reject: 'Reject the candidate', resume: 'Resume the original run', stop: 'Stop the run', end: 'End the run',
+      })[approval.historyTextRun.action]}
+      {approval.historyTextRun.runId && ' · #' + approval.historyTextRun.runId}</p>
+      {approval.historyTextRun.action === 'start' && <p>{(zh ? { expand: '扩写', rewrite: '重写', polish: '润色' } : {
+        expand: 'Expand', rewrite: 'Rewrite', polish: 'Polish',
+      })[approval.historyTextRun.mode]}{approval.historyTextRun.template && ' · ' + approval.historyTextRun.template}</p>}
+      {approval.historyTextRun.text && <pre className="whitespace-pre-wrap">{approval.historyTextRun.text}</pre>}
+      {approval.historyTextRun.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.historyTextRun.prompt, null, 2)}</pre></details>}
     </div>}
     {approval.historyAnalysis && <HistoryAnalysisReview analysis={approval.historyAnalysis} zh={zh} />}
     {approval.historyDraft && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">

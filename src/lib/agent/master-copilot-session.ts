@@ -2,7 +2,7 @@ import type { WorkspaceScope } from '../types'
 import { CandidateDraftSyncErrorV1, flushCandidateDraftV1, flushCandidateDraftsV1 } from './candidate-draft-coordinator'
 
 export const MASTER_COPILOT_SYNC_EVENT = 'storyforge:master-copilot-sync-v1'
-const MASTER_COPILOT_SCOPE_OWNERS = new Map<string, { owner: symbol; stop?: { token: string; controller: AbortController } }>()
+const MASTER_COPILOT_SCOPE_OWNERS = new Map<string, { owner: symbol; stop?: { token: string; controller: AbortController; runId?: number } }>()
 
 /** Ephemeral view state only; the existing candidate queue owns all saves. */
 export interface VisibleMasterCandidateDraftV1 {
@@ -70,14 +70,16 @@ export function releaseMasterCopilotScope(scopeKey: string, owner: symbol): void
   notifyMasterCopilotSync(scopeKey)
 }
 
-export function bindMasterCopilotStopV1(scopeKey: string, owner: symbol, controller: AbortController): void {
+export function bindMasterCopilotStopV1(scopeKey: string, owner: symbol, controller: AbortController, runId?: number): void {
   const active = MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey)
-  if (active?.owner === owner) active.stop = { token: crypto.randomUUID(), controller }
+  if (active?.owner !== owner) return
+  if (active.stop?.controller === controller) active.stop.runId ??= runId
+  else active.stop = { token: crypto.randomUUID(), controller, runId }
 }
 
-export function masterCopilotStopTokenV1(scopeKey: string) {
+export function masterCopilotStopTokenV1(scopeKey: string, runId?: number) {
   const stop = MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey)?.stop
-  return stop && !stop.controller.signal.aborted ? stop.token : undefined
+  return stop && !stop.controller.signal.aborted && (runId === undefined || stop.runId === runId) ? stop.token : undefined
 }
 
 export function stopMasterCopilotV1(scopeKey: string, token: string): boolean {
@@ -87,8 +89,14 @@ export function stopMasterCopilotV1(scopeKey: string, token: string): boolean {
   return true
 }
 
+export function masterCopilotAuthorScopeKeyV1(scope: { projectId?: number; worldId?: number | null; workId?: number | null },
+  worldGroupId: number | null, worldHistory = false,
+) {
+  return `${worldHistory ? 'world-history' : 'work'}:${scope.projectId}:${scope.worldId ?? 'unresolved'}:${scope.workId ?? 'unresolved'}:${worldGroupId ?? 'global'}`
+}
+
 export function masterCopilotWorkScopeKeyV1(scope: WorkspaceScope, worldGroupId: number | null) {
-  return `work:${scope.projectId}:${scope.worldId}:${scope.workId}:${worldGroupId ?? 'global'}`
+  return masterCopilotAuthorScopeKeyV1(scope, worldGroupId)
 }
 
 export async function withSavedMasterCopilotV1<T>(scope: WorkspaceScope, worldGroupId: number | null, run: (

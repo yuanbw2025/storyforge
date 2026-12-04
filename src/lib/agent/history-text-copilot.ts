@@ -25,6 +25,10 @@ export interface HistoryTextSnapshotV1 {
   baseline: { recordId: number | null; overview: string; eraSystem: string }; baselineHash: string
 }
 export const HISTORY_TEXT_LABELS_V1 = { overview: '历史总述', eraSystem: '纪年体系', joint: '历史总述与纪年联合起草' } as const
+export const HISTORY_TEXT_MODEL_CATEGORY_V1 = 'agent.world-foundation.history-text'
+export function historyTextPromptModuleV1(field: HistoryTextRequestV1['field']) {
+  return field === 'joint' ? 'history.overview-calendar' : field === 'eraSystem' ? 'history.calendar' : 'history.overview'
+}
 export function parseHistoryTextRequestV1(value: unknown): HistoryTextRequestV1 {
   const row = historyAuthorRecordV1(value, ['field', 'mode'], '生成请求')
   if (!['overview', 'eraSystem', 'joint'].includes(String(row.field)) || !['expand', 'rewrite', 'polish'].includes(String(row.mode))) throw new Error('历史生成须选择总述或纪年及生成方式。')
@@ -121,7 +125,7 @@ export async function prepareHistoryTextCopilotV1(input: { projectId: number; sc
   const { baseline } = await readHistoryTextBaselineV1(scope, input.worldGroupId)
   const snapshot: HistoryTextSnapshotV1 = { version: 1, scope, worldGroupId: input.worldGroupId, request, baseline, baselineHash: await hashCanonicalValue(baseline) }
   const skill = resolveAgentSkillV1('world-origin', 'world-origin.history-text')
-  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-text' })
+  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: HISTORY_TEXT_MODEL_CATEGORY_V1 })
   const config = resolution.config
   const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ scope,
     worldGroupId: input.worldGroupId, skill, config, label: HISTORY_TEXT_LABELS_V1[request.field], authorRequest: input.authorRequest,
@@ -137,7 +141,7 @@ export async function prepareHistoryTextCopilotV1(input: { projectId: number; sc
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
-    const expectedModule = request.field === 'joint' ? 'history.overview-calendar' : request.field === 'overview' ? 'history.overview' : 'history.calendar'
+    const expectedModule = historyTextPromptModuleV1(request.field)
     if (input.promptExecution.moduleKey !== expectedModule) throw new Error('历史模板与原字段不匹配。')
     const rendered = await renderFrozenPromptExecutionV1({ options: input.promptExecution,
       context: { dimension: HISTORY_TEXT_LABELS_V1[request.field], generationMode: request.mode,
@@ -156,7 +160,7 @@ export async function prepareHistoryTextCopilotV1(input: { projectId: number; sc
     const observedResult = result ?? {}
     observedResult.beforeModelDispatch = assertFresh
     const output = dependencies.runAI ? await dependencies.runAI(sent) : await executeRegisteredAIEntryV1('world.history-text', sent, config, {
-      category: 'agent.world-foundation.history-text', projectId: input.projectId,
+      category: HISTORY_TEXT_MODEL_CATEGORY_V1, projectId: input.projectId,
       configOverrides: generationOverrides, contextOverflowPolicy: 'reject',
     }, input.signal, observedResult, undefined, resolution)
     return { output }

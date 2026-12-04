@@ -7,6 +7,7 @@ import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import type { HistoricalKeyword, HistoricalTimelineEvent } from '../types'
+import type { HistoryAuthorScopeV1 } from '../types/history'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
@@ -37,7 +38,7 @@ const assertHistoryOwner = (owner: Owner) => {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
 }
 
-export function getMcpHistoryAuthorScope(owner: Owner) {
+export function getMcpHistoryAuthorScope(owner: Owner): HistoryAuthorScopeV1 {
   assertHistoryOwner(owner)
   const { projectId, worldId } = owner.scope
   return owner.project.workspacePurpose === 'world-engine' ? { projectId, worldId } : owner.scope

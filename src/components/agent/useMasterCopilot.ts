@@ -1,6 +1,6 @@
 import { advanceMasterConversationCandidateV1, revalidateMasterConversationCandidateV1, settleMasterConversationPhaseV1 } from '../../lib/agent/master-conversation-candidates'
 import {
-  bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
+  bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, masterCopilotAuthorScopeKeyV1, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
   readVisibleCandidateDraft, releaseMasterCopilotScope, setVisibleCandidateDraft,
   type MasterCopilotSyncDetail, type VisibleMasterCandidateDraftV1,
 } from '../../lib/agent/master-copilot-session'
@@ -159,7 +159,8 @@ export function useMasterCopilot(input: {
       ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }
       : undefined
   ), [project.activeWorkId, project.activeWorldId, project.id, project.workspacePurpose, input.historyAuthoring])
-  const scopeKey = `${input.historyAuthoring && project.workspacePurpose === 'world-engine' ? 'world-history' : 'work'}:${project.id}:${project.activeWorldId ?? 'unresolved'}:${project.activeWorkId ?? 'unresolved'}:${worldGroupId ?? 'global'}`
+  const scopeKey = masterCopilotAuthorScopeKeyV1({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId },
+    worldGroupId, input.historyAuthoring && project.workspacePurpose === 'world-engine')
 
   activeCandidateScope.current = scopeKey
 
@@ -417,6 +418,7 @@ export function useMasterCopilot(input: {
         plan,
         budget: teamBudget,
         signal: controller.signal,
+        onDurableBoundary: ({ runId }) => { bindMasterCopilotStopV1(scopeKey, scopeOwner, controller, runId) },
         onTask: recordTask,
         onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
         onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
@@ -523,7 +525,7 @@ export function useMasterCopilot(input: {
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
     const controller = new AbortController()
-    bindMasterCopilotStopV1(scopeKey, scopeOwner, controller)
+    bindMasterCopilotStopV1(scopeKey, scopeOwner, controller, runId)
     abortRef.current?.abort()
     abortRef.current = controller
     setBusy(true)

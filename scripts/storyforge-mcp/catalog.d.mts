@@ -494,6 +494,12 @@ export interface McpToolArguments {
   storyforge_history_text_get: { worldGroupId?: number }
   storyforge_history_text_read: RequestKey & ExpectedRevision & { worldGroupId?: number; fields: ('overview' | 'eraSystem')[] }
   storyforge_history_text_save: RequestKey & ExpectedRevision & { worldGroupId?: number; fields: Partial<Record<'overview' | 'eraSystem', string>> }
+  storyforge_history_text_run_status: { target: { runId: number } | { worldGroupId?: number; beforeRunId?: number } }
+  storyforge_history_text_run_start: RequestKey & ExpectedRevision & { worldGroupId?: number; field: 'overview' | 'eraSystem' | 'joint';
+    mode: 'expand' | 'rewrite' | 'polish'; instruction?: string; prompt?: { parameterValues?: Record<string, unknown>; systemOverride?: string; userOverride?: string } }
+  storyforge_history_text_run_read: RequestKey & LocationRun & { part: { kind: 'candidate'; candidateHash: string } | { kind: 'response'; artifactHash: string } }
+  storyforge_history_text_run_change: RequestKey & LocationRun & { change: { kind: 'edit'; candidateHash: string; draft: string }
+    | { kind: 'adopt'; candidateHash: string } | { kind: 'reject'; candidateHash: string } | { kind: 'stop' } | { kind: 'resume' } | { kind: 'end' } }
   storyforge_history_analysis_source: HistoryAnalysisTarget
   storyforge_history_analysis_status: { target: { runId: number } | Pick<HistoryAnalysisTarget, 'worldGroupId' | 'mode'> }
   storyforge_history_analysis_start: RequestKey & HistoryAnalysisTarget & { sourceHash: string }

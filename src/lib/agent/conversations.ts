@@ -113,7 +113,9 @@ export async function updateAgentEventCandidate(
     const nextPayload = JSON.stringify(revisedPayload)
     await db.transaction(
       'rw',
-      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents, ...(options?.revisionProof ? [db.snapshots, db.agentConversations] : [])),
+      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents,
+        ...(isWorkAgentRunScopeV1(resolved) ? [] : [db.worldGroups]),
+        ...(options?.revisionProof ? [db.snapshots, db.agentConversations] : [])),
       async transaction => {
         const durableRunId = event.durableRunId ?? payload!.runId as number
         let snapshot = await readVerifiedAgentRunInTransactionV1(resolved, durableRunId)

@@ -3,7 +3,7 @@ import PromptRunPanel from '../shared/PromptRunPanel'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Sparkles, X } from 'lucide-react'
 import type { Project } from '../../lib/types'
-import { HISTORY_TEXT_LABELS_V1, parseHistoryTextCandidateV1, parseHistoryJointTextCandidateV1, parseHistoryTextSnapshotV1, type HistoryJointTextCandidateV1, type HistoryTextFieldV1, type HistoryTextRequestV1 } from '../../lib/agent/history-text-copilot'
+import { HISTORY_TEXT_LABELS_V1, historyTextPromptModuleV1, parseHistoryTextCandidateV1, parseHistoryJointTextCandidateV1, parseHistoryTextSnapshotV1, type HistoryJointTextCandidateV1, type HistoryTextFieldV1, type HistoryTextRequestV1 } from '../../lib/agent/history-text-copilot'
 import { useMasterCopilot } from '../agent/useMasterCopilot'
 import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
 import WorldviewTextDiff from '../worldview/WorldviewTextDiff'
@@ -32,7 +32,7 @@ export default function HistoryTextAuthoring({ project, worldGroupId, onAdopted,
     if (!candidate) return
     try { const current = parseHistoryJointTextCandidateV1(copilot.readVisibleCandidateDraft(candidate.event.id!)?.rawValue ?? candidate.event.content); void copilot.updateCandidate(candidate.event.id!, JSON.stringify(change(current))).catch(cause => setError(String(cause))) } catch (cause) { setError(String(cause)) }
   }
-  const moduleKey = field === 'joint' ? 'history.overview-calendar' : field === 'eraSystem' ? 'history.calendar' : 'history.overview'
+  const moduleKey = historyTextPromptModuleV1(field ?? 'overview')
   const guarded = async (action: () => void | Promise<unknown>) => {
     setError('')
     try { await flushPendingEditsV1(); await action() } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
