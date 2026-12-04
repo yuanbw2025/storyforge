@@ -7,7 +7,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const validDevice = value => typeof value === 'string' && UUID.test(value)
 export function validAccount(value) {
   return value === null || (!!value && Object.keys(value).sort().join(',') === 'email,token,userId,verifiedAt'
-    && /^[A-Za-z0-9_-]{43}$/.test(value.token) && validDevice(value.userId)
+    && typeof value.token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value.token) && validDevice(value.userId)
     && typeof value.email === 'string' && value.email.length <= 254 && value.email.includes('@')
     && Number.isFinite(value.verifiedAt) && value.verifiedAt > 0)
 }
@@ -59,9 +59,11 @@ export function createAccountStore({ directory = accountDirectory(), serviceOrig
       }
     } catch (error) { if (error.code !== 'ENOENT') throw error }
     const descriptor = openSync(lock, 'wx', 0o600)
-    writeFileSync(descriptor, String(process.pid))
     const temporary = file + '.' + randomUUID() + '.tmp'
-    try {
+    function commit() {
+      // The descriptor is already ours. A failed owner stamp must release it
+      // just like any later write failure, without touching another writer.
+      writeFileSync(descriptor, String(process.pid))
       const current = read()
       if (current && (current.revision !== revision || (adopt && !current.virgin))) return { conflict: true, state: current }
       if (!current && revision !== null) return { conflict: true, state: null }
@@ -71,10 +73,22 @@ export function createAccountStore({ directory = accountDirectory(), serviceOrig
       try { writeFileSync(fd, JSON.stringify(state)); fsyncSync(fd) } finally { closeSync(fd) }
       renameSync(temporary, file)
       return { conflict: false, state }
-    } finally {
+    }
+    /** @type {{ failed: false, value: ReturnType<typeof commit> } | { failed: true, error: unknown }} */
+    let outcome
+    try { outcome = { failed: false, value: commit() } }
+    catch (error) { outcome = { failed: true, error } }
+    try {
       closeSync(descriptor); unlinkSync(lock)
       try { unlinkSync(temporary) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    } catch (cleanupError) {
+      if (outcome.failed) throw new AggregateError([outcome.error, cleanupError], 'Local identity write and cleanup failed')
+      // A completed rename followed by cleanup failure is still an unknown
+      // acknowledgement. Do not report success or retry the committed write.
+      throw cleanupError
     }
+    if (outcome.failed) throw outcome.error
+    return outcome.value
   }
   return { read, change, serviceOrigin }
 }
