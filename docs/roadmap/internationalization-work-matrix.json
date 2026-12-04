@@ -10880,7 +10880,7 @@
       "id": "workshop-native-kit-and-help-links-20261205",
       "date": "2026-12-05",
       "baseCommit": "01a8fbbb4",
-      "status": "source-and-resources-integrated;concentrated-builds-pending",
+      "status": "integrated-and-verified;whole-project-incomplete",
       "scope": [
         "Six pre-existing registered runtime differences synchronized from the unchanged registered master values. Two new source revisions reuse native paragraph translations while retaining original rows. Total77481rows, missing0, registered differences0.",
         "Workshop fixed headings/status, full7paragraph developer instructions and clipboard/preview/native downloads use the selected language. Help and sanitized fault handoff require explicit global locale; no Chinese route fallback.",
@@ -10902,11 +10902,20 @@
         {
           "command": "Runtime master alignment",
           "result": "77481rows,missing0,registered catalog differences0. Full source construction is still incomplete; the legacy source-group gate remains nonzero."
+        },
+        {
+          "command": "Clean-source App V12 / independent player V9 / docs V5 builds",
+          "result": "All pass at source1498dc480. Original App asset budgets pass with0violations. Player excludes App-only resource modules. Docs compiled817HTML and144944internal links/assets/anchors pass."
+        },
+        {
+          "command": "Actual isolated headless Workshop help and native download checks",
+          "result": "English full prompt/copy and six-language download resources match. Actual cross-window en-to-de storage event updates Help. Copied text and author sentinel unchanged; Help Han0, page errors0, model calls0, real account/feedback requests0.36compiled App/docs download assets byte-identical."
         }
       ],
       "remaining": [
-        "App, independent player and docs concentrated builds plus actual changed help display pending in this source checkpoint.",
-        "Whole-project binding, source-proof refresh, other product/client/player/media/README/legal/service surfaces remain pending. No author input language restriction, Work rewriting or automatic installed-plugin migration."
+        "Actual headless readback still finds8Chinese Workshop frame/navigation occurrences outside Help. Remaining dialogs/status/nested labels and first-party reference-plugin runtime language need integration; native downloadable kits do not prove installed-plugin runtime switching.",
+        "Whole-project binding, refreshed source proof and other product/client/player/media/README/legal/service surfaces remain pending. Legacy source-group count is not an exact remaining binding count. No author input restriction, Work rewriting or installed-plugin migration.",
+        "Tracked public/adventure-engine.zip was not rebuilt in this partial batch; private player source build is not release evidence. No push, merge, deployment or release."
       ],
       "delivery": {
         "localBranch": true,
@@ -10914,7 +10923,8 @@
         "merged": false,
         "deployed": false,
         "released": false
-      }
+      },
+      "sourceCommit": "1498dc4804d58d17f1ba6b69fc81a71a65de9f9a"
     }
   ],
   "verificationPolicy": {
