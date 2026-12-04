@@ -10981,6 +10981,29 @@
         "reads": 636,
         "pendingMaps": 48,
         "batches": 2
+      },
+      "hostBuildChecksAfterGroupedLabels": {
+        "appCommit": "bb187c6fdf3775c600ef7ac2dace591a56e2d4d4",
+        "appScripts": 1023,
+        "appScriptBytes": 79650019,
+        "appAssetsMeasured": 1075,
+        "appBudgetViolations": 0,
+        "playerCommit": "bb187c6fdf3775c600ef7ac2dace591a56e2d4d4",
+        "playerScripts": 337,
+        "playerScriptBytes": 42635790,
+        "playerAppResourceLeak": false,
+        "modelCalls": 0,
+        "currentCompiledStartupRepeated": false,
+        "scope": "App V7 and player V6 validate the current source after grouped labels. Existing bootstrap checks are retained; no new per-language or business/model tests. Not full-product acceptance."
+      },
+      "latestOwnedBuildCleanup": {
+        "removedBuilds": 2,
+        "releasedAllocatedBytes": 540733440,
+        "preservedCurrentBuilds": [
+          "App V7",
+          "player V6"
+        ],
+        "oldReceiptsAndFileHashesRetained": true
       }
     }
   }
