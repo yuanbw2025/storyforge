@@ -1,0 +1,217 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { db } from '../db/schema'
+import { executeTextOpenWorldActionV1 } from '../open-world/action-executor'
+import { createTextOpenWorldActionRegistryV1 } from '../open-world/action-registry'
+import { getTextOpenWorldCommandStatusV1 } from '../open-world/commands'
+import { readTextOpenWorldFeedbackV1 } from '../open-world/feedback'
+import { projectTextOpenWorldPlayerCharacterV1 } from '../open-world/player-character'
+import { projectTextOpenWorldPlayerCombatV1 } from '../open-world/player-combat'
+import { projectTextOpenWorldPlayerCraftingEconomyV1 } from '../open-world/player-crafting-economy'
+import { projectTextOpenWorldPlayerEndingV1 } from '../open-world/player-ending'
+import { projectTextOpenWorldPlayerHudV1 } from '../open-world/player-hud'
+import { projectTextOpenWorldPlayerInventoryV1 } from '../open-world/player-inventory'
+import { projectTextOpenWorldPlayerMapScreenV1 } from '../open-world/player-map'
+import { projectTextOpenWorldPlayerFeedbackV1, projectTextOpenWorldPlayerNotificationsV1 } from '../open-world/player-notifications'
+import { projectTextOpenWorldPlayerQuestLogV1, selectTextOpenWorldQuestLogActionsV1 } from '../open-world/player-quest-log'
+import { projectTextOpenWorldPlayerVersionCompatibilityV1 } from '../open-world/player-version-compatibility'
+import { projectTextOpenWorldPlayerWorldRecordV1 } from '../open-world/player-world-record'
+import { projectTextOpenWorldScenesV1, selectTextOpenWorldSceneActionsV1 } from '../open-world/scene-projection'
+import { assertTextOpenWorldVNextProjectionBindingV1, verifyTextOpenWorldVNextSessionBindingV1 } from '../open-world/session-binding'
+import { deriveTextOpenWorldContextsV1 } from '../open-world/session-projection'
+import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
+import { readProductRuntimeState, readVerifiedProductRuntimeHeadV1 } from '../product/runtime-core'
+import { assertInstanceBinding } from '../product/runtime-instances'
+import type { ProductRuntimeSession, ProductRuntimeState, TextOpenWorldActionAvailabilityV1, TextOpenWorldSessionProjectionV1 } from '../types'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+
+type Owner = WorkspaceOwnershipResolution
+type PlayerView = McpToolArguments['storyforge_open_world_player_view']
+type Action = McpToolArguments['storyforge_open_world_player_action']
+
+const eventsThrough = (sessionId: number, sequence: number) => db.productRuntimeEvents.where('[sessionId+sequence]')
+  .between([sessionId, 0], [sessionId, sequence], true, true).toArray()
+
+async function readOpenWorldSession(owner: Owner, sessionId: number) {
+  const session = await assertInstanceBinding(sessionId, owner.scope).catch(() => { throw mcpUnavailable() })
+  if (session.kind !== 'text-open-world') throw mcpUnavailable()
+  const head = await readVerifiedProductRuntimeHeadV1(session)
+  const projection = head.state.textOpenWorld
+  if (projection) assertTextOpenWorldVNextProjectionBindingV1(projection, await verifyTextOpenWorldVNextSessionBindingV1(session))
+  const runtime = { sessionId, title: session.title, status: session.status, releaseId: session.productReleaseId,
+    buildId: session.productBuildId, runtimeSourceHash: session.runtimeSourceHash,
+    baseSequence: head.sequence, baseStateHash: head.stateHash }
+  return { session, projection, runtime, legacy: head.state.openWorld }
+}
+
+function projectActionAvailability(projection: TextOpenWorldSessionProjectionV1) {
+  return createTextOpenWorldActionRegistryV1(projection.runtimePackage).project(deriveTextOpenWorldContextsV1(projection).action)
+}
+
+function sceneOffers(scenes: ReturnType<typeof projectTextOpenWorldScenesV1>, actions: TextOpenWorldActionAvailabilityV1[]) {
+  return selectTextOpenWorldSceneActionsV1(scenes, actions.filter(entry => entry.available)).flatMap(entry => {
+    const targetKey = entry.targetScope === 'none' ? null : entry.validTargetKeys.length === 1 ? entry.validTargetKeys[0] : undefined
+    if (targetKey === undefined) return []
+    const action = { actionKey: entry.action.key, targetKey, label: entry.action.label, description: entry.action.description }
+    return [{ ...action, choiceKey: null }, ...scenes.scenes.flatMap(scene => scene.fixedChoices
+      .filter(choice => choice.actionKey === action.actionKey)
+      .map(choice => ({ ...action, label: choice.label, description: choice.description, choiceKey: choice.key })))]
+  })
+}
+
+function questOffers(entries: ReturnType<typeof projectTextOpenWorldPlayerQuestLogV1>['entries'], actions: TextOpenWorldActionAvailabilityV1[]) {
+  return entries.flatMap(quest => selectTextOpenWorldQuestLogActionsV1(quest, actions).filter(entry => entry.available)
+    .map(({ action }) => ({ actionKey: action.key, targetKey: quest.instanceKey, label: action.label, description: action.description, subject: quest.title })))
+}
+
+async function combatView(sessionId: number, projection: TextOpenWorldSessionProjectionV1, sequence: number) {
+  const [events, checkpoints] = await Promise.all([eventsThrough(sessionId, sequence),
+    db.productRuntimeCheckpoints.where('sessionId').equals(sessionId).filter(row => row.throughSequence <= sequence).toArray()])
+  return projectTextOpenWorldPlayerCombatV1({ sessionId, projection, events, checkpoints, projectedActions: projectActionAvailability(projection) })
+}
+
+async function readLegacyView(owner: Owner, session: ProductRuntimeSession, state: ProductRuntimeState['openWorld'], view: PlayerView['view']) {
+  if (!state) throw mcpUnavailable()
+  const { runtimePackage } = await verifyProductRuntimeSessionSourceV1({ scope: owner.scope, session })
+  if (runtimePackage.productType !== 'text-open-world' || !('openWorld' in runtimePackage) || !runtimePackage.openWorld) throw mcpUnavailable()
+  const { regions, travelEdges } = runtimePackage.openWorld
+  if (view === 'scene') {
+    const region = regions.find(region => region.key === state.currentRegionKey)
+    return { tick: state.tick, tickLimit: state.tickLimit, ended: state.ended,
+      currentRegion: { title: region?.title, description: region?.description } }
+  }
+  if (view === 'map') return {
+    regions: regions.map(region => ({ key: region.key, title: region.title, description: region.description,
+      knowledge: state.regionKnowledge[region.key], current: region.key === state.currentRegionKey })),
+    routes: travelEdges.filter(edge => edge.fromRegionKey === state.currentRegionKey
+      || (edge.bidirectional && edge.toRegionKey === state.currentRegionKey)),
+    travel: state.travel && { toRegionKey: state.travel.toRegionKey, remainingTicks: state.travel.remainingTicks },
+  }
+  if (view === 'quests') return { entries: state.questInstances.filter(quest => quest.status === 'revealed' || quest.status === 'active')
+    .map(quest => ({ instanceKey: quest.instanceKey, title: quest.title, description: quest.description,
+      category: quest.category, status: quest.status, deadlineTick: quest.deadlineTick })) }
+  return null
+}
+
+export async function readMcpOpenWorldPlayer(owner: Owner, args: PlayerView) {
+  const { sessionId, view = 'scene' } = args
+  const { session, projection, runtime, legacy } = await readOpenWorldSession(owner, sessionId)
+  const compatibility = view === 'versions'
+    ? await projectTextOpenWorldPlayerVersionCompatibilityV1({ scope: owner.scope, currentSessionId: sessionId }) : undefined
+  if (!projection) return { ...runtime, rules: 'legacy', view, data: compatibility ?? await readLegacyView(owner, session, legacy, view) }
+  const rules = projection.runtimePackage.sourceManifest.kind === 'world-release' ? 'current' : 'historical'
+  const events = () => eventsThrough(sessionId, runtime.baseSequence)
+  const response = { ...runtime, rules, view }
+  switch (view) {
+    case 'scene': {
+      const scenes = projectTextOpenWorldScenesV1(projection)
+      return { ...response, data: { hud: projectTextOpenWorldPlayerHudV1(projection), scenes,
+        actions: sceneOffers(scenes, projectActionAvailability(projection)),
+        ending: projectTextOpenWorldPlayerEndingV1({ projection, sessionStatus: session.status }) } }
+    }
+    case 'map': return { ...response, data: projectTextOpenWorldPlayerMapScreenV1(projection) }
+    case 'quests': {
+      const quests = projectTextOpenWorldPlayerQuestLogV1({ sessionId, projection, events: await events() })
+      return { ...response, data: { ...quests, actions: questOffers(quests.entries, projectActionAvailability(projection)) } }
+    }
+    case 'character': return { ...response, data: projectTextOpenWorldPlayerCharacterV1(projection) }
+    case 'inventory': return { ...response, data: projectTextOpenWorldPlayerInventoryV1(projection) }
+    case 'economy': return { ...response, data: projectTextOpenWorldPlayerCraftingEconomyV1({ sessionId, projection, runtimeEventSequence: runtime.baseSequence }) }
+    case 'combat': return { ...response, data: await combatView(sessionId, projection, runtime.baseSequence) }
+    case 'world-record': return { ...response, data: projectTextOpenWorldPlayerWorldRecordV1({ sessionId, projection, events: await events() }) }
+    case 'notifications': return { ...response, data: projectTextOpenWorldPlayerNotificationsV1({ sessionId, projection, events: await events() }) }
+    case 'versions': return { ...response, data: compatibility }
+  }
+}
+
+async function readVisibleOffer(projection: TextOpenWorldSessionProjectionV1, input: Action) {
+  const { sessionId, baseSequence, action } = input
+  const selected = (candidate: { actionKey: string; targetKey: string | null }) =>
+    candidate.actionKey === action.actionKey && candidate.targetKey === action.targetKey
+  switch (action.surface) {
+    case 'scene': return sceneOffers(projectTextOpenWorldScenesV1(projection), projectActionAvailability(projection))
+      .find(entry => selected(entry) && entry.choiceKey === (action.choiceKey ?? null))
+    case 'map': return projectTextOpenWorldPlayerMapScreenV1(projection).locations
+      .flatMap(location => [...location.ordinaryTravelOptions, ...(location.fastTravelOption ? [location.fastTravelOption] : [])])
+      .map(entry => ({ ...entry, targetKey: entry.destinationLocationKey, subject: entry.destinationTitle }))
+      .find(entry => entry.available && selected(entry))
+    case 'quests': {
+      const log = projectTextOpenWorldPlayerQuestLogV1({ sessionId, projection, events: await eventsThrough(sessionId, baseSequence) })
+      return questOffers(log.entries, projectActionAvailability(projection)).find(selected)
+    }
+    case 'inventory': return projectTextOpenWorldPlayerInventoryV1(projection).items
+      .flatMap(item => Object.values(item.actions).flatMap(offer => offer?.available ? [{ ...offer, subject: item.title }] : []))
+      .find(selected)
+    case 'economy': {
+      const economy = projectTextOpenWorldPlayerCraftingEconomyV1({ sessionId, projection, runtimeEventSequence: baseSequence })
+      const offers = action.kind === 'craft' ? economy.crafting.learnedRecipes : economy.vendors.filter(vendor => vendor.available)
+        .flatMap(vendor => action.kind === 'buy' ? vendor.buy : vendor.sell)
+      const selectedOffer = offers.find(entry => entry.available && action.quantity <= entry.maximumQuantity &&
+        entry.action?.available && selected(entry.action) &&
+        (!('itemKey' in action) || ('itemKey' in entry.action && entry.action.itemKey === action.itemKey)))
+      if (!selectedOffer?.action) return undefined
+      return { ...selectedOffer.action, subject: selectedOffer.title,
+        ...('unitPrice' in selectedOffer && { price: { amount: selectedOffer.unitPrice * action.quantity, currency: economy.currency.label } }) }
+    }
+    case 'combat': {
+      const combat = await combatView(sessionId, projection, baseSequence)
+      const command = combat?.actions.find(entry => entry.available && entry.actionKey === action.actionKey &&
+        (entry.fixedTargetKey !== null ? action.targetKey === entry.fixedTargetKey
+          : action.targetKey === null ? !entry.validEnemyTargetKeys.length : entry.validEnemyTargetKeys.includes(action.targetKey)))
+      if (command) return { ...command, subject: combat?.enemies.find(enemy => enemy.combatantKey === action.targetKey)?.label }
+      const respawn = combat?.recovery.respawnActions.find(entry => entry.available && entry.actionKey === action.actionKey && action.targetKey === null)
+      return respawn && { label: respawn.title, description: '' }
+    }
+  }
+}
+
+export async function checkMcpOpenWorldAction(owner: Owner, input: Action) {
+  const { session, projection, runtime } = await readOpenWorldSession(owner, input.sessionId)
+  if (!projection || projection.runtimePackage.sourceManifest.kind !== 'world-release' || session.status !== 'active') throw mcpUnavailable()
+  if (runtime.baseSequence !== input.baseSequence || runtime.baseStateHash !== input.baseStateHash || runtime.runtimeSourceHash !== input.runtimeSourceHash) {
+    throw new McpActionError('conflict', 'Refresh the player screen and choose an action on the exact frozen save head.')
+  }
+  if (projection.protocol.pendingCommandId) throw new McpActionError('conflict', 'The save has a native command awaiting settlement.')
+  const offer = await readVisibleOffer(projection, input)
+  if (!offer) throw mcpUnavailable()
+  return { runtime, review: { label: offer.label, description: offer.description, location: projectTextOpenWorldPlayerHudV1(projection).location.title,
+    baseSequence: input.baseSequence, quantity: 'quantity' in input.action ? input.action.quantity : undefined,
+    subject: 'subject' in offer ? offer.subject : undefined, price: 'price' in offer ? offer.price : undefined } }
+}
+
+const nativePlayerCommandId = (operationId: string) => `mcp.open-world.${operationId}`
+
+export async function recoverMcpOpenWorldAction(owner: Owner, sessionId: number, operationId: string) {
+  const { runtime, projection } = await readOpenWorldSession(owner, sessionId)
+  if (!projection) return undefined
+  const commandId = nativePlayerCommandId(operationId)
+  const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
+  if (status.status !== 'committed' || status.envelope.actorKey !== 'player') return undefined
+  const receipt = await readTextOpenWorldFeedbackV1({ sessionId, commandId })
+  const sequence = receipt.resultingSequence ?? status.envelope.baseSequence
+  const historical = await readProductRuntimeState(sessionId, sequence)
+  if (!historical.textOpenWorld) throw new Error('Missing native player action projection.')
+  const notifications = projectTextOpenWorldPlayerNotificationsV1({ sessionId, projection: historical.textOpenWorld, events: await eventsThrough(sessionId, sequence) })
+  return { sessionId, commandId, runtimeSourceHash: runtime.runtimeSourceHash, phase: receipt.phase, status: receipt.status,
+    baseSequence: receipt.baseSequence, resultingSequence: receipt.resultingSequence, resultingStateHash: receipt.resultingStateHash,
+    outcomeCommitted: receipt.outcomeCommitted, evidenceEventSequences: receipt.evidenceEventSequences, receiptHash: receipt.receiptHash,
+    presentation: projectTextOpenWorldPlayerFeedbackV1(receipt, notifications), location: projectTextOpenWorldPlayerHudV1(historical.textOpenWorld).location }
+}
+
+export async function executeMcpOpenWorldAction(owner: Owner, auth: McpAuthorization, input: Action, operationId: string) {
+  const { runtime } = await checkMcpOpenWorldAction(owner, input)
+  const { sessionId, action } = input
+  const receipt = await executeTextOpenWorldActionV1({ sessionId, actionKey: action.actionKey, targetKey: action.targetKey,
+    ...(action.surface === 'economy' && { quantity: action.quantity, ...('itemKey' in action && { itemKey: action.itemKey }) }),
+    commandId: nativePlayerCommandId(operationId), expectedBaseSequence: input.baseSequence, expectedBaseStateHash: input.baseStateHash,
+    confirmed: true, source: action.surface === 'scene' && action.choiceKey ? 'fixed-choice' : 'system-action',
+    assertCommitAuthority: async session => {
+      await assertWorkspaceCommitAuthority(auth)
+      if (session.id !== sessionId || session.projectId !== owner.scope.projectId || session.worldId !== owner.scope.worldId ||
+        session.workId !== owner.scope.workId || session.runtimeSourceHash !== runtime.runtimeSourceHash) throw mcpUnavailable()
+    } })
+  if (receipt.phase === 'preflight') throw new McpActionError('conflict', 'The action is no longer available on the approved save head.')
+  const recovered = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(auth), sessionId, operationId)
+  if (!recovered || recovered.receiptHash !== receipt.receiptHash) throw new Error('The exact native player feedback could not be verified.')
+  return { state: recovered.phase === 'terminal' ? 'committed' as const : 'needs_verification' as const, result: recovered }
+}

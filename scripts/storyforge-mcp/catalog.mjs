@@ -188,6 +188,8 @@ const tabletopCoordinate = z.string().min(1).max(200)
 const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinate, tabletopCoordinate.nullable())
   .refine(fields => Object.keys(fields).length <= 32)).refine(plans => Object.keys(plans).length <= 7)
 const runtimeSaveHead = { baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), baseStateHash: hash }
+const openWorldActionKey = z.string().min(1).max(200)
+const openWorldActionTarget = { actionKey: openWorldActionKey, targetKey: openWorldActionKey.nullable() }
 const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
 const checkpointListInput = { sessionId: id, beforeCheckpointId: id.optional() }
 const checkpointSaveInput = { requestKey, sessionId: id, ...runtimeSaveHead, name: z.string().trim().min(1).max(200) }
@@ -1424,6 +1426,20 @@ const registry = Object.freeze({
   storyforge_avg_player_save_delete: tool(author, 'Delete an AVG save after native backup',
     'Ask the author to delete the exact previewed save. The native backup and registered lifecycle preserve independent branches.',
     { requestKey, sessionId: id, expectedRevision: hash }),
+  storyforge_open_world_player_view: tool(workspace, 'Read a native text open world player screen',
+    'Read the StoryForge player’s scene, map, quests, character, inventory, economy, combat, world record, notifications or compatible versions for one authorized save.',
+    { sessionId: id, view: z.enum(['scene', 'map', 'quests', 'character', 'inventory', 'economy', 'combat', 'world-record', 'notifications', 'versions']).optional() },
+    { readOnlyHint: true }),
+  storyforge_open_world_player_action: tool(author, 'Perform an available native text open world action',
+    'Confirm an option offered by the selected player screen. Requires the exact frozen source and save head. StoryForge rules settle the action and return its player-visible receipt.',
+    { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, action: z.union([
+      z.strictObject({ surface: z.literal('scene'), ...openWorldActionTarget, choiceKey: openWorldActionKey.optional() }),
+      z.strictObject({ surface: z.enum(['map', 'quests', 'inventory', 'combat']), ...openWorldActionTarget }),
+      z.strictObject({ surface: z.literal('economy'), kind: z.literal('craft'), actionKey: openWorldActionKey,
+        targetKey: openWorldActionKey, quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+      z.strictObject({ surface: z.literal('economy'), kind: z.enum(['buy', 'sell']), actionKey: openWorldActionKey,
+        targetKey: openWorldActionKey, itemKey: openWorldActionKey, quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+    ]) }),
   storyforge_adventure_player_view: tool(workspace, 'Read the native text adventure player screen',
     'Read the authorized save’s actual location, visible actions, choices, resources, skills, inventory and quest progress.',
     { sessionId: id }, { readOnlyHint: true }),
@@ -1865,6 +1881,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_town_authoring_', ['upper.ai-town']],
   ['storyforge_town_author_build_', ['upper.ai-town']],
   ['storyforge_adventure_player_', ['world-engine', 'upper.text-adventure']],
+  ['storyforge_open_world_player_', ['world-engine', 'upper.text-open-world']],
   ['storyforge_adventure_package_', ['world-engine']],
   ['storyforge_story_core_', ['independent.longform']],
   ['storyforge_worldview_', ['independent.longform']],

@@ -542,6 +542,12 @@ export interface McpToolArguments {
   storyforge_avg_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
   storyforge_avg_player_save_delete_preview: { sessionId: number }
   storyforge_avg_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
+  storyforge_open_world_player_view: { sessionId: number; view?: 'scene' | 'map' | 'quests' | 'character' | 'inventory' | 'economy' | 'combat' | 'world-record' | 'notifications' | 'versions' }
+  storyforge_open_world_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; action:
+    { surface: 'scene'; actionKey: string; targetKey: string | null; choiceKey?: string } |
+    { surface: 'map' | 'quests' | 'inventory' | 'combat'; actionKey: string; targetKey: string | null } |
+    { surface: 'economy'; kind: 'craft'; actionKey: string; targetKey: string; quantity: number } |
+    { surface: 'economy'; kind: 'buy' | 'sell'; actionKey: string; targetKey: string; itemKey: string; quantity: number } }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

@@ -255,6 +255,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_publish: '发布核对通过的本机产品版本',
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
+  storyforge_open_world_player_action: '执行此文字开放世界玩家操作',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -1125,6 +1126,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.ttrpgSave.source && <p>{zh ? '源检查点' : 'Source checkpoint'} · {approval.ttrpgSave.source}</p>}
       <p>{approval.ttrpgSave.name}</p>
       {approval.ttrpgSave.action === 'fork' && <p>{zh ? '新分支将重新确认开局约定和席位授权。' : 'The new branch requires fresh agreement and seat consent.'}</p>}
+    </div>}
+    {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
+      <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
+      {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
+      {approval.openWorldPlayer.description && <p>{approval.openWorldPlayer.description}</p>}
     </div>}
     {approval.avgAction && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.avgAction.scene}</p>

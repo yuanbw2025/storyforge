@@ -354,6 +354,8 @@ type ExecuteTextOpenWorldActionInputV1 = {
   confirmed?: boolean
   /** Optional UI confirmation baseline; stale confirmations must never rebase silently. */
   expectedBaseSequence?: number
+  expectedBaseStateHash?: string
+  assertCommitAuthority?: NonNullable<Parameters<typeof commitTextOpenWorldCommandV1>[1]>['assertCurrent']
   commandId?: string
   requestedAt?: number
   /** Ephemeral local Run handle; only its portable evidence projection enters the command. */
@@ -435,6 +437,10 @@ async function executeTextOpenWorldActionAsV1(
   if (input.expectedBaseSequence != null && state.lastSequence !== input.expectedBaseSequence) {
     fail('确认基线已变化，请刷新当前状态后重新确认')
   }
+  const baseStateHash = await hashProductRuntimeStateV1(state)
+  if (input.expectedBaseStateHash != null && input.expectedBaseStateHash !== baseStateHash) {
+    fail('确认基线已变化，请刷新当前状态后重新确认')
+  }
   const projection = parseTextOpenWorldSessionProjectionV1(state.textOpenWorld)
   assertTextOpenWorldVNextProjectionBindingV1(projection, binding)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -506,6 +512,7 @@ async function executeTextOpenWorldActionAsV1(
       quantity: Number(input.quantity),
     })
   } else if (input.quantity != null || input.itemKey != null) fail('非制作或交易Action不能提交quantity/itemKey')
+  let prepareCombatRetry: (() => ReturnType<typeof ensureTextOpenWorldCombatRetryCheckpointV1>) | undefined
   if (resolved.entry.action.category === 'start-combat') {
     const startEffects = resolved.entry.action.successEffectKeys
       .map(effectKey => modules.actions.effects.find(effect => effect.key === effectKey)!)
@@ -513,16 +520,17 @@ async function executeTextOpenWorldActionAsV1(
     if (startEffects.length !== 1) fail('start-combat Action必须且只能绑定一个开始战斗Effect')
     const encounterKey = (startEffects[0] as { payload: { encounterKey: string } }).payload.encounterKey
     if (targetKey !== encounterKey) fail('start-combat Action目标与Effect遭遇不一致')
-    await ensureTextOpenWorldCombatRetryCheckpointV1({ sessionId: input.sessionId, encounterKey, throughSequence: state.lastSequence })
+    prepareCombatRetry = () => ensureTextOpenWorldCombatRetryCheckpointV1({ sessionId: input.sessionId, encounterKey, throughSequence: state.lastSequence })
+    if (!input.assertCommitAuthority) await prepareCombatRetry()
   }
   const envelope: TextOpenWorldCommandEnvelopeV1 = {
     schema: 'storyforge.text-open-world.command', version: 1, commandId,
     sessionId: input.sessionId, actorKey, actionKey: input.actionKey,
     payload: commandPayload, baseSequence: state.lastSequence,
-    baseStateHash: await hashProductRuntimeStateV1(state), source,
+    baseStateHash, source,
     requestedAt: input.requestedAt ?? Date.now(),
   }
-  await commitTextOpenWorldCommandV1(envelope)
+  await commitTextOpenWorldCommandV1(envelope, input.assertCommitAuthority ? { assertCurrent: input.assertCommitAuthority, prepare: prepareCombatRetry } : undefined)
   return settleAcceptedCommand(envelope, input.runtimeDirection)
 }
 

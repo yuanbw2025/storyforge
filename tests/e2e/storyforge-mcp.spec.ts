@@ -110,6 +110,136 @@ async function createFixture(page: Page, purpose: 'independent-work' | 'world-en
   }, { purpose, title })
 }
 
+test('MCP reads the formal open world player and executes scoped native moves and transactions', async ({ page }) => {
+  test.setTimeout(180_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const sessionPath = '/storyforge/tests/helpers/text-open-world-product-session.ts'
+    const packagePath = '/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await import(sessionPath) as typeof import('../helpers/text-open-world-product-session')
+    const { createTextOpenWorldVNextFixture } = await import(packagePath) as typeof import('../helpers/text-open-world-vnext-fixture')
+    const createSave = async (name: string, runtimeShape: 'vnext-only' | 'legacy-only' = 'vnext-only') => {
+      const created = await createGovernedTextOpenWorldSessionFixtureV1({ name, runtimeShape, textOpenWorldVNext: createTextOpenWorldVNextFixture() })
+      return { projectId: created.scope.projectId, sessionId: created.session.id!, releaseId: created.release.id!,
+        releaseHash: created.release.contentHash, runtimeSourceHash: created.session.runtimeSourceHash! }
+    }
+    return { owned: await createSave('开放世界 MCP 主项目'), foreign: await createSave('另一开放世界'), legacy: await createSave('开放世界历史存档', 'legacy-only') }
+  })
+  const { projectId, sessionId, runtimeSourceHash, releaseId, releaseHash } = fixture.owned
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const view = (screen: string, save = sessionId) => invoke(client, 'open_world_player_view', { sessionId: save, view: screen })
+    const head = (value: ToolResponse) => ({ sessionId, runtimeSourceHash, baseSequence: value.result?.baseSequence, baseStateHash: value.result?.baseStateHash })
+    const run = (value: ToolResponse, action: Record<string, unknown>, requestKey: string) => invoke(client, 'open_world_player_action', { ...head(value), action, requestKey })
+    const confirm = async (request: ToolResponse, label: string) => {
+      expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+      await expect(dialog).toContainText(label)
+      await approve()
+      return waitForOperation(client, request.operationId!, 'committed', 45_000)
+    }
+    expect((await client.listTools()).tools.map(tool => tool.name)).toEqual(expect.arrayContaining([
+      'storyforge_open_world_player_view', 'storyforge_open_world_player_action',
+    ]))
+    const scene = await view('scene')
+    expect(scene.result).toMatchObject({ sessionId, releaseId, runtimeSourceHash, rules: 'current', data: { hud: { location: { title: '盐港广场' } } } })
+    expect((await view('scene', fixture.foreign.sessionId)).state).toBe('not_available')
+    expect((await view('quests')).result?.data).toMatchObject({ entries: expect.arrayContaining([expect.objectContaining({ title: '断流的盐渠' })]) })
+    expect(JSON.stringify((await view('quests')).result?.data)).not.toContain('交付短缺物资')
+    expect((await view('inventory')).result?.data).toMatchObject({ summary: { currency: { amount: 20 } } })
+    expect((await view('character')).result?.data).toBeTruthy()
+    expect((await view('world-record')).result?.data).toHaveProperty('encyclopedia')
+    expect((await view('combat')).result?.data).toBeNull()
+    expect((await view('versions')).result?.data).toBeTruthy()
+
+    type Economy = import('../../src/lib/open-world/player-crafting-economy').TextOpenWorldPlayerCraftingEconomyProjectionV1
+    type Map = import('../../src/lib/open-world/player-map').TextOpenWorldPlayerMapProjectionV1
+    const economy = await view('economy')
+    const commodity = (economy.result?.data as Economy).vendors.flatMap(vendor => vendor.buy).find(item => item.title === '盐晶')!
+    const buy = { surface: 'economy', kind: 'buy', actionKey: commodity.action!.actionKey, targetKey: commodity.action!.targetKey, itemKey: commodity.operationItemKey, quantity: 2 }
+    expect((await run(economy, { ...buy, quantity: commodity.maximumQuantity + 1 }, 'open-world-too-many')).state).toBe('not_available')
+    const buying = await run(economy, buy, 'open-world-buy')
+    expect((await view('economy')).result?.data).toMatchObject({ currency: { amount: 20 } })
+    const bought = await confirm(buying, '盐晶')
+    expect(bought.result).toMatchObject({ phase: 'terminal', status: 'succeeded', outcomeCommitted: true, location: { title: '盐港广场' } })
+    const materials = await view('economy')
+    expect(materials.result?.data).toMatchObject({ currency: { amount: 16 } })
+    const recipe = (materials.result?.data as Economy).crafting.learnedRecipes.find(entry => entry.title === '盐露药剂')!
+    const craft = { surface: 'economy', kind: 'craft', actionKey: recipe.action!.actionKey, targetKey: recipe.operationTargetKey, quantity: 1 }
+    await confirm(await run(materials, craft, 'open-world-craft'), '盐露药剂')
+    expect((await view('inventory')).result?.data).toMatchObject({ items: expect.arrayContaining([expect.objectContaining({ title: '盐露药剂', quantity: 1 })]) })
+    const map = await view('map')
+    const location = (map.result?.data as Map).locations.find(entry => entry.title === '断脊渠口')!
+    expect(location).toMatchObject({ knowledge: 'heard', description: null })
+    const travel = { surface: 'map', actionKey: location.ordinaryTravelOptions[0].actionKey, targetKey: location.locationKey }
+    expect((await run(map, { ...travel, targetKey: 'location.outside-fiction' }, 'open-world-unseen-location')).state).toBe('not_available')
+    expect((await run(materials, travel, 'open-world-stale-head')).state).toBe('conflict')
+    expect((await invoke(client, 'open_world_player_action', { ...head(map), runtimeSourceHash: 'a'.repeat(64), action: travel, requestKey: 'open-world-wrong-release' })).state).toBe('conflict')
+    const moved = await confirm(await run(map, travel, 'open-world-travel'), '断脊渠口')
+    expect(moved.result).toMatchObject({ outcomeCommitted: true, location: { title: '断脊渠口' } })
+    expect((await view('map')).result?.data).toMatchObject({ currentLocationKey: location.locationKey })
+    expect((await view('notifications')).result?.data).toEqual(expect.any(Array))
+    await simulateMcpReplyLoss(page, buying.operationId!)
+    expect((await waitForOperation(client, buying.operationId!, 'committed')).result).toEqual(bought.result)
+
+    const atEncounter = await view('scene')
+    const encounter = (atEncounter.result?.data as { actions: Array<{ actionKey: string; targetKey: string; label: string }> })
+      .actions.find(entry => entry.label === '迎战盐鬣犬')!
+    const start = { surface: 'scene', actionKey: encounter.actionKey, targetKey: encounter.targetKey }
+    const countRetryPoints = () => page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.productRuntimeCheckpoints.where('sessionId').equals(sessionId).filter(row => row.purpose === 'combat-retry').count()
+    }, sessionId)
+    const interrupted = await run(atEncounter, start, 'open-world-interrupted-combat')
+    expect(interrupted.state).toBe('awaiting_author')
+    await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const table = db.productRuntimeEvents
+      const block = (_id: unknown, row: import('../../src/lib/types').ProductRuntimeEvent) => {
+        if (row.sessionId !== sessionId || row.type !== 'text-open-world.command.committed' || row.actorKey !== 'player') return
+        table.hook('creating').unsubscribe(block)
+        throw new Error('MCP fixture interruption after combat checkpoint')
+      }
+      table.hook('creating').subscribe(block)
+    }, sessionId)
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    expect(await countRetryPoints()).toBe(0)
+    expect((await view('combat')).result?.data).toBeNull()
+    await confirm(await run(atEncounter, start, 'open-world-start-native-combat'), '迎战盐鬣犬')
+    expect(await countRetryPoints()).toBe(1)
+    type Combat = import('../../src/lib/open-world/player-combat').TextOpenWorldPlayerCombatProjectionV1
+    const battle = await view('combat')
+    const attack = (battle.result?.data as Combat).actions.find(entry => entry.label === '普通攻击')!
+    const attackRequest = { surface: 'combat', actionKey: attack.actionKey, targetKey: attack.validEnemyTargetKeys[0] }
+    expect((await run(battle, { ...attackRequest, targetKey: 'combatant.foreign' }, 'open-world-foreign-enemy')).state).toBe('not_available')
+    await confirm(await run(battle, attackRequest, 'open-world-attack-native-enemy'), '普通攻击')
+    expect(JSON.stringify((await view('combat')).result?.data)).toContain('来客使用普通攻击')
+
+    const creation = await invoke(client, 'product_runtime_create', { requestKey: 'open-world-native-second-save', releaseId, releaseHash, title: '同发行另一局' })
+    expect(creation.state).toBe('awaiting_author')
+    await approve()
+    const fresh = await waitForOperation(client, creation.operationId!, 'committed')
+    expect(fresh.result).toMatchObject({ title: '同发行另一局', kind: 'text-open-world', runtimeSourceHash })
+    expect((await view('scene', fresh.result?.sessionId as number)).result?.data).toMatchObject({ hud: { location: { title: '盐港广场' } } })
+    expect((await view('scene')).result?.data).toMatchObject({ hud: { location: { title: '断脊渠口' } } })
+  } finally { await client.close() }
+
+  await page.goto('./home/settings?project=' + fixture.legacy.projectId)
+  const legacy = await connect(page, '授权操作当前工作区')
+  try {
+    const replies = await invoke(legacy, 'open_world_player_view', { sessionId: fixture.legacy.sessionId })
+    expect(replies.result).toMatchObject({ sessionId: fixture.legacy.sessionId, rules: 'legacy' })
+    expect((await invoke(legacy, 'open_world_player_action', { sessionId: fixture.legacy.sessionId,
+      baseSequence: replies.result?.baseSequence, baseStateHash: replies.result?.baseStateHash, runtimeSourceHash: fixture.legacy.runtimeSourceHash,
+      requestKey: 'requires-current-open-world-source', action: { surface: 'map', actionKey: 'action.travel', targetKey: null } })).state).toBe('not_available')
+  } finally { await legacy.close() }
+})
+
 test('MCP appearance permission only changes the current device settings after exact author approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

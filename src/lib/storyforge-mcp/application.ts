@@ -130,6 +130,8 @@ type ProductStartConsent = {
 }
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
+type OpenWorldPlayerConsent = { location: string; label: string; description: string; baseSequence: number; quantity?: number;
+  subject?: string; price?: { amount: number; currency: string } }
 type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
   action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
 type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
@@ -258,6 +260,7 @@ interface PendingRequest {
   productStart?: ProductStartConsent
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
+  openWorldPlayer?: OpenWorldPlayerConsent
   avgAction?: AvgActionConsent
   avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
@@ -335,6 +338,7 @@ export interface McpApproval {
   productStart?: ProductStartConsent
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
+  openWorldPlayer?: OpenWorldPlayerConsent
   avgAction?: AvgActionConsent
   avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
@@ -439,7 +443,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -473,6 +477,7 @@ export class McpApplication {
       productStart,
       productPublish,
       productRuntime,
+      openWorldPlayer,
       avgAction,
       avgAuthoring,
       adventurePlayer,
@@ -1046,6 +1051,11 @@ export class McpApplication {
         case 'storyforge_avg_player_save_delete_preview': {
           const { getMcpAvgSaveRemoval } = await import('./avg-save-data')
           result = { state: 'available', result: (await getMcpAvgSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
+        case 'storyforge_open_world_player_view': {
+          const { readMcpOpenWorldPlayer } = await import('./open-world-player')
+          result = { state: 'available', result: await readMcpOpenWorldPlayer(owner!, command.args) }
           break
         }
         case 'storyforge_adventure_player_view': {
@@ -1767,6 +1777,12 @@ export class McpApplication {
       const recover = row.name === 'storyforge_avg_authoring_prototype_route_confirm' ? native.recoverMcpAvgPrototypeRoute : native.recoverMcpAvgPrototypeMedia
       const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_action' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldAction } = await import('./open-world-player')
+      const native = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: native.phase === 'terminal' ? 'committed' : 'needs_verification', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
@@ -3173,6 +3189,12 @@ export class McpApplication {
       pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_compile'
         ? (await native.previewMcpAvgAssemblyCompile(owner, command.args)).review : (await native.readMcpAvgAssemblyPreview(owner, command.args)).review
     }
+    if (command.name === 'storyforge_open_world_player_action') {
+      const { checkMcpOpenWorldAction } = await import('./open-world-player')
+      const { runtime, review } = await checkMcpOpenWorldAction(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+      pending.openWorldPlayer = review
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3603,7 +3625,7 @@ export class McpApplication {
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
         command.name === 'storyforge_avg_authoring_prototype_media_verify' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_authoring_assembly_compile' ? { nativeAvgAssemblyPlanHash: command.args.planHash } : {}),
-      ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
+      ...(command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork'
@@ -5121,6 +5143,10 @@ export class McpApplication {
     if (command.name === 'storyforge_avg_authoring_prototype_media_verify') {
       const { verifyMcpAvgPrototypeMedia } = await import('./avg-prototype')
       return verifyMcpAvgPrototypeMedia(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_open_world_player_action') {
+      const { executeMcpOpenWorldAction } = await import('./open-world-player')
+      return executeMcpOpenWorldAction(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

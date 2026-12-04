@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import {
@@ -21,7 +22,11 @@ import { replayTextOpenWorldEventProtocolV1 } from './event-contract'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
 function fail(message: string): never { throw new Error(`[text-open-world-checkpoint] ${message}`) }
-async function sha256Text(value: string): Promise<string> { const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))); return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('') }
+async function sha256Text(value: string): Promise<string> {
+  const digest = crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  const bytes = new Uint8Array(Dexie.currentTransaction ? await Dexie.waitFor(digest) : await digest)
+  return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('')
+}
 async function eventsFor(session: ProductRuntimeSession, throughSequence = Number.MAX_SAFE_INTEGER): Promise<ProductRuntimeEvent[]> {
   const events = await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence')
   for (const event of events) if (event.projectId !== session.projectId || (event.worldGroupId ?? null) !== (session.worldGroupId ?? null)) fail(`事件${event.sequence}作用域与Session不一致`)

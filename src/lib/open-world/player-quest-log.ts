@@ -1,5 +1,6 @@
 import type {
   ProductRuntimeEvent,
+  TextOpenWorldActionAvailabilityV1,
   TextOpenWorldEffectDefinitionV1,
   TextOpenWorldObjectiveStatusV1,
   TextOpenWorldParsedModulesV1,
@@ -174,6 +175,19 @@ export interface TextOpenWorldPlayerQuestLogProjectionV1 {
     untracked: number
   }
   entries: TextOpenWorldPlayerQuestLogEntryV1[]
+}
+
+const QUEST_LOG_ACTION_ORDER: Record<string, number> = { track: 0, untrack: 1, 'abandon-quest': 2 }
+
+/** The journal owns tracking and abandonment; other quest actions belong to their authored scene. */
+export function selectTextOpenWorldQuestLogActionsV1(
+  entry: TextOpenWorldPlayerQuestLogEntryV1,
+  actions: readonly TextOpenWorldActionAvailabilityV1[],
+) {
+  return actions.filter(action => action.action.actorScope === 'player' && action.targetScope === 'quest'
+    && ['track', 'untrack', 'abandon-quest'].includes(action.action.category) && action.validTargetKeys.includes(entry.instanceKey))
+    .sort((left, right) => (QUEST_LOG_ACTION_ORDER[left.action.category] ?? 50) - (QUEST_LOG_ACTION_ORDER[right.action.category] ?? 50)
+      || left.action.label.localeCompare(right.action.label))
 }
 
 type QuestDefinition = TextOpenWorldParsedModulesV1['quests']['quests'][number]
