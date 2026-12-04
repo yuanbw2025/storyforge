@@ -417,6 +417,24 @@ test('localizes reviewed natural alternatives without relaxing fields, paths or 
   assert.equal(inspectSourceMessage('uninstall/reinstall/another-option').reviewRequired, true)
 })
 
+test('localizes only reviewed reference-example placeholders and keeps the protocol shape exact', () => {
+  const source = '来源 {{characterId:null,sourceUid:"所选角色UID"}}；原子 {{kind,source:分类型引用,subKey:"root"}}。'
+  const target = 'Source {{characterId:null,sourceUid:"selected character UID"}}; atomic {{kind,source:typed reference,subKey:"root"}}.'
+  const options = { targetLocale: 'en', sourceRole: 'typed-reference-instruction-example' }
+  const caller = readFileSync(new URL('../../src/lib/agent/run/narrative-annotation-durable.ts', import.meta.url), 'utf8')
+  assert.ok(caller.includes('{characterId:null,sourceUid:"所选角色UID"}'))
+  assert.ok(caller.includes('{kind,source:分类型引用,subKey:"root"}'))
+  assert.equal(validateSourceTranslation(source, target, options).valid, true)
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, false)
+  for (const invalid of [target.replace('characterId', 'actorId'), target.replace(':null', ':false'),
+    target.replace('"root"', '"branch"'), target.replace('typed reference', '分类型引用'),
+    target + ' {{other}}', target + ' 未译', target + ' {{characterId:null,sourceUid:"another UID"}}']) {
+    assert.equal(validateSourceTranslation(source, invalid, options).valid, false)
+  }
+  assert.equal(validateSourceTranslation(source.replace('所选角色UID', 'actual-uid'), target, options).valid, false)
+  assert.equal(validateSourceTranslation(source, target, { ...options, unexpected: true }).valid, false)
+})
+
 test('preserves the reviewed encounter archetype vocabulary and source error field pairs', () => {
   const source = 'enemyArchetype只能balanced/brute/swift/armored'
   const target = 'enemyArchetype must be balanced/brute/swift/armored'

@@ -867,6 +867,25 @@ function reviewedExampleViews(source, translated, role) {
   return null
 }
 
+// narrative-annotation-durable.ts uses these two illustrative reference shapes.
+// Their human placeholders are examples, while every key, null and root marker
+// is protocol syntax. This role is explicit; ordinary templates stay exact.
+function reviewedTypedReferenceExampleViews(source, translated, targetLocale) {
+  if (typeof source !== 'string' || typeof translated !== 'string') return null
+  const parse = value => {
+    const uid = [...value.matchAll(/\{\{characterId:null,sourceUid:"([^"\\{}\r\n]{1,100})"\}\}/g)]
+    const reference = [...value.matchAll(/\{\{kind,source:([\p{Letter}\p{Mark} '\u2019-]{1,100}),subKey:"root"\}\}/gu)]
+    return uid.length === 1 && reference.length === 1 ? { uid: uid[0], reference: reference[0] } : null
+  }
+  const before = parse(source), after = parse(translated)
+  if (!before || !after || before.uid[1] !== '所选角色UID' || before.reference[1] !== '分类型引用'
+    || !after.uid[1].trim() || !after.reference[1].trim()
+    || targetLocale !== 'zh-CN' && /\p{Script=Han}/u.test(after.uid[1] + after.reference[1])) return null
+  const normalize = (value, spans) => value.replace(spans.uid[0], '{{REFERENCE_UID_EXAMPLE}}')
+    .replace(spans.reference[0], '{{TYPED_REFERENCE_EXAMPLE}}')
+  return { source: normalize(source, before), translated: normalize(translated, after) }
+}
+
 function reviewedServiceIdentityRanges(source, translated) {
   if (typeof source !== 'string' || typeof translated !== 'string') return null
   const pairs = [['“', '”'], ['"', '"'], ['«', '»'], ['„', '“'], ['‘', '’'], ["'", "'"]]
@@ -897,6 +916,11 @@ function reviewedServiceIdentityRanges(source, translated) {
  * leakage in project translations; this does not detect or constrain author input.
  */
 export function validateSourceTranslation(source, translated, options = {}) {
+  if (options?.sourceRole === 'typed-reference-instruction-example') {
+    const views = reviewedTypedReferenceExampleViews(source, translated, options.targetLocale)
+    if (!views) return freeze({ valid: false, errors: [{ code: 'MESSAGE_REVIEWED_REFERENCE_EXAMPLE_CHANGED' }], reviewRequired: false, reviews: [] })
+    return validateSourceTranslation(views.source, views.translated, { ...options, sourceRole: undefined })
+  }
   const expected = inspectSourceMessage(source), actual = inspectSourceMessage(translated)
   const actualReviews = actual.reviews.filter(issue => issue.code !== 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW')
   const errors = [...expected.errors.map(issue => ({ ...issue, side: 'source' })), ...actual.errors.map(issue => ({ ...issue, side: 'translation' }))]
