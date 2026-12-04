@@ -409,6 +409,17 @@ test('preserves caller-declared enum groups inside translated prompt instruction
   assert.equal(inspectSourceMessage('描述 hidden/future 或 uninstall/reinstall').reviewRequired, true)
 })
 
+test('preserves the reviewed encounter archetype vocabulary and source error field pairs', () => {
+  const source = 'enemyArchetype只能balanced/brute/swift/armored'
+  const target = 'enemyArchetype must be balanced/brute/swift/armored'
+  const instructions = readFileSync(new URL('../../src/lib/open-world/encounter-catalog-production.ts', import.meta.url), 'utf8')
+  assert.ok(instructions.includes(source))
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  assert.equal(validateSourceTranslation(source, target.replace('brute', 'strong'), { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('SourceRef {p0} 缺少 field/revision', 'SourceRef {p0} is missing field/revision.', { targetLocale: 'en' }).valid, true)
+  assert.equal(inspectSourceMessage('arbitrary/example-options').reviewRequired, true)
+})
+
 test('preserves explicit expression-kind and waiting-boolean pairs', () => {
   const source = 'expressionMode 映射：speech=speak/false，speech-awaiting-player=speak/true。'
   const target = 'expressionMode mapping: speech=speak/false, speech-awaiting-player=speak/true.'

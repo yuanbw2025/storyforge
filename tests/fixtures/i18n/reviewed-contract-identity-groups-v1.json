@@ -2847,6 +2847,1400 @@
           ]
         }
       ]
+    },
+    {
+      "identity": "balanced/brute/swift/armored",
+      "uses": [
+        {
+          "key": "/source_13f0182386c83e6a1ffe036b",
+          "sourceSha256": "13f0182386c83e6a1ffe036b200bc88b4fd1918f9459a0baebb4d634a2757b62",
+          "utf16Offset": 16,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/encounter-catalog-production.ts",
+              "sha256": "98da25c86a1ea7553a4a470d3b549dd56b1cdac42829d8a508a7e95abbca8acf",
+              "line": 533,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "beneficial/harmful/neutral",
+      "uses": [
+        {
+          "key": "/source_6482b10c07236a26b652968e",
+          "sourceSha256": "6482b10c07236a26b652968e1722487e5c349819acecbba0bf3be4ebaf160612",
+          "utf16Offset": 42,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/progression-catalogs-production.ts",
+              "sha256": "bc6295a98d392b819f8ff77ef995ebde30533a84048334377bb887c4b34b76e4",
+              "line": 624,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "binding/hash",
+      "uses": [
+        {
+          "key": "/source_aeb4248907c7750883127d7f",
+          "sourceSha256": "aeb4248907c7750883127d7f65f25d97d0231643add96d15deb9e90aa31176a0",
+          "utf16Offset": 11,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/source-curation.ts",
+              "sha256": "9d05d04f3fe562df10710a6e0f06cf8ae3a92c91839c9d6523b899a27e55e770",
+              "line": 847,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "bytes/hash/header",
+      "uses": [
+        {
+          "key": "/source_df9010fe6950f2fd09a90f23",
+          "sourceSha256": "df9010fe6950f2fd09a90f23dd0f608e47a68cbdfa3b68149d8764ca304fdc7e",
+          "utf16Offset": 4,
+          "evidence": [
+            {
+              "path": "scripts/avg-audio-input-contract.mjs",
+              "sha256": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+              "line": 39,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "call/failure",
+      "uses": [
+        {
+          "key": "/source_cafac9cb75acd5c8e98f1faf",
+          "sourceSha256": "cafac9cb75acd5c8e98f1fafbb8ea82ccd3885a712757b8ddd81df1d0034cac3",
+          "utf16Offset": 4,
+          "evidence": [
+            {
+              "path": "src/lib/evals/long-consistency/h4-adjudication.ts",
+              "sha256": "7bd9308d1119e14dbb5b0f0060ca43e8b9437f48fe7303f2004827ee298b5e26",
+              "line": 1097,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "candidate/receipt/ledger",
+      "uses": [
+        {
+          "key": "/source_988800a919cc53afee614393",
+          "sourceSha256": "988800a919cc53afee614393f794f616c2bfc44f8a5e91146e5a4466474c208d",
+          "utf16Offset": 48,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/artifact-store.ts",
+              "sha256": "0f093ce30aa9d1758bfe1cf5c9c0b80d10d20c908122abf2e54b9988469061be",
+              "line": 2967,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "candidate/step/receipt",
+      "uses": [
+        {
+          "key": "/source_e8171d3b2a5da6a5f5a904be",
+          "sourceSha256": "e8171d3b2a5da6a5f5a904becc7aefe6fccf29ccf5cae3c10cd57a13b253a1fa",
+          "utf16Offset": 10,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-governance.ts",
+              "sha256": "54644c8aee35edf528ab558b5aaf0a3151d01d524b73e7d7ef3f00306f0e505b",
+              "line": 2382,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "candidate/warning",
+      "uses": [
+        {
+          "key": "/source_a5a7c6c591c83dfe5e1aa20b",
+          "sourceSha256": "a5a7c6c591c83dfe5e1aa20b714aa7c117c2c1ff6d89b289986371c742050555",
+          "utf16Offset": 7,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-edit-contract.ts",
+              "sha256": "109b9e4313d853bf9c210a1efb6713a9c760531fef301af8b716977e8eda36b2",
+              "line": 1501,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "capability/provider/model",
+      "uses": [
+        {
+          "key": "/source_633792ce609391ac20e370aa",
+          "sourceSha256": "633792ce609391ac20e370aa119e6e50a9f4dcbf018d8dd12b8d9557ec221df2",
+          "utf16Offset": 15,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/production-executor.ts",
+              "sha256": "53706f3e36296b8278c3a61fd854a254c7e0a15bc6656517373f73f9bd8991bc",
+              "line": 10869,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "cast/source/asset",
+      "uses": [
+        {
+          "key": "/source_bc883aeea9217ce9f016c36f",
+          "sourceSha256": "bc883aeea9217ce9f016c36f00da5a1bb20dbe44c41424af5f58690024c007d7",
+          "utf16Offset": 58,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 831,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "check/attribute/dice",
+      "uses": [
+        {
+          "key": "/source_0b70b4eca082dbb5ab9823a0",
+          "sourceSha256": "0b70b4eca082dbb5ab9823a09eb8812b32acaab9e85bc371f79226a5bb914a31",
+          "utf16Offset": 13,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/rule-pack-v2.ts",
+              "sha256": "43e745b4cceef899f458e2beb17e4a7523bc8dcc6826f758ba1784ce2c6eb8a6",
+              "line": 114,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "checkpoint/lineage/dependencies",
+      "uses": [
+        {
+          "key": "/source_0bb3efba6a297594b513beae",
+          "sourceSha256": "0bb3efba6a297594b513beaedc331ca5f7dacd75af28f8a8dd202573c4f090cb",
+          "utf16Offset": 27,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-edit-contract.ts",
+              "sha256": "109b9e4313d853bf9c210a1efb6713a9c760531fef301af8b716977e8eda36b2",
+              "line": 937,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "checkpoint/terminal",
+      "uses": [
+        {
+          "key": "/source_045eb3dd1d6fbd756edd0d96",
+          "sourceSha256": "045eb3dd1d6fbd756edd0d96495953f9ff5942475a05abd3b7f2200e72dfc734",
+          "utf16Offset": 39,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/artifact-store.ts",
+              "sha256": "0f093ce30aa9d1758bfe1cf5c9c0b80d10d20c908122abf2e54b9988469061be",
+              "line": 1645,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "confirmed/candidate/conflict/omitted",
+      "uses": [
+        {
+          "key": "/source_91a8145b726ef1eb6a32f08f",
+          "sourceSha256": "91a8145b726ef1eb6a32f08f7fb32ab31caab54411bb2b7fab3f527183a1b8a4",
+          "utf16Offset": 65,
+          "evidence": [
+            {
+              "path": "docs/DATA-GOVERNANCE.md",
+              "sha256": "e6bd59f64521d2c21b74528a0ff4c8a5521df56013c9aad7dbf03d5540b73dd6",
+              "line": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "content/policy",
+      "uses": [
+        {
+          "key": "/source_35db478e19cf809f97015a75",
+          "sourceSha256": "35db478e19cf809f97015a7551165f73a3d38e15cbd2761bbaa395caa30210cd",
+          "utf16Offset": 5,
+          "evidence": [
+            {
+              "path": "src/lib/context-gateway/contracts.ts",
+              "sha256": "fe14dcf3052a45d7d1b602ef63c1f3eb08a12eef12491b1653c7e0afb0fdb0a0",
+              "line": 129,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "content/world-source",
+      "uses": [
+        {
+          "key": "/source_321464edebe03501da191fcf",
+          "sourceSha256": "321464edebe03501da191fcff0428b2e9311504c006f4d36cff61437c6de2d0e",
+          "utf16Offset": 14,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/scheduler.ts",
+              "sha256": "589afb350ab1dc3c636fe214fb3c70072dff0469fc5b0839743b925516638206",
+              "line": 1967,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "continuity/player-agency",
+      "uses": [
+        {
+          "key": "/source_6c65a1502471fe8c04ee302a",
+          "sourceSha256": "6c65a1502471fe8c04ee302ab493997b4aa1b9399abd9d6b6143b022f02ea45e",
+          "utf16Offset": 20,
+          "evidence": [
+            {
+              "path": "src/lib/character-interaction/narrative-scene-transition.ts",
+              "sha256": "31880371ed429ad603b075fdd2a31bae8d301cfadb8b56c747c8e5dd6129f595",
+              "line": 134,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "continuity/visibility",
+      "uses": [
+        {
+          "key": "/source_811fb8d2691ec86a7ff44a9c",
+          "sourceSha256": "811fb8d2691ec86a7ff44a9ce551d8142223666e5fcdade021d370786e9e7b75",
+          "utf16Offset": 76,
+          "evidence": [
+            {
+              "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+              "sha256": "a6034f9560a0d0dd6b4e3392b2c2409d358d1040000c2cad397a82ac5a95b4c6",
+              "line": 124,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "contract/parent",
+      "uses": [
+        {
+          "key": "/source_f6f04f2849304207338a88c2",
+          "sourceSha256": "f6f04f2849304207338a88c21cd2083a792311f41cf0ad6a335107b75e6f0bf2",
+          "utf16Offset": 34,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-edit.ts",
+              "sha256": "0087c9fb3372d2850d8a3679563b9ea61fc52fac5d2c7d0dfd2a7a8739cc680b",
+              "line": 1913,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "cost/failure",
+      "uses": [
+        {
+          "key": "/source_a99185bddd0cca18fe5350fd",
+          "sourceSha256": "a99185bddd0cca18fe5350fda70bbe4be29ab11e13cdf69840e6abf49a4eea3d",
+          "utf16Offset": 8,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/modules.ts",
+              "sha256": "6158f6a537c82eca9f63393981ddd35265a1741730096defdce2d7a506d32998",
+              "line": 1022,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "cycle/boundary",
+      "uses": [
+        {
+          "key": "/source_0b09883d46dc84266a219ee6",
+          "sourceSha256": "0b09883d46dc84266a219ee6af78c4e15aefea8056e470444379c228aeeaae03",
+          "utf16Offset": 58,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/artifact-store.ts",
+              "sha256": "0f093ce30aa9d1758bfe1cf5c9c0b80d10d20c908122abf2e54b9988469061be",
+              "line": 2115,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "description/kind",
+      "uses": [
+        {
+          "key": "/source_040f32c5aa038b2f3cd33356",
+          "sourceSha256": "040f32c5aa038b2f3cd33356b325e4274014c63e750f6a3a806edae096f0186c",
+          "utf16Offset": 33,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3314,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "description/tags",
+      "uses": [
+        {
+          "key": "/source_a2315e72f781759dd2a81622",
+          "sourceSha256": "a2315e72f781759dd2a8162281ff47ae475eb18c85183f86d01b7a6bd9fdb27c",
+          "utf16Offset": 28,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3311,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact",
+      "uses": [
+        {
+          "key": "/source_ec1b3ddcb0ee57f70d020506",
+          "sourceSha256": "ec1b3ddcb0ee57f70d0205065280e8693933ed3e448410260cc838f7c8e15e7e",
+          "utf16Offset": 68,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-skeletons-production.ts",
+              "sha256": "e0b772486538bef7610ecc1e852773ccb518227d509b31469fe59496e65aba9c",
+              "line": 956,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "dormant/active/climax/resolved/abandoned",
+      "uses": [
+        {
+          "key": "/source_d53e21e34690959f891d09db",
+          "sourceSha256": "d53e21e34690959f891d09db2c4ddce2df14624c3b0ce4274b6e872c639da1c1",
+          "utf16Offset": 169,
+          "evidence": [
+            {
+              "path": "src/lib/storyline/storyline-progress.ts",
+              "sha256": "bc1de6788a90c90db715925c78ab93635f50fee89e6829cea7f9f1e9d7f8f32a",
+              "line": 94,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "draft/base",
+      "uses": [
+        {
+          "key": "/source_a119d03bb02e5cbf5bdfa081",
+          "sourceSha256": "a119d03bb02e5cbf5bdfa081cd22ff1e88cd418aa511bc217baf27ffa7e3bd96",
+          "utf16Offset": 12,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-edit-contract.ts",
+              "sha256": "109b9e4313d853bf9c210a1efb6713a9c760531fef301af8b716977e8eda36b2",
+              "line": 1405,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "duration/subject/source",
+      "uses": [
+        {
+          "key": "/source_678cfe086c213a6ef630f652",
+          "sourceSha256": "678cfe086c213a6ef630f652497203a30cad0a0ed7c475af572332220694a24b",
+          "utf16Offset": 39,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 887,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "echoed/resolved",
+      "uses": [
+        {
+          "key": "/source_8357460e4164b33bae2c717a",
+          "sourceSha256": "8357460e4164b33bae2c717a3dc8f26c44f195f95473370ec31eec28eab0a352",
+          "utf16Offset": 1072,
+          "evidence": [
+            {
+              "path": "src/lib/agent/chapter-organization.ts",
+              "sha256": "17b6b9df7cfc6b9602a0e3f0e1074b1d25f96d79c664ba22e07436172b4b0617",
+              "line": 342,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "effects/next-template",
+      "uses": [
+        {
+          "key": "/source_fac0accc7b0676952e4b7a72",
+          "sourceSha256": "fac0accc7b0676952e4b7a721aa83ee965e7f6933eef6149a4faa9720956842a",
+          "utf16Offset": 11,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/open-generated-situation-context.ts",
+              "sha256": "2f1ed7ce35eb96ceadcfc8649c6e3a7461b62f10f9cc4a5cdcbddaa18f0dbf6a",
+              "line": 78,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "envelope/status",
+      "uses": [
+        {
+          "key": "/source_354bac9f5d10c02c3e4c78bf",
+          "sourceSha256": "354bac9f5d10c02c3e4c78bf54a91e4541cfbaa242fab0bfb9dcc5349f7fa7f1",
+          "utf16Offset": 50,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/artifact-store.ts",
+              "sha256": "0f093ce30aa9d1758bfe1cf5c9c0b80d10d20c908122abf2e54b9988469061be",
+              "line": 2131,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "epoch/number",
+      "uses": [
+        {
+          "key": "/source_a8e0a06c8295ab838034d12c",
+          "sourceSha256": "a8e0a06c8295ab838034d12cbf8762fdec1497ea5a65c548bcac0f51c9306195",
+          "utf16Offset": 44,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/scheduler.ts",
+              "sha256": "589afb350ab1dc3c636fe214fb3c70072dff0469fc5b0839743b925516638206",
+              "line": 2552,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "epoch/status",
+      "uses": [
+        {
+          "key": "/source_7974361ad64696faba415517",
+          "sourceSha256": "7974361ad64696faba415517b66eba7145481dd2c578a5c8b2f6dd8bc7ce203d",
+          "utf16Offset": 17,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-governance.ts",
+              "sha256": "54644c8aee35edf528ab558b5aaf0a3151d01d524b73e7d7ef3f00306f0e505b",
+              "line": 1784,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "epoch/task",
+      "uses": [
+        {
+          "key": "/source_436dc20daa31890c8f03b36a",
+          "sourceSha256": "436dc20daa31890c8f03b36ae7040539382d7684265e7b0189c836bea21620b6",
+          "utf16Offset": 21,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-governance.ts",
+              "sha256": "54644c8aee35edf528ab558b5aaf0a3151d01d524b73e7d7ef3f00306f0e505b",
+              "line": 1304,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "epoch/version",
+      "uses": [
+        {
+          "key": "/source_836f18d17eda7c69c824f42e",
+          "sourceSha256": "836f18d17eda7c69c824f42e888f782c33cfcbd26d2b56e1efc1f23e951647d8",
+          "utf16Offset": 52,
+          "evidence": [
+            {
+              "path": "src/lib/export/registry-import.ts",
+              "sha256": "dadcc02a0875ee439fb51f86ac89d87540308fea87a38f173b00ba6214c71b83",
+              "line": 184,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "established/belief/intent",
+      "uses": [
+        {
+          "key": "/source_d6879cba8af35d3071d218d3",
+          "sourceSha256": "d6879cba8af35d3071d218d372e6037d9e5cdf527b4105e75cf3ad8c46b35ef5",
+          "utf16Offset": 27,
+          "evidence": [
+            {
+              "path": "src/lib/agent/run/narrative-annotation-durable.ts",
+              "sha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+              "line": 112,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "events/checkpoints",
+      "uses": [
+        {
+          "key": "/source_4abd77c5ab8a3fc9554c16a1",
+          "sourceSha256": "4abd77c5ab8a3fc9554c16a19414a7282bd057e8013d4eebc6ec513d23082a37",
+          "utf16Offset": 47,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/artifact-store.ts",
+              "sha256": "0f093ce30aa9d1758bfe1cf5c9c0b80d10d20c908122abf2e54b9988469061be",
+              "line": 2702,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "evidence/hint",
+      "uses": [
+        {
+          "key": "/source_71c56d8b062b2284091f34ae",
+          "sourceSha256": "71c56d8b062b2284091f34aef774d4b5e4d7561275b2458bf51297ad3f94db7f",
+          "utf16Offset": 57,
+          "evidence": [
+            {
+              "path": "src/lib/storyline/storyline-progress.ts",
+              "sha256": "bc1de6788a90c90db715925c78ab93635f50fee89e6829cea7f9f1e9d7f8f32a",
+              "line": 102,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "evidence/usage",
+      "uses": [
+        {
+          "key": "/source_5e9e883ce285c3844a82c960",
+          "sourceSha256": "5e9e883ce285c3844a82c9606259cc5de8bc8a2bbfb1cb85b7bca530ccef2ddd",
+          "utf16Offset": 23,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-edit-contract.ts",
+              "sha256": "109b9e4313d853bf9c210a1efb6713a9c760531fef301af8b716977e8eda36b2",
+              "line": 1438,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "failure/call",
+      "uses": [
+        {
+          "key": "/source_f66938ce9db10c96c6b34dc1",
+          "sourceSha256": "f66938ce9db10c96c6b34dc1b834c428b663ce17db5b4bd3bba0ec1d1fa7e4ae",
+          "utf16Offset": 4,
+          "evidence": [
+            {
+              "path": "src/lib/evals/long-consistency/h4-adjudication.ts",
+              "sha256": "7bd9308d1119e14dbb5b0f0060ca43e8b9437f48fe7303f2004827ee298b5e26",
+              "line": 1020,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "family/lover/friend/rival/enemy/master/student/ally/subordinate/other",
+      "uses": [
+        {
+          "key": "/source_8357460e4164b33bae2c717a",
+          "sourceSha256": "8357460e4164b33bae2c717a3dc8f26c44f195f95473370ec31eec28eab0a352",
+          "utf16Offset": 938,
+          "evidence": [
+            {
+              "path": "src/lib/agent/chapter-organization.ts",
+              "sha256": "17b6b9df7cfc6b9602a0e3f0e1074b1d25f96d79c664ba22e07436172b4b0617",
+              "line": 342,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "field/revision",
+      "uses": [
+        {
+          "key": "/source_9f03cbf32bebe767c41c5166",
+          "sourceSha256": "9f03cbf32bebe767c41c5166cab023e91a8e560a3add1b57d7bcad2e1906ad8c",
+          "utf16Offset": 18,
+          "evidence": [
+            {
+              "path": "src/lib/context-gateway/contracts.ts",
+              "sha256": "fe14dcf3052a45d7d1b602ef63c1f3eb08a12eef12491b1653c7e0afb0fdb0a0",
+              "line": 88,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "fixture/input/plan",
+      "uses": [
+        {
+          "key": "/source_ccf342cdb35963929f2eb174",
+          "sourceSha256": "ccf342cdb35963929f2eb174cefc1efdf0778d10b1c2a8dec3e4987ba08ae747",
+          "utf16Offset": 8,
+          "evidence": [
+            {
+              "path": "src/lib/evals/agent-harness/paired-workflow.ts",
+              "sha256": "a422e5dae4709ef94597698dc846673c325c76a2609d21186b2e514ac3364338",
+              "line": 534,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "fixture/mock/simulated",
+      "uses": [
+        {
+          "key": "/source_63c12d29b8a3ca361019828e",
+          "sourceSha256": "63c12d29b8a3ca361019828e0f3fe42e3e860b53073ba648900c1a51d22f33fa",
+          "utf16Offset": 0,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-quality.ts",
+              "sha256": "b247f1079296e594ab899925fbb4df6ff30de05a0a4a4cadacb4f02c7a0363e5",
+              "line": 382,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "format/frames",
+      "uses": [
+        {
+          "key": "/source_75bac111650c6d409f9c5af8",
+          "sourceSha256": "75bac111650c6d409f9c5af8d04cff368793989181997b0a284395505251f3ea",
+          "utf16Offset": 21,
+          "evidence": [
+            {
+              "path": "scripts/avg-local-music/production_job.py",
+              "sha256": "3df895c67d41bb5b326a1ee6cbe8fd08a981b4a6997c87b306f00e7203f58ed4",
+              "line": 146,
+              "purpose": "error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "from/to",
+      "uses": [
+        {
+          "key": "/source_5f1d2af75b25f5e28dad587b",
+          "sourceSha256": "5f1d2af75b25f5e28dad587b6dcc3e50099414dc2825bbb23ffeab1ca640107b",
+          "utf16Offset": 8,
+          "evidence": [
+            {
+              "path": "src/lib/registry/project-tables.ts",
+              "sha256": "93ddda77ed91b6592b8dd01fa87e3e9e6e53da1b093748b59a299a58bde72b90",
+              "line": 1628,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "full/original",
+      "uses": [
+        {
+          "key": "/source_7cc439767578f6c85a3e5238",
+          "sourceSha256": "7cc439767578f6c85a3e5238fc360abd695d4e31aeb5600f24f7f3371a89c468",
+          "utf16Offset": 147,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+              "sha256": "7e672d54277fe89e81e28caa1e2d14c8724f892034d25c680f69c3977a228f85",
+              "line": 34,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "gain/consume",
+      "uses": [
+        {
+          "key": "/source_8357460e4164b33bae2c717a",
+          "sourceSha256": "8357460e4164b33bae2c717a3dc8f26c44f195f95473370ec31eec28eab0a352",
+          "utf16Offset": 848,
+          "evidence": [
+            {
+              "path": "src/lib/agent/chapter-organization.ts",
+              "sha256": "17b6b9df7cfc6b9602a0e3f0e1074b1d25f96d79c664ba22e07436172b4b0617",
+              "line": 342,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "generation/hash",
+      "uses": [
+        {
+          "key": "/source_ab30619cb1af38ad05e3c6a3",
+          "sourceSha256": "ab30619cb1af38ad05e3c6a3adb0a6b9af0fd3543429739695a2132a53616b19",
+          "utf16Offset": 17,
+          "evidence": [
+            {
+              "path": "src/lib/agent/run/projection.ts",
+              "sha256": "6fce281cf9eaca6e4252f263b8ea3011120a2d7467c31f95b8f74ea6d6d7cbcc",
+              "line": 389,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "generation/retry",
+      "uses": [
+        {
+          "key": "/source_03e649946a6d1367cb59cc9e",
+          "sourceSha256": "03e649946a6d1367cb59cc9e67b3846ce514caf8e701837f0d30fbf537c9c27a",
+          "utf16Offset": 15,
+          "evidence": [
+            {
+              "path": "src/lib/avg/once-audio-runtime.ts",
+              "sha256": "d769b4de6857d9a853bca1eb58fd9a3922fd97e7e167dae55a3e25c8cd042525",
+              "line": 78,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "good/neutral/evil",
+      "uses": [
+        {
+          "key": "/source_116819fb9392e8d10c748519",
+          "sourceSha256": "116819fb9392e8d10c748519b4682d630246d57a75f2750268aa96cd537feb56",
+          "utf16Offset": 1144,
+          "evidence": [
+            {
+              "path": "src/lib/ai/prompt-seeds-tools.ts",
+              "sha256": "c7a1be3b73f002f7a068854c79b6314b0d77e4b325e4372142d27d45b97f951b",
+              "line": 688,
+              "purpose": "built-in-instruction"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "hard/advisory",
+      "uses": [
+        {
+          "key": "/source_a3078180e7b3b2a10a070589",
+          "sourceSha256": "a3078180e7b3b2a10a070589b93522d7d848b7b298521c0e7efa29f98489b1f6",
+          "utf16Offset": 20,
+          "evidence": [
+            {
+              "path": "src/lib/evals/long-consistency/evidence-report.ts",
+              "sha256": "363ddb026b8ce3339f0e7596507cd3aaba8f600d99e6f9426bc00e93c5a9b6e7",
+              "line": 362,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "hash/boundary",
+      "uses": [
+        {
+          "key": "/source_f689210c84bd976326744fcc",
+          "sourceSha256": "f689210c84bd976326744fccb31188bc6462f0105040faa4ec3caaf9ed9d3ccb",
+          "utf16Offset": 23,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-edit-context.ts",
+              "sha256": "6428bcb2446893c2379a518b486cd7fdf37b78d783d0e16839ab11255c1a7411",
+              "line": 628,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "hash/key",
+      "uses": [
+        {
+          "key": "/source_7288d68c6221aa15a4586986",
+          "sourceSha256": "7288d68c6221aa15a4586986fd9c9a3cd27cf0a9172b9b0e0133e036c4207804",
+          "utf16Offset": 29,
+          "evidence": [
+            {
+              "path": "src/lib/world-engine/narrative-ir.ts",
+              "sha256": "e0c6fb309ea5ecb6b850446dff6c93e50f5a9451f48b354d47c17f7b136d9ffa",
+              "line": 205,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "hash/rights/provider",
+      "uses": [
+        {
+          "key": "/source_0af090e3708b25f6099001c1",
+          "sourceSha256": "0af090e3708b25f6099001c1195ad1e20cbc19347a0e58e209ad5599306894fe",
+          "utf16Offset": 45,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 839,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "hash/schema/capability",
+      "uses": [
+        {
+          "key": "/source_26932626612a1077997295e6",
+          "sourceSha256": "26932626612a1077997295e6758b346a3ba2c9ebcbba7bd8630a32abedcd8d4c",
+          "utf16Offset": 28,
+          "evidence": [
+            {
+              "path": "src/lib/world-engine/world-reference.ts",
+              "sha256": "f74209d2fecac277b1018e53bf2ea12f7a25d8883db4da69638e86d18e2c86fd",
+              "line": 144,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "hash/token",
+      "uses": [
+        {
+          "key": "/source_d17378310fdc02e9ba5b113b",
+          "sourceSha256": "d17378310fdc02e9ba5b113b64f80b92ddccbd63560f56bc4a122da68f0e33ee",
+          "utf16Offset": 18,
+          "evidence": [
+            {
+              "path": "src/lib/context-gateway/attempt-evidence.ts",
+              "sha256": "9eefd6cf80502dedbf3cf9f3c10161215b71dc600b6b238080ef398a7e5cd9d4",
+              "line": 134,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "herbs/minerals/others",
+      "uses": [
+        {
+          "key": "/source_494d31f2c47cd1c20b5ee049",
+          "sourceSha256": "494d31f2c47cd1c20b5ee049fe04683091a2eb49a0f5a8dec49ff411a8f6964c",
+          "utf16Offset": 17,
+          "evidence": [
+            {
+              "path": "src/lib/creation/worldview-content-skill.ts",
+              "sha256": "d316b6c5c227731720206b404ee283560307e4382169cec924f9597090d634b9",
+              "line": 15,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "human/hybrid",
+      "uses": [
+        {
+          "key": "/source_105a32a374f3065ac02f6455",
+          "sourceSha256": "105a32a374f3065ac02f64558f121b8c37164b6dac4c08dc7fa42a73d64c9396",
+          "utf16Offset": 25,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/open-content-references.ts",
+              "sha256": "0066b4114658c83f2ecdf579662efa6bd479d0a01a18e375140dd5ed4845d287",
+              "line": 33,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "id/selector",
+      "uses": [
+        {
+          "key": "/source_440e2914c2b5406739e405fc",
+          "sourceSha256": "440e2914c2b5406739e405fcb510b05f48fd030ab76c4606b1683612ffcf6457",
+          "utf16Offset": 7,
+          "evidence": [
+            {
+              "path": "src/lib/context-gateway/contracts.ts",
+              "sha256": "fe14dcf3052a45d7d1b602ef63c1f3eb08a12eef12491b1653c7e0afb0fdb0a0",
+              "line": 277,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "id/version/name/description/author/kind/owner/url/digest/dependencies",
+      "uses": [
+        {
+          "key": "/source_3166e269c07d593088a66930",
+          "sourceSha256": "3166e269c07d593088a66930594ecfc9b76872844399564f60377cf53ffdd6f2",
+          "utf16Offset": 70,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+              "sha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+              "line": 149
+            },
+            {
+              "path": "docs/guides/PLUGIN-DEVELOPMENT.md",
+              "sha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+              "line": 149
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+              "sha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+              "line": 149
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "id/version/normalization",
+      "uses": [
+        {
+          "key": "/source_f80335bed02a9c79ff2e5b8f",
+          "sourceSha256": "f80335bed02a9c79ff2e5b8f4e1b1dcdf249cc4f94e47c4f121f505d24c076f7",
+          "utf16Offset": 17,
+          "evidence": [
+            {
+              "path": "src/lib/context-gateway/contracts.ts",
+              "sha256": "fe14dcf3052a45d7d1b602ef63c1f3eb08a12eef12491b1653c7e0afb0fdb0a0",
+              "line": 224,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "identity/hash",
+      "uses": [
+        {
+          "key": "/source_587abeda2fbdf55e3edb1a7a",
+          "sourceSha256": "587abeda2fbdf55e3edb1a7ac1b97ecf15d1f866d0d56acf7c4d40216e06357d",
+          "utf16Offset": 8,
+          "evidence": [
+            {
+              "path": "src/lib/ai-town/world-source.ts",
+              "sha256": "5d00c5595b77e0e558f6c961a9eea8ebf883dd93dc07cd092e78da2e5a8a40c6",
+              "line": 60,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "identity/owner/name/category/era/chapter",
+      "uses": [
+        {
+          "key": "/source_48a97c3940e66ea24ed6ecdf",
+          "sourceSha256": "48a97c3940e66ea24ed6ecdf028732db2d8e8229334b5f524d0dcb3fcf1a0b7f",
+          "utf16Offset": 109,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 1097,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "identity/parent",
+      "uses": [
+        {
+          "key": "/source_ec60aab6d29ca559eef443e9",
+          "sourceSha256": "ec60aab6d29ca559eef443e937ef400a1fe510515886c35d58ed096182485375",
+          "utf16Offset": 31,
+          "evidence": [
+            {
+              "path": "src/lib/export/workspace-backup-root.ts",
+              "sha256": "669593e8cb0f12cd43ed9b1fded8e4ddd0acab3941a56974012e95dcceb7bd9e",
+              "line": 112,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "identity/request",
+      "uses": [
+        {
+          "key": "/source_9d688319c4b7ddc9f05e006f",
+          "sourceSha256": "9d688319c4b7ddc9f05e006f6dd64fc91a2667b2615e7aa2a161e0d2778e7599",
+          "utf16Offset": 16,
+          "evidence": [
+            {
+              "path": "scripts/avg-local-music/production_job.py",
+              "sha256": "3df895c67d41bb5b326a1ee6cbe8fd08a981b4a6997c87b306f00e7203f58ed4",
+              "line": 136,
+              "purpose": "error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "identity/source/permission",
+      "uses": [
+        {
+          "key": "/source_33403197120d4ed2a484fd5d",
+          "sourceSha256": "33403197120d4ed2a484fd5d2b39ae3d0814951912fe8699fd6f8760663f2e24",
+          "utf16Offset": 128,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 502,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "image/audio",
+      "uses": [
+        {
+          "key": "/source_b165ef724dc85f0cbc582958",
+          "sourceSha256": "b165ef724dc85f0cbc582958eb4f017c51eaae210e8ff47bd9ef175adc43e7d7",
+          "utf16Offset": 30,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/artifact-store.ts",
+              "sha256": "0f093ce30aa9d1758bfe1cf5c9c0b80d10d20c908122abf2e54b9988469061be",
+              "line": 1102,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "increase/decrease",
+      "uses": [
+        {
+          "key": "/source_29ef3fd908bde65cd16a5f56",
+          "sourceSha256": "29ef3fd908bde65cd16a5f5634752e2cb648fb49a53931e614e923624e4b11fe",
+          "utf16Offset": 203,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3288,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "initial/minimum",
+      "uses": [
+        {
+          "key": "/source_2c0a738f1ad7b402cca1d6b6",
+          "sourceSha256": "2c0a738f1ad7b402cca1d6b64a7f8f93a1d26189223048acea7238fb77c49b91",
+          "utf16Offset": 23,
+          "evidence": [
+            {
+              "path": "src/lib/adventure/production-artifacts.ts",
+              "sha256": "5516f43273e6635280b75d82e63033602f352943a9f8dc47dc56623d45fb3d18",
+              "line": 251,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "input/profile",
+      "uses": [
+        {
+          "key": "/source_658fb67d8422c5edd5be9823",
+          "sourceSha256": "658fb67d8422c5edd5be98236a6f415ea571a1932f70c5951b6e103344b7e04d",
+          "utf16Offset": 45,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/product-contract.mjs",
+              "sha256": "00049600259f8a3a3341e387fef63f0ebf87a3b17acf3a16bfe1fdc461a6dc7e",
+              "line": 90,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "inspiration/prompt-config",
+      "uses": [
+        {
+          "key": "/source_30c1221ad025a079208de774",
+          "sourceSha256": "30c1221ad025a079208de774cd16cf6e8671473058471a830c00f23c14558379",
+          "utf16Offset": 34,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 495,
+              "purpose": "project-fixed-metadata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "intent/base/handoff",
+      "uses": [
+        {
+          "key": "/source_0e4ced98587a4dcde032abd1",
+          "sourceSha256": "0e4ced98587a4dcde032abd12593fac05b915b6c4466752224a1b1bfd4fa78af",
+          "utf16Offset": 24,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/creator-artifact-edit-contract.ts",
+              "sha256": "109b9e4313d853bf9c210a1efb6713a9c760531fef301af8b716977e8eda36b2",
+              "line": 1613,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "intentional/ambiguous",
+      "uses": [
+        {
+          "key": "/source_89012da749a87d1425157054",
+          "sourceSha256": "89012da749a87d14251570549604762cae11a76c8710870deb403c5bd39c329d",
+          "utf16Offset": 0,
+          "evidence": [
+            {
+              "path": "src/lib/evals/long-consistency/evidence-report.ts",
+              "sha256": "363ddb026b8ce3339f0e7596507cd3aaba8f600d99e6f9426bc00e93c5a9b6e7",
+              "line": 565,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "investigation/exploration/choice",
+      "uses": [
+        {
+          "key": "/source_5bd0d707b728fdd012dc8a7a",
+          "sourceSha256": "5bd0d707b728fdd012dc8a7a5de556f6740bf9661685580412b64f3913ff47eb",
+          "utf16Offset": 29,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/significant-threads-production.ts",
+              "sha256": "a736332a6ab7f4bf1d071be6bc54f13995126f4535c9679ff2339fc7d3330e51",
+              "line": 887,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "item/reward",
+      "uses": [
+        {
+          "key": "/source_b7e8373db7cf1197596ae4f7",
+          "sourceSha256": "b7e8373db7cf1197596ae4f7583e0d0f449e40296565b5dfac99e4ca81373241",
+          "utf16Offset": 0,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/item-reward-catalog-production.ts",
+              "sha256": "379bba855a712aed2ced49ace63bd2e64de0e559ee89ca8042f1872d7e4e81ed",
+              "line": 314,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "key/effect",
+      "uses": [
+        {
+          "key": "/source_a77b3069c505e8b4f39ddcfb",
+          "sourceSha256": "a77b3069c505e8b4f39ddcfbbf3d0a7bf396366d882c279acb8478bb0ac22630",
+          "utf16Offset": 19,
+          "evidence": [
+            {
+              "path": "src/lib/adventure/production-artifacts-v2.ts",
+              "sha256": "530a92756912e3c28e403bbde576b349337e0aba118a87a0be1615caf313d0ae",
+              "line": 891,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "key/kind",
+      "uses": [
+        {
+          "key": "/source_07e8e10db296cc591a21d5c8",
+          "sourceSha256": "07e8e10db296cc591a21d5c84c02f7ea9c10563f50e8b328ed7720551828b9d0",
+          "utf16Offset": 52,
+          "evidence": [
+            {
+              "path": "src/lib/export/registry-import.ts",
+              "sha256": "dadcc02a0875ee439fb51f86ac89d87540308fea87a38f173b00ba6214c71b83",
+              "line": 173,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
     }
   ],
   "partialPrefixesExcluded": true
