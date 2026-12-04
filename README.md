@@ -249,6 +249,22 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 配置含一小时有效的本机访问凭证。请放在客户端的用户设置中。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。
 
+#### 从另一台设备连接
+
+先在数据设备的 **设置 → StoryForge MCP** 授权需要的范围。将生成配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN` 通过本机私密环境交给远程服务进程。远程客户端只需配置服务的 HTTPS MCP URL，并通过你的 OAuth 提供方登录。关闭原授权窗口或在 StoryForge 撤销连接后，远程请求也会停止转发。
+
+源码可用 `npm run mcp:serve-remote` 启动。便携版可用包内 Node 运行 `scripts/storyforge-mcp/serve-remote.mjs`。启动时读取以下 `STORYFORGE_MCP_REMOTE_` 环境变量。
+
+| 后缀 | 值 |
+| --- | --- |
+| `URL`、`TLS_CERT`、`TLS_KEY` | 客户端使用的 HTTPS MCP URL 和该域名的 PEM 证书、密钥文件路径。 |
+| `ISSUER`、`INTROSPECTION_URL` | OAuth 签发者与支持 RFC 7662 的 HTTPS 校验端点。服务核对令牌的签发者、受众和时效。 |
+| `INTROSPECTION_CLIENT`、`INTROSPECTION_SECRET` | 资源服务向 OAuth 校验端点认证的凭据。 |
+| `SUBJECT`、`CLIENT_ID` | 这次本机授权允许的 OAuth 用户 `sub` 和 IDE 客户端 `client_id`。客户端请求 `storyforge:connect`。 |
+| `BIND`、`PORT` | 可选。默认监听 `127.0.0.1` 和 HTTPS URL 指定端口。按你的部署选择接口。 |
+
+原生确认仍在授权的 StoryForge 窗口进行。长任务使用原操作 ID 回读，设备离线时返回不可用。 [MCP 传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+
 本机外观需要单独授权。客户端可以读取当前语言、主题和工作区底板不透明度。每次更改在应用中确认后生效。
 
 本机模型配置也有单独的授权。从 **授权管理本机模型配置** 可以查看模型、预设、任务路由、容量证据和本机用量。更换连接时在 StoryForge 中填写服务地址和密钥。最小连接测试会向当前服务发送一次固定短句，可能消耗额度。

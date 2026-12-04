@@ -23,7 +23,7 @@ def build(target):
     if not (ROOT / 'dist/index.html').is_file():
         raise RuntimeError('Run npm run build first.')
     mcp_runtime = ROOT / 'dist' / 'storyforge-mcp-runtime'
-    if not all((mcp_runtime / name).is_file() for name in ['browser-host.mjs', 'stdio.mjs']):
+    if not all((mcp_runtime / name).is_file() for name in ['browser-host.mjs', 'stdio.mjs', 'serve-remote.mjs']):
         raise RuntimeError('Run npm run build:portable to bundle the local MCP runtime.')
     filename = f'node-v{NODE_VERSION}-{platform}.{extension}'
     base = f'https://nodejs.org/dist/v{NODE_VERSION}/'

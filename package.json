@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "mcp:serve-remote": "node scripts/storyforge-mcp/serve-remote.mjs",
     "predev": "node scripts/check-dev-checkout.mjs",
     "dev": "vite",
     "avg:local-foreground": "bash scripts/avg-local-foreground/start.sh",

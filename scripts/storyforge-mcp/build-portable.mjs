@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../..', import.meta.url))
 await build({
   absWorkingDir: root,
-  entryPoints: ['scripts/storyforge-mcp/browser-host.mjs', 'scripts/storyforge-mcp/stdio.mjs'],
+  entryPoints: ['browser-host', 'stdio', 'serve-remote'].map(name => `scripts/storyforge-mcp/${name}.mjs`),
   outdir: resolve(root, process.argv[2] ?? 'dist/storyforge-mcp-runtime'),
   outExtension: { '.js': '.mjs' },
   bundle: true,

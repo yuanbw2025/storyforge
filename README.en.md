@@ -186,6 +186,22 @@ For **Copilot Global** in VS Code, use **Copy Copilot Global config** and merge 
 
 Keep the authorizing window open. The copied local credential expires after one hour. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.
 
+#### Connect from another device
+
+On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.
+
+From source, run `npm run mcp:serve-remote`. In the portable build, run `scripts/storyforge-mcp/serve-remote.mjs` with the bundled Node runtime. Set the following variables with the `STORYFORGE_MCP_REMOTE_` prefix.
+
+| Suffix | Value |
+| --- | --- |
+| `URL`, `TLS_CERT`, `TLS_KEY` | The HTTPS MCP URL and paths to the hostname's PEM certificate and key. |
+| `ISSUER`, `INTROSPECTION_URL` | The OAuth issuer and its HTTPS RFC 7662 endpoint. The service checks the token's issuer, audience and expiry. |
+| `INTROSPECTION_CLIENT`, `INTROSPECTION_SECRET` | Credentials used by the resource server to authenticate to the introspection endpoint. |
+| `SUBJECT`, `CLIENT_ID` | The OAuth user's `sub` and the editor's `client_id` authorized for this connection. Clients request `storyforge:connect`. |
+| `BIND`, `PORT` | Optional. Defaults to `127.0.0.1` and the HTTPS URL's port. Choose the interface that suits your deployment. |
+
+Use the authorized StoryForge window to approve operations. Check long-running work using its original operation ID. Requests return an unavailable state when the device is offline. [MCP transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+
 Use **Authorize built-in game play** to start a journey or continue a save in the selected edition. Review and approve each choice, move or other native action at the current save position. Checkpoints and branches retain the edition's frozen release.
 
 Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
