@@ -16,7 +16,7 @@ import { legacyCandidateVersionWarningV1 } from './candidate-version-history'
 
 /** Once a master phase is verified, link each adopted chapter to the shared downstream chain. */
 export async function prepareMasterChapterPostAdoptionV1(input: {
-  scope: WorkspaceScope; runId: number; signal?: AbortSignal; prepareOnly?: boolean
+  scope: WorkspaceScope; runId: number; signal?: AbortSignal; prepareOnly?: boolean; assertMayDispatch?: () => Promise<void>
 }): Promise<string[]> {
   const restored = await restoreMasterAgentCandidatesV1(input)
   const parent = restored.snapshot
@@ -40,6 +40,7 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
     }
     const task = { chapterId: chapter.id, chapterTitle: chapter.title, chapterContent: chapter.content, chapterPlainText: htmlToPlainText(chapter.content), parent: { runId: input.runId, receiptHash: parent.projection.terminalReceiptHash, artifactHash: await hashChapterText(chapter.content) } }
     const aiConfig = useAIConfigStore.getState().config
+    await input.assertMayDispatch?.()
     const prepared = await prepareChapterPostAdoptionV1({ project, aiConfig, task })
     if (!prepared.snapshot) { messages.push(`${chapter.title}：${prepared.reason ?? '章后任务未启动'}`); continue }
     if (input.prepareOnly) {
@@ -48,7 +49,8 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
       messages.push(`${chapter.title}：章后整理与记忆待授权，请在“正文”打开该章确认。`)
     } else if (prepared.snapshot.projection.state !== 'completed') {
       const errors: string[] = []
-      await runChapterPostAdoptionV1({ project, aiConfig, task: { ...task, resumeRunId: prepared.snapshot.run.id }, signal: input.signal, callbacks: { onError: error => errors.push(error) } })
+      await runChapterPostAdoptionV1({ project, aiConfig, task: { ...task, resumeRunId: prepared.snapshot.run.id }, signal: input.signal,
+        assertMayDispatch: input.assertMayDispatch, callbacks: { onError: error => errors.push(error) } })
       messages.push(`${chapter.title}：${errors.length ? errors.join('；') : '章后流程已处理，请在“正文”查看结果并确认整理候选。'}`)
     }
   }

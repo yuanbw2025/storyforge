@@ -2488,6 +2488,7 @@ export async function adoptMasterCandidate(input: {
   runtime?: ExecutedMasterCandidate
   assertStoryCoreCommitAuthority?: () => Promise<void>
   assertStoryArcCommitAuthority?: () => Promise<void>
+  refreshStores?: boolean
 }): Promise<string> {
   assertMasterCreativeArtifactAdoptableV1(input.payload)
   const scope = await resolveCandidateScope(input)
@@ -2697,15 +2698,7 @@ export async function adoptMasterCandidate(input: {
     })
   }
 
-  await Promise.all([
-    useWorldviewStore.getState().loadAll(scope, input.worldGroupId),
-    useCharacterStore.getState().loadAll(scope),
-    useOutlineStore.getState().loadAll(scope),
-    useDetailedOutlineStore.getState().loadAll(scope),
-    useStoryArcStore.getState().loadAll(scope),
-    useChapterStore.getState().loadAll(scope),
-    useCharacterDrivenPlanStore.getState().loadAll(scope),
-  ])
+  if (input.refreshStores !== false) await refreshMasterCandidateStoresV1(scope, input.worldGroupId)
   return input.payload.agentId === 'world-origin'
     ? input.payload.skillId === 'world-origin.history-keyword-refine'
       ? '原历史关键词所选字段已保存。'
@@ -2754,6 +2747,18 @@ export async function adoptMasterCandidate(input: {
           : input.payload.proseOperation === 'continue'
             ? '续写内容已追加到目标章节。'
             : '正文已写入目标章节。'
+}
+
+export async function refreshMasterCandidateStoresV1(scope: WorkspaceScope, worldGroupId: number | null) {
+  await Promise.all([
+    useWorldviewStore.getState().loadAll(scope, worldGroupId),
+    useCharacterStore.getState().loadAll(scope),
+    useOutlineStore.getState().loadAll(scope),
+    useDetailedOutlineStore.getState().loadAll(scope),
+    useStoryArcStore.getState().loadAll(scope),
+    useChapterStore.getState().loadAll(scope),
+    useCharacterDrivenPlanStore.getState().loadAll(scope),
+  ])
 }
 
 export function assertMasterCreativeArtifactAdoptableV1(payload: MasterCandidatePayload): void {

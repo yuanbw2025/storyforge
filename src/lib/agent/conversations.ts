@@ -1,7 +1,7 @@
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { appendAgentEvent } from './conversation-channel'
 export { getOrCreateAgentConversation, readAgentEvents, appendAgentEvent } from './conversation-channel'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   AgentEvent,
@@ -39,8 +39,10 @@ export async function updateAgentEventCandidate(
     }) => CreativeArtifactV1
     refreshOutputHash?: boolean
     revisionProof?: {
-      assertCommitAuthority: () => Promise<void>
-      recordRevision: (candidateHash: string) => Promise<void>
+      expectedLastSequence?: number
+      expectedCandidateHash?: string
+      assertCommitAuthority: (transaction: Transaction) => Promise<void>
+      recordRevision: (candidateHash: string, transaction: Transaction) => Promise<void>
     }
   },
 ): Promise<string | null> {
@@ -111,8 +113,8 @@ export async function updateAgentEventCandidate(
     const nextPayload = JSON.stringify(revisedPayload)
     await db.transaction(
       'rw',
-      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents, ...(options?.revisionProof ? [db.snapshots] : [])),
-      async () => {
+      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents, ...(options?.revisionProof ? [db.snapshots, db.agentConversations] : [])),
+      async transaction => {
         const durableRunId = event.durableRunId ?? payload!.runId as number
         let snapshot = await readVerifiedAgentRunInTransactionV1(resolved, durableRunId)
         const stepId = payload!.runStepId as string
@@ -120,7 +122,10 @@ export async function updateAgentEventCandidate(
         if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== previousCandidateHash) {
           throw new Error('待更新的 durable 候选不在等待确认状态。')
         }
-        await options?.revisionProof?.assertCommitAuthority()
+        const proof = options?.revisionProof
+        if ((proof?.expectedLastSequence !== undefined && proof.expectedLastSequence !== snapshot.projection.lastSequence)
+          || (proof?.expectedCandidateHash !== undefined && proof.expectedCandidateHash !== previousCandidateHash)) throw new Error('原候选或运行序号已变化。')
+        if (proof) await proof.assertCommitAuthority(transaction)
         if (step.verificationReceiptHash) {
           const staleEvent = parseAgentRunEventV1({
             version: 1,
@@ -196,7 +201,10 @@ export async function updateAgentEventCandidate(
             await appendPrivilegedAgentRunEventInTransactionV1(snapshot, acceptedEvent)
           }
         }
-        await options?.revisionProof?.recordRevision(candidateHash)
+        if (proof) {
+          await proof.recordRevision(candidateHash, transaction)
+          await proof.assertCommitAuthority(transaction)
+        }
       },
     )
     return nextPayload

@@ -39,7 +39,7 @@ const fingerprintFor = (operationId: string) => hashCanonicalValue({ purpose: 'l
 const eventPayload = (event: AgentEvent) => parseAgentEventPayload<ConversationOperation>(event, {})
 const CONVERSATION_PAGE_SIZE = 30
 
-async function snapshotFor(owner: Owner, worldGroupId: number | null) {
+export async function readMcpLongformConversationSnapshot(owner: Owner, worldGroupId: number | null) {
   await checkMcpLongformGroup(owner, worldGroupId)
   const conversation = await readActiveAgentConversationV1(owner.scope, MASTER_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
   const events = conversation?.id == null ? [] : await readAgentEvents(conversation.id, owner.scope)
@@ -48,6 +48,7 @@ async function snapshotFor(owner: Owner, worldGroupId: number | null) {
     candidates: masterConversationPendingCandidatesV1(events), scopeKey: masterCopilotWorkScopeKeyV1(owner.scope, worldGroupId) }
 }
 
+const snapshotFor = readMcpLongformConversationSnapshot
 type ConversationSnapshot = Awaited<ReturnType<typeof snapshotFor>>
 
 const eventRef = (event: AgentEvent) => ({ eventId: event.id!, sequence: event.sequence, kind: event.kind, role: event.role ?? null,
@@ -72,14 +73,14 @@ export async function getMcpLongformConversation(owner: Owner, input: Status) {
       : await resumableRun(owner, conversationId) }
 }
 
-async function ownedRun(owner: Owner, source: ConversationSnapshot, runId: number) {
+export async function readOwnedMcpLongformConversationRun(owner: Owner, source: ConversationSnapshot, runId: number) {
   const snapshot = await readAgentRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   if (!source.conversation?.id || snapshot.run.conversationId !== source.conversation.id
     || (snapshot.run.worldGroupId ?? null) !== source.worldGroupId || !isMasterAgentRunWorkflowKindV1(snapshot.contract.workflowKind)) throw mcpUnavailable()
   return snapshot
 }
 
-function summarizeRun(snapshot: Awaited<ReturnType<typeof ownedRun>>, source: ConversationSnapshot) {
+function summarizeRun(snapshot: Awaited<ReturnType<typeof readOwnedMcpLongformConversationRun>>, source: ConversationSnapshot) {
   return { runId: snapshot.run.id, state: snapshot.projection.state, lastSequence: snapshot.projection.lastSequence,
     receiptHash: snapshot.projection.terminalReceiptHash ?? null,
     steps: Object.entries(snapshot.projection.steps).map(([stepId, step]) => ({ stepId, state: step.status, attempt: step.attempt,
@@ -105,7 +106,7 @@ async function resumableRun(owner: Owner, conversationId: number) {
 
 export async function getMcpLongformConversationRun(owner: Owner, input: Run) {
   const source = await snapshotFor(owner, input.worldGroupId ?? null)
-  return summarizeRun(await ownedRun(owner, source, input.runId), source)
+  return summarizeRun(await readOwnedMcpLongformConversationRun(owner, source, input.runId), source)
 }
 
 async function conversationFile(source: ConversationSnapshot, eventId: number, signal: AbortSignal) {
@@ -115,10 +116,12 @@ async function conversationFile(source: ConversationSnapshot, eventId: number, s
   return { blob, sha256: await hashMcpFile(blob, signal), filename: `storyforge-conversation-${source.conversation!.id}-${eventId}.json` }
 }
 
-async function routeFingerprint() {
+export async function fingerprintMcpAuthoringRoutes() {
   const { config, taskRoutes, presets } = useAIConfigStore.getState()
   return hashCanonicalValue({ config, taskRoutes, presets: presets.map(preset => ({ id: preset.id, config: preset.config, apiKey: getAIConfigPresetApiKeyV1(preset) })) })
 }
+
+const routeFingerprint = fingerprintMcpAuthoringRoutes
 
 async function prepareProduction(owner: Owner, source: ConversationSnapshot, roles: DomainAgentId[]) {
   const categories = [...new Set(roles.map(role => AGENT_ROLE_CATEGORIES[role] ?? AGENT_ROLE_CATEGORIES.orchestrator))]
@@ -162,7 +165,7 @@ export async function prepareMcpLongformConversation(auth: McpAuthorization, own
     return { action: 'start' as const, production, review: { ...review, text: plan.plan.summary, models: production.models,
       proposal: planRef(plan), tasks: plan.plan.tasks.map(task => ({ skillId: task.skillId, instruction: task.instruction })) } }
   }
-  const run = await ownedRun(owner, source, command.args.runId)
+  const run = await readOwnedMcpLongformConversationRun(owner, source, command.args.runId)
   if (run.projection.lastSequence !== command.args.expectedLastSequence
     || await resumableRun(owner, source.conversation!.id!) !== run.run.id) throw changed()
   const production = await prepareProduction(owner, source, run.contract.executionBindings?.map(binding => binding.skillId.split('.')[0] as DomainAgentId) ?? [])
@@ -183,7 +186,7 @@ export async function recoverMcpLongformConversationOperation(owner: Owner, grou
   const runId = knownRunId ?? [...saved].reverse().map(event => eventPayload(event).runId).find(id => id !== undefined)
   const status = { revision: source.revision, conversationId: source.conversation?.id ?? null, savedEvents: saved.map(eventRef) }
   if (runId != null) {
-    const run = summarizeRun(await ownedRun(owner, source, runId), source)
+    const run = summarizeRun(await readOwnedMcpLongformConversationRun(owner, source, runId), source)
     return operationResult({ ...status, ...run }, phase === 'failed' ? 'needs_verification' : phase === 'stopped' ? 'cancelled'
       : run.state === 'completed' ? 'committed' : run.candidates.length ? 'candidate_ready' : phase === 'finished' ? 'completed' : 'running')
   }
@@ -280,7 +283,7 @@ export async function executeMcpLongformConversation(input: { auth: McpAuthoriza
           payload: { operationFingerprint: fingerprint, phase: 'run', runId: id } }], authority)
       }
       if (command.name === 'storyforge_longform_conversation_resume') {
-        const current = await ownedRun(owner, live, command.args.runId)
+        const current = await readOwnedMcpLongformConversationRun(owner, live, command.args.runId)
         if (current.projection.lastSequence !== command.args.expectedLastSequence || await resumableRun(owner, conversation.id!) !== current.run.id) throw changed()
         await recordRun(current.run.id)
       } else if (!plan) throw changed()

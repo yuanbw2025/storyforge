@@ -72,6 +72,7 @@ import { readMcpWorkshopSafeModeReceipt } from './workshop-safe-mode'
 import type { McpLongformDraftCommand, McpLongformDraftPreparation } from './longform-draft'
 import type { McpLongformBookCommand, McpLongformBookPreparation } from './longform-book'
 import type { McpLongformConversationCommand, McpLongformConversationPreparation } from './longform-conversation'
+import type { McpLongformCandidatePreparation } from './longform-candidates'
 import type { PreparedMcpFolderRestore } from './folder-restore'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
@@ -297,6 +298,7 @@ interface PendingRequest {
   longformDraft?: McpLongformDraftPreparation
   longformBook?: McpLongformBookPreparation
   longformConversation?: McpLongformConversationPreparation
+  longformCandidate?: McpLongformCandidatePreparation
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
   adaptation?: AdaptationConsent
@@ -420,6 +422,7 @@ export interface McpApproval {
   longformDraft?: McpLongformDraftPreparation['review']
   longformBook?: McpLongformBookPreparation['review']
   longformConversation?: McpLongformConversationPreparation['review']
+  longformCandidate?: McpLongformCandidatePreparation['review']
   worldview?: WorldviewConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
@@ -621,7 +624,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -725,6 +728,7 @@ export class McpApplication {
       longformDraft: longformDraft?.review,
       longformBook: longformBook?.review,
       longformConversation: longformConversation?.review,
+      longformCandidate: longformCandidate?.review,
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
       folderReviewPaths,
       folderProposedText,
@@ -860,6 +864,12 @@ export class McpApplication {
         case 'storyforge_longform_conversation_run': {
           const { getMcpLongformConversationRun } = await import('./longform-conversation')
           result = { state: 'available', result: await getMcpLongformConversationRun(owner!, command.args) }
+          await assertWorkspaceCommitAuthority(this.auth)
+          break
+        }
+        case 'storyforge_longform_candidate_get': {
+          const { getMcpLongformCandidate } = await import('./longform-candidates')
+          result = { state: 'available', result: await getMcpLongformCandidate(owner!, command.args) }
           await assertWorkspaceCommitAuthority(this.auth)
           break
         }
@@ -1857,6 +1867,15 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.nativeLongformCandidate && row.nativeRunId && ['running', 'needs_verification'].includes(row.state)) {
+      if (this.executing.has(row.id)) return result
+      const { recoverMcpLongformCandidateOperation } = await import('./longform-candidates')
+      const ref = row.nativeLongformCandidate
+      const actual = await recoverMcpLongformCandidateOperation(await readAuthorizedWorkspace(this.auth), { runId: row.nativeRunId,
+        candidateEventId: ref.eventId, worldGroupId: ref.worldGroupId }, row.id, ref.change)
+      await assertWorkspaceCommitAuthority(this.auth)
+      if (actual) return { ...actual, operationId: row.id }
+    }
     if (row.nativeConversationGroupId !== undefined && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       const { recoverMcpLongformConversationOperation } = await import('./longform-conversation')
@@ -3142,6 +3161,11 @@ export class McpApplication {
       pending.longformConversation = prepared
       pending.target = prepared.review.title
       if (prepared.action === 'send') pending.model = prepared.model
+    }
+    if (command.name === 'storyforge_longform_candidate_change') {
+      const { prepareMcpLongformCandidate } = await import('./longform-candidates')
+      pending.longformCandidate = await prepareMcpLongformCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = pending.longformCandidate.review.title
     }
     if (command.name === 'storyforge_workspace_delete') {
       const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
@@ -5242,6 +5266,8 @@ export class McpApplication {
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
       ...(isLongformConversationCommand(command) ? { nativeConversationGroupId: command.args.worldGroupId ?? null } : {}),
+      ...(command.name === 'storyforge_longform_candidate_change' ? { nativeLongformCandidate: { eventId: command.args.candidateEventId,
+        worldGroupId: command.args.worldGroupId, change: command.args.change.kind } } : {}),
     }
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
       updateMcpReceipt({ id, scopeKey: this.auth.scopeKey, expectedState: 'running', patch })
@@ -5278,6 +5304,7 @@ export class McpApplication {
         || command.name === 'storyforge_longform_book_start' || command.name === 'storyforge_longform_book_continue'
         || command.name === 'storyforge_longform_conversation_send' || command.name === 'storyforge_longform_conversation_start'
         || command.name === 'storyforge_longform_conversation_resume'
+        || (command.name === 'storyforge_longform_candidate_change' && command.args.change.kind === 'adopt')
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
@@ -5651,6 +5678,11 @@ export class McpApplication {
       return { state: 'committed', result }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
+    if (command.name === 'storyforge_longform_candidate_change') {
+      if (!pending.longformCandidate) throw mcpUnavailable()
+      const { executeMcpLongformCandidate } = await import('./longform-candidates')
+      return executeMcpLongformCandidate(this.auth, owner, command.args, pending.longformCandidate, row.id)
+    }
     if (isLongformConversationCommand(command)) {
       if (!pending.longformConversation) throw mcpUnavailable()
       const { executeMcpLongformConversation } = await import('./longform-conversation')

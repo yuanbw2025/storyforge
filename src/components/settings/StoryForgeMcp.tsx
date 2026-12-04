@@ -168,6 +168,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_longform_conversation_start: '开始炉娘待确认的创作计划',
   storyforge_longform_conversation_stop: '停止等待炉娘当前请求',
   storyforge_longform_conversation_resume: '继续炉娘原有的创作执行',
+  storyforge_longform_candidate_change: '确认炉娘会谈候选操作',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
@@ -996,6 +997,23 @@ function LongformConversationApproval({ review, zh }: { review: NonNullable<McpA
   </div>
 }
 
+const LONGFORM_CANDIDATE_BUTTONS = {
+  edit: { zh: '确认保存候选修改', en: 'Save the candidate revision' },
+  adopt: { zh: '确认采纳候选', en: 'Adopt the candidate' },
+  reject: { zh: '确认拒绝候选', en: 'Reject the candidate' },
+}
+
+function LongformCandidateApproval({ review, zh }: { review: NonNullable<McpApproval['longformCandidate']>; zh: boolean }) {
+  return <div className="mt-2 space-y-2 break-words text-sm">
+    <p>{review.label} · {review.skillId}</p>
+    <p>{zh ? '运行' : 'Run'} #{review.runId} · {zh ? '候选' : 'Candidate'} #{review.candidateEventId}</p>
+    {review.action === 'adopt' && <p>{zh ? '应用将按原生采纳流程写入作品，并依照已确认的创作计划和章后设置推进。'
+      : 'StoryForge will adopt into the Work and follow the approved plan and chapter settings.'}</p>}
+    {review.reason && <p>{review.reason}</p>}
+    <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{review.text}</pre>
+  </div>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -1203,6 +1221,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.longformBook && <LongformDraftApproval review={approval.longformBook} zh={zh} />}
     {approval.longformConversation && <LongformConversationApproval review={approval.longformConversation} zh={zh} />}
+    {approval.longformCandidate && <LongformCandidateApproval review={approval.longformCandidate} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
@@ -2446,6 +2465,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               : (zh ? '退出工坊安全模式' : 'Exit Workshop safe mode'))
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
+            : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
     </div>

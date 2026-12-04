@@ -12,7 +12,7 @@ import { adoptRestoredHistoryTextCandidateV1, assertHistoryTextCandidateReadyV1,
 import { worldHistoryAdoptionTransactionTablesV1 } from '../../registry/adopt'
 import { adoptRestoredPowerAuthoringCandidateV1, assertPowerAuthoringCandidateReadyV1, powerAuthoringCandidateMatchesBusinessV1, type PowerAuthoringCopilotSnapshotV1 } from '../power-authoring-copilot'
 import { powerAuthoringTransactionTablesV1 } from '../../cultivation/power-authoring-adoption'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { detailedOutlineAuthoringPostStateMatchesV1, type DetailedOutlineAuthoringSnapshotV1 } from '../detailed-outline-authoring'
 import { db } from '../../db/schema'
 import type { OutlineNode } from '../../types'
@@ -20,6 +20,7 @@ import {
   assertMasterCandidateDependenciesAdoptedV1,
   assertMasterCreativeArtifactAdoptableV1,
   adoptMasterCandidate,
+  refreshMasterCandidateStoresV1,
   type ExecutedMasterCandidate,
 } from '../orchestrator'
 import { appendAgentEvent } from '../conversations'
@@ -109,6 +110,14 @@ export interface MasterAgentCandidateAdoptionRefV1 {
   assertStoryCoreCommitAuthority?: () => Promise<void>
   assertStoryArcCommitAuthority?: () => Promise<void>
   assertCharacterLifecycleCommitAuthority?: () => Promise<void>
+  external?: MasterAgentCandidateAuthorityV1
+}
+
+export interface MasterAgentCandidateAuthorityV1 {
+  candidateHash: string
+  expectedLastSequence: number
+  operationFingerprint: string
+  assertCommitAuthority(transaction: Transaction): Promise<void>
 }
 export interface MasterAgentCandidateAdoptionResultV1 {
   message: string
@@ -149,6 +158,11 @@ async function resolveCandidate(
     throw new Error('主 Agent durable 候选与当前世界组不一致，切换世界后不能继续操作旧候选')
   }
   return { snapshot: restored.snapshot, candidate, stepId }
+}
+
+function assertReviewedCandidate(ref: MasterAgentCandidateAdoptionRefV1, resolved: ResolvedMasterCandidateV1) {
+  if (ref.external && (ref.external.candidateHash !== resolved.candidate.payload.candidateHash
+    || ref.external.expectedLastSequence !== resolved.snapshot.projection.lastSequence)) throw new Error('原候选或运行序号已变化，请重新核对。')
 }
 
 function startedFor(
@@ -328,6 +342,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
           runId: input.runId,
           candidateEventId: input.candidateEventId,
           decision: 'adopted',
+          ...(input.external && { operationFingerprint: input.external.operationFingerprint, candidateHash }),
         },
         scope: input.scope,
       })
@@ -346,11 +361,32 @@ async function staleClosedFieldCandidateAfterSourceChangeV1(input: MasterAgentCa
     expectedLastSequence: current.projection.lastSequence })
 }
 
-export async function commitMasterAgentCandidateAdoptionV1(
+export async function commitMasterAgentCandidateAdoptionV1(input: MasterAgentCandidateAdoptionRefV1,
+  dependencies: MasterAgentAdoptionDependenciesV1 = {}): Promise<MasterAgentCandidateAdoptionResultV1> {
+  if (!input.external) return commitMasterCandidate(input, dependencies)
+  const authority = input.external
+  const source = await resolveCandidate(input)
+  assertReviewedCandidate(input, source)
+  // Existing domain adopters keep their own validation and child transactions.
+  // Enlist the registered scope as in native adoption recovery, so a revoked
+  // external decision cannot leave a confirmation, Canon write or ledger entry.
+  const result = await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), async transaction => {
+    await authority.assertCommitAuthority(transaction)
+    const committed = await commitMasterCandidate(input, dependencies)
+    await authority.assertCommitAuthority(transaction)
+    return committed
+  })
+  if (isWorkAgentRunScopeV1(input.scope)) await refreshMasterCandidateStoresV1(input.scope, result.snapshot.run.worldGroupId ?? null)
+  await reportMasterCandidateImpact(input, result.snapshot, source.candidate)
+  return result
+}
+
+async function commitMasterCandidate(
   input: MasterAgentCandidateAdoptionRefV1,
   dependencies: MasterAgentAdoptionDependenciesV1 = {},
 ): Promise<MasterAgentCandidateAdoptionResultV1> {
   let resolved = await resolveCandidate(input)
+  assertReviewedCandidate(input, resolved)
   assertMasterCreativeArtifactAdoptableV1(resolved.candidate.payload)
   let step = resolved.snapshot.projection.steps[resolved.stepId]
   if (step.status === 'succeeded' && step.adoptionHash) {
@@ -476,6 +512,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
     runtime: input.runtime,
     assertStoryCoreCommitAuthority: input.assertStoryCoreCommitAuthority,
     assertStoryArcCommitAuthority: input.assertStoryArcCommitAuthority,
+    refreshStores: !input.external,
   })
   await dependencies.afterBusinessAdoption?.()
   maybeInjectHarnessFaultV1('adoption.after-write')
@@ -520,11 +557,16 @@ export async function commitMasterAgentCandidateAdoptionV1(
   )
   }
 
+  if (!input.external) await reportMasterCandidateImpact(input, snapshot, resolved.candidate)
+  return { message, adoptionHash, snapshot }
+}
+
+async function reportMasterCandidateImpact(input: MasterAgentCandidateAdoptionRefV1, snapshot: AgentRunSnapshotV1, candidate: MasterAgentDurableCandidateV1) {
   try {
     await appendMasterAgentImpactReportV1({
       scope: input.scope,
       snapshot,
-      candidate: resolved.candidate,
+      candidate,
     })
   } catch (error) {
     const conversationId = snapshot.run.conversationId
@@ -539,13 +581,12 @@ export async function commitMasterAgentCandidateAdoptionV1(
           version: 1,
           kind: 'master-agent-impact-error',
           runId: input.runId,
-          stepId: resolved.stepId,
+          stepId: candidate.payload.runStepId,
         },
         scope: input.scope,
       })
     }
   }
-  return { message, adoptionHash, snapshot }
 }
 
 export async function rejectMasterAgentCandidateV1(
@@ -553,6 +594,7 @@ export async function rejectMasterAgentCandidateV1(
   reason = '作者拒绝了领域 Agent 候选，没有写入项目。',
 ): Promise<AgentRunSnapshotV1> {
   const resolved = await resolveCandidate(input)
+  assertReviewedCandidate(input, resolved)
   if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw Error('原作者确认不适用于该领域候选。')
   if (input.assertStoryArcCommitAuthority && resolved.candidate.payload.skillId !== 'outline.story-arcs') throw Error('原作者确认不适用于该领域候选。')
   if (input.assertCharacterLifecycleCommitAuthority && resolved.candidate.payload.skillId !== 'character.lifecycle') throw Error('原作者确认不适用于该领域候选。')
@@ -569,7 +611,8 @@ export async function rejectMasterAgentCandidateV1(
   await db.transaction(
     'rw',
     scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
-    async () => {
+    async transaction => {
+      if (input.external) await input.external.assertCommitAuthority(transaction)
       await assertCommitAuthority?.()
       snapshot = stale
         ? await appendAgentRunEventV1({
@@ -614,10 +657,12 @@ export async function rejectMasterAgentCandidateV1(
           runId: input.runId,
           candidateEventId: input.candidateEventId,
           decision: 'rejected',
+          ...(input.external && { operationFingerprint: input.external.operationFingerprint, candidateHash: input.external.candidateHash }),
         },
         scope: input.scope,
       })
       await assertCommitAuthority?.()
+      if (input.external) await input.external.assertCommitAuthority(transaction)
     },
   )
   return snapshot

@@ -1,5 +1,5 @@
 import type { AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import type {
@@ -78,6 +78,7 @@ export async function recordAgentRunArtifactV1(input: {
   attempt?: number
   expectedLastSequence?: number
   now?: number
+  transaction?: Transaction
 }): Promise<{
   artifact: AgentRunArtifactRecordV1 & { id: number }
   snapshot: AgentRunSnapshotV1
@@ -85,8 +86,11 @@ export async function recordAgentRunArtifactV1(input: {
   eventCreated: boolean
 }> {
   if ((input.stepId == null) !== (input.attempt == null)) fail('step-attempt', 'stepId 与 attempt 必须同时提供')
+  if (input.transaction && (Dexie.currentTransaction !== input.transaction || !input.transaction.active || input.transaction.mode !== 'readwrite')) {
+    fail('transaction', 'exact artifact 写入需要原生调用方事务')
+  }
   assertSafeContent(input.artifactKind, input.content)
-  const contentHash = await sha256Text(input.content)
+  const contentHash = await hashExactArtifactContent(input.content)
   const length = byteLength(input.content)
   const payload: AgentRunEventPayloadByTypeV1['evidence.artifact.recorded'] = {
     artifactKind: input.artifactKind,
@@ -94,74 +98,65 @@ export async function recordAgentRunArtifactV1(input: {
     byteLength: length,
     ...(input.stepId == null ? {} : { stepId: input.stepId, attempt: input.attempt }),
   }
-  return withAgentRunMutationLockV1(input.runId, () => db.transaction(
-    'rw',
-    agentRunScopeTransactionTablesV1(
-      input.runId,
-      db.agentRunArtifacts,
-      db.agentRuns,
-      db.agentRunEvents,
-      db.worlds,
-      db.works,
-      db.productRuntimeSessions,
-    ),
-    async () => {
-      let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-      if ((snapshot.run.productRuntimeSessionId ?? undefined) !== input.productRuntimeSessionId) {
-        fail('runtime-owner', '运行实例 owner 与 artifact 参数不一致')
+  const persist = async () => {
+    let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+    if ((snapshot.run.productRuntimeSessionId ?? undefined) !== input.productRuntimeSessionId) {
+      fail('runtime-owner', '运行实例 owner 与 artifact 参数不一致')
+    }
+    if (input.expectedLastSequence != null && snapshot.projection.lastSequence !== input.expectedLastSequence) {
+      fail('sequence-conflict', '运行已被其它执行者推进，请刷新后重试')
+    }
+    let artifact = await db.agentRunArtifacts
+      .where('[projectId+artifactKind+contentHash]')
+      .equals([input.scope.projectId, input.artifactKind, contentHash])
+      .first()
+    let bodyCreated = false
+    if (artifact) {
+      if (artifact.retentionState !== 'available' || artifact.content == null) {
+        fail('evidence-pruned', '同 hash 的 exact artifact 已裁剪，不得静默复活')
       }
-      if (input.expectedLastSequence != null && snapshot.projection.lastSequence !== input.expectedLastSequence) {
-        fail('sequence-conflict', '运行已被其它执行者推进，请刷新后重试')
+      if (artifact.content !== input.content || artifact.byteLength !== length) {
+        fail('hash-collision', '同 hash artifact 正文或 byte length 不一致')
       }
-      let artifact = await db.agentRunArtifacts
-        .where('[projectId+artifactKind+contentHash]')
-        .equals([input.scope.projectId, input.artifactKind, contentHash])
-        .first()
-      let bodyCreated = false
-      if (artifact) {
-        if (artifact.retentionState !== 'available' || artifact.content == null) {
-          fail('evidence-pruned', '同 hash 的 exact artifact 已裁剪，不得静默复活')
-        }
-        if (artifact.content !== input.content || artifact.byteLength !== length) {
-          fail('hash-collision', '同 hash artifact 正文或 byte length 不一致')
-        }
-      } else {
-        const now = input.now ?? Date.now()
-        const id = await db.agentRunArtifacts.add({
-          projectId: input.scope.projectId,
-          artifactKind: input.artifactKind,
-          contentHash,
-          encoding: 'utf-8',
-          byteLength: length,
-          content: input.content,
-          retentionState: 'available',
-          pruneReceiptJson: null,
-          pruneReceiptHash: null,
-          createdAt: now,
-          updatedAt: now,
-        })
-        artifact = (await db.agentRunArtifacts.get(id))!
-        bodyCreated = true
-      }
-      if (snapshot.events.some(event => sameEvidenceEvent(event, payload))) {
-        return { artifact: artifact as AgentRunArtifactRecordV1 & { id: number }, snapshot, bodyCreated, eventCreated: false }
-      }
-      const event = parseAgentRunEventV1({
-        version: 1,
-        runId: input.runId,
-        sequence: snapshot.projection.lastSequence + 1,
-        generation: snapshot.projection.generation,
-        projectId: snapshot.run.projectId,
-        worldGroupId: snapshot.run.worldGroupId ?? null,
-        contractHash: snapshot.run.contractHash,
-        type: 'evidence.artifact.recorded',
-        createdAt: input.now ?? Date.now(),
-        payload,
+    } else {
+      const now = input.now ?? Date.now()
+      const id = await db.agentRunArtifacts.add({
+        projectId: input.scope.projectId,
+        artifactKind: input.artifactKind,
+        contentHash,
+        encoding: 'utf-8',
+        byteLength: length,
+        content: input.content,
+        retentionState: 'available',
+        pruneReceiptJson: null,
+        pruneReceiptHash: null,
+        createdAt: now,
+        updatedAt: now,
       })
-      snapshot = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
-      return { artifact: artifact as AgentRunArtifactRecordV1 & { id: number }, snapshot, bodyCreated, eventCreated: true }
-    },
-  ))
+      artifact = (await db.agentRunArtifacts.get(id))!
+      bodyCreated = true
+    }
+    if (snapshot.events.some(event => sameEvidenceEvent(event, payload))) {
+      return { artifact: artifact as AgentRunArtifactRecordV1 & { id: number }, snapshot, bodyCreated, eventCreated: false }
+    }
+    const event = parseAgentRunEventV1({
+      version: 1,
+      runId: input.runId,
+      sequence: snapshot.projection.lastSequence + 1,
+      generation: snapshot.projection.generation,
+      projectId: snapshot.run.projectId,
+      worldGroupId: snapshot.run.worldGroupId ?? null,
+      contractHash: snapshot.run.contractHash,
+      type: 'evidence.artifact.recorded',
+      createdAt: input.now ?? Date.now(),
+      payload,
+    })
+    snapshot = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
+    return { artifact: artifact as AgentRunArtifactRecordV1 & { id: number }, snapshot, bodyCreated, eventCreated: true }
+  }
+  if (input.transaction) return Dexie.Promise.resolve(persist())
+  return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
+    agentRunScopeTransactionTablesV1(input.runId, db.agentRunArtifacts, db.agentRuns, db.agentRunEvents, db.worlds, db.works, db.productRuntimeSessions), persist))
 }
 
 export async function inspectAgentRunArtifactAvailabilityV1(input: {

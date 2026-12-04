@@ -1,9 +1,10 @@
+import Dexie from 'dexie'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 /** Existing Master entry point with one exact opt-in product branch. It owns
  * no data, client, budget tracker, Run format or adoption writer. */
 import { runDurableMasterAgentPlanV1, findResumableMasterAgentRunV1 as findLegacyResumableMasterAgentRunV1 } from './master-durable'
 import { commitMasterAgentCandidateAdoptionV1, rejectMasterAgentCandidateV1, recoverPendingMasterAgentAdoptionsV1,
-  type MasterAgentCandidateAdoptionRefV1 } from './master-adoption'
+  type MasterAgentCandidateAdoptionRefV1, type MasterAgentCandidateAuthorityV1 } from './master-adoption'
 import { verifyMasterAgentRunV1 } from './master-verification'
 import { readAgentRunV1 } from './event-store'
 import type { WorkspaceScope } from '../../types'
@@ -37,13 +38,25 @@ export async function runMasterWithWorldviewV2(input: Omit<WorldviewMasterInputV
   const exact = input.runId == null ? isWorldviewFieldPlanV2(input.plan) : isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
   return exact ? runWorldviewFieldMasterV2({ ...input, scope: input.scope }) : runDurableMasterAgentPlanV1(input)
 }
+
+export function worldviewCandidateAuthorityFromMasterV1(authority?: MasterAgentCandidateAuthorityV1) {
+  return authority && { candidateHash: authority.candidateHash, expectedLastSequence: authority.expectedLastSequence,
+    operationId: authority.operationFingerprint, async assertMayCommit() {
+      const transaction = Dexie.currentTransaction
+      if (!transaction?.active || transaction.mode !== 'readwrite') throw new Error('缺少世界基座的原生作者事务。')
+      await authority.assertCommitAuthority(transaction)
+    } }
+}
+
 export async function adoptMasterWithWorldviewV2(input:MasterAgentCandidateAdoptionRefV1) {
   return isWorkAgentRunScopeV1(input.scope) && isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
-    ? adoptWorldviewMasterCandidateV2({ ...input, scope: input.scope }) : commitMasterAgentCandidateAdoptionV1(input)
+    ? adoptWorldviewMasterCandidateV2({ ...input, scope: input.scope, authority: worldviewCandidateAuthorityFromMasterV1(input.external) })
+    : commitMasterAgentCandidateAdoptionV1(input)
 }
-export async function rejectMasterWithWorldviewV2(input:MasterAgentCandidateAdoptionRefV1) {
+export async function rejectMasterWithWorldviewV2(input:MasterAgentCandidateAdoptionRefV1, reason?: string) {
   return isWorkAgentRunScopeV1(input.scope) && isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
-    ? rejectWorldviewMasterCandidateV2({ ...input, scope: input.scope }) : rejectMasterAgentCandidateV1(input)
+    ? rejectWorldviewMasterCandidateV2({ ...input, scope: input.scope, authority: worldviewCandidateAuthorityFromMasterV1(input.external) }, reason)
+    : rejectMasterAgentCandidateV1(input, reason)
 }
 export async function verifyMasterWithWorldviewV2(input:{scope:AgentRunOwnerScopeV1;runId:number;now?:number}) {
   return isWorkAgentRunScopeV1(input.scope) && isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))

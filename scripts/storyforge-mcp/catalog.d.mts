@@ -230,6 +230,9 @@ export interface McpToolArguments {
   storyforge_longform_conversation_stop: RequestKey & { worldGroupId?: number }
   storyforge_longform_conversation_run: { runId: number; worldGroupId?: number }
   storyforge_longform_conversation_resume: RequestKey & McpToolArguments['storyforge_longform_conversation_run'] & { expectedRevision: string; expectedLastSequence: number }
+  storyforge_longform_candidate_get: { runId: number; candidateEventId: number; worldGroupId?: number }
+  storyforge_longform_candidate_change: RequestKey & McpToolArguments['storyforge_longform_candidate_get'] & { expectedLastSequence: number; candidateHash: string;
+    change: { kind: 'edit'; draft: string } | { kind: 'adopt' } | { kind: 'reject'; reason?: string } }
   storyforge_short_novel_expand: RequestKey & { expectedRevision: string }
   storyforge_work_cover_export: RequestKey & { expectedUpdatedAt: number; coverHash: string }
   storyforge_work_cover_upload: RequestKey & { expectedUpdatedAt: number }

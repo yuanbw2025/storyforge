@@ -3456,6 +3456,138 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
   }
 })
 
+test('MCP edits, adopts and rejects native Luniang candidates with chapter handoff', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://mcp-native-candidate.invalid/v1'
+  const config = { provider: 'ollama' as const, baseUrl, model: 'isolated-candidate', temperature: 0, maxTokens: 8000, contextWindow: 100_000 }
+  await page.addInitScript(config => localStorage.setItem('storyforge-ai-config', JSON.stringify(config)), config)
+  await installBrowserServiceCapacityFixtureV1(page, config, 100_000)
+  const draft = '雨停以后，邮差发现信箱里有一封来自自己的信。他推开值班室的门，将信放在灯下。'
+    + '信上的日期还没有到来，他决定追查邮戳，却发现登记簿已经被人撕去一页。'.repeat(6)
+  const character = { name: '独立候选修表师', roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '在港口修表。' }
+  const proseRequest = '只写第一章正文，邮差发现一封信。'
+  const characterRequest = '创建一名港口修表师角色。'
+  const requests: string[] = []
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const messages = (route.request().postDataJSON().messages as { content: string }[]).map(message => message.content).join('\n')
+    const planning = messages.includes('你只把用户目标拆成幕后领域任务')
+    const request = planning ? messages.split('【本轮用户目标】').pop()! : messages
+    const isProse = request.lastIndexOf(proseRequest) > request.lastIndexOf(characterRequest)
+    const content = planning ? JSON.stringify({ summary: isProse ? '写第一章正文' : '创建修表师角色',
+      tasks: [{ id: 'task', agentId: isProse ? 'prose' : 'character', instruction: isProse ? proseRequest : characterRequest, dependsOn: [] }] })
+      : isProse ? draft : JSON.stringify(character)
+    requests.push(planning ? 'plan' : isProse ? 'prose' : 'character')
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 150, completion_tokens: 250, total_tokens: 400 } } })
+  })
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', '炉娘候选验收')
+  const { scope, outlineId } = await page.evaluate(async projectId => {
+    const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const adoptionPath = '/storyforge/src/lib/registry/adopt.ts'
+    const { resolveScope } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { adopt } = await import(adoptionPath) as typeof import('../../src/lib/registry/adopt')
+    const scope = await resolveScope({ projectId })
+    const save = (data: Record<string, unknown>) => adopt({ scope, projectId, target: 'outlineNodes', mode: 'add', data })
+    const volume = await save({ type: 'volume', title: '原生卷', summary: '收到来信。', parentId: null, order: 0 })
+    const outline = await save({ type: 'chapter', title: '旧港来信', summary: '邮差发现一封来自未来的信。', parentId: volume.written[0].id, order: 0 })
+    return { scope, outlineId: outline.written[0].id }
+  }, fixture.projectId)
+  const settings = './home/settings?project=' + scope.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const status = async () => (await invoke(client, 'longform_conversation_status')).result!
+  const confirm = async (response: ToolResponse, label: string) => {
+    expect(response.state, JSON.stringify(response)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: label, exact: true }).click()
+    return response.operationId!
+  }
+  const wait = async (operationId: string, state: string) => {
+    let row: ToolResponse | undefined
+    await expect.poll(async () => {
+      row = await invoke(client, 'operation_get', { operationId })
+      return !['awaiting_author', 'running'].includes(row.state)
+    }, { timeout: 23_000 }).toBe(true)
+    expect(row!.state, JSON.stringify(row)).toBe(state)
+    return row!
+  }
+  const produce = async (request: string, key: string) => {
+    const planned = await invoke(client, 'longform_conversation_send', { expectedRevision: (await status()).revision, request,
+      requestKey: `${key}-ask-plan`, mode: { kind: 'plan' } })
+    const proposal = await wait(await confirm(planned, '确认发送会谈请求'), 'completed')
+    const started = await invoke(client, 'longform_conversation_start', { expectedRevision: (await status()).revision,
+      proposalEventId: proposal.result?.proposalEventId, requestKey: `${key}-begin-plan` })
+    const generated = await wait(await confirm(started, '确认计划并开始'), 'candidate_ready')
+    const [saved] = generated.result?.candidates as { eventId: number }[]
+    return { runId: generated.result?.runId as number, candidateEventId: saved.eventId }
+  }
+  const candidate = async (ref: object) => (await invoke(client, 'longform_candidate_get', ref)).result!
+  const change = (ref: object, current: Record<string, unknown>, requestKey: string, decision: object) => invoke(client, 'longform_candidate_change', {
+    ...ref, requestKey, candidateHash: current.candidateHash, expectedLastSequence: current.lastSequence, change: decision,
+  })
+  const formal = () => page.evaluate(async ({ projectId, outlineId }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { chapter: await db.chapters.where('outlineNodeId').equals(outlineId).first(),
+      characterCount: await db.characters.where('projectId').equals(projectId).count() }
+  }, { projectId: scope.projectId, outlineId })
+  try {
+    const ref = await produce(proseRequest, 'native-prose-candidate')
+    const original = await candidate(ref)
+    expect(original).toMatchObject({ state: 'awaiting_confirmation', allowed: ['edit', 'adopt', 'reject'] })
+    const authorText = draft + '\n作者补充：邮差把裂开的封蜡收进怀表盖。'
+    const editId = await confirm(await change(ref, original, 'edit-native-prose-candidate', { kind: 'edit', draft: authorText }), '确认保存候选修改')
+    const edited = await wait(editId, 'completed')
+    expect(edited.result?.candidateHash).not.toBe(original.candidateHash)
+    expect((await formal()).chapter).toBeUndefined()
+    await simulateMcpReplyLoss(page, editId)
+    expect((await wait(editId, 'completed')).result).toEqual(edited.result)
+    expect((await change(ref, original, 'reject-outdated-prose-adoption', { kind: 'adopt' })).state).toBe('conflict')
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    const reviewed = await candidate(ref)
+    const rollback = await page.evaluate(async ({ scope, ref, candidateHash, expectedLastSequence, outlineId }) => {
+      const adoptionPath = '/storyforge/src/lib/agent/run/master-adoption.ts'
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { commitMasterAgentCandidateAdoptionV1 } = await import(adoptionPath) as typeof import('../../src/lib/agent/run/master-adoption')
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      let sawUncommittedChapter = false
+      try {
+        await commitMasterAgentCandidateAdoptionV1({ ...ref, scope, external: { candidateHash, expectedLastSequence,
+          operationFingerprint: 'test-revoked-after-formal-write', async assertCommitAuthority() {
+            if (sawUncommittedChapter) throw new Error('author authorization revoked at commit')
+          } } }, { async afterBusinessAdoption() {
+          sawUncommittedChapter = !!await db.chapters.where('outlineNodeId').equals(outlineId).first()
+        } })
+      } catch (error) { return { sawUncommittedChapter, error: (error as Error).message } }
+      return { sawUncommittedChapter, error: null }
+    }, { scope, ref, outlineId, candidateHash: reviewed.candidateHash as string, expectedLastSequence: reviewed.lastSequence as number })
+    expect(rollback).toEqual({ sawUncommittedChapter: true, error: 'author authorization revoked at commit' })
+    expect((await formal()).chapter).toBeUndefined()
+    expect(await candidate(ref)).toEqual(reviewed)
+    const adoptId = await confirm(await change(ref, await candidate(ref), 'adopt-edited-native-prose', { kind: 'adopt' }), '确认采纳候选')
+    const committed = await wait(adoptId, 'committed')
+    expect(committed.result).toMatchObject({ state: 'succeeded', liveStateMatches: true, terminalReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      chapter: { chapterId: expect.any(Number), postAdoptionRun: { runId: expect.any(Number), parentReceiptHash: committed.result?.terminalReceiptHash } } })
+    const chapter = (await formal()).chapter
+    expect(chapter).toMatchObject({ workId: scope.workId, outlineNodeId: outlineId, content: expect.stringContaining('邮差把裂开的封蜡收进怀表盖。') })
+    await simulateMcpReplyLoss(page, adoptId)
+    expect((await wait(adoptId, 'committed')).result).toEqual(committed.result)
+    expect(requests).toEqual(['plan', 'prose'])
+
+    const rejectRef = await produce(characterRequest, 'native-rejected-character')
+    const pending = await candidate(rejectRef)
+    const rejectionId = await confirm(await change(rejectRef, pending, 'reject-native-character', { kind: 'reject', reason: '作者保留原人物计划。' }), '确认拒绝候选')
+    const rejected = await wait(rejectionId, 'completed')
+    expect(rejected.result).toMatchObject({ confirmation: 'reject', runState: 'cancelled' })
+    await simulateMcpReplyLoss(page, rejectionId)
+    expect((await wait(rejectionId, 'completed')).result).toEqual(rejected.result)
+    expect(await formal()).toEqual({ chapter, characterCount: 0 })
+    expect(requests).toEqual(['plan', 'prose', 'plan', 'character'])
+  } finally { await client.close() }
+})
+
 test('MCP uses the native Luniang conversation and starts production only from the approved plan', async ({ page }) => {
   test.setTimeout(90_000)
   const baseUrl = 'https://mcp-native-conversation.invalid/v1'
@@ -5072,6 +5204,17 @@ test('MCP uses the native longform worldview source, candidate revisions and ado
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const conversationRef = async (runId: unknown) => {
+    const run = await invoke(client, 'longform_conversation_run', { runId })
+    expect(run.state, JSON.stringify(run)).toBe('available')
+    const [candidate] = run.result?.candidates as { eventId: number }[]
+    return { runId: runId as number, candidateEventId: candidate.eventId }
+  }
+  const conversationCandidate = async (ref: { runId: number; candidateEventId: number }) => {
+    const result = await invoke(client, 'longform_candidate_get', ref)
+    expect(result.state, JSON.stringify(result)).toBe('available')
+    return result.result!
+  }
   let runId: unknown
   try {
     const { result: fields } = await invoke(client, 'worldview_fields')
@@ -5092,6 +5235,12 @@ test('MCP uses the native longform worldview source, candidate revisions and ado
       contextManifestHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
     expect((await invoke(client, 'worldview_fields')).result?.sourceHash).toBe(fields?.sourceHash)
     expect((await invoke(client, 'worldview_fields')).result?.pendingCandidate).toMatchObject(oldRef)
+    const nativeRef = await conversationRef(runId)
+    const initial = await conversationCandidate(nativeRef)
+    expect(initial).toMatchObject({ skillId: 'world-origin.worldview-field.v2', candidateHash: oldRef.candidateHash })
+    const change = (key: string, current: Record<string, unknown>, change: object) => invoke(client, 'longform_candidate_change', {
+      ...nativeRef, requestKey: key, candidateHash: current.candidateHash, expectedLastSequence: current.lastSequence, change,
+    })
     expect(requests).toBe(1)
 
     const disclose = await invoke(client, 'worldview_candidate_read', { ...oldRef, requestKey: 'worldview-disclose' })
@@ -5104,31 +5253,57 @@ test('MCP uses the native longform worldview source, candidate revisions and ado
       ...oldRef, requestKey: 'worldview-illegal-field', draft: JSON.stringify({ field: 'races', value: revision }),
     })
     expect(invalid.state).toBe('invalid_input')
+    expect((await change('worldview-general-wrong-target', initial, {
+      kind: 'edit', draft: JSON.stringify({ field: 'races', value: revision }),
+    })).state).toBe('invalid_input')
+
+    const rolledBack = await page.evaluate(async ({ projectId, candidateEventId, candidateHash, expectedLastSequence, draft }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const nativePath = '/storyforge/src/lib/agent/run/worldview-field-v2-durable.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { resolveScope } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const { reviseWorldviewMasterCandidateV2 } = await import(nativePath) as typeof import('../../src/lib/agent/run/worldview-field-v2-durable')
+      const scope = await resolveScope({ projectId })
+      const readArtifacts = () => db.agentRunArtifacts.where('projectId').equals(projectId).count()
+      const count = await readArtifacts()
+      let authorityChecks = 0
+      let error: string | null = null
+      try {
+        await reviseWorldviewMasterCandidateV2({ scope, eventId: candidateEventId, draft, authority: {
+          candidateHash, expectedLastSequence, operationId: 'test-worldview-revoked-after-draft-write', async assertMayCommit() {
+            if (++authorityChecks === 2) throw new Error('worldview authorization revoked at commit')
+          },
+        } })
+      } catch (failure) { error = (failure as Error).message }
+      return { artifactDelta: (await readArtifacts()) - count, authorityChecks, error }
+    }, { projectId: longform.projectId, candidateEventId: nativeRef.candidateEventId, candidateHash: initial.candidateHash as string,
+      expectedLastSequence: initial.lastSequence as number, draft: JSON.stringify({ ...originalDraft, value: '撤销后不可留存的作者输入。' }) })
+    expect(rolledBack).toEqual({ artifactDelta: 0, authorityChecks: 2, error: 'worldview authorization revoked at commit' })
+    expect(await conversationCandidate(nativeRef)).toEqual(initial)
 
     const staleAdoption = await invoke(client, 'worldview_candidate_adopt', { ...oldRef, requestKey: 'worldview-stale-adopt' })
-    const edit = await invoke(client, 'worldview_candidate_revise', {
-      ...oldRef, requestKey: 'worldview-author-revise', draft: JSON.stringify({ ...originalDraft, value: revision }),
-    })
+    const edit = await change('worldview-author-revise', initial, { kind: 'edit', draft: JSON.stringify({ ...originalDraft, value: revision }) })
     expect(edit.state).toBe('awaiting_author')
     await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
     await waitForOperation(client, staleAdoption.operationId!, 'cancelled')
     await expect(dialog.getByText(revision, { exact: false })).toBeVisible()
-    await approve()
-    const changed = await waitForOperation(client, edit.operationId!, 'candidate_ready')
-    const editedRef = { runId, candidateHash: changed.result?.candidateHash }
-    expect(editedRef.candidateHash).not.toBe(oldRef.candidateHash)
+    await dialog.getByRole('button', { name: '确认保存候选修改', exact: true }).click()
+    const changed = await waitForOperation(client, edit.operationId!, 'completed')
+    expect(changed.result?.candidateHash).not.toBe(oldRef.candidateHash)
     await simulateMcpReplyLoss(page, edit.operationId!)
     expect(await invoke(client, 'operation_get', { operationId: edit.operationId })).toMatchObject({
-      state: 'candidate_ready', result: { revisedCandidateHash: editedRef.candidateHash },
+      state: 'completed', result: { appliedCandidateHash: changed.result?.candidateHash },
     })
     expect(await invoke(client, 'worldview_candidate_adopt', { ...oldRef, requestKey: 'worldview-old-hash' })).toMatchObject({ state: 'conflict' })
-    const adopt = await invoke(client, 'worldview_candidate_adopt', { ...editedRef, requestKey: 'worldview-author-adopt' })
-    await approve()
+    const adopt = await change('worldview-author-adopt', await conversationCandidate(nativeRef), { kind: 'adopt' })
+    expect(adopt.state, JSON.stringify(adopt)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认采纳候选', exact: true }).click()
     const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
-    expect(adopted.result).toMatchObject({ runState: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(adopted.result).toMatchObject({ runState: 'completed', liveStateMatches: true, terminalReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
     await simulateMcpReplyLoss(page, adopt.operationId!)
     expect(await invoke(client, 'operation_get', { operationId: adopt.operationId })).toMatchObject({
-      state: 'committed', result: { receiptHash: adopted.result?.receiptHash },
+      state: 'committed', result: { terminalReceiptHash: adopted.result?.terminalReceiptHash },
     })
     const current = await invoke(client, 'worldview_fields')
     expect(current.result?.sourceHash).not.toBe(source.sourceHash)

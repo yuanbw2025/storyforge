@@ -1,3 +1,4 @@
+import { advanceMasterConversationCandidateV1, revalidateMasterConversationCandidateV1, settleMasterConversationPhaseV1 } from '../../lib/agent/master-conversation-candidates'
 import {
   bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
   readVisibleCandidateDraft, releaseMasterCopilotScope, setVisibleCandidateDraft,
@@ -8,7 +9,6 @@ import { MASTER_AUTHOR_CONVERSATION_PURPOSE, WORLD_HISTORY_MASTER_PURPOSE_V1 } f
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { planMasterConversationTurnV1, prepareMasterConversationExecutionV1, readPendingMasterConversationPlanV1,
   recordMasterConversationRequestV1 } from '../../lib/agent/master-conversation-workflow'
-import { revalidateDetailedOutlineCreativeDraftV1 } from '../../lib/agent/detailed-outline-copilot'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   appendAgentEvent,
@@ -35,8 +35,6 @@ import {
   type EndableWorldviewRunV2,
   type WorldviewReceivedRunV2,
   recoverMasterPhaseHandoffWithWorldviewV2 as recoverLongformPhaseHandoffV1,
-  publishMasterContinuationWithWorldviewV2 as publishLongformContinuationV1,
-  prepareMasterPostAdoptionWithWorldviewV2 as prepareMasterChapterPostAdoptionV1,
   runMasterWithWorldviewV2 as runDurableMasterAgentPlanV1,
   adoptMasterWithWorldviewV2 as commitMasterAgentCandidateAdoptionV1,
   rejectMasterWithWorldviewV2 as rejectMasterAgentCandidateV1,
@@ -46,9 +44,6 @@ import {
 import type { AgentEvent, Project } from '../../lib/types'
 import { parseAgentEventPayload } from '../../lib/types'
 import { AgentTeamBudgetTracker } from '../../lib/agent/team-budget'
-import { revalidateStoryArcCreativeDraftV1 } from '../../lib/agent/story-arc-copilot'
-import { revalidateOutlineCreativeDraftV1 } from '../../lib/agent/outline-copilot'
-import { revalidateProseCreativeDraftV1 } from '../../lib/agent/prose-copilot'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import type { CandidateLocalDraftStateV1 } from '../../lib/authoring/candidate-local-save-evidence'
 import {
@@ -60,7 +55,6 @@ import {
 } from '../../lib/agent/candidate-draft-coordinator'
 import {
   creativeArtifactCanAdoptV1,
-  type CreativeArtifactV1,
 } from '../../lib/agent/creative-reliability'
 import {
   buildPendingHarnessLifecycleEvidenceV1,
@@ -131,39 +125,6 @@ export interface PendingMasterCandidate {
   event: AgentEvent
   payload: MasterCandidatePayload
   lifecycle?: HarnessLifecycleEvidenceV1
-}
-
-function revalidateCandidateCreativeArtifactV1(input: {
-  draft: string
-  creativeArtifact: CreativeArtifactV1
-  payload: Readonly<Record<string, unknown>>
-}): CreativeArtifactV1 {
-  const payload = input.payload as unknown as MasterCandidatePayload
-  if (payload.skillId === 'outline.details' && payload.narrativeBrief) return revalidateDetailedOutlineCreativeDraftV1({ raw: input.draft, operation: 'enhanced', narrativeBrief: payload.narrativeBrief, previousArtifact: input.creativeArtifact })
-  if (payload.skillId === 'outline.story-arcs' && payload.storyArcKind) {
-    return revalidateStoryArcCreativeDraftV1({
-      draft: input.draft,
-      snapshot: payload.baseSnapshot as Parameters<typeof revalidateStoryArcCreativeDraftV1>[0]['snapshot'],
-      kind: payload.storyArcKind,
-      mutation: payload.storyArcMutationRequest,
-      previousArtifact: input.creativeArtifact,
-    })
-  }
-  if (payload.agentId === 'outline' && payload.outlineMode) {
-    return revalidateOutlineCreativeDraftV1({
-      draft: input.draft,
-      snapshot: payload.baseSnapshot as Parameters<typeof revalidateOutlineCreativeDraftV1>[0]['snapshot'],
-      previousArtifact: input.creativeArtifact,
-    })
-  }
-  if (payload.agentId === 'prose' && payload.informationBoundary) {
-    return revalidateProseCreativeDraftV1({
-      draft: input.draft,
-      informationBoundary: payload.informationBoundary,
-      previousArtifact: input.creativeArtifact,
-    })
-  }
-  return input.creativeArtifact
 }
 
 export function useMasterCopilot(input: {
@@ -652,7 +613,7 @@ export function useMasterCopilot(input: {
         workspaceScope,
         {
           revalidateCreativeArtifact: ({ creativeArtifact, payload }) => (
-            revalidateCandidateCreativeArtifactV1({
+            revalidateMasterConversationCandidateV1({
               draft: persistedDraft,
               creativeArtifact,
               payload,
@@ -809,37 +770,18 @@ export function useMasterCopilot(input: {
           worldGroupId,
         })
         message = adoption.message
-        if (
-          adoption.snapshot.projection.state === 'running'
-          && Object.values(adoption.snapshot.projection.steps).some(step => step.status === 'scheduled')
-        ) {
-          try {
-            const advanced = await runDurableMasterAgentPlanV1({
-              scope: workspaceScope!,
-              worldGroupId,
-              runId: persistedCandidate.payload.runId!,
-              signal: controller.signal,
-              onTask: recordTask,
-        onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
-        onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
-            })
-            const generated = advanced.candidates.filter(item => (
-              item.event.id != null
-              && item.event.id !== persistedCandidate.event.id
-              && item.runtime != null
-            ))
-            for (const item of generated) {
-              runtimeCandidates.current.set(item.event.id!, item.runtime!)
-            }
-            if (generated.length) {
-              message = `${message} 已基于采纳后的最新正式内容生成下一阶段候选。`
-            }
-          } catch (advanceError) {
-            message = `${message} 下一阶段尚未生成，可从当前运行继续：${
-              advanceError instanceof Error ? advanceError.message : String(advanceError)
-            }`
-            setRecoveryAvailable(true)
-          }
+        try {
+          const generated = await advanceMasterConversationCandidateV1({
+            scope: workspaceScope!, worldGroupId, snapshot: adoption.snapshot, adoptedEventId: persistedCandidate.event.id!,
+            signal: controller.signal, onTask: recordTask,
+            onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
+            onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
+          })
+          for (const item of generated) runtimeCandidates.current.set(item.event.id!, item.runtime!)
+          if (generated.length) message = `${message} 已基于采纳后的最新正式内容生成下一阶段候选。`
+        } catch (advanceError) {
+          message = `${message} 下一阶段尚未生成，可从当前运行继续：${errorMessage(advanceError)}`
+          setRecoveryAvailable(true)
         }
         const pendingLifecycle = buildPendingHarnessLifecycleEvidenceV1({
           runId: persistedCandidate.payload.runId,
@@ -851,21 +793,18 @@ export function useMasterCopilot(input: {
           promptExecutionEvidence: persistedCandidate.payload.promptExecutionEvidence,
         })
         failureStage = 'terminal'
-        const verification = await verifyMasterAgentRunV1({
+        const { verification, continued, downstream, downstreamError } = await settleMasterConversationPhaseV1({
           scope: workspaceScope!,
           runId: persistedCandidate.payload.runId!,
+          signal: controller.signal,
         })
         if (verification.accepted) {
           // Keep the business-adoption message stable for existing callers and
           // surface terminal verification as a separate auditable event.
           terminalMessage = '本轮所有步骤均已通过终态校验。'
-          if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && await publishLongformContinuationV1(workspaceScope, persistedCandidate.payload.runId!)) terminalMessage += ' 后续任务已恢复为待确认计划，完成本章后处理后可继续。'
-          try {
-            const downstream = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await prepareMasterChapterPostAdoptionV1({ scope: workspaceScope, runId: persistedCandidate.payload.runId!, signal: controller.signal }) : []
-            if (downstream.length) terminalMessage += `\n${downstream.join('\n')}`
-          } catch (downstreamError) {
-            terminalMessage += ` 章后流程尚未完成：${errorMessage(downstreamError)}。正文采纳已保留，可在正文页继续。`
-          }
+          if (continued) terminalMessage += ' 后续任务已恢复为待确认计划，完成本章后处理后可继续。'
+          if (downstream.length) terminalMessage += `\n${downstream.join('\n')}`
+          if (downstreamError) terminalMessage += ` 章后流程尚未完成：${downstreamError}。正文采纳已保留，可在正文页继续。`
           lifecycleEvidence = buildSettledHarnessLifecycleEvidenceV1({
             pending: pendingLifecycle,
             adoptionHash: adoption.adoptionHash,
