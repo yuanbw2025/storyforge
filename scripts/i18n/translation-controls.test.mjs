@@ -417,6 +417,27 @@ test('localizes reviewed natural alternatives without relaxing fields, paths or 
   assert.equal(inspectSourceMessage('uninstall/reinstall/another-option').reviewRequired, true)
 })
 
+test('translates reviewed prose alternatives while preserving code and unknown extensions', () => {
+  for (const [source, translated] of [
+    ['Explicit optional clock/filesystem probe', 'Sonde facultative explicite de l’horloge et du système de fichiers'],
+    ['Verify startup/upgrade and window/service recovery', 'Vérifiez le démarrage, la mise à niveau et la restauration de la fenêtre ou du service'],
+    ['Do not invent hidden/future facts', 'N’inventez aucun fait caché ou futur'],
+  ]) assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'fr' }).valid, true)
+  assert.equal(inspectSourceMessage('hidden/future/another-state').reviewRequired, true)
+  fails('Read `hidden/future`', 'Lisez `caché/futur`', 'MESSAGE_CODE_CONTROLS_CHANGED')
+  assert.equal(validateSourceTranslation('Invalid schema/version', 'Schéma ou version invalide', { targetLocale: 'fr' }).valid, false)
+})
+
+test('treats numeric Markdown labels as prose and independently preserves their targets', () => {
+  const source = '参见 [2026-09-04 架构审计](./audits/20260903.md) 和 [1.7B 模型](https://example.invalid/models/1.7B)。'
+  const target = 'See [Architecture audit of 2026-09-04](./audits/20260903.md) and [1.7B model](https://example.invalid/models/1.7B).'
+  assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  fails(source, target.replace('/1.7B', '/0.6B'), 'MESSAGE_URL_CONTROLS_CHANGED')
+  fails('Values [17, 18]', 'Values [17, 19]', 'MESSAGE_JSON_CONTROLS_CHANGED')
+  assert.equal(inspectSourceMessage('[17. Unclosed example]').reviewRequired, true)
+})
+
 test('localizes only reviewed reference-example placeholders and keeps the protocol shape exact', () => {
   const source = '来源 {{characterId:null,sourceUid:"所选角色UID"}}；原子 {{kind,source:分类型引用,subKey:"root"}}。'
   const target = 'Source {{characterId:null,sourceUid:"selected character UID"}}; atomic {{kind,source:typed reference,subKey:"root"}}.'
@@ -561,8 +582,10 @@ test('preserves complete Markdown href HTML href and URL targets while translati
   assert.equal(validateSourceTranslation(source, translated).valid, true)
   assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
   for (const changed of [translated.replace('/guides/backup-restore', '/guides/backup'), translated.replace('/本机/说明', '/local/help'), translated.replace('/guides/setup', '/guides/install'), translated.replace('guide(foo)', 'guide(bar)')]) fails(source, changed, 'MESSAGE_URL_CONTROLS_CHANGED')
-  assert.equal(inspectSourceMessage('schema/version 无效').reviewRequired, true)
-  assert.equal(inspectSourceMessage('clock/filesystem probe').reviewRequired, true)
+  assert.equal(inspectSourceMessage('schema/version 无效').reviewRequired, false)
+  fails('schema/version 无效', 'Invalid schema/revision', 'MESSAGE_BARE_CONTROLS_CHANGED')
+  assert.equal(inspectSourceMessage('clock/filesystem probe').reviewRequired, false)
+  assert.equal(inspectSourceMessage('unknown/filesystem probe').reviewRequired, true)
 })
 
 test('recognizes only trailing VitePress heading anchors and preserves their machine identity', () => {

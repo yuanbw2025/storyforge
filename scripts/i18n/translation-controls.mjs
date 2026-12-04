@@ -409,7 +409,41 @@ const proseChoiceGroups = new Set([
   "gap/overlap",
   "import/export",
   "instructions/screenshots",
-  "uninstall/reinstall"
+  "uninstall/reinstall",
+  "parameters/usage",
+  "startup/upgrade",
+  "clock/filesystem",
+  "silk/ink",
+  "scrub/desert",
+  "no-vocals/no-cover/no-reference",
+  "origins/port",
+  "names/licenses",
+  "window/service",
+  "families/splits",
+  "candidate/confirmation",
+  "reload/unknown",
+  "quota/cancellation",
+  "tempo/pitch",
+  "edit/delete/close/reopen/assignment/labels",
+  "loss/restart",
+  "quest/later",
+  "dialogue/investigation",
+  "hidden/future",
+  "geometry/lettering",
+  "lease/reference-aware",
+  "player/discovery",
+  "sand/desert",
+  "identity/digest",
+  "review/edit/confirmation",
+  "replacement/service",
+  "task/host",
+  "read/write",
+  "versions/dependencies",
+  "network/cost",
+  "destinations/tools",
+  "history/story",
+  "author/license",
+  "old/new"
 ])
 
 // Exact inline-code identities reviewed in the same caller-provenance fixture.
@@ -1513,6 +1547,7 @@ function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
     decoded += source[i]; positions.push({ start: i, end: i + width }); i += width
   }
   if (decoded !== source) views.push({ text: decoded, positions })
+  const markdown = [...source.matchAll(/!?\[[^\]\r\n]*\]\(([^\s()]+)(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?\)/g)].map(match => [match.index, match.index + match[0].length])
   const found = [], suspects = []
   for (const view of views) for (let start = 0; start < view.text.length; start++) {
     if (!['{', '['].includes(view.text[start])) continue
@@ -1524,6 +1559,7 @@ function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
       if (slashes % 2 === 1) continue
     }
     const rawStart = view.positions?.[start].start ?? start
+    if (markdown.some(([first, last]) => rawStart >= first && rawStart < last)) continue
     if (indexes.some(index => rawStart >= index.start && rawStart < index.end)) continue
     const next = view.text.slice(start + 1).trimStart()
     if (view.text[start] === '{' && !/^["}]/.test(next)) continue

@@ -21599,5 +21599,673 @@
     "sourceSha256": "44a96afc749f53a53a804ed9962c079cae340f1a13b0a30fd7d98f2f8e264591",
     "message": "```json\n{{\n  \"id\": \"yourname.chapter-checklist\",\n  \"version\": \"0.1.0\",\n  \"name\": \"Chapter checklist notes\",\n  \"description\": \"Save chapter revision notes for the current work\",\n  \"author\": \"Your name\",\n  \"license\": \"MIT\"\n}}\n```",
     "purpose": "Source-only test snapshot of the reviewed plugin manifest documentation fragment. No translations are maintained here."
-  }
+  },
+  "proseChoicePurpose": "Human alternatives reviewed in the complete fixed-copy source and indexed caller. Only these exact bare phrases may be translated. Code spans, schemas, protocols, paths, author text and unlisted extensions retain their original checks.",
+  "proseChoiceGroups": [
+    {
+      "phrase": "parameters/usage",
+      "uses": [
+        {
+          "key": "/source_cee60d86ea996a8aac9b23da",
+          "sourceSha256": "cee60d86ea996a8aac9b23dabfaed9d74d8d03e63fbf7967ece982f86dc0091f",
+          "utf16Offset": 296,
+          "evidence": [
+            {
+              "path": ".github/release-notes/v4.0.5.md",
+              "sha256": "3d1d53d6b351a3155bea1518c81b77574409e545b712ff5a5e1ddb7943b2272a",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "startup/upgrade",
+      "uses": [
+        {
+          "key": "/source_2fa00a008a5781e1abb42c1c",
+          "sourceSha256": "2fa00a008a5781e1abb42c1cfcdcb0bbbed56e7432202fb9152b7cf36379d3cd",
+          "utf16Offset": 224,
+          "evidence": [
+            {
+              "path": ".github/release-notes/v4.0.5.md",
+              "sha256": "3d1d53d6b351a3155bea1518c81b77574409e545b712ff5a5e1ddb7943b2272a",
+              "line": 23
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "clock/filesystem",
+      "uses": [
+        {
+          "key": "/source_0326bca2c77a71fc9f9a65e2",
+          "sourceSha256": "0326bca2c77a71fc9f9a65e2dc328376b5dc8c6ac3a2b663d7b6c25fca231c0e",
+          "utf16Offset": 18,
+          "evidence": [
+            {
+              "path": ".github/workflows/clients.yml",
+              "sha256": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd",
+              "line": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "silk/ink",
+      "uses": [
+        {
+          "key": "/source_dc3707979dd496fe800abcf7",
+          "sourceSha256": "dc3707979dd496fe800abcf724832a9f1c867bbbf7ceee84ce63c21ca60a0c01",
+          "utf16Offset": 584,
+          "evidence": [
+            {
+              "path": "examples/world-map-atlas/ART.md",
+              "sha256": "e5677edc082e39d5cfdd951ac7b4a49d491f47577bd76e83aec8b131ef2a8fbe",
+              "line": 31
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "scrub/desert",
+      "uses": [
+        {
+          "key": "/source_c4352ca85949516678f3ccaa",
+          "sourceSha256": "c4352ca85949516678f3ccaa873d133e82210523407796dae092da7b3a337d56",
+          "utf16Offset": 1026,
+          "evidence": [
+            {
+              "path": "examples/world-map-atlas/visual-study/README.md",
+              "sha256": "2e527fa7da14ee43da352b38bc57428934f8bd5d7f6bdbd333f1c2e69775c040",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "no-vocals/no-cover/no-reference",
+      "uses": [
+        {
+          "key": "/source_6ad80ca0a81cbce79dd8f71a",
+          "sourceSha256": "6ad80ca0a81cbce79dd8f71a5f313091a5325db1ed57933cef624f16bd3c7fe0",
+          "utf16Offset": 41,
+          "evidence": [
+            {
+              "path": "scripts/avg-local-music/model-source.json",
+              "sha256": "286debba062fb845c69989854d91faa17f4c151a6a6ae822b18aea296e5e31fc",
+              "line": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "origins/port",
+      "uses": [
+        {
+          "key": "/source_b58fa5519d1549915a866f3d",
+          "sourceSha256": "b58fa5519d1549915a866f3d78212c8176b4e73a2a5f4b70c8eae55e17fa6f60",
+          "utf16Offset": 18,
+          "evidence": [
+            {
+              "path": "scripts/avg-local-music/server.py",
+              "sha256": "4ec13cd2c974d0881c3da06413f1828a758e9ce05e956a28c9714137da6900a7",
+              "line": 219
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "names/licenses",
+      "uses": [
+        {
+          "key": "/source_bdbcc52a65e135f0bfa2cc38",
+          "sourceSha256": "bdbcc52a65e135f0bfa2cc38a14e8c50a98ea4fff34c0de9a050e89b6469a3b0",
+          "utf16Offset": 40,
+          "evidence": [
+            {
+              "path": "scripts/distribution/notices.mjs",
+              "sha256": "390f7dc20ab6e4f531c0439c29c03a7ed2b0ae9ca94d94dfb4c69d2e053b7d7a",
+              "line": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "window/service",
+      "uses": [
+        {
+          "key": "/source_84c3a9d6049317395647a7cf",
+          "sourceSha256": "84c3a9d6049317395647a7cf338588c758731d059b1d47770e992f65156d9c5b",
+          "utf16Offset": 59,
+          "evidence": [
+            {
+              "path": "scripts/distribution/server.mjs",
+              "sha256": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+              "line": 121
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "families/splits",
+      "uses": [
+        {
+          "key": "/source_7beb986f4f7acaa7293b0145",
+          "sourceSha256": "7beb986f4f7acaa7293b0145d023a6fe63ddc0ffd0168622877c8392953d6fb8",
+          "utf16Offset": 23,
+          "evidence": [
+            {
+              "path": "scripts/narrative-world-baseline-contract.mjs",
+              "sha256": "0701289aefb90c2145915615f769482702f51f76b6b64a0f78331e66b730eed6",
+              "line": 38
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "candidate/confirmation",
+      "uses": [
+        {
+          "key": "/source_9085ac7d4c75aecd79aed6ca",
+          "sourceSha256": "9085ac7d4c75aecd79aed6ca6657d59833032c2cafa715e73bb054f166fabebc",
+          "utf16Offset": 37,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/selection.json",
+              "sha256": "125275f9ee00044f6239d040abbafd98a737e43a1d4a3bba3a22b5b7771da9a2",
+              "line": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "reload/unknown",
+      "uses": [
+        {
+          "key": "/source_0bf80fce9c6f8f4df4987800",
+          "sourceSha256": "0bf80fce9c6f8f4df4987800c88c631e6e5ae2e1da1f7fe0ef99e7a6b0c2c56f",
+          "utf16Offset": 39,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/selection.json",
+              "sha256": "125275f9ee00044f6239d040abbafd98a737e43a1d4a3bba3a22b5b7771da9a2",
+              "line": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "quota/cancellation",
+      "uses": [
+        {
+          "key": "/source_0bf80fce9c6f8f4df4987800",
+          "sourceSha256": "0bf80fce9c6f8f4df4987800c88c631e6e5ae2e1da1f7fe0ef99e7a6b0c2c56f",
+          "utf16Offset": 62,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/selection.json",
+              "sha256": "125275f9ee00044f6239d040abbafd98a737e43a1d4a3bba3a22b5b7771da9a2",
+              "line": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "tempo/pitch",
+      "uses": [
+        {
+          "key": "/source_8e9ab56d28a83d42c63f0e4e",
+          "sourceSha256": "8e9ab56d28a83d42c63f0e4e003c373087ea9c8cd30cc7ad1ce8386583ddb6a3",
+          "utf16Offset": 54,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/timbre-worker.py",
+              "sha256": "793d68e68dc543245ca0004648f71a7ce43f59e9faf5495ca33322b3ba7b3081",
+              "line": 85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "edit/delete/close/reopen/assignment/labels",
+      "uses": [
+        {
+          "key": "/source_1f5740cf128fc5f1ca28748e",
+          "sourceSha256": "1f5740cf128fc5f1ca28748ead6da634e27d4840fa1715825e06f6240d7b650c",
+          "utf16Offset": 256,
+          "evidence": [
+            {
+              "path": "services/feedback/README.md",
+              "sha256": "606c4cadbea78a41616f7ee903442fe3bb50b2f3c8303d33360fc9f8ffba0c4d",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "loss/restart",
+      "uses": [
+        {
+          "key": "/source_a17454c3c714d3ddbb5d6266",
+          "sourceSha256": "a17454c3c714d3ddbb5d62667a3918fdca2a463a20922680e37c3f04df74611c",
+          "utf16Offset": 234,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3345
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "quest/later",
+      "uses": [
+        {
+          "key": "/source_d386c9f18b824c8a55a0c98c",
+          "sourceSha256": "d386c9f18b824c8a55a0c98c93a5f822b8bd1beafd49980abe4d32869c8daa20",
+          "utf16Offset": 123,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3345
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "dialogue/investigation",
+      "uses": [
+        {
+          "key": "/source_53846b329caaae07cea89324",
+          "sourceSha256": "53846b329caaae07cea893249722cda150191846fe3a26a3adb7a3ef13869af8",
+          "utf16Offset": 253,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/quest-finalize-production.ts",
+              "sha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+              "line": 3360
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "hidden/future",
+      "uses": [
+        {
+          "key": "/source_6bbc5f3e3b39dd5e9681e1c6",
+          "sourceSha256": "6bbc5f3e3b39dd5e9681e1c64d1179e394869a23ed45feb5c38b67c5ac2baa9d",
+          "utf16Offset": 50,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/scene-scripts-production.ts",
+              "sha256": "ef6e12c76a2587697caad14cf3cea5de365bff005cf8baf609532b7656c6e85f",
+              "line": 2319
+            }
+          ]
+        },
+        {
+          "key": "/source_67fa697bbc0d4cabeb7b7165",
+          "sourceSha256": "67fa697bbc0d4cabeb7b716502800c6f60f7274a2dc123d8b3cba426e03960bc",
+          "utf16Offset": 37,
+          "evidence": [
+            {
+              "path": "src/lib/open-world/scene-scripts-production.ts",
+              "sha256": "ef6e12c76a2587697caad14cf3cea5de365bff005cf8baf609532b7656c6e85f",
+              "line": 2320
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "geometry/lettering",
+      "uses": [
+        {
+          "key": "/source_0d0b3bec7f8ebab52e8b9dd8",
+          "sourceSha256": "0d0b3bec7f8ebab52e8b9dd88277f9865c3eb0f4ff305ad6d31502fb3947b458",
+          "utf16Offset": 59,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 783
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "lease/reference-aware",
+      "uses": [
+        {
+          "key": "/source_a02838f30be64f07c6953e75",
+          "sourceSha256": "a02838f30be64f07c6953e75c4025c213be0a4c7177218d5274875995a40757d",
+          "utf16Offset": 106,
+          "evidence": [
+            {
+              "path": "src/lib/registry/adoption-schema.ts",
+              "sha256": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+              "line": 948
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "player/discovery",
+      "uses": [
+        {
+          "key": "/source_3bf6367f9f0a61a84d324c93",
+          "sourceSha256": "3bf6367f9f0a61a84d324c93174e1edd1292e7bda0a0f6466045adf68272b47c",
+          "utf16Offset": 9,
+          "evidence": [
+            {
+              "path": "src/lib/ttrpg/open-session-situation-contract.ts",
+              "sha256": "ad24681a1cf71a6e47c6f27d569b292ece768e542da5e4edf313b9f5cd0555d3",
+              "line": 72
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "sand/desert",
+      "uses": [
+        {
+          "key": "/source_80eac8fbf015c89e29e773c4",
+          "sourceSha256": "80eac8fbf015c89e29e773c4fc182501d3f3a99d24789bf8e2e22200177eef89",
+          "utf16Offset": 429,
+          "evidence": [
+            {
+              "path": "src/lib/world-map/atlas/paint-preview.ts",
+              "sha256": "5ef3a0ee1dcc771f94b4b40e00275bca7f5bcb46907e5ee70c4a6e649286d11f",
+              "line": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "identity/digest",
+      "uses": [
+        {
+          "key": "/source_f33b27cb6babbabcfb4aa26a",
+          "sourceSha256": "f33b27cb6babbabcfb4aa26acf0e4925d4cd5ba46151406db2123cf53c6d4bb1",
+          "utf16Offset": 121,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/ACCEPTANCE.md",
+              "sha256": "97a13ff984ce5bfc643dd722b9c53d1f27dd29b24ff140eb6de6853d15b15ae9",
+              "line": 5
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/ACCEPTANCE.md",
+              "sha256": "97a13ff984ce5bfc643dd722b9c53d1f27dd29b24ff140eb6de6853d15b15ae9",
+              "line": 5
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/ACCEPTANCE.md",
+              "sha256": "97a13ff984ce5bfc643dd722b9c53d1f27dd29b24ff140eb6de6853d15b15ae9",
+              "line": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "review/edit/confirmation",
+      "uses": [
+        {
+          "key": "/source_f33b27cb6babbabcfb4aa26a",
+          "sourceSha256": "f33b27cb6babbabcfb4aa26acf0e4925d4cd5ba46151406db2123cf53c6d4bb1",
+          "utf16Offset": 1235,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/ACCEPTANCE.md",
+              "sha256": "97a13ff984ce5bfc643dd722b9c53d1f27dd29b24ff140eb6de6853d15b15ae9",
+              "line": 5
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/ACCEPTANCE.md",
+              "sha256": "97a13ff984ce5bfc643dd722b9c53d1f27dd29b24ff140eb6de6853d15b15ae9",
+              "line": 5
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/ACCEPTANCE.md",
+              "sha256": "97a13ff984ce5bfc643dd722b9c53d1f27dd29b24ff140eb6de6853d15b15ae9",
+              "line": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "replacement/service",
+      "uses": [
+        {
+          "key": "/source_9f8149655703df4bfc4b07a6",
+          "sourceSha256": "9f8149655703df4bfc4b07a6967a8d2f9da5fc788b3b1569f4e696fc69f83a49",
+          "utf16Offset": 105,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 22
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 22
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "task/host",
+      "uses": [
+        {
+          "key": "/source_887c129cce124135a7898fe4",
+          "sourceSha256": "887c129cce124135a7898fe47bbe10cce6257e5fb94a456555c648f611b4bd63",
+          "utf16Offset": 658,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 28
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 28
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "read/write",
+      "uses": [
+        {
+          "key": "/source_11c039fbeea6738ae6d4e312",
+          "sourceSha256": "11c039fbeea6738ae6d4e312564f05972dd17ef6e7449056181845d678256f4c",
+          "utf16Offset": 119,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/ai.md",
+              "sha256": "69b3f616aa3d422b5fae606205a931dbc127e049145a0b06865ef78b73a719f8",
+              "line": 7
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/ai.md",
+              "sha256": "69b3f616aa3d422b5fae606205a931dbc127e049145a0b06865ef78b73a719f8",
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "versions/dependencies",
+      "uses": [
+        {
+          "key": "/source_2267ca497d0f7876f72bf4f1",
+          "sourceSha256": "2267ca497d0f7876f72bf4f1a3322d061d9cdf290bb612acbf8341448b4f9c14",
+          "utf16Offset": 671,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/ai.md",
+              "sha256": "69b3f616aa3d422b5fae606205a931dbc127e049145a0b06865ef78b73a719f8",
+              "line": 35
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/ai.md",
+              "sha256": "69b3f616aa3d422b5fae606205a931dbc127e049145a0b06865ef78b73a719f8",
+              "line": 35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "network/cost",
+      "uses": [
+        {
+          "key": "/source_2267ca497d0f7876f72bf4f1",
+          "sourceSha256": "2267ca497d0f7876f72bf4f1a3322d061d9cdf290bb612acbf8341448b4f9c14",
+          "utf16Offset": 694,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/ai.md",
+              "sha256": "69b3f616aa3d422b5fae606205a931dbc127e049145a0b06865ef78b73a719f8",
+              "line": 35
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/ai.md",
+              "sha256": "69b3f616aa3d422b5fae606205a931dbc127e049145a0b06865ef78b73a719f8",
+              "line": 35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "destinations/tools",
+      "uses": [
+        {
+          "key": "/source_2f4af3642a7564718960f6a1",
+          "sourceSha256": "2f4af3642a7564718960f6a11a0ef766f544fe0c3bb600133394bb500bf1a737",
+          "utf16Offset": 660,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+              "sha256": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+              "line": 85
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/develop.md",
+              "sha256": "62c10cdebf575537f5da1221dcf48d06cad477893ad01a147ec6defae4e9cbf4",
+              "line": 85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "history/story",
+      "uses": [
+        {
+          "key": "/source_76287d85a6b6d08901502c81",
+          "sourceSha256": "76287d85a6b6d08901502c81afe036f14ea598134db689cb2c87ee18a59ef2b9",
+          "utf16Offset": 466,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/install.md",
+              "sha256": "7472cbc663f6b3316cf5e1a0ecf88bae335e566adbb7acc674462592aaa98250",
+              "line": 22
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/install.md",
+              "sha256": "7472cbc663f6b3316cf5e1a0ecf88bae335e566adbb7acc674462592aaa98250",
+              "line": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "author/license",
+      "uses": [
+        {
+          "key": "/source_14eedbff46b848f98a378c1e",
+          "sourceSha256": "14eedbff46b848f98a378c1ee4c4f75b266eee4220c8947ada034fa38c5c6013",
+          "utf16Offset": 77,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 11
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "old/new",
+      "uses": [
+        {
+          "key": "/source_4b10184bc5bf6b54304878f3",
+          "sourceSha256": "4b10184bc5bf6b54304878f36e6020cd1c3c4b6a0eb69ac4fad8c4fb8dafff77",
+          "utf16Offset": 23,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/troubleshooting.md",
+              "sha256": "72da1ba1399d9273361f57388e135336674f4a14e6c111b884032ffa5717534d",
+              "line": 31
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/troubleshooting.md",
+              "sha256": "72da1ba1399d9273361f57388e135336674f4a14e6c111b884032ffa5717534d",
+              "line": 31
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
