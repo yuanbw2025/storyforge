@@ -196,6 +196,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/power-authoring\/[^/]+\.json$/.test(id)) return 'i18n-power-authoring'
   if (/\/src\/i18n\/domains\/character-authoring\/[^/]+\.json$/.test(id)) return 'i18n-character-authoring'
   if (/\/src\/i18n\/domains\/character-ui\/[^/]+\.json$/.test(id)) return 'i18n-character-ui'
+  if (/\/src\/i18n\/domains\/character-interaction\/[^/]+\.json$/.test(id)) return 'i18n-character-interaction'
   if (/\/src\/i18n\/domains\/outline-rules-generation\/[^/]+\.json$/.test(id)) return 'i18n-outline-rules-generation'
   if (/\/src\/i18n\/domains\/outline-rules-ui\/[^/]+\.json$/.test(id)) return 'i18n-outline-rules-ui'
   if (/\/src\/i18n\/domains\/outline-rules-errors\/[^/]+\.json$/.test(id)) return 'i18n-outline-rules-errors'
