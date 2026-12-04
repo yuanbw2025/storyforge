@@ -1438,6 +1438,8 @@ export interface ProductRuntimeCheckpoint {
   name: string;
   /** Stable native command identity for idempotent checkpoint creation. */
   originCommandId?: string;
+  /** Local identity for the latest separately authorized in-place repair. */
+  lastRepairOperationId?: string;
   /** Missing only on legacy rows, which readers normalize to `manual`. */
   purpose?: ProductRuntimeCheckpointPurposeV1;
   /** Required for combat/milestone lineage; forbidden for other purposes. */

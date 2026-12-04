@@ -1,14 +1,17 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { canonicalStringify } from '../agent/run/hash'
+import { useBackupStore } from '../../stores/backup'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { inspectTextOpenWorldCheckpointV1 } from '../open-world/checkpoints'
-import { branchTextOpenWorldPlayerSaveV1, createTextOpenWorldManualSaveV1, projectTextOpenWorldPlayerSavesV1 } from '../open-world/player-saves'
+import { branchTextOpenWorldPlayerSaveV1, createTextOpenWorldManualSaveV1, deleteTextOpenWorldPlayerBranchV1,
+  deleteTextOpenWorldPlayerCheckpointV1, projectTextOpenWorldPlayerSavesV1, repairTextOpenWorldPlayerCheckpointV1 } from '../open-world/player-saves'
 import { projectTextOpenWorldPlayerHudV1 } from '../open-world/player-hud'
-import { readProductRuntimeState, verifyProductRuntimeCheckpoint } from '../product/runtime-core'
+import { normalizeProductRuntimeCheckpointPurposeV1, readLatestSessionEventSequenceV1, readProductRuntimeState, verifyProductRuntimeCheckpoint } from '../product/runtime-core'
 import { readBoundInstances } from '../product/runtime-instances'
 import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { readOpenWorldSession } from './open-world-player'
 import { listMcpRuntimeCheckpoints, readMcpRuntimeCheckpoint, recoverMcpRuntimeCheckpoint,
   summarizeMcpCheckpointForList } from './runtime-checkpoints'
@@ -16,14 +19,19 @@ import { listMcpRuntimeCheckpoints, readMcpRuntimeCheckpoint, recoverMcpRuntimeC
 type Owner = WorkspaceOwnershipResolution
 type Save = McpToolArguments['storyforge_open_world_player_checkpoint_save']
 type Fork = McpToolArguments['storyforge_open_world_player_fork']
+type ChangeCheckpoint = McpToolArguments['storyforge_open_world_player_checkpoint_repair']
+type DeleteSave = McpToolArguments['storyforge_open_world_player_save_delete']
 type NativeSave = Awaited<ReturnType<typeof readOpenWorldSession>>
 
 const saveChanged = () => new McpActionError('conflict', 'Refresh the exact native save or checkpoint before requesting this operation.')
 
-function sameBinding(left: ProductRuntimeSession, right: ProductRuntimeSession) {
+function samePlayerScope(left: ProductRuntimeSession, right: ProductRuntimeSession) {
   return left.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId
     && (left.worldGroupId ?? null) === (right.worldGroupId ?? null) && left.kind === right.kind
-    && left.productReleaseId === right.productReleaseId && left.productBuildId === right.productBuildId
+}
+
+function sameBinding(left: ProductRuntimeSession, right: ProductRuntimeSession) {
+  return samePlayerScope(left, right) && left.productReleaseId === right.productReleaseId && left.productBuildId === right.productBuildId
     && left.runtimeSourceHash === right.runtimeSourceHash
 }
 
@@ -47,13 +55,18 @@ export async function listMcpOpenWorldCheckpoints(owner: Owner, args: McpToolArg
   return listMcpRuntimeCheckpoints(session, args.beforeCheckpointId, summarizeMcpCheckpointForList)
 }
 
-export async function inspectMcpOpenWorldCheckpoint(owner: Owner, sessionId: number, checkpointId: number) {
+async function readCheckpointInspection(owner: Owner, sessionId: number, checkpointId: number) {
   const save = await readOpenWorldSession(owner, sessionId)
   const checkpoint = await readMcpRuntimeCheckpoint(save.session, checkpointId)
   const inspection = save.projection ? await inspectTextOpenWorldCheckpointV1(checkpointId) : null
   const valid = inspection?.valid ?? await verifyProductRuntimeCheckpoint(checkpointId)
   if (canonicalStringify(checkpoint) !== canonicalStringify(await readMcpRuntimeCheckpoint(save.session, checkpointId))) throw saveChanged()
-  return { ...summarizeMcpCheckpointForList(checkpoint), valid, inspection }
+  return { save, checkpoint, summary: { ...summarizeMcpCheckpointForList(checkpoint), valid, inspection,
+    expectedRevision: await hashCanonicalValue(checkpoint) } }
+}
+
+export async function inspectMcpOpenWorldCheckpoint(owner: Owner, sessionId: number, checkpointId: number) {
+  return (await readCheckpointInspection(owner, sessionId, checkpointId)).summary
 }
 
 export async function previewMcpOpenWorldSave(owner: Owner, input: Save) {
@@ -116,5 +129,112 @@ export async function forkMcpOpenWorldSave(owner: Owner, auth: McpAuthorization,
   })
   const actual = await recoverMcpOpenWorldFork(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
   if (!actual || actual.sessionId !== child.id) throw new Error('The exact native open world branch could not be verified.')
+  return actual
+}
+
+export async function previewMcpOpenWorldCheckpointChange(owner: Owner, input: ChangeCheckpoint, operation: 'repair' | 'remove') {
+  const current = await readCheckpointInspection(owner, input.sessionId, input.checkpointId)
+  if (current.summary.expectedRevision !== input.expectedRevision) throw saveChanged()
+  if (operation === 'repair' && current.summary.valid) throw new McpActionError('conflict', 'The original checkpoint already verifies against the native event history.')
+  if (operation === 'remove' && normalizeProductRuntimeCheckpointPurposeV1(current.checkpoint).purpose !== 'manual') throw mcpUnavailable()
+  return { ...current, review: saveReview(current.save, current.checkpoint.name, current.checkpoint.throughSequence) }
+}
+
+export async function recoverMcpOpenWorldCheckpointRepair(owner: Owner, sessionId: number, operationId: string) {
+  const { session } = await readOpenWorldSession(owner, sessionId)
+  const rows = await db.productRuntimeCheckpoints.where('sessionId').equals(session.id!)
+    .filter(row => row.lastRepairOperationId === operationId).toArray()
+  if (rows.length !== 1 || !rows[0].id) return undefined
+  const { checkpoint, summary } = await readCheckpointInspection(owner, sessionId, rows[0].id)
+  return summary.valid && checkpoint.lastRepairOperationId === operationId ? summary : undefined
+}
+
+export async function repairMcpOpenWorldCheckpoint(owner: Owner, auth: McpAuthorization, input: ChangeCheckpoint, operationId: string) {
+  const { save, checkpoint } = await previewMcpOpenWorldCheckpointChange(owner, input, 'repair')
+  await repairTextOpenWorldPlayerCheckpointV1({ owner: { scope: owner.scope, worldGroupId: save.session.worldGroupId ?? null }, checkpointId: input.checkpointId },
+    { operationId, assertCurrent: async (session, current) => {
+      if (canonicalStringify(current) !== canonicalStringify(checkpoint)) throw saveChanged()
+      await assertSaveAuthority(auth, session, save.session)
+    } })
+  const actual = await recoverMcpOpenWorldCheckpointRepair(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
+  if (!actual || actual.checkpointId !== input.checkpointId) throw new Error('The exact native checkpoint repair could not be verified.')
+  return actual
+}
+
+function deletionRevision(session: ProductRuntimeSession, children: ProductRuntimeSession[]) {
+  const links = children.map(child => {
+    if (!child.id || child.parentSessionId !== session.id || !samePlayerScope(child, session)) throw mcpUnavailable()
+    return { sessionId: child.id, throughSequence: child.parentThroughSequence, releaseId: child.productReleaseId,
+      buildId: child.productBuildId, runtimeSourceHash: child.runtimeSourceHash }
+  }).sort((left, right) => left.sessionId - right.sessionId)
+  return hashCanonicalValue({ session, links })
+}
+
+export async function getMcpOpenWorldSaveDeletion(owner: Owner, sessionId: number) {
+  const save = await readOpenWorldSession(owner, sessionId)
+  const children = await db.productRuntimeSessions.where('parentSessionId').equals(sessionId).toArray()
+  return { save, summary: { sessionId, title: save.session.title, childCount: children.length, baseSequence: save.runtime.baseSequence,
+    expectedRevision: await deletionRevision(save.session, children) } }
+}
+
+export async function previewMcpOpenWorldSaveDeletion(owner: Owner, input: DeleteSave) {
+  const current = await getMcpOpenWorldSaveDeletion(owner, input.sessionId)
+  if (current.summary.expectedRevision !== input.expectedRevision) throw saveChanged()
+  return { ...current, review: { ...saveReview(current.save, current.save.session.title), branchCount: current.summary.childCount } }
+}
+
+async function backupBeforeSaveDeletion(owner: Owner, auth: McpAuthorization) {
+  try {
+    return await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除文字开放世界存档前', 'manual', owner.project.workspaceUid,
+      { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  } catch {
+    await readAuthorizedWorkspace(auth)
+    throw new McpActionError('conflict', 'StoryForge could not create a verified workspace backup. The original save remains available.')
+  }
+}
+
+export async function recoverMcpOpenWorldSaveDeletion(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const removed = proof?.receipt.textOpenWorldSaveRemoval
+  if (!proof || !removed || await hashCanonicalValue(removed) !== proof.receipt.postStateHash) return undefined
+  return { ...removed, snapshotId: proof.snapshotId, postStateHash: proof.receipt.postStateHash }
+}
+
+export async function deleteMcpOpenWorldCheckpoint(owner: Owner, auth: McpAuthorization, input: ChangeCheckpoint, operationId: string) {
+  const { save, checkpoint } = await previewMcpOpenWorldCheckpointChange(owner, input, 'remove')
+  const snapshotId = await backupBeforeSaveDeletion(owner, auth)
+  await deleteTextOpenWorldPlayerCheckpointV1({ owner: { scope: owner.scope, worldGroupId: save.session.worldGroupId ?? null }, checkpointId: input.checkpointId }, {
+    verify: async (session, current) => {
+      if (canonicalStringify(current) !== canonicalStringify(checkpoint)) throw saveChanged()
+      await assertSaveAuthority(auth, session, save.session)
+    },
+    record: async (current, tx) => {
+      const removed = { sessionId: input.sessionId, checkpointId: input.checkpointId, name: current.name }
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash: await hashCanonicalValue(removed),
+        changedRecords: 1, changeCount: 1, textOpenWorldSaveRemoval: removed }, tx)
+    },
+  })
+  const actual = await recoverMcpOpenWorldSaveDeletion(await readAuthorizedWorkspace(auth), operationId)
+  if (!actual || actual.snapshotId !== snapshotId || !('checkpointId' in actual)) throw new Error('The native checkpoint deletion receipt could not be verified.')
+  return actual
+}
+
+export async function deleteMcpOpenWorldSave(owner: Owner, auth: McpAuthorization, input: DeleteSave, operationId: string) {
+  const { save } = await previewMcpOpenWorldSaveDeletion(owner, input)
+  const snapshotId = await backupBeforeSaveDeletion(owner, auth)
+  await deleteTextOpenWorldPlayerBranchV1({ owner: { scope: owner.scope, worldGroupId: save.session.worldGroupId ?? null }, sessionId: input.sessionId }, {
+    verify: async (session, children, tx) => {
+      await assertSaveAuthority(auth, session, save.session)
+      if (await readLatestSessionEventSequenceV1(input.sessionId, tx) !== save.runtime.baseSequence ||
+        await deletionRevision(session, children) !== input.expectedRevision) throw saveChanged()
+    },
+    record: async (detachedSessionIds, tx) => {
+      const removed = { sessionId: input.sessionId, title: save.session.title, detachedSessionIds: [...detachedSessionIds].sort((a, b) => a - b) }
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash: await hashCanonicalValue(removed),
+        changedRecords: 1 + detachedSessionIds.length, changeCount: 1, textOpenWorldSaveRemoval: removed }, tx)
+    },
+  })
+  const actual = await recoverMcpOpenWorldSaveDeletion(await readAuthorizedWorkspace(auth), operationId)
+  if (!actual || actual.snapshotId !== snapshotId || !('detachedSessionIds' in actual)) throw new Error('The native save deletion receipt could not be verified.')
   return actual
 }

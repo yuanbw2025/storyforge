@@ -236,6 +236,9 @@ test('MCP reads the formal open world player and executes scoped native moves an
     expect((await view('scene', fresh.result?.sessionId as number)).result?.data).toMatchObject({ hud: { location: { title: '盐港广场' } } })
     expect((await view('scene')).result?.data).toMatchObject({ hud: { location: { title: '断脊渠口' } } })
     const forkArgs = { sessionId, checkpointId, checkpointHash, title: '采购前的独立时间线' }
+    const getRemoval = () => invoke(client, 'open_world_player_save_delete_preview', { sessionId })
+    const beforeFork = await getRemoval()
+    expect(beforeFork.result?.childCount).toBe(0)
     expect((await invoke(client, 'open_world_player_fork', { ...forkArgs, sessionId: fresh.result?.sessionId,
       requestKey: 'open-world-someone-elses-checkpoint' })).state).toBe('not_available')
     expect((await invoke(client, 'open_world_player_fork', { ...forkArgs, checkpointHash: '0'.repeat(64),
@@ -252,6 +255,62 @@ test('MCP reads the formal open world player and executes scoped native moves an
     expect((await waitForOperation(client, checkpoint.operationId!, 'committed')).result).toEqual(checkpoint.result)
     await simulateMcpReplyLoss(page, forkRequest.operationId!)
     expect((await waitForOperation(client, forkRequest.operationId!, 'committed')).result).toEqual(branch.result)
+    expect((await invoke(client, 'open_world_player_save_delete', { sessionId,
+      expectedRevision: beforeFork.result?.expectedRevision, requestKey: 'open-world-stale-removal' })).state).toBe('conflict')
+
+    const inspect = () => invoke(client, 'open_world_player_checkpoint_inspect', { sessionId, checkpointId })
+    const originalCheckpoint = await inspect()
+    await page.evaluate(async checkpointId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.productRuntimeCheckpoints.update(checkpointId, { stateJson: '{}' })
+    }, checkpointId)
+    const damaged = await inspect()
+    expect(damaged.result).toMatchObject({ valid: false })
+    const changeCheckpoint = (name: string, revision: unknown, requestKey: string) => invoke(client, name, {
+      sessionId, checkpointId, expectedRevision: revision, requestKey,
+    })
+    expect((await changeCheckpoint('open_world_player_checkpoint_repair', originalCheckpoint.result?.expectedRevision,
+      'open-world-stale-repair')).state).toBe('conflict')
+    const repair = await changeCheckpoint('open_world_player_checkpoint_repair', damaged.result?.expectedRevision, 'open-world-checkpoint-repair')
+    const repaired = await confirm(repair, '盐港采购前')
+    expect(repaired.result).toMatchObject({ valid: true, checkpointId, checkpointHash })
+    await simulateMcpReplyLoss(page, repair.operationId!)
+    expect((await waitForOperation(client, repair.operationId!, 'committed')).result).toEqual(repaired.result)
+
+    const removedCheckpoint = await confirm(await changeCheckpoint('open_world_player_checkpoint_delete', repaired.result?.expectedRevision,
+      'open-world-checkpoint-remove'), '盐港采购前')
+    expect(removedCheckpoint.result).toMatchObject({ sessionId, checkpointId, snapshotId: expect.any(Number) })
+    expect((await inspect()).state).toBe('not_available')
+    const afterFork = await getRemoval()
+    expect(afterFork.result?.childCount).toBe(1)
+    const remove = (requestKey: string) => invoke(client, 'open_world_player_save_delete', {
+      sessionId, expectedRevision: afterFork.result?.expectedRevision, requestKey,
+    })
+    const interruptedDelete = await remove('open-world-interrupted-save-delete')
+    expect(interruptedDelete.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const table = db.snapshots
+      const block = (changes: Record<string, unknown>) => {
+        if (!changes.authorEditReceipt) return
+        table.hook('updating').unsubscribe(block)
+        throw new Error('MCP fixture interruption before saving native deletion receipt')
+      }
+      table.hook('updating').subscribe(block)
+    })
+    await approve()
+    await waitForOperation(client, interruptedDelete.operationId!, 'needs_verification')
+    expect((await getRemoval()).result?.childCount).toBe(1)
+    const removeRequest = await remove('open-world-remove-original-save')
+    const removed = await confirm(removeRequest, '保留的独立分支数 1')
+    expect(removed.result).toMatchObject({ sessionId, detachedSessionIds: [branch.result?.sessionId], snapshotId: expect.any(Number) })
+    expect((await view('scene')).state).toBe('not_available')
+    expect((await view('economy', branch.result?.sessionId as number)).result?.data).toMatchObject({ currency: { amount: 20 } })
+    expect((await view('scene', fresh.result?.sessionId as number)).state).toBe('available')
+    await simulateMcpReplyLoss(page, removeRequest.operationId!)
+    expect((await waitForOperation(client, removeRequest.operationId!, 'committed')).result).toEqual(removed.result)
   } finally { await client.close() }
 
   await page.goto('./home/settings?project=' + fixture.legacy.projectId)

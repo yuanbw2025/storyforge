@@ -131,7 +131,7 @@ type ProductStartConsent = {
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type OpenWorldPlayerConsent = { location: string; label: string; description: string; baseSequence: number; quantity?: number;
-  subject?: string; price?: { amount: number; currency: string } }
+  subject?: string; price?: { amount: number; currency: string }; branchCount?: number }
 type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
   action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
 type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
@@ -1073,6 +1073,11 @@ export class McpApplication {
           result = { state: 'available', result: await inspectMcpOpenWorldCheckpoint(owner!, command.args.sessionId, command.args.checkpointId) }
           break
         }
+        case 'storyforge_open_world_player_save_delete_preview': {
+          const { getMcpOpenWorldSaveDeletion } = await import('./open-world-saves')
+          result = { state: 'available', result: (await getMcpOpenWorldSaveDeletion(owner!, command.args.sessionId)).summary }
+          break
+        }
         case 'storyforge_open_world_player_migration_preview': {
           const { getMcpOpenWorldMigration } = await import('./open-world-migration')
           result = { state: 'available', result: (await getMcpOpenWorldMigration(owner!, command.args)).preview }
@@ -1816,6 +1821,18 @@ export class McpApplication {
       const { recoverMcpOpenWorldMigration } = await import('./open-world-migration')
       const actual = await recoverMcpOpenWorldMigration(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_checkpoint_repair') {
+        const { recoverMcpOpenWorldCheckpointRepair } = await import('./open-world-saves')
+        const actual = await recoverMcpOpenWorldCheckpointRepair(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      }
+      if (row.name === 'storyforge_open_world_player_checkpoint_delete' || row.name === 'storyforge_open_world_player_save_delete') {
+        const { recoverMcpOpenWorldSaveDeletion } = await import('./open-world-saves')
+        const actual = await recoverMcpOpenWorldSaveDeletion(await readAuthorizedWorkspace(this.auth), row.id)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
@@ -3242,6 +3259,17 @@ export class McpApplication {
       pending.target = title
       pending.openWorldPlayer = review
     }
+    if (command.name === 'storyforge_open_world_player_checkpoint_delete' || command.name === 'storyforge_open_world_player_checkpoint_repair' ||
+      command.name === 'storyforge_open_world_player_save_delete') {
+      const native = await import('./open-world-saves')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { save, review } = command.name === 'storyforge_open_world_player_save_delete'
+        ? await native.previewMcpOpenWorldSaveDeletion(owner, command.args)
+        : await native.previewMcpOpenWorldCheckpointChange(owner, command.args,
+          command.name === 'storyforge_open_world_player_checkpoint_repair' ? 'repair' : 'remove')
+      pending.target = save.session.title
+      pending.openWorldPlayer = review
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3675,6 +3703,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_open_world_player_checkpoint_save' || command.name === 'storyforge_open_world_player_fork'
         || command.name === 'storyforge_open_world_player_migrate'
+        || command.name === 'storyforge_open_world_player_checkpoint_repair' || command.name === 'storyforge_open_world_player_checkpoint_delete'
+        || command.name === 'storyforge_open_world_player_save_delete'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork'
@@ -5208,6 +5238,18 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_player_migrate') {
       const { migrateMcpOpenWorldSave } = await import('./open-world-migration')
       return { state: 'committed', result: await migrateMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_checkpoint_repair') {
+      const { repairMcpOpenWorldCheckpoint } = await import('./open-world-saves')
+      return { state: 'committed', result: await repairMcpOpenWorldCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_checkpoint_delete') {
+      const { deleteMcpOpenWorldCheckpoint } = await import('./open-world-saves')
+      return { state: 'committed', result: await deleteMcpOpenWorldCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_save_delete') {
+      const { deleteMcpOpenWorldSave } = await import('./open-world-saves')
+      return { state: 'committed', result: await deleteMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

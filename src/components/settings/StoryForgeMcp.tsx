@@ -257,7 +257,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
   storyforge_open_world_player_action: '执行此文字开放世界玩家操作',
   storyforge_open_world_player_checkpoint_save: '保存此文字开放世界检查点',
+  storyforge_open_world_player_checkpoint_repair: '从原生事件修复此文字开放世界检查点',
+  storyforge_open_world_player_checkpoint_delete: '备份并删除此文字开放世界检查点',
   storyforge_open_world_player_fork: '从文字开放世界检查点另起时间线',
+  storyforge_open_world_player_save_delete: '备份并删除此文字开放世界存档',
   storyforge_open_world_player_migrate: '迁移此文字开放世界存档到兼容版本',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
@@ -1134,6 +1137,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
       {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
+      {approval.openWorldPlayer.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.openWorldPlayer.branchCount}</p>}
       {approval.openWorldPlayer.description && <p>{approval.openWorldPlayer.description}</p>}
     </div>}
     {approval.avgAction && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">

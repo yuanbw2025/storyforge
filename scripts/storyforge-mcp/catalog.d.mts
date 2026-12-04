@@ -552,7 +552,11 @@ export interface McpToolArguments {
   storyforge_open_world_player_checkpoint_list: CheckpointList
   storyforge_open_world_player_checkpoint_inspect: { sessionId: number; checkpointId: number }
   storyforge_open_world_player_checkpoint_save: CheckpointSave
+  storyforge_open_world_player_checkpoint_repair: RequestKey & { sessionId: number; checkpointId: number; expectedRevision: string }
+  storyforge_open_world_player_checkpoint_delete: RequestKey & { sessionId: number; checkpointId: number; expectedRevision: string }
   storyforge_open_world_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
+  storyforge_open_world_player_save_delete_preview: { sessionId: number }
+  storyforge_open_world_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_open_world_player_migration_preview: { sessionId: number; targetReleaseId: number }
   storyforge_open_world_player_migrate: RequestKey & { sessionId: number; targetReleaseId: number; previewHash: string; title?: string }
   storyforge_adventure_player_view: { sessionId: number }

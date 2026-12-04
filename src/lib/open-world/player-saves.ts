@@ -1,3 +1,4 @@
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   branchProductRuntimeSession,
@@ -817,7 +818,7 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
 export async function repairTextOpenWorldPlayerCheckpointV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   checkpointId: number
-}): Promise<TextOpenWorldPlayerCheckpointV1> {
+}, authority?: { operationId: string; assertCurrent: (session: ProductRuntimeSession, checkpoint: ProductRuntimeCheckpoint) => Promise<void> }): Promise<TextOpenWorldPlayerCheckpointV1> {
   const owner = await resolveOwner(input.owner)
   const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
   if (!checkpoint) fail('存档不存在')
@@ -829,6 +830,7 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
     ? await inspectTextOpenWorldCheckpointV1(input.checkpointId)
     : null
   if (before?.valid || (!before && await verifyProductRuntimeCheckpoint(input.checkpointId))) {
+    if (authority && checkpoint.lastRepairOperationId !== authority.operationId) fail('存档已由其他操作修复')
     return projectCheckpoint(checkpoint, session, 'save-repaired')
   }
   if (normalizedPurpose(checkpoint) === 'invalid'
@@ -838,7 +840,8 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
   const stateHash = await hashProductRuntimeStateV1(canonical.state)
   const checkpointSnapshot = snapshotJson(checkpoint)
   const eventSnapshot = snapshotJson(canonical.events)
-  await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints, async () => {
+  const tables = [db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints]
+  await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async () => {
     const currentSession = await db.productRuntimeSessions.get(session.id!)
     assertSessionMatchesOwner(currentSession, owner)
     if (currentSession.initialStateJson !== session.initialStateJson
@@ -850,7 +853,9 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
     const currentEvents = (await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence'))
       .filter(event => event.sequence <= checkpoint.throughSequence)
     if (snapshotJson(currentEvents) !== eventSnapshot) fail('事件在修复期间已变化，请重试')
-    await db.productRuntimeCheckpoints.update(input.checkpointId, { stateJson, stateHash })
+    await authority?.assertCurrent(currentSession, currentCheckpoint)
+    await db.productRuntimeCheckpoints.update(input.checkpointId, { stateJson, stateHash, lastRepairOperationId: authority?.operationId })
+    await authority?.assertCurrent(currentSession, currentCheckpoint)
   })
   const repaired = await db.productRuntimeCheckpoints.get(input.checkpointId) ?? fail('修复后的存档不存在')
   if (runtimeFormat === 'vnext') {
@@ -904,9 +909,13 @@ export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {
 export async function deleteTextOpenWorldPlayerCheckpointV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   checkpointId: number
+}, authority?: {
+  verify: (session: ProductRuntimeSession, checkpoint: ProductRuntimeCheckpoint, tx: Transaction) => Promise<void>
+  record: (checkpoint: ProductRuntimeCheckpoint, tx: Transaction) => Promise<void>
 }): Promise<void> {
   const owner = await resolveOwner(input.owner)
-  await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeCheckpoints, async () => {
+  const tables = [db.productRuntimeSessions, db.productRuntimeCheckpoints]
+  await db.transaction('rw', authority ? scopeTransactionTables(...tables, db.snapshots) : tables, async tx => {
     const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
     if (!checkpoint) fail('存档不存在')
     const session = await db.productRuntimeSessions.get(checkpoint.sessionId)
@@ -916,15 +925,17 @@ export async function deleteTextOpenWorldPlayerCheckpointV1(input: {
     if (normalizedPurpose(checkpoint) !== 'manual') {
       fail('只有玩家创建的手动存档可以删除；自动、战前、里程碑和系统恢复点由系统管理')
     }
+    if (authority) await Dexie.waitFor(authority.verify(session, checkpoint, tx))
     await db.productRuntimeCheckpoints.delete(input.checkpointId)
+    if (authority) await Dexie.waitFor(authority.record(checkpoint, tx))
   })
 }
 
 export async function deleteTextOpenWorldPlayerBranchV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   sessionId: number
-}): Promise<void> {
+}, authority?: Parameters<typeof deleteProductRuntimeSession>[1]): Promise<void> {
   const owner = await resolveOwner(input.owner)
   await ownedSession(owner, input.sessionId)
-  await deleteProductRuntimeSession(input.sessionId)
+  await deleteProductRuntimeSession(input.sessionId, authority)
 }
