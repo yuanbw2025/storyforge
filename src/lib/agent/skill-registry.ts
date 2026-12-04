@@ -345,6 +345,16 @@ const MOTION_DRAMA_SERIES_CONTEXT_KEYS = ['adaptation.sourceManifest', 'adaptati
 const MOTION_DRAMA_EPISODE_CONTEXT_KEYS = ['adaptation.sourceManifest', 'adaptation.sourceContent', 'motionDrama.production'] as const
 const SHORT_NOVEL_DESIGN_CONTEXT_SOURCE_KEYS = ['workStatus', 'shortNovel.production'] as const
 const SHORT_NOVEL_MANUSCRIPT_CONTEXT_SOURCE_KEYS = ['workStatus', 'shortNovel.production', 'shortNovel.manuscript'] as const
+const LONGFORM_DRAFT_PLAN_SOURCES = ['manualText', 'workAuthoringIntent', 'worldview', 'storyCore', 'characters', 'storyArcs', 'creativeRules', 'worldRules'] as const
+const LONGFORM_DRAFT_PROSE_SOURCES = [...LONGFORM_DRAFT_PLAN_SOURCES, 'userStyleProfile', 'longformDraftPredecessors'] as const
+const LONGFORM_DRAFT_INPUT_POLICY: AgentSkillInputPolicyV1 = {
+  sourceKeys: ['manualText'],
+  states: {
+    empty: { handling: 'require-upstream', instruction: '请先填写创作要求或和炉娘讨论构思。' },
+    partial: { handling: 'reference-and-create', instruction: '沿用作者要求与当前作品资料，缺失设定可以在初稿中创作。' },
+    complete: { handling: 'reference-and-create', instruction: '以作者本轮要求和已保存的作品资料为边界，只生成本次初稿。' },
+  },
+}
 const SHORT_NOVEL_INPUT_POLICY: AgentSkillInputPolicyV1 = {
   sourceKeys: ['shortNovel.production'],
   states: {
@@ -1357,6 +1367,26 @@ function productProductionInputPolicy(sourceKeys: readonly string[]): AgentSkill
 }
 
 export const AGENT_SKILLS = [
+  {
+    version: 1, id: 'outline.longform-draft-plan', agentId: 'outline', defaultForAgent: false,
+    label: '炉娘全书初稿章纲', owner: 'outline-agent', promptVersion: 'longform-draft-plan-v1',
+    executionMode: 'chapters', contextTaskKind: 'agent-outline', readToolNames: [],
+    contextSourceKeys: LONGFORM_DRAFT_PLAN_SOURCES, optionalContextSourceKeys: [],
+    inputPolicy: LONGFORM_DRAFT_INPUT_POLICY, contextCompression: compressionPolicy(LONGFORM_DRAFT_PLAN_SOURCES),
+    maxOutputTokens: 8_000,
+    writeTargets: [{ table: 'outlineNodes', fields: ['title', 'summary', 'type', 'parentId', 'order'] }],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-LONGFORM-one-click-draft'],
+  },
+  {
+    version: 1, id: 'prose.longform-draft', agentId: 'prose', defaultForAgent: false,
+    label: '炉娘全书初稿逐章正文', owner: 'prose-agent', promptVersion: 'longform-draft-prose-v1',
+    executionMode: 'generate', contextTaskKind: 'agent-prose', readToolNames: [],
+    contextSourceKeys: LONGFORM_DRAFT_PROSE_SOURCES, optionalContextSourceKeys: [],
+    inputPolicy: LONGFORM_DRAFT_INPUT_POLICY, contextCompression: compressionPolicy(LONGFORM_DRAFT_PROSE_SOURCES),
+    maxOutputTokens: 6_000,
+    writeTargets: [{ table: 'chapters', fields: ['outlineNodeId', 'title', 'content', 'wordCount', 'status', 'order'] }],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-LONGFORM-one-click-draft'],
+  },
   {
     version: 1, id: 'ttrpg.open.authoring-design.v1', agentId: 'outline', defaultForAgent: false,
     label: '开放跑团作者三设计候选', owner: 'outline-agent', promptVersion: 'ttrpg-open-authoring-design-v3',

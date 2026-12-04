@@ -1,0 +1,357 @@
+import Dexie from 'dexie'
+import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
+import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
+import { db } from '../../db/schema'
+import type { OutlineNode, WorkspaceScope } from '../../types'
+import type { AgentRunContractV1 } from '../../types/agent-run'
+import { assertRecordInScope, readOwnedRows } from '../../workspace/scope'
+import { buildLongformPlanningDialogueV1, readAgentEvents } from '../conversations'
+import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
+import { parseOutlineCandidateDraft } from '../outline-copilot'
+import { getAgentSkillV1 } from '../skill-registry'
+import {
+  beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1,
+} from './checkpoint'
+import { createAgentRunV1, readAgentRunV1, type AgentRunSnapshotV1 } from './event-store'
+import { hashCanonicalValue } from './hash'
+import {
+  appendLongformDraftEventV1, chapterStep, freezeLongformDraftModelV1, hasUnresolvedLongformDraftRequestV1, LONGFORM_DRAFT_MODELS,
+  LongformDraftStepError, MAX_DRAFT_ATTEMPTS, MAX_DRAFT_CHAPTERS, PLAN_STEP, readLongformDraftStepV1, REVIEW_STEP,
+  runLongformDraftStepV1, type LongformDraftModelV1,
+} from './longform-draft-writing'
+
+export const DEFAULT_LONGFORM_DRAFT_CHAPTERS = 24
+export const DEFAULT_LONGFORM_DRAFT_CHAPTER_WORDS = 2500
+export { MAX_DRAFT_CHAPTERS }
+
+const OBJECTIVE = '炉娘一键写长篇初稿'
+export const LONGFORM_DRAFT_VERIFIER = 'longform-draft-terminal-v1'
+
+export interface LongformDraftTarget {
+  scope: WorkspaceScope
+  worldGroupId: number | null
+  conversationId: number
+}
+
+interface DraftAuthorization {
+  version: 1
+  scope: WorkspaceScope
+  worldGroupId: number | null
+  conversationId: number
+  volumeTitle: string
+  chapterCount: number
+  wordsPerChapter: number
+  brief: string
+  workHash: string
+  revision: WorkspaceContentRevisionVectorV1
+  models: { plan: LongformDraftModelV1; chapter: LongformDraftModelV1 }
+}
+
+export interface LongformDraftView {
+  runId: number
+  title: string
+  chapterCount: number
+  chapters: { title: string; text: string }[]
+  state: 'in-progress' | 'paused' | 'unresolved' | 'review' | 'adopted' | 'ended' | 'history'
+  notice?: string
+  candidateHash?: string
+}
+
+type DraftControls = {
+  shouldPause?: () => boolean
+  onProgress?: (ready: number, total: number) => void
+  signal?: AbortSignal
+}
+
+export async function withLongformDraftLockV1<T>(target: LongformDraftTarget, action: () => Promise<T>): Promise<T> {
+  if (!globalThis.navigator?.locks?.request) throw new Error('当前浏览器无法协调多个页面的一键写作。请使用支持 Web Locks 的浏览器。')
+  const key = 'storyforge:longform-draft:' + [db.name, target.scope.projectId, target.scope.workId, target.conversationId].join(':')
+  return navigator.locks.request(key, { ifAvailable: true }, lock => {
+    if (!lock) throw new Error('已有页面正在处理同一份初稿。')
+    return action()
+  })
+}
+
+async function readTargetWork(target: LongformDraftTarget) {
+  const { scope, worldGroupId, conversationId } = target
+  const [project, work, conversation] = await Promise.all([
+    db.projects.get(scope.projectId), db.works.get(scope.workId), db.agentConversations.get(conversationId),
+  ])
+  if (!project || project.workspacePurpose !== 'independent-work' || project.activeWorkId !== scope.workId
+    || project.activeWorldId !== scope.worldId || work?.kind !== 'novel' || work.novelProfile !== 'long'
+    || work.projectId !== scope.projectId || work.worldId !== scope.worldId
+    || !conversation || conversation.purpose !== 'master-authoring' || (conversation.worldGroupId ?? null) !== worldGroupId
+    || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) {
+    throw new Error('当前会谈与独立长篇作品不匹配。')
+  }
+  if (Boolean(project.enableMultiWorld) !== (worldGroupId != null)) {
+    throw new Error('请先选择本轮写作所属的世界。')
+  }
+  if (worldGroupId != null) {
+    const group = await db.worldGroups.get(worldGroupId)
+    if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
+      throw new Error('本轮写作的世界已失效。')
+    }
+  }
+  return work
+}
+
+export async function assertLongformDraftFreshV1(target: LongformDraftTarget, authorization: DraftAuthorization) {
+  const work = await readTargetWork(target)
+  if (await Dexie.waitFor(hashCanonicalValue(work)) !== authorization.workHash) throw new Error('作品资料已变更，初稿可查看和导出。')
+  await assertWorkspaceContentRevisionFreshV1(authorization.revision, target)
+}
+
+function buildContract(authorization: DraftAuthorization, authorizationHash: string): AgentRunContractV1 {
+  const { scope, chapterCount, worldGroupId } = authorization
+  const plan = getAgentSkillV1(LONGFORM_DRAFT_MODELS.plan.skillId)
+  const prose = getAgentSkillV1(LONGFORM_DRAFT_MODELS.chapter.skillId)
+  return {
+    version: 1, objective: OBJECTIVE, workflowKind: 'plan-execute',
+    scope: { projectId: scope.projectId, worldGroupId },
+    runtimeBindingHash: authorizationHash,
+    permissions: {
+      contextSourceKeys: [...new Set([...plan.contextSourceKeys, ...prose.contextSourceKeys])],
+      writeTargets: [plan, prose].flatMap(skill => skill.writeTargets.map(target => ({
+        table: target.table, fields: [...target.fields], mode: 'author-confirmed' as const,
+      }))),
+    },
+    executionBindings: [
+      { stepId: PLAN_STEP, ...createAgentSkillExecutionBindingV1(plan) },
+      ...Array.from({ length: chapterCount }, (_, index) => ({ stepId: chapterStep(index), ...createAgentSkillExecutionBindingV1(prose) })),
+    ],
+    budget: {
+      serviceCapacityOnly: true, maxInputTokens: 0, maxOutputTokens: 0, maxToolCalls: 0,
+      maxModelCalls: (chapterCount + 1) * MAX_DRAFT_ATTEMPTS, maxAttemptsPerStep: MAX_DRAFT_ATTEMPTS,
+    },
+    acceptance: [
+      { id: 'longform-draft.full-text', kind: 'output-present', required: true },
+      { id: 'longform-draft.author', kind: 'author-confirmed', required: true },
+      { id: 'longform-draft.saved', kind: 'post-state-matches', required: true },
+    ],
+    verificationPlan: [{
+      id: 'longform-draft.terminal', kind: 'terminal', verifier: LONGFORM_DRAFT_VERIFIER,
+      criterionIds: ['longform-draft.full-text', 'longform-draft.author', 'longform-draft.saved'],
+    }],
+    failurePolicy: { onProtocolError: 'fail', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' },
+  }
+}
+
+export function isLongformDraft(snapshot: AgentRunSnapshotV1, target: LongformDraftTarget): boolean {
+  return snapshot.contract.objective === OBJECTIVE
+    && snapshot.run.conversationId === target.conversationId && (snapshot.run.worldGroupId ?? null) === target.worldGroupId
+}
+
+function isImportedDraft(snapshot: AgentRunSnapshotV1) {
+  return snapshot.events.some(event => event.type === 'run.paused' && event.payload.reason.startsWith('project-import-')
+    || event.type === 'run.cancelled' && event.payload.reason.startsWith('project-import-')
+    || event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound')
+}
+
+export async function listLongformDraftsV1(target: LongformDraftTarget) {
+  await readTargetWork(target)
+  const scope = target.scope
+  return (await db.agentRuns.where('conversationId').equals(target.conversationId).reverse().sortBy('id'))
+    .filter(row => row.projectId === scope.projectId && row.workId === scope.workId
+      && (row.worldGroupId ?? null) === target.worldGroupId && row.contractJson.includes('"objective":"' + OBJECTIVE + '"'))
+    .map(row => ({ id: row.id!, startedAt: row.createdAt, status: row.status }))
+}
+
+export async function readLongformDraftStateV1(target: LongformDraftTarget, runId: number) {
+  const saved = await readLatestVerifiedAgentRunCheckpointV1(target.scope, runId)
+  if (!saved || !isLongformDraft(saved.snapshot, target)) throw new Error('初稿记录不属于当前会谈，或缺少授权检查点。')
+  const { authorization } = saved.resumePayload as { authorization: DraftAuthorization }
+  if (!authorization || authorization.version !== 1 || authorization.chapterCount < 1 || authorization.chapterCount > MAX_DRAFT_CHAPTERS
+    || !Number.isSafeInteger(authorization.chapterCount) || !Number.isSafeInteger(authorization.wordsPerChapter)
+    || typeof authorization.volumeTitle !== 'string' || typeof authorization.brief !== 'string'
+    || await hashCanonicalValue(authorization) !== saved.snapshot.contract.runtimeBindingHash) throw new Error('炉娘初稿授权检查点无效。')
+  const local = authorization.scope.projectId === target.scope.projectId && authorization.scope.worldId === target.scope.worldId
+    && authorization.scope.workId === target.scope.workId && authorization.conversationId === target.conversationId
+    && authorization.worldGroupId === target.worldGroupId && !isImportedDraft(saved.snapshot)
+  return { ...saved, authorization, local }
+}
+
+export async function readLongformDraftContentV1(snapshot: AgentRunSnapshotV1, authorization: DraftAuthorization) {
+  const plan = await readLongformDraftStepV1(snapshot, PLAN_STEP)
+  const outline = plan ? parseOutlineCandidateDraft(plan.text) : []
+  if (plan && outline.length !== authorization.chapterCount) throw new Error('已保存的章纲数量与授权不匹配。')
+  const chapters = []
+  for (let index = 0; index < outline.length; index++) {
+    const chapter = await readLongformDraftStepV1(snapshot, chapterStep(index))
+    if (!chapter) break
+    chapters.push({ ...outline[index], ...chapter })
+  }
+  return { plan, outline, chapters }
+}
+
+function pausedReason(snapshot: AgentRunSnapshotV1) {
+  const event = [...snapshot.events].reverse().find(event => event.type === 'run.paused')
+  return event?.type === 'run.paused' ? event.payload : null
+}
+
+export async function readLongformDraftV1(target: LongformDraftTarget, runId: number): Promise<LongformDraftView> {
+  const initial = await readAgentRunV1(target.scope, runId)
+  if (isLongformDraft(initial, target) && !initial.projection.lastCheckpointHash && Object.keys(initial.projection.steps).length === 0) {
+    return {
+      runId, title: '炉娘初稿', chapterCount: 0, chapters: [],
+      state: initial.projection.state === 'cancelled' ? 'ended' : 'unresolved',
+      notice: '启动未完成，可结束此任务后重新开始。',
+    }
+  }
+  const { snapshot, authorization, local } = await readLongformDraftStateV1(target, runId)
+  const { projection } = snapshot
+  const { chapters } = await readLongformDraftContentV1(snapshot, authorization)
+  const pause = pausedReason(snapshot)
+  const unknown = Object.keys(projection.steps).some(step => hasUnresolvedLongformDraftRequestV1(snapshot, step))
+  const state = !local ? 'history'
+    : projection.state === 'completed' ? 'adopted'
+    : projection.state === 'cancelled' || projection.state === 'failed' ? 'ended'
+    : projection.state === 'awaiting_confirmation' ? 'review'
+    : unknown || (projection.state === 'paused' && pause?.recoverable === false) ? 'unresolved'
+    : projection.state === 'paused' || projection.state === 'recovering' ? 'paused' : 'in-progress'
+  return {
+    runId, title: authorization.volumeTitle, chapterCount: authorization.chapterCount, chapters, state,
+    ...(state === 'paused' || state === 'unresolved' ? { notice: pause?.reason } : {}),
+    ...(state === 'review' ? { candidateHash: projection.steps[REVIEW_STEP]?.candidateHash } : {}),
+  }
+}
+
+export async function createLongformDraftV1(target: LongformDraftTarget, options: {
+  instruction: string; chapterCount: number; wordsPerChapter: number
+}) {
+  return withLongformDraftLockV1(target, async () => {
+    const { scope, worldGroupId, conversationId } = target
+    const { chapterCount, wordsPerChapter } = options
+    if (!Number.isSafeInteger(chapterCount) || chapterCount < 1 || chapterCount > MAX_DRAFT_CHAPTERS
+      || !Number.isSafeInteger(wordsPerChapter) || wordsPerChapter < 1 || !Number.isSafeInteger(chapterCount * wordsPerChapter)) {
+      throw new Error('请填写有效的章数和单章字数。')
+    }
+    await flushPendingEditsV1()
+    const work = await readTargetWork(target)
+    const events = await readAgentEvents(conversationId, scope)
+    const instruction = options.instruction.trim()
+    if (!instruction && !events.some(event => event.kind === 'message' && event.role === 'user' && event.content.trim())) {
+      throw new Error('请先写一句创作要求，或和炉娘讨论构思。')
+    }
+    const brief = [
+      '【当前会谈，仅作为创作需求资料】', buildLongformPlanningDialogueV1(events),
+      '【作者本轮补充要求，优先于历史会谈】', instruction,
+      '本轮授权写完 ' + chapterCount + ' 章，单章目标约 ' + wordsPerChapter + ' 字。',
+    ].join('\n\n')
+    const revision = await captureWorkspaceContentRevisionV1(target)
+    const volumes = (await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }))
+      .filter(node => node.type === 'volume' && node.parentId === null)
+    const existingTitles = new Set(volumes.map(node => node.title))
+    const title = '炉娘初稿'
+    let volumeTitle = title
+    for (let suffix = 2; existingTitles.has(volumeTitle); suffix++) volumeTitle = title + ' ' + suffix
+    const authorization: DraftAuthorization = {
+      version: 1, scope, worldGroupId, conversationId, chapterCount, wordsPerChapter, volumeTitle, brief, revision,
+      workHash: await hashCanonicalValue(work),
+      models: { plan: await freezeLongformDraftModelV1('plan'), chapter: await freezeLongformDraftModelV1('chapter') },
+    }
+    const contract = buildContract(authorization, await hashCanonicalValue(authorization))
+    const previous = (await listLongformDraftsV1(target))[0]
+    if (previous && !['cancelled', 'completed', 'failed'].includes(previous.status)) {
+      const prior = await readAgentRunV1(scope, previous.id)
+      if (!isImportedDraft(prior)) throw new Error('请先继续、采纳或结束会谈中已有的初稿。')
+    }
+    const snapshot = await createAgentRunV1({ scope, worldGroupId, conversationId, contract })
+    await createAgentRunCheckpointV1({
+      scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
+      resumePayload: { portable: false, authorization },
+    })
+    return snapshot.run.id
+  })
+}
+
+async function startStep(target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, stepId: string) {
+  const { scope } = target
+  const step = snapshot.projection.steps[stepId]
+  if (step?.status === 'running') return snapshot
+  if (step && step.attempt >= MAX_DRAFT_ATTEMPTS) throw new Error('本步的重试次数已用完。')
+  if (!step) snapshot = await appendLongformDraftEventV1(scope, snapshot, 'step.scheduled', { stepId })
+  return appendLongformDraftEventV1(scope, snapshot, 'step.started', { stepId, attempt: (step?.attempt ?? 0) + 1 })
+}
+
+export async function continueLongformDraftV1(target: LongformDraftTarget, runId: number, controls: DraftControls = {}) {
+  return withLongformDraftLockV1(target, async () => {
+    await flushPendingEditsV1()
+    const saved = await readLongformDraftStateV1(target, runId)
+    const { authorization, local } = saved
+    const { scope } = target
+    let snapshot = saved.snapshot
+    const state = snapshot.projection.state
+    if (!local || !['planned', 'paused', 'recovering', 'running'].includes(state)
+      || (state === 'paused' && pausedReason(snapshot)?.recoverable === false)) {
+      throw new Error('当前初稿无法继续生成。')
+    }
+    const assertFresh = async () => {
+      try { await assertLongformDraftFreshV1(target, authorization) } catch (error) {
+        throw new LongformDraftStepError('作品资料已变更或不再属于原会谈。已生成的初稿可查看和导出。', false, error)
+      }
+    }
+    if (state === 'paused' || state === 'recovering') {
+      await assertFresh()
+      const recovery = await beginAgentRunRecoveryV1({ scope, runId, expectedLastSequence: snapshot.projection.lastSequence })
+      snapshot = await completeAgentRunRecoveryV1({ scope, runId, checkpointHash: recovery.checkpointHash })
+    }
+    const { chapterCount, wordsPerChapter, volumeTitle, brief, models } = authorization
+    const existing = await readLongformDraftContentV1(snapshot, authorization)
+    let outline = existing.outline
+    let previousText = existing.chapters[existing.chapters.length - 1]?.text ?? ''
+    controls.onProgress?.(existing.chapters.length, chapterCount)
+    let activeStep: string | undefined
+    try {
+      for (let index = existing.plan ? existing.chapters.length : -1; index < chapterCount; index++) {
+        if (controls.signal?.aborted || controls.shouldPause?.()) {
+          if (snapshot.projection.state === 'running') {
+            await appendLongformDraftEventV1(scope, snapshot, 'run.paused', { reason: '已暂停。继续后将从下一步开始。', recoverable: true })
+          }
+          return
+        }
+        const stage = index < 0 ? 'plan' : 'chapter'
+        activeStep = index < 0 ? PLAN_STEP : chapterStep(index)
+        snapshot = await startStep(target, snapshot, activeStep)
+        const written = await runLongformDraftStepV1({
+          scope, snapshot, stepId: activeStep, stage, model: models[stage], chapterCount, wordsPerChapter, volumeTitle, brief, assertFresh,
+          signal: controls.signal,
+          ...(stage === 'chapter' ? { chapter: { index, outline, previousText } } : {}),
+        })
+        snapshot = written.snapshot
+        if (stage === 'plan') outline = parseOutlineCandidateDraft(written.text)
+        else {
+          previousText = written.text
+          controls.onProgress?.(index + 1, chapterCount)
+        }
+      }
+      activeStep = undefined
+      await assertFresh()
+      const content = await readLongformDraftContentV1(snapshot, authorization)
+      const candidateHash = await hashLongformDraftCandidateV1(content, chapterCount)
+      snapshot = await startStep(target, snapshot, REVIEW_STEP)
+      await appendLongformDraftEventV1(scope, snapshot, 'candidate.persisted', { stepId: REVIEW_STEP, attempt: 1, candidateHash, requiresConfirmation: true })
+    } catch (error) {
+      const current = await readAgentRunV1(scope, runId)
+      if (current.projection.state !== 'running') throw error
+      const step = activeStep ? current.projection.steps[activeStep] : undefined
+      const requested = !!step && current.events.some(event => event.type === 'model.requested'
+        && event.payload.stepId === step.stepId && event.payload.attempt === step.attempt)
+      const retryable = error instanceof LongformDraftStepError && error.canRetry && !!step && (!requested || step.attempt < MAX_DRAFT_ATTEMPTS)
+      let next = current
+      if (retryable && requested && step?.status === 'running') {
+        next = await appendLongformDraftEventV1(scope, current, 'step.failed', {
+          stepId: step.stepId, attempt: step.attempt, code: 'longform-draft-step-stopped', retryable: true, action: 'pause-for-author',
+        })
+      }
+      const message = error instanceof LongformDraftStepError ? error.message : '初稿执行中断。已保存的原始记录和章节仍可查看。'
+      await appendLongformDraftEventV1(scope, next, 'run.paused', { reason: message, recoverable: retryable })
+      throw error
+    }
+  })
+}
+
+export function hashLongformDraftCandidateV1(content: Awaited<ReturnType<typeof readLongformDraftContentV1>>, chapterCount: number) {
+  if (!content.plan || content.chapters.length !== chapterCount) throw new Error('初稿尚未写完全部章节。')
+  return hashCanonicalValue({ planHash: content.plan.hash, chapterHashes: content.chapters.map(chapter => chapter.hash) })
+}
