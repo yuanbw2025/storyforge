@@ -6,17 +6,29 @@ import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { normalizeOutlineNode } from '../outline/normalize'
+import type { OutlineGenerationAuthorityV1 } from '../outline/candidate-lifecycle'
 import type { OutlineNode } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
 
 type Owner = WorkspaceOwnershipResolution
 type ReadOutline = McpToolArguments['storyforge_work_outline_read']
 type WriteOutline = McpToolArguments['storyforge_work_outline_write']
 type Change = WriteOutline['change']
+
+export function outlineMcpAuthority(auth: McpAuthorization, operationFingerprint?: string): OutlineGenerationAuthorityV1 {
+  const guarded = new WeakSet()
+  return { operationFingerprint, async assertCommitAuthority(transaction) {
+    if (transaction && !guarded.has(transaction)) {
+      guardMcpTransaction(auth, transaction)
+      guarded.add(transaction)
+    }
+    await assertWorkspaceCommitAuthority(auth, transaction)
+  } }
+}
 
 function outlineLabel(node: OutlineNode) {
   return { nodeId: node.id!, title: node.title, parentId: node.parentId, kind: node.type, order: node.order,

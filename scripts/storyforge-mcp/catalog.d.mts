@@ -446,6 +446,14 @@ export interface McpToolArguments {
     | { type: 'move'; nodeId: number; parentId: number | null; position: number }
     | { type: 'reorder'; nodeIds: number[] }
     | { type: 'remove'; nodeId: number } }
+  storyforge_work_outline_generation_get: { runId?: number }
+  storyforge_work_outline_generation_start: RequestKey & ExpectedRevision & { instruction?: string;
+    prompt?: McpToolArguments['storyforge_history_text_run_start']['prompt'];
+    target: { kind: 'volumes' } | { kind: 'single-volume'; volumeId: number } |
+      { kind: 'chapters'; volumeId: number } | { kind: 'single-chapter'; chapterId: number } }
+  storyforge_work_outline_generation_read: McpToolArguments['storyforge_history_text_run_read']
+  storyforge_work_outline_generation_change: RequestKey & { runId: number; expectedLastSequence: number;
+    decision: { kind: 'adopt' | 'reject'; candidateHash: string } | { kind: 'stop' } }
   storyforge_work_outline_batch_get: { batchGroupId?: string }
   storyforge_work_outline_batch_start: RequestKey & ExpectedRevision & { volumeIds?: number[]; instruction?: string;
     prompt?: McpToolArguments['storyforge_history_text_run_start']['prompt'] }

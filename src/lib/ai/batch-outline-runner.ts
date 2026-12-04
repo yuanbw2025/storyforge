@@ -5,7 +5,7 @@ import {
 } from '../generation/generation-node'
 import {
   createOutlineGenerationTraceV1,
-  type OutlineBatchAuthorityV1,
+  type OutlineGenerationAuthorityV1,
   type OutlineGenerationCandidateV1,
 } from '../outline/harness'
 import { createOutlineGenerationNode } from '../outline/generation-node'
@@ -66,7 +66,7 @@ export interface BatchOutlineOptions {
   onProgress?: (progress: BatchOutlineProgress) => void
   signal?: AbortSignal
   scope?: WorkspaceScope
-  authority?: OutlineBatchAuthorityV1
+  authority?: OutlineGenerationAuthorityV1
   assertMayDispatch?: () => Promise<void>
   /** Test seam for proving one model call per volume without changing production routing. */
   runModel?: (messages: ChatMessage[], volume: OutlineNode, signal?: AbortSignal) => Promise<string>

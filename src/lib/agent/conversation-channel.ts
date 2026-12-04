@@ -123,13 +123,15 @@ export async function appendAgentEvent(input: {
   payload?: unknown
   scope?: AgentAuthorChannelScopeV1
   authority?: AgentConversationWriteAuthorityV1
-}): Promise<AgentEvent> {
+}, ownerTransaction?: Transaction): Promise<AgentEvent> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
   const tables = isWorkAuthorChannelScopeV1(scope) && !input.authority ? [db.agentConversations, db.agentEvents]
     : scopeTransactionTables(db.agentConversations, db.agentEvents, db.worldGroups, ...((input.kind === 'candidate' || input.kind === 'confirmation' || input.durableRunId != null) ? [db.agentRuns] : []))
-  return db.transaction('rw', tables, async transaction => {
+  const conversations = ownerTransaction?.table<AgentConversation, number>(db.agentConversations.name) ?? db.agentConversations
+  const events = ownerTransaction?.table<AgentEvent, number>(db.agentEvents.name) ?? db.agentEvents
+  const write = async (transaction: Transaction) => {
     if (input.authority) await input.authority.assertCommitAuthority(transaction)
-    const conversation = await db.agentConversations.get(input.conversationId)
+    const conversation = await conversations.get(input.conversationId)
     if (!conversation || input.projectId !== scope.projectId || !await channelMatches(scope, 'agentConversations', conversation)) {
       throw new Error('Agent 对话不存在或不属于当前 scope。')
     }
@@ -147,7 +149,7 @@ export async function appendAgentEvent(input: {
           || (run.worldGroupId ?? null) !== (conversation.worldGroupId ?? null)) throw new Error('World 历史消息与原 Run 身份不一致。')
       }
     }
-    const candidates = await db.agentEvents
+    const candidates = await events
       .where('conversationId')
       .equals(input.conversationId)
       .toArray()
@@ -174,8 +176,8 @@ export async function appendAgentEvent(input: {
       payload: JSON.stringify(input.payload ?? {}),
       createdAt,
     }) as AgentEvent
-    const id = await db.agentEvents.add(event) as number
-    await db.agentConversations.update(input.conversationId, {
+    const id = await events.add(event) as number
+    await conversations.update(input.conversationId, {
       updatedAt: createdAt,
       ...(conversation.title === '创作对话' && input.role === 'user'
         ? { title: input.content.trim().slice(0, 40) || conversation.title }
@@ -183,5 +185,13 @@ export async function appendAgentEvent(input: {
     })
     if (input.authority) await input.authority.assertCommitAuthority(transaction)
     return { ...event, id }
-  })
+  }
+  if (!ownerTransaction) return db.transaction('rw', tables, write)
+  if (!ownerTransaction.active) throw new Error('原会谈事务已提前结束。')
+  if (!input.scope || !isWorkAuthorChannelScopeV1(input.scope) || input.authority
+    || ownerTransaction.db !== db || ownerTransaction.mode !== 'readwrite'
+    || tables.some(table => !ownerTransaction.storeNames.includes(table.name))) {
+    throw new Error('写入会谈需要包含原对话及消息的调用方事务。')
+  }
+  return await Dexie.Promise.resolve(write(ownerTransaction))
 }

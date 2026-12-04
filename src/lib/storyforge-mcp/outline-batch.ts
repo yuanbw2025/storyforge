@@ -12,7 +12,7 @@ import { workPath } from '../home/catalog'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import {
   adoptOutlineGenerationCandidateV1, beginOutlineGenerationBatchAdoptionV1, listOutlineBatchMembersV1,
-  readOutlineBatchRunStateV1, rejectOutlineGenerationCandidateV1, type OutlineBatchAuthorityV1,
+  readOutlineGenerationRunStateV1, rejectOutlineGenerationCandidateV1, type OutlineGenerationAuthorityV1,
   type OutlineGenerationAdoptionIntentV1,
 } from '../outline/candidate-lifecycle'
 import { prepareOutlineGatewayAssemblyV1 } from '../outline/gateway-context'
@@ -20,10 +20,10 @@ import { encodeGenerationOperation } from '../outline/generation-request'
 import { getTopLevelVolumes } from '../outline/selectors'
 import { parseAgentEventPayload } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import { assertMcpOriginalAppendOwner } from './original-import'
-import { readMcpOutlineTree } from './outline'
+import { outlineMcpAuthority, readMcpOutlineTree } from './outline'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
@@ -45,17 +45,6 @@ export type McpOutlineBatchReview = {
   prompt?: Start['prompt']
 }
 
-function authority(auth: McpAuthorization, operationFingerprint?: string): OutlineBatchAuthorityV1 {
-  const guarded = new WeakSet()
-  return { operationFingerprint, async assertCommitAuthority(transaction) {
-    if (transaction && !guarded.has(transaction)) {
-      guardMcpTransaction(auth, transaction)
-      guarded.add(transaction)
-    }
-    await assertWorkspaceCommitAuthority(auth, transaction)
-  } }
-}
-
 async function readBatch(owner: Owner, batchGroupId?: string) {
   assertMcpOriginalAppendOwner(owner)
   const active = activeOutlineBatchV1(owner.scope)
@@ -66,7 +55,7 @@ async function readBatch(owner: Owner, batchGroupId?: string) {
   if (!selected.length && active !== group) throw mcpUnavailable()
   if (new Set(selected.map(member => member.batch.batchIndex)).size !== selected.length) throw outdated()
   const runs = await Promise.all(selected.map(async member => {
-    const original = await readOutlineBatchRunStateV1(owner.scope, member.runId)
+    const original = await readOutlineGenerationRunStateV1(owner.scope, member.runId)
     const operation = encodeGenerationOperation({ kind: 'chapters', volumeId: member.volumeId })
     const boundRun = original.snapshot.contract.executionBindings?.some(binding => binding.stepId === operation && binding.skillId === 'outline.chapters')
     const provenCandidate = original.candidate?.operation === operation && original.candidate.batch?.batchGroupId === group
@@ -134,7 +123,7 @@ export async function startMcpOutlineBatch(owner: Owner, auth: McpAuthorization,
   const current = await prepareMcpOutlineBatchStart(owner, input)
   if (current.promptHash !== prepared.promptHash) throw outdated()
   const tree = await readStartOutline(owner, input)
-  const runAuthority = authority(auth)
+  const runAuthority = outlineMcpAuthority(auth)
   const assertMayDispatch = async () => {
     await runAuthority.assertCommitAuthority()
     await assertMcpModelUnchanged(model)
@@ -260,11 +249,11 @@ export async function changeMcpOutlineBatch(owner: Owner, auth: McpAuthorization
   return withOutlineBatchWorkLockV1(owner.scope, () => settleMcpOutlineBatch(owner, auth, input, operationId, prepared), outdated)
 }
 
-async function applyOutlineBatchEntry(owner: Owner, entry: AdoptionEntry, authority: OutlineBatchAuthorityV1) {
+async function applyOutlineBatchEntry(owner: Owner, entry: AdoptionEntry, authority: OutlineGenerationAuthorityV1) {
   try { await adoptOutlineGenerationCandidateV1({ ...entry, authority }) }
   catch (error) {
     await authority.assertCommitAuthority()
-    const current = await readOutlineBatchRunStateV1(owner.scope, entry.candidate.runId)
+    const current = await readOutlineGenerationRunStateV1(owner.scope, entry.candidate.runId)
     if (current.candidate?.candidateHash !== entry.candidate.candidateHash
       || current.step?.confirmation !== 'adopt' || canonicalStringify(current.intent) !== canonicalStringify(entry.intent)) throw error
     if (current.snapshot.projection.state === 'completed' && current.snapshot.projection.terminalReceiptHash && current.result != null) return
@@ -281,7 +270,7 @@ async function settleMcpOutlineBatch(owner: Owner, auth: McpAuthorization, input
   if (current.reviewHash !== prepared.reviewHash) throw outdated()
   const runIds = current.selected.map(run => run.runId)
   if (runIds.some((id, index) => id !== prepared.selected[index]?.runId) || runIds.length !== prepared.selected.length) throw outdated()
-  const runAuthority = authority(auth, await fingerprint(operationId))
+  const runAuthority = outlineMcpAuthority(auth, await fingerprint(operationId))
   const recovery = { batchGroupId: input.batchGroupId, decision: input.decision, runIds }
   let message: string | undefined
   if (input.decision === 'adopt') {

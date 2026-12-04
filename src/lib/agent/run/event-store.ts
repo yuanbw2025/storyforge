@@ -25,7 +25,7 @@ import {
 import { resolveCanonicalOutlineAncestry } from '../../outline/canonical-outline-walk'
 import { acceptAgentRunContract } from './contract'
 import { parseAgentRunEventV1 } from './event-schema'
-import { canonicalStringify, hashCanonicalValue } from './hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './hash'
 import {
   hashAgentRunProjectionBodyV1,
   replayAgentRunEventsV1,
@@ -582,11 +582,12 @@ async function persistProjection(
   projection: AgentRunProjectionV1,
   updatedAt: number,
   contract?: AcceptedAgentRunContract,
+  transaction?: Transaction,
 ): Promise<{ projectionJson: string; projectionHash: string }> {
   const projectionBody = toAgentRunProjectionBodyV1(projection)
-  const projectionHash = await waitForHash(projectionBody)
+  const projectionHash = transaction ? hashCanonicalValueInTransactionV1(projectionBody) : await waitForHash(projectionBody)
   const projectionJson = canonicalStringify(projectionBody)
-  await db.agentRuns.update(runId, {
+  await (transaction?.table<AgentRunRecord, number>(db.agentRuns.name) ?? db.agentRuns).update(runId, {
     status: projection.state,
     generation: projection.generation,
     lastSequence: projection.lastSequence,
@@ -608,6 +609,7 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
   snapshot: AgentRunSnapshotV1,
   event: AnyAgentRunEventV1,
   contract?: AcceptedAgentRunContract,
+  transaction?: Transaction,
 ): Promise<AgentRunSnapshotV1> {
   if (event.sequence !== snapshot.projection.lastSequence + 1) {
     fail('sequence_conflict', '追加事件序号已过期')
@@ -616,8 +618,12 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
     fail('invalid_transition', projection.errors.join('；') || `无法追加 ${event.type}`)
   }
-  await db.agentRunEvents.add(eventRecord(event))
-  const materialized = await persistProjection(snapshot.run.id, projection, event.createdAt, contract)
+  if (transaction && (!transaction.active || transaction.db !== db || transaction.mode !== 'readwrite'
+    || ['agentRuns', 'agentRunEvents'].some(name => !transaction.storeNames.includes(name)))) {
+    fail('transaction', '运行事件需要原写入事务及其投影表')
+  }
+  await (transaction?.table(db.agentRunEvents.name) ?? db.agentRunEvents).add(eventRecord(event))
+  const materialized = await persistProjection(snapshot.run.id, projection, event.createdAt, contract, transaction)
   return {
     run: {
       ...snapshot.run,

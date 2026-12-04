@@ -9,7 +9,9 @@ import {assertChatPlanAdoptionV1} from '../character-interaction/consultation-pl
 import { db } from '../db/schema'
 import {
   assertRecordInScope,
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveScope,
   scopeTransactionTables,
   stampNewRecord,
@@ -83,13 +85,15 @@ const CALLER_OWNED_ADOPTION_TARGETS_V1 = new Set(['worldviews', 'storyCores', 'g
 interface CallerOwnedAdoptionV1 {
   /** Strictly opt in to an already active caller-owned write transaction. */
   transaction: Transaction
+  bindOutlineTransaction?: true
 }
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
   const transaction = owner.transaction
-  if (transaction.db !== db || transaction.mode !== 'readwrite' || !transaction.active ||
-    (requireAmbient && Dexie.currentTransaction !== transaction) || tables.some(table => !transaction.storeNames.includes(table.name)))
+  if (!transaction.active) throw new Error('[adopt] 调用方原写入事务已结束。')
+  if (requireAmbient && !owner.bindOutlineTransaction && Dexie.currentTransaction !== transaction) throw new Error('[adopt] 当前执行没有绑定调用方事务。')
+  if (transaction.db !== db || transaction.mode !== 'readwrite' || tables.some(table => !transaction.storeNames.includes(table.name)))
     throw new Error('[adopt] 缺少调用方原写入事务或完整注册表闭包。')
 }
 
@@ -102,7 +106,15 @@ function registeredAdoptionTable(owner: CallerOwnedAdoptionV1 | undefined, table
 function awaitCallerAdoptionRead<T>(owner: CallerOwnedAdoptionV1 | undefined, read: () => Promise<T>): Promise<T> {
   if (!owner) return read()
   assertCallerAdoptionTransaction(owner)
-  return Dexie.waitFor(read())
+  return owner.bindOutlineTransaction ? Dexie.Promise.resolve(read()) : Dexie.waitFor(read())
+}
+
+function registeredAdoptionRecordInScope(owner: CallerOwnedAdoptionV1 | undefined, scope: WorkspaceScope,
+  tableName: string, row: unknown, domainOwner: CollectionAdoptionSpec['ownerFrom'],
+): Promise<boolean> {
+  return owner?.bindOutlineTransaction
+    ? Dexie.Promise.resolve(assertWorkContentRevisionRowInTransactionV1(owner.transaction, scope, tableName, row, { owner: domainOwner }))
+    : assertRecordInScope(scope, tableName, row, { owner: domainOwner })
 }
 
 function runRegisteredAdoptionTransaction<T>(owner: CallerOwnedAdoptionV1 | undefined, tables: Table[], body: () => Promise<T>): Promise<T> {
@@ -132,6 +144,9 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   if (isPowerAuthoringAdoptionV1(input)) return adoptPowerAuthoringInTransactionV1(input, owner)
   if (isWorldHistoryAdoptionV1(input)) return adoptWorldHistoryTextV1(input, owner)
   assertCallerAdoptionTransaction(owner, owner ? callerOwnedAdoptionEffectTablesV1(input.target) : [])
+  if (owner?.bindOutlineTransaction && (input.target !== 'outlineNodes' || !input.scope)) {
+    throw new Error('[adopt] 原事务的大纲写入需要已核对的作品作用域。')
+  }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
@@ -181,7 +196,8 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     if (Array.isArray(input.data) || input.recordId == null || input.mode !== 'replace' || input.compareAndSet) throw new Error('角色聊天方案须通过同事务的指定记录确认写入')
     if (!Dexie.currentTransaction) return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), () => adopt(input))
   }
-  const scope = await awaitCallerAdoptionRead(owner, () => resolveScope(input))
+  const scope = owner?.bindOutlineTransaction
+    ? await resolveScope(input, owner.transaction) : await awaitCallerAdoptionRead(owner, () => resolveScope(input))
   assertCallerAdoptionTransaction(owner)
   const scopedInput: AdoptInput = { ...input, projectId: scope.projectId, scope }
   if (input.compareAndSet && input.recordId == null) {
@@ -403,6 +419,7 @@ export function adoptionTransactionTablesV1(
 async function validateReferencePatch(
   patch: Record<string, unknown>, input: AdoptInput, adoption: CollectionAdoptionSpec, result: AdoptResult,
   recordId: number | undefined = input.recordId,
+  owner?: CallerOwnedAdoptionV1,
 ): Promise<boolean> {
   for (const fk of adoption.fkChecks ?? []) {
     if (Object.prototype.hasOwnProperty.call(patch, fk.field)
@@ -411,25 +428,27 @@ async function validateReferencePatch(
       return false
     }
   }
-  if (!await applyFkChecks(patch, input.data, adoption, result, input.scope!)) return false
-  await applyArrayMemberChecks(patch, adoption, result, input.scope!)
-  return validateTreePatch(patch, input, result, recordId)
+  if (!await applyFkChecks(patch, input.data, adoption, result, input.scope!, owner)) return false
+  await applyArrayMemberChecks(patch, adoption, result, input.scope!, owner)
+  return validateTreePatch(patch, input, result, recordId, input.data as Record<string, unknown>, owner)
 }
 
 async function validateTreePatch(
   patch: Record<string, unknown>, input: AdoptInput, result: AdoptResult,
   recordId?: number, raw: Record<string, unknown> = input.data as Record<string, unknown>,
+  owner?: CallerOwnedAdoptionV1,
 ): Promise<boolean> {
   const spec = REGISTRY_BY_NAME.get(input.target)!
   const field = spec.tree?.parentField
   if (!field || !Object.prototype.hasOwnProperty.call(patch, field)) return true
-  const current = recordId == null ? undefined : await spec.table.get(recordId)
+  const current = recordId == null ? undefined : await registeredAdoptionTable(owner, spec.table).get(recordId)
   // Merge strategies can retain an old edge in their full patch. Unrelated
   // text edits do not silently repair or re-authorize that historical edge.
   if (current && !Object.prototype.hasOwnProperty.call(raw, field)
     && Object.is(current[field] ?? null, patch[field] ?? null)) return true
   try {
-    await assertRegisteredTreeParentV1({ spec, scope: input.scope!, recordId, parentId: patch[field] })
+    await assertRegisteredTreeParentV1({ spec, scope: input.scope!, recordId, parentId: patch[field] },
+      owner?.bindOutlineTransaction ? owner.transaction : undefined)
     return true
   } catch (error) {
     if (!(error instanceof RegisteredTreeRelationError)) throw error
@@ -466,10 +485,10 @@ async function adoptCollectionRecord(
   }
   const normalizedPatch = normalizeAndValidate(data, fieldSpecs, result, { preserveEmptyStrings: input.preserveAuthorText, preserveAuthorText: input.preserveAuthorText })
   await runRegisteredAdoptionTransaction(owner, adoptionTransactionTablesV1(input.target, normalizedPatch ?? {}), async () => {
-    await awaitCallerAdoptionRead(owner, () => resolveScope(input))
+    await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner?.bindOutlineTransaction ? owner.transaction : undefined))
     const adoption = ADOPTION_BY_TARGET.get(input.target)!
     const target = await registeredAdoptionTable(owner, tableSpec.table).get(input.recordId!)
-    if (!target || !await awaitCallerAdoptionRead(owner, () => assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom }))) {
+    if (!target || !await awaitCallerAdoptionRead(owner, () => registeredAdoptionRecordInScope(owner, input.scope!, input.target, target, adoption.ownerFrom))) {
       result.skipped.push({
         reason: `record ${input.recordId} 不存在、不属于当前项目或不属于当前 scope`, data: input.data,
       })
@@ -489,7 +508,7 @@ async function adoptCollectionRecord(
         }
       }
     }
-    if (!await awaitCallerAdoptionRead(owner, () => validateReferencePatch(patch, input, adoption, result))) return
+    if (!await awaitCallerAdoptionRead(owner, () => validateReferencePatch(patch, input, adoption, result, input.recordId, owner))) return
     patch.updatedAt = Date.now()
     await registeredAdoptionTable(owner, tableSpec.table).update(input.recordId!, patch as any)
     if (input.target === 'chapters' && Object.prototype.hasOwnProperty.call(patch, 'content')) {
@@ -886,13 +905,13 @@ async function adoptCollection(
     let updated: { id: number; fields: string[] } | undefined
     await runRegisteredAdoptionTransaction(owner, adoptionTransactionTablesV1(input.target, prepared), async () => {
       let item = prepared
-      await awaitCallerAdoptionRead(owner, () => resolveScope(input))
-      if (!await awaitCallerAdoptionRead(owner, () => applyFkChecks(item, raw, adoption, result, input.scope!))) return
-      await awaitCallerAdoptionRead(owner, () => applyArrayMemberChecks(item, adoption, result, input.scope!))
+      await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner?.bindOutlineTransaction ? owner.transaction : undefined))
+      if (!await awaitCallerAdoptionRead(owner, () => applyFkChecks(item, raw, adoption, result, input.scope!, owner))) return
+      await awaitCallerAdoptionRead(owner, () => applyArrayMemberChecks(item, adoption, result, input.scope!, owner))
       applyAutoStamps(item, input, tableSpec, adoption)
       item = stampNewRecord(input.scope!, input.target, item, { owner: adoption.ownerFrom })
 
-      const existing = await awaitCallerAdoptionRead(owner, () => findExisting(input.scope!, tableSpec, item, adoption))
+      const existing = await awaitCallerAdoptionRead(owner, () => findExisting(input.scope!, tableSpec, item, adoption, owner))
       if (existing?.id != null) {
         if (adoption.duplicatePolicy === 'skip') {
           result.skipped.push({ reason: '重复(skip)', data: raw })
@@ -900,14 +919,14 @@ async function adoptCollection(
           // Null keeps its existing collection-update meaning of "not supplied".
           const patch: Record<string, unknown> = { updatedAt: Date.now() }
           for (const [k, v] of Object.entries(item)) if (v !== null) patch[k] = v
-          if (!await awaitCallerAdoptionRead(owner, () => validateTreePatch(patch, input, result, existing.id, raw))) return
+          if (!await awaitCallerAdoptionRead(owner, () => validateTreePatch(patch, input, result, existing.id, raw, owner))) return
           await registeredAdoptionTable(owner, tableSpec.table).update(existing.id, patch as any)
           updated = { id: existing.id, fields: Object.keys(patch) }
           result.written.push(updated)
         } else if (adoption.duplicatePolicy === 'merge') {
           const patch = mergeByStrategy(existing, item, adoption.mergeStrategy ?? 'overwrite-non-empty')
           patch.updatedAt = Date.now()
-          if (!await awaitCallerAdoptionRead(owner, () => validateTreePatch(patch, input, result, existing.id, raw))) return
+          if (!await awaitCallerAdoptionRead(owner, () => validateTreePatch(patch, input, result, existing.id, raw, owner))) return
           await registeredAdoptionTable(owner, tableSpec.table).update(existing.id, patch as any)
           updated = { id: existing.id, fields: Object.keys(patch) }
           result.written.push(updated)
@@ -918,7 +937,7 @@ async function adoptCollection(
         // A partial candidate must not turn creation defaults into an overwrite
         // of an existing row's tags or manuscript.
         item = { ...adoption.createDefaults, ...item }
-        if (!await awaitCallerAdoptionRead(owner, () => validateTreePatch(item, input, result, undefined, raw))) return
+        if (!await awaitCallerAdoptionRead(owner, () => validateTreePatch(item, input, result, undefined, raw, owner))) return
         const id = await registeredAdoptionTable(owner, tableSpec.table).add(item as any) as number
         result.written.push({ id, fields: Object.keys(item) })
       }
@@ -1099,14 +1118,15 @@ async function applyFkChecks(
   adoption: CollectionAdoptionSpec,
   result: AdoptResult,
   scope: WorkspaceScope,
+  owner?: CallerOwnedAdoptionV1,
 ): Promise<boolean> {
   for (const fk of adoption.fkChecks ?? []) {
     const refValue = item[fk.field]
     if (refValue == null) continue
     const targetSpec = PROJECT_TABLES.find(s => s.name === fk.target)
     if (!targetSpec) continue
-    const exists = await targetSpec.table.get(refValue as number)
-    if (!exists || !await assertRecordInScope(scope, fk.target, exists, { owner: adoption.ownerFrom })) {
+    const exists = await registeredAdoptionTable(owner, targetSpec.table).get(refValue as number)
+    if (!exists || !await registeredAdoptionRecordInScope(owner, scope, fk.target, exists, adoption.ownerFrom)) {
       result.fkErrors.push({ field: fk.field, refValue })
       result.skipped.push({ reason: `FK 校验失败：${fk.field} -> ${fk.target}`, data: raw })
       return false
@@ -1120,6 +1140,7 @@ async function applyArrayMemberChecks(
   adoption: CollectionAdoptionSpec,
   result: AdoptResult,
   scope: WorkspaceScope,
+  owner?: CallerOwnedAdoptionV1,
 ): Promise<void> {
   for (const arr of adoption.arrayMemberChecks ?? []) {
     const value = item[arr.field]
@@ -1131,8 +1152,8 @@ async function applyArrayMemberChecks(
       // Registered member IDs have the same numeric contract as scalar FKs.
       // Invalid ID shapes are rejected members, never IndexedDB query objects.
       const target = typeof v === 'number' && Number.isFinite(v)
-        ? await targetSpec.table.get(v) : undefined
-      if (target && await assertRecordInScope(scope, arr.itemTarget, target, { owner: adoption.ownerFrom })) filtered.push(v)
+        ? await registeredAdoptionTable(owner, targetSpec.table).get(v) : undefined
+      if (target && await registeredAdoptionRecordInScope(owner, scope, arr.itemTarget, target, adoption.ownerFrom)) filtered.push(v)
       else result.fkErrors.push({ field: `${arr.field}[]`, refValue: v })
     }
     item[arr.field] = filtered
@@ -1162,14 +1183,17 @@ async function findExisting(
   tableSpec: TableSpec,
   item: Record<string, unknown>,
   adoption: CollectionAdoptionSpec,
+  owner?: CallerOwnedAdoptionV1,
 ): Promise<any | null> {
   if (adoption.identity === 'id' && item.id != null) {
-    const candidate = await tableSpec.table.get(item.id as number)
-    return candidate && await assertRecordInScope(scope, tableSpec.name, candidate, { owner: adoption.ownerFrom })
+    const candidate = await registeredAdoptionTable(owner, tableSpec.table).get(item.id as number)
+    return candidate && await registeredAdoptionRecordInScope(owner, scope, tableSpec.name, candidate, adoption.ownerFrom)
       ? candidate
       : null
   }
-  const candidates = await readOwnedRows(scope, tableSpec.name, { owner: adoption.ownerFrom })
+  const candidates = await (owner?.bindOutlineTransaction
+    ? readWorkContentRevisionRowsInTransactionV1(owner.transaction, scope, tableSpec.name, { owner: adoption.ownerFrom })
+    : readOwnedRows(scope, tableSpec.name, { owner: adoption.ownerFrom }))
   return (candidates as any[]).find(row => identityMatches(row, item, adoption)) ?? null
 }
 

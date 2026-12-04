@@ -287,6 +287,7 @@ function readOwnedRowsWithReaderV1<T>(
   tableName: string,
   options: ScopeReadOptions,
   readTable: ScopeReadTableV1,
+  unindexedProject = false,
 ): Promise<T[]> {
   const spec = getTableSpec(tableName)
   assertOwnerScope(scope, spec, options)
@@ -295,7 +296,7 @@ function readOwnedRowsWithReaderV1<T>(
   // The current schema keeps projectId on physical rows. Filtering in memory here is
   // intentional until each domain table receives a dedicated owner index; correctness
   // takes precedence over an unsafe project-wide query.
-  const rows = spec.owner === 'project' || spec.owner === 'transient'
+  const rows = !unindexedProject && (spec.owner === 'project' || spec.owner === 'transient')
     ? table.where('projectId').equals(scope.projectId).toArray()
     : table.toArray()
   // Keep this to one awaited Promise while callers may be inside a Dexie
@@ -305,6 +306,30 @@ function readOwnedRowsWithReaderV1<T>(
   return rows.then(records => Dexie.Promise.all(records.map(row => (
     recordInScopeWithReaderV1(scope, tableName, row, options, readTable)
   ))).then(ownership => records.filter((_, index) => ownership[index]) as T[]))
+}
+
+/** Keep a registered Work Canon comparison on the exact author transaction.
+ * Indirect owners use the same bound table reader for their parent lookups. */
+export function readWorkContentRevisionRowsInTransactionV1<T = Record<string, unknown>>(
+  transaction: Transaction, scope: WorkspaceScope, tableName: string, options: ScopeReadOptions = {},
+): Promise<T[]> {
+  const spec = getTableSpec(tableName)
+  return readOwnedRowsWithReaderV1(scope, tableName, options, bindWorkContentRevisionReader(transaction, spec), !spec.table.schema.idxByName.projectId)
+}
+
+export function assertWorkContentRevisionRowInTransactionV1(
+  transaction: Transaction, scope: WorkspaceScope, tableName: string, row: unknown, options: ScopeReadOptions = {},
+): boolean | Promise<boolean> {
+  return recordInScopeWithReaderV1(scope, tableName, row, options, bindWorkContentRevisionReader(transaction, getTableSpec(tableName)))
+}
+
+function bindWorkContentRevisionReader(transaction: Transaction, spec: TableSpec): ScopeReadTableV1 {
+  if (!spec.workspaceProjection && !spec.worldSemantic && spec.name !== 'worldGroups') fail(`${spec.name} 未登记为作品内容修订来源`)
+  return current => {
+    if (!transaction.active || transaction.db !== db || !transaction.storeNames.includes(current.table.name)
+      || !transaction.idbtrans?.objectStoreNames.contains(current.table.name)) fail('作品内容修订读取的原事务已失效或缺少注册表')
+    return transaction.table<Record<string, unknown>, number>(current.table.name)
+  }
 }
 
 /** Stamp a new row from trusted scope. Existing owner ids must agree or the write fails closed. */

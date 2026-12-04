@@ -1,4 +1,6 @@
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
+import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex } from '@noble/hashes/utils.js'
 
 function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonicalize)
@@ -20,4 +22,9 @@ export function canonicalStringify(value: unknown): string {
 
 export async function hashCanonicalValue(value: unknown): Promise<string> {
   return sha256Text(canonicalStringify(value))
+}
+
+/** Keep caller-owned IndexedDB writes on their native task queue. */
+export function hashCanonicalValueInTransactionV1(value: unknown): string {
+  return bytesToHex(sha256(new TextEncoder().encode(canonicalStringify(value))))
 }

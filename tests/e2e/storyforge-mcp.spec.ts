@@ -6049,6 +6049,157 @@ test('MCP revises the native outline and verifies manuscript cascades and recove
   } finally { await client.close() }
 })
 
+test('MCP runs and reviews all four native volume and chapter outline targets', async ({ page }) => {
+  test.setTimeout(120_000)
+  const model = 'mcp-outline-generation-fixture'
+  const baseUrl = 'https://mcp-outline-generation-fixture.invalid/v1'
+  await page.addInitScript(({ model, baseUrl }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'outline-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', model, baseUrl }, 64_000)
+  const firstRaw = '  \r\n' + JSON.stringify([
+    { title: '进港卷', summary: '渡船靠岸，船工拿到通行证。' },
+    { title: '归航卷', summary: '船工归还借来的船牌。' },
+  ]) + '\r\n  '
+  const variants = [
+    ['核对新增卷纲', firstRaw],
+    ['补全原卷摘要', JSON.stringify([{ title: '模型卷名不覆盖原卷名', summary: '船工以船牌换取退潮时的通行证。' }])],
+    ['给原卷补章纲', JSON.stringify([{ title: '问潮', summary: '船工问守桥人借船牌。' }])],
+    ['补全原章摘要', JSON.stringify([{ title: '模型章名不覆盖原标题', summary: '船工拿到船牌，约定天亮前归还。' }])],
+    ['等待中的卷纲', ''],
+    ['拒绝候选章纲', JSON.stringify([{ title: '拒绝后不出现', summary: '这条章纲只保留为历史候选。' }])],
+  ]
+  let calls = 0
+  let releaseHeld: () => void = () => {}
+  const held = new Promise<void>(resolve => { releaseHeld = resolve })
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    const [hint, content] = variants[calls++]
+    expect(request.model).toBe(model)
+    expect(request.messages.some(message => message.content.includes(hint))).toBe(true)
+    if (!content) { await held; await route.abort().catch(() => undefined); return }
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 260, completion_tokens: 90, total_tokens: 350 } } })
+  })
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '原生卷章生成验收')
+  const other = await createFixture(page, 'independent-work', '越界卷章验收')
+  const foreignVolume = await page.evaluate(async projectId => {
+    const outlinePath = '/storyforge/src/stores/outline.ts', scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+    const { resolveScopeLike } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    return useOutlineStore.getState().addNode({ projectId, parentId: null, type: 'volume', order: 0, title: '另一个作品的卷',
+      summary: '', worldGroupId: null }, await resolveScopeLike(projectId))
+  }, other.projectId)
+  const settings = './home/settings?project=' + work.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (operation: ToolResponse, expected: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await approve()
+    let result: ToolResponse | undefined
+    await expect.poll(async () => {
+      result = await invoke(client, 'operation_get', { operationId: operation.operationId })
+      return !['awaiting_author', 'running'].includes(result.state)
+    }, { timeout: 20_000 }).toBe(true)
+    expect(result?.state, JSON.stringify(result)).toBe(expected)
+    return result!
+  }
+  type Target = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_work_outline_generation_start']['target']
+  type Run = { runId: number; lastSequence: number; candidateHash: string; responses: string[] }
+  type Tree = { expectedRevision: string; nodes: { nodeId: number; kind: string; parentId: number | null; title: string }[] }
+  const tree = async () => (await invoke(client, 'work_outline_list')).result as unknown as Tree
+  const status = async (runId?: number) => (await invoke(client, 'work_outline_generation_get', { runId })).result as unknown as Run
+  const start = async (requestKey: string, target: Target, index: number) => invoke(client, 'work_outline_generation_start', {
+    requestKey, target, expectedRevision: (await tree()).expectedRevision, instruction: variants[index][0],
+    prompt: { parameterValues: { volumeCount: 2, chaptersPerVolume: 1 } },
+  })
+  const decide = (requestKey: string, run: Run, kind: 'adopt' | 'reject' | 'stop') => invoke(client, 'work_outline_generation_change', {
+    requestKey, runId: run.runId, expectedLastSequence: run.lastSequence,
+    decision: kind === 'stop' ? { kind } : { kind, candidateHash: run.candidateHash },
+  })
+  const approvedSummary = async (requestKey: string, nodeId: number) => settle(await invoke(client, 'work_outline_read', {
+    requestKey, nodeId, expectedRevision: (await tree()).expectedRevision,
+  }), 'completed')
+  try {
+    expect((await start('outline-foreign-volume', { kind: 'chapters', volumeId: foreignVolume }, 2)).state).toBe('not_available')
+    const creating = await start('outline-generate-new-volumes', { kind: 'volumes' }, 0)
+    expect(calls).toBe(0)
+    const candidate = await settle(creating, 'candidate_ready')
+    const firstRun = candidate.result as unknown as Run
+    expect(await status()).toMatchObject({ runId: firstRun.runId, candidateHash: firstRun.candidateHash })
+    expect((await tree()).nodes).toEqual([])
+    await simulateMcpReplyLoss(page, creating.operationId!)
+    expect((await waitForOperation(client, creating.operationId!, 'candidate_ready')).result).toEqual(candidate.result)
+    const raw = await settle(await invoke(client, 'work_outline_generation_read', {
+      requestKey: 'outline-read-model-bytes', runId: firstRun.runId, expectedLastSequence: firstRun.lastSequence,
+      part: { kind: 'response', artifactHash: firstRun.responses[0] },
+    }), 'completed')
+    expect((await readMcpAttachment(client, raw.result!.attachment as McpTestAttachment)).toString('utf8')).toBe(firstRaw)
+    expect((await decide('outline-reject-stale-sequence', { ...firstRun, lastSequence: firstRun.lastSequence - 1 }, 'adopt')).state).toBe('conflict')
+    await page.evaluate(() => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      return import(path).then(({ db }: typeof import('../../src/lib/db/schema')) => {
+        let fail = true
+        db.agentRunEvents.hook('creating', (_id, row) => {
+          if (fail && row.type === 'adoption.committed') {
+            fail = false
+            sessionStorage.setItem('mcp-outline-generation-test-fault', 'reached')
+            throw Error('Injected outline receipt failure')
+          }
+        })
+      })
+    })
+    const interrupted = await settle(await decide('outline-fail-before-native-receipt', firstRun, 'adopt'), 'needs_verification')
+    expect(await page.evaluate(() => sessionStorage.getItem('mcp-outline-generation-test-fault')), JSON.stringify(interrupted)).toBe('reached')
+    expect((await tree()).nodes).toHaveLength(0)
+    const created = await settle(await decide('outline-recover-frozen-new-volumes', await status(firstRun.runId), 'adopt'), 'committed')
+    const volumes = (await tree()).nodes
+    expect(volumes.map(row => row.title)).toEqual(['进港卷', '归航卷'])
+    expect(created.result).toMatchObject({ receiptHash: expect.any(String), saved: volumes.map(row => ({ id: row.nodeId, title: row.title })) })
+    expect(calls).toBe(1)
+    await simulateMcpReplyLoss(page, created.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, created.operationId!, 'committed')).result).toEqual(created.result)
+
+    const volumeId = volumes[0].nodeId
+    const summary = (await settle(await start('outline-start-one-volume', { kind: 'single-volume', volumeId }, 1), 'candidate_ready')).result as unknown as Run
+    await settle(await decide('outline-adopt-one-volume', summary, 'adopt'), 'committed')
+    const savedVolume = (await approvedSummary('read-original-volume-summary', volumeId)).result!
+    expect(savedVolume.node).toMatchObject({ nodeId: volumeId, title: '进港卷' })
+    expect((await readMcpAttachment(client, savedVolume.attachment as McpTestAttachment)).toString('utf8')).toBe('船工以船牌换取退潮时的通行证。')
+    const nextChapters = (await settle(await start('outline-start-one-volumes-chapters', { kind: 'chapters', volumeId }, 2), 'candidate_ready')).result as unknown as Run
+    await settle(await decide('outline-adopt-one-volumes-chapters', nextChapters, 'adopt'), 'committed')
+    const chapter = (await tree()).nodes.find(row => row.kind === 'chapter')!
+    expect(chapter).toMatchObject({ parentId: volumeId, title: '问潮' })
+    const chapterSummary = (await settle(await start('outline-start-one-chapter-summary', { kind: 'single-chapter', chapterId: chapter.nodeId }, 3), 'candidate_ready')).result as unknown as Run
+    await settle(await decide('outline-adopt-one-chapter-summary', chapterSummary, 'adopt'), 'committed')
+    const savedChapter = (await approvedSummary('read-original-chapter-summary', chapter.nodeId)).result!
+    expect(savedChapter.node).toMatchObject({ nodeId: chapter.nodeId, title: '问潮' })
+    expect((await readMcpAttachment(client, savedChapter.attachment as McpTestAttachment)).toString('utf8')).toBe('船工拿到船牌，约定天亮前归还。')
+
+    const running = await start('outline-start-held-single-volume', { kind: 'single-volume', volumeId }, 4)
+    await approve()
+    await expect.poll(() => calls).toBe(5)
+    const stopped = await settle(await decide('outline-stop-original-run', await status(), 'stop'), 'completed')
+    expect((await waitForOperation(client, running.operationId!, 'cancelled')).result).toMatchObject(stopped.result!)
+    await simulateMcpReplyLoss(page, stopped.operationId!)
+    expect((await waitForOperation(client, stopped.operationId!, 'completed')).result).toEqual(stopped.result)
+    releaseHeld()
+    const rejected = (await settle(await start('outline-start-rejected-chapters', { kind: 'chapters', volumeId }, 5), 'candidate_ready')).result as unknown as Run
+    const dismissal = await settle(await decide('outline-reject-original-candidate', rejected, 'reject'), 'completed')
+    expect(dismissal.result).toMatchObject({ state: 'failed', decision: 'reject' })
+    expect((await tree()).nodes).toHaveLength(3)
+    expect(calls).toBe(6)
+  } finally { releaseHeld(); await client.close() }
+})
+
 test('MCP generates native outlines across volumes, resumes partial adoption and stops the original batch', async ({ page }) => {
   test.setTimeout(125_000)
   const model = 'mcp-outline-batch-fixture'

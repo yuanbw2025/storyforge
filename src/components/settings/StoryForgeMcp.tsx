@@ -181,6 +181,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_story_core_candidate_revise: '修订故事核心候选',
   storyforge_story_core_candidate_decide: '处理选定的故事核心候选',
   storyforge_work_outline_write: '保存作者确认的大纲改动',
+  storyforge_work_outline_generation_start: '确认生成卷章大纲',
+  storyforge_work_outline_generation_read: '确认披露原大纲结果',
+  storyforge_work_outline_generation_change: '核对大纲候选的作者决定',
   storyforge_work_outline_batch_start: '确认跨卷生成章纲',
   storyforge_work_outline_batch_read: '披露该卷的候选或模型原答',
   storyforge_work_outline_batch_change: '核对跨卷章纲的作者决定',
@@ -2484,6 +2487,25 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
     {approval.outline && <OutlineChangeReview outline={approval.outline} zh={zh} />}
+    {approval.outlineGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p>{(zh ? { start: '生成待确认候选', candidate: '披露原候选', response: '披露模型原答',
+        adopt: '写入以下大纲', reject: '拒绝本次候选', stop: '停止本次大纲生成' } : {
+        start: 'Generate an outline for review', candidate: 'Disclose the original candidate', response: 'Disclose the original model response',
+        adopt: 'Save the outline below', reject: 'Reject this candidate', stop: 'Stop this outline run',
+      })[approval.outlineGeneration.action]}</p>
+      <p className="font-medium">{(zh ? { volumes: '新增卷纲', 'single-volume': '指定卷的摘要',
+        chapters: '指定卷的章纲', 'single-chapter': '指定章的摘要' } : {
+        volumes: 'New volume outlines', 'single-volume': 'Selected volume summary',
+        chapters: 'Chapter outlines for the selected volume', 'single-chapter': 'Selected chapter summary',
+      })[approval.outlineGeneration.kind]}{approval.outlineGeneration.target && ' · ' + approval.outlineGeneration.target}
+      {approval.outlineGeneration.template && ' · ' + approval.outlineGeneration.template}</p>
+      {approval.outlineGeneration.items?.map((item, index) => <details key={index} open={approval.outlineGeneration?.items?.length === 1}>
+        <summary>{item.title}</summary><p className="whitespace-pre-wrap">{item.summary}</p>
+      </details>)}
+      {approval.outlineGeneration.instruction && <p className="whitespace-pre-wrap">{approval.outlineGeneration.instruction}</p>}
+      {approval.outlineGeneration.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.outlineGeneration.prompt, null, 2)}</pre></details>}
+    </div>}
     {approval.outlineBatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p>{(zh ? { start: '生成待确认候选', candidate: '披露原候选', response: '披露模型原答', adopt: '按原卷顺序写入所列章纲',
         reject: '拒绝本次待确认章纲', stop: '停止本次跨卷生成' } : {

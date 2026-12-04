@@ -51,10 +51,11 @@ import {
 import {
   OUTLINE_GENERATION_CONVERSATION_PURPOSE,
   OUTLINE_BATCH_MEMBER_PAYLOAD_TYPE_V1,
+  OUTLINE_GENERATION_STARTED_PAYLOAD_TYPE_V1,
   OUTLINE_GENERATION_TERMINAL_VERIFIER_V1,
   persistOutlineGenerationCandidateV1,
   type OutlineGenerationBatchRefV1,
-  type OutlineBatchAuthorityV1,
+  type OutlineGenerationAuthorityV1,
   type ChunkedOutlineCandidateRefV1,
   type OutlineGenerationCandidateV1,
 } from './candidate-lifecycle'
@@ -406,7 +407,7 @@ export async function createOutlineGenerationTraceV1(input: {
   contentRevision?: WorkspaceContentRevisionVectorV1
   durable?: boolean
   executionBoundary?: AgentExecutionBoundaryV1
-  authority?: OutlineBatchAuthorityV1
+  authority?: OutlineGenerationAuthorityV1
   /** Development/test-only deterministic interruption hook. */
   faultInjector?: (boundary: OutlineGenerationTraceFaultBoundaryV1) => void | Promise<void>
 }): Promise<OutlineGenerationTraceV1> {
@@ -459,6 +460,7 @@ export async function createOutlineGenerationTraceV1(input: {
     if (conversation.id == null) throw new Error('大纲生成对话缺少持久化 ID')
     const conversationId = conversation.id
     const batch = input.batch
+    const operationFingerprint = input.authority?.operationFingerprint
     created = await createAgentRunV1({
       scope,
       worldGroupId: input.worldGroupId,
@@ -468,11 +470,12 @@ export async function createOutlineGenerationTraceV1(input: {
         tables: [db.agentConversations, db.agentEvents],
         async record(snapshot, transaction) {
           await input.authority?.assertCommitAuthority(transaction)
-          if (batch) await appendAgentEvent({ scope: resolvedScope, projectId: resolvedScope.projectId, conversationId,
-            durableRunId: snapshot.run.id, kind: 'task', content: '开始为本卷生成章纲候选。',
-            payload: { version: 1, type: OUTLINE_BATCH_MEMBER_PAYLOAD_TYPE_V1, runId: snapshot.run.id,
-              operation: encodeGenerationOperation(input.request), batch } })
-          await input.authority?.assertCommitAuthority(transaction)
+          if (batch || operationFingerprint) await appendAgentEvent({ scope: resolvedScope, projectId: resolvedScope.projectId, conversationId,
+            durableRunId: snapshot.run.id, kind: 'task', content: '开始生成大纲候选。',
+            payload: { version: 1, type: batch ? OUTLINE_BATCH_MEMBER_PAYLOAD_TYPE_V1 : OUTLINE_GENERATION_STARTED_PAYLOAD_TYPE_V1,
+              runId: snapshot.run.id, operation: encodeGenerationOperation(input.request),
+              ...(batch && { batch }), ...(operationFingerprint && { operationFingerprint }) } })
+          if (batch) await input.authority?.assertCommitAuthority(transaction)
           return snapshot
         },
       } }),

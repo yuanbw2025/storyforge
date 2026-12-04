@@ -1,16 +1,16 @@
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import type { TableSpec } from '../registry/types'
-import type { AgentEvent, AgentRunRecord, OutlineNode, WorkspaceScope } from '../types'
+import type { AgentEvent, AgentRunRecord, OutlineNode, Project, WorkspaceScope } from '../types'
 import { parseAgentEventPayload } from '../types/agent-session'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { assertRecordInScope, readOwnedRows, readWorkContentRevisionRowsInTransactionV1 } from '../workspace/scope'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { db } from '../db/schema'
 import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import type { OutlineGenerationAdoptionIntentV1, OutlineGenerationBatchRefV1 } from '../outline/candidate-lifecycle'
 import { resolveCanonicalOutlineAncestry } from '../outline/canonical-outline-walk'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 
 export interface WorkspaceContentRevisionEntryV1 {
   table: string
@@ -117,22 +117,36 @@ async function readRevisionRows(
   return owned
 }
 
-async function captureRevision(input: {
+type RevisionTarget = {
   scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
-}, additions: readonly OutlineBatchAppendEvidenceV1['additions'][number][] = []): Promise<WorkspaceContentRevisionVectorV1> {
+  transaction?: Transaction
+}
+
+async function captureRevision(input: RevisionTarget,
+  additions: readonly OutlineBatchAppendEvidenceV1['additions'][number][] = [],
+): Promise<WorkspaceContentRevisionVectorV1> {
   const entries: WorkspaceContentRevisionEntryV1[] = []
+  const { transaction } = input
+  const specs = contentRevisionTableSpecsV1().filter(spec => isWorkAgentRunScopeV1(input.scope) || spec.domainOwner?.allowed.includes('world'))
+  if (transaction && !isWorkAgentRunScopeV1(input.scope)) throw new Error('原事务内容修订只开放明确的 Work 作用域')
+  const scope = input.scope as WorkspaceScope
+  const pinned = transaction ? await Dexie.Promise.all([
+    Dexie.Promise.all(specs.map(spec => readWorkContentRevisionRowsInTransactionV1(transaction, scope, spec.name))),
+    readWorkContentRevisionRowsInTransactionV1(transaction, scope, 'worldGroups', { owner: 'world' }),
+    transaction.table<Project, number>(db.projects.name).get(scope.projectId),
+  ] as const) : undefined
   let worldGroupRows: Record<string, unknown>[] | undefined
-  for (const spec of contentRevisionTableSpecsV1()) {
-    if (!isWorkAgentRunScopeV1(input.scope) && !spec.domainOwner?.allowed.includes('world')) continue;
-    const owned = spec.name === 'worldGroups' && worldGroupRows ? worldGroupRows : await readRevisionRows(spec, input.scope)
+  for (const [index, spec] of specs.entries()) {
+    const owned = pinned ? pinned[0][index]
+      : spec.name === 'worldGroups' && worldGroupRows ? worldGroupRows : await readRevisionRows(spec, input.scope)
     let rows: Record<string, unknown>[]
     const invalidOutlineRows: Record<string, unknown>[] = []
     if (spec.name === 'outlineNodes') {
-      worldGroupRows = await readOwnedRows<Record<string, unknown>>(input.scope, 'worldGroups', { owner: 'world' })
+      worldGroupRows = pinned ? pinned[1] : await readOwnedRows<Record<string, unknown>>(input.scope, 'worldGroups', { owner: 'world' })
       const worldGroupIds = new Set(worldGroupRows.map(row => row.id))
       const singleWorld = input.worldGroupId === null
-        && (await db.projects.get(input.scope.projectId))?.enableMultiWorld !== true
+        && (pinned ? pinned[2] : await db.projects.get(input.scope.projectId))?.enableMultiWorld !== true
       const workOutlines = new Map(owned.filter(row => row.workId === input.scope.workId)
         .map(row => [row.id as number, row as unknown as OutlineNode]))
       rows = owned.filter(row => {
@@ -162,7 +176,7 @@ async function captureRevision(input: {
         if (ids.has(addition.id) || uids.has(addition.resourceUid) || !row
           || !isPortableResourceUidV1(addition.resourceUid, 'outline-node')
           || row.ragDocumentId !== addition.resourceUid
-          || await Dexie.waitFor(hashCanonicalValue(row)) !== addition.contentHash) {
+          || (pinned ? hashCanonicalValueInTransactionV1(row) : await Dexie.waitFor(hashCanonicalValue(row))) !== addition.contentHash) {
           throw new Error('本批已采纳行的身份或完整来源证据已变化')
         }
         ids.set(addition.id, true); uids.set(addition.resourceUid, true)
@@ -177,14 +191,14 @@ async function captureRevision(input: {
     entries.push({
       table: spec.name,
       rowCount: rows.length,
-      contentHash: await Dexie.waitFor(hashCanonicalValue(hashedRows)),
+      contentHash: pinned ? hashCanonicalValueInTransactionV1(hashedRows) : await Dexie.waitFor(hashCanonicalValue(hashedRows)),
     })
   }
   const body = {
     version: 1 as const,
     entries,
   }
-  return { ...body, vectorHash: await Dexie.waitFor(hashCanonicalValue(vectorBody(body))) }
+  return { ...body, vectorHash: pinned ? hashCanonicalValueInTransactionV1(vectorBody(body)) : await Dexie.waitFor(hashCanonicalValue(vectorBody(body))) }
 }
 
 export async function captureWorkspaceContentRevisionV1(input: {
@@ -196,19 +210,18 @@ export async function captureWorkspaceContentRevisionV1(input: {
 
 async function verifyRevision(
   frozen: WorkspaceContentRevisionVectorV1,
-  input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null },
+  input: RevisionTarget,
   additions: readonly OutlineBatchAppendEvidenceV1['additions'][number][] = [],
 ): Promise<{ fresh: boolean; current: WorkspaceContentRevisionVectorV1; changedTables: string[] }> {
   const parsed = parseWorkspaceContentRevisionV1(frozen)
-  const expectedFrozenHash = await Dexie.waitFor(hashCanonicalValue(vectorBody({
+  const expectedBody = vectorBody({
     version: parsed.version,
     entries: parsed.entries,
-  })))
+  })
+  const expectedFrozenHash = input.transaction
+    ? hashCanonicalValueInTransactionV1(expectedBody) : await Dexie.waitFor(hashCanonicalValue(expectedBody))
   if (expectedFrozenHash !== parsed.vectorHash) throw new Error('内容修订向量完整性校验失败')
-  const current = await captureRevision({
-    scope: input.scope,
-    worldGroupId: input.worldGroupId,
-  }, additions)
+  const current = await captureRevision(input, additions)
   const before = new Map(parsed.entries.map(entry => [entry.table, entry]))
   const changedTables = current.entries
     .filter(entry => {
@@ -225,7 +238,7 @@ async function verifyRevision(
 
 export async function verifyWorkspaceContentRevisionV1(
   frozen: WorkspaceContentRevisionVectorV1,
-  input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null },
+  input: RevisionTarget,
 ): Promise<{ fresh: boolean; current: WorkspaceContentRevisionVectorV1; changedTables: string[] }> {
   return verifyRevision(frozen, input)
 }
@@ -411,7 +424,7 @@ export async function proveOutlineBatchAppendV1(input: {
 
 export async function assertWorkspaceContentRevisionFreshV1(
   frozen: WorkspaceContentRevisionVectorV1,
-  input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null },
+  input: RevisionTarget,
 ): Promise<void> {
   const result = await verifyWorkspaceContentRevisionV1(frozen, input)
   if (!result.fresh) {
