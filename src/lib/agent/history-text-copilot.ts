@@ -160,7 +160,7 @@ export async function prepareHistoryTextCopilotV1(input: { projectId: number; sc
     const observedResult = result ?? {}
     observedResult.beforeModelDispatch = assertFresh
     const output = dependencies.runAI ? await dependencies.runAI(sent) : await executeRegisteredAIEntryV1('world.history-text', sent, config, {
-      category: HISTORY_TEXT_MODEL_CATEGORY_V1, projectId: input.projectId,
+      category: 'agent.world-foundation.history-text', projectId: input.projectId,
       configOverrides: generationOverrides, contextOverflowPolicy: 'reject',
     }, input.signal, observedResult, undefined, resolution)
     return { output }

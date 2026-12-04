@@ -82,7 +82,7 @@ export async function prepareHistoryKeywordRefineCopilotV1(input: {
     await assertFresh()
     const observed = result ?? {}; observed.beforeModelDispatch = assertFresh
     const output = dependencies.runAI ? await dependencies.runAI(sent) : await executeRegisteredAIEntryV1('world.history-keyword-refine', sent, config,
-      { category: HISTORY_KEYWORD_REFINE_MODEL_CATEGORY_V1, projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
+      { category: 'agent.world-foundation.history-keyword-refine', projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
     return { output }
   }
   const node: GenerationNode<unknown, HistoryKeywordRefineCandidateV1, unknown> = {

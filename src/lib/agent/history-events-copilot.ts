@@ -95,8 +95,8 @@ export async function prepareHistoryEventsCopilotV1(input: {
     await assertFresh()
     const observed = result ?? {}; observed.beforeModelDispatch = assertFresh
     const output = dependencies.runAI ? await dependencies.runAI(sent) : refining ? await executeRegisteredAIEntryV1('world.history-event-refine', sent, config,
-      { category, projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution) : await executeRegisteredAIEntryV1('world.history-events', sent, config,
-      { category, projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
+      { category: 'agent.world-foundation.history-event-refine', projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution) : await executeRegisteredAIEntryV1('world.history-events', sent, config,
+      { category: 'agent.world-foundation.history-events', projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
     return { output }
   }
   const node: GenerationNode<unknown, HistoryEventCandidatesV1, unknown> = {

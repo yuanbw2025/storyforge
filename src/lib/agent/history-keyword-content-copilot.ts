@@ -83,7 +83,7 @@ export async function prepareHistoryKeywordContentCopilotV1(input: {
     await assertFresh()
     const observed = result ?? {}; observed.beforeModelDispatch = assertFresh
     const output = dependencies.runAI ? await dependencies.runAI(sent) : await executeRegisteredAIEntryV1('world.history-keyword-content', sent, config,
-      { category: HISTORY_KEYWORD_CONTENT_MODEL_CATEGORY_V1, projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
+      { category: 'agent.world-foundation.history-keyword-content', projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
     return { output }
   }
   const node: GenerationNode<unknown, HistoryKeywordContentV1, unknown> = {
