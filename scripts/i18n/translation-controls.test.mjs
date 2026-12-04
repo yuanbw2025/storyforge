@@ -483,6 +483,20 @@ test('uses exact-source JSON pointer roles for human examples while retaining id
   assert.equal(validateSourceTranslation('{"enum":["固定"]}', '{"enum":["Translated"]}', { targetLocale: 'en' }).valid, false)
 })
 
+test('translates the reviewed narrative character role without relaxing API roles', () => {
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const source = table.rows.find(row => row[1] === '/source_00b90b9b05095610415eb3ba')[2]
+  const target = source.replace('作品：', 'Work:').replace('作者：', 'Author:')
+    .replace('以下是各分块的「人物塑造手法」分析：', 'Characterization analysis across sections:')
+    .replace('请输出去重合并后的角色清单，格式为 JSON：', 'Return the merged, deduplicated character list as JSON:')
+    .replace('角色名', 'Character name').replace('主角/反派/配角等', 'Protagonist, antagonist, supporting character, etc.')
+    .replace('一句话定位（20 字内）', 'One-sentence role summary (within 20 characters)')
+    .replace('综合所有分块后的人物塑造手法分析（100-300 字）', 'Combined characterization analysis (100-300 characters)')
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  assert.equal(validateSourceTranslation('{"role":"user","content":"说明"}', '{"role":"assistant","content":"Instructions"}', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(source, target.replace('"role"', '"position"'), { targetLocale: 'en' }).valid, false)
+})
+
 test('preserves explicit expression-kind and waiting-boolean pairs', () => {
   const source = 'expressionMode 映射：speech=speak/false，speech-awaiting-player=speak/true。'
   const target = 'expressionMode mapping: speech=speak/false, speech-awaiting-player=speak/true.'

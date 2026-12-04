@@ -1280,6 +1280,7 @@ const reviewedJsonValueRoles = Object.freeze({
     "0:/reviews/0/issues/0/recommendation": "machine"
   },
   "00b90b9b05095610415eb3bafc0e5d0eda8b737a4e48d4587290943e69dc9e00": {
+    "0:/characters/0/role": "text",
     "0:/characters/0/name": "text",
     "0:/characters/0/analysis": "text"
   },
@@ -1560,6 +1561,8 @@ function optionsReviewReason(field, fixed, parent) {
 
 function jsonStringRole(field, fixed, parent, reviewedRole) {
   if (optionsReviewReason(field, fixed, parent)) return 'text'
+  // Only an exact-source reviewed narrative role is prose; chat/API roles remain identities.
+  if (!fixed && field === 'role' && reviewedRole === 'text') return 'text'
   if (fixed || machineFields.has(field) || field === 'default' && parent?.properties.some(property => property.key === 'enum')) return 'machine'
   if (reviewedRole === 'text' || reviewedRole === 'machine') return reviewedRole
   return textFields.has(field) ? 'text' : 'review'

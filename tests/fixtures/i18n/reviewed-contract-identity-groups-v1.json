@@ -20832,6 +20832,14 @@
           "sourceValueSha256": "87e2300af9d10855011ef83c6dfd5861e2e36ff33bef1b95bf86f4d952a4c4ef",
           "sourceField": "analysis",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 0,
+          "pointer": "/characters/0/role",
+          "role": "text",
+          "sourceValueSha256": "1a30dd99aab245b2f16869a25c942af18dbb14993f63676e86a36f5648c21c48",
+          "sourceField": "role",
+          "reason": "Narrative character role in the exact character-merge prompt; parseCharacterMergeOutput accepts a free string at merge-analysis.ts:200, not an API message role or enum."
         }
       ]
     },

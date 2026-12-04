@@ -10861,21 +10861,23 @@
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
-      "resourceCommit": "0ef5474d7af4125d5023f2e03a66b38667eb3813",
-      "masterSha256": "990e7fbfec4df4d285915ef83e4020d10c70c988cb70c2b33d1eae184a3b92a8",
+      "resourceCommit": "d334b0aa3200ee8974078a74cc3adc264ef01dd2",
+      "masterSha256": "05448d40749d93b39bc02da0fa21875dd9a62a048ea436f330e54cd7e9519143",
       "totalRows": 77524,
       "unboundSourceRows": 62499,
       "registeredRowsPreserved": 15025,
-      "missingTranslationCells": 9667,
+      "missingTranslationCells": 8243,
       "matchingRuleTokensRequiringLocaleReview": 879,
       "assetsRequiringLocalizedResources": 42,
       "uniformBindingComplete": false,
       "unboundRuntimeProjectionGenerated": false,
       "foreignLocalesReady": false,
       "wholeProjectAccepted": false,
-      "protectedCellsAwaitingExplicitRetryAuthorization": 6651,
+      "protectedCellsAwaitingExplicitRetryAuthorization": 0,
       "completeObservedCellsRecoveredOffline": 1890,
-      "oldProviderFailuresPromoted": false
+      "oldProviderFailuresPromoted": false,
+      "previouslyProtectedCellsWithExplicitCompletionAuthorization": 6651,
+      "translationApiAuthorization": "User explicitly authorized any suitable API, including Agnes/NVIDIA; use registered purpose-appropriate profiles with bounded plans and preserved prior outcomes."
     }
   }
 }

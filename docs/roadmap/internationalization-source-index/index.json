@@ -8,8 +8,8 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 24610,
-    "chineseFiles": 13446,
+    "files": 24612,
+    "chineseFiles": 13447,
     "projectFilesWithOccurrences": 2690,
     "occurrences": 78058,
     "newTableRows": 62499,

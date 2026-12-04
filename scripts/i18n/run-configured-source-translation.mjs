@@ -59,7 +59,7 @@ export function parseConfiguredTranslation(text, groups) {
 /** A new explicit plan is required for a different profile or another attempt. */
 async function main() {
   const [mode, outArg, authorizationArg, exclusionArg, lineageArg, profileId, callsArg] = process.argv.slice(2)
-  assert.ok(['prepare', 'execute'].includes(mode))
+  assert.ok(['prepare', 'execute', 'continue-unsubmitted'].includes(mode))
   const out = external(outArg), authorizationFile = external(authorizationArg), exclusionFile = external(exclusionArg), lineageFile = external(lineageArg)
   const authorization = read(authorizationFile), authorizationHash = hash(fs.readFileSync(authorizationFile))
   assert.equal(authorization.schema, 'storyforge.i18n.explicit-user-authorization.v1')
@@ -97,6 +97,33 @@ async function main() {
   const lineage = read(lineageFile), state = { calls: 0, receivedCells: 0, reviewRequired: 0 }
   for (const batch of plan.batches) {
     assert.ok(state.calls < maxCalls)
+    const attempt = path.join(out, batch.id)
+    if (fs.existsSync(attempt)) {
+      assert.equal(mode, 'continue-unsubmitted', 'PRIOR_ATTEMPT_NOT_REPLAYED')
+      const pending = read(path.join(attempt, 'pending.json')), response = read(path.join(attempt, 'response.json'))
+      assert.equal(pending.planId, plan.id); assert.equal(pending.batchId, batch.id)
+      for (const [key, value] of Object.entries(metadata)) assert.equal(pending[key], value, 'PRIOR_ATTEMPT_SCOPE_CHANGED')
+      assert.equal(response.finishReason, 'stop', 'UNKNOWN_PRIOR_ATTEMPT_STOPS_CONTINUATION')
+      assert.deepEqual(pending.tasks.map(task => task.id), batch.taskIds)
+      for (const task of pending.tasks) {
+        const claim = read(path.join(claimRoot, hash(task.targetLocale + '\0' + task.sourceHash) + '.json'))
+        assert.equal(claim.planId, plan.id); assert.equal(claim.batchId, batch.id); assert.equal(claim.profileId, profileId)
+      }
+      state.calls++
+      if (fs.existsSync(path.join(attempt, 'received.json'))) {
+        const cells = read(path.join(attempt, 'received.json'))
+        state.receivedCells += cells.length; state.reviewRequired += cells.filter(cell => !cell.validation.valid).length
+      } else state.reviewRequired += pending.tasks.length
+      continue
+    }
+    const foreignClaims = batch.taskIds.map(id => tasks.get(id)).filter(task =>
+      fs.existsSync(path.join(claimRoot, hash(task.targetLocale + '\0' + task.sourceHash) + '.json')))
+    if (foreignClaims.length) {
+      assert.ok(foreignClaims.every(task => read(path.join(claimRoot, hash(task.targetLocale + '\0' + task.sourceHash) + '.json')).planId !== plan.id), 'PARTIAL_PRIOR_CLAIM_STOPS_CONTINUATION')
+      const skipped = path.join(out, 'skipped-' + batch.id + '.json')
+      if (!fs.existsSync(skipped)) write(skipped, { reason: 'already-claimed-by-another-authorized-plan', batchId: batch.id, taskIds: batch.taskIds, dispatched: false })
+      continue
+    }
     assert.ok(fs.statfsSync(out).bavail * fs.statfsSync(out).bsize > 268435456, 'RECEIPT_SPACE_LOW')
     const fresh = read(tableFile), rows = new Map(fresh.rows.map(row => [row[0] + '\0' + row[1], row]))
     const selected = batch.taskIds.map(id => tasks.get(id)), grouped = new Map()
@@ -107,7 +134,7 @@ async function main() {
       if (!grouped.has(task.key)) grouped.set(task.key, { id: grouped.size + 1, source: task.source, sourceLocale: task.sourceLocale, tasks: [] })
       grouped.get(task.key).tasks.push(task)
     }
-    const groups = [...grouped.values()], attempt = path.join(out, batch.id)
+    const groups = [...grouped.values()]
     fs.mkdirSync(attempt, { mode: 0o700 })
     // Claims survive failures and stop a second invocation from replaying any dispatched cell.
     for (const task of selected) write(path.join(claimRoot, hash(task.targetLocale + '\0' + task.sourceHash) + '.json'), { taskId: task.id, planId: plan.id, batchId: batch.id, profileId, authorizationHash })
@@ -134,7 +161,13 @@ async function main() {
     const payload = await response.json(), raw = payload.choices?.[0]?.message?.content, finishReason = payload.choices?.[0]?.finish_reason
     write(path.join(attempt, 'response.json'), { raw, finishReason, usage: payload.usage })
     assert.ok(typeof raw === 'string' && finishReason === 'stop', 'INCOMPLETE_RESPONSE_NO_RETRY')
-    const cells = parseConfiguredTranslation(raw, groups)
+    let cells
+    try { cells = parseConfiguredTranslation(raw, groups) } catch {
+      write(path.join(attempt, 'structure-review.json'), { kind: 'complete-provider-response-invalid-translation-structure', rawResponsePreserved: true, selectedCells: selected.length, resent: false })
+      state.reviewRequired += selected.length
+      console.log(JSON.stringify({ ...state, selectedCells: plan.tasks.length, structureReview: true }))
+      continue
+    }
     write(path.join(attempt, 'received.json'), cells)
     state.receivedCells += cells.length; state.reviewRequired += cells.filter(cell => !cell.validation.valid).length
     console.log(JSON.stringify({ ...state, selectedCells: plan.tasks.length }))
