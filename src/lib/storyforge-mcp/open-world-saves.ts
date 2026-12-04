@@ -4,10 +4,12 @@ import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { inspectTextOpenWorldCheckpointV1 } from '../open-world/checkpoints'
 import { branchTextOpenWorldPlayerSaveV1, createTextOpenWorldManualSaveV1, deleteTextOpenWorldPlayerBranchV1,
-  deleteTextOpenWorldPlayerCheckpointV1, projectTextOpenWorldPlayerSavesV1, repairTextOpenWorldPlayerCheckpointV1 } from '../open-world/player-saves'
+  deleteTextOpenWorldPlayerCheckpointV1, inspectTextOpenWorldPlayerRuntimeHeadV1, projectTextOpenWorldPlayerSavesV1,
+  repairTextOpenWorldPlayerCheckpointV1, repairTextOpenWorldPlayerRuntimeHeadV1 } from '../open-world/player-saves'
 import { projectTextOpenWorldPlayerHudV1 } from '../open-world/player-hud'
-import { normalizeProductRuntimeCheckpointPurposeV1, readLatestSessionEventSequenceV1, readProductRuntimeState, verifyProductRuntimeCheckpoint } from '../product/runtime-core'
-import { readBoundInstances } from '../product/runtime-instances'
+import { hashProductRuntimeStateV1, hashStateJson, normalizeProductRuntimeCheckpointPurposeV1,
+  readLatestSessionEventSequenceV1, readProductRuntimeState, verifyProductRuntimeCheckpoint } from '../product/runtime-core'
+import { assertInstanceBinding, readBoundInstances } from '../product/runtime-instances'
 import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
@@ -20,6 +22,7 @@ type Owner = WorkspaceOwnershipResolution
 type Save = McpToolArguments['storyforge_open_world_player_checkpoint_save']
 type Fork = McpToolArguments['storyforge_open_world_player_fork']
 type ChangeCheckpoint = McpToolArguments['storyforge_open_world_player_checkpoint_repair']
+type RepairRuntimeHead = McpToolArguments['storyforge_open_world_player_head_repair']
 type DeleteSave = McpToolArguments['storyforge_open_world_player_save_delete']
 type NativeSave = Awaited<ReturnType<typeof readOpenWorldSession>>
 
@@ -48,6 +51,74 @@ function saveReview(save: NativeSave, label: string, baseSequence = save.runtime
 export async function listMcpOpenWorldSaves(owner: Owner, sessionId: number) {
   const { session } = await readOpenWorldSession(owner, sessionId)
   return projectTextOpenWorldPlayerSavesV1({ owner: { scope: owner.scope, worldGroupId: session.worldGroupId ?? null }, currentSessionId: sessionId })
+}
+
+const runtimeHeadCacheBytes = (session: ProductRuntimeSession) => JSON.stringify([
+  session.runtimeHeadSequence, session.runtimeHeadStateHash, session.runtimeHeadStateJson,
+  session.initialStateJson, session.runtimeSourceHash, session.productReleaseId, session.productBuildId, session.status,
+])
+
+async function readRuntimeHeadSession(owner: Owner, sessionId: number) {
+  const session = await assertInstanceBinding(sessionId, owner.scope).catch(() => { throw mcpUnavailable() })
+  if (session.kind !== 'text-open-world') throw mcpUnavailable()
+  return session
+}
+
+async function readRuntimeHeadAssessment(owner: Owner, sessionId: number) {
+  const session = await readRuntimeHeadSession(owner, sessionId)
+  const cacheBytes = runtimeHeadCacheBytes(session)
+  const native = await inspectTextOpenWorldPlayerRuntimeHeadV1({
+    owner: { scope: owner.scope, worldGroupId: session.worldGroupId ?? null }, sessionId,
+  })
+  if (cacheBytes !== runtimeHeadCacheBytes(await readRuntimeHeadSession(owner, sessionId))) throw saveChanged()
+  const expectedRevision = await hashStateJson(JSON.stringify([cacheBytes, native.inspection.latestSequence, native.inspection.canonicalStateHash]))
+  return { session, cacheBytes, summary: { ...native, expectedRevision, title: session.title } }
+}
+
+export async function inspectMcpOpenWorldRuntimeHead(owner: Owner, sessionId: number) {
+  return (await readRuntimeHeadAssessment(owner, sessionId)).summary
+}
+
+export async function previewMcpOpenWorldRuntimeHeadRepair(owner: Owner, input: RepairRuntimeHead) {
+  const assessment = await readRuntimeHeadAssessment(owner, input.sessionId)
+  const { expectedRevision, inspection } = assessment.summary
+  if (!inspection.repairable || !inspection.canonicalStateHash || expectedRevision !== input.expectedRevision) throw saveChanged()
+  return { ...assessment, canonicalStateHash: inspection.canonicalStateHash, review: {
+    label: '从规范事件修复运行缓存', description: inspection.detail,
+    location: assessment.session.title, baseSequence: inspection.latestSequence,
+  } }
+}
+
+export async function recoverMcpOpenWorldRuntimeHeadRepair(owner: Owner, sessionId: number, operationId: string) {
+  const session = await readRuntimeHeadSession(owner, sessionId)
+  const receipt = session.lastRuntimeHeadRepair
+  if (receipt?.operationId !== operationId) return undefined
+  const state = await readProductRuntimeState(sessionId, receipt.sequence)
+  if (state.lastSequence !== receipt.sequence || await hashProductRuntimeStateV1(state) !== receipt.stateHash) {
+    throw new Error('The native cache repair acknowledgement could not be verified.')
+  }
+  return { sessionId, ...receipt, health: 'available' as const }
+}
+
+export async function repairMcpOpenWorldRuntimeHead(owner: Owner, auth: McpAuthorization, input: RepairRuntimeHead, operationId: string) {
+  const assessment = await previewMcpOpenWorldRuntimeHeadRepair(owner, input)
+  await repairTextOpenWorldPlayerRuntimeHeadV1({
+    owner: { scope: owner.scope, worldGroupId: assessment.session.worldGroupId ?? null }, sessionId: input.sessionId,
+  }, {
+    operationId, signal: auth.signal, expectedSequence: assessment.summary.inspection.latestSequence,
+    expectedStateHash: assessment.canonicalStateHash,
+    assertCurrent: async (session, transaction) => {
+      if (session.id !== assessment.session.id || !sameBinding(session, assessment.session)
+        || runtimeHeadCacheBytes(session) !== assessment.cacheBytes) throw saveChanged()
+      await assertWorkspaceCommitAuthority(auth, transaction)
+    },
+  }).catch(error => {
+    if (auth.signal.aborted) throw mcpUnavailable()
+    throw error
+  })
+  const actual = await recoverMcpOpenWorldRuntimeHeadRepair(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
+  if (!actual) throw saveChanged()
+  return actual
 }
 
 export async function listMcpOpenWorldCheckpoints(owner: Owner, args: McpToolArguments['storyforge_open_world_player_checkpoint_list']) {

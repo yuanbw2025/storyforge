@@ -8,7 +8,6 @@ import {
   normalizeProductRuntimeCheckpointPurposeV1,
   parseProductRuntimeState,
   replayProductRuntimeEventsVerifiedAsyncV1,
-  updateProductRuntimeSessionHeadV1,
   verifyFormalRuntimeSourceV1,
   verifyProductRuntimeCheckpoint,
 } from '../product/runtime-core'
@@ -19,6 +18,7 @@ import type {
   ProductRuntimeSession,
   ProductRuntimeState,
   WorkspaceScope,
+  TextOpenWorldRuntimeHeadInspectionV1,
 } from '../types'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import {
@@ -26,6 +26,8 @@ import {
   inspectTextOpenWorldCheckpointV1,
   inspectTextOpenWorldRuntimeHeadV1,
   repairTextOpenWorldRuntimeHeadV1,
+  writeTextOpenWorldVerifiedRuntimeHeadV1,
+  type TextOpenWorldRuntimeHeadRepairAuthorityV1,
 } from './checkpoints'
 import {
   parseTextOpenWorldEffectsAppliedEventPayloadV1,
@@ -867,41 +869,46 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
   return projectCheckpoint(repaired, session, 'save-repaired')
 }
 
+function runtimeHeadFormat(session: ProductRuntimeSession) {
+  return parseProductRuntimeState(session.initialStateJson).textOpenWorld ? 'vnext' as const : 'legacy' as const
+}
+
+export async function inspectTextOpenWorldPlayerRuntimeHeadV1(input: {
+  owner: TextOpenWorldSaveOwnerV1
+  sessionId: number
+}): Promise<{ runtimeFormat: 'vnext' | 'legacy'; inspection: TextOpenWorldRuntimeHeadInspectionV1 }> {
+  const session = await ownedSession(await resolveOwner(input.owner), input.sessionId)
+  if (!await sessionSourceIsVerifiedForProjection(session)) fail('存档冻结来源无法核验')
+  const runtimeFormat = runtimeHeadFormat(session)
+  if (runtimeFormat === 'vnext') return { runtimeFormat, inspection: await inspectTextOpenWorldRuntimeHeadV1(input.sessionId) }
+  const canonical = await canonicalBoundary(session)
+  const canonicalStateHash = await hashProductRuntimeStateV1(canonical.state)
+  const repairable = session.runtimeHeadSequence !== canonical.throughSequence ||
+    session.runtimeHeadStateHash !== canonicalStateHash || session.runtimeHeadStateJson !== JSON.stringify(canonical.state)
+  return { runtimeFormat, inspection: { sessionId: input.sessionId, latestSequence: canonical.throughSequence, canonicalStateHash,
+    cachedStateHash: session.runtimeHeadStateHash ?? null, repairable, code: repairable ? 'cache-replay-mismatch' : 'valid',
+    detail: repairable ? '旧版存档缓存与规范事件重放结果不一致。' : '旧版存档缓存与规范事件重放结果一致。' } }
+}
+
 export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   sessionId: number
-}): Promise<{ health: 'available'; label: string }> {
+}, authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1): Promise<{ health: 'available'; label: string }> {
   const owner = await resolveOwner(input.owner)
   const session = await ownedSession(owner, input.sessionId)
-  const runtimeFormat = parseProductRuntimeState(session.initialStateJson).textOpenWorld ? 'vnext' : 'legacy'
+  const runtimeFormat = runtimeHeadFormat(session)
   if (runtimeFormat === 'legacy') {
     const canonical = await canonicalBoundary(session)
     const stateJson = JSON.stringify(canonical.state)
     const stateHash = await hashProductRuntimeStateV1(canonical.state)
-    const eventSnapshot = snapshotJson(canonical.events)
-    await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, async () => {
-      const current = await db.productRuntimeSessions.get(input.sessionId)
-      assertSessionMatchesOwner(current, owner)
-      if (current.initialStateJson !== session.initialStateJson
-        || current.runtimeSourceHash !== session.runtimeSourceHash) fail('运行状态修复期间冻结来源已变化，请重试')
-      const currentEvents = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
-      if (snapshotJson(currentEvents) !== eventSnapshot) fail('运行状态修复期间事件已变化，请重试')
-      await updateProductRuntimeSessionHeadV1({
-        sessionId: input.sessionId,
-        sequence: canonical.throughSequence,
-        stateJson,
-        stateHash,
-        updatedAt: Date.now(),
-      })
-    })
+    await writeTextOpenWorldVerifiedRuntimeHeadV1(session, { events: canonical.events, sequence: canonical.throughSequence, stateJson, stateHash }, authority)
     await canonicalBoundary(await ownedSession(owner, input.sessionId))
     return { health: 'available', label: '运行状态可读取' }
   }
   const before = await inspectTextOpenWorldRuntimeHeadV1(input.sessionId)
   if (before.code !== 'valid' && !before.repairable) fail('该运行状态不能从规范事件安全修复')
-  if (before.repairable) await repairTextOpenWorldRuntimeHeadV1(input.sessionId)
+  const after = before.repairable ? await repairTextOpenWorldRuntimeHeadV1(input.sessionId, authority) : before
   await ownedSession(owner, input.sessionId)
-  const after = await inspectTextOpenWorldRuntimeHeadV1(input.sessionId)
   if (after.code !== 'valid') fail('运行状态修复未通过复验')
   return { health: 'available', label: '运行状态可读取' }
 }

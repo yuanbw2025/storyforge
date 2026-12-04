@@ -1116,6 +1116,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpOpenWorldSaves(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_open_world_player_head_inspect': {
+          const { inspectMcpOpenWorldRuntimeHead } = await import('./open-world-saves')
+          result = { state: 'available', result: await inspectMcpOpenWorldRuntimeHead(owner!, command.args.sessionId) }
+          break
+        }
         case 'storyforge_open_world_player_checkpoint_list': {
           const { listMcpOpenWorldCheckpoints } = await import('./open-world-saves')
           result = { state: 'available', result: await listMcpOpenWorldCheckpoints(owner!, command.args) }
@@ -2013,6 +2018,12 @@ export class McpApplication {
       const { recoverMcpOpenWorldResume } = await import('./open-world-player')
       const native = await recoverMcpOpenWorldResume(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeOpenWorldPendingCommand)
       if (native) return { state: native.phase === 'terminal' ? 'committed' : 'needs_verification', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_head_repair' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldRuntimeHeadRepair } = await import('./open-world-saves')
+      const native = await recoverMcpOpenWorldRuntimeHeadRepair(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && (row.name === 'storyforge_open_world_player_checkpoint_save' || row.name === 'storyforge_open_world_player_fork') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -3473,6 +3484,12 @@ export class McpApplication {
       pending.target = current.title
       pending.openWorldPlayer = review
     }
+    if (command.name === 'storyforge_open_world_player_head_repair') {
+      const { previewMcpOpenWorldRuntimeHeadRepair } = await import('./open-world-saves')
+      const { summary, review } = await previewMcpOpenWorldRuntimeHeadRepair(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = summary.title
+      pending.openWorldPlayer = review
+    }
     if (command.name === 'storyforge_open_world_player_checkpoint_save' || command.name === 'storyforge_open_world_player_fork') {
       const native = await import('./open-world-saves')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -4115,7 +4132,7 @@ export class McpApplication {
         || command.name === 'storyforge_open_world_player_checkpoint_save' || command.name === 'storyforge_open_world_player_fork'
         || command.name === 'storyforge_open_world_player_migrate'
         || command.name === 'storyforge_open_world_player_checkpoint_repair' || command.name === 'storyforge_open_world_player_checkpoint_delete'
-        || command.name === 'storyforge_open_world_player_save_delete'
+        || command.name === 'storyforge_open_world_player_save_delete' || command.name === 'storyforge_open_world_player_head_repair'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork'
@@ -5649,6 +5666,10 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_player_resume') {
       const { resumeMcpOpenWorldCommand } = await import('./open-world-player')
       return { state: 'committed', result: await resumeMcpOpenWorldCommand(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_open_world_player_head_repair') {
+      const { repairMcpOpenWorldRuntimeHead } = await import('./open-world-saves')
+      return { state: 'committed', result: await repairMcpOpenWorldRuntimeHead(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_open_world_player_checkpoint_save') {
       const { saveMcpOpenWorldCheckpoint } = await import('./open-world-saves')

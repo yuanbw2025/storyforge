@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import {
@@ -20,6 +20,7 @@ import type {
 } from '../types'
 import { replayTextOpenWorldEventProtocolV1 } from './event-contract'
 import { parseTextOpenWorldModulesV1 } from './modules'
+import { scopeTransactionTables } from '../workspace/scope'
 
 function fail(message: string): never { throw new Error(`[text-open-world-checkpoint] ${message}`) }
 async function sha256Text(value: string): Promise<string> {
@@ -87,21 +88,57 @@ export async function inspectTextOpenWorldRuntimeHeadV1(sessionId: number): Prom
   return { ...base, code: 'valid', detail: 'runtime head序号、Hash和事件重放结果一致。', repairable: false }
 }
 
-export async function repairTextOpenWorldRuntimeHeadV1(sessionId: number): Promise<TextOpenWorldRuntimeHeadInspectionV1> {
+export interface TextOpenWorldRuntimeHeadRepairAuthorityV1 {
+  operationId: string
+  signal: AbortSignal
+  expectedSequence: number
+  expectedStateHash: string
+  assertCurrent: (session: ProductRuntimeSession, transaction: Transaction) => Promise<void>
+}
+
+export async function writeTextOpenWorldVerifiedRuntimeHeadV1(
+  session: ProductRuntimeSession,
+  evidence: { events: ProductRuntimeEvent[]; sequence: number; stateJson: string; stateHash: string },
+  authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1,
+): Promise<void> {
+  if (authority && (authority.expectedSequence !== evidence.sequence || authority.expectedStateHash !== evidence.stateHash)) {
+    fail('规范事件结果在修复前已变化，请重试')
+  }
+  const tables = [db.productRuntimeSessions, db.productRuntimeEvents]
+  await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async transaction => {
+    const current = await db.productRuntimeSessions.get(session.id!)
+    if (!current || current.projectId !== session.projectId || current.worldId !== session.worldId ||
+      current.workId !== session.workId || current.worldGroupId !== session.worldGroupId ||
+      current.kind !== session.kind || current.status !== session.status || current.seed !== session.seed ||
+      current.productBuildId !== session.productBuildId || current.productReleaseId !== session.productReleaseId ||
+      current.runtimeSourceHash !== session.runtimeSourceHash || current.initialStateJson !== session.initialStateJson ||
+      current.runtimeHeadSequence !== session.runtimeHeadSequence || current.runtimeHeadStateHash !== session.runtimeHeadStateHash ||
+      current.runtimeHeadStateJson !== session.runtimeHeadStateJson) fail('Session在修复期间已变化，请重试')
+    const latest = await eventsFor(current)
+    if (JSON.stringify(latest) !== JSON.stringify(evidence.events)) fail('Session事件在修复期间已变化，请重试')
+    const abort = () => transaction.abort()
+    authority?.signal.addEventListener('abort', abort, { once: true })
+    try {
+      await authority?.assertCurrent(current, transaction)
+      await updateProductRuntimeSessionHeadV1({
+        sessionId: session.id!, sequence: evidence.sequence, stateJson: evidence.stateJson,
+        stateHash: evidence.stateHash, updatedAt: Date.now(),
+        repair: authority && { operationId: authority.operationId, sequence: evidence.sequence, stateHash: evidence.stateHash },
+      })
+      await authority?.assertCurrent(current, transaction)
+    } finally {
+      authority?.signal.removeEventListener('abort', abort)
+    }
+  })
+}
+
+export async function repairTextOpenWorldRuntimeHeadV1(
+  sessionId: number,
+  authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1,
+): Promise<TextOpenWorldRuntimeHeadInspectionV1> {
   const session = await db.productRuntimeSessions.get(sessionId); if (!session) fail('Session不存在')
   const verified = await canonical(session)
-  await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, async () => {
-    const current = await db.productRuntimeSessions.get(sessionId); if (!current) fail('Session在修复前已删除')
-    const latest = await db.productRuntimeEvents.where('sessionId').equals(sessionId).sortBy('sequence')
-    if ((latest[latest.length - 1]?.sequence ?? 0) !== verified.state.lastSequence) fail('Session在修复期间已变化，请重试')
-    await updateProductRuntimeSessionHeadV1({
-      sessionId,
-      sequence: verified.state.lastSequence,
-      stateJson: verified.stateJson,
-      stateHash: verified.stateHash,
-      updatedAt: Date.now(),
-    })
-  })
+  await writeTextOpenWorldVerifiedRuntimeHeadV1(session, { ...verified, sequence: verified.state.lastSequence }, authority)
   return inspectTextOpenWorldRuntimeHeadV1(sessionId)
 }
 

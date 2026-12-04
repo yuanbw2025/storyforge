@@ -1453,11 +1453,13 @@ export async function updateProductRuntimeSessionHeadV1(input: {
   stateJson: string;
   stateHash: string;
   updatedAt: number;
+  repair?: ProductRuntimeSession["lastRuntimeHeadRepair"];
 }): Promise<void> {
   const updated = await db.productRuntimeSessions.update(input.sessionId, {
     runtimeHeadSequence: input.sequence,
     runtimeHeadStateJson: input.stateJson,
     runtimeHeadStateHash: input.stateHash,
+    ...(input.repair && { lastRuntimeHeadRepair: input.repair }),
     updatedAt: input.updatedAt,
   });
   if (!updated) throw new Error("运行会话不存在，无法更新运行态缓存。");
