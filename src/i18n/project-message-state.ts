@@ -4,7 +4,7 @@ import type { LangCode } from './catalog'
 import { displayTranslation, translate } from './core'
 import { LocalizedDomainError } from './domain-error'
 import { LocalizedMessageError } from './message-error'
-import { ProjectCopyError, ProjectCopyText } from './project-copy-value'
+import { ProjectCopyError, ProjectCopyFragment, ProjectCopyText } from './project-copy-value'
 
 class ProjectUiErrorText {
   constructor(readonly error: LocalizedDomainError | LocalizedMessageError | ProjectCopyError, readonly prefix: string) {}
@@ -22,6 +22,18 @@ export function preserveProjectUiMessage(value: unknown, legacyDisplay: ProjectU
     return style === 'string' ? new ProjectUiErrorText(value, value.name ? value.name + ': ' : '') : value
   }
   return legacyDisplay
+}
+
+class ProjectUiMessageParameter extends ProjectCopyFragment {
+  constructor(original: string, private readonly value: ProjectUiMessage) { super(original) }
+  formatNative(locale: LangCode): string { return messageText(this.value, locale) }
+}
+
+/** A known project failure nested in fixed UI feedback keeps its identity.
+ * Caller-provided diagnostics remain verbatim; no input language is inferred. */
+export function projectUiMessageParameter(value: unknown, original: string, style: 'message' | 'string' = 'message'): string | ProjectCopyFragment {
+  const captured = preserveProjectUiMessage(value, original, style)
+  return typeof captured === 'string' ? captured : new ProjectUiMessageParameter(original, captured)
 }
 
 function messageText(value: ProjectUiMessage, locale: LangCode): string {

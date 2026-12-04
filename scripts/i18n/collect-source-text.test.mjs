@@ -6,6 +6,14 @@ import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 
+test('unfamiliar component text props require review instead of becoming protocol exemptions', () => {
+  const result = collectCodeText('src/Page.tsx', '<ProductFrame page="开发预览" product="work" navigationLabel="功能列表" data-key="原始身份"/><Custom state="审核中"/>')
+  assert.ok(result.records.some(row => row.text === '开发预览' && row.binding === 'requires-component-contract-review'))
+  assert.ok(result.records.some(row => row.text === '功能列表' && row.binding === 'requires-component-contract-review'))
+  assert.ok(result.records.some(row => row.text === '审核中' && row.binding === 'requires-component-contract-review'))
+  assert.ok(!result.records.some(row => row.text === '原始身份'))
+})
+
 test('generated native authoring editions are resources, while canonical reference source remains collected', () => {
   assert.equal(sourceDisposition('public/workshop/fr/storyforge-plugin-author.zip!/storyforge-plugin-author/START-HERE.md','text-scanned'),'registered-language-resource')
   assert.equal(sourceDisposition('public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/START-HERE.md','text-scanned'),'project-source')

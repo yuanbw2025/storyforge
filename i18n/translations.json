@@ -844031,6 +844031,26 @@
       "Befolgen Sie die mitgelieferte SKILL.md von storyforge-plugin-author und halten Sie die API-Typen und die Vorgaben des Host-Validators ein. Erstellen Sie für die obigen Anforderungen ein eigenständiges Paket. Prüfen Sie es mit isolierten Testdaten; erfinden Sie keine APIs und behaupten Sie nicht, nicht ausgeführte Tests seien bestanden. Liefern Sie das installierbare Paket, den Hashwert, den Quellcode, die Anleitungen und wahrheitsgemäße Abnahmeergebnisse. Bereiten Sie die Veröffentlichungsunterlagen vor, veröffentlichen Sie aber nichts ohne meine ausdrückliche Anweisung.\n",
       "Segui il file SKILL.md di storyforge-plugin-author fornito e rispetta i tipi dell’API e il validatore dell’host. Crea un pacchetto indipendente che soddisfi i requisiti sopra indicati. Esegui le verifiche con dati di test isolati; non inventare mai API e non dichiarare superati test che non hai eseguito. Consegna il pacchetto installabile, il digest, il codice sorgente, le istruzioni e un resoconto veritiero dei risultati di accettazione. Prepara i materiali per la pubblicazione, ma non pubblicare nulla senza una mia esplicita indicazione.\n",
       "Sigue el archivo SKILL.md de storyforge-plugin-author incluido y ajústate a los tipos de la API y al validador del anfitrión. Crea un paquete independiente que cumpla los requisitos anteriores. Verifícalo con datos de prueba aislados; nunca inventes API ni afirmes que se han superado pruebas que no se han ejecutado. Entrega el paquete instalable, el resumen criptográfico, el código fuente, las instrucciones y resultados de aceptación que reflejen lo que realmente se verificó. Prepara los materiales de publicación, pero no publiques nada sin una indicación explícita por mi parte.\n"
+    ],
+    [
+      "domain:project-source",
+      "/source_876f3dd9bcc11edbb5064d8e",
+      "开发预览",
+      "Development preview",
+      "Aperçu de développement",
+      "Entwicklungsvorschau",
+      "Anteprima di sviluppo",
+      "Vista previa de desarrollo"
+    ],
+    [
+      "domain:project-source",
+      "/source_79285c11236e94f9766afa7d",
+      "资料包包含 Skill、接口类型、技术约定、六篇指南、参考源码及验收清单。它不是插件安装包，不包含完整熔炉或开发依赖。",
+      "The resource pack includes a Skill, interface types, technical conventions, six guides, reference source code, and an acceptance checklist. It is not a plugin installer and does not include the full StoryForge application or development dependencies.",
+      "Le dossier de ressources contient un Skill, les types d’interface, les conventions techniques, six guides, du code source de référence et une liste de vérification pour la recette. Ce n’est pas un paquet d’installation de plug-in et il ne contient ni l’application StoryForge complète ni les dépendances de développement.",
+      "Das Ressourcenpaket enthält einen Skill, Schnittstellentypen, technische Konventionen, sechs Leitfäden, Referenzquellcode und eine Abnahme-Checkliste. Es ist kein Plugin-Installationspaket und enthält weder die vollständige StoryForge-Anwendung noch Entwicklungsabhängigkeiten.",
+      "Il pacchetto di risorse include uno Skill, i tipi di interfaccia, le convenzioni tecniche, sei guide, codice sorgente di riferimento e una lista di controllo per l’accettazione. Non è un pacchetto di installazione per un plugin e non include l’applicazione StoryForge completa né le dipendenze di sviluppo.",
+      "El paquete de recursos incluye un Skill, tipos de interfaz, convenciones técnicas, seis guías, código fuente de referencia y una lista de comprobación para la aceptación. No es un paquete de instalación de un complemento y no incluye la aplicación StoryForge completa ni las dependencias de desarrollo."
     ]
   ]
 }

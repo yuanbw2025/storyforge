@@ -5,7 +5,7 @@ import { changeLanguage, setLang } from '../../src/i18n'
 import { ProjectCopyError, ProjectCopyText } from '../../src/i18n/project-copy-value'
 import { preserveProjectUiMessage, useProjectMessageState, type ProjectUiMessageSetter } from '../../src/i18n/project-message-state'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 beforeAll(() => {
   vi.stubEnv('DEV', true)
   window.history.replaceState(null, '', '/?i18nPreview=1')

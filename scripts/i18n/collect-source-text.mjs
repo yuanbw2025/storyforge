@@ -255,7 +255,13 @@ function literalPurpose(node, tree, roles) {
       return displayLabel('option-value')
     }
     if (['id', 'name', 'key', 'className', 'href', 'src'].includes(name) || name.startsWith('data-')) return { retain: 'jsx-identity-or-resource' }
-    if (!['title', 'alt', 'placeholder', 'value', 'defaultValue', 'label', 'children'].includes(name) && !name.startsWith('aria-')) return { retain: 'jsx-identity-or-resource' }
+    if (!['title', 'alt', 'placeholder', 'value', 'defaultValue', 'label', 'children'].includes(name) && !name.startsWith('aria-')) {
+      // An unfamiliar component prop may render a page heading or dialog copy.
+      // Han alone does not establish a protocol identity; require caller review.
+      if (findHan(node.getText(tree)).length) return { purpose: 'component-attribute-contract', context: name,
+        sourceAction: 'preserve-until-contract-confirmed', binding: 'requires-component-contract-review' }
+      return { retain: 'jsx-identity-or-resource' }
+    }
     return { purpose: 'ui-attribute', context: name }
   }
   const call = ts.isCallExpression(parent) || ts.isNewExpression(parent) ? parent : undefined

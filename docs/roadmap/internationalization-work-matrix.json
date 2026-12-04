@@ -10925,6 +10925,41 @@
         "released": false
       },
       "sourceCommit": "1498dc4804d58d17f1ba6b69fc81a71a65de9f9a"
+    },
+    {
+      "id": "workshop-frame-and-component-prop-discovery-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "4fb36f166",
+      "status": "integrated-and-verified;whole-project-incomplete",
+      "scope": [
+        "WorkshopPage34new direct master bindings: native navigation, page headings, confirmation callbacks, install feedback and nested catalog failures; author metadata, package identities, permissions and existing confirmation gates retained.",
+        "Previously omitted development-preview attribute added to the same master in all6columns. Total77483rows,missing0. Unknown component Han props now require actual caller-contract review. Corrected native-kit guide description by removing the obsolete bilingual qualifier in all6columns; retained original source row."
+      ],
+      "evidence": [
+        {
+          "command": "Workshop shared English dialogs/messages; other-language navigation/display only",
+          "result": "4new UI cases plus1existing message-state case pass.26collector and125continuous routing cases pass. App/focused test types, focused lint,6locale resources and unchanged native kit byte checks pass."
+        },
+        {
+          "command": "Actual isolated headless en-to-de page readback",
+          "result": "Previously8outside-Help Han occurrences now0; Help Han0, page errors0, model calls0, author sentinel and prior clipboard unchanged. Existing local account fixture; no foreground window."
+        },
+        {
+          "command": "Focused current component-prop discovery",
+          "result": "527actual page/component files parsed without errors;32candidate occurrences,26without exact current master references. Private source/hash/parameter/caller queue retained; this is not a full-project remaining count."
+        }
+      ],
+      "remaining": [
+        "32newly identified component prop occurrences require actual consumer review, master completion and binding.",
+        "Whole-project source proof, reference-plugin runtime locale and other product/client/player/media/README/legal/service coverage remain unfinished. Public player ZIP unchanged; no full-project completion or release evidence."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -10960,7 +10995,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six master columns are complete: 77481 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration.",
+    "translationStatus": "All six master columns are complete: 77483 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration. Current527page/component scan additionally identifies32previously exempted component-prop uses;26have no exact current master references and require consumer review before translation/binding.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

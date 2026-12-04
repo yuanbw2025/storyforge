@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('workshop frame and nested feedback changes retain their shared English checks', () => {
+  for (const file of ['src/pages/WorkshopPage.tsx', 'src/i18n/project-message-state.ts']) {
+    const result = plan([file], present)
+    assert.ok(result.units.includes('tests/regression/R-I18N-workshop-page.test.tsx'))
+    assert.ok(result.units.includes('tests/regression/R-I18N-project-message-state.test.tsx'))
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-workshop-page.test.tsx'))
+})
+
 test('native kit sources and help links retain shared contracts without repeating UI for translation-only edits', () => {
   const copy = plan(['i18n/translations.json'], present)
   assert.ok(copy.nodeTests.includes('tools/plugin-sdk/kit-localization.test.mjs'))

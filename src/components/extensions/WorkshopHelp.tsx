@@ -67,7 +67,7 @@ const capabilities = [
         </div>
         <p role="status">{copyStatus === 'copied' ? sfProjectCopy.text('/source_3e7ed8102c325550eba55da0') : copyStatus === 'copy-failed' ? sfProjectCopy.text('/source_75b2f26fe5e527f2daf6031c') : ''}</p>
         <details><summary><SfProjectMessage id="/source_dff94e842c62193d656a1e4c" /></summary><textarea aria-label={sfProjectCopy.text("/source_7560f060a17c629b858dc443")} value={developerPrompt} readOnly rows={13} onFocus={event => event.currentTarget.select()}/></details>
-        <p><SfProjectMessage id="/source_32611dcf06e7533c53a09b8f" /></p>
+        <p><SfProjectMessage id="/source_79285c11236e94f9766afa7d" /></p>
         <p><SfProjectMessage id="/source_093c251c98540ccca6bd7039" params={{p0: (<code><SfProjectMessage id="/source_796e2c784197e40f0ca49c34" /></code>)}} /></p>
         <GuideLink page="ai"><SfProjectMessage id="/source_5eb3427e84f66097200b464a" /></GuideLink>
       </section>
