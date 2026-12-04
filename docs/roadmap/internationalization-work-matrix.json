@@ -11001,11 +11001,11 @@
         "scope": "App V7 and player V6 validate bb187c6fd after grouped labels; superseded by the current storyline builds. Not full-product acceptance."
       },
       "latestOwnedBuildCleanup": {
-        "removedBuilds": 2,
-        "releasedAllocatedBytes": 537649152,
+        "removedBuilds": 4,
+        "releasedAllocatedBytes": 1508585472,
         "preservedCurrentBuilds": [
-          "App V8",
-          "player V7"
+          "App V11",
+          "player V8"
         ],
         "oldReceiptsAndFileHashesRetained": true
       },
@@ -11037,7 +11037,7 @@
       },
       "nativeErrorDetailBindings": 10775,
       "errorDetails": {
-        "status": "integrated-targeted-checks-passed-build-pending",
+        "status": "integrated-targeted-checks-and-builds-passed",
         "files": 286,
         "reads": 10775,
         "machinePathCompositions": 1147,
@@ -11045,8 +11045,34 @@
         "unknownAuthorValuesPreserved": true,
         "businessParameterEscapesRejected": true,
         "retainedMachineWitnesses": 7,
-        "currentBuildPending": true,
+        "currentBuildPending": false,
         "fullErrorPresentationAccepted": false
+      },
+      "hostBuildChecksAfterErrorDetails": {
+        "codeCommit": "6fe77b52e139123fecdf7b99afa9aea085d26373",
+        "appCommit": "0aeb6cd0bfab252e5db062e37bb6d8d84ce62d5c",
+        "appScripts": 1025,
+        "appScriptBytes": 80225632,
+        "appAssetsMeasured": 1077,
+        "appBudgetViolations": 0,
+        "playerCommit": "6fe77b52e139123fecdf7b99afa9aea085d26373",
+        "playerScripts": 337,
+        "playerScriptBytes": 43118573,
+        "playerAppResourceLeak": false,
+        "headlessCompiledStartupPassed": true,
+        "bootstrapLocale": "zh-CN",
+        "selectedLocaleChunks": 16,
+        "otherLocaleChunks": 0,
+        "pageErrors": 0,
+        "authorEvidenceUnchanged": true,
+        "formsSubmitted": false,
+        "modelCalls": 0,
+        "scope": "App V11 passes original budgets and one isolated headless startup after splitting acyclic narrative validators and table leaves. Player V8 already built from the same runtime source; later changes only affect vite.config.ts, not its separate config. Not foreign public readiness, full-product or native acceptance."
+      },
+      "latestOwnedPreviewCleanup": {
+        "removedPreviews": 2,
+        "releasedAllocatedBytes": 19116032,
+        "finalSourceAndProofsRetained": true
       }
     }
   }
