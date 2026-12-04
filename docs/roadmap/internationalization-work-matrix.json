@@ -10837,7 +10837,7 @@
   },
   "currentExecution": {
     "date": "2026-12-04",
-    "phase": "concentrated-source-translation",
+    "phase": "uniform-source-binding",
     "sequence": [
       "correct-uncommitted-scope",
       "complete-source-inventory-and-master-table",
@@ -10851,23 +10851,23 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Project-provided source text is collected in the one six-language master table. Received translations fill missing cells; separately reviewed corrections remove confirmed copied Chinese from illustrative project text while preserving all other filled values. Remaining nulls, ownership/control reviews and all uniform integration work remain explicit. None of the five foreign locales is publicly ready.",
+    "translationStatus": "All six columns of the one master table are complete: zero missing cells, zero deferred translation cells and no planned translation tasks. All 62,450 source rows still require uniform binding. Foreign locales remain publicly unready; translation completeness is not product or display acceptance.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
       "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
       "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
-      "Complete all missing target cells, then bind all project surfaces, clients, players, documentation and media to the selected global language without rewriting user content.",
+      "Bind every collected project surface, client, player, document and media resource to the selected global language without rewriting user content. Check loading and switching centrally, then resolve only actual platform or locale differences.",
       "The 13 preserved original kinship lexemes and their relationship-matching RegExp still require multilingual applicability review during uniform integration; machine classification does not establish functional coverage."
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
-      "resourceCommit": "eb837e7838fefbfdecf97938046d02e390bb49b0",
-      "masterSha256": "fd06ad1ffdbfd556261814a65b5a1ed890765d54357ff33afc4d1a325cd96d99",
+      "resourceCommit": "60a44dfcb1c7a4ab7a9d6af8041e1129ab57dff4",
+      "masterSha256": "2e86e6259fcfb7cb37a62c3e86830e1714bf6edbb8b460fb258efc7cf077ade2",
       "totalRows": 77475,
       "unboundSourceRows": 62450,
       "registeredRowsPreserved": 15025,
-      "missingTranslationCells": 135,
+      "missingTranslationCells": 0,
       "matchingRuleTokensRequiringLocaleReview": 879,
       "assetsRequiringLocalizedResources": 42,
       "uniformBindingComplete": false,
@@ -10875,10 +10875,16 @@
       "foreignLocalesReady": false,
       "wholeProjectAccepted": false,
       "protectedCellsAwaitingExplicitRetryAuthorization": 0,
-      "completeObservedCellsRecoveredOffline": 2270,
       "oldProviderFailuresPromoted": false,
       "previouslyProtectedCellsWithExplicitCompletionAuthorization": 6651,
-      "translationApiAuthorization": "User explicitly authorized any suitable API, including Agnes/NVIDIA; use registered purpose-appropriate profiles with bounded plans and preserved prior outcomes."
+      "translationApiAuthorization": "User explicitly authorized any suitable API, including Agnes/NVIDIA; use registered purpose-appropriate profiles with bounded plans and preserved prior outcomes.",
+      "deferredTranslationCells": 0,
+      "plannedTranslationTasks": 0,
+      "previousCompleteObservedCellsRecoveredOffline": 2270,
+      "previousRecoveryCountAsOfResourceCommit": "eb837e7838fefbfdecf97938046d02e390bb49b0",
+      "additionalClosedObservedCellsRecoveredOffline": 6,
+      "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
+      "additionalDirectManualCellsFromCompleteOriginals": 14
     }
   }
 }
