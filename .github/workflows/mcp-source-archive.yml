@@ -1,0 +1,61 @@
+name: MCP from GitHub Source code ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/storyforge-external-mcp-*'
+    paths:
+      - '.github/workflows/mcp-source-archive.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  source-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BROWSER: none
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Download and verify the actual GitHub archive
+        run: |
+          archive="$RUNNER_TEMP/storyforge-source.zip"
+          evidence="$RUNNER_TEMP/mcp-archive-evidence"
+          source_path="$RUNNER_TEMP/github-source/${GITHUB_REPOSITORY##*/}-$GITHUB_SHA"
+          mkdir -p "$evidence"
+          source_url="https://codeload.github.com/$GITHUB_REPOSITORY/zip/$GITHUB_SHA"
+          curl --fail --show-error --silent --location --retry 2 --max-time 480 "$source_url" -o "$archive"
+          {
+            printf 'commit=%s\nurl=%s\n' "$GITHUB_SHA" "$source_url"
+            sha256sum "$archive"
+            printf 'compressed_bytes=%s\n' "$(stat --format='%s' "$archive")"
+          } | tee "$evidence/source.txt"
+          unzip -q "$archive" -d "$RUNNER_TEMP/github-source"
+          test -f "$source_path/package-lock.json"
+          test ! -e "$source_path/.git"
+          test ! -e "$source_path/node_modules"
+          printf 'git_checkout=absent\npreinstalled_dependencies=absent\n' >> "$evidence/source.txt"
+          echo "STORYFORGE_ARCHIVE_SOURCE=$source_path" >> "$GITHUB_ENV"
+      - name: Install source dependencies
+        run: |
+          cd "$STORYFORGE_ARCHIVE_SOURCE"
+          npm ci --no-audit --no-fund
+          env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+      - name: Verify native project import and both map paths under npm run dev
+        run: |
+          cd "$STORYFORGE_ARCHIVE_SOURCE"
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/mcp-archive-evidence/playwright.json"
+          npx playwright test tests/e2e/storyforge-mcp.spec.ts +            --project=chromium --workers=1 --retries=0 --reporter=line,json +            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-source-archive-evidence
+          path: ${{ runner.temp }}/mcp-archive-evidence/
+          if-no-files-found: error
+          retention-days: 14
