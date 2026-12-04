@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createHash } from 'node:crypto'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { _electron } from 'playwright'
 import JSZip from 'jszip'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
@@ -907,6 +910,66 @@ test('MCP saves, exports and removes a locally selected native Work cover', asyn
     expect((await waitForOperation(client, remove.operationId!, 'committed')).result).toMatchObject({ cover: null, snapshotId: expect.any(Number) })
     expect((await invoke(client, 'work_cover_get')).result?.cover).toBeNull()
   } finally { await client.close() }
+})
+
+test('MCP imports a native backup through the installed VS Code tool host', async ({ page }, info) => {
+  const executablePath = process.env.STORYFORGE_VSCODE_EXECUTABLE
+  test.skip(!executablePath, 'Run with an installed VS Code executable under an isolated display.')
+  test.setTimeout(200_000)
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', 'VS Code 实际导入')
+  await page.getByRole('button', { name: '授权导入新工作区', exact: true }).click()
+  await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
+  const configuration = await page.evaluate(() => (window as Window & { suiteClipboard?: string }).suiteClipboard!)
+  const userData = info.outputPath('editor-user-data')
+  const evidence = info.outputPath('ide-evidence')
+  await mkdir(resolve(userData, 'User'), { recursive: true, mode: 0o700 })
+  await mkdir(evidence, { recursive: true })
+  await writeFile(resolve(userData, 'User/mcp.json'), configuration, { mode: 0o600 })
+  await writeFile(resolve(userData, 'User/settings.json'), JSON.stringify({
+    'telemetry.telemetryLevel': 'off', 'workbench.startupEditor': 'none',
+  }))
+  const extension = resolve('tests/fixtures/vscode-mcp-probe')
+  const editor = await _electron.launch({ executablePath, args: [
+    '--user-data-dir=' + userData, '--extensions-dir=' + info.outputPath('editor-extensions'),
+    '--skip-welcome', '--skip-release-notes', '--extensionDevelopmentPath=' + extension,
+    '--extensionTestsPath=' + resolve(extension, 'probe.cjs'),
+  ], env: { ...process.env, STORYFORGE_VSCODE_PROBE_DIR: evidence } })
+  try {
+    const window = await editor.firstWindow()
+    const readEvidence = async (name: string) => {
+      try { return JSON.parse(await readFile(resolve(evidence, name + '.json'), 'utf8')) as ToolResponse }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
+    }
+    const waitForEvidence = async (name: string, serviceEditorPrompts = false) => {
+      let found: ToolResponse | undefined
+      await expect.poll(async () => {
+        const failure = await readEvidence('error')
+        if (failure) throw Error(failure.message)
+        found = await readEvidence(name)
+        if (serviceEditorPrompts && !found) {
+          // Only confirm this StoryForge test server or its one tool's native dialog.
+          const shelf = window.getByRole('dialog').filter({ hasText: /storyforge/i })
+          const confirmation = shelf.getByRole('button', { name: /^(Trust|Trust Server|Allow|Continue|Run)$/ })
+          if (await confirmation.first().isVisible()) await confirmation.first().click()
+        }
+        return Boolean(found)
+      }, { timeout: 90_000 }).toBe(true)
+      return found!
+    }
+    await waitForEvidence('host')
+    const request = await waitForEvidence('request', true)
+    expect(request).toMatchObject({ state: 'awaiting_author', operationId: expect.any(String) })
+    const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const original = Buffer.from(JSON.stringify(fixture.backup))
+    await approval.getByLabel('选择 MCP 导入备份').setInputFiles({ name: 'vscode-source.json', mimeType: 'application/json', buffer: original })
+    await expect(approval.getByText('vscode-source.json', { exact: true })).toBeVisible()
+    await approval.getByRole('button', { name: '确认导入', exact: true }).click()
+    const committed = await waitForEvidence('committed', true)
+    const imported = committed.result?.workspace as { projectId: number; work: { title: string } }
+    expect(imported.projectId).not.toBe(fixture.projectId)
+    expect(imported.work.title).toBe('VS Code 实际导入')
+  } finally { await editor.close() }
 })
 
 test('MCP imports a user-selected native backup once and recovers its real workspace after reload', async ({ page }) => {

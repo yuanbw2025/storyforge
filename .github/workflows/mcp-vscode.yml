@@ -1,0 +1,53 @@
+name: StoryForge MCP in installed VS Code
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/storyforge-external-mcp-*'
+    paths:
+      - '.github/workflows/mcp-vscode.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      BROWSER: none
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      VSCODE_VERSION: '1.137.0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare the official VS Code build and isolated Chromium
+        run: |
+          binary="$RUNNER_TEMP/vscode"
+          mkdir -p "$binary"
+          url="https://update.code.visualstudio.com/$VSCODE_VERSION/linux-x64/stable"
+          curl --fail --show-error --silent --location --retry 2 --max-time 240 "$url" -o "$RUNNER_TEMP/vscode.tar.gz"
+          tar -xzf "$RUNNER_TEMP/vscode.tar.gz" --strip-components=1 -C "$binary"
+          "$binary/bin/code" --version | tee "$RUNNER_TEMP/vscode-version.txt"
+          test "$(head -n1 "$RUNNER_TEMP/vscode-version.txt")" = "$VSCODE_VERSION"
+          echo "STORYFORGE_VSCODE_EXECUTABLE=$binary/code" >> "$GITHUB_ENV"
+          npm ci --no-audit --no-fund
+          env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+      - name: Call StoryForge MCP through the actual editor with a virtual display
+        run: |
+          xvfb-run -a npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --grep 'through the installed VS Code tool host'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-vscode-evidence
+          path: |
+            ${{ runner.temp }}/vscode-version.txt
+            test-results/**/ide-evidence/
+          if-no-files-found: error
+          retention-days: 14
