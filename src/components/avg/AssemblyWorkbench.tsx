@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { AvgPresentationCue, FrozenRuntimeMediaAssetV2, ProductMediaKind, WorkspaceScope } from '../../lib/types'
 import { PRODUCT_MEDIA_KINDS } from '../../lib/types'
 import { AVG_AUTHORING_PRESETS_V1, createAvgAuthoringPresetV1 } from '../../lib/avg/authoring-presets'
+import { resolveAvgAuthorMediaFileTypeV1 } from '../../lib/avg/media-import-contract'
 import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from '../../lib/avg/author-workspace-contract'
 import { saveAvgAuthorWorkspaceV1, importAvgMediaForAssemblyV1, listAvgDraftMediaV1 } from '../../lib/avg/editor-service'
 import { readAvgAssemblyWorkspaceV1, prepareAvgAssemblyBriefV1, startAvgAssemblyV1, stageAvgWorkspaceInputV1, confirmAvgWorkspaceInputV1, runAvgAssemblyV1, restartAvgAssemblyFromDraftV1, saveAvgVisualBatchDraftV1, clearAvgVisualBatchDraftV1, keepAvgGeneratedSoundStageDraftV1 } from '../../lib/avg/assembly-service'
@@ -201,10 +202,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   const importFile=async()=>{
     if(!file||!view)throw new Error('请先选择文件')
     if(file.size<1||file.size>32*1024*1024)throw new Error('单个素材需为 1 字节～32 MiB')
-    const aliases:Record<string,string>={'audio/x-wav':'audio/wav','audio/wave':'audio/wav','audio/x-m4a':'audio/mp4','audio/mp3':'audio/mpeg'}
-    const extension=file.name.split('.').pop()?.toLowerCase()??''
-    const byExtension:Record<string,string>={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4'}
-    const asset=await importAvgMediaForAssemblyV1({scope,data:await file.arrayBuffer(),mimeType:(aliases[file.type]??file.type)||byExtension[extension]||'',name:mediaName||file.name,
+    const asset=await importAvgMediaForAssemblyV1({scope,data:await file.arrayBuffer(),mimeType:resolveAvgAuthorMediaFileTypeV1(file),name:mediaName||file.name,
       kind:mediaKind,license,altText:alt||mediaName||file.name,characterTag:character})
     if(!alive.current)return
     edit(next=>{

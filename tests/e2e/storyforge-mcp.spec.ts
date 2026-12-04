@@ -6640,19 +6640,30 @@ test('MCP creates an AVG Work, edits its actual planning form and binds the sele
   } finally { await client.close() }
 })
 
-test('MCP edits native AVG inputs, adopts the original candidates and plays the actual frozen workbench preview', async ({ page }) => {
+test('MCP imports original AVG media, adopts the native inputs and plays the actual frozen workbench preview', async ({ page }) => {
   test.setTimeout(190_000)
   await openHome(page)
-  const { scope, releaseId, releaseHash, releaseLabel } = await page.evaluate(async () => {
+  const { scope, releaseId, releaseHash, releaseLabel, imageBytes, audioBytes } = await page.evaluate(async () => {
     const draftPath = '/storyforge/src/lib/avg/draft-service.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
     const dbPath = '/storyforge/src/lib/db/schema.ts'
     const { createAvgDraftV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
     const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const audioPath = '/storyforge/tests/helpers/avg-reading-fixture.ts'
+    const { avgReadingAudioFixture } = await import(audioPath) as typeof import('../helpers/avg-reading-fixture')
     const { scope } = await createAvgDraftV1('联合工作台原生作者')
     const { worldReleaseId } = await createMistHarborWorld()
     const release = (await db.worldReleases.get(worldReleaseId))!
-    return { scope, releaseId: release.id!, releaseHash: release.contentHash, releaseLabel: release.label }
+    const canvas = document.createElement('canvas')
+    canvas.width = 32
+    canvas.height = 18
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#18213b'
+    context.fillRect(0, 0, 32, 18)
+    const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('canvas PNG failed')), 'image/png'))
+    const { data: wav } = await avgReadingAudioFixture(850)
+    return { scope, releaseId: release.id!, releaseHash: release.contentHash, releaseLabel: release.label,
+      imageBytes: Array.from(new Uint8Array(await png.arrayBuffer())), audioBytes: Array.from(new Uint8Array(wav)) }
   })
   await page.goto(`./home/settings?project=${scope.projectId}`)
   const client = await connect(page, '授权操作当前工作区')
@@ -6683,16 +6694,68 @@ test('MCP edits native AVG inputs, adopts the original candidates and plays the 
     expect(preset.result).toMatchObject({ revision: 1, productionId: null, editorHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
     const savedPreset = await read(preset, 'disclose-saved-linear-avg-workspace')
     expect(savedPreset).toMatchObject({ persisted: true, configuration: { systemPlan: { key: 'avg.author.lights' } } })
+    const rawMedia = async (attachment: McpTestAttachment) => {
+      const bytes = await readMcpAttachment(client, attachment)
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+      return bytes
+    }
+    const importMedia = async (name: string, fileName: string, mimeType: string, kind: 'background' | 'sfx', expectedBytes: number[]) => {
+      const buffer = Buffer.from(expectedBytes)
+      const expectedSha256 = createHash('sha256').update(buffer).digest('hex')
+      const license = '原创工程夹具，可随测试作品播放'
+      const pending = await invoke(client, 'avg_authoring_media_import', { name, kind, license, expectedSha256,
+        expectedRevision: preset.result?.expectedRevision, requestKey: `upload-original-avg-${kind}` })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog).toContainText(license)
+      const approval = dialog.getByRole('button', { name: '确认导入', exact: true })
+      await expect(approval).toBeDisabled()
+      const picker = dialog.getByLabel('选择 MCP AVG 作者素材', { exact: true })
+      if (kind === 'background') {
+        await picker.setInputFiles({ name: '伪造格式.png', mimeType, buffer: Buffer.from('not a PNG') })
+        await expect(dialog.getByRole('alert')).toContainText('supported original format')
+        await expect(approval).toBeDisabled()
+      }
+      await picker.setInputFiles({ name: fileName, mimeType, buffer })
+      await expect(approval).toBeEnabled()
+      await approval.click()
+      const stored = await waitForOperation(client, pending.operationId!, 'committed')
+      const asset = stored.result?.asset as import('../../src/lib/types').FrozenRuntimeMediaAssetV2
+      expect(asset).toMatchObject({ kind, name, mimeType, license, blobContentHash: expectedSha256, byteSize: buffer.byteLength, source: 'author-upload' })
+      await simulateMcpReplyLoss(page, pending.operationId!)
+      expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(stored.result)
+      const read = await invoke(client, 'avg_authoring_media_read', { assetKey: asset.assetKey, assetHash: expectedSha256, requestKey: `read-original-avg-${kind}` })
+      expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+      await expect(dialog).toContainText(name)
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const original = await waitForOperation(client, read.operationId!, 'completed')
+      expect(await rawMedia(original.result?.attachment as McpTestAttachment)).toEqual(buffer)
+      return asset
+    }
+    const image = await importMedia('灯室原创底图', 'lamp-stage.png', 'image/png', 'background', imageBytes)
+    expect(image).toMatchObject({ width: 32, height: 18 })
+    const audio = await importMedia('灯声校准原件', 'lamp-effect.wav', 'audio/wav', 'sfx', audioBytes)
+    expect(audio.durationMs).toBeGreaterThanOrEqual(849)
+    expect(audio.durationMs).toBeLessThanOrEqual(851)
+    expect((await invoke(client, 'avg_authoring_media_list')).result?.items).toEqual(expect.arrayContaining([{ asset: image, createdAt: expect.any(Number) },
+      { asset: audio, createdAt: expect.any(Number) }]))
     const configuration = savedPreset.configuration
     configuration.systemPlan.title = '选灯机关'
     configuration.scripts[0].lines[0].text = '真稿里的灯照到旧表盘。'
     configuration.presentation.aspectRatio = '4:3'
+    configuration.presentation.stage.assets.push(image)
+    configuration.presentation.stage.cues.push({ cueKey: 'lamp.original.background', beatKey: 'line.dark', type: 'set-background',
+      assetKey: image.assetKey, phase: 'before', durationMs: 0, order: 2, easing: 'linear' })
     const source = { kind: 'configuration', configuration }
     expect((await invoke(client, 'avg_authoring_editor_save', { expectedRevision: preset.result?.expectedRevision,
       requestKey: 'reject-unregistered-avg-stage-program', source: { ...source, configuration: { ...configuration, arbitraryScript: 'not-a-native-field' } } })).state).toBe('invalid_input')
     const edited = await confirm('avg_authoring_editor_save', preset, 'save-reviewed-native-avg-system-dialogue-and-stage', 'committed', '真稿里的灯照到旧表盘。', { source })
     expect(edited.result).toMatchObject({ revision: 2, productionId: null })
-    expect((await read(edited, 'disclose-actual-avg-edited-workbench')).configuration).toEqual(configuration)
+    const normalized = await page.evaluate(async configuration => {
+      const path = '/storyforge/src/lib/avg/author-workspace-contract.ts'
+      const { parseAvgAuthorWorkspaceV1 } = await import(path) as typeof import('../../src/lib/avg/author-workspace-contract')
+      return parseAvgAuthorWorkspaceV1(configuration)
+    }, configuration)
+    expect((await read(edited, 'disclose-actual-avg-edited-workbench')).configuration).toEqual(normalized)
     expect((await invoke(client, 'avg_authoring_editor_save', { expectedRevision: preset.result?.expectedRevision,
       requestKey: 'reject-overwriting-newer-avg-workspace', source })).state).toBe('conflict')
     await simulateMcpReplyLoss(page, edited.operationId!)
@@ -6831,6 +6894,12 @@ test('MCP edits native AVG inputs, adopts the original candidates and plays the 
     const sessionId = played.result?.sessionId
     const view = await invoke(client, 'avg_player_view', { sessionId })
     expect(view.result).toMatchObject({ runtimeSourceHash: played.result?.runtimeSourceHash, beat: { text: '真稿里的灯照到旧表盘。', canAdvance: true } })
+    const listed = await invoke(client, 'avg_player_media_list', { sessionId })
+    expect(listed.result?.assets).toEqual([expect.objectContaining({ assetKey: image.assetKey, assetHash: image.blobContentHash })])
+    const visibleImage = await settle('avg_player_media_read', { sessionId, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash,
+      runtimeSourceHash: view.result?.runtimeSourceHash, assetKey: image.assetKey, assetHash: image.blobContentHash,
+      requestKey: 'read-original-bound-image-from-playable-avg-build' }, image.name, 'completed')
+    expect(await rawMedia(visibleImage.result?.attachment as McpTestAttachment)).toEqual(Buffer.from(imageBytes))
     const play = (head: ToolResponse, action: object, requestKey: string, label: string) => settle('avg_player_action',
       { sessionId, baseSequence: head.result?.baseSequence, baseStateHash: head.result?.baseStateHash, action, requestKey }, label, 'committed')
     const beat = await play(view, { type: 'reach-beat', beatKey: 'line.dark' }, 'advance-line-of-compiled-avg-preview', '读完并继续')

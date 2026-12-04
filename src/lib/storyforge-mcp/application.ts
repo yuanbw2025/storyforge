@@ -39,11 +39,12 @@ import type { AdventurePlayerConsent } from './adventure-player'
 import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport, previewMcpAdventurePackageRemoval } from './adventure-package'
 import type { TownAuthoringConsent } from './town-authoring'
 import type { AvgAuthoringConsent } from './avg-authoring'
+import type { PreparedMcpAvgAuthorMedia } from './avg-authoring-media'
 import type { TownBuildConsent } from './town-author-build'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
-  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage
+  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia
 type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
   | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
@@ -180,7 +181,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
     || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
     || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload'
-    || name === 'storyforge_adventure_package_import'
+    || name === 'storyforge_adventure_package_import' || name === 'storyforge_avg_authoring_media_import'
 }
 
 interface PendingRequest {
@@ -350,6 +351,7 @@ export interface McpApproval {
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
+    | Omit<PreparedMcpAvgAuthorMedia, 'data'>
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -383,6 +385,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   }
   if (file.kind === 'adventure-package') {
     const { candidate: _candidate, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'avg-author-media') {
+    const { data: _data, ...preview } = file
     return preview
   }
   const { original: _original, ...preview } = file
@@ -1005,6 +1011,11 @@ export class McpApplication {
         case 'storyforge_avg_authoring_get': {
           const { readMcpAvgDraft } = await import('./avg-authoring')
           result = { state: 'available', result: (await readMcpAvgDraft(owner!)).summary }
+          break
+        }
+        case 'storyforge_avg_authoring_media_list': {
+          const { listMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+          result = { state: 'available', result: await listMcpAvgAuthorMedia(owner!, command.args.beforeId) }
           break
         }
         case 'storyforge_avg_authoring_assembly_inputs': {
@@ -1711,6 +1722,12 @@ export class McpApplication {
       const { recoverMcpAvgDraftChange } = await import('./avg-authoring')
       const native = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_avg_authoring_media_import' && row.nativeSourceSha256 &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+      const actual = await recoverMcpAvgAuthorMedia(await readAuthorizedWorkspace(this.auth), row.id, row.nativeSourceSha256)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_avg_authoring_assembly_prepare' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpAvgAssemblyPreparation } = await import('./avg-assembly')
@@ -3112,6 +3129,12 @@ export class McpApplication {
       const { previewMcpAvgAssemblyPreparation } = await import('./avg-assembly')
       pending.avgAuthoring = (await previewMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_avg_authoring_media_import' || command.name === 'storyforge_avg_authoring_media_read') {
+      const native = await import('./avg-authoring-media')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_media_import'
+        ? (await native.previewMcpAvgAuthorMediaImport(owner, command.args)).review : (await native.previewMcpAvgAuthorMediaRead(owner, command.args)).review
+    }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read' || command.name === 'storyforge_avg_authoring_assembly_start') {
       const native = await import('./avg-assembly')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -3465,6 +3488,12 @@ export class McpApplication {
         if (pending.command.name !== 'storyforge_comic_media_upload') throw mcpUnavailable()
         const { prepareMcpComicMediaFile } = await import('./comic-media')
         prepared = await prepareMcpComicMediaFile(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
+        break
+      }
+      case 'storyforge_avg_authoring_media_import': {
+        if (pending.command.name !== 'storyforge_avg_authoring_media_import') throw mcpUnavailable()
+        const { prepareMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+        prepared = await prepareMcpAvgAuthorMedia(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
         break
       }
       case 'storyforge_world_map_paint_import': {
@@ -5054,6 +5083,16 @@ export class McpApplication {
     if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
       const { prepareMcpAvgAssembly } = await import('./avg-assembly')
       return { state: 'committed', result: await prepareMcpAvgAssembly(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_media_import') {
+      if (file?.kind !== 'avg-author-media') throw mcpUnavailable()
+      const { importMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+      return { state: 'committed', result: await importMcpAvgAuthorMedia(owner, this.auth, command.args, file, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_media_read') {
+      const { readMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+      const { asset, blob, filename } = await readMcpAvgAuthorMedia(owner, this.auth, command.args)
+      return { state: 'completed', result: { asset, attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.blobContentHash) } }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

@@ -263,6 +263,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_world_select: '在此 AVG 方案选用指定世界版本',
   storyforge_avg_authoring_editor_read: '披露 AVG 工作台的原始配置',
   storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
+  storyforge_avg_authoring_media_import: '导入此 AVG 作品的作者素材',
+  storyforge_avg_authoring_media_read: '披露 AVG 作者素材原件',
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
   storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
   storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
@@ -393,6 +395,11 @@ const APPEARANCE_NAMES = {
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
 }
 const FILE_CHOOSERS = {
+  'avg-author-media': {
+    zh: ['选择要导入到 AVG 的原始图片或音频', '选择 MCP AVG 作者素材'],
+    en: ['Choose the original AVG image or audio', 'Choose the MCP AVG author media'],
+    accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
+  },
   'adventure-package': {
     zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
     en: ['Choose a verified text adventure community package', 'Choose the MCP text adventure package'],
@@ -641,7 +648,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
-  const filePicker = choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
+  const filePicker = choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
@@ -1154,6 +1162,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <code className="text-xs">{approval.avgAuthoring.assemblyBuild.hash}</code>
         {approval.avgAuthoring.assemblyBuild.acceptedInputs != null && <p>{zh ? '已采用的输入项' : 'Adopted inputs'} {approval.avgAuthoring.assemblyBuild.acceptedInputs}</p>}
       </div>}
+      {approval.avgAuthoring.media && <div>
+        <p>{approval.avgAuthoring.media.name} · {approval.avgAuthoring.media.kind}</p>
+        <p>{approval.avgAuthoring.media.license}</p>
+        {approval.avgAuthoring.media.altText && <p>{approval.avgAuthoring.media.altText}</p>}
+        {approval.avgAuthoring.media.characterTag && <p>{approval.avgAuthoring.media.characterTag}</p>}
+      </div>}
       {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}
       {approval.avgAuthoring.source && <div>
         <p>{approval.avgAuthoring.source.label}</p>
@@ -1442,6 +1456,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'comic-media' ? <>
         <ComicImageApprovalPreview image={approval.file.image} zh={zh} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'avg-author-media' ? <>
+        <p>{approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adventure-package' ? <>
         <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
         <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
