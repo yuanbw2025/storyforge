@@ -10884,29 +10884,42 @@
       "previousRecoveryCountAsOfResourceCommit": "eb837e7838fefbfdecf97938046d02e390bb49b0",
       "additionalClosedObservedCellsRecoveredOffline": 6,
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
-      "additionalDirectManualCellsFromCompleteOriginals": 14
+      "additionalDirectManualCellsFromCompleteOriginals": 14,
+      "webProjectionGenerated": true,
+      "webProjectedSourceKeys": 49824,
+      "playerProjectedSourceKeys": 28874
     },
     "bindingFoundation": {
-      "status": "shared-reader-and-projection-implemented-not-yet-connected-to-application",
+      "status": "web-global-language-host-connected-source-literal-bindings-pending",
       "masterOnlyMaintenance": true,
       "projectSourceRowsCheckedForMessageFormatAndParameters": 62450,
       "localeColumns": 6,
       "shardsPerLocale": 16,
-      "projectionWrittenToRuntime": false,
+      "projectionWrittenToRuntime": true,
       "authorDataChanged": false,
       "publicReadinessChanged": false,
       "checks": [
         "three focused projection/reader contract checks passed",
         "one complete source-table projection in memory passed",
         "changed Node modules lint passed",
-        "reader declaration typecheck passed"
+        "reader declaration typecheck passed",
+        "full App typecheck passed",
+        "two real generated-resource/React-switch checks passed",
+        "14 affected bootstrap and language UI checks passed",
+        "14 existing language state checks passed",
+        "one player dependency-scope counterexample passed",
+        "scoped resource synchronization and incremental source gate passed"
       ],
       "remaining": [
-        "Wire existing global language selection and startup preparation to the shared reader.",
+        "Verify corrected host build footprints; continue replacing actual hardcoded consumers with the existing global-language reader.",
         "Replace source literals using their existing AST positions and stable keys, retaining machine identities and author content.",
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
-      ]
+      ],
+      "webProjectedSourceKeys": 49824,
+      "playerProjectedSourceKeys": 28874,
+      "sourceLiteralBindingComplete": false,
+      "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports."
     }
   }
 }

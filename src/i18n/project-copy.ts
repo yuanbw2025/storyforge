@@ -1,13 +1,14 @@
 import type { LangCode } from './catalog'
 import { createProjectCopyService } from './project-copy-core.mjs'
 import { LocalizedMessageError } from './message-error'
-import manifest from './project-copy/catalog.json'
+import { manifest, projectCopyBuckets, projectCopyBucketPrefix } from '#project-copy-host'
 
-const buckets = import.meta.glob('./project-copy/*/*.json', { import: 'default' })
 const service = createProjectCopyService(manifest, async (locale, bucket) => {
-  const load = buckets[`./project-copy/${locale}/${bucket}.json`]
+  const load = projectCopyBuckets[`${projectCopyBucketPrefix}/${locale}/${bucket}.json`]
   if (!load) throw new Error('I18N_PROJECT_RESOURCE_MISSING')
-  return load()
+  const source = await load()
+  if (typeof source !== 'string') throw new Error('I18N_PROJECT_RESOURCE_INVALID')
+  return JSON.parse(source)
 })
 
 export const isProjectCopyLocalePrepared = service.isPrepared

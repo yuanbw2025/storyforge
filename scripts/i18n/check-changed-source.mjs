@@ -24,7 +24,7 @@ export function sourceArea(file) {
     || /(?:^|\/)AGENTS\.md$/.test(file) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)) return 'engineering-evidence'
   if (/^src\/i18n\/(?:locales|domains\/[^/]+|preview|prompts|workflows)\/(?:zh-CN|en|fr|de|it|es|catalog)\.json$/.test(file)
     || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json'
-    || /^src\/i18n\/project-copy\/(?:(?:zh-CN|en|fr|de|it|es)\/[a-f0-9]|catalog)\.json$/.test(file)
+    || /^src\/i18n\/project-copy(?:-player)?\/(?:(?:zh-CN|en|fr|de|it|es)\/[a-f0-9]|catalog)\.json$/.test(file)
     || file === 'public/demo-assets/last-letter/locales.json' || file === 'i18n/translations.json'
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json') return 'validated-language-resource'
   if (/^(?:src|public|android|packaging|showcase|ui-preview|services|tools|examples|website-docs)\//.test(file)

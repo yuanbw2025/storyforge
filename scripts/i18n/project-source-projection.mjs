@@ -5,6 +5,7 @@ import { sourceTranslationRows } from './translate-source-table.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 
 export const PROJECT_COPY_BUCKETS = Object.freeze([... '0123456789abcdef'])
 
@@ -42,12 +43,12 @@ export function projectSourceResources(table, selectedKeys) {
 
 /** The Web host excludes documents, native programs and archived packages.
  * Those hosts project their own keys from the same master table. */
-export function appProjectSourceKeys(root) {
+export function appProjectSourceKeys(root, files) {
   const directory = path.join(root, 'docs/roadmap/internationalization-source-index')
   const keys = new Set()
   for (const name of fs.readdirSync(directory).filter(name => name.endsWith('.json') && name !== 'index.json')) {
     const area = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'))
-    for (const file of area.files) if (file.path.startsWith('src/') && !file.path.includes('!/')) {
+    for (const file of area.files) if (file.path.startsWith('src/') && !file.path.includes('!/') && (!files || files.has(file.path))) {
       for (const occurrence of file.occurrences ?? []) for (const [catalog, key] of occurrence.references ?? []) {
         if (catalog === 'domain:project-source') keys.add(key)
       }
@@ -56,21 +57,72 @@ export function appProjectSourceKeys(root) {
   return [...keys].sort()
 }
 
+/** Parse local imports only. No module, model, store or author data is executed.
+ * The player resolves its own host before collecting the resource dependency set. */
+export function playerProjectSourceFiles(root) {
+  const realRoot = fs.realpathSync(root), visited = new Set(), queue = ['src/adventure-web-entry.ts']
+  while (queue.length) {
+    const relative = queue.pop()
+    if (visited.has(relative)) continue
+    const file = path.join(root, relative)
+    if (!fs.realpathSync(file).startsWith(realRoot + path.sep)) throw Error('I18N_PROJECT_DEPENDENCY_OUTSIDE_ROOT')
+    visited.add(relative)
+    if (!/\.[cm]?[jt]sx?$/.test(file)) continue
+    const tree = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
+    const imports = []
+    const visit = node => {
+      if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+        const clause = node.importClause, bindings = clause?.namedBindings
+        if (!clause?.isTypeOnly && !(bindings && ts.isNamedImports(bindings) && bindings.elements.length
+          && !clause.name && bindings.elements.every(element => element.isTypeOnly))) imports.push(node.moduleSpecifier.text)
+      } else if (ts.isExportDeclaration(node) && !node.isTypeOnly && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+        const clause = node.exportClause
+        if (!(clause && ts.isNamedExports(clause) && clause.elements.length && clause.elements.every(element => element.isTypeOnly))) imports.push(node.moduleSpecifier.text)
+      } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments.length && ts.isStringLiteral(node.arguments[0])) imports.push(node.arguments[0].text)
+      ts.forEachChild(node, visit)
+    }
+    visit(tree)
+    for (const specifier of imports) {
+      let target
+      if (specifier === '#project-copy-host') target = path.join(root, 'src/i18n/project-copy-player-host.ts')
+      else if (specifier.startsWith('.')) target = path.resolve(path.dirname(file), specifier.split('?')[0])
+      else if (specifier.startsWith('@/')) target = path.join(root, 'src', specifier.slice(2))
+      else continue
+      const candidates = [target, ...['.ts', '.tsx', '.mjs', '.js', '.json', '/index.ts', '/index.tsx'].map(extension => target + extension)]
+      const resolved = candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile())
+      if (!resolved) continue
+      const name = path.relative(root, resolved).split(path.sep).join('/')
+      if (name.startsWith('../') || path.isAbsolute(name)) throw Error('I18N_PROJECT_DEPENDENCY_OUTSIDE_ROOT')
+      queue.push(name)
+    }
+  }
+  return visited
+}
+
 export function generateAppProjectSourceResources(root, write = false) {
+  return generateProjectHostResources(root, 'app', write)
+}
+
+export function generatePlayerProjectSourceResources(root, write = false) {
+  return generateProjectHostResources(root, 'player', write)
+}
+
+function generateProjectHostResources(root, host, write) {
   const table = JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8'))
-  const keys = appProjectSourceKeys(root), { manifest, resources } = projectSourceResources(table, keys)
+  const keys = appProjectSourceKeys(root, host === 'player' ? playerProjectSourceFiles(root) : undefined)
+  const { manifest, resources } = projectSourceResources(table, keys)
   const outputs = new Map([['catalog.json', JSON.stringify(manifest, null, 2) + '\n']])
   for (const locale of LOCALES) for (const bucket of PROJECT_COPY_BUCKETS) {
     outputs.set(locale + '/' + bucket + '.json', JSON.stringify(resources[locale][bucket]) + '\n')
   }
-  const target = path.join(root, 'src/i18n/project-copy'), changed = []
+  const target = path.join(root, 'src/i18n', host === 'player' ? 'project-copy-player' : 'project-copy'), changed = []
   for (const [relative, content] of outputs) {
     const file = path.join(target, relative)
     if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === content) continue
     changed.push(relative)
     if (write) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content) }
   }
-  return { sourceKeys: keys.length, locales: LOCALES.length, bucketsPerLocale: PROJECT_COPY_BUCKETS.length,
+  return { host, sourceKeys: keys.length, locales: LOCALES.length, bucketsPerLocale: PROJECT_COPY_BUCKETS.length,
     changedFiles: changed, largestResourceBytes: Math.max(...[...outputs].filter(([name]) => name !== 'catalog.json').map(([, value]) => Buffer.byteLength(value))),
     bindingComplete: false }
 }
@@ -79,7 +131,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const mode = process.argv[2]
   if (!['--write', '--check'].includes(mode)) throw Error('I18N_PROJECT_PROJECTION_MODE_INVALID')
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-  const report = generateAppProjectSourceResources(root, mode === '--write')
+  const report = [generateAppProjectSourceResources(root, mode === '--write'), generatePlayerProjectSourceResources(root, mode === '--write')]
   console.log(JSON.stringify(report))
-  if (mode === '--check' && report.changedFiles.length) process.exitCode = 1
+  if (mode === '--check' && report.some(host => host.changedFiles.length)) process.exitCode = 1
 }

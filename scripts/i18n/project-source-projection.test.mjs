@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { projectSourceResources } from './project-source-projection.mjs'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { appProjectSourceKeys, playerProjectSourceFiles, projectSourceResources } from './project-source-projection.mjs'
 import { createProjectCopyService } from '../../src/i18n/project-copy-core.mjs'
 
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
@@ -66,4 +69,28 @@ test('rejects missing translations, changed source identities and changed parame
   assert.throws(() => projectSourceResources(slots, [key]), /I18N_PROJECT_PARAMETERS_CHANGED/)
   assert.throws(() => projectSourceResources(table, [key, key]), /I18N_PROJECT_PROJECTION_INVALID/)
   assert.throws(() => projectSourceResources(table, ['/source_000000000000000000000000']), /I18N_PROJECT_SOURCE_MISSING/)
+})
+
+test('player dependency projection excludes editor-only text and never executes imported source', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-project-copy-scope-'))
+  const write = (file, value) => { const target = path.join(root, file); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, value) }
+  try {
+    write('src/adventure-web-entry.ts', 'import "./player"; import "#project-copy-host"; throw Error("DO_NOT_EXECUTE");')
+    write('src/player.ts', 'import type { Editor } from "./editor"; void import("./shared");')
+    write('src/shared.ts', 'import "./player";')
+    write('src/editor.ts', 'throw Error("EDITOR_ONLY");')
+    write('src/i18n/project-copy-host.ts', 'import "../editor";')
+    write('src/i18n/project-copy-player-host.ts', 'export {};')
+    write('docs/roadmap/internationalization-source-index/application.json', JSON.stringify({ files: [
+      { path: 'src/player.ts', occurrences: [{ references: [['domain:project-source', key]] }] },
+      { path: 'src/editor.ts', occurrences: [{ references: [['domain:project-source', secondKey]] }] },
+    ] }))
+    const files = playerProjectSourceFiles(root)
+    assert.ok(files.has('src/shared.ts'))
+    assert.ok(files.has('src/i18n/project-copy-player-host.ts'))
+    assert.equal(files.has('src/i18n/project-copy-host.ts'), false)
+    assert.equal(files.has('src/editor.ts'), false)
+    assert.deepEqual(appProjectSourceKeys(root, files), [key])
+    assert.deepEqual(appProjectSourceKeys(root), [key, secondKey].sort())
+  } finally { fs.rmSync(root, { recursive: true }) }
 })

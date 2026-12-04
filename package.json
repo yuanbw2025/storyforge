@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "imports": {
+    "#project-copy-host": "./src/i18n/project-copy-host.ts",
     "#catalog-sha256": {
       "browser": "./src/i18n/catalog-sha256.browser.mjs",
       "node": "./src/i18n/catalog-sha256.node.mjs",
