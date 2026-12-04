@@ -429,7 +429,9 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
 }
 
 type StoryArcSourceRowV1 = NonNullable<StoryArcCopilotSnapshot['arcs']>[number]
-function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRowV1): StoryArcCopilotCandidate[] {
+function parseStoryArcCandidateRowsV1(
+  rows: unknown[], target?: StoryArcSourceRowV1, format: 'editor' | 'whole-book' = 'editor',
+): StoryArcCopilotCandidate[] {
   const retainedStages = target ? parseAuthorStoryStagesV1(target.stages) : []
   if (rows.length < 1 || rows.length > MAX_ARCS) {
     throw new Error(`故事线候选数量必须在 1-${MAX_ARCS} 之间。`)
@@ -443,7 +445,10 @@ function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRo
     if (source.type !== 'main' && source.type !== 'sub') {
       throw new Error(`故事线候选第 ${index + 1} 项.type 必须是 main 或 sub。`)
     }
-    if (!Array.isArray(source.stages) || source.stages.length < (target ? 0 : 3) || source.stages.length > (target ? retainedStages.length + 7 : 7)) {
+    const minStages = target ? 0 : format === 'whole-book' ? 1 : 3
+    const maxStages = format === 'whole-book' ? Infinity : retainedStages.length + 7
+    if (!Array.isArray(source.stages) || source.stages.length < minStages || source.stages.length > maxStages) {
+      if (format === 'whole-book') throw new Error(`故事线候选第 ${index + 1} 项需要至少一个实际阶段。`)
       throw new Error(`故事线候选第 ${index + 1} 项.stages 超出范围：新故事线须有3-7个阶段，变换可保留既有阶段并最多新增7个。`)
     }
     const stages = source.stages.map((stage, stageIndex) => parseStage(stage, index, stageIndex, retainedStages.find(row => row.id === stage?.stageId)))
@@ -471,7 +476,9 @@ function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRo
   return candidates
 }
 
-export function parseStoryArcCandidateDraft(draft: string): StoryArcCopilotCandidate[] {
+export function parseStoryArcCandidateDraft(
+  draft: string, format: 'editor' | 'whole-book' = 'editor',
+): StoryArcCopilotCandidate[] {
   return parseStructuredOutputV1({
     raw: draft,
     contract: {
@@ -481,7 +488,7 @@ export function parseStoryArcCandidateDraft(draft: string): StoryArcCopilotCandi
       root: 'array',
       maxChars: MAX_CANDIDATE_CHARS,
     },
-    parse: value => parseStoryArcCandidateRowsV1(value as unknown[]),
+    parse: value => parseStoryArcCandidateRowsV1(value as unknown[], undefined, format),
   })
 }
 

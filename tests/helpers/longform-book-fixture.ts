@@ -29,7 +29,7 @@ export const bookFoundation = JSON.stringify({
   ],
   storyArcs: [
     { name: '归来的邮船', type: 'main', description: '季禾让时间与邮路复位。', stages },
-    { name: '无名来信', type: 'sub', description: '船长终于签名，寄出欠下的回信。', stages },
+    { name: '无名来信', type: 'sub', description: '船长终于签名，寄出欠下的回信。', stages: stages.slice(1, 2) },
   ],
 })
 

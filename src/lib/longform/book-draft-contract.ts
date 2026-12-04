@@ -89,7 +89,7 @@ export function bookFoundationPrompt(targetWords: number, volumeCount: number) {
     'characters 是角色对象数组，含核心、对手与推动支线的角色。字段是 ' + BOOK_CHARACTER_FIELDS.join('、') + '。',
     'roleWeight 取 main/secondary/npc/extra；moralAxis 取 good/neutral/evil；orderAxis 取 lawful/neutral/chaotic。其余角色字段都是字符串，尤其是 characters 中的 keyEvents、goals 和 relationships。shortDescription 必填。写清主要角色的动机、关系与变化。',
     '每个字段集中写必须沿用的事实，避免多栏重复，优先完整输出可解析 JSON。',
-    'storyArcs 是 {name,type,description,stages} 数组，必须各有至少一条 main 主线和一条 sub 支线，单卷故事也需要支线。每条故事线有 3–7 个不同阶段 {title,description,keyEvents:string[],turningPoint?}。具体阶段如何分卷交给下一步，先省略卷号。',
+    'storyArcs 是 {name,type,description,stages} 数组，必须各有至少一条 main 主线和一条 sub 支线，单卷故事也需要支线。用多个阶段描绘主线的起因、发展和结局，支线按实际篇幅写一个或多个阶段 {title,description,keyEvents:string[],turningPoint?}。keyEvents 至少一条具体事件。具体阶段如何分卷交给下一步，先省略卷号。',
   ].join('\n')
 }
 
@@ -115,7 +115,7 @@ export function parseBookFoundation(raw: string, volumeCount: number) {
     if (!characters.some(character => character.roleWeight === 'main')
       || new Set(characters.map(character => character.name)).size !== characters.length) throw new Error('人物需要主角，且角色名称必须唯一。')
     if (!Array.isArray(row.storyArcs)) throw new Error('故事线必须是数组。')
-    const storyArcs = parseStoryArcCandidateDraft(JSON.stringify(row.storyArcs)).map(arc => ({
+    const storyArcs = parseStoryArcCandidateDraft(JSON.stringify(row.storyArcs), 'whole-book').map(arc => ({
       ...arc,
       stages: arc.stages.map(({ startVolume, endVolume, ...stage }) => ({
         ...stage,
