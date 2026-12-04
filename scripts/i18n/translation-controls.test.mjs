@@ -438,6 +438,27 @@ test('treats numeric Markdown labels as prose and independently preserves their 
   assert.equal(inspectSourceMessage('[17. Unclosed example]').reviewRequired, true)
 })
 
+test('translates only the labels of exact reviewed Mermaid diagrams', () => {
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const source = table.rows.find(row => row[1] === '/source_eda7ac06a49a634ef3db5a54')[2]
+  let target = source
+  for (const [before, after] of [['长篇小说', 'Long fiction'], ['短篇小说', 'Short fiction'], ['作者选择派生', 'Author chooses derivation'], ['世界草稿', 'World draft'], ['从零构建世界', 'Build a world from scratch'], ['确认并封存', 'Confirm and seal'], ['世界版本', 'World release'], ['在具体产品中配置并开始制作', 'Configure and start production in the product'], ['发布作品并游玩', 'Publish and play'], ['小说来源', 'Novel source'], ['独立剧本改编', 'Independent screenplay adaptation'], ['独立漫画改编', 'Independent comic adaptation']]) target = target.replaceAll(before, after)
+  assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const changed of [target.replace('A[', 'Z['), target.replace('A[Long fiction] -->', 'A[Long fiction] -.->'), target.replace('[World draft]', '[World draft]{p0}'), target.replace('Long fiction', ''), target.replace('Long fiction', '长篇小说')]) assert.equal(validateSourceTranslation(source, changed, { targetLocale: 'en' }).valid, false)
+  assert.equal(inspectSourceMessage(source + ' ').reviewRequired, true)
+  assert.equal(inspectSourceMessage('```mermaid\nflowchart LR\n  A[未知示例]\n```').reviewRequired, true)
+})
+
+test('preserves reviewed diagram styles, layout breaks and data identities', () => {
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const source = table.rows.find(row => row[1] === '/source_0073d1c06ba91724b0ffdc7c')[2]
+  for (const changed of [source.replace('#e8f0fa', '#ffffff'), source.replace('class H,M,E engine', 'class H,M engine'), source.replace('<br/>', ''), source.replace('PROJECT_TABLES', 'OTHER_TABLES')]) assert.equal(validateSourceTranslation(source, changed).valid, false)
+  assert.equal(validateSourceTranslation(source, source, { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(source, source, { sourceRole: 'other' }).valid, false)
+  assert.equal(validateSourceTranslation(source, source, { targetLocale: 'xx' }).valid, false)
+})
+
 test('localizes only reviewed reference-example placeholders and keeps the protocol shape exact', () => {
   const source = '来源 {{characterId:null,sourceUid:"所选角色UID"}}；原子 {{kind,source:分类型引用,subKey:"root"}}。'
   const target = 'Source {{characterId:null,sourceUid:"selected character UID"}}; atomic {{kind,source:typed reference,subKey:"root"}}.'

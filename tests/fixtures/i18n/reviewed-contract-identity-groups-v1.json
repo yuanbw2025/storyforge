@@ -22267,5 +22267,111 @@
         }
       ]
     }
+  ],
+  "illustrativeDiagrams": [
+    {
+      "key": "/source_eda7ac06a49a634ef3db5a54",
+      "sourceSha256": "eda7ac06a49a634ef3db5a5471f6c14ae8d65f5358e0889f73a670ea12c25f25",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+          "line": 389
+        }
+      ]
+    },
+    {
+      "key": "/source_0073d1c06ba91724b0ffdc7c",
+      "sourceSha256": "0073d1c06ba91724b0ffdc7cafd3f1a6870913e20ee1537dcbc7c6e71f6d4ad7",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+          "line": 453
+        }
+      ]
+    },
+    {
+      "key": "/source_8914d3c9001e7314703d3f6c",
+      "sourceSha256": "8914d3c9001e7314703d3f6cf728bfc7c25ff940b41bc2cdd41a75552730528d",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+          "line": 483
+        }
+      ]
+    },
+    {
+      "key": "/source_a191df8e47ee5225d5ac0cf3",
+      "sourceSha256": "a191df8e47ee5225d5ac0cf3635c7bfa502448eb6a5f60ac794548d2ca7e60cd",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "62a8ba9299e07b4086d8d4c3902842d2e7a00658e492820048367a3fc97076b4",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "key": "/source_c3b43b1ee2c23748e3932fea",
+      "sourceSha256": "c3b43b1ee2c23748e3932feab9d5c66a7b8f8dbf8cec52f02b586f38f2bcf8bc",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "62a8ba9299e07b4086d8d4c3902842d2e7a00658e492820048367a3fc97076b4",
+          "line": 199
+        }
+      ]
+    },
+    {
+      "key": "/source_a53a014c0b612944891c7b40",
+      "sourceSha256": "a53a014c0b612944891c7b40ce4aa9f6965b25c51500be696d44440d63af572d",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "docs/PROJECT-MASTER-CHARTER.md",
+          "sha256": "1b92aa7151bf27ca5959d8d975064a0ab2e43b314c8aaf52d1c50077fa96756c",
+          "line": 65
+        }
+      ]
+    },
+    {
+      "key": "/source_46260b1169d72a1d14835ce0",
+      "sourceSha256": "46260b1169d72a1d14835ce0d860f421ee12559e34b1e89b6aecc170c2f1d1a1",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "docs/PROJECT-MASTER-CHARTER.md",
+          "sha256": "1b92aa7151bf27ca5959d8d975064a0ab2e43b314c8aaf52d1c50077fa96756c",
+          "line": 250
+        }
+      ]
+    },
+    {
+      "key": "/source_f61865291e1eaba3913f2877",
+      "sourceSha256": "f61865291e1eaba3913f2877d9e8a6be63b736751d4653bd66b46611c303b047",
+      "syntax": "mermaid",
+      "purpose": "Only node and edge display labels are human text; graph identifiers, edges, classes, styles, fence, break markup, slots and numeric meanings remain.",
+      "evidence": [
+        {
+          "path": "docs/PROJECT-MASTER-CHARTER.md",
+          "sha256": "1b92aa7151bf27ca5959d8d975064a0ab2e43b314c8aaf52d1c50077fa96756c",
+          "line": 295
+        }
+      ]
+    }
   ]
 }

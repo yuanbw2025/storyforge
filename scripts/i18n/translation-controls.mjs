@@ -1724,6 +1724,67 @@ function bareMachineControls(source, reviews, links) {
   return bag(tokens)
 }
 
+
+// Only these complete, caller-reviewed diagrams have display-label slots.
+// This is a graph-shape contract, never permission to translate arbitrary code.
+const reviewedMermaidSources = new Set([
+  "eda7ac06a49a634ef3db5a5471f6c14ae8d65f5358e0889f73a670ea12c25f25",
+  "0073d1c06ba91724b0ffdc7cafd3f1a6870913e20ee1537dcbc7c6e71f6d4ad7",
+  "8914d3c9001e7314703d3f6cf728bfc7c25ff940b41bc2cdd41a75552730528d",
+  "a191df8e47ee5225d5ac0cf3635c7bfa502448eb6a5f60ac794548d2ca7e60cd",
+  "c3b43b1ee2c23748e3932feab9d5c66a7b8f8dbf8cec52f02b586f38f2bcf8bc",
+  "a53a014c0b612944891c7b40ce4aa9f6965b25c51500be696d44440d63af572d",
+  "46260b1169d72a1d14835ce0d860f421ee12559e34b1e89b6aecc170c2f1d1a1",
+  "f61865291e1eaba3913f2877d9e8a6be63b736751d4653bd66b46611c303b047"
+])
+function isReviewedMermaid(source) {
+  return typeof source === 'string' && reviewedMermaidSources.has(createHash('sha256').update(source).digest('hex'))
+}
+function mermaidLabelShape(source) {
+  if (!/^\x60{3}mermaid\r?\n[\s\S]*\r?\n\x60{3}$/.test(source)) return null
+  const labels = [], ranges = []
+  const tokens = /\[(?:"(?:\\.|[^"\\])*"|[^\]\r\n]*)\]|\|(?:"(?:\\.|[^"\\])*"|[^|\r\n]*)\||"(?:\\.|[^"\\])*"/g
+  for (const token of source.matchAll(tokens)) {
+    const framed = token[0][0] !== '"', inner = framed ? token[0].slice(1, -1) : token[0]
+    const quoted = inner.startsWith('"'), offset = (framed ? 1 : 0) + (quoted ? 1 : 0)
+    const body = quoted ? inner.slice(1, -1) : inner
+    try { if (quoted && (JSON.parse(inner) === null || !inner.endsWith('"'))) return null } catch { return null }
+    if (!body.trim()) return null
+    const breaks = [...body.matchAll(/\\n|<[^>]*>/g)].map(match => match[0])
+    labels.push({ breaks }); ranges.push([token.index + offset, token.index + token[0].length - offset])
+  }
+  if (!labels.length) return null
+  let skeleton = source
+  for (let i = ranges.length - 1; i >= 0; i--) skeleton = skeleton.slice(0, ranges[i][0]) + 'I18N_LABEL_' + i + skeleton.slice(ranges[i][1])
+  return { skeleton, labels }
+}
+function inspectReviewedMermaid(source) {
+  const shape = mermaidLabelShape(source), errors = [], reviews = []
+  let slots = []
+  try { slots = messageParameters(source) } catch { errors.push({ code: 'MESSAGE_INVALID_BRACE' }) }
+  if (!shape) errors.push({ code: 'MESSAGE_DIAGRAM_SYNTAX_INVALID' })
+  const links = sourceLinks(source)
+  const controls = { slots: bag(slots), escapedBraces: source.match(/\{\{|\}\}/g) ?? [], templates: [], json: [],
+    code: { immutable: [], spans: 0, fences: [{ marker: '\x60\x60\x60', language: 'mermaid' }], illustration: shape },
+    // Mermaid's literal \n is a label break, not the first letter of nSkill
+    // or another invented identifier. The graph contract preserves each break.
+    printf: printfControls(source), bare: bareMachineControls(source.replaceAll('\\n', '\n'), reviews, links), indexedFields: [],
+    links: bag(links.map(link => link.text)), headingAnchors: [] }
+  return freeze({ controls, errors, reviewRequired: reviews.length > 0, reviews })
+}
+function validateReviewedMermaid(source, translated, options) {
+  if (typeof translated !== 'string' || !translated.trim()) return freeze({ valid: false, errors: [{ code: 'MESSAGE_EMPTY' }], reviewRequired: false, reviews: [] })
+  const expected = inspectReviewedMermaid(source), actual = inspectReviewedMermaid(translated)
+  const errors = [...expected.errors.map(e => ({ ...e, side: 'source' })), ...actual.errors.map(e => ({ ...e, side: 'translation' }))]
+  const reviews = [...expected.reviews, ...actual.reviews]
+  if (!same(expected.controls.code, actual.controls.code)) errors.push({ code: 'MESSAGE_CODE_CONTROLS_CHANGED', control: 'code' })
+  for (const field of ['slots', 'escapedBraces', 'templates', 'printf', 'bare', 'links']) if (!same(expected.controls[field], actual.controls[field])) errors.push({ code: 'MESSAGE_DIAGRAM_CONTROLS_CHANGED', control: field })
+  if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(k => k !== 'targetLocale')) errors.push({ code: 'MESSAGE_TRANSLATION_OPTIONS_INVALID' })
+  else if (options.targetLocale !== undefined && !['zh-CN', 'en', 'fr', 'de', 'it', 'es'].includes(options.targetLocale)) errors.push({ code: 'MESSAGE_TARGET_LOCALE_INVALID' })
+  else if (options.targetLocale !== undefined && options.targetLocale !== 'zh-CN' && findHan(translated).length) errors.push({ code: 'MESSAGE_UNTRANSLATED_HAN', side: 'translation' })
+  return freeze({ valid: errors.length === 0 && reviews.length === 0, errors, reviewRequired: reviews.length > 0, reviews })
+}
+
 /** Inventory controls for one string cell. Structured PromptSeed/plural cells
  * remain governed by their existing contracts; this helper does not infer them.
  * Unknown syntax/roles require review, and cannot produce an automatic pass.
@@ -1790,6 +1851,7 @@ function inspectMessage(source, reviewedJsonRoles) {
 }
 
 export function inspectSourceMessage(source) {
+  if (isReviewedMermaid(source)) return inspectReviewedMermaid(source)
   return inspectMessage(source, jsonValueRolesForSource(source))
 }
 
@@ -1934,6 +1996,7 @@ function reviewedServiceIdentityRanges(source, translated) {
  * leakage in project translations; this does not detect or constrain author input.
  */
 export function validateSourceTranslation(source, translated, options = {}) {
+  if (isReviewedMermaid(source)) return validateReviewedMermaid(source, translated, options)
   if (options?.sourceRole === 'typed-reference-instruction-example') {
     const views = reviewedTypedReferenceExampleViews(source, translated, options.targetLocale)
     if (!views) return freeze({ valid: false, errors: [{ code: 'MESSAGE_REVIEWED_REFERENCE_EXAMPLE_CHANGED' }], reviewRequired: false, reviews: [] })
