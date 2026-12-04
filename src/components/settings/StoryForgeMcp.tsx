@@ -286,6 +286,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_visual_confirm: '确认此文字开放世界的逐图审查',
   storyforge_open_world_creator_media_stage: '将作者选取的原图导入此媒资槽位',
   storyforge_open_world_creator_media_start: '授权此文字开放世界的媒资子 Build',
+  storyforge_open_world_creator_rebuild: '授权此文字开放世界的新修复或续建版本',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -715,6 +716,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [creatorMediaReview, setCreatorMediaReview] = useState<McpCreatorMediaAcknowledgement>({
     completeBundle: false, rightsAndProvenance: false, costAndProvider: false, oldBuildImmutable: false,
   })
+  const [creatorRepairAcknowledged, setCreatorRepairAcknowledged] = useState(false)
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
@@ -723,6 +725,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const creatorQuality = approval.openWorldCreator?.quality
   const creatorVisual = approval.openWorldCreator?.visual
   const creatorMedia = approval.openWorldCreator?.media
+  const creatorRebuild = approval.openWorldCreator?.rebuild
   const creatorImagesComplete = creatorVisual?.assets.every(asset => creatorImagesViewed.has(asset.artifactKey)) ?? false
   const qualityCheckLabels: Record<keyof McpCreatorQualityChecks, string> = {
     sourceTextExcluded: zh ? '我确认问题报告没有引用来源原文' : 'I verified the report excludes original source text',
@@ -1359,6 +1362,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <span>{label}</span>
       </label>)}
     </fieldset>}
+    {creatorRebuild && <fieldset className="mt-2 space-y-2 text-sm">
+      <legend>{creatorRebuild.kind === 'budget-recovery' ? (zh ? '预算续建' : 'Budget recovery') : (zh ? '工件修复' : 'Artifact repair')}</legend>
+      <p>{zh ? '待执行任务' : 'Remaining tasks'} {creatorRebuild.remainingTasks.length} · {zh ? '复用任务' : 'Reused tasks'} {creatorRebuild.reusedTasks.length}</p>
+      <p>{zh ? '预留模型调用' : 'Reserved model calls'} {creatorRebuild.estimatedRerunBudget.modelCalls} · {zh ? '费用上界' : 'Cost cap'} {creatorRebuild.estimatedRerunBudget.maximumCostUsd === null
+        ? (zh ? '未标价' : 'Unpriced') : `US$${creatorRebuild.estimatedRerunBudget.maximumCostUsd}`}</p>
+      <p className="break-all"><code>{creatorRebuild.evidenceHash}</code></p>
+      <details><summary>{zh ? '待执行任务' : 'Remaining tasks'}</summary><p className="break-all">{creatorRebuild.remainingTasks.join(' · ')}</p></details>
+      {creatorRebuild.kind === 'artifact-repair' && <label className="flex items-start gap-2">
+        <input type="checkbox" checked={creatorRepairAcknowledged} onChange={event => setCreatorRepairAcknowledged(event.currentTarget.checked)} />
+        <span>{zh ? '我确认在新 Build 采用修订，重新执行受影响任务，并逐项复验复用任务。'
+          : 'I approve the edits for a new Build, rerunning affected tasks and revalidating reused tasks.'}</span>
+      </label>}
+    </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
@@ -1765,11 +1781,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
+        (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
           brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
           quality: creatorQualityChecks,
           media: creatorMediaReview,
+          repair: creatorRepairAcknowledged,
         })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')

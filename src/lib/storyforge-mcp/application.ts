@@ -146,10 +146,12 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   quality?: import('./open-world-creator-quality').McpCreatorQualityReview;
   visual?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
   media?: Awaited<ReturnType<typeof import('./open-world-creator-media').previewMcpCreatorMediaPlan>>;
+  rebuild?: Awaited<ReturnType<typeof import('./open-world-creator-recovery').previewMcpCreatorRebuild>>;
   publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
 type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
   quality?: McpCreatorQualityChecks;
   media?: McpCreatorMediaAcknowledgement;
+  repair?: boolean;
   publication?: TextOpenWorldCreatorPublicationAcknowledgementV1 }
 type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
   action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
@@ -1204,6 +1206,11 @@ export class McpApplication {
           result = { state: 'available', result: await previewMcpCreatorMediaPlan(owner!, this.auth, command.args) }
           break
         }
+        case 'storyforge_open_world_creator_rebuild_preview': {
+          const { previewMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+          result = { state: 'available', result: await previewMcpCreatorRebuild(owner!, command.args) }
+          break
+        }
         case 'storyforge_adventure_player_view': {
           const { getMcpAdventurePlayer } = await import('./adventure-player')
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
@@ -1906,6 +1913,13 @@ export class McpApplication {
     if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_media_start') {
       const { recoverMcpCreatorMediaStart } = await import('./open-world-creator-media')
       const native = await recoverMcpCreatorMediaStart(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_rebuild') {
+      const { recoverMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+      const native = await recoverMcpCreatorRebuild(await readAuthorizedWorkspace(this.auth), {
         productionId: row.nativeProductionId, buildId: row.nativeBuildId,
       }, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
@@ -3557,6 +3571,11 @@ export class McpApplication {
       const { summary } = await checkMcpCreatorMediaStart(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
       pending.openWorldCreator = { label: 'Creator media', buildNumber: summary.buildNumber, media: summary }
     }
+    if (command.name === 'storyforge_open_world_creator_rebuild') {
+      const { checkMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+      const { summary } = await checkMcpCreatorRebuild(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: 'Creator', buildNumber: summary.baseBuildNumber, rebuild: summary }
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3966,6 +3985,7 @@ export class McpApplication {
     if (pending.openWorldCreator?.quality && !creatorQualityChecksComplete(pending.openWorldCreator.quality.kind, creatorAcknowledgements?.quality ?? {})) return
     const mediaReview = creatorAcknowledgements?.media
     if (pending.openWorldCreator?.media && !(mediaReview?.completeBundle && mediaReview.rightsAndProvenance && mediaReview.costAndProvider && mediaReview.oldBuildImmutable)) return
+    if (pending.openWorldCreator?.rebuild?.kind === 'artifact-repair' && creatorAcknowledgements?.repair !== true) return
     this.executing.add(id)
     const identify = {
       ...(command.name === 'storyforge_adventure_package_import' && file?.kind === 'adventure-package' ? {
@@ -4009,6 +4029,7 @@ export class McpApplication {
         command.name === 'storyforge_open_world_creator_play' ||
         command.name === 'storyforge_open_world_creator_visual_confirm' ||
         command.name === 'storyforge_open_world_creator_media_stage' || command.name === 'storyforge_open_world_creator_media_start' ||
+        command.name === 'storyforge_open_world_creator_rebuild' ||
         command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
         command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
@@ -5681,6 +5702,10 @@ export class McpApplication {
       if (!creatorAcknowledgements?.media) throw mcpUnavailable()
       const { startMcpCreatorMedia } = await import('./open-world-creator-media')
       return { state: 'committed', result: await startMcpCreatorMedia(owner, this.auth, command.args, row.id, creatorAcknowledgements.media) }
+    }
+    if (command.name === 'storyforge_open_world_creator_rebuild') {
+      const { authorizeMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+      return { state: 'committed', result: await authorizeMcpCreatorRebuild(owner, this.auth, command.args, row.id, creatorAcknowledgements?.repair) }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

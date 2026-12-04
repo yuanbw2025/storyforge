@@ -621,6 +621,9 @@ export interface McpToolArguments {
     artifactKey: string; expectedSha256?: string }
   storyforge_open_world_creator_media_plan: CreatorMediaPlanInput
   storyforge_open_world_creator_media_start: RequestKey & CreatorMediaPlanInput & { mediaPlanHash: string; targetPlanHash: string }
+  storyforge_open_world_creator_rebuild_preview: { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair' }
+  storyforge_open_world_creator_rebuild: RequestKey & { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair';
+    expectedStateRevision: number; basePlanHash: string; targetPlanHash: string; evidenceHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

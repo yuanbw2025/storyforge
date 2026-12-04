@@ -202,6 +202,7 @@ const openWorldCreatorPreflight = { conversationId: id, briefHash: hash,
 const openWorldCreatorPlan = { conversationId: id, preflightOperationId: opId, rightsBasis: z.enum(['author-owned', 'licensed', 'public-domain']),
   rightsNote: z.string().trim().min(1).max(2000) }
 const creatorVisualArtifactKey = z.string().regex(/^text-open-world\.media\.visual\.\d{3}$/)
+const creatorRebuild = { productionId: id, buildId: id, kind: z.enum(['budget-recovery', 'artifact-repair']) }
 const creatorMediaPlan = { productionId: id, buildId: id, mediaRequirementsHash: hash, media: z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('author-import'),
     imports: z.array(z.strictObject({ artifactKey: creatorVisualArtifactKey, stagedOperationId: opId, contentHash: hash })).min(1).max(500),
@@ -1629,6 +1630,13 @@ const registry = Object.freeze({
   storyforge_open_world_creator_media_start: tool(author, 'Authorize the exact native open world Creator media replacement Build',
     'Ask the author to approve the whole bundle, source rights, provider and cost. StoryForge creates the next media Build from the verified plan.',
     { requestKey, ...creatorMediaPlan, mediaPlanHash: hash, targetPlanHash: hash }, { destructiveHint: false }),
+  storyforge_open_world_creator_rebuild_preview: tool(workspace, 'Inspect the native open world Creator budget recovery or artifact repair plan',
+    'Verify the completed budget prefix or author-confirmed artifact handoffs, along with the actual remaining tasks and budget.',
+    creatorRebuild, { readOnlyHint: true }),
+  storyforge_open_world_creator_rebuild: tool(author, 'Authorize the exact native open world Creator budget recovery or artifact repair Build',
+    'Ask the author to create a new Build from the selected frozen prefix or repair plan. This confirmation does not run the scheduler.',
+    { requestKey, ...creatorRebuild, expectedStateRevision: z.number().int().nonnegative(), basePlanHash: hash,
+      targetPlanHash: hash, evidenceHash: hash }, { destructiveHint: false }),
   storyforge_adventure_player_view: tool(workspace, 'Read the native text adventure player screen',
     'Read the authorized save’s actual location, visible actions, choices, resources, skills, inventory and quest progress.',
     { sessionId: id }, { readOnlyHint: true }),

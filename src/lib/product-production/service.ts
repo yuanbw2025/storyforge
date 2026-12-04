@@ -331,19 +331,23 @@ export async function previewTextOpenWorldCreatorBudgetRecoveryV1(input: {
 
 export async function authorizeTextOpenWorldCreatorBudgetRecoveryV1(input: {
   prepared: Awaited<ReturnType<typeof previewTextOpenWorldCreatorBudgetRecoveryV1>>
+  commandId?: string
+  authorizationNonce?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ProductProductionCommandReceiptV1> {
   const { prepared } = input
   return executeProductProductionCommand({
     scope: prepared.scope, productionId: prepared.source.production.id,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-budget-recovery',
-      commandId: `tow-creator-budget:${crypto.randomUUID()}`,
+      commandId: input.commandId ?? `tow-creator-budget:${crypto.randomUUID()}`,
       expectedStateRevision: prepared.source.production.stateRevision,
       baseBuildNumber: prepared.source.build.buildNumber,
       expectedBasePlanHash: prepared.source.build.planHash,
       expectedPrefixHash: prepared.prefix.prefixHash,
       expectedTargetPlanHash: prepared.targetPlanHash,
-      authorizationNonce: crypto.randomUUID(), authorizedAt: Date.now(),
+      authorizationNonce: input.authorizationNonce ?? crypto.randomUUID(), authorizedAt: Date.now(),
     },
   })
 }
@@ -376,13 +380,16 @@ export async function authorizeTextOpenWorldCreatorArtifactRepairV1(input: {
   expectedTargetPlanHash: string
   authorizationNonce?: string
   authorizedAt?: number
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ProductProductionCommandReceiptV1> {
   return executeProductProductionCommand({
     scope: input.scope,
     productionId: input.productionId,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-repair',
-      commandId: `tow-creator-repair:${crypto.randomUUID()}`,
+      commandId: input.commandId ?? `tow-creator-repair:${crypto.randomUUID()}`,
       expectedStateRevision: input.expectedStateRevision,
       baseBuildNumber: input.baseBuildNumber,
       expectedBasePlanHash: input.expectedBasePlanHash,

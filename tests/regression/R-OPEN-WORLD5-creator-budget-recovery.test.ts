@@ -13,6 +13,9 @@ import { assertTextOpenWorldBudgetRecoveryPreparationCurrentV1 } from '../../src
 import { ProductProductionDraftRejectedErrorV1, recoverImportedProductProductionProofsV1, runProductProductionSchedulerCycleV1 } from '../../src/lib/product-production/scheduler'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { resolveScope, stampNewRecord } from '../../src/lib/workspace/scope'
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { authorizeMcpCreatorRebuild, previewMcpCreatorRebuild, recoverMcpCreatorRebuild } from '../../src/lib/storyforge-mcp/open-world-creator-recovery'
 import { previewTextOpenWorldCreatorBudgetRecoveryV1, authorizeTextOpenWorldCreatorBudgetRecoveryV1, setProductProductionPausedV1 } from '../../src/lib/product-production/service'
 import { carryForwardProductBuildArtifactsAcrossBuildsV1, verifyTextOpenWorldBudgetRecoveryPrefixV1, verifyProductBuildTerminalArtifactSetV1, verifyImportedTextOpenWorldHistoricalTasksV1 } from '../../src/lib/product-production/artifact-store'
 import { canonicalProductProductionJsonV2 as json, hashProductProductionValueV2 } from '../../src/lib/product-production/hash'
@@ -269,8 +272,13 @@ it('authorizes a child from verified completed siblings; keeps old ledger and re
   expect(prepared.targetPlan.tasks.filter(task => task.reuse).flatMap(task => task.outputArtifactKeys))
     .toEqual(prepared.prefix.artifacts.map(row => row.artifactKey).sort())
   const originalBrief = await db.productProductionBriefs.where('productionId').equals(f.productionId).toArray()
-  const receipt = await authorizeTextOpenWorldCreatorBudgetRecoveryV1({ prepared })
-  expect(receipt.ok).toBe(true)
+  const owner = await resolveWorkspaceOwnership(f.scope.projectId)
+  const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+  const review = await previewMcpCreatorRebuild(owner, { productionId: f.productionId, buildId: f.buildId, kind: 'budget-recovery' })
+  expect(review.evidenceHash).toBe(prepared.prefix.prefixHash)
+  expect(review.reusedTasks).toEqual(prepared.reuseTaskKeys)
+  const authorized = await authorizeMcpCreatorRebuild(owner, auth, { ...review, requestKey: 'mcp-budget-recovery' }, 'mcp-budget-recovery')
+  expect(await recoverMcpCreatorRebuild(owner, review, 'mcp-budget-recovery')).toEqual(authorized)
   expect(await db.productBuilds.get(f.buildId)).toEqual(f.build)
   expect(await db.productProductionBriefs.where('productionId').equals(f.productionId).toArray()).toEqual(originalBrief)
   const child = (await db.productBuilds.where('[productionId+buildNumber]').equals([f.productionId, 2]).first())!
