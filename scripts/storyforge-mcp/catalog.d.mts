@@ -195,6 +195,10 @@ export interface McpToolArguments {
     { kind: 'adopt' | 'reject'; candidateHash: string } | { kind: 'abandon' } }
   storyforge_library_list: { query?: string; kind?: LibraryKind; status?: 'drafting' | 'ongoing' | 'paused' | 'completed';
     order?: 'recent' | 'title'; offset?: number }
+  storyforge_work_cover_get: Record<string, never>
+  storyforge_work_cover_export: RequestKey & { expectedUpdatedAt: number; coverHash: string }
+  storyforge_work_cover_upload: RequestKey & { expectedUpdatedAt: number }
+  storyforge_work_cover_remove: RequestKey & { expectedUpdatedAt: number }
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }

@@ -54,10 +54,12 @@ import type { PreparedMcpAvgAuthorMedia } from './avg-authoring-media'
 import type { TownBuildConsent } from './town-author-build'
 import type { McpOpenWorldCreatorPreflight } from './open-world-creator-plan'
 import type { McpCreatorMediaAcknowledgement, PreparedMcpCreatorMedia } from './open-world-creator-media'
+import type { PreparedMcpWorkCover } from './work-cover'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
   | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia | PreparedMcpCreatorMedia
+  | PreparedMcpWorkCover
 type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
   | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
@@ -214,6 +216,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
     || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload'
     || name === 'storyforge_adventure_package_import' || name === 'storyforge_avg_authoring_media_import' || name === 'storyforge_open_world_creator_media_stage'
+    || name === 'storyforge_work_cover_upload'
 }
 
 interface PendingRequest {
@@ -231,6 +234,8 @@ interface PendingRequest {
   styleProfile?: McpStyleProfileReview
   styleCalibration?: McpStyleCalibrationReview
   builtinExample?: McpBuiltinExampleReview
+  builtinExampleApprovalHash?: string
+  workCoverImage?: string
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -398,16 +403,18 @@ export interface McpApproval {
   styleProfile?: McpStyleProfileReview
   styleCalibration?: McpStyleCalibrationReview
   builtinExample?: McpBuiltinExampleReview
-  builtinExampleApprovalHash?: string
+  workCoverImage?: string
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
     | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
+    | PreparedMcpWorkCover
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
+  if (file.kind === 'work-cover') return file
   if (file.kind === 'backup') {
     const { data: _data, ...preview } = file
     return preview
@@ -519,7 +526,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, styleCalibration, builtinExample, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, styleCalibration, builtinExample, workCoverImage, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -605,6 +612,7 @@ export class McpApplication {
       styleProfile,
       styleCalibration,
       builtinExample,
+      workCoverImage,
       sharing,
       file: file && filePreview(file),
     })))
@@ -623,6 +631,11 @@ export class McpApplication {
         case 'storyforge_library_list': {
           const { listMcpLibrary } = await import('./library')
           result = { state: 'available', result: await listMcpLibrary(command.args) }
+          break
+        }
+        case 'storyforge_work_cover_get': {
+          const { describeMcpWorkCover } = await import('./work-cover')
+          result = { state: 'available', result: await describeMcpWorkCover(owner!, this.auth) }
           break
         }
         case 'storyforge_device_examples_list':
@@ -1572,6 +1585,12 @@ export class McpApplication {
       const { recoverMcpBuiltinExampleSave } = await import('./builtin-examples')
       const native = await recoverMcpBuiltinExampleSave(this.auth, row.nativeExampleId, row.nativeRuntimeSessionId, row.id,
         row.name === 'storyforge_device_example_fork')
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if ((row.name === 'storyforge_work_cover_upload' || row.name === 'storyforge_work_cover_remove') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpWorkCoverChange } = await import('./work-cover')
+      const native = await recoverMcpWorkCoverChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRunId && (row.name === 'storyforge_work_style_start' || row.name === 'storyforge_work_style_control') &&
@@ -2557,6 +2576,15 @@ export class McpApplication {
       const { checkMcpLibraryItem } = await import('./library')
       const { item } = await checkMcpLibraryItem(command.args)
       pending.target = item.title
+    }
+    if (command.name === 'storyforge_work_cover_export' || command.name === 'storyforge_work_cover_upload' ||
+      command.name === 'storyforge_work_cover_remove') {
+      const native = await import('./work-cover')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const checked = native.checkMcpWorkCover(owner, command.args.expectedUpdatedAt)
+      if (command.name === 'storyforge_work_cover_export') await native.readMcpWorkCover(owner, this.auth, command.args)
+      pending.target = checked.title
+      pending.workCoverImage = owner.work.coverImage
     }
     if (command.name === 'storyforge_device_appearance_set') {
       const { previewMcpAppearance } = await import('./appearance')
@@ -4235,6 +4263,12 @@ export class McpApplication {
     const name = pending.command.name
     let prepared: PreparedImport
     switch (name) {
+      case 'storyforge_work_cover_upload': {
+        if (pending.command.name !== 'storyforge_work_cover_upload') throw mcpUnavailable()
+        const { prepareMcpWorkCover } = await import('./work-cover')
+        prepared = await prepareMcpWorkCover(await readAuthorizedWorkspace(this.auth), this.auth, pending.command.args.expectedUpdatedAt, file)
+        break
+      }
       case 'storyforge_adventure_package_import': {
         if (pending.command.name !== 'storyforge_adventure_package_import') throw mcpUnavailable()
         const { prepareMcpAdventurePackageFile } = await import('./adventure-package')
@@ -4549,6 +4583,7 @@ export class McpApplication {
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
+        || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
@@ -4708,6 +4743,18 @@ export class McpApplication {
       return controlMcpCodexConnection(this.auth, command.args)
     }
     const owner = await readAuthorizedWorkspace(this.auth)
+    if (command.name === 'storyforge_work_cover_export') {
+      const { readMcpWorkCover } = await import('./work-cover')
+      const { blob, filename } = await readMcpWorkCover(owner, this.auth, command.args)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, command.args.coverHash)
+      return { state: 'completed', result: { workId: owner.scope.workId, attachment } }
+    }
+    if (command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove') {
+      const { saveMcpWorkCover } = await import('./work-cover')
+      if (command.name === 'storyforge_work_cover_upload' && file?.kind !== 'work-cover') throw mcpUnavailable()
+      const result = await saveMcpWorkCover(owner, this.auth, command.args.expectedUpdatedAt, row.id, file?.kind === 'work-cover' ? file : undefined)
+      return { state: result.changed ? 'committed' : 'completed', result }
+    }
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {
       const { mcpPaintTarget } = await import('./atlas-paint')
       const session = await this.atlasPaintSession()

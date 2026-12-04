@@ -49,6 +49,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_example_fork: '从内置作品的指定检查点建立分支存档',
   storyforge_device_example_history: '披露指定内置存档中的已读历史',
   storyforge_device_example_media_read: '披露内置作品中一项可见的媒资原件',
+  storyforge_work_cover_export: '披露已保存的作品封面',
+  storyforge_work_cover_upload: '使用你选取的图片保存作品封面',
+  storyforge_work_cover_remove: '备份并移除已保存的作品封面',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
   storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
@@ -520,6 +523,11 @@ const APPEARANCE_NAMES = {
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
 }
 const FILE_CHOOSERS = {
+  'work-cover': {
+    zh: ['选择作品封面的原始图片', '选择 MCP 作品封面'],
+    en: ['Choose the original image for the Work cover', 'Choose the MCP Work cover'],
+    accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
+  },
   'creator-media': {
     zh: ['选择此媒资槽位的原始图片', '选择 MCP Creator 原图'],
     en: ['Choose the original image for this slot', 'Choose the original Creator image'],
@@ -876,7 +884,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
   const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
-  const filePicker = choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const choosingCover = approval.name === 'storyforge_work_cover_upload'
+  const filePicker = choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
@@ -890,6 +899,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   >
     <h2 className="text-lg font-semibold">{title}</h2>
     {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
+    {approval.workCoverImage && <img className="mt-2 max-h-48 w-full object-contain" src={approval.workCoverImage}
+      alt={zh ? '当前已保存的封面' : 'Current saved cover'} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
@@ -2002,6 +2013,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'creator-media' ? <>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'work-cover' ? <>
+        <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />
+        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adventure-package' ? <>
         <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
         <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
@@ -2072,7 +2086,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         }, modelConnectionDraft)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
-          : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
+          : choosingCover ? (zh ? '保存封面' : 'Save cover') : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>
     </div>
   </dialog>

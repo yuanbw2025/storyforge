@@ -5,6 +5,7 @@ import type { HomeData } from './useHomeData'
 import { runWorkPath, RUN_LABELS, runSummary, type HomeWork } from '../../lib/home/catalog'
 import { searchHome, type HomeSearchHit } from '../../lib/home/search'
 import { updateWorkCover } from '../../lib/workspace/works'
+import { prepareManualWorkCover } from '../../lib/work-cover/manual-image'
 import { importProjectJSON, type ProjectExportData } from '../../lib/export/json-export'
 import { readProjectJSONFile } from '../../lib/export/json-file'
 import { inspectProjectBackup } from '../../lib/export/backup-trust'
@@ -31,7 +32,7 @@ export function HomeTasks({data,open,runId}:{data:HomeData;open:HomeOpen;runId:n
 }
 export function HomeCover({row}:{row:HomeWork}){
  const [candidate,setCandidate]=useState(row.work.coverImage||''),[expected,setExpected]=useState(row.work.updatedAt),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
- const upload=async(file?:File)=>{if(!file)return;setMessage('');try{if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('请选择 5 MB 以内的 PNG、JPEG 或 WebP。');const bitmap=await createImageBitmap(file);const pixels=bitmap.width*bitmap.height;bitmap.close();if(pixels>20_000_000)throw new Error('图片尺寸过大，请缩小到 2000 万像素以内。');const reader=new FileReader();reader.onload=()=>setCandidate(String(reader.result));reader.onerror=()=>setMessage('图片读取失败');reader.readAsDataURL(file)}catch(e){setMessage(e instanceof DOMException?'无法读取这张图片，请选择有效的 PNG、JPEG 或 WebP 文件。':String(e))}}
+ const upload=async(file?:File)=>{if(!file)return;setMessage('');try{setCandidate((await prepareManualWorkCover(file)).image)}catch(e){setMessage(e instanceof DOMException?'无法读取这张图片，请选择有效的 PNG、JPEG 或 WebP 文件。':String(e))}}
  const save=async()=>{setBusy(true);setMessage('');try{const updatedAt=await updateWorkCover({projectId:row.work.projectId,worldId:row.work.worldId,workId:row.work.id!},candidate,expected);setExpected(updatedAt);setMessage('封面已保存。')}catch(e){setMessage(String(e))}finally{setBusy(false)}}
  return <section className="lf-paper home-cover-editor"><div><h3>{row.work.title}</h3>{candidate?<img className="home-cover-large" src={candidate} alt={`${row.work.title}的封面预览`}/>:<div className="home-book home-cover-large">{row.work.title}</div>}</div><div><h3>作品封面</h3><p>上传后先预览，确认保存才会更新这部作品。封面随完整作品备份一同保存。</p><label className="lf-action">选择封面<input aria-label="上传封面" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>void upload(e.target.files?.[0])}/></label><div className="home-actions"><button className="lf-action" onClick={()=>setCandidate('')}>移除封面</button><button className="lf-action lf-action-primary" disabled={busy} onClick={()=>void save()}>{busy?'正在保存…':'保存封面'}</button></div><p role="status">{message}</p><button className="home-text-button" onClick={()=>{setCandidate(row.work.coverImage||'');setExpected(row.work.updatedAt);setMessage('已重新读取当前封面。')}}>重新读取已保存封面</button><p>书脊、封底、印刷装帧和封面生成历史尚未开放。</p></div></section>
 }

@@ -859,6 +859,56 @@ test('MCP library grants find native works and can open a selected work only aft
   }
 })
 
+test('MCP saves, exports and removes a locally selected native Work cover', async ({ page }) => {
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', '授权封面')
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  try {
+    const initial = await invoke(client, 'work_cover_get')
+    expect(initial.result?.cover).toBeNull()
+    const encoded = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 32
+      canvas.height = 22
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#54c3b4'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      return canvas.toDataURL('image/png').split(',')[1]
+    })
+    const original = Buffer.from(encoded, 'base64')
+    const coverHash = createHash('sha256').update(original).digest('hex')
+    const start = await invoke(client, 'work_cover_upload', { expectedUpdatedAt: initial.result?.updatedAt, requestKey: 'upload-native-cover' })
+    expect(start.state).toBe('awaiting_author')
+    const file = dialog.getByLabel('选择 MCP 作品封面')
+    await file.setInputFiles({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('invalid') })
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    await expect(dialog.getByRole('button', { name: '保存封面', exact: true })).toBeDisabled()
+    await file.setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: original })
+    await expect(dialog.getByRole('img', { name: '选取的封面' })).toBeVisible()
+    expect((await invoke(client, 'work_cover_get')).result?.cover).toBeNull()
+    await dialog.getByRole('button', { name: '保存封面', exact: true }).click()
+    const finished = await waitForOperation(client, start.operationId!, 'committed')
+    expect(finished.result).toMatchObject({ coverHash, snapshotId: expect.any(Number), cover: { hash: coverHash, size: original.length } })
+    await simulateMcpReplyLoss(page, finished.operationId!)
+    expect((await waitForOperation(client, finished.operationId!, 'committed')).result).toMatchObject({ coverHash, snapshotId: finished.result?.snapshotId })
+    const save = { expectedUpdatedAt: finished.result?.updatedAt }
+    const exported = await invoke(client, 'work_cover_export', { ...save, coverHash, requestKey: 'export-native-cover' })
+    expect(exported.state).toBe('awaiting_author')
+    await expect(dialog.getByRole('img', { name: '当前已保存的封面' })).toBeVisible()
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const attachment = (await waitForOperation(client, exported.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(await readMcpAttachment(client, attachment)).toEqual(original)
+    expect((await invoke(client, 'work_cover_remove', { expectedUpdatedAt: initial.result?.updatedAt, requestKey: 'stale-remove-cover' })).state).toBe('conflict')
+    const remove = await invoke(client, 'work_cover_remove', { ...save, requestKey: 'remove-native-cover' })
+    await expect(dialog.getByRole('img', { name: '当前已保存的封面' })).toBeVisible()
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    expect((await waitForOperation(client, remove.operationId!, 'committed')).result).toMatchObject({ cover: null, snapshotId: expect.any(Number) })
+    expect((await invoke(client, 'work_cover_get')).result?.cover).toBeNull()
+  } finally { await client.close() }
+})
+
 test('MCP imports a user-selected native backup once and recovers its real workspace after reload', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

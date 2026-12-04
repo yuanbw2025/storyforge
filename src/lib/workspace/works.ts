@@ -324,18 +324,20 @@ export async function recordLongformWorkCompletionV1(scope: WorkspaceScope): Pro
 }
 
 /** Manual cover adoption targets an explicit Work, even if another tab changes the active pointer. */
-export async function updateWorkCover(scope: WorkspaceScope, coverImage: string, expectedUpdatedAt: number): Promise<number> {
+export async function updateWorkCover(scope: WorkspaceScope, coverImage: string, expectedUpdatedAt: number, transaction?: Transaction): Promise<number> {
   if (coverImage && (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(coverImage) || coverImage.length > 7_000_000)) {
     throw new Error('封面必须是 5 MB 以内的 PNG、JPEG 或 WebP 图片。')
   }
-  return db.transaction('rw', db.projects, db.worlds, db.works, async () => {
-    const current = await resolveScope({ scope })
-    const work = await db.works.get(current.workId)
+  const save = async (tx: Transaction) => {
+    const current = await resolveScope({ scope }, tx)
+    const works = tx.table<Work, number>(db.works.name)
+    const work = await works.get(current.workId)
     if (!work || work.updatedAt !== expectedUpdatedAt) throw new Error('作品已被修改，请重新打开封面后再保存。')
     const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
-    await db.works.update(current.workId, { coverImage, updatedAt })
+    await works.update(current.workId, { coverImage, updatedAt })
     return updatedAt
-  })
+  }
+  return transaction ? save(transaction) : db.transaction('rw', db.projects, db.worlds, db.works, save)
 }
 
 /** Explicit author rename of a particular Work; never follows another tab's active pointer. */
