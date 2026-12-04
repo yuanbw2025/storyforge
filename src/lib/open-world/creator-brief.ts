@@ -88,6 +88,7 @@ interface CreatorBriefSessionStartEventV1 {
   sourceSummary: TextOpenWorldCreatorSourceSummaryV1
   initialDraft: TextOpenWorldCreatorBriefDraftV1
   createdAt: number
+  authorOperationId?: string
 }
 
 interface CreatorBriefDraftEventV1 {
@@ -97,6 +98,7 @@ interface CreatorBriefDraftEventV1 {
   draft: TextOpenWorldCreatorBriefDraftV1
   draftHash: string
   savedAt: number
+  authorOperationId?: string
 }
 
 interface CreatorBriefCandidateEventV1 {
@@ -128,6 +130,11 @@ export interface TextOpenWorldCreatorBriefSessionV1 {
   candidateRunId: number | null
   confirmedBrief: TextOpenWorldCreatorBriefV1 | null
   sourceIssue: string | null
+}
+
+interface CreatorBriefAuthorAuthorityV1 {
+  operationId: string
+  assertMayCommit: () => Promise<void>
 }
 
 /** Exact, credential-free identity used to resume one creator conversation
@@ -401,7 +408,7 @@ async function hydrateSession(
   scope: WorkspaceScope,
   conversation: AgentConversation & { id: number },
   options: { recheck: boolean },
-): Promise<TextOpenWorldCreatorBriefSessionV1> {
+): Promise<TextOpenWorldCreatorBriefSessionV1 & { lastEventSequence: number }> {
   const events = await readAgentEvents(conversation.id, scope)
   const payloads = events.map(event => ({ event, payload: parseEventPayload(event) }))
   const starts = payloads.filter(item => isSessionStart(item.payload))
@@ -502,6 +509,7 @@ async function hydrateSession(
     candidateRunId,
     confirmedBrief,
     sourceIssue,
+    lastEventSequence: events[events.length - 1]?.sequence ?? 0,
   }
 }
 
@@ -524,7 +532,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
   selection: TextOpenWorldCreatorSourceSelectionV1
   sessionKey: string
   createdAt?: number
-}): Promise<TextOpenWorldCreatorBriefSessionV1> {
+}, authority?: CreatorBriefAuthorAuthorityV1): Promise<TextOpenWorldCreatorBriefSessionV1> {
   assertCurrentProductEntryV1('upper.text-open-world')
   assertTextOpenWorldNewSourceV1(input.selection.sourceKind, '创建来源会谈')
   input = { ...input, selection: structuredClone(input.selection) }
@@ -548,21 +556,18 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
       userText: `为“${sourceSummary(selection).label}”创建文字开放世界`,
     },
     now: createdAt,
+    assertCommitAuthority: authority?.assertMayCommit,
   })
   if (!intent.ok) fail(intent.errorCode ?? 'production-intent', String(intent.result.message ?? '无法创建 ProductProduction'))
   const purpose = `${TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1}${bindingHash}:${key}`
   assertCurrentProductEntryV1('upper.text-open-world')
-  const conversation = await getOrCreateAgentConversation({
-    projectId: scope.projectId,
-    worldGroupId: null,
-    purpose,
-    title: `${sourceSummary(selection).label} · 开放世界会谈`,
-    scope,
-  }) as AgentConversation & { id: number }
-  await db.transaction(
+  const conversation = await db.transaction(
     'rw',
     scopeTransactionTables(db.agentConversations, db.agentEvents),
     async () => {
+      await authority?.assertMayCommit()
+      const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, worldGroupId: null, purpose,
+        title: `${sourceSummary(selection).label} · 开放世界会谈`, scope }) as AgentConversation & { id: number }
       const existing = await readAgentEvents(conversation.id, scope)
       const starts = existing
         .map(event => parseEventPayload(event))
@@ -573,7 +578,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
           || starts[0]!.productInstanceKey !== productInstanceKey) {
           fail('event-corrupt', '会谈来源起点与当前生产身份不一致')
         }
-        return
+        return conversation
       }
       assertCurrentProductEntryV1('upper.text-open-world')
       const initialDraft = createDefaultTextOpenWorldCreatorBriefDraftV1(selection)
@@ -586,6 +591,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
         sourceSummary: sourceSummary(selection),
         initialDraft,
         createdAt,
+        ...(authority && { authorOperationId: authority.operationId }),
       }
       await appendAgentEvent({
         projectId: scope.projectId,
@@ -596,9 +602,38 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
         payload,
         scope,
       })
+      await authority?.assertMayCommit()
+      return conversation
     },
   )
   return hydrateSession(scope, conversation, { recheck: true })
+}
+
+export async function readTextOpenWorldCreatorBriefSessionV1(scope: WorkspaceScope, conversationId: number) {
+  const conversation = await db.agentConversations.get(conversationId)
+  if (!conversation?.id || conversation.status !== 'active' || !conversation.purpose.startsWith(TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1)
+    || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) return null
+  return hydrateSession(scope, { ...conversation, id: conversation.id }, { recheck: true })
+}
+
+export async function readTextOpenWorldCreatorBriefAuthorOperationV1(scope: WorkspaceScope, operationId: string) {
+  const conversations = await readOwnedRows<AgentConversation>(scope, 'agentConversations', { owner: 'work' })
+  for (const conversation of conversations) {
+    if (!conversation.id || !conversation.purpose.startsWith(TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1)) continue
+    const events = (await readAgentEvents(conversation.id, scope)).map(event => ({ event, payload: parseEventPayload(event) }))
+    const matches = events.filter(item => (isSessionStart(item.payload) || isDraftEvent(item.payload)) && item.payload.authorOperationId === operationId)
+    if (!matches.length) continue
+    if (matches.length !== 1) fail('event-corrupt', '作者操作对应多个简报事件')
+    const { event, payload } = matches[0]
+    const session = await hydrateSession(scope, { ...conversation, id: conversation.id }, { recheck: true })
+    if (isSessionStart(payload)) {
+      return { kind: 'opened' as const, conversationId: conversation.id, productionId: session.production.id,
+        sourceBindingHash: session.sourceBindingHash, sequence: event.sequence, draftHash: await hashCanonicalValue(payload.initialDraft) }
+    }
+    if (isDraftEvent(payload)) return { kind: 'draft-saved' as const, conversationId: conversation.id, productionId: session.production.id,
+      sourceBindingHash: session.sourceBindingHash, sequence: event.sequence, draftHash: payload.draftHash }
+  }
+  return undefined
 }
 
 export async function recoverLatestTextOpenWorldCreatorBriefSessionV1(
@@ -657,7 +692,7 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
   session: TextOpenWorldCreatorBriefSessionV1
   draft: TextOpenWorldCreatorBriefDraftV1
   savedAt?: number
-}): Promise<TextOpenWorldCreatorBriefSessionV1> {
+}, authority?: CreatorBriefAuthorAuthorityV1 & { expectedSequence: number }): Promise<TextOpenWorldCreatorBriefSessionV1> {
   input = structuredClone(input)
   assertCurrentProductEntryV1('upper.text-open-world')
   assertTextOpenWorldNewSourceV1(input.session.sourceBinding.kind, '保存制作简报草稿')
@@ -673,9 +708,10 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
     draft,
     draftHash: await hashCanonicalValue(draft),
     savedAt: input.savedAt ?? Date.now(),
+    ...(authority && { authorOperationId: authority.operationId }),
   }
   assertCurrentProductEntryV1('upper.text-open-world')
-  await appendAgentEvent({
+  const write = () => appendAgentEvent({
     projectId: input.session.scope.projectId,
     conversationId: input.session.conversation.id,
     kind: 'message',
@@ -684,6 +720,17 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
     payload,
     scope: input.session.scope,
   })
+  if (authority) {
+    await db.transaction('rw', scopeTransactionTables(db.agentConversations, db.agentEvents, db.productProductions), async () => {
+      const [events, production] = await Promise.all([readAgentEvents(input.session.conversation.id, input.session.scope),
+        db.productProductions.get(input.session.production.id)])
+      if ((events[events.length - 1]?.sequence ?? 0) !== authority.expectedSequence
+        || production?.stateRevision !== input.session.production.stateRevision) fail('production-state-conflict', '简报草稿或制作状态在确认期间已变化')
+      await authority.assertMayCommit()
+      await write()
+      await authority.assertMayCommit()
+    })
+  } else await write()
   return hydrateSession(input.session.scope, input.session.conversation, { recheck: false })
 }
 

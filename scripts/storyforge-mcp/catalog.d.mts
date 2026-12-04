@@ -559,6 +559,13 @@ export interface McpToolArguments {
   storyforge_open_world_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_open_world_player_migration_preview: { sessionId: number; targetReleaseId: number }
   storyforge_open_world_player_migrate: RequestKey & { sessionId: number; targetReleaseId: number; previewHash: string; title?: string }
+  storyforge_open_world_creator_source_list: Record<string, never>
+  storyforge_open_world_creator_source_inspect: { worldReleaseId: number; releaseHash: string }
+  storyforge_open_world_creator_open: RequestKey & { worldReleaseId: number; releaseHash: string }
+  storyforge_open_world_creator_get: { conversationId?: number }
+  storyforge_open_world_creator_protagonists: { conversationId: number }
+  storyforge_open_world_creator_draft_read: RequestKey & { conversationId: number; sequence: number; draftHash: string }
+  storyforge_open_world_creator_draft_save: RequestKey & { conversationId: number; sequence: number; draftHash: string; draft: Record<string, unknown> }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

@@ -262,6 +262,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_player_fork: '从文字开放世界检查点另起时间线',
   storyforge_open_world_player_save_delete: '备份并删除此文字开放世界存档',
   storyforge_open_world_player_migrate: '迁移此文字开放世界存档到兼容版本',
+  storyforge_open_world_creator_open: '用封存世界建立开放世界 Creator 会谈',
+  storyforge_open_world_creator_draft_read: '披露此文字开放世界 Creator 草稿',
+  storyforge_open_world_creator_draft_save: '保存此文字开放世界 Creator 草稿',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -1132,6 +1135,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.ttrpgSave.source && <p>{zh ? '源检查点' : 'Source checkpoint'} · {approval.ttrpgSave.source}</p>}
       <p>{approval.ttrpgSave.name}</p>
       {approval.ttrpgSave.action === 'fork' && <p>{zh ? '新分支将重新确认开局约定和席位授权。' : 'The new branch requires fresh agreement and seat consent.'}</p>}
+    </div>}
+    {approval.openWorldCreator && <div className="mt-2 max-h-72 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.openWorldCreator.label}{approval.openWorldCreator.worldName && ` · ${approval.openWorldCreator.worldName}`}</p>
+      {approval.openWorldCreator.license && <p>{approval.openWorldCreator.license}</p>}
+      {approval.openWorldCreator.releaseHash && <p className="break-all"><code>{approval.openWorldCreator.releaseHash}</code></p>}
+      {approval.openWorldCreator.draftHash && <p className="break-all">#{approval.openWorldCreator.sequence} · <code>{approval.openWorldCreator.draftHash}</code></p>}
+      {approval.openWorldCreator.warnings?.map(warning => <p key={warning}>{warning}</p>)}
+      {!!approval.openWorldCreator.changes?.length && <p>{approval.openWorldCreator.changes.join(' · ')}</p>}
+      {approval.openWorldCreator.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.draft, null, 2)}</pre>}
     </div>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>

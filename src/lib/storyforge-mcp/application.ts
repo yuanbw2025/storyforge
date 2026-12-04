@@ -132,6 +132,8 @@ type ProductPublishConsent = { buildNumber: number; releaseVersion: number; pack
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
 type OpenWorldPlayerConsent = { location: string; label: string; description: string; baseSequence: number; quantity?: number;
   subject?: string; price?: { amount: number; currency: string }; branchCount?: number }
+type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?: string; license?: string; warnings?: string[];
+  draftHash?: string; sequence?: number; changes?: string[]; draft?: object }
 type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
   action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
 type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
@@ -261,6 +263,7 @@ interface PendingRequest {
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
   openWorldPlayer?: OpenWorldPlayerConsent
+  openWorldCreator?: OpenWorldCreatorConsent
   avgAction?: AvgActionConsent
   avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
@@ -339,6 +342,7 @@ export interface McpApproval {
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
   openWorldPlayer?: OpenWorldPlayerConsent
+  openWorldCreator?: OpenWorldCreatorConsent
   avgAction?: AvgActionConsent
   avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
@@ -443,7 +447,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -478,6 +482,7 @@ export class McpApplication {
       productPublish,
       productRuntime,
       openWorldPlayer,
+      openWorldCreator,
       avgAction,
       avgAuthoring,
       adventurePlayer,
@@ -1081,6 +1086,27 @@ export class McpApplication {
         case 'storyforge_open_world_player_migration_preview': {
           const { getMcpOpenWorldMigration } = await import('./open-world-migration')
           result = { state: 'available', result: (await getMcpOpenWorldMigration(owner!, command.args)).preview }
+          break
+        }
+        case 'storyforge_open_world_creator_source_list': {
+          const { listMcpOpenWorldCreatorSources } = await import('./open-world-creator')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorSources(owner!) }
+          break
+        }
+        case 'storyforge_open_world_creator_source_inspect': {
+          const { getMcpOpenWorldCreatorSource } = await import('./open-world-creator')
+          result = { state: 'available', result: await getMcpOpenWorldCreatorSource(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_get': {
+          const { readLatestMcpOpenWorldCreator, readMcpOpenWorldCreator } = await import('./open-world-creator')
+          result = { state: 'available', result: command.args.conversationId === undefined ? await readLatestMcpOpenWorldCreator(owner!)
+            : (await readMcpOpenWorldCreator(owner!, command.args.conversationId)).summary }
+          break
+        }
+        case 'storyforge_open_world_creator_protagonists': {
+          const { listMcpOpenWorldCreatorProtagonists } = await import('./open-world-creator')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorProtagonists(owner!, command.args.conversationId) }
           break
         }
         case 'storyforge_adventure_player_view': {
@@ -1821,6 +1847,14 @@ export class McpApplication {
       const { recoverMcpOpenWorldMigration } = await import('./open-world-migration')
       const actual = await recoverMcpOpenWorldMigration(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if ((row.name === 'storyforge_open_world_creator_open' || row.name === 'storyforge_open_world_creator_draft_save') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldCreatorEdit } = await import('./open-world-creator')
+      const actual = await recoverMcpOpenWorldCreatorEdit(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual && actual.kind === (row.name === 'storyforge_open_world_creator_open' ? 'opened' : 'draft-saved')) {
+        return { state: 'committed', operationId: row.id, result: actual }
+      }
     }
     if (['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_checkpoint_repair') {
@@ -3270,6 +3304,21 @@ export class McpApplication {
       pending.target = save.session.title
       pending.openWorldPlayer = review
     }
+    if (command.name === 'storyforge_open_world_creator_open') {
+      const { previewMcpOpenWorldCreatorStart } = await import('./open-world-creator')
+      pending.openWorldCreator = await previewMcpOpenWorldCreatorStart(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_open_world_creator_draft_read' || command.name === 'storyforge_open_world_creator_draft_save') {
+      const native = await import('./open-world-creator')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_open_world_creator_draft_read') {
+        const { summary } = await native.readMcpOpenWorldCreatorDraft(owner, command.args)
+        pending.openWorldCreator = { label: summary.title, draftHash: summary.draftHash, sequence: summary.sequence }
+      } else {
+        const { summary, draft, changes, proposedHash } = await native.previewMcpOpenWorldCreatorDraftEdit(owner, command.args)
+        pending.openWorldCreator = { label: summary.title, draftHash: proposedHash, sequence: summary.sequence, changes, draft }
+      }
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3809,6 +3858,7 @@ export class McpApplication {
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
         || row?.nativeAdventurePackage
+        || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'
@@ -5250,6 +5300,22 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_player_save_delete') {
       const { deleteMcpOpenWorldSave } = await import('./open-world-saves')
       return { state: 'committed', result: await deleteMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_creator_open') {
+      const { startMcpOpenWorldCreator } = await import('./open-world-creator')
+      return startMcpOpenWorldCreator(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_open_world_creator_draft_read') {
+      const { readMcpOpenWorldCreatorDraft } = await import('./open-world-creator')
+      const { summary, session } = await readMcpOpenWorldCreatorDraft(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(session.draft)], { type: 'application/json' }),
+        'storyforge-open-world-creator-draft.json', this.auth.signal)
+      return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_draft_save') {
+      const { saveMcpOpenWorldCreatorDraft } = await import('./open-world-creator')
+      return { state: 'committed', result: await saveMcpOpenWorldCreatorDraft(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

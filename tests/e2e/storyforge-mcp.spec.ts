@@ -406,6 +406,104 @@ test('MCP migrates an actual open world save into a compatible immutable release
   } finally { await client.close() }
 })
 
+test('MCP uses the original open world Creator source, conversation and author draft', async ({ page }) => {
+  test.setTimeout(140_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-product-world.ts'
+    const { seedCurrentProductWorld } = await import(path) as typeof import('../helpers/current-product-world')
+    const makeWorld = async (title: string) => {
+      const world = await seedCurrentProductWorld(title)
+      return { projectId: world.scope.projectId, worldReleaseId: world.release.id!, releaseHash: world.release.contentHash }
+    }
+    return { own: await makeWorld('作者封存雾港'), other: await makeWorld('另一作者世界') }
+  })
+  const { projectId, worldReleaseId, releaseHash } = fixture.own
+  const source = { worldReleaseId, releaseHash }
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const sources = await invoke(client, 'open_world_creator_source_list')
+    expect(sources.result?.sources).toEqual(expect.arrayContaining([expect.objectContaining({ purposeAllowed: true,
+      worldReference: expect.objectContaining({ localReleaseRecordId: worldReleaseId, releaseHash }) })]))
+    expect((await invoke(client, 'open_world_creator_source_inspect', { worldReleaseId: fixture.other.worldReleaseId, releaseHash: fixture.other.releaseHash })).state).toBe('not_available')
+    expect((await invoke(client, 'open_world_creator_source_inspect', { ...source, releaseHash: 'f'.repeat(64) })).state).toBe('conflict')
+    const exact = await invoke(client, 'open_world_creator_source_inspect', source)
+    expect(exact.result?.readiness).toMatch(/^ready/)
+    expect((await invoke(client, 'open_world_creator_get')).result?.session).toBeNull()
+    const start = (requestKey: string) => invoke(client, 'open_world_creator_open', { ...source, requestKey })
+    const counts = () => page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const [intents, conversations, builds] = await Promise.all([db.productProductions.where('projectId').equals(projectId).toArray(),
+        db.agentConversations.where('projectId').equals(projectId).filter(row => row.purpose.startsWith('text-open-world.creator-brief.v1:')).count(),
+        db.productBuilds.where('projectId').equals(projectId).count()])
+      return { intents: intents.map(row => ({ id: row.id, status: row.status, currentBriefRevision: row.currentBriefRevision })), conversations, builds }
+    }, projectId)
+    const interrupted = await start('open-world-creator-event-interruption')
+    expect(interrupted.state).toBe('awaiting_author')
+    expect(await counts()).toEqual({ intents: [], conversations: 0, builds: 0 })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const table = db.agentEvents
+      const rejectStart = (_key: unknown, event: import('../../src/lib/types').AgentEvent) => {
+        if (JSON.parse(event.payload).schema !== 'storyforge.text-open-world-creator-brief-session-start') return
+        table.hook('creating').unsubscribe(rejectStart)
+        throw new Error('MCP fixture interruption before writing creator start')
+      }
+      table.hook('creating').subscribe(rejectStart)
+    })
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    const incomplete = await counts()
+    expect(incomplete).toMatchObject({ intents: [{ status: 'consulting', currentBriefRevision: null }], conversations: 0, builds: 0 })
+    const starting = await start('open-world-creator-native-start')
+    expect(starting.state, JSON.stringify(starting)).toBe('awaiting_author')
+    await expect(dialog).toContainText('作者封存雾港')
+    await approve()
+    const started = await waitForOperation(client, starting.operationId!, 'committed')
+    expect(started.result).toMatchObject({ kind: 'opened', productionId: incomplete.intents[0].id, sequence: 1 })
+    const { conversationId, productionId } = started.result!
+    const read = () => invoke(client, 'open_world_creator_get', { conversationId })
+    const first = await read()
+    expect(first.result).toMatchObject({ productionStatus: 'consulting', productionId, sequence: 1, confirmedBriefRevision: null, draftHash: started.result?.draftHash })
+    expect((await invoke(client, 'open_world_creator_protagonists', { conversationId })).result?.options).toEqual(expect.any(Array))
+    const readDraft = async (current: ToolResponse, requestKey: string) => {
+      const pending = await invoke(client, 'open_world_creator_draft_read', { conversationId, sequence: current.result?.sequence,
+        draftHash: current.result?.draftHash, requestKey })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      const actual = await waitForOperation(client, pending.operationId!, 'completed')
+      const attachment = actual.result?.attachment as McpTestAttachment
+      return JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8')) as Record<string, unknown>
+    }
+    const original = await readDraft(first, 'open-world-creator-original-draft')
+    expect(original.schema).toBe('storyforge.text-open-world-creator-brief-draft')
+    const save = (draft: object, requestKey: string) => invoke(client, 'open_world_creator_draft_save', { conversationId,
+      sequence: first.result?.sequence, draftHash: first.result?.draftHash, draft, requestKey })
+    expect((await save({ ...original, injectedField: true }, 'open-world-creator-invalid-draft')).state).toBe('invalid_input')
+    const updated = { ...original, gameTitle: '雾港守灯人', coreGoal: '寻找失踪船队并修复雾港灯塔。' }
+    const saving = await save(updated, 'open-world-creator-signed-draft')
+    expect(saving.state, JSON.stringify(saving)).toBe('awaiting_author')
+    await expect(dialog).toContainText('寻找失踪船队并修复雾港灯塔')
+    await approve()
+    const saved = await waitForOperation(client, saving.operationId!, 'committed')
+    const after = await read()
+    expect(after.result).toMatchObject({ title: '雾港守灯人', sequence: saved.result?.sequence,
+      draftHash: saved.result?.draftHash, confirmedBriefRevision: null })
+    expect(await readDraft(after, 'open-world-creator-read-saved-draft')).toEqual(updated)
+    expect((await save(updated, 'open-world-creator-outdated-draft')).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, starting.operationId!)
+    expect((await waitForOperation(client, starting.operationId!, 'committed')).result).toEqual(started.result)
+    await simulateMcpReplyLoss(page, saving.operationId!)
+    expect((await waitForOperation(client, saving.operationId!, 'committed')).result).toEqual(saved.result)
+    expect(await counts()).toMatchObject({ intents: [{ id: productionId, currentBriefRevision: null }], conversations: 1, builds: 0 })
+  } finally { await client.close() }
+})
+
 test('MCP appearance permission only changes the current device settings after exact author approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
