@@ -116,6 +116,10 @@ export function createBridge({ runtime = new CodexRuntime(), journalDir = join(h
       try { persist() } catch { storageFailed = true; record.status = 'unknown'; record.error = '恢复记录保存失败；已阻止新请求，请检查本机磁盘。' }
     }
   }
+  function connectionHead() {
+    const requests = [...active.keys()].sort().map(id => [id, records.get(id)?.status, records.get(id)?.dispatched])
+    return { activeRequestCount: requests.length, revision: createHash('sha256').update(JSON.stringify(requests)).digest('hex') }
+  }
   const middleware = async (req, res, next) => {
     const path = req.url?.split('?')[0]
     if (!path?.startsWith(PREFIX)) return next()
@@ -123,11 +127,15 @@ export function createBridge({ runtime = new CodexRuntime(), journalDir = join(h
     const route = path.slice(PREFIX.length)
     try {
       if (req.method === 'GET' && route === '/status') return send(res, 200, { ...await runtime.account(), version: runtime.version })
+      if (req.method === 'GET' && route === '/connection') return send(res, 200, connectionHead())
       if (req.method === 'GET' && route === '/models') return send(res, 200, { models: await runtime.models() })
       if (req.method === 'GET' && route === '/requests') { persist(); return send(res, 200, { records: [...records.values()].reverse().map(publicReceipt) }) }
       if (req.method === 'POST' && route === '/login') { await readBody(req); if (active.size) return send(res, 409, { error: '请先停止或完成现有请求，再切换 Codex 登录。' }); return send(res, 200, await runtime.login()) }
       if (req.method === 'POST' && route === '/disconnect') {
-        await readBody(req)
+        const body = await readBody(req)
+        if (body?.expectedRevision !== undefined && body.expectedRevision !== connectionHead().revision) {
+          return send(res, 409, { error: 'Codex 请求已变化，请重新检查要断开的连接。' })
+        }
         for (const [id, controller] of active) { const r = records.get(id); if (!TERMINAL.has(r.status)) { r.status = 'unknown'; r.error = '连接已断开；请检查记录后再决定是否重试。' }; controller.abort() }
         runtime.close(); persist(); return send(res, 200, { disconnected: true })
       }

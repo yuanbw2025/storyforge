@@ -23,28 +23,32 @@ export interface CodexReceipt {
   requestHash?: string; requestHashAlgorithm?: typeof CODEX_REQUEST_HASH_ALGORITHM_V1
   receiptRetention?: typeof CODEX_DURABLE_RECEIPT_RETENTION_V1; ownerAcknowledgedAt?: number
 }
+export class CodexConnectionResponseError extends Error {
+  constructor(readonly status: number, message: string) { super(message) }
+}
 export function isLocalCodexHost(): boolean {
   return import.meta.env.MODE !== 'android' && typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 }
-export async function codexRequest<T>(path: string, body?: unknown): Promise<T> {
-  return codexSerializedRequest<T>(path, body === undefined ? undefined : JSON.stringify(body))
+export async function codexRequest<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  return codexSerializedRequest<T>(path, body === undefined ? undefined : JSON.stringify(body), signal)
 }
 
 /** Shared host/headers/error boundary; prepared native requests keep exact bytes. */
-async function codexSerializedRequest<T>(path: string, wire?: string): Promise<T> {
+async function codexSerializedRequest<T>(path: string, wire?: string, signal?: AbortSignal): Promise<T> {
   assertGenerationAvailable()
   if (!isLocalCodexHost()) throw new Error('Codex 订阅连接需要本机运行 StoryForge；线上静态站点不能直接调用本机登录。')
   let response: Response
+  const timeout = AbortSignal.timeout(45_000)
   try {
     response = await fetch(`${CODEX_BASE_URL}${path}`, {
       method: wire === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit',
       headers: { 'X-StoryForge-Codex': '1', ...(wire === undefined ? {} : { 'Content-Type': 'application/json' }) },
-      ...(wire === undefined ? {} : { body: wire }), signal: AbortSignal.timeout(45_000),
+      ...(wire === undefined ? {} : { body: wire }), signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
     })
   } catch { throw new Error('本机 Codex 服务未响应。已提交的请求可能仍在运行，请到设置中的请求记录检查；不会自动重发。') }
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('本机连接服务不可用。请更新 StoryForge 并运行 npm run dev 或 npm run preview；保持原来的地址和端口以访问原有手稿。')
   const data = await response.json()
-  if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : `Codex 服务返回 HTTP ${response.status}`)
+  if (!response.ok) throw new CodexConnectionResponseError(response.status, typeof data.error === 'string' ? data.error : `Codex 服务返回 HTTP ${response.status}`)
   return data as T
 }
 

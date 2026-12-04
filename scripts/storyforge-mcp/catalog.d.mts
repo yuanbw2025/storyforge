@@ -166,6 +166,9 @@ export interface McpToolArguments {
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }
   storyforge_device_model_config_get: Record<string, never>
   storyforge_device_model_usage: { since?: number }
+  storyforge_device_codex_status: Record<string, never>
+  storyforge_device_codex_control: RequestKey & { expectedRevision: string;
+    action: { kind: 'login' } | { kind: 'disconnect'; connectionRevision: string } }
   storyforge_device_model_connection_test: RequestKey & { expectedRevision: string }
   storyforge_device_model_connection_edit: RequestKey & { expectedRevision: string; connection: 'chat' | 'embedding' }
   storyforge_device_model_metadata_refresh: RequestKey & { expectedRevision: string;

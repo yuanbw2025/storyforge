@@ -46,6 +46,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
   storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
+  storyforge_device_codex_control: '管理 StoryForge 的本机 Codex 连接',
   storyforge_device_model_metadata_refresh: '读取当前模型连接的服务元数据',
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
@@ -451,6 +452,7 @@ const MODEL_SETTING_NAMES = {
   'metadata-refresh': { zh: '读取服务元数据', en: 'Read service metadata' },
   'connection-edit': { zh: '编辑模型连接', en: 'Edit model connection' },
   'remember-credential': { zh: '设置本机密钥保存期限', en: 'Set local credential retention' },
+  'codex-control': { zh: '确认本机 Codex 操作', en: 'Confirm local Codex action' },
 }
 const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
@@ -1686,6 +1688,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.modelSettings.kind === 'remember-credential' && <p>{zh
         ? '此选项决定聊天和语义检索密钥保存在浏览器本地，还是只保存到当前会话结束。'
         : 'This setting keeps chat and embedding credentials in this browser or limits them to the current session.'}</p>}
+      {approval.modelSettings.kind === 'codex-control' && <p>{approval.modelSettings.action === 'login'
+        ? (zh ? '准备登录链接，由你在模型设置中打开。' : 'Prepare a sign-in link for you to open in model settings.')
+        : (zh ? `停止此连接，并中止当前 ${approval.modelSettings.activeRequestCount} 个请求。`
+          : `Stop this connection and interrupt its ${approval.modelSettings.activeRequestCount} active requests.`)}</p>}
       {!!approval.modelSettings.affectedRoutes.length && <p>{zh ? '受影响的任务路由' : 'Affected task routes'} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
       {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
     </div>}

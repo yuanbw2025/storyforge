@@ -608,6 +608,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpModelUsage(this.auth, command.args) }
           break
         }
+        case 'storyforge_device_codex_status': {
+          const { readMcpCodexStatus } = await import('./model-settings')
+          result = { state: 'available', result: await readMcpCodexStatus(this.auth) }
+          break
+        }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
         case 'storyforge_world_map_get': result = { state: 'available', result: await readMcpMap(owner!, command.args) }; break
         case 'storyforge_world_map_atlas_describe': {
@@ -2434,6 +2439,10 @@ export class McpApplication {
       const { previewMcpModelMetadata } = await import('./model-settings')
       pending.modelSettings = await previewMcpModelMetadata(this.auth, command.args)
     }
+    if (command.name === 'storyforge_device_codex_control') {
+      const { previewMcpCodexControl } = await import('./model-settings')
+      pending.modelSettings = await previewMcpCodexControl(this.auth, command.args)
+    }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
       mcpWorkspaceView(await readAuthorizedWorkspace(this.auth), command.args.page)
@@ -4258,6 +4267,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_emotion_generate'
         || command.name === 'storyforge_scene_verify_generate'
         || command.name === 'storyforge_device_model_connection_test' || command.name === 'storyforge_device_model_metadata_refresh'
+        || command.name === 'storyforge_device_codex_control'
         || (command.name === 'storyforge_open_world_creator_edit_generate' && command.args.edit.mode === 'agent')
         || (command.name === 'storyforge_open_world_creator_edit_control' && pending.openWorldCreator?.editControl?.sendsModel === true)
         || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
@@ -4423,6 +4433,10 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_metadata_refresh') {
       const { refreshMcpModelMetadata } = await import('./model-settings')
       return refreshMcpModelMetadata(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_codex_control') {
+      const { controlMcpCodexConnection } = await import('./model-settings')
+      return controlMcpCodexConnection(this.auth, command.args)
     }
     const owner = await readAuthorizedWorkspace(this.auth)
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {

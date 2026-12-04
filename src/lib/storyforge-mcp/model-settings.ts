@@ -7,6 +7,8 @@ import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../ai/openai-endpoi
 import { discoverModelCapacityV1, getModelCapacityV1, type ModelCapacityV1 } from '../ai/model-capacity'
 import { fetchOpenAIModels } from '../ai/model-list'
 import { getUsdCnyRate, readAIUsageEntries, summarizeAIUsage } from '../ai/usage-log'
+import { CodexConnectionResponseError, codexRequest, isLocalCodexHost, type CodexModel, type CodexStatus } from '../ai/codex-transport'
+import { disconnectLocalCodex, readLocalCodexConnectionHead, startLocalCodexLogin } from '../ai/codex-connection'
 import { resolveAgentTeamBudgetPolicy } from '../agent/team-budget'
 import { PROVIDER_PRESETS, type AIConfig, type AIProvider } from '../types'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -15,6 +17,7 @@ type Request = McpToolArguments['storyforge_device_model_config_change']
 type Probe = McpToolArguments['storyforge_device_model_connection_test']
 type Metadata = McpToolArguments['storyforge_device_model_metadata_refresh']
 type ConnectionEdit = McpToolArguments['storyforge_device_model_connection_edit']
+type CodexControl = McpToolArguments['storyforge_device_codex_control']
 type State = ReturnType<typeof useAIConfigStore.getState>
 
 // A revision binds the private configuration without publishing a reusable
@@ -264,7 +267,7 @@ export async function testMcpModelConnection(auth: McpAuthorization, input: Prob
 export async function previewMcpModelMetadata(auth: McpAuthorization, input: Metadata) {
   const { state } = await checkedCurrent(auth, input.expectedRevision)
   const { destination, baseUrl } = modelDestination(state.config, 'models')
-  if (input.metadata.kind === 'models' ? !baseUrl : !state.config.model.trim()) throw mcpUnavailable()
+  if (input.metadata.kind === 'models' ? (!baseUrl && !isLocalCodexHost()) : !state.config.model.trim()) throw mcpUnavailable()
   return { kind: 'metadata-refresh' as const, target: state.config.model, current: state.config.provider, next: null,
     affectedRoutes: [], affectsCover: false, destination, metadata: input.metadata.kind }
 }
@@ -273,7 +276,7 @@ export async function refreshMcpModelMetadata(auth: McpAuthorization, input: Met
   const { state, stamp } = await checkedCurrent(auth, input.expectedRevision)
   const { config } = state
   const { destination, baseUrl } = modelDestination(config, 'models')
-  if (input.metadata.kind === 'models' ? !baseUrl : !config.model.trim()) throw mcpUnavailable()
+  if (input.metadata.kind === 'models' ? (!baseUrl && !isLocalCodexHost()) : !config.model.trim()) throw mcpUnavailable()
   const nativeFetch: typeof fetch = (url, init) => {
     assertModelSettingsAuthority(auth)
     if (modelSettingState().stamp !== stamp || typeof url !== 'string' || new URL(url, location.href).origin !== destination) throw changed()
@@ -287,7 +290,8 @@ export async function refreshMcpModelMetadata(auth: McpAuthorization, input: Met
   }
   let names: string[]
   try {
-    names = await fetchOpenAIModels({ baseUrl: baseUrl!, apiKey: config.apiKey, fetchImpl: nativeFetch })
+    names = baseUrl ? await fetchOpenAIModels({ baseUrl, apiKey: config.apiKey, fetchImpl: nativeFetch })
+      : (await codexRequest<{ models: CodexModel[] }>('/models', undefined, auth.signal)).models.map(item => item.id)
   } catch (error) {
     assertModelSettingsAuthority(auth)
     if (error instanceof McpActionError) throw error
@@ -366,5 +370,53 @@ export async function editMcpModelConnection(auth: McpAuthorization, input: Conn
   return { ...await describeMcpModelSettings(auth), connection: input.connection }
 }
 
+async function currentCodexConnection(auth: McpAuthorization) {
+  assertModelSettingsAuthority(auth)
+  if (!isLocalCodexHost() || IS_MODEL_DISABLED_BUILD) throw mcpUnavailable()
+  const [account, head] = await Promise.all([
+    codexRequest<CodexStatus>('/status', undefined, auth.signal),
+    readLocalCodexConnectionHead(auth.signal),
+  ]).catch(() => { throw mcpUnavailable() })
+  assertModelSettingsAuthority(auth)
+  return { state: account.state, activeRequestCount: head.activeRequestCount, connectionRevision: head.revision }
+}
+
+export function readMcpCodexStatus(auth: McpAuthorization) {
+  return currentCodexConnection(auth)
+}
+
+export async function previewMcpCodexControl(auth: McpAuthorization, input: CodexControl) {
+  const { state, stamp } = await checkedCurrent(auth, input.expectedRevision)
+  if (state.config.provider !== 'codex') throw mcpUnavailable()
+  const current = await currentCodexConnection(auth)
+  if (modelSettingState().stamp !== stamp) throw changed()
+  if (input.action.kind === 'disconnect' && input.action.connectionRevision !== current.connectionRevision) throw changed()
+  if (input.action.kind === 'login' && (current.state === 'ready' || current.activeRequestCount > 0)) {
+    throw new McpActionError('conflict', 'Check the active Codex connection in StoryForge before requesting a login.')
+  }
+  return { kind: 'codex-control' as const, action: input.action.kind, target: 'Codex',
+    current: current.state, next: null, affectedRoutes: [], affectsCover: false, destination: undefined,
+    activeRequestCount: current.activeRequestCount }
+}
+
+export async function controlMcpCodexConnection(auth: McpAuthorization, input: CodexControl) {
+  await previewMcpCodexControl(auth, input)
+  try {
+    if (input.action.kind === 'login') {
+      await startLocalCodexLogin(auth.signal)
+      return { state: 'completed' as const, result: { action: 'login', nativeAuthorLinkReady: true } }
+    }
+    const result = await disconnectLocalCodex(input.action.connectionRevision, auth.signal)
+    return { state: 'committed' as const, result: { action: 'disconnect', disconnected: result.disconnected } }
+  } catch (error) {
+    if (error instanceof CodexConnectionResponseError) {
+      if (error.status === 409) throw changed()
+      return { state: 'failed' as const, message: 'The local Codex connection rejected this action.' }
+    }
+    return { state: 'needs_verification' as const, message: 'Verify the local Codex action in StoryForge before requesting it again.' }
+  }
+}
+
 export type McpModelSettingsReview = Awaited<ReturnType<typeof previewMcpModelSettings> |
-  ReturnType<typeof previewMcpModelConnection> | ReturnType<typeof previewMcpModelMetadata> | ReturnType<typeof previewMcpModelConnectionEdit>>
+  ReturnType<typeof previewMcpModelConnection> | ReturnType<typeof previewMcpModelMetadata> |
+  ReturnType<typeof previewMcpModelConnectionEdit> | ReturnType<typeof previewMcpCodexControl>>

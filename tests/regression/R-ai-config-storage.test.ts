@@ -155,6 +155,41 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     expect(store.getState().config.apiKey).toBe('')
   })
 
+  it('MCP exposes a Codex connection state while keeping the author login URL local', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { controlMcpCodexConnection, describeMcpModelSettings, readMcpCodexStatus, refreshMcpModelMetadata } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { readLocalCodexHandoff } = await import('../../src/lib/ai/codex-connection')
+    store.getState().switchProvider('codex')
+    vi.stubGlobal('location', new URL('http://localhost:1111/storyforge/'))
+    const url = 'https://auth.openai.com/authorize?state=fixture-secret'
+    const head = 'a'.repeat(64)
+    const fixture = vi.fn<typeof fetch>(async path => {
+      if (String(path).endsWith('/status')) return Response.json({ state: 'login-required', label: 'fixture-account' })
+      if (String(path).endsWith('/connection')) return Response.json({ activeRequestCount: 0, revision: head })
+      if (String(path).endsWith('/login')) return Response.json({ url })
+      if (String(path).endsWith('/models')) return Response.json({ models: [{ id: 'fixture-codex' }] })
+      if (String(path).endsWith('/disconnect')) return Response.json({ disconnected: true })
+      throw new Error('unexpected path')
+    })
+    vi.stubGlobal('fetch', fixture)
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const expectedRevision = revision
+    expect(await readMcpCodexStatus(auth)).toEqual({ state: 'login-required', activeRequestCount: 0, connectionRevision: head })
+    const login = await controlMcpCodexConnection(auth, { requestKey: 'fixture-login', expectedRevision, action: { kind: 'login' } })
+    expect(login).toEqual({ state: 'completed', result: { action: 'login', nativeAuthorLinkReady: true } })
+    expect(readLocalCodexHandoff()).toEqual({ kind: 'login-ready', url })
+    const models = await refreshMcpModelMetadata(auth, { requestKey: 'fixture-codex-models', expectedRevision, metadata: { kind: 'models' } })
+    expect(models).toEqual({ state: 'completed', result: { models: ['fixture-codex'], total: 1, nextOffset: null } })
+    const disconnected = await controlMcpCodexConnection(auth, { requestKey: 'fixture-disconnect', expectedRevision,
+      action: { kind: 'disconnect', connectionRevision: head } })
+    expect(disconnected).toEqual({ state: 'committed', result: { action: 'disconnect', disconnected: true } })
+    expect(readLocalCodexHandoff()).toEqual({ kind: 'disconnected' })
+    expect(fixture.mock.calls.filter(([path]) => String(path).endsWith('/disconnect'))).toHaveLength(1)
+  })
+
   it('默认只把 API Key 存入 sessionStorage,localStorage 配置不落 key', async () => {
     const useAIConfigStore = await freshStore()
     useAIConfigStore.getState().setConfig({ apiKey: 'sk-session' })
