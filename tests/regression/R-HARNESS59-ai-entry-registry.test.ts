@@ -237,7 +237,7 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
   it('development translation stays limited to its exact script and contract without entering creative bindings', () => {
     const full = JSON.parse(JSON.stringify(registry))
     const entryId = 'development.i18n.source-translation'
-    expect(full.offlineDevelopment).toHaveLength(1)
+    expect(full.offlineDevelopment).toHaveLength(2)
     expect(full.offlineDevelopment[0]).toMatchObject({ entryId, boundary: 'development-only', adoptAllowed: false,
       caller: 'scripts/i18n/run-source-translation.mjs', contract: 'scripts/i18n/translate-source-table.mjs', transport: 'local-codex-subscription' })
     expect(parseFormalAIEntryRegistryV1(full).entries).toEqual(FORMAL_AI_ENTRY_REGISTRY_V1.entries)
@@ -245,6 +245,9 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     const legacy = structuredClone(full)
     delete legacy.offlineDevelopment
     expect(parseFormalAIEntryRegistryV1(legacy).entries).toEqual(FORMAL_AI_ENTRY_REGISTRY_V1.entries)
+    const originalOnly = structuredClone(full)
+    originalOnly.offlineDevelopment.splice(1)
+    expect(parseFormalAIEntryRegistryV1(originalOnly).entries).toEqual(FORMAL_AI_ENTRY_REGISTRY_V1.entries)
     for (const patch of [{ entryId: 'development.other' }, { boundary: 'eval-only' }, { boundary: 'durable-run' },
       { adoptAllowed: true }, { adoptionTargets: [] }, { adoptionTargets: ['works'] },
       { caller: 'scripts/evaluate-reference-quality.mjs' }, { caller: 'src/lib/agent/formal-ai-entry.ts' },
@@ -264,6 +267,27 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     const callerAlias = structuredClone(full)
     callerAlias.entries[0].allowedCallers.push(full.offlineDevelopment[0].caller)
     expect(() => parseFormalAIEntryRegistryV1(callerAlias)).toThrow(/OFFLINE_DEVELOPMENT_IDENTITY_COLLISION/)
+  })
+
+  it('configured development translation has no creative binding and rejects changed permissions, aliases and duplicates', () => {
+    const full = structuredClone(registry)
+    const entryId = 'development.i18n.configured-source-translation'
+    expect(full.offlineDevelopment[1]).toMatchObject({ entryId, boundary: 'development-only', adoptAllowed: false,
+      caller: 'scripts/i18n/run-configured-source-translation.mjs', contract: 'scripts/i18n/translate-source-table.mjs', transport: 'configured-chat-text-v1' })
+    expect(() => assertFormalAIEntryCallV1({ formalEntryId: entryId, category: 'chapter.content' })).toThrow(/未登记正式/)
+    for (const patch of [{ entryId: 'development.other' }, { boundary: 'durable-run' }, { adoptAllowed: true },
+      { adoptionTargets: ['works'] }, { allowedCallers: ['src/main.tsx'] }, { caller: 'src/main.tsx' },
+      { contract: 'scripts/other-contract.mjs' }, { transport: 'local-codex-subscription' }, { reason: '' }]) {
+      const invalid = structuredClone(full)
+      Object.assign(invalid.offlineDevelopment[1], patch)
+      expect(() => parseFormalAIEntryRegistryV1(invalid)).toThrow(/OFFLINE_DEVELOPMENT/)
+    }
+    const duplicate = structuredClone(full)
+    duplicate.offlineDevelopment[0] = duplicate.offlineDevelopment[1]
+    expect(() => parseFormalAIEntryRegistryV1(duplicate)).toThrow(/OFFLINE_DEVELOPMENT/)
+    const collision = structuredClone(full)
+    collision.entries[0].allowedCallers.push(full.offlineDevelopment[1].caller)
+    expect(() => parseFormalAIEntryRegistryV1(collision)).toThrow(/OFFLINE_DEVELOPMENT_IDENTITY_COLLISION/)
   })
 
   it('显式音频评测传输保持脚本、只读和零采纳边界，不进入正式创作执行器', () => {
