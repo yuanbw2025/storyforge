@@ -5,21 +5,18 @@ import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import type { Chapter, OutlineNode } from '../types'
 import { createWorkspace } from '../workspace/create-workspace'
-import { IMPORTED_NOVEL_MAX_CHARS_V1 } from '../workspace/novel-original-contract'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, mcpUnavailable, type McpAuthorization } from './authorization'
 import { readMcpWorkspaceByUid } from './backup'
+import { hashMcpFile } from './attachments'
 
 export async function prepareMcpOriginal(file: File, signal: AbortSignal) {
   if (!/\.(txt|md)$/i.test(file.name) || file.name.length > 512) throw new Error('请选择 TXT 或 Markdown 原文。')
-  if (file.size > 3 * IMPORTED_NOVEL_MAX_CHARS_V1 + 3) throw new Error('原文落章目前最多 500 万字符；未创建作品。')
   const blobTextSource = isLargeImportTextFileV1(file) ? await openImportBlobTextSourceV1(file, { signal }) : null
   const rawText = blobTextSource ? '' : (await (await import('../doc-parser')).extractTextFromFile(file, { signal })).text
   const original = await prepareOriginalNovelImportV1({ filename: file.name, rawText, blobTextSource, signal })
-  const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
-  signal.throwIfAborted()
-  const digest = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('')
+  const digest = await hashMcpFile(file, signal)
   return {
     kind: 'original' as const, original, fileName: file.name, byteSize: file.size, digest,
     preview: { projectName: original.title, chapterCount: original.chapterCount, characters: original.text.length },

@@ -2,8 +2,7 @@ import type { ImportBlobTextSourceV1 } from './blob-text-source'
 import { splitDocumentChapters } from './chunker'
 
 /** Deterministic author import. This never invokes the semantic parse pipeline.
- * Limit before decoding a large-file preview; the existing allocator remains
- * the sole atomic chapter/outline writer. */
+ * The existing allocator remains the sole atomic chapter/outline writer. */
 export async function prepareOriginalNovelImportV1(input: {
   filename: string
   rawText: string

@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { File as NativeFile } from 'node:buffer'
+import { createHash } from 'node:crypto'
 import { db } from '../../src/lib/db/schema'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../src/lib/import/novel-original-import'
@@ -6,11 +8,12 @@ import type { ImportBlobTextSourceV1 } from '../../src/lib/import/blob-text-sour
 import { quickHash } from '../../src/lib/import/chunker'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { assertRecordInScope } from '../../src/lib/workspace/scope'
+import { prepareMcpOriginal } from '../../src/lib/storyforge-mcp/original-import'
 
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
 const text = '\uFEFF 序言\r\n第一章 起\r\n\t原文😀 & <字>  \r\n\r\n第二章 末\r\n末尾  '
-it('uses complete large-file source rather than preview and rejects over-limit/incomplete/unsupported/cancelled input before any creation', async () => {
+it('uses complete large-file source rather than preview and rejects incomplete/unsupported/cancelled input before any creation', async () => {
   const read = vi.fn(async () => text)
   const source = { totalChars: text.length, read } as unknown as ImportBlobTextSourceV1
   const prepared = await prepareOriginalNovelImportV1({ filename: '原作.txt', rawText: '仅开头预览', blobTextSource: source })
@@ -26,6 +29,14 @@ it('uses complete large-file source rather than preview and rejects over-limit/i
   await expect(prepareOriginalNovelImportV1({ filename: '', rawText: '', blobTextSource: { ...source, read: async () => '缺块' } })).rejects.toThrow('读取不完整')
   expect(await db.projects.count()).toBe(0)
 })
+it('prepares MCP originals beyond the retired quota and verifies the exact streamed file bytes', async () => {
+  const raw = '第一章 海岸\n' + '潮'.repeat(5_000_001)
+  const file = new NativeFile([raw], '长篇原作.txt') as unknown as File
+  const prepared = await prepareMcpOriginal(file, new AbortController().signal)
+  expect(prepared.preview).toMatchObject({ projectName: '长篇原作', characters: raw.length, chapterCount: 1 })
+  expect(prepared.digest).toBe(createHash('sha256').update(raw).digest('hex'))
+  expect(await db.projects.count()).toBe(0)
+}, 20_000)
 it('creates only an independent novel, records original ranges in registered notes and retains them through backup without touching existing authors', async () => {
   const before = await createWorkspace({ name: '保留作者作品', description: '', genres: [], targetWordCount: 100000, status: 'drafting' }, { kind: 'novel', novelProfile: 'long', importedNovelText: '已有正文' })
   const oldChapters = await db.chapters.where('projectId').equals(before.project.id!).toArray()
