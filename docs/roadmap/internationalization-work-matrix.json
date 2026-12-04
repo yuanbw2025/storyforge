@@ -10857,16 +10857,17 @@
     "remainingInventory": [
       "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
       "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
-      "Complete all missing target cells, then bind all project surfaces, clients, players, documentation and media to the selected global language without rewriting user content."
+      "Complete all missing target cells, then bind all project surfaces, clients, players, documentation and media to the selected global language without rewriting user content.",
+      "The 13 preserved original kinship lexemes and their relationship-matching RegExp still require multilingual applicability review during uniform integration; machine classification does not establish functional coverage."
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
-      "resourceCommit": "b105b9c323d741eb45241428f5e140b635458474",
-      "masterSha256": "b5b1f8af3e0d9264d574d6e8290bc50f4a20e91df83261bf4c7eee909b99a8f6",
-      "totalRows": 77499,
-      "unboundSourceRows": 62474,
+      "resourceCommit": "eb837e7838fefbfdecf97938046d02e390bb49b0",
+      "masterSha256": "fd06ad1ffdbfd556261814a65b5a1ed890765d54357ff33afc4d1a325cd96d99",
+      "totalRows": 77475,
+      "unboundSourceRows": 62450,
       "registeredRowsPreserved": 15025,
-      "missingTranslationCells": 822,
+      "missingTranslationCells": 135,
       "matchingRuleTokensRequiringLocaleReview": 879,
       "assetsRequiringLocalizedResources": 42,
       "uniformBindingComplete": false,
