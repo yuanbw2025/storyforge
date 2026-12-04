@@ -136,6 +136,9 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
   { table: db.workspaceDeletionReceipts, name: 'workspaceDeletionReceipts', owner: 'global', exportable: false,
     note: '本机短期删除回执，与删项目或作品同事务提交，按作者和原操作读取，随后按时限清理，不进入备份' },
 
+  { table: db.worldWorkSelectionReceipts, name: 'worldWorkSelectionReceipts', owner: 'global', exportable: false,
+    note: '本机短期世界作品切换回执，与原生活动指针同事务提交，不进入作品备份或世界分享包' },
+
   { table: db.extensionPackages, name: 'extensionPackages', owner: 'global', exportable: false, note: '本机插件字节，不随作品备份执行或传递' },
 
   { table: db.extensionProfiles, name: 'extensionProfiles', owner: 'project', exportable: true, exportIdField: true, introducedBackupVersion: 15,

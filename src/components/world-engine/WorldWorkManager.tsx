@@ -1,19 +1,20 @@
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { liveQuery } from 'dexie'
 import { BookOpenText, Check, Plus, Trash2, X } from 'lucide-react'
-import type { Work } from '../../lib/types/world-ownership'
-import { createWorldWork, listWorldWorks, switchActiveWork } from '../../lib/workspace/works'
+import type { Work, WorkspaceScope } from '../../lib/types/world-ownership'
+import { listWorldWorks, selectWorldWork } from '../../lib/workspace/works'
 import { deleteWork } from '../../lib/workspace/lifecycle'
 import { useDialog } from '../shared/Dialog'
 import WorkKindBadge from '../work/WorkKindBadge'
 
 interface Props {
-  projectId: number
-  activeWorkId?: number | null
+  scope: WorkspaceScope
   onChanged: () => Promise<void> | void
 }
 
-export default function WorldWorkManager({ projectId, activeWorkId, onChanged }: Props) {
+export default function WorldWorkManager({ scope, onChanged }: Props) {
+  const { projectId, worldId, workId: activeWorkId } = scope
   const dialog = useDialog()
   const [works, setWorks] = useState<Work[]>([])
   const [creating, setCreating] = useState(false)
@@ -21,20 +22,21 @@ export default function WorldWorkManager({ projectId, activeWorkId, onChanged }:
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const reload = useCallback(async () => {
-    setWorks(await listWorldWorks(projectId))
-  }, [projectId])
-
-  useEffect(() => { void reload() }, [reload])
+  useEffect(() => {
+    const subscription = liveQuery(() => listWorldWorks(projectId, worldId)).subscribe({
+      next: setWorks,
+      error: cause => setError(cause instanceof Error ? cause.message : '读取世界作品失败'),
+    })
+    return () => subscription.unsubscribe()
+  }, [projectId, worldId])
 
   const choose = async (workId: number) => {
     if (workId === activeWorkId || busy) return
     setBusy(true); setError('')
     try {
       await flushPendingEditsV1()
-      await switchActiveWork(projectId, workId)
+      await selectWorldWork(scope, { kind: 'activate', workId })
       await onChanged()
-      await reload()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '切换作品失败')
     } finally { setBusy(false) }
@@ -45,11 +47,9 @@ export default function WorldWorkManager({ projectId, activeWorkId, onChanged }:
     setBusy(true); setError('')
     try {
       await flushPendingEditsV1()
-      const work = await createWorldWork(projectId, { title })
-      await switchActiveWork(projectId, work.id!)
+      await selectWorldWork(scope, { kind: 'create', title })
       setTitle(''); setCreating(false)
       await onChanged()
-      await reload()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '创建作品失败')
     } finally { setBusy(false) }
@@ -69,7 +69,6 @@ export default function WorldWorkManager({ projectId, activeWorkId, onChanged }:
       await flushPendingEditsV1()
       await deleteWork(work.id)
       await onChanged()
-      await reload()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '删除作品失败')
     } finally { setBusy(false) }

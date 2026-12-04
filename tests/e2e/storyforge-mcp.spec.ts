@@ -76,8 +76,8 @@ async function waitForOperation(client: Client, operationId: string, state: stri
   return result!
 }
 
-async function simulateMcpReplyLoss(page: Page, operationId: string) {
-  await page.evaluate(async operationId => {
+async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'running' | 'conflict' = 'running') {
+  await page.evaluate(async ({ operationId, state }) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const opening = indexedDB.open('storyforge-external-mcp')
       opening.onsuccess = () => resolve(opening.result)
@@ -90,10 +90,10 @@ async function simulateMcpReplyLoss(page: Page, operationId: string) {
         tx.onabort = () => reject(tx.error)
         const store = tx.objectStore('receipts')
         const existing = store.get(operationId)
-        existing.onsuccess = () => store.put({ ...existing.result, state: 'running', result: undefined, message: undefined })
+        existing.onsuccess = () => store.put({ ...existing.result, state, result: undefined, message: undefined })
       })
     } finally { database.close() }
-  }, operationId)
+  }, { operationId, state })
 }
 
 async function createFixture(page: Page, purpose: 'independent-work' | 'world-engine', title: string) {
@@ -1295,6 +1295,109 @@ test('MCP generates, discloses and adopts a native AI cover after independent au
     expect((await invoke(client, 'work_cover_image_read', { requestKey: 'foreign-native-image-candidate',
       artifact: { kind: 'candidate-image', assetId: cover.assetId, blobHash } })).state).toBe('not_available')
   } finally { releaseWait(); await client.close() }
+})
+
+test('MCP creates and switches native works in one world with a recoverable author receipt', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const source = await createFixture(page, 'world-engine', '同名叙事世界')
+  const foreign = await createFixture(page, 'world-engine', '同名叙事世界')
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  await page.goto('./world/story?project=' + source.projectId + '&module=info')
+  const manager = page.getByRole('region', { name: '世界作品' })
+  const activeWork = (title: string) => manager.locator('.sf-world-work-row.active').getByText(title, { exact: true })
+  await expect(manager.getByText('同名叙事世界', { exact: true })).toBeVisible()
+  await manager.getByRole('button', { name: '新建作品', exact: true }).click()
+  await manager.getByPlaceholder('作品名称').fill('原生界面创建的叙事')
+  await manager.getByRole('button', { name: '创建并切换', exact: true }).click()
+  await expect(activeWork('原生界面创建的叙事')).toBeVisible()
+
+  const foreignWorkId = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return (await db.projects.get(projectId))?.activeWorkId
+  }, foreign.projectId)
+  await page.goto(settings(source.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = async () => (await invoke(client, 'world_work_list')).result as {
+    activeWorkId: number; revision: string; works: { id: number; title: string }[]
+  }
+  try {
+    const original = await list()
+    expect(original.works.map(work => work.title)).toEqual(['同名叙事世界', '原生界面创建的叙事'])
+    expect(original.activeWorkId).toBe(original.works[1].id)
+    const select = (workId: number, requestKey: string) => invoke(client, 'world_work_select', {
+      requestKey, expectedRevision: original.revision, selection: { kind: 'activate', workId },
+    })
+    expect(await select(foreignWorkId!, 'select-foreign-world-work')).toEqual(await select(999999, 'select-missing-world-work'))
+    const cancelled = await select(original.works[0].id, 'select-review-declined')
+    expect(cancelled.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, cancelled.operationId!, 'cancelled')
+    expect((await list()).activeWorkId).toBe(original.activeWorkId)
+
+    const stale = await select(original.works[0].id, 'select-review-stale')
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async workId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.works.update(workId, { title: '审批期间已改名', updatedAt: Date.now() })
+    }, original.works[0].id)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const latest = await list()
+    const input = { requestKey: 'create-world-work-once', expectedRevision: latest.revision,
+      selection: { kind: 'create', title: '由 MCP 创建的叙事' } }
+    const requested = await invoke(client, 'world_work_select', input)
+    expect(requested.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('由 MCP 创建的叙事')
+    expect((await list()).works).toHaveLength(2)
+    await approve()
+    const committed = await waitForOperation(client, requested.operationId!, 'committed')
+    const created = committed.result?.work as { id: number; title: string }
+    expect(committed.result).toMatchObject({ action: 'create', previousWorkId: latest.activeWorkId, projectId: source.projectId,
+      work: { title: '由 MCP 创建的叙事' } })
+    await expect(activeWork('由 MCP 创建的叙事')).toBeVisible()
+    expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    expect(await invoke(client, 'world_work_select', input)).toEqual(committed)
+    await simulateMcpReplyLoss(page, requested.operationId!, 'conflict')
+    expect(await invoke(client, 'operation_get', { operationId: requested.operationId })).toEqual(committed)
+    expect((await invoke(client, 'world_work_select', { ...input, selection: { kind: 'create', title: '另一输入' } })).state).toBe('conflict')
+
+    await client.close()
+    await page.goto(settings(source.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    const newScope = await list()
+    expect(newScope.activeWorkId).toBe(created.id)
+    expect(newScope.works).toHaveLength(3)
+    expect(await invoke(client, 'world_work_receipt', { operationId: requested.operationId })).toEqual(committed)
+    const switchBack = await invoke(client, 'world_work_select', { requestKey: 'activate-an-existing-world-work',
+      expectedRevision: newScope.revision, selection: { kind: 'activate', workId: original.works[0].id } })
+    expect(switchBack.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, switchBack.operationId!, 'committed')).result).toMatchObject({
+      action: 'activate', previousWorkId: created.id, work: { id: original.works[0].id, title: '审批期间已改名' },
+    })
+    await expect(activeWork('审批期间已改名')).toBeVisible()
+    const backup = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/export/json-export.ts'
+      const { exportProjectJSON } = await import(path) as typeof import('../../src/lib/export/json-export')
+      return JSON.stringify(await exportProjectJSON(projectId))
+    }, source.projectId)
+    expect(backup).toContain('由 MCP 创建的叙事')
+    expect(backup).not.toContain(requested.operationId!)
+    expect(backup).not.toContain(switchBack.operationId!)
+
+    await client.close()
+    await page.goto(settings(foreign.projectId))
+    client = await connect(page, '授权读取当前工作区')
+    expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_world_work_select')
+    expect((await list()).works).toHaveLength(1)
+    expect((await invoke(client, 'world_work_receipt', { operationId: requested.operationId })).state).toBe('not_available')
+  } finally { await client.close() }
 })
 
 test('MCP imports a native backup through the installed VS Code tool host', async ({ page }, info) => {

@@ -141,6 +141,22 @@ export interface WorkspaceDeletionReceiptV1 {
   expiresAt: number
 }
 
+/** A local proof of which native World Work became active in a confirmed change. */
+export interface WorldWorkSelectionReceiptV1 {
+  id?: number
+  operationId: string
+  actorKey: string
+  projectId: number
+  workspaceUid: string
+  worldId: number
+  worldCode: string
+  previousWorkId: number
+  action: 'create' | 'activate'
+  work: Pick<import('./world-ownership').Work, 'code' | 'title' | 'kind' | 'status' | 'updatedAt'> & { id: number }
+  committedAt: number
+  expiresAt: number
+}
+
 /**
  * 创建工作区时一次性收集工作区和初始 Work 的输入；创建边界会把字段分别
  * 写入各自 owner，绝不把 Work 字段复制到 Project。

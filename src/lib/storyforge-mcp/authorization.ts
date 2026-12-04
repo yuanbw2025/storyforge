@@ -51,6 +51,20 @@ export function assertMcpAuthorization(auth: McpAuthorization): void {
   }
 }
 
+export function guardMcpTransaction(auth: McpAuthorization, transaction: Transaction): void {
+  assertMcpAuthorization(auth)
+  const abort = () => { if (transaction.active) transaction.abort() }
+  const expiry = setTimeout(abort, auth.expiresAt - Date.now())
+  const release = () => {
+    auth.signal.removeEventListener('abort', abort)
+    clearTimeout(expiry)
+  }
+  auth.signal.addEventListener('abort', abort, { once: true })
+  transaction.on('complete', release)
+  transaction.on('abort', release)
+  transaction.on('error', release)
+}
+
 export function describeMcpWorkspace(owner: WorkspaceOwnershipResolution) {
   const { scope, project, world, work } = owner
   return {

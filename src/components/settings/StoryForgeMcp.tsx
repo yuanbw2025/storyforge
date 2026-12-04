@@ -119,6 +119,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_snapshot_export: '向连接的客户端披露快照原件',
   storyforge_project_snapshot_delete: '永久删除指定备份快照',
   storyforge_workspace_delete: '永久删除选定工作区或作品',
+  storyforge_world_work_select: '更换世界的当前作品',
   storyforge_longform_draft_start: '炉娘一键写长篇初稿',
   storyforge_longform_draft_continue: '继续炉娘长篇初稿',
   storyforge_longform_draft_read: '披露炉娘长篇初稿原件',
@@ -1042,6 +1043,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '工作区' : 'Workspace'} · <code>{approval.workspaceDeletion.workspaceUid}</code></p>
       {approval.workspaceDeletion.workCode && <p>{zh ? '作品' : 'Work'} · <code>{approval.workspaceDeletion.workCode}</code></p>}
       <p>{approval.workspaceDeletion.affectedWorks} {zh ? '部作品' : 'works'} · {approval.workspaceDeletion.affectedWorlds} {zh ? '个世界' : 'worlds'}</p>
+    </div>}
+    {approval.worldWorkSelection && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.worldWorkSelection.worldName} · <code>{approval.worldWorkSelection.worldCode}</code></p>
+      <p>{zh ? '当前作品' : 'Current work'} · {approval.worldWorkSelection.previousWorkTitle}</p>
+      <p>{approval.worldWorkSelection.selection.kind === 'create'
+        ? (zh ? '创建并切换到' : 'Create and switch to') : (zh ? '切换到' : 'Switch to')} · {approval.worldWorkSelection.targetTitle}</p>
     </div>}
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">

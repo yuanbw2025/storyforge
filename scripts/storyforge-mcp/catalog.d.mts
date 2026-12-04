@@ -281,6 +281,10 @@ export interface McpToolArguments {
     | { kind: 'embedding-enabled'; enabled: boolean }
     | { kind: 'remember-credential'; enabled: boolean } }
   storyforge_workspace_get: Record<string, never>
+  storyforge_world_work_list: { offset?: number }
+  storyforge_world_work_select: RequestKey & { expectedRevision: string; selection:
+    { kind: 'create'; title: string } | { kind: 'activate'; workId: number } }
+  storyforge_world_work_receipt: { operationId: string }
   storyforge_workspace_deletion_preview: { target: WorkspaceDeletionTargetV1 }
   storyforge_workspace_delete: RequestKey & { target: WorkspaceDeletionTargetV1; expectedRevision: string }
   storyforge_workspace_deletion_receipt: { operationId: string }

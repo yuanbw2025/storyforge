@@ -92,24 +92,20 @@ export function buildWorkRecord(input: {
 }
 
 export async function listWorldWorks(projectId: number, worldId?: number): Promise<Work[]> {
-  const ownership = await resolveWorkspaceOwnership(projectId)
-  const targetWorldId = worldId ?? ownership.scope.worldId
+  const targetWorldId = worldId ?? (await resolveWorkspaceOwnership(projectId)).scope.worldId
   const world = await db.worlds.get(targetWorldId)
   if (!world || world.projectId !== projectId) throw new Error('[works] World 不属于当前工作区')
-  return db.works.where('worldId').equals(targetWorldId).sortBy('createdAt')
+  return db.works.where('worldId').equals(targetWorldId).and(work => work.projectId === projectId).sortBy('createdAt')
 }
 
 export async function createWorldWork(projectId: number, input: CreateWorkInput): Promise<Work> {
   input = structuredClone(input)
   const ownership = await resolveWorkspaceOwnership(projectId)
-  const ts = Date.now()
-  const row = buildWorkRecord({
-    projectId,
-    worldId: ownership.scope.worldId,
-    fallback: ownership.work,
-    create: input,
-    now: ts,
-  })
+  return insertWorldWork(projectId, ownership.scope.worldId, ownership.work, input)
+}
+
+async function insertWorldWork(projectId: number, worldId: number, fallback: Work, create: CreateWorkInput): Promise<Work> {
+  const row = buildWorkRecord({ projectId, worldId, fallback, create, now: Date.now() })
   assertCurrentProductEntryV1(productCatalogIdForWorkV1(row))
   const id = await db.works.add(row) as number
   return { ...row, id }
@@ -126,6 +122,37 @@ export async function switchActiveWork(
     if (assertCommitAuthority) await assertCommitAuthority(project, work)
     await db.projects.update(projectId, { activeWorldId: world.id!, activeWorkId: work.id!, updatedAt: Date.now() })
     return { projectId, worldId: world.id!, workId: work.id! }
+  })
+}
+
+export type WorldWorkSelectionV1 = { kind: 'create'; title: string } | { kind: 'activate'; workId: number }
+
+interface WorldWorkSelectionBoundaryV1 {
+  tables: Table[]
+  assertBefore(transaction: Transaction): Promise<void>
+  recordAfter(work: Work, transaction: Transaction): Promise<void>
+}
+
+export async function selectWorldWork(
+  scope: WorkspaceScope, selection: WorldWorkSelectionV1, boundary?: WorldWorkSelectionBoundaryV1,
+): Promise<Work> {
+  const { projectId, worldId, workId } = scope
+  return db.transaction('rw', scopeTransactionTables(...(boundary?.tables ?? [])), async transaction => {
+    await boundary?.assertBefore(transaction)
+    const [project, world, active] = await Promise.all([db.projects.get(projectId), db.worlds.get(worldId), db.works.get(workId)])
+    if (project?.workspacePurpose !== 'world-engine' || project.activeWorldId !== worldId || project.activeWorkId !== workId
+      || world?.projectId !== projectId || world.identityKind !== 'world-draft'
+      || active?.projectId !== projectId || active.worldId !== worldId) {
+      throw new Error('[works] 当前世界的活动作品已变更')
+    }
+    const selected = selection.kind === 'create' ? await insertWorldWork(projectId, worldId, active, { title: selection.title })
+      : await db.works.get(selection.workId)
+    if (!selected?.id || selected.projectId !== projectId || selected.worldId !== worldId) {
+      throw new Error('[works] 作品不属于当前世界')
+    }
+    if (selected.id !== workId) await switchActiveWork(projectId, selected.id)
+    await boundary?.recordAfter(selected, transaction)
+    return selected
   })
 }
 

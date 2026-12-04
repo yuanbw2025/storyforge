@@ -9,7 +9,7 @@ import type { Project, WorkspaceDeletionBackupV1, WorkspaceDeletionReceiptV1, Wo
 import { deleteWork, deleteWorkspace } from '../workspace/lifecycle'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
-import { assertMcpAuthorization, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, guardMcpTransaction, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
 
 const independentWorkDeletionKinds = new Set(['novel', 'screenplay', 'comic', 'motion-drama', 'avg', 'ttrpg'])
 const stale = () => new McpActionError('conflict', 'The workspace changed since the deletion preview. Review its current state again.')
@@ -79,20 +79,6 @@ export async function findMcpWorkspaceDeletion(auth: McpAuthorization, operation
   return result
 }
 
-function keepDeletionAuthority(transaction: Transaction, auth: McpAuthorization) {
-  assertMcpAuthorization(auth)
-  const abort = () => { if (transaction.active) transaction.abort() }
-  const expiry = setTimeout(abort, auth.expiresAt - Date.now())
-  const release = () => {
-    auth.signal.removeEventListener('abort', abort)
-    clearTimeout(expiry)
-  }
-  auth.signal.addEventListener('abort', abort, { once: true })
-  transaction.on('complete', release)
-  transaction.on('abort', release)
-  transaction.on('error', release)
-}
-
 export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: McpWorkspaceDeletionReview, operation: { id: string; expiresAt: number }) {
   const bound = auth.workspace
   if (auth.capability !== 'workspace-lifecycle' || bound?.workspaceUid !== review.workspaceUid) throw mcpUnavailable()
@@ -115,7 +101,7 @@ export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: Mc
   const boundary: WorkspaceDeletionBoundaryV1 = {
     tables: [db.workspaceDeletionReceipts],
     assertBefore: async transaction => {
-      keepDeletionAuthority(transaction, auth)
+      guardMcpTransaction(auth, transaction)
       const actual = await captureDeletion(auth, review.target, transaction)
       if (actual.revision !== review.revision) throw stale()
     },
