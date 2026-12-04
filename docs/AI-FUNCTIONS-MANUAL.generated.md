@@ -437,8 +437,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 | category | 触发文件 |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:950` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1065` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:949` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1064` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:438` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
@@ -482,21 +482,21 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 ### 动态 category 调用
 
 - `src/lib/adventure/harness.ts:427 · chat`
-- `src/lib/agent/character-lifecycle-copilot.ts:449 · chat`
+- `src/lib/agent/character-lifecycle-copilot.ts:448 · chat`
 - `src/lib/agent/context-compression.ts:379 · chat`
-- `src/lib/agent/inspiration-copilot.ts:394 · chat`
+- `src/lib/agent/inspiration-copilot.ts:389 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:603 · chat`
-- `src/lib/agent/outline-copilot.ts:521 · chat`
-- `src/lib/agent/outline-copilot.ts:756 · chat`
+- `src/lib/agent/outline-copilot.ts:519 · chat`
+- `src/lib/agent/outline-copilot.ts:754 · chat`
 - `src/lib/agent/prose-copilot.ts:725 · chat`
 - `src/lib/agent/prose-copilot.ts:982 · chat`
 - `src/lib/agent/run/codex-extraction-durable.ts:832 · chat`
 - `src/lib/agent/run/history-agent-durable.ts:516 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:588 · chat`
 - `src/lib/agent/run/short-novel-durable.ts:213 · chat`
-- `src/lib/agent/story-arc-copilot.ts:1718 · chat`
+- `src/lib/agent/story-arc-copilot.ts:1682 · chat`
 - `src/lib/agent/story-core-copilot.ts:606 · chat`
-- `src/lib/agent/worldview-field-copilot.ts:1045 · chat`
+- `src/lib/agent/worldview-field-copilot.ts:1043 · chat`
 - `src/lib/character-interaction/harness.ts:933 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:74 · chat`
 - `src/lib/character-interaction/situation-harness.ts:190 · chat`
@@ -508,11 +508,11 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/node-authoring/executor.ts:472 · chat`
 - `src/lib/open-world/evolution-harness.ts:282 · chat`
 - `src/lib/open-world/harness.ts:180 · chat`
-- `src/lib/product-production/authoring-consultation.ts:175 · chat`
+- `src/lib/product-production/authoring-consultation.ts:173 · chat`
 - `src/lib/product-production/capabilities.ts:329 · chat`
 - `src/lib/screenplay/durable-production.ts:518 · chat`
 - `src/lib/ttrpg/gm-actor-harness.ts:482 · chat`
-- `src/lib/ttrpg/gm-harness.ts:551 · chat`
+- `src/lib/ttrpg/gm-harness.ts:550 · chat`
 
 ## 五、正式 AI 入口（FormalAIEntryBindingV1）
 
@@ -619,4 +619,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `7ece087d6`
+生成时间基准:commit `d220c6687`
