@@ -1929,14 +1929,14 @@ const illustrativeEscape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 function illustrativeObjectPattern(text) {
   let pattern = '', i = 0
   const holes = []
-  const human = (body, quoted = '') => {
+  const human = (body, quoted = '', comment = false) => {
     holes.push({ body, quoted })
-    pattern += quoted ? '((?:\\\\[\\s\\S]|[^' + illustrativeEscape(quoted) + '\\\\\\r\\n])*)' : '([^{}\\[\\],:|;\\r\\n]+?)'
+    pattern += quoted ? '((?:\\\\[\\s\\S]|[^' + illustrativeEscape(quoted) + '\\\\\\r\\n])*)' : comment ? '([^\\r\\n]+?)' : '([^{}\\[\\],:|;\\r\\n]+?)'
   }
   while (i < text.length) {
     if (text.startsWith('//', i)) {
       const end = text.indexOf('\n', i), stop = end < 0 ? text.length : end, line = text.slice(i, stop), first = line.search(/\p{Script=Han}/u)
-      if (first >= 0) { pattern += illustrativeEscape(line.slice(0, first)); human(line.slice(first)); i = stop; continue }
+      if (first >= 0) { pattern += illustrativeEscape(line.slice(0, first)); human(line.slice(first), '', true); i = stop; continue }
     }
     const char = text[i]
     if (char === '"' || char === "'") {

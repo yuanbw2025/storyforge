@@ -748,3 +748,14 @@ test('does not invent null assignments when normalizing an illustrative object',
   assert.equal(validateSourceTranslation(source, connector, { targetLocale: 'zh-CN' }).valid, true)
   assert.equal(validateSourceTranslation(source, equivalent.replace('nextPossibilities=null', 'nextPossibilities=true'), { targetLocale: 'zh-CN' }).valid, false)
 })
+
+
+test('translates reviewed example comments as prose while retaining nearby executable tokens', () => {
+  const rows = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8')).rows
+  const source = rows.find(row => row[1].startsWith('/source_c8475553'))[2]
+  const translatedComment = source.replace('地形模板，从以下选一个：', 'Terrain templates (choose one):')
+  assert.notEqual(translatedComment, source)
+  assert.equal(validateSourceTranslation(source, translatedComment, { targetLocale: 'zh-CN' }).valid, true)
+  assert.equal(validateSourceTranslation(source, translatedComment.replace('"pointCount": 10000', '"pointCount": 9999'), { targetLocale: 'zh-CN' }).valid, false)
+  assert.equal(validateSourceTranslation(source, translatedComment.replace('"heightmapTemplate": "continents"', '"heightmapTemplate": "pangea"'), { targetLocale: 'zh-CN' }).valid, false)
+})
