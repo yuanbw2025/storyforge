@@ -3,6 +3,12 @@ const path = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
 const vscode = require('vscode')
 
+async function writeEvidence(name, value) {
+  const filename = path.join(process.env.STORYFORGE_VSCODE_PROBE_DIR, name + '.json')
+  await fs.writeFile(filename + '.tmp', JSON.stringify(value))
+  await fs.rename(filename + '.tmp', filename)
+}
+
 async function until(read, label) {
   const timeout = Date.now() + 75_000
   while (Date.now() < timeout) {
@@ -13,15 +19,27 @@ async function until(read, label) {
   throw new Error('VS Code did not observe ' + label)
 }
 
+exports.activate = context => {
+  context.subscriptions.push(vscode.lm.registerMcpServerDefinitionProvider('storyforge-verification.mcp', {
+    async provideMcpServerDefinitions() {
+      const configuration = JSON.parse(await fs.readFile(process.env.STORYFORGE_VSCODE_PROBE_CONFIG, 'utf8'))
+      const { command, args, env } = configuration.servers.storyforge
+      await writeEvidence('discovery', { supplied: true })
+      return [new vscode.McpStdioServerDefinition('StoryForge', command, args, env, '1')]
+    },
+    async resolveMcpServerDefinition(server) {
+      await writeEvidence('server', { selected: true })
+      return server
+    },
+  }))
+}
+
 exports.run = async () => {
-  const evidence = process.env.STORYFORGE_VSCODE_PROBE_DIR
-  const write = async (name, value) => {
-    const filename = path.join(evidence, name + '.json')
-    await fs.writeFile(filename + '.tmp', JSON.stringify(value))
-    await fs.rename(filename + '.tmp', filename)
-  }
   try {
-    await write('host', { version: vscode.version })
+    const extension = vscode.extensions.getExtension('storyforge-verification.storyforge-mcp-probe')
+    await extension.activate()
+    await writeEvidence('host', { version: vscode.version, mcpAccess: vscode.workspace.getConfiguration('chat').get('mcp.access'),
+      nativePickerAvailable: (await vscode.commands.getCommands()).includes('workbench.mcp.listServer') })
     // Let the isolated editor start this single server from its normal picker.
     const selection = vscode.commands.executeCommand('workbench.mcp.listServer')
     void Promise.resolve(selection).catch(() => undefined)
@@ -40,7 +58,7 @@ exports.run = async () => {
       throw new Error('No structured StoryForge receipt for ' + suffix)
     }
     const request = await invoke('storyforge_project_import_backup', { requestKey: 'vscode-native-import-01' })
-    await write('request', request)
+    await writeEvidence('request', request)
     if (request.state !== 'awaiting_author') throw new Error('The original import did not request StoryForge author confirmation.')
     const saved = await until(async () => {
       const receipt = await invoke('storyforge_operation_get', { operationId: request.operationId })
@@ -48,9 +66,9 @@ exports.run = async () => {
       if (receipt.state === 'awaiting_author' || receipt.state === 'running') return undefined
       throw new Error('Native IDE import finished as ' + receipt.state)
     }, 'the committed StoryForge import')
-    await write('committed', saved)
+    await writeEvidence('committed', saved)
   } catch (error) {
-    await write('error', { message: error instanceof Error ? error.message : String(error),
+    await writeEvidence('error', { message: error instanceof Error ? error.message : String(error),
       tools: vscode.lm.tools.filter(tool => /storyforge/i.test(tool.name)).map(tool => tool.name) })
     throw error
   }

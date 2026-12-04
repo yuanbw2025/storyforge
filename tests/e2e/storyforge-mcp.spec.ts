@@ -984,10 +984,11 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
   const userData = info.outputPath('editor-user-data')
   const workspace = info.outputPath('editor-workspace')
   const evidence = info.outputPath('ide-evidence')
+  const serverConfig = resolve(userData, 'storyforge-test-server.json')
   await mkdir(resolve(userData, 'User'), { recursive: true, mode: 0o700 })
-  await mkdir(resolve(workspace, '.vscode'), { recursive: true, mode: 0o700 })
+  await mkdir(workspace, { recursive: true, mode: 0o700 })
   await mkdir(evidence, { recursive: true })
-  await writeFile(resolve(workspace, '.vscode/mcp.json'), configuration, { mode: 0o600 })
+  await writeFile(serverConfig, configuration, { mode: 0o600 })
   await writeFile(resolve(userData, 'User/settings.json'), JSON.stringify({
     'telemetry.telemetryLevel': 'off', 'workbench.startupEditor': 'none',
   }))
@@ -996,7 +997,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
     '--user-data-dir=' + userData, '--extensions-dir=' + info.outputPath('editor-extensions'),
     '--skip-welcome', '--skip-release-notes', '--extensionDevelopmentPath=' + extension,
     '--extensionTestsPath=' + resolve(extension, 'probe.cjs'), workspace,
-  ], env: { ...process.env, STORYFORGE_VSCODE_PROBE_DIR: evidence } })
+  ], env: { ...process.env, STORYFORGE_VSCODE_PROBE_DIR: evidence, STORYFORGE_VSCODE_PROBE_CONFIG: serverConfig } })
   try {
     const window = await editor.firstWindow()
     const startProbe = async () => {
@@ -1004,7 +1005,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
       if (await trustWorkspace.first().isVisible()) await trustWorkspace.first().click()
       const picker = window.locator('.quick-input-widget')
       const start = picker.getByText(/^Start Server$/, { exact: true })
-      const server = picker.getByText('storyforge', { exact: true })
+      const server = picker.getByText('StoryForge', { exact: true })
       if (await start.first().isVisible()) await start.first().dblclick()
       else if (await server.first().isVisible()) await server.first().dblclick()
     }
@@ -1016,12 +1017,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
       let found: ToolResponse | undefined
       await expect.poll(async () => {
         const failure = await readEvidence('error')
-        if (failure) {
-          const options = await window.locator('.quick-input-widget .quick-input-list').filter({ visible: true }).allTextContents()
-          const promptTitles = await window.locator('[role=dialog] .dialog-message').allTextContents()
-          await writeFile(resolve(evidence, 'native-editor-ui.json'), JSON.stringify({ options, promptTitles }))
-          throw Error(failure.message)
-        }
+        if (failure) throw Error(failure.message)
         found = await readEvidence(name)
         if (serviceEditorPrompts && !found) {
           // Only confirm this StoryForge test server or its one tool's native dialog.
@@ -1029,6 +1025,9 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
           const confirmation = shelf.getByRole('button', { name: /^(Trust|Trust Server|Allow|Continue|Run)$/ })
           if (await confirmation.first().isVisible()) await confirmation.first().click()
           await startProbe()
+          const options = await window.locator('.quick-input-widget .quick-input-list').filter({ visible: true }).allTextContents()
+          const promptTitles = await window.locator('[role=dialog] .dialog-message').allTextContents()
+          if (options.length || promptTitles.length) await writeFile(resolve(evidence, 'native-editor-ui.json'), JSON.stringify({ options, promptTitles }))
         }
         return Boolean(found)
       }, { timeout: 90_000 }).toBe(true)
