@@ -6632,6 +6632,73 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP saves and reads native history overviews and calendars in the authorized owner', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '历史总述长篇')
+  const world = await createFixture(page, 'world-engine', '历史纪年独立世界')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  await page.goto('./home/settings?project=' + work.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const initial = (await invoke(client, 'history_text_get')).result!
+    const overview = '  长篇历史沿海路发展。\r\n第二段保留原字节。  '
+    const pending = await invoke(client, 'history_text_save', { requestKey: 'save-longform-history-overview',
+      expectedRevision: initial.expectedRevision, fields: { overview, eraSystem: '潮历按闰月调整。' } })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect((await invoke(client, 'history_text_get')).result?.expectedRevision).toBe(initial.expectedRevision)
+    await approve()
+    const saved = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ recordId: expect.any(Number), fields: ['overview', 'eraSystem'], snapshotId: expect.any(Number) })
+    const disclosure = await invoke(client, 'history_text_read', { requestKey: 'read-only-the-original-overview',
+      expectedRevision: saved.result?.expectedRevision, fields: ['overview'] })
+    await approve()
+    const disclosed = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, disclosed.result!.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original.fields).toEqual({ overview })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    await client.close()
+    await page.goto('./home/settings?project=' + work.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(saved.result)
+    await client.close()
+
+    await page.goto('./home/settings?project=' + world.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'history_text_save', { requestKey: 'cross-world-history-revision',
+      expectedRevision: saved.result?.expectedRevision, fields: { overview: '越界尝试' } })).state).toBe('conflict')
+    const current = (await invoke(client, 'history_text_get')).result!
+    const queued = await invoke(client, 'history_text_save', { requestKey: 'stale-world-history-write',
+      expectedRevision: current.expectedRevision, fields: { overview: '不能覆盖已更新纪年的旧确认' } })
+    expect(queued.state).toBe('awaiting_author')
+    await page.evaluate(async projectId => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/stores/project-singletons.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      const { useHistoryStore } = await import(storePath) as typeof import('../../src/stores/project-singletons')
+      const worldId = (await db.projects.get(projectId))!.activeWorldId!
+      await useHistoryStore.getState().saveForHistoryAuthorV1({ origin: { version: 1, kind: 'world', scope: { projectId, worldId } },
+        selection: { kind: 'partition', worldGroupId: null }, patch: { eraSystem: '独立世界以双月合历。' } })
+    }, world.projectId)
+    await approve()
+    await waitForOperation(client, queued.operationId!, 'conflict')
+
+    const refreshed = (await invoke(client, 'history_text_get')).result!
+    const change = await invoke(client, 'history_text_save', { requestKey: 'save-world-overview',
+      expectedRevision: refreshed.expectedRevision, fields: { overview: '独立世界的历史始于白潮。' } })
+    await approve()
+    const worldSaved = await waitForOperation(client, change.operationId!, 'committed')
+    expect(worldSaved.result).toMatchObject({ recordId: refreshed.recordId, fields: ['overview'] })
+    await page.goto('.' + worldSaved.result?.path)
+    await page.getByRole('button', { name: '历史总述与纪年', exact: true }).click()
+    await expect(page.getByText('独立世界的历史始于白潮。', { exact: true })).toBeVisible()
+    await expect(page.getByText('独立世界以双月合历。', { exact: true })).toBeVisible()
+  } finally {
+    await client.close()
+  }
+})
+
 test('MCP runs native historical research and brainstorming with exact author and World boundaries', async ({ page }) => {
   test.setTimeout(115_000)
   const baseUrl = 'https://history-analysis-fixture.invalid/v1'

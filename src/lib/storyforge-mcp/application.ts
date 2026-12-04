@@ -224,6 +224,7 @@ type NodeFlowConsent = import('./node-flows').NodeFlowReview
 type HistoryConsent = import('./history').HistoryReview
 type HistoryDraftConsent = import('./history-drafts').HistoryDraftReview
 type HistoryAnalysisConsent = import('./history-analysis').HistoryAnalysisReview
+type HistoryTextConsent = import('./history-text').McpHistoryTextReview
 type ForeshadowConsent = import('./foreshadow').ForeshadowReview
 type ForeshadowSuggestionConsent = { title: string; sources?: string[]; rows?: object[]; decision?: 'adopt' | 'reject' | 'abandon' }
 type StoryTimelineConsent = import('./story-timeline').StoryTimelineReview
@@ -334,6 +335,7 @@ interface PendingRequest {
   history?: HistoryConsent
   historyDraft?: HistoryDraftConsent
   historyAnalysis?: HistoryAnalysisConsent
+  historyText?: HistoryTextConsent
   historyDraftChange?: Awaited<ReturnType<typeof import('./history-drafts').prepareMcpHistoryDraftChange>>
   historyApprovalHash?: string
   foreshadow?: ForeshadowConsent
@@ -471,6 +473,7 @@ export interface McpApproval {
   history?: HistoryConsent
   historyDraft?: HistoryDraftConsent
   historyAnalysis?: HistoryAnalysisConsent
+  historyText?: HistoryTextConsent
   foreshadow?: ForeshadowConsent
   foreshadowSuggestion?: ForeshadowSuggestionConsent
   cultivationProgress?: CultivationProgressConsent
@@ -646,7 +649,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -720,6 +723,7 @@ export class McpApplication {
       history,
       historyDraft,
       historyAnalysis,
+      historyText,
       foreshadow,
       foreshadowSuggestion,
       cultivationProgress,
@@ -1212,6 +1216,11 @@ export class McpApplication {
         case 'storyforge_node_candidate_get': {
           const { getMcpNodeCandidate } = await import('./node-candidates')
           result = { state: 'available', result: (await getMcpNodeCandidate(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_history_text_get': {
+          const { describeMcpHistoryText } = await import('./history-text')
+          result = { state: 'available', result: await describeMcpHistoryText(owner!, command.args.worldGroupId ?? null) }
           break
         }
         case 'storyforge_history_analysis_source': {
@@ -2256,6 +2265,11 @@ export class McpApplication {
       const { recoverMcpNodeCandidateChange } = await import('./node-candidates')
       const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_history_text_save' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpHistoryTextSave } = await import('./history-text')
+      const actual = await recoverMcpHistoryTextSave(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if ((row.name === 'storyforge_history_analysis_start' || row.name === 'storyforge_history_analysis_control') && row.nativeRunId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -3814,6 +3828,13 @@ export class McpApplication {
       const { review, approvalHash } = await previewMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), command.args)
       pending.nodeFlow = review
       pending.nodeFlowApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_history_text_read' || command.name === 'storyforge_history_text_save') {
+      const api = await import('./history-text')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const prepared = command.name === 'storyforge_history_text_read' ? await api.readMcpHistoryText(owner, command.args)
+        : await api.prepareMcpHistoryTextSave(owner, command.args)
+      pending.historyText = prepared.review
     }
     if (command.name === 'storyforge_history_analysis_start' || command.name === 'storyforge_history_analysis_read'
       || command.name === 'storyforge_history_analysis_control') {
@@ -5538,7 +5559,7 @@ export class McpApplication {
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove'
         || command.name === 'storyforge_node_legacy_workflow_copy' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
-        || command.name === 'storyforge_history_drafts_change'
+        || command.name === 'storyforge_history_drafts_change' || command.name === 'storyforge_history_text_save'
         || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_work_foreshadow_write'
         || command.name === 'storyforge_work_cultivation_progress_remove' || command.name === 'storyforge_work_cultivation_progress_generate'
@@ -6316,6 +6337,18 @@ export class McpApplication {
       const { applyMcpNodeCandidateChange } = await import('./node-candidates')
       if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
       return applyMcpNodeCandidateChange(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash)
+    }
+    if (command.name === 'storyforge_history_text_read') {
+      const { readMcpHistoryText } = await import('./history-text')
+      const { original } = await readMcpHistoryText(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { recordId: original.recordId, expectedRevision: original.expectedRevision,
+        attachment: await this.attachments.add(new Blob([JSON.stringify(original)], { type: 'application/json' }),
+          'storyforge-history-text-' + original.recordId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_history_text_save') {
+      const { saveMcpHistoryText } = await import('./history-text')
+      return { state: 'committed', result: await saveMcpHistoryText(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_history_analysis_start') {
       const { startMcpHistoryAnalysis } = await import('./history-analysis')

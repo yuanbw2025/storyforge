@@ -47,6 +47,7 @@ export interface SnapshotAuthorEditReceiptV1 {
     canonReceipt?: AuthoringCandidate['canonReceipt'] }
   historyChange?: { kind: 'event' | 'keyword'; itemId: number; action: 'create' | 'edit' | 'remove';
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
+  historyTextChange?: { recordId: number; worldGroupId: number | null; fields: ('overview' | 'eraSystem')[] }
   foreshadowChange?: { foreshadowId: number; action: 'create' | 'edit' | 'remove';
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyTimelineChange?: { eventId: number; action: 'create' | 'edit' | 'remove';

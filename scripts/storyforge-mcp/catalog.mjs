@@ -165,6 +165,8 @@ const historyAnalysisMode = z.enum(['consult', 'storm'])
 const historyAnalysisTarget = { worldGroupId: id.optional(), mode: historyAnalysisMode, targetKind: historyItem, targetId: id }
 const historyAnalysisRun = { runId: id, expectedLastSequence: z.number().int().nonnegative() }
 const historyText = z.string().max(100_000)
+const historyTextRevision = { worldGroupId: id.optional(), expectedRevision: hash }
+const historyTextFields = z.enum(['overview', 'eraSystem'])
 const historyCommon = { era: z.string().min(1).max(300), description: historyText,
   conceptNote: historyText.optional(), consultPrompt: historyText.optional(), stormPrompt: historyText.optional(),
   relatedChapterIds: z.array(id).max(1_000).refine(ids => ids.length === new Set(ids).size).optional(),
@@ -1260,6 +1262,17 @@ const registry = Object.freeze({
   storyforge_node_candidate_decide: tool(author, 'Adopt or reject a native field node candidate',
     'Review the exact candidate and owner. Adoption reuses the registered field producer’s original author decision and writes the same records used by the field editor.',
     { requestKey, ...nativeNodeCandidate, candidateHash: hash, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
+  storyforge_history_text_get: tool(workspace, 'Read the current history overview and calendar revision',
+    'Identify the original history record, fields and saved revision in the authorized partition.',
+    { worldGroupId: id.optional() }, { readOnlyHint: true }),
+  storyforge_history_text_read: tool(workspace, 'Disclose the original history overview and calendar',
+    'Ask the author to disclose the selected saved history fields as a native UTF-8 attachment.',
+    { requestKey, ...historyTextRevision, fields: z.array(historyTextFields).min(1).max(2) }, { readOnlyHint: true }),
+  storyforge_history_text_save: tool(author, 'Save the history overview or calendar through the original editor',
+    'Ask the author to review and save the supplied history fields in the exact current partition.',
+    { requestKey, ...historyTextRevision,
+      fields: z.strictObject({ overview: historyText.optional(), eraSystem: historyText.optional() }).refine(fields => Object.keys(fields).length > 0) },
+    { destructiveHint: true }),
   storyforge_history_analysis_source: tool(workspace, 'Identify the saved source of historical research or brainstorming',
     'Choose an original event or keyword and its history partition. Return the current registered source revision for author review.',
     historyAnalysisTarget, { readOnlyHint: true }),
