@@ -736,3 +736,12 @@ test('localizes the documented free search example without changing routes, acti
   assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
   for (const value of [target.replace('page=1', 'page=2'), target.replace('search=', 'query='), target.replace('keyword', '%E5%85%B3%E9%94%AE%E8%AF%8D'), target.replace('keyword', '%oops'), target.replace('/feedback/123?', '/feedback/124?'), target.replace('action: "comment"', 'action: "create"')]) assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false, value)
 })
+
+test('does not invent null assignments when normalizing an illustrative object', () => {
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const source = table.rows.find(row => row[1].startsWith('/source_e6351982'))[2]
+  const equivalent = source.replace('填 pauseGoal={{', '填 pauseGoal 为 {{')
+  assert.notEqual(equivalent, source)
+  assert.equal(validateSourceTranslation(source, equivalent, { targetLocale: 'zh-CN' }).valid, true)
+  assert.equal(validateSourceTranslation(source, equivalent.replace('nextPossibilities=null', 'nextPossibilities=true'), { targetLocale: 'zh-CN' }).valid, false)
+})

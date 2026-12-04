@@ -1965,7 +1965,7 @@ function illustrativeObjectViews(source, translated) {
     if (!match || match.length !== shape.holes.length + 1) return null
     for (let j = 0; j < shape.holes.length; j++) if (!illustrativeHumanControls(shape.holes[j].body, match[j + 1])) return null
   }
-  const view = (text, ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + 'null' + text.slice(ranges[i].end); return text }
+  const view = (text, ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + ' ' + text.slice(ranges[i].end); return text }
   return { source: view(source, before), translated: view(translated, after) }
 }
 function inspectReviewedIllustrativeObject(source) {
