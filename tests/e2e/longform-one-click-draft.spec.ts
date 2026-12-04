@@ -1,24 +1,18 @@
 import { expect, test } from '@playwright/test'
+import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { createLongform } from './helpers/product-entry'
 
 const baseUrl = 'https://one-click-draft.invalid/v1'
-const first = '午夜，港口所有的钟都停在第十三响。季禾打开值班室的门，一封信正躺在她脚边。信纸写着她的名字，可邮戳的日期却在三天以后。她伸手去掏怀表，发现秒针正在倒走。灯塔亮起约好的三道短光。她决定赶在落潮前去码头。'
-const ending = '第一缕日光照到防波堤时，邮船顺着季禾留下的三道灯光驶过浓雾。船长站在最前面，手里拿着一只坏掉的表。她把信递给他，又指了指空白的落款。直到船长写下名字，镇上的时钟才重新向前走。邮船轻轻碰上木桩，终于回到了港里。'
 
-test('炉娘读取对话，一次按钮写完整初稿，刷新后一次采纳到账', async ({ page }) => {
-  const config = { provider: 'ollama', baseUrl, model: 'one-click-draft-test', temperature: 0, maxTokens: 4000, contextWindow: 100_000 }
+test('炉娘接受一句话，连续生成全书，刷新后一次采纳设定、大纲和正文', async ({ page }) => {
+  const config = { provider: 'ollama', baseUrl, model: 'one-click-draft-test', temperature: 0, maxTokens: 12000, contextWindow: 100_000 }
   await page.addInitScript(config => {
     localStorage.setItem('storyforge_guide_completed', 'e2e')
     localStorage.setItem('storyforge-ai-config', JSON.stringify(config))
   }, config)
   await installBrowserServiceCapacityFixtureV1(page, config, 100_000)
-  const responses = [
-    '可以把三天后的来信和停摆时钟放在同一个故事里。',
-    JSON.stringify([{ title: '第十三响', summary: '季禾在停摆的港口收到来信。' }, { title: '还信', summary: '让邮船在落潮前回港，交还来信。' }]),
-    first,
-    ending,
-  ]
+  const responses = [bookFoundation, bookVolumeOutline(1), bookChapterOutline([1, 2]), prologue, bookMemory(prologue, 1), finale, bookMemory(finale, 2)]
   const requests: string[] = []
   await page.route(baseUrl + '/chat/completions', async route => {
     const messages = route.request().postDataJSON().messages as Array<{ content: string }>
@@ -28,32 +22,36 @@ test('炉娘读取对话，一次按钮写完整初稿，刷新后一次采纳�
   })
   await createLongform(page, '停摆的港口')
   await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
-  await page.getByLabel('交流方式').selectOption('free')
   const composer = page.getByRole('textbox', { name: '告诉主 Agent 你的目标' })
-  await composer.fill('主角季禾是一名修钟师，在停摆的港口收到来自三天后的信。')
-  await page.getByRole('button', { name: '发送讨论 / 试写' }).click()
-  await expect(page.getByText(responses[0], { exact: true })).toBeVisible()
+  await composer.fill(BOOK_IDEA)
   const card = page.getByRole('region', { name: '炉娘长篇初稿' })
+  await expect(card.getByText('1,000,000 字 · 21 卷 · 334 章', { exact: false })).toBeVisible()
   await card.getByRole('button', { name: '篇幅设置' }).click()
-  await card.getByLabel('章数', { exact: true }).fill('2')
-  await card.getByLabel('每章目标字数').fill('250')
+  await card.getByLabel('全书目标字数').fill('100')
+  await card.getByLabel('每章目标字数').fill('50')
   await card.getByRole('button', { name: '一键写长篇' }).click()
-  await expect(card.getByText('初稿已写完，等待采纳', { exact: false })).toBeVisible({ timeout: 20_000 })
-  const chapters = () => page.evaluate(async () => {
+  await expect(card.getByText('初稿已写完，等待采纳', { exact: false })).toBeVisible({ timeout: 25_000 })
+  const saved = () => page.evaluate(async () => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
-    return (await db.chapters.toArray()).map((row: { title: string }) => row.title)
+    return {
+      titles: (await db.chapters.orderBy('order').toArray()).map((row: { title: string }) => row.title),
+      scenes: await db.detailedOutlines.count(),
+      characters: await db.characters.count(),
+    }
   })
-  expect(requests).toHaveLength(4)
-  expect(requests[1]).toContain('主角季禾是一名修钟师')
-  expect(requests[3]).toContain(first)
-  expect(await chapters()).toEqual([])
+  expect(requests).toHaveLength(7)
+  expect(requests[0]).toContain(BOOK_IDEA)
+  expect(requests[5]).toContain('第 1 章实际交接')
+  expect(await saved()).toEqual({ titles: [], scenes: 0, characters: 0 })
   await page.reload()
+  await card.getByText('查看全书设定与大纲', { exact: true }).click()
+  await expect(card.getByText('世界观与历史', { exact: true })).toBeVisible()
   await card.getByText('预览初稿', { exact: true }).click()
-  await expect(card.getByText(first)).toBeVisible()
-  await card.getByRole('button', { name: '采纳为新卷' }).click()
-  await expect(card.getByText('已采纳为新卷', { exact: false })).toBeVisible({ timeout: 20_000 })
-  expect(await chapters()).toEqual(['第十三响', '还信'])
-  expect(requests).toHaveLength(4)
+  await expect(card.getByText(prologue)).toBeVisible()
+  await card.getByRole('button', { name: '采纳全书' }).click()
+  await expect(card.getByText('全书已采纳', { exact: false })).toBeVisible({ timeout: 25_000 })
+  expect(await saved()).toEqual({ titles: ['未来的信', '港口的预兆 2'], scenes: 2, characters: 2 })
+  expect(requests).toHaveLength(7)
   await card.getByRole('button', { name: '打开正文' }).click()
-  await expect(page.getByText('第十三响', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('未来的信', { exact: true }).first()).toBeVisible()
 })

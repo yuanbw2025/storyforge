@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BookOpen, Loader2 } from 'lucide-react'
+import { adoptLongformBookV1 } from '../../lib/agent/run/longform-book-adoption'
+import { createLongformBookV1, endLongformBookV1, listLongformBooksV1, readLongformBookV1, type LongformBookView } from '../../lib/agent/run/longform-book-durable'
+import { continueLongformBookV1, type LongformBookProgress } from '../../lib/agent/run/longform-book-runner'
+import { DEFAULT_BOOK_CHAPTER_WORDS, DEFAULT_BOOK_WORDS, planBookSize } from '../../lib/longform/book-draft-contract'
+import { FIELD_BY_TARGET } from '../../lib/registry/field-registry'
 import { downloadTextFile } from '../../lib/export/text-export'
 import { adoptLongformDraftV1, endLongformDraftV1 } from '../../lib/agent/run/longform-draft-adoption'
 import {
-  continueLongformDraftV1, createLongformDraftV1, DEFAULT_LONGFORM_DRAFT_CHAPTERS, DEFAULT_LONGFORM_DRAFT_CHAPTER_WORDS,
-  listLongformDraftsV1, MAX_DRAFT_CHAPTERS, readLongformDraftV1, type LongformDraftTarget, type LongformDraftView,
+  continueLongformDraftV1, listLongformDraftsV1, readLongformDraftV1, type LongformDraftTarget, type LongformDraftView,
 } from '../../lib/agent/run/longform-draft-durable'
 
 interface Props {
@@ -29,16 +33,85 @@ const STATUS: Record<LongformDraftView['state'], string> = {
   history: '从备份恢复的初稿',
 }
 
+type RunListItem = { id: number; startedAt: number; kind: 'book' | 'legacy' }
+type DraftProgress = LongformBookProgress | { ready: number; total: number }
+
+function FieldList({ table, values }: { table: string; values: Record<string, unknown> }) {
+  const specs = FIELD_BY_TARGET.get(table)
+  return <dl className="mt-1 space-y-1">{Object.entries(values).map(([key, value]) => value !== '' && (
+    <div key={key}><dt className="font-medium">{specs?.find(spec => spec.field === key)?.labels?.[0] ?? key}</dt>
+      <dd className="whitespace-pre-wrap break-words text-text-secondary">
+        {value && typeof value === 'object'
+          ? Object.values(value).filter(item => typeof item === 'string' && item).join('\n') || '无'
+          : String(value)}
+      </dd>
+    </div>
+  ))}</dl>
+}
+
+function BookPlanPreview({ draft }: { draft: LongformBookView }) {
+  const [volumeIndex, setVolumeIndex] = useState(0)
+  const design = draft.design
+  const foundation = design?.foundation
+  if (!foundation) return null
+  const chapters = draft.outlines?.[volumeIndex] ?? []
+  return (
+    <details>
+      <summary className="cursor-pointer">查看全书设定与大纲</summary>
+      <div className="mt-2 max-h-[38vh] space-y-2 overflow-auto rounded bg-bg-base p-2">
+        <details><summary className="cursor-pointer">世界观与历史</summary>
+          <FieldList table="worldviews" values={foundation.worldview} />
+          <FieldList table="histories" values={foundation.history} />
+        </details>
+        <details><summary className="cursor-pointer">人物 · {foundation.characters.length} 位</summary>
+          {foundation.characters.map(({ name, ...character }) => (
+            <details key={name} className="ml-2"><summary className="cursor-pointer">{name}</summary>
+              <FieldList table="characters" values={character} />
+            </details>
+          ))}
+        </details>
+        <details><summary className="cursor-pointer">故事核心与主支线</summary>
+          <FieldList table="storyCores" values={foundation.storyCore} />
+          {foundation.storyArcs.map(arc => (
+            <details key={arc.name} className="ml-2"><summary className="cursor-pointer">{arc.name}</summary>
+              <p>{arc.description}</p>
+              {arc.stages.map(stage => <p key={stage.title}>{stage.title} · {stage.description}</p>)}
+            </details>
+          ))}
+        </details>
+        {!!design.volumes.length && (
+          <div className="space-y-2">
+            <label className="flex flex-wrap items-center gap-2">卷纲
+              <select value={volumeIndex} onChange={event => setVolumeIndex(Number(event.target.value))}
+                className="min-w-0 rounded border border-border bg-bg-base p-1">
+                {design.volumes.map((row, index) => <option key={index} value={index}>第 {index + 1} 卷 {row.title}</option>)}
+              </select>
+            </label>
+            <p className="whitespace-pre-wrap break-words">{design.volumes[volumeIndex]?.summary}</p>
+            {chapters.map((chapter, index) => (
+              <details key={chapter.title}>
+                <summary className="cursor-pointer">本卷第 {index + 1} 章 {chapter.title}</summary>
+                <p>{chapter.summary}</p>
+                {chapter.scenes.map((scene, i) => <p key={i} className="mt-1 text-text-secondary">{scene.title} · {scene.summary}</p>)}
+              </details>
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
+  )
+}
+
 export default function LongformDraftPanel({ target, instruction, hasAuthorMessages, discussionBusy, onStart, onOpenChapters }: Props) {
-  const [runs, setRuns] = useState<Awaited<ReturnType<typeof listLongformDraftsV1>>>([])
-  const [draft, setDraft] = useState<LongformDraftView | null>(null)
+  const [runs, setRuns] = useState<RunListItem[]>([])
+  const [draft, setDraft] = useState<LongformDraftView | LongformBookView | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState<{ ready: number; total: number } | null>(null)
+  const [progress, setProgress] = useState<DraftProgress | null>(null)
   const [pauseMode, setPauseMode] = useState<'next' | 'now' | null>(null)
-  const [chapterCount, setChapterCount] = useState(String(DEFAULT_LONGFORM_DRAFT_CHAPTERS))
-  const [wordsPerChapter, setWordsPerChapter] = useState(String(DEFAULT_LONGFORM_DRAFT_CHAPTER_WORDS))
+  const [targetWords, setTargetWords] = useState(String(DEFAULT_BOOK_WORDS))
+  const [wordsPerChapter, setWordsPerChapter] = useState(String(DEFAULT_BOOK_CHAPTER_WORDS))
   const [previewIndex, setPreviewIndex] = useState(0)
   const [showSettings, setShowSettings] = useState(false)
   const action = useRef(false)
@@ -47,9 +120,11 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
   const message = (cause: unknown) => cause instanceof Error ? cause.message : '无法读取或处理初稿。'
 
   const reload = useCallback(async (selectedId?: number) => {
-    const history = await listLongformDraftsV1(target)
-    const id = selectedId ?? history[0]?.id
-    const view = id == null ? null : await readLongformDraftV1(target, id)
+    const [books, drafts] = await Promise.all([listLongformBooksV1(target), listLongformDraftsV1(target)])
+    const history: RunListItem[] = [...books, ...drafts.map(row => ({ ...row, kind: 'legacy' as const }))].sort((a, b) => b.id - a.id)
+    const selected = history.find(row => row.id === selectedId) ?? history[0]
+    const view = !selected ? null : selected.kind === 'book'
+      ? await readLongformBookV1(target, selected.id) : await readLongformDraftV1(target, selected.id)
     setRuns(history)
     setDraft(view)
   }, [target])
@@ -79,25 +154,27 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
     }
   }
 
-  const count = Number(chapterCount)
   const words = Number(wordsPerChapter)
-  const sizeValid = Number.isSafeInteger(count) && count >= 1 && count <= MAX_DRAFT_CHAPTERS
-    && Number.isSafeInteger(words) && words >= 1 && Number.isSafeInteger(count * words)
-  const noRunningDraft = !runs[0] || ['completed', 'cancelled', 'failed'].includes(runs[0].status)
-  const canStart = noRunningDraft || draft?.state === 'history' && draft.runId === runs[0]?.id
+  const goal = Number(targetWords)
+  let size: ReturnType<typeof planBookSize> | null = null
+  try { size = planBookSize(goal, words) } catch { /* Invalid user input is shown beside the button. */ }
+  const canStart = !runs[0] || draft?.runId === runs[0].id && ENDED.has(draft.state)
+  const book = draft && 'targetWords' in draft ? draft as LongformBookView : null
   const progressText = progress && (pauseMode === 'now' ? '正在停止本次请求'
     : pauseMode === 'next' ? '正在完成本步，随后暂停'
+    : 'stage' in progress ? '正在生成' + progress.stage + (progress.volume ? ' · 第 ' + progress.volume + '/' + progress.volumeCount + ' 卷' : '')
     : progress.ready ? '正在逐章写作' : '正在准备章纲和正文')
   const chapter = draft?.chapters[Math.min(previewIndex, draft.chapters.length - 1)]
-  async function write(runId: number) {
+  async function write(runId: number, kind: RunListItem['kind']) {
     const controller = new AbortController()
     abort.current = controller
     try {
-      await continueLongformDraftV1(target, runId, {
-        signal: controller.signal,
-        shouldPause: () => pause.current,
-        onProgress: (ready, total) => setProgress({ ready, total }),
-      })
+      const controls = { signal: controller.signal, shouldPause: () => pause.current }
+      if (kind === 'book') {
+        await continueLongformBookV1(target, runId, { ...controls, onProgress: setProgress })
+      } else {
+        await continueLongformDraftV1(target, runId, { ...controls, onProgress: (ready, total) => setProgress({ ready, total }) })
+      }
       return runId
     } finally {
       abort.current = null
@@ -113,6 +190,12 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
             <Loader2 size={14} className="animate-spin" aria-hidden />
             {progressText} · 已生成 {progress.ready}/{progress.total} 章
           </p>
+          {'savedWords' in progress && (
+            <div className="space-y-1">
+              <p>已校验 {progress.savedWords.toLocaleString('zh-CN')} / {progress.targetWords.toLocaleString('zh-CN')} 字</p>
+              <progress aria-label="全书字数进度" className="h-1.5 w-full accent-accent" value={Math.min(progress.savedWords, progress.targetWords)} max={progress.targetWords} />
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button type="button" className={BUTTON} disabled={pauseMode !== null} onClick={() => { pause.current = true; setPauseMode('next') }}>
               本步完成后暂停
@@ -125,20 +208,24 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
       )}
       {draft && !progress && (
         <>
-          <p role="status"><strong>{draft.title}</strong> · {STATUS[draft.state]} · 已生成 {draft.chapters.length}/{draft.chapterCount} 章</p>
+          <p role="status"><strong>{draft.title}</strong> · {book && draft.state === 'adopted' ? '全书已采纳' : STATUS[draft.state]}
+            {' '}· 已生成 {book?.completedChapters ?? draft.chapters.length}/{draft.chapterCount} 章
+            {book && book.targetWords > 0 && <> · 已校验 {book.savedWords.toLocaleString('zh-CN')} / {book.targetWords.toLocaleString('zh-CN')} 字</>}
+          </p>
           {draft.notice && <p className="text-text-secondary">{draft.notice}</p>}
           <div className="flex flex-wrap items-center gap-2">
             {['paused', 'in-progress'].includes(draft.state) && (
               <button type="button" className={PRIMARY} disabled={busy || discussionBusy} onClick={() => {
                 onStart()
-                void perform(() => write(draft.runId), draft.runId)
+                void perform(() => write(draft.runId, book ? 'book' : 'legacy'), draft.runId)
               }}>继续写作</button>
             )}
             {draft.candidateHash && (
               <button type="button" className={PRIMARY} disabled={busy || discussionBusy} onClick={() => void perform(async () => {
-                await adoptLongformDraftV1(target, draft.runId, draft.candidateHash!)
+                if (book) await adoptLongformBookV1(target, draft.runId, draft.candidateHash!)
+                else await adoptLongformDraftV1(target, draft.runId, draft.candidateHash!)
                 return draft.runId
-              }, draft.runId)}>采纳为新卷</button>
+              }, draft.runId)}>{book ? '采纳全书' : '采纳为新卷'}</button>
             )}
             {draft.state === 'adopted' && onOpenChapters && <button type="button" className={BUTTON} onClick={onOpenChapters}>打开正文</button>}
             {draft.chapters.length > 0 && (
@@ -149,11 +236,13 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
             )}
             {!ENDED.has(draft.state) && (
               <button type="button" className={BUTTON} disabled={busy} onClick={() => void perform(async () => {
-                await endLongformDraftV1(target, draft.runId)
+                if (book) await endLongformBookV1(target, draft.runId)
+                else await endLongformDraftV1(target, draft.runId)
                 return draft.runId
               }, draft.runId)}>结束任务</button>
             )}
           </div>
+          {book && <BookPlanPreview key={book.runId} draft={book} />}
           {chapter && (
             <details>
               <summary className="cursor-pointer">预览初稿</summary>
@@ -161,7 +250,7 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
                 章节
                 <select value={Math.min(previewIndex, draft.chapters.length - 1)} onChange={e => setPreviewIndex(Number(e.target.value))}
                   className="min-w-0 rounded border border-border bg-bg-base p-1">
-                  {draft.chapters.map((row, index) => <option key={row.title} value={index}>第 {index + 1} 章 {row.title}</option>)}
+                  {draft.chapters.map((row, index) => <option key={index} value={index}>第 {index + 1} 章 {row.title}</option>)}
                 </select>
               </label>
               <p className="mt-2 max-h-[24vh] overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-2 text-sm leading-relaxed">{chapter.text}</p>
@@ -173,26 +262,25 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
         <>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={PRIMARY + ' inline-flex items-center gap-1.5'}
-              disabled={loading || busy || discussionBusy || !sizeValid || (!instruction.trim() && !hasAuthorMessages)}
+              disabled={loading || busy || discussionBusy || !size || (!instruction.trim() && !hasAuthorMessages)}
               onClick={() => {
                 onStart()
                 setPreviewIndex(0)
                 void perform(async () => {
-                  const runId = await createLongformDraftV1(target, { instruction, chapterCount: count, wordsPerChapter: words })
-                  setProgress({ ready: 0, total: count })
-                  return write(runId)
+                  const runId = await createLongformBookV1(target, { instruction, targetWords: goal, chapterWords: words })
+                  return write(runId, 'book')
                 })
               }}><BookOpen size={14} aria-hidden />一键写长篇</button>
             <button type="button" className={BUTTON} aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>篇幅设置</button>
           </div>
           <p className="text-text-muted">
-            {sizeValid ? count + ' 章 · 每章约 ' + words.toLocaleString('zh-CN') + ' 字 · 预计 ' + (count + 1) + ' 次模型调用。' : '请填写有效的章数和单章字数。'}
-            {' '}用当前会谈写整部初稿，采纳后保存为新卷。
+            {size ? goal.toLocaleString('zh-CN') + ' 字 · ' + size.volumes.length + ' 卷 · ' + size.chapterCount + ' 章 · 预计 ' + size.expectedCalls + ' 次模型调用，字数不足时会补写。' : '请填写有效的全书字数和单章字数。'}
+            {' '}炉娘根据一句构思自动完成设定、人物、卷章场景和整书正文。保持页面打开可连续写作，关闭后可继续。
           </p>
           {showSettings && (
             <div className="flex flex-wrap gap-3">
-              <label>章数 <input type="number" min={1} max={MAX_DRAFT_CHAPTERS} value={chapterCount}
-                onChange={e => setChapterCount(e.target.value)} className="w-16 rounded border border-border bg-bg-base p-1" /></label>
+              <label>全书目标字数 <input type="number" min={1} value={targetWords}
+                onChange={e => setTargetWords(e.target.value)} className="w-24 rounded border border-border bg-bg-base p-1" /></label>
               <label>每章目标字数 <input type="number" min={1} value={wordsPerChapter}
                 onChange={e => setWordsPerChapter(e.target.value)} className="w-24 rounded border border-border bg-bg-base p-1" /></label>
             </div>
@@ -207,7 +295,7 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
             const id = Number(e.target.value)
             void perform(async () => id, id)
           }} className="min-w-0 rounded border border-border bg-bg-base p-1">
-            {runs.map(row => <option key={row.id} value={row.id}>{new Date(row.startedAt).toLocaleString('zh-CN')}</option>)}
+            {runs.map(row => <option key={row.id} value={row.id}>{row.kind === 'book' ? '全书' : '初稿'} · {new Date(row.startedAt).toLocaleString('zh-CN')}</option>)}
           </select>
         </label>
       )}

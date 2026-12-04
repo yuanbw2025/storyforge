@@ -184,11 +184,11 @@ function fingerprintContent(value: string): string {
   return `${value.length}:${(first >>> 0).toString(16)}:${(second >>> 0).toString(16)}`
 }
 
-export function parseProseCandidateDraft(draft: string): string {
+export function parseProseCandidateDraft(draft: string, minimumChars = MIN_PROSE_CHARS): string {
   const frame = observeDuplicatedProseFrameV1(draft)
   if (frame) throw new Error(frame.message)
   const value = draft.replace(/^```(?:markdown|text)?\s*/i, '').replace(/\s*```$/, '').trim()
-  if (value.length < MIN_PROSE_CHARS) throw new Error(`正文候选至少需要 ${MIN_PROSE_CHARS} 个字符。`)
+  if (value.length < minimumChars) throw new Error(`正文候选至少需要 ${minimumChars} 个字符。`)
   return value
 }
 
