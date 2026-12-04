@@ -162,6 +162,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_longform_book_read: '披露炉娘全书初稿原件',
   storyforge_longform_book_control: '暂停、停止或结束全书初稿任务',
   storyforge_longform_book_adopt: '采纳全书到当前作品',
+  storyforge_longform_conversation_read: '披露炉娘会谈原件',
+  storyforge_longform_conversation_send: '提交炉娘会谈请求',
+  storyforge_longform_conversation_summary: '保存炉娘会谈的需求摘要',
+  storyforge_longform_conversation_start: '开始炉娘待确认的创作计划',
+  storyforge_longform_conversation_stop: '停止等待炉娘当前请求',
+  storyforge_longform_conversation_resume: '继续炉娘原有的创作执行',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
@@ -918,6 +924,12 @@ const LONGFORM_DRAFT_APPROVAL_BUTTONS: Partial<Record<McpApproval['name'], { zh:
   storyforge_longform_book_read: { zh: '确认披露全书原件', en: 'Disclose full-book evidence' },
   storyforge_longform_book_control: { zh: '确认全书任务操作', en: 'Confirm full-book action' },
   storyforge_longform_book_adopt: { zh: '确认采纳全书', en: 'Adopt the full-book draft' },
+  storyforge_longform_conversation_read: { zh: '确认披露会谈原件', en: 'Disclose conversation record' },
+  storyforge_longform_conversation_send: { zh: '确认发送会谈请求', en: 'Send conversation request' },
+  storyforge_longform_conversation_summary: { zh: '确认保存需求摘要', en: 'Save the requirements summary' },
+  storyforge_longform_conversation_start: { zh: '确认计划并开始', en: 'Approve and start the plan' },
+  storyforge_longform_conversation_stop: { zh: '确认停止当前请求', en: 'Stop the current request' },
+  storyforge_longform_conversation_resume: { zh: '确认继续原执行', en: 'Continue the original run' },
 }
 
 const LONGFORM_DRAFT_CONTROL_LABELS = {
@@ -959,6 +971,28 @@ function LongformDraftApproval({ review, zh }: { review: NonNullable<McpApproval
       ? <p>{zh ? '采纳将补齐缺失设定，并在当前作品中追加已核对的卷章、细纲、正文及章节交接。'
         : 'Adoption fills missing setting fields and appends the verified volumes, chapters, scene outlines, prose, and handoffs to the current work.'}</p>
       : <p>{zh ? '应用将把这份初稿保存为当前作品的新卷。' : 'StoryForge will save this draft as a new volume in the current work.'}</p>)}
+  </div>
+}
+
+const LONGFORM_DISCUSSION_SOURCES = {
+  none: { zh: '会谈与作品概况', en: 'Conversation and Work overview' },
+  worldview: { zh: '世界观', en: 'Worldview' },
+  characters: { zh: '角色资料', en: 'Characters' },
+  'story-core': { zh: '故事核心', en: 'Story core' },
+}
+
+function LongformConversationApproval({ review, zh }: { review: NonNullable<McpApproval['longformConversation']>; zh: boolean }) {
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{review.conversationId == null ? (zh ? '新会谈' : 'New conversation') : `${zh ? '当前会谈' : 'Current conversation'} #${review.conversationId}`}</p>
+    {'text' in review && <p className="max-h-32 overflow-auto whitespace-pre-wrap">{review.text}</p>}
+    {'mode' in review && <p>{review.mode === 'plan' ? (zh ? '讨论与规划' : 'Discussion and planning') : (zh ? '自由讨论' : 'Free discussion')}
+      {review.source && <> · {LONGFORM_DISCUSSION_SOURCES[review.source][zh ? 'zh' : 'en']}</>}</p>}
+    {'artifact' in review && review.artifact && <p>{review.artifact.filename} · {review.artifact.size} B</p>}
+    {'runId' in review && review.runId && <p>{zh ? '原执行' : 'Original run'} #{review.runId}</p>}
+    {'tasks' in review && review.tasks && <ol className="max-h-44 list-decimal overflow-auto pl-6">
+      {review.tasks.map((task, index) => <li key={index}><span className="font-medium">{task.skillId}</span> · {task.instruction}</li>)}
+    </ol>}
+    {'models' in review && review.models?.map(model => <p key={model.category}>{model.model} · {model.destination}</p>)}
   </div>
 }
 
@@ -1168,6 +1202,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.longformBook && <LongformDraftApproval review={approval.longformBook} zh={zh} />}
+    {approval.longformConversation && <LongformConversationApproval review={approval.longformConversation} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}

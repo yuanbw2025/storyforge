@@ -370,6 +370,7 @@ export interface MasterContextGatewayRuntimeV1 extends MasterContextGatewayPrepa
 }
 
 export interface MasterAgentExecutionTrace {
+  assertMayDispatch?: () => Promise<void>
   taskStarted?: (task: MasterAgentTask) => Promise<void>
   contextGatewayPrepared?: (
     task: MasterAgentTask,
@@ -402,7 +403,7 @@ function observeMasterRawModelV1<T extends { output: string }>(
       assertSaved()
       const index = ++callIndex
       await observe(() => trace?.modelCallRequested?.(task, { callIndex: index, messages }))
-      const result: ChatResult = {}
+      const result: ChatResult = trace?.assertMayDispatch ? { beforeModelDispatch: trace.assertMayDispatch } : {}
       let returned: T
       try { returned = await runRaw(messages, result) } catch (error) {
         await observe(() => trace?.modelCallUnavailable?.(task, { callIndex: index, result, error }))
@@ -707,6 +708,7 @@ export async function createMasterAgentPlan(input: {
   budget?: AgentTeamBudgetTracker
   signal?: AbortSignal
   pinnedTask?: PinnedMasterAgentTaskV1
+  beforeModelDispatch?: () => Promise<void>
 }, dependencies: PlannerDependencies = {}): Promise<MasterAgentPlan> {
   if (input.freeDiscussion && input.pinnedTask) throw new Error('自由讨论不能同时绑定执行任务。')
   const request = input.request.trim()
@@ -958,7 +960,8 @@ export async function createMasterAgentPlan(input: {
             temperature: input.freeDiscussion ? config.temperature : 0.2,
           },
           contextOverflowPolicy: 'reject',
-        }, input.signal)
+          ...(input.beforeModelDispatch && { transportRetryPolicy: 'none' as const }),
+        }, input.signal, input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined)
     if (reservation) {
       input.budget!.settleCall(reservation, output)
       settled = true
@@ -2259,6 +2262,7 @@ async function executeFanOutMasterAgentPlan(
           completedTaskAssumptions,
           executionTrace: input.executionTrace
             ? {
+                assertMayDispatch: input.executionTrace.assertMayDispatch,
                 contextGatewayPrepared: input.executionTrace.contextGatewayPrepared,
                 modelCallRequested: input.executionTrace.modelCallRequested,
                 modelCallReturned: input.executionTrace.modelCallReturned,

@@ -34,6 +34,7 @@ export interface McpReceipt {
   nativeSnapshotId?: number
   nativeCoverAdoption?: { draftId: number; operationKey: string }
   nativeLongformDraftIntent?: import('./longform-draft').McpLongformDraftIntent
+  nativeConversationGroupId?: number | null
   nativeWorkshopInstall?: import('../extensions/store').ExtensionPackageIdentity[]
   nativeWorkshopRemoval?: import('./workshop').McpWorkshopRemoval
   nativeExtensionOwner?: import('../extensions/types').ExtensionOwner

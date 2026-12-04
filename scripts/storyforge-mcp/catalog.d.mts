@@ -221,6 +221,15 @@ export interface McpToolArguments {
   storyforge_longform_book_control: RequestKey & { runId: number; control: { action: 'pause-after-step' | 'stop-current-request' }
     | { action: 'end'; expectedRevision: string } }
   storyforge_longform_book_adopt: McpToolArguments['storyforge_longform_book_continue'] & { candidateHash: string }
+  storyforge_longform_conversation_status: { worldGroupId?: number; beforeSequence?: number }
+  storyforge_longform_conversation_read: RequestKey & { worldGroupId?: number; expectedRevision: string; eventId: number }
+  storyforge_longform_conversation_send: RequestKey & { worldGroupId?: number; expectedRevision: string; request: string;
+    mode: { kind: 'plan' } | { kind: 'discussion'; source: 'none' | 'worldview' | 'characters' | 'story-core' } }
+  storyforge_longform_conversation_summary: RequestKey & { worldGroupId?: number; expectedRevision: string; summary: string }
+  storyforge_longform_conversation_start: RequestKey & { worldGroupId?: number; expectedRevision: string; proposalEventId: number }
+  storyforge_longform_conversation_stop: RequestKey & { worldGroupId?: number }
+  storyforge_longform_conversation_run: { runId: number; worldGroupId?: number }
+  storyforge_longform_conversation_resume: RequestKey & McpToolArguments['storyforge_longform_conversation_run'] & { expectedRevision: string; expectedLastSequence: number }
   storyforge_short_novel_expand: RequestKey & { expectedRevision: string }
   storyforge_work_cover_export: RequestKey & { expectedUpdatedAt: number; coverHash: string }
   storyforge_work_cover_upload: RequestKey & { expectedUpdatedAt: number }

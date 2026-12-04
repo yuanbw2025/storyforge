@@ -86,10 +86,6 @@ export interface WorldviewMasterInputV2 extends RunDurableMasterAgentInputV1 {
   scope: WorkspaceScope
   onLengthPlan?: (plan: TaskLengthPlanV1) => void
   onLengthProgress?: (progress: { rounds: number; words: number; status: string }) => void
-  authority?: {
-    onRunPrepared?: (runId: number) => Promise<void>
-    assertMayDispatch: () => Promise<void>
-  }
 }
 type WorldviewCandidateAuthorityV2 = { candidateHash: string; operationId: string; assertMayCommit: () => Promise<void> }
 function stepId(root: WorldviewFieldRootV2) { return `master:${root.task.id}` }

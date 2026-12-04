@@ -7,6 +7,12 @@ import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
 export type AgentAuthorChannelScopeV1 = WorldOwnerScope & { workId?: number }
 export const WORLD_HISTORY_MASTER_PURPOSE_V1 = 'world-history-master-v1'
 export const HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 = 'history-keyword-author-drafts-v1'
+export const MASTER_AUTHOR_CONVERSATION_PURPOSE = 'master-authoring'
+
+export interface AgentConversationWriteAuthorityV1 {
+  expectedLastSequence?: number
+  assertCommitAuthority(transaction: Transaction): Promise<void>
+}
 export function isWorkAuthorChannelScopeV1(scope: AgentAuthorChannelScopeV1): scope is WorkspaceScope {
   return scope.workId !== undefined
 }
@@ -116,10 +122,13 @@ export async function appendAgentEvent(input: {
   content: string
   payload?: unknown
   scope?: AgentAuthorChannelScopeV1
+  authority?: AgentConversationWriteAuthorityV1
 }): Promise<AgentEvent> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
-  const tables = isWorkAuthorChannelScopeV1(scope) ? [db.agentConversations, db.agentEvents] : scopeTransactionTables(db.agentConversations, db.agentEvents, db.worldGroups, ...((input.kind === 'candidate' || input.kind === 'confirmation' || input.durableRunId != null) ? [db.agentRuns] : []))
-  return db.transaction('rw', tables, async () => {
+  const tables = isWorkAuthorChannelScopeV1(scope) && !input.authority ? [db.agentConversations, db.agentEvents]
+    : scopeTransactionTables(db.agentConversations, db.agentEvents, db.worldGroups, ...((input.kind === 'candidate' || input.kind === 'confirmation' || input.durableRunId != null) ? [db.agentRuns] : []))
+  return db.transaction('rw', tables, async transaction => {
+    if (input.authority) await input.authority.assertCommitAuthority(transaction)
     const conversation = await db.agentConversations.get(input.conversationId)
     if (!conversation || input.projectId !== scope.projectId || !await channelMatches(scope, 'agentConversations', conversation)) {
       throw new Error('Agent 对话不存在或不属于当前 scope。')
@@ -150,6 +159,9 @@ export async function appendAgentEvent(input: {
     )))
     const existing = candidates.filter((_, index) => ownership[index])
     const sequence = existing.reduce((max, event) => Math.max(max, event.sequence), 0) + 1
+    if (input.authority?.expectedLastSequence !== undefined && input.authority.expectedLastSequence !== sequence - 1) {
+      throw new Error('创作会谈已变化，请重新核对。')
+    }
     const createdAt = Date.now()
     const event = stampChannel(scope, 'agentEvents', {
       projectId: input.projectId,
@@ -169,6 +181,7 @@ export async function appendAgentEvent(input: {
         ? { title: input.content.trim().slice(0, 40) || conversation.title }
         : {}),
     })
+    if (input.authority) await input.authority.assertCommitAuthority(transaction)
     return { ...event, id }
   })
 }

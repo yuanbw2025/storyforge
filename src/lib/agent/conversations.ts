@@ -205,10 +205,13 @@ export async function updateAgentEventCandidate(
 }
 
 /** Explicit author summary replaces earlier dialogue only in planning context; original events remain intact. */
-export async function saveLongformPlanningSummaryV1(input: { projectId: number; conversationId: number; scope: WorkspaceScope; summary: string }) {
+export async function saveLongformPlanningSummaryV1(input: { projectId: number; conversationId: number; scope: WorkspaceScope; summary: string;
+  operationFingerprint?: string; authority?: import('./conversation-channel').AgentConversationWriteAuthorityV1 }) {
   const summary = input.summary.trim()
   if (!summary) throw new Error('请填写需求摘要。')
-  return appendAgentEvent({ ...input, kind: 'message', role: 'user', content: summary, payload: { type: 'longform-planning-summary-v1', authorConfirmed: true } })
+  const { operationFingerprint, ...target } = input
+  return appendAgentEvent({ ...target, kind: 'message', role: 'user', content: summary,
+    payload: { type: 'longform-planning-summary-v1', authorConfirmed: true, ...(operationFingerprint && { operationFingerprint }) } })
 }
 export function buildLongformPlanningDialogueV1(events: AgentEvent[]): string {
   const summary = [...events].reverse().find(event => {

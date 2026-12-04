@@ -205,6 +205,10 @@ export interface RunDurableMasterAgentInputV1 {
   /** Explicit creation-time policy. The choice is frozen into the durable Run Contract. */
   candidateSemanticReview?: 'required' | 'disabled'
   signal?: AbortSignal
+  authority?: {
+    onRunPrepared?(runId: number): Promise<void>
+    assertMayDispatch(): Promise<void>
+  }
   storyCoreModelAuthority?: import('../story-core-copilot').StoryCoreCopilotInput['modelAuthority']
   storyArcModelAuthority?: import('../story-arc-copilot').StoryArcModelAuthorityV1
   characterLifecycleModelAuthority?: import('../character-lifecycle-copilot').CharacterLifecycleModelAuthorityV1
@@ -2030,7 +2034,7 @@ export async function runDurableMasterAgentPlanV1(
   if (dependencies.disableAutomaticReplanForTest && import.meta.env.MODE !== 'test') {
     fail('disableAutomaticReplanForTest 仅允许隔离测试环境')
   }
-  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest && !input.storyCoreModelAuthority &&
+  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest && !input.authority && !input.storyCoreModelAuthority &&
     !input.storyArcModelAuthority && !input.characterLifecycleModelAuthority
   let snapshot: AgentRunSnapshotV1
   let plan: MasterAgentPlan
@@ -2069,6 +2073,7 @@ export async function runDurableMasterAgentPlanV1(
       includeCandidateSemanticReviewPolicy: input.candidateSemanticReview === 'required',
     })
     await assertConversationScope(input)
+    await input.authority?.assertMayDispatch()
     snapshot = await createAgentRunV1({
       scope: input.scope,
       worldGroupId: input.worldGroupId,
@@ -2104,6 +2109,7 @@ export async function runDurableMasterAgentPlanV1(
     })
     snapshot = saved.snapshot
     await notify(input.onDurableBoundary, 'checkpoint.created', snapshot)
+    await input.authority?.onRunPrepared?.(snapshot.run.id)
   } else {
     snapshot = await readAgentRunV1(input.scope, input.runId)
     const latest = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
@@ -2302,7 +2308,9 @@ export async function runDurableMasterAgentPlanV1(
     await notify(input.onDurableBoundary, 'model.requested', snapshot)
   }
   const trace: MasterAgentExecutionTrace = {
+    assertMayDispatch: input.authority?.assertMayDispatch,
     async taskStarted(task) {
+      await input.authority?.assertMayDispatch()
       const stepId = taskStepId(task.id)
       let step = snapshot.projection.steps[stepId]
       if (!step) fail(`主 Agent durable run 缺少步骤 ${stepId}`)
@@ -2417,6 +2425,7 @@ export async function runDurableMasterAgentPlanV1(
       await queued
     },
     async modelCallRequested(task, call) {
+      await input.authority?.assertMayDispatch()
       await queueModelEvidence(async () => {
         if (modelEvidenceFailure) throw modelEvidenceFailure.error
         const gateway = gatewayAttempts.get(task.id)
@@ -2947,6 +2956,7 @@ export async function runDurableMasterAgentPlanV1(
   }
 
   try {
+    await input.authority?.assertMayDispatch()
     await execute({
       projectId: input.scope.projectId,
       scope: input.scope,

@@ -2,7 +2,7 @@ import type { WorkspaceScope } from '../types'
 import { CandidateDraftSyncErrorV1, flushCandidateDraftV1, flushCandidateDraftsV1 } from './candidate-draft-coordinator'
 
 export const MASTER_COPILOT_SYNC_EVENT = 'storyforge:master-copilot-sync-v1'
-const MASTER_COPILOT_SCOPE_OWNERS = new Map<string, symbol>()
+const MASTER_COPILOT_SCOPE_OWNERS = new Map<string, { owner: symbol; stop?: { token: string; controller: AbortController } }>()
 
 /** Ephemeral view state only; the existing candidate queue owns all saves. */
 export interface VisibleMasterCandidateDraftV1 {
@@ -59,21 +59,42 @@ export function notifyMasterCopilotSync(scopeKey: string): void {
 export function claimMasterCopilotScope(scopeKey: string): symbol | null {
   if (MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) return null
   const owner = Symbol(scopeKey)
-  MASTER_COPILOT_SCOPE_OWNERS.set(scopeKey, owner)
+  MASTER_COPILOT_SCOPE_OWNERS.set(scopeKey, { owner })
   notifyMasterCopilotSync(scopeKey)
   return owner
 }
 
 export function releaseMasterCopilotScope(scopeKey: string, owner: symbol): void {
-  if (MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey) !== owner) return
+  if (MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey)?.owner !== owner) return
   MASTER_COPILOT_SCOPE_OWNERS.delete(scopeKey)
   notifyMasterCopilotSync(scopeKey)
+}
+
+export function bindMasterCopilotStopV1(scopeKey: string, owner: symbol, controller: AbortController): void {
+  const active = MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey)
+  if (active?.owner === owner) active.stop = { token: crypto.randomUUID(), controller }
+}
+
+export function masterCopilotStopTokenV1(scopeKey: string) {
+  const stop = MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey)?.stop
+  return stop && !stop.controller.signal.aborted ? stop.token : undefined
+}
+
+export function stopMasterCopilotV1(scopeKey: string, token: string): boolean {
+  const stop = MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey)?.stop
+  if (!stop || stop.token !== token || stop.controller.signal.aborted) return false
+  stop.controller.abort()
+  return true
+}
+
+export function masterCopilotWorkScopeKeyV1(scope: WorkspaceScope, worldGroupId: number | null) {
+  return `work:${scope.projectId}:${scope.worldId}:${scope.workId}:${worldGroupId ?? 'global'}`
 }
 
 export async function withSavedMasterCopilotV1<T>(scope: WorkspaceScope, worldGroupId: number | null, run: (
   assertDraftSaved: (conversationId: number, eventId: number) => void,
 ) => Promise<T>): Promise<T> {
-  const scopeKey = `work:${scope.projectId}:${scope.worldId}:${scope.workId}:${worldGroupId ?? 'global'}`
+  const scopeKey = masterCopilotWorkScopeKeyV1(scope, worldGroupId)
   const owner = claimMasterCopilotScope(scopeKey)
   if (!owner) throw new Error('当前创作对话正在执行，请先完成该操作。')
   try {

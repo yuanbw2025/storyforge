@@ -3456,6 +3456,180 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
   }
 })
 
+test('MCP uses the native Luniang conversation and starts production only from the approved plan', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://mcp-native-conversation.invalid/v1'
+  const config = { provider: 'ollama' as const, baseUrl, model: 'isolated-conversation', temperature: 0, maxTokens: 4000, contextWindow: 100_000 }
+  await page.addInitScript(config => localStorage.setItem('storyforge-ai-config', JSON.stringify(config)), config)
+  await installBrowserServiceCapacityFixtureV1(page, config, 100_000)
+  const candidate = { name: '旧港修表师', roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral',
+    relationships: '帮助港口居民保存来信。', shortDescription: '用怀表记录邮轮抵港时间的修表师。' }
+  const proposal = { summary: '先创建一名寻找旧信的主角，等待作者确认。',
+    tasks: [{ id: 'hero', agentId: 'character', instruction: '创建一名寻找旧信的主角', dependsOn: [] }] }
+  const requests: { phase: string; messages: string }[] = []
+  let releaseLate!: () => void
+  const held = new Promise<void>(resolve => { releaseLate = resolve })
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const messages = (route.request().postDataJSON().messages as { content: string }[]).map(message => message.content).join('\n')
+    const phase = messages.includes('本轮为自由讨论与试写') ? 'discussion' : messages.includes('你只把用户目标拆成幕后领域任务') ? 'planning' : 'production'
+    requests.push({ phase, messages })
+    const late = messages.includes('等我亲自停止这一轮')
+    if (late) await held
+    const content = phase === 'discussion' ? (late ? '迟到回复不可发布' : '让修表师先核对来信的日期。')
+      : JSON.stringify(phase === 'planning' ? proposal : candidate)
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 50, completion_tokens: 30, total_tokens: 80 } } }).catch(error => { if (!late) throw error })
+  })
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '炉娘会谈验收作品')
+  const other = await createFixture(page, 'independent-work', '炉娘会谈隔离作品')
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  await page.goto(settings(work.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const status = () => invoke(client, 'longform_conversation_status')
+  const ask = (requestKey: string, request: string, revision: unknown, mode: object = { kind: 'plan' }) =>
+    invoke(client, 'longform_conversation_send', { requestKey, expectedRevision: revision, request, mode })
+  const confirm = async (operation: ToolResponse, button: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: button, exact: true }).click()
+    return operation.operationId!
+  }
+  const wait = async (operationId: string, state: string) => {
+    let row: ToolResponse | undefined
+    await expect.poll(async () => {
+      row = await invoke(client, 'operation_get', { operationId })
+      return !['awaiting_author', 'running'].includes(row.state)
+    }, { timeout: 15_000 }).toBe(true)
+    expect(row!.state, JSON.stringify(row)).toBe(state)
+    return row!
+  }
+  const chars = () => page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.characters.where('projectId').equals(projectId).count()
+  }, work.projectId)
+  try {
+    const empty = (await status()).result!
+    expect(empty).toMatchObject({ conversationId: null, events: [], pendingPlan: null })
+    const first = await ask('send-native-conversation', '创建一名寻找旧信的主角。', empty.revision)
+    expect(requests).toEqual([])
+    const firstId = await confirm(first, '确认发送会谈请求')
+    const planned = await wait(firstId, 'completed')
+    expect(requests.map(row => row.phase)).toEqual(['planning'])
+    const initial = (await status()).result!
+    expect(initial).toMatchObject({ conversationId: expect.any(Number), pendingPlan: { eventId: planned.result?.proposalEventId, taskCount: 1 }, latestRunId: null })
+    const originalPlanId = planned.result!.proposalEventId
+    await simulateMcpReplyLoss(page, firstId)
+    expect(await wait(firstId, 'completed')).toEqual(planned)
+    expect(await chars()).toBe(0)
+
+    const summary = await invoke(client, 'longform_conversation_summary', { expectedRevision: initial.revision,
+      requestKey: 'save-native-conversation-summary', summary: '保留寻找旧信的方向，主人公在港口修表。' })
+    await wait(await confirm(summary, '确认保存需求摘要'), 'completed')
+    const summarized = (await status()).result!
+    expect(summarized).toMatchObject({ conversationId: initial.conversationId, pendingPlan: null })
+    expect((await invoke(client, 'longform_conversation_start', { requestKey: 'reject-stale-native-plan',
+      expectedRevision: summarized.revision, proposalEventId: originalPlanId })).state).toBe('conflict')
+    expect(requests).toHaveLength(1)
+
+    const second = await ask('propose-native-plan-after-summary', '照摘要创建一名寻找旧信的主角。', summarized.revision)
+    const ready = await wait(await confirm(second, '确认发送会谈请求'), 'completed')
+    expect(requests[1].messages).toContain('保留寻找旧信的方向，主人公在港口修表。')
+    expect(requests[1].messages).not.toContain('user: 创建一名寻找旧信的主角。')
+    await client.close()
+    await page.goto(settings(work.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    const beforeStart = (await status()).result!
+    const proposalEventId = ready.result?.proposalEventId
+    expect(beforeStart).toMatchObject({ conversationId: initial.conversationId, pendingPlan: { eventId: proposalEventId } })
+    const readPlan = await invoke(client, 'longform_conversation_read', { expectedRevision: beforeStart.revision, eventId: proposalEventId,
+      requestKey: 'disclose-native-plan-event' })
+    expect(readPlan.result?.attachment).toBeUndefined()
+    const disclosed = await wait(await confirm(readPlan, '确认披露会谈原件'), 'completed')
+    const file = await readMcpAttachment(client, disclosed.result?.attachment as unknown as McpTestAttachment)
+    expect(JSON.parse(file.toString())).toMatchObject({ eventId: proposalEventId, kind: 'plan',
+      payload: { plan: { summary: proposal.summary, tasks: [{ skillId: 'character.create' }] } } })
+
+    const start = await invoke(client, 'longform_conversation_start', { expectedRevision: beforeStart.revision, proposalEventId,
+      requestKey: 'start-author-approved-native-plan' })
+    expect(requests.map(row => row.phase)).toEqual(['planning', 'planning'])
+    const startId = await confirm(start, '确认计划并开始')
+    const generated = await wait(startId, 'candidate_ready')
+    expect(requests.map(row => row.phase)).toEqual(['planning', 'planning', 'production'])
+    const runId = generated.result?.runId
+    const run = (await invoke(client, 'longform_conversation_run', { runId })).result!
+    expect(run).toMatchObject({ state: 'awaiting_confirmation', candidates: [{ eventId: expect.any(Number), runId }] })
+    expect(await chars()).toBe(0)
+    await simulateMcpReplyLoss(page, startId)
+    expect(await wait(startId, 'candidate_ready')).toEqual(generated)
+
+    const withCandidate = (await status()).result!
+    const discussion = await ask('discuss-existing-native-candidate', '请建议修表师下一步行动，不保存。', withCandidate.revision, { kind: 'discussion', source: 'characters' })
+    const discussed = await wait(await confirm(discussion, '确认发送会谈请求'), 'completed')
+    expect(requests[3]).toMatchObject({ phase: 'discussion' })
+    expect(requests[3].messages).toContain('未采纳候选')
+    expect(requests[3].messages).toContain(candidate.name)
+    expect(discussed.result?.proposalEventId).toBeNull()
+
+    const last = (await status()).result!
+    const waiting = await ask('wait-then-stop-native-dialogue', '等我亲自停止这一轮。', last.revision, { kind: 'discussion', source: 'none' })
+    const waitingId = await confirm(waiting, '确认发送会谈请求')
+    await expect.poll(() => requests.length).toBe(5)
+    expect((await status()).result?.canStop).toBe(true)
+    await wait(await confirm(await invoke(client, 'longform_conversation_stop', { requestKey: 'stop-live-native-discussion' }), '确认停止当前请求'), 'completed')
+    await wait(waitingId, 'cancelled')
+    releaseLate()
+    const finished = (await status()).result!
+    expect(finished).toMatchObject({ conversationId: initial.conversationId, canStop: false, pendingPlan: null, candidates: run.candidates })
+    expect(requests).toHaveLength(5)
+    expect(await chars()).toBe(0)
+
+    await client.close()
+    await page.goto(settings(other.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'longform_conversation_run', { runId })).state).toBe('not_available')
+    expect((await invoke(client, 'longform_conversation_read', { eventId: proposalEventId, expectedRevision: (await status()).result?.revision,
+      requestKey: 'reject-other-work-conversation-event' })).state).toBe('not_available')
+
+    const interrupted = await page.evaluate(async projectId => {
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const channelPath = '/storyforge/src/lib/agent/conversation-channel.ts'
+      const runnerPath = '/storyforge/src/lib/agent/run/master-durable.ts'
+      const { resolveScope } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const { getOrCreateAgentConversation } = await import(channelPath) as typeof import('../../src/lib/agent/conversation-channel')
+      const { runDurableMasterAgentPlanV1 } = await import(runnerPath) as typeof import('../../src/lib/agent/run/master-durable')
+      const scope = await resolveScope({ projectId })
+      const worldGroupId = null
+      const conversation = await getOrCreateAgentConversation({ scope, projectId, worldGroupId, purpose: 'master-authoring' })
+      let runId: number | undefined
+      await runDurableMasterAgentPlanV1({ scope, worldGroupId, conversationId: conversation.id, plan: {
+        summary: '先后准备两个角色候选。', workflow: { version: 1, workflowId: 'conservative-sequential', reasonCodes: ['domain-ambiguous'] },
+        tasks: [{ id: 'saved', agentId: 'character', skillId: 'character.create', instruction: '创建第一名候选角色。', dependsOn: [] },
+          { id: 'remaining', agentId: 'character', skillId: 'character.create', instruction: '创建第二名候选角色。', dependsOn: [] }],
+      }, onDurableBoundary(boundary) {
+        if (boundary.type !== 'candidate.persisted') return
+        runId = boundary.runId
+        throw new Error('fixture interruption after saved candidate')
+      } }).catch(error => {
+        if (!(error instanceof Error) || error.message !== 'fixture interruption after saved candidate') throw error
+      })
+      return runId
+    }, other.projectId)
+    const restart = (await status()).result!
+    expect(restart).toMatchObject({ resumableRunId: interrupted, candidates: [{ runId: interrupted }] })
+    const originalRun = (await invoke(client, 'longform_conversation_run', { runId: interrupted })).result!
+    expect(originalRun).toMatchObject({ state: 'paused' })
+    expect(requests).toHaveLength(6)
+    const resume = await invoke(client, 'longform_conversation_resume', { runId: interrupted, expectedRevision: restart.revision,
+      expectedLastSequence: originalRun.lastSequence, requestKey: 'resume-native-conversation-after-saved-candidate' })
+    const resumeId = await confirm(resume, '确认继续原执行')
+    expect((await wait(resumeId, 'candidate_ready')).result).toMatchObject({ runId: interrupted, candidates: [expect.any(Object), expect.any(Object)] })
+    expect(requests).toHaveLength(7)
+    expect(requests[6].messages).toContain('创建第二名候选角色。')
+  } finally { releaseLate(); await client.close() }
+})
+
 test('MCP pauses, resumes, discloses and adopts the native Luniang full-book draft', async ({ page }) => {
   test.setTimeout(95_000)
   const baseUrl = 'https://mcp-native-fullbook.invalid/v1'

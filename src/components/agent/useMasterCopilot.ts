@@ -1,12 +1,13 @@
 import {
-  claimMasterCopilotScope, isMasterCopilotScopeBusy, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
+  bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
   readVisibleCandidateDraft, releaseMasterCopilotScope, setVisibleCandidateDraft,
   type MasterCopilotSyncDetail, type VisibleMasterCandidateDraftV1,
 } from '../../lib/agent/master-copilot-session'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
-import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
+import { MASTER_AUTHOR_CONVERSATION_PURPOSE, WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
-import { persistLongformContinuationV1 } from '../../lib/agent/longform-stage-queue'
+import { planMasterConversationTurnV1, prepareMasterConversationExecutionV1, readPendingMasterConversationPlanV1,
+  recordMasterConversationRequestV1 } from '../../lib/agent/master-conversation-workflow'
 import { revalidateDetailedOutlineCreativeDraftV1 } from '../../lib/agent/detailed-outline-copilot'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -17,7 +18,6 @@ import {
   updateAgentEventCandidate,
 } from '../../lib/agent/conversations'
 import {
-  createMasterAgentPlan,
   type ExecutedMasterCandidate,
   type MasterAgentTask,
   type MasterAgentPlan,
@@ -34,7 +34,6 @@ import {
   readWorldviewReceivedContentV2,
   type EndableWorldviewRunV2,
   type WorldviewReceivedRunV2,
-  admitPreparedMasterPlanV2,
   recoverMasterPhaseHandoffWithWorldviewV2 as recoverLongformPhaseHandoffV1,
   publishMasterContinuationWithWorldviewV2 as publishLongformContinuationV1,
   prepareMasterPostAdoptionWithWorldviewV2 as prepareMasterChapterPostAdoptionV1,
@@ -281,7 +280,7 @@ export function useMasterCopilot(input: {
       const conversation = await getOrCreateAgentConversation({
         projectId: project.id!,
         worldGroupId,
-        purpose: workspaceScope && !isWorkAgentRunScopeV1(workspaceScope) ? WORLD_HISTORY_MASTER_PURPOSE_V1 : 'master-authoring',
+        purpose: workspaceScope && !isWorkAgentRunScopeV1(workspaceScope) ? WORLD_HISTORY_MASTER_PURPOSE_V1 : MASTER_AUTHOR_CONVERSATION_PURPOSE,
         scope: workspaceScope,
       })
       if (!active) return
@@ -412,6 +411,7 @@ export function useMasterCopilot(input: {
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
     const controller = new AbortController()
+    bindMasterCopilotStopV1(scopeKey, scopeOwner, controller)
     let planningTimedOut = false
     const planningTimer = options?.planningOnly ? setTimeout(() => {
       planningTimedOut = true
@@ -428,61 +428,22 @@ export function useMasterCopilot(input: {
     try {
       await flushPendingEditsV1()
       if (candidateDraftPrefix) await flushCandidateDraftsV1(candidateDraftPrefix)
-      await appendAgentEvent({
-        projectId: project.id!,
-        conversationId,
-        kind: 'message',
-        role: 'user',
-        content: request,
-        scope: workspaceScope,
-      })
+      const target = { projectId: project.id!, conversationId, scope: workspaceScope, worldGroupId }
+      await recordMasterConversationRequestV1(target, request)
       await reload(conversationId)
       // New authoring starts use the actual provider capacity. Keep one tracker
       // from planning through execution so its accounting is never reset.
       const teamBudget = new AgentTeamBudgetTracker('service-capacity')
-      let plan = options?.confirmedPlan ? { ...options.confirmedPlan, phase: undefined } : await createMasterAgentPlan({
-        projectId: project.id!,
-        scope: workspaceScope,
-        worldGroupId,
-        request,
-        budget: teamBudget,
-        signal: controller.signal,
-        pinnedTask: options?.pinnedTask,
-        planningOnly: options?.planningOnly,
-        freeDiscussion: options?.freeDiscussion,
-        discussionSource: options?.discussionSource,
-        readOnlyDiscussion: options?.planningOnly && pendingCandidates.length > 0,
-        conversationId,
-      })
+      let reviewedPlan = options?.confirmedPlan
+      if (!reviewedPlan) {
+        const drafted = await planMasterConversationTurnV1(target, { request, budget: teamBudget, signal: controller.signal,
+          pinnedTask: options?.pinnedTask, planningOnly: options?.planningOnly, freeDiscussion: options?.freeDiscussion,
+          discussionSource: options?.discussionSource, readOnlyDiscussion: options?.planningOnly && pendingCandidates.length > 0 })
+        if (drafted.published) return
+        reviewedPlan = drafted.plan
+      }
       if (controller.signal.aborted) throw new DOMException('会谈已停止', 'AbortError')
-      if (!options?.confirmedPlan && (options?.planningOnly || plan.phase === 'proposal' || plan.tasks.length === 0)) {
-        if (!options?.freeDiscussion) await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'plan', content: plan.summary, payload: { type: 'longform-plan-draft-v1', plan }, scope: workspaceScope })
-        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'message', role: 'assistant', content: plan.summary, payload: { kind: options?.freeDiscussion ? 'free-discussion' : 'planning-reply' }, scope: workspaceScope })
-        return
-      }
-      if (options?.confirmedPlan) {
-        delete plan.phase
-        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'plan', content: '作者确认开始本轮计划', payload: { type: 'longform-plan-started-v1' }, scope: workspaceScope })
-      }
-      const stages = await admitPreparedMasterPlanV2(plan)
-      plan = stages.current
-      if (stages.remaining && workspaceScope && isWorkAgentRunScopeV1(workspaceScope)) await persistLongformContinuationV1(workspaceScope, conversationId, plan, stages.remaining)
-      await appendAgentEvent({
-        projectId: project.id!,
-        conversationId,
-        kind: 'plan',
-        content: plan.summary,
-        payload: plan,
-        scope: workspaceScope,
-      })
-      await appendAgentEvent({
-        projectId: project.id!,
-        conversationId,
-        kind: 'message',
-        role: 'assistant',
-        content: `${plan.summary} 我会在后台完成 ${plan.tasks.length} 个领域任务。`,
-        scope: workspaceScope,
-      })
+      const plan = await prepareMasterConversationExecutionV1(target, reviewedPlan, { confirmed: !!options?.confirmedPlan })
       await reload(conversationId)
 
       if (!workspaceScope) {
@@ -578,16 +539,7 @@ export function useMasterCopilot(input: {
     workspaceScope,
   ])
 
-  const pendingPlan = useMemo(() => {
-    for (const event of [...events].reverse()) {
-      if (event.kind === 'message' && event.role === 'user') return null
-      if (event.kind !== 'plan') continue
-      const payload = parseAgentEventPayload<{ type?: string; plan?: MasterAgentPlan }>(event, {})
-      if (payload.type === 'longform-plan-started-v1' || payload.type === 'longform-planning-summary-v1') return null
-      if (payload.type === 'longform-plan-draft-v1') return payload.plan?.tasks?.length ? payload.plan : null
-    }
-    return null
-  }, [events])
+  const pendingPlan = useMemo(() => readPendingMasterConversationPlanV1(events)?.plan ?? null, [events])
   const discuss = useCallback((freeDiscussion = false, discussionSource: 'none' | 'worldview' | 'characters' | 'story-core' = 'none') => submitRequest(undefined, { planningOnly: true, freeDiscussion, discussionSource }), [submitRequest])
   const confirmPlan = useCallback(() => pendingPlan ? submitRequest('确认开始上述计划。', { confirmedPlan: pendingPlan }) : Promise.resolve(), [pendingPlan, submitRequest])
   const submit = useCallback(() => submitRequest(), [submitRequest])
@@ -610,6 +562,7 @@ export function useMasterCopilot(input: {
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
     const controller = new AbortController()
+    bindMasterCopilotStopV1(scopeKey, scopeOwner, controller)
     abortRef.current?.abort()
     abortRef.current = controller
     setBusy(true)
