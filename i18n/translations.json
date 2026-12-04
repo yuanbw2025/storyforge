@@ -399386,11 +399386,11 @@
       "domain:project-source",
       "/source_0ebdaf49b30cf1ae2984ae1e",
       "所有来源引用为 {{characterId:null,sourceUid:\"所选角色UID\"}} 等。允许的 FK：characterId/locationId/codexEntryId/worldGroupId/factId/knowledgeId/storyEventId/historyEventId/relationId/storyArcId/progressId/foreshadowId/chapterId/worldviewId/powerSystemId/cultivationSystemId/storyCoreId。引用必须在所选来源内。原子引用为 {{kind,source:分类型引用,subKey:\"root\"}}；不要发明来源或子键。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Use source references like {{characterId:null,sourceUid:\"selected character UID\"}} for all sources. Allowed FKs: characterId/locationId/codexEntryId/worldGroupId/factId/knowledgeId/storyEventId/historyEventId/relationId/storyArcId/progressId/foreshadowId/chapterId/worldviewId/powerSystemId/cultivationSystemId/storyCoreId. References must be within the selected sources. Atomic references take the form {{kind,source:typed reference,subKey:\"root\"}}; do not invent sources or subkeys.",
+      "Utilisez pour toutes les sources des références comme {{characterId:null,sourceUid:\"UID du personnage sélectionné\"}}. Clés étrangères autorisées : characterId/locationId/codexEntryId/worldGroupId/factId/knowledgeId/storyEventId/historyEventId/relationId/storyArcId/progressId/foreshadowId/chapterId/worldviewId/powerSystemId/cultivationSystemId/storyCoreId. Les références doivent rester dans les sources sélectionnées. Les références atomiques prennent la forme {{kind,source:référence typée,subKey:\"root\"}} ; n’inventez ni sources ni sous-clés.",
+      "Verwende für alle Quellen Verweise wie {{characterId:null,sourceUid:\"UID der ausgewählten Figur\"}}. Zulässige Fremdschlüssel: characterId/locationId/codexEntryId/worldGroupId/factId/knowledgeId/storyEventId/historyEventId/relationId/storyArcId/progressId/foreshadowId/chapterId/worldviewId/powerSystemId/cultivationSystemId/storyCoreId. Verweise müssen innerhalb der ausgewählten Quellen liegen. Atomare Verweise haben die Form {{kind,source:typisierter Verweis,subKey:\"root\"}}; erfinde keine Quellen oder Unterschlüssel.",
+      "Usa per tutte le fonti riferimenti come {{characterId:null,sourceUid:\"UID del personaggio selezionato\"}}. Chiavi esterne consentite: characterId/locationId/codexEntryId/worldGroupId/factId/knowledgeId/storyEventId/historyEventId/relationId/storyArcId/progressId/foreshadowId/chapterId/worldviewId/powerSystemId/cultivationSystemId/storyCoreId. I riferimenti devono rientrare nelle fonti selezionate. I riferimenti atomici hanno la forma {{kind,source:riferimento tipizzato,subKey:\"root\"}}; non inventare fonti o sottochiavi.",
+      "Usa para todas las fuentes referencias como {{characterId:null,sourceUid:\"UID del personaje seleccionado\"}}. Claves externas permitidas: characterId/locationId/codexEntryId/worldGroupId/factId/knowledgeId/storyEventId/historyEventId/relationId/storyArcId/progressId/foreshadowId/chapterId/worldviewId/powerSystemId/cultivationSystemId/storyCoreId. Las referencias deben estar dentro de las fuentes seleccionadas. Las referencias atómicas tienen la forma {{kind,source:referencia tipada,subKey:\"root\"}}; no inventes fuentes ni subclaves."
     ],
     [
       "domain:project-source",
