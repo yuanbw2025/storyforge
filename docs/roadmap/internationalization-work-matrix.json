@@ -11262,6 +11262,22 @@
       "canonicalBindings": 5347,
       "uiKeys": 269,
       "status": "integrated-and-focused-checks-passed;not-global-acceptance"
+    },
+    "latestSourceReconciliation": {
+      "sourceCommit": "beaa87a49",
+      "mode": "read-only-full-census;index-update-guarded",
+      "filesIncludingArchiveMembers": 26333,
+      "occurrences": 77455,
+      "parseErrorFiles": 0,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "rawBindingReviewOccurrences": 44193,
+      "rawCountIsActualRemainingAcceptance": false,
+      "sourceProposalsNotInMaster": 70,
+      "proposalScope": "53preview component-prop source rows plus17other source proposals including executable protocol strings, internal parser diagnostics, repository-only guidance and fenced command examples. All require role review;70is not a translation deficit.",
+      "masterChangedByRefresh": false,
+      "sourceIndexReplaced": false,
+      "reason": "Index-only mode correctly refused missing master references. Existing master revisions/translations and old index preserved. Actual document/native-kit projection proof still needs reconciliation with the raw collector."
     }
   }
 }

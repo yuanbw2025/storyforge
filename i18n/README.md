@@ -33,6 +33,8 @@ node scripts/i18n/inventory.mjs --out /absolute/path/inventory.json
 node scripts/i18n/collect-source-text.mjs --inventory /absolute/path/inventory.json --write
 ```
 
+统一接入期间刷新来源清单，使用 `--write-index` 替代 `--write`，保留总表全部译文及历史原文行。该模式只重建施工索引；发现总表尚未收录的来源时，在写入前拒绝更新。可同时传入 `--pending-report /absolute/path/proposals.json`，将新发现的原文、位置和用途导出到本聊天检查目录。报告不含可编辑的译文列；先核对实际显示用途或机器身份，再补入同一总表，不能将路由、CSS 选择器和开发规约当作待译界面文字。
+
 归表需要 Node 依赖及 Python 3 标准库。TypeScript/JSX、JSON、CSS、YAML、Python、Java、HTML/Vue/SVG 使用语法结构提取；完整指令和段落保留全文。ZIP/SFPlugin 只在内存中读取成员，位置写成 `容器路径!/成员路径`，不解压、不导入、不执行包内代码；文件数与容器成员数分别报告。源码读取前后的哈希必须一致。协议键、字段查找、注释和匹配规则分类登记，匹配规则仍须检查其语言适用性，不能直接翻译或删除。
 
 可用 `--media /absolute/path/image-ocr.json` 导入离线图片 OCR 发现；格式为含 `path`、原图 `sha256`、`lines: [{text, confidence, box}]` 的数组。清单只保存散列、位置、数量及精确匹配的既有总表引用；原识别文字留在仓库外。后续收集会保留同图哈希的 OCR 发现。OCR 未命中不等于图片无文字，命中也不等于内容可翻译，仍须核对截图中的作品、原始反馈与项目固定界面，准备对应语言的图片或显示资源。音频、字体、图标等其它媒资仍有单独待审项。

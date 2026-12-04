@@ -1132,8 +1132,13 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
 function main() {
   const args = process.argv.slice(2)
   const write = args.includes('--write')
+  const writeIndex = args.includes('--write-index')
+  if (write && writeIndex) throw new Error('I18N_COLLECTION_WRITE_MODE_CONFLICT')
+  const pendingReportArg = args.indexOf('--pending-report')
+  const pendingReport = pendingReportArg < 0 ? undefined : args[pendingReportArg + 1]
+  if (pendingReportArg >= 0 && (!pendingReport || !path.isAbsolute(pendingReport))) throw new Error('I18N_PENDING_REPORT_PATH_INVALID')
   const inventoryArg = args.indexOf('--inventory')
-  if (inventoryArg < 0 || !args[inventoryArg + 1]) throw new Error('Usage: collect-source-text.mjs --inventory /absolute/inventory.json [--write]')
+  if (inventoryArg < 0 || !args[inventoryArg + 1]) throw new Error('Usage: collect-source-text.mjs --inventory /absolute/inventory.json [--write | --write-index]')
   const inventory = JSON.parse(fs.readFileSync(args[inventoryArg + 1], 'utf8'))
   const tableFile = path.join(root, 'i18n/translations.json'), table = JSON.parse(fs.readFileSync(tableFile, 'utf8'))
   const tableByIdentity = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
@@ -1259,6 +1264,16 @@ function main() {
     if (!decoded) throw new Error('Source encoding requires review: ' + file)
     return decoded.text
   } })
+  const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
+  const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))
+  if (pendingReport) {
+    const candidates = missingSourceRows.map(row => ({ key: row[1], sourceLanguage: row[2] === null ? 'en' : 'zh-CN',
+      source: row[2] ?? row[3], occurrences: result.indexed.flatMap(file => file.occurrences
+        .filter(item => item.references.some(reference => reference[0] === pendingCatalog && reference[1] === row[1]))
+        .map(item => ({ file: file.path, fileHash: file.sha256, ...item }))) }))
+    fs.writeFileSync(pendingReport, JSON.stringify({ schema: 'storyforge.i18n.source-proposals.v1',
+      head: inventory.head, candidates }, null, 2) + '\n')
+  }
   const summary = { files: result.indexed.length, chineseFiles: result.indexed.filter(file => (file.hanLines?.length ?? file.hanLineCount ?? 0)).length,
     projectFilesWithOccurrences: result.indexed.filter(file => file.occurrences.length).length,
     occurrences: result.indexed.reduce((n, file) => n + file.occurrences.length, 0),
@@ -1266,6 +1281,9 @@ function main() {
     reusedOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.reusedExistingTranslation).length, 0),
     parseErrorFiles: result.indexed.filter(file => file.parseErrors).length,
     bindingReviewOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => /requires-/.test(row.binding)).length, 0),
+    boundTableLookupOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-table-lookup').length, 0),
+    sourceRowsNotInMaster: missingSourceRows.length,
+    sourceRowsMissingTranslationCells: result.rows.reduce((n, row) => n + row.slice(2).filter(value => value === null).length, 0),
     englishSourceOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.sourceLanguage === 'en').length, 0),
     retainedCodeTokens: result.indexed.reduce((n, file) => n + (file.retainedTokens?.length ?? 0), 0),
     localeRuleReviewTokens: result.indexed.reduce((n, file) => n + (file.retainedTokens ?? []).filter(token => /matching-rule|requires-locale-review/.test(token.kind)).length, 0),
@@ -1279,9 +1297,15 @@ function main() {
     unclassifiedMediaFiles: result.indexed.filter(file => ['binary-archive-or-media-review', 'font-or-icon-review'].includes(file.disposition) && !file.mediaReview).length,
     reusedSourceReviewFiles: result.indexed.filter(file => file.existingReviews).length,
     mediaOrArchiveReviewFiles: result.indexed.filter(file => /review$/.test(file.disposition)).length }
-  if (write) {
-    const nextRows = [...table.rows.filter(row => row[0] !== pendingCatalog), ...result.rows]
-    fs.writeFileSync(tableFile, JSON.stringify({ ...table, rows: nextRows }, null, 2) + '\n')
+  if (writeIndex && missingSourceRows.length) {
+    process.stdout.write(JSON.stringify(summary, null, 2) + '\n')
+    throw new Error('I18N_INDEX_MASTER_ROWS_MISSING:' + missingSourceRows.length)
+  }
+  if (write || writeIndex) {
+    if (write) {
+      const nextRows = [...table.rows.filter(row => row[0] !== pendingCatalog), ...result.rows]
+      fs.writeFileSync(tableFile, JSON.stringify({ ...table, rows: nextRows }, null, 2) + '\n')
+    }
     const target = path.join(root, reportDirectory); fs.mkdirSync(target, { recursive: true })
     const groups = new Map()
     for (const file of result.indexed) { if (!groups.has(file.area)) groups.set(file.area, []); groups.get(file.area).push(file) }
