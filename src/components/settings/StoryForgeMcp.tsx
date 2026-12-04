@@ -265,6 +265,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
   storyforge_avg_authoring_media_import: '导入此 AVG 作品的作者素材',
   storyforge_avg_authoring_media_read: '披露 AVG 作者素材原件',
+  storyforge_avg_authoring_prototype_route_confirm: '确认已核对的 AVG 原型完整路线',
+  storyforge_avg_authoring_prototype_media_verify: '实际解码此 AVG 原型的全部冻结媒资',
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
   storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
   storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
@@ -1167,6 +1169,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.avgAuthoring.media.license}</p>
         {approval.avgAuthoring.media.altText && <p>{approval.avgAuthoring.media.altText}</p>}
         {approval.avgAuthoring.media.characterTag && <p>{approval.avgAuthoring.media.characterTag}</p>}
+      </div>}
+      {approval.avgAuthoring.prototype && <div>
+        <p>Build #{approval.avgAuthoring.prototype.buildNumber}</p>
+        <code className="text-xs">{approval.avgAuthoring.prototype.previewHash}</code>
+        {approval.avgAuthoring.prototype.route ? <>
+          <p>{zh ? '完整试玩存档' : 'Completed playtest save'} #{approval.avgAuthoring.prototype.route.sessionId} · {approval.avgAuthoring.prototype.route.endingKey}</p>
+          <p>{zh ? '路线选择次数' : 'Route choices'} {approval.avgAuthoring.prototype.route.choiceCount}</p>
+        </> : <p>{zh ? '需实际解码的冻结媒资' : 'Frozen media to decode'} {approval.avgAuthoring.prototype.assetCount}</p>}
       </div>}
       {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}
       {approval.avgAuthoring.source && <div>

@@ -6640,7 +6640,7 @@ test('MCP creates an AVG Work, edits its actual planning form and binds the sele
   } finally { await client.close() }
 })
 
-test('MCP imports original AVG media, adopts the native inputs and plays the actual frozen workbench preview', async ({ page }) => {
+test('MCP imports AVG media, plays the native workbench and saves the verified local prototype', async ({ page }) => {
   test.setTimeout(190_000)
   await openHome(page)
   const { scope, releaseId, releaseHash, releaseLabel, imageBytes, audioBytes } = await page.evaluate(async () => {
@@ -6894,6 +6894,7 @@ test('MCP imports original AVG media, adopts the native inputs and plays the act
     const sessionId = played.result?.sessionId
     const view = await invoke(client, 'avg_player_view', { sessionId })
     expect(view.result).toMatchObject({ runtimeSourceHash: played.result?.runtimeSourceHash, beat: { text: '真稿里的灯照到旧表盘。', canAdvance: true } })
+    expect((await invoke(client, 'avg_authoring_prototype_evidence', nativePreview)).result).toMatchObject({ playthroughs: [], route: null, media: null })
     const listed = await invoke(client, 'avg_player_media_list', { sessionId })
     expect(listed.result?.assets).toEqual([expect.objectContaining({ assetKey: image.assetKey, assetHash: image.blobContentHash })])
     const visibleImage = await settle('avg_player_media_read', { sessionId, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash,
@@ -6905,8 +6906,49 @@ test('MCP imports original AVG media, adopts the native inputs and plays the act
     const beat = await play(view, { type: 'reach-beat', beatKey: 'line.dark' }, 'advance-line-of-compiled-avg-preview', '读完并继续')
     const choice = await play(beat, { type: 'choose', choiceKey: 'switch' }, 'pick-real-native-avg-preview-branch', '打开灯光')
     expect(choice.result).toMatchObject({ scene: { key: 'light' } })
+    if (!choice.result?.completed) {
+      const ending = await play(choice, { type: 'reach-beat', beatKey: 'line.light' }, 'complete-the-actual-avg-prototype-ending', '读完并继续')
+      expect(ending.result?.completed).toBe(true)
+    }
     await simulateMcpReplyLoss(page, played.operationId!)
     expect((await waitForOperation(client, played.operationId!, 'committed')).result).toEqual(played.result)
+    const review = await invoke(client, 'avg_authoring_prototype_evidence', nativePreview)
+    const [finished] = review.result?.playthroughs as Array<{ sessionId: number; endingKey: string; eventStreamHash: string }>
+    expect(finished).toMatchObject({ sessionId, endingKey: expect.any(String) })
+    expect((await invoke(client, 'avg_authoring_prototype_route_confirm', { ...nativePreview, sessionId,
+      eventStreamHash: '0'.repeat(64), requestKey: 'reject-non-original-completed-avg-route' })).state).toBe('conflict')
+    const route = await settle('avg_authoring_prototype_route_confirm', { ...nativePreview, sessionId, eventStreamHash: finished.eventStreamHash,
+      requestKey: 'confirm-exact-completed-native-avg-route' }, finished.endingKey, 'committed')
+    expect(route.result).toMatchObject({ status: 'passed', endingKey: finished.endingKey, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, route.operationId!)
+    expect((await waitForOperation(client, route.operationId!, 'committed')).result).toEqual(route.result)
+    expect((await invoke(client, 'product_production_release_preview', build)).state).toBe('conflict')
+    const measured = await settle('avg_authoring_prototype_media_verify', { ...nativePreview, requestKey: 'actually-decode-all-frozen-native-avg-prototype-media' },
+      '需实际解码的冻结媒资 1', 'committed')
+    expect(measured.result).toMatchObject({ status: 'passed', assetCount: 1, failures: [], receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, measured.operationId!)
+    expect((await waitForOperation(client, measured.operationId!, 'committed')).result).toEqual(measured.result)
+    const releasePreview = await invoke(client, 'product_production_release_preview', build)
+    expect(releasePreview.state, JSON.stringify(releasePreview)).toBe('available')
+    const label = '灯室本地原型'
+    const released = await settle('product_production_publish', { ...build, adoptionIntentHash: releasePreview.result?.adoptionIntentHash,
+      expectedPackageHash: compiled.result?.packageHash, label, requestKey: 'save-the-verified-native-avg-prototype' }, label, 'committed')
+    expect(released.result).toMatchObject({ buildId: build.buildId, packageHash: compiled.result?.packageHash, productType: 'avg', label })
+    const release = { releaseId: released.result?.releaseId, releaseHash: released.result?.releaseHash }
+    expect((await invoke(client, 'product_release_list', { productType: 'avg' })).result?.releases).toEqual([expect.objectContaining({ ...release, canExport: false })])
+    expect((await invoke(client, 'product_release_export', { ...release, requestKey: 'reject-community-bundle-for-local-avg-prototype' })).state).toBe('not_available')
+    const exportFile = await settle('project_export_backup', { requestKey: 'export-original-native-avg-prototype-backup' }, '导出完整项目备份', 'completed')
+    const backup = JSON.parse((await rawMedia(exportFile.result?.attachment as McpTestAttachment)).toString())
+    expect(backup.productReleases).toEqual([expect.objectContaining({ label, contentHash: release.releaseHash })])
+    const nativeRelease = backup.productReleases[0]
+    expect(backup.productMediaAssets.filter((asset: { _productReleaseExportId: number }) => asset._productReleaseExportId === nativeRelease._exportId))
+      .toEqual([expect.objectContaining({ assetKey: image.assetKey, contentHash: image.blobContentHash })])
+    expect(backup.mediaBlobObjects).toEqual(expect.arrayContaining([expect.objectContaining({ contentHash: image.blobContentHash }), expect.objectContaining({ contentHash: audio.blobContentHash })]))
+    const installed = await settle('product_runtime_create', { ...release, title: '灯室正式原型新档', requestKey: 'create-native-avg-release-playback' },
+      '灯室正式原型新档', 'committed')
+    expect(installed.result).toMatchObject({ source: { releaseId: release.releaseId }, runtimeSourceHash: compiled.result?.packageHash })
+    expect(installed.result?.sessionId).not.toBe(sessionId)
+    expect((await invoke(client, 'avg_player_view', { sessionId: installed.result?.sessionId })).result).toMatchObject({ beat: { text: '真稿里的灯照到旧表盘。' } })
     await page.goto(`./avg/production?project=${scope.projectId}&work=${scope.workId}&assembly=1`)
     await page.getByText('高级配置：完整规则、脚本与演出', { exact: true }).click()
     await expect(page.getByRole('textbox', { name: '高级组装配置' })).toHaveValue(/真稿里的灯照到旧表盘。/)

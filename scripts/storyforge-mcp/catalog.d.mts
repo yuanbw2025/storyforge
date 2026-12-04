@@ -528,6 +528,9 @@ export interface McpToolArguments {
   storyforge_avg_authoring_assembly_compile: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number; planHash: string }
   storyforge_avg_authoring_assembly_preview_read: RequestKey & { productionId: number; buildId: number; previewHash: string }
   storyforge_avg_authoring_assembly_preview_play: RequestKey & { productionId: number; buildId: number; previewHash: string }
+  storyforge_avg_authoring_prototype_evidence: { productionId: number; buildId: number; previewHash: string }
+  storyforge_avg_authoring_prototype_route_confirm: RequestKey & { productionId: number; buildId: number; previewHash: string; sessionId: number; eventStreamHash: string }
+  storyforge_avg_authoring_prototype_media_verify: RequestKey & { productionId: number; buildId: number; previewHash: string }
   storyforge_avg_player_view: { sessionId: number }
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } | { type: 'item'; actionKey: string } }

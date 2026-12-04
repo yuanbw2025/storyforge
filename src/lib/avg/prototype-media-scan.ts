@@ -6,10 +6,16 @@ import { parseProductProductionBriefV3 } from '../product-production/contracts';
 import { hashProductProductionValueV2 } from '../product-production/hash';
 import { createBuildProductMediaResolver } from '../product-production/media-resolver';
 import { verifyProductMediaRuntimeUrlsV1 } from '../product-production/media-runtime-verifier';
-import { recordProductMediaRuntimeMeasurementV1, type ProductPlaythroughBrowserEnvironmentV1, type ProductMediaRuntimeAssetEvidenceV1 } from '../product-production/quality-receipts';
+import { recordProductMediaRuntimeMeasurementV1, type ProductPlaythroughBrowserEnvironmentV1, type ProductMediaRuntimeAssetEvidenceV1,
+    type ProductQualityGateCommitAuthorityV1 } from '../product-production/quality-receipts';
 import { avgRuntimeStage } from './executable-module';
 import { classifyAvgAuthorPrototypeBriefV1 } from './prototype-contract';
 import { assertAvgPrototypeBuildWriteEnabledV1 } from './prototype-write-guard';
+
+export function readAvgPrototypeBrowserEnvironmentV1(): ProductPlaythroughBrowserEnvironmentV1 {
+    return { browserName: 'browser', browserVersion: navigator.userAgent, platform: navigator.platform || 'unknown',
+        viewport: { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight) } };
+}
 /** Full immutable catalog validation is separate from the player's lazy scene
  * window. Keep at most two assets alive, but sign only the complete result. */
 export async function scanAvgPrototypeMediaV1(input: {
@@ -19,7 +25,7 @@ export async function scanAvgPrototypeMediaV1(input: {
     environment: ProductPlaythroughBrowserEnvironmentV1;
     signal: AbortSignal;
     onProgress?: (completed: number, total: number) => void;
-}) {
+}, authority?: ProductQualityGateCommitAuthorityV1) {
     const scope = await resolveScope({ scope: input.scope }), build = await db.productBuilds.get(input.buildId);
     if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })
         || !['preview-ready', 'release-ready'].includes(build.status) || build.previewHash !== input.expectedPreviewHash)
@@ -56,7 +62,7 @@ export async function scanAvgPrototypeMediaV1(input: {
             input.onProgress?.(results.length, assets.length);
         }
         checkActive();
-        return await recordProductMediaRuntimeMeasurementV1({ scope, productBuildId: build.id!, measurement: { assets: results.sort((left,right)=>left.assetKey.localeCompare(right.assetKey)), environment: input.environment, measuredAt: Date.now() } });
+        return await recordProductMediaRuntimeMeasurementV1({ scope, productBuildId: build.id!, measurement: { assets: results.sort((left,right)=>left.assetKey.localeCompare(right.assetKey)), environment: input.environment, measuredAt: Date.now() } }, authority);
     }
     finally {
         resolver.dispose();

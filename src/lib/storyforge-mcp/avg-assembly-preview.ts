@@ -57,7 +57,7 @@ export async function compileMcpAvgAssembly(owner: Owner, auth: McpAuthorization
   return { state: 'needs_verification' as const, result: { buildId: input.buildId, currentBuildStatus: result.buildStatus, planHash: input.planHash } }
 }
 
-export async function readMcpAvgAssemblyPreview(owner: Owner, input: Preview) {
+export async function readMcpAvgAssemblyPreview(owner: Owner, input: Pick<Preview, 'productionId' | 'buildId' | 'previewHash'>) {
   const { authoring, build } = await currentBuild(owner, input)
   if (build.previewHash !== input.previewHash || !build.rootTerminalReceiptHash) throw mcpUnavailable()
   const source = { kind: 'build' as const, productBuildId: input.buildId, expectedPreviewHash: input.previewHash }

@@ -490,8 +490,16 @@ export async function controlMcpProduction(
 function releaseSummary(release: ProductRelease & { id: number }) {
   return {
     releaseId: release.id, releaseHash: release.contentHash, productType: release.productType, label: release.label,
-    version: release.version, releasedAt: release.createdAt, canExport: !release.distributionProvenance,
+    version: release.version, releasedAt: release.createdAt, canExport: releaseCanUseGameBundle(release),
   }
+}
+
+function releaseCanUseGameBundle(release: ProductRelease) {
+  if (release.distributionProvenance) return false
+  // The current native distribution bundle's Release contract is V1. Native
+  // AVG workbench prototypes have their own full-workspace backup entry.
+  try { return JSON.parse(release.manifestJson)?.version === 1 }
+  catch { return false }
 }
 
 export async function listMcpProductReleases(owner: WorkspaceOwnershipResolution, args: McpToolArguments['storyforge_product_release_list']) {
@@ -512,6 +520,7 @@ export async function checkMcpProductRelease(owner: WorkspaceOwnershipResolution
   if (!row?.id || row.worldId !== owner.scope.worldId || !await assertRecordInScope(owner.scope, 'productReleases', row, { owner: 'work' })
     || row.distributionProvenance || !productEnterable(row.productType)) throw mcpUnavailable()
   if (row.contentHash !== args.releaseHash) throw new McpActionError('conflict', 'The product release hash does not match the selected version.')
+  if (!releaseCanUseGameBundle(row)) throw new McpActionError('not_available', 'Use the native full-workspace backup to disclose this release and its media.')
   return { ...row, id: row.id }
 }
 

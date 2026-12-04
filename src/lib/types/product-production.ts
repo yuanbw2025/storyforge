@@ -701,6 +701,7 @@ export interface ProductQualityGateReceiptRecordV1 {
   receiptJson: string;
   receiptHash: string;
   createdAt: number;
+  authorOperationId?: string;
 }
 
 export type ProductEvolutionBaseV1 =
