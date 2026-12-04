@@ -222,6 +222,7 @@ type CharacterConsent = import('./characters').CharacterReview
 type StoryArcConsent = import('./story-arcs').StoryArcReview
 type NodeFlowConsent = import('./node-flows').NodeFlowReview
 type HistoryConsent = import('./history').HistoryReview
+type HistoryDraftConsent = import('./history-drafts').HistoryDraftReview
 type ForeshadowConsent = import('./foreshadow').ForeshadowReview
 type ForeshadowSuggestionConsent = { title: string; sources?: string[]; rows?: object[]; decision?: 'adopt' | 'reject' | 'abandon' }
 type StoryTimelineConsent = import('./story-timeline').StoryTimelineReview
@@ -330,6 +331,8 @@ interface PendingRequest {
   nodeFlowApprovalHash?: string
   nodeRunModels?: import('./node-runs').NodeModelApproval[]
   history?: HistoryConsent
+  historyDraft?: HistoryDraftConsent
+  historyDraftChange?: Awaited<ReturnType<typeof import('./history-drafts').prepareMcpHistoryDraftChange>>
   historyApprovalHash?: string
   foreshadow?: ForeshadowConsent
   foreshadowApprovalHash?: string
@@ -464,6 +467,7 @@ export interface McpApproval {
   storyArc?: StoryArcConsent
   nodeFlow?: NodeFlowConsent
   history?: HistoryConsent
+  historyDraft?: HistoryDraftConsent
   foreshadow?: ForeshadowConsent
   foreshadowSuggestion?: ForeshadowSuggestionConsent
   cultivationProgress?: CultivationProgressConsent
@@ -639,7 +643,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -711,6 +715,7 @@ export class McpApplication {
       storyArc,
       nodeFlow,
       history,
+      historyDraft,
       foreshadow,
       foreshadowSuggestion,
       cultivationProgress,
@@ -1203,6 +1208,11 @@ export class McpApplication {
         case 'storyforge_node_candidate_get': {
           const { getMcpNodeCandidate } = await import('./node-candidates')
           result = { state: 'available', result: (await getMcpNodeCandidate(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_history_drafts_list': {
+          const { listMcpHistoryDrafts } = await import('./history-drafts')
+          result = { state: 'available', result: await listMcpHistoryDrafts(owner!, command.args.worldGroupId) }
           break
         }
         case 'storyforge_history_list': {
@@ -2227,6 +2237,12 @@ export class McpApplication {
       const { recoverMcpNodeCandidateChange } = await import('./node-candidates')
       const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_history_drafts_change' && row.nativeHistoryDraftGroupId !== undefined
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpHistoryDraftChange } = await import('./history-drafts')
+      const actual = await recoverMcpHistoryDraftChange(await readAuthorizedWorkspace(this.auth), row.id, row.nativeHistoryDraftGroupId)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_history_create' || row.name === 'storyforge_history_edit' || row.name === 'storyforge_history_remove') {
       const { recoverMcpHistoryChange } = await import('./history')
@@ -3772,6 +3788,15 @@ export class McpApplication {
       const { review, approvalHash } = await previewMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), command.args)
       pending.nodeFlow = review
       pending.nodeFlowApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_history_drafts_read' || command.name === 'storyforge_history_drafts_change') {
+      const native = await import('./history-drafts')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_history_drafts_read') pending.historyDraft = (await native.readMcpHistoryDrafts(owner, command.args)).review
+      else {
+        pending.historyDraftChange = await native.prepareMcpHistoryDraftChange(owner, command.args)
+        pending.historyDraft = pending.historyDraftChange.review
+      }
     }
     if (command.name === 'storyforge_history_read') {
       const { readMcpHistory } = await import('./history')
@@ -5373,6 +5398,7 @@ export class McpApplication {
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
       ...(isLongformConversationCommand(command) ? { nativeConversationGroupId: command.args.worldGroupId ?? null } : {}),
+      ...(command.name === 'storyforge_history_drafts_change' ? { nativeHistoryDraftGroupId: command.args.worldGroupId ?? null } : {}),
       ...(command.name === 'storyforge_longform_candidate_change' ? { nativeLongformCandidate: { eventId: command.args.candidateEventId,
         worldGroupId: command.args.worldGroupId, change: command.args.change.kind } } : {}),
     }
@@ -5468,6 +5494,7 @@ export class McpApplication {
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove'
         || command.name === 'storyforge_node_legacy_workflow_copy' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
+        || command.name === 'storyforge_history_drafts_change'
         || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_work_foreshadow_write'
         || command.name === 'storyforge_work_cultivation_progress_remove' || command.name === 'storyforge_work_cultivation_progress_generate'
@@ -6245,6 +6272,19 @@ export class McpApplication {
       const { applyMcpNodeCandidateChange } = await import('./node-candidates')
       if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
       return applyMcpNodeCandidateChange(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash)
+    }
+    if (command.name === 'storyforge_history_drafts_read') {
+      const { readMcpHistoryDrafts } = await import('./history-drafts')
+      const { current } = await readMcpHistoryDrafts(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(current.value)], { type: 'application/json' })
+      return { state: 'completed', result: { revision: current.revision, attachment: await this.attachments.add(blob,
+        'storyforge-history-keyword-drafts.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_history_drafts_change') {
+      if (!pending.historyDraftChange) throw mcpUnavailable()
+      const { applyMcpHistoryDraftChange } = await import('./history-drafts')
+      return { state: 'committed', result: await applyMcpHistoryDraftChange(owner, this.auth, command.args, row.id, pending.historyDraftChange) }
     }
     if (command.name === 'storyforge_history_read') {
       const { readMcpHistory } = await import('./history')

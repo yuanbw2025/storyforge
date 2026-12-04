@@ -124,6 +124,14 @@ type HistoryEventFields = Pick<HistoricalTimelineEvent, CommonHistoryField | 'ti
 type HistoryKeywordFields = Pick<HistoricalKeyword, CommonHistoryField | 'keyword' | 'category'>
 type HistoryFields = { kind: 'event'; fields: HistoryEventFields } | { kind: 'keyword'; fields: HistoryKeywordFields }
 type HistoryFieldChanges = { kind: 'event'; fields: Partial<HistoryEventFields> } | { kind: 'keyword'; fields: Partial<HistoryKeywordFields> }
+type HistoryDraftFields = Partial<Omit<import('../../src/lib/history/keyword-drafts').HistoryKeywordDraftV1, 'draftId' | 'selected' | 'deleted'>>
+type HistoryDraftChange = { kind: 'add'; values: HistoryDraftFields }
+  | { kind: 'edit'; draftId: string; values: HistoryDraftFields }
+  | { kind: 'select'; draftId: string; selected: boolean }
+  | { kind: 'delete' | 'restore'; draftId: string }
+  | { kind: 'clear-selection' }
+  | { kind: 'create-keywords'; allowSameNames?: boolean }
+type HistoryDraftRevision = { worldGroupId?: number; expectedRevision: number | null }
 type WorldStructureKind = 'group' | 'link'
 type WorldGroupFields = Pick<WorldGroup, 'name' | 'description' | 'icon' | 'color' | 'entryCondition' | 'exitCondition'
   | 'plannedChapterCount' | 'powerRestriction' | 'takeawayRules'> & { type: Exclude<WorldGroup['type'], 'primary'> }
@@ -479,6 +487,9 @@ export interface McpToolArguments {
   storyforge_node_candidate_read: RequestKey & McpToolArguments['storyforge_node_candidate_get'] & { candidateHash: string }
   storyforge_node_candidate_revise: McpToolArguments['storyforge_node_candidate_read'] & { draft?: string; variantIndex?: number }
   storyforge_node_candidate_decide: McpToolArguments['storyforge_node_candidate_read'] & { decision: 'adopt' | 'reject' }
+  storyforge_history_drafts_list: { worldGroupId?: number }
+  storyforge_history_drafts_read: RequestKey & HistoryDraftRevision
+  storyforge_history_drafts_change: RequestKey & HistoryDraftRevision & { change: HistoryDraftChange }
   storyforge_history_list: { kind: HistoryKind; afterItemId?: number }
   storyforge_history_read: RequestKey & ExpectedRevision & { kind: HistoryKind; itemId: number }
   storyforge_history_create: RequestKey & ExpectedRevision & { worldGroupId?: number; entry: HistoryFields }

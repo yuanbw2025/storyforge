@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { AgentConversation, AgentEvent } from '../types'
 import { historyAuthorRecordV1, copyHistoryAuthorOriginV1, copyHistoryAuthorSelectionV1, KEYWORD_CATEGORY_LABELS, type HistoricalKeywordCategory } from '../types/history'
@@ -26,6 +26,16 @@ export interface HistoryKeywordDraftV1 {
 export interface HistoryKeywordDraftSetV1 { version: 1; drafts: HistoryKeywordDraftV1[] }
 export interface HistoryKeywordDraftScopeV1 { scope: AgentAuthorChannelScopeV1; worldGroupId: number | null }
 export interface HistoryKeywordDraftReadV1 { revision: number | null; value: HistoryKeywordDraftSetV1 }
+export interface HistoryKeywordDraftAuthorityV1 {
+  assertCommitAuthority(transaction: Transaction): Promise<void>
+  operationFingerprint: string
+}
+
+export class HistoryKeywordDraftConflictV1 extends Error {
+  constructor(readonly reason: 'revision' | 'same-name' | 'identity' | 'formal-edit', message: string) {
+    super(message)
+  }
+}
 
 export function createHistoryKeywordDraftV1(keyword = ''): HistoryKeywordDraftV1 {
   return { draftId: createPortableResourceUidV1(resourceKind()), keyword, category: 'technology', era: 'custom', customTimeRange: '', location: '', description: '', conceptNote: '', aiBrainstorm: '', selected: false, deleted: false }
@@ -95,16 +105,39 @@ export async function readHistoryKeywordDraftsV1(input: HistoryKeywordDraftScope
     return lastState(conversation ? await readAgentEvents(conversation.id!, input.scope) : [])
   })
 }
-export async function saveHistoryKeywordDraftsV1(input: HistoryKeywordDraftScopeV1 & { expectedRevision: number | null; value: HistoryKeywordDraftSetV1 }): Promise<HistoryKeywordDraftReadV1> {
+
+export async function readHistoryKeywordDraftOperationV1(input: HistoryKeywordDraftScopeV1, operationFingerprint: string) {
+  const origin = copyOrigin(input)
+  return db.transaction('r', historyKeywordDraftTransactionTablesV1(), async () => {
+    const conversation = await channel(origin)
+    if (!conversation?.id) return
+    const matches = (await readAgentEvents(conversation.id, origin.scope)).flatMap(event => {
+      const payload = JSON.parse(event.payload)
+      return payload.operationFingerprint === operationFingerprint ? [{ event, payload }] : []
+    })
+    if (matches.length !== 1) return
+    const { event, payload } = matches[0]
+    const created = payload.created ?? []
+    if (!Array.isArray(created) || created.some(id => !Number.isSafeInteger(id) || id < 1)) return
+    return { ...lastState([event]), created: created as number[] }
+  })
+}
+
+export async function saveHistoryKeywordDraftsV1(input: HistoryKeywordDraftScopeV1 & { expectedRevision: number | null; value: HistoryKeywordDraftSetV1;
+  authority?: HistoryKeywordDraftAuthorityV1; createdKeywordIds?: number[] }): Promise<HistoryKeywordDraftReadV1> {
   const origin = copyOrigin(input), value = copyHistoryKeywordDraftSetV1(input.value), expected = input.expectedRevision
   if (expected !== null && (!Number.isSafeInteger(expected) || expected < 1)) throw new Error('关键词草稿保存版本无效。')
-  return db.transaction('rw', historyKeywordDraftTransactionTablesV1(), async () => {
+  return db.transaction('rw', historyKeywordDraftTransactionTablesV1(), async transaction => {
+    await input.authority?.assertCommitAuthority(transaction)
     let conversation = await channel(origin)
     const previous = lastState(conversation ? await readAgentEvents(conversation.id!, origin.scope) : [])
-    if (previous.revision !== expected) throw new Error('关键词草稿已在其他窗口更新；当前输入保留，请重新对照。')
+    if (previous.revision !== expected) throw new HistoryKeywordDraftConflictV1('revision', '关键词草稿已在其他窗口更新；当前输入保留，请重新对照。')
     if (JSON.stringify(previous.value) === JSON.stringify(value)) return previous
     conversation ??= await getOrCreateAgentConversation({ projectId: origin.scope.projectId, scope: origin.scope, worldGroupId: origin.worldGroupId, purpose: PURPOSE, title: '历史关键词待处理草稿' })
-    const event = await appendAgentEvent({ projectId: origin.scope.projectId, scope: origin.scope, conversationId: conversation.id!, kind: 'message', role: 'user', content: JSON.stringify(value), payload: { type: PURPOSE, version: 1 } })
+    const event = await appendAgentEvent({ projectId: origin.scope.projectId, scope: origin.scope, conversationId: conversation.id!, kind: 'message', role: 'user',
+      content: JSON.stringify(value), payload: { type: PURPOSE, version: 1,
+        ...(input.authority ? { operationFingerprint: input.authority.operationFingerprint, created: input.createdKeywordIds ?? [] } : {}) } })
+    await input.authority?.assertCommitAuthority(transaction)
     return { revision: event.id!, value }
   })
 }

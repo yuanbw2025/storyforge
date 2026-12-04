@@ -6564,6 +6564,139 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP manages native history keyword drafts and creates reviewed World records', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const story = await createFixture(page, 'independent-work', '雾港纪年和航线')
+  const world = await createFixture(page, 'world-engine', '镜潮世界的历史')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (client: Client, reply: ToolResponse, expected = 'committed') => {
+    expect(reply.state, JSON.stringify(reply)).toBe('awaiting_author')
+    await approve()
+    return (await waitForOperation(client, reply.operationId!, expected, 15_000)).result!
+  }
+  const list = async (client: Client) => {
+    const reply = await invoke(client, 'history_drafts_list')
+    expect(reply.state, JSON.stringify(reply)).toBe('available')
+    return reply.result as { revision: number | null; drafts: Array<{ draftId: string; keyword: string; selected: boolean; deleted: boolean; keywordId: number | null }> }
+  }
+  const official = async (client: Client) => (await invoke(client, 'history_list', { kind: 'keyword' })).result!
+  const change = (client: Client, revision: number | null, requestKey: string, change: object) =>
+    invoke(client, 'history_drafts_change', { expectedRevision: revision, requestKey, change })
+  const latest = async (client: Client, requestKey: string, action: object) =>
+    settle(client, await change(client, (await list(client)).revision, requestKey, action))
+  const initial = { keyword: '潮汐交换', category: 'culture', conceptNote: '创作时保留见证人原话。', description: '  退潮时两村交换航讯。\n  ' }
+  await page.goto('./home/settings?project=' + story.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    expect(await list(client)).toMatchObject({ revision: null, drafts: [] })
+    expect((await invoke(client, 'history_drafts_list', { worldGroupId: 9_999_999 })).state).toBe('not_available')
+    const add = await change(client, null, 'native-draft-first-add', { kind: 'add', values: initial })
+    expect(await list(client)).toMatchObject({ revision: null, drafts: [] })
+    const added = await settle(client, add)
+    const [first] = (await list(client)).drafts
+    expect(first).toMatchObject({ keyword: initial.keyword, selected: false, keywordId: null })
+    expect((await official(client)).items).toEqual([])
+
+    const stale = await change(client, added.revision as number, 'native-draft-stale-review', {
+      kind: 'edit', draftId: first.draftId, values: { description: '过时草稿不可覆盖' },
+    })
+    await page.evaluate(async ({ projectId, draftId }) => {
+      const workspacePath = '/storyforge/src/lib/workspace/ownership.ts'
+      const draftPath = '/storyforge/src/lib/history/keyword-drafts.ts'
+      const { resolveWorkspaceOwnership } = await import(workspacePath) as typeof import('../../src/lib/workspace/ownership')
+      const { readHistoryKeywordDraftsV1, saveHistoryKeywordDraftsV1 } = await import(draftPath) as typeof import('../../src/lib/history/keyword-drafts')
+      const origin = { scope: (await resolveWorkspaceOwnership(projectId)).scope, worldGroupId: null }
+      const previous = await readHistoryKeywordDraftsV1(origin)
+      await saveHistoryKeywordDraftsV1({ ...origin, expectedRevision: previous.revision,
+        value: { ...previous.value, drafts: previous.value.drafts.map(draft => draft.draftId === draftId ? { ...draft, location: '北岸灯塔' } : draft) } })
+    }, { projectId: story.projectId, draftId: first.draftId })
+    await settle(client, stale, 'conflict')
+    await latest(client, 'native-draft-select-one', { kind: 'select', draftId: first.draftId, selected: true })
+    await latest(client, 'native-draft-remove-one', { kind: 'delete', draftId: first.draftId })
+    expect((await list(client)).drafts[0]).toMatchObject({ deleted: true, selected: false })
+    await latest(client, 'native-draft-restore-one', { kind: 'restore', draftId: first.draftId })
+    await latest(client, 'native-draft-select-restored', { kind: 'select', draftId: first.draftId, selected: true })
+    await latest(client, 'native-draft-clear-selection', { kind: 'clear-selection' })
+    await latest(client, 'native-draft-edit-restored', { kind: 'edit', draftId: first.draftId, values: { customTimeRange: '第一纪年冬末' } })
+    await latest(client, 'native-draft-select-for-formal', { kind: 'select', draftId: first.draftId, selected: true })
+    const preCreate = await list(client)
+    const disclosure = await invoke(client, 'history_drafts_read', {
+      requestKey: 'native-draft-disclose-original', expectedRevision: preCreate.revision,
+    })
+    const disclosed = await settle(client, disclosure, 'completed')
+    const blob = await readMcpAttachment(client, disclosed.attachment as McpTestAttachment)
+    expect(JSON.parse(blob.toString('utf8'))).toMatchObject({ version: 1, drafts: [{ ...initial,
+      draftId: first.draftId, location: '北岸灯塔', customTimeRange: '第一纪年冬末', selected: true, deleted: false }] })
+
+    const roster = await official(client)
+    await settle(client, await invoke(client, 'history_create', { expectedRevision: roster.expectedRevision,
+      requestKey: 'existing-history-name-for-review', entry: { kind: 'keyword', fields: { ...initial, era: 'custom' } } }))
+    const duplicate = await change(client, preCreate.revision, 'draft-same-name-without-choice', { kind: 'create-keywords' })
+    expect(duplicate.state).toBe('awaiting_author')
+    await expect(dialog.getByText('已有同名关键词 · 潮汐交换')).toBeVisible()
+    await settle(client, duplicate, 'conflict')
+    expect((await official(client)).items).toHaveLength(1)
+    expect(await list(client)).toEqual(preCreate)
+    const approved = await change(client, preCreate.revision, 'draft-same-name-explicit-create', { kind: 'create-keywords', allowSameNames: true })
+    const created = await settle(client, approved)
+    expect(created).toMatchObject({ createdKeywordIds: [expect.any(Number)], drafts: [{ draftId: first.draftId, selected: false }] })
+    const [keywordId] = created.createdKeywordIds as number[]
+    const row = ((await official(client)).items as Array<{ itemId: number; expectedRevision: string }>).find(item => item.itemId === keywordId)!
+    expect(row).toBeDefined()
+    expect((await list(client)).drafts[0]).toMatchObject({ keywordId, selected: false })
+    const keyword = await settle(client, await invoke(client, 'history_read', { requestKey: 'draft-formal-original-read',
+      kind: 'keyword', itemId: keywordId, expectedRevision: row.expectedRevision }), 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, keyword.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original).toMatchObject({ ...initial, ragDocumentId: first.draftId, location: '北岸灯塔',
+      customTimeRange: '第一纪年冬末', projectId: story.projectId })
+
+    await Promise.all([add.operationId!, approved.operationId!].map(id => simulateMcpReplyLoss(page, id)))
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, add.operationId!, 'committed')).result).toEqual(added)
+    expect((await waitForOperation(client, approved.operationId!, 'committed')).result).toEqual(created)
+    await page.goto(`./workspace/${story.projectId}?module=history`)
+    await page.getByRole('button', { name: '历史细节风暴', exact: true }).click()
+    await page.getByRole('button', { name: '整理关键词草稿', exact: true }).click()
+    const native = page.getByRole('dialog', { name: '关键词草稿', exact: true })
+    await expect(native.getByRole('textbox', { name: '草稿条目内容', exact: true })).toHaveValue(initial.description)
+    await expect(native.getByRole('button', { name: '已加入设定，打开正式词条', exact: true })).toBeVisible()
+  } finally { await client.close() }
+
+  await page.goto('./home/settings?project=' + world.projectId)
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    expect(await list(client)).toMatchObject({ revision: null, drafts: [] })
+    await latest(client, 'native-world-draft-add', { kind: 'add', values: { keyword: '镜潮过境礼', category: 'culture', description: '船员在渡口记下归潮时间。' } })
+    const [draft] = (await list(client)).drafts
+    await latest(client, 'native-world-draft-select', { kind: 'select', draftId: draft.draftId, selected: true })
+    const result = await latest(client, 'native-world-keyword-create', { kind: 'create-keywords' })
+    expect(result.createdKeywordIds).toHaveLength(1)
+    const actual = await page.evaluate(async ({ storyId, worldId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const channels = (await db.agentConversations.toArray()).filter(row => row.purpose === 'history-keyword-author-drafts-v1')
+      return Promise.all([storyId, worldId].map(async id => {
+        const project = await db.projects.get(id)
+        return Promise.all(channels.filter(row => row.projectId === id).map(async row => ({
+          ownsWorld: row.workId == null ? row.worldId === project?.activeWorldId : (await db.works.get(row.workId))?.worldId === project?.activeWorldId,
+          ownsWork: row.workId == null ? null : row.workId === project?.activeWorkId,
+        })))
+      }))
+    }, { storyId: story.projectId, worldId: world.projectId })
+    expect(actual).toEqual([[{ ownsWorld: true, ownsWork: true }], [{ ownsWorld: true, ownsWork: null }]])
+    await page.goto(`./world/history?project=${world.projectId}`)
+    await page.getByRole('button', { name: '历史细节风暴', exact: true }).click()
+    await page.getByRole('button', { name: '整理关键词草稿', exact: true }).click()
+    const native = page.getByRole('dialog', { name: '关键词草稿', exact: true })
+    await expect(native.getByRole('textbox', { name: '草稿关键词名称', exact: true })).toHaveValue('镜潮过境礼')
+    await expect(native.getByRole('button', { name: '已加入设定，打开正式词条', exact: true })).toBeVisible()
+  } finally { await client.close() }
+})
+
 test('MCP preserves native Codex model originals and requires separate adoption in Longform and World', async ({ page }) => {
   test.setTimeout(115_000)
   const baseUrl = 'https://codex-production-fixture.invalid/v1'

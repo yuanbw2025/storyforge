@@ -269,6 +269,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_candidate_revise: '核对并保存节点候选修订',
   storyforge_node_candidate_decide: '采纳或拒绝节点候选',
   storyforge_history_read: '披露选定历史条目',
+  storyforge_history_drafts_read: '披露已保存的历史关键词草稿',
+  storyforge_history_drafts_change: '核对历史关键词草稿操作',
   storyforge_history_create: '核对并新建历史条目',
   storyforge_history_edit: '核对并保存历史条目',
   storyforge_history_remove: '核对并删除历史条目',
@@ -1482,6 +1484,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.foreshadow.affected?.length && <ul>{approval.foreshadow.affected.map(item => <li key={`${item.table}:${item.id}`}>
         {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach')}
       </li>)}</ul>}
+    </div>}
+    {approval.historyDraft && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{({
+        read: zh ? '披露原草稿' : 'Disclose saved drafts', add: zh ? '添加草稿' : 'Add a draft', edit: zh ? '保存草稿' : 'Save draft',
+        select: zh ? '变更草稿选择' : 'Change draft selection', delete: zh ? '删除草稿' : 'Remove draft',
+        restore: zh ? '恢复草稿' : 'Restore draft', 'clear-selection': zh ? '取消全部选择' : 'Clear all selections',
+        'create-keywords': zh ? '从所选草稿新建正式关键词' : 'Create formal keywords from selected drafts',
+      })[approval.historyDraft.action]}{approval.historyDraft.group && ' · ' + approval.historyDraft.group}</p>
+      {!!approval.historyDraft.existingNames?.length && <p>{zh ? '已有同名关键词' : 'Existing keywords with the same name'} · {approval.historyDraft.existingNames.join('、')}</p>}
+      {approval.historyDraft.allowSameNames && <p>{zh ? '同名时保留独立的正式条目' : 'Keep separate entries with the same name'}</p>}
+      {approval.historyDraft.rows.map((row, index) => <details key={row.draftId ?? index} className="rounded border border-[var(--color-line)] p-2">
+        <summary>{row.keyword || (zh ? '未命名草稿' : 'Untitled draft')}</summary>
+        <pre className="whitespace-pre-wrap break-words">{JSON.stringify(row, null, 2)}</pre>
+      </details>)}
     </div>}
     {approval.history && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.history.label}</p>

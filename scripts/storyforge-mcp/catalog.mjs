@@ -171,6 +171,9 @@ const historyEventFields = z.strictObject({ ...historyCommon, title: z.string().
   impact: historyText.optional(), source: historyText.optional(), isHistorical: z.boolean() })
 const historyKeywordFields = z.strictObject({ ...historyCommon, keyword: z.string().min(1).max(400),
   category: z.enum(['technology', 'institution', 'culture', 'economy', 'architecture']) })
+const historyDraftFields = z.strictObject({ keyword: z.string().max(400), category: historyKeywordFields.shape.category,
+  era: z.string().max(300), customTimeRange: z.string().max(600), location: z.string().max(600),
+  description: historyText, conceptNote: historyText, aiBrainstorm: historyText }).partial()
 const historyAdd = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('event'), fields: historyEventFields }),
   z.strictObject({ kind: z.literal('keyword'), fields: historyKeywordFields }),
@@ -1253,6 +1256,23 @@ const registry = Object.freeze({
   storyforge_node_candidate_decide: tool(author, 'Adopt or reject a native field node candidate',
     'Review the exact candidate and owner. Adoption reuses the registered field producer’s original author decision and writes the same records used by the field editor.',
     { requestKey, ...nativeNodeCandidate, candidateHash: hash, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
+  storyforge_history_drafts_list: tool(workspace, 'List saved history keyword drafts',
+    'Discover the current native author draft revision and its draft identities. The project and history partition come from the authorized StoryForge window.',
+    { worldGroupId: id.optional() }, { readOnlyHint: true }),
+  storyforge_history_drafts_read: tool(workspace, 'Disclose the saved history keyword drafts',
+    'The author confirms disclosure of the original native draft file, including unselected and recoverably deleted drafts.',
+    { requestKey, worldGroupId: id.optional(), expectedRevision: id.nullable() }, { readOnlyHint: true }),
+  storyforge_history_drafts_change: tool(author, 'Review and apply a native history keyword draft action',
+    'Add, edit, select, remove or restore a draft, clear selections, or explicitly create native World keywords from the currently selected drafts.',
+    { requestKey, worldGroupId: id.optional(), expectedRevision: id.nullable(), change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('add'), values: historyDraftFields }),
+      z.strictObject({ kind: z.literal('edit'), draftId: z.string().min(1).max(120), values: historyDraftFields }),
+      z.strictObject({ kind: z.literal('select'), draftId: z.string().min(1).max(120), selected: z.boolean() }),
+      z.strictObject({ kind: z.literal('delete'), draftId: z.string().min(1).max(120) }),
+      z.strictObject({ kind: z.literal('restore'), draftId: z.string().min(1).max(120) }),
+      z.strictObject({ kind: z.literal('clear-selection') }),
+      z.strictObject({ kind: z.literal('create-keywords'), allowSameNames: z.boolean().optional() }),
+    ]) }),
   storyforge_history_list: tool(workspace, 'List native World history events or keywords',
     'Read the original editable World history, including actual date notation, optional year and per-record revision. Query event and keyword records by their native type.',
     { kind: historyItem, afterItemId: id.optional() }, { readOnlyHint: true }),
