@@ -122,6 +122,8 @@ export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_SKILL_ID_V1 =
   'text-open-world.creator-artifact-edit.v1'
 export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_ENTRY_ID_V1 =
   'text-open-world.creator-artifact.modify'
+export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1 =
+  'authoring.text-open-world-creator-artifact-edit'
 export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_VERIFIER_SET_V1 =
   'text-open-world-creator-artifact-edit-terminal-v1'
 
@@ -893,7 +895,7 @@ async function prepareGeneration(input: {
     } else {
       if (!input.aiConfig) fail('ai-config', 'Agent 修改缺少 AI 配置；可改用直接修改')
       resolvedConfig = resolveRequestConfig(input.aiConfig, {
-        category: 'authoring.text-open-world-creator-artifact-edit',
+        category: TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1,
         projectId: input.selection.scope.projectId,
         configOverrides: { maxTokens: 0 },
         contextOverflowPolicy: 'reject',
@@ -2657,6 +2659,16 @@ async function readState(
     terminalReceipt: checkpoint.phase === 'intent' ? checkpoint.terminalReceipt : null,
     verificationReceipt: checkpoint.phase === 'intent' ? checkpoint.verificationReceipt : null,
   }
+}
+
+/** Read the exact persisted candidate or intake, without resuming its Run. */
+export async function readTextOpenWorldCreatorArtifactEditRunV1(scope: WorkspaceScope, runId: number) {
+  const state = await readState(scope, runId)
+  const intake = state ? null : await readCreatorEditStaticIntakeStateV1(scope, runId)
+  const snapshot = state?.snapshot ?? intake?.snapshot
+  if (!snapshot) return null
+  const rawResponseHash = exactArtifactEvent(snapshot, 'raw-response')?.payload.contentHash ?? null
+  return { state, intake, snapshot, rawResponseHash }
 }
 
 async function repairCandidateEvent(

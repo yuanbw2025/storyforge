@@ -21,6 +21,9 @@ import type { SceneVerificationInput } from '../../src/lib/scene-verification'
 import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
 import type { TextOpenWorldVisualDecisionV1 } from '../../src/lib/open-world/creator-visual-review-contract'
 import type { TextOpenWorldCreatorMediaRightsBasisV1 } from '../../src/lib/open-world/creator-media-contract'
+import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../../src/lib/open-world/creator-artifact-edit-contract'
+
+type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
 type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequirementsHash: string;
   media: { mode: 'author-import'; imports: Array<{ artifactKey: string; stagedOperationId: string; contentHash: string }>;
@@ -624,6 +627,13 @@ export interface McpToolArguments {
   storyforge_open_world_creator_rebuild_preview: { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair' }
   storyforge_open_world_creator_rebuild: RequestKey & { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair';
     expectedStateRevision: number; basePlanHash: string; targetPlanHash: string; evidenceHash: string }
+  storyforge_open_world_creator_edit_target: CreatorEditKey
+  storyforge_open_world_creator_edit_basis_read: RequestKey & CreatorEditKey & { baseDraftHash: string }
+  storyforge_open_world_creator_edit_generate: RequestKey & CreatorEditKey & { baseDraftHash: string;
+    edit: { mode: 'direct'; operations: TextOpenWorldCreatorEditPatchOperationV1[] } | { mode: 'agent'; authorInstruction: string } }
+  storyforge_open_world_creator_edit_state: { productionId: number; buildId: number; runId: number }
+  storyforge_open_world_creator_edit_evidence: RequestKey & { productionId: number; buildId: number; runId: number;
+    kind: 'candidate' | 'raw-response'; evidenceHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

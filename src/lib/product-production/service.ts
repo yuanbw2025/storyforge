@@ -74,6 +74,7 @@ import {
   rejectTextOpenWorldCreatorArtifactEditCandidateV1 as rejectTextOpenWorldCreatorArtifactEditCandidateCoreV1,
   resumeTextOpenWorldCreatorArtifactEditIntakeV1 as resumeTextOpenWorldCreatorArtifactEditIntakeCoreV1,
   reviseTextOpenWorldCreatorArtifactEditCandidateV1 as reviseTextOpenWorldCreatorArtifactEditCandidateCoreV1,
+  type TextOpenWorldCreatorArtifactEditGenerationInputV1,
   type TextOpenWorldCreatorArtifactEditSelectionV1,
 } from '../open-world/creator-artifact-edit'
 import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../open-world/creator-artifact-edit-contract'
@@ -402,7 +403,7 @@ export async function authorizeTextOpenWorldCreatorArtifactRepairV1(input: {
   })
 }
 
-export function generateTextOpenWorldCreatorArtifactEditCandidateV1(input:
+export function generateTextOpenWorldCreatorArtifactEditCandidateV1(input: (
   | {
     selection: TextOpenWorldCreatorArtifactEditSelectionV1
     mode: 'direct'
@@ -414,19 +415,21 @@ export function generateTextOpenWorldCreatorArtifactEditCandidateV1(input:
     mode: 'agent'
     authorInstruction: string
     signal?: AbortSignal
-  }) {
+  }) & Pick<TextOpenWorldCreatorArtifactEditGenerationInputV1, 'onDurableBoundary'>) {
   return input.mode === 'direct'
     ? generateTextOpenWorldCreatorArtifactEditCandidateCoreV1({
         selection: input.selection,
         mode: 'direct',
         operations: input.operations,
         signal: input.signal,
+        onDurableBoundary: input.onDurableBoundary,
       })
     : generateTextOpenWorldCreatorArtifactEditCandidateCoreV1({
         selection: input.selection,
         mode: 'agent',
         authorInstruction: input.authorInstruction,
         signal: input.signal,
+        onDurableBoundary: input.onDurableBoundary,
         aiConfig: useAIConfigStore.getState().config,
       })
 }

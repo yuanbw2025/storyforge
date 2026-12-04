@@ -203,6 +203,8 @@ const openWorldCreatorPlan = { conversationId: id, preflightOperationId: opId, r
   rightsNote: z.string().trim().min(1).max(2000) }
 const creatorVisualArtifactKey = z.string().regex(/^text-open-world\.media\.visual\.\d{3}$/)
 const creatorRebuild = { productionId: id, buildId: id, kind: z.enum(['budget-recovery', 'artifact-repair']) }
+const creatorEditKey = { productionId: id, buildId: id, snapshotHash: hash, artifactKey: openWorldActionKey,
+  entityIdentity: z.string().trim().min(1).max(400).nullable() }
 const creatorMediaPlan = { productionId: id, buildId: id, mediaRequirementsHash: hash, media: z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('author-import'),
     imports: z.array(z.strictObject({ artifactKey: creatorVisualArtifactKey, stagedOperationId: opId, contentHash: hash })).min(1).max(500),
@@ -1637,6 +1639,24 @@ const registry = Object.freeze({
     'Ask the author to create a new Build from the selected frozen prefix or repair plan. This confirmation does not run the scheduler.',
     { requestKey, ...creatorRebuild, expectedStateRevision: z.number().int().nonnegative(), basePlanHash: hash,
       targetPlanHash: hash, evidenceHash: hash }, { destructiveHint: false }),
+  storyforge_open_world_creator_edit_target: tool(workspace, 'Inspect native open world Creator editable fields',
+    'Read the registered field IDs, source hashes and owning task for the exact artifact or entity.', creatorEditKey, { readOnlyHint: true }),
+  storyforge_open_world_creator_edit_basis_read: tool(workspace, 'Disclose the editable source of an open world Creator artifact',
+    'Ask the author to disclose the current native editable field values and their verified source hashes.',
+    { requestKey, ...creatorEditKey, baseDraftHash: hash }, { readOnlyHint: true }),
+  storyforge_open_world_creator_edit_generate: tool(author, 'Generate a governed open world Creator artifact edit candidate',
+    'Ask the author to approve an exact field replacement or model instruction. StoryForge records the resulting edit as a native candidate.',
+    { requestKey, ...creatorEditKey, baseDraftHash: hash, edit: z.discriminatedUnion('mode', [
+      z.strictObject({ mode: z.literal('direct'), operations: z.array(z.strictObject({ op: z.literal('replace'),
+        fieldId: z.string().min(1).max(500), baseValueHash: hash, value: z.json() })).min(1).max(64) }),
+      z.strictObject({ mode: z.literal('agent'), authorInstruction: z.string().trim().min(1).max(8000) }),
+    ]) }, { destructiveHint: false }),
+  storyforge_open_world_creator_edit_state: tool(workspace, 'Read the persisted native Creator edit Run state',
+    'Read the actual candidate and response hashes, Run state and whether an author intent was recorded.',
+    { productionId: id, buildId: id, runId: id }, { readOnlyHint: true }),
+  storyforge_open_world_creator_edit_evidence: tool(workspace, 'Disclose the exact native Creator edit candidate or original response',
+    'Ask the author to disclose the selected candidate or the original model response from the verified Run.',
+    { requestKey, productionId: id, buildId: id, runId: id, kind: z.enum(['candidate', 'raw-response']), evidenceHash: hash }, { readOnlyHint: true }),
   storyforge_adventure_player_view: tool(workspace, 'Read the native text adventure player screen',
     'Read the authorized save’s actual location, visible actions, choices, resources, skills, inventory and quest progress.',
     { sessionId: id }, { readOnlyHint: true }),

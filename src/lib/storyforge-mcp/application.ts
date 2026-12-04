@@ -1211,6 +1211,16 @@ export class McpApplication {
           result = { state: 'available', result: await previewMcpCreatorRebuild(owner!, command.args) }
           break
         }
+        case 'storyforge_open_world_creator_edit_target': {
+          const { readMcpCreatorEditTarget } = await import('./open-world-creator-edit')
+          result = { state: 'available', result: await readMcpCreatorEditTarget(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_edit_state': {
+          const { readMcpCreatorEditState } = await import('./open-world-creator-edit')
+          result = { state: 'available', result: await readMcpCreatorEditState(owner!, command.args) }
+          break
+        }
         case 'storyforge_adventure_player_view': {
           const { getMcpAdventurePlayer } = await import('./adventure-player')
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
@@ -1923,6 +1933,14 @@ export class McpApplication {
         productionId: row.nativeProductionId, buildId: row.nativeBuildId,
       }, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.nativeRunId && row.name === 'storyforge_open_world_creator_edit_generate'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { readMcpCreatorEditState } = await import('./open-world-creator-edit')
+      const result = await readMcpCreatorEditState(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId, runId: row.nativeRunId,
+      })
+      return { state: result.candidateHash ? 'candidate_ready' : 'needs_verification', operationId: row.id, result }
     }
     if (row.name === 'storyforge_product_runtime_create') {
       const { recoverMcpRuntimeCreation } = await import('./runtime')
@@ -3576,6 +3594,28 @@ export class McpApplication {
       const { summary } = await checkMcpCreatorRebuild(await readAuthorizedWorkspace(this.auth), command.args)
       pending.openWorldCreator = { label: 'Creator', buildNumber: summary.baseBuildNumber, rebuild: summary }
     }
+    if (command.name === 'storyforge_open_world_creator_edit_basis_read') {
+      const { readMcpCreatorEditBasis } = await import('./open-world-creator-edit')
+      const { summary } = await readMcpCreatorEditBasis(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: summary.target.artifactKey, buildNumber: summary.buildNumber,
+        evidence: { kind: 'Editable field values', hash: summary.baseDraftHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_evidence') {
+      const { checkMcpCreatorEditEvidence } = await import('./open-world-creator-edit')
+      const { summary } = await checkMcpCreatorEditEvidence(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: summary.target?.artifactKey ?? 'Creator edit',
+        evidence: { kind: command.args.kind, hash: command.args.evidenceHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_generate') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { checkMcpCreatorEditGeneration } = await import('./open-world-creator-edit')
+      const { review, summary } = await checkMcpCreatorEditGeneration(owner, command.args)
+      pending.openWorldCreator = { label: summary.target.artifactKey, buildNumber: summary.buildNumber, run: review }
+      if (command.args.edit.mode === 'agent') {
+        const { TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1 } = await import('../open-world/creator-artifact-edit')
+        pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1, owner.scope.projectId)
+      }
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -4030,6 +4070,7 @@ export class McpApplication {
         command.name === 'storyforge_open_world_creator_visual_confirm' ||
         command.name === 'storyforge_open_world_creator_media_stage' || command.name === 'storyforge_open_world_creator_media_start' ||
         command.name === 'storyforge_open_world_creator_rebuild' ||
+        command.name === 'storyforge_open_world_creator_edit_generate' ||
         command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
         command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
@@ -4130,6 +4171,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
         || command.name === 'storyforge_scene_verify_generate'
+        || (command.name === 'storyforge_open_world_creator_edit_generate' && command.args.edit.mode === 'agent')
         || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
         || command.name === 'storyforge_work_memory_generate'
         || command.name === 'storyforge_story_arc_generate'
@@ -5706,6 +5748,32 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_creator_rebuild') {
       const { authorizeMcpCreatorRebuild } = await import('./open-world-creator-recovery')
       return { state: 'committed', result: await authorizeMcpCreatorRebuild(owner, this.auth, command.args, row.id, creatorAcknowledgements?.repair) }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_basis_read') {
+      const { readMcpCreatorEditBasis } = await import('./open-world-creator-edit')
+      const { summary, basis } = await readMcpCreatorEditBasis(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(basis)], { type: 'application/json' }),
+        'storyforge-open-world-editable-fields.json', this.auth.signal)
+      return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_evidence') {
+      const { readMcpCreatorEditEvidence } = await import('./open-world-creator-edit')
+      const { content, mimeType, filename, summary } = await readMcpCreatorEditEvidence(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type: mimeType }), filename, this.auth.signal)
+      return { state: 'completed', result: { ...summary, evidenceHash: command.args.evidenceHash, kind: command.args.kind, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_generate') {
+      const { generateMcpCreatorEdit } = await import('./open-world-creator-edit')
+      let recordedRun: number | undefined
+      const result = await generateMcpCreatorEdit(owner, this.auth, command.args, async nativeRunId => {
+        if (recordedRun === nativeRunId) return
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+        recordedRun = nativeRunId
+      }, pending.model)
+      return { state: 'candidate_ready', result }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')
