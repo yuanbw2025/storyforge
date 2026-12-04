@@ -47,6 +47,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
   storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
   storyforge_device_workflow_change: '更改本机 StoryForge 提示词工作流',
+  storyforge_work_style_start: '使用选定语料生成文风画像候选',
+  storyforge_work_style_read: '披露指定文风候选或模型原答',
+  storyforge_work_style_control: '决定所选文风学习运行',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
   storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
@@ -458,6 +461,14 @@ const PROMPT_WORKFLOW_ACTIONS = {
   replace: { zh: '保存工作流图', en: 'Save the workflow graph' },
   clone: { zh: '克隆为个人工作流', en: 'Clone as a personal workflow' },
   delete: { zh: '永久删除个人工作流', en: 'Permanently delete the personal workflow' },
+}
+const STYLE_LEARNING_ACTIONS = {
+  start: { zh: '按选定章节和已有改稿样本学习文风', en: 'Learn from selected chapters and saved revisions' },
+  candidate: { zh: '导出文风画像候选', en: 'Export the style profile candidate' },
+  original: { zh: '导出模型原答', en: 'Export the original model response' },
+  adopt: { zh: '将此候选采纳为当前作品的文风画像', en: 'Adopt this style profile for the active work' },
+  reject: { zh: '拒绝此文风候选', en: 'Reject this style candidate' },
+  abandon: { zh: '结束此文风学习运行', en: 'Abandon this style-learning run' },
 }
 const MODEL_SETTING_NAMES = {
   'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
@@ -1717,6 +1728,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <summary>{zh ? '查看将保存的完整工作流' : 'Review the complete workflow to save'}</summary>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.promptWorkflow.content, null, 2)}</pre>
       </details>}
+    </div>}
+    {approval.styleLearning && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{STYLE_LEARNING_ACTIONS[approval.styleLearning.action][zh ? 'zh' : 'en']}</p>
+      {!!approval.styleLearning.chapters?.length && <ul className="max-h-32 overflow-auto">
+        {approval.styleLearning.chapters.map((chapter, index) => <li key={index}>{chapter}</li>)}
+      </ul>}
+      {approval.styleLearning.sourcePairCount !== undefined && <p>{approval.styleLearning.sourcePairCount} {zh ? '组已保存改稿对照' : 'saved before-and-after revisions'}</p>}
+      {approval.styleLearning.runId !== undefined && <p>{zh ? '文风学习运行' : 'Style-learning run'} #{approval.styleLearning.runId}</p>}
+      <p className="break-all"><code>{approval.styleLearning.digest}</code></p>
+      {approval.styleLearning.profile && <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{approval.styleLearning.profile}</pre>}
+      {approval.styleLearning.action === 'abandon' && <p>{zh
+        ? '若已发送模型请求，可能仍会消耗服务额度。'
+        : 'A request already sent to the provider may still consume quota.'}</p>}
     </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>

@@ -160,6 +160,14 @@ type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTarge
     'aspectRatio' | 'narrativeMode' | 'audience' | 'artDirection'>>)
 
 export interface McpToolArguments {
+  storyforge_work_style_status: Record<string, never>
+  storyforge_work_style_preview: { chapterIds: number[] }
+  storyforge_work_style_start: RequestKey & { chapterIds: number[]; inputHash: string }
+  storyforge_work_style_run: { runId: number }
+  storyforge_work_style_read: RequestKey & { runId: number; artifact:
+    { kind: 'candidate'; candidateHash: string } | { kind: 'original'; contentHash: string } }
+  storyforge_work_style_control: RequestKey & { runId: number; expectedLastSequence: number; decision:
+    { kind: 'adopt' | 'reject'; candidateHash: string } | { kind: 'abandon' } }
   storyforge_library_list: { query?: string; kind?: LibraryKind; order?: 'recent' | 'title'; offset?: number }
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_device_appearance_get: Record<string, never>

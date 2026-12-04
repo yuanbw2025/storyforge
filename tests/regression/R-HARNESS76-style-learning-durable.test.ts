@@ -21,6 +21,11 @@ import type { WorkspaceScope } from '../../src/lib/types'
 import { generateWorkCode } from '../../src/lib/memory/identity'
 import { stampCurrentFixtureResourceUidsV1 } from '../helpers/current-resource-identity'
 import { currentWorkFixtureRecordV1, seedCurrentWorkspace } from '../helpers/current-workspace'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { decideMcpStyle, previewMcpStyle, readMcpStyleArtifact, readMcpStyleRun, startMcpStyle } from '../../src/lib/storyforge-mcp/style-learning'
+import { captureMcpModel } from '../../src/lib/storyforge-mcp/model'
+import { useAIConfigStore } from '../../src/stores/ai-config'
+import * as aiClient from '../../src/lib/ai/client'
 
 async function seed(suffix = '', withProfile = true) {
   const now = Date.now()
@@ -81,6 +86,59 @@ function styleResult(tag = '克制') {
 describe.sequential('R-HARNESS76 · 文风学习 durable 候选与校准风险裁决', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
+
+  it('MCP reads the exact native style reply and resumes an author-revoked adoption without a second model call', async () => {
+    const fixture = await seed(' MCP')
+    const grant = await prepareMcpGrant('workspace-author', fixture.projectId)
+    const authFor = (signal: AbortSignal) => ({ ...grant, signal, expiresAt: Date.now() + 30_000 })
+    const auth = authFor(new AbortController().signal)
+    const owner = await readAuthorizedWorkspace(auth)
+    const chapterIds = [fixture.chapterId]
+    const preview = await previewMcpStyle(owner, { chapterIds })
+    expect(preview.chapters).toMatchObject([{ chapterId: fixture.chapterId, title: '雨落纸灯' }])
+    expect(preview.sourcePairCount).toBe(1)
+    const raw = styleResult() + '\n'
+    const runAI = vi.spyOn(aiClient, 'chat').mockResolvedValue(raw)
+    const config = useAIConfigStore.getState().config
+    const onRunCreated = vi.fn(async () => {})
+    let runId: number
+    try {
+      useAIConfigStore.setState({ config: { ...config, provider: 'custom', model: 'approved-style-model', baseUrl: 'https://fixture.invalid/v1' } })
+      const model = await captureMcpModel('style.learn', fixture.projectId)
+      const body = { chapterIds, inputHash: preview.inputHash, requestKey: 'fixture-style-run' }
+      useAIConfigStore.setState({ config: { ...useAIConfigStore.getState().config, model: 'different-model' } })
+      await expect(startMcpStyle(owner, auth, body, model, onRunCreated)).rejects.toMatchObject({ state: 'conflict' })
+      expect(runAI).not.toHaveBeenCalled()
+      useAIConfigStore.setState({ config: { ...useAIConfigStore.getState().config, model: 'approved-style-model' } })
+      runId = (await startMcpStyle(owner, auth, body, model, onRunCreated)).runId
+    } finally { useAIConfigStore.setState({ config }) }
+    expect(onRunCreated).toHaveBeenCalledExactlyOnceWith(runId)
+    expect(runAI.mock.calls[0]?.[6]?.config.model).toBe('approved-style-model')
+    const current = await readMcpStyleRun(owner, runId)
+    expect(current).toMatchObject({ state: 'awaiting_confirmation', candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const original = await readMcpStyleArtifact(owner, { runId, requestKey: 'fixture-style-original',
+      artifact: { kind: 'original', contentHash: current.originalHash! } })
+    expect(original.content).toBe(raw)
+    expect((await db.userStyleProfiles.get(fixture.profileId!))?.profile).toBe('作者旧画像')
+    const decision = { kind: 'adopt' as const, candidateHash: current.candidateHash! }
+    await expect(decideMcpStyle(owner, auth, { runId, requestKey: 'fixture-style-stale', decision,
+      expectedLastSequence: current.lastSequence - 1 })).rejects.toMatchObject({ state: 'conflict' })
+    const controller = new AbortController()
+    const revoke = () => controller.abort()
+    db.userStyleProfiles.hook('updating', revoke)
+    try {
+      await expect(decideMcpStyle(owner, authFor(controller.signal), { runId, requestKey: 'fixture-style-revoke', decision,
+        expectedLastSequence: current.lastSequence })).rejects.toThrow()
+    } finally { db.userStyleProfiles.hook('updating').unsubscribe(revoke) }
+    expect((await db.userStyleProfiles.get(fixture.profileId!))?.profile).toBe('作者旧画像')
+    const resumed = await readMcpStyleRun(owner, runId)
+    expect(resumed.adoptionPending).toBe(true)
+    const completed = await decideMcpStyle(owner, auth, { runId, requestKey: 'fixture-style-confirm', decision,
+      expectedLastSequence: resumed.lastSequence })
+    expect(completed).toMatchObject({ state: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await db.userStyleProfiles.get(fixture.profileId!))?.profile).toBe(styleResult())
+    expect(runAI).toHaveBeenCalledTimes(1)
+  }, 30_000)
 
   it('三注册表闭合，登记样本/改稿/反馈进入一次模型调用，确认前画像零写入', async () => {
     expect(CONTEXT_SOURCE_BY_KEY.get('styleLearningBaseline')).toMatchObject({ ownerFrom: 'work', protectedFromTrim: true })
