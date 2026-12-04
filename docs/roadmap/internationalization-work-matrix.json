@@ -10861,18 +10861,21 @@
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
-      "resourceCommit": "1115435991266182399ae9c62bd64605e89f508e",
-      "masterSha256": "52c2934d4a7f1050fcf7d86b722fcc9a6e1fb02ffd3c936c3dfe709d4ceb986f",
-      "totalRows": 77550,
-      "unboundSourceRows": 62525,
+      "resourceCommit": "0ef5474d7af4125d5023f2e03a66b38667eb3813",
+      "masterSha256": "990e7fbfec4df4d285915ef83e4020d10c70c988cb70c2b33d1eae184a3b92a8",
+      "totalRows": 77524,
+      "unboundSourceRows": 62499,
       "registeredRowsPreserved": 15025,
-      "missingTranslationCells": 15787,
+      "missingTranslationCells": 9667,
       "matchingRuleTokensRequiringLocaleReview": 879,
       "assetsRequiringLocalizedResources": 42,
       "uniformBindingComplete": false,
       "unboundRuntimeProjectionGenerated": false,
       "foreignLocalesReady": false,
-      "wholeProjectAccepted": false
+      "wholeProjectAccepted": false,
+      "protectedCellsAwaitingExplicitRetryAuthorization": 6651,
+      "completeObservedCellsRecoveredOffline": 1890,
+      "oldProviderFailuresPromoted": false
     }
   }
 }
