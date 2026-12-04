@@ -916,6 +916,14 @@ test('MCP imports a user-selected native backup once and recovers its real works
   const backup = Buffer.from(JSON.stringify(source.backup))
   let client = await connect(page, '授权导入新工作区')
   try {
+    const readCopiedConfiguration = () => page.evaluate(() => (window as Window & { suiteClipboard?: string }).suiteClipboard!)
+    await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
+    const editor = JSON.parse(await readCopiedConfiguration()).servers.storyforge
+    await page.getByRole('button', { name: '复制 Copilot Global 配置', exact: true }).click()
+    const copilot = JSON.parse(await readCopiedConfiguration()).mcpServers.storyforge
+    expect(Object.keys(editor).sort()).toEqual(['args', 'command', 'env', 'type'])
+    expect(editor.type).toBe('stdio')
+    expect(JSON.stringify(copilot) === JSON.stringify(editor)).toBe(true)
     const { tools } = await client.listTools()
     expect(tools.map(tool => tool.name)).toEqual([
       'storyforge_project_import_backup', 'storyforge_project_import_workspace_package',

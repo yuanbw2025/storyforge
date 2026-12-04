@@ -2199,15 +2199,15 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
   const zh = lang === 'zh-CN'
   if (!context) return null
   const { connection, notice, busy } = context
-  const copy = async (format: 'codex' | 'vscode' | 'json') => {
+  const copy = async (format: 'codex' | 'vscode' | 'copilot' | 'json') => {
     if (!connection) return
     const { command, args, env } = mcpStdioConfiguration(connection.window)
     const lines = ['[mcp_servers.storyforge]', 'command = ' + JSON.stringify(command), 'args = ' + JSON.stringify(args), '', '[mcp_servers.storyforge.env]']
     for (const [name, value] of Object.entries(env)) lines.push(name + ' = ' + JSON.stringify(value))
     try {
-      const config = format === 'vscode'
-        ? { servers: { storyforge: { type: 'stdio', command, args, env } } }
-        : { mcpServers: { storyforge: { command, args, env } } }
+      const stdio = { type: 'stdio', command, args, env }
+      const config = format === 'vscode' ? { servers: { storyforge: stdio } }
+        : { mcpServers: { storyforge: format === 'copilot' ? stdio : { command, args, env } } }
       await navigator.clipboard.writeText(format === 'codex' ? lines.join('\n') : JSON.stringify(config, null, 2))
       setCopied(zh ? '已复制。请粘贴到客户端的用户配置。' : 'Copied. Paste into your client’s user configuration.')
     } catch {
@@ -2224,6 +2224,7 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
       <div className="flex flex-wrap gap-2 text-sm">
         <button type="button" className="lf-action" onClick={() => { void copy('codex') }}>{zh ? '复制 Codex 配置' : 'Copy Codex config'}</button>
         <button type="button" className="lf-action" onClick={() => { void copy('vscode') }}>{zh ? '复制 VS Code 配置' : 'Copy VS Code config'}</button>
+        <button type="button" className="lf-action" onClick={() => { void copy('copilot') }}>{zh ? '复制 Copilot Global 配置' : 'Copy Copilot Global config'}</button>
         <button type="button" className="lf-action" onClick={() => { void copy('json') }}>{zh ? '复制 MCP JSON' : 'Copy MCP JSON'}</button>
         <button type="button" className="lf-action" onClick={() => { setCopied(''); context.disconnect() }}>{zh ? '撤销连接' : 'Revoke connection'}</button>
       </div>

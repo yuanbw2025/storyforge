@@ -51,7 +51,11 @@ jobs:
         run: |
           cd "$STORYFORGE_ARCHIVE_SOURCE"
           export PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/mcp-archive-evidence/playwright.json"
-          npx playwright test tests/e2e/storyforge-mcp.spec.ts +            --project=chromium --workers=1 --retries=0 --reporter=line,json +            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)'
+          options=(
+            --project=chromium --workers=1 --retries=0 --reporter=line,json
+            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)'
+          )
+          npx playwright test tests/e2e/storyforge-mcp.spec.ts "${options[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

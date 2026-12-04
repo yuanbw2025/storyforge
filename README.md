@@ -244,6 +244,7 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 - **Codex** 使用 **复制 Codex 配置**，将它粘贴到用户的 Codex 配置。
 - **VS Code** 使用 **复制 VS Code 配置**，通过命令面板的 **MCP: Open User Configuration** 写入用户配置。已有配置可合并其中的 `storyforge` 条目。
+- **VS Code 中的 Copilot Global** 使用 **复制 Copilot Global 配置**，将 `mcpServers.storyforge` 合并到 Copilot 的个人 `mcp-config.json`。默认目录是 `~/.copilot/`。 [VS Code 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 - **其他 MCP 客户端** 使用 **复制 MCP JSON**，按该客户端的用户配置格式登记 stdio 命令。
 
 配置含一小时有效的本机访问凭证。请放在客户端的用户设置中。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。
