@@ -18,7 +18,8 @@ import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/
 import type { StateField } from '../../src/lib/types/state-card'
 import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
 import type { SceneVerificationInput } from '../../src/lib/scene-verification'
-import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
+import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreatorFullPlaytestCriterionV1,
+  TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
 import type { TextOpenWorldVisualDecisionV1 } from '../../src/lib/open-world/creator-visual-review-contract'
 import type { TextOpenWorldCreatorMediaRightsBasisV1 } from '../../src/lib/open-world/creator-media-contract'
 import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../../src/lib/open-world/creator-artifact-edit-contract'
@@ -609,6 +610,11 @@ export interface McpToolArguments {
       | { kind: 'full-playtest'; routes: Array<{ sessionId: number; reportedActiveMinutes: number }>; authorNote: string;
         assessments: TextOpenWorldCreatorFullPlaytestAssessmentV1[]; costObservation: { source: 'provider-dashboard'; runtimeCostUsd: number; note: string }
           | { source: 'not-available'; runtimeCostUsd: null; note: string } }
+      | { kind: 'verify-update'; sourceSessionId: number; sourceStateHash: string;
+        save: { mode: 'continued-on-source-release' } | { mode: 'explicit-migration-child'; migratedSessionId: number; migratedStateHash: string };
+        issueResolutions: Array<{ sourceIssueReceiptHash: string; targetRouteWitnessKeys: string[]; verificationNote: string }>;
+        lowScoreResolutions: Array<{ criterionKey: TextOpenWorldCreatorFullPlaytestCriterionV1; targetRouteWitnessKeys: string[]; verificationNote: string }>;
+        authorNote: string }
       | { kind: 'finalize'; semanticWaivers: TextOpenWorldCreatorSemanticWaiverV1[]; authorNote: string } }
   storyforge_open_world_creator_release_preview: { productionId: number; buildId: number }
   storyforge_open_world_creator_publish: RequestKey & { productionId: number; buildId: number; adoptionIntentHash: string;

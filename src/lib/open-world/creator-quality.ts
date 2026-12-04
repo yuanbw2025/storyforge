@@ -2183,6 +2183,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   sourceSessionId: number
   saveMode: TextOpenWorldCreatorUpdateVerificationEvidenceV1['saveWitness']['mode']
   migratedSessionId?: number | null
+  expectedSaveStateHashes?: { source: string; migrated: string | null }
   issueResolutions: Array<{
     sourceIssueReceiptHash: string
     targetRouteWitnessKeys: string[]
@@ -2195,7 +2196,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   }>
   humanChecks: TextOpenWorldCreatorUpdateVerificationHumanChecksV1
   authorNote: string
-}): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorUpdateVerificationEvidenceV1>> {
+}, commit?: ProductQualityGateCommitAuthorityV1): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorUpdateVerificationEvidenceV1>> {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({
     scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId,
@@ -2205,7 +2206,10 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
     fail('只有已正式发布的Creator修复Build可以记录更新验证')
   }
   const quality = await readQualityWorkspaceWithAuthority(authority)
-  if (quality.internal.updateVerificationReceipt) return publicReceipt(quality.internal.updateVerificationReceipt)!
+  if (quality.internal.updateVerificationReceipt) {
+    if (commit) fail('当前 Creator 修复版的更新验证已经冻结')
+    return publicReceipt(quality.internal.updateVerificationReceipt)!
+  }
   const context = quality.internal.updateContext
   if (!context?.targetRelease || !context.targetFullPlaytest
     || !quality.workspace.updateVerificationReadiness.ready) {
@@ -2270,6 +2274,8 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   } else {
     fail('存档验证模式无效')
   }
+  if (input.expectedSaveStateHashes && (input.expectedSaveStateHashes.source !== sourceSave.stateHash
+    || input.expectedSaveStateHashes.migrated !== (targetSave?.stateHash ?? null))) fail('已复核的更新验证存档状态已变化')
   const verifiedAt = Date.now()
   const repairAuthorization = context.repairAuthorizations[context.repairAuthorizations.length - 1]!
   const evidence = parseTextOpenWorldCreatorUpdateVerificationEvidenceV1({
@@ -2364,7 +2370,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
     ],
     createdAt: verifiedAt,
   })
-  const pending = pendingReceiptRow(authority, receipt)
+  const pending = pendingReceiptRow(authority, receipt, commit)
   const sourceBuildJson = canonicalRows([context.sourceBuild])
   const derivedCommandsJson = canonicalRows(authority.derivedCommandChain)
   const sourceReleaseJson = canonicalRows([context.sourceRelease.release])
@@ -2384,6 +2390,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
     db.productRuntimeSessions, db.productRuntimeEvents, db.productQualityGateReceipts,
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
+    await commit?.assertMayCommit()
     const [sourceBuild, derivedCommands, sourceRelease, targetRelease, sourceSessionCurrent] = await Promise.all([
       db.productBuilds.get(context.sourceBuild.id),
       db.productProductionCommands.bulkGet(authority.derivedCommandChain.map(row => row.id)),
@@ -2416,6 +2423,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
     const id = await db.productQualityGateReceipts.add(pending) as number
+    await commit?.assertMayCommit()
     return { ...pending, id }
   })
   const verified = await readUpdateVerificationReceipt({ authority, context })

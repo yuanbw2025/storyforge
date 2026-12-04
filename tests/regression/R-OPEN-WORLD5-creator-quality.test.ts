@@ -45,7 +45,8 @@ import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-
 import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { createTextOpenWorldRuntimeAIRunContractV1 } from '../../src/lib/open-world/runtime-ai-contract'
 import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
-import { applyMcpCreatorQualityChange, readMcpCreatorCalibrationPreview, recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
+import { applyMcpCreatorQualityChange, checkMcpCreatorQualityChange, readMcpCreatorCalibrationPreview,
+  recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
 import { readMcpCreatorVisualImage, readMcpCreatorVisualReview, recordMcpCreatorVisualConfirmation,
   recoverMcpCreatorVisualConfirmation } from '../../src/lib/storyforge-mcp/open-world-creator-visual'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
@@ -637,6 +638,13 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     expect(workspace.modelFindings.map(finding => finding.findingKey)).toEqual(seeded.findingKeys)
     expect(workspace.releaseQualityReady).toBe(false)
     expect(workspace.blockers).toContain('尚无当前Build的完整隔离灰盒试玩回执')
+    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
+    const signal = new AbortController().signal
+    const review = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
+    await expect(checkMcpCreatorQualityChange(owner, { productionId: seeded.productionId, buildId: seeded.buildId,
+      snapshotHash: review.summary.snapshotHash, requestKey: 'unready-update-verification', change: { kind: 'verify-update',
+        sourceSessionId: 1, sourceStateHash: 'f'.repeat(64), save: { mode: 'continued-on-source-release' },
+        issueResolutions: [], lowScoreResolutions: [], authorNote: '' } }, signal)).rejects.toMatchObject({ state: 'conflict' })
   })
 
   it('问题回执不含本地ID或世界原文；阻断项不可豁免，非阻断项可逐项接受风险', async () => {

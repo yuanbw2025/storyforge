@@ -756,9 +756,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     mediaAndFallbacksReviewed: zh ? '我已检查媒资和回退表现' : 'I reviewed media and fallback behavior',
     allObservedProblemsReported: zh ? '我已记录试玩遇到的问题' : 'I reported every problem found during play',
     personallyPlayedAllRoutes: zh ? '我亲手完成了所选路线' : 'I personally played every selected route',
-    noAutomationOrModelProxy: zh ? '所选试玩均由真人完成' : 'A human completed the selected playthroughs',
+    noAutomationOrModelProxy: zh ? '我亲自完成了本次试玩或核验' : 'I personally completed the playtest or verification',
     freeInputActuallyTested: zh ? '我实际测试了自由输入' : 'I tested free input during play',
     reviewCalibration: zh ? '我确认本次独立质量校准' : 'I authorize this independent quality calibration',
+    repairedBehaviorRetested: zh ? '我已复测修复后的行为' : 'I retested the repaired behavior',
+    oldVersionStillAvailable: zh ? '我已验证旧版本仍可使用' : 'I verified the old release is still available',
+    savePolicyActuallyVerified: zh ? '我已验证所选存档策略' : 'I verified the selected save policy',
   }
   const qualityChangeLabels = {
     'report-issue': zh ? '提交问题' : 'File a problem report',
@@ -767,6 +770,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     graybox: zh ? '冻结隔离灰盒试玩' : 'Record the isolated graybox playtest',
     'full-playtest': zh ? '冻结真人完整试玩' : 'Record the full human playtest',
     calibrate: zh ? '独立质量校准' : 'Independent quality calibration',
+    'verify-update': zh ? '冻结修复版更新验证' : 'Record the repair release update verification',
   }
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'

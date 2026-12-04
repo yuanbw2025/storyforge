@@ -7,6 +7,7 @@ import {
   recordTextOpenWorldCreatorFullPlaytestV1,
   recordTextOpenWorldCreatorGrayboxV1,
   recordTextOpenWorldCreatorIssueV1,
+  recordTextOpenWorldCreatorUpdateVerificationV1,
   waiveTextOpenWorldCreatorAdvisoryIssueV1,
 } from '../open-world/creator-quality'
 import { TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1 } from '../open-world/creator-quality-calibration'
@@ -17,6 +18,7 @@ import {
   TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1,
   TEXT_OPEN_WORLD_CREATOR_GRAYBOX_GATE_ID_V1,
   TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1,
+  TEXT_OPEN_WORLD_CREATOR_UPDATE_VERIFICATION_GATE_ID_V1,
   type TextOpenWorldCreatorHumanQualityChecksV1,
 } from '../open-world/creator-quality-contract'
 import { captureTextOpenWorldCreatorBrowserEnvironment } from '../open-world/creator-quality-environment'
@@ -35,6 +37,7 @@ type Input = McpToolArguments['storyforge_open_world_creator_quality_change']
 
 export type McpCreatorQualityReview = Input['change'] & { reviewedIssue?: string; sessionTitle?: string;
   calibration?: Awaited<ReturnType<typeof previewTextOpenWorldCreatorCalibrationV1>>;
+  update?: { sourceReleaseVersion: number | null; targetReleaseVersion: number | null; sourceSessionTitle: string; migratedSessionTitle?: string };
   reviewedRoutes?: Array<{ sessionId: number; title: string; endingKey: string | null; eventCount: number }> }
 
 const changed = () => new McpActionError('conflict', 'Review the current Creator quality evidence before recording this decision.')
@@ -69,8 +72,19 @@ export async function checkMcpCreatorQualityChange(owner: Owner, input: Input, s
   const routeIds = change.kind === 'graybox' ? change.sessionIds : change.kind === 'full-playtest' ? change.routes.map(route => route.sessionId) : undefined
   const selected = routeIds ? workspace.grayboxCandidates.filter(candidate => routeIds.includes(candidate.sessionId)) : undefined
   if (routeIds && selected?.length !== routeIds.length) throw changed()
+  let update: McpCreatorQualityReview['update']
+  if (change.kind === 'verify-update') {
+    const readiness = workspace.updateVerificationReadiness
+    const source = readiness.sourceSessionCandidates.find(item => item.sessionId === change.sourceSessionId)
+    const save = change.save
+    const migrated = save.mode === 'explicit-migration-child' ? readiness.migratedSessionCandidates
+      .find(item => item.sessionId === save.migratedSessionId && item.parentSessionId === change.sourceSessionId) : undefined
+    if (workspace.updateVerificationReceipt || !readiness.ready || !source || (save.mode === 'explicit-migration-child' && !migrated)) throw changed()
+    update = { sourceReleaseVersion: readiness.sourceReleaseVersion, targetReleaseVersion: readiness.targetReleaseVersion,
+      sourceSessionTitle: source.title, ...(migrated && { migratedSessionTitle: migrated.title }) }
+  }
   const review: McpCreatorQualityReview = { ...change, ...(session && { sessionTitle: session.title }),
-    ...(issue && { reviewedIssue: issue.receipt.evidence.summary }), ...(selected && { reviewedRoutes:
+    ...(issue && { reviewedIssue: issue.receipt.evidence.summary }), ...(update && { update }), ...(selected && { reviewedRoutes:
       selected.map(({ sessionId, title, endingKey, eventCount }) => ({ sessionId, title, endingKey, eventCount })),
     }) }
   const expectedRouteWitnesses = selected?.map(({ sessionId, witness }) => ({ sessionId,
@@ -96,7 +110,8 @@ export async function recoverMcpCreatorQualityChange(owner: Owner, productionId:
   if (!await assertRecordInScope(owner.scope, 'productQualityGateReceipts', row, { owner: 'work' })
     || !(row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_GATE_PREFIX_V1) || row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1)
       || [TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1, TEXT_OPEN_WORLD_CREATOR_GRAYBOX_GATE_ID_V1,
-        TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1, TEXT_OPEN_WORLD_CREATOR_CALIBRATION_GATE_ID_V1].includes(row.gateId))) return undefined
+        TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1, TEXT_OPEN_WORLD_CREATOR_CALIBRATION_GATE_ID_V1,
+        TEXT_OPEN_WORLD_CREATOR_UPDATE_VERIFICATION_GATE_ID_V1].includes(row.gateId))) return undefined
   const receipt = await verifyProductQualityGateReceiptRecordV1(row)
   if (!receipt.inputHashes.includes(build.packageHash)) return undefined
   return summarizeReceipt({ productionId, buildId }, receipt)
@@ -155,6 +170,16 @@ export async function applyMcpCreatorQualityChange(owner: Owner, auth: McpAuthor
         costObservation: change.costObservation, humanChecks: { personallyPlayedAllRoutes: true, noAutomationOrModelProxy: true,
           freeInputActuallyTested: true, allObservedProblemsReported: true,
         } }, commit)
+      return summarizeReceipt(scope, receipt)
+    }
+    case 'verify-update': {
+      const migrated = change.save.mode === 'explicit-migration-child' ? change.save : null
+      const receipt = await recordTextOpenWorldCreatorUpdateVerificationV1({ ...scope, sourceSessionId: change.sourceSessionId,
+        saveMode: change.save.mode, migratedSessionId: migrated?.migratedSessionId,
+        expectedSaveStateHashes: { source: change.sourceStateHash, migrated: migrated?.migratedStateHash ?? null },
+        issueResolutions: change.issueResolutions, lowScoreResolutions: change.lowScoreResolutions, authorNote: change.authorNote,
+        humanChecks: { repairedBehaviorRetested: true, oldVersionStillAvailable: true, savePolicyActuallyVerified: true, noAutomationOrModelProxy: true },
+      }, commit)
       return summarizeReceipt(scope, receipt)
     }
     case 'finalize': {

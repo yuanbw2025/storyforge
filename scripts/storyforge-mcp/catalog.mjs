@@ -207,6 +207,9 @@ const creatorEditKey = { productionId: id, buildId: id, snapshotHash: hash, arti
   entityIdentity: z.string().trim().min(1).max(400).nullable() }
 const creatorEditOperations = z.array(z.strictObject({ op: z.literal('replace'),
   fieldId: z.string().min(1).max(500), baseValueHash: hash, value: z.json() })).min(1).max(64)
+const creatorQualityCriteria = z.enum(['action-clarity', 'narrative-rhythm', 'growth-feedback', 'combat-experience',
+  'quest-variety', 'map-and-journal-usability', 'free-input-quality', 'world-evolution-visibility', 'content-duration', 'cost-and-wait'])
+const creatorUpdateResolution = { targetRouteWitnessKeys: z.array(openWorldActionKey).min(1).max(6), verificationNote: z.string().trim().min(10).max(2000) }
 const creatorMediaPlan = { productionId: id, buildId: id, mediaRequirementsHash: hash, media: z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('author-import'),
     imports: z.array(z.strictObject({ artifactKey: creatorVisualArtifactKey, stagedOperationId: opId, contentHash: hash })).min(1).max(500),
@@ -1584,13 +1587,18 @@ const registry = Object.freeze({
       z.strictObject({ kind: z.literal('graybox'), sessionIds: z.array(id).min(1).max(6), authorNote: z.string().trim().max(4000) }),
       z.strictObject({ kind: z.literal('full-playtest'), authorNote: z.string().trim().max(4000),
         routes: z.array(z.strictObject({ sessionId: id, reportedActiveMinutes: z.number().int().min(1).max(100000) })).min(2).max(6),
-        assessments: z.array(z.strictObject({ criterionKey: z.enum(['action-clarity', 'narrative-rhythm', 'growth-feedback', 'combat-experience',
-          'quest-variety', 'map-and-journal-usability', 'free-input-quality', 'world-evolution-visibility', 'content-duration', 'cost-and-wait']),
+        assessments: z.array(z.strictObject({ criterionKey: creatorQualityCriteria,
           rating: z.number().int().min(1).max(5), note: z.string().trim().min(10).max(2000) })).length(10),
         costObservation: z.discriminatedUnion('source', [
           z.strictObject({ source: z.literal('provider-dashboard'), runtimeCostUsd: z.number().nonnegative(), note: z.string().trim().min(10).max(2000) }),
           z.strictObject({ source: z.literal('not-available'), runtimeCostUsd: z.null(), note: z.string().trim().min(10).max(2000) }),
         ]) }),
+      z.strictObject({ kind: z.literal('verify-update'), sourceSessionId: id, sourceStateHash: hash, authorNote: z.string().trim().max(4000),
+        save: z.discriminatedUnion('mode', [z.strictObject({ mode: z.literal('continued-on-source-release') }),
+          z.strictObject({ mode: z.literal('explicit-migration-child'), migratedSessionId: id, migratedStateHash: hash })]),
+        issueResolutions: z.array(z.strictObject({ sourceIssueReceiptHash: hash, ...creatorUpdateResolution })).max(1000),
+        lowScoreResolutions: z.array(z.strictObject({ criterionKey: creatorQualityCriteria, ...creatorUpdateResolution })).max(10),
+      }),
       z.strictObject({ kind: z.literal('finalize'), authorNote: z.string().trim().min(1).max(2000),
         semanticWaivers: z.array(z.strictObject({ findingKey: z.string().trim().min(1).max(200),
           reason: z.string().trim().min(20).max(2000) })).max(100) }),
