@@ -376,6 +376,9 @@ const registry = Object.freeze({
   storyforge_device_model_config_get: tool(modelConfig, 'Inspect StoryForge model preferences',
     'Read model identities, preset references, task routing, embedding status, and the current revision. Credential values and private endpoints stay in StoryForge.',
     {}, { readOnlyHint: true }),
+  storyforge_device_model_connection_test: tool(modelConfig, 'Run StoryForge’s native short model connection test',
+    'Approve one fixed native probe of the current local model connection. It may consume quota. This test sends no project content.',
+    { requestKey, expectedRevision: hash }, { destructiveHint: false }),
   storyforge_device_model_config_change: tool(modelConfig, 'Change an inspected StoryForge model preference',
     'Ask the author to manage a local preset, select a task or cover route, or set temperature, team budget, or semantic search availability.',
     { requestKey, expectedRevision: hash, change: z.discriminatedUnion('kind', [

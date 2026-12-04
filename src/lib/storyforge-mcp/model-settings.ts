@@ -1,12 +1,15 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-config'
+import { getAIConfigPresetApiKeyV1, MODEL_CONNECTION_PROBE_PROMPTS, useAIConfigStore } from '../../stores/ai-config'
 import { IS_MODEL_DISABLED_BUILD } from '../showcase/policy'
 import { AI_TASK_KINDS } from '../ai/task-routing'
+import { isAIConfigReady } from '../ai/config-readiness'
+import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../ai/openai-endpoint'
 import { resolveAgentTeamBudgetPolicy } from '../agent/team-budget'
 import type { AIConfig } from '../types'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
 type Request = McpToolArguments['storyforge_device_model_config_change']
+type Probe = McpToolArguments['storyforge_device_model_connection_test']
 type State = ReturnType<typeof useAIConfigStore.getState>
 
 // A revision binds the private configuration without publishing a reusable
@@ -185,4 +188,40 @@ export async function changeMcpModelSettings(auth: McpAuthorization, input: Requ
   const verify = choice.apply()
   if (!verify(useAIConfigStore.getState())) throw new Error('The approved StoryForge model preference could not be read back.')
   return { ...await describeMcpModelSettings(auth), change: input.change.kind }
+}
+
+function connectionProbe(state: State) {
+  const { config } = state
+  if (!isAIConfigReady(config) || !config.model.trim()) throw new McpActionError('not_available', 'Configure the model in StoryForge first.')
+  if (config.provider === 'codex') return { destination: 'Local Codex', prompt: MODEL_CONNECTION_PROBE_PROMPTS.codex }
+  const base = normalizeOpenAIBaseUrl(config.baseUrl)
+  let destination: URL
+  try { destination = new URL(buildOpenAIEndpoint(base.baseUrl, 'chat/completions'), location.origin) } catch {
+    throw new McpActionError('not_available', 'Configure a usable model connection in StoryForge first.')
+  }
+  if (!base.baseUrl || !['https:', 'http:'].includes(destination.protocol)) {
+    throw new McpActionError('not_available', 'Configure a usable model connection in StoryForge first.')
+  }
+  return { destination: destination.origin, prompt: MODEL_CONNECTION_PROBE_PROMPTS.compatible }
+}
+
+export async function previewMcpModelConnection(auth: McpAuthorization, input: Probe) {
+  const { state } = await checkedCurrent(auth, input.expectedRevision)
+  return { kind: 'connection-test' as const, target: state.config.model, current: state.config.provider,
+    next: null, affectedRoutes: [], affectsCover: false, ...connectionProbe(state) }
+}
+
+export async function testMcpModelConnection(auth: McpAuthorization, input: Probe) {
+  const { state, stamp } = await checkedCurrent(auth, input.expectedRevision)
+  connectionProbe(state)
+  if (modelSettingState().stamp !== stamp) throw changed()
+  assertModelSettingsAuthority(auth)
+  const native = await state.testConnection(auth.signal)
+  const { provider, model } = modelIdentity(state.config)
+  const received = native.statusCode !== undefined
+  const outcome = native.ok ? 'short-response-confirmed' : received ? 'provider-response-unusable' : 'unknown'
+  return {
+    state: outcome === 'unknown' ? 'needs_verification' as const : 'completed' as const,
+    result: { provider, model, outcome, logId: native.logId, statusCode: native.statusCode, durationMs: native.duration },
+  }
 }

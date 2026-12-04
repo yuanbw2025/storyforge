@@ -165,6 +165,7 @@ export interface McpToolArguments {
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }
   storyforge_device_model_config_get: Record<string, never>
+  storyforge_device_model_connection_test: RequestKey & { expectedRevision: string }
   storyforge_device_model_config_change: RequestKey & { expectedRevision: string; change:
     | { kind: 'preset-create'; name: string } | { kind: 'preset-rename'; presetId: string; name: string }
     | { kind: 'preset-apply' | 'preset-update' | 'preset-delete'; presetId: string }

@@ -54,6 +54,39 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     expect(localStorage.getItem('storyforge-work-cover-preset-v1')).toBeNull()
   })
 
+  it('MCP uses the native fixed connection probe and reports an unknown dispatched result without replay', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings, previewMcpModelConnection, testMcpModelConnection } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { getLogs } = await import('../../src/lib/ai/logger')
+    const origin = 'https://native-probe.example.invalid'
+    const privateKey = 'fixture-private-test-key'
+    store.getState().setConfig({ provider: 'custom', model: 'fixture-model', baseUrl: origin + '/v1', apiKey: privateKey })
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const input = { requestKey: 'fixture-short-probe', expectedRevision: revision }
+    const preview = await previewMcpModelConnection(auth, input)
+    expect(preview).toMatchObject({ destination: origin, prompt: '请回复"连接成功"' })
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '连接成功' } }] }))
+      .mockRejectedValueOnce(new TypeError('NetworkError after dispatch'))
+    vi.stubGlobal('fetch', fetcher)
+    expect(fetcher).toHaveBeenCalledTimes(0)
+    const successful = await testMcpModelConnection(auth, input)
+    expect(successful).toMatchObject({ state: 'completed', result: { outcome: 'short-response-confirmed', statusCode: 200 } })
+    expect(getLogs().find(log => log.id === successful.result.logId)).toMatchObject({ type: 'test', status: 'success' })
+    const [url, request] = fetcher.mock.calls[0]!
+    expect(url).toBe(origin + '/v1/chat/completions')
+    expect(request?.redirect).toBe('error')
+    expect(JSON.parse(String(request?.body))).toMatchObject({ model: 'fixture-model', messages: [{ role: 'user', content: preview.prompt }] })
+    const unknown = await testMcpModelConnection(auth, { ...input, requestKey: 'fixture-dispatched-probe' })
+    expect(unknown).toMatchObject({ state: 'needs_verification', result: { outcome: 'unknown' } })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(JSON.stringify([successful, unknown])).not.toContain(privateKey)
+    expect(JSON.stringify([successful, unknown])).not.toContain(origin)
+  })
+
   it('默认只把 API Key 存入 sessionStorage,localStorage 配置不落 key', async () => {
     const useAIConfigStore = await freshStore()
     useAIConfigStore.getState().setConfig({ apiKey: 'sk-session' })

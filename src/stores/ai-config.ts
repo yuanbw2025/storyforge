@@ -42,6 +42,7 @@ export const TASK_ROUTES_KEY = 'storyforge-ai-task-routes'
 export const AGENT_CONTEXT_PROFILES_KEY = 'storyforge-agent-context-profiles'
 export const AGENT_TEAM_BUDGET_PROFILE_KEY = 'storyforge-agent-team-budget-profile'
 export const CREATIVE_QUALITY_MODE_KEY = 'storyforge-creative-quality-mode-v1'
+export const MODEL_CONNECTION_PROBE_PROMPTS = { codex: '仅回复：连接成功', compatible: '请回复"连接成功"' } as const
 
 const DEFAULT_CONFIG: AIConfig = {
   provider: 'deepseek',
@@ -348,6 +349,7 @@ export interface TestResult {
   message: string
   statusCode?: number
   duration?: number
+  logId?: string
 }
 
 interface AIConfigStore {
@@ -370,7 +372,7 @@ interface AIConfigStore {
   setConfig: (config: Partial<AIConfig>) => void
   setRememberApiKey: (remember: boolean) => void
   switchProvider: (provider: AIProvider) => void
-  testConnection: () => Promise<TestResult>
+  testConnection: (authorSignal?: AbortSignal) => Promise<TestResult>
   // ── 预设管理 ──
   saveAsPreset: (name: string) => string
   applyPreset: (id: string) => void
@@ -548,7 +550,8 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
     set({ config: newConfig, activePresetId: null, editingPresetId: null })
   },
 
-  testConnection: async (): Promise<TestResult> => {
+  testConnection: async (authorSignal): Promise<TestResult> => {
+    authorSignal?.throwIfAborted()
     if (IS_MODEL_DISABLED_BUILD) return { ok: false, message: MODEL_DISABLED_NOTICE }
     const { config } = get()
     if (config.provider === 'codex') {
@@ -556,12 +559,15 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       const log = createLog({ type: 'test', provider: 'codex', model: config.model, url: config.baseUrl, status: 'pending' })
       try {
         let text = ''
-        for await (const delta of streamCodex([{ role: 'user', content: '仅回复：连接成功' }], config.model, AbortSignal.timeout(120_000))) text += delta
-        updateLog(log.id, { status: 'success', duration: Date.now() - startedAt })
-        return { ok: Boolean(text.trim()), message: 'Codex 最小生成成功，使用本机 ChatGPT 登录；消耗套餐额度，不代表长文或剩余额度充足。', duration: Date.now() - startedAt }
+        const timeout = AbortSignal.timeout(120_000)
+        const signal = authorSignal ? AbortSignal.any([timeout, authorSignal]) : timeout
+        for await (const delta of streamCodex([{ role: 'user', content: MODEL_CONNECTION_PROBE_PROMPTS.codex }], config.model, signal)) text += delta
+        const ok = Boolean(text.trim())
+        updateLog(log.id, { status: ok ? 'success' : 'error', duration: Date.now() - startedAt })
+        return { ok, message: ok ? 'Codex 最小生成成功，使用本机 ChatGPT 登录；消耗套餐额度，不代表长文或剩余额度充足。' : 'Codex 返回了空答复。', duration: Date.now() - startedAt, logId: log.id }
       } catch (error) {
         updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: error instanceof Error ? error.message : 'Codex 连接失败' })
-        return { ok: false, message: error instanceof Error ? error.message : 'Codex 连接失败', duration: Date.now() - startedAt }
+        return { ok: false, message: error instanceof Error ? error.message : 'Codex 连接失败', duration: Date.now() - startedAt, logId: log.id }
       }
     }
     const normalized = normalizeOpenAIBaseUrl(config.baseUrl)
@@ -577,6 +583,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
     // 超过 15 秒误判为 Key/模型失效。真实生成仍由调用方自己的 signal 控制。
     const timeoutMs = config.provider === 'nvidia' ? 60_000 : 20_000
     const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
+    const signal = authorSignal ? AbortSignal.any([controller.signal, authorSignal]) : controller.signal
 
     // 创建日志
     const log = createLog({
@@ -590,23 +597,26 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       baseUrl: config.baseUrl,
     })
 
+    let statusCode: number | undefined
     try {
       const response = await fetch(url, {
         method: 'POST',
-        signal: controller.signal,
+        signal,
+        ...(authorSignal && { redirect: 'error' as const }),
         headers: {
           'Content-Type': 'application/json',
           ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
         },
         body: JSON.stringify({
           model: config.model,
-          messages: [{ role: 'user', content: '请回复"连接成功"' }],
+          messages: [{ role: 'user', content: MODEL_CONNECTION_PROBE_PROMPTS.compatible }],
           // Agnes may emit reasoning before its answer. A 32-token cap can
           // produce HTTP 200 + empty content + finish_reason=length.
           max_tokens: config.provider === 'agnes' ? 1024 : 32,
         }),
       })
 
+      statusCode = response.status
       const duration = Date.now() - startTime
       const bodyText = await response.text()
 
@@ -625,6 +635,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
           message: `✅ ${prefix}最小连接成功；仅证明当前模型可完成短请求，不代表长输出或批量评测额度`,
           statusCode: response.status,
           duration,
+          logId: log.id,
         }
       }
 
@@ -655,7 +666,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       const errorMsg = `${cnExplanation ? `${rawErrorMsg}（${cnExplanation}）` : rawErrorMsg}${urlHint}${localHint}`
 
       updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: errorMsg, responseBody: bodyText.slice(0, 500) })
-      return { ok: false, message: `❌ ${errorMsg}`, statusCode: response.status, duration }
+      return { ok: false, message: `❌ ${errorMsg}`, statusCode: response.status, duration, logId: log.id }
 
     } catch (err: unknown) {
       const duration = Date.now() - startTime
@@ -671,7 +682,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       }
 
       updateLog(log.id, { status: 'error', duration, errorMessage: errorMsg })
-      return { ok: false, message: `❌ ${errorMsg}`, duration }
+      return { ok: false, message: `❌ ${errorMsg}`, statusCode, duration, logId: log.id }
     } finally {
       window.clearTimeout(timeoutId)
     }

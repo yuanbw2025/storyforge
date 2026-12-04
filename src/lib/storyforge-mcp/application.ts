@@ -13,7 +13,7 @@ import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
-import type { previewMcpModelSettings } from './model-settings'
+import type { previewMcpModelConnection, previewMcpModelSettings } from './model-settings'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -218,7 +218,7 @@ interface PendingRequest {
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
-  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings>>
+  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection>>
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -379,7 +379,7 @@ export interface McpApproval {
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
-  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings>>
+  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -2417,6 +2417,10 @@ export class McpApplication {
       const { previewMcpModelSettings } = await import('./model-settings')
       pending.modelSettings = await previewMcpModelSettings(this.auth, command.args)
     }
+    if (command.name === 'storyforge_device_model_connection_test') {
+      const { previewMcpModelConnection } = await import('./model-settings')
+      pending.modelSettings = await previewMcpModelConnection(this.auth, command.args)
+    }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
       mcpWorkspaceView(await readAuthorizedWorkspace(this.auth), command.args.page)
@@ -4390,6 +4394,10 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')
       return { state: 'committed', result: await changeMcpModelSettings(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_device_model_connection_test') {
+      const { testMcpModelConnection } = await import('./model-settings')
+      return testMcpModelConnection(this.auth, command.args)
     }
     const owner = await readAuthorizedWorkspace(this.auth)
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {
