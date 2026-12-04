@@ -1933,9 +1933,9 @@ if (!productRuntimeMediaLibrarySource.includes('productRuntimeSessionId: number'
 }
 /** Exact current baseline, including every frozen compatibility bridge.
  * @param {string} schemaSource */
-function hasCurrentSchemaV19(schemaSource) {
+function hasCurrentSchemaV20(schemaSource) {
   return !(!schemaSource.includes("STORYFORGE_DATABASE_NAME = 'storyforge-core'")
-  || !schemaSource.includes('STORYFORGE_SCHEMA_VERSION = 19')
+  || !schemaSource.includes('STORYFORGE_SCHEMA_VERSION = 20')
   || !schemaSource.includes('this.version(1).stores(STORYFORGE_STORES_V1)')
   || !schemaSource.includes('this.version(2).stores(STORYFORGE_STORES_V2)')
   || !schemaSource.includes('this.version(3).stores(STORYFORGE_STORES_V3)')
@@ -1959,27 +1959,30 @@ function hasCurrentSchemaV19(schemaSource) {
   || !schemaSource.includes('this.version(17).stores(STORYFORGE_STORES_V17)')
   || !/export const STORYFORGE_STORES_V18\s*=\s*\{\s*\.\.\.STORYFORGE_STORES_V17,/.test(schemaSource)
   || !schemaSource.includes('this.version(18).stores(STORYFORGE_STORES_V18)')
-  || !/export const STORYFORGE_STORES\s*=\s*\{\s*\.\.\.STORYFORGE_STORES_V18,/.test(schemaSource)
+  || !/export const STORYFORGE_STORES_V19\s*=\s*\{\s*\.\.\.STORYFORGE_STORES_V18,/.test(schemaSource)
+  || !schemaSource.includes('this.version(19).stores(STORYFORGE_STORES_V19)')
+  || !/export const STORYFORGE_STORES\s*=\s*\{\s*\.\.\.STORYFORGE_STORES_V19,/.test(schemaSource)
   || !schemaSource.includes("workspaceDeletionReceipts: '++id, &operationId, expiresAt'")
   || !schemaSource.includes("worldWorkSelectionReceipts: '++id, &operationId, expiresAt'")
   || !schemaSource.includes("extensionScopeActionReceipts: '++id, &operationId, expiresAt'")
+  || !schemaSource.includes("codexRunOperationReceipts: '&operationId, expiresAt'")
   || !schemaSource.includes("workCoverAssets: STORYFORGE_STORES_V15.workCoverAssets + ', materializationRunId'")
   || !schemaSource.includes("workCoverAdoptions: STORYFORGE_STORES_V15.workCoverAdoptions + ', materializationRunId'")
   || !schemaSource.includes("worldSourceReceipts: '++id, projectId, worldId, worldReleaseId, &[worldId+declarationHash], [worldId+packageDigest], [worldId+releaseUid]'" )
   || !schemaSource.includes('this.version(STORYFORGE_SCHEMA_VERSION).stores(STORYFORGE_STORES)')
-  || (schemaSource.match(/\.version\(/g) ?? []).length !== 19
+  || (schemaSource.match(/\.version\(/g) ?? []).length !== 20
   || schemaSource.includes('.upgrade(')
   || !schemaSource.includes("productMediaAssets: '++id, projectId, worldId, workId, ownerKind, productType, productReleaseId, productRuntimeSessionId, &[productReleaseId+assetKey+version], &[productRuntimeSessionId+assetKey+version]"))
 }
-if (!hasCurrentSchemaV19(currentSchemaSource)) {
-  violations.push('[㉝B当前 schema] 必须使用 storyforge-core v19、保留 v1 至 v18 兼容桥与独立 v13 形状、零数据改写 upgrade，并保留当前根、媒资与本机操作回执')
+if (!hasCurrentSchemaV20(currentSchemaSource)) {
+  violations.push('[㉝B当前 schema] 必须使用 storyforge-core v20、保留 v1 至 v19 兼容桥与独立 v13 形状、零数据改写 upgrade，并保留当前根、媒资与本机操作回执')
 }
 // Keep the version bump strict: a stale baseline or missing frozen/index
 // declaration must still fail this guard. No product or database writes here.
 /** @type {Array<[string, string, boolean]>} */
 const currentSchemaControls = [
-  ['current-v19', currentSchemaSource, true],
-  ['stale-current-v18', currentSchemaSource.replace('STORYFORGE_SCHEMA_VERSION = 19', 'STORYFORGE_SCHEMA_VERSION = 18'), false],
+  ['current-v20', currentSchemaSource, true],
+  ['stale-current-v19', currentSchemaSource.replace('STORYFORGE_SCHEMA_VERSION = 20', 'STORYFORGE_SCHEMA_VERSION = 19'), false],
   ['missing-v15-bridge', currentSchemaSource.replace('this.version(15).stores(STORYFORGE_STORES_V15)', ''), false],
   ['wrong-v15-inheritance', currentSchemaSource.replace('export const STORYFORGE_STORES_V15 = {\n  ...STORYFORGE_STORES_V14,', 'export const STORYFORGE_STORES_V15 = {\n  ...STORYFORGE_STORES_V13,'), false],
   ['missing-asset-repair-index', currentSchemaSource.replace("workCoverAssets: STORYFORGE_STORES_V15.workCoverAssets + ', materializationRunId'", 'workCoverAssets: STORYFORGE_STORES_V15.workCoverAssets'), false],
@@ -1990,9 +1993,11 @@ const currentSchemaControls = [
   ['missing-work-selection-receipts', currentSchemaSource.replace("worldWorkSelectionReceipts: '++id, &operationId, expiresAt'", ''), false],
   ['missing-v18-bridge', currentSchemaSource.replace('this.version(18).stores(STORYFORGE_STORES_V18)', ''), false],
   ['missing-extension-scope-receipts', currentSchemaSource.replace("extensionScopeActionReceipts: '++id, &operationId, expiresAt'", ''), false],
+  ['missing-v19-bridge', currentSchemaSource.replace('this.version(19).stores(STORYFORGE_STORES_V19)', ''), false],
+  ['missing-codex-run-operation-receipts', currentSchemaSource.replace("codexRunOperationReceipts: '&operationId, expiresAt'", ''), false],
 ]
 for (const [name, source, expected] of currentSchemaControls) {
-  if ((!expected && source === currentSchemaSource) || hasCurrentSchemaV19(source) !== expected) {
+  if ((!expected && source === currentSchemaSource) || hasCurrentSchemaV20(source) !== expected) {
     violations.push(`[㉝B版本守卫自测] ${name} 未能区分当前基线与缺失桥/索引`)
   }
 }

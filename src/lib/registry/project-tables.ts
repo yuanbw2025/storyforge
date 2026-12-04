@@ -142,6 +142,9 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
   { table: db.extensionScopeActionReceipts, name: 'extensionScopeActionReceipts', owner: 'global', exportable: false,
     note: '本机工坊授权操作回执，与原生插件作用域事务一起提交；项目导出保留原生历史，MCP 操作标识仅留本机' },
 
+  { table: db.codexRunOperationReceipts, name: 'codexRunOperationReceipts', owner: 'global', exportable: false,
+    note: '本机作者的词条运行操作回执，与原生证据同事务提交；连接和操作标识不进入备份' },
+
   { table: db.extensionPackages, name: 'extensionPackages', owner: 'global', exportable: false, note: '本机插件字节，不随作品备份执行或传递' },
 
   { table: db.extensionProfiles, name: 'extensionProfiles', owner: 'project', exportable: true, exportIdField: true, introducedBackupVersion: 15,
