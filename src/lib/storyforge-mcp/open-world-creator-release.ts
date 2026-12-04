@@ -1,0 +1,79 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { readTextOpenWorldCreatorQualityWorkspaceV1 } from '../open-world/creator-quality'
+import {
+  prepareTextOpenWorldCreatorReleaseV1,
+  publishTextOpenWorldCreatorReleaseV1,
+  type TextOpenWorldCreatorPublicationAcknowledgementV1,
+} from '../open-world/creator-release'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { hashMcpFile } from './attachments'
+import { assertWorkspaceCommitAuthority, McpActionError, type McpAuthorization } from './authorization'
+import { requireOwnedCreatorBuild } from './open-world-creator-build'
+import { recoverMcpProductPublication } from './production'
+
+type Owner = WorkspaceOwnershipResolution
+type Build = McpToolArguments['storyforge_open_world_creator_quality']
+type Publish = McpToolArguments['storyforge_open_world_creator_publish']
+
+export async function readMcpOpenWorldCreatorQuality(owner: Owner, input: Build & { snapshotHash?: string }, signal: AbortSignal) {
+  await requireOwnedCreatorBuild(owner, input)
+  const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({ scope: owner.scope,
+    productionId: input.productionId, expectedBuildId: input.buildId })
+    .catch(() => { throw new McpActionError('conflict', 'The current Creator Build has no verified assembly for quality review.') })
+  const blob = new Blob([JSON.stringify(workspace)], { type: 'application/json' })
+  const snapshotHash = await hashMcpFile(blob, signal)
+  if (input.snapshotHash !== undefined && input.snapshotHash !== snapshotHash) {
+    throw new McpActionError('conflict', 'Read the current Creator quality snapshot before disclosing it.')
+  }
+  const summary = {
+    productionId: input.productionId, buildId: input.buildId, snapshotHash,
+    buildNumber: workspace.build.buildNumber, buildStatus: workspace.buildStatus,
+    governanceSnapshotHash: workspace.governanceSnapshotHash, hardGatesPassed: workspace.hardGatesPassed,
+    gateBlockerCount: workspace.blockers.length, modelFindingCount: workspace.modelFindings.length, issueCount: workspace.issues.length,
+    grayboxCandidateCount: workspace.grayboxCandidates.length, calibrationReceiptHash: workspace.calibrationReceipt?.receiptHash ?? null,
+    grayboxReceiptHash: workspace.grayboxReceipt?.receiptHash ?? null, fullPlaytestReceiptHash: workspace.fullPlaytestReceipt?.receiptHash ?? null,
+    updateVerificationReceiptHash: workspace.updateVerificationReceipt?.receiptHash ?? null,
+    releaseQualityReady: workspace.releaseQualityReady, releaseQualityReceiptHash: workspace.releaseQualityReceipt?.receiptHash ?? null,
+  }
+  return { blob, summary }
+}
+
+async function prepareMcpCreatorPublication(owner: Owner, input: Build) {
+  await requireOwnedCreatorBuild(owner, input)
+  const prepared = await prepareTextOpenWorldCreatorReleaseV1({ scope: owner.scope,
+    productionId: input.productionId, expectedBuildId: input.buildId })
+    .catch(() => { throw new McpActionError('conflict', 'The current Creator Build has not passed native publication review.') })
+  const { title, releaseVersion, adoptionIntentHash, intent, creatorRelease, mediaAssetKeys } = prepared
+  const preview = { productionId: input.productionId, buildId: intent.buildId, title, releaseVersion, adoptionIntentHash,
+    buildNumber: intent.buildNumber, packageHash: intent.packageHash, manifestHash: intent.manifestHash,
+    ...creatorRelease, mediaAssetCount: mediaAssetKeys.length }
+  return { prepared, preview }
+}
+
+export async function previewMcpCreatorPublication(owner: Owner, input: Build) {
+  return (await prepareMcpCreatorPublication(owner, input)).preview
+}
+
+export async function checkMcpCreatorPublication(owner: Owner, input: Publish) {
+  const current = await prepareMcpCreatorPublication(owner, input)
+  const { preview } = current
+  if (preview.sourceKind !== 'world-release' || preview.adoptionIntentHash !== input.adoptionIntentHash || preview.packageHash !== input.expectedPackageHash
+    || preview.releaseQualityReceiptHash !== input.qualityReceiptHash) {
+    throw new McpActionError('conflict', 'Review the current native release intent, package and quality receipt before publishing.')
+  }
+  return current
+}
+
+export async function publishMcpCreatorRelease(owner: Owner, auth: McpAuthorization, input: Publish, operationId: string,
+  acknowledgement: TextOpenWorldCreatorPublicationAcknowledgementV1) {
+  const { prepared } = await checkMcpCreatorPublication(owner, input)
+  await publishTextOpenWorldCreatorReleaseV1({ scope: owner.scope, productionId: input.productionId, prepared,
+    releaseLabel: input.label, acknowledgement, authorizationNonce: operationId, commandId: operationId,
+    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const result = await recoverMcpProductPublication(owner, input.productionId, operationId, input.buildId)
+  if (!result?.result.releaseAuthorizationHash || result.result.qualityReceiptHash !== input.qualityReceiptHash
+    || result.result.adoptionIntentHash !== input.adoptionIntentHash) {
+    throw new Error('The immutable native Creator release could not be verified.')
+  }
+  return result
+}

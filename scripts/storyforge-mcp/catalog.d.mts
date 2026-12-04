@@ -586,6 +586,11 @@ export interface McpToolArguments {
     contentHash: string; file?: 'json' | 'media' }
   storyforge_open_world_creator_task_evidence: { productionId: number; buildId: number; taskKey: string; offset?: number }
   storyforge_open_world_creator_task_evidence_read: RequestKey & { productionId: number; buildId: number; taskKey: string; index: number; evidenceHash: string }
+  storyforge_open_world_creator_quality: { productionId: number; buildId: number }
+  storyforge_open_world_creator_quality_read: RequestKey & { productionId: number; buildId: number; snapshotHash: string }
+  storyforge_open_world_creator_release_preview: { productionId: number; buildId: number }
+  storyforge_open_world_creator_publish: RequestKey & { productionId: number; buildId: number; adoptionIntentHash: string;
+    expectedPackageHash: string; qualityReceiptHash: string; label: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

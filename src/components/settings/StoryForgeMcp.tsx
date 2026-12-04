@@ -8,6 +8,7 @@ import { subscribeClientAccount } from '../../lib/account/client-account'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
+import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
@@ -275,6 +276,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_run: '执行已授权的文字开放世界制作',
   storyforge_open_world_creator_artifact_read: '披露此文字开放世界原生工件原件',
   storyforge_open_world_creator_task_evidence_read: '披露此文字开放世界任务的原始证据',
+  storyforge_open_world_creator_quality_read: '披露此文字开放世界的原生质量工作台',
+  storyforge_open_world_creator_publish: '正式发布此文字开放世界版本',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -660,10 +663,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [creatorBudgetReview, setCreatorBudgetReview] = useState<TextOpenWorldCreatorPreflightAcknowledgementV1>({
     credentialPolicyReviewed: false, providerAndModelReviewed: false, priceAndBudgetReviewed: false, mediaCostBoundaryReviewed: false,
   })
+  const [creatorPublication, setCreatorPublication] = useState<TextOpenWorldCreatorPublicationAcknowledgementV1>({
+    sourceAndRightsReviewed: false, buildAndQualityReviewed: false, immutableReleaseReviewed: false, publishNow: false,
+  })
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
   const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
+  const creatorRelease = approval.openWorldCreator?.publication
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
   const recoveringPackage = approval.name === 'storyforge_project_import_workspace_package'
@@ -1199,6 +1206,30 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <span>{label}</span>
       </label>)}
     </fieldset>}
+    {creatorRelease && <fieldset className="mt-2 space-y-1 text-sm">
+      <legend>{creatorRelease.label} · v{creatorRelease.releaseVersion}</legend>
+      <dl className="max-h-40 overflow-auto break-all">
+        {([
+          [zh ? '来源凭据' : 'Source pin', creatorRelease.sourcePinHash],
+          [zh ? '实际来源清单' : 'Source manifest', creatorRelease.sourceManifestHash],
+          [zh ? '装配报告' : 'Integration report', creatorRelease.integrationReportHash],
+          [zh ? '治理快照' : 'Governance snapshot', creatorRelease.governanceSnapshotHash],
+          [zh ? '运行包' : 'Runtime package', creatorRelease.packageHash],
+          [zh ? '最终质量回执' : 'Final quality receipt', creatorRelease.releaseQualityReceiptHash],
+          [zh ? '媒资数量' : 'Media count', creatorRelease.mediaAssetCount],
+        ] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value}</code></dd></div>)}
+      </dl>
+      {([
+        ['sourceAndRightsReviewed', zh ? '我已复核来源与权利' : 'I verified the source and rights'],
+        ['buildAndQualityReviewed', zh ? '我已复核 Build 与质量证据' : 'I verified the Build and quality evidence'],
+        ['immutableReleaseReviewed', zh ? '我理解发布版本不可变' : 'I understand that the release is immutable'],
+        ['publishNow', zh ? '我确认立即正式发布' : 'I authorize publication now'],
+      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
+        <input type="checkbox" checked={creatorPublication[key]}
+          onChange={event => setCreatorPublication({ ...creatorPublication, [key]: event.currentTarget.checked })} />
+        <span>{label}</span>
+      </label>)}
+    </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
@@ -1599,8 +1630,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) || (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
         (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
         (approval.openWorldCreator?.confirmPreflight && !Object.values(creatorBudgetReview).every(Boolean)) ||
+        (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
-        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, { brief: creatorAcknowledgements, preflight: creatorBudgetReview })
+        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
+          brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
+        })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}

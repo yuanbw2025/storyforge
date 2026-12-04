@@ -352,8 +352,9 @@ export async function checkMcpProductPublication(owner: WorkspaceOwnershipResolu
   return preview
 }
 
-export async function recoverMcpProductPublication(owner: WorkspaceOwnershipResolution, productionId: number, operationId: string) {
-  await requireMcpProduction(owner, productionId)
+export async function recoverMcpProductPublication(owner: WorkspaceOwnershipResolution, productionId: number, operationId: string, creatorBuildId?: number) {
+  const production = await requireMcpProduction(owner, productionId)
+  if (creatorBuildId !== undefined && production.productType !== 'text-open-world') return undefined
   const command = await db.productProductionCommands.where('[productionId+commandId]').equals([productionId, operationId]).first()
   if (!command || command.type !== 'publish' || command.status !== 'succeeded'
     || !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
@@ -363,11 +364,22 @@ export async function recoverMcpProductPublication(owner: WorkspaceOwnershipReso
     || build?.productionId !== productionId || build.releasedProductReleaseId !== release.id
     || build.adoptionIntentHash !== receipt.adoptionIntentHash || build.packageHash !== receipt.packageHash
     || !await assertRecordInScope(owner.scope, 'productReleases', release, { owner: 'work' })
-    || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })
-    || await hashProductProductionValueV2(JSON.parse(release.manifestJson)) !== release.contentHash) return undefined
+    || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })) return undefined
+  const manifest = JSON.parse(release.manifestJson) as import('../types').ProductReleaseManifestV1 | import('../types').ProductReleaseManifestV2
+  if (await hashProductProductionValueV2(manifest) !== release.contentHash) return undefined
+  let creator: { qualityReceiptHash: string; releaseAuthorizationHash: string } | undefined
+  if (creatorBuildId !== undefined) {
+    const source = manifest.sourceContracts
+    if (receipt.buildId !== creatorBuildId || release.productType !== 'text-open-world'
+      || !('schema' in source) || source.schema !== 'storyforge.text-open-world-creator-release-source-contracts') return undefined
+    const { releaseAuthorization, releaseQuality } = source
+    if (releaseAuthorization.adoptionIntentHash !== receipt.adoptionIntentHash || releaseAuthorization.runtimePackageHash !== receipt.packageHash
+      || releaseAuthorization.releaseQualityReceiptHash !== releaseQuality.receiptHash) return undefined
+    creator = { qualityReceiptHash: releaseQuality.receiptHash, releaseAuthorizationHash: releaseAuthorization.authorizationHash }
+  }
   return { state: 'committed' as const, result: {
     ...releaseSummary({ ...release, id: release.id }), productionId, buildId: receipt.buildId, packageHash: receipt.packageHash,
-    adoptionIntentHash: receipt.adoptionIntentHash, nativeCommandId: command.commandId,
+    adoptionIntentHash: receipt.adoptionIntentHash, nativeCommandId: command.commandId, ...creator,
   } }
 }
 

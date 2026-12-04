@@ -45,6 +45,8 @@ import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-world-creator-build'
 import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { createTextOpenWorldRuntimeAIRunContractV1 } from '../../src/lib/open-world/runtime-ai-contract'
+import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
 const governance = vi.hoisted(() => ({
   productionId: 0,
@@ -684,6 +686,12 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
     })
     expect(required.gateId).toBe('text-open-world.creator.release-quality')
+    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
+    const signal = new AbortController().signal
+    const approved = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
+    expect(approved.summary).toMatchObject({ releaseQualityReady: true, releaseQualityReceiptHash: required.receiptHash })
+    const disclosed = await readMcpOpenWorldCreatorQuality(owner, { ...seeded, snapshotHash: approved.summary.snapshotHash }, signal)
+    expect(JSON.parse(await disclosed.blob.text()).releaseQualityReceipt).toEqual(finalized.releaseQualityReceipt)
 
     await recordTextOpenWorldCreatorIssueV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
@@ -696,6 +704,8 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
       scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
     })
     expect(stale.releaseQualityReady).toBe(false)
+    await expect(readMcpOpenWorldCreatorQuality(owner, { ...seeded, snapshotHash: approved.summary.snapshotHash }, signal))
+      .rejects.toMatchObject({ state: 'conflict' })
     await expect(requirePassedTextOpenWorldCreatorQualityGateV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
     })).rejects.toThrow(/未通过发布质量门/)
