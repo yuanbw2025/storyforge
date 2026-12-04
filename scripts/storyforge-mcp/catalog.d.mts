@@ -23,6 +23,7 @@ import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreator
 import type { TextOpenWorldVisualDecisionV1 } from '../../src/lib/open-world/creator-visual-review-contract'
 import type { TextOpenWorldCreatorMediaRightsBasisV1 } from '../../src/lib/open-world/creator-media-contract'
 import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../../src/lib/open-world/creator-artifact-edit-contract'
+import type { CharacterLifecycleTaskInputV1 } from '../../src/lib/agent/character-lifecycle-copilot'
 
 type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
@@ -38,6 +39,8 @@ type RequestKey = { requestKey: string }
 export type McpBuiltinExampleId = 'mist-harbor-avg' | 'mist-harbor-adventure' | 'salt-ridge' | 'tidemark-echo' | 'tidemark' | 'aphelion'
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
+type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }
+type CharacterLifecycleCandidateRef = RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
 type OpenWorldCreatorPreflight = { conversationId: number; briefHash: string; resourceProfile?: 'standard-v1' | 'bounded-repair-v1';
   pricing?: { mode: 'catalog' | 'local-zero' } | { mode: 'manual'; manual: { inputUsdPerMillionTokens: number | null;
     outputUsdPerMillionTokens: number | null; sourceLabel: string; asOf: string; accountZeroCostConfirmed?: boolean } } }
@@ -202,6 +205,13 @@ export interface McpToolArguments {
   storyforge_work_task_center_list: { filter?: 'all' | 'attention' | 'running' | 'done'; offset?: number }
   storyforge_work_task_center_get: { runId: number; beforeSequence?: number }
   storyforge_work_task_center_open: RequestKey & { runId: number; expectedLastSequence: number; view: 'task' | 'workbench' }
+  storyforge_character_lifecycle_source: CharacterLifecycleSource
+  storyforge_character_lifecycle_generate: RequestKey & CharacterLifecycleSource & { sourceHash: string; authorInstruction?: string }
+  storyforge_character_lifecycle_get: { runId: number }
+  storyforge_character_lifecycle_candidate_read: CharacterLifecycleCandidateRef
+  storyforge_character_lifecycle_response_read: RequestKey & { runId: number; expectedLastSequence: number; responseHash: string }
+  storyforge_character_lifecycle_revise: CharacterLifecycleCandidateRef & { fields: { reason?: string; ending?: string; activeChapterRange?: string } }
+  storyforge_character_lifecycle_decide: CharacterLifecycleCandidateRef & { decision: 'adopt' | 'reject' }
   storyforge_project_folder_snapshot_get: Record<string, never>
   storyforge_project_folder_snapshot_save: RequestKey & { expectedSha256: string | null }
   storyforge_project_folder_bind: RequestKey & { expectedBound: boolean }

@@ -40,9 +40,15 @@ exports.run = async () => {
     await extension.activate()
     await writeEvidence('host', { version: vscode.version, mcpAccess: vscode.workspace.getConfiguration('chat').get('mcp.access'),
       nativePickerAvailable: (await vscode.commands.getCommands()).includes('workbench.mcp.listServer') })
-    // Let the isolated editor start this single server from its normal picker.
+    // The native picker requests providers asynchronously. Wait until the
+    // editor has requested this definition before starting the sole server.
     const selection = vscode.commands.executeCommand('workbench.mcp.listServer')
     void Promise.resolve(selection).catch(() => undefined)
+    await until(() => fs.stat(path.join(process.env.STORYFORGE_VSCODE_PROBE_DIR, 'discovery.json'))
+      .then(() => true, error => { if (error.code !== 'ENOENT') throw error }), 'native server discovery')
+    await delay(1000)
+    const start = vscode.commands.executeCommand('workbench.mcp.startServer', '*', { waitForLiveTools: true })
+    void Promise.resolve(start).catch(error => writeEvidence('start-error', { message: String(error) }))
     const normalized = value => value.toLowerCase().replace(/[^a-z0-9]/g, '')
     const tool = suffix => until(() => vscode.lm.tools.find(item => normalized(item.name).endsWith(normalized(suffix))), suffix)
     const invoke = async (suffix, input) => {

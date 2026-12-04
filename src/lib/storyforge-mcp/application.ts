@@ -836,6 +836,13 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpCharacters(owner!, command.args.afterCharacterId) }
           break
         }
+        case 'storyforge_character_lifecycle_source':
+        case 'storyforge_character_lifecycle_get': {
+          const native = await import('./character-lifecycle')
+          result = { state: 'available', result: command.name === 'storyforge_character_lifecycle_source' ?
+            await native.getMcpCharacterLifecycleSource(owner!, command.args) : (await native.readMcpCharacterLifecycleRun(owner!, command.args.runId)).summary }
+          break
+        }
         case 'storyforge_character_relation_list': {
           const { listMcpCharacterRelations } = await import('./character-relations')
           result = { state: 'available', result: await listMcpCharacterRelations(owner!, command.args.afterRelationId) }
@@ -1664,6 +1671,17 @@ export class McpApplication {
       const { recoverMcpCharacterChange } = await import('./characters')
       const result = await recoverMcpCharacterChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_character_lifecycle_generate' || row.name === 'storyforge_character_lifecycle_decide') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpCharacterLifecycleRun } = await import('./character-lifecycle')
+      const actual = await recoverMcpCharacterLifecycleRun(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.nativeCharacterLifecycleDecision)
+      if (actual) return { ...actual, operationId: row.id }
+    }
+    if (row.name === 'storyforge_character_lifecycle_revise' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpCharacterLifecycleRevision } = await import('./character-lifecycle')
+      const actual = await recoverMcpCharacterLifecycleRevision(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_character_relation_create' || row.name === 'storyforge_character_relation_update' || row.name === 'storyforge_character_relation_remove') {
       const { recoverMcpRelationChange } = await import('./character-relations')
@@ -2935,6 +2953,32 @@ export class McpApplication {
       const { readMcpCharacterRelation } = await import('./character-relations')
       const row = await readMcpCharacterRelation(await readAuthorizedWorkspace(this.auth), command.args)
       pending.character = { label: row.label, before: { fromCharacterId: row.fromCharacterId, toCharacterId: row.toCharacterId, relationType: row.relationType } }
+    }
+    if (command.name === 'storyforge_character_lifecycle_generate') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./character-lifecycle')
+      const { review } = await native.previewMcpCharacterLifecycle(owner, command.args)
+      pending.character = { label: review.title, before: { narrativeStatus: review.currentStatus },
+        after: { narrativeStatus: review.targetStatus, ...(command.args.authorInstruction && { instruction: command.args.authorInstruction }) },
+        links: review.evidence.map(item => ({ field: item.table, id: item.id, title: item.title })) }
+      pending.model = await captureMcpModel(native.CHARACTER_LIFECYCLE_MCP_MODEL, owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_character_lifecycle_candidate_read' || command.name === 'storyforge_character_lifecycle_revise' ||
+      command.name === 'storyforge_character_lifecycle_decide' || command.name === 'storyforge_character_lifecycle_response_read') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./character-lifecycle')
+      if (command.name === 'storyforge_character_lifecycle_response_read') {
+        const run = await native.readMcpCharacterLifecycleRun(owner, command.args.runId, command.args.expectedLastSequence)
+        if (!run.responses.some(item => item.responseHash === command.args.responseHash)) throw mcpUnavailable()
+        pending.character = { label: '#' + run.summary.target.characterId, before: { responseHash: command.args.responseHash } }
+      } else if (command.name === 'storyforge_character_lifecycle_candidate_read') {
+        const current = await native.readMcpCharacterLifecycleCandidate(owner, command.args)
+        pending.character = { label: current.candidate.payload.label, before: { ...current.draft } }
+      } else {
+        const current = await native.previewMcpCharacterLifecycleDecision(owner, command.args)
+        pending.character = { label: current.candidate.payload.label, before: { ...current.draft }, after: current.proposed ?
+          { ...current.proposed } : command.name === 'storyforge_character_lifecycle_decide' ? { decision: command.args.decision } : undefined }
+      }
     }
     if (command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update') {
       const { previewMcpRelationChange } = await import('./character-relations')
@@ -4526,6 +4570,7 @@ export class McpApplication {
         nativeChapterMemoryDecision: command.name === 'storyforge_work_memory_decide' ? command.args.decision : 'abandon' as const,
       } : {}),
       ...(command.name === 'storyforge_work_style_control' ? { nativeStyleDecision: command.args.decision } : {}),
+      ...(command.name === 'storyforge_character_lifecycle_decide' ? { nativeCharacterLifecycleDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_device_example_start' && command.args.journey.kind === 'new' ? { nativeExampleId: command.args.exampleId } : {}),
       ...(command.name === 'storyforge_device_example_action' || command.name === 'storyforge_device_example_checkpoint_save' ||
         command.name === 'storyforge_device_example_fork'
@@ -4566,6 +4611,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_style_start'
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_story_arc_generate'
+        || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
@@ -4604,6 +4650,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inventory_adopt' || command.name === 'storyforge_work_inventory_abandon'
         || command.name === 'storyforge_location_write'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
+        || command.name === 'storyforge_character_lifecycle_revise'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove'
@@ -5021,6 +5068,39 @@ export class McpApplication {
       if (!pending.characterApprovalHash) throw mcpUnavailable()
       const result = await writeMcpCharacter(owner, this.auth, command.args, row.id, pending.characterApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_character_lifecycle_generate') {
+      const { startMcpCharacterLifecycle } = await import('./character-lifecycle')
+      const result = await startMcpCharacterLifecycle(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_character_lifecycle_candidate_read' || command.name === 'storyforge_character_lifecycle_response_read' ||
+      command.name === 'storyforge_character_lifecycle_revise' || command.name === 'storyforge_character_lifecycle_decide') {
+      const native = await import('./character-lifecycle')
+      switch (command.name) {
+        case 'storyforge_character_lifecycle_candidate_read': {
+          const current = await native.readMcpCharacterLifecycleCandidate(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([current.candidate.draft], { type: 'application/json' }),
+            'storyforge-character-lifecycle-candidate.json', this.auth.signal)
+          return { state: 'completed', result: { ...current.summary, attachment } }
+        }
+        case 'storyforge_character_lifecycle_response_read': {
+          const current = await native.readMcpCharacterLifecycleRun(owner, command.args.runId, command.args.expectedLastSequence)
+          const original = current.responses.find(item => item.responseHash === command.args.responseHash)
+          if (!original) throw mcpUnavailable()
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([original.raw], { type: 'text/plain;charset=utf-8' }),
+            'storyforge-character-lifecycle-response.txt', this.auth.signal)
+          return { state: 'completed', result: { runId: command.args.runId, responseHash: original.responseHash, attachment } }
+        }
+        case 'storyforge_character_lifecycle_revise':
+          return { state: 'committed', result: await native.reviseMcpCharacterLifecycle(owner, this.auth, command.args, row.id) }
+        case 'storyforge_character_lifecycle_decide': return native.decideMcpCharacterLifecycle(owner, this.auth, command.args)
+      }
     }
     if (command.name === 'storyforge_character_relation_read') {
       const { readMcpCharacterRelation } = await import('./character-relations')

@@ -43,7 +43,7 @@ export async function readMcpWorkTask(owner: Owner, input: McpToolArguments['sto
     .reverse().filter(event => event.projectId === run.projectId && (event.worldGroupId ?? null) === (run.worldGroupId ?? null)).limit(31).toArray() : []
   const events = rows.slice(0, 30).map(({ type, generation, sequence, contractHash, createdAt }) =>
     ({ type, generation, sequence, contractHash, createdAt }))
-  return { ...summarizeRun(run), events, nextBeforeSequence: rows.length > events.length ? events.at(-1)?.sequence ?? null : null }
+  return { ...summarizeRun(run), events, nextBeforeSequence: rows.length > events.length ? events[events.length - 1].sequence : null }
 }
 
 export async function previewMcpOpenWorkTask(owner: Owner, input: McpToolArguments['storyforge_work_task_center_open']) {

@@ -1000,15 +1000,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
   ], env: { ...process.env, STORYFORGE_VSCODE_PROBE_DIR: evidence, STORYFORGE_VSCODE_PROBE_CONFIG: serverConfig } })
   try {
     const window = await editor.firstWindow()
-    const startProbe = async () => {
-      const trustWorkspace = window.getByRole('button', { name: /^Yes, I trust the authors/ })
-      if (await trustWorkspace.first().isVisible()) await trustWorkspace.first().click()
-      const picker = window.locator('.quick-input-widget')
-      const start = picker.getByText(/^Start Server$/, { exact: true })
-      const server = picker.getByText('StoryForge', { exact: true })
-      if (await start.first().isVisible()) await start.first().dblclick()
-      else if (await server.first().isVisible()) await server.first().dblclick()
-    }
+    await window.locator('.monaco-workbench').waitFor({ state: 'visible', timeout: 30_000 })
     const readEvidence = async (name: string) => {
       try { return JSON.parse(await readFile(resolve(evidence, name + '.json'), 'utf8')) as ToolResponse }
       catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
@@ -1021,10 +1013,11 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
         found = await readEvidence(name)
         if (serviceEditorPrompts && !found) {
           // Only confirm this StoryForge test server or its one tool's native dialog.
-          const shelf = window.getByRole('dialog').filter({ hasText: /storyforge/i })
+          const shelf = window.locator('[role=dialog], .notification-toast, .quick-input-widget').filter({ hasText: /storyforge/i })
           const confirmation = shelf.getByRole('button', { name: /^(Trust|Trust Server|Allow|Continue|Run)$/ })
           if (await confirmation.first().isVisible()) await confirmation.first().click()
-          await startProbe()
+          const trustWorkspace = window.getByRole('button', { name: /^Yes, I trust the authors/ })
+          if (await trustWorkspace.first().isVisible()) await trustWorkspace.first().click()
           const options = await window.locator('.quick-input-widget .quick-input-list').filter({ visible: true }).allTextContents()
           const promptTitles = await window.locator('[role=dialog] .dialog-message').allTextContents()
           if (options.length || promptTitles.length) await writeFile(resolve(evidence, 'native-editor-ui.json'), JSON.stringify({ options, promptTitles }))
@@ -4444,6 +4437,97 @@ test('MCP generates native story core candidates with original replies and exact
     const nav = await waitForOperation(client, open.operationId!, 'completed')
     expect(nav.result?.path).toBe('/home/tasks?run=' + runId)
     await expect(page.getByRole('region', { name: '任务详情' })).toBeVisible()
+  } finally { await client.close() }
+})
+
+test('MCP records the native character lifecycle candidate, original reply and approved status', async ({ page }) => {
+  test.setTimeout(100_000)
+  const baseUrl = 'https://character-lifecycle-mcp.invalid/v1'
+  const model = 'character-lifecycle-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'lifecycle-fixture-only',
+      baseUrl, model, temperature: 0.2, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const project = await createFixture(page, 'independent-work', '潮港角色状态')
+  const other = await createFixture(page, 'independent-work', '另一个角色故事')
+  const addOutlineEvidence = async (projectId: number) => page.evaluate(async id => {
+    const path = '/storyforge/src/stores/story-arc.ts'
+    const { useStoryArcStore } = await import(path) as typeof import('../../src/stores/story-arc')
+    return useStoryArcStore.getState().addArc({ projectId: id, name: '守塔人离开码头', type: 'main',
+      description: '灯码头暂时关闭，守塔人在终场留下离开的原因。', stages: '[]' }, id)
+  }, projectId)
+  const evidenceStoryArcId = await addOutlineEvidence(project.projectId)
+  const foreignArc = await addOutlineEvidence(other.projectId)
+  await page.goto('./home/settings?project=' + project.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const roster = await invoke(client, 'character_list')
+    const adding = await invoke(client, 'character_create', { requestKey: 'lifecycle-create-real-character',
+      expectedRevision: roster.result?.expectedRevision, name: '潮港守塔人', axes: { roleWeight: 'main', moralAxis: 'good', orderAxis: 'lawful' } })
+    await approve()
+    const created = await waitForOperation(client, adding.operationId!, 'committed')
+    const characterId = created.result?.characterId
+    const candidate = { version: 1, characterId, fromStatus: 'active', targetStatus: 'inactive',
+      reason: '灯码头暂时关闭，守塔人顺潮离开。', ending: '', activeChapterRange: '' }
+    const raw = '  ' + JSON.stringify(candidate, null, 2) + '\n'
+    let calls = 0
+    await page.route(baseUrl + '/chat/completions', async route => {
+      calls++
+      expect(route.request().postDataJSON()).toMatchObject({ model })
+      await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 } } })
+    })
+    const input = { characterId, targetStatus: 'inactive', evidenceChapterId: null, evidenceStoryArcId }
+    expect((await invoke(client, 'character_lifecycle_source', { ...input, evidenceStoryArcId: foreignArc })).state).toBe('not_available')
+    const source = await invoke(client, 'character_lifecycle_source', input)
+    expect(source.result).toMatchObject({ sourceHash: expect.any(String), review: { currentStatus: 'active', characterId } })
+    const started = await invoke(client, 'character_lifecycle_generate', { ...input, sourceHash: source.result?.sourceHash,
+      requestKey: 'lifecycle-first-native-generation' })
+    expect(started.state).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, started.operationId!, 'candidate_ready')
+    const { runId, candidateHash, lastSequence, originalResponses } = generated.result!
+    const ref = { runId, candidateHash, expectedLastSequence: lastSequence }
+    const original = await invoke(client, 'character_lifecycle_response_read', { requestKey: 'lifecycle-original-response',
+      runId, expectedLastSequence: lastSequence, responseHash: (originalResponses as { responseHash: string }[])[0].responseHash })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, original.operationId!, 'completed')
+    expect((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const exact = await invoke(client, 'character_lifecycle_candidate_read', { ...ref, requestKey: 'lifecycle-disclose-native-candidate' })
+    expect(exact.state).toBe('awaiting_author')
+    await approve()
+    const disclosedCandidate = await waitForOperation(client, exact.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, disclosedCandidate.result?.attachment as McpTestAttachment)).toString('utf8'))).toEqual(candidate)
+    const reason = '守塔人接到旧港水位警报，主动暂离封闭的灯码头。'
+    const revise = await invoke(client, 'character_lifecycle_revise', { ...ref, requestKey: 'lifecycle-revise-native-candidate', fields: { reason } })
+    expect(revise.state).toBe('awaiting_author')
+    await expect(dialog.locator('pre').last()).toContainText(reason)
+    await approve()
+    const revised = await waitForOperation(client, revise.operationId!, 'committed')
+    expect(revised.result?.candidateHash).not.toBe(candidateHash)
+    expect((await invoke(client, 'character_lifecycle_decide', { ...ref, requestKey: 'lifecycle-stale-native-candidate', decision: 'adopt' })).state).toBe('conflict')
+    const recent = await invoke(client, 'character_lifecycle_get', { runId })
+    const decision = await invoke(client, 'character_lifecycle_decide', { runId, candidateHash: revised.result?.candidateHash,
+      expectedLastSequence: recent.result?.lastSequence, requestKey: 'lifecycle-adopt-native-candidate', decision: 'adopt' })
+    expect(decision.state).toBe('awaiting_author')
+    await approve()
+    const committed = await waitForOperation(client, decision.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ characterId, status: 'inactive', target: { evidenceStoryArcId }, adoptionHash: expect.any(String) })
+    await simulateMcpReplyLoss(page, committed.operationId!)
+    expect((await waitForOperation(client, committed.operationId!, 'committed')).result).toEqual(committed.result)
+    expect(await page.evaluate(async id => {
+      const module = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(module) as typeof import('../../src/lib/db/schema')
+      return (await db.characters.get(Number(id)))?.statusReason
+    }, characterId)).toBe(reason)
+    expect(calls).toBe(1)
   } finally { await client.close() }
 })
 

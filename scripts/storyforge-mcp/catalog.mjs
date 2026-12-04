@@ -192,6 +192,10 @@ const tabletopCoordinate = z.string().min(1).max(200)
 const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinate, tabletopCoordinate.nullable())
   .refine(fields => Object.keys(fields).length <= 32)).refine(plans => Object.keys(plans).length <= 7)
 const runtimeSaveHead = { baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), baseStateHash: hash }
+const characterLifecycleSource = { characterId: id, worldGroupId: id.optional(), evidenceChapterId: id.nullable(),
+  evidenceStoryArcId: id.nullable(), targetStatus: z.enum(['planned', 'active', 'inactive', 'retired', 'deceased']) }
+const characterLifecycleRun = { runId: id, expectedLastSequence: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER) }
+const characterLifecycleCandidate = { requestKey, ...characterLifecycleRun, candidateHash: hash }
 const openWorldActionKey = z.string().min(1).max(200)
 const openWorldActionTarget = { actionKey: openWorldActionKey, targetKey: openWorldActionKey.nullable() }
 const avgRuntimeAction = z.discriminatedUnion('type', [
@@ -771,6 +775,26 @@ const registry = Object.freeze({
   storyforge_character_update: tool(author, 'Edit author-controlled fields on one native character',
     'Review the exact old and proposed fields. Confirm the original character revision and verify the native saved record. Lifecycle status uses a separate authoring action.',
     { requestKey, characterId: id, expectedRevision: hash, fields: characterFields }, { destructiveHint: true }),
+  storyforge_character_lifecycle_source: tool(workspace, 'Inspect the native character status and selected story evidence',
+    'Read the exact character and its chapter or story arc evidence for a native lifecycle candidate.',
+    characterLifecycleSource, { readOnlyHint: true }),
+  storyforge_character_lifecycle_generate: tool(author, 'Generate a native character lifecycle candidate',
+    'Ask the author to run the registered lifecycle Skill with the inspected evidence and current model connection.',
+    { requestKey, ...characterLifecycleSource, sourceHash: hash, authorInstruction: z.string().trim().max(1000).optional() },
+    { destructiveHint: false, openWorldHint: true }),
+  storyforge_character_lifecycle_get: tool(workspace, 'Read the original character lifecycle task',
+    'Read native run status, candidate revision and recorded response identities.', { runId: id }, { readOnlyHint: true }),
+  storyforge_character_lifecycle_candidate_read: tool(author, 'Disclose the exact native character lifecycle candidate',
+    'Ask the author to disclose the saved status change and its reason at the inspected revision.', characterLifecycleCandidate, { readOnlyHint: true }),
+  storyforge_character_lifecycle_response_read: tool(author, 'Disclose the exact character lifecycle model response',
+    'Ask the author to disclose the original recorded model reply.', { requestKey, ...characterLifecycleRun, responseHash: hash }, { readOnlyHint: true }),
+  storyforge_character_lifecycle_revise: tool(author, 'Revise the native character lifecycle candidate text',
+    'Ask the author to revise the reason, ending or active chapter range of the exact candidate.',
+    { ...characterLifecycleCandidate, fields: z.strictObject({ reason: z.string().trim().min(1).max(8000).optional(),
+      ending: z.string().max(12000).optional(), activeChapterRange: z.string().max(2000).optional() }) }, { destructiveHint: false }),
+  storyforge_character_lifecycle_decide: tool(author, 'Decide the exact character lifecycle candidate',
+    'Ask the author to adopt or reject the exact native lifecycle candidate. The registered adoption path records the bound evidence.',
+    { ...characterLifecycleCandidate, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: false }),
   storyforge_character_relation_list: tool(workspace, 'List native relationships in the authorized World',
     'Read saved relationship identities, direction, type and endpoint identities. Request an exact record to read the full author description.',
     { afterRelationId: id.optional() }, { readOnlyHint: true }),
@@ -2369,6 +2393,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_text_replace_', ['independent.longform']],
   ['storyforge_location_extraction_', ['independent.longform']],
   ['storyforge_location_', mapProducts],
+  ['storyforge_character_lifecycle_', ['independent.longform']],
   ['storyforge_character_', mapProducts],
   ['storyforge_story_arc_', mapProducts],
   ['storyforge_node_', mapProducts],

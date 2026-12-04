@@ -1,5 +1,6 @@
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig } from '../ai/client'
+import type { Transaction } from 'dexie'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
 import {
   prepareGenerationNode,
@@ -7,6 +8,7 @@ import {
   type PreparedGenerationNode,
 } from '../generation/generation-node'
 import { adopt } from '../registry/adopt'
+import { db } from '../db/schema'
 import type { AssembleContextResult } from '../registry/types'
 import type {
   AIConfig,
@@ -17,7 +19,7 @@ import type {
   StoryArc,
   WorkspaceScope,
 } from '../types'
-import { readOwnedRows, resolveReadScopeLike } from '../workspace/scope'
+import { readOwnedRows, resolveReadScopeLike, scopeTransactionTables } from '../workspace/scope'
 import { executeContextGatewayV1, type ContextGatewayExecutionV1 } from '../context-gateway/execution'
 import { isContextGatewayRequiredForWriteTargetV1 } from '../context-gateway/skill-policy'
 import {
@@ -115,6 +117,16 @@ export interface PreparedCharacterLifecycleCopilotV1 {
 interface CharacterLifecycleDependenciesV1 {
   runAI?: (messages: ChatMessage[]) => Promise<string>
   readCurrentSnapshot?: () => Promise<CharacterLifecycleSnapshotV1>
+  observeModel?: (run: (messages: ChatMessage[], result: ChatResult) => Promise<string>, messages: ChatMessage[]) => Promise<string>
+}
+
+export interface CharacterLifecycleModelAuthorityV1 {
+  config: AIConfig
+  assertMayDispatch: () => Promise<void>
+}
+
+export function characterLifecycleAdoptionTablesV1() {
+  return scopeTransactionTables(db.characters, db.chapters, db.storyArcs, db.temporalFacts)
 }
 
 export class CharacterLifecycleStaleError extends Error {
@@ -281,6 +293,13 @@ async function readSnapshot(input: {
   }
 }
 
+export async function readCharacterLifecycleSnapshotV1(scope: WorkspaceScope, worldGroupId: number | null, input: CharacterLifecycleTaskInputV1) {
+  const request = parseCharacterLifecycleTaskInputV1(input)
+  const { snapshot, character } = await readSnapshot({ scope, worldGroupId, request })
+  if (snapshot.character.narrativeStatus === request.targetStatus) throw new Error('目标角色已经处于该状态，无需生成变化候选。')
+  return { snapshot, character }
+}
+
 function messages(input: CharacterLifecycleNodeInputV1): ChatMessage[] {
   return appendSimplifiedChineseOutputConstraint([{
     role: 'system',
@@ -319,6 +338,7 @@ async function adoptCandidate(input: {
   candidate: CharacterLifecycleCandidateV1
   producerRunContractHash?: string | null
   producerCandidateHash?: string | null
+  owner?: { transaction: Transaction }
 }): Promise<{ characterId: number; status: CharacterNarrativeStatus }> {
   const current = (await readSnapshot({
     scope: input.scope,
@@ -348,7 +368,7 @@ async function adoptCandidate(input: {
         ...(candidate.ending ? { ending: candidate.ending } : {}),
       } : {}),
     },
-  })
+  }, input.owner)
   if (result.unknown.length || result.typeErrors.length || result.fkErrors.length) {
     throw new Error('角色状态候选未能通过统一写回层。')
   }
@@ -363,6 +383,7 @@ export async function adoptRestoredCharacterLifecycleCandidateV1(input: {
   draft: string
   producerRunContractHash?: string | null
   producerCandidateHash?: string | null
+  owner?: { transaction: Transaction }
 }) {
   return adoptCandidate({
     ...input,
@@ -380,11 +401,13 @@ export async function prepareCharacterLifecycleCopilotV1(
     skillId?: AgentSkillId
     contextProfile?: AgentContextProfile
     configOverride?: AIConfig
+    modelAuthority?: CharacterLifecycleModelAuthorityV1
     signal?: AbortSignal
   },
   dependencies: CharacterLifecycleDependenciesV1 = {},
 ): Promise<PreparedCharacterLifecycleCopilotV1> {
   const request = parseCharacterLifecycleTaskInputV1(input.request)
+  await input.modelAuthority?.assertMayDispatch()
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.lifecycle')
   if (skill.executionMode !== 'lifecycle') throw new Error('角色状态 Copilot 只接受 character.lifecycle Skill。')
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
@@ -394,7 +417,7 @@ export async function prepareCharacterLifecycleCopilotV1(
   }
   const authorRequest = text(input.authorRequest, '作者目标', { required: true, max: 1_000 })
   const routingCategory = 'agent.character.lifecycle'
-  const config = input.configOverride ?? resolveRequestConfig(
+  const config = input.modelAuthority?.config ?? input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
     { category: routingCategory },
   ).config
@@ -439,23 +462,23 @@ export async function prepareCharacterLifecycleCopilotV1(
     routingCategory,
     signal: input.signal,
   }
+  const runModel = async (prompt: ChatMessage[], result: ChatResult = {}) => {
+    if (input.modelAuthority) result.beforeModelDispatch = input.modelAuthority.assertMayDispatch
+    return dependencies.runAI ? dependencies.runAI(prompt) : chat(prompt, config, {
+      category: routingCategory,
+      projectId: input.projectId,
+      // The Skill's registered maxOutputTokens is the team-budget reservation.
+      configOverrides: { temperature: 0.3 },
+      contextOverflowPolicy: 'reject',
+    }, input.signal, result)
+  }
   const node: GenerationNode<CharacterLifecycleNodeInputV1, CharacterLifecycleCandidateV1, { characterId: number; status: CharacterNarrativeStatus }> = {
     id: `agent.character.lifecycle:${input.projectId}:${request.characterId}`,
     kind: 'character.lifecycle',
     editableInput: true,
     assembleInput: messages,
     run: async prompt => parseCharacterLifecycleCandidateV1(
-      await (dependencies.runAI ?? (messages => chat(messages, config, {
-        category: routingCategory,
-        projectId: input.projectId,
-        // B20a: no fixed application output quota on the wire. Dispatch follows
-        // the bound connection's evidenced capacity; the Skill's registered
-        // maxOutputTokens stays the team-budget reservation forecast in the
-        // orchestrator (accounting), which is where this 4k used to double as
-        // a dispatch cap.
-        configOverrides: { temperature: 0.3 },
-        contextOverflowPolicy: 'reject',
-      }, input.signal)))(prompt),
+      await (dependencies.observeModel ? dependencies.observeModel(runModel, prompt) : runModel(prompt)),
       after.snapshot,
     ),
     gate: output => {

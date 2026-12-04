@@ -43,6 +43,7 @@ export interface McpReceipt {
   nativeRuntimeSessionId?: number
   nativeOpenWorldPendingCommand?: { commandId: string; requestFingerprint: string }
   nativeStyleDecision?: McpToolArguments['storyforge_work_style_control']['decision']
+  nativeCharacterLifecycleDecision?: McpToolArguments['storyforge_character_lifecycle_decide']['decision']
   nativeExampleId?: McpToolArguments['storyforge_device_example_start']['exampleId']
   nativeAdventureDecision?: 'adopt' | 'discard'
   nativeAdventurePackage?: { releaseHash: string; candidateHash: string }

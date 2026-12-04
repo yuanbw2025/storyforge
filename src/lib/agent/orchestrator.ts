@@ -1146,6 +1146,7 @@ export interface ExecuteMasterAgentPlanInput {
   taskConfigOverrides?: Readonly<Record<string, AIConfig>>
   storyCoreModelAuthority?: import('./story-core-copilot').StoryCoreCopilotInput['modelAuthority']
   storyArcModelAuthority?: import('./story-arc-copilot').StoryArcModelAuthorityV1
+  characterLifecycleModelAuthority?: import('./character-lifecycle-copilot').CharacterLifecycleModelAuthorityV1
   executionTrace?: MasterAgentExecutionTrace
   onTask?: (
     task: MasterAgentTask,
@@ -1572,6 +1573,13 @@ async function executeSequentialMasterAgentPlan(
             skillId: skill.id as AgentSkillId,
             contextProfile,
             signal: input.signal,
+            modelAuthority: input.characterLifecycleModelAuthority,
+          }, {
+            observeModel: input.executionTrace?.modelCallRequested ? (send, messages) => {
+              const observed = observeMasterRawModelV1(task, async (rendered, result) => ({ output: await send(rendered, result!) }), input.executionTrace)
+              assertModelEvidenceSaved = observed.assertSaved
+              return observed.runRaw(messages).then(reply => reply.output)
+            } : undefined,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           await input.executionTrace?.contextGatewayPrepared?.(task, {
