@@ -4,12 +4,13 @@ import type { TextOpenWorldCreatorFullPlaytestHumanChecksV1, TextOpenWorldCreato
 
 type ChangeKind = McpToolArguments['storyforge_open_world_creator_quality_change']['change']['kind']
 type Check = keyof TextOpenWorldCreatorHumanQualityChecksV1 | keyof TextOpenWorldCreatorGrayboxHumanChecksV1
-  | keyof TextOpenWorldCreatorFullPlaytestHumanChecksV1 | 'sourceTextExcluded' | 'acceptAdvisoryRisk'
+  | keyof TextOpenWorldCreatorFullPlaytestHumanChecksV1 | 'sourceTextExcluded' | 'acceptAdvisoryRisk' | 'reviewCalibration'
 export type McpCreatorQualityChecks = Partial<Record<Check, boolean>>
 
 export const CREATOR_QUALITY_CHECKS: Record<ChangeKind, readonly Check[]> = {
   'report-issue': ['sourceTextExcluded'],
   'waive-advisory': ['acceptAdvisoryRisk'],
+  calibrate: ['reviewCalibration'],
   graybox: ['refreshedAndRecovered', 'guidanceWasUnderstandable', 'narrativeExperienceReviewed', 'mediaAndFallbacksReviewed', 'allObservedProblemsReported'],
   'full-playtest': ['personallyPlayedAllRoutes', 'noAutomationOrModelProxy', 'freeInputActuallyTested', 'allObservedProblemsReported'],
   finalize: ['narrativeAndGuidanceReviewed', 'regionalAndQuestVarietyReviewed', 'dialogueAndKnowledgeReviewed',

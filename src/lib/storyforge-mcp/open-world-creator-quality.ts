@@ -2,12 +2,16 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { db } from '../db/schema'
 import {
   finalizeTextOpenWorldCreatorQualityV1,
+  previewTextOpenWorldCreatorCalibrationV1,
+  recordTextOpenWorldCreatorCalibrationV1,
   recordTextOpenWorldCreatorFullPlaytestV1,
   recordTextOpenWorldCreatorGrayboxV1,
   recordTextOpenWorldCreatorIssueV1,
   waiveTextOpenWorldCreatorAdvisoryIssueV1,
 } from '../open-world/creator-quality'
+import { TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1 } from '../open-world/creator-quality-calibration'
 import {
+  TEXT_OPEN_WORLD_CREATOR_CALIBRATION_GATE_ID_V1,
   TEXT_OPEN_WORLD_CREATOR_ISSUE_GATE_PREFIX_V1,
   TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1,
   TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1,
@@ -16,11 +20,12 @@ import {
   type TextOpenWorldCreatorHumanQualityChecksV1,
 } from '../open-world/creator-quality-contract'
 import { captureTextOpenWorldCreatorBrowserEnvironment } from '../open-world/creator-quality-environment'
-import { canonicalProductProductionJsonV2 } from '../product-production/hash'
+import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { verifyProductQualityGateReceiptRecordV1 } from '../product-production/quality-receipts'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { requireOwnedCreatorBuild } from './open-world-creator-build'
 import { creatorQualityChecksComplete, type McpCreatorQualityChecks } from './open-world-creator-quality-checks'
 import { readMcpOpenWorldCreatorQuality } from './open-world-creator-release'
@@ -29,13 +34,28 @@ type Owner = WorkspaceOwnershipResolution
 type Input = McpToolArguments['storyforge_open_world_creator_quality_change']
 
 export type McpCreatorQualityReview = Input['change'] & { reviewedIssue?: string; sessionTitle?: string;
+  calibration?: Awaited<ReturnType<typeof previewTextOpenWorldCreatorCalibrationV1>>;
   reviewedRoutes?: Array<{ sessionId: number; title: string; endingKey: string | null; eventCount: number }> }
 
 const changed = () => new McpActionError('conflict', 'Review the current Creator quality evidence before recording this decision.')
 
+export async function readMcpCreatorCalibrationPreview(owner: Owner, input: { productionId: number; buildId: number }) {
+  await requireOwnedCreatorBuild(owner, input)
+  const preview = await previewTextOpenWorldCreatorCalibrationV1({ scope: owner.scope,
+    productionId: input.productionId, buildId: input.buildId }).catch(() => { throw changed() })
+  return { ...preview, snapshotHash: await hashProductProductionValueV2(preview) }
+}
+
 export async function checkMcpCreatorQualityChange(owner: Owner, input: Input, signal: AbortSignal) {
-  const { workspace, summary } = await readMcpOpenWorldCreatorQuality(owner, input, signal)
   const { change } = input
+  if (change.kind === 'calibrate') {
+    const summary = await readMcpCreatorCalibrationPreview(owner, input)
+    if (input.snapshotHash !== summary.snapshotHash || (change.reuseReceiptHash !== undefined
+      ? summary.latest?.version !== 1 || change.reuseReceiptHash !== summary.latest.receiptHash : !summary.ready)) throw changed()
+    const review: McpCreatorQualityReview = { ...change, calibration: summary }
+    return { summary, review, expectedRuntimeWitness: undefined, expectedRouteWitnesses: undefined }
+  }
+  const { workspace, summary } = await readMcpOpenWorldCreatorQuality(owner, input, signal)
   const session = change.kind === 'report-issue' && change.sessionId !== undefined
     ? workspace.grayboxCandidates.find(candidate => candidate.sessionId === change.sessionId) : undefined
   if (change.kind === 'report-issue' && change.sessionId !== undefined && !session) throw changed()
@@ -76,13 +96,14 @@ export async function recoverMcpCreatorQualityChange(owner: Owner, productionId:
   if (!await assertRecordInScope(owner.scope, 'productQualityGateReceipts', row, { owner: 'work' })
     || !(row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_GATE_PREFIX_V1) || row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1)
       || [TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1, TEXT_OPEN_WORLD_CREATOR_GRAYBOX_GATE_ID_V1,
-        TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1].includes(row.gateId))) return undefined
+        TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1, TEXT_OPEN_WORLD_CREATOR_CALIBRATION_GATE_ID_V1].includes(row.gateId))) return undefined
   const receipt = await verifyProductQualityGateReceiptRecordV1(row)
   if (!receipt.inputHashes.includes(build.packageHash)) return undefined
   return summarizeReceipt({ productionId, buildId }, receipt)
 }
 
-export async function applyMcpCreatorQualityChange(owner: Owner, auth: McpAuthorization, input: Input, operationId: string, checks: McpCreatorQualityChecks) {
+export async function applyMcpCreatorQualityChange(owner: Owner, auth: McpAuthorization, input: Input, operationId: string, checks: McpCreatorQualityChecks,
+  model?: Awaited<ReturnType<typeof captureMcpModel>>) {
   const { change } = input
   if (!creatorQualityChecksComplete(change.kind, checks)) throw mcpUnavailable()
   await requireOwnedCreatorBuild(owner, input)
@@ -106,6 +127,18 @@ export async function applyMcpCreatorQualityChange(owner: Owner, auth: McpAuthor
     case 'waive-advisory': {
       const receipt = await waiveTextOpenWorldCreatorAdvisoryIssueV1({ ...scope, issueReceiptHash: change.issueReceiptHash,
         reason: change.reason, confirmation: 'author-accepts-advisory-risk' }, commit)
+      return summarizeReceipt(scope, receipt)
+    }
+    case 'calibrate': {
+      const receipt = await recordTextOpenWorldCreatorCalibrationV1({ ...scope, reuseReceiptHash: change.reuseReceiptHash, signal: auth.signal }, {
+        commit,
+        assertMayUseReviewConfig: async config => {
+          await readAuthorizedWorkspace(auth)
+          if (model?.category !== TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1 || model.projectId !== owner.scope.projectId
+            || model.hash !== await hashMcpModelConfig(config) || await receiptSnapshot(input.buildId) !== snapshot) throw changed()
+          await assertMcpModelUnchanged(model)
+        },
+      })
       return summarizeReceipt(scope, receipt)
     }
     case 'graybox': {

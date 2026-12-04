@@ -1156,6 +1156,11 @@ export class McpApplication {
           result = { state: 'available', result: (await readMcpOpenWorldCreatorQuality(owner!, command.args, this.auth.signal)).summary }
           break
         }
+        case 'storyforge_open_world_creator_calibration_preview': {
+          const { readMcpCreatorCalibrationPreview } = await import('./open-world-creator-quality')
+          result = { state: 'available', result: await readMcpCreatorCalibrationPreview(owner!, command.args) }
+          break
+        }
         case 'storyforge_open_world_creator_release_preview': {
           const { previewMcpCreatorPublication } = await import('./open-world-creator-release')
           result = { state: 'available', result: await previewMcpCreatorPublication(owner!, command.args) }
@@ -3457,9 +3462,14 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_open_world_creator_quality_change') {
       const { checkMcpCreatorQualityChange } = await import('./open-world-creator-quality')
-      const { review, summary } = await checkMcpCreatorQualityChange(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, summary } = await checkMcpCreatorQualityChange(owner, command.args, this.auth.signal)
       pending.openWorldCreator = { label: 'Creator quality', buildNumber: summary.buildNumber, quality: review,
         evidence: { kind: 'Quality snapshot', hash: summary.snapshotHash } }
+      if (review.kind === 'calibrate' && !review.reuseReceiptHash) {
+        const { TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1 } = await import('../open-world/creator-quality-calibration')
+        pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1, owner.scope.projectId)
+      }
     }
     if (command.name === 'storyforge_open_world_creator_publish') {
       const { checkMcpCreatorPublication } = await import('./open-world-creator-release')
@@ -4012,6 +4022,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
         || command.name === 'storyforge_scene_verify_generate'
+        || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
         || command.name === 'storyforge_work_memory_generate'
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
@@ -5550,7 +5561,7 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_creator_quality_change') {
       if (!creatorAcknowledgements?.quality) throw mcpUnavailable()
       const { applyMcpCreatorQualityChange } = await import('./open-world-creator-quality')
-      const result = await applyMcpCreatorQualityChange(owner, this.auth, command.args, row.id, creatorAcknowledgements.quality)
+      const result = await applyMcpCreatorQualityChange(owner, this.auth, command.args, row.id, creatorAcknowledgements.quality, pending.model)
       return { state: 'committed', result }
     }
     if (command.name === 'storyforge_open_world_creator_publish') {

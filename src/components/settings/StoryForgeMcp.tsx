@@ -692,6 +692,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     personallyPlayedAllRoutes: zh ? '我亲手完成了所选路线' : 'I personally played every selected route',
     noAutomationOrModelProxy: zh ? '所选试玩均由真人完成' : 'A human completed the selected playthroughs',
     freeInputActuallyTested: zh ? '我实际测试了自由输入' : 'I tested free input during play',
+    reviewCalibration: zh ? '我确认本次独立质量校准' : 'I authorize this independent quality calibration',
   }
   const qualityChangeLabels = {
     'report-issue': zh ? '提交问题' : 'File a problem report',
@@ -699,6 +700,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     finalize: zh ? '冻结发布质量结论' : 'Finalize release quality',
     graybox: zh ? '冻结隔离灰盒试玩' : 'Record the isolated graybox playtest',
     'full-playtest': zh ? '冻结真人完整试玩' : 'Record the full human playtest',
+    calibrate: zh ? '独立质量校准' : 'Independent quality calibration',
   }
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
@@ -1261,6 +1263,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </fieldset>}
     {creatorQuality && <fieldset className="mt-2 space-y-1 text-sm">
       <legend>{qualityChangeLabels[creatorQuality.kind]}</legend>
+      {creatorQuality.kind === 'calibrate' && <p>{creatorQuality.reuseReceiptHash
+        ? (zh ? '复用已保存的评分并复核当前制作账本。' : 'Reuse the saved assessment and verify the current production ledger.')
+        : (zh ? '所列审查模型会读取此 Build 的冻结校准资料，调用可能产生费用。' : 'The listed review model receives this Build’s frozen calibration context and may incur charges.')}</p>}
       <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorQuality, null, 2)}</pre>
       {CREATOR_QUALITY_CHECKS[creatorQuality.kind].map(key => <label key={key} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorQualityChecks[key] ?? false}

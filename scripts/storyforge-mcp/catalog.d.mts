@@ -589,11 +589,13 @@ export interface McpToolArguments {
   storyforge_open_world_creator_task_evidence_read: RequestKey & { productionId: number; buildId: number; taskKey: string; index: number; evidenceHash: string }
   storyforge_open_world_creator_quality: { productionId: number; buildId: number }
   storyforge_open_world_creator_quality_read: RequestKey & { productionId: number; buildId: number; snapshotHash: string }
+  storyforge_open_world_creator_calibration_preview: { productionId: number; buildId: number }
   storyforge_open_world_creator_quality_change: RequestKey & { productionId: number; buildId: number; snapshotHash: string;
     change: { kind: 'report-issue'; severity: 'advisory' | 'blocking'; category: TextOpenWorldCreatorIssueCategoryV1;
       summary: string; preconditions: string[]; reproductionSteps: string[]; expected: string; actual: string;
       affectedStableKeys: string[]; sessionId?: number } | { kind: 'waive-advisory'; issueReceiptHash: string; reason: string }
       | { kind: 'graybox'; sessionIds: number[]; authorNote: string }
+      | { kind: 'calibrate'; reuseReceiptHash?: string }
       | { kind: 'full-playtest'; routes: Array<{ sessionId: number; reportedActiveMinutes: number }>; authorNote: string;
         assessments: TextOpenWorldCreatorFullPlaytestAssessmentV1[]; costObservation: { source: 'provider-dashboard'; runtimeCostUsd: number; note: string }
           | { source: 'not-available'; runtimeCostUsd: null; note: string } }

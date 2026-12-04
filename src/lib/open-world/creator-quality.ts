@@ -1780,6 +1780,23 @@ export async function readTextOpenWorldCreatorQualityWorkspaceV1(input: {
   return (await readQualityWorkspaceWithAuthority(authority)).workspace
 }
 
+export async function previewTextOpenWorldCreatorCalibrationV1(input: {
+  scope: WorkspaceScope
+  productionId: number
+  buildId: number
+}) {
+  const authority = await loadBuildAuthority({ ...input, expectedBuildId: input.buildId })
+  assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
+  const [{ readiness }, previous] = await Promise.all([calibrationReadiness(authority), latestCalibrationReceipt(authority)])
+  return {
+    productionId: authority.production.id, buildId: authority.build.id, buildNumber: authority.build.buildNumber,
+    packageHash: authority.build.packageHash, governanceSnapshotHash: authority.governanceSnapshotHash,
+    stateRevision: authority.build.stateRevision, ledgerHash: await hashProductProductionValueV2(JSON.parse(authority.build.budgetLedgerJson)),
+    ready: readiness.ready, generator: readiness.generator, grader: readiness.grader,
+    latest: previous ? { receiptHash: previous.receiptHash, status: previous.status, version: previous.evidence.version } : null,
+  }
+}
+
 export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   scope: WorkspaceScope
   productionId: number
@@ -1789,6 +1806,8 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
 }, dependencies: {
   runReview?: typeof runTextOpenWorldCreatorIndependentCalibrationReviewV1
   now?: () => number
+  assertMayUseReviewConfig?: (config: Awaited<ReturnType<typeof calibrationReadiness>>['graderConfig']) => Promise<void>
+  commit?: ProductQualityGateCommitAuthorityV1
 } = {}): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorCalibrationEvidence>> {
   input = { ...input, scope: structuredClone(input.scope) }
   dependencies = { ...dependencies }
@@ -1820,6 +1839,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   if (productionSemanticScores.length !== semanticMetrics.size) fail('正式语义评审缺少G7-11所需指标')
   // Resolve all deterministic evidence before spending a provider call. A
   // ledger/schema failure must not discard an otherwise valid model review.
+  if (!previous) await dependencies.assertMayUseReviewConfig?.(state.graderConfig)
   const independentReview = previous?.evidence.independentReview ?? await (dependencies.runReview ?? runTextOpenWorldCreatorIndependentCalibrationReviewV1)({
     projectId: authority.scope.projectId, config: state.graderConfig,
     frozenResolution: state.graderResolution, context, signal: input.signal,
@@ -1910,19 +1930,21 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
     ],
     createdAt: evaluatedAt,
   })
-  const pending = pendingReceiptRow(authority, receipt)
+  const pending = pendingReceiptRow(authority, receipt, dependencies.commit)
   const stored = await db.transaction('rw', scopeTransactionTables(
     db.productProductions, db.productProductionBriefs, db.productBuilds,
     db.productBuildArtifacts, db.productQualityGateReceipts, ...textOpenWorldCalibrationProofTablesV1(),
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
     await assertTextOpenWorldCalibrationLineageUnchangedV1(lineage)
+    await dependencies.commit?.assertMayCommit()
     if (previous && canonicalProductProductionJsonV2(await db.productQualityGateReceipts.get(previous.rowId))
       !== canonicalProductProductionJsonV2(previous.row)) fail('原始独立评分在复核期间已变化')
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
     const id = await db.productQualityGateReceipts.add(pending) as number
+    await dependencies.commit?.assertMayCommit()
     return { ...pending, id }
   })
   const verified = await verifyGenericReceiptRow({

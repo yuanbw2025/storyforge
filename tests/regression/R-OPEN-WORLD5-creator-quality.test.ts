@@ -45,7 +45,7 @@ import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-
 import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { createTextOpenWorldRuntimeAIRunContractV1 } from '../../src/lib/open-world/runtime-ai-contract'
 import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
-import { applyMcpCreatorQualityChange, recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
+import { applyMcpCreatorQualityChange, readMcpCreatorCalibrationPreview, recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
@@ -579,11 +579,23 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     const relocatedLedger = JSON.parse(build.budgetLedgerJson)
     relocatedLedger.rootRunId = 9876
     await db.productBuilds.update(build.id!, { budgetLedgerJson: JSON.stringify(relocatedLedger) })
-    const runReview = vi.fn()
-    const receipt = await recordTextOpenWorldCreatorCalibrationV1({
+    const runReview = vi.spyOn(calibration, 'runTextOpenWorldCreatorIndependentCalibrationReviewV1')
+    const owner = await resolveWorkspaceOwnership(prepared.seeded.scope.projectId)
+    const signal = new AbortController().signal
+    const auth = { ...await prepareMcpGrant('workspace-author', prepared.seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
+    const latest = await readMcpCreatorCalibrationPreview(owner, prepared.seeded)
+    const args = { productionId: prepared.seeded.productionId, buildId: prepared.seeded.buildId,
+      requestKey: 'recheck-calibration', snapshotHash: latest.snapshotHash,
+      change: { kind: 'calibrate' as const, reuseReceiptHash: prepared.receiptHash } }
+    await expect(applyMcpCreatorQualityChange(owner, auth, { ...args, change: { kind: 'calibrate', reuseReceiptHash: '0'.repeat(64) } },
+      'invalid-reuse', { reviewCalibration: true })).rejects.toMatchObject({ state: 'conflict' })
+    const reviewed = await applyMcpCreatorQualityChange(owner, auth, args, 'recheck-calibration', { reviewCalibration: true })
+    const readback = await readTextOpenWorldCreatorQualityWorkspaceV1({
       scope: prepared.seeded.scope, productionId: prepared.seeded.productionId,
-      buildId: prepared.seeded.buildId, reuseReceiptHash: prepared.receiptHash,
-    }, { runReview, now: () => prepared.previous.evaluatedAt + 1 })
+    })
+    const receipt = readback.calibrationReceipt!
+    expect(reviewed.receiptHash).toBe(receipt.receiptHash)
+    expect(await recoverMcpCreatorQualityChange(owner, args.productionId, args.buildId, 'recheck-calibration')).toEqual(reviewed)
     expect(runReview).not.toHaveBeenCalled()
     expect(prepared.cas).toHaveBeenCalledOnce()
     expect(receipt.evidence.version).toBe(2)
@@ -592,10 +604,6 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     expect(JSON.parse(stored.receiptJson).verifierKind).toBe('deterministic')
     expect(receipt.status).toBe(score >= 70 ? 'passed' : 'failed')
     expect(await db.productQualityGateReceipts.get(prepared.previousRow.id!)).toEqual(prepared.previousRow)
-    const readback = await readTextOpenWorldCreatorQualityWorkspaceV1({
-      scope: prepared.seeded.scope, productionId: prepared.seeded.productionId,
-    })
-    expect(readback.calibrationReceipt?.receiptHash).toBe(receipt.receiptHash)
   })
 
   it('评分输入变化时拒绝复用且不重发模型，验真快照变化时原子拒绝新回执', async () => {
