@@ -1073,6 +1073,11 @@ export class McpApplication {
           result = { state: 'available', result: await inspectMcpOpenWorldCheckpoint(owner!, command.args.sessionId, command.args.checkpointId) }
           break
         }
+        case 'storyforge_open_world_player_migration_preview': {
+          const { getMcpOpenWorldMigration } = await import('./open-world-migration')
+          result = { state: 'available', result: (await getMcpOpenWorldMigration(owner!, command.args)).preview }
+          break
+        }
         case 'storyforge_adventure_player_view': {
           const { getMcpAdventurePlayer } = await import('./adventure-player')
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
@@ -1804,6 +1809,12 @@ export class McpApplication {
       const native = await import('./open-world-saves')
       const recover = row.name === 'storyforge_open_world_player_fork' ? native.recoverMcpOpenWorldFork : native.recoverMcpOpenWorldCheckpoint
       const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_migrate' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldMigration } = await import('./open-world-migration')
+      const actual = await recoverMcpOpenWorldMigration(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
@@ -3225,6 +3236,12 @@ export class McpApplication {
       pending.target = save.session.title
       pending.openWorldPlayer = review
     }
+    if (command.name === 'storyforge_open_world_player_migrate') {
+      const { previewMcpOpenWorldMigration } = await import('./open-world-migration')
+      const { title, review } = await previewMcpOpenWorldMigration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = title
+      pending.openWorldPlayer = review
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3657,6 +3674,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_avg_authoring_assembly_compile' ? { nativeAvgAssemblyPlanHash: command.args.planHash } : {}),
       ...(command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_open_world_player_checkpoint_save' || command.name === 'storyforge_open_world_player_fork'
+        || command.name === 'storyforge_open_world_player_migrate'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork'
@@ -5186,6 +5204,10 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_player_fork') {
       const { forkMcpOpenWorldSave } = await import('./open-world-saves')
       return { state: 'committed', result: await forkMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_migrate') {
+      const { migrateMcpOpenWorldSave } = await import('./open-world-migration')
+      return { state: 'committed', result: await migrateMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

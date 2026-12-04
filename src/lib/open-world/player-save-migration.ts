@@ -22,7 +22,7 @@ import type {
   ProductRuntimeState,
   WorkspaceScope,
 } from '../types'
-import { resolveScope } from '../workspace/scope'
+import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { parseTextOpenWorldModulesV1 } from './modules'
 import { parseTextOpenWorldSessionProjectionV1 } from './session-projection'
 import {
@@ -32,6 +32,8 @@ import {
 } from './player-version-compatibility'
 import {
   TEXT_OPEN_WORLD_SAVE_MIGRATION_PLAN_SCHEMA_V1,
+  replayTextOpenWorldMigrationSourceStateHashV1,
+  verifyTextOpenWorldSaveMigrationBranchV1,
   type TextOpenWorldSaveMigrationPlanV1,
 } from './player-save-migration-contract'
 
@@ -338,13 +340,45 @@ export async function previewTextOpenWorldSaveMigrationV1(input: {
   return (await prepareMigrationV1(input)).preview
 }
 
+async function migrationReceipt(child: ProductRuntimeSession & { id: number }, parentId: number, targetVersion: number,
+  previewHash: string): Promise<TextOpenWorldSaveMigrationReceiptV1> {
+  if (child.parentSessionId !== parentId || child.parentThroughSequence == null) fail('迁移分支缺少原始时间线坐标')
+  const body = { version: TEXT_OPEN_WORLD_SAVE_MIGRATION_VERSION_V1, sessionId: child.id, parentSessionId: parentId,
+    parentThroughSequence: child.parentThroughSequence, targetReleaseVersion: targetVersion, previewHash, preservedOriginalBranch: true as const }
+  return { ...body, receiptHash: await hashProductProductionValueV2(body) }
+}
+
+/** Recover the native receipt for an already inserted migration from its verified immutable release lineage and actual source prefix. */
+export async function readTextOpenWorldSaveMigrationReceiptV1(input: {
+  scope: WorkspaceScope
+  sourceSessionId: number
+  migratedSessionId: number
+}): Promise<TextOpenWorldSaveMigrationReceiptV1> {
+  const scope = await resolveScope({ scope: input.scope })
+  const [parent, child] = await Promise.all([db.productRuntimeSessions.get(input.sourceSessionId), db.productRuntimeSessions.get(input.migratedSessionId)])
+  if (!parent?.id || !child?.id || !sessionMatchesScope(parent, scope) || !sessionMatchesScope(child, scope)
+    || child.parentSessionId !== parent.id || child.parentThroughSequence == null || parent.productReleaseId == null
+    || child.productReleaseId == null || (child.worldGroupId ?? null) !== (parent.worldGroupId ?? null)) fail('迁移存档作用域或分支关系不一致')
+  const [original, target, events] = await Promise.all([db.productReleases.get(parent.productReleaseId), db.productReleases.get(child.productReleaseId),
+    db.productRuntimeEvents.where('[sessionId+sequence]').between([parent.id, 0], [parent.id, child.parentThroughSequence], true, true).toArray()])
+  if (!original || !target || events.some(event => event.projectId !== scope.projectId || (event.worldGroupId ?? null) !== (parent.worldGroupId ?? null))) {
+    fail('迁移发布或规范事件不属于原存档')
+  }
+  const [source, migrated, sourceStateHash] = await Promise.all([verifyOwnedTextOpenWorldPlayerReleaseV1(scope, original),
+    verifyOwnedTextOpenWorldPlayerReleaseV1(scope, target),
+    replayTextOpenWorldMigrationSourceStateHashV1({ session: parent, events, throughSequence: child.parentThroughSequence })])
+  const proof = await verifyTextOpenWorldSaveMigrationBranchV1({ parentSession: parent, childSession: child,
+    parentRelease: source.release, childRelease: migrated.release, parentManifest: source.manifest, childManifest: migrated.manifest, sourceStateHash })
+  return migrationReceipt({ ...child, id: child.id }, parent.id, migrated.release.version, proof.previewHash)
+}
+
 export async function migrateTextOpenWorldSaveToReleaseV1(input: {
   scope: WorkspaceScope
   sourceSessionId: number
   targetProductReleaseId: number
   expectedPreviewHash: string
   title?: string
-}): Promise<{ session: ProductRuntimeSession & { id: number }; receipt: TextOpenWorldSaveMigrationReceiptV1 }> {
+}, authority?: { seed: string; assertMayCommit: () => Promise<void> }): Promise<{ session: ProductRuntimeSession & { id: number }; receipt: TextOpenWorldSaveMigrationReceiptV1 }> {
   const prepared = await prepareMigrationV1(input)
   if (prepared.preview.previewHash !== input.expectedPreviewHash) {
     fail('迁移预演已过期，请重新预演后确认')
@@ -371,15 +405,14 @@ export async function migrateTextOpenWorldSaveToReleaseV1(input: {
     title,
     productReleaseId: prepared.targetRelease.release.id,
     origin: 'branch',
+    seed: authority?.seed,
     canonSnapshot: migrationCanon,
     initialState: prepared.migratedState,
   }, { parentSessionId: prepared.sourceSession.id, parentThroughSequence: prepared.preview.source.throughSequence })
 
+  const tables = [db.productRuntimeSessions, db.productRuntimeEvents, db.productReleases]
   const inserted = await db.transaction(
-    'rw',
-    db.productRuntimeSessions,
-    db.productRuntimeEvents,
-    db.productReleases,
+    'rw', authority ? scopeTransactionTables(...tables) : tables,
     async () => {
       const [sourceNow, sourceReleaseNow, targetReleaseNow, latestEvent] = await Promise.all([
         db.productRuntimeSessions.get(prepared.sourceSession.id),
@@ -402,23 +435,14 @@ export async function migrateTextOpenWorldSaveToReleaseV1(input: {
         || (latestEvent?.sequence ?? 0) !== prepared.preview.source.throughSequence) {
         fail('Session或Release在迁移提交前发生变化，请重新预演')
       }
-      return insertPreparedProductRuntimeSessionV1(child)
+      await authority?.assertMayCommit()
+      const result = await insertPreparedProductRuntimeSessionV1(child)
+      await authority?.assertMayCommit()
+      return result
     },
   ) as ProductRuntimeSession & { id: number }
-  const receiptBody = {
-    version: TEXT_OPEN_WORLD_SAVE_MIGRATION_VERSION_V1,
-    sessionId: inserted.id,
-    parentSessionId: prepared.sourceSession.id,
-    parentThroughSequence: prepared.preview.source.throughSequence,
-    targetReleaseVersion: prepared.targetRelease.release.version,
-    previewHash: prepared.preview.previewHash,
-    preservedOriginalBranch: true as const,
-  }
   return {
     session: inserted,
-    receipt: {
-      ...receiptBody,
-      receiptHash: await hashProductProductionValueV2(receiptBody),
-    },
+    receipt: await migrationReceipt(inserted, prepared.sourceSession.id, prepared.targetRelease.release.version, prepared.preview.previewHash),
   }
 }

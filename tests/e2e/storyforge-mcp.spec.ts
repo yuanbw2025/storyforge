@@ -265,6 +265,88 @@ test('MCP reads the formal open world player and executes scoped native moves an
   } finally { await legacy.close() }
 })
 
+test('MCP migrates an actual open world save into a compatible immutable release branch', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await load<typeof import('../helpers/text-open-world-product-session')>('/storyforge/tests/helpers/text-open-world-product-session.ts')
+    const { createTextOpenWorldVNextFixture } = await load<typeof import('../helpers/text-open-world-vnext-fixture')>('/storyforge/tests/helpers/text-open-world-vnext-fixture.ts')
+    const { createFixtureProductReleaseManifestV1 } = await load<typeof import('../helpers/product-release-v1')>('/storyforge/tests/helpers/product-release-v1.ts')
+    const { hashProductProductionValueV2 } = await load<typeof import('../../src/lib/product-production/hash')>('/storyforge/src/lib/product-production/hash.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const source = await createGovernedTextOpenWorldSessionFixtureV1({ name: '迁移开放世界', textOpenWorldVNext: createTextOpenWorldVNextFixture() })
+    const foreign = await createGovernedTextOpenWorldSessionFixtureV1({ name: '另一作品版本', textOpenWorldVNext: createTextOpenWorldVNextFixture() })
+    const target = structuredClone(source.runtimePackage)
+    const presentation = target.textOpenWorldVNext!.modules.presentation
+    const payload = presentation.payload as { tutorials: Array<{ body: string }> }
+    payload.tutorials[0].body = '新版本补充了调查指引。'
+    presentation.contentHash = 'd'.repeat(64)
+    const newer = await createFixtureProductReleaseManifestV1({ runtimePackage: target, productionKey: source.release.productionKey,
+      releaseVersion: 2, parentRelease: { releaseUid: source.manifest.lineage.releaseUid, releaseHash: source.manifest.releaseIdentityHash } })
+    const targetReleaseId = await db.productReleases.add({ ...source.scope, productionKey: source.release.productionKey,
+      productType: 'text-open-world', worldReleaseId: null, version: 2, label: '盐脊新指引 v2', manifestJson: JSON.stringify(newer),
+      contentHash: await hashProductProductionValueV2(newer), createdAt: source.release.createdAt + 1000 })
+    return { projectId: source.scope.projectId, sessionId: source.session.id!, originalReleaseId: source.release.id!,
+      targetReleaseId, targetPackageHash: newer.packageHash, otherReleaseId: foreign.release.id! }
+  })
+  const { projectId, sessionId, targetReleaseId } = fixture
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const view = (save = sessionId) => invoke(client, 'open_world_player_view', { sessionId: save })
+    const preview = () => invoke(client, 'open_world_player_migration_preview', { sessionId, targetReleaseId })
+    const migrate = (previewHash: unknown, requestKey: string) => invoke(client, 'open_world_player_migrate', {
+      sessionId, targetReleaseId, previewHash, requestKey, title: '迁移后的盐脊分支',
+    })
+    expect((await invoke(client, 'open_world_player_migration_preview', { sessionId, targetReleaseId: fixture.otherReleaseId })).state).toBe('not_available')
+    expect((await view()).result?.releaseId).toBe(fixture.originalReleaseId)
+    const old = await preview()
+    expect(old.result).toMatchObject({ status: 'ready', source: { releaseVersion: 1 }, target: { releaseVersion: 2, releaseLabel: '盐脊新指引 v2' } })
+    expect((await migrate('0'.repeat(64), 'old-world-migration-wrong-hash')).state).toBe('conflict')
+
+    await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/open-world/action-executor.ts'
+      const { executeTextOpenWorldActionV1 } = await import(path) as typeof import('../../src/lib/open-world/action-executor')
+      await executeTextOpenWorldActionV1({ sessionId, actionKey: 'action.travel-port-ridge', targetKey: 'location.ridge-channel', confirmed: true })
+    }, sessionId)
+    expect((await migrate(old.result?.previewHash, 'old-world-migration-past-head')).state).toBe('conflict')
+    const current = await preview()
+    expect(current.result?.summary).toMatchObject({ locationLabel: '断脊渠口' })
+    const interrupted = await migrate(current.result?.previewHash, 'old-world-migration-interruption')
+    expect(interrupted.state).toBe('awaiting_author')
+    await page.evaluate(async originalId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const table = db.productRuntimeSessions
+      const block = (_id: unknown, row: import('../../src/lib/types').ProductRuntimeSession) => {
+        if (row.parentSessionId !== originalId) return
+        table.hook('creating').unsubscribe(block)
+        throw new Error('MCP fixture interruption before migrated session insertion')
+      }
+      table.hook('creating').subscribe(block)
+    }, sessionId)
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    expect((await invoke(client, 'product_runtime_list')).result?.sessions).toHaveLength(1)
+    const pending = await migrate(current.result?.previewHash, 'old-world-migration-author')
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText('盐脊新指引 v2')
+    expect((await invoke(client, 'product_runtime_list')).result?.sessions).toHaveLength(1)
+    await approve()
+    const migrated = await waitForOperation(client, pending.operationId!, 'committed', 45_000)
+    expect(migrated.result).toMatchObject({ parentSessionId: sessionId, targetReleaseVersion: 2, releaseId: targetReleaseId,
+      runtimeSourceHash: fixture.targetPackageHash, previewHash: current.result?.previewHash })
+    expect((await view(migrated.result?.sessionId as number)).result).toMatchObject({ releaseId: targetReleaseId,
+      data: { hud: { location: { title: '断脊渠口' } } } })
+    expect((await view()).result).toMatchObject({ releaseId: fixture.originalReleaseId, data: { hud: { location: { title: '断脊渠口' } } } })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(migrated.result)
+  } finally { await client.close() }
+})
+
 test('MCP appearance permission only changes the current device settings after exact author approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

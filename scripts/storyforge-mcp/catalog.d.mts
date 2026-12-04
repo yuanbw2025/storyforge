@@ -553,6 +553,8 @@ export interface McpToolArguments {
   storyforge_open_world_player_checkpoint_inspect: { sessionId: number; checkpointId: number }
   storyforge_open_world_player_checkpoint_save: CheckpointSave
   storyforge_open_world_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
+  storyforge_open_world_player_migration_preview: { sessionId: number; targetReleaseId: number }
+  storyforge_open_world_player_migrate: RequestKey & { sessionId: number; targetReleaseId: number; previewHash: string; title?: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
