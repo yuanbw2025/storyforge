@@ -336976,11 +336976,11 @@
       "domain:project-source",
       "/source_3e5668762609254b9f3ff42a",
       "骰式 {p0} · 骰值 [{p1}] · 修正 {p2}{p3}{p4}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Dice expression {p0} · Values [{p1}] · Modifier {p2}{p3}{p4}",
+      "Formule de dés {p0} · Valeurs [{p1}] · Modificateur {p2}{p3}{p4}",
+      "Würfelformel {p0} · Würfelwerte [{p1}] · Modifikator {p2}{p3}{p4}",
+      "Formula dei dadi {p0} · Valori [{p1}] · Modificatore {p2}{p3}{p4}",
+      "Fórmula de dados {p0} · Valores [{p1}] · Modificador {p2}{p3}{p4}"
     ],
     [
       "domain:project-source",
@@ -372486,11 +372486,11 @@
       "domain:project-source",
       "/source_a6072df97773a5b68c6ed852",
       "经验阈值[{p0}]",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Experience threshold[{p0}]",
+      "Seuil d’expérience[{p0}]",
+      "Erfahrungsschwelle[{p0}]",
+      "Soglia di esperienza[{p0}]",
+      "Umbral de experiencia[{p0}]"
     ],
     [
       "domain:project-source",
