@@ -238684,16 +238684,6 @@
     ],
     [
       "domain:project-source",
-      "/source_c18ab99d4644bdf9282a1121",
-      null,
-      "node scripts/serve-e2e-snapshot.mjs --port {p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_9bfd585c6c22a9f0efc594cd",
       "npm run dev -- --host 127.0.0.1 --port {p0}",
       "npm run dev -- --host 127.0.0.1 --port {p0}",
@@ -243844,16 +243834,6 @@
     ],
     [
       "domain:project-source",
-      "/source_4f1769d036b7673d78a7a46a",
-      null,
-      "import {{ setDiagnosticContextEnabled }} from './src/lib/diagnostics/operation-trail'; export const disable = () => setDiagnosticContextEnabled(false);",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_bee68b0e1ee1d39202f7d913",
       "收集证据需要独立的冒烟测试配置",
       "Evidence requires an isolated smoke profile",
@@ -243957,16 +243937,6 @@
       "/source_89f2b3167ab1a4705be5bc63",
       null,
       "<button id=\"request\">Authorize</button><button id=\"write\">Write fixture</button><div style=\"width:500px;height:400px\">Drop</div><script>\nwindow.events=[];document.ondragover=e=>e.preventDefault();document.ondrop=async e=>{{e.preventDefault();window.handle=await e.dataTransfer.items[0].getAsFileSystemHandle()}};\ndocument.querySelector('#request').onclick=async()=>{{events.push(await handle.requestPermission({{mode:'readwrite'}}))}};\ndocument.querySelector('#write').onclick=async()=>{{const f=await handle.getFileHandle('explicit.txt',{{create:true}});const w=await f.createWritable();await w.write('explicit synthetic write');await w.close();events.push('written')}};</script>",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_3e8451c1aa10300d2163e45e",
-      null,
-      "const {{app,BrowserWindow,session}}=require('electron');const {{createServer}}=require('http');\napp.setPath('userData',{p0});\napp.whenReady().then(async()=>{{const {{installFileSystemPermissions}}=await import({p1});\nconst server=createServer((q,r)=>{{r.setHeader('content-type','text/html');r.end({p2})}}).listen(0,'127.0.0.1',()=>{{\nconst origin='http://127.0.0.1:'+server.address().port;const window=new BrowserWindow({{show:true,webPreferences:{{sandbox:true,contextIsolation:true,nodeIntegration:false}}}});\nglobal.prompts=0;installFileSystemPermissions({{session:session.defaultSession,window,origin,dialog:{{showMessageBox:async()=>{{global.prompts++;return {{response:Number(process.env.FSA_TEST_RESPONSE)}}}}}}}});\nwindow.loadURL(origin+'/storyforge/');}});app.on('will-quit',()=>server.close());}});",
       null,
       null,
       null,
@@ -245081,16 +245051,6 @@
       "url.dll,FileProtocolHandler",
       "url.dll,FileProtocolHandler",
       "url.dll,FileProtocolHandler"
-    ],
-    [
-      "domain:project-source",
-      "/source_f4e1fb2b90e4edc93a943fcc",
-      null,
-      "import {{productProfiles,assertProductImplementation}} from {p0}; for (const p of productProfiles) assertProductImplementation(p); console.log(JSON.stringify({{profileIds:productProfiles.map(p=>p.profileId),modelCalls:0}}))",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -248994,26 +248954,6 @@
     ],
     [
       "domain:project-source",
-      "/source_e9b0c6f8f241ba08e3c54d98",
-      null,
-      "{p0};return {{reverse:buildInspirationReversePrompt,multi:buildInspirationReverseMultiWorldPrompt,suggest:buildWorldSuggestPromptFromRegisteredContextV1,expand:buildWorldExpandPromptFromRegisteredContextV1,history:buildHistoryAgentMessagesV1,extract:buildCodexExtractPromptFromRegisteredContextV1,enrich:buildCodexEnrichPromptFromRegisteredContextV1,manifest:buildWorldRulesManifest}}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_e1d2bc546f8accccedc9f91f",
-      null,
-      "{p0};return {{parse:parseInspirationCandidateDraft, meaningful:hasInspirationCandidateMaterialV1}}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_675e4e9934e1db084cef80c1",
       "评估格式化器遗漏了一条已提供的规则条目",
       "Evaluation formatter omitted a supplied rule entry",
@@ -250731,16 +250671,6 @@
       "Das Implementierungsprofil für Qwen im Produkt weicht vom erwarteten Profil ab",
       "Il profilo di implementazione di Qwen nel prodotto si è discostato da quello previsto",
       "El perfil de implementación de Qwen en el producto se ha desviado del previsto"
-    ],
-    [
-      "domain:project-source",
-      "/source_bc2e95f486f1f060e16dfa3e",
-      null,
-      "import importlib.metadata as m,json,pathlib,sys\nroot=pathlib.Path(sys.argv[1]).resolve()\nprint(json.dumps([{{'name':d.metadata['Name'].lower().replace('_','-'),'version':d.version,\n'inside':d.locate_file('').resolve().is_relative_to(root)}} for d in m.distributions()]))",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -360001,16 +359931,6 @@
       "rounded border border-border bg-bg-base p-2 text-xs text-text-primary",
       "rounded border border-border bg-bg-base p-2 text-xs text-text-primary",
       "rounded border border-border bg-bg-base p-2 text-xs text-text-primary"
-    ],
-    [
-      "domain:project-source",
-      "/source_e4330f96345c34428d2ee3d4",
-      null,
-      "grid gap-2 text-[10px] text-text-muted",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -486591,16 +486511,6 @@
       "<?xml version=\"1.0\" encoding=\"UTF-8\"?><ComicInfo><Title>{p0}</Title><PageCount>{p1}</PageCount><Manga>{p2}</Manga></ComicInfo>",
       "<?xml version=\"1.0\" encoding=\"UTF-8\"?><ComicInfo><Title>{p0}</Title><PageCount>{p1}</PageCount><Manga>{p2}</Manga></ComicInfo>",
       "<?xml version=\"1.0\" encoding=\"UTF-8\"?><ComicInfo><Title>{p0}</Title><PageCount>{p1}</PageCount><Manga>{p2}</Manga></ComicInfo>"
-    ],
-    [
-      "domain:project-source",
-      "/source_98d8b0d8d9d37c60a8480232",
-      null,
-      "<!doctype html><html lang=\"{p0}\"><head><meta charset=\"utf-8\"><title>{p1}</title><style>@page{{size:{p2}{p3} {p4}{p5};margin:0}}html,body{{margin:0;background:#222}}.page{{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;break-after:page}}.page img{{display:block;max-width:100%;max-height:100%;object-fit:contain}}</style></head><body>{p6}</body></html>",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -626094,136 +626004,6 @@
     ],
     [
       "domain:project-source",
-      "/source_069af863e908e627e1e2c28c",
-      "父亲",
-      "Father",
-      "Père",
-      "Vater",
-      "Padre",
-      "Padre"
-    ],
-    [
-      "domain:project-source",
-      "/source_568f6dca9137594612c20ea3",
-      "母亲",
-      "Mother",
-      "Mère",
-      "Mutter",
-      "Madre",
-      "Madre"
-    ],
-    [
-      "domain:project-source",
-      "/source_d45ce71dd359d0e71e08dcfc",
-      "爸爸",
-      "Dad",
-      "Papa",
-      "Papa",
-      "Papà",
-      "Papá"
-    ],
-    [
-      "domain:project-source",
-      "/source_45f1364f08aed165934542d8",
-      "妈妈",
-      "Mom",
-      "Maman",
-      "Mama",
-      "Mamma",
-      "Mamá"
-    ],
-    [
-      "domain:project-source",
-      "/source_9231b93fd67f48d7cb959b79",
-      "儿子",
-      "Son",
-      "Fils",
-      "Sohn",
-      "Figlio",
-      "Hijo"
-    ],
-    [
-      "domain:project-source",
-      "/source_115425d59e4ae5f5c99d237b",
-      "女儿",
-      "Daughter",
-      "Fille",
-      "Tochter",
-      "Figlia",
-      "Hija"
-    ],
-    [
-      "domain:project-source",
-      "/source_344be3a7c2d6b561da499e37",
-      "兄长",
-      "Elder brother",
-      "Frère aîné",
-      "Älterer Bruder",
-      "Fratello maggiore",
-      "Hermano mayor"
-    ],
-    [
-      "domain:project-source",
-      "/source_cf0af76ceb03b3ad85d9591f",
-      "弟弟",
-      "younger brother",
-      "petit frère",
-      "jüngerer Bruder",
-      "fratello minore",
-      "hermano menor"
-    ],
-    [
-      "domain:project-source",
-      "/source_d25622289ef32c86a55d884b",
-      "姐姐",
-      "Older sister",
-      "Grande sœur",
-      "Ältere Schwester",
-      "Sorella maggiore",
-      "Hermana mayor"
-    ],
-    [
-      "domain:project-source",
-      "/source_dd663fa55681eed77d028276",
-      "妹妹",
-      "Younger sister",
-      "Petite sœur",
-      "Jüngere Schwester",
-      "Sorella minore",
-      "Hermana menor"
-    ],
-    [
-      "domain:project-source",
-      "/source_142646ce3064eee65042ab30",
-      "丈夫",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_55c4fadb327e49a5ff860030",
-      "妻子",
-      "wife",
-      "épouse",
-      "Ehefrau",
-      "moglie",
-      "esposa"
-    ],
-    [
-      "domain:project-source",
-      "/source_0fd6889156f2fc065f411c27",
-      "配偶",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_092089bf2df79091e54e6bda",
       "[owningKey={p0}] {p1} 把冻结角色「{p2}」写成未获 Cast Bible 授权的亲属身份:{p3}",
       "[owningKey={p0}] {p1} depicts the frozen character “{p2}” in a family relationship not authorized by the cast bible: {p3}",
@@ -691374,16 +691154,6 @@
     ],
     [
       "domain:project-source",
-      "/source_453b792463f6347077e01da5",
-      null,
-      "export interface TtrpgOpenProductionOutputV2 {{ schema: \"storyforge.ttrpg-open-source-facts\"; version: 1; factPolicy: Array<{{ fact: TtrpgOpenFrozenFactV1; authorConfirmed: boolean }}> }}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_5cccffed56da5a4c4f6587aa",
       "export interface TtrpgOpenProductionOutputV2 {{ schema: \"storyforge.ttrpg-open-rule-system\"; version: 1; characterTemplates: TtrpgCharacterTemplateV2[]; entityBindings: TtrpgOpenEntityBindingV1[]; gmMode: \"human\" | \"ai\" | \"hybrid\";",
       "export interface TtrpgOpenProductionOutputV2 {{ schema: \"storyforge.ttrpg-open-rule-system\"; version: 1; characterTemplates: TtrpgCharacterTemplateV2[]; entityBindings: TtrpgOpenEntityBindingV1[]; gmMode: \"human\" | \"ai\" | \"hybrid\";",
@@ -691391,16 +691161,6 @@
       "export interface TtrpgOpenProductionOutputV2 {{ schema: \"storyforge.ttrpg-open-rule-system\"; version: 1; characterTemplates: TtrpgCharacterTemplateV2[]; entityBindings: TtrpgOpenEntityBindingV1[]; gmMode: \"human\" | \"ai\" | \"hybrid\";",
       "export interface TtrpgOpenProductionOutputV2 {{ schema: \"storyforge.ttrpg-open-rule-system\"; version: 1; characterTemplates: TtrpgCharacterTemplateV2[]; entityBindings: TtrpgOpenEntityBindingV1[]; gmMode: \"human\" | \"ai\" | \"hybrid\";",
       "export interface TtrpgOpenProductionOutputV2 {{ schema: \"storyforge.ttrpg-open-rule-system\"; version: 1; characterTemplates: TtrpgCharacterTemplateV2[]; entityBindings: TtrpgOpenEntityBindingV1[]; gmMode: \"human\" | \"ai\" | \"hybrid\";"
-    ],
-    [
-      "domain:project-source",
-      "/source_ae2e3ad3d2b833c825fbb441",
-      null,
-      "  factPolicy: Array<{{ fact: TtrpgOpenFrozenFactV1; authorConfirmed: boolean }}>\n",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
