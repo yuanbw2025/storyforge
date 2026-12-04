@@ -14,6 +14,7 @@ import { authoringDomainActionBindingV1 } from '../node-authoring/domain-action-
 import { withAuthoringExecutionOwner } from '../node-authoring/executor'
 import { addAuthoringEdge, removeAuthoringNode, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
+import { migrateLegacyWorkflowV1, previewLegacyWorkflowMigrationV1 } from '../node-authoring/legacy-workflow-migration'
 import { buildAuthoringOverviewGraph } from '../node-authoring/overview'
 import { AUTHORING_OFFICIAL_TEMPLATES, buildOfficialAuthoringTemplate } from '../node-authoring/templates'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
@@ -24,12 +25,15 @@ import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './autho
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
 import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
+import { inspectPromptWorkflow } from './prompt-workflows'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_node_flow_read']
 type Create = McpToolArguments['storyforge_node_flow_create']
 type Edit = McpToolArguments['storyforge_node_flow_edit']
 type RunRead = McpToolArguments['storyforge_node_run_read']
+type WorkflowPreview = McpToolArguments['storyforge_node_legacy_workflow_preview']
+type WorkflowCopy = McpToolArguments['storyforge_node_legacy_workflow_copy']
 type SavedFlow = NodeFlow & { id: number }
 
 export type NodeFlowReview = { label: string; action?: string; group?: string; before?: unknown; after?: unknown;
@@ -96,6 +100,59 @@ async function readGroup(owner: Owner, worldGroupId?: number | null) {
   const group = await db.worldGroups.get(worldGroupId)
   if (!owner.project.enableMultiWorld || !group || !await assertRecordInScope(owner.scope, 'worldGroups', group, { owner: 'world' })) throw mcpUnavailable()
   return { id: worldGroupId, name: group.name }
+}
+
+async function planLegacyWorkflowCopy(owner: Owner, input: WorkflowPreview) {
+  assertNodeOwner(owner)
+  const [workflow, group] = await Promise.all([
+    inspectPromptWorkflow(input.workflowId, input.workflowRevision), readGroup(owner, input.worldGroupId),
+  ])
+  const { graph, mappings, issues } = previewLegacyWorkflowMigrationV1(workflow)
+  const previewHash = await hashCanonicalValue({ workflowRevision: input.workflowRevision, scope: owner.scope, group, graph, mappings, issues })
+  return { workflow, group, graph, mappings, issues, previewHash,
+    review: { label: workflow.name, group: group?.name, action: 'copy-legacy-workflow', after: mappings } satisfies NodeFlowReview }
+}
+
+export async function previewMcpLegacyWorkflowCopy(owner: Owner, input: WorkflowPreview) {
+  const { workflow, group, previewHash, mappings, issues } = await planLegacyWorkflowCopy(owner, input)
+  return { workflowId: workflow.id, name: workflow.name, previewHash, worldGroupId: group?.id ?? null, mappings, issues }
+}
+
+const legacyWorkflowChanged = () => new McpActionError('conflict', 'The reviewed workflow, target Work, or node mapping changed.')
+
+export async function reviewMcpLegacyWorkflowCopy(owner: Owner, input: WorkflowCopy) {
+  const plan = await planLegacyWorkflowCopy(owner, input)
+  if (plan.issues.length || plan.previewHash !== input.previewHash) throw legacyWorkflowChanged()
+  return plan
+}
+
+export async function copyMcpLegacyWorkflow(owner: Owner, auth: McpAuthorization, input: WorkflowCopy, operationId: string) {
+  const plan = await reviewMcpLegacyWorkflowCopy(owner, input)
+  const scope = owner.scope
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '复制提示词工作流前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const id = await migrateLegacyWorkflowV1(plan.workflow, scope.projectId, plan.group?.id ?? null, {
+    signal: auth.signal,
+    transactionTables: [db.snapshots, db.worldGroups],
+    assertCurrent: async (currentScope, transaction) => {
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      const [workflow, group] = await Promise.all([db.promptWorkflows.get(input.workflowId), readGroup(owner, input.worldGroupId)])
+      if (canonicalStringify(currentScope) !== canonicalStringify(scope) ||
+        JSON.stringify(workflow) !== JSON.stringify(plan.workflow) || canonicalStringify(group) !== canonicalStringify(plan.group)) throw legacyWorkflowChanged()
+    },
+    record: async (saved, transaction) => {
+      if (saved.graphJson !== JSON.stringify(plan.graph) || (saved.worldGroupId ?? null) !== (plan.group?.id ?? null)) throw legacyWorkflowChanged()
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue(saved))
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash,
+        nodeFlowChange: { flowId: saved.id, action: 'create' } }, transaction)
+    },
+  }).catch(error => {
+    if (auth.signal.aborted) throw mcpUnavailable()
+    throw error
+  })
+  const result = await recoverMcpNodeFlowChange(owner, operationId)
+  if (!result || result.flowId !== id || result.snapshotId !== snapshotId) throw new Error('The native node copy did not produce its reviewed receipt.')
+  return result
 }
 
 async function nativeGraphTemplate(owner: Owner, preset: Create['preset'], worldGroupId: number | null) {

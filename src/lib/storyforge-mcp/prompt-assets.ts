@@ -12,7 +12,7 @@ type Change = McpToolArguments['storyforge_device_prompt_asset_change']
 
 const changed = () => new McpActionError('conflict', 'The native prompt template or its module changed. Inspect the module again.')
 
-function assertPromptAuthority(auth: McpAuthorization) {
+export function assertPromptAuthority(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
   if (auth.capability !== 'device-prompt-assets') throw mcpUnavailable()
 }

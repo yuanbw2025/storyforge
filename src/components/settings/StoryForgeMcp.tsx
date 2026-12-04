@@ -45,6 +45,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
+  storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
+  storyforge_device_workflow_change: '更改本机 StoryForge 提示词工作流',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
   storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
@@ -155,6 +157,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_flow_create: '核对并创建节点图',
   storyforge_node_flow_edit: '核对并保存节点画布操作',
   storyforge_node_flow_remove: '核对并删除节点图',
+  storyforge_node_legacy_workflow_copy: '把这个提示词实验复制成当前作品的正式节点图',
   storyforge_node_run_read: '披露选定节点运行原件',
   storyforge_node_run_start: '核对并运行所选本地节点',
   storyforge_node_run_model_start: '核对模型与调用预算后运行节点',
@@ -438,7 +441,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
-  'device-prompt-assets': { zh: '本机提示词与模板', en: 'Local prompts and templates' },
+  'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
 }
 const PROMPT_ASSET_ACTIONS = {
   read: { zh: '导出原生提示词 JSON', en: 'Export the native prompt JSON' },
@@ -448,6 +451,13 @@ const PROMPT_ASSET_ACTIONS = {
   activate: { zh: '激活模板', en: 'Activate the template' },
   'restore-default': { zh: '启用系统默认模板', en: 'Activate the system default template' },
   delete: { zh: '永久删除个人模板', en: 'Permanently delete the personal template' },
+}
+const PROMPT_WORKFLOW_ACTIONS = {
+  read: { zh: '导出原生工作流 JSON', en: 'Export the native workflow JSON' },
+  create: { zh: '创建个人工作流', en: 'Create a personal workflow' },
+  replace: { zh: '保存工作流图', en: 'Save the workflow graph' },
+  clone: { zh: '克隆为个人工作流', en: 'Clone as a personal workflow' },
+  delete: { zh: '永久删除个人工作流', en: 'Permanently delete the personal workflow' },
 }
 const MODEL_SETTING_NAMES = {
   'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
@@ -1699,6 +1709,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.promptAsset.content, null, 2)}</pre>
       </details>}
     </div>}
+    {approval.promptWorkflow && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{PROMPT_WORKFLOW_ACTIONS[approval.promptWorkflow.kind][zh ? 'zh' : 'en']} · {approval.promptWorkflow.target}</p>
+      <p>{zh ? '步骤数' : 'Steps'} · {approval.promptWorkflow.stepCount}</p>
+      {'nextName' in approval.promptWorkflow && approval.promptWorkflow.nextName && <p>{zh ? '副本名称' : 'Copy name'} · {approval.promptWorkflow.nextName}</p>}
+      {'content' in approval.promptWorkflow && approval.promptWorkflow.content && <details open>
+        <summary>{zh ? '查看将保存的完整工作流' : 'Review the complete workflow to save'}</summary>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.promptWorkflow.content, null, 2)}</pre>
+      </details>}
+    </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>
       {approval.modelSettings.current && <p>{zh ? '当前' : 'Current'} · {approval.modelSettings.current}</p>}
@@ -2126,7 +2145,7 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
           {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
         </button>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-prompt-assets') }}>
-          {zh ? '授权管理本机提示词模板' : 'Authorize local prompt template management'}
+          {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
         </button>
       </div>
     </>}

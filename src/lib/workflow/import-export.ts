@@ -110,5 +110,5 @@ export function parseImportedWorkflows(value: unknown, now = Date.now()): Prompt
 }
 
 export function serializeWorkflows(workflows: PromptWorkflow[]): string {
-  return JSON.stringify(workflows, null, 2)
+  return JSON.stringify(workflows.map(({ lastAuthorOperationId: _receipt, ...workflow }) => workflow), null, 2)
 }

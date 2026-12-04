@@ -4,30 +4,10 @@ import { db } from '../lib/db/schema'
 import type { PromptTemplate, PromptModuleKey } from '../lib/types/prompt'
 import { SYSTEM_PROMPT_SEEDS } from '../lib/ai/prompt-seeds'
 import { decodePromptTemplateExchange, readPromptTemplateContent } from '../lib/ai/prompt-template-exchange'
+import { writeLocalAuthorAsset, type LocalAuthorAssetWrite } from './local-author-asset'
 
-export interface PromptTemplateWriteAuthority {
-  operationId: string
-  signal: AbortSignal
-  assertAuthorized: () => void
-  assertCurrent: (target: PromptTemplate | undefined, siblings?: PromptTemplate[]) => void
-}
-
+export type PromptTemplateWriteAuthority = LocalAuthorAssetWrite<PromptTemplate>
 type PromptWriteOptions = { expectedModuleKey?: PromptModuleKey; authority?: PromptTemplateWriteAuthority }
-
-function writePromptTemplate<T>(authority: PromptTemplateWriteAuthority | undefined, write: () => Promise<T>): Promise<T> {
-  return db.transaction('rw', db.promptTemplates, async transaction => {
-    const abort = () => transaction.abort()
-    authority?.signal.addEventListener('abort', abort, { once: true })
-    try {
-      authority?.assertAuthorized()
-      const result = await write()
-      authority?.assertAuthorized()
-      return result
-    } finally {
-      authority?.signal.removeEventListener('abort', abort)
-    }
-  })
-}
 
 interface PromptStore {
   templates: PromptTemplate[]
@@ -183,7 +163,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     const expectedModuleKey = options?.expectedModuleKey ?? input.moduleKey
     const now = Date.now()
     const receipt = options?.authority ? { lastAuthorOperationId: options.authority.operationId } : {}
-    const id = await writePromptTemplate(options?.authority, async () => {
+    const id = await writeLocalAuthorAsset(db.promptTemplates, options?.authority, async () => {
       if (input.id === undefined) {
         options?.authority?.assertCurrent(undefined)
         return db.promptTemplates.add({ ...input, ...content, ...receipt, updatedAt: now, createdAt: input.createdAt || now })
@@ -223,7 +203,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   },
 
   cloneTemplate: async (id: number, newName?: string, authority?: PromptTemplateWriteAuthority): Promise<number> => {
-    const newId = await writePromptTemplate(authority, async () => {
+    const newId = await writeLocalAuthorAsset(db.promptTemplates, authority, async () => {
       const src = await db.promptTemplates.get(id)
       if (!src) throw new Error(`template ${id} not found`)
       authority?.assertCurrent(src)
@@ -247,7 +227,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   setActive: async (id: number, options): Promise<void> => {
     const expectedModuleKey = options?.expectedModuleKey
     const now = Date.now()
-    await writePromptTemplate(options?.authority, async () => {
+    await writeLocalAuthorAsset(db.promptTemplates, options?.authority, async () => {
       const target = await db.promptTemplates.get(id)
       if (!target) throw new Error(`template ${id} not found`)
       if (expectedModuleKey !== undefined && target.moduleKey !== expectedModuleKey) {
@@ -269,7 +249,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   },
 
   deleteTemplate: async (id: number, authority?: PromptTemplateWriteAuthority): Promise<void> => {
-    await writePromptTemplate(authority, async () => {
+    await writeLocalAuthorAsset(db.promptTemplates, authority, async () => {
       if (authority) authority.assertCurrent(await db.promptTemplates.get(id))
       await db.promptTemplates.delete(id)
     })

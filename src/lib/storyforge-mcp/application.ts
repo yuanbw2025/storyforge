@@ -15,6 +15,7 @@ import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
 import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
 import type { McpPromptAssetReview } from './prompt-assets'
+import type { McpPromptWorkflowReview } from './prompt-workflows'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -221,6 +222,7 @@ interface PendingRequest {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   modelSettings?: McpModelSettingsReview
   promptAsset?: McpPromptAssetReview
+  promptWorkflow?: McpPromptWorkflowReview
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -383,6 +385,7 @@ export interface McpApproval {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   modelSettings?: McpModelSettingsReview
   promptAsset?: McpPromptAssetReview
+  promptWorkflow?: McpPromptWorkflowReview
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -496,7 +499,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -577,6 +580,7 @@ export class McpApplication {
       appearance,
       modelSettings,
       promptAsset,
+      promptWorkflow,
       sharing,
       file: file && filePreview(file),
     })))
@@ -610,6 +614,11 @@ export class McpApplication {
         case 'storyforge_device_prompt_asset_list': {
           const { listMcpPromptAssets } = await import('./prompt-assets')
           result = { state: 'available', result: await listMcpPromptAssets(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_device_workflow_list': {
+          const { listMcpPromptWorkflows } = await import('./prompt-workflows')
+          result = { state: 'available', result: await listMcpPromptWorkflows(this.auth, command.args) }
           break
         }
         case 'storyforge_device_model_usage': {
@@ -762,6 +771,11 @@ export class McpApplication {
         case 'storyforge_node_flow_list': {
           const { listMcpNodeFlows } = await import('./node-flows')
           result = { state: 'available', result: await listMcpNodeFlows(owner!, command.args.afterFlowId) }
+          break
+        }
+        case 'storyforge_node_legacy_workflow_preview': {
+          const { previewMcpLegacyWorkflowCopy } = await import('./node-flows')
+          result = { state: 'available', result: await previewMcpLegacyWorkflowCopy(owner!, command.args) }
           break
         }
         case 'storyforge_node_run_list': {
@@ -1468,6 +1482,12 @@ export class McpApplication {
       const native = await recoverMcpPromptAssetChange(this.auth, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.name === 'storyforge_device_workflow_change' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpPromptWorkflowChange } = await import('./prompt-workflows')
+      const native = await recoverMcpPromptWorkflowChange(this.auth, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_short_novel_candidate_generate' && row.nativeRunId
       && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id)) {
       const { readMcpShortNovelGeneration } = await import('./short-novel')
@@ -1517,7 +1537,8 @@ export class McpApplication {
       const result = await recoverMcpStoryArcChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
-    if (row.name === 'storyforge_node_flow_create' || row.name === 'storyforge_node_flow_edit' || row.name === 'storyforge_node_flow_remove') {
+    if (row.name === 'storyforge_node_flow_create' || row.name === 'storyforge_node_flow_edit' || row.name === 'storyforge_node_flow_remove'
+      || row.name === 'storyforge_node_legacy_workflow_copy') {
       const { recoverMcpNodeFlowChange } = await import('./node-flows')
       const result = await recoverMcpNodeFlowChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
@@ -2450,6 +2471,14 @@ export class McpApplication {
       const { previewMcpPromptAssetRead } = await import('./prompt-assets')
       pending.promptAsset = await previewMcpPromptAssetRead(this.auth, command.args)
     }
+    if (command.name === 'storyforge_device_workflow_change') {
+      const { previewMcpPromptWorkflowChange } = await import('./prompt-workflows')
+      pending.promptWorkflow = await previewMcpPromptWorkflowChange(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_workflow_read') {
+      const { previewMcpPromptWorkflowRead } = await import('./prompt-workflows')
+      pending.promptWorkflow = await previewMcpPromptWorkflowRead(this.auth, command.args)
+    }
     if (command.name === 'storyforge_device_model_connection_test') {
       const { previewMcpModelConnection } = await import('./model-settings')
       pending.modelSettings = await previewMcpModelConnection(this.auth, command.args)
@@ -2742,6 +2771,11 @@ export class McpApplication {
       const { review, approvalHash } = await previewMcpNodeFlowRemoval(await readAuthorizedWorkspace(this.auth), command.args)
       pending.nodeFlow = review
       pending.nodeFlowApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_node_legacy_workflow_copy') {
+      const { reviewMcpLegacyWorkflowCopy } = await import('./node-flows')
+      const { review } = await reviewMcpLegacyWorkflowCopy(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.nodeFlow = review
     }
     if (command.name === 'storyforge_node_run_read') {
       const { readMcpNodeRunPart } = await import('./node-flows')
@@ -4308,7 +4342,7 @@ export class McpApplication {
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
         || row?.nativeAdventurePackage
-        || command.name === 'storyforge_device_prompt_asset_change'
+        || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
         || command.name === 'storyforge_open_world_creator_brief_confirm'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
@@ -4333,7 +4367,8 @@ export class McpApplication {
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
-        || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
+        || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove'
+        || command.name === 'storyforge_node_legacy_workflow_copy' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_work_foreshadow_write'
@@ -4454,6 +4489,16 @@ export class McpApplication {
       const { template, content, filename } = await readMcpPromptAsset(this.auth, command.args)
       const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), filename, this.auth.signal)
       return { state: 'completed', result: { template, attachment } }
+    }
+    if (command.name === 'storyforge_device_workflow_change') {
+      const { changeMcpPromptWorkflow } = await import('./prompt-workflows')
+      return { state: 'committed', result: await changeMcpPromptWorkflow(this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_device_workflow_read') {
+      const { readMcpPromptWorkflow } = await import('./prompt-workflows')
+      const { workflow, content, filename } = await readMcpPromptWorkflow(this.auth, command.args)
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), filename, this.auth.signal)
+      return { state: 'completed', result: { workflow, attachment } }
     }
     if (command.name === 'storyforge_device_model_connection_test') {
       const { testMcpModelConnection } = await import('./model-settings')
@@ -4734,6 +4779,10 @@ export class McpApplication {
       const { removeMcpNodeFlow } = await import('./node-flows')
       if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await removeMcpNodeFlow(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash) }
+    }
+    if (command.name === 'storyforge_node_legacy_workflow_copy') {
+      const { copyMcpLegacyWorkflow } = await import('./node-flows')
+      return { state: 'committed', result: await copyMcpLegacyWorkflow(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_node_run_read') {
       const { readMcpNodeRunPart } = await import('./node-flows')

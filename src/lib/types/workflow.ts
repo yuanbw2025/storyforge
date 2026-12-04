@@ -102,6 +102,8 @@ export interface PromptWorkflow {
   graph: PromptWorkflowGraph
   /** 是否为默认推荐 */
   isDefault?: boolean
+  /** Local acknowledgement for the latest approved author-workbench write. */
+  lastAuthorOperationId?: string
   createdAt: number
   updatedAt: number
 }

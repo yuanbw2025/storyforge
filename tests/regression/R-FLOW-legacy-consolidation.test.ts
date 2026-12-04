@@ -6,12 +6,40 @@ import type { PromptWorkflow } from '../../src/lib/types/workflow'
 import { serializeWorkflows, parseImportedWorkflows } from '../../src/lib/workflow/import-export'
 import { authoringDomainActionBindingV1 } from '../../src/lib/node-authoring/domain-action-registry'
 import { AUTHORING_NODE_BY_ID } from '../../src/lib/node-authoring/catalog'
+import { sha256Text } from '../../src/lib/ai/chapter-memory/text-normalization'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { copyMcpLegacyWorkflow, previewMcpLegacyWorkflowCopy, recoverMcpNodeFlowChange } from '../../src/lib/storyforge-mcp/node-flows'
+import { assertRecordInScope } from '../../src/lib/workspace/scope'
 beforeEach(async () => { await db.delete(); await db.open() })
 function workflow(): PromptWorkflow {
   return { name: '旧世界设定', description: '保留原稿', scope: 'user', createdAt: 1, updatedAt: 1,
     steps: [ { stepId: 'a', label: '起源', promptModuleKey: 'worldview.dimension', saveTarget: { type: 'worldview-field', field: 'worldOrigin' }, userHint: '铜制天空' }, { stepId: 'b', label: '力量', promptModuleKey: 'worldview.dimension', saveTarget: { type: 'worldview-field', field: 'powerHierarchy' } } ],
     graph: { version: 1, nodes: [{ stepId: 'a', x: 0, y: 0 }, { stepId: 'b', x: 300, y: 0 }], edges: [{ edgeId: 'ab', sourceStepId: 'a', targetStepId: 'b', targetVariable: 'worldContext' }] } }
 }
+it('MCP copies the inspected legacy workflow into the exact Work and recovers the native receipt', async () => {
+  const { scope } = await seedCurrentWorkspace('MCP 工作流迁移')
+  const workflowId = await db.promptWorkflows.add(workflow())
+  const original = (await db.promptWorkflows.get(workflowId))!
+  const auth = { ...await prepareMcpGrant('workspace-author', scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+  const owner = await readAuthorizedWorkspace(auth)
+  const source = { workflowId, workflowRevision: await sha256Text(JSON.stringify(original)) }
+  const preview = await previewMcpLegacyWorkflowCopy(owner, source)
+  expect(preview.issues).toEqual([])
+  expect(preview.mappings).toHaveLength(2)
+  await expect(copyMcpLegacyWorkflow(owner, auth, { ...source, previewHash: '0'.repeat(64), requestKey: 'fixture-wrong-map' },
+    'fixture-workflow-wrong')).rejects.toMatchObject({ state: 'conflict' })
+  expect(await db.nodeFlows.count()).toBe(0)
+  const copied = await copyMcpLegacyWorkflow(owner, auth, { ...source, previewHash: preview.previewHash, requestKey: 'fixture-workflow-copy' },
+    'fixture-legacy-copied')
+  expect(await recoverMcpNodeFlowChange(owner, 'fixture-legacy-copied')).toEqual(copied)
+  const row = await db.nodeFlows.get(copied.flowId)
+  expect(row?.graphJson).toBe(JSON.stringify(previewLegacyWorkflowMigrationV1(original).graph))
+  expect(row && await assertRecordInScope(scope, 'nodeFlows', row, { owner: 'work' })).toBe(true)
+  expect(await db.promptWorkflows.get(workflowId)).toEqual(original)
+  expect(await db.nodeRuns.count()).toBe(0)
+  expect(await db.worldviews.count()).toBe(0)
+}, 30_000)
+
 it('兼容流程保持布局、依赖和作者要求，转换只复制，不写任何作品字段', async () => {
   const { scope } = await seedCurrentWorkspace('迁移')
   const original = workflow(); original.id = await db.promptWorkflows.add(original)
