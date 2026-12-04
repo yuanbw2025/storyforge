@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { MCP_GRANT_SCOPES } from './catalog.mjs'
+import { allowsMcpWorkshopTools, parseMcpWorkshopToolChunk, WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
 export const MCP_GRANT_DURATION_MS = 60 * 60 * 1000
 const POLL_WAIT_MS = 15_000
@@ -13,8 +14,11 @@ const unavailable = () => ({ state: 'application_unavailable', message: 'The aut
 /** @typedef {string | object | symbol} WindowOwner */
 /** @typedef {{deliveryId: string, name: string, args: object}} Delivery */
 /** @typedef {{request: Delivery, claimed: boolean, finish: (result: object) => void}} Call */
+/** @typedef {import('./workshop-tools.mjs').WorkshopTool} WorkshopTool */
+/** @typedef {{sequence: number, tools: WorkshopTool[]}} CatalogDraft */
 /** @typedef {{owner: WindowOwner, scope: McpGrantScope, product?: string, browserToken: string, accessToken: string,
- * expiresAt: number, lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null}} Session */
+ * expiresAt: number, lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null,
+ * workshopTools: WorkshopTool[], workshopRevision: number, catalogSequence: number, catalogDraft?: CatalogDraft}} Session */
 
 export class McpHostError extends Error {
   /** @param {number} status @param {string} message */
@@ -95,6 +99,9 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
         lastSeen: now(),
         calls: new Map(),
         poll: null,
+        workshopTools: [],
+        workshopRevision: 0,
+        catalogSequence: 0,
       }
       sessions.set(session.browserToken, session)
       access.set(session.accessToken, session)
@@ -129,6 +136,37 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       call.finish(result)
       return true
     },
+    /** @param {string} token @param {WindowOwner} owner @param {Record<string, unknown>} input */
+    publishWorkshopTools(token, owner, input) {
+      const session = browser(token, owner)
+      if (!allowsMcpWorkshopTools(session.scope, session.product)) {
+        throw new McpHostError(403, 'Workshop discovery requires a granted authoring scope.')
+      }
+      const { sequence, offset, done } = input
+      const tools = parseMcpWorkshopToolChunk(input.tools)
+      if (typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 1
+        || typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0 || offset % WORKSHOP_TOOL_CHUNK_SIZE !== 0
+        || typeof done !== 'boolean' || !tools || (!done && tools.length !== WORKSHOP_TOOL_CHUNK_SIZE)) {
+        throw new McpHostError(400, 'Invalid StoryForge Workshop catalog update.')
+      }
+      if (sequence <= session.catalogSequence || (session.catalogDraft && sequence < session.catalogDraft.sequence)) return false
+      if (offset === 0) session.catalogDraft = { sequence, tools: [] }
+      const draft = session.catalogDraft
+      if (!draft || draft.sequence !== sequence || draft.tools.length !== offset) return false
+      draft.tools.push(...tools)
+      if (!done) return true
+      session.catalogSequence = sequence
+      session.catalogDraft = undefined
+      if (new Set(draft.tools.map(tool => tool.name)).size !== draft.tools.length) {
+        throw new McpHostError(400, 'Duplicate StoryForge Workshop contribution.')
+      }
+      const ordered = draft.tools.sort((left, right) => left.name.localeCompare(right.name))
+      if (JSON.stringify(ordered) !== JSON.stringify(session.workshopTools)) {
+        session.workshopRevision++
+        session.workshopTools = ordered
+      }
+      return true
+    },
     /** @param {string | undefined} token @param {WindowOwner} owner */
     revoke(token, owner) {
       end(browser(token, owner))
@@ -148,8 +186,8 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     },
     /** @param {string} token */
     discover(token) {
-      const { scope, product } = client(token)
-      return { scope, product }
+      const { scope, product, workshopRevision, workshopTools } = client(token)
+      return workshopRevision > 0 ? { scope, product, workshopRevision, workshopTools } : { scope, product }
     },
     /** @param {string} token @param {string} name @param {object} args @param {AbortSignal} [signal] */
     invoke(token, name, args, signal) {

@@ -1550,6 +1550,89 @@ test('MCP changes Workshop plugin profiles in their actual Work or World and res
   } finally { await client.close() }
 })
 
+test('MCP discovers enabled Workshop workflows and copies the native graph after author confirmation', async ({ page }) => {
+  test.setTimeout(60_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '插件流程验收作品')
+  const settings = './home/settings?project=' + work.projectId
+  const bytes = (await readFile('public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin')).toString('base64')
+  const { digest, profileId } = await page.evaluate(async ({ bytes, projectId }) => {
+    const storePath = '/storyforge/src/lib/extensions/store.ts'
+    const preferencesPath = '/storyforge/src/lib/extensions/workshop-preferences.ts'
+    const { installPackage, extensionScope, enablePackage, activePackages } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+    const { enableWorkshopPreview } = await import(preferencesPath) as typeof import('../../src/lib/extensions/workshop-preferences')
+    enableWorkshopPreview()
+    const pkg = await installPackage(Uint8Array.from(atob(bytes), char => char.charCodeAt(0)).buffer)
+    const scope = await extensionScope(projectId, 'work')
+    await enablePackage(pkg, scope)
+    const [{ profile }] = await activePackages(scope)
+    return { digest: pkg.digest, profileId: profile.id! }
+  }, { bytes, projectId: work.projectId })
+
+  await page.goto(settings)
+  let client = await connect(page, '授权读取当前工作区')
+  const isWorkshopWorkflow = (tool: { name: string }) => tool.name.startsWith('storyforge_ext_flow_')
+  try {
+    expect((await client.listTools()).tools.some(isWorkshopWorkflow)).toBe(false)
+  } finally { await client.close() }
+  await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+  client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '创建可编辑节点流程', exact: true }).click()
+  const workflows = async () => (await client.listTools(undefined, { cacheMode: 'refresh' })).tools.filter(isWorkshopWorkflow)
+  const readNative = () => page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { graphs: await db.nodeFlows.where('projectId').equals(projectId).toArray(), runs: await db.agentRuns.count() }
+  }, work.projectId)
+  try {
+    const listed = await client.request({ method: 'tools/list', params: {} })
+    const tool = listed.tools.find(isWorkshopWorkflow)!
+    expect(tool.name).toMatch(/^storyforge_ext_flow_[a-f0-9]{32}$/)
+    expect(tool.title).toContain('storyforge.plot-flow/conflict-to-plot')
+    const alias = tool.name.slice('storyforge_'.length)
+    expect((await invoke(client, 'extension_workflow_copy', { requestKey: 'unpublished-internal-command' })).state).toBe('not_available')
+    expect((await invoke(client, alias, { requestKey: 'copy-native-plot-flow', projectId: 999 })).state).toBe('invalid_input')
+    const pending = await invoke(client, alias, { requestKey: 'copy-native-plot-flow' })
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('从冲突到主线')
+    await expect(dialog).toContainText(digest)
+    expect(await readNative()).toEqual({ graphs: [], runs: 0 })
+    await approve()
+    const committed = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ workflowId: 'conflict-to-plot', pluginId: 'storyforge.plot-flow', packageDigest: digest, nodes: 2, edges: 1 })
+    const native = await readNative()
+    expect(native.runs).toBe(0)
+    expect(native.graphs).toHaveLength(1)
+    const [graph] = native.graphs
+    expect(graph.id).toBe(committed.result?.flowId)
+    expect(graph.name).toBe('从冲突到主线')
+    expect(JSON.parse(graph.graphJson).nodes.map((node: { templateId: string }) => node.templateId)).toEqual(['story.conflict', 'story.main-plot'])
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(committed.result)
+    await simulateMcpReplyLoss(page, pending.operationId!, 'conflict')
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(committed.result)
+
+    const stale = await invoke(client, alias, { requestKey: 'stale-workshop-workflow' })
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async profileId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/lib/extensions/store.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { disablePackage } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+      await disablePackage((await db.extensionProfiles.get(profileId))!)
+    }, profileId)
+    await expect.poll(workflows).toEqual([])
+    expect(listed.nextCursor).toBeTruthy()
+    await expect(client.listTools({ cursor: listed.nextCursor })).rejects.toThrow('Invalid StoryForge tool cursor')
+    expect((await invoke(client, alias, { requestKey: 'revoked-workshop-workflow' })).state).toBe('not_available')
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await readNative()).toEqual(native)
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(committed.result)
+  } finally { await client.close() }
+})
+
 test('MCP creates and switches native works in one world with a recoverable author receipt', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

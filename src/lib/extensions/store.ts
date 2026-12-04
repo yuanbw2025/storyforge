@@ -21,6 +21,10 @@ export async function assertExtensionScope(scope: ExtensionScope): Promise<void>
   const owner = scope.worldId ? await db.worlds.get(scope.worldId) : await db.works.get(scope.workId ?? -1)
   if (!project || !owner || owner.projectId !== scope.projectId || (!!scope.worldId === !!scope.workId) || scope.ownerKey !== `${scope.worldId ? 'world' : 'work'}:${owner.code}`) throw new Error('插件作用域已失效')
 }
+
+export function matchesExtensionScope(left: ExtensionScope, right: ExtensionScope): boolean {
+  return left.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId && left.ownerKey === right.ownerKey
+}
 export type ExtensionPackageSummary = Omit<ExtensionPackage, 'bytes'>
 
 export async function listInstalledExtensionPackages(): Promise<ExtensionPackageSummary[]> {

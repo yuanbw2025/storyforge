@@ -8,6 +8,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createStoryForgeMcpBroker } from './broker.mjs'
 import { listMcpTools } from './catalog.mjs'
 import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
+import { WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
 test('SDK stdio discovery and delivery use separate, scope-bound window and agent tokens', async t => {
   const broker = createStoryForgeMcpBroker()
@@ -54,7 +55,7 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
     stderr: 'pipe',
   })
   await client.connect(transport)
-  const first = await client.listTools({ cursor: undefined })
+  const first = await client.request({ method: 'tools/list', params: {} })
   const tools = [...first.tools]
   let cursor = first.nextCursor
   while (cursor) {
@@ -79,6 +80,35 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   await post('browser', 'reply', { deliveryId: delivered.deliveryId, result: observed }, authorizeBrowser)
   const result = await resultPromise
   assert.deepEqual(result.structuredContent, observed)
+
+  const workflow = { name: 'storyforge_ext_flow_' + 'a'.repeat(32), pluginId: 'storyforge.plot-flow', flowId: 'conflict-to-plot' }
+  const chunk = [workflow, ...Array.from({ length: WORKSHOP_TOOL_CHUNK_SIZE - 1 }, (_, index) => ({ ...workflow,
+    name: 'storyforge_ext_flow_' + index.toString(16).padStart(32, '0'), flowId: 'test-' + index,
+  }))]
+  const partial = { sequence: 1, offset: 0, done: false, tools: chunk }
+  const empty = { sequence: 2, offset: 0, done: true, tools: [] }
+  /** @param {object} body @param {typeof authorizeBrowser} headers */
+  const publish = (body, headers = authorizeBrowser) => post('browser', 'workshop-catalog', body, headers)
+  assert.equal((await publish(partial, { ...browser, Authorization: direct.Authorization })).status, 403)
+  const otherGrant = await (await post('browser', 'open', { scope: 'workspace-read', product: 'independent.longform' }, browser)).json()
+  assert.equal((await publish(partial, { ...browser, Authorization: 'Bearer ' + otherGrant.browserToken })).status, 403)
+  assert.equal(await (await publish(partial)).json(), true)
+  assert.deepEqual((await client.request({ method: 'tools/list', params: {} })).tools.map(tool => tool.name), first.tools.map(tool => tool.name))
+  assert.equal(await (await publish({ sequence: 1, offset: chunk.length, tools: [], done: true })).json(), true)
+  assert.ok(first.nextCursor)
+  await assert.rejects(() => client.listTools({ cursor: first.nextCursor }), /Invalid StoryForge tool cursor/)
+  const expanded = await client.listTools()
+  assert.equal(expanded.tools.length, tools.length + chunk.length)
+  assert.equal((await (await post('client', 'invoke', { name: workflow.name, args: { requestKey: 'external-read-token' } },
+    { Authorization: 'Bearer ' + otherGrant.accessToken })).json()).state, 'not_available')
+  const workflowCall = client.callTool({ name: workflow.name, arguments: { requestKey: 'workshop-copy' } })
+  const workflowDelivery = await (await post('browser', 'receive', {}, authorizeBrowser)).json()
+  assert.equal(workflowDelivery.name, workflow.name)
+  await post('browser', 'reply', { deliveryId: workflowDelivery.deliveryId, result: { state: 'awaiting_author' } }, authorizeBrowser)
+  assert.equal((await workflowCall).structuredContent?.state, 'awaiting_author')
+  assert.equal(await (await publish(empty)).json(), true)
+  assert.equal(await (await publish(partial)).json(), false)
+  assert.equal((await client.callTool({ name: workflow.name, arguments: { requestKey: 'stale-copy' } })).structuredContent?.state, 'not_available')
   await post('browser', 'revoke', {}, authorizeBrowser)
   const revoked = await client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
   const structured = revoked.structuredContent

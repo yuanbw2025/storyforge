@@ -3,9 +3,13 @@ import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from '../node-authorin
 import { emptyAuthoringGraph, type AuthoringNodeGraph } from '../node-authoring/contracts'
 import { validateAuthoringGraph } from '../node-authoring/graph'
 import { assertOfficialAuthoringGraphUsesFormalActionsV1 } from '../node-authoring/domain-action-registry'
-import { useNodeFlowStore } from '../../stores/node-flow'
-import { checkActiveProfile } from './store'
+import { useNodeFlowStore, type NodeFlowWriteAuthority } from '../../stores/node-flow'
+import { checkActiveProfile, matchesExtensionScope } from './store'
 import type { ExtensionFlow, ExtensionReviewRequest } from './types'
+
+export function extensionFlowPath(projectId: number): string {
+  return `/workspace/${projectId}?module=visual-workflows&mode=nodes`
+}
 
 export function compileExtensionFlow(flow: ExtensionFlow): AuthoringNodeGraph {
   const graph = emptyAuthoringGraph()
@@ -31,16 +35,30 @@ export function compileExtensionFlow(flow: ExtensionFlow): AuthoringNodeGraph {
   if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
   return graph
 }
-/** A host confirmation creates an editable copy; model execution still requires the node workbench's Start action. */
-export async function createExtensionFlow(request: ExtensionReviewRequest): Promise<number> {
+export async function inspectExtensionFlow(request: ExtensionReviewRequest) {
   const profile = await db.extensionProfiles.get(request.profileId ?? -1)
-  if (!profile || profile.digest !== request.digest || profile.pluginId !== request.pluginId) throw new Error('插件流程版本已变化')
+  if (request.kind !== 'workflow' || !profile || !matchesExtensionScope(profile, request.scope)
+    || profile.digest !== request.digest || profile.pluginId !== request.pluginId) throw new Error('插件流程版本已变化')
   await checkActiveProfile(profile)
-  const project = await db.projects.get(profile.projectId), work = await db.works.get(profile.workId ?? -1)
+  const [project, work] = await Promise.all([db.projects.get(profile.projectId), db.works.get(profile.workId ?? -1)])
   if (!project || !work || project.activeWorkId !== work.id || work.kind !== 'novel' || work.novelProfile !== 'long') throw new Error('流程目前接入分步骤长篇，请先在长篇工作台切换到此作品')
   const contract = await db.extensionContracts.where('[profileId+digest]').equals([profile.id!, profile.digest]).first()
-  const flow = contract?.manifest.flows?.find(flow => flow.id === request.flowId)
+  const flow = contract && matchesExtensionScope(profile, contract) && contract.manifest.permissions.includes('flows')
+    ? contract.manifest.flows?.find(flow => flow.id === request.flowId) : undefined
   if (!flow) throw new Error('插件流程契约不存在')
   const graph = compileExtensionFlow(flow)
-  return useNodeFlowStore.getState().createFlow(profile.projectId, null, { name: flow.name, description: `来自 ${profile.pluginId}@${profile.version}；包 SHA-256 ${profile.digest}；流程 ${flow.id}。这是冻结模板的作品副本；停用插件不删除此图或运行证据。`, graph })
+  return { profile, flow, graph }
+}
+
+/** A host confirmation creates an editable copy; model execution still requires the node workbench's Start action. */
+export async function createExtensionFlow(request: ExtensionReviewRequest, authority?: NodeFlowWriteAuthority): Promise<number> {
+  const { profile, flow, graph } = await inspectExtensionFlow(request)
+  if (authority && (authority.scope.projectId !== profile.projectId || authority.scope.workId !== profile.workId)) {
+    throw new Error('插件流程与当前授权作品不匹配')
+  }
+  return useNodeFlowStore.getState().createFlow(profile.projectId, null, {
+    name: flow.name,
+    description: `来自 ${profile.pluginId}@${profile.version}；包 SHA-256 ${profile.digest}；流程 ${flow.id}。这是冻结模板的作品副本；停用插件不删除此图或运行证据。`,
+    graph,
+  }, authority)
 }

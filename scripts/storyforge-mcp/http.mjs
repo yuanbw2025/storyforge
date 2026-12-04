@@ -1,11 +1,11 @@
 import { McpHostError } from './broker.mjs'
-import { parseMcpTool } from './catalog.mjs'
+import { parsePublishedMcpTool } from './workshop-tools.mjs'
 
 export const SOURCE_MCP_PATH = '/storyforge/__storyforge_mcp/v1'
 export const DESKTOP_MCP_PATH = '/storyforge-mcp/v1'
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const MAX_BODY_BYTES = 256 * 1024
-const BROWSER_OPERATIONS = new Set(['open', 'receive', 'reply', 'revoke'])
+const BROWSER_OPERATIONS = new Set(['open', 'receive', 'reply', 'workshop-catalog', 'revoke'])
 const CLIENT_OPERATIONS = new Set(['scope', 'invoke'])
 
 /** @typedef {{ command: string, args: string[], env: Record<string, string> }} BrowserLaunch */
@@ -77,6 +77,10 @@ export function browserOperation({ broker, owner, operation, browserToken, input
   switch (operation) {
     case 'open': return { ...broker.open(owner, input.scope, input.product), endpoint, launch }
     case 'receive': return broker.receive(browserToken, owner, signal)
+    case 'workshop-catalog': {
+      if (!browserToken) throw new McpHostError(403, 'StoryForge window authorization is unavailable.')
+      return broker.publishWorkshopTools(browserToken, owner, input)
+    }
     case 'reply': {
       const { deliveryId, result } = input
       if (typeof deliveryId !== 'string' || !result || typeof result !== 'object' || Array.isArray(result)) {
@@ -130,7 +134,7 @@ export function createStoryForgeMcpHttpHandler({ broker, path, browserLaunch }) 
         if (typeof input.name !== 'string' || !input.args || typeof input.args !== 'object' || Array.isArray(input.args)) {
           throw new McpHostError(400, 'Invalid StoryForge tool call.')
         }
-        const tool = parseMcpTool(grant.scope, input.name, input.args, grant.product)
+        const tool = parsePublishedMcpTool(grant, input.name, input.args)
         if (!tool.ok) {
           send(response, 200, { state: tool.state, message: tool.message })
           return

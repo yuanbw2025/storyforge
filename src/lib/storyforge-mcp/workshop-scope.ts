@@ -5,11 +5,11 @@ import { db } from '../db/schema'
 import { verifyInstalledPackage } from '../extensions/package'
 import { loadDefinition, safeStartup } from '../extensions/runtime'
 import {
-  activePackages, disablePackage, enablePackage, extensionLifecycleTables, extensionScope, readExtensionGenerationContract,
+  activePackages, disablePackage, enablePackage, extensionLifecycleTables, extensionScope, matchesExtensionScope as matchesScope, readExtensionGenerationContract,
   readInstalledExtensionPackage, resolveExtensionEnablement, restoreGeneration, upgradePackage, type ExtensionLifecycleBoundary,
 } from '../extensions/store'
 import type {
-  ExtensionManifest, ExtensionOwner, ExtensionPackage, ExtensionProfile, ExtensionScope, ExtensionScopeActionReceiptV1,
+  ExtensionManifest, ExtensionOwner, ExtensionPackage, ExtensionProfile, ExtensionScopeActionReceiptV1,
 } from '../extensions/types'
 import { workshopPreviewEnabled } from '../extensions/workshop-preferences'
 import {
@@ -19,18 +19,14 @@ import {
 
 type ChangeRequest = McpToolArguments['storyforge_extension_change']
 
-function matchesScope(scope: ExtensionScope, row: ExtensionScope) {
-  return row.projectId === scope.projectId && row.worldId === scope.worldId && row.workId === scope.workId && row.ownerKey === scope.ownerKey
-}
-
-function requireWorkshopWorkspace(auth: McpAuthorization, canWrite = false) {
+export function requireWorkshopWorkspace(auth: McpAuthorization, canWrite = false) {
   assertMcpAuthorization(auth)
   if (!workshopPreviewEnabled() || !auth.workspace
     || (auth.capability !== 'workspace-author' && (canWrite || auth.capability !== 'workspace-read'))) throw mcpUnavailable()
   return auth.workspace
 }
 
-async function resolveAuthorizedScope(auth: McpAuthorization, owner: ExtensionOwner, transaction?: Transaction) {
+export async function resolveAuthorizedScope(auth: McpAuthorization, owner: ExtensionOwner, transaction?: Transaction) {
   const workspace = requireWorkshopWorkspace(auth)
   await assertWorkspaceCommitAuthority(auth, transaction)
   const scope = await extensionScope(workspace.projectId, owner, workspace.workId).catch(() => { throw mcpUnavailable() })
@@ -213,7 +209,7 @@ export async function prepareMcpExtensionChange(auth: McpAuthorization, input: C
 
 export type McpExtensionChangePreparation = Awaited<ReturnType<typeof prepareMcpExtensionChange>>
 
-function extensionActorKey() {
+export function extensionActorKey() {
   return hashCanonicalValue({ domain: 'workshop-scope-action', actor: readMcpAccount().id })
 }
 
@@ -223,7 +219,7 @@ export async function readMcpExtensionChangeReceipt(auth: McpAuthorization, owne
   const receipt = await db.extensionScopeActionReceipts.where('operationId').equals(operationId).first()
   await assertWorkspaceCommitAuthority(auth)
   requireWorkshopWorkspace(auth)
-  if (!receipt || receipt.expiresAt <= Date.now() || receipt.actorKey !== actorKey || receipt.workspaceUid !== workspaceUid
+  if (!receipt || receipt.workflow || receipt.expiresAt <= Date.now() || receipt.actorKey !== actorKey || receipt.workspaceUid !== workspaceUid
     || !matchesScope(scope, receipt)) return undefined
   return { scope, effects: receipt.effects, committedAt: receipt.committedAt }
 }

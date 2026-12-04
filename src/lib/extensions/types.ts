@@ -162,6 +162,8 @@ export interface ExtensionScopeActionReceiptV1 extends ExtensionScope {
     fromGeneration: number
     fromDigest: string
   }[]
+  workflow?: { flowId: number; workflowId: string; pluginId: string; version: string; packageDigest: string;
+    graphHash: string; nodes: number; edges: number; path: string }
   committedAt: number
   expiresAt: number
 }

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { assertCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { db } from '../lib/db/schema'
 import type { NodeFlow, NodeRunRecord, WorkspaceScope } from '../lib/types'
@@ -20,8 +20,9 @@ import {
 
 export interface NodeFlowWriteAuthority {
   scope: WorkspaceScope
-  assertCurrent: () => Promise<void>
-  record: (row: NodeFlow) => Promise<void>
+  tables?: Table[]
+  assertCurrent: (transaction: Transaction) => Promise<void>
+  record: (row: NodeFlow, transaction: Transaction) => Promise<void>
 }
 
 interface NodeFlowStore {
@@ -75,13 +76,13 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
       updatedAt: now,
     } as NodeFlow, { owner: 'work' }) as NodeFlow
     assertCurrentProductEntryV1('authoring.nodes')
-    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.worldGroups, db.snapshots), async () => {
+    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.worldGroups, db.snapshots, ...(authority.tables ?? [])), async transaction => {
       await resolveScopeLike(scope)
-      await authority.assertCurrent()
+      await authority.assertCurrent(transaction)
       const inserted = await db.nodeFlows.add(row) as number
       const actual = await db.nodeFlows.get(inserted)
       if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw Error('原生节点图未能回读。')
-      await Dexie.Promise.resolve(authority.record(actual))
+      await Dexie.Promise.resolve(authority.record(actual, transaction))
       return inserted
     }) : await db.nodeFlows.add(row) as number
     await get().load(scope)
@@ -108,14 +109,14 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
       updatedAt: now,
     }, { owner: 'work' })
     assertCurrentProductEntryV1('authoring.nodes')
-    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.worldGroups, db.snapshots), async () => {
+    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.worldGroups, db.snapshots, ...(authority.tables ?? [])), async transaction => {
       await resolveScopeLike(scope)
-      await authority.assertCurrent()
+      await authority.assertCurrent(transaction)
       if (flow.id === undefined) throw Error('已授权的节点图保存需要原生记录 ID。')
       const saved = await db.nodeFlows.put(row) as number
       const actual = await db.nodeFlows.get(saved)
       if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw Error('原生节点图变更未能回读。')
-      await Dexie.Promise.resolve(authority.record(actual))
+      await Dexie.Promise.resolve(authority.record(actual, transaction))
       return saved
     }) : await db.nodeFlows.put(row) as number
     if (get().projectId === scope.projectId && get().workId === scope.workId) await get().load(scope)
@@ -129,16 +130,16 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
     const flow = await db.nodeFlows.get(flowId)
     if (!flow || !await assertRecordInScope(scope, 'nodeFlows', flow, { owner: 'work' })) return
     const nativeTables = transactionTablesForReferenceCascade('nodeFlows')
-    const tables = authority ? scopeTransactionTables(...nativeTables, db.snapshots) : nativeTables
-    await db.transaction('rw', tables, async () => {
-      await authority?.assertCurrent()
+    const tables = authority ? scopeTransactionTables(...nativeTables, db.snapshots, ...(authority.tables ?? [])) : nativeTables
+    await db.transaction('rw', tables, async transaction => {
+      await authority?.assertCurrent(transaction)
       const current = await db.nodeFlows.get(flowId)
       if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })) return
       await cascadeRegisteredReferences('nodeFlows', flowId)
       await db.nodeFlows.delete(flowId)
       if (authority) {
         if (await db.nodeFlows.get(flowId)) throw new Error('删除后仍可读到原节点图。')
-        await Dexie.Promise.resolve(authority.record(current))
+        await Dexie.Promise.resolve(authority.record(current, transaction))
       }
     })
     await get().load(scope)

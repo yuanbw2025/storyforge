@@ -1,4 +1,5 @@
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { WORKSHOP_TOOL_CHUNK_SIZE, type WorkshopTool } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 
 interface StdioLaunch {
   command: string
@@ -21,7 +22,7 @@ export interface McpDelivery {
 }
 
 export interface McpWindowMessage {
-  operation: 'open' | 'receive' | 'reply' | 'revoke'
+  operation: 'open' | 'receive' | 'reply' | 'workshop-catalog' | 'revoke'
   browserToken?: string
   input: object
 }
@@ -58,6 +59,18 @@ export async function receiveMcpDelivery(browserToken: string, signal: AbortSign
 
 export async function replyToMcpDelivery(browserToken: string, deliveryId: string, result: object): Promise<void> {
   await hostRequest({ operation: 'reply', browserToken, input: { deliveryId, result } })
+}
+
+export async function publishMcpWorkshopTools(
+  browserToken: string, sequence: number, tools: WorkshopTool[], signal: AbortSignal,
+): Promise<void> {
+  for (let offset = 0; offset < Math.max(tools.length, 1) && !signal.aborted; offset += WORKSHOP_TOOL_CHUNK_SIZE) {
+    const accepted = await hostRequest({
+      operation: 'workshop-catalog', browserToken,
+      input: { sequence, offset, done: offset + WORKSHOP_TOOL_CHUNK_SIZE >= tools.length, tools: tools.slice(offset, offset + WORKSHOP_TOOL_CHUNK_SIZE) },
+    }, signal)
+    if (accepted !== true) return
+  }
 }
 
 export async function revokeMcpWindow(browserToken: string): Promise<void> {

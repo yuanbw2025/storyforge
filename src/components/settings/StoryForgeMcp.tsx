@@ -1,11 +1,14 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { liveQuery } from 'dexie'
+import { useLocation, useNavigate } from 'react-router'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { allowsMcpWorkshopTools, type WorkshopTool } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { describeTaskLengthPlanV1 } from '../../lib/ai/author-length-intent'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
+import { WORKSHOP_PREFERENCES_CHANGED, WORKSHOP_PREVIEW_KEY, workshopPreviewEnabled } from '../../lib/extensions/workshop-preferences'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
@@ -16,7 +19,7 @@ import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/appli
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
 import {
-  mcpStdioConfiguration, openMcpWindow, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
+  mcpStdioConfiguration, openMcpWindow, publishMcpWorkshopTools, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
   type McpWindowConnection,
 } from '../../lib/storyforge-mcp/channel'
 import { PROVIDER_PRESETS, type Project } from '../../lib/types'
@@ -29,6 +32,16 @@ interface Connection {
   app: McpApplication
   window: McpWindowConnection
   controller: AbortController
+  workshopCatalogSequence: number
+  workshopCatalogKey: string
+}
+
+async function updateWorkshopCatalog(connection: Connection, tools: WorkshopTool[]) {
+  const key = JSON.stringify(tools.map(tool => tool.name).sort())
+  const signal = connection.controller.signal
+  if (signal.aborted || key === connection.workshopCatalogKey) return
+  connection.workshopCatalogKey = key
+  await publishMcpWorkshopTools(connection.window.browserToken, ++connection.workshopCatalogSequence, tools, signal)
 }
 
 interface SettingsContext {
@@ -127,6 +140,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workshop_uninstall: '卸载指定版本的插件包',
   storyforge_extension_open: '打开作品或世界的插件入口',
   storyforge_extension_change: '更改作品或世界的插件配置',
+  storyforge_extension_workflow_copy: '复制工坊节点流程到当前作品',
   storyforge_longform_draft_start: '炉娘一键写长篇初稿',
   storyforge_longform_draft_continue: '继续炉娘长篇初稿',
   storyforge_longform_draft_read: '披露炉娘长篇初稿原件',
@@ -1090,6 +1104,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         : 'Reinstall the same file to use the plugin’s existing project data again.'}</p>
     </div>}
     {approval.extensionChange && <ExtensionChangeApproval review={approval.extensionChange} zh={zh} />}
+    {approval.workshopWorkflow && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.workshopWorkflow.name} · {approval.workshopWorkflow.pluginId} · v{approval.workshopWorkflow.version}</p>
+      <p>SHA-256 · <code className="break-all">{approval.workshopWorkflow.packageDigest}</code></p>
+      <p>{approval.workshopWorkflow.nodes} {zh ? '个节点' : 'nodes'} · {approval.workshopWorkflow.edges} {zh ? '条连线' : 'connections'}</p>
+      <p>{zh ? '确认后可在节点工作台编辑副本，并在那里另行开始运行。'
+        : 'After approval, edit the copy in the node workbench and start it there when ready.'}</p>
+    </div>}
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
@@ -2320,6 +2341,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
+            : approval.workshopWorkflow ? (zh ? '创建可编辑节点流程' : 'Create editable node workflow')
             : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
             : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
@@ -2357,6 +2379,7 @@ function ExtensionChangeApproval({ review, zh }: { review: NonNullable<McpApprov
 
 export default function StoryForgeMcpProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
+  const safePluginsInUrl = new URLSearchParams(useLocation().search).get('safe-plugins') === '1'
   const [active, setActive] = useState<Connection | null>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
   const [notice, setNotice] = useState('')
@@ -2370,7 +2393,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
 
-  function close() {
+  const close = useCallback(() => {
     const connection = current.current
     if (!connection) return
     current.current = null
@@ -2378,7 +2401,13 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     connection.app.dispose()
     setActive(null)
     void revokeMcpWindow(connection.window.browserToken).catch(() => {})
-  }
+  }, [])
+
+  const connectionLost = useCallback((connection: Connection) => {
+    if (current.current !== connection) return
+    close()
+    setNotice(zh ? '连接已断开。可以在设置中重新授权。' : 'The connection ended. Authorize again in Settings.')
+  }, [close, zh])
 
   useEffect(() => {
     const actor = new McpAuthorWindow()
@@ -2396,7 +2425,41 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
       authorWindow.current = null
       window.removeEventListener('pagehide', close)
     }
-  }, [])
+  }, [close])
+
+  useEffect(() => {
+    if (!active || !allowsMcpWorkshopTools(active.app.auth.capability, active.app.auth.product)) return
+    let watcher: { unsubscribe(): void } | undefined
+    let revision = 0
+    let disposed = false
+    const fail = () => {
+      if (!disposed) connectionLost(active)
+    }
+    const refresh = async () => {
+      const currentRevision = ++revision
+      watcher?.unsubscribe()
+      if (safePluginsInUrl || !workshopPreviewEnabled()) {
+        await updateWorkshopCatalog(active, [])
+        return
+      }
+      const { listMcpWorkshopWorkflows } = await import('../../lib/storyforge-mcp/workshop-workflows')
+      if (disposed || revision !== currentRevision || active.controller.signal.aborted) return
+      watcher = liveQuery(async () => await listMcpWorkshopWorkflows(active.app.auth)).subscribe({
+        next: tools => { void updateWorkshopCatalog(active, tools).catch(fail) }, error: fail,
+      })
+    }
+    const configure = () => { void refresh().catch(fail) }
+    const storage = (event: StorageEvent) => { if (event.key === WORKSHOP_PREVIEW_KEY || event.key === null) configure() }
+    window.addEventListener(WORKSHOP_PREFERENCES_CHANGED, configure)
+    window.addEventListener('storage', storage)
+    configure()
+    return () => {
+      disposed = true
+      watcher?.unsubscribe()
+      window.removeEventListener(WORKSHOP_PREFERENCES_CHANGED, configure)
+      window.removeEventListener('storage', storage)
+    }
+  }, [active, safePluginsInUrl, connectionLost])
 
   async function receive(connection: Connection) {
     const signal = connection.controller.signal
@@ -2409,9 +2472,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
         if (!signal.aborted) await replyToMcpDelivery(token, request.deliveryId, result)
       }
     } catch {
-      if (current.current !== connection) return
-      close()
-      setNotice(zh ? '连接已断开。可以在设置中重新授权。' : 'The connection ended. Authorize again in Settings.')
+      connectionLost(connection)
     }
   }
 
@@ -2421,6 +2482,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     opening.current = true
     setBusy(true)
     setNotice('')
+    let authorized: Connection | undefined
     try {
       const scope = await prepareMcpGrant(capability, projectId)
       const connection = await openMcpWindow(capability, scope.product)
@@ -2432,11 +2494,17 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
       const app = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
       }, actor, setApprovals, setNotice, navigate, { start: proseStream.start })
-      const authorized = { app, window: connection, controller }
+      authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
+      if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
+        const { listMcpWorkshopWorkflows } = await import('../../lib/storyforge-mcp/workshop-workflows')
+        await updateWorkshopCatalog(authorized, await listMcpWorkshopWorkflows(app.auth))
+      }
+      if (current.current !== authorized) return
       setActive(authorized)
       void receive(authorized)
     } catch {
+      if (authorized && current.current === authorized) close()
       setNotice(zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.')
     } finally {
       opening.current = false
