@@ -612,6 +612,31 @@ test('MCP uses the original open world Creator source, conversation and author d
     expect(attemptedModelCalls).toBe(0)
     await simulateMcpReplyLoss(page, startingBuild.operationId!)
     expect((await waitForOperation(client, startingBuild.operationId!, 'committed')).result).toEqual(built.result)
+
+    const buildId = built.result?.buildId
+    const evidenceArgs = { productionId, buildId, kind: 'source-plan', evidenceHash: built.result?.sourcePlanHash }
+    const sourceEvidence = await invoke(client, 'open_world_creator_build_evidence', { ...evidenceArgs, requestKey: 'creator-native-frozen-source-plan' })
+    expect(sourceEvidence.state, JSON.stringify(sourceEvidence)).toBe('awaiting_author')
+    await approve()
+    const disclosedPlan = await waitForOperation(client, sourceEvidence.operationId!, 'completed')
+    const rawPlan = JSON.parse((await readMcpAttachment(client, disclosedPlan.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(rawPlan).toMatchObject({ planHash: built.result?.sourcePlanHash, sourceVersionHash: releaseHash, selection: { kind: 'world-release' } })
+
+    const status = await invoke(client, 'product_production_get', { productionId })
+    const runArgs = { productionId, buildId, briefHash: built.result?.briefHash, planHash: built.result?.planHash,
+      expectedStateRevision: status.result?.stateRevision, execution: 'next-ready' }
+    expect((await invoke(client, 'open_world_creator_run', { ...runArgs, planHash: '0'.repeat(64), requestKey: 'creator-stale-run-plan' })).state).toBe('conflict')
+    const run = await invoke(client, 'open_world_creator_run', { ...runArgs, requestKey: 'creator-authorized-first-scheduler-cycle' })
+    expect(run.state, JSON.stringify(run)).toBe('awaiting_author')
+    await approve()
+    const progress = await waitForOperation(client, run.operationId!, 'completed', 45_000)
+    expect(progress.result).toMatchObject({ buildId, tasks: expect.arrayContaining([
+      expect.objectContaining({ taskKey: 'p0.source-lock', status: 'completed', terminalReceiptHash: expect.any(String) }),
+    ]) })
+    expect(attemptedModelCalls).toBe(0)
+    await simulateMcpReplyLoss(page, run.operationId!)
+    const inspected = await waitForOperation(client, run.operationId!, 'needs_verification')
+    expect(inspected.result).toMatchObject({ buildId, tasks: expect.arrayContaining([expect.objectContaining({ taskKey: 'p0.source-lock', status: 'completed' })]) })
   } finally { await client.close() }
 })
 

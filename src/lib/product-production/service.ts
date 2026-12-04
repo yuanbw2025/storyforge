@@ -96,6 +96,7 @@ import {
   prepareLegacyPausedProductBuildV1,
   projectProductProductionSchedulerV1,
   recoverImportedProductProductionProofsV1 as recoverImportedProductProductionProofsCoreV1,
+  runProductProductionSchedulerCycleV1,
   runProductProductionUntilBlockedV1,
   type ProductProductionCapabilityBindingV1,
   type ProductProductionSchedulerProjectionV1,
@@ -1738,6 +1739,7 @@ export async function runAuthorizedProductProductionV1(input: {
   signal?: AbortSignal
   onProgress?: (projection: ProductProductionSchedulerProjectionV1) => void | Promise<void>
   assertMayRunTask?: () => Promise<void>
+  execution?: 'next-ready' | 'until-blocked'
 }): Promise<ProductProductionSchedulerProjectionV1> {
   input = { ...input, scope: structuredClone(input.scope) }
   const scope = await resolveScope({ scope: input.scope })
@@ -1892,7 +1894,8 @@ export async function runAuthorizedProductProductionV1(input: {
       sourcePlan: await parseProductProductionSourcePlanV1(details.brief),
     })
   const assertMayRunTask = input.assertMayRunTask
-  const projection = await runProductProductionUntilBlockedV1({
+  const runScheduler = input.execution === 'next-ready' ? runProductProductionSchedulerCycleV1 : runProductProductionUntilBlockedV1
+  const projection = await runScheduler({
     scope, productionId: input.productionId, capabilityBindings, signal: input.signal,
     executor: assertMayRunTask ? async task => {
       try {

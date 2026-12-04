@@ -271,6 +271,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_brief_read: '披露此文字开放世界 Creator 正式简报原件',
   storyforge_open_world_creator_preflight_confirm: '确认此文字开放世界的模型与制作预算',
   storyforge_open_world_creator_start: '授权开始此文字开放世界制作',
+  storyforge_open_world_creator_build_evidence: '披露文字开放世界制作计划原件',
+  storyforge_open_world_creator_run: '执行已授权的文字开放世界制作',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -1150,6 +1152,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.openWorldCreator && <div className="mt-2 max-h-72 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldCreator.label}{approval.openWorldCreator.worldName && ` · ${approval.openWorldCreator.worldName}`}</p>
+      {approval.openWorldCreator.buildNumber != null && <p>Build #{approval.openWorldCreator.buildNumber}</p>}
       {approval.openWorldCreator.license && <p>{approval.openWorldCreator.license}</p>}
       {approval.openWorldCreator.releaseHash && <p className="break-all"><code>{approval.openWorldCreator.releaseHash}</code></p>}
       {approval.openWorldCreator.draftHash && <p className="break-all">#{approval.openWorldCreator.sequence} · <code>{approval.openWorldCreator.draftHash}</code></p>}
@@ -1159,6 +1162,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.openWorldCreator.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.draft, null, 2)}</pre>}
       {approval.openWorldCreator.productBoundary && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.productBoundary, null, 2)}</pre>}
       {approval.openWorldCreator.preflight && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.preflight, null, 2)}</pre>}
+      {approval.openWorldCreator.evidence && <p className="break-all">{approval.openWorldCreator.evidence.kind} · <code>{approval.openWorldCreator.evidence.hash}</code></p>}
+      {approval.openWorldCreator.run && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.run, null, 2)}</pre>}
       {approval.openWorldCreator.plan && <div className="space-y-1">
         <p>{approval.openWorldCreator.plan.rightsBasis} · {approval.openWorldCreator.plan.rightsNote}</p>
         <p>{zh ? '正式计划任务数' : 'Tasks in the frozen plan'} · {approval.openWorldCreator.plan.taskCount}</p>

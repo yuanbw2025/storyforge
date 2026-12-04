@@ -576,6 +576,9 @@ export interface McpToolArguments {
   storyforge_open_world_creator_preflight_confirm: RequestKey & { preflightHash: string } & OpenWorldCreatorPreflight
   storyforge_open_world_creator_plan_preview: OpenWorldCreatorPlan
   storyforge_open_world_creator_start: RequestKey & OpenWorldCreatorPlan & { authorizedAt: number; planHash: string; startHash: string }
+  storyforge_open_world_creator_build_evidence: RequestKey & { productionId: number; buildId: number; kind: 'source-plan' | 'task-plan'; evidenceHash: string }
+  storyforge_open_world_creator_run: RequestKey & { productionId: number; buildId: number; planHash: string; briefHash: string;
+    expectedStateRevision: number; execution: 'next-ready' | 'until-blocked' }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
