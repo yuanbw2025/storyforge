@@ -43,6 +43,13 @@ export async function readHomeCatalog(){
  return {projects,rows,works:rows.filter(r=>r.project.workspacePurpose==='independent-work'),worlds:worlds.filter(w=>isShareableWorld(w)&&projects.some(p=>p.id===w.projectId&&p.activeWorldId===w.id)).sort((a,b)=>b.updatedAt-a.updatedAt)}
 }
 export const RUN_LABELS:Record<string,string>={planned:'待开始',running:'进行中',awaiting_confirmation:'待确认',verifying:'校验中',completed:'已完成',paused:'已暂停',recovering:'恢复中',failed:'失败',cancelled:'已取消',recovery_required:'需要恢复'}
+export function matchesHomeTaskFilter(run: AgentRunRecord, filter: string) {
+  if (filter === 'all') return true
+  if (filter === 'attention') return ['awaiting_confirmation', 'paused', 'failed', 'recovery_required'].includes(run.status)
+  if (filter === 'running') return ['planned', 'running', 'verifying', 'recovering'].includes(run.status)
+  return ['completed', 'cancelled'].includes(run.status)
+}
+
 export function runSummary(run:AgentRunRecord){
  try{const contract=JSON.parse(run.contractJson);return {title:typeof contract.objective==='string'?contract.objective:'创作任务',contract}}catch{return {title:'运行记录损坏',contract:null}}
 }

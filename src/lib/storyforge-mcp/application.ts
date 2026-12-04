@@ -638,6 +638,13 @@ export class McpApplication {
           result = { state: 'available', result: await describeMcpWorkCover(owner!, this.auth) }
           break
         }
+        case 'storyforge_work_task_center_list':
+        case 'storyforge_work_task_center_get': {
+          const native = await import('./task-center')
+          result = { state: 'available', result: command.name === 'storyforge_work_task_center_list' ?
+            await native.listMcpWorkTasks(owner!, command.args) : await native.readMcpWorkTask(owner!, command.args) }
+          break
+        }
         case 'storyforge_device_examples_list':
         case 'storyforge_device_example_saves':
         case 'storyforge_device_example_state': {
@@ -2585,6 +2592,10 @@ export class McpApplication {
       if (command.name === 'storyforge_work_cover_export') await native.readMcpWorkCover(owner, this.auth, command.args)
       pending.target = checked.title
       pending.workCoverImage = owner.work.coverImage
+    }
+    if (command.name === 'storyforge_work_task_center_open') {
+      const { previewMcpOpenWorkTask } = await import('./task-center')
+      pending.target = (await previewMcpOpenWorkTask(await readAuthorizedWorkspace(this.auth), command.args)).title
     }
     if (command.name === 'storyforge_device_appearance_set') {
       const { previewMcpAppearance } = await import('./appearance')
@@ -4754,6 +4765,12 @@ export class McpApplication {
       if (command.name === 'storyforge_work_cover_upload' && file?.kind !== 'work-cover') throw mcpUnavailable()
       const result = await saveMcpWorkCover(owner, this.auth, command.args.expectedUpdatedAt, row.id, file?.kind === 'work-cover' ? file : undefined)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_work_task_center_open') {
+      const { previewMcpOpenWorkTask } = await import('./task-center')
+      const { path, task } = await previewMcpOpenWorkTask(owner, command.args)
+      await this.navigateToNativeView(path)
+      return { state: 'completed', result: { path, task } }
     }
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {
       const { mcpPaintTarget } = await import('./atlas-paint')

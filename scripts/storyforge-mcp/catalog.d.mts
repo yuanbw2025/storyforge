@@ -199,6 +199,9 @@ export interface McpToolArguments {
   storyforge_work_cover_export: RequestKey & { expectedUpdatedAt: number; coverHash: string }
   storyforge_work_cover_upload: RequestKey & { expectedUpdatedAt: number }
   storyforge_work_cover_remove: RequestKey & { expectedUpdatedAt: number }
+  storyforge_work_task_center_list: { filter?: 'all' | 'attention' | 'running' | 'done'; offset?: number }
+  storyforge_work_task_center_get: { runId: number; beforeSequence?: number }
+  storyforge_work_task_center_open: RequestKey & { runId: number; expectedLastSequence: number; view: 'task' | 'workbench' }
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }

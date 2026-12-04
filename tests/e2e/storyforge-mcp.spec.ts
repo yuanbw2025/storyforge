@@ -4302,6 +4302,12 @@ test('MCP generates native story core candidates with original replies and exact
     await simulateMcpReplyLoss(page, operating)
     expect((await waitForOperation(client, operating, 'candidate_ready')).result).toEqual(generated.result)
     expect((await concept()).recordId).toBeNull()
+    const attention = await invoke(client, 'work_task_center_list', { filter: 'attention' })
+    expect(attention.result?.tasks).toEqual(expect.arrayContaining([expect.objectContaining({ runId, lastSequence, status: 'awaiting_confirmation' })]))
+    const sharedTask = await invoke(client, 'work_task_center_get', { runId })
+    expect(sharedTask.result).toMatchObject({ runId, lastSequence, events: expect.arrayContaining([expect.objectContaining({ sequence: lastSequence })]) })
+    expect(JSON.stringify(sharedTask.result)).not.toContain(candidate.value)
+    expect((await invoke(client, 'work_task_center_get', { runId: Number(runId) + 1_000_000 })).state).toBe('not_available')
     const ref = { runId, expectedLastSequence: lastSequence, candidateHash }
     const disclosure = await invoke(client, 'story_core_candidate_read', { requestKey: 'story-core-reveal-candidate', ...ref })
     expect(disclosure.state).toBe('awaiting_author')
@@ -4352,6 +4358,16 @@ test('MCP generates native story core candidates with original replies and exact
     expect(rejected.result?.confirmation).toBe('reject')
     expect(await concept()).toMatchObject({ recordId: adopted.result?.recordId })
     expect(calls).toBe(2)
+    expect((await invoke(client, 'work_task_center_open', { requestKey: 'task-center-stale-revision', runId,
+      expectedLastSequence: lastSequence, view: 'task' })).state).toBe('conflict')
+    const completed = await invoke(client, 'work_task_center_get', { runId })
+    const open = await invoke(client, 'work_task_center_open', { requestKey: 'task-center-open-real-run', runId,
+      expectedLastSequence: completed.result?.lastSequence, view: 'task' })
+    expect(open.state).toBe('awaiting_author')
+    await approve()
+    const nav = await waitForOperation(client, open.operationId!, 'completed')
+    expect(nav.result?.path).toBe('/home/tasks?run=' + runId)
+    await expect(page.getByRole('region', { name: '任务详情' })).toBeVisible()
   } finally { await client.close() }
 })
 

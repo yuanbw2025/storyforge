@@ -52,6 +52,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_cover_export: '披露已保存的作品封面',
   storyforge_work_cover_upload: '使用你选取的图片保存作品封面',
   storyforge_work_cover_remove: '备份并移除已保存的作品封面',
+  storyforge_work_task_center_open: '打开此原生任务或它的作品工作台',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
   storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
