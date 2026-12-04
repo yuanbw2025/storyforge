@@ -146,6 +146,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_extension_ai_start: '提交插件 AI 内容生产任务',
   storyforge_extension_ai_read: '向连接的客户端披露插件 AI 原件',
   storyforge_extension_ai_change: '确认插件 AI 任务变更',
+  storyforge_extension_publication_apply: '导入已核对的工坊内容',
+  storyforge_extension_publication_read: '向连接的客户端披露已保存的工坊内容',
   storyforge_extension_workflow_copy: '复制工坊节点流程到当前作品',
   storyforge_longform_draft_start: '炉娘一键写长篇初稿',
   storyforge_longform_draft_continue: '继续炉娘长篇初稿',
@@ -1117,6 +1119,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.extensionChange && <ExtensionChangeApproval review={approval.extensionChange} zh={zh} />}
     {approval.extensionRecord && <ExtensionRecordApproval review={approval.extensionRecord} zh={zh} />}
     {approval.extensionAi && <ExtensionAiApproval review={approval.extensionAi} zh={zh} />}
+    {approval.extensionPublication && <ExtensionPublicationApproval review={approval.extensionPublication} zh={zh} />}
+    {approval.extensionPublicationRead && <ExtensionPublicationReadApproval review={approval.extensionPublicationRead} zh={zh} />}
     {approval.workshopWorkflow && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.workshopWorkflow.name} · {approval.workshopWorkflow.pluginId} · v{approval.workshopWorkflow.version}</p>
       <p>SHA-256 · <code className="break-all">{approval.workshopWorkflow.packageDigest}</code></p>
@@ -2356,6 +2360,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
             : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')
             : approval.extensionAi ? EXTENSION_AI_BUTTONS[approval.extensionAi.kind][zh ? 'zh' : 'en']
+            : approval.extensionPublication ? (approval.extensionPublication.kind === 'world-semantics'
+              ? (zh ? '导入世界词条' : 'Import world entries') : (zh ? '导入跑团规则' : 'Import tabletop rules'))
+            : approval.extensionPublicationRead ? (zh ? '披露已保存内容' : 'Disclose saved content')
             : approval.workshopWorkflow ? (zh ? '创建可编辑节点流程' : 'Create editable node workflow')
             : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
             : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
@@ -2367,6 +2374,44 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </button>
     </div>
   </dialog>
+}
+
+function ExtensionPublicationApproval({ review, zh }: { review: NonNullable<McpApproval['extensionPublication']>; zh: boolean }) {
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{review.pluginId} · v{review.version} · {review.contributionId}</p>
+    <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
+    {review.kind === 'world-semantics' ? <>
+      <p>{zh ? '所选内容将写入可编辑的世界词条。' : 'The selected content will be copied into editable world entries.'}</p>
+      <div className="max-h-60 space-y-2 overflow-auto">
+        {review.entries.map(entry => <article key={entry.key} className="rounded border border-border p-2">
+          <p className="font-medium">{entry.name} · {zh ? '记录修订' : 'Record revision'} {entry.revision}</p>
+          <p className="whitespace-pre-wrap">{entry.summary}</p>
+          <p className="whitespace-pre-wrap">{entry.description}</p>
+          {Object.entries(entry.fields).filter(([key]) => key !== 'extensionSource').map(([key, value]) =>
+            <p key={key} className="whitespace-pre-wrap">{key} · {value}</p>)}
+        </article>)}
+      </div>
+    </> : <>
+      <p>{review.title} · {review.ruleSystemVersion} · {review.actionCount} {zh ? '种行动' : 'actions'}</p>
+      <p>{review.ruleSystemId} · {review.attribution}</p>
+      <p>SHA-256 · <code className="break-all">{review.contentHash}</code></p>
+      <p>{zh ? '规则将保存到当前跑团作品的规则库。制作时可选择这一版本。'
+        : 'The rules will be saved in this tabletop Work’s rule library. Select this version when configuring production.'}</p>
+    </>}
+  </div>
+}
+
+function ExtensionPublicationReadApproval({ review, zh }: { review: NonNullable<McpApproval['extensionPublicationRead']>; zh: boolean }) {
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{review.pluginId} · {review.contributionId} · {review.size} {zh ? '字节' : 'bytes'}</p>
+    <p>SHA-256 · <code className="break-all">{review.sha256}</code></p>
+    {review.changedSincePublication && <p>{zh ? '保存的记录在导入后有过更新。' : 'The saved records have changed since the import.'}</p>}
+    <details>
+      <summary>{zh ? '核对当前保存的 JSON' : 'Review currently saved JSON'}</summary>
+      <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
+      {review.previewTruncated && <p>{zh ? '此处显示开头。' : 'The preview shows the beginning.'}</p>}
+    </details>
+  </div>
 }
 
 const EXTENSION_AI_BUTTONS = {

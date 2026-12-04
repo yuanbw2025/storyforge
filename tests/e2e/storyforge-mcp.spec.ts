@@ -1994,6 +1994,171 @@ test('MCP runs native Workshop AI tasks through authorized model dispatch, draft
   } finally { await client.close() }
 })
 
+test('MCP imports reviewed Workshop canon and rules into their native owners', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const world = await createFixture(page, 'world-engine', '工坊发布验收世界')
+  const [festivalBytes, rulesBytes] = await Promise.all(['world-festivals', 'harbor-rules'].map(async name =>
+    (await readFile(`public/workshop/packages/storyforge.${name}-1.0.0.sfplugin`)).toString('base64')))
+  const fixture = await page.evaluate(async ({ festivalBytes, rulesBytes, projectId }) => {
+    const storePath = '/storyforge/src/lib/extensions/store.ts'
+    const preferencesPath = '/storyforge/src/lib/extensions/workshop-preferences.ts'
+    const worksPath = '/storyforge/src/lib/workspace/works.ts'
+    const store = await import(storePath) as typeof import('../../src/lib/extensions/store')
+    const { enableWorkshopPreview } = await import(preferencesPath) as typeof import('../../src/lib/extensions/workshop-preferences')
+    const { createWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+    enableWorkshopPreview()
+    const toBytes = (value: string) => Uint8Array.from(atob(value), char => char.charCodeAt(0)).buffer
+    const festival = await store.installPackage(toBytes(festivalBytes))
+    const rules = await store.installPackage(toBytes(rulesBytes))
+    const worldScope = await store.extensionScope(projectId, 'world')
+    const novelScope = await store.extensionScope(projectId, 'work')
+    const ttrpg = await createWorldWork(projectId, { title: '雾港跑团作品', kind: 'ttrpg' })
+    const ttrpgScope = await store.extensionScope(projectId, 'work', ttrpg.id)
+    await store.enablePackage(festival, worldScope)
+    await store.enablePackage(rules, novelScope)
+    await store.enablePackage(rules, ttrpgScope)
+    const found = await Promise.all([worldScope, novelScope, ttrpgScope].map(async scope => {
+      const [{ profile }] = await store.activePackages(scope)
+      return { id: profile.id!, revision: profile.revision }
+    }))
+    return { festival: found[0], novelRules: found[1], ttrpgRules: found[2], ttrpgId: ttrpg.id!, digest: festival.digest }
+  }, { festivalBytes, rulesBytes, projectId: world.projectId })
+
+  const settings = './home/settings?project=' + world.projectId
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (label = '确认执行') => dialog.getByRole('button', { name: label, exact: true }).click()
+  const worldSelection = { profileId: fixture.festival.id, expectedProfileRevision: fixture.festival.revision,
+    selection: { kind: 'world-semantics', semanticId: 'culture', recordKeys: ['lantern-day'] } }
+  const ruleSelection = (profile: typeof fixture.ttrpgRules) => ({ profileId: profile.id, expectedProfileRevision: profile.revision,
+    selection: { kind: 'rule-pack', ruleId: 'harbor' } })
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const preview = (selection: Record<string, unknown>) => invoke(client, 'extension_publication_preview', selection)
+  const apply = (selection: Record<string, unknown>, expectedPreviewHash: unknown, requestKey: string) =>
+    invoke(client, 'extension_publication_apply', { ...selection, expectedPreviewHash, requestKey })
+  const read = (owner: 'work' | 'world', publicationOperationId: string, requestKey: string) =>
+    invoke(client, 'extension_publication_read', { owner, publicationOperationId, requestKey })
+  const releasedSummary = '作者批准的归灯节摘要'
+  try {
+    expect((await preview(ruleSelection(fixture.novelRules))).state).toBe('invalid_input')
+    const before = await preview(worldSelection)
+    expect(before.result).toMatchObject({ kind: 'world-semantics', recordCount: 1, sourceRecords: [{ key: 'lantern-day', revision: 1 }] })
+    const pending = await apply(worldSelection, before.result?.previewHash, 'reject-stale-world-publication')
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('归灯节')
+    const originalCount = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.codexEntries.where('projectId').equals(projectId).and(row => row.name === '归灯节').count()
+    }, world.projectId)
+    expect(originalCount).toBe(0)
+    await page.evaluate(async ({ id, summary }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/lib/extensions/store.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { putExtensionRecord } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+      const profile = (await db.extensionProfiles.get(id))!
+      const contract = (await db.extensionContracts.where('[profileId+digest]').equals([id, profile.digest]).first())!
+      const row = (await db.extensionRecords.where('profileId').equals(id).first())!
+      await putExtensionRecord(profile, contract.manifest, { key: row.key, schemaId: row.schemaId,
+        expectedRevision: row.revision, payload: { ...(row.payload as Record<string, unknown>), summary } })
+    }, { id: fixture.festival.id, summary: releasedSummary })
+    await approve('导入世界词条')
+    await waitForOperation(client, pending.operationId!, 'conflict')
+    const fresh = await preview(worldSelection)
+    const accepted = await apply(worldSelection, fresh.result?.previewHash, 'confirmed-world-semantics')
+    await expect(dialog).toContainText(releasedSummary)
+    await approve('导入世界词条')
+    const worldProof = await waitForOperation(client, accepted.operationId!, 'committed')
+    const worldEffect = worldProof.result?.effect as { categoryId: number; entries: { id: number }[] }
+    expect(worldProof.result?.scope).toMatchObject({ projectId: world.projectId, workId: null })
+    await simulateMcpReplyLoss(page, accepted.operationId!)
+    expect((await invoke(client, 'operation_get', { operationId: accepted.operationId })).result).toEqual(worldProof.result)
+    const same = await apply(worldSelection, fresh.result?.previewHash, 'repeat-canonical-content')
+    await approve('导入世界词条')
+    expect((await waitForOperation(client, same.operationId!, 'completed')).result?.effect).toEqual(worldEffect)
+
+    const sections = ['foundation']
+    const nativePreview = await invoke(client, 'world_revision_preview', { sections })
+    const freeze = await invoke(client, 'world_revision_freeze', { sections, revisionHash: nativePreview.result?.revisionHash,
+      label: '归灯节语义', requestKey: 'freeze-published-workshop-semantics' })
+    await approve()
+    const frozen = await waitForOperation(client, freeze.operationId!, 'committed')
+    const publish = await invoke(client, 'world_release_publish', { revisionId: frozen.result?.revisionId,
+      revisionHash: frozen.result?.revisionHash, requestKey: 'publish-world-with-workshop-semantics' })
+    await approve()
+    const release = await waitForOperation(client, publish.operationId!, 'committed')
+    const releaseArgs = { releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash }
+    const resources = await invoke(client, 'world_release_search', { ...releaseArgs, query: '归灯节' })
+    const resource = (resources.result?.items as { key: string; title: string }[]).find(item => item.title === '归灯节')!
+    const frozenRead = await invoke(client, 'world_release_read', { ...releaseArgs, resourceKey: resource.key, requestKey: 'read-frozen-workshop-world-resource' })
+    await approve()
+    const frozenContent = await waitForOperation(client, frozenRead.operationId!, 'completed')
+    const original = (await readMcpAttachment(client, frozenContent.result?.attachment as unknown as McpTestAttachment)).toString('utf8')
+    expect(original).toContain(releasedSummary)
+    expect(original).toContain('春季海雾散去后')
+    expect(original).toContain(fixture.digest)
+    expect(original).not.toContain('layout')
+
+    const authoredSummary = '封存后的作者独立修改'
+    await page.evaluate(async ({ id, summary }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.codexEntries.update(id, { summary })
+    }, { id: worldEffect.entries[0].id, summary: authoredSummary })
+    const live = await read('world', accepted.operationId!, 'read-current-world-canon')
+    await approve('披露已保存内容')
+    const disclosed = await waitForOperation(client, live.operationId!, 'completed')
+    expect(disclosed.result?.changedSincePublication).toBe(true)
+    const current = (await readMcpAttachment(client, disclosed.result?.attachment as unknown as McpTestAttachment)).toString('utf8')
+    expect(current).toContain(authoredSummary)
+    expect((await read('work', accepted.operationId!, 'reject-foreign-canon-read')).state).toBe('not_available')
+    const frozenAgain = await invoke(client, 'world_release_read', { ...releaseArgs, resourceKey: resource.key, requestKey: 'reread-workshop-frozen-semantics' })
+    await approve()
+    const unchanged = await waitForOperation(client, frozenAgain.operationId!, 'completed')
+    expect((await readMcpAttachment(client, unchanged.result?.attachment as unknown as McpTestAttachment)).toString('utf8')).toBe(original)
+  } finally { await client.close() }
+
+  await page.evaluate(async ({ id, workId }) => {
+    const path = '/storyforge/src/lib/workspace/works.ts'
+    const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+    await switchActiveWork(id, workId)
+  }, { id: world.projectId, workId: fixture.ttrpgId })
+  await page.goto(settings)
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    const input = ruleSelection(fixture.ttrpgRules)
+    const reviewed = await preview(input)
+    expect(reviewed.result).toMatchObject({ kind: 'rule-pack', scopeTitle: '雾港跑团作品', ruleSystemId: 'storyforge.harbor-rules.harbor', ruleSystemVersion: '1.0.0' })
+    const pending = await apply(input, reviewed.result?.previewHash, 'confirm-native-tabletop-rule-pack')
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('雾港轻量规则')
+    await approve('导入跑团规则')
+    const installed = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(installed.result).toMatchObject({ scope: { workId: fixture.ttrpgId }, effect: { kind: 'rule-pack' }, publishedHash: reviewed.result?.contentHash })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(installed.result)
+    const again = await apply(input, reviewed.result?.previewHash, 'repeat-native-rule-pack-import')
+    await approve('导入跑团规则')
+    expect((await waitForOperation(client, again.operationId!, 'completed')).result?.effect).toEqual(installed.result?.effect)
+    const native = await page.evaluate(async ({ profileId, rulePackId }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/lib/extensions/store.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { disablePackage } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+      await disablePackage((await db.extensionProfiles.get(profileId))!)
+      return db.ttrpgRulePacks.get(rulePackId)
+    }, { profileId: fixture.ttrpgRules.id, rulePackId: (installed.result?.effect as { rulePackId: number }).rulePackId })
+    expect(native).toMatchObject({ workId: fixture.ttrpgId, status: 'validated', contentHash: reviewed.result?.contentHash })
+    expect((await preview(input)).state).toBe('conflict')
+    const originalRead = await read('work', pending.operationId!, 'read-saved-tabletop-rule-json')
+    await approve('披露已保存内容')
+    const rule = await waitForOperation(client, originalRead.operationId!, 'completed')
+    expect((await readMcpAttachment(client, rule.result?.attachment as unknown as McpTestAttachment)).toString('utf8')).toBe(native?.rulePackJson)
+  } finally { await client.close() }
+})
+
 test('MCP creates and switches native works in one world with a recoverable author receipt', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

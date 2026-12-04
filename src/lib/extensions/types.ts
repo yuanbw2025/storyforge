@@ -166,6 +166,10 @@ export interface ExtensionScopeActionReceiptV1 extends ExtensionScope {
     graphHash: string; nodes: number; edges: number; path: string }
   aiTask?: { action: 'start' | 'edit' | 'adopt' | 'discard' | 'stop'; runId: number; sequence: number;
     recordId?: number; postStateHash?: string; receiptHash?: string }
+  publication?: { pluginId: string; version: string; packageDigest: string; contributionId: string; previewHash: string;
+    changed: boolean; publishedHash: string; effect:
+      { kind: 'world-semantics'; categoryId: number; entries: { id: number; name: string; sourceContentHash: string }[] }
+      | { kind: 'rule-pack'; rulePackId: number; ruleSystemId: string; ruleSystemVersion: string } }
   committedAt: number
   expiresAt: number
 }

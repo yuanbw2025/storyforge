@@ -40,6 +40,11 @@ describe('explicit plugin publication boundaries',()=>{
  })
  it('rejects stale preview, a foreign scope, and overwrite of independently edited canon',async()=>{
   const {profile,pkg,request}=await worldPlugin(),preview=await previewWorldSemantics(request)
+  await expect(publishWorldSemantics(request, preview.hash, { tables: [], async assertCurrent() {},
+    async record() { throw new Error('回执写入失败') },
+  })).rejects.toThrow('回执写入失败')
+  expect(await db.codexEntries.where('projectId').equals(profile.projectId).and(row => row.name === '归灯节').count()).toBe(0)
+  expect(await db.codexCategories.where('projectId').equals(profile.projectId).and(row => row.name === preview.categoryName).count()).toBe(0)
   const record=await db.extensionRecords.where('profileId').equals(profile.id!).first()
   await putExtensionRecord(profile,pkg.manifest,{key:record!.key,schemaId:record!.schemaId,expectedRevision:record!.revision,payload:{...record!.payload as object,summary:'新摘要'}})
   await expect(publishWorldSemantics(request,preview.hash)).rejects.toThrow('改变')
@@ -55,7 +60,12 @@ describe('explicit plugin publication boundaries',()=>{
   const pkg=await installPackage(await bytes('harbor-rules'));await enablePackage(pkg,extension)
   const [{profile}]=await activePackages(extension)
   const request:ExtensionReviewRequest={scope:extension,pluginId:pkg.pluginId,digest:pkg.digest,profileId:profile.id,kind:'rule-pack',ruleId:'harbor',instruction:''}
-  const preview=await previewExtensionRulePack(request), ruleId=await installExtensionRulePack(request,preview.hash)
+  const preview=await previewExtensionRulePack(request)
+  await expect(installExtensionRulePack(request, preview.hash, { tables: [], async assertCurrent() {},
+    async record() { throw new Error('回执写入失败') },
+  })).rejects.toThrow('回执写入失败')
+  expect(await db.ttrpgRulePacks.where('workId').equals(scope.workId).count()).toBe(0)
+  const ruleId=await installExtensionRulePack(request,preview.hash)
   const sourceCatalog=await loadCurrentProductWorldSourceCatalogV1({scope,worldReleaseId:world.release.id!,productType:'ttrpg'})
   const runtimePackage=await createCurrentTtrpgRuntimePackageFixture({scope,worldRelease:world.release as typeof world.release & {id:number},sourceCatalog,playerController:'human',gmMode:'human',ruleOrigin:'saved-rule-pack',savedRulePackId:ruleId})
   expect(runtimePackage.ttrpg!.rulePack.contentHash).toBe(preview.hash)

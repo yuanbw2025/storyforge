@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type { TtrpgRulePackRecordV1, RulePackV1, WorkspaceScope } from '../types'
@@ -18,6 +18,13 @@ type SaveRulePackInput = {
   status?: TtrpgRulePackRecordV1['status']
   /** Immutable package imports cannot overwrite another implementation at the same identity. */
   immutable?: boolean
+  boundary?: TtrpgRulePackWriteBoundary
+}
+
+export interface TtrpgRulePackWriteBoundary {
+  tables: readonly Table[]
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(record: TtrpgRulePackRecordV1, changed: boolean, transaction: Transaction): Promise<void>
 }
 
 function parseVersionedRulePack(value: unknown): RulePackV1 | RulePackV2 {
@@ -68,8 +75,9 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
   const contentHash = await hashProductProductionValueV2(rulePack)
   const rulePackJson = JSON.stringify(rulePack)
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(db.ttrpgRulePacks), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.ttrpgRulePacks, ...(input.boundary?.tables ?? [])), async transaction => {
     await resolveScope({ scope })
+    if (input.boundary) await input.boundary.assertCurrent(transaction)
     if (rulePack.version === 2 && (await db.works.get(scope.workId))?.kind !== 'ttrpg') {
       throw new Error('[ttrpg-rule-pack] V2 规则只允许保存到 ttrpg 作品')
     }
@@ -77,6 +85,8 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
       .where('[workId+ruleSystemId+ruleSystemVersion]')
       .equals([scope.workId, rulePack.ruleSystemId, rulePack.ruleSystemVersion])
       .first()
+    let saved: TtrpgRulePackRecordV1
+    let changed = true
     if (existing) {
       const previous = await verifyRulePackRow(scope, existing)
       if (previous.version !== rulePack.version) throw new Error('[ttrpg-rule-pack] 相同规则身份不允许跨版本替换')
@@ -85,28 +95,39 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
           throw new Error('[ttrpg-rule-pack] validated 规则不可修改，请创建新规则版本')
         }
         // Preserve original JSON, timestamps and identity even on explicit repeat saves.
-        return existing
+        saved = existing
+        changed = false
+      } else {
+        if (input.immutable && existing.contentHash !== contentHash) throw new Error('[ttrpg-rule-pack] 相同规则版本已有不同内容，拒绝替换')
+        saved = { ...existing, title: rulePack.title, status, rulePackJson, contentHash, updatedAt: now }
+        await db.ttrpgRulePacks.put(saved)
       }
-      if (input.immutable && existing.contentHash !== contentHash) throw new Error('[ttrpg-rule-pack] 相同规则版本已有不同内容，拒绝替换')
-      const next = { ...existing, title: rulePack.title, status, rulePackJson, contentHash, updatedAt: now }
-      await db.ttrpgRulePacks.put(next)
-      return next
+    } else {
+      const row: TtrpgRulePackRecordV1 = {
+        projectId: scope.projectId,
+        worldId: scope.worldId,
+        workId: scope.workId,
+        ruleSystemId: rulePack.ruleSystemId,
+        ruleSystemVersion: rulePack.ruleSystemVersion,
+        title: rulePack.title,
+        status,
+        rulePackJson,
+        contentHash,
+        createdAt: now,
+        updatedAt: now,
+      }
+      saved = { ...row, id: await db.ttrpgRulePacks.add(row) as number }
     }
-    const row: TtrpgRulePackRecordV1 = {
-      projectId: scope.projectId,
-      worldId: scope.worldId,
-      workId: scope.workId,
-      ruleSystemId: rulePack.ruleSystemId,
-      ruleSystemVersion: rulePack.ruleSystemVersion,
-      title: rulePack.title,
-      status,
-      rulePackJson,
-      contentHash,
-      createdAt: now,
-      updatedAt: now,
+    if (input.boundary) {
+      const actual = await db.ttrpgRulePacks.get(saved.id!)
+      if (!actual || actual.contentHash !== contentHash || actual.status !== status) {
+        throw new Error('[ttrpg-rule-pack] 已保存规则无法回读')
+      }
+      await verifyRulePackRow(scope, actual)
+      await input.boundary.record(actual, changed, transaction)
+      return actual
     }
-    const id = await db.ttrpgRulePacks.add(row) as number
-    return { ...row, id }
+    return saved
   })
 }
 

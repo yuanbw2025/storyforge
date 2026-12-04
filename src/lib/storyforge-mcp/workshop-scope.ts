@@ -219,7 +219,7 @@ export async function readMcpExtensionChangeReceipt(auth: McpAuthorization, owne
   const receipt = await db.extensionScopeActionReceipts.where('operationId').equals(operationId).first()
   await assertWorkspaceCommitAuthority(auth)
   requireWorkshopWorkspace(auth)
-  if (!receipt || receipt.workflow || receipt.aiTask || receipt.expiresAt <= Date.now() || receipt.actorKey !== actorKey || receipt.workspaceUid !== workspaceUid
+  if (!receipt || receipt.workflow || receipt.aiTask || receipt.publication || receipt.expiresAt <= Date.now() || receipt.actorKey !== actorKey || receipt.workspaceUid !== workspaceUid
     || !matchesScope(scope, receipt)) return undefined
   return { scope, effects: receipt.effects, committedAt: receipt.committedAt }
 }

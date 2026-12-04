@@ -304,6 +304,10 @@ export interface McpToolArguments {
     content: 'response' | 'draft' | 'adopted' }
   storyforge_extension_ai_change: RequestKey & McpToolArguments['storyforge_extension_ai_get'] & { expectedSequence: number;
     change: { kind: 'edit'; draft: string } | { kind: 'adopt'; authorText?: string } | { kind: 'discard' } | { kind: 'stop' } }
+  storyforge_extension_publication_preview: { profileId: number; expectedProfileRevision: number; selection:
+    { kind: 'world-semantics'; semanticId: string; recordKeys: string[] } | { kind: 'rule-pack'; ruleId: string } }
+  storyforge_extension_publication_apply: RequestKey & McpToolArguments['storyforge_extension_publication_preview'] & { expectedPreviewHash: string }
+  storyforge_extension_publication_read: RequestKey & { owner: 'work' | 'world'; publicationOperationId: string }
   storyforge_extension_open: RequestKey & { owner: 'work' | 'world'; page: 'installed' | 'workbench' | 'tools' | 'ai' }
   storyforge_extension_change: RequestKey & { owner: 'work' | 'world'; expectedRevision: string; change:
     { kind: 'enable'; packageId: number; digest: string } | { kind: 'disable'; profileId: number }
