@@ -49,7 +49,7 @@ export async function listMcpLongformDrafts(owner: Owner, input: McpToolArgument
   const matching = runs.filter(row => input.beforeRunId === undefined || row.id < input.beforeRunId)
   const drafts = matching.slice(0, 20)
   return { conversationId: conversation?.id ?? null, worldGroupId, defaults, maximumChapters: MAX_DRAFT_CHAPTERS,
-    drafts, nextBeforeRunId: matching.length > drafts.length ? drafts.at(-1)!.id : null }
+    drafts, nextBeforeRunId: matching.length > drafts.length ? drafts[drafts.length - 1].id : null }
 }
 
 async function targetForRun(owner: Owner, runId: number) {
@@ -74,6 +74,7 @@ export async function getMcpLongformDraft(owner: Owner, runId: number) {
   const originals = snapshot.events.flatMap(event => {
     if (event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'raw-response') return []
     const { stepId, attempt, contentHash } = event.payload
+    if (!stepId) return []
     const chapter = stepId === PLAN_STEP ? null : Number(stepId.replace('longform-draft.chapter-', ''))
     return chapter === null || Number.isSafeInteger(chapter) && chapter >= 1 && chapterStep(chapter - 1) === stepId
       ? [{ chapter, attempt, contentHash }] : []

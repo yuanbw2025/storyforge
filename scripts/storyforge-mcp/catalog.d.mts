@@ -206,7 +206,7 @@ export interface McpToolArguments {
   storyforge_longform_draft_start: RequestKey & { worldGroupId?: number; instruction?: string; chapterCount?: number; wordsPerChapter?: number }
   storyforge_longform_draft_continue: RequestKey & { runId: number; expectedLastSequence: number }
   storyforge_longform_draft_read: RequestKey & { runId: number; expectedLastSequence: number; part:
-    { kind: 'outline' | 'manuscript' } | { kind: 'chapter'; chapter: number } | { kind: 'original'; chapter: number | null; attempt: number } }
+    { kind: 'outline' } | { kind: 'manuscript' } | { kind: 'chapter'; chapter: number } | { kind: 'original'; chapter: number | null; attempt: number } }
   storyforge_longform_draft_control: RequestKey & { runId: number; control:
     { action: 'pause-after-step' | 'stop-current-request'; generation: number } | { action: 'end'; expectedLastSequence: number } }
   storyforge_longform_draft_adopt: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }

@@ -248,7 +248,7 @@ export async function readLongformDraftOverviewV1(target: LongformDraftTarget, r
   const pause = pausedReason(snapshot)
   const unresolvedRequest = Object.keys(projection.steps).some(step => hasUnresolvedLongformDraftRequestV1(snapshot, step))
   const locks = unresolvedRequest && projection.state === 'running' && !hasActiveLongformDraftInWindowV1(target, runId)
-    && globalThis.navigator?.locks?.query ? await navigator.locks.query().catch(() => undefined) : undefined
+    && typeof globalThis.navigator?.locks?.query === 'function' ? await navigator.locks.query().catch(() => undefined) : undefined
   const isWriting = projection.state === 'running' && (hasActiveLongformDraftInWindowV1(target, runId)
     || !!locks?.held?.some(lock => lock.name === longformDraftLockKey(target)))
   const unknown = unresolvedRequest && !isWriting
