@@ -77,6 +77,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_style_control: '决定所选文风学习运行',
   storyforge_work_style_profile_read: '披露当前作品的文风画像与样本',
   storyforge_work_style_profile_change: '编辑当前作品的文风画像与样本',
+  storyforge_document_reference_analysis_read: '披露指定书架分析报告和分块结果',
+  storyforge_document_reference_analysis_activate: '激活指定书架分析版本',
   storyforge_work_style_calibration_start: '生成基于当前文风画像的校准稿',
   storyforge_work_style_calibration_read: '披露校准稿或原始模型答复',
   storyforge_work_style_calibration_save: '保存作者确认的校准反馈或改稿样本',
@@ -1855,6 +1857,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.styleProfile.discardedSamples && <p>{zh
         ? `将同时清除 ${approval.styleProfile.discardedSamples.revisions} 组改稿样本和 ${approval.styleProfile.discardedSamples.feedback} 条校准反馈。`
         : `This also clears ${approval.styleProfile.discardedSamples.revisions} revision samples and ${approval.styleProfile.discardedSamples.feedback} calibration records.`}</p>}
+    </div>}
+    {approval.referenceAnalysis && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.referenceAnalysis.title} · v{approval.referenceAnalysis.version} · {approval.referenceAnalysis.depth === 'deep'
+        ? (zh ? '深层' : 'Deep') : (zh ? '浅层' : 'Quick')} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>
+      <p>{approval.referenceAnalysis.action === 'read'
+        ? (zh ? '确认后，客户端可读取此版本的报告和已保存的分块分析。' : 'Approval discloses this version’s report and stored chunk analyses to the client.')
+        : (zh ? '确认后，当前作品会使用此版本提供创作参考。' : 'Approval makes this version available to the current work as a writing reference.')}</p>
+      <p className="break-all"><code>{approval.referenceAnalysis.action === 'read'
+        ? approval.referenceAnalysis.reportRevision : approval.referenceAnalysis.activationRevision}</code></p>
+      {approval.referenceAnalysis.summary && <details>
+        <summary>{zh ? '查看此版本的实际总结' : 'View this version’s stored summary'}</summary>
+        <pre className="max-h-36 overflow-auto whitespace-pre-wrap">{approval.referenceAnalysis.summary}</pre>
+      </details>}
     </div>}
     {approval.styleCalibration && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{STYLE_CALIBRATION_ACTIONS[approval.styleCalibration.action][zh ? 'zh' : 'en']}</p>

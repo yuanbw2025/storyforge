@@ -433,13 +433,21 @@ export async function completeReferenceAnalysisRun(
   return 'ready'
 }
 
-export async function activateReferenceAnalysisRun(runId: number): Promise<void> {
-  const { run: target, ref, scope } = await requireRun(runId)
-  if (!['ready', 'active', 'superseded'].includes(target.status)) {
-    throw new Error('只有已完成版本可以激活')
-  }
-  const now = Date.now()
-  await db.transaction('rw', db.references, db.referenceAnalysisRuns, async () => {
+export interface ReferenceAnalysisActivationGuardV1 {
+  transactionTables: readonly Table[]
+  assertCurrent: (transaction: Transaction) => Promise<void>
+  record: (saved: ReferenceAnalysisRun, reference: Reference, transaction: Transaction) => Promise<void>
+}
+
+export async function activateReferenceAnalysisRun(runId: number, guard?: ReferenceAnalysisActivationGuardV1): Promise<void> {
+  const tables = scopeTransactionTables(db.references, db.referenceAnalysisRuns, ...(guard?.transactionTables ?? []))
+  await db.transaction('rw', tables, async transaction => {
+    await guard?.assertCurrent(transaction)
+    const { run: target, ref, scope } = await requireRun(runId, transaction)
+    if (!['ready', 'active', 'superseded'].includes(target.status)) {
+      throw new Error('只有已完成版本可以激活')
+    }
+    const now = Math.max(Date.now(), target.updatedAt + 1, ref.updatedAt + 1)
     const runs = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
       .filter(run => run.referenceId === target.referenceId)
     for (const run of runs) {
@@ -462,6 +470,12 @@ export async function activateReferenceAnalysisRun(runId: number): Promise<void>
       mergedCharacters: target.mergedCharacters,
       updatedAt: now,
     })
+    if (guard) {
+      const saved = await db.referenceAnalysisRuns.get(runId)
+      const reference = await db.references.get(ref.id!)
+      if (saved?.status !== 'active' || reference?.updatedAt !== now) throw new Error('分析版本或书架记录未完成保存。')
+      await guard.record(saved, reference, transaction)
+    }
   })
 }
 

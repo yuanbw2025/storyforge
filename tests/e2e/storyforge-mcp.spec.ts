@@ -1575,6 +1575,84 @@ test('MCP freezes an XLSX original, parses its native reference candidate and ad
   } finally { await client.close() }
 })
 
+test('MCP discloses and activates the exact native bookshelf analysis version', async ({ page }) => {
+  await openHome(page)
+  const current = await createFixture(page, 'independent-work', '带参考书架的长篇')
+  const other = await createFixture(page, 'independent-work', '另一部作品的参考书架')
+  const summary = '倒叙在第二个场景交还视角。'
+  const { referenceId, runId, firstRunId } = await page.evaluate(async ({ projectId, summary }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useReferenceStore } = await load<typeof import('../../src/stores/reference')>('/storyforge/src/stores/reference.ts')
+    const native = await load<typeof import('../../src/lib/reference-analysis/lifecycle')>('/storyforge/src/lib/reference-analysis/lifecycle.ts')
+    const referenceId = await useReferenceStore.getState().addReference({ projectId, title: '潮间带精读',
+      type: 'story', author: '', note: '', url: '' })
+    const complete = async (depth: 'quick' | 'deep', description: string) => {
+      const row = await native.createReferenceAnalysisRun({ referenceId, depth, sourceFilename: '原稿.txt', fileHash: 'fixture-' + depth,
+        totalChars: 5, expectedChunks: 1, sourceKind: 'own-work', usageScope: 'creative-reference', rightsConfirmed: true })
+      await db.referenceChunkAnalysis.add({ projectId, workId: row.workId, referenceId, analysisRunId: row.id!, chunkIndex: 0,
+        narrativeStyle: description, createdAt: Date.now() })
+      await native.patchReferenceAnalysisRun(row.id!, { analysisSummary: description })
+      await native.completeReferenceAnalysisRun(row.id!, 1)
+      return row.id!
+    }
+    return { referenceId, firstRunId: await complete('quick', '首个原生分析版本。'), runId: await complete('deep', summary) }
+  }, { projectId: current.projectId, summary })
+
+  await page.goto('./home/settings?project=' + current.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    expect((await invoke(client, 'document_reference_analysis_list', { referenceId })).result).toMatchObject({
+      referenceId, activeRunId: firstRunId, versions: [{ runId, status: 'ready', depth: 'deep' }, { runId: firstRunId, status: 'active', depth: 'quick' }],
+    })
+    const identity = { referenceId, runId }
+    const inspected = await invoke(client, 'document_reference_analysis_get', identity)
+    expect(inspected.result).toMatchObject({ status: 'ready', diff: { changed: ['narrativeStyle'] } })
+    expect(JSON.stringify(inspected)).not.toContain(summary)
+    const read = await invoke(client, 'document_reference_analysis_read', { ...identity, requestKey: 'native-bookshelf-report',
+      expectedRevision: inspected.result?.reportRevision })
+    expect(read.state).toBe('awaiting_author')
+    await expect(dialog.getByText('潮间带精读', { exact: false }).first()).toBeVisible()
+    expect((await invoke(client, 'operation_get', { operationId: read.operationId })).result).toBeUndefined()
+    await confirm()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({ run: { id: runId, analysisSummary: summary },
+      chunks: [{ analysisRunId: runId, narrativeStyle: summary }] })
+
+    const stale = await invoke(client, 'document_reference_analysis_activate', { ...identity, requestKey: 'native-bookshelf-stale',
+      expectedRevision: inspected.result?.activationRevision })
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async runId => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { patchReferenceAnalysisRun } = await load<typeof import('../../src/lib/reference-analysis/lifecycle')>('/storyforge/src/lib/reference-analysis/lifecycle.ts')
+      await patchReferenceAnalysisRun(runId, { analysisSummary: '当前版本在审批后补记了叙事层级。' })
+    }, runId)
+    await confirm()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const updated = await invoke(client, 'document_reference_analysis_get', identity)
+    expect(updated.result).toMatchObject({ status: 'ready', activeRunId: firstRunId })
+    const activate = await invoke(client, 'document_reference_analysis_activate', { ...identity, requestKey: 'native-bookshelf-activate',
+      expectedRevision: updated.result?.activationRevision })
+    expect(activate.state).toBe('awaiting_author')
+    expect((await invoke(client, 'document_reference_analysis_get', identity)).result?.activeRunId).toBe(firstRunId)
+    await confirm()
+    const saved = await waitForOperation(client, activate.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ referenceId, runId, version: 2, previousRunId: firstRunId, status: 'active', snapshotId: expect.any(Number) })
+    expect((await invoke(client, 'document_reference_analysis_get', identity)).result).toMatchObject({ status: 'active', activeRunId: runId })
+    expect((await invoke(client, 'document_reference_analysis_get', { referenceId, runId: firstRunId })).result?.status).toBe('superseded')
+    await simulateMcpReplyLoss(page, activate.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: activate.operationId })).toEqual(saved)
+
+    await client.close()
+    await page.goto('./home/settings?project=' + other.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'document_reference_analysis_get', identity)).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 test('MCP reads and controls a native product production without crossing into a second World', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

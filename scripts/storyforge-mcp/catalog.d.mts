@@ -283,6 +283,10 @@ export interface McpToolArguments {
   storyforge_document_import_report_export: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_original_export: RequestKey & { sessionId: number; expectedSha256?: string }
   storyforge_document_reference_list: { afterReferenceId?: number }
+  storyforge_document_reference_analysis_list: { referenceId: number; offset?: number }
+  storyforge_document_reference_analysis_get: { referenceId: number; runId: number }
+  storyforge_document_reference_analysis_read: RequestKey & { referenceId: number; runId: number; expectedRevision: string }
+  storyforge_document_reference_analysis_activate: McpToolArguments['storyforge_document_reference_analysis_read']
   storyforge_project_export_backup: RequestKey
   storyforge_project_export_workspace_package: RequestKey
   storyforge_project_snapshot_list: { beforeSnapshotId?: number }

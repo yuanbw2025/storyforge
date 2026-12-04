@@ -18,6 +18,7 @@ import type { McpPromptAssetReview } from './prompt-assets'
 import type { McpPromptWorkflowReview } from './prompt-workflows'
 import type { McpStyleReview } from './style-learning'
 import type { McpStyleProfileReview } from './style-profile'
+import type { McpReferenceAnalysisReview } from './reference-analysis'
 import type { McpStyleCalibrationDrafts, McpStyleCalibrationReview } from './style-calibration'
 import type { McpBuiltinExampleReview } from './builtin-examples'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
@@ -233,6 +234,7 @@ interface PendingRequest {
   promptWorkflow?: McpPromptWorkflowReview
   styleLearning?: McpStyleReview
   styleProfile?: McpStyleProfileReview
+  referenceAnalysis?: McpReferenceAnalysisReview
   styleCalibration?: McpStyleCalibrationReview
   builtinExample?: McpBuiltinExampleReview
   builtinExampleApprovalHash?: string
@@ -407,6 +409,7 @@ export interface McpApproval {
   promptWorkflow?: McpPromptWorkflowReview
   styleLearning?: McpStyleReview
   styleProfile?: McpStyleProfileReview
+  referenceAnalysis?: McpReferenceAnalysisReview
   styleCalibration?: McpStyleCalibrationReview
   builtinExample?: McpBuiltinExampleReview
   workCoverImage?: string
@@ -536,7 +539,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, styleCalibration, builtinExample, workCoverImage, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, styleCalibration, builtinExample, workCoverImage, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -620,6 +623,7 @@ export class McpApplication {
       promptWorkflow,
       styleLearning,
       styleProfile,
+      referenceAnalysis,
       styleCalibration,
       builtinExample,
       workCoverImage,
@@ -1168,6 +1172,16 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpDocumentReferences(owner!, command.args.afterReferenceId) }
           break
         }
+        case 'storyforge_document_reference_analysis_list': {
+          const { listMcpReferenceAnalyses } = await import('./reference-analysis')
+          result = { state: 'available', result: await listMcpReferenceAnalyses(owner!, command.args) }
+          break
+        }
+        case 'storyforge_document_reference_analysis_get': {
+          const { getMcpReferenceAnalysis } = await import('./reference-analysis')
+          result = { state: 'available', result: await getMcpReferenceAnalysis(owner!, command.args) }
+          break
+        }
         case 'storyforge_work_run_list': {
           const { listMcpWorkRuns } = await import('./runs')
           result = { state: 'available', result: await listMcpWorkRuns(owner!, command.args.beforeRunId) }
@@ -1648,6 +1662,12 @@ export class McpApplication {
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpStyleProfileChange } = await import('./style-profile')
       const native = await recoverMcpStyleProfileChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_document_reference_analysis_activate' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpReferenceActivation } = await import('./reference-analysis')
+      const native = await recoverMcpReferenceActivation(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_short_novel_candidate_generate' && row.nativeRunId
@@ -2740,6 +2760,11 @@ export class McpApplication {
       const native = await import('./style-profile')
       pending.styleProfile = command.name === 'storyforge_work_style_profile_read'
         ? await native.previewMcpStyleProfileRead(owner, command.args) : await native.previewMcpStyleProfileChange(owner, command.args)
+    }
+    if (command.name === 'storyforge_document_reference_analysis_read' || command.name === 'storyforge_document_reference_analysis_activate') {
+      const { previewMcpReferenceAnalysis } = await import('./reference-analysis')
+      pending.referenceAnalysis = await previewMcpReferenceAnalysis(await readAuthorizedWorkspace(this.auth), command.args,
+        command.name === 'storyforge_document_reference_analysis_read' ? 'read' : 'activate')
     }
     if (command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_read' ||
       command.name === 'storyforge_work_style_calibration_save') {
@@ -4685,6 +4710,7 @@ export class McpApplication {
         || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
         || command.name === 'storyforge_work_style_start' || command.name === 'storyforge_work_style_control'
         || command.name === 'storyforge_work_style_profile_change'
+        || command.name === 'storyforge_document_reference_analysis_activate'
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
         || command.name === 'storyforge_open_world_creator_brief_confirm'
@@ -5648,6 +5674,17 @@ export class McpApplication {
     if (command.name === 'storyforge_work_style_profile_change') {
       const { changeMcpStyleProfile } = await import('./style-profile')
       return { state: 'committed', result: await changeMcpStyleProfile(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_document_reference_analysis_read') {
+      const { discloseMcpReferenceAnalysis } = await import('./reference-analysis')
+      const blob = await discloseMcpReferenceAnalysis(owner, this.auth, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, `reference-analysis-${command.args.runId}.json`, this.auth.signal)
+      return { state: 'completed', result: { referenceId: command.args.referenceId, runId: command.args.runId, attachment } }
+    }
+    if (command.name === 'storyforge_document_reference_analysis_activate') {
+      const { commitMcpReferenceActivation } = await import('./reference-analysis')
+      return { state: 'committed', result: await commitMcpReferenceActivation(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_work_style_calibration_start') {
       const session = await this.calibrationSession()
