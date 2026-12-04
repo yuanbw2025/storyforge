@@ -5534,7 +5534,7 @@ test('MCP derives independent worlds from confirmed long and short novels and pr
   }
 })
 
-test('MCP freezes, compares and publishes the exact author-confirmed world snapshot', async ({ page }) => {
+test('MCP freezes, compares and publishes the exact world snapshot, then opens native product setup', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
   const source = await createFixture(page, 'world-engine', '要封存的作者世界')
@@ -5583,7 +5583,7 @@ test('MCP freezes, compares and publishes the exact author-confirmed world snaps
     const other = await createFixture(page, 'world-engine', '不能越权对比的世界')
     const foreign = await page.evaluate(async ({ projectId, otherId }) => {
       const path = '/storyforge/src/lib/world-engine/releases.ts'
-      const { createWorldRevision } = await import(path) as typeof import('../../src/lib/world-engine/releases')
+      const { createWorldRevision, publishWorldRevision } = await import(path) as typeof import('../../src/lib/world-engine/releases')
       const ownershipPath = '/storyforge/src/lib/workspace/ownership.ts'
       const { resolveWorkspaceScope } = await import(ownershipPath) as typeof import('../../src/lib/workspace/ownership')
       const locationPath = '/storyforge/src/stores/location.ts'
@@ -5591,7 +5591,9 @@ test('MCP freezes, compares and publishes the exact author-confirmed world snaps
       await useLocationStore.getState().addLocation({ projectId, name: '新建的灯塔', parentId: null, tags: '[]',
         description: '第二次封存的地标。', significance: '', sortOrder: 1 })
       const revision = await createWorldRevision({ scope: await resolveWorkspaceScope(otherId), label: '仅其他世界可见' })
-      return { revisionId: revision.id!, revisionHash: revision.contentHash }
+      const release = await publishWorldRevision(revision.id!)
+      return { revision: { revisionId: revision.id!, revisionHash: revision.contentHash },
+        release: { releaseId: release.id!, releaseHash: release.contentHash } }
     }, { projectId: source.projectId, otherId: other.projectId })
 
     const nextSections = ['foundation', 'outline']
@@ -5602,7 +5604,7 @@ test('MCP freezes, compares and publishes the exact author-confirmed world snaps
     const second = await waitForOperation(client, next.operationId!, 'committed')
     const before = { revisionId: args.revisionId, revisionHash: args.revisionHash }
     const after = { revisionId: second.result?.revisionId, revisionHash: second.result?.revisionHash }
-    expect(await invoke(client, 'world_revision_compare', { before, after: foreign })).toMatchObject({ state: 'not_available' })
+    expect(await invoke(client, 'world_revision_compare', { before, after: foreign.revision })).toMatchObject({ state: 'not_available' })
     expect(await invoke(client, 'world_revision_compare', { before, after: { ...after, revisionHash: '0'.repeat(64) } }))
       .toMatchObject({ state: 'conflict' })
 
@@ -5610,6 +5612,36 @@ test('MCP freezes, compares and publishes the exact author-confirmed world snaps
     expect(comparison).toMatchObject({ state: 'available', result: { before, after, changed: expect.arrayContaining(['importantLocations']),
       added: expect.arrayContaining(['outlineNodes']), removed: expect.arrayContaining(['characters']) } })
     const diff = comparison.result as { added: string[]; changed: string[]; removed: string[]; path: string }
+
+    const release = { releaseId: published.result?.releaseId, releaseHash: published.result?.releaseHash }
+    const productTool = 'world_release_open_product'
+    expect(await invoke(client, productTool, { requestKey: 'wrong-world-handoff', productType: 'ttrpg', ...foreign.release }))
+      .toMatchObject({ state: 'not_available' })
+    expect(await invoke(client, productTool, { ...release, requestKey: 'wrong-world-handoff-hash', productType: 'ttrpg', releaseHash: '0'.repeat(64) }))
+      .toMatchObject({ state: 'conflict' })
+    for (const [productType, pagePath] of [['ttrpg', '/ttrpg/source'], ['text-adventure', '/adventure/runtime'], ['text-open-world', '/openworld/runtime']]) {
+      const previous = page.url()
+      const pending = await invoke(client, productTool, { ...release, requestKey: `handoff-to-${productType}`, productType })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      expect(page.url()).toBe(previous)
+      await expect(dialog.getByText('用选定世界版本打开产品配置', { exact: true })).toBeVisible()
+      await expect(dialog).toContainText('v1 作者确认的港口')
+      await approve()
+      const settled = await waitForOperation(client, pending.operationId!, 'completed')
+      const handoff = { schema: 'storyforge.product-production-handoff', version: 1, productType,
+        worldReleaseId: release.releaseId, worldContentHash: release.releaseHash }
+      expect(settled.result?.handoff).toEqual(handoff)
+      await expect(page).toHaveURL(url => url.pathname.endsWith(pagePath) && url.searchParams.get('worldHandoff') === JSON.stringify(handoff))
+      if (productType === 'ttrpg') await expect(page.getByTestId('ttrpg-author-page')).toBeVisible()
+      else await expect(page).toHaveURL(url => url.searchParams.get('project') === String(source.projectId))
+    }
+    const downstream = await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return Promise.all([db.productProductions.count(), db.productBuilds.count(), db.productRuntimeSessions.count()])
+    })
+    expect(downstream).toEqual([0, 0, 0])
+
     await page.goto('.' + diff.path)
     const visible = page.getByRole('region', { name: '最新修订差异' })
     await expect(visible).toContainText(`新增 ${diff.added.length}`)

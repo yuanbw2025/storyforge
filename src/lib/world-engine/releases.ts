@@ -665,7 +665,8 @@ export async function readWorldAuthorPublicationV1(scope: WorkspaceScope, releas
   const { projectId, worldId } = await resolveScope({ scope })
   const release = await db.worldReleases.get(releaseId)
   if (!release || release.projectId !== projectId || release.worldId !== worldId) return null
-  return checkWorldAuthorPublication(release)
+  const publication = await checkWorldAuthorPublication(release)
+  return publication && { ...publication, label: release.label, version: release.version }
 }
 
 export async function listWorldAuthorPublicationsV1(scope: WorkspaceScope, options: {

@@ -1042,6 +1042,7 @@ export interface McpToolArguments {
   storyforge_world_revision_preview: Sections
   storyforge_world_revision_freeze: RequestKey & Sections & { revisionHash: string; label: string; parentRevisionId?: number }
   storyforge_world_release_publish: RequestKey & Revision & { label?: string }
+  storyforge_world_release_open_product: RequestKey & Release & { productType: 'ttrpg' | 'text-adventure' | 'text-open-world' }
   storyforge_world_release_export_package: RequestKey & Release & {
     authorName: string; attribution?: string; license: CommunityWorldLicense;
     allowedUses: Record<WorldPackageUse, boolean>; contentWarnings?: string[]

@@ -5121,6 +5121,12 @@ export class McpApplication {
       const revision = await checkMcpWorldRevision(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
       pending.target = [pending.target, command.args.label ?? revision.label].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_world_release_open_product') {
+      const { prepareMcpWorldProductHandoff } = await import('./world-release')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { productLabel, releaseLabel, releaseVersion, handoff } = await prepareMcpWorldProductHandoff(owner, this.auth, command.args)
+      pending.target = `${owner.world.name} · v${releaseVersion} ${releaseLabel} · ${productLabel} · ${handoff.worldContentHash.slice(0, 12)}`
+    }
     if (command.name === 'storyforge_world_release_export_package') {
       const { checkMcpWorldPackageRelease } = await import('./world-sharing')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7324,6 +7330,15 @@ export class McpApplication {
     if (command.name === 'storyforge_world_release_publish') {
       const { publishMcpWorldRevision } = await import('./world-release')
       return { state: 'committed', result: await publishMcpWorldRevision(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_world_release_open_product') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { prepareMcpWorldProductHandoff } = await import('./world-release')
+      await flushPendingEditsV1()
+      const { handoff, path } = await prepareMcpWorldProductHandoff(owner, this.auth, command.args)
+      await assertWorkspaceCommitAuthority(this.auth)
+      await this.navigateToNativeView(path)
+      return { state: 'completed', result: { handoff, path } }
     }
     if (command.name === 'storyforge_world_source_attach') {
       if (file?.kind !== 'world-package') throw mcpUnavailable()

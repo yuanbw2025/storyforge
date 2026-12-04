@@ -2798,6 +2798,9 @@ const registry = Object.freeze({
   storyforge_world_release_publish: tool(author, 'Publish a sealed revision in the local world catalog',
     'Ask the author to publish the exact sealed revision as a local immutable WorldRelease through StoryForge’s version workflow.',
     { requestKey, ...revision, label: z.string().trim().min(1).optional() }),
+  storyforge_world_release_open_product: tool(workspace, 'Open product setup from a frozen world release',
+    'After author confirmation, take the selected published world version to StoryForge’s native product setup page. The product handles its own settings and start approval.',
+    { requestKey, ...release, productType: z.enum(['ttrpg', 'text-adventure', 'text-open-world']) }, { readOnlyHint: true }),
   storyforge_world_release_export_package: tool(workspace, 'Export an authored world sharing package',
     'Ask the author to approve the attribution, license and permitted uses of the exact local release. StoryForge returns its native semantic package as an attachment.',
     { requestKey, ...release, authorName: z.string().trim().min(1).max(500), attribution: z.string().trim().min(1).max(500).optional(),
@@ -2891,6 +2894,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_adaptation_source_read', adaptationProducts],
   ['storyforge_world_map_', mapProducts],
   ['storyforge_world_revision_', ['world-engine']],
+  ['storyforge_world_release_open_product', ['world-engine']],
 ])
 
 /** @param {string} name @param {string | undefined} product */

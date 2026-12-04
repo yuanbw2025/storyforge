@@ -525,6 +525,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
   storyforge_world_release_publish: '发布已封存的本机世界版本',
+  storyforge_world_release_open_product: '用选定世界版本打开产品配置',
   storyforge_world_release_export_package: '导出已发布世界的分享包',
   storyforge_world_source_attach: '保存只读世界来源',
   storyforge_world_source_export: '导出所选的原始世界来源包',
