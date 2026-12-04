@@ -43,6 +43,8 @@ const McpContext = createContext<SettingsContext | null>(null)
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
+  storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
+  storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
   storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
@@ -436,6 +438,16 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
+  'device-prompt-assets': { zh: '本机提示词与模板', en: 'Local prompts and templates' },
+}
+const PROMPT_ASSET_ACTIONS = {
+  read: { zh: '导出原生提示词 JSON', en: 'Export the native prompt JSON' },
+  create: { zh: '创建个人模板', en: 'Create a personal template' },
+  replace: { zh: '保存模板字段', en: 'Save template fields' },
+  clone: { zh: '克隆为个人模板', en: 'Clone as a personal template' },
+  activate: { zh: '激活模板', en: 'Activate the template' },
+  'restore-default': { zh: '启用系统默认模板', en: 'Activate the system default template' },
+  delete: { zh: '永久删除个人模板', en: 'Permanently delete the personal template' },
 }
 const MODEL_SETTING_NAMES = {
   'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
@@ -1673,6 +1685,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
       <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
     </div>}
+    {approval.promptAsset && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{PROMPT_ASSET_ACTIONS[approval.promptAsset.kind][zh ? 'zh' : 'en']} · {approval.promptAsset.target}</p>
+      <p>{zh ? '模板模块' : 'Template module'} · {approval.promptAsset.moduleKey}</p>
+      {'nextName' in approval.promptAsset && approval.promptAsset.nextName && <p>{zh ? '副本名称' : 'Copy name'} · {approval.promptAsset.nextName}</p>}
+      {(approval.promptAsset.kind === 'activate' || approval.promptAsset.kind === 'restore-default') && approval.promptAsset.replacedActive &&
+        <p>{zh ? '当前启用' : 'Currently active'} · {approval.promptAsset.replacedActive}</p>}
+      {approval.promptAsset.kind === 'delete' && approval.promptAsset.active && <p>{zh
+        ? '此模板当前已启用。删除后同模块将使用应用的默认选择。'
+        : 'This template is active. The module will use the application’s default selection after deletion.'}</p>}
+      {'content' in approval.promptAsset && approval.promptAsset.content && <details open>
+        <summary>{zh ? '查看将保存的完整模板' : 'Review the complete template to save'}</summary>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.promptAsset.content, null, 2)}</pre>
+      </details>}
+    </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>
       {approval.modelSettings.current && <p>{zh ? '当前' : 'Current'} · {approval.modelSettings.current}</p>}
@@ -2099,6 +2125,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-model-config') }}>
           {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
         </button>}
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-prompt-assets') }}>
+          {zh ? '授权管理本机提示词模板' : 'Authorize local prompt template management'}
+        </button>
       </div>
     </>}
     {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}

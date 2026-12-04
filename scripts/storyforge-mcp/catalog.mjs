@@ -7,7 +7,8 @@ const creation = ['project-create']
 const library = ['library']
 const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance, ...modelConfig])
+const promptAssets = ['device-prompt-assets']
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance, ...modelConfig, ...promptAssets])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
@@ -376,6 +377,23 @@ const registry = Object.freeze({
   storyforge_device_model_config_get: tool(modelConfig, 'Inspect StoryForge model preferences',
     'Read model identities, preset references, task routing, embedding status, and the current revision. Credential values and private endpoints stay in StoryForge.',
     {}, { readOnlyHint: true }),
+  storyforge_device_prompt_asset_list: tool(promptAssets, 'List native StoryForge prompt templates',
+    'Find configurable system or author templates and read their current module revision and activation status.',
+    { moduleKey: z.string().min(1).max(120).optional(), scope: z.enum(['user', 'system']).optional(),
+      offset: z.number().int().nonnegative().optional() }, { readOnlyHint: true }),
+  storyforge_device_prompt_asset_read: tool(promptAssets, 'Read an exact native StoryForge prompt template',
+    'Ask the author to disclose one inspected template using StoryForge’s native prompt exchange JSON.',
+    { requestKey, templateId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_device_prompt_asset_change: tool(promptAssets, 'Manage one native StoryForge prompt template',
+    'Approve a template creation, edit, clone, activation, return to the system default, or removal of a personal template.',
+    { requestKey, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('create'), content: z.record(z.string(), z.unknown()) }),
+      z.strictObject({ kind: z.literal('replace'), templateId: id, expectedRevision: hash, content: z.record(z.string(), z.unknown()) }),
+      z.strictObject({ kind: z.literal('clone'), templateId: id, expectedRevision: hash, name: z.string().trim().min(1).max(180).optional() }),
+      z.strictObject({ kind: z.literal('activate'), templateId: id, expectedRevision: hash }),
+      z.strictObject({ kind: z.literal('restore-default'), templateId: id, expectedRevision: hash }),
+      z.strictObject({ kind: z.literal('delete'), templateId: id, expectedRevision: hash }),
+    ]) }, { destructiveHint: true }),
   storyforge_device_model_usage: tool(modelConfig, 'Read recorded StoryForge model usage',
     'Read aggregate native usage records and estimated cost for this device, optionally since a UTC Unix time in milliseconds.',
     { since: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional() }, { readOnlyHint: true }),

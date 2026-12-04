@@ -31,7 +31,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance' | 'device-model-config'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -164,6 +164,13 @@ export interface McpToolArguments {
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }
+  storyforge_device_prompt_asset_list: { moduleKey?: string; scope?: 'user' | 'system'; offset?: number }
+  storyforge_device_prompt_asset_read: RequestKey & { templateId: number; expectedRevision: string }
+  storyforge_device_prompt_asset_change: RequestKey & { change:
+    | { kind: 'create'; content: Record<string, unknown> }
+    | { kind: 'replace'; templateId: number; expectedRevision: string; content: Record<string, unknown> }
+    | { kind: 'clone'; templateId: number; expectedRevision: string; name?: string }
+    | { kind: 'activate' | 'restore-default' | 'delete'; templateId: number; expectedRevision: string } }
   storyforge_device_model_config_get: Record<string, never>
   storyforge_device_model_usage: { since?: number }
   storyforge_device_codex_status: Record<string, never>

@@ -5,6 +5,30 @@ import type { PromptTemplate, PromptModuleKey } from '../lib/types/prompt'
 import { SYSTEM_PROMPT_SEEDS } from '../lib/ai/prompt-seeds'
 import { decodePromptTemplateExchange, readPromptTemplateContent } from '../lib/ai/prompt-template-exchange'
 
+export interface PromptTemplateWriteAuthority {
+  operationId: string
+  signal: AbortSignal
+  assertAuthorized: () => void
+  assertCurrent: (target: PromptTemplate | undefined, siblings?: PromptTemplate[]) => void
+}
+
+type PromptWriteOptions = { expectedModuleKey?: PromptModuleKey; authority?: PromptTemplateWriteAuthority }
+
+function writePromptTemplate<T>(authority: PromptTemplateWriteAuthority | undefined, write: () => Promise<T>): Promise<T> {
+  return db.transaction('rw', db.promptTemplates, async transaction => {
+    const abort = () => transaction.abort()
+    authority?.signal.addEventListener('abort', abort, { once: true })
+    try {
+      authority?.assertAuthorized()
+      const result = await write()
+      authority?.assertAuthorized()
+      return result
+    } finally {
+      authority?.signal.removeEventListener('abort', abort)
+    }
+  })
+}
+
 interface PromptStore {
   templates: PromptTemplate[]
   loaded: boolean
@@ -18,19 +42,19 @@ interface PromptStore {
   getActive(key: PromptModuleKey): PromptTemplate
 
   /** 保存（新增或更新）一个模板，并刷新 in-memory 列表。 */
-  saveTemplate(t: PromptTemplate, options?: { expectedModuleKey: PromptModuleKey }): Promise<number>
+  saveTemplate(t: PromptTemplate, options?: PromptWriteOptions): Promise<number>
 
   /** Import a fully validated batch as new, inactive user templates. */
   importTemplates(json: string): Promise<number>
 
   /** 从已有模板克隆一份给用户编辑（scope='user'，isActive=false）。 */
-  cloneTemplate(id: number, newName?: string): Promise<number>
+  cloneTemplate(id: number, newName?: string, authority?: PromptTemplateWriteAuthority): Promise<number>
 
   /** 把某模板设为对应 moduleKey 的激活模板（其他同 key 的取消激活）。 */
-  setActive(id: number, options?: { expectedModuleKey: PromptModuleKey }): Promise<void>
+  setActive(id: number, options?: PromptWriteOptions): Promise<void>
 
   /** 删除一个模板并刷新列表（UI 层不得直接 db.delete，必须走这里）。 */
-  deleteTemplate(id: number): Promise<void>
+  deleteTemplate(id: number, authority?: PromptTemplateWriteAuthority): Promise<void>
 
   /** 强制重新从 DB 加载。 */
   reload(): Promise<void>
@@ -154,24 +178,29 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
 
   saveTemplate: async (t: PromptTemplate, options): Promise<number> => {
     const input = structuredClone(t)
+    delete input.lastAuthorOperationId
     const content = readPromptTemplateContent(input)
     const expectedModuleKey = options?.expectedModuleKey ?? input.moduleKey
     const now = Date.now()
-    const id = await db.transaction('rw', db.promptTemplates, async () => {
+    const receipt = options?.authority ? { lastAuthorOperationId: options.authority.operationId } : {}
+    const id = await writePromptTemplate(options?.authority, async () => {
       if (input.id === undefined) {
-        return db.promptTemplates.add({ ...input, ...content, updatedAt: now, createdAt: input.createdAt || now })
+        options?.authority?.assertCurrent(undefined)
+        return db.promptTemplates.add({ ...input, ...content, ...receipt, updatedAt: now, createdAt: input.createdAt || now })
       }
       const current = await db.promptTemplates.get(input.id)
       if (!current) throw new Error('模板已删除，未保存的编辑仍保留；请另存为新模板。')
       if (current.moduleKey !== expectedModuleKey) {
         throw new Error('模板所属模块已在其他位置改变，未保存的编辑仍保留；请重新选择模板后核对。')
       }
+      options?.authority?.assertCurrent(current)
       const moved = current.moduleKey !== content.moduleKey
       await db.promptTemplates.put({
         ...current, ...content,
         // Content editing cannot restore a stale activation choice. A route
         // change needs a separate, explicit activation in the new module.
         isActive: moved ? false : current.isActive,
+        lastAuthorOperationId: receipt.lastAuthorOperationId,
         updatedAt: now,
       })
       return input.id
@@ -193,22 +222,24 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     return rows.length
   },
 
-  cloneTemplate: async (id: number, newName?: string): Promise<number> => {
-    const src = await db.promptTemplates.get(id)
-    if (!src) throw new Error(`template ${id} not found`)
-    const now = Date.now()
-    const { id: _drop, ...rest } = src
-    void _drop
-    const cloneRow: PromptTemplate = {
-      ...rest,
-      scope: 'user',
-      name: newName || `${src.name} (副本)`,
-      parentId: src.id,
-      isActive: false,
-      createdAt: now,
-      updatedAt: now,
-    }
-    const newId = await db.promptTemplates.add(cloneRow)
+  cloneTemplate: async (id: number, newName?: string, authority?: PromptTemplateWriteAuthority): Promise<number> => {
+    const newId = await writePromptTemplate(authority, async () => {
+      const src = await db.promptTemplates.get(id)
+      if (!src) throw new Error(`template ${id} not found`)
+      authority?.assertCurrent(src)
+      const now = Date.now()
+      const { id: _id, lastAuthorOperationId: _operation, ...rest } = src
+      return db.promptTemplates.add({
+        ...rest,
+        scope: 'user',
+        name: newName || `${src.name} (副本)`,
+        parentId: src.id,
+        isActive: false,
+        lastAuthorOperationId: authority?.operationId,
+        createdAt: now,
+        updatedAt: now,
+      })
+    })
     await get().reload()
     return newId as number
   },
@@ -216,7 +247,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   setActive: async (id: number, options): Promise<void> => {
     const expectedModuleKey = options?.expectedModuleKey
     const now = Date.now()
-    await db.transaction('rw', db.promptTemplates, async () => {
+    await writePromptTemplate(options?.authority, async () => {
       const target = await db.promptTemplates.get(id)
       if (!target) throw new Error(`template ${id} not found`)
       if (expectedModuleKey !== undefined && target.moduleKey !== expectedModuleKey) {
@@ -225,19 +256,23 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
       // Resolve the actual route and siblings in the same native transaction
       // that changes activation, including concurrent tabs and content saves.
       const siblings = await db.promptTemplates.where('moduleKey').equals(target.moduleKey).toArray()
+      options?.authority?.assertCurrent(target, siblings)
       for (const s of siblings) {
         if (s.id === id) {
-          await db.promptTemplates.update(s.id!, { isActive: true, updatedAt: now })
+          await db.promptTemplates.update(s.id!, { isActive: true, updatedAt: now, lastAuthorOperationId: options?.authority?.operationId })
         } else if (s.isActive) {
-          await db.promptTemplates.update(s.id!, { isActive: false, updatedAt: now })
+          await db.promptTemplates.update(s.id!, { isActive: false, updatedAt: now, lastAuthorOperationId: undefined })
         }
       }
     })
     await get().reload()
   },
 
-  deleteTemplate: async (id: number): Promise<void> => {
-    await db.promptTemplates.delete(id)
+  deleteTemplate: async (id: number, authority?: PromptTemplateWriteAuthority): Promise<void> => {
+    await writePromptTemplate(authority, async () => {
+      if (authority) authority.assertCurrent(await db.promptTemplates.get(id))
+      await db.promptTemplates.delete(id)
+    })
     await get().reload()
   },
 

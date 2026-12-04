@@ -14,6 +14,7 @@ import type { McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
 import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
+import type { McpPromptAssetReview } from './prompt-assets'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -219,6 +220,7 @@ interface PendingRequest {
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   modelSettings?: McpModelSettingsReview
+  promptAsset?: McpPromptAssetReview
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -380,6 +382,7 @@ export interface McpApproval {
   ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   modelSettings?: McpModelSettingsReview
+  promptAsset?: McpPromptAssetReview
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -493,7 +496,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -573,6 +576,7 @@ export class McpApplication {
       motion,
       appearance,
       modelSettings,
+      promptAsset,
       sharing,
       file: file && filePreview(file),
     })))
@@ -601,6 +605,11 @@ export class McpApplication {
         case 'storyforge_device_model_config_get': {
           const { describeMcpModelSettings } = await import('./model-settings')
           result = { state: 'available', result: await describeMcpModelSettings(this.auth) }
+          break
+        }
+        case 'storyforge_device_prompt_asset_list': {
+          const { listMcpPromptAssets } = await import('./prompt-assets')
+          result = { state: 'available', result: await listMcpPromptAssets(this.auth, command.args) }
           break
         }
         case 'storyforge_device_model_usage': {
@@ -1452,6 +1461,12 @@ export class McpApplication {
     const attachment = (result.result as { attachment?: { id: string } } | undefined)?.attachment
     if (attachment && !this.attachments.has(attachment.id)) {
       return { state: 'not_available', operationId: row.id, message: 'The attachment is no longer available to this connection.' }
+    }
+    if (row.name === 'storyforge_device_prompt_asset_change' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpPromptAssetChange } = await import('./prompt-assets')
+      const native = await recoverMcpPromptAssetChange(this.auth, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_short_novel_candidate_generate' && row.nativeRunId
       && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id)) {
@@ -2426,6 +2441,14 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_config_change') {
       const { previewMcpModelSettings } = await import('./model-settings')
       pending.modelSettings = await previewMcpModelSettings(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_prompt_asset_change') {
+      const { previewMcpPromptAssetChange } = await import('./prompt-assets')
+      pending.promptAsset = await previewMcpPromptAssetChange(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_prompt_asset_read') {
+      const { previewMcpPromptAssetRead } = await import('./prompt-assets')
+      pending.promptAsset = await previewMcpPromptAssetRead(this.auth, command.args)
     }
     if (command.name === 'storyforge_device_model_connection_test') {
       const { previewMcpModelConnection } = await import('./model-settings')
@@ -4285,6 +4308,7 @@ export class McpApplication {
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
         || row?.nativeAdventurePackage
+        || command.name === 'storyforge_device_prompt_asset_change'
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
         || command.name === 'storyforge_open_world_creator_brief_confirm'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
@@ -4420,6 +4444,16 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')
       return { state: 'committed', result: await changeMcpModelSettings(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_device_prompt_asset_change') {
+      const { changeMcpPromptAsset } = await import('./prompt-assets')
+      return { state: 'committed', result: await changeMcpPromptAsset(this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_device_prompt_asset_read') {
+      const { readMcpPromptAsset } = await import('./prompt-assets')
+      const { template, content, filename } = await readMcpPromptAsset(this.auth, command.args)
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), filename, this.auth.signal)
+      return { state: 'completed', result: { template, attachment } }
     }
     if (command.name === 'storyforge_device_model_connection_test') {
       const { testMcpModelConnection } = await import('./model-settings')

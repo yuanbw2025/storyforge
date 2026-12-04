@@ -206,6 +206,8 @@ export interface PromptTemplate {
   }
   parentId?: number
   isActive: boolean
+  /** Author-workbench acknowledgement for the latest native edit or activation. */
+  lastAuthorOperationId?: string
 
   // 不同模板按能力选择性声明以下字段；未声明即不参与该能力。
   /** 是否标记为"默认推荐" — UI 显示徽章 */

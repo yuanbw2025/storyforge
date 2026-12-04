@@ -8,7 +8,7 @@ export const PROMPT_TEMPLATE_EXCHANGE_FORMAT = 'storyforge.prompt-templates'
 export const PROMPT_TEMPLATE_EXCHANGE_VERSION = 1
 
 export type PromptTemplateContent = Omit<
-  PromptTemplate, 'id' | 'scope' | 'isActive' | 'parentId' | 'createdAt' | 'updatedAt'
+  PromptTemplate, 'id' | 'scope' | 'isActive' | 'parentId' | 'createdAt' | 'updatedAt' | 'lastAuthorOperationId'
 >
 
 // Exhaustive against the current persisted type, including fields that must not
@@ -19,8 +19,9 @@ const TEMPLATE_FIELDS: Record<keyof PromptTemplate, true> = {
   modelOverride: true, parentId: true, isActive: true, isDefault: true, genres: true,
   parameters: true, examples: true, lengthMode: true, continuityMode: true,
   assetId: true, variableBindings: true, applicability: true, createdAt: true, updatedAt: true,
+  lastAuthorOperationId: true,
 }
-const LOCAL_FIELDS = new Set(['id', 'scope', 'isActive', 'parentId', 'createdAt', 'updatedAt'])
+const LOCAL_FIELDS = new Set(['id', 'scope', 'isActive', 'parentId', 'createdAt', 'updatedAt', 'lastAuthorOperationId'])
 
 function fail(path: string, message: string): never {
   throw new Error(`${path}：${message}`)
