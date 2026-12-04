@@ -12,6 +12,8 @@ import { LOCALES, SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
 import { parseReviews } from './check-changed-source.mjs'
 import { collectNativeText } from './collect-native-text.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
+import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
+import { sourceTranslationRows } from './translate-source-table.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -454,7 +456,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       }
     }
   }
-  return { records, retained, parseErrors: tree.parseDiagnostics.length, bilingualHelpers: localBilingualHelpers }
+  return { records, retained, bindings: collectProjectCopyBindings(tree), parseErrors: tree.parseDiagnostics.length, bilingualHelpers: localBilingualHelpers }
 }
 
 function cssText(source, { includeEnglish = false } = {}) {
@@ -889,6 +891,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     known.get(id).push([row[0], row[1]])
   }
   const previous = new Map(table.rows.filter(row => row[0] === pendingCatalog).map(row => [row[1], row]))
+  let sourceIdentities
   const tableById = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   function register(file, record, registeredReference) {
     const { text, encodedText, sourceTranslations, sourceTranslationTexts, ...position } = record, sourceLanguage = record.sourceLanguage ?? 'zh-CN'
@@ -952,7 +955,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       delete file.hanLines; delete file.hanSpans
       continue
     }
-    if (!entry.han?.length && !(includeEnglish && englishSource.test(entry.path))) continue
+    if (!entry.han?.length && !code.test(entry.path) && !(includeEnglish && englishSource.test(entry.path))) continue
     const source = readFile(entry.path)
     const previousReviews = reviews.get(entry.path) ?? []
     if (previousReviews.length) file.existingReviews = previousReviews
@@ -987,6 +990,17 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
               : entry.path.endsWith('.py') ? pythonText(source, { includeEnglish })
                 : /\.(?:html|vue|xml|svg)$/i.test(entry.path) ? markupText(entry.path, source, { includeEnglish }) : plainText(entry.path, source, { includeEnglish })
     file.parseErrors = result.parseErrors
+    if (result.bindings?.length) {
+      sourceIdentities ??= new Map(sourceTranslationRows(table).map(row => [row.key, row]))
+      for (const binding of result.bindings) {
+        const entry = sourceIdentities.get(binding.key)
+        if (!entry) throw Error('I18N_PROJECT_BINDING_SOURCE_MISSING: ' + file.path + ':' + binding.key)
+        if (JSON.stringify(messageParameters(entry.source).sort()) !== JSON.stringify(binding.parameterNames)) throw Error('I18N_PROJECT_BINDING_PARAMETERS_CHANGED: ' + file.path + ':' + binding.key)
+        newRows.set(binding.key, [...entry.row])
+        const { key, ...position } = binding
+        file.occurrences.push({ ...position, sourceHash: entry.sourceHash, references: [[pendingCatalog, key]], reusedExistingTranslation: true })
+      }
+    }
     if (result.diagnostics?.length) file.diagnostics = result.diagnostics
     if (result.unsupported?.length) file.unsupported = result.unsupported
     // Only a checksum/count-bound machine-body review permits this split.

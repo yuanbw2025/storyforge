@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import ts from 'typescript'
+import { createHash } from 'node:crypto'
+import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
+import { collectRepositorySource } from './collect-source-text.mjs'
+import { findHan } from './inventory.mjs'
+
+const sha = value => createHash('sha256').update(value).digest('hex')
+const original = '你好，{p0}', key = '/source_' + sha(original).slice(0, 24)
+const row = ['domain:project-source', key, original, 'Hello, {p0}', 'Bonjour, {p0}', 'Hallo, {p0}', 'Ciao, {p0}', 'Hola, {p0}']
+const table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: [row] }
+const scan = source => collectProjectCopyBindings(ts.createSourceFile('src/pages/Test.tsx', source, ts.ScriptTarget.Latest, true))
+const collect = source => collectRepositorySource({ table, includeEnglish: true,
+  files: [{ path: 'src/pages/Test.tsx', area: 'application', status: 'text-scanned', sha256: sha(source), han: findHan(source) }], readFile: () => source })
+
+test('master rows survive replacement of the final literal with real imported readers and React messages', () => {
+  const source = `import { getProjectCopy as copy } from '../i18n/project-copy-browser';
+import { useProjectCopy as useCopy, ProjectCopyMessage as Message } from '@/i18n/project-copy-react';
+const captured = copy('en');
+export function Panel() { const text = useCopy(); return <p title={text.text('${key}', {p0: author})}>
+<Message id="${key}" params={{p0: authorNode}}/>{captured.text('${key}', {p0: author})}</p> }`
+  const result = collect(source)
+  assert.deepEqual(result.rows, [row])
+  assert.equal(result.indexed[0].occurrences.length, 3)
+  assert.ok(result.indexed[0].occurrences.every(item => item.binding === 'bound-table-lookup' && item.sourceHash === sha(original)))
+  assert.equal(findHan(source).length, 0)
+  assert.deepEqual(collect(`const label = 'unrelated';`).rows, [])
+})
+
+test('matching spellings, other modules and shadowed imports cannot claim a real binding', () => {
+  assert.deepEqual(scan(`import { getProjectCopy as copy } from '../i18n/project-copy-browser';
+function local(copy) { return copy().text('${key}', {p0: author}) }`), [])
+  assert.deepEqual(scan(`import { ProjectCopyMessage as Copy } from '../not-project-copy-react'; const x=<Copy id="${key}" params={{p0: value}}/>`), [])
+  assert.deepEqual(scan(`import type { getProjectCopy as copy } from '../i18n/project-copy-browser'; copy().text('${key}', {p0: author})`), [])
+  assert.deepEqual(scan(`import {getProjectCopy as copy} from '../i18n/project-copy-browser'; let text=copy();text.text('${key}',{p0:author})`), [])
+  assert.deepEqual(scan(`import {ProjectCopyMessage as Copy} from '../i18n/project-copy-react'; function f(Copy){return <Copy id="${key}" params={{p0:value}}/>}`), [])
+})
+
+test('unknown keys, wrong parameters and dynamic spreads fail before any table refresh', () => {
+  const prefix = `import { getProjectCopy as copy } from '../i18n/project-copy-browser'; `
+  assert.throws(() => collect(prefix + `copy().text('${key}', {wrong: author})`), /PARAMETERS_CHANGED/)
+  assert.throws(() => collect(prefix + `copy().text('/source_000000000000000000000000')`), /SOURCE_MISSING/)
+  assert.throws(() => scan(prefix + `copy().text('${key}', {...args})`), /PARAMETERS_DYNAMIC/)
+  assert.throws(() => scan(prefix + `copy().text(dynamicKey, {p0: author})`), /KEY_INVALID/)
+  assert.throws(() => scan(prefix + `copy().text('${key}', {p0: first, p0: second})`), /PARAMETERS_DUPLICATE/)
+})
