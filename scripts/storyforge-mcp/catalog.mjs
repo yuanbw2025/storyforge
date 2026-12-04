@@ -167,6 +167,19 @@ const historyAnalysisRun = { runId: id, expectedLastSequence: z.number().int().n
 const historyText = z.string().max(100_000)
 const historyTextRevision = { worldGroupId: id.optional(), expectedRevision: hash }
 const historyTextFields = z.enum(['overview', 'eraSystem'])
+const historyRunPrompt = z.strictObject({ parameterValues: z.record(z.string(), z.json()).optional(),
+  systemOverride: z.string().max(40_000).optional(), userOverride: z.string().max(40_000).optional() }).optional()
+const historyRunStatus = { target: z.union([z.strictObject({ runId: id }), z.strictObject({ worldGroupId: id.optional(), beforeRunId: id.optional() })]) }
+const historyRunIdentity = { runId: id, expectedLastSequence: z.number().int().positive() }
+const historyRunRead = { requestKey, ...historyRunIdentity, part: z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('response'), artifactHash: hash }),
+]) }
+const historyRunChange = { requestKey, ...historyRunIdentity, change: z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('edit'), candidateHash: hash, draft: z.string().min(1).max(250_000) }),
+  z.strictObject({ kind: z.literal('adopt'), candidateHash: hash }), z.strictObject({ kind: z.literal('reject'), candidateHash: hash }),
+  z.strictObject({ kind: z.literal('stop') }), z.strictObject({ kind: z.literal('resume') }), z.strictObject({ kind: z.literal('end') }),
+]) }
+const historyEventDraftCount = z.number().int().min(1).max(1_000)
 const historyCommon = { era: z.string().min(1).max(300), description: historyText,
   conceptNote: historyText.optional(), consultPrompt: historyText.optional(), stormPrompt: historyText.optional(),
   relatedChapterIds: z.array(id).max(1_000).refine(ids => ids.length === new Set(ids).size).optional(),
@@ -1275,24 +1288,38 @@ const registry = Object.freeze({
     { destructiveHint: true }),
   storyforge_history_text_run_status: tool(workspace, 'Find a native history drafting run or read its current state',
     'Discover original history drafting runs in the authorized partition, or read a run’s exact candidate, evidence and author decision references.',
-    { target: z.union([z.strictObject({ runId: id }), z.strictObject({ worldGroupId: id.optional(), beforeRunId: id.optional() })]) }, { readOnlyHint: true }),
+    historyRunStatus, { readOnlyHint: true }),
   storyforge_history_text_run_start: tool(author, 'Draft a history overview, calendar or both using StoryForge',
     'Ask the author to confirm the selected history fields, generation mode, native prompt and current model connection. StoryForge stores a candidate for separate author review.',
     { requestKey, ...historyTextRevision, field: z.enum(['overview', 'eraSystem', 'joint']), mode: z.enum(['expand', 'rewrite', 'polish']),
-      instruction: z.string().max(7_500).optional(), prompt: z.strictObject({ parameterValues: z.record(z.string(), z.json()).optional(),
-        systemOverride: z.string().max(40_000).optional(), userOverride: z.string().max(40_000).optional() }).optional() }),
+      instruction: z.string().max(7_500).optional(), prompt: historyRunPrompt }),
   storyforge_history_text_run_read: tool(workspace, 'Disclose the original history candidate or model response',
     'Ask the author to disclose the saved candidate draft or exact model response associated with the selected run revision.',
-    { requestKey, runId: id, expectedLastSequence: z.number().int().positive(), part: z.discriminatedUnion('kind', [
-      z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('response'), artifactHash: hash }),
-    ]) }, { readOnlyHint: true }),
+    historyRunRead, { readOnlyHint: true }),
   storyforge_history_text_run_change: tool(author, 'Review an action on the original history drafting run',
     'Save an edit to the native candidate JSON, adopt the exact selected fields, reject the candidate, or manage the original interrupted run.',
-    { requestKey, runId: id, expectedLastSequence: z.number().int().positive(), change: z.discriminatedUnion('kind', [
-      z.strictObject({ kind: z.literal('edit'), candidateHash: hash, draft: z.string().min(1).max(250_000) }),
-      z.strictObject({ kind: z.literal('adopt'), candidateHash: hash }), z.strictObject({ kind: z.literal('reject'), candidateHash: hash }),
-      z.strictObject({ kind: z.literal('stop') }), z.strictObject({ kind: z.literal('resume') }), z.strictObject({ kind: z.literal('end') }),
-    ]) }),
+    historyRunChange),
+  storyforge_history_event_run_source: tool(workspace, 'Read the current history timeline and its drafting revision',
+    'List original events in the authorized history partition. Read this revision before drafting, bridging or refining events.',
+    { worldGroupId: id.optional(), afterItemId: id.optional(), expectedRevision: hash.optional() }, { readOnlyHint: true }),
+  storyforge_history_event_run_status: tool(workspace, 'Find native history event runs and candidates',
+    'Discover original history event runs or read the exact author decision state, saved candidate and response references for one run.',
+    historyRunStatus, { readOnlyHint: true }),
+  storyforge_history_event_run_start: tool(author, 'Start a native history event draft or refinement',
+    'Ask the author to review the exact timeline, generation mode, original target or anchors, native prompt and model connection. StoryForge allocates candidate identities.',
+    { requestKey, ...historyTextRevision, instruction: z.string().max(7_500).optional(), prompt: historyRunPrompt,
+      generation: z.discriminatedUnion('mode', [
+        z.strictObject({ mode: z.literal('from-empty'), count: historyEventDraftCount }),
+        z.strictObject({ mode: z.literal('supplement'), count: historyEventDraftCount }),
+        z.strictObject({ mode: z.literal('bridge'), count: historyEventDraftCount, anchorIds: z.tuple([id, id]) }),
+        z.strictObject({ mode: z.literal('refine'), targetId: id, fields: z.array(z.enum(['title', 'era', 'date', 'description', 'impact'])).min(1).max(5) }),
+      ]) }),
+  storyforge_history_event_run_read: tool(workspace, 'Disclose an exact history event candidate or model response',
+    'Ask the author to disclose the saved event candidate or exact model response from the selected run revision.',
+    historyRunRead, { readOnlyHint: true }),
+  storyforge_history_event_run_change: tool(author, 'Review the original history event candidate or run',
+    'Save edits to the native candidate JSON, adopt the author’s selected events or fields, reject the candidate, or manage the original run.',
+    historyRunChange),
   storyforge_history_analysis_source: tool(workspace, 'Identify the saved source of historical research or brainstorming',
     'Choose an original event or keyword and its history partition. Return the current registered source revision for author review.',
     historyAnalysisTarget, { readOnlyHint: true }),

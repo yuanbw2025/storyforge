@@ -6632,6 +6632,166 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP drafts, bridges and refines native history events in their original World', async ({ page }) => {
+  test.setTimeout(125_000)
+  const baseUrl = 'https://history-event-drafting-fixture.invalid/v1'
+  const model = 'history-event-drafting-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'history-event-drafting-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const calls: string[] = []
+  let rawFirst = ''
+  const patch = '  作者补上巡潮与帆约的影响。\r\n保持原有时间。  '
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const data = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(data.model).toBe(model)
+    const prompt = data.messages.map(message => message.content).join('\n')
+    const mode = ['时间轴初稿验收', '衔接锚点验收', '完善字段验收', '长篇补充验收'].find(value => prompt.includes(value))!
+    const ids = JSON.parse(prompt.match(/主机(?:分配的草稿|草稿)身份：(\[[^\r\n]+\])/u)?.[1] ?? '[]') as string[]
+    expect(ids).toHaveLength(mode === '时间轴初稿验收' ? 2 : 1)
+    calls.push(mode)
+    const draft = (draftId: string, title: string) => ({ draftId, title, era: 'custom', date: '白潮元年·三旬', description: `前因与过程 ${title}`, impact: '影响待核对。' })
+    let events: object[]
+    if (mode === '时间轴初稿验收') events = [draft(ids[0], '白潮开港'), draft(ids[1], '本次不加入的路线')]
+    else if (mode === '衔接锚点验收') {
+      expect(prompt).toContain('固定锚点')
+      expect(prompt).toContain('白潮开港')
+      expect(prompt).toContain('旧港帆约')
+      events = [draft(ids[0], '潮汐使团抵港')]
+    } else if (mode === '完善字段验收') {
+      expect(prompt).toContain('只返回本次指定字段：impact')
+      expect(prompt).toContain('旧港帆约')
+      events = [{ draftId: ids[0], impact: '模型起草影响' }]
+    } else {
+      expect(mode).toBe('长篇补充验收')
+      expect(prompt).toContain('长篇原史航线')
+      events = [draft(ids[0], '长篇附加潮讯')]
+    }
+    const content = ' \r\n' + JSON.stringify({ version: 1, events }) + '\r\n  '
+    if (mode === '时间轴初稿验收') rawFirst = content
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 290, completion_tokens: 90, total_tokens: 380 } } })
+  })
+  await openHome(page)
+  const world = await createFixture(page, 'world-engine', '独立白潮史')
+  const work = await createFixture(page, 'independent-work', '长篇航线史')
+  const nativeSave = (projectId: number, title: string) => page.evaluate(async ({ projectId, title }) => {
+    const path = '/storyforge/src/stores/historical.ts'
+    const { useHistoricalStore } = await import(path) as typeof import('../../src/stores/historical')
+    return useHistoricalStore.getState().addEvent({ projectId, worldGroupId: null, title, era: 'custom', year: 424,
+      date: '旧历四百二十四年', description: '作者原有事件过程。', impact: '作者原影响。', isHistorical: true })
+  }, { projectId, title })
+  const foreign = await nativeSave(work.projectId, '长篇原史航线')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settle = async (client: Client, operation: ToolResponse, state: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, operation.operationId!, state, 18_000)
+  }
+  const source = async (client: Client) => (await invoke(client, 'history_event_run_source')).result!
+  const start = (client: Client, requestKey: string, revision: unknown, instruction: string, generation: Record<string, unknown>) =>
+    invoke(client, 'history_event_run_start', { requestKey, expectedRevision: revision, instruction, generation })
+  const reference = (result: Record<string, unknown>) => ({ runId: result.runId, expectedLastSequence: result.lastSequence })
+  const candidate = (result: Record<string, unknown>) => (result.candidate as { hash: string }).hash
+  const action = (client: Client, requestKey: string, result: Record<string, unknown>, change: Record<string, unknown>) =>
+    invoke(client, 'history_event_run_change', { requestKey, ...reference(result), change })
+  const candidateDraft = async (client: Client, key: string, result: Record<string, unknown>) => {
+    const response = await settle(client, await invoke(client, 'history_event_run_read', {
+      requestKey: key, ...reference(result), part: { kind: 'candidate', candidateHash: candidate(result) },
+    }), 'completed')
+    return JSON.parse((await readMcpAttachment(client, response.result!.attachment as McpTestAttachment)).toString('utf8')) as {
+      events: Array<{ draftId: string; impact: string }>; selectedIds?: string[];
+    }
+  }
+  const selectFirst = async (client: Client, key: string, result: Record<string, unknown>, impact?: string) => {
+    const draft = await candidateDraft(client, key + '-read', result)
+    if (impact !== undefined) draft.events[0].impact = impact
+    draft.selectedIds = [draft.events[0].draftId]
+    const edited = (await settle(client, await action(client, key + '-edit', result,
+      { kind: 'edit', candidateHash: candidate(result), draft: JSON.stringify(draft) }), 'completed')).result!
+    const operation = await action(client, key + '-adopt', edited, { kind: 'adopt', candidateHash: candidate(edited) })
+    return settle(client, operation, 'committed')
+  }
+  await page.goto('./home/settings?project=' + world.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const empty = await source(client)
+    expect(empty.eventCount).toBe(0)
+    const building = await start(client, 'first-timeline', empty.expectedRevision, '时间轴初稿验收', { mode: 'from-empty', count: 2 })
+    expect(calls).toHaveLength(0)
+    const first = (await settle(client, building, 'candidate_ready')).result!
+    expect(first).toMatchObject({ authorOwner: 'world', mode: 'from-empty', count: 2 })
+    expect((await source(client)).eventCount).toBe(0)
+    expect((await invoke(client, 'history_text_run_status', { target: { runId: first.runId } })).state).toBe('not_available')
+    const raw = await settle(client, await invoke(client, 'history_event_run_read', { requestKey: 'read-event-model-response', ...reference(first),
+      part: { kind: 'response', artifactHash: (first.responses as { hash: string }[])[0].hash } }), 'completed')
+    expect((await readMcpAttachment(client, raw.result!.attachment as McpTestAttachment)).toString('utf8')).toBe(rawFirst)
+    expect((await action(client, 'event-adopt-without-selection', first, { kind: 'adopt', candidateHash: candidate(first) })).state).toBe('conflict')
+    const forgedDraft = JSON.stringify({ version: 1, events: [{ draftId: 'different-record', title: '未分配的草稿', era: 'custom', date: '白潮元年',
+      description: '不能更改主机分配的身份。', impact: '' }], selectedIds: ['different-record'] })
+    expect((await action(client, 'event-edit-with-unallocated-identity', first, { kind: 'edit', candidateHash: candidate(first), draft: forgedDraft })).state).toBe('invalid_input')
+    const firstAdoption = await selectFirst(client, 'first-timeline', first)
+    const [inserted] = firstAdoption.result!.events as { itemId: number }[]
+    expect(firstAdoption.result).toMatchObject({ liveStateMatches: true, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), events: [expect.objectContaining({ itemId: inserted.itemId })] })
+    const anchor = await nativeSave(world.projectId, '旧港帆约')
+    const two = await source(client)
+    expect((await start(client, 'bridge-cross-world', two.expectedRevision, '衔接锚点验收', { mode: 'bridge', count: 1, anchorIds: [inserted.itemId, foreign] })).state).toBe('not_available')
+    const bridgeRequest = await start(client, 'bridge-timeline', two.expectedRevision, '衔接锚点验收', { mode: 'bridge', count: 1, anchorIds: [inserted.itemId, anchor] })
+    await expect(dialog).toContainText('旧港帆约')
+    const bridge = (await settle(client, bridgeRequest, 'candidate_ready')).result!
+    await selectFirst(client, 'bridge-timeline', bridge)
+    const three = await source(client)
+    const later = await invoke(client, 'history_event_run_source', { afterItemId: inserted.itemId, expectedRevision: three.expectedRevision })
+    expect(later.result?.items).toMatchObject([{ itemId: anchor, name: '旧港帆约' }, { name: '潮汐使团抵港' }])
+    const refine = (revision: unknown, key: string) => start(client, key, revision, '完善字段验收', { mode: 'refine', targetId: anchor, fields: ['impact'] })
+    const stale = await refine(three.expectedRevision, 'refine-obsolete-timeline')
+    // A native author edit intervenes while MCP is waiting for confirmation.
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/historical.ts'
+      const { useHistoricalStore } = await import(path) as typeof import('../../src/stores/historical')
+      await useHistoricalStore.getState().updateEvent(id, { description: '作者后来补充了原过程。' })
+    }, anchor)
+    await settle(client, stale, 'conflict')
+    expect(calls).toEqual(['时间轴初稿验收', '衔接锚点验收'])
+    const refiner = await refine((await source(client)).expectedRevision, 'refine-native-event')
+    await expect(dialog).toContainText('作者原影响。')
+    const proposal = (await settle(client, refiner, 'candidate_ready')).result!
+    expect(proposal).toMatchObject({ mode: 'refine', targetId: anchor, fields: ['impact'] })
+    const adopted = await selectFirst(client, 'refine-native-event', proposal, patch)
+    expect(adopted.result).toMatchObject({ liveStateMatches: true, events: [{ itemId: anchor, fields: ['impact'] }] })
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    await client.close()
+    await page.goto('./home/settings?project=' + world.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, adopted.operationId!, 'committed')).result).toEqual(adopted.result)
+    const actual = await page.evaluate(async ({ anchor, projectId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { row: await db.historicalTimelineEvents.get(anchor), titles: (await db.historicalTimelineEvents.where('projectId').equals(projectId).toArray()).map(row => row.title) }
+    }, { anchor, projectId: world.projectId })
+    expect(actual.row).toMatchObject({ title: '旧港帆约', year: 424, date: '旧历四百二十四年', description: '作者后来补充了原过程。', impact: patch, isHistorical: true })
+    expect(actual.titles).toEqual(['白潮开港', '旧港帆约', '潮汐使团抵港'])
+    await client.close()
+
+    await page.goto('./home/settings?project=' + work.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'history_event_run_status', { target: { runId: first.runId } })).state).toBe('not_available')
+    const longform = await source(client)
+    expect(longform.items).toMatchObject([{ itemId: foreign, name: '长篇原史航线' }])
+    const supplement = (await settle(client, await start(client, 'supplement-longform-events', longform.expectedRevision, '长篇补充验收',
+      { mode: 'supplement', count: 1 }), 'candidate_ready')).result!
+    expect(supplement).toMatchObject({ authorOwner: 'work', mode: 'supplement' })
+    await selectFirst(client, 'supplement-longform-events', supplement)
+    expect((await source(client)).items).toMatchObject([{ itemId: foreign, name: '长篇原史航线' }, { name: '长篇附加潮讯' }])
+    expect(calls).toEqual(['时间轴初稿验收', '衔接锚点验收', '完善字段验收', '长篇补充验收'])
+    await page.goto('.' + longform.path)
+    await expect(page.getByText('长篇附加潮讯', { exact: true })).toBeVisible()
+  } finally { await client.close() }
+})
+
 test('MCP saves and reads native history overviews and calendars in the authorized owner', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)
@@ -6814,7 +6974,7 @@ test('MCP drafts native history text and adopts only the approved World field', 
   } finally { await client.close() }
 })
 
-test('MCP ends an uncertain history drafting request and stops only the bound native run', async ({ page }) => {
+test('MCP resumes a safe history checkpoint, ends an uncertain request and stops only the bound native run', async ({ page }) => {
   test.setTimeout(100_000)
   const baseUrl = 'https://history-stop-fixture.invalid/v1'
   const model = 'history-stop-fixture'
@@ -6828,7 +6988,14 @@ test('MCP ends an uncertain history drafting request and stops only the bound na
   let releaseHeld: () => void = () => {}
   const held = new Promise<void>(resolve => { releaseHeld = resolve })
   await page.route(baseUrl + '/chat/completions', async route => {
-    const isHeld = JSON.stringify(route.request().postDataJSON().messages).includes('原任务停止测试')
+    const prompt = JSON.stringify(route.request().postDataJSON().messages)
+    if (prompt.includes('原生安全检查点续接')) {
+      calls.push('resumed')
+      await route.fulfill({ json: { choices: [{ message: { content: '{"version":1,"value":"从原检查点起草纪年。"}' }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 80, completion_tokens: 25, total_tokens: 105 } } })
+      return
+    }
+    const isHeld = prompt.includes('原任务停止测试')
     calls.push(isHeld ? 'held' : 'missing')
     if (isHeld) await held
     await route.abort('failed').catch(() => undefined)
@@ -6876,6 +7043,45 @@ test('MCP ends an uncertain history drafting request and stops only the bound na
     expect((await waitForOperation(client, next.operationId!, 'cancelled')).result).toMatchObject({ runId: active.runId, candidate: null })
     expect((await invoke(client, 'history_text_get')).result?.expectedRevision).toBe(base.expectedRevision)
     expect(calls).toEqual(['missing', 'held'])
+
+    const savedRunId = await page.evaluate(async projectId => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const planPath = '/storyforge/src/lib/agent/orchestrator.ts'
+      const channelPath = '/storyforge/src/lib/agent/conversation-channel.ts'
+      const runPath = '/storyforge/src/lib/agent/run/master-durable.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      const { createMasterAgentPlan } = await import(planPath) as typeof import('../../src/lib/agent/orchestrator')
+      const { getOrCreateAgentConversation, WORLD_HISTORY_MASTER_PURPOSE_V1 } = await import(channelPath) as typeof import('../../src/lib/agent/conversation-channel')
+      const { runDurableMasterAgentPlanV1 } = await import(runPath) as typeof import('../../src/lib/agent/run/master-durable')
+      const scope = { projectId, worldId: (await db.projects.get(projectId))!.activeWorldId! }
+      const worldGroupId = null
+      const conversation = await getOrCreateAgentConversation({ projectId, scope, worldGroupId, purpose: WORLD_HISTORY_MASTER_PURPOSE_V1 })
+      const plan = await createMasterAgentPlan({ projectId, scope, worldGroupId, conversationId: conversation.id!, request: '按作者要求起草纪年。',
+        pinnedTask: { agentId: 'world-origin', skillId: 'world-origin.history-text', instruction: '原生安全检查点续接', historyTextRequest: { field: 'eraSystem', mode: 'rewrite' } } })
+      let interruptedRunId: number | undefined
+      try {
+        await runDurableMasterAgentPlanV1({ scope, worldGroupId, conversationId: conversation.id!, plan,
+          onDurableBoundary(boundary) {
+            if (boundary.type !== 'checkpoint.created') return
+            interruptedRunId = boundary.runId
+            throw new Error('test interrupted after native checkpoint')
+          } })
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'test interrupted after native checkpoint') throw error
+      }
+      if (!interruptedRunId) throw Error('The original native checkpoint was not captured.')
+      return interruptedRunId
+    }, source.projectId)
+    expect(calls).toEqual(['missing', 'held'])
+    const atCheckpoint = (await invoke(client, 'history_text_run_status', { target: { runId: savedRunId } })).result!
+    expect(atCheckpoint).toMatchObject({ unknownResponse: false, candidate: null })
+    const resume = await control(atCheckpoint, 'resume-the-original-safe-calendar-run', 'resume')
+    await approve(resume)
+    const resumed = await waitForOperation(client, resume.operationId!, 'candidate_ready', 15_000)
+    expect(resumed.result).toMatchObject({ runId: savedRunId, field: 'eraSystem', authorOwner: 'world', unknownResponse: false, canStop: false })
+    expect(calls).toEqual(['missing', 'held', 'resumed'])
+    await simulateMcpReplyLoss(page, resume.operationId!)
+    expect((await waitForOperation(client, resume.operationId!, 'candidate_ready')).result).toEqual(resumed.result)
   } finally {
     releaseHeld()
     await client.close()

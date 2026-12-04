@@ -17,6 +17,14 @@ import { prepareGenerationNode, type GenerationNode } from '../generation/genera
 import type { AgentContextProfile } from './context-policy'
 import { renderFrozenPromptExecutionV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 
+export function historyEventModelCategoryV1(mode: HistoryEventCreationRequestV1['mode']) {
+  return mode === 'refine' ? 'agent.world-foundation.history-event-refine' : 'agent.world-foundation.history-events'
+}
+
+export function historyEventPromptModuleV1(mode: HistoryEventCreationRequestV1['mode']) {
+  return mode === 'refine' ? 'history.event-refine' : 'history.timeline'
+}
+
 interface CandidateInput {
   scope: HistoryAuthorScopeV1; worldGroupId: number | null; snapshot: HistoryEventCreationSnapshotV1; draft: string
 }
@@ -52,7 +60,8 @@ export async function prepareHistoryEventsCopilotV1(input: {
   const snapshot = await readHistoryEventCreationSnapshotV1({ ...scope, worldGroupId: input.worldGroupId }, request)
   const refining = request.mode === 'refine'
   const skill = resolveAgentSkillV1('world-origin', refining ? 'world-origin.history-event-refine' : 'world-origin.history-events')
-  const resolution = refining ? resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-event-refine' }) : resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-events' })
+  const category = historyEventModelCategoryV1(request.mode)
+  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category })
   const config = resolution.config
   const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ scope, worldGroupId: input.worldGroupId,
     skill, config, label: '历史事件候选', authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })
@@ -72,7 +81,7 @@ export async function prepareHistoryEventsCopilotV1(input: {
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
-    if (input.promptExecution.moduleKey !== (refining ? 'history.event-refine' : 'history.timeline')) throw new Error('事件候选模板与原任务不匹配。')
+    if (input.promptExecution.moduleKey !== historyEventPromptModuleV1(request.mode)) throw new Error('事件候选模板与原任务不匹配。')
     const rendered = await renderFrozenPromptExecutionV1({ options: input.promptExecution, context: {
       worldContext: assembled.text, userHint: input.authorRequest, generationMode: request.mode,
     }, hardSystem, authorInstruction: input.authorRequest,
@@ -86,8 +95,8 @@ export async function prepareHistoryEventsCopilotV1(input: {
     await assertFresh()
     const observed = result ?? {}; observed.beforeModelDispatch = assertFresh
     const output = dependencies.runAI ? await dependencies.runAI(sent) : refining ? await executeRegisteredAIEntryV1('world.history-event-refine', sent, config,
-      { category: 'agent.world-foundation.history-event-refine', projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution) : await executeRegisteredAIEntryV1('world.history-events', sent, config,
-      { category: 'agent.world-foundation.history-events', projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
+      { category, projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution) : await executeRegisteredAIEntryV1('world.history-events', sent, config,
+      { category, projectId: input.projectId, configOverrides: generationOverrides, contextOverflowPolicy: 'reject' }, input.signal, observed, undefined, resolution)
     return { output }
   }
   const node: GenerationNode<unknown, HistoryEventCandidatesV1, unknown> = {

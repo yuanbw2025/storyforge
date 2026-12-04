@@ -500,6 +500,14 @@ export interface McpToolArguments {
   storyforge_history_text_run_read: RequestKey & LocationRun & { part: { kind: 'candidate'; candidateHash: string } | { kind: 'response'; artifactHash: string } }
   storyforge_history_text_run_change: RequestKey & LocationRun & { change: { kind: 'edit'; candidateHash: string; draft: string }
     | { kind: 'adopt'; candidateHash: string } | { kind: 'reject'; candidateHash: string } | { kind: 'stop' } | { kind: 'resume' } | { kind: 'end' } }
+  storyforge_history_event_run_source: { worldGroupId?: number; afterItemId?: number; expectedRevision?: string }
+  storyforge_history_event_run_status: McpToolArguments['storyforge_history_text_run_status']
+  storyforge_history_event_run_start: RequestKey & ExpectedRevision & { worldGroupId?: number; instruction?: string;
+    prompt?: McpToolArguments['storyforge_history_text_run_start']['prompt']; generation: { mode: 'from-empty' | 'supplement'; count: number }
+    | { mode: 'bridge'; count: number; anchorIds: [number, number] }
+    | { mode: 'refine'; targetId: number; fields: ('title' | 'era' | 'date' | 'description' | 'impact')[] } }
+  storyforge_history_event_run_read: McpToolArguments['storyforge_history_text_run_read']
+  storyforge_history_event_run_change: McpToolArguments['storyforge_history_text_run_change']
   storyforge_history_analysis_source: HistoryAnalysisTarget
   storyforge_history_analysis_status: { target: { runId: number } | Pick<HistoryAnalysisTarget, 'worldGroupId' | 'mode'> }
   storyforge_history_analysis_start: RequestKey & HistoryAnalysisTarget & { sourceHash: string }
