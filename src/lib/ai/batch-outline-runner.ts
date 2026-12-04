@@ -5,6 +5,7 @@ import {
 } from '../generation/generation-node'
 import {
   createOutlineGenerationTraceV1,
+  type OutlineBatchAuthorityV1,
   type OutlineGenerationCandidateV1,
 } from '../outline/harness'
 import { createOutlineGenerationNode } from '../outline/generation-node'
@@ -15,13 +16,14 @@ import {
   type ParsedChapter,
 } from './parse-outline-output'
 import type { AssembleContextResult } from '../registry/types'
-import type { ChatMessage, OutlineNode, Project, Work } from '../types'
+import type { ChatMessage, OutlineNode, Project, Work, WorkspaceScope } from '../types'
 import type { OutlineGenerationTraceV1 } from '../outline/harness'
 import {
   assertWorkspaceContentRevisionFreshV1,
   captureWorkspaceContentRevisionV1,
 } from '../authoring/content-revision'
 import { resolveScopeLike } from '../workspace/scope'
+import { db } from '../db/schema'
 
 export interface BatchOutlineProgress {
   currentVolumeIndex: number
@@ -50,11 +52,12 @@ export interface BatchOutlineResult {
 export interface BatchOutlineContextRequest {
   volume: OutlineNode
   priorOutlineCandidateText?: string
+  signal?: AbortSignal
 }
 
 export interface BatchOutlineOptions {
   project: Project
-  work: Work
+  work?: Work
   nodes: OutlineNode[]
   volumes: OutlineNode[]
   assembleContext: (request: BatchOutlineContextRequest) => Promise<AssembleContextResult>
@@ -62,10 +65,46 @@ export interface BatchOutlineOptions {
   runOptions?: RunOptions
   onProgress?: (progress: BatchOutlineProgress) => void
   signal?: AbortSignal
+  scope?: WorkspaceScope
+  authority?: OutlineBatchAuthorityV1
+  assertMayDispatch?: () => Promise<void>
   /** Test seam for proving one model call per volume without changing production routing. */
   runModel?: (messages: ChatMessage[], volume: OutlineNode, signal?: AbortSignal) => Promise<string>
-  /** Stable injection for recovery tests. Production callers omit it. */
+  /** Stable identity for a caller that needs to recover the same native batch. */
   batchGroupId?: string
+}
+
+const activeBatches = new Map<string, { batchGroupId: string; controller: AbortController }>()
+const lockedBatches = new Set<string>()
+const batchScopeKey = (scope: WorkspaceScope) => `${scope.projectId}:${scope.worldId}:${scope.workId}`
+
+export async function withOutlineBatchWorkLockV1<T>(scope: WorkspaceScope, action: () => Promise<T>,
+  busy: () => Error = () => new Error('当前作品已有正在运行的批量章纲任务。'),
+): Promise<T> {
+  const key = batchScopeKey(scope)
+  const execute = async () => {
+    if (lockedBatches.has(key)) throw busy()
+    lockedBatches.add(key)
+    try { return await action() }
+    finally { lockedBatches.delete(key) }
+  }
+  return typeof navigator !== 'undefined' && navigator.locks?.request
+    ? await navigator.locks.request('storyforge:outline-batch:' + db.name + ':' + key, { ifAvailable: true }, lock => {
+      if (!lock) throw busy()
+      return execute()
+    })
+    : execute()
+}
+
+export function activeOutlineBatchV1(scope: WorkspaceScope) {
+  return activeBatches.get(batchScopeKey(scope))?.batchGroupId
+}
+
+export function stopOutlineBatchV1(scope: WorkspaceScope, batchGroupId: string, operationFingerprint?: string): boolean {
+  const active = activeBatches.get(batchScopeKey(scope))
+  if (!active || active.batchGroupId !== batchGroupId || active.controller.signal.aborted) return false
+  active.controller.abort(operationFingerprint)
+  return true
 }
 
 function newBatchGroupId(): string {
@@ -112,11 +151,13 @@ async function finalizeFailedTrace(input: {
   trace: OutlineGenerationTraceV1 | null
   cancelled: boolean
   code: string
+  operationFingerprint?: string
 }): Promise<void> {
   if (!input.trace) return
   await input.trace.terminateRun({
     status: input.cancelled ? 'cancelled' : 'failed',
     code: input.code,
+    operationFingerprint: input.operationFingerprint,
   })
 }
 
@@ -127,6 +168,25 @@ async function finalizeFailedTrace(input: {
 export async function runBatchOutlineGeneration(
   options: BatchOutlineOptions,
 ): Promise<BatchOutlineResult> {
+  if (options.project.id == null) throw new Error('批量章纲生成缺少项目 ID')
+  const scope = await resolveScopeLike(options.scope ?? options.project.id)
+  const work = options.work ?? await db.works.get(scope.workId)
+  if (!work || scope.projectId !== options.project.id || scope.workId !== work.id || scope.worldId !== work.worldId) {
+    throw new Error('批量章纲与原作品不匹配')
+  }
+  const key = batchScopeKey(scope)
+  const batchGroupId = options.batchGroupId ?? newBatchGroupId()
+  if (!/^[a-zA-Z0-9_-]{8,120}$/.test(batchGroupId)) throw new Error('批量章纲任务 ID 不符合受控格式')
+  return withOutlineBatchWorkLockV1(scope, async () => {
+    const controller = new AbortController()
+    activeBatches.set(key, { batchGroupId, controller })
+    const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal
+    try { return await runOutlineBatch({ ...options, work }, scope, batchGroupId, signal) }
+    finally { activeBatches.delete(key) }
+  })
+}
+
+async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, scope: WorkspaceScope, batchGroupId: string, signal: AbortSignal): Promise<BatchOutlineResult> {
   const {
     project,
     work,
@@ -136,17 +196,14 @@ export async function runBatchOutlineGeneration(
     userHint,
     runOptions = {},
     onProgress,
-    signal,
   } = options
-  if (project.id == null) throw new Error('批量章纲生成缺少项目 ID')
-  const batchGroupId = options.batchGroupId ?? newBatchGroupId()
-  if (!/^[a-zA-Z0-9_-]{8,120}$/.test(batchGroupId)) throw new Error('批量章纲任务 ID 不符合受控格式')
 
   const config = useAIConfigStore.getState().config
   const chaptersByVolume = new Map<number, ParsedChapter[]>()
   const candidatesByVolume = new Map<number, OutlineGenerationCandidateV1>()
   const failures: BatchOutlineFailure[] = []
   const startTime = Date.now()
+  const stopFingerprint = () => typeof signal.reason === 'string' && /^[a-f0-9]{64}$/.test(signal.reason) ? signal.reason : undefined
   let previous: {
     volume: OutlineNode
     chapters: ParsedChapter[]
@@ -154,9 +211,10 @@ export async function runBatchOutlineGeneration(
   } | null = null
 
   for (let index = 0; index < volumes.length; index++) {
-    if (signal?.aborted) {
+    if (signal.aborted) {
       return cancelledResult({ batchGroupId, chaptersByVolume, candidatesByVolume, failures, startTime })
     }
+    await options.assertMayDispatch?.()
     const volume = volumes[index]
     if (volume.id == null) {
       failures.push({ volumeId: -1, volumeTitle: volume.title, reason: '目标卷缺少持久化 ID' })
@@ -173,13 +231,13 @@ export async function runBatchOutlineGeneration(
     })
 
     let trace: OutlineGenerationTraceV1 | null = null
+    let authorityFailure: { error: unknown } | undefined
     try {
       const scopedPrevious = previous
         && (previous.volume.worldGroupId ?? null) === (volume.worldGroupId ?? null)
         ? previous
         : null
       const predecessorCandidateHash = scopedPrevious?.candidate.candidateHash
-      const scope = await resolveScopeLike(project.id)
       const contentRevision = await captureWorkspaceContentRevisionV1({
         scope,
         worldGroupId: volume.worldGroupId ?? null,
@@ -187,6 +245,7 @@ export async function runBatchOutlineGeneration(
       const assembled = await assembleContext({
         volume,
         priorOutlineCandidateText: scopedPrevious ? priorCandidateContext(scopedPrevious) : undefined,
+        signal,
       })
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
@@ -207,11 +266,17 @@ export async function runBatchOutlineGeneration(
         volumes,
         hint: userHint ?? '',
         runOptions,
-        ai: { start: messages => runModel(messages, volume, signal) },
+        ai: { start: async messages => {
+          try { await options.assertMayDispatch?.() }
+          catch (error) { authorityFailure = { error }; throw error }
+          signal.throwIfAborted()
+          return runModel(messages, volume, signal)
+        } },
       })
       const prepared = prepareGenerationNode(node, assembled)
       trace = await createOutlineGenerationTraceV1({
-        projectId: project.id,
+        projectId: scope.projectId,
+        scope,
         worldGroupId: volume.worldGroupId ?? null,
         request,
         assembled,
@@ -224,6 +289,7 @@ export async function runBatchOutlineGeneration(
           ...(predecessorCandidateHash ? { predecessorCandidateHash } : {}),
         },
         contentRevision,
+        authority: options.authority,
       })
       if (!trace.durable) {
         throw new Error(`durable 运行初始化失败：${trace.initializationError ?? '未知原因'}`)
@@ -256,6 +322,7 @@ export async function runBatchOutlineGeneration(
           trace,
           cancelled: true,
           code: 'author_cancelled_batch',
+          operationFingerprint: stopFingerprint(),
         })
         return cancelledResult({ batchGroupId, chaptersByVolume, candidatesByVolume, failures, startTime })
       }
@@ -265,6 +332,7 @@ export async function runBatchOutlineGeneration(
           trace,
           cancelled: true,
           code: 'author_cancelled_batch',
+          operationFingerprint: stopFingerprint(),
         })
         return cancelledResult({ batchGroupId, chaptersByVolume, candidatesByVolume, failures, startTime })
       }
@@ -274,6 +342,7 @@ export async function runBatchOutlineGeneration(
         cancelled: false,
         code: reason,
       })
+      if (authorityFailure) throw authorityFailure.error
       console.error(`[BatchOutline] 卷「${volume.title}」生成失败:`, error)
       failures.push({ volumeId, volumeTitle: volume.title, reason })
       onProgress?.({

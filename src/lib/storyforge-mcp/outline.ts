@@ -39,7 +39,7 @@ function readTransaction<T>(read: () => Promise<T>) {
   return db.transaction('r', scopeTransactionTables(db.outlineNodes, db.worldGroups, db.chapters, db.detailedOutlines), read)
 }
 
-async function readTree(owner: Owner) {
+export async function readMcpOutlineTree(owner: Owner) {
   assertMcpOriginalAppendOwner(owner)
   const rows = (await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' }))
     .map(normalizeOutlineNode).sort((a, b) => a.id! - b.id!)
@@ -61,7 +61,7 @@ function requireNode(rows: OutlineNode[], id: number) {
 
 export async function listMcpOutline(owner: Owner, afterNodeId?: number) {
   return readTransaction(async () => {
-    const { rows, expectedRevision } = await readTree(owner)
+    const { rows, expectedRevision } = await readMcpOutlineTree(owner)
     if (afterNodeId !== undefined) requireNode(rows, afterNodeId)
     const slice = rows.filter(row => row.id! > (afterNodeId ?? 0)).slice(0, 51)
     const page = slice.slice(0, 50)
@@ -71,7 +71,7 @@ export async function listMcpOutline(owner: Owner, afterNodeId?: number) {
 
 export async function readMcpOutline(owner: Owner, args: ReadOutline) {
   return readTransaction(async () => {
-    const { rows, expectedRevision } = await readTree(owner)
+    const { rows, expectedRevision } = await readMcpOutlineTree(owner)
     const row = requireNode(rows, args.nodeId)
     checkRevision(args.expectedRevision, expectedRevision)
     return { ...outlineLabel(row), summary: row.summary, expectedRevision }
@@ -107,7 +107,7 @@ function assertPlacement(kind: OutlineNode['type'], parent: OutlineNode | undefi
 }
 
 async function buildReview(owner: Owner, args: WriteOutline) {
-  const { rows, expectedRevision } = await readTree(owner)
+  const { rows, expectedRevision } = await readMcpOutlineTree(owner)
   const change = args.change
   const node = 'nodeId' in change ? requireNode(rows, change.nodeId) : undefined
   const parent = 'parentId' in change && change.parentId != null ? requireNode(rows, change.parentId) : undefined
@@ -200,7 +200,7 @@ export async function writeMcpOutline(owner: Owner, auth: McpAuthorization, oper
       ensureReview((await buildReview(owner, args)).reviewHash)
     },
     verifyAfter: async (outlineChange) => {
-      const { rows, expectedRevision } = await readTree(owner)
+      const { rows, expectedRevision } = await readMcpOutlineTree(owner)
       const byId = new Map(rows.map(row => [row.id!, row]))
       if (outlineChange.changedNodeIds.some(id => !byId.has(id)) || outlineChange.removedNodeIds.some(id => byId.has(id))) {
         throw Error('The saved outline did not match the native operation.')

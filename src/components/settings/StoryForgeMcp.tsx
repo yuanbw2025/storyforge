@@ -181,6 +181,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_story_core_candidate_revise: '修订故事核心候选',
   storyforge_story_core_candidate_decide: '处理选定的故事核心候选',
   storyforge_work_outline_write: '保存作者确认的大纲改动',
+  storyforge_work_outline_batch_start: '确认跨卷生成章纲',
+  storyforge_work_outline_batch_read: '披露该卷的候选或模型原答',
+  storyforge_work_outline_batch_change: '核对跨卷章纲的作者决定',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
   storyforge_fact_read: '披露选定事实和来源证据',
@@ -2481,6 +2484,22 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
     {approval.outline && <OutlineChangeReview outline={approval.outline} zh={zh} />}
+    {approval.outlineBatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p>{(zh ? { start: '生成待确认候选', candidate: '披露原候选', response: '披露模型原答', adopt: '按原卷顺序写入所列章纲',
+        reject: '拒绝本次待确认章纲', stop: '停止本次跨卷生成' } : {
+        start: 'Generate candidates for review', candidate: 'Disclose the original candidate', response: 'Disclose the original model response',
+        adopt: 'Save the listed outlines in volume order', reject: 'Reject the pending outlines', stop: 'Stop this batch',
+      })[approval.outlineBatch.action]}{approval.outlineBatch.template && ' · ' + approval.outlineBatch.template}</p>
+      {approval.outlineBatch.volumes.map(volume => <section key={volume.volumeId}>
+        <p className="font-medium">#{volume.volumeId} · {volume.title}
+          {volume.chapterCount !== undefined && (zh ? ` · ${volume.chapterCount} 章` : ` · ${volume.chapterCount} chapters`)}</p>
+        {volume.chapters?.map((chapter, index) => <details key={index}><summary>{chapter.title}</summary>
+          <p className="whitespace-pre-wrap">{chapter.summary}</p></details>)}
+      </section>)}
+      {approval.outlineBatch.instruction && <p className="whitespace-pre-wrap">{approval.outlineBatch.instruction}</p>}
+      {approval.outlineBatch.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.outlineBatch.prompt, null, 2)}</pre></details>}
+    </div>}
     {approval.detailedScene && <DetailedSceneChangeReview scene={approval.detailedScene} zh={zh} />}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>

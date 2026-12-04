@@ -75,6 +75,7 @@ import type { McpLongformConversationCommand, McpLongformConversationPreparation
 import type { McpLongformCandidatePreparation } from './longform-candidates'
 import type { PreparedMcpFolderRestore } from './folder-restore'
 import type { HistoryRunKind } from './history-runs'
+import type { McpOutlineBatchReview, OutlineBatchChangeReview, OutlineBatchRecovery, OutlineBatchStartReview } from './outline-batch'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
 type HistoryRunAction = 'start' | 'read' | 'change'
@@ -335,6 +336,10 @@ interface PendingRequest {
   authorText?: AuthorTextConsent
   outline?: OutlineReview
   outlineReviewHash?: string
+  outlineBatch?: McpOutlineBatchReview
+  outlineBatchStart?: OutlineBatchStartReview
+  outlineBatchChange?: OutlineBatchChangeReview
+  outlineBatchRecovery?: OutlineBatchRecovery
   detailedScene?: DetailedSceneReview
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
@@ -471,6 +476,7 @@ export interface McpApproval {
   document?: DocumentConsent
   authorText?: AuthorTextConsent
   outline?: OutlineReview
+  outlineBatch?: McpOutlineBatchReview
   detailedScene?: DetailedSceneReview
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
@@ -675,7 +681,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineBatch, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -722,6 +728,7 @@ export class McpApplication {
       ttrpgOpen,
       ttrpgSave,
       outline,
+      outlineBatch,
       detailedScene,
       sceneGeneration,
       prose,
@@ -1126,6 +1133,11 @@ export class McpApplication {
         case 'storyforge_work_outline_list': {
           const { listMcpOutline } = await import('./outline')
           result = { state: 'available', result: await listMcpOutline(owner!, command.args.afterNodeId) }
+          break
+        }
+        case 'storyforge_work_outline_batch_get': {
+          const { describeMcpOutlineBatch } = await import('./outline-batch')
+          result = { state: 'available', result: await describeMcpOutlineBatch(owner!, command.args.batchGroupId) }
           break
         }
         case 'storyforge_work_scene_outline_get': {
@@ -1993,6 +2005,18 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.nativeOutlineBatch && ['running', 'needs_verification'].includes(row.state)) {
+      const executing = this.executing.has(row.id)
+      if (!executing && row.state === 'running') {
+        const current = await readMcpReceipt(this.auth.scopeKey, row.id)
+        if (current && current.state !== 'running') return this.inspect(current)
+      }
+      const { recoverMcpOutlineBatch } = await import('./outline-batch')
+      const actual = await recoverMcpOutlineBatch(await readAuthorizedWorkspace(this.auth), row.id, row.nativeOutlineBatch, executing)
+      if (actual) return { ...actual, message: actual.message ?? row.message, operationId: row.id }
+      if (row.state === 'running' && executing) return { ...result, result: { batchGroupId: row.nativeOutlineBatch.batchGroupId } }
+      if (row.state === 'needs_verification') return result
+    }
     if (row.nativeLongformCandidate && row.nativeRunId && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       const { recoverMcpLongformCandidateOperation } = await import('./longform-candidates')
@@ -3690,6 +3714,22 @@ export class McpApplication {
       const { review, reviewHash } = await previewMcpOutlineWrite(await readAuthorizedWorkspace(this.auth), command.args)
       pending.outline = review
       pending.outlineReviewHash = reviewHash
+    }
+    if (command.name === 'storyforge_work_outline_batch_start' || command.name === 'storyforge_work_outline_batch_read'
+      || command.name === 'storyforge_work_outline_batch_change') {
+      const api = await import('./outline-batch')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_outline_batch_start') {
+        pending.outlineBatchStart = await api.prepareMcpOutlineBatchStart(owner, command.args)
+        pending.outlineBatch = pending.outlineBatchStart.review
+        pending.outlineBatchRecovery = { batchGroupId: api.mcpOutlineBatchId(row.id) }
+        pending.model = await captureMcpModel(pending.outlineBatchStart.modelCategory, owner.scope.projectId)
+      } else if (command.name === 'storyforge_work_outline_batch_change') {
+        pending.outlineBatchChange = await api.prepareMcpOutlineBatchChange(owner, command.args)
+        pending.outlineBatch = pending.outlineBatchChange.review
+        pending.outlineBatchRecovery = { batchGroupId: command.args.batchGroupId, decision: command.args.decision,
+          runIds: pending.outlineBatchChange.selected.map(run => run.runId) }
+      } else pending.outlineBatch = (await api.readMcpOutlineBatchPart(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_scene_outline_read') {
       const { readMcpSceneOutline } = await import('./scene-outline')
@@ -5391,6 +5431,7 @@ export class McpApplication {
       || (editReview.decision.kind === 'abandon-unknown' && creatorAcknowledgements?.edit?.possibleCharge !== true))) return
     this.executing.add(id)
     const identify = {
+      ...(pending.outlineBatchRecovery ? { nativeOutlineBatch: pending.outlineBatchRecovery } : {}),
       ...(command.name === 'storyforge_extension_change' || command.name === 'storyforge_extension_ai_start'
         || command.name === 'storyforge_extension_ai_change' || command.name === 'storyforge_extension_tool_start'
         ? { nativeExtensionOwner: command.args.owner } : {}),
@@ -5587,6 +5628,7 @@ export class McpApplication {
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
         || command.name === 'storyforge_extension_tool_task'
         || command.name === 'storyforge_history_analysis_start'
+        || command.name === 'storyforge_work_outline_batch_start'
         || isHistoryRunCommand(command, 'start')
         || (isHistoryRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -5600,7 +5642,7 @@ export class McpApplication {
     } catch (error) {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
       const direct = issue(error)
-      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid || row?.nativeLongformDraftIntent
+      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
         || row?.nativeAdventurePackage || row?.nativeExampleId || row?.nativeWorkshopInstall || row?.nativeWorkshopRemoval
         || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
@@ -6193,6 +6235,24 @@ export class McpApplication {
       const { writeMcpOutline } = await import('./outline')
       if (!pending.outlineReviewHash) throw mcpUnavailable()
       return { state: 'committed', result: await writeMcpOutline(owner, this.auth, row.id, command.args, pending.outlineReviewHash) }
+    }
+    if (command.name === 'storyforge_work_outline_batch_start') {
+      const { startMcpOutlineBatch } = await import('./outline-batch')
+      if (!pending.outlineBatchStart || !row.nativeOutlineBatch) throw mcpUnavailable()
+      return startMcpOutlineBatch(owner, this.auth, command.args, pending.outlineBatchStart, pending.model, row.nativeOutlineBatch.batchGroupId)
+    }
+    if (command.name === 'storyforge_work_outline_batch_read') {
+      const { readMcpOutlineBatchPart } = await import('./outline-batch')
+      const part = await readMcpOutlineBatchPart(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([part.content], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { batchGroupId: command.args.batchGroupId, runId: command.args.runId, part: command.args.part,
+        attachment: await this.attachments.add(blob, `storyforge-outline-${command.args.runId}-${command.args.part.kind}.txt`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_outline_batch_change') {
+      const { changeMcpOutlineBatch } = await import('./outline-batch')
+      if (!pending.outlineBatchChange) throw mcpUnavailable()
+      return changeMcpOutlineBatch(owner, this.auth, command.args, row.id, pending.outlineBatchChange)
     }
     if (command.name === 'storyforge_work_scene_outline_read') {
       const { readMcpSceneOutline } = await import('./scene-outline')

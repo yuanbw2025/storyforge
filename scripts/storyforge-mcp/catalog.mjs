@@ -179,6 +179,7 @@ const historyRunChange = { requestKey, ...historyRunIdentity, change: z.discrimi
   z.strictObject({ kind: z.literal('adopt'), candidateHash: hash }), z.strictObject({ kind: z.literal('reject'), candidateHash: hash }),
   z.strictObject({ kind: z.literal('stop') }), z.strictObject({ kind: z.literal('resume') }), z.strictObject({ kind: z.literal('end') }),
 ]) }
+const outlineBatchGroup = z.string().regex(/^[a-zA-Z0-9_-]{8,120}$/)
 const historyRunDraftCount = z.number().int().min(1).max(1_000)
 const historyKeywordRunFields = z.array(z.enum(['description', 'conceptNote', 'customTimeRange', 'location', 'aiBrainstorm'])).min(1).max(5)
 const historyCommon = { era: z.string().min(1).max(300), description: historyText,
@@ -1134,6 +1135,19 @@ const registry = Object.freeze({
   storyforge_work_outline_write: tool(author, 'Apply an author-reviewed change to the native novel outline',
     'Ask the author to approve one add, edit, move, complete sibling reorder or subtree removal for the exact saved outline revision. A native backup precedes the change. Removing a subtree uses the native chapter and scene-outline deletion lifecycle.',
     { requestKey, expectedRevision: hash, change: outlineChange }, { destructiveHint: true }),
+  storyforge_work_outline_batch_get: tool(workspace, 'Read the native multi-volume chapter outline task',
+    'Find the latest batch or read one exact batch, its per-volume native runs, candidate references, and author decisions.',
+    { batchGroupId: outlineBatchGroup.optional() }, { readOnlyHint: true }),
+  storyforge_work_outline_batch_start: tool(author, 'Generate chapter outline candidates across existing volumes',
+    'Review the volumes, native prompt and model. Start the original chapter outline runner using the current outline revision. Omit volumeIds to use all current volumes.',
+    { requestKey, expectedRevision: hash, volumeIds: z.array(id).min(1).max(1000).optional(), instruction: z.string().max(7500).optional(), prompt: historyRunPrompt },
+    { openWorldHint: true }),
+  storyforge_work_outline_batch_read: tool(workspace, 'Disclose a native batch outline candidate or model response',
+    'Ask the author to disclose the exact candidate or recorded original response from one volume in the current Work.',
+    { requestKey, batchGroupId: outlineBatchGroup, ...historyRunIdentity, part: historyRunRead.part }, { readOnlyHint: true }),
+  storyforge_work_outline_batch_change: tool(author, 'Adopt, reject or stop the original multi-volume outline task',
+    'Use the exact batch revision for author confirmation. Adoption freezes all pending volume plans before applying them in native order.',
+    { requestKey, batchGroupId: outlineBatchGroup, expectedRevision: hash, decision: z.enum(['adopt', 'reject', 'stop']) }, { destructiveHint: true }),
   storyforge_work_scene_outline_get: tool(workspace, 'Check the saved scene outline of a long novel chapter',
     'Read the scene count, saved scene identities and revision for one chapter outline node. A missing scene outline remains uncreated.',
     { nodeId: id }, { readOnlyHint: true }),
