@@ -1,10 +1,6 @@
 import { db } from '../db/schema'
 import type { Project } from '../types/project'
-import {
-  LAST_FOLDER_KEY,
-  saveFolderHandle,
-  saveProjectFolderHandle,
-} from './folder-handle-store'
+import { saveProjectFolderBinding } from './folder-handle-store'
 
 /**
  * Make one user-selected directory the project's storage workspace.
@@ -16,9 +12,9 @@ import {
 export async function bindProjectStorageWorkspace(
   project: Pick<Project, 'id' | 'workspaceUid'>,
   handle: FileSystemDirectoryHandle,
+  signal?: AbortSignal,
 ): Promise<void> {
-  await saveProjectFolderHandle(project, handle)
-  await saveFolderHandle(LAST_FOLDER_KEY, handle)
+  await saveProjectFolderBinding(project, handle, signal)
 }
 
 /** Bind a directory selected before a project has finished being created. */

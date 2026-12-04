@@ -48,20 +48,38 @@ function openDB(): Promise<IDBDatabase> {
   })
 }
 
-export async function saveFolderHandle(key: string, handle: FileSystemDirectoryHandle): Promise<void> {
+async function updateFolderHandles(changes: ReadonlyMap<string, FileSystemDirectoryHandle | null>, signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted()
   const db = await openDB()
   try {
+    signal?.throwIfAborted()
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite')
-      tx.objectStore(STORE).put(handle, key)
-      tx.oncomplete = () => resolve()
+      const stop = () => {
+        try { tx.abort() } catch { /* The transaction is already finished. */ }
+      }
+      const store = tx.objectStore(STORE)
+      for (const [key, handle] of changes) {
+        if (handle) store.put(handle, key)
+        else store.delete(key)
+      }
+      tx.oncomplete = () => { signal?.removeEventListener('abort', stop); resolve() }
+      tx.onabort = () => { signal?.removeEventListener('abort', stop); reject(signal?.reason ?? tx.error ?? new Error('Folder binding aborted.')) }
       tx.onerror = () => reject(tx.error)
+      signal?.addEventListener('abort', stop, { once: true })
     })
-    liveHandles.set(key, handle)
-    handleChanges?.postMessage(key)
+    for (const [key, handle] of changes) {
+      if (handle) liveHandles.set(key, handle)
+      else liveHandles.delete(key)
+      handleChanges?.postMessage(key)
+    }
   } finally {
     db.close()
   }
+}
+
+export async function saveFolderHandle(key: string, handle: FileSystemDirectoryHandle): Promise<void> {
+  await updateFolderHandles(new Map([[key, handle]]))
 }
 
 export async function loadFolderHandle(key: string): Promise<FileSystemDirectoryHandle | null> {
@@ -83,19 +101,7 @@ export async function loadFolderHandle(key: string): Promise<FileSystemDirectory
 }
 
 export async function clearFolderHandle(key: string): Promise<void> {
-  const db = await openDB()
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE, 'readwrite')
-      tx.objectStore(STORE).delete(key)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
-    })
-    liveHandles.delete(key)
-    handleChanges?.postMessage(key)
-  } finally {
-    db.close()
-  }
+  await updateFolderHandles(new Map([[key, null]]))
 }
 
 function stableProjectFolderKey(project: Pick<Project, 'workspaceUid'>): string {
@@ -116,8 +122,11 @@ export async function loadProjectFolderHandle(
   return loadFolderHandle(stableProjectFolderKey(project))
 }
 
-export async function clearProjectFolderHandle(
-  project: Pick<Project, 'workspaceUid'>,
-): Promise<void> {
-  await clearFolderHandle(stableProjectFolderKey(project))
+export async function saveProjectFolderBinding(project: Pick<Project, 'workspaceUid'>,
+  handle: FileSystemDirectoryHandle, signal?: AbortSignal) {
+  await updateFolderHandles(new Map([[stableProjectFolderKey(project), handle], [LAST_FOLDER_KEY, handle]]), signal)
+}
+
+export async function clearProjectFolderHandle(project: Pick<Project, 'workspaceUid'>, signal?: AbortSignal): Promise<void> {
+  await updateFolderHandles(new Map([[stableProjectFolderKey(project), null]]), signal)
 }

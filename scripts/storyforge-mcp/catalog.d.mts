@@ -204,6 +204,8 @@ export interface McpToolArguments {
   storyforge_work_task_center_open: RequestKey & { runId: number; expectedLastSequence: number; view: 'task' | 'workbench' }
   storyforge_project_folder_snapshot_get: Record<string, never>
   storyforge_project_folder_snapshot_save: RequestKey & { expectedSha256: string | null }
+  storyforge_project_folder_bind: RequestKey & { expectedBound: boolean }
+  storyforge_project_folder_clear: RequestKey
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }

@@ -1,6 +1,7 @@
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { folderPermissionGranted, isFSASupported, readProjectFolderSnapshot, writeProjectSnapshotToFolder } from '../storage/folder-backup'
-import { loadProjectFolderHandle } from '../storage/folder-handle-store'
+import { clearProjectFolderHandle, loadProjectFolderHandle } from '../storage/folder-handle-store'
+import { bindProjectStorageWorkspace } from '../storage/project-storage-workspace'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
@@ -53,4 +54,28 @@ export async function saveMcpFolderSnapshot(owner: Owner, auth: McpAuthorization
   await assertCurrent()
   if (!written.snapshot) throw new Error('The native snapshot could not be verified after saving.')
   return { workspaceUid: owner.project.workspaceUid, snapshot: written.snapshot }
+}
+
+export async function previewMcpFolderBinding(owner: Owner, expectedBound: boolean) {
+  const current = await loadProjectFolderHandle(owner.project)
+  if (Boolean(current) !== expectedBound) throw stale()
+  return current
+}
+
+async function sameBinding(current: FileSystemDirectoryHandle | null, approved: FileSystemDirectoryHandle | null) {
+  return current && approved ? current.isSameEntry(approved) : current === approved
+}
+
+export async function changeMcpFolderBinding(owner: Owner, auth: McpAuthorization, approved: FileSystemDirectoryHandle | null,
+  selected: FileSystemDirectoryHandle | null) {
+  const current = await loadProjectFolderHandle(owner.project)
+  if (!await sameBinding(current, approved)) throw stale()
+  if (selected && !await folderPermissionGranted(selected)) throw mcpUnavailable()
+  await assertWorkspaceCommitAuthority(auth)
+  if (selected) await bindProjectStorageWorkspace(owner.project, selected, auth.signal)
+  else await clearProjectFolderHandle(owner.project, auth.signal)
+  const actual = await loadProjectFolderHandle(owner.project)
+  if (!await sameBinding(actual, selected)) throw new Error('The native directory binding could not be read back.')
+  assertMcpAuthorization(auth)
+  return { workspaceUid: owner.project.workspaceUid, bound: !!actual, writable: !!actual && await folderPermissionGranted(actual) }
 }

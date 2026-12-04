@@ -865,19 +865,28 @@ test('MCP library grants find native works and can open a selected work only aft
 test('MCP writes and reads back the native snapshot in the author-bound folder', async ({ page }) => {
   await openHome(page)
   const project = await createFixture(page, 'independent-work', '文件夹快照属主')
-  await page.evaluate(async projectId => {
-    const module = '/storyforge/src/lib/storage/project-storage-workspace.ts'
-    const { bindCreatedProjectStorageWorkspace } = await import(module) as typeof import('../../src/lib/storage/project-storage-workspace')
-    const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录', { create: true })
-    await bindCreatedProjectStorageWorkspace(projectId, directory)
-  }, project.projectId)
   await page.goto('./home/settings?project=' + project.projectId)
+  await page.evaluate(() => {
+    Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: async () =>
+      (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录', { create: true }) })
+  })
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   try {
     const initial = await invoke(client, 'project_folder_snapshot_get')
-    expect(initial.result).toMatchObject({ bound: true, readable: true, writable: true, snapshot: null })
-    expect(JSON.stringify(initial.result)).not.toContain('独立作者目录')
+    expect(initial.result).toMatchObject({ bound: false, snapshot: null })
+    const bind = await invoke(client, 'project_folder_bind', { requestKey: 'folder-native-bind', expectedBound: false })
+    expect(bind.state).toBe('awaiting_author')
+    const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+    await expect(confirm).toBeDisabled()
+    await dialog.getByRole('button', { name: '选择 MCP 工作区文件夹', exact: true }).click()
+    await expect(dialog.getByText('选定目录 · 独立作者目录', { exact: true })).toBeVisible()
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.bound).toBe(false)
+    await confirm.click()
+    expect((await waitForOperation(client, bind.operationId!, 'committed')).result).toMatchObject({ bound: true, writable: true })
+    const status = await invoke(client, 'project_folder_snapshot_get')
+    expect(status.result).toMatchObject({ bound: true, readable: true, writable: true, snapshot: null })
+    expect(JSON.stringify(status.result)).not.toContain('独立作者目录')
     const start = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-first-save', expectedSha256: null })
     expect(start.state).toBe('awaiting_author')
     await expect(dialog.getByText('文件夹快照属主 · 独立作者目录', { exact: true })).toBeVisible()
@@ -905,6 +914,11 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
     await waitForOperation(client, outdated.operationId!, 'conflict')
     expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toBeNull()
+    const clear = await invoke(client, 'project_folder_clear', { requestKey: 'folder-native-unbind' })
+    await expect(dialog.getByText('当前目录 · 另一独立目录', { exact: true })).toBeVisible()
+    await confirm.click()
+    expect((await waitForOperation(client, clear.operationId!, 'committed')).result?.bound).toBe(false)
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.bound).toBe(false)
   } finally { await client.close() }
 })
 

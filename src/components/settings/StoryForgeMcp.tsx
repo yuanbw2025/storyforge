@@ -23,6 +23,7 @@ import { PROVIDER_PRESETS, type Project } from '../../lib/types'
 import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-sharing'
 import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/layers'
 import { IS_MODEL_DISABLED_BUILD } from '../../lib/showcase/policy'
+import { ensureFolderPermission, isFSASupported, pickFolder } from '../../lib/storage/folder-backup'
 
 interface Connection {
   app: McpApplication
@@ -54,6 +55,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_cover_remove: '备份并移除已保存的作品封面',
   storyforge_work_task_center_open: '打开此原生任务或它的作品工作台',
   storyforge_project_folder_snapshot_save: '将完整工作区快照保存到已绑定文件夹',
+  storyforge_project_folder_bind: '选取此工作区的存储文件夹',
+  storyforge_project_folder_clear: '解除此工作区的文件夹关联',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
   storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
@@ -887,6 +890,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
   const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
   const choosingCover = approval.name === 'storyforge_work_cover_upload'
+  const choosingFolder = approval.name === 'storyforge_project_folder_bind'
   const filePicker = choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
@@ -901,6 +905,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   >
     <h2 className="text-lg font-semibold">{title}</h2>
     {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
+    {approval.folderBinding && <div className="mt-2 space-y-2 break-words text-sm">
+      {approval.folderBinding.currentName !== undefined && <p>{zh ? '当前目录' : 'Current directory'} · {approval.folderBinding.currentName}</p>}
+      {choosingFolder && (isFSASupported()
+        ? <button type="button" className="lf-action" disabled={reading} onClick={() => {
+          setReading(true)
+          setError('')
+          void pickFolder({ id: 'storyforge-project-location' }).then(async selected => {
+            if (!selected) return
+            if (!await ensureFolderPermission(selected)) throw new Error(zh ? '未获得此文件夹的读写权限。' : 'Read and write permission was not granted.')
+            app.selectFolderBinding(approval.operationId, selected)
+          }).catch(reason => setError(reason instanceof Error ? reason.message : String(reason))).finally(() => setReading(false))
+        }}>{zh ? '选择 MCP 工作区文件夹' : 'Choose the MCP workspace folder'}</button>
+        : <p>{zh ? '当前浏览器可以通过工作区包管理备份。' : 'This browser can manage backups through workspace packages.'}</p>)}
+      {approval.folderBinding.selectedName !== undefined && <p>{zh ? '选定目录' : 'Selected directory'} · {approval.folderBinding.selectedName}</p>}
+    </div>}
     {approval.workCoverImage && <img className="mt-2 max-h-48 w-full object-contain" src={approval.workCoverImage}
       alt={zh ? '当前已保存的封面' : 'Current saved cover'} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
@@ -2066,7 +2085,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
-      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) || (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
+      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
+        (choosingFolder && approval.folderBinding?.selectedName === undefined) || (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
         (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
         (approval.openWorldCreator?.confirmPreflight && !Object.values(creatorBudgetReview).every(Boolean)) ||
         (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||
