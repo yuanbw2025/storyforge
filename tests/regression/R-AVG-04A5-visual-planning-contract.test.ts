@@ -182,7 +182,7 @@ describe('AVG professional visual semantics and frozen request compilation found
     expect(undeclared.systemPlan.inventory.items[0].iconAssetKey).toBeNull()
   })
 
-  it('retains existing batch limits and rejects duplicate consumers or oversized composed prompts', async () => {
+  it('keeps scope details separate from composed-prompt, batch and duplicate-consumer guards', async () => {
     const input = await fixture()
     const duplicate = structuredClone(input.scope)
     duplicate.templates[2].parameters.consumer = structuredClone(duplicate.templates[1].parameters.consumer)
@@ -194,7 +194,11 @@ describe('AVG professional visual semantics and frozen request compilation found
     const oversized = structuredClone(input.scope)
     oversized.templates[0].requiredDetails = Array.from({ length: 24 }, (_, index) => `${index}:` + '定'.repeat(996))
     const { sourceInputHash: _hash, aspectRatio: _ratio, ...oversizedScope } = oversized
-    await expect(freezeAvgVisualPlanningScopeV1(oversizedScope, input.source)).rejects.toThrow(/文本上限/)
+    const completeScope = await freezeAvgVisualPlanningScopeV1(oversizedScope, input.source)
+    expect(completeScope.templates[0].requiredDetails).toEqual(oversizedScope.templates[0].requiredDetails)
+    const complete = await compileAvgVisualPlanningProposalV1({ ...input, scope: completeScope })
+    for (const detail of oversizedScope.templates[0].requiredDetails) expect(complete.batch.requirements[0].invariants).toContain(detail)
+    await expect(assertAvgVisualPlanningProposalV1(complete, { ...input, scope: completeScope })).resolves.toEqual(complete)
     const repeated = structuredClone(oversizedScope)
     repeated.templates[0].requiredDetails = Array.from({ length: 24 }, () => '定'.repeat(1000))
     await expect(freezeAvgVisualPlanningScopeV1(repeated, input.source)).resolves.toHaveProperty('sourceInputHash', input.scope.sourceInputHash)
@@ -202,7 +206,9 @@ describe('AVG professional visual semantics and frozen request compilation found
     long.visualBible.style.medium = '媒'.repeat(1000); long.visualBible.style.rendering = '绘'.repeat(1000)
     long.visualBible.style.lighting = '光'.repeat(1000); long.visualBible.style.composition = '构'.repeat(2000)
     long.mediaBriefs[0].designIntent = '意'.repeat(2000); long.mediaBriefs[0].outputs[0].prompt = '图'.repeat(6000)
-    await expect(compileAvgVisualPlanningProposalV1(long)).rejects.toThrow(/prompt|上限/)
+    const before = structuredClone(long)
+    await expect(compileAvgVisualPlanningProposalV1(long)).rejects.toThrow(/prompt.*文本无效/)
+    expect(long).toEqual(before)
   })
 
   it('keeps the actual per-request reference byte ceiling after semantic planning without silently dropping selected inputs', async () => {
