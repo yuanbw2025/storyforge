@@ -94,6 +94,13 @@ function manualChunkFor(moduleId: string): string | undefined {
   // or adoption. No loading state or business boundary changes are introduced.
   if (id.endsWith('/src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx')) return 'open-world-crafting-ui'
   if (/\/src\/components\/ttrpg\/(?:TtrpgNarrationListeningSettings|TtrpgOpenVoiceAuditionPlayer|TtrpgOpenAudioPlayer)\.tsx$/.test(id)) return 'ttrpg-listening-ui'
+  // This controller has no runtime imports; audio nodes are touched only by
+  // its existing explicit calls, keeping table initialization unchanged.
+  if (id.endsWith('/src/lib/ttrpg/open-audio-transition-playback.ts')) return 'ttrpg-transition-playback'
+  // These synchronous narrative validators form a passive, acyclic closure
+  // without DB, stores or React. Keep their growing fixed diagnostics outside
+  // the shared context/store chunk without changing any parser call.
+  if (/\/src\/lib\/character-interaction\/narrative-(?:inquiry|player-pause|scene-transition|commitments)\.ts$/.test(id)) return 'character-chat-narrative-protocols'
 
   // The streaming JSON codec and its hash backends are a leaf closure: no
   // store/adoption/runtime imports. Preserve synchronous codec calls and the
