@@ -179,7 +179,9 @@ describe('炉娘全书一键写作', () => {
     })
     expect(await readLongformBookV1(target, runId)).toMatchObject({ state: 'paused', completedChapters: 3 })
     expect(calls).toHaveBeenCalledTimes(9)
-    await continueLongformBookV1(target, runId)
+    const resumedProgress: number[] = []
+    await continueLongformBookV1(target, runId, { onProgress: progress => resumedProgress.push(progress.savedWords) })
+    expect(resumedProgress[0]).toBe(3 * bookProseWords(prologue))
     expect(await readLongformBookV1(target, runId)).toMatchObject({ state: 'review', completedChapters: 17 })
     expect(calls).toHaveBeenCalledTimes(size.expectedCalls)
     const volume2 = calls.mock.calls.find(call => call[6]?.category === 'outline.chapter' && call[4].some(message => message.content.includes('第 2 卷的恰好')))

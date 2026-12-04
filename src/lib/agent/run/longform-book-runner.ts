@@ -197,11 +197,11 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
       if (savedVolume?.snapshot.projection.state === 'awaiting_confirmation') return
       const volume = design.volumes[index]
       const volumeNumber = index + 1
-      report('卷内章纲与细纲', volumeNumber)
+      savedVolume?.content.written.forEach(remember)
+      report(savedVolume?.content.outlineStep ? '逐章写作' : '卷内章纲与细纲', volumeNumber)
       const snapshot = savedVolume
         ? await ensureBookVolumeCheckpointV1(target, savedVolume.snapshot, root.run.id, index)
         : await createBookVolumeRunV1(target, root, design, size, index)
-      savedVolume?.content.written.forEach(remember)
       const section = await runBookSection(target, snapshot, setup, { ...controls, onRepair: () => report('输出格式校正', volumeNumber) }, async run => {
         const volumeContext = bookContext + '\n\n【当前写作卷】\n' + JSON.stringify(volume)
         const outlineDirection = '规划第 ' + volumeNumber + ' 卷的恰好 ' + volumeSize.length + ' 章。从全书第 '
