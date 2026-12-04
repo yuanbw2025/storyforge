@@ -222115,12 +222115,12 @@
     [
       "domain:project-source",
       "/source_12075365a637a7e8cd338576",
-      null,
+      "启用模拟器加速",
       "Enable emulator acceleration",
-      null,
-      null,
-      null,
-      null
+      "Activer l'accélération émulateur",
+      "Emulator-Beschleunigung aktivieren",
+      "Abilita accelerazione emulatore",
+      "Habilitar aceleración de emulador"
     ],
     [
       "domain:project-source",
@@ -224036,11 +224036,11 @@
       "domain:project-source",
       "/source_17dabac5b0eb7bb49ea5985a",
       "以长篇为例，你可以这样完成第一轮：",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Using long-form as an example, you can complete the first round like this:",
+      "En prenant l'exemple du format long, vous pouvez compléter la première phase comme suit :",
+      "Am Beispiel von Langtext können Sie die erste Runde wie folgt absolvieren:",
+      "Prendendo come esempio il formato lungo, puoi completare il primo round in questo modo:",
+      "Usando el formato largo como ejemplo, puedes completar la primera ronda así:"
     ],
     [
       "domain:project-source",
@@ -227116,11 +227116,11 @@
       "domain:project-source",
       "/source_1202dc3053ca393a7f3cef9e",
       "经代码核查并逐类落反例后，项目现有四类可执行的语义硬比对：物品重复获得、角色认知边界、已确认世界宪法互斥、角色存亡时序。认知与存亡的**闭集比对是代码确定性的，但前置语义引用抽取仍由 LLM 完成，可能漏检**；世界宪法也只保证已登记来源、受控主题、逐字证据且经作者确认的断言。其余能力要么是检索期过滤 / 结构写回校验 / 状态投影（有用，但不等于任意语义一致），要么是 **LLM 软审校（只提示、不阻断、会漏）**。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "After code review and case-by-case counterexample placement, the project currently has four types of executable semantic hard comparison: duplicate item acquisition, character cognition boundary, confirmed world constitution contradiction, and character existence-timing sequence. The closed-set comparison of cognition and existence is deterministic in code, but the prior semantic reference extraction is still performed by an LLM and may miss detections**; the world constitution also only guarantees registered sources, controlled topics, verbatim evidence, and author-confirmed assertions. Other capabilities are either retrieval-time filtering / structural write-back validation / state projection (useful, but not equivalent to arbitrary semantic consistency), or they are **LLM soft review (only flags warnings, does not block, and may miss)**.",
+      "Après vérification du code et placement cas par cas de contre-exemples, le projet dispose actuellement de quatre types de comparaison sémantique dure exécutables : acquisition doublonnée d'objet, limite de cognition du personnage, contradiction de la constitution du monde confirmée, et séquence temps-résidence du personnage. La comparaison en ensemble clos de la cognition et de l'existence est déterministe dans le code, mais l'extraction des références sémantiques préalables est toujours effectuée par un LLM et peut manquer des détections**; la constitution du monde ne garantit également que les sources enregistrées, les sujets contrôlés, les preuves textuelles exactes et les assertions confirmées par l'auteur. Les autres capacités sont soit un filtrage pendant la phase de recherche / une validation de réécriture structurelle / une projection d'état (utile, mais n'est pas équivalente à une cohérence sémantique arbitraire), soit une **révision molle par LLM (signale uniquement des avertissements, ne bloque pas et peut manquer des éléments)**.",
+      "Nach Code-Überprüfung und Einzelfall-Platzierung von Gegenbeispielen verfügt das Projekt derzeit über vier Arten ausführbarer semantischer Hard-Vergleiche: doppelte Objektakquise, Erkenntnisgrenze der Rolle, bestätigter Weltverfassungs-Widerspruch und Rollen-Daseins-Zeitsequenz. Der geschlossene Vergleich von Erkenntnis und Dasein ist im Code deterministisch, aber die vorangehende semantische Referenzextraktion wird weiterhin von einem LLM durchgeführt und kann Erfassungen verpassen**; die Weltverfassung garantiert ebenfalls nur registrierte Quellen, kontrollierte Themen, wörtliche Belege und vom Autor bestätigte Aussagen. Andere Fähigkeiten sind entweder Abfragezeitfilterung / Struktur-Writeback-Validierung / Statusprojektion (nützlich, aber nicht äquivalent zu beliebiger semantischer Konsistenz) oder eine **LLM-Sanftüberprüfung (markiert nur Warnungen, blockiert nicht und kann versäumen)**.",
+      "Dopo revisione del codice e placements caso per caso di controesempi, il progetto dispone attualmente di quattro tipi di confronto semantico hard eseguibile: acquisizione duplicata di oggetti, confine cognitivo del personaggio, contraddizione della costituzione del mondo confermata e sequenza temporale esistenza-personaggio. Il confronto ad insieme chiuso di cognizione ed esistenza è deterministico nel codice, ma l'estrazione delle referenze semantiche preliminari viene ancora eseguita da un LLM e può perdere rilevamenti**; la costituzione del mondo inoltre garantisce solo fonti registrate, argomenti controllati, prove testuali letterali e asserzioni confermate dall'autore. Altre capacità sono o filtraggio in fase di ricerca / convalida di riscrittura strutturale / proiezione dello stato (utili, ma non equivalenti a coerenza semantica arbitraria), oppure un **soft-review LLM (segnala solo avvertimenti, non blocca e può tralasciare)**.",
+      "Tras revisión del código y colocación caso por caso de contraejemplos, el proyecto cuenta actualmente con cuatro tipos de comparación semántica dura ejecutable: adquisición duplicada de objeto, límite de cognición del personaje, contradicción de la constitución del mundo confirmada y secuencia temporal de existencia del personaje. La comparación de conjunto cerrado de cognición y existencia es determinista en el código, pero la extracción previa de referencias semánticas sigue siendo realizada por un LLM y puede perder detecciones**; la constitución del mundo también solo garantiza fuentes registradas, temas controlados, pruebas textuales literales y afirmaciones confirmadas por el autor. Otras capacidades son ya sea filtrado durante la búsqueda / validación de reescritura estructural / proyección de estado (útil, pero no equivalente a consistencia semántica arbitraria), o bien una **revisión suave por LLM (solo marca advertencias, no bloquea y puede omitir)**."
     ],
     [
       "domain:project-source",
@@ -236136,10 +236136,10 @@
       "domain:project-source",
       "/source_18074cb77abcccd189e2e652",
       "最后的标题与异步清理调整后，再次通过定向 ESLint、4 项路由回归和上述两个跑团浏览器文件的 4 项测试，并检查桌面/390px 手机截图。`git diff --check` 通过；原迭代在独立分支提交。",
-      null,
-      null,
-      null,
-      null,
+      "After final title and async cleanup adjustments, re-run targeted ESLint, 4 routing regression tests, and the 4 tests from the two aforementioned runtime-browser files, and check desktop/390px mobile screenshots. `git diff --check` passes; original iterations committed on a separate branch.",
+      "Après les réglages finaux du titre et du nettoyage asynchrone, relancez ESLint ciblé, 4 tests de régression des routes et les 4 tests des deux fichiers navigateur d'exécution susmentionnés, puis vérifiez les captures d'écran bureau/390px mobile. `git diff --check` réussit ; itérations originales validées sur une branche séparée.",
+      "Nach abschließenden Titel- und Async-Bereinigungsanpassungen erneut gezielt ESLint, 4 Routing-Regressionstests sowie die 4 Tests aus den beiden vorgenannten Runtime-Browser-Dateien durchführen und Desktop-/390px-Mobile-Screenshots überprüfen. `git diff --check` bestanden; ursprüngliche Iterationen in einem separaten Branch committet.",
+      "Dopo gli aggiustamenti finali del titolo e della pulizia asincrona, riesegui ESLint mirato, 4 test di regressione routing e i 4 test dei due suddetti file runtime-browser, quindi controlla gli screenshot desktop/390px mobile. `git diff --check` superato; iterazioni originali commit su branch separato.",
       null
     ],
     [
@@ -242195,12 +242195,12 @@
     [
       "domain:project-source",
       "/source_11d3d51a6fda7304627b64a7",
-      null,
+      "原版出版商、许可和下载链接不同",
       "Original publisher, licence and download links differ",
-      null,
-      null,
-      null,
-      null
+      "L'éditeur original, la licence et les liens de téléchargement diffèrent",
+      "Der ursprüngliche Verleger, die Lizenz und die Download-Links unterscheiden sich",
+      "L'editore originale, la licenza e i link di descarga differiscono",
+      "El editor original, la licencia y los enlaces de descarga difieren"
     ],
     [
       "domain:project-source",
@@ -254886,11 +254886,11 @@
       "domain:project-source",
       "/source_180046a16cda372773841944",
       "选择一个发布开始后日谈",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Select a post-launch day talk",
+      "Sélectionnez une causerie après le lancement",
+      "Wählen Sie einen Post-Launch-Tagstreff",
+      "Seleziona una chiacchierata post-lancio",
+      "Selecciona una charla posterior al lanzamiento"
     ],
     [
       "domain:project-source",
@@ -256556,11 +256556,11 @@
       "domain:project-source",
       "/source_11d9f7f26b10850bcf0406aa",
       "当前操作正在完成，请稍后切换页面",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Current operation is being completed, please switch pages later",
+      "L'opération actuelle est en cours d'achèvement, veuillez changer de page ultérieurement",
+      "Der aktuelle Vorgang wird abgeschlossen, bitte wechseln Sie später die Seite",
+      "L'operazione corrente è in corso di completamento, si prega di cambiare pagina in seguito",
+      "La operación actual se está completando, cambie de página más tarde"
     ],
     [
       "domain:project-source",
@@ -259646,11 +259646,11 @@
       "domain:project-source",
       "/source_17fdb156af68316e774d67c4",
       "变体名称{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Variant name {p0}",
+      "Nom de la variante {p0}",
+      "Variantenname {p0}",
+      "Nome della variante {p0}",
+      "Nombre de la variante {p0}"
     ],
     [
       "domain:project-source",
@@ -260076,11 +260076,11 @@
       "domain:project-source",
       "/source_17f1781b367b995435f98087",
       "{p0}沿用此原图为新版本候选",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} Continue using this original image as a candidate for the new version",
+      "{p0} Continuer à utiliser cette image originale comme candidate pour la nouvelle version",
+      "{p0} Dieses Originalbild weiterhin als Kandidat für die neue Version verwenden",
+      "{p0} Continuare a utilizzare questa immagine originale come candidata per la nuova versione",
+      "{p0} Seguir usando esta imagen original como candidata para la nueva versión"
     ],
     [
       "domain:project-source",
@@ -275066,11 +275066,11 @@
       "domain:project-source",
       "/source_11fdf5737a14a6535c780f6f",
       "生成并审查两条行动，选择前不会把它们写进故事。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Generate and review two actions; the choices won't be written into the story until selected.",
+      "Générer et passer en revue deux actions ; les choix ne seront pas écrits dans l'histoire avant d'être sélectionnés.",
+      "Zwei Aktionen generieren und überprüfen; die Auswahl wird erst in die Geschichte aufgenommen, wenn sie gewählt wird.",
+      "Genera e rivedi due azioni; le scelte non verranno scritte nella storia fino alla selezione.",
+      "Generar y revisar dos acciones; las elecciones no se escribirán en la historia hasta que se seleccionen."
     ],
     [
       "domain:project-source",
@@ -276266,11 +276266,11 @@
       "domain:project-source",
       "/source_11dd36a4b89e5215da113729",
       "查看双方原话",
-      null,
-      null,
-      null,
-      null,
-      null
+      "View both parties' original statements",
+      "Voir les déclarations originales des deux parties",
+      "Die Originalaussagen beider Parteien ansehen",
+      "Visualizzare le dichiarazioni originali di entrambe le parti",
+      "Ver las declaraciones originales de ambas partes"
     ],
     [
       "domain:project-source",
@@ -279266,11 +279266,11 @@
       "domain:project-source",
       "/source_17be122163e2a5045ee7d1aa",
       "历史候选的逐项复核",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Item-by-item review of historical candidates",
+      "Revue article par article des candidats historiques",
+      "Einzelne Überprüfung historischer Kandidaten",
+      "Rivista voce per voce dei candidati storici",
+      "Revisión item por item de candidatos históricos"
     ],
     [
       "domain:project-source",
@@ -283246,11 +283246,11 @@
       "domain:project-source",
       "/source_1202794e6c786932529d7159",
       " · 主要",
-      null,
-      null,
-      null,
-      null,
-      null
+      "· Main",
+      "· Principal",
+      "· Haupt",
+      "· Principale",
+      "· Principal"
     ],
     [
       "domain:project-source",
@@ -287496,11 +287496,11 @@
       "domain:project-source",
       "/source_180bc1e6491d63c982917324",
       "揭示位置",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Reveal Location",
+      "Lieu de Révélation",
+      "Offenlegungslocation",
+      "Luogo di Rivelazione",
+      "Ubicación de Revelación"
     ],
     [
       "domain:project-source",
@@ -291256,11 +291256,11 @@
       "domain:project-source",
       "/source_18145ab2ee7c7e6adb33a32a",
       "{p0} 国 ·{p1}{p2} 城 ·{p3}{p4} 河 ·{p5}{p6} 路",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} Country ·{p1}{p2} City ·{p3}{p4} River ·{p5}{p6} Road",
+      "{p0} Pays ·{p1}{p2} Ville ·{p3}{p4} Rivière ·{p5}{p6} Rue",
+      "{p0} Land ·{p1}{p2} Stadt ·{p3}{p4} Fluss ·{p5}{p6} Straße",
+      "{p0} Paese ·{p1}{p2} Città ·{p3}{p4} Fiume ·{p5}{p6} Strada",
+      "{p0} País ·{p1}{p2} Ciudad ·{p3}{p4} Río ·{p5}{p6} Calle"
     ],
     [
       "domain:project-source",
@@ -292406,11 +292406,11 @@
       "domain:project-source",
       "/source_11e17ed647028b149cd1409e",
       "数据与备份",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Data and Backups",
+      "Données et sauvegardes",
+      "Daten und Backups",
+      "Dati e backup",
+      "Datos y copias de seguridad"
     ],
     [
       "domain:project-source",
@@ -296776,11 +296776,11 @@
       "domain:project-source",
       "/source_11ccbd901c725a192a64dc41",
       "故事块草稿未保存。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Story block draft has not been saved.",
+      "Le brouillon du bloc d'histoire n'a pas été enregistré.",
+      "Entwurf des Geschichtblocks wurde nicht gespeichert.",
+      "La bozza del blocco storia non è stata salvata.",
+      "El borrador del bloque de historia no se ha guardado."
     ],
     [
       "domain:project-source",
@@ -301816,11 +301816,11 @@
       "domain:project-source",
       "/source_181377d98edf6e9d6f0da0fd",
       "可见字段",
-      null,
-      null,
-      null,
-      null,
-      null
+      "visible fields",
+      "champs visibles",
+      "sichtbare Felder",
+      "campi visibili",
+      "campos visibles"
     ],
     [
       "domain:project-source",
@@ -306116,11 +306116,11 @@
       "domain:project-source",
       "/source_11e5c6791a7bc37fdf6d81f8",
       "判类调用 {p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Classify and invoke {p0}",
+      "Classifier et invoquer {p0}",
+      "Klassifizieren und aufrufen {p0}",
+      "Classificare e invocare {p0}",
+      "Clasificar e invocar {p0}"
     ],
     [
       "domain:project-source",
@@ -309206,11 +309206,11 @@
       "domain:project-source",
       "/source_180341162571d4f93703c6ef",
       "候选已持久化；确认前不会修改或开启正式文风画像。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Candidate has been persisted; no modifications or activation of a formal style profile will be made before confirmation.",
+      "Le candidat a été persisté ; aucune modification ni activation du profil de style formel ne sera effectuée avant confirmation.",
+      "Der Kandidat wurde persistent gespeichert; vor der Bestätigung werden keine Änderungen vorgenommen oder das formale Stilprofil aktiviert.",
+      "Il candidato è stato persistito; nessuna modifica o attivazione del profilo di stile formale verrà effettuata prima della conferma.",
+      "El candidato ha sido persistido; no se realizarán modificaciones ni se activará un perfil de estilo formal antes de la confirmación."
     ],
     [
       "domain:project-source",
@@ -309626,11 +309626,11 @@
       "domain:project-source",
       "/source_17f12081cd8b16d33cb4a017",
       "未命名文档",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Untitled Document",
+      "Document sans nom",
+      "Unbenanntes Dokument",
+      "Documento senza nome",
+      "Documento sin nombre"
     ],
     [
       "domain:project-source",
@@ -310646,11 +310646,11 @@
       "domain:project-source",
       "/source_11de4cd93e67497125e0d8d1",
       "预计 Tokens",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Estimated Tokens",
+      "Jetons estimés",
+      "Geschätzte Tokens",
+      "Token stimati",
+      "Tokens estimados"
     ],
     [
       "domain:project-source",
@@ -311586,11 +311586,11 @@
       "domain:project-source",
       "/source_12061fe35a36321c3c63bee7",
       "请求未发送。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Request not sent.",
+      "Requête non envoyée.",
+      "Anfrage nicht gesendet.",
+      "Richiesta non inviata.",
+      "Solicitud no enviada."
     ],
     [
       "domain:project-source",
@@ -315546,11 +315546,11 @@
       "domain:project-source",
       "/source_11ca424d4c8562b58498bcb5",
       "还没有可游玩的 AVG",
-      null,
-      null,
-      null,
-      null,
-      null
+      "No playable AVG yet",
+      "Aucun AVG jouable pour le moment",
+      "Noch kein spielbarer AVG",
+      "Nessun AVG giocabile al momento",
+      "Sin AVG jugable aún"
     ],
     [
       "domain:project-source",
@@ -315785,12 +315785,12 @@
     [
       "domain:project-source",
       "/source_17f79c61913e5a63585b9b87",
-      null,
+      "{p0}卷",
       "{p0}Volume",
-      null,
-      null,
-      null,
-      null
+      "{p0}Volume",
+      "{p0}Band",
+      "{p0}Volume",
+      "{p0}Volumen"
     ],
     [
       "domain:project-source",
@@ -331386,11 +331386,11 @@
       "domain:project-source",
       "/source_11dbd67d39e2dca9cb890c68",
       "建立分支并继续",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Establish branch and continue",
+      "Établir une branche et continuer",
+      "Zweig erstellen und fortfahren",
+      "Creare un ramo e continuare",
+      "Establecer rama y continuar"
     ],
     [
       "domain:project-source",
@@ -333756,11 +333756,11 @@
       "domain:project-source",
       "/source_17f64017b95909143361acb3",
       "放弃故事年表提取运行失败",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Abandoning story chronology extraction failed",
+      "L'abandon de l'extraction de la chronologie de l'histoire a échoué",
+      "Das Aufgeben der Geschichtchronologie-Extraktion ist fehlgeschlagen",
+      "L'abbandono dell'estrazione della cronologia della storia non è riuscito",
+      "Falló el abandono de la extracción de la cronología de la historia"
     ],
     [
       "domain:project-source",
@@ -339976,11 +339976,11 @@
       "domain:project-source",
       "/source_11def7e91bb85692894a2cd1",
       "在线真人回应类型",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Online Real Person Response Type",
+      "Type de réponse avec une personne réelle en ligne",
+      "Typ der Online-Echtdarsteller-Antwort",
+      "Tipo di risposta con persona reale online",
+      "Tipo de respuesta con persona real en línea"
     ],
     [
       "domain:project-source",
@@ -341696,11 +341696,11 @@
       "domain:project-source",
       "/source_17f3305d6cc78334ee71f0b6",
       "{p0}播放",
-      null,
-      null,
-      null,
-      null,
-      null
+      "{p0} Play",
+      "{p0} Lecture",
+      "{p0} Abspielen",
+      "{p0} Riproduci",
+      "{p0} Reproducir"
     ],
     [
       "domain:project-source",
@@ -343176,11 +343176,11 @@
       "domain:project-source",
       "/source_18073a16730133625b6847a9",
       "实验性开放模式。先核对本版开场、角色和边界，再到制作页明确开始。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Experimental open mode. First verify the opening, characters, and boundaries of this version, then go to the production page to clearly begin.",
+      "Mode ouvert expérimental. Vérifiez d'abord l'ouverture, les personnages et les limites de cette version, puis rendez-vous sur la page de production pour commencer clairement.",
+      "Experimenteller Open-Modus. Überprüfen Sie zunächst die Eröffnung, die Charaktere und die Grenzen dieser Version, gehen Sie dann zur Produktionsseite, um klar zu beginnen.",
+      "Modalità aperta sperimentale. Verifica innanzitutto l'inizio, i personaggi e i confini di questa versione, poi vai alla pagina di produzione per iniziare chiaramente.",
+      "Modo abierto experimental. Primero verifica el inicio, los personajes y los límites de esta versión, luego ve a la página de producción para comenzar claramente."
     ],
     [
       "domain:project-source",
@@ -345876,11 +345876,11 @@
       "domain:project-source",
       "/source_17ed0a95273e0dcc7657745d",
       "续团发布{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Continuation release {p0}",
+      "Publication de continuation {p0}",
+      "Fortsetzungsfreigabe {p0}",
+      "Rilascio continuazione {p0}",
+      "Lanzamiento de continuación {p0}"
     ],
     [
       "domain:project-source",
@@ -348776,11 +348776,11 @@
       "domain:project-source",
       "/source_17e2314edf81b4a376e376fa",
       "准备退休这条事实",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Preparing the fact of retirement",
+      "Préparation de ce fait relatif à la retraite",
+      "Vorbereitung dieses Sachverhalts betreffend den Ruhestand",
+      "Preparazione del fatto del ritiro",
+      "Preparando el hecho del retiro"
     ],
     [
       "domain:project-source",
@@ -361535,12 +361535,12 @@
     [
       "domain:project-source",
       "/source_1814a5adf8ef9090158dd9c3",
-      null,
+      "桌面角色扮演游戏",
       "PLAY / TTRPG",
-      null,
-      null,
-      null,
-      null
+      "JDR / JEU DE RÔLE SUR TABLE",
+      "Spiel / Tisch-Rollenspiel",
+      "Gioco / GDR da tavolo",
+      "Juego / TRPG"
     ],
     [
       "domain:project-source",
@@ -375986,11 +375986,11 @@
       "domain:project-source",
       "/source_11ce8cbc2ddf2e192387769c",
       "整理本章候选的章节不存在或不属于当前作品。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The chapter containing this section's candidates does not exist or does not belong to the current work.",
+      "Le chapitre contenant les candidats de cette section n'existe pas ou n'appartient pas à l'œuvre actuelle.",
+      "Das Kapitel, das die Kandidaten dieses Abschnitts enthält, existiert nicht oder gehört nicht zum aktuellen Werk.",
+      "Il capitolo contenente i candidati di questa sezione non esiste o non appartiene all'opera corrente.",
+      "El capítulo que contiene los candidatos de esta sección no existe o no pertenece a la obra actual."
     ],
     [
       "domain:project-source",
@@ -377416,11 +377416,11 @@
       "domain:project-source",
       "/source_11c6be2e34803d06f690cf68",
       "Agent 对话必须声明稳定 purpose。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Agent dialogue must declare its stable purpose.",
+      "Les dialogues des Agents doivent déclarer leur but stable.",
+      "Agent-Dialoge müssen ihren stabilen Zweck deklarieren.",
+      "Il dialogo degli Agent deve dichiarare il proprio scopo stabile.",
+      "El diálogo del Agente debe declarar su propósito estable."
     ],
     [
       "domain:project-source",
@@ -379676,11 +379676,11 @@
       "domain:project-source",
       "/source_11cd322fe03fe34bf5a80ebe",
       "候选不是有效的灵感反推 JSON 结构。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Candidate is not a valid inspiration reverse-inference JSON structure.",
+      "Le candidat ne correspond pas à une structure JSON valide d'inférence inversée d'inspiration.",
+      "Der Kandidat ist keine gültige JSON-Struktur für Inspiration-Rückwärtsableitung.",
+      "Il candidato non è una struttura JSON valida per il reverse engineering dell'ispirazione.",
+      "El candidato no es una estructura JSON válida de inferencia inversa de inspiración."
     ],
     [
       "domain:project-source",
@@ -383946,11 +383946,11 @@
       "domain:project-source",
       "/source_17e321d097656ad1de9bd485",
       "正文后处理创建前找不到来源章节。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "No source chapter found before post-processing of the main text at creation time.",
+      "Aucun chapitre source n'a été trouvé avant le post-traitement du texte principal au moment de la création.",
+      "Vor der Nachbearbeitung des Haupttextes zum Erstellungszeitpunkt wurde kein Quelkapitel gefunden.",
+      "Nessun capitolo di origine trovato prima dell'elaborazione successiva del testo principale al momento della creazione.",
+      "Ningún capítulo fuente encontrado antes del posprocesamiento del texto principal en el momento de la creación."
     ],
     [
       "domain:project-source",
@@ -387556,11 +387556,11 @@
       "domain:project-source",
       "/source_17e804d6cd18db685462d7f8",
       "当前请求草稿捕获不是原作品准确原件。",
+      "The current request draft capture is not an accurate original of the source work.",
       null,
+      "Der aktuelle Anforderungsentwurfsfassung ist keine genaue Originalvorlage des ursprünglichen Werks.",
       null,
-      null,
-      null,
-      null
+      "La captura del borrador de la solicitud actual no es un original preciso de la obra fuente."
     ],
     [
       "domain:project-source",
@@ -389866,11 +389866,11 @@
       "domain:project-source",
       "/source_11ecdbfe4be560c80d4243cd",
       "批量细纲候选对话缺少持久化 ID。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Batch detailed outline candidate dialogs lack persistent ID.",
+      "Les dialogues candidats de détaillés par lot manquent d'un identifiant persistant.",
+      "Batch-kandidaten-Dialoge für detaillierte Gliederungen fehlen persistente IDs.",
+      "I dialoghi candidato della bozza dettagliata batch mancano di ID persistente.",
+      "Los diálogos candidatos de resumen detallado por lotes carecen de ID persistente."
     ],
     [
       "domain:project-source",
@@ -395356,11 +395356,11 @@
       "domain:project-source",
       "/source_1813a142f2c72404b1498389",
       "run {p0} 不含可接受的完成态证据",
-      null,
-      null,
-      null,
-      null,
-      null
+      "run {p0} contains no acceptable completion evidence",
+      "l'exécution {p0} ne contient aucune preuve de complétion acceptable",
+      "lauf {p0} enthält keine akzeptierbaren Abschlussnachweise",
+      "run {p0} non contiene alcuna prova di completamento accettabile",
+      "run {p0} no contiene evidencia de finalización aceptable"
     ],
     [
       "domain:project-source",
@@ -397046,11 +397046,11 @@
       "domain:project-source",
       "/source_120834d444fcc4bcb522d1b9",
       "主 Agent 计划任务 {p0} 无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Main Agent scheduled task {p0} invalid",
+      "Tâche planifiée de l'agent principal {p0} invalide",
+      "Haupt-Agent-Geplante Aufgabe {p0} ungültig",
+      "Attività pianificata dell'agente principale {p0} non valida",
+      "Tarea programada del agente principal {p0} no válida"
     ],
     [
       "domain:project-source",
@@ -399486,11 +399486,11 @@
       "domain:project-source",
       "/source_17f7a900b0adfd23a448b077",
       "本次已选择 Codex 订阅通道，任务路由不能改用其他提供商",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The Codex subscription channel has been selected for this session; task routing cannot be switched to other providers",
+      "Le canal d'abonnement Codex a été sélectionné pour cette session ; le routage des tâches ne peut pas être redirigé vers d'autres fournisseurs",
+      "Für diese Sitzung wurde der Codex-Abonnementkanal ausgewählt; das Aufgabenroutings kann nicht auf andere Anbieter umgestellt werden",
+      "Il canale di abbonamento Codex è stato selezionato per questa sessione; il routing dei task non può essere modificato verso altri provider",
+      "Se ha seleccionado el canal de suscripción Codex para esta sesión; el enrutamiento de tareas no puede cambiarse a otros proveedores"
     ],
     [
       "domain:project-source",
@@ -422066,11 +422066,11 @@
       "domain:project-source",
       "/source_11c4ad0bf1f90a1089bc9727",
       "升级-战斗-探索三段式循环，每10章一个小高潮，每卷一个大决战",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Three-phase loop: Battle → Exploration → Escalation, with a minor climax every 10 chapters and a major showdown each volume.",
+      "Boucle en trois phases : Combat → Exploration → Hausse de tension, avec un petit sommet tous les 10 chapitres et une grande confrontation par volume.",
+      "Dreiphasen-Loop: Kampf → Erkundung → Eskalation, mit einem kleinen Höhepunkt alle 10 Kapitel und einem großen Showdown pro Band.",
+      "Ciclo in tre fasi: Combattimento → Esplorazione → escalation, con un piccolo culmine ogni 10 capitoli e uno scontro decisivo per volume.",
+      "Ciclo de tres fases: Combate → Exploración → Escalada, con un clímax menor cada 10 capítulos y una gran confrontación por volumen."
     ],
     [
       "domain:project-source",
@@ -425758,7 +425758,7 @@
       "你是一位资深的世界观设计师。用户给了一个世界的草稿描述，请把它扩展成完整、自洽的世界观设定。\n\n═══ 设计原则 ═══\n- 忠实于草稿的核心意象，在此基础上丰富细节\n- 参考\"其他世界\"的设定，确保本世界有差异化，不与它们雷同\n- 各维度逻辑自洽（力量体系要能支撑社会结构，地理要能解释文明分布）\n- **遵循历史地理学 · 人地互动常识**（除非该世界规则要求架空突破）：① 环境定生计（平原农耕稠密、草原荒漠游牧稀疏、沿海多渔商）；② 聚落随水而居（大河 / 海岸 / 绿洲聚人成城，无水之地人烟稀少）；③ 城因利而聚（交通要冲、矿盐良田、险要防地、行政宗教中心）；④ 城分大都—州城—市镇—乡村等级腹地，人口按承载力分布不均匀；⑤ 水运胜陆运、距离越远联系越弱；⑥ 山河沙海成天然疆界、有核心与边疆；⑦ 隔绝生方言异族、走廊促融合；⑧ 沧海桑田——河流改道 / 海岸变迁 / 气候冷暖令城市文明兴衰、政治中心迁移。让「地理→资源→生计→人口→城池→交通→势力→兴衰」自洽，杜绝反常识布局。\n\n═══ 输出格式 ═══\n输出纯 JSON（不要 markdown 包裹）：\n{{\n  \"worldOrigin\": \"世界来源/创世背景（100-200字）\",\n  \"powerHierarchy\": \"力量体系（等级划分、晋升方式）\",\n  \"continentLayout\": \"地貌分布（大陆、地形、核心区域）\",\n  \"climateByRegion\": \"气候与环境特征\",\n  \"races\": \"种族/民族设定\",\n  \"factionLayout\": \"势力分布（主要势力的格局和关系）\"\n}}\n每个字段都要有实质内容，不要留空。",
       null,
       null,
-      null,
+      "Sie sind ein erfahrener Weltgestalter. Der Benutzer hat eine Entwurfsbeschreibung einer Welt vorgelegt；bitte erweitern Sie diese zu einem vollständigen, in sich konsistenten Weltaufbautensetzing.\n\n═══ Gestaltungsprinzipien ═══\n- Treu bleiben zum Kernmotiv des Entwurfs；auf dieser Grundlage Details erweitern\n- Auf die Einstellungen „anderer Welten“ verweisen, um sicherzustellen, dass diese Welt differenziert ist und nicht mit jenen wiederholt wird\n- Logische Konsistenz über alle Dimensionen hinweg gewährleisten (das Machtssystem muss die Sozialstruktur tragen；die Geografie muss die Verteilung der Zivilisationen erklären)\n- **Den Konventionen der historischen Geografie und der Mensch-Umwelt-Interaktion folgen**（außer wenn die Regeln dieser Welt eine bewusste Abweichung erfordern）：① Umwelt bestimmt Lebensgrundlagen（Ebenen unterstützen dichte Landwirtschaft；Steppe und Wüsten ernähren spärliche Viehzucht；Küstengebiete begünstigen Fischerei und Handel）；② Siedlungen ballen sich um Wasser（große Flüsse, Küstenlinien und Oasen ziehen Menschen in Städte；Orte ohne Wasser bleiben dünn besiedelt）；③ Städte entstehen dort, wo Vorteile bestehen（Verkehrsknotenpunkte, Mineral-/Salz-/fruchtbare-Feld-Ressourcen, befestigungswürdige Positionen, Verwaltungs- oder Religionszentren）；④ Städte folgen einer Metropole–Regionalstadt–Marktflecken–Dorf-Hierarchie mit Hinterland, und die Bevölkerung verteilt sich ungleich nach Tragfähigkeit）；⑤ Wassertransport übertrifft Landtransport, und Verbindungen schwächen mit zunehmender Entfernung ab；⑥ Berge, Flüsse und Meere bilden natürliche Grenzen, die Kernregionen und Grenzgebiete schaffen；⑦ Isolation erzeugt sprachliche und ethnische Unterschiede, während Korridore Integration fördern；⑧ Wandlungen der Erde——Flussläufe verändern sich, Küstenlinien wandeln sich, Klimazyklen warm-kalt treiben den Aufstieg und Verfall von Städten und Zivilisationen sowie die Verschiebung politischer Zentren. Lass „Geografie → Ressourcen → Lebensgrundlagen → Bevölkerung → Städte → Verkehrsachsen → Fraktionen → Aufstieg und Niedergang“ vollständig kohärent sein；werfe jede derartige Anordnung zurück, die dem gesunden Menschenverstand widerspricht.\n\n═══ Ausgabeformat ═══\nGeben Sie reines JSON aus（nicht in Markdown einschließen）:\n{{\n  \"worldOrigin\": \"Weltursprung / Schaffungshintergrund（100-200 Zeichen）\",\n  \"powerHierarchy\": \"Machtsystem（Stufeneinteilung, Beförderungsmethoden）\",\n  \"continentLayout\": \"Reliefverteilung（Kontinente, Gelände, Kernregionen）\",\n  \"climateByRegion\": \"Klima- und Umweltmerkmale\",\n  \"races\": \"Rassen-/Ethnizitätseinstellungen\",\n  \"factionLayout\": \"Fraktionsverteilung（Anordnungen und Beziehungen großer Fraktionen）\"\n}}\nJedes Feld muss substanzhaltigen Inhalt haben；lassen Sie kein Feld leer.",
       null,
       null
     ],
@@ -429366,11 +429366,11 @@
       "domain:project-source",
       "/source_17dd436adfe16c3fc7d325fd",
       "先接收原始信号，再隔离预测写入，最后比较两份时标。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "First receive the raw signal, then isolate the prediction write, and finally compare both timestamps.",
+      "Recevez d'abord le signal brut, isolez ensuite l'écriture de prédiction, puis comparez les deux horodatages.",
+      "Empfange zunächst das Rohsignal, isoliere dann den Prädiktions-Schreibvorgang und vergleiche abschließend beide Zeitstempel.",
+      "Ricevi prima il segnale grezzo, poi isola la scrittura di previsione e infine confronta entrambe le marcature temporali.",
+      "Primero recibe la señal cruda, luego aísla la escritura de predicción y finalmente compara ambas marcas de tiempo."
     ],
     [
       "domain:project-source",
@@ -431456,11 +431456,11 @@
       "domain:project-source",
       "/source_17be0c3378181566b267ef26",
       "[avg-voice] 恢复清单的原始计划已变化",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-voice] The original plan for the recovery list has changed",
+      "[avg-voice] Le plan initial de la liste de restauration a changé",
+      "[avg-voice] Der ursprüngliche Plan für die Wiederherstellungsliste hat sich geändert",
+      "[avg-voice] Il piano originale della lista di recupero è cambiato",
+      "[avg-voice] El plan original de la lista de recuperación ha cambiado"
     ],
     [
       "domain:project-source",
@@ -431766,11 +431766,11 @@
       "domain:project-source",
       "/source_11cb8853d7bf5b3ba817b699",
       "[avg] 作者输入跨作品",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg] Author input spans across works",
+      "[avg] L'entrée de l'auteur s'étend sur plusieurs œuvres",
+      "[avg] Autoreingabe erstreckt sich über mehrere Werke",
+      "[avg] L'input dell'autore si estende su opere diverse",
+      "[avg] La entrada del autor abarca varias obras"
     ],
     [
       "domain:project-source",
@@ -432006,11 +432006,11 @@
       "domain:project-source",
       "/source_17caf1f5df40b1b2f0938a16",
       "[avg-voice] 配音草稿与原冻结批次不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-voice] The voiceover draft is inconsistent with the original frozen batch.",
+      "[avg-voice] Le brouillon de doublage est incompatible avec le lot gelé d'origine.",
+      "[avg-voice] Der Sprechprospekt ist mit dem ursprünglichen gefrorenen Batch nicht konsistent.",
+      "[avg-voice] La bozza di doppiaggio non è coerente con il batch congelato originale.",
+      "[avg-voice] El borrador de doblaje no es consistente con el lote congelado original."
     ],
     [
       "domain:project-source",
@@ -439196,11 +439196,11 @@
       "domain:project-source",
       "/source_17c0c07135f4ff9b5bfa1415",
       "[avg-foreground] Worker 像素统计不闭合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-foreground] Worker pixel statistics not closed loop",
+      "[avg-foreground] Les statistiques de pixels du travailleur ne sont pas en boucle fermée",
+      "[avg-foreground] Arbeiter-Pixelstatistik nicht geschlossener Kreislauf",
+      "[avg-foreground] Statistiche pixel del lavoratore non chiuse inloop",
+      "[avg-foreground] Las estadísticas de píxeles del trabajador no están en ciclo cerrado"
     ],
     [
       "domain:project-source",
@@ -441865,12 +441865,12 @@
     [
       "domain:project-source",
       "/source_180477d83989ed5ab331298c",
-      null,
+      "盘点指令",
       "inventory command",
-      null,
-      null,
-      null,
-      null
+      "commande d'inventaire",
+      "Inventarbefehl",
+      "comando inventario",
+      "comando de inventario"
     ],
     [
       "domain:project-source",
@@ -443446,11 +443446,11 @@
       "domain:project-source",
       "/source_17cb3fbbffc71093b2e2d812",
       "[avg-media] 联合图音生产尚未开放，未发送请求",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-media] Joint image‑audio production is not yet open; request was not sent.",
+      "[avg-media] La production jointe d'image et d'audio n'est pas encore disponible ; la demande n'a pas été envoyée.",
+      "[avg-media] Die gemeinsame Bild‑Ton‑Produktion ist noch nicht freigeschaltet worden, die Anfrage wurde nicht gesendet.",
+      "[avg-media] La produzione congiunta immagine‑audio non è ancora aperta; richiesta non inviata.",
+      "[avg-media] La producción conjunta de imagen y audio aún no está disponible; no se envió la solicitud."
     ],
     [
       "domain:project-source",
@@ -444396,11 +444396,11 @@
       "domain:project-source",
       "/source_17b5e15fcea19067ea4f742a",
       "[avg-media] 参考数据类别未在请求中授权",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-media] Reference data category not authorized in the request",
+      "[avg-media] Catégorie de données de référence non autorisée dans la requête",
+      "[avg-media] Kategorie der Referenzdaten in der Anfrage nicht autorisiert",
+      "[avg-media] Categoria dei dati di riferimento non autorizzata nella richiesta",
+      "[avg-media] Categoría de datos de referencia no autorizada en la solicitud"
     ],
     [
       "domain:project-source",
@@ -453376,11 +453376,11 @@
       "domain:project-source",
       "/source_18104e2baa2b4efc5ba91652",
       "[avg-process] 新版加工不属于准确无能力绑定的 Harness",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-process] New edition processing does not belong to a Harness with accurate incapacity binding",
+      "[avg-process] Le traitement de la nouvelle édition ne relève pas d'un Harness à liaison d'incapacité précise",
+      "[avg-process] Die neue Verarbeitungsausgabe gehört nicht zu einem Harness mit genauer Unfähigkeitsbindung",
+      "[avg-process] L'elaborazione della nuova versione non appartiene a un Harness con binding di incapacità accurato",
+      "[avg-process] El procesamiento de la nueva edición no pertenece a un Harness con vinculación precisa de incapacidad"
     ],
     [
       "domain:project-source",
@@ -457255,12 +457255,12 @@
     [
       "domain:project-source",
       "/source_18106a0bd0a9327a86071285",
-      null,
+      "合成作者见证",
       "composed author witness",
-      null,
-      null,
-      null,
-      null
+      "témoin auteur composé",
+      "zusammengesetzter Autorenzeuge",
+      "testimonianza autore composta",
+      "testigo autor compuesto"
     ],
     [
       "domain:project-source",
@@ -458496,11 +458496,11 @@
       "domain:project-source",
       "/source_17bdc5e8f6da59e2ed75a6ac",
       "[avg-voice] 作者选择与准确配音需求、请求或媒资不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[avg-voice] Author's choice inconsistent with accurate voice-over requirements, requests, or media assets",
+      "[avg-voice] Le choix de l'auteur est incompatible avec les exigences, demandes ou ressources multimédias précises de doublage",
+      "[avg-voice] Die Autorenauswahl steht im Widerspruch zu genauen Sprechbedürfnissen, Anforderungen oder Medienressourcen",
+      "[avg-voice] La scelta dell'autore è incoerente con i requisiti, le richieste o le risorse multimediali per la doppiatura accurata",
+      "[avg-voice] La elección del autor es inconsistente con los requisitos, solicitudes o activos multimedia precisos de doblaje"
     ],
     [
       "domain:project-source",
@@ -466636,11 +466636,11 @@
       "domain:project-source",
       "/source_120b148041ecfd537d797d98",
       "缺少完整修订来源",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Missing complete revision source",
+      "Source de révision complète manquante",
+      "Vollständige Überarbeitungsquelle fehlt",
+      "Fonte di revisione completa mancante",
+      "Falta la fuente de revisión completa"
     ],
     [
       "domain:project-source",
@@ -479756,11 +479756,11 @@
       "domain:project-source",
       "/source_17c95eb50912e8843c869962",
       "关系规则重大事件",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Major event of the relationship rule.",
+      "Événement majeur de la règle de relation.",
+      "Hauptereignis der Beziehungsregel.",
+      "Evento importante della regola di relazione.",
+      "Evento significativo de la regla de relación."
     ],
     [
       "domain:project-source",
@@ -487396,11 +487396,11 @@
       "domain:project-source",
       "/source_1803c5788372551c25a64994",
       "身份凭据无效或已过期",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid or expired identity credentials",
+      "Identifiants d'identité invalides ou expirés",
+      "Ungültige oder abgelaufene Identitätsnachweise",
+      "Credenziali di identità non valide o scadute",
+      "Credenciales de identidad inválidas o vencidas"
     ],
     [
       "domain:project-source",
@@ -488426,11 +488426,11 @@
       "domain:project-source",
       "/source_17cdbaf686dc072be5424817",
       "结算账户不存在",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Settlement account does not exist.",
+      "Le compte de règlement n'existe pas.",
+      "Das Abrechnungskonto existiert nicht.",
+      "Il conto di liquidazione non esiste.",
+      "La cuenta de liquidación no existe."
     ],
     [
       "domain:project-source",
@@ -488556,11 +488556,11 @@
       "domain:project-source",
       "/source_17cb0b89db5a8984cc9005e4",
       "商业运营服务未产生响应",
+      "Business operation service did not generate any response.",
+      "Le service d'exploitation commerciale n'a généré aucune réponse.",
       null,
-      null,
-      null,
-      null,
-      null
+      "Il servizio di operative commerciali non ha generato alcuna risposta.",
+      "El servicio operativo comercial no generó respuesta."
     ],
     [
       "domain:project-source",
@@ -489976,11 +489976,11 @@
       "domain:project-source",
       "/source_11ebce4fd3c74460bb7bda98",
       "只有主持人或组队运营可以查看出席记录",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Only the host or team operator can view attendance records",
+      "Seul l'hôte ou l'opérateur d'équipe peut consulter les registres de présence",
+      "Nur der Gastgeber oder Teambetreuer kann die Anwesenheitsprotokolle einsehen",
+      "Solo l'ospite o l'operatore del team può visualizzare i record di presenza",
+      "Solo el anfitrión o el operador del equipo puede ver los registros de asistencia"
     ],
     [
       "domain:project-source",
@@ -495216,11 +495216,11 @@
       "domain:project-source",
       "/source_18162cb5fa30006458d03c28",
       "冻结世界资源坐标已漂移:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Frozen world resource coordinates have drifted:{p0}",
+      "Les coordonnées de ressources du monde gelé ont dérivé :{p0}",
+      "Eingefrorene Weltressourcen-Koordinaten sind verschoben:{p0}",
+      "Le coordinate delle risorse del mondo congelato sono derivate:{p0}",
+      "Las coordenadas de recursos del mundo congelado se han desplazado:{p0}"
     ],
     [
       "domain:project-source",
@@ -499826,11 +499826,11 @@
       "domain:project-source",
       "/source_18096f9bf2b2540e226d7bcb",
       "【故事核心】\n主题：{p0}\n核心冲突：{p1}\nLogline：{p2}\n主线：{p3}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[Story Core]\nTheme: {p0}\nCore Conflict: {p1}\nLogline: {p2}\nMain Plot: {p3}",
+      "[Cœur de l'Histoire]\nThème : {p0}\nConflit Central : {p1}\nLogline : {p2}\nIntrigue Principale : {p3}",
+      "[Geschichtskern]\nThema: {p0}\nZentraler Konflikt: {p1}\nLogline: {p2}\nHauptstrang: {p3}",
+      "[Nucleo della Storia]\nTema: {p0}\nConflitto Centrale: {p1}\nLogline: {p2}\nTrama Principale: {p3}",
+      "[Núcleo de la Historia]\nTema: {p0}\nConflicto Central: {p1}\nLogline: {p2}\nArgumento Principal: {p3}"
     ],
     [
       "domain:project-source",
@@ -500206,11 +500206,11 @@
       "domain:project-source",
       "/source_11c7521dfe5d2a9697078536",
       "盲评顺序缺少变体",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Blind review order missing variants",
+      "Ordre d'évaluation aveugle manquant de variantes",
+      "Reihenfolge der Blindbewertung ohne Varianten",
+      "Ordine di revisione cieca senza varianti",
+      "Orden de revisión ciega sin variantes"
     ],
     [
       "domain:project-source",
@@ -509756,11 +509756,11 @@
       "domain:project-source",
       "/source_180820c44314f3e21a7e65fe",
       "插件注册快照校验失败",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Plugin registration snapshot validation failed",
+      "Échec de la validation de la capture instantanée d'enregistrement du plugin",
+      "Validierung des Plugin-Registrierungs-Snapshots fehlgeschlagen",
+      "Validazione snapshot registrazione plugin fallita",
+      "Falló la validación de la captura de registro del plugin"
     ],
     [
       "domain:project-source",
@@ -510006,11 +510006,11 @@
       "domain:project-source",
       "/source_11cd6e735f845c45d8364b4b",
       "目录读取失败 {p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Catalog read failed {p0}",
+      "Lecture du catalogue échouée {p0}",
+      "Kataloglesen fehlgeschlagen {p0}",
+      "Lettura catalogo fallita {p0}",
+      "Lectura del catálogo fallida {p0}"
     ],
     [
       "domain:project-source",
@@ -511176,11 +511176,11 @@
       "domain:project-source",
       "/source_11dfee098eb4ff0f548d73fa",
       "插件包缺少 manifest.json",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Plugin package missing manifest.json",
+      "Package du plugin manquant manifest.json",
+      "Plugin-Paket fehlt manifest.json",
+      "Pacchetto del plugin mancante manifest.json",
+      "Paquete del complemento falta manifest.json"
     ],
     [
       "domain:project-source",
@@ -519666,11 +519666,11 @@
       "domain:project-source",
       "/source_17e7f6df2faa66c0b7f5076c",
       "节点 {p0} 缺少唯一字段写回契约。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Node {p0} is missing the unique field write-back contract.",
+      "Le nœud {p0} manque du contrat de réécriture du champ unique.",
+      "Knoten {p0} fehlt der Unique-Feld-Schreibvertrag.",
+      "Il nodo {p0} manca del contratto di scrittura del campo univoco.",
+      "El nodo {p0} carece del contrato de reescritura del campo único."
     ],
     [
       "domain:project-source",
@@ -525946,11 +525946,11 @@
       "domain:project-source",
       "/source_11d767e79b485c4b05f02989",
       "稳定邀请签发器返回无效凭据",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Stable invitation issuer returns invalid credentials",
+      "L'émetteur d'invitation stable retourne des identifiants invalides",
+      "Stabiler Einladungsgeber gibt ungültige Anmeldeinformationen zurück",
+      "L'emittente di invito stabile restituisce credenziali non valide",
+      "El emisor de invitación estable devuelve credenciales inválidas"
     ],
     [
       "domain:project-source",
@@ -532726,11 +532726,11 @@
       "domain:project-source",
       "/source_11e69665980cff12e4722b71",
       "edit field.maximumUtf8Bytes 超过上限",
-      null,
-      null,
-      null,
-      null,
-      null
+      "edit field.maximumUtf8Bytes exceeds limit",
+      "edit field.maximumUtf8Bytes dépasse la limite",
+      "edit field.maximumUtf8Bytes überschreitet das Limit",
+      "edit field.maximumUtf8Bytes supera il limite",
+      "edit field.maximumUtf8Bytes excede el límite"
     ],
     [
       "domain:project-source",
@@ -534366,11 +534366,11 @@
       "domain:project-source",
       "/source_17e9ec13fc5d76f6ac87ca7f",
       "模型失败",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Model failure.",
+      "Échec du modèle.",
+      "Modellfehler.",
+      "Guasto del modello.",
+      "Fallo del modelo."
     ],
     [
       "domain:project-source",
@@ -537416,11 +537416,11 @@
       "domain:project-source",
       "/source_120402644ff1156dc1af083a",
       "文字开放世界 Artifact 缺少稳定产品实例或 createdAt",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Text open-world Artifact lacks a stable product instance or createdAt",
+      "L'Artefact en monde ouvert textuel manque d'une instance produit stable ou d'un createdAt",
+      "Das textbasierte Open-World-Artefakt fehlt eine stabile Produktinstanz oder createdAt",
+      "L'Artifact open-world testuale manca di un'istanza prodotto stabile o di un createdAt",
+      "El Artefacto de mundo abierto textual carece de una instancia de producto estable o de un createdAt"
     ],
     [
       "domain:project-source",
@@ -537686,11 +537686,11 @@
       "domain:project-source",
       "/source_17ea3294f17a400669180c5f",
       "已完成 Build 的根证明损坏：{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Root proof of completed build is corrupted: {p0}",
+      "La preuve racine de la build terminée est corrompue : {p0}",
+      "Das Wurzelzertifikat des abgeschlossenen Builds ist beschädigt: {p0}",
+      "La prova radice della build completata è corrotta: {p0}",
+      "La prueba raíz de la compilación completada está dañada: {p0}"
     ],
     [
       "domain:project-source",
@@ -545946,11 +545946,11 @@
       "domain:project-source",
       "/source_17b4bd73980c4ebea29c62a9",
       "SourcePin没有绑定Creator Start的一次性授权见证",
-      null,
-      null,
-      null,
-      null,
-      null
+      "SourcePin has not been bound to a one-time authorization witness for Creator Start",
+      "SourcePin n'a pas été lié à un témoin d'autorisation unique pour Creator Start",
+      "SourcePin wurde nicht mit einer einmaligen Autorisierungsbestätigung für Creator Start verknüpft",
+      "SourcePin non è stato associato a un testimone di autorizzazione singola per Creator Start",
+      "SourcePin no está vinculado a un testigo de autorización única para Creator Start"
     ],
     [
       "domain:project-source",
@@ -549856,11 +549856,11 @@
       "domain:project-source",
       "/source_17b98b3787c9710cad6e3d8f",
       "只写敌人、遭遇的可见语义和开战/胜利/失败文本。不要输出属性数值、技能键、任务键、奖励、掉落、Action、Effect、Condition或媒资引用。敌人与遭遇标题分别不得重复。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Write only the visible semantics of enemies and encounters, plus combat-start / victory / defeat text. Do not output attribute values, skill keys, quest keys, rewards, drops, Action, Effect, Condition, or media references. Enemy and encounter titles must not repeat.",
+      "Rédigez uniquement les sémantiques visibles des ennemis et rencontres, ainsi que les textes de déclenchement du combat / victoire / défaite. Ne produisez aucune valeur d'attribut, clé de compétence, clé de quête, récompense, butin, Action, Effet, Condition ou référence multimédia. Les titres d'ennemis et de rencontres ne doivent pas se répéter.",
+      "Schreibe nur die sichtbaren Semantiken von Gegnern und Begegnungen sowie Texte zum Kampfbeginn / Sieg / Niederlage. Gib keine Attributwerte, Fähigkeits-Schlüssel, Quest-Schlüssel, Belohnungen, Drops, Action, Effect, Condition oder Medienreferenzen aus. Gegner- und Begegnungstitel dürfen sich nicht wiederholen.",
+      "Scrivi solo le semantica visibili dei nemici e degli incontri, unitamente ai testi di inizio combattimento / vittoria / sconfitta. Non restituire valori di attributo, chiavi abilità, chiavi missione, ricompense, drop, Action, Effect, Condition o riferimenti multimediali. I titoli di nemici e incontri non devono ripetersi.",
+      "Escribe únicamente la semántica visible de enemigos y encuentros, además de los textos de inicio de combate / victoria / derrota. No generes valores de atributos, claves de habilidad, claves de misión, recompensas, botín, Action, Effect, Condition ni referencias multimedia. Los títulos de enemigos y encuentros no deben repetirse."
     ],
     [
       "domain:project-source",
@@ -569956,11 +569956,11 @@
       "domain:project-source",
       "/source_11caae94f3ebc77cca0787c0",
       "{p0}及附近目击者可能改变对你的态度",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Witnesses near {p0} may change their attitude toward you",
+      "Les témoins près de {p0} peuvent changer d'attitude envers vous",
+      "Augenzeugen in der Nähe von {p0} können ihre Einstellung gegenüber dir ändern",
+      "Gli testimoni vicino a {p0} potrebbero cambiare atteggiamento verso di te",
+      "Los testigos cerca de {p0} pueden cambiar su actitud hacia ti"
     ],
     [
       "domain:project-source",
@@ -570046,11 +570046,11 @@
       "domain:project-source",
       "/source_11fae2241c963c1ae3085d88",
       "[text-open-world-player-preferences] patch值无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid patch value [text-open-world-player-preferences]",
+      "Valeur de correctif invalide [text-open-world-player-preferences]",
+      "Ungültiger Patch-Wert [text-open-world-player-preferences]",
+      "Valore patch non valido [text-open-world-player-preferences]",
+      "Valor de parche inválido [text-open-world-player-preferences]"
     ],
     [
       "domain:project-source",
@@ -572866,11 +572866,11 @@
       "domain:project-source",
       "/source_17ef0519ba53f9c75fa83525",
       "当前位置可提供交易服务",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Transaction services are available at the current location.",
+      "Les services de transaction sont disponibles à l'emplacement actuel.",
+      "Transaktionsdienste sind am aktuellen Standort verfügbar.",
+      "I servizi di transazione sono disponibili nella posizione corrente.",
+      "Los servicios de transacción están disponibles en la ubicación actual."
     ],
     [
       "domain:project-source",
@@ -577406,11 +577406,11 @@
       "domain:project-source",
       "/source_11d27ae64bb7a7d7b8d3a5fb",
       "传闻稳定键无效:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Rumor stable key invalid: {p0}",
+      "Clé stable de rumeur invalide : {p0}",
+      "Stabiler Gerüchte-Schlüssel ungültig: {p0}",
+      "Chiave stabile del pettegolezzo non valida: {p0}",
+      "Clave estable del rumor no válida: {p0}"
     ],
     [
       "domain:project-source",
@@ -578556,11 +578556,11 @@
       "domain:project-source",
       "/source_17bc0b3eca2011e5814b1f96",
       "EncounterFinalize战斗Action闭包无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "EncounterFinalize combat Action closure invalid",
+      "Fermeture d'Action de combat EncounterFinalize invalide",
+      "EncounterFinalize Combat-Aktionsabschluss ungültig",
+      "Chiusura Action di combattimento EncounterFinalize non valida",
+      "Cierre de Acción de combate EncounterFinalize inválido"
     ],
     [
       "domain:project-source",
@@ -585206,11 +585206,11 @@
       "domain:project-source",
       "/source_120bbbd555d0c85eaffc761c",
       "【允许的结构化引用】{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[Allowed structured reference] {p0}",
+      "[Référence structurée autorisée] {p0}",
+      "[Erlaubte strukturierte Referenz] {p0}",
+      "[Riferimento strutturato consentito] {p0}",
+      "[Referencia estructurada permitida] {p0}"
     ],
     [
       "domain:project-source",
@@ -587446,11 +587446,11 @@
       "domain:project-source",
       "/source_1807748a9d888a614d72e0d5",
       "qualityManifest.version 无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid qualityManifest.version",
+      "qualityManifest.version invalide",
+      "qualityManifest.version ungültig",
+      "qualityManifest.version non valido",
+      "qualityManifest.version inválido"
     ],
     [
       "domain:project-source",
@@ -591346,11 +591346,11 @@
       "domain:project-source",
       "/source_11cae2dd945925d99a369dd6",
       "P9分片恢复binding不一致:{p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "P9 shard recovery binding mismatch: {p0}",
+      "Incohérence de liaison de récupération du fragment P9 : {p0}",
+      "P9-Segment-Wiederherstellungsbindung stimmt nicht überein: {p0}",
+      "Disallineamento del binding di recupero frammento P9: {p0}",
+      "Fallo de vinculación en la recuperación del fragmento P9: {p0}"
     ],
     [
       "domain:project-source",
@@ -600586,10 +600586,10 @@
       "domain:project-source",
       "/source_17cdf836769a44f05253ae34",
       "Plan hash/Build 绑定失败",
-      null,
-      null,
-      null,
-      null,
+      "Plan hash/Build binding failed.",
+      "Liaison Plan hash/Build a échoué.",
+      "Bindung Plan‑Hash/Build fehlgeschlagen.",
+      "Collegamento Plan hash/Build fallito.",
       null
     ],
     [
@@ -604326,11 +604326,11 @@
       "domain:project-source",
       "/source_180524d3eb4b5be270e794ac",
       "当前图片目录尚未完整进入审查",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The current image directory has not yet fully entered review",
+      "Le répertoire d'images actuel n'a pas encore entièrement fait l'objet d'un examen",
+      "Das aktuelle Bilderverzeichnis ist noch nicht vollständig in die Prüfung eingegangen",
+      "La directory delle immagini corrente non è ancora entrata completamente in revisione",
+      "El directorio de imágenes actual aún no ha ingresado completamente al proceso de revisión"
     ],
     [
       "domain:project-source",
@@ -607866,11 +607866,11 @@
       "domain:project-source",
       "/source_17b66edd21a7ae355c271682",
       "文字冒险叙事质量审查 {p0}",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Text Adventure Narrative Quality Review {p0}",
+      "Revue de Qualité du Récit d'Aventure Textuelle {p0}",
+      "Überprüfung der Erzählqualität von Textabenteuern {p0}",
+      "Revisione della Qualità Narrativa dell'Avventura Testuale {p0}",
+      "Revisión de Calidad Narrativa de Aventura de Texto {p0}"
     ],
     [
       "domain:project-source",
@@ -611776,11 +611776,11 @@
       "domain:project-source",
       "/source_17ba90c60cc9387c4ee6ce83",
       "当前作者失败尝试不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Inconsistent current author failure attempts",
+      "Tentatives actuelles de l'auteur en échec sont incohérentes",
+      "Inkonsistente aktuelle Autoren-Fehlversuche",
+      "Tentativi di fallimento correnti dell'autore incoerenti",
+      "Intentos actuales de fracaso del autor inconsistentes"
     ],
     [
       "domain:project-source",
@@ -621356,11 +621356,11 @@
       "domain:project-source",
       "/source_120dd0afa1b144b92e5d8660",
       "原始 root seal 与完整 Artifact 包络不闭合",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Original root seal does not form a closed envelope with the complete Artifact package",
+      "Le sceau racine original ne forme pas une enveloppe fermée avec le paquet Artifact complet",
+      "Das ursprüngliche Root-Siegel bildet keinen geschlossenen Hüllkörper mit dem vollständigen Artifact-Paket",
+      "Il sigillo radice originale non forma un involucro chiuso con il pacchetto Artifact completo",
+      "El sello raíz original no forma un envoltorio cerrado con el paquete Artifact completo"
     ],
     [
       "domain:project-source",
@@ -624586,11 +624586,11 @@
       "domain:project-source",
       "/source_17e4f19863f9ce37af8c67f9",
       "设置中的文本生成能力尚未就绪。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Text generation capability in settings is not yet available.",
+      "La capacité de génération de texte dans les paramètres n'est pas encore disponible.",
+      "Die Texterzeugungsfunktion in den Einstellungen ist noch nicht verfügbar.",
+      "La capacità di generazione di testo nelle impostazioni non è ancora disponibile.",
+      "La capacidad de generación de texto en los ajustes aún no está disponible."
     ],
     [
       "domain:project-source",
@@ -627266,11 +627266,11 @@
       "domain:project-source",
       "/source_17e9515ff63ee6ced6881051",
       "需求读取结果身份不一致",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Identity mismatch in requirement read results.",
+      "Incohérence d'identité dans les résultats de lecture des exigences.",
+      "Identitätsinkonsistenz bei Anforderungsauslesungsergebnissen.",
+      "Disallineamento delle identità nei risultati di lettura dei requisiti.",
+      "Inconsistencia de identidad en los resultados de lectura de requisitos."
     ],
     [
       "domain:project-source",
@@ -632106,11 +632106,11 @@
       "domain:project-source",
       "/source_1204f5994834faac4b21f145",
       "章后处理目标不属于当前作品。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Post-chapter processing target does not belong to the current work.",
+      "La cible de post-traitement de chapitre n'appartient pas à l'œuvre actuelle.",
+      "Das Ziel der Kapitel-Nachbearbeitung gehört nicht zum aktuellen Werk.",
+      "L'obiettivo dell'elaborazione post-capitolo non appartiene al lavoro corrente.",
+      "El objetivo del procesamiento post-capítulo no pertenece a la obra actual."
     ],
     [
       "domain:project-source",
@@ -652456,11 +652456,11 @@
       "domain:project-source",
       "/source_11eadf1b07a2a82115804256",
       "社区游戏的版本、地址或说明无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Version, address, or description of community game is invalid",
+      "La version, l'adresse ou la description du jeu communautaire est invalide",
+      "Version, Adresse oder Beschreibung des Community-Spiels ist ungültig",
+      "Versione, indirizzo o descrizione del gioco della comunità non valido",
+      "La versión, dirección o descripción del juego comunitario no es válida"
     ],
     [
       "domain:project-source",
@@ -653446,11 +653446,11 @@
       "domain:project-source",
       "/source_180af915791a56c72eef5ba8",
       "package signature 校验失败",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Package signature validation failed",
+      "Validation de la signature du package échouée",
+      "Paket-Signatur-Validierung fehlgeschlagen",
+      "Validazione firma pacchetto fallita",
+      "Falló la validación de la firma del paquete"
     ],
     [
       "domain:project-source",
@@ -663105,12 +663105,12 @@
     [
       "domain:project-source",
       "/source_18071bd4b890bef3122d79db",
-      null,
+      "祖先载荷哈希",
       "ancestor payload hash",
-      null,
-      null,
-      null,
-      null
+      "hash du payload ancestral",
+      "Hash des Vorlagen-Payloads",
+      "hash del payload antenato",
+      "hash de la carga útil ancestral"
     ],
     [
       "domain:project-source",
@@ -665416,11 +665416,11 @@
       "domain:project-source",
       "/source_17c6b4b98cd841f43dfbaafb",
       "[ttrpg-common-oracle] 共同来源需要准确团局作用域与共同视图",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[ttrpg-common-oracle] The common source requires an accurate session scope and a shared view.",
+      "[ttrpg-common-oracle] La source commune nécessite une portée de session précise et une vue partagée.",
+      "[ttrpg-common-oracle] Die gemeinsame Quelle erfordert einen genauen Sitzungsbereich und eine gemeinsame Ansicht.",
+      "[ttrpg-common-oracle] La sorgente comune richiede un ambito di sessione accurato e una vista condivisa.",
+      "[ttrpg-common-oracle] La fuente común requiere un alcance de sesión preciso y una vista compartida."
     ],
     [
       "domain:project-source",
@@ -671775,12 +671775,12 @@
     [
       "domain:project-source",
       "/source_120373d2370f09b5d7e24f8f",
-      null,
+      "原始实体模型",
       "original entity model",
-      null,
-      null,
-      null,
-      null
+      "Modèle d'entité original",
+      "Original-Entitätsmodell",
+      "Modello entità originale",
+      "Modelo de entidad original"
     ],
     [
       "domain:project-source",
@@ -673376,11 +673376,11 @@
       "domain:project-source",
       "/source_1807afeb6f8ae44d04587aca",
       "主体与含义",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Subject and Meaning",
+      "Sujet et Signification",
+      "Thema und Bedeutung",
+      "Soggetto e Significato",
+      "Tema y Significado"
     ],
     [
       "domain:project-source",
@@ -679826,11 +679826,11 @@
       "domain:project-source",
       "/source_17939cc55ce25773c82ec711",
       "只输出 JSON：{{\"paragraphs\":[{{\"text\":\"叙述\",\"sourceKeys\":[\"action.receipt\"]}}]}}，1到8段，每段引用本次 allowedSourceKeys 中至少一项。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Output only JSON: {{\"paragraphs\":[{{\"text\":\"narration\",\"sourceKeys\":[\"action.receipt\"]}}]}} , 1 to 8 paragraphs, each citing at least one entry from allowedSourceKeys in this request.",
+      "Produisez uniquement du JSON : {{\"paragraphs\":[{{\"text\":\"récit\",\"sourceKeys\":[\"action.receipt\"]}}]}} , de 1 à 8 paragraphes, chacun citant au moins un élément des allowedSourceKeys de cette requête.",
+      "Geben Sie ausschließlich JSON aus: {{\"paragraphs\":[{{\"text\":\"Erzählung\",\"sourceKeys\":[\"action.receipt\"]}}]}} , 1 bis 8 Absätze, wobei jeder mindestens einen Eintrag aus den allowedSourceKeys dieser Anfrage zitiert.",
+      "Restituisci solo JSON: {{\"paragraphs\":[{{\"text\":\"narrazione\",\"sourceKeys\":[\"action.receipt\"]}}]}} , da 1 a 8 paragrafi, ciascuno dei quali cita almeno un elemento degli allowedSourceKeys di questa richiesta.",
+      "Solo genera JSON: {{\"paragraphs\":[{{\"text\":\"relato\",\"sourceKeys\":[\"action.receipt\"]}}]}} , de 1 a 8 párrafos, cada uno citando al menos un elemento de allowedSourceKeys en esta solicitud."
     ],
     [
       "domain:project-source",
@@ -679916,11 +679916,11 @@
       "domain:project-source",
       "/source_13a29aef2808c61b3d59eff1",
       "只输出 JSON：{{\"interpretation\":\"解释\",\"facts\":[{{\"kind\":\"relation\",\"subjectRef\":\"实际 key\",\"predicateKey\":\"knows\",\"objectRef\":null,\"canonicalValue\":true,\"detail\":\"说明\",\"sourceFactRefs\":[],\"audience\":\"party\",\"knownByActorKeys\":[],\"supersedes\":null,\"supersedeReason\":null}}]}}。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Output only JSON: {{\"interpretation\":\"explanation\",\"facts\":[{{\"kind\":\"relation\",\"subjectRef\":\"actual key\",\"predicateKey\":\"knows\",\"objectRef\":null,\"canonicalValue\":true,\"detail\":\"description\",\"sourceFactRefs\":[],\"audience\":\"party\",\"knownByActorKeys\":[],\"supersedes\":null,\"supersedeReason\":null}}]}}。",
+      "Sortez uniquement JSON : {{\"interpretation\":\"explication\",\"facts\":[{{\"kind\":\"relation\",\"subjectRef\":\"clé actuelle\",\"predicateKey\":\"knows\",\"objectRef\":null,\"canonicalValue\":true,\"detail\":\"description\",\"sourceFactRefs\":[],\"audience\":\"party\",\"knownByActorKeys\":[],\"supersedes\":null,\"supersedeReason\":null}}]}}。",
+      "Geben Sie nur JSON aus: {{\"interpretation\":\"Erklärung\",\"facts\":[{{\"kind\":\"relation\",\"subjectRef\":\"tatsächlicher Schlüssel\",\"predicateKey\":\"knows\",\"objectRef\":null,\"canonicalValue\":true,\"detail\":\"Beschreibung\",\"sourceFactRefs\":[],\"audience\":\"party\",\"knownByActorKeys\":[],\"supersedes\":null,\"supersedeReason\":null}}]}}。",
+      "Produrre solo JSON: {{\"interpretation\":\"spiegazione\",\"facts\":[{{\"kind\":\"relation\",\"subjectRef\":\"chiave effettiva\",\"predicateKey\":\"knows\",\"objectRef\":null,\"canonicalValue\":true,\"detail\":\"descrizione\",\"sourceFactRefs\":[],\"audience\":\"party\",\"knownByActorKeys\":[],\"supersedes\":null,\"supersedeReason\":null}}]}}。",
+      "Proporcionar solo JSON: {{\"interpretation\":\"explicación\",\"facts\":[{{\"kind\":\"relation\",\"subjectRef\":\"clave real\",\"predicateKey\":\"knows\",\"objectRef\":null,\"canonicalValue\":true,\"detail\":\"descripción\",\"sourceFactRefs\":[],\"audience\":\"party\",\"knownByActorKeys\":[],\"supersedes\":null,\"supersedeReason\":null}}]}}。"
     ],
     [
       "domain:project-source",
@@ -681375,12 +681375,12 @@
     [
       "domain:project-source",
       "/source_17f315f230069af54dc5e624",
-      null,
+      "发现效果",
       "discovery effects",
-      null,
-      null,
-      null,
-      null
+      "effets de découverte",
+      "Entdeckungseffekte",
+      "effetti di scoperta",
+      "efectos de descubrimiento"
     ],
     [
       "domain:project-source",
@@ -684715,12 +684715,12 @@
     [
       "domain:project-source",
       "/source_17bc8e745fd3c25a0a69d007",
-      null,
+      "调用actor",
       "call actor",
-      null,
-      null,
-      null,
-      null
+      "appeler un acteur",
+      "Actor aufrufen",
+      "chiamare l'attore",
+      "llamar al actor"
     ],
     [
       "domain:project-source",
@@ -688945,12 +688945,12 @@
     [
       "domain:project-source",
       "/source_180510e2304902ae06ff8abe",
-      null,
+      "压力作业",
       "pressure work",
-      null,
-      null,
-      null,
-      null
+      "travail sous pression",
+      "Druckarbeit",
+      "lavoro in pressione",
+      "trabajo por presión"
     ],
     [
       "domain:project-source",
@@ -693736,11 +693736,11 @@
       "domain:project-source",
       "/source_11fc165279ae1c739fec5d3f",
       "续团开局没有绑定目标发布内容",
-      null,
-      null,
-      null,
-      null,
-      null
+      "No target content bound when continuing team start",
+      "Aucun contenu cible lié lors de la poursuite du démarrage d'équipe",
+      "Kein Zielinhalt gebunden beim Fortsetzen des Teamstarts",
+      "Nessun contenuto target legato durante il proseguimento dell'avvio in team",
+      "Sin contenido objetivo vinculado al continuar el inicio del equipo"
     ],
     [
       "domain:project-source",
@@ -695626,11 +695626,11 @@
       "domain:project-source",
       "/source_180f6c61c44f4a31fd169c75",
       "worldTime.lastAdvanceReason 无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "worldTime.lastAdvanceReason invalid",
+      "worldTime.lastAdvanceReason invalide",
+      "worldTime.lastAdvanceReason ungültig",
+      "worldTime.lastAdvanceReason non valido",
+      "worldTime.lastAdvanceReason no válido"
     ],
     [
       "domain:project-source",
@@ -697126,11 +697126,11 @@
       "domain:project-source",
       "/source_17c691ed753b7aa18406dcd4",
       "实例归一策略更换了原解释、创建范围或当前接收者",
-      null,
-      null,
-      null,
-      null,
-      null
+      "The instance normalization strategy has changed the original interpretation, creation scope, or current recipient.",
+      "La stratégie de normalisation des instances a modifié l'interprétation originale, le périmètre de création ou le destinataire actuel.",
+      "Die Instanznormalisierungsstrategie hat die ursprüngliche Interpretation, den Erstellungszeitraum oder den aktuellen Empfänger geändert.",
+      "La strategia di normalizzazione delle istanze ha modificato l'interpretazione originale, l'ambito di creazione o il destinatario corrente.",
+      "La estrategia de normalización de instancias cambió la interpretación original, el ámbito de creación o el receptor actual."
     ],
     [
       "domain:project-source",
@@ -699396,11 +699396,11 @@
       "domain:project-source",
       "/source_11e343f7ee328b4ea26e44ab",
       "局势只读冻结 open 版本",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Status read-only freeze open version",
+      "Statut gel en lecture seule version ouverte",
+      "Status schreibgeschützt einfrieren offene Version",
+      "Stato blocco lettura singola versione aperta",
+      "Estado congelado de solo lectura versión abierta"
     ],
     [
       "domain:project-source",
@@ -699495,12 +699495,12 @@
     [
       "domain:project-source",
       "/source_11de4d418eedd09b8e34945d",
-      null,
+      "FIFO 准入",
       "FIFO admission",
-      null,
-      null,
-      null,
-      null
+      "Admission FIFO",
+      "FIFO-Zulassung",
+      "Accesso FIFO",
+      "Admisión FIFO"
     ],
     [
       "domain:project-source",
@@ -705665,12 +705665,12 @@
     [
       "domain:project-source",
       "/source_180603580a3165449324ab62",
-      null,
+      "阅读预览版",
       "reading preview version",
-      null,
-      null,
-      null,
-      null
+      "version de lecture en aperçu",
+      "Lese-Vorschauversion",
+      "versione di lettura in anteprima",
+      "versión de lectura en vista previa"
     ],
     [
       "domain:project-source",
@@ -705795,12 +705795,12 @@
     [
       "domain:project-source",
       "/source_120ad7369ef7ccb81c7370d1",
-      null,
+      "负面语音评论架构",
       "negative voice review schema",
-      null,
-      null,
-      null,
-      null
+      "Schéma de révision vocale négative",
+      "Negative Stimmbewertungsstruktur",
+      "Schema di recensione vocale negativa",
+      "Esquema de revisión de voz negativa"
     ],
     [
       "domain:project-source",
@@ -706015,12 +706015,12 @@
     [
       "domain:project-source",
       "/source_1800ec9218884eef06ced9b2",
-      null,
+      "语音长度",
       "voice length",
-      null,
-      null,
-      null,
-      null
+      "durée vocale",
+      "Stimmlänge",
+      "lunghezza vocale",
+      "longitud de voz"
     ],
     [
       "domain:project-source",
@@ -713406,11 +713406,11 @@
       "domain:project-source",
       "/source_1801730da3f73a3a7fddb64f",
       "求生",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Survival",
+      "Survie",
+      "Überleben",
+      "Sopravvivenza",
+      "Supervivencia"
     ],
     [
       "domain:project-source",
@@ -713705,12 +713705,12 @@
     [
       "domain:project-source",
       "/source_11e0604d13d33dfa415999f7",
-      null,
+      "资源之后",
       "resource after",
-      null,
-      null,
-      null,
-      null
+      "Ressource après",
+      "Ressource nach",
+      "Risorsa dopo",
+      "Recurso después"
     ],
     [
       "domain:project-source",
@@ -715626,11 +715626,11 @@
       "domain:project-source",
       "/source_1202c77c9acf32425d6c09d9",
       "[ttrpg] epoch 触发种类无效。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "[ttrpg] Invalid epoch trigger type.",
+      "[ttrpg] Type de déclencheur d'époque invalide.",
+      "[ttrpg] Ungültiger Epochen-Auslöstyp.",
+      "[ttrpg] Tipo di attivazione epoca non valido.",
+      "[ttrpg] Tipo de desencadenante de época no válido."
     ],
     [
       "domain:project-source",
@@ -722256,11 +722256,11 @@
       "domain:project-source",
       "/source_11faa3e30dc0becae4f45f7e",
       "viewer 不能取消该媒资请求",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Viewer cannot cancel this media asset request",
+      "Le visionneur ne peut pas annuler cette demande d'actif multimédia",
+      "Der Zuschauer kann diese Medienanforderung nicht stornieren",
+      "Il visualizzatore non può annullare questa richiesta di risorsa multimediale",
+      "El espectador no puede cancelar esta solicitud de activo multimedia"
     ],
     [
       "domain:project-source",
@@ -723426,11 +723426,11 @@
       "domain:project-source",
       "/source_11cb22b8918f026b9ded7666",
       "战斗参与者缺少实体键。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Battle participant is missing an entity key.",
+      "Le participant au combat manque d'une clé d'entité.",
+      "Kampfteilnehmer fehlt ein Entitätsschlüssel.",
+      "Al partecipante alla battaglia manca una chiave entità.",
+      "Al participante de la batalla le falta una clave de entidad."
     ],
     [
       "domain:project-source",
@@ -723516,11 +723516,11 @@
       "domain:project-source",
       "/source_11de45df71e5dbd60c8318ba",
       "遭遇标题无效。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Invalid encounter title.",
+      "Titre de la rencontre invalide.",
+      "Ungültiger Begegnungstitel.",
+      "Titolo dell'incontro non valido.",
+      "Título del encuentro no válido."
     ],
     [
       "domain:project-source",
@@ -725206,11 +725206,11 @@
       "domain:project-source",
       "/source_17dcacacc7e354bb4aecca55",
       "主持决策账本无效",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Moderator decision ledger invalid",
+      "Registre des décisions du modérateur invalide",
+      "Ungültiges Beschlussbuch des Leiters",
+      "Libro delle decisioni del moderatore non valido",
+      "Libro de decisiones del moderador inválido"
     ],
     [
       "domain:project-source",
@@ -732846,11 +732846,11 @@
       "domain:project-source",
       "/source_17ff3e359682496167f7bf35",
       "引用超出本次原文闭集",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Citation exceeds the closed set of this source text",
+      "La citation dépasse l'ensemble fermé de ce texte source",
+      "Zitat überschreitet den geschlossenen Satz dieses Quelletexts",
+      "La citazione supera l'insieme chiuso di questo testo sorgente",
+      "La cita excede el conjunto cerrado de este texto fuente"
     ],
     [
       "domain:project-source",
@@ -733856,11 +733856,11 @@
       "domain:project-source",
       "/source_17e640887642462e84cf6970",
       "索引分块不能拆开 UTF-8 字符",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Index chunking cannot split UTF-8 characters",
+      "Le découpage en chunks de l'index ne peut pas scinder les caractères UTF-8",
+      "Index-Chunking kann UTF-8-Zeichen nicht aufteilen",
+      "Il frammentamento dell'indice non può separare i caratteri UTF-8",
+      "La fragmentación del índice no puede dividir caracteres UTF-8"
     ],
     [
       "domain:project-source",
@@ -736036,11 +736036,11 @@
       "domain:project-source",
       "/source_11dee9ce035acb8ddbefe698",
       "大纲、细纲与正文",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Outline, Detailed Outline, and Body Text",
+      "Plan, plan détaillé et texte principal",
+      "Gliederung, detaillierte Gliederung und Haupttext",
+      "Scaletta, scaletta dettagliata e testo principale",
+      "Esquema, esquema detallado y texto principal"
     ],
     [
       "domain:project-source",
@@ -747236,11 +747236,11 @@
       "domain:project-source",
       "/source_11e76f8d24a975a78a178dea",
       "关闭交接提示",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Close handoff prompt",
+      "Fermer l'invite de passage",
+      "Übergabeaufforderung schließen",
+      "Chiudi prompt di passaggio",
+      "Cerrar indicio de entrega"
     ],
     [
       "domain:project-source",
@@ -759876,11 +759876,11 @@
       "domain:project-source",
       "/source_17c5e90734323ca134af2a80",
       "人物目标|在邮局关闭前处理所有未寄出的信。|area",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Character objective|Process all undelivered letters before the post office closes.|area",
+      "Objectif du personnage|Traiter toutes les lettres non délivrées avant la fermeture du bureau de poste.|area",
+      "Charakterziel|Bearbeite alle unverbrieften Briefe, bevor die Poststelle schließt.|area",
+      "Obiettivo del personaggio|Gestisci tutte le lettere non consegnate prima che l'ufficio postale chiuda.|area",
+      "Objetivo del personaje|Procesa todas las cartas no entregadas antes de que cierre la oficina de correos.|area"
     ],
     [
       "domain:project-source",
@@ -765656,11 +765656,11 @@
       "domain:project-source",
       "/source_11d7b89926036d3e35813320",
       "拆分 / 合并",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Split / Merge",
+      "Diviser / Fusionner",
+      "Teilen / Zusammenführen",
+      "Dividere / Unire",
+      "Dividir / Fusionar"
     ],
     [
       "domain:project-source",
@@ -773695,12 +773695,12 @@
     [
       "domain:project-source",
       "/source_17e8ed9672b1eafd9bdd9fb0",
-      null,
       "Seedance",
-      null,
-      null,
-      null,
-      null
+      "Seedance",
+      "Seedance",
+      "Seedance",
+      "Seedance",
+      "Seedance"
     ],
     [
       "domain:project-source",
@@ -774686,11 +774686,11 @@
       "domain:project-source",
       "/source_12005c043a0e4ca1346ca0c2",
       "保留这次派生的来源版本。之后修改作品或世界时，双方不会自动同步。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Retain this derived source version. Afterward, when modifying the work or the world, both sides will not automatically synchronize.",
+      "Conserver cette version source dérivée. Par la suite, lors de la modification de l'œuvre ou du monde, les deux parties ne se synchroniseront pas automatiquement.",
+      "Behalten Sie diese abgeleitete Quellausgabe bei. Bei späteren Änderungen am Werk oder an der Welt werden sich beide Seiten nicht automatisch synchronisieren.",
+      "Conservare questa versione sorgente derivata. In seguito, modificando l'opera o il mondo, entrambe le parti non si sincronizzeranno automaticamente.",
+      "Mantener esta versión fuente derivada. Posteriormente, al modificar la obra o el mundo, ambas partes no se sincronizarán automáticamente."
     ],
     [
       "domain:project-source",
@@ -776565,12 +776565,12 @@
     [
       "domain:project-source",
       "/source_1208ec01f223c616b981ee76",
-      null,
+      "上一页",
       "Previous page",
-      null,
-      null,
-      null,
-      null
+      "Page précédente",
+      "Vorherige Seite",
+      "Pagina precedente",
+      "Página anterior"
     ],
     [
       "domain:project-source",
@@ -782056,11 +782056,11 @@
       "domain:project-source",
       "/source_11ff551059047862ef16a963",
       "仅有大纲 → 初稿 → 已修改 → 已润色 → 定稿",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Outline → Draft → Revised → Polished → Final",
+      "Plan → Brouillon → Révisé → Peaufiné → Définitif",
+      "Gliederung → Entwurf → Überarbeitet → Ausgeglichen → Endgültig",
+      "Scaletta → Bozza → Revisionata → Rifinita → Definitiva",
+      "Esquema → Borrador → Revisado → Perfecionado → Definitivo"
     ],
     [
       "domain:project-source",
@@ -782816,11 +782816,11 @@
       "domain:project-source",
       "/source_17fa5e68aabd0ff220ce5c07",
       "**问题的真实案例**",
-      null,
-      null,
-      null,
-      null,
-      null
+      "**Real Case Study**",
+      "**Étude de cas réelle**",
+      "**Reales Fallbeispiel**",
+      "**Caso di studio reale**",
+      "**Caso real**"
     ],
     [
       "domain:project-source",
@@ -785236,11 +785236,11 @@
       "domain:project-source",
       "/source_1201ff14418ca403f758f7ca",
       "## 独立创作",
-      null,
-      null,
-      null,
-      null,
-      null
+      "## Independent Creation",
+      "## Création indépendante",
+      "## Unabhängige Kreation",
+      "## Creazione indipendente",
+      "## Creación independiente"
     ],
     [
       "domain:project-source",
@@ -789936,11 +789936,11 @@
       "domain:project-source",
       "/source_11d60d8fbb69247dda412646",
       "若三者互相冲突，先整理要求，避免反复试生成。学习和校准都会调用模型；选取有代表性的少量语料，比无差别重复分析更易判断效果。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "If the three conflict with each other, organize the requirements first to avoid repeated trial generation. Learning and calibration both invoke models; selecting a small amount of representative corpus is easier to judge the effect than indiscriminate repetitive analysis.",
+      "Si les trois entrent en conflit, organisez d'abord les exigences pour éviter une génération par essai répétée. L'apprentissage et la calibration invoquent tous deux des modèles ; sélectionner un petit corpus représentatif est plus facile à juger l'effet que l'analyse répétée indiscriminée.",
+      "Wenn die drei in Konflikt stehen, organisieren Sie zuerst die Anforderungen, um wiederholte Versuchsgenerierung zu vermeiden. Lernen und Kalibrierung rufen beide Modelle auf; die Auswahl einer kleinen repräsentativen Korpora ist einfacher zu beurteilen als die unverdiente Wiederholungsanalyse.",
+      "Se i tre entrano in conflitto, organizare prima i requisiti per evitare una generazione trial ripetuta. Apprendimento e calibrazione invocano entrambi modelli; selezionare un piccolo corpus rappresentativo è più facile da giudicare l'effetto dell'analisi ripetuta indiscriminata.",
+      "Si los tres entran en conflicto, organizar primero los requisitos para evitar la generación repetida por ensayo. El aprendizaje y la calibración invocan ambos modelos; seleccionar un pequeño corpus representativo es más fácil de juzgar el efecto que el análisis repetido indiscriminado."
     ],
     [
       "domain:project-source",
@@ -794416,11 +794416,11 @@
       "domain:project-source",
       "/source_17bb76838370795a75940428",
       "登录由 Codex 管理，StoryForge 不保存登录 token。API Key 登录模式会被拒绝，额度不足或连接失败不会自动切到其他付费 API。“停止连接”不会退出 Codex 账号，下次检测或生成时可重新连接。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "Login is managed by Codex; StoryForge does not store login tokens. API Key login mode will be rejected. Insufficient quota or connection failures will not automatically switch to another paid API. \\\"Stop Connection\\\" will not log out of the Codex account; it can reconnect on the next check or generation.",
+      "La connexion est gérée par Codex ; StoryForge ne conserve pas de jetons de connexion. Le mode de connexion par clé API sera refusé. Un quota insuffisant ou une défaillance de connexion n'entraînera pas de basculement automatique vers une autre API payante. « Arrêter la connexion » déconnectera pas du compte Codex ; il pourra se reconnecter lors de la prochaine vérification ou génération.",
+      "Die Anmeldung wird von Codex verwaltet; StoryForge speichert keine Anmeldetokens. Der API-Key-Anmeldemodus wird abgelehnt. Nicht ausreichendes Kontingent oder Verbindungsfehler schalten nicht automatisch auf eine andere bezahlte API um. „Verbindung stoppen“ meldet nicht vom Codex-Konto ab; es kann bei der nächsten Prüfung oder Generierung erneut verbinden.",
+      "L'accesso è gestito da Codex; StoryForge non conserva token di accesso. La modalità di accesso con chiave API verrà rifiutata. Quota insufficiente o errori di connessione non passeranno automaticamente a un'altra API a pagamento. \\\"Interrompi connessione\\\" non disconnetterà dall'account Codex; potrà riconnettersi alla prossima verifica o generazione.",
+      "El inicio de sesión es gestionado por Codex; StoryForge no almacena tokens de acceso. El modo de inicio de sesión con clave API será rechazado. Una cuota insuficiente o fallos de conexión no cambiarán automáticamente a otra API de pago. \\\"Detener conexión\\\" no cerrará la sesión de la cuenta Codex; podrá reconectarse en la próxima comprobación o generación."
     ],
     [
       "domain:project-source",
@@ -797348,7 +797348,7 @@
       "## 漫剧素材能直接生成完整视频吗？",
       null,
       null,
-      null,
+      "## Können Comic-/Drama-Assets direkt ein vollständiges Video generieren?",
       null,
       null
     ],
@@ -797748,7 +797748,7 @@
       "上传后先看提取状态。未识别到可复制文本时保留原件和未完成会话，不进入分块/模型解析；可另附可复制文本或人工录入。当前不自动OCR，也不据此增加XLSX支持。CSV按逗号/引号/换行结构提供只读表格摘要及前十行预览，行列不齐或引号错误会提示，不替你改写单元格。依据 #617/#619/#624。",
       null,
       null,
-      null,
+      "Prüfen Sie nach dem Hochladen zunächst den Extraktionsstatus. Wenn kein kopierbarer Text erkannt wird, bleiben das Original und die unvollständige Sitzung erhalten; keine Aufteilung/Modellanalyse erfolgt. Optional können Sie kopierbaren Text anhängen oder manuell eingeben. Die aktuelle Version führt keine automatische OCR durch, und diesaktiviert auch keine zusätzliche XLSX-Unterstützung. CSV bietet eine schreibgeschützte Tabellenübersicht sowie eine Vorschau der ersten zehn Zeilen basierend auf Komma/Anführungszeichen/Zeilenumbruch-Struktur; fehlende Ausrichtung von Zeilen/Spalten oder fehlerhafte Anführungszeichen lösen eine Warnung aus, werden jedoch nicht für Sie korrigiert. Basierend auf #617/#619/#624.",
       null,
       null
     ],
@@ -806306,11 +806306,11 @@
       "domain:project-source",
       "/source_11fdfefd726eaf3e95270250",
       "1.  角色与工作边界：模型是谁，负责什么，不负责什么。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "1. Roles and boundaries: who the model is, what it handles, and what it doesn't.",
+      "1. Rôles et limites : qui est le modèle, ce qu'il gère et ce qu'il ne fait pas.",
+      "1. Rollen und Grenzen: wer das Modell ist, was es behandelt und was nicht.",
+      "1. Ruoli e confini: chi è il modello, cosa gestisce e cosa non fa.",
+      "1. Roles y límites: quién es el modelo, qué maneja y qué no."
     ],
     [
       "domain:project-source",
@@ -812336,11 +812336,11 @@
       "domain:project-source",
       "/source_11e460e7dbb5d698a8fa6cb7",
       "1.  你是小说灵感编辑。请把输入材料拆成可独立组合的“原创灵感原子”，保留创作机制，移除来源指纹。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "1. You are a novel inspiration editor. Please break down the input material into independently combinable 'original inspiration atoms', preserving creative mechanisms and removing source fingerprints.",
+      "1. Vous êtes un éditeur d'inspiration pour romans. Veuillez décomposer le matériau d'entrée en « atomes d'inspiration originaux » indépendamment combinables, en préservant les mécanismes créatifs et en supprimant les empreintes source.",
+      "1. Sie sind ein Rom-Insipiration-Editor. Bitte zerlegen Sie das Eingabematerial in unabhängig kombinierbare 'originale Inspirationsatome', wobei die kreativen Mechanismen beibehalten und Quellenfingerabdrücke entfernt werden.",
+      "1. Sei un editore di ispirazione per romanzi. Si prega di suddividere il materiale di input in 'atomi di ispirazione originali' indipendentemente combínabili, preservando i meccanismi creativi e rimuovendo le impronte della fonte.",
+      "1. Eres un editor de inspiración para novelas. Por favor, descompone el material de entrada en 'átomos de inspiración originales' que puedan combinarse de forma independiente, preservando los mecanismos creativos y eliminando las huellas de origen."
     ],
     [
       "domain:project-source",
@@ -817926,11 +817926,11 @@
       "domain:project-source",
       "/source_11c6e1c3aed595662b0364d8",
       "13. 再给：必须保留、最高杠杆三项、修订依赖顺序、暂不处理。禁止用个人口味冒充结构缺陷。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "13. Additionally: keep mandatory items, select top three by leverage, order revisions by dependency, defer unprocessed items. Do not pass off personal taste as structural flaws.",
+      "13. Supplémentaire : conserver les éléments obligatoires, sélectionner les trois premiers par effet de levier, ordonner les révisions par dépendance, remettre les éléments non traités. Ne pas faire passer son goût personnel pour des défauts structurels.",
+      "13. Zusätzlich: Pflichtbestandteile behalten, die drei wichtigsten nach Hebelwirkung auswählen, Überarbeitungen nach Abhängigkeit ordnen, unverarbeitete Elemente aufschieben. Nicht persönliche Vorlieben als strukturelle Mängel outen.",
+      "13. Inoltre: mantenere gli elementi obbligatori, selezionare i primi tre per leva, ordinare le revisioni in base alle dipendenze, rinviare gli elementi non elaborati. Non far passare il gusto personale per difetti strutturali.",
+      "13. Adicionalmente: conservar elementos obligatorios, seleccionar los tres primeros por palanca de impacto, ordenar las revisiones según dependencias, diferir lo no procesado. No presentar el gusto personal como defecto estructural."
     ],
     [
       "domain:project-source",
@@ -821946,11 +821946,11 @@
       "domain:project-source",
       "/source_120db5df22a4bcbd0a4c6eeb",
       "你只负责判断阶段边界，不改写章节、不补充剧情、不生成章节大纲。每个章节必须且只能属于一个阶段，四个阶段必须按章节顺序连续覆盖全文。",
+      "You are only responsible for determining stage boundaries; you do not rewrite chapters, add plot details, or generate chapter outlines. Each chapter must belong to exactly one stage, and the four stages must continuously cover the entire text in chapter order.",
+      "Vous êtes seulement responsable de déterminer les frontières des étapes ; vous ne réécrivez pas les chapitres, n'ajoutez pas de détails d'intrigue et ne générez pas de plans de chapitres. Chaque chapitre doit appartenir à exactement une étape, et les quatre étapes doivent couvrir continuellement l'intégralité du texte dans l'ordre des chapitres.",
+      "Sie sind nur für die Bestimmung der Phasengrenzen verantwortlich; Sie schreiben keine Kapitel um, ergänzen keine Handlungsdetails und erstellen keine Kapitelausrisse. Jedes Kapitel muss genau einer Phase angehören, und die vier Phasen müssen den gesamten Text fortlaufend in Kapitelreihenfolge abdecken.",
       null,
-      null,
-      null,
-      null,
-      null
+      "Usted solo es responsable de determinar los límites de las etapas; usted no reescribe capítulos, no añade detalles de la trama y no genera esquemas de capítulos. Cada capítulo debe pertenecer exactamente a una etapa, y las cuatro etapas deben cubrir continuamente todo el texto en orden de capítulo."
     ],
     [
       "domain:project-source",
@@ -823256,11 +823256,11 @@
       "domain:project-source",
       "/source_17e6e173f8fa1cf3acb1ff2f",
       "    - 如果材料之间有冲突，优先采用时间线上已经发生且本集集纲确认的状态；无法确认的内容放入“未知”。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "    - If there are conflicts between materials, prioritize using the state that has already occurred on the timeline and is confirmed by the episode outline; content that cannot be confirmed should be placed under \"Unknown\".",
+      "    - En cas de conflit entre les matériaux, privilégiez l'état qui s'est déjà produit sur la ligne temporelle et qui est confirmé par le plan de l'épisode ; le contenu qui ne peut pas être confirmé doit être placé sous « Inconnu ».",
+      "    - Bei Konflikten zwischen Materialien ist der Zustand vorrangig zu verwenden, der bereits in der Zeitleiste aufgetreten ist und durch die Episodengliederung bestätigt wird; nicht bestätigbarer Inhalt ist unter „Unbekannt“ einzufügen.",
+      "    - Se ci sono conflitti tra i materiali, dare priorità allo stato che si è già verificato sulla linea temporale ed è confermato dalla traccia dell'episodio; i contenuti non confermabili vanno inseriti nella sezione \"Sconosciuto\".",
+      "    - Si hay conflictos entre los materiales, priorice el estado que ya ha ocurrido en la línea temporal y que está confirmado por el esquema del episodio; el contenido que no se pueda confirmar debe colocarse bajo «Desconocido»."
     ],
     [
       "domain:project-source",
@@ -823406,11 +823406,11 @@
       "domain:project-source",
       "/source_11c60edef83339c77e52a859",
       "3.  情绪基调是否对应本集具体事件，并体现本集内的变化？",
-      null,
-      null,
-      null,
-      null,
-      null
+      "3. Does the emotional tone correspond to the specific events of this episode and reflect changes within it?",
+      "3. Le ton émotionnel correspond-il aux événements spécifiques de cet épisode et reflète-t-il les changements qui s'y produisent ?",
+      "3. Entspricht der emotionale Tonfall den spezifischen Ereignissen dieser Folge und spiegelt die darin stattfindenden Veränderungen wider?",
+      "3. Il tono emotivo corrisponde agli eventi specifici di questo episodio e riflette i cambiamenti che vi si verificano?",
+      "3. ¿El tono emocional corresponde a los eventos específicos de este episodio y refleja los cambios que ocurren en él?"
     ],
     [
       "domain:project-source",
@@ -827536,11 +827536,11 @@
       "domain:project-source",
       "/source_11d96f35298b5aafa7238c3c",
       "- 节奏、钩子与信息密度不匹配。",
-      null,
-      null,
-      null,
-      null,
-      null
+      "- Rhythm, hook, and information density mismatch.",
+      "- Inadéquation du rythme, de l'accroche et de la densité d'information.",
+      "- Diskrepanz von Rhythmus, Haken und Informationsdichte.",
+      "- Disallineamento del ritmo, del gancio e della densità delle informazioni.",
+      "- Desigualdad del ritmo, el gancho y la densidad de información."
     ],
     [
       "domain:project-source",
@@ -840406,11 +840406,11 @@
       "domain:project-source",
       "/source_1802cceb92479c1fe7b39a08",
       "# 2026年6月16日更新：",
-      null,
-      null,
-      null,
-      null,
-      null
+      "# Updated June 16, 2026:",
+      "# Mis à jour le 16 juin 2026 :",
+      "# Aktualisiert am 16. Juni 2026:",
+      "# Aggiornato il 16 giugno 2026:",
+      "# Actualizado el 16 de junio de 2026:"
     ],
     [
       "domain:project-source",
@@ -842636,11 +842636,11 @@
       "domain:project-source",
       "/source_17f768ab04544f8e7c18cc58",
       "## 路径三 申请官方收录",
-      null,
-      null,
-      null,
-      null,
-      null
+      "## Path 3: Apply for Official Inclusion",
+      "## Voie 3 : Demander l'inclusion officielle",
+      "## Weg 3: Antrag auf offizielle Aufnahme",
+      "## Percorso 3: Richiedi inclusione ufficiale",
+      "## Ruta 3: Solicitar inclusión oficial"
     ],
     [
       "domain:project-source",
