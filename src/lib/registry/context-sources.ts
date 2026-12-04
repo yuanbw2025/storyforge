@@ -3329,6 +3329,16 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     read: async input => input.manualSourceText || '',
   },
   {
+    key: 'longformDraftPredecessors',
+    label: '本轮长篇初稿的章纲与前一章',
+    scope: 'manual',
+    layer: 'L0',
+    budgetTokens: null,
+    protectedFromTrim: true,
+    enabled: input => input.sourceKeys?.includes('longformDraftPredecessors') === true && Boolean(input.longformDraftPredecessors),
+    read: async input => input.longformDraftPredecessors ?? '',
+  },
+  {
     key: 'documentImportCodexCategories',
     label: '文档导入已登记词条类别目录',
     scope: 'world',

@@ -1,0 +1,146 @@
+import Dexie from 'dexie'
+import { contentRevisionTableSpecsV1 } from '../../authoring/content-revision'
+import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
+import { db } from '../../db/schema'
+import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
+import type { Chapter, OutlineNode } from '../../types'
+import type { AgentRunEventPayloadByTypeV1 } from '../../types/agent-run'
+import { countWords, htmlToPlainText, plainTextToHtml } from '../../utils/html'
+import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
+import { parseAgentRunEventV1 } from './event-schema'
+import { createAgentRunCheckpointInTransactionV1 } from './checkpoint'
+import { appendAgentRunEventWithSettlementInTransactionV1, readAgentRunV1, readVerifiedAgentRunInTransactionV1, type AgentRunSnapshotV1 } from './event-store'
+import { hashCanonicalValue } from './hash'
+import {
+  assertLongformDraftFreshV1, hashLongformDraftCandidateV1, isLongformDraft, LONGFORM_DRAFT_VERIFIER, readLongformDraftContentV1,
+  readLongformDraftStateV1, withLongformDraftLockV1, type LongformDraftTarget,
+} from './longform-draft-durable'
+import { REVIEW_STEP } from './longform-draft-writing'
+import { createVerificationReceiptV1 } from './verification-receipt'
+
+function appendInTransaction<T extends keyof AgentRunEventPayloadByTypeV1>(
+  target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T],
+) {
+  return Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({
+    snapshot, scope: target.scope, event: parseAgentRunEventV1({
+      version: 1, type, payload, runId: snapshot.run.id, sequence: snapshot.projection.lastSequence + 1,
+      generation: snapshot.projection.generation, projectId: target.scope.projectId, worldGroupId: target.worldGroupId,
+      contractHash: snapshot.run.contractHash, createdAt: Date.now(),
+    }),
+  }))
+}
+
+async function addRow(target: LongformDraftTarget, table: 'outlineNodes' | 'chapters', data: Record<string, unknown>) {
+  const result = await Dexie.Promise.resolve(adopt({
+    projectId: target.scope.projectId, scope: target.scope, worldGroupId: target.worldGroupId, target: table, mode: 'add', data,
+  }))
+  const id = result.written[0]?.id
+  if (id == null || result.skipped.length || result.typeErrors.length || result.fkErrors.length || result.unknown.length) {
+    throw new Error('初稿的卷章或正文未完整保存，已回滚本次采纳。')
+  }
+  return id
+}
+
+export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: number, visibleCandidateHash: string) {
+  return withLongformDraftLockV1(target, async () => {
+    await flushPendingEditsV1()
+    const { scope } = target
+    const { authorization, snapshot, local } = await readLongformDraftStateV1(target, runId)
+    const review = snapshot.projection.steps[REVIEW_STEP]
+    if (!local || !review?.candidateHash || review.candidateHash !== visibleCandidateHash) {
+      throw new Error('请重新打开本轮初稿并核对后采纳。')
+    }
+    if (snapshot.projection.state === 'completed') return
+    if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('初稿当前无法采纳。')
+    const content = await readLongformDraftContentV1(snapshot, authorization)
+    const candidateHash = await hashLongformDraftCandidateV1(content, authorization.chapterCount)
+    if (candidateHash !== visibleCandidateHash) throw new Error('候选内容已变化，请重新核对。')
+    const drafts = content.chapters.map(chapter => {
+      const html = plainTextToHtml(chapter.text)
+      return { title: chapter.title, summary: chapter.summary, content: html, wordCount: countWords(htmlToPlainText(html)) }
+    })
+
+    return db.transaction('rw', scopeTransactionTables(
+      db.worldGroups, db.agentConversations, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints,
+      ...adoptionTransactionTablesV1('outlineNodes'), ...adoptionTransactionTablesV1('chapters'),
+      ...contentRevisionTableSpecsV1().map(spec => spec.table),
+    ), async () => {
+      let current = await readVerifiedAgentRunInTransactionV1(scope, runId)
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请重新核对。')
+      await assertLongformDraftFreshV1(target, authorization)
+      const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+      const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
+      const volumes = nodes.filter(node => node.parentId == null)
+      const volumeOrder = volumes.reduce((max, row) => Math.max(max, row.order), -1) + 1
+      const chapterOrder = chapters.reduce((max, row) => Math.max(max, row.order), -1) + 1
+      const intentHash = await Dexie.waitFor(hashCanonicalValue({ candidateHash, volumeTitle: authorization.volumeTitle }))
+      current = await appendInTransaction(target, current, 'confirmation.recorded', { stepId: REVIEW_STEP, candidateHash, decision: 'adopt' })
+      current = await appendInTransaction(target, current, 'adoption.started', { stepId: REVIEW_STEP, candidateHash, intentHash })
+      const parentId = await addRow(target, 'outlineNodes', { type: 'volume', parentId: null, title: authorization.volumeTitle, summary: '', order: volumeOrder })
+      const volume = await db.outlineNodes.get(parentId)
+      if (volume?.title !== authorization.volumeTitle || volume.type !== 'volume'
+        || volume.order !== volumeOrder || volume.workId !== scope.workId
+        || (volume.worldGroupId ?? null) !== target.worldGroupId) throw new Error('初稿卷的正式写入未通过回读。')
+
+      const saved = []
+      for (let index = 0; index < drafts.length; index++) {
+        const draft = drafts[index]
+        const outlineNodeId = await addRow(target, 'outlineNodes', { type: 'chapter', parentId, title: draft.title, summary: draft.summary, order: index })
+        const chapterId = await addRow(target, 'chapters', {
+          outlineNodeId, title: draft.title, content: draft.content, wordCount: draft.wordCount,
+          status: 'draft', order: chapterOrder + index,
+        })
+        const outline = await db.outlineNodes.get(outlineNodeId)
+        const chapter = await db.chapters.get(chapterId)
+        if (outline?.parentId !== parentId || outline.title !== draft.title || outline.summary !== draft.summary
+          || outline.type !== 'chapter' || outline.order !== index || outline.workId !== scope.workId
+          || (outline.worldGroupId ?? null) !== target.worldGroupId
+          || chapter?.outlineNodeId !== outlineNodeId || chapter.title !== draft.title || chapter.content !== draft.content
+          || chapter.wordCount !== draft.wordCount || chapter.order !== chapterOrder + index
+          || chapter.status !== 'draft' || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+          throw new Error('初稿章节的正式写入未通过回读。')
+        }
+        saved.push({ outline, chapter })
+      }
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue({ volume, saved }))
+      const adoptionHash = await Dexie.waitFor(hashCanonicalValue({ intentHash, postStateHash }))
+      current = await appendInTransaction(target, current, 'adoption.committed', { stepId: REVIEW_STEP, candidateHash, adoptionHash })
+      current = await appendInTransaction(target, current, 'step.succeeded', { stepId: REVIEW_STEP, attempt: 1, outputHash: adoptionHash })
+      current = await appendInTransaction(target, current, 'verification.started', { verifierSetVersion: LONGFORM_DRAFT_VERIFIER })
+      const receipt = await Dexie.waitFor(createVerificationReceiptV1({
+        version: 1, runId, generation: current.projection.generation, contractHash: current.run.contractHash,
+        contextManifestHashes: [content.plan!.manifestHash, ...content.chapters.map(chapter => chapter.manifestHash)],
+        candidateHashes: [candidateHash], adoptionEventIds: [], postStateHash, verifierSetVersion: LONGFORM_DRAFT_VERIFIER,
+        criteria: [
+          { id: 'longform-draft.full-text', status: 'passed', evidenceRefs: ['candidate:' + candidateHash] },
+          { id: 'longform-draft.author', status: 'passed', evidenceRefs: ['intent:' + intentHash] },
+          { id: 'longform-draft.saved', status: 'passed', evidenceRefs: ['post-state:' + postStateHash] },
+        ],
+        acceptedAt: Date.now(),
+      }))
+      current = (await Dexie.Promise.resolve(createAgentRunCheckpointInTransactionV1({
+        snapshot: current, resumePayload: { portable: false, authorization, receipt },
+      }))).snapshot
+      await appendInTransaction(target, current, 'verification.accepted', { receiptHash: receipt.receiptHash })
+    })
+  })
+}
+
+export async function endLongformDraftV1(target: LongformDraftTarget, runId: number) {
+  return withLongformDraftLockV1(target, async () => {
+    const snapshot = await readAgentRunV1(target.scope, runId)
+    if (!isLongformDraft(snapshot, target) || snapshot.projection.lastCheckpointHash && !(await readLongformDraftStateV1(target, runId)).local) {
+      throw new Error('该历史初稿没有本机执行授权。')
+    }
+    return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async () => {
+      let current = await readVerifiedAgentRunInTransactionV1(target.scope, runId)
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请刷新。')
+      if (current.projection.state === 'cancelled') return
+      const candidateHash = current.projection.steps[REVIEW_STEP]?.candidateHash
+      if (current.projection.state === 'awaiting_confirmation' && candidateHash) {
+        current = await appendInTransaction(target, current, 'confirmation.recorded', { stepId: REVIEW_STEP, candidateHash, decision: 'reject' })
+      }
+      await appendInTransaction(target, current, 'run.cancelled', { reason: '作者结束炉娘长篇初稿任务' })
+    })
+  })
+}
