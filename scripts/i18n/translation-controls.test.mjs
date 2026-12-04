@@ -388,6 +388,15 @@ test('does not freeze a prefix of a mixed-case field group', () => {
   assert.equal(validateSourceTranslation(source, target.replace('requestedTraits', 'requestedFeatures'), { targetLocale: 'en' }).valid, false)
 })
 
+test('allows sentence punctuation after reviewed identities while rejecting path extensions', () => {
+  const source = '[product-production-context] 修复草稿与失败 Run/epoch/attempt 不一致'
+  const target = '[product-production-context] The repair draft does not match the failed Run/epoch/attempt.'
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const suffix of ['.extra', '/extra', '\\extra']) {
+    assert.equal(validateSourceTranslation(source, target.slice(0, -1) + suffix, { targetLocale: 'en' }).valid, false)
+  }
+})
+
 test('preserves caller-declared enum groups inside translated prompt instructions', () => {
   const source = 'attitudeBands必须覆盖bad/neutral/good且不重复'
   const target = 'attitudeBands must cover bad/neutral/good without duplicates'
