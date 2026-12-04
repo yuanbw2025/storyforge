@@ -637,6 +637,23 @@ test('MCP uses the original open world Creator source, conversation and author d
     await simulateMcpReplyLoss(page, run.operationId!)
     const inspected = await waitForOperation(client, run.operationId!, 'needs_verification')
     expect(inspected.result).toMatchObject({ buildId, tasks: expect.arrayContaining([expect.objectContaining({ taskKey: 'p0.source-lock', status: 'completed' })]) })
+
+    const browser = await invoke(client, 'open_world_creator_artifacts', { productionId, buildId, mode: 'artifacts', query: 'text-open-world.source-pin' })
+    expect(browser.state, JSON.stringify(browser)).toBe('available')
+    type Artifact = { rowId: number; artifactKey: string; contentHash: string; health: string; ownerTaskKey: string }
+    const pin = (browser.result?.artifacts as Artifact[]).find(item => item.artifactKey === 'text-open-world.source-pin')!
+    expect(pin).toMatchObject({ health: 'verified', ownerTaskKey: 'p0.source-lock' })
+    const pinArgs = { productionId, buildId, rowId: pin.rowId, snapshotHash: browser.result?.snapshotHash, contentHash: pin.contentHash }
+    expect((await invoke(client, 'open_world_creator_artifact_read', { ...pinArgs, snapshotHash: 'f'.repeat(64),
+      requestKey: 'creator-stale-artifact-browser-page' })).state).toBe('conflict')
+    const pinRead = await invoke(client, 'open_world_creator_artifact_read', { ...pinArgs, requestKey: 'creator-original-source-pin' })
+    expect(pinRead.state, JSON.stringify(pinRead)).toBe('awaiting_author')
+    await approve()
+    const exactPin = await waitForOperation(client, pinRead.operationId!, 'completed')
+    const pinPayload = JSON.parse((await readMcpAttachment(client, exactPin.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(pinPayload).toMatchObject({ pinHash: pin.contentHash })
+    const evidence = await invoke(client, 'open_world_creator_task_evidence', { productionId, buildId, taskKey: 'p0.source-lock' })
+    expect(evidence.result).toMatchObject({ buildId, taskKey: 'p0.source-lock', evidence: expect.any(Array) })
   } finally { await client.close() }
 })
 

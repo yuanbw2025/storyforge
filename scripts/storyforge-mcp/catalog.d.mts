@@ -579,6 +579,13 @@ export interface McpToolArguments {
   storyforge_open_world_creator_build_evidence: RequestKey & { productionId: number; buildId: number; kind: 'source-plan' | 'task-plan'; evidenceHash: string }
   storyforge_open_world_creator_run: RequestKey & { productionId: number; buildId: number; planHash: string; briefHash: string;
     expectedStateRevision: number; execution: 'next-ready' | 'until-blocked' }
+  storyforge_open_world_creator_artifacts: { productionId: number; buildId: number; mode?: 'content' | 'artifacts' | 'diagnostics';
+    snapshotHash?: string; query?: string; kind?: string; health?: 'all' | 'verified' | 'pending' | 'stale' | 'invalid' | 'corrupt' | 'dangling';
+    entityStatus?: 'all' | 'verified' | 'pending-reference' | 'dangling'; page?: number; pageSize?: number }
+  storyforge_open_world_creator_artifact_read: RequestKey & { productionId: number; buildId: number; rowId: number; snapshotHash: string;
+    contentHash: string; file?: 'json' | 'media' }
+  storyforge_open_world_creator_task_evidence: { productionId: number; buildId: number; taskKey: string; offset?: number }
+  storyforge_open_world_creator_task_evidence_read: RequestKey & { productionId: number; buildId: number; taskKey: string; index: number; evidenceHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

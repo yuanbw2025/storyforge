@@ -16,7 +16,7 @@ type Run = McpToolArguments['storyforge_open_world_creator_run']
 
 const changed = () => new McpActionError('conflict', 'Select the current authorized native Creator Build and its exact version.')
 
-async function readOwnedCreatorBuild(owner: Owner, ids: Pick<Run, 'productionId' | 'buildId'>) {
+export async function readOwnedCreatorBuild(owner: Owner, ids: Pick<Run, 'productionId' | 'buildId'>) {
   if (owner.project.workspacePurpose !== 'world-engine' || !evaluateCurrentProductEntryV1('upper.text-open-world').enterable) throw mcpUnavailable()
   const build = await db.productBuilds.get(ids.buildId)
   if (!build || build.productionId !== ids.productionId || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })) throw mcpUnavailable()

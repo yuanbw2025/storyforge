@@ -139,7 +139,7 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   draftHash?: string; sequence?: number; changes?: string[]; draft?: object; briefHash?: string;
   briefRevision?: number; productBoundary?: object; confirmBrief?: boolean; confirmPreflight?: boolean;
   preflight?: object; plan?: { rightsBasis: string; rightsNote: string; planHash: string; sourcePlanHash: string; taskCount: number };
-  buildNumber?: number; evidence?: { kind: 'source-plan' | 'task-plan'; hash: string }; run?: object }
+  buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object }
 type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1 }
 type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
   action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
@@ -1133,6 +1133,16 @@ export class McpApplication {
           const { previewMcpOpenWorldCreatorPlan } = await import('./open-world-creator-plan')
           const plan = await previewMcpOpenWorldCreatorPlan(owner!, command.args, this.approvedCreatorPreflight(command.args.preflightOperationId))
           result = { state: 'available', result: plan.result }
+          break
+        }
+        case 'storyforge_open_world_creator_artifacts': {
+          const { listMcpOpenWorldCreatorArtifacts } = await import('./open-world-creator-artifacts')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorArtifacts(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_task_evidence': {
+          const { listMcpOpenWorldCreatorTaskEvidence } = await import('./open-world-creator-artifacts')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorTaskEvidence(owner!, command.args, this.auth.signal) }
           break
         }
         case 'storyforge_adventure_player_view': {
@@ -3391,6 +3401,16 @@ export class McpApplication {
       const { review } = await checkMcpOpenWorldCreatorRun(await readAuthorizedWorkspace(this.auth), command.args)
       pending.openWorldCreator = { label: review.title, buildNumber: review.buildNumber, run: review }
     }
+    if (command.name === 'storyforge_open_world_creator_artifact_read') {
+      const { previewMcpOpenWorldCreatorArtifact } = await import('./open-world-creator-artifacts')
+      const { title, buildNumber, artifact } = await previewMcpOpenWorldCreatorArtifact(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: title, buildNumber, evidence: { kind: `${artifact.label} · v${artifact.version}`, hash: artifact.contentHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_task_evidence_read') {
+      const { readMcpOpenWorldCreatorTaskEvidence } = await import('./open-world-creator-artifacts')
+      const { title, buildNumber, contentHash, kind, attempt } = await readMcpOpenWorldCreatorTaskEvidence(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.openWorldCreator = { label: title, buildNumber, evidence: { kind: `${command.args.taskKey} · ${kind} · ${attempt}`, hash: contentHash } }
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5437,6 +5457,20 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_creator_run') {
       const { runMcpOpenWorldCreatorBuild } = await import('./open-world-creator-build')
       return { state: 'completed', result: await runMcpOpenWorldCreatorBuild(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_open_world_creator_artifact_read') {
+      const { readMcpOpenWorldCreatorArtifact } = await import('./open-world-creator-artifacts')
+      const { artifact, buildNumber, blob, filename, blobHash } = await readMcpOpenWorldCreatorArtifact(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { buildNumber, artifactKey: artifact.artifactKey, version: artifact.version, contentHash: artifact.contentHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, blobHash) } }
+    }
+    if (command.name === 'storyforge_open_world_creator_task_evidence_read') {
+      const { readMcpOpenWorldCreatorTaskEvidence } = await import('./open-world-creator-artifacts')
+      const { attempt, kind, index, contentHash, blob, filename } = await readMcpOpenWorldCreatorTaskEvidence(owner, command.args, this.auth.signal)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { attempt, kind, index, contentHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, contentHash) } }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

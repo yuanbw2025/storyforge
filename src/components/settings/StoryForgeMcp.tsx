@@ -273,6 +273,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_start: '授权开始此文字开放世界制作',
   storyforge_open_world_creator_build_evidence: '披露文字开放世界制作计划原件',
   storyforge_open_world_creator_run: '执行已授权的文字开放世界制作',
+  storyforge_open_world_creator_artifact_read: '披露此文字开放世界原生工件原件',
+  storyforge_open_world_creator_task_evidence_read: '披露此文字开放世界任务的原始证据',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
