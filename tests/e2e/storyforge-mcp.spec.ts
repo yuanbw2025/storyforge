@@ -1831,6 +1831,169 @@ test('MCP discloses exact saved Workshop JSON only after approval in the owning 
   } finally { await client.close() }
 })
 
+test('MCP runs native Workshop AI tasks through authorized model dispatch, drafts and adoption', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '插件 AI 作者作品')
+  const world = await createFixture(page, 'world-engine', '插件 AI 作者世界')
+  const aiConfig = { provider: 'custom' as const, model: 'gpt-4o', baseUrl: 'https://mcp-workshop-ai.invalid/v1', apiKey: 'isolated-fixture' }
+  const configure = () => page.evaluate(async config => {
+    const path = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig(config)
+  }, aiConfig)
+  await installBrowserServiceCapacityFixtureV1(page, aiConfig, 64000)
+  const modelJson = JSON.stringify({ title: '灯塔候选', premise: '看守人收到一封信。', turn: '她选择公布航线。' }, null, 2)
+  let sent = 0
+  await page.route(aiConfig.baseUrl + '/chat/completions', async route => {
+    sent++
+    if (JSON.stringify(route.request().postDataJSON()).includes('等待作者停止')) return
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: modelJson }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 90, total_tokens: 190 } } })
+  })
+
+  const original = await readFile('public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin')
+  const worldZip = await JSZip.loadAsync(original)
+  const manifest = JSON.parse(await worldZip.file('manifest.json')!.async('string'))
+  manifest.id = 'fixture.world-ideas'
+  manifest.owner = 'world'
+  manifest.aiTasks[0].contextSources = ['historical']
+  worldZip.file('manifest.json', JSON.stringify(manifest))
+  const packages = [original.toString('base64'), await worldZip.generateAsync({ type: 'base64' })]
+  const [workProfile, worldProfile] = await page.evaluate(async ({ packages, work, world }) => {
+    const storePath = '/storyforge/src/lib/extensions/store.ts'
+    const preferencesPath = '/storyforge/src/lib/extensions/workshop-preferences.ts'
+    const store = await import(storePath) as typeof import('../../src/lib/extensions/store')
+    const { enableWorkshopPreview } = await import(preferencesPath) as typeof import('../../src/lib/extensions/workshop-preferences')
+    enableWorkshopPreview()
+    return Promise.all(([{ owner: 'work', projectId: work }, { owner: 'world', projectId: world }] as const).map(async ({ owner, projectId }, index) => {
+      const scope = await store.extensionScope(projectId, owner)
+      const pkg = await store.installPackage(Uint8Array.from(atob(packages[index]), char => char.charCodeAt(0)).buffer)
+      await store.enablePackage(pkg, scope)
+      const [{ profile }] = await store.activePackages(scope)
+      return { id: profile.id!, revision: profile.revision }
+    }))
+  }, { packages, work: work.projectId, world: world.projectId })
+
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (label: string) => dialog.getByRole('button', { name: label, exact: true }).click()
+  await page.goto(settings(work.projectId))
+  await configure()
+  let client = await connect(page, '授权操作当前工作区')
+  const start = (owner: string, profile: typeof workProfile, recordKey: string, instruction: string) => invoke(client, 'extension_ai_start', {
+    owner, profileId: profile.id, expectedProfileRevision: profile.revision, recordKey, instruction, taskId: 'brainstorm', requestKey: `start-workshop-${recordKey}`,
+  })
+  const get = (owner: string, runId: unknown) => invoke(client, 'extension_ai_get', { owner, runId })
+  const change = (owner: string, runId: unknown, sequence: unknown, decision: object, requestKey: string) => invoke(client, 'extension_ai_change', {
+    owner, runId, expectedSequence: sequence, requestKey, change: decision,
+  })
+  let workRunId: unknown
+  try {
+    const staleModel = await start('work', workProfile, 'old-model', '确认前更换模型')
+    expect(staleModel.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/stores/ai-config.ts'
+      const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+      useAIConfigStore.getState().setConfig({ model: 'gpt-4o-mini' })
+    })
+    await approve('确认开始生成')
+    await waitForOperation(client, staleModel.operationId!, 'conflict')
+    expect(sent).toBe(0)
+    await configure()
+
+    const ask = await start('work', workProfile, 'first', '请按已登记上下文构思一个人物选择')
+    expect(ask.state).toBe('awaiting_author')
+    expect(sent).toBe(0)
+    await expect(dialog).toContainText('构思灵感卡片')
+    await expect(dialog).toContainText(aiConfig.model)
+    await approve('确认开始生成')
+    const ready = await waitForOperation(client, ask.operationId!, 'candidate_ready')
+    expect(sent).toBe(1)
+    expect(ready.result).toMatchObject({ status: 'awaiting_confirmation', modelResponseRecorded: true, recordKey: 'first', candidate: { status: 'ready' } })
+    workRunId = ready.result?.runId
+    expect((await invoke(client, 'extension_records', { owner: 'work', profileId: workProfile.id })).result?.records).toEqual([])
+    expect((await invoke(client, 'extension_ai_runs', { owner: 'work' })).result?.runs).toMatchObject([{ runId: workRunId }])
+    const originalRead = await invoke(client, 'extension_ai_read', { requestKey: 'disclose-workshop-model-original', owner: 'work',
+      runId: workRunId, expectedSequence: ready.result?.sequence, content: 'response' })
+    expect(originalRead.state).toBe('awaiting_author')
+    expect(originalRead.result?.attachment).toBeUndefined()
+    await approve('披露任务原件')
+    const disclosed = await waitForOperation(client, originalRead.operationId!, 'completed')
+    const originalAttachment = disclosed.result?.attachment as unknown as McpTestAttachment
+    expect((await readMcpAttachment(client, originalAttachment)).toString('utf8')).toBe(modelJson)
+
+    const authorText = JSON.stringify({ title: '作者确认的灯塔', premise: '修改后的困境。', turn: '她决定公示航标。' })
+    const edit = await change('work', workRunId, ready.result?.sequence, { kind: 'edit', draft: authorText }, 'edit-native-workshop-draft')
+    await approve('保存候选修改')
+    const revision = await waitForOperation(client, edit.operationId!, 'completed')
+    expect((await change('work', workRunId, ready.result?.sequence, { kind: 'adopt' }, 'reject-old-workshop-adoption')).state).toBe('conflict')
+    const adopt = await change('work', workRunId, revision.result?.sequence, { kind: 'adopt' }, 'adopt-native-workshop-draft')
+    await approve('确认写入插件内容')
+    const written = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(written.result?.receiptHash).toMatch(/^[a-f0-9]{64}$/)
+    await simulateMcpReplyLoss(page, adopt.operationId!)
+    expect((await invoke(client, 'operation_get', { operationId: adopt.operationId })).result).toEqual(written.result)
+    const payload = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.extensionRecords.get(id as number))?.payload
+    }, written.result?.recordId)
+    expect(payload).toEqual(JSON.parse(authorText))
+
+    const pendingStop = await start('work', workProfile, 'stop', '等待作者停止')
+    await approve('确认开始生成')
+    await expect.poll(() => sent).toBe(2)
+    const running = await invoke(client, 'operation_get', { operationId: pendingStop.operationId })
+    expect(running.result).toMatchObject({ canStop: true, modelRequested: true, modelResponseRecorded: false })
+    const stopper = await change('work', running.result?.runId, running.result?.sequence, { kind: 'stop' }, 'stop-native-workshop-request')
+    await approve('停止本次请求')
+    const stopProof = await waitForOperation(client, stopper.operationId!, 'completed')
+    await simulateMcpReplyLoss(page, stopper.operationId!)
+    expect((await invoke(client, 'operation_get', { operationId: stopper.operationId })).result).toEqual(stopProof.result)
+    const stopped = await waitForOperation(client, pendingStop.operationId!, 'needs_verification')
+    expect(stopped.result).toMatchObject({ status: 'paused', canStop: false, modelResponseRecorded: false })
+    expect((await start('work', workProfile, 'stop', '等待作者停止')).state).toBe('needs_verification')
+    expect(sent).toBe(2)
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/extensions/store.ts'
+      const store = await import(path) as typeof import('../../src/lib/extensions/store')
+      const [{ profile, pkg }] = await store.activePackages(await store.extensionScope(id, 'work'))
+      await store.disablePackage(profile)
+      await store.uninstallPackage(pkg)
+    }, work.projectId)
+    expect((await get('work', workRunId)).result).toMatchObject({ status: 'completed', receiptHash: written.result?.receiptHash })
+    expect((await start('work', workProfile, 'uninstalled', '缺少插件时只读历史')).state).toBe('not_available')
+  } finally { await client.close() }
+
+  await page.goto(settings(world.projectId))
+  await configure()
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await get('world', workRunId)).state).toBe('not_available')
+    const ask = await start('world', worldProfile, 'world-idea', '依据世界历史构思一个选择')
+    await approve('确认开始生成')
+    const ready = await waitForOperation(client, ask.operationId!, 'candidate_ready')
+    expect((await get('work', ready.result?.runId)).state).toBe('not_available')
+    expect((await invoke(client, 'extension_ai_runs', { owner: 'world' })).result?.runs).toMatchObject([{ runId: ready.result?.runId, owner: 'world' }])
+    const discard = await change('world', ready.result?.runId, ready.result?.sequence, { kind: 'discard' }, 'discard-native-world-candidate')
+    await approve('放弃此候选')
+    await waitForOperation(client, discard.operationId!, 'completed')
+    expect((await get('world', ready.result?.runId)).result?.status).toBe('cancelled')
+    expect((await invoke(client, 'extension_records', { owner: 'world', profileId: worldProfile.id })).result?.records).toEqual([])
+    const next = await start('world', worldProfile, 'world-saved', '为当前世界保留作者确认的建议')
+    await approve('确认开始生成')
+    const worldReady = await waitForOperation(client, next.operationId!, 'candidate_ready')
+    const adoption = await change('world', worldReady.result?.runId, worldReady.result?.sequence, { kind: 'adopt' }, 'adopt-native-world-candidate')
+    await approve('确认写入插件内容')
+    const worldWritten = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(worldWritten.result?.scope).toMatchObject({ projectId: world.projectId, workId: null, ownerKey: expect.stringMatching(/^world:/) })
+    expect((await invoke(client, 'extension_records', { owner: 'world', profileId: worldProfile.id })).result?.records)
+      .toMatchObject([{ id: worldWritten.result?.recordId, key: 'world-saved', revision: 1 }])
+    expect(sent).toBe(4)
+  } finally { await client.close() }
+})
+
 test('MCP creates and switches native works in one world with a recoverable author receipt', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

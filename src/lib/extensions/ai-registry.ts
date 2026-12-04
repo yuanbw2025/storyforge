@@ -3,7 +3,7 @@ import { db } from '../db/schema'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import type { AdoptInput, AdoptResult, AssembleContextInput } from '../registry/types'
 import { parseManifest } from './package'
-import { checkActiveProfile, listExtensionRecords, putExtensionRecord } from './store'
+import { checkActiveProfile, listExtensionRecords, matchesExtensionScope, putExtensionRecord } from './store'
 import { isObject, validateData } from './schema'
 import { domainScope } from './domain'
 import type { ExtensionProfile, ExtensionRegistrySnapshot } from './types'
@@ -14,12 +14,12 @@ export async function freezeExtensionRegistry(profileId: number, taskId: string,
   if (!profile) throw new Error('插件配置不存在')
   await checkActiveProfile(profile)
   const contract = await db.extensionContracts.where('profileId').equals(profileId).filter(row => row.digest === profile.digest).first()
-  if (!contract) throw new Error('插件冻结声明缺失')
+  if (!contract || !matchesExtensionScope(profile, contract)) throw new Error('插件冻结声明缺失')
   const manifest = parseManifest(contract.manifest)
   if (!manifest.aiTasks?.some(task => task.id === taskId)) throw new Error('AI 任务未声明')
   const record = (await listExtensionRecords(profile)).find(row => row.key === recordKey)
   const body = { version: 1 as const, profile, manifest, taskId, recordKey, expectedRevision: record?.revision ?? null }
-  return { ...body, hash: await hashCanonicalValue(body) }
+  return { ...body, hash: await Dexie.waitFor(hashCanonicalValue(body)) }
 }
 
 /** Integrity is readable without installed code. Current authority is checked separately. */

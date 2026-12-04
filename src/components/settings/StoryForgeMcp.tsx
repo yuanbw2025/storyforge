@@ -143,6 +143,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_extension_open: '打开作品或世界的插件入口',
   storyforge_extension_change: '更改作品或世界的插件配置',
   storyforge_extension_record_read: '向连接的客户端披露插件记录原件',
+  storyforge_extension_ai_start: '提交插件 AI 内容生产任务',
+  storyforge_extension_ai_read: '向连接的客户端披露插件 AI 原件',
+  storyforge_extension_ai_change: '确认插件 AI 任务变更',
   storyforge_extension_workflow_copy: '复制工坊节点流程到当前作品',
   storyforge_longform_draft_start: '炉娘一键写长篇初稿',
   storyforge_longform_draft_continue: '继续炉娘长篇初稿',
@@ -1113,6 +1116,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.extensionChange && <ExtensionChangeApproval review={approval.extensionChange} zh={zh} />}
     {approval.extensionRecord && <ExtensionRecordApproval review={approval.extensionRecord} zh={zh} />}
+    {approval.extensionAi && <ExtensionAiApproval review={approval.extensionAi} zh={zh} />}
     {approval.workshopWorkflow && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.workshopWorkflow.name} · {approval.workshopWorkflow.pluginId} · v{approval.workshopWorkflow.version}</p>
       <p>SHA-256 · <code className="break-all">{approval.workshopWorkflow.packageDigest}</code></p>
@@ -2351,6 +2355,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
             : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')
+            : approval.extensionAi ? EXTENSION_AI_BUTTONS[approval.extensionAi.kind][zh ? 'zh' : 'en']
             : approval.workshopWorkflow ? (zh ? '创建可编辑节点流程' : 'Create editable node workflow')
             : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
             : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
@@ -2362,6 +2367,38 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </button>
     </div>
   </dialog>
+}
+
+const EXTENSION_AI_BUTTONS = {
+  start: { zh: '确认开始生成', en: 'Confirm generation' },
+  read: { zh: '披露任务原件', en: 'Disclose original text' },
+  edit: { zh: '保存候选修改', en: 'Save candidate draft' },
+  adopt: { zh: '确认写入插件内容', en: 'Adopt into plugin records' },
+  discard: { zh: '放弃此候选', en: 'Discard this candidate' },
+  stop: { zh: '停止本次请求', en: 'Stop this request' },
+}
+
+function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApproval['extensionAi']>; zh: boolean }) {
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{review.pluginName} · v{review.pluginVersion} · {review.taskTitle}</p>
+    <p>{review.owner === 'world' ? (zh ? '当前世界' : 'Current World') : (zh ? '当前作品' : 'Current Work')}
+      {' · '}{review.recordKey} · {review.outputSchema}</p>
+    <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
+    {review.kind === 'start' ? <>
+      <p>{zh ? '读取来源' : 'Context sources'} · {review.contextSources.join('、')}</p>
+      <p>{zh ? '插件修订' : 'Plugin revision'} {review.profileRevision} · {review.recordRevision === null
+        ? (zh ? '新记录' : 'New record') : (zh ? '目标记录修订 ' : 'Target record revision ') + review.recordRevision}</p>
+      {review.instruction && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.instruction}</pre>}
+    </> : <>
+      <p>{zh ? '原生运行' : 'Native run'} #{review.runId} · {zh ? '当前序号' : 'Current sequence'} {review.sequence}</p>
+      {review.sha256 && <details>
+        <summary>{zh ? '核对本次内容' : 'Review the text'}</summary>
+        <p>{review.size} {zh ? '字节' : 'bytes'} · SHA-256 · <code className="break-all">{review.sha256}</code></p>
+        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
+        {review.previewTruncated && <p>{zh ? '此处显示开头。' : 'The preview shows the beginning.'}</p>}
+      </details>}
+    </>}
+  </div>
 }
 
 function ExtensionRecordApproval({ review, zh }: { review: NonNullable<McpApproval['extensionRecord']>; zh: boolean }) {

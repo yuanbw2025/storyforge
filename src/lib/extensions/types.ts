@@ -164,6 +164,8 @@ export interface ExtensionScopeActionReceiptV1 extends ExtensionScope {
   }[]
   workflow?: { flowId: number; workflowId: string; pluginId: string; version: string; packageDigest: string;
     graphHash: string; nodes: number; edges: number; path: string }
+  aiTask?: { action: 'start' | 'edit' | 'adopt' | 'discard' | 'stop'; runId: number; sequence: number;
+    recordId?: number; postStateHash?: string; receiptHash?: string }
   committedAt: number
   expiresAt: number
 }

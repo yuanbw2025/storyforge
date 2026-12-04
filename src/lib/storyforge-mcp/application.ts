@@ -63,6 +63,7 @@ import type { McpWorkspaceDeletionReview } from './workspace-deletion'
 import type { McpWorldWorkSelectionReview } from './world-works'
 import type { McpWorkshopReview, PreparedMcpWorkshopPackage } from './workshop'
 import type { McpExtensionChangePreparation } from './workshop-scope'
+import type { McpExtensionAiPreparation } from './workshop-ai'
 import type { McpExtensionRecordPreparation } from './workshop-records'
 import type { McpWorkshopWorkflowCommand, McpWorkshopWorkflowPreparation } from './workshop-workflows'
 import { readMcpWorkshopSafeModeReceipt } from './workshop-safe-mode'
@@ -270,6 +271,7 @@ interface PendingRequest {
   workshop?: McpWorkshopReview
   extensionChange?: McpExtensionChangePreparation
   extensionRecord?: McpExtensionRecordPreparation
+  extensionAi?: McpExtensionAiPreparation
   workshopWorkflow?: McpWorkshopWorkflowPreparation
   longformDraft?: McpLongformDraftPreparation
   worldview?: WorldviewConsent
@@ -387,6 +389,7 @@ export interface McpApproval {
   workshop?: McpWorkshopReview
   extensionChange?: McpExtensionChangePreparation['review']
   extensionRecord?: McpExtensionRecordPreparation['review']
+  extensionAi?: McpExtensionAiPreparation['review']
   workshopWorkflow?: McpWorkshopWorkflowPreparation['review']
   longformDraft?: McpLongformDraftPreparation['review']
   worldview?: WorldviewConsent
@@ -590,7 +593,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, workshopWorkflow, longformDraft, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionAi, workshopWorkflow, longformDraft, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -686,6 +689,7 @@ export class McpApplication {
       workshop,
       extensionChange: extensionChange?.review,
       extensionRecord: extensionRecord?.review,
+      extensionAi: extensionAi?.review,
       workshopWorkflow: workshopWorkflow?.review,
       longformDraft: longformDraft?.review,
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
@@ -754,6 +758,16 @@ export class McpApplication {
         case 'storyforge_extension_records': {
           const { listMcpExtensionRecords } = await import('./workshop-records')
           result = { state: 'available', result: await listMcpExtensionRecords(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_extension_ai_runs': {
+          const { listMcpExtensionAiRuns } = await import('./workshop-ai')
+          result = { state: 'available', result: await listMcpExtensionAiRuns(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_extension_ai_get': {
+          const { getMcpExtensionAiRun } = await import('./workshop-ai')
+          result = { state: 'available', result: await getMcpExtensionAiRun(this.auth, command.args) }
           break
         }
         case 'storyforge_workspace_deletion_preview': {
@@ -1772,6 +1786,16 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.nativeExtensionOwner && (row.name === 'storyforge_extension_ai_start' || row.name === 'storyforge_extension_ai_change')
+      && row.state !== 'awaiting_author') {
+      const { recoverMcpExtensionAiOperation } = await import('./workshop-ai')
+      const actual = await recoverMcpExtensionAiOperation(this.auth, row.nativeExtensionOwner, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+      if (row.state === 'running' && !this.executing.has(row.id)) {
+        return { state: 'needs_verification', operationId: row.id, message: 'No committed Workshop task operation was found.' }
+      }
+      return result
+    }
     if (row.name === 'storyforge_workshop_safe_mode' && ['running', 'completed', 'needs_verification'].includes(row.state)) {
       const actual = readMcpWorkshopSafeModeReceipt(row.id)
       if (actual) return { ...actual, operationId: row.id }
@@ -2955,6 +2979,16 @@ export class McpApplication {
       const { prepareMcpExtensionRecord } = await import('./workshop-records')
       pending.extensionRecord = await prepareMcpExtensionRecord(this.auth, command.args)
       pending.target = pending.extensionRecord.review.title
+    }
+    if (command.name === 'storyforge_extension_ai_start') {
+      const { prepareMcpExtensionAiStart } = await import('./workshop-ai')
+      const review = await prepareMcpExtensionAiStart(this.auth, command.args)
+      pending.extensionAi = review
+      pending.model = review.model
+    }
+    if (command.name === 'storyforge_extension_ai_read' || command.name === 'storyforge_extension_ai_change') {
+      const { prepareMcpExtensionAiRunAction } = await import('./workshop-ai')
+      pending.extensionAi = await prepareMcpExtensionAiRunAction(this.auth, command.args)
     }
     if (command.name === 'storyforge_workshop_open' || command.name === 'storyforge_workshop_community_catalog'
       || command.name === 'storyforge_workshop_install_file' || command.name === 'storyforge_workshop_install_catalog'
@@ -4918,7 +4952,8 @@ export class McpApplication {
       || (editReview.decision.kind === 'abandon-unknown' && creatorAcknowledgements?.edit?.possibleCharge !== true))) return
     this.executing.add(id)
     const identify = {
-      ...(command.name === 'storyforge_extension_change' ? { nativeExtensionOwner: command.args.owner } : {}),
+      ...(command.name === 'storyforge_extension_change' || command.name === 'storyforge_extension_ai_start'
+        || command.name === 'storyforge_extension_ai_change' ? { nativeExtensionOwner: command.args.owner } : {}),
       ...(pending.workshopWorkflow ? { nativeExtensionWorkflow: true as const } : {}),
       ...(file?.kind === 'workshop-package' ? { nativeWorkshopInstall: [{
         pluginId: file.preview.pluginId, version: file.preview.version, digest: file.digest,
@@ -5096,6 +5131,7 @@ export class McpApplication {
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
+        || command.name === 'storyforge_extension_ai_start'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements))
@@ -5308,6 +5344,23 @@ export class McpApplication {
       try { await assertWorkspaceCommitAuthority(this.auth) }
       catch (error) { this.attachments.release(attachment.id); throw error }
       return { state: 'completed', result: { scope, plugin, record, attachment } }
+    }
+    if (command.name === 'storyforge_extension_ai_start') {
+      if (pending.extensionAi?.kind !== 'start') throw mcpUnavailable()
+      const { startMcpExtensionAi } = await import('./workshop-ai')
+      return startMcpExtensionAi(this.auth, command.args, pending.extensionAi, row)
+    }
+    if (command.name === 'storyforge_extension_ai_read') {
+      if (pending.extensionAi?.kind !== 'run') throw mcpUnavailable()
+      const { readMcpExtensionAiContent } = await import('./workshop-ai')
+      const { run, blob, filename, sha256 } = await readMcpExtensionAiContent(this.auth, command.args, pending.extensionAi)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, sha256)
+      return { state: 'completed', result: { run, attachment } }
+    }
+    if (command.name === 'storyforge_extension_ai_change') {
+      if (pending.extensionAi?.kind !== 'run') throw mcpUnavailable()
+      const { changeMcpExtensionAi } = await import('./workshop-ai')
+      return changeMcpExtensionAi(this.auth, command.args, pending.extensionAi, row)
     }
     if (command.name === 'storyforge_extension_workflow_copy') {
       if (!pending.workshopWorkflow) throw mcpUnavailable()
