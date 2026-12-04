@@ -143,6 +143,7 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   preflight?: object; plan?: { rightsBasis: string; rightsNote: string; planHash: string; sourcePlanHash: string; taskCount: number };
   buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object;
   quality?: import('./open-world-creator-quality').McpCreatorQualityReview;
+  visual?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
   publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
 type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
   quality?: McpCreatorQualityChecks;
@@ -278,6 +279,7 @@ interface PendingRequest {
   openWorldPlayer?: OpenWorldPlayerConsent
   openWorldCreator?: OpenWorldCreatorConsent
   openWorldCreatorStart?: { productionId: number; commandId: string }
+  openWorldCreatorImages?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['originals']
   avgAction?: AvgActionConsent
   avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
@@ -465,6 +467,19 @@ export class McpApplication {
     this.attachments.clear()
     this.atlasPaintCandidates?.clear()
     this.publishApprovals()
+  }
+
+  async readCreatorApprovalImage(id: string, artifactKey: string) {
+    const pending = this.pending.get(id)
+    if (!pending || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) throw mcpUnavailable()
+    const asset = pending.openWorldCreatorImages?.find(item => item.artifactKey === artifactKey)
+    if (!asset) throw mcpUnavailable()
+    const owner = await readAuthorizedWorkspace(this.auth)
+    const { readMcpCreatorVisualImageBytes } = await import('./open-world-creator-visual')
+    const blob = await readMcpCreatorVisualImageBytes(owner, asset)
+    assertMcpAuthorization(this.auth)
+    if (this.pending.get(id) !== pending) throw mcpUnavailable()
+    return blob
   }
 
   private publishApprovals() {
@@ -1171,6 +1186,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpCreatorPlayPreview(owner!, command.args) }
           break
         }
+        case 'storyforge_open_world_creator_visual_review': {
+          const { readMcpCreatorVisualReview } = await import('./open-world-creator-visual')
+          result = { state: 'available', result: await readMcpCreatorVisualReview(owner!, command.args) }
+          break
+        }
         case 'storyforge_adventure_player_view': {
           const { getMcpAdventurePlayer } = await import('./adventure-player')
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
@@ -1855,6 +1875,11 @@ export class McpApplication {
       const native = await recoverMcpCreatorPreviewPlay(await readAuthorizedWorkspace(this.auth), {
         productionId: row.nativeProductionId, buildId: row.nativeBuildId,
       }, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_visual_confirm') {
+      const { recoverMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
+      const native = await recoverMcpCreatorVisualConfirmation(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_product_runtime_create') {
@@ -3482,6 +3507,17 @@ export class McpApplication {
       const preview = await checkMcpCreatorPlay(await readAuthorizedWorkspace(this.auth), command.args)
       pending.openWorldCreator = { label: preview.title, buildNumber: preview.buildNumber, run: preview }
     }
+    if (command.name === 'storyforge_open_world_creator_visual_read') {
+      const { checkMcpCreatorVisualImage } = await import('./open-world-creator-visual')
+      const { asset, buildNumber } = await checkMcpCreatorVisualImage(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: asset.alt, buildNumber, evidence: { kind: asset.artifactKey, hash: asset.contentHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_visual_confirm') {
+      const { checkMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
+      const { review, originals } = await checkMcpCreatorVisualConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: 'Creator visual review', buildNumber: review.buildNumber, visual: review }
+      pending.openWorldCreatorImages = originals
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3872,7 +3908,7 @@ export class McpApplication {
     const { command, file } = pending
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command.name) && !file) return
-    if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
+    if ((pending.comic?.visualInspection || pending.openWorldCreator?.visual) && !visualInspectionConfirmed) return
     const briefReview = creatorAcknowledgements?.brief
     const budgetReview = creatorAcknowledgements?.preflight
     const publicationReview = creatorAcknowledgements?.publication
@@ -3922,6 +3958,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_product_production_run' || command.name === 'storyforge_open_world_creator_run' ||
         command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_open_world_creator_quality_change' ||
         command.name === 'storyforge_open_world_creator_play' ||
+        command.name === 'storyforge_open_world_creator_visual_confirm' ||
         command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
         command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
@@ -5572,6 +5609,18 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_creator_play') {
       const { startMcpCreatorPreview } = await import('./open-world-creator-preview')
       return { state: 'committed', result: await startMcpCreatorPreview(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_creator_visual_read') {
+      const { readMcpCreatorVisualImage } = await import('./open-world-creator-visual')
+      const { blob, asset, filename } = await readMcpCreatorVisualImage(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, asset.contentHash)
+      return { state: 'completed', result: { artifactKey: asset.artifactKey, contentHash: asset.contentHash, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_visual_confirm') {
+      const { recordMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
+      const result = await recordMcpCreatorVisualConfirmation(owner, this.auth, command.args, row.id, visualInspectionConfirmed)
+      return { state: 'committed', result }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')

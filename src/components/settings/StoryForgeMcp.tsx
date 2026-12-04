@@ -281,6 +281,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_quality_change: '记录此文字开放世界的质量决定',
   storyforge_open_world_creator_publish: '正式发布此文字开放世界版本',
   storyforge_open_world_creator_play: '创建此文字开放世界 Build 的孤立试玩存档',
+  storyforge_open_world_creator_visual_read: '披露此文字开放世界逐图审查的图片原件',
+  storyforge_open_world_creator_visual_confirm: '确认此文字开放世界的逐图审查',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -655,6 +657,37 @@ function ComicImageApprovalPreview({ image, zh }: { image: Blob; zh: boolean }) 
     alt={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} /> : null
 }
 
+type CreatorVisualApproval = NonNullable<NonNullable<McpApproval['openWorldCreator']>['visual']>
+
+function CreatorVisualApprovalImage({ app, operationId, asset, onViewed, zh }: {
+  app: McpApplication; operationId: string; asset: CreatorVisualApproval['assets'][number]; onViewed: (key: string) => void; zh: boolean
+}) {
+  const [requested, setRequested] = useState(false)
+  const [url, setUrl] = useState('')
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (!requested) return
+    let active = true
+    let created = ''
+    void app.readCreatorApprovalImage(operationId, asset.artifactKey).then(blob => {
+      if (!active) return
+      created = URL.createObjectURL(blob)
+      setUrl(created)
+    }).catch(() => { if (active) setFailed(true) })
+    return () => { active = false; if (created) URL.revokeObjectURL(created) }
+  }, [app, operationId, asset.artifactKey, requested])
+  return <details className="rounded border border-border p-2" onToggle={event => { if (event.currentTarget.open) setRequested(true) }}>
+    <summary className="cursor-pointer">{asset.alt} · {asset.decision.decision === 'approved'
+      ? (zh ? '拟接受' : 'Proposed approval') : (zh ? '拟退回' : 'Proposed rejection')}</summary>
+    {failed ? <p role="alert">{zh ? '图片校验或解码失败。' : 'The image could not be verified or decoded.'}</p>
+      : url ? <img src={url} alt={asset.alt} className="mx-auto max-h-72 max-w-full object-contain"
+        onLoad={() => onViewed(asset.artifactKey)} onError={() => setFailed(true)} />
+        : requested && <p role="status">{zh ? '正在核验图片' : 'Verifying the image'}</p>}
+    <p>{asset.width}×{asset.height} · {asset.license}</p>
+    {asset.decision.note && <p className="whitespace-pre-wrap">{asset.decision.note}</p>}
+  </details>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -670,12 +703,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     sourceAndRightsReviewed: false, buildAndQualityReviewed: false, immutableReleaseReviewed: false, publishNow: false,
   })
   const [creatorQualityChecks, setCreatorQualityChecks] = useState<McpCreatorQualityChecks>({})
+  const [creatorImagesViewed, setCreatorImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
   const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
   const creatorRelease = approval.openWorldCreator?.publication
   const creatorQuality = approval.openWorldCreator?.quality
+  const creatorVisual = approval.openWorldCreator?.visual
+  const creatorImagesComplete = creatorVisual?.assets.every(asset => creatorImagesViewed.has(asset.artifactKey)) ?? false
   const qualityCheckLabels: Record<keyof McpCreatorQualityChecks, string> = {
     sourceTextExcluded: zh ? '我确认问题报告没有引用来源原文' : 'I verified the report excludes original source text',
     acceptAdvisoryRisk: zh ? '我接受此非阻断问题的风险' : 'I accept the risk for this advisory issue',
@@ -1273,6 +1309,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <span>{qualityCheckLabels[key]}</span>
       </label>)}
     </fieldset>}
+    {creatorVisual && <fieldset className="mt-2 space-y-2 text-sm">
+      <legend>{zh ? '逐图确认' : 'Review each image'} · {creatorImagesViewed.size}/{creatorVisual.assets.length}</legend>
+      <div className="max-h-80 space-y-2 overflow-auto break-words">
+        {creatorVisual.characterGroups.filter(group => group.artifactKeys.length > 1).map(group => <p key={group.characterKey}>
+          {group.characterKey} · {group.artifactKeys.join(' · ')}
+        </p>)}
+        {creatorVisual.assets.map(asset => <CreatorVisualApprovalImage key={asset.artifactKey} asset={asset} app={app}
+          operationId={approval.operationId} zh={zh} onViewed={key => setCreatorImagesViewed(current => current.has(key) ? current : new Set([...current, key]))} />)}
+      </div>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" disabled={!creatorImagesComplete} checked={visualInspectionConfirmed}
+          onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
+        <span>{zh ? '我已亲自查看全部图片，核对角色一致性并确认每张图的判断。' : 'I personally viewed every image, checked character consistency and confirmed each decision.'}</span>
+      </label>
+    </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
@@ -1675,6 +1726,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (approval.openWorldCreator?.confirmPreflight && !Object.values(creatorBudgetReview).every(Boolean)) ||
         (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||
         (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
+        (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
           brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,

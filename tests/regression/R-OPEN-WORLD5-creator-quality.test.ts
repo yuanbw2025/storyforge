@@ -46,6 +46,8 @@ import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run
 import { createTextOpenWorldRuntimeAIRunContractV1 } from '../../src/lib/open-world/runtime-ai-contract'
 import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
 import { applyMcpCreatorQualityChange, readMcpCreatorCalibrationPreview, recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
+import { readMcpCreatorVisualImage, readMcpCreatorVisualReview, recordMcpCreatorVisualConfirmation,
+  recoverMcpCreatorVisualConfirmation } from '../../src/lib/storyforge-mcp/open-world-creator-visual'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
@@ -1095,12 +1097,27 @@ describe('W6 versioned visual review gate', () => {
       characterConsistencyConfirmed: true as const, imagesActuallyViewed: true as const, noAutomationProxy: true as const }
     await expect(recordTextOpenWorldVisualReviewV1({ ...input, decisions: [] })).rejects.toThrow('全部图片')
     await expect(recordTextOpenWorldVisualReviewV1({ ...input, expectedAssetsHash: 'a'.repeat(64) })).rejects.toThrow('图片集合')
-    const saved = await recordTextOpenWorldVisualReviewV1(input)
-    expect(saved.receipt?.status).toBe('passed')
+    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
+    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal: new AbortController().signal,
+      expiresAt: Date.now() + 20_000 }
+    const review = await readMcpCreatorVisualReview(owner, seeded)
+    const selected = review.assets[0]!
+    expect(selected).not.toHaveProperty('blobObjectId')
+    const original = await readMcpCreatorVisualImage(owner, { productionId: seeded.productionId, buildId: seeded.buildId,
+      assetsHash: review.assetsHash, artifactKey: selected.artifactKey, contentHash: selected.contentHash })
+    expect([...new Uint8Array(await original.blob.arrayBuffer())]).toEqual([137, 80, 78, 71, 1, 2, 3])
+    const command = { productionId: seeded.productionId, buildId: seeded.buildId, assetsHash: review.assetsHash,
+      decisions: input.decisions, requestKey: 'creator-visual-check' }
+    await expect(recordMcpCreatorVisualConfirmation(owner, auth, command, 'mcp-visual-unseen', false))
+      .rejects.toMatchObject({ state: 'not_available' })
+    const saved = await recordMcpCreatorVisualConfirmation(owner, auth, command, 'mcp-visual-recorded', true)
+    expect(saved.status).toBe('passed')
+    expect((await readMcpCreatorVisualReview(owner, seeded)).receiptHash).toBe(saved.receiptHash)
     expect(await db.productBuilds.get(seeded.buildId)).toEqual(before)
     const row = (await db.productBuildArtifacts.where('buildId').equals(seeded.buildId).toArray()).find(row => row.artifactKey.includes('.visual.'))!
     await db.productBuildArtifacts.update(row.id!, { metadataJson: row.metadataJson.replace('向导头像', '修改后的头像') })
     await expect(readTextOpenWorldVisualReviewWorkspaceV1(seeded)).rejects.toThrow('失效')
+    expect(await recoverMcpCreatorVisualConfirmation(owner, seeded.productionId, seeded.buildId, 'mcp-visual-recorded')).toEqual(saved)
     expect(await db.productQualityGateReceipts.where('buildId').equals(seeded.buildId).count()).toBe(1)
   })
   it('a rejection stays failed and blocks version 2 quality readiness', async () => {

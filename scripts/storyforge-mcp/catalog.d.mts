@@ -19,6 +19,7 @@ import type { StateField } from '../../src/lib/types/state-card'
 import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
 import type { SceneVerificationInput } from '../../src/lib/scene-verification'
 import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
+import type { TextOpenWorldVisualDecisionV1 } from '../../src/lib/open-world/creator-visual-review-contract'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -606,6 +607,9 @@ export interface McpToolArguments {
   storyforge_open_world_creator_play_preview: { productionId: number; buildId: number; worldGroupId?: number }
   storyforge_open_world_creator_play: RequestKey & { productionId: number; buildId: number; worldGroupId?: number;
     previewHash: string; expectedPackageHash: string }
+  storyforge_open_world_creator_visual_review: { productionId: number; buildId: number }
+  storyforge_open_world_creator_visual_read: RequestKey & { productionId: number; buildId: number; assetsHash: string; artifactKey: string; contentHash: string }
+  storyforge_open_world_creator_visual_confirm: RequestKey & { productionId: number; buildId: number; assetsHash: string; decisions: TextOpenWorldVisualDecisionV1[] }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

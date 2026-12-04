@@ -2840,7 +2840,7 @@ export async function recordTextOpenWorldVisualReviewV1(input: {
   characterConsistencyConfirmed: true
   imagesActuallyViewed: true
   noAutomationProxy: true
-}) {
+}, commit?: ProductQualityGateCommitAuthorityV1) {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({ ...input, expectedBuildId: input.buildId })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
@@ -2875,10 +2875,11 @@ export async function recordTextOpenWorldVisualReviewV1(input: {
     policyId: TEXT_OPEN_WORLD_VISUAL_REVIEW_POLICY_V1, evidenceRefs: visual.assets.map(asset => asset.contentHash),
     createdAt: evidence.confirmedAt,
   })
-  const pending = pendingReceiptRow(authority, receipt)
+  const pending = pendingReceiptRow(authority, receipt, commit)
   await db.transaction('rw', scopeTransactionTables(db.productProductions, db.productProductionBriefs,
     db.productBuilds, db.productBuildArtifacts, db.mediaBlobObjects, db.productQualityGateReceipts), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
+    await commit?.assertMayCommit()
     for (const witness of blobs) {
       const row = await db.mediaBlobObjects.get(witness.row.id!)
       const { data: _expectedData, ...expectedMetadata } = witness.row
@@ -2890,6 +2891,7 @@ export async function recordTextOpenWorldVisualReviewV1(input: {
       }
     }
     await db.productQualityGateReceipts.add(pending)
+    await commit?.assertMayCommit()
   })
   return readTextOpenWorldVisualReviewWorkspaceV1(input)
 }
