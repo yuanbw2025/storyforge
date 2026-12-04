@@ -253437,10 +253437,10 @@
       "/source_dc6c18be3f9e467506c93410",
       "提交过于频繁，请稍后再试。",
       "Too many submissions. Please try again later.",
-      null,
-      null,
-      null,
-      null
+      "Trop d’envois. Veuillez réessayer plus tard.",
+      "Zu viele Einsendungen. Bitte versuche es später erneut.",
+      "Troppi invii. Riprova più tardi.",
+      "Demasiados envíos. Inténtalo de nuevo más tarde."
     ],
     [
       "domain:project-source",
@@ -253737,10 +253737,10 @@
       "/source_e19c3b9e266c69c952f9f265",
       "浏览器",
       "Browser",
-      null,
-      null,
-      null,
-      null
+      "Navigateur",
+      "Browser",
+      "Browser",
+      "Navegador"
     ],
     [
       "domain:project-source",
@@ -253757,10 +253757,10 @@
       "/source_f28836158814b44a3192c501",
       "模型 / API",
       "Models and APIs",
-      null,
-      null,
-      null,
-      null
+      "Modèle / API",
+      "Modell / API",
+      "Modello / API",
+      "Modelo / API"
     ],
     [
       "domain:project-source",
@@ -253787,40 +253787,40 @@
       "/source_ce3597f37f12637d47a21061",
       "复现步骤",
       "Steps to reproduce",
-      null,
-      null,
-      null,
-      null
+      "Étapes pour reproduire le problème",
+      "Schritte zur Reproduktion",
+      "Passaggi per riprodurre il problema",
+      "Pasos para reproducir el problema"
     ],
     [
       "domain:project-source",
       "/source_fde16844cd3ad5bc864115d4",
       "希望如何改进",
       "What improvements would you like to see?",
-      null,
-      null,
-      null,
-      null
+      "Amélioration suggérée",
+      "Verbesserungsvorschlag",
+      "Miglioramento suggerito",
+      "Mejora sugerida"
     ],
     [
       "domain:project-source",
       "/source_7df746425e352ec3d5fcf38c",
       "建议修改",
       "Suggested changes",
-      null,
-      null,
-      null,
-      null
+      "Correction suggérée",
+      "Korrekturvorschlag",
+      "Correzione suggerita",
+      "Corrección sugerida"
     ],
     [
       "domain:project-source",
       "/source_dbf4d7a56557eb459cb9a723",
       "补充信息",
       "Additional information",
-      null,
-      null,
-      null,
-      null
+      "Informations complémentaires",
+      "Zusätzliche Informationen",
+      "Informazioni aggiuntive",
+      "Información adicional"
     ],
     [
       "domain:project-source",
@@ -759197,10 +759197,10 @@
       "/source_822fb37dba29381aa0a412d0",
       "选择文件",
       "Select file",
-      null,
-      null,
-      null,
-      null
+      "Choisir un fichier",
+      "Datei auswählen",
+      "Scegli un file",
+      "Seleccionar un archivo"
     ],
     [
       "domain:project-source",
@@ -778337,10 +778337,10 @@
       "/source_c83009d48c4bca290e783b88",
       "Bug 报告",
       "Bug report",
-      null,
-      null,
-      null,
-      null
+      "Rapport de bogue",
+      "Fehlerbericht",
+      "Segnalazione di bug",
+      "Informe de error"
     ],
     [
       "domain:project-source",
@@ -778377,10 +778377,10 @@
       "/source_e2c0b92e1e8f24a23fdf8f61",
       "文档纠错",
       "Documentation correction",
-      null,
-      null,
-      null,
-      null
+      "Correction de la documentation",
+      "Dokumentationskorrektur",
+      "Correzione della documentazione",
+      "Corrección de la documentación"
     ],
     [
       "domain:project-source",
@@ -778417,10 +778417,10 @@
       "/source_5be84a41cfc9f9e5fe7cf692",
       "文件",
       "File",
-      null,
-      null,
-      null,
-      null
+      "Fichier",
+      "Datei",
+      "File",
+      "Archivo"
     ],
     [
       "domain:project-source",
@@ -778767,10 +778767,10 @@
       "/source_9b9b51269d15de356573717a",
       "操作系统",
       "Operating system",
-      null,
-      null,
-      null,
-      null
+      "Système d’exploitation",
+      "Betriebssystem",
+      "Sistema operativo",
+      "Sistema operativo"
     ],
     [
       "domain:project-source",
@@ -778897,10 +778897,10 @@
       "/source_d7ded638299e90944f40f98e",
       "文档页面",
       "Documentation page",
-      null,
-      null,
-      null,
-      null
+      "Page de documentation",
+      "Dokumentationsseite",
+      "Pagina della documentazione",
+      "Página de documentación"
     ],
     [
       "domain:project-source",
@@ -779027,10 +779027,10 @@
       "/source_4627e5c3b5dd55b99b8599b0",
       "提交中…",
       "Submitting…",
-      null,
-      null,
-      null,
-      null
+      "Envoi en cours…",
+      "Wird übermittelt…",
+      "Invio in corso…",
+      "Enviando…"
     ],
     [
       "domain:project-source",
