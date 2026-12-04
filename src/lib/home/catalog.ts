@@ -1,5 +1,5 @@
 import { db } from '../db/schema'
-import type { Project, Work, World, AgentRunRecord } from '../types'
+import type { Project, Work, World, AgentRunRecord, WorkStatus } from '../types'
 import { effectiveWorkKind, effectiveNovelProfile } from '../workspace/work-kind'
 import { readWorkLibraryProjectionV1, switchActiveWork } from '../workspace/works'
 import { isShareableWorld } from '../world-engine/world-identity'
@@ -9,6 +9,12 @@ import { useProjectStore } from '../../stores/project'
 
 export type HomeWork = {work: Work; project: Project; world: World}
 export const workLabel = (w: Work) => w.kind === 'novel' ? effectiveNovelProfile(w) === 'short' ? '短篇' : '长篇' : ({screenplay:'剧本',comic:'漫画','motion-drama':'漫剧素材',avg:'AVG',ttrpg:'跑团','ai-town':'AI 小镇','character-interaction':'角色聊天'}[w.kind])
+
+export function matchesHomeLibraryWork(work: Work, query = '', status?: WorkStatus | 'all') {
+  return (!status || status === 'all' || work.status === status) &&
+    `${work.title} ${work.description ?? ''}`.toLowerCase().includes(query.toLowerCase())
+}
+
 export function workPath(row: HomeWork, module = 'info'): string {
  const {work:w,project:p}=row
  if(w.kind==='comic')return `/comic/${module==='versions'?'versions':'source'}?work=${w.id}`

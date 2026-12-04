@@ -817,7 +817,7 @@ test('MCP library grants find native works and can open a selected work only aft
   const secondary = await page.evaluate(async projectId => {
     const url = '/storyforge/src/lib/workspace/works.ts'
     const { createWorldWork } = await import(url) as typeof import('../../src/lib/workspace/works')
-    return createWorldWork(projectId, { title: '东港续作', kind: 'novel', novelProfile: 'long' })
+    return createWorldWork(projectId, { title: '东港续作', kind: 'novel', novelProfile: 'long', status: 'paused', description: '埋入旧钟的信' })
   }, original.projectId)
   const client = await connect(page, '授权浏览本机作品列表')
   try {
@@ -829,6 +829,10 @@ test('MCP library grants find native works and can open a selected work only aft
       itemType: string; itemId: number; workspaceUid: string; title: string; updatedAt: number; path: string
     }[]
     expect(items.map(item => item.title).sort()).toEqual(['东港世界', '东港作品', '东港续作'].sort())
+    const paused = await invoke(client, 'library_list', { query: '埋入旧钟', status: 'paused', kind: 'longform' })
+    expect(paused.result).toMatchObject({ total: 1, nextOffset: null, items: [{ title: '东港续作', status: 'paused' }] })
+    expect((await invoke(client, 'library_list', { query: '埋入旧钟', status: 'drafting' })).result).toMatchObject({ total: 0, items: [] })
+    expect((await invoke(client, 'library_list', { query: '东港', status: 'drafting' })).result).toMatchObject({ total: 1, items: [{ title: '东港作品' }] })
     expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
     const item = items.find(candidate => candidate.title === '东港续作')!
     const args = { itemType: item.itemType, itemId: item.itemId, workspaceUid: item.workspaceUid, expectedUpdatedAt: item.updatedAt }

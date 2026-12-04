@@ -1,6 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
-import { openHomeWork, readHomeCatalog, workPath, type HomeWork } from '../home/catalog'
+import { matchesHomeLibraryWork, openHomeWork, readHomeCatalog, workPath, type HomeWork } from '../home/catalog'
 import { isWorkspaceUid } from '../memory/identity'
 import { evaluateCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 import type { WorkStatus } from '../types/project'
@@ -56,9 +56,11 @@ async function readLibrary() {
 }
 
 export async function listMcpLibrary(args: McpToolArguments['storyforge_library_list']) {
-  const { items } = await readLibrary()
-  const needle = args.query?.toLocaleLowerCase()
-  const matching = items.filter(item => (!args.kind || item.kind === args.kind) && (!needle || item.title.toLocaleLowerCase().includes(needle)))
+  const { items, works } = await readLibrary()
+  const workMatches = new Set(works.filter(row => matchesHomeLibraryWork(row.work, args.query, args.status)).map(row => row.work.id))
+  const needle = args.query?.toLowerCase()
+  const matching = items.filter(item => (!args.kind || item.kind === args.kind) && (item.itemType === 'work'
+    ? workMatches.has(item.itemId) : (!args.status && (!needle || item.title.toLowerCase().includes(needle)))))
   matching.sort((left, right) => (
     (args.order === 'title' ? left.title.localeCompare(right.title) : right.updatedAt - left.updatedAt)
     || left.itemType.localeCompare(right.itemType) || left.itemId - right.itemId
