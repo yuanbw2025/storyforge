@@ -608,6 +608,18 @@ test('recognizes collected dynamic field indexes without accepting unresolved JS
   assert.equal(inspectSourceMessage('items[{p0}, 2]').reviewRequired, true)
 })
 
+test('localizes exact reviewed indexed labels without changing dice values or field indexes', () => {
+  const source = '骰式 {p0} · 骰值 [{p1}] · 修正 {p2}{p3}{p4}'
+  const target = 'Roll {p0} · Values[{p1}] · Modifier {p2}{p3}{p4}'
+  assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const changed of [target.replace('[{p1}]', '{p1}'), target.replace('[{p1}]', '[{p0}]'), target.replace('[{p1}]', '[{p1}, 2]')]) assert.equal(validateSourceTranslation(source, changed, { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('经验阈值[{p0}]', 'Experience threshold[{p0}]', { targetLocale: 'en' }).valid, true)
+  assert.equal(inspectSourceMessage(source + ' ').reviewRequired, true)
+  assert.equal(inspectSourceMessage('[{p0}]').reviewRequired, true)
+  assert.equal(inspectSourceMessage('{"value":[{p0}]}').reviewRequired, true)
+})
+
 test('preserves complete Markdown href HTML href and URL targets while translating their human labels', () => {
   const source = '阅读 [备份说明](/guides/backup-restore "说明标题")，<a href="/本机/说明">打开</a>；另见 https://example.invalid/guides/setup 和 (https://example.invalid/guide(foo)).'
   const translated = 'Read [Backup guide](/guides/backup-restore "Guide title"), <a href="/本机/说明">open</a>; see https://example.invalid/guides/setup and (https://example.invalid/guide(foo)).'

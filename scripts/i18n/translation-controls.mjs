@@ -1757,6 +1757,30 @@ function bareMachineControls(source, reviews, links) {
 }
 
 
+
+// Actual dice-summary text and an integer-validation label. The indexed
+// parameter is a display/control span, not an unparsed JSON example. The
+// original data value and index remain parameters and are never translated.
+const reviewedIndexedDisplaySources = new Set([
+  "3e5668762609254b9f3ff42a7805e902cc3b2c2ccd70253ceb56ee2bc1018915",
+  "a6072df97773a5b68c6ed8521a70c9de3b7be5e97bab3324b297a882e564317a"
+])
+const indexedDisplayTokens = value => typeof value === 'string' ? value.match(/\[\{p\d+\}\]/g) ?? [] : []
+const indexedDisplayView = value => value.replace(/\[(\{p\d+\})\]/g, '$1')
+function isReviewedIndexedDisplay(source) {
+  return typeof source === 'string' && reviewedIndexedDisplaySources.has(createHash('sha256').update(source).digest('hex'))
+}
+function inspectIndexedDisplay(source) {
+  const inspected = inspectMessage(indexedDisplayView(source))
+  return freeze({ ...inspected, controls: { ...inspected.controls, indexedFields: bag(indexedDisplayTokens(source)) } })
+}
+function validateIndexedDisplay(source, translated, options) {
+  if (typeof translated !== 'string') return freeze({ valid: false, errors: [{ code: 'MESSAGE_UNSUPPORTED_SOURCE_TYPE' }], reviewRequired: false, reviews: [] })
+  const result = validateSourceTranslation(indexedDisplayView(source), indexedDisplayView(translated), options)
+  if (same(bag(indexedDisplayTokens(source)), bag(indexedDisplayTokens(translated)))) return result
+  return freeze({ ...result, valid: false, errors: [...result.errors, { code: 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED', control: 'indexedFields' }] })
+}
+
 // Only these complete, caller-reviewed diagrams have display-label slots.
 // This is a graph-shape contract, never permission to translate arbitrary code.
 const reviewedMermaidSources = new Set([
@@ -1883,6 +1907,7 @@ function inspectMessage(source, reviewedJsonRoles) {
 }
 
 export function inspectSourceMessage(source) {
+  if (isReviewedIndexedDisplay(source)) return inspectIndexedDisplay(source)
   if (isReviewedMermaid(source)) return inspectReviewedMermaid(source)
   return inspectMessage(source, jsonValueRolesForSource(source))
 }
@@ -2028,6 +2053,7 @@ function reviewedServiceIdentityRanges(source, translated) {
  * leakage in project translations; this does not detect or constrain author input.
  */
 export function validateSourceTranslation(source, translated, options = {}) {
+  if (isReviewedIndexedDisplay(source)) return validateIndexedDisplay(source, translated, options)
   if (isReviewedMermaid(source)) return validateReviewedMermaid(source, translated, options)
   if (options?.sourceRole === 'typed-reference-instruction-example') {
     const views = reviewedTypedReferenceExampleViews(source, translated, options.targetLocale)

@@ -23005,5 +23005,31 @@
         }
       ]
     }
+  ],
+  "indexedDisplayLabels": [
+    {
+      "key": "/source_3e5668762609254b9f3ff42a",
+      "sourceSha256": "3e5668762609254b9f3ff42a7805e902cc3b2c2ccd70253ceb56ee2bc1018915",
+      "purpose": "Localize only human label text; preserve bracketed parameter identity and all other slots. These exact callers display dice results or label integer validation; no JSON schema or user data is changed.",
+      "evidence": [
+        {
+          "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+          "line": 3727,
+          "sha256": "e3c58a7d660aecff9aadf142b928ca80556390b65f7fd1a7b94cd7e96c00a882"
+        }
+      ]
+    },
+    {
+      "key": "/source_a6072df97773a5b68c6ed852",
+      "sourceSha256": "a6072df97773a5b68c6ed8521a70c9de3b7be5e97bab3324b297a882e564317a",
+      "purpose": "Localize only human label text; preserve bracketed parameter identity and all other slots. These exact callers display dice results or label integer validation; no JSON schema or user data is changed.",
+      "evidence": [
+        {
+          "path": "src/lib/adventure/runtime.ts",
+          "line": 427,
+          "sha256": "0fbdf4725dc81f62c297cdb61fa90675333f508fcb4f2c1409fd305113c0d596"
+        }
+      ]
+    }
   ]
 }
