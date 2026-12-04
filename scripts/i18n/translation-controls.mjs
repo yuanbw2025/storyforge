@@ -2313,7 +2313,8 @@ function validateReviewedSourceFrame(source, translated, options) {
       || !same(bag(leaf.source.match(/\d+(?:[.,]\d+)*/g) ?? []), bag(leaf.translation.match(/\d+(?:[.,]\d+)*/g) ?? []))
       || !['slots', 'escapedBraces', 'templates', 'json', 'printf', 'bare', 'links', 'code'].every(field => same(before.controls[field], after.controls[field]))) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
     for (const identity of ['adopt()', 'formal', 'CONTEXT_SOURCES', 'FIELD_REGISTRY', 'PROJECT_TABLES', 'AdoptionSchema', 'CreativeArtifact', 'SourcePlan', 'ProductRelease', 'S1/S2/S3']) {
-      if (leaf.source.split(identity).length !== leaf.translation.split(identity).length) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
+      const token = new RegExp('(?<![A-Za-z0-9_$])' + illustrativeEscape(identity) + '(?![A-Za-z0-9_$])', 'g')
+      if ([...leaf.source.matchAll(token)].length !== [...leaf.translation.matchAll(token)].length) return fail('MESSAGE_REVIEWED_SOURCE_LABEL_CONTROLS_CHANGED')
     }
     if (options.targetLocale && options.targetLocale !== 'zh-CN' && findHan(leaf.translation).length) return fail('MESSAGE_UNTRANSLATED_HAN')
   }

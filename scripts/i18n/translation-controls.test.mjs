@@ -727,6 +727,8 @@ test('localizes reviewed program labels while preserving commands, markup and au
   assert.equal(validateSourceTranslation(program, program.replace('归档 ', '$(execute) '), { targetLocale: 'zh-CN' }).valid, false)
   const motion = get('5de648f9')
   for (const value of [motion.replace('[2.0s-7.5s]', '[2.0s-9.5s]'), motion.replace('@图片2', '@image2'), motion.replace('8.6', '9.6')]) assert.equal(validateSourceTranslation(motion, value, { targetLocale: 'zh-CN' }).valid, false)
+  const flow = get('026b4218')
+  assert.equal(validateSourceTranslation(flow, flow.replace('formal', 'formale'), { targetLocale: 'zh-CN' }).valid, false)
   assert.equal(validateSourceTranslation('```bash\necho "未知说明"\n```', '```bash\necho "Unknown description"\n```', { targetLocale: 'en' }).valid, false)
 })
 
