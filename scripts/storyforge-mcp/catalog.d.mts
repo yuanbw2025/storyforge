@@ -76,6 +76,7 @@ type GeographyChange = { action: 'overview'; overview: string }
   | { action: 'move'; nodeId: string; parentId: string | null }
   | { action: 'remove'; nodeId: string }
 type CodexCategorySelector = { kind: 'category'; categoryId: number } | { kind: 'built-in'; key: string }
+type CodexProductionTarget = { categoryId: number; worldGroupId?: number; mode: 'extract' | 'enrich' }
 type CodexCategoryFields = Pick<import('../../src/lib/types/codex').CodexCategory, 'name' | 'icon' | 'parentId' | 'hidden' | 'order'>
   & { fieldDefinitions: import('../../src/lib/types/codex').CodexFieldDef[] }
 type CodexCategoryChange = { action: 'add'; domain: import('../../src/lib/types/codex').CodexDomain;
@@ -496,6 +497,14 @@ export interface McpToolArguments {
   storyforge_codex_entries: { worldGroupId?: number; category?: CodexCategorySelector; query?: string; afterEntryId?: number }
   storyforge_codex_entry_read: RequestKey & { worldGroupId?: number; entryId: number; expectedRevision: string }
   storyforge_codex_entry_change: RequestKey & { worldGroupId?: number; change: CodexEntryChange }
+  storyforge_codex_production_status: { target: { runId: number } | CodexProductionTarget }
+  storyforge_codex_production_start: RequestKey & CodexProductionTarget & { categoryRevision: string; text: string; supplementTags?: boolean }
+  storyforge_codex_production_read: RequestKey & LocationRun & { part: { kind: 'candidate'; candidateHash: string }
+    | { kind: 'draft'; draftHash: string } | { kind: 'source' } | { kind: 'response'; responseHash: string } }
+  storyforge_codex_production_control: RequestKey & LocationRun & { change: { kind: 'resume' } | { kind: 'end' }
+    | { kind: 'reject'; candidateHash: string }
+    | ({ candidateHash: string; draftHash?: string; selectedIndexes: number[] } & ({ kind: 'adopt' }
+      | { kind: 'revise'; edits: Array<{ index: number; fields: Partial<Omit<import('../../src/lib/ai/adapters/structured-extract-adapter').ExtractedCodexEntry, 'provenance'>> }> })) }
   storyforge_places_links: { worldGroupId?: number; offset?: number; expectedRevision?: string }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }

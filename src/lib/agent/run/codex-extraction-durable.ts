@@ -1,4 +1,5 @@
 import { requireFixedBudgetValueV1 } from '../finite-budget'
+import type { Transaction } from 'dexie'
 import { chat, type ChatRequestOptions, type ChatResult } from '../../ai/client'
 import { AIError } from '../../types'
 import { ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
@@ -32,6 +33,7 @@ import { assembleContextGatewayPacketV1 } from '../context-gateway-input'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { executeContextGatewayV1 } from '../../context-gateway/execution'
 import { isPortableResourceUidV1 } from '../../context-gateway/resource-uid'
+import { readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
 import {
   appendAgentRunEventV1,
   createAgentRunV1,
@@ -57,6 +59,12 @@ const MAX_CANDIDATES = 200
 const DEFINITIVE_HTTP_REFUSALS = new Set([400, 401, 402, 403, 404, 405, 413, 414, 415, 422, 429])
 
 type RunAI = (messages: ChatMessage[], callIndex: number, options?: ChatRequestOptions) => Promise<string>
+
+interface CodexDispatchAuthorityV1 {
+  signal?: AbortSignal
+  assertDispatchAuthority?: () => Promise<void>
+  expectedContextHash?: string
+}
 
 export interface CodexExtractionRequestV1 {
   categoryId: number
@@ -237,10 +245,11 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
-    expectedLastSequence: snapshot.projection.lastSequence,
+    expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority,
   } as any)
 }
 
@@ -756,7 +765,7 @@ function assertCodexPlanRunBinding(snapshot: AgentRunSnapshotV1, plan: CodexExtr
   }
 }
 
-async function continueExtraction(input: {
+async function continueExtraction(input: CodexDispatchAuthorityV1 & {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
   progress: CodexExtractionProgressV1
@@ -772,6 +781,7 @@ async function continueExtraction(input: {
   const chunkTexts = input.prepared.chunks
   const existingNames = new Set(progress.plan.baseline.entries.map(entry => entry.name.toLocaleLowerCase()))
   for (let callIndex = progress.nextCallIndex; callIndex < progress.plan.chunks.length; callIndex++) {
+    input.signal?.throwIfAborted()
     const chunk = progress.plan.chunks[callIndex]
     const chunkText = chunkTexts[callIndex]
     if (!chunkText || await hashCanonicalValue(chunkText) !== chunk.chunkHash) {
@@ -811,6 +821,8 @@ async function continueExtraction(input: {
       ...(progress.plan.requestBinding ? { requestBindingHash: progress.plan.requestBinding.bindingHash } : {}) })
     let requestEvidence: Awaited<ReturnType<typeof recordCreationModelRequestV1>>['request'] | undefined
     const result: ChatResult = { requestLifecycle: { phase: 'pre-dispatch', responseStatus: null }, beforeModelDispatch: async () => {
+      await input.assertDispatchAuthority?.()
+      input.signal?.throwIfAborted()
       input.frozenRequest?.assertCurrent()
       if (input.frozenRequest) {
         const saved = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: CODEX_EXTRACTION_STEP_ID_V1,
@@ -818,6 +830,8 @@ async function continueExtraction(input: {
         snapshot = saved.snapshot; requestEvidence = saved.request
       }
       snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: CODEX_EXTRACTION_STEP_ID_V1, attempt: 1, bindingHash })
+      await input.assertDispatchAuthority?.()
+      input.signal?.throwIfAborted()
       input.frozenRequest?.assertCurrent()
     } }
     let raw: string
@@ -832,7 +846,7 @@ async function continueExtraction(input: {
         raw = await chat(messages, input.frozenRequest!.resolution.config, {
             category: progress.plan.request.operation === 'extract' ? 'codex.extract' : 'codex.enrich',
             projectId: input.scope.projectId, transportRetryPolicy: 'none', contextOverflowPolicy: 'reject',
-          }, undefined, result, responseOptions ?? undefined, input.frozenRequest!.resolution)
+          }, input.signal, result, responseOptions ?? undefined, input.frozenRequest!.resolution)
       }
       if (requestEvidence) snapshot = await recordCreationModelResponseV1({ snapshot, request: requestEvidence, raw, result })
     } catch (error) {
@@ -933,7 +947,7 @@ async function continueExtraction(input: {
   return { snapshot, candidate }
 }
 
-export async function generateCodexExtractionCandidateV1(input: {
+export async function generateCodexExtractionCandidateV1(input: CodexDispatchAuthorityV1 & {
   scope: WorkspaceScope
   request: CodexExtractionRequestV1
   aiConfig?: AIConfig
@@ -941,29 +955,47 @@ export async function generateCodexExtractionCandidateV1(input: {
   onDurableBoundary?: (boundary: CodexExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV1 }> {
   const request = normalizeRequest(input.request)
-  const prepared = await prepareSources(input.scope, request)
-  if (!input.aiConfig && !input.runAI) throw new Error('词条拆分缺少 AI 配置。')
-  const frozenRequest = input.aiConfig ? await prepareCodexExtractionRequestV1({ config: input.aiConfig,
-    fields: prepared.baseline.category.fields, policy: request }) : undefined
-  let snapshot = await createAgentRunV1({
-    scope: input.scope, worldGroupId: request.worldGroupId,
-    contract: contract(
-      input.scope, request.worldGroupId, request.categoryId, prepared.chunks.length, request.operation, frozenRequest?.binding,
-    ),
-  })
-  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CODEX_EXTRACTION_STEP_ID_V1 })
-  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CODEX_EXTRACTION_STEP_ID_V1, attempt: 1 })
-  const created = await createPlan({ scope: input.scope, snapshot, request, prepared, requestBinding: frozenRequest?.binding })
-  snapshot = created.snapshot
-  const progressBody = {
-    version: 1 as const, kind: 'codex-extraction-progress' as const, portable: false as const,
-    plan: created.plan, nextCallIndex: 0, found: [] as ExtractedCodexEntry[], calls: [] as CodexExtractionCallEvidenceV1[],
+  const admit = async () => {
+    if (request.operation === 'enrich' && (await readRecoverableCodexExtractionV1({ scope: input.scope,
+      categoryId: request.categoryId, worldGroupId: request.worldGroupId, operation: request.operation })
+      || await readPendingCodexExtractionCandidateV1({ scope: input.scope, categoryId: request.categoryId,
+        worldGroupId: request.worldGroupId, operation: request.operation }))) throw new Error('原词条补全仍未结束。')
+    const prepared = await prepareSources(input.scope, request)
+    if (input.expectedContextHash !== undefined && input.expectedContextHash !== prepared.sourceContextHash) {
+      throw new Error('已登记的补全上下文变化，请重新确认。')
+    }
+    if (!input.aiConfig && !input.runAI) throw new Error('词条拆分缺少 AI 配置。')
+    const frozenRequest = input.aiConfig ? await prepareCodexExtractionRequestV1({ config: input.aiConfig,
+      fields: prepared.baseline.category.fields, policy: request }) : undefined
+    await input.assertDispatchAuthority?.()
+    input.signal?.throwIfAborted()
+    let snapshot = await createAgentRunV1({
+      scope: input.scope, worldGroupId: request.worldGroupId,
+      contract: contract(
+        input.scope, request.worldGroupId, request.categoryId, prepared.chunks.length, request.operation, frozenRequest?.binding,
+      ),
+    })
+    snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CODEX_EXTRACTION_STEP_ID_V1 })
+    snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CODEX_EXTRACTION_STEP_ID_V1, attempt: 1 })
+    const created = await createPlan({ scope: input.scope, snapshot, request, prepared, requestBinding: frozenRequest?.binding })
+    snapshot = created.snapshot
+    const progressBody = {
+      version: 1 as const, kind: 'codex-extraction-progress' as const, portable: false as const,
+      plan: created.plan, nextCallIndex: 0, found: [] as ExtractedCodexEntry[], calls: [] as CodexExtractionCallEvidenceV1[],
+    }
+    const progress = { ...progressBody, progressHash: await hashCanonicalValue(progressBody) }
+    const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: progress })
+    snapshot = saved.snapshot
+    await input.onDurableBoundary?.('plan.checkpoint', snapshot, -1)
+    return { snapshot, progress, prepared, frozenRequest }
   }
-  const progress = { ...progressBody, progressHash: await hashCanonicalValue(progressBody) }
-  const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: progress })
-  snapshot = saved.snapshot
-  await input.onDurableBoundary?.('plan.checkpoint', snapshot, -1)
-  return continueExtraction({ ...input, snapshot, progress, prepared, frozenRequest })
+  const scope = input.scope
+  const lock = request.operation === 'enrich' && typeof navigator !== 'undefined' ? navigator.locks : undefined
+  if (request.operation === 'enrich' && input.assertDispatchAuthority && !lock?.request) throw new Error('当前浏览器无法安全取得词条补全执行权。')
+  const admitted = lock?.request ? await lock.request(
+    `storyforge:codex-enrich:${scope.projectId}:${scope.worldId}:${scope.workId}:${request.categoryId}:${request.worldGroupId}`, admit,
+  ) : await admit()
+  return continueExtraction({ ...input, ...admitted })
 }
 
 export interface CodexEnrichmentRequestV1 {
@@ -973,7 +1005,12 @@ export interface CodexEnrichmentRequestV1 {
   supplementTags: boolean
 }
 
-export async function generateCodexEnrichmentCandidateV1(input: {
+export async function previewCodexEnrichmentContextV1(scope: WorkspaceScope, request: CodexEnrichmentRequestV1) {
+  const prepared = await prepareSources(scope, { ...request, sourceText: '', operation: 'enrich' })
+  return { hash: prepared.sourceContextHash, sources: prepared.sourceContext.included, requestCount: prepared.chunks.length }
+}
+
+export async function generateCodexEnrichmentCandidateV1(input: CodexDispatchAuthorityV1 & {
   scope: WorkspaceScope
   request: CodexEnrichmentRequestV1
   aiConfig?: AIConfig
@@ -1065,15 +1102,17 @@ export async function readRecoverableCodexExtractionV1(input: {
   return null
 }
 
-export async function resumeCodexExtractionCandidateV1(input: {
+export async function resumeCodexExtractionCandidateV1(input: CodexDispatchAuthorityV1 & {
   scope: WorkspaceScope
   runId: number
+  expectedLastSequence?: number
   aiConfig?: AIConfig
   runAI?: RunAI
   onDurableBoundary?: (boundary: CodexExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
   if (!checkpoint) throw new Error('Codex 提取运行缺少可恢复检查点。')
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== checkpoint.snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
   const progress = await parseProgress(checkpoint.resumePayload)
   assertCodexPlanRunBinding(checkpoint.snapshot, progress.plan)
   if (
@@ -1139,6 +1178,41 @@ export async function readPendingCodexExtractionCandidateV1(input: {
     }
   }
   return null
+}
+
+export async function readCodexExtractionRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.run.workId !== scope.workId || snapshot.run.productRuntimeSessionId != null
+    || !isLegacyCodexRunV1(snapshot.run.contractJson)) throw new Error('该运行不是原真实作品的词条任务。')
+  const state = await latestState(scope, runId)
+  const plan = state.progress?.plan ?? state.candidate?.plan
+  if (!plan) throw new Error('原词条执行计划缺失。')
+  const checkpoint = state.progress ? await readLatestVerifiedAgentRunCheckpointV1(scope, runId) : null
+  const safeToResume = Boolean(state.progress && checkpoint && snapshot.projection.state === 'running'
+    && checkpoint.snapshot.projection.lastSequence === snapshot.projection.lastSequence
+    && snapshot.projection.lastSequence === checkpoint.checkpoint.throughSequence + 1
+    && (plan.requestBinding || state.progress.nextCallIndex === plan.chunks.length))
+  const responses = snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded'
+    && event.payload.artifactKind === 'raw-response' && event.payload.stepId === CODEX_EXTRACTION_STEP_ID_V1
+    ? [{ responseHash: event.payload.contentHash, byteLength: event.payload.byteLength }] : [])
+  if ((await readAgentRunV1(scope, runId)).projection.lastSequence !== snapshot.projection.lastSequence) {
+    throw new Error('原词条运行在读取期间已推进。')
+  }
+  return { ...state, snapshot, plan, responses, safeToResume }
+}
+
+export async function readCodexExtractionResponseV1(scope: WorkspaceScope, runId: number, responseHash: string) {
+  const run = await readCodexExtractionRunV1(scope, runId)
+  if (!run.responses.some(response => response.responseHash === responseHash)) throw new Error('模型原答不属于此运行。')
+  const body = JSON.parse(await readAgentRunArtifactExactV1({ projectId: scope.projectId,
+    artifactKind: 'raw-response', contentHash: responseHash })) as Record<string, unknown>
+  if (body.version !== 'creation-model-response-v1' || typeof body.raw !== 'string'
+    || body.contextManifestHash !== run.plan.sourceContextManifestHash || !run.snapshot.events.some(event =>
+      event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'rendered-request'
+      && event.payload.contentHash === body.requestArtifactHash && event.payload.stepId === CODEX_EXTRACTION_STEP_ID_V1)) {
+    throw new Error('模型原答无法绑定原词条请求。')
+  }
+  return { raw: body.raw, snapshot: run.snapshot }
 }
 
 function formalItem(
@@ -1261,8 +1335,10 @@ async function writeFormalItemsAtomic(
   scope: WorkspaceScope,
   candidate: CodexExtractionCandidateV1,
   intent: CodexExtractionAdoptionIntentV1,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<void> {
-  await db.transaction('rw', scopeTransactionTables(db.codexEntries, db.codexCategories, db.agentRuns), async () => {
+  await db.transaction('rw', scopeTransactionTables(db.codexEntries, db.codexCategories, db.agentRuns), async transaction => {
+    await assertCommitAuthority?.(transaction)
     const current = await readCodexExtractionBaselineV1({
       scope,
       categoryId: candidate.plan.request.categoryId,
@@ -1289,6 +1365,7 @@ async function writeFormalItemsAtomic(
       fkErrors: result.fkErrors,
       skipped: result.skipped,
     })}`)
+    await assertCommitAuthority?.(transaction)
   })
 }
 
@@ -1296,9 +1373,13 @@ export async function adoptCodexExtractionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes: number[]
+  expectedLastSequence?: number
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
   onDurableBoundary?: (boundary: CodexExtractionAdoptionBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+  await input.assertCommitAuthority?.()
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate ?? state.intent?.candidate
   if (!candidate) throw new Error('Codex 候选不在可采纳状态。')
@@ -1343,13 +1424,15 @@ export async function adoptCodexExtractionCandidateV1(input: {
         candidate, selectedIndexes: indexes, formalItems,
       }
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
-      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent })
+      await input.assertCommitAuthority?.()
+      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id,
+        expectedLastSequence: snapshot.projection.lastSequence, resumePayload: intent })
       snapshot = saved.snapshot
       await input.onDurableBoundary?.('intent.checkpoint', snapshot)
     }
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: CODEX_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'adopt',
-    })
+    }, input.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: CODEX_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash, intentHash: intent.intentHash,
@@ -1367,7 +1450,7 @@ export async function adoptCodexExtractionCandidateV1(input: {
       worldGroupId: candidate.plan.request.worldGroupId,
     })
     if (!intent.formalItems.every(item => formalMatches(item, current.entries.find(row => row.name === item.name)))) {
-      await writeFormalItemsAtomic(input.scope, candidate, intent)
+      await writeFormalItemsAtomic(input.scope, candidate, intent, input.assertCommitAuthority)
       current = await readCodexExtractionBaselineV1({
         scope: input.scope, categoryId: candidate.plan.request.categoryId,
         worldGroupId: candidate.plan.request.worldGroupId,
@@ -1434,8 +1517,11 @@ export async function adoptCodexExtractionCandidateV1(input: {
 export async function abandonCodexExtractionV1(input: {
   scope: WorkspaceScope
   runId: number
+  expectedLastSequence?: number
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
   if (!isLegacyCodexRunV1(snapshot.run.contractJson)) throw new Error('该运行需要其准确版本的弃用入口。')
   if (snapshot.projection.state === 'completed' || snapshot.projection.state === 'cancelled' || snapshot.projection.state === 'failed') {
     return snapshot
@@ -1450,9 +1536,9 @@ export async function abandonCodexExtractionV1(input: {
       stepId: CODEX_EXTRACTION_STEP_ID_V1,
       candidateHash: state.candidate.candidateHash,
       decision: 'reject',
-    })
+    }, input.assertCommitAuthority)
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-codex-extraction' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-codex-extraction' }, input.assertCommitAuthority)
 }
 
 export {

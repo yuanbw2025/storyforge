@@ -35,7 +35,7 @@ export function assertCodexProduct(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
 }
 
-async function readMcpCodexGroup(owner: Owner, worldGroupId: number | null) {
+export async function readMcpCodexGroup(owner: Owner, worldGroupId: number | null) {
   assertCodexProduct(owner)
   const project = await db.projects.get(owner.scope.projectId)
   if (!project || Boolean(project.enableMultiWorld) !== (worldGroupId != null)) throw mcpUnavailable()

@@ -6564,6 +6564,129 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP preserves native Codex model originals and requires separate adoption in Longform and World', async ({ page }) => {
+  test.setTimeout(115_000)
+  const baseUrl = 'https://codex-production-fixture.invalid/v1'
+  const model = 'codex-production-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'codex-production-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const source = ' \n月栖花生于雾海湿地。潮望苔在退潮后发亮。\n '
+  const direction = '增加一个帮助两族交换退潮见闻的新礼仪。'
+  const extracted = { name: '月栖花', icon: '🌱', summary: '原文词条', description: '生于雾海湿地。', fields: {}, tags: [],
+    importance: 2, evidenceQuotes: ['月栖花生于雾海湿地'], provenance: 'verbatim-extraction' }
+  const second = { ...extracted, name: '潮望苔', description: '在退潮后发亮。', evidenceQuotes: ['潮望苔在退潮后发亮'] }
+  const suggestion = { ...extracted, name: '双灯换闻礼', description: '两个村落各派一名记述人交换夜潮见闻。',
+    evidenceQuotes: [], provenance: 'ai-created-suggestion' }
+  const extractRaw = '\n' + JSON.stringify([extracted, second], null, 2) + '\n'
+  const enrichRaw = '\n' + JSON.stringify([suggestion], null, 2) + '\n'
+  const calls: string[] = []
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model })
+    const prompt = JSON.stringify(request.messages)
+    const enrichment = prompt.includes(direction)
+    calls.push(enrichment ? 'enrich' : 'extract')
+    expect(prompt).toContain(enrichment ? '雾岸村已有约定' : '月栖花生于雾海湿地')
+    await route.fulfill({ json: { choices: [{ message: { content: enrichment ? enrichRaw : extractRaw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 90, completion_tokens: 66, total_tokens: 156 } } })
+  })
+  await openHome(page)
+  const story = await createFixture(page, 'independent-work', '雾海的原文设定')
+  const world = await createFixture(page, 'world-engine', '暗潮世界的创意补全')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (client: Client, action: ToolResponse, state: string) => {
+    expect(action.state, JSON.stringify(action)).toBe('awaiting_author')
+    await approve()
+    return (await waitForOperation(client, action.operationId!, state, 12_000)).result!
+  }
+  const category = async (client: Client, prefix: string) => (await settle(client, await invoke(client, 'codex_category_change', {
+    requestKey: prefix + '-create-category', change: { action: 'add', domain: 'humanity', fields: { name: prefix + '设定' } },
+  }), 'committed')).categoryId as number
+  const target = async (client: Client, categoryId: number, mode: string) =>
+    (await invoke(client, 'codex_production_status', { target: { categoryId, mode } })).result!
+  const rows = async (client: Client, categoryId: number) =>
+    (await invoke(client, 'codex_entries', { category: { kind: 'category', categoryId } })).result!.entries as
+    Array<{ entryId: number; expectedRevision: string; name: string }>
+  const readPart = async (client: Client, run: Record<string, unknown>, part: object, requestKey: string) =>
+    (await readMcpAttachment(client, (await settle(client, await invoke(client, 'codex_production_read', {
+      runId: run.runId, expectedLastSequence: run.lastSequence, part, requestKey,
+    }), 'completed')).attachment as McpTestAttachment)).toString('utf8')
+  const control = (client: Client, run: Record<string, unknown>, requestKey: string, change: object) =>
+    invoke(client, 'codex_production_control', { runId: run.runId, expectedLastSequence: run.lastSequence, requestKey, change })
+  const provenance = async (client: Client, categoryId: number, name: string) => {
+    const item = (await rows(client, categoryId)).find(row => row.name === name)!
+    const result = await settle(client, await invoke(client, 'codex_entry_read', {
+      entryId: item.entryId, expectedRevision: item.expectedRevision, requestKey: 'read-saved-' + item.entryId,
+    }), 'completed')
+    return JSON.parse((await readMcpAttachment(client, result.attachment as McpTestAttachment)).toString('utf8')).entry
+  }
+
+  await page.goto('./home/settings?project=' + story.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  let longRunId: unknown
+  try {
+    const categoryId = await category(client, 'longform')
+    const { categoryRevision } = await target(client, categoryId, 'extract')
+    const pending = await invoke(client, 'codex_production_start', { categoryId, categoryRevision, mode: 'extract', text: source,
+      requestKey: 'longform-source-extraction' })
+    expect(pending.state).toBe('awaiting_author')
+    expect(calls).toEqual([])
+    const run = await settle(client, pending, 'candidate_ready')
+    longRunId = run.runId
+    expect(run).toMatchObject({ mode: 'extract', nativeVersion: 2, candidateCount: 2, runState: 'awaiting_confirmation' })
+    expect(await rows(client, categoryId)).toEqual([])
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'candidate_ready')).result).toEqual(run)
+    expect(await readPart(client, run, { kind: 'source' }, 'disclose-source-with-format')).toBe(source)
+    const [response] = run.originalResponses as Array<{ responseHash: string }>
+    expect(await readPart(client, run, { kind: 'response', responseHash: response.responseHash }, 'disclose-extract-original')).toBe(extractRaw)
+    const revised = await settle(client, await control(client, run, 'save-extraction-author-draft', {
+      kind: 'revise', candidateHash: run.candidateHash, selectedIndexes: [0, 1], edits: [{ index: 1, fields: { summary: '作者复核后的原文词条' } }],
+    }), 'candidate_ready')
+    expect((await control(client, run, 'stale-extract-selection', { kind: 'adopt', candidateHash: run.candidateHash, selectedIndexes: [0] })).state).toBe('conflict')
+    const confirmed = await settle(client, await control(client, revised, 'adopt-reviewed-extraction', {
+      kind: 'adopt', candidateHash: run.candidateHash, draftHash: revised.draftHash, selectedIndexes: [0],
+    }), 'committed')
+    expect(confirmed).toMatchObject({ written: 1, runState: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(await provenance(client, categoryId, '月栖花')).toMatchObject({ producerRunId: longRunId,
+      origin: 'verbatim-extraction', sourceEvidenceQuotes: JSON.stringify(extracted.evidenceQuotes) })
+    expect((await rows(client, categoryId)).map(row => row.name)).toEqual(['月栖花'])
+  } finally { await client.close() }
+
+  await page.goto('./home/settings?project=' + world.projectId)
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    const categoryId = await category(client, 'world')
+    expect((await invoke(client, 'codex_production_status', { target: { runId: longRunId } })).state).toBe('not_available')
+    const { categoryRevision } = await target(client, categoryId, 'enrich')
+    await settle(client, await invoke(client, 'codex_entry_change', {
+      requestKey: 'seed-world-canon', change: { action: 'add', category: { kind: 'category', categoryId }, categoryRevision,
+        fields: { name: '雾岸约定', description: '雾岸村已有约定，每次退潮后都要交换见闻。' } },
+    }), 'committed')
+    const pending = await invoke(client, 'codex_production_start', {
+      categoryId, categoryRevision, mode: 'enrich', text: direction, requestKey: 'world-native-enrichment',
+    })
+    expect(pending.state).toBe('awaiting_author')
+    expect(calls).toEqual(['extract'])
+    const run = await settle(client, pending, 'candidate_ready')
+    expect(run).toMatchObject({ mode: 'enrich', nativeVersion: 1, candidateCount: 1, runState: 'awaiting_confirmation' })
+    expect((await rows(client, categoryId)).map(row => row.name)).toEqual(['雾岸约定'])
+    const [response] = run.originalResponses as Array<{ responseHash: string }>
+    expect(await readPart(client, run, { kind: 'response', responseHash: response.responseHash }, 'disclose-enrich-original')).toBe(enrichRaw)
+    await settle(client, await control(client, run, 'adopt-reviewed-enrichment', {
+      kind: 'adopt', candidateHash: run.candidateHash, selectedIndexes: [0],
+    }), 'committed')
+    expect(await provenance(client, categoryId, '双灯换闻礼')).toMatchObject({ producerRunId: run.runId,
+      origin: 'ai-created-suggestion', sourceEvidenceQuotes: '[]' })
+    expect(calls).toEqual(['extract', 'enrich'])
+  } finally { await client.close() }
+})
+
 test('MCP manages native Codex category fields and atomically removes the reviewed subtree', async ({ page }) => {
   test.setTimeout(115_000)
   await openHome(page)

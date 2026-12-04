@@ -239,6 +239,7 @@ type ChapterMemoryConsent = import('./chapter-memory').ChapterMemoryConsent
 type ChapterMemoryGenerationConsent = import('./chapter-memory-generation').ChapterMemoryGenerationConsent
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
+type CodexProductionConsent = import('./codex-production').CodexProductionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
   instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
   lengthPlan?: Awaited<ReturnType<typeof import('./prose').previewMcpProseGeneration>>['lengthPlan']; replacing?: boolean;
@@ -320,6 +321,7 @@ interface PendingRequest {
   codexApprovalHash?: string
   codexCategory?: CodexCategoryConsent
   codexCategoryChange?: import('./codex-categories').McpCodexCategoryPreparation
+  codexProduction?: CodexProductionConsent
   character?: CharacterConsent
   characterApprovalHash?: string
   storyArc?: StoryArcConsent
@@ -457,6 +459,7 @@ export interface McpApproval {
   geography?: GeographyConsent
   codex?: CodexConsent
   codexCategory?: CodexCategoryConsent
+  codexProduction?: CodexProductionConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
   nodeFlow?: NodeFlowConsent
@@ -636,7 +639,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -703,6 +706,7 @@ export class McpApplication {
       geography,
       codex,
       codexCategory,
+      codexProduction,
       character,
       storyArc,
       nodeFlow,
@@ -1122,6 +1126,11 @@ export class McpApplication {
         case 'storyforge_codex_catalog': {
           const { getMcpCodexCatalog } = await import('./codex')
           result = { state: 'available', result: await getMcpCodexCatalog(owner!, command.args) }
+          break
+        }
+        case 'storyforge_codex_production_status': {
+          const { getMcpCodexProduction } = await import('./codex-production')
+          result = { state: 'available', result: await getMcpCodexProduction(owner!, command.args.target) }
           break
         }
         case 'storyforge_codex_entries': {
@@ -2292,6 +2301,12 @@ export class McpApplication {
       const actual = await recoverMcpCodexCategoryChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', result: actual, operationId: row.id }
       return { state: 'needs_verification', operationId: row.id, message: 'The native Codex category receipt has not been found.' }
+    }
+    if (row.name === 'storyforge_codex_production_start' && row.nativeRunId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpCodexProduction } = await import('./codex-production')
+      const actual = await recoverMcpCodexProduction(await readAuthorizedWorkspace(this.auth), { runId: row.nativeRunId })
+      if (actual) return { ...actual, operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_inventory_generate' || row.name === 'storyforge_work_inventory_resume' ||
@@ -3946,6 +3961,16 @@ export class McpApplication {
       pending.codexCategoryChange = await prepareMcpCodexCategoryChange(await readAuthorizedWorkspace(this.auth), command.args)
       pending.codexCategory = pending.codexCategoryChange.review
     }
+    if (command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_read'
+      || command.name === 'storyforge_codex_production_control') {
+      const native = await import('./codex-production')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.codexProduction = command.name === 'storyforge_codex_production_start'
+        ? await native.previewMcpCodexProductionStart(owner, command.args)
+        : command.name === 'storyforge_codex_production_read' ? (await native.readMcpCodexProductionPart(owner, command.args)).review
+          : await native.previewMcpCodexProductionControl(owner, command.args)
+      if (pending.codexProduction.modelCategory) pending.model = await captureMcpModel(pending.codexProduction.modelCategory)
+    }
     if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
       const { previewMcpLocationExtraction } = await import('./location-extraction')
       pending.locationExtraction = await previewMcpLocationExtraction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5391,6 +5416,8 @@ export class McpApplication {
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
         || command.name === 'storyforge_extension_tool_task'
+        || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
+          && Boolean(pending.codexProduction?.modelCategory))
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() =>
@@ -6452,6 +6479,25 @@ export class McpApplication {
       if (!pending.codexCategoryChange) throw mcpUnavailable()
       const { writeMcpCodexCategory } = await import('./codex-categories')
       return { state: 'committed', result: await writeMcpCodexCategory(owner, this.auth, command.args, pending.codexCategoryChange, row.id) }
+    }
+    if (command.name === 'storyforge_codex_production_start') {
+      if (!pending.codexProduction) throw mcpUnavailable()
+      const { startMcpCodexProduction } = await import('./codex-production')
+      return startMcpCodexProduction(owner, this.auth, command.args, pending.codexProduction, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_codex_production_read') {
+      const { readMcpCodexProductionPart } = await import('./codex-production')
+      const part = await readMcpCodexProductionPart(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { runId: command.args.runId, part: command.args.part,
+        attachment: await this.attachments.add(new Blob([part.content], { type: part.type }), part.name, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_codex_production_control') {
+      const { controlMcpCodexProduction } = await import('./codex-production')
+      return controlMcpCodexProduction(owner, this.auth, command.args, pending.model)
     }
     if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
       const { runMcpLocationExtraction } = await import('./location-extraction')

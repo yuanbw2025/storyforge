@@ -237,6 +237,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_codex_entry_change: '核对并保存设定词条',
   storyforge_codex_category_read: '披露词条分类与字段定义',
   storyforge_codex_category_change: '核对词条分类变更',
+  storyforge_codex_production_start: '确认词条 AI 拆分或补全',
+  storyforge_codex_production_read: '披露词条生产原件',
+  storyforge_codex_production_control: '确认词条候选或恢复任务',
   storyforge_character_read: '披露选定的角色主档',
   storyforge_character_create: '核对并新建角色',
   storyforge_character_update: '核对并保存角色主档',
@@ -883,6 +886,32 @@ function CodexCategoryReview({ category, zh }: { category: NonNullable<McpApprov
   </div>
 }
 
+function CodexProductionReview({ production, zh }: { production: NonNullable<McpApproval['codexProduction']>; zh: boolean }) {
+  const action = { start: ['生成候选', 'Generate candidates'], resume: ['恢复原任务', 'Resume original run'],
+    revise: ['保存作者稿', 'Save author draft'], adopt: ['采纳所选词条', 'Adopt selected entries'],
+    reject: ['拒绝候选', 'Reject candidates'], end: ['结束原任务', 'End original run'], disclose: ['披露原件', 'Disclose original'] }[production.action]
+  const mode = production.mode === 'extract' ? (zh ? '原文拆分' : 'Source extraction') : (zh ? '创意补全' : 'Creative enrichment')
+  return <div className="space-y-2 text-xs">
+    <p className="font-medium">{action[zh ? 0 : 1]} · {mode} · {production.category ?? `#${production.categoryId}`}
+      {production.worldGroup && ` · ${production.worldGroup}`}
+      {production.runId && ` · #${production.runId}`}
+    </p>
+    {production.action === 'start' && <p>{production.supplementTags
+      ? (zh ? '允许补充标签' : 'Allow supplementary tags') : (zh ? '补充标签关闭' : 'Supplementary tags off')}</p>}
+    {production.context && <p>{zh ? '已登记的世界上下文' : 'Registered World context'} · {production.context.sources.join(', ')}</p>}
+    {production.disclosure && <p className="break-all">
+      {({ candidate: zh ? '模型候选' : 'Model candidate', draft: zh ? '作者稿' : 'Author draft',
+        source: zh ? '原输入' : 'Original input', response: zh ? '模型原答' : 'Original model response' })[production.disclosure.kind]}
+      {production.disclosure.hash && ` · ${production.disclosure.hash}`}
+    </p>}
+    {production.text && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{production.text}</pre>}
+    {production.rows?.map(({ index, name, ...fields }) => <details key={index} className="rounded border border-[var(--color-line)] p-2">
+      <summary>{index + 1}. {name}</summary>
+      <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(fields, null, 2)}</pre>
+    </details>)}
+  </div>
+}
+
 function LocationExtractionReview({ extraction, zh }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action][zh ? 0 : 1]}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
@@ -1489,6 +1518,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.geography && <GeographyReview geography={approval.geography} zh={zh} />}
     {approval.codex && <CodexReview codex={approval.codex} zh={zh} />}
     {approval.codexCategory && <CodexCategoryReview category={approval.codexCategory} zh={zh} />}
+    {approval.codexProduction && <CodexProductionReview production={approval.codexProduction} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
     {approval.emotionBeat && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.emotionBeat.title}</p>
