@@ -21,8 +21,9 @@ export async function bindProjectStorageWorkspace(
 export async function bindCreatedProjectStorageWorkspace(
   projectId: number,
   handle: FileSystemDirectoryHandle,
+  signal?: AbortSignal,
 ): Promise<void> {
   const project = await db.projects.get(projectId)
   if (!project) throw new Error('[project-storage] 新项目不存在，无法保存存储位置')
-  await bindProjectStorageWorkspace(project, handle)
+  await bindProjectStorageWorkspace(project, handle, signal)
 }

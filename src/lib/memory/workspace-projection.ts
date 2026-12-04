@@ -1879,7 +1879,15 @@ async function restoredRecordIdForBindingV1(input: {
  */
 export async function restoreWorkspaceFromFolderV1(
   root: FileSystemDirectoryHandle,
+  options?: { expectedPackageHash: string; authority: WorkspacePackageCommitV1 },
 ): Promise<{ projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }> {
+  if (options) {
+    const { pkg } = await inspectWorkspaceFolderRestoreV1(root)
+    if (pkg.packageHash !== options.expectedPackageHash) throw new Error('[memory-workspace] 已选择的恢复目录在确认后变化')
+    options.authority.assertCommitAuthority()
+    return restoreWorkspaceFromSourceV1(root, true, { workspaceUid: pkg.workspaceUid,
+      packageHash: pkg.packageHash, authority: options.authority })
+  }
   return restoreWorkspaceFromSourceV1(root, true)
 }
 
@@ -2062,6 +2070,7 @@ async function restoreWorkspaceFromSourceV1(
           projectId,
           root,
           expectedPlanHash: report.plan.planHash,
+          assertCommitAuthority: authority && (async () => { authority.assertCommitAuthority() }),
         })
         const cleanReport = await buildWorkspaceSelfCheckReportV1(projectId, root)
         const reboundHarnessRunCount = verifiedNodeCount ?? (await db.agentRunEvents.where('projectId').equals(projectId).toArray())
@@ -2238,6 +2247,10 @@ export async function exportWorkspacePackageV1(
   if (report.plan.items.some(item => item.changeKind !== 'clean')) {
     throw new Error('[memory-workspace] 导出工作区包前必须先完成核对同步')
   }
+  return readWorkspaceFolderPackageV1(root)
+}
+
+async function readWorkspaceFolderPackageV1(root: FileSystemDirectoryHandle) {
   const manifestRaw = await readTextAt(root, '.storyforge/manifest.json')
   const bindingsRaw = await readTextAt(root, '.storyforge/bindings.json')
   const recoveryRaw = await readTextAt(root, '.storyforge/recovery/project.json')
@@ -2258,6 +2271,10 @@ export async function exportWorkspacePackageV1(
     files.push({ relativePath, text })
   }
   return workspacePackageFromFilesV1(manifest.workspaceUid, files)
+}
+
+export async function inspectWorkspaceFolderRestoreV1(root: FileSystemDirectoryHandle) {
+  return inspectWorkspacePackageImportV1(await readWorkspaceFolderPackageV1(root))
 }
 
 async function validateWorkspacePackageV1(input: unknown): Promise<WorkspacePackageV1> {

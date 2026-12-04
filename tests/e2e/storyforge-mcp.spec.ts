@@ -1019,6 +1019,52 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
   } finally { await client.close() }
 })
 
+test('MCP restores the original workspace from a selected native recovery folder', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', '来自原生目录的作品')
+  const original = await page.evaluate(async projectId => {
+    const workspaceModule = '/storyforge/src/lib/memory/workspace-projection.ts'
+    const lifecycleModule = '/storyforge/src/lib/workspace/lifecycle.ts'
+    const { buildWorkspaceSelfCheckReportV1, synchronizeProjectChangesToFolderV1 } =
+      await import(workspaceModule) as typeof import('../../src/lib/memory/workspace-projection')
+    const { deleteWorkspace } = await import(lifecycleModule) as typeof import('../../src/lib/workspace/lifecycle')
+    const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('孤立恢复目录', { create: true })
+    Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: async () => root })
+    const check = await buildWorkspaceSelfCheckReportV1(projectId, root)
+    const receipt = await synchronizeProjectChangesToFolderV1({ projectId, root, expectedPlanHash: check.plan.planHash })
+    await deleteWorkspace(projectId)
+    return { workspaceUid: check.plan.workspaceUid, documentCount: Object.keys(receipt.writtenDocumentHashes).length }
+  }, fixture.projectId)
+  let client = await connect(page, '授权导入新工作区')
+  try {
+    const start = await invoke(client, 'project_import_folder', { requestKey: 'native-folder-restore-first' })
+    expect(start.state).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+    await expect(confirm).toBeDisabled()
+    await dialog.getByRole('button', { name: '选择 MCP 工作区文件夹', exact: true }).click()
+    await expect(dialog.getByText(/来自原生目录的作品/)).toBeVisible()
+    const preview = await invoke(client, 'operation_get', { operationId: start.operationId })
+    expect(preview.result).toMatchObject({ workspaceUid: original.workspaceUid, alreadyExists: false,
+      sourceSha256: expect.stringMatching(/^[a-f0-9]{64}$/), recordCount: original.documentCount })
+    await confirm.click()
+    const restored = await waitForOperation(client, start.operationId!, 'committed')
+    const workspace = restored.result?.workspace as { projectId: number; workspaceUid: string; work: { title: string } }
+    expect(workspace).toMatchObject({ workspaceUid: original.workspaceUid, work: { title: '来自原生目录的作品' } })
+    expect(workspace.projectId).not.toBe(fixture.projectId)
+    expect(restored.result).toMatchObject({ cleanDocuments: original.documentCount, sourceSha256: preview.result?.sourceSha256 })
+    await simulateMcpReplyLoss(page, restored.operationId!)
+    expect((await waitForOperation(client, restored.operationId!, 'committed')).result).toEqual(restored.result)
+    await client.close()
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await page.goto('./home/settings?project=' + workspace.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.bound).toBe(true)
+    expect((await invoke(client, 'project_folder_check')).result).toMatchObject({ summary: { clean: original.documentCount, missing: 0, conflict: 0 } })
+  } finally { await client.close() }
+})
+
 test('MCP saves, exports and removes a locally selected native Work cover', async ({ page }) => {
   await openHome(page)
   const fixture = await createFixture(page, 'independent-work', '授权封面')
@@ -1167,7 +1213,7 @@ test('MCP imports a user-selected native backup once and recovers its real works
     expect(JSON.stringify(copilot) === JSON.stringify(editor)).toBe(true)
     const { tools } = await client.listTools()
     expect(tools.map(tool => tool.name)).toEqual([
-      'storyforge_project_import_backup', 'storyforge_project_import_workspace_package',
+      'storyforge_project_import_backup', 'storyforge_project_import_workspace_package', 'storyforge_project_import_folder',
       'storyforge_project_import_original', 'storyforge_project_import_world_package',
       'storyforge_operation_get', 'storyforge_operation_cancel',
     ])

@@ -269,6 +269,7 @@ export interface McpToolArguments {
   }
   storyforge_project_import_backup: RequestKey
   storyforge_project_import_workspace_package: RequestKey & { recoverOperationId?: string }
+  storyforge_project_import_folder: RequestKey
   storyforge_project_import_original: RequestKey
   storyforge_project_import_world_package: RequestKey
   storyforge_work_append_original: RequestKey

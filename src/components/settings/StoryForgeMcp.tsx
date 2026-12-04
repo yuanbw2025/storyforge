@@ -57,6 +57,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_folder_snapshot_save: '将完整工作区快照保存到已绑定文件夹',
   storyforge_project_folder_bind: '选取此工作区的存储文件夹',
   storyforge_project_folder_clear: '解除此工作区的文件夹关联',
+  storyforge_project_import_folder: '从选定目录恢复原工作区',
   storyforge_project_folder_check_read: '披露此工作区的原生文件夹差异报告',
   storyforge_project_folder_sync: '将已核对的项目改动写入绑定文件夹',
   storyforge_project_folder_resolve_project: '保留文件历史并用项目内容解决已核对的冲突',
@@ -900,7 +901,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
   const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
   const choosingCover = approval.name === 'storyforge_work_cover_upload'
-  const choosingFolder = approval.name === 'storyforge_project_folder_bind'
+  const restoringFolder = approval.name === 'storyforge_project_import_folder'
+  const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
   const filePicker = choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
@@ -929,14 +931,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         ? <button type="button" className="lf-action" disabled={reading} onClick={() => {
           setReading(true)
           setError('')
-          void pickFolder({ id: 'storyforge-project-location' }).then(async selected => {
+          void pickFolder({ id: restoringFolder ? 'storyforge-workspace-recovery' : 'storyforge-project-location' }).then(async selected => {
             if (!selected) return
-            if (!await ensureFolderPermission(selected)) throw new Error(zh ? '未获得此文件夹的读写权限。' : 'Read and write permission was not granted.')
-            app.selectFolderBinding(approval.operationId, selected)
+            if (!await ensureFolderPermission(selected, !restoringFolder)) throw new Error(zh ? '未获得此文件夹的访问权限。' : 'Access to this folder was not granted.')
+            await app.selectFolderBinding(approval.operationId, selected)
           }).catch(reason => setError(reason instanceof Error ? reason.message : String(reason))).finally(() => setReading(false))
         }}>{zh ? '选择 MCP 工作区文件夹' : 'Choose the MCP workspace folder'}</button>
         : <p>{zh ? '当前浏览器可以通过工作区包管理备份。' : 'This browser can manage backups through workspace packages.'}</p>)}
       {approval.folderBinding.selectedName !== undefined && <p>{zh ? '选定目录' : 'Selected directory'} · {approval.folderBinding.selectedName}</p>}
+    </div>}
+    {approval.folderRestore && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.folderRestore.projectName} · {approval.folderRestore.fileCount} {zh ? '个已核对文件' : 'verified files'}</p>
+      <p className="break-all">{zh ? '原工作区' : 'Original workspace'} · <code>{approval.folderRestore.workspaceUid}</code></p>
+      {approval.folderRestore.alreadyExists && <p role="status">{zh ? '此工作区已存在，可从原生作品库打开。' : 'This workspace is already available in the native library.'}</p>}
     </div>}
     {approval.workCoverImage && <img className="mt-2 max-h-48 w-full object-contain" src={approval.workCoverImage}
       alt={zh ? '当前已保存的封面' : 'Current saved cover'} />}
@@ -2104,7 +2111,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
-        (choosingFolder && approval.folderBinding?.selectedName === undefined) || (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
+        (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
+        (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists)) ||
+        (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
         (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
         (approval.openWorldCreator?.confirmPreflight && !Object.values(creatorBudgetReview).every(Boolean)) ||
         (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||
