@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type {ChatNarrativeSetupV1} from '../../lib/character-interaction/narrative-setup'
 import type {ChatNarrativePermissionsV1} from '../../lib/types/chat-narrative'
@@ -35,7 +36,7 @@ export default function NarrativeSetup({value, onChange, characters, aiCharacter
         onChange(next)
       }}><option value=""><SfProjectMessage id="/source_c2a436db1262de4fac352df3" /></option>
         {value.playerCharacterKey && !characters.some(c => c.resourceKey === value.playerCharacterKey) && <option value={value.playerCharacterKey}><SfProjectMessage id="/source_d23ffc96a7437a80cecf0675" /></option>}
-        {characters.map(c => <option key={c.resourceKey} value={c.resourceKey} disabled={aiCharacterKeys.includes(c.resourceKey)}>{c.name}{aiCharacterKeys.includes(c.resourceKey) ? '（已由 AI 扮演）' : ''}</option>)}
+        {characters.map(c => <option key={c.resourceKey} value={c.resourceKey} disabled={aiCharacterKeys.includes(c.resourceKey)}>{c.name}{aiCharacterKeys.includes(c.resourceKey) ? <SfProjectMessage2 id="/source_7bc162110c4f4b150ae9f4a3" /> : ''}</option>)}
       </select>)}} /></label>
       <p className="col-span-full"><SfProjectMessage id="/source_19690544baed390738918971" /></p>
       <label><SfProjectMessage id="/source_b824eaa30d83c34c9b054819" params={{p0: (<input value={value.personaName} maxLength={200} onChange={e => change({personaName: e.target.value})}/>)}} /></label>

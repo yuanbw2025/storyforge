@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ImageIcon, Loader2, RefreshCw, Sparkles, XCircle } from "lucide-react";
@@ -203,10 +204,10 @@ export default function TtrpgRuntimeMediaPanel(props: {
                     className={`text-[9px] ${slot.status === "failed" ? "text-danger" : slot.status === "available" ? "text-success" : "text-text-muted"}`}
                   >
                     {url
-                      ? slot.runtimeAsset ? "运行时可用" : "预制可用"
+                      ? slot.runtimeAsset ? <SfProjectMessage2 id="/source_489176e534fadb0de9c51345" /> : <SfProjectMessage2 id="/source_2cb0fcaf06cf754e65928dc2" />
                       : row?.status === "generating"
-                      ? "生成中"
-                      : row?.hasUnresolvedAttempt && slot.status !== "cancelled" ? "结果待确认"
+                      ? <SfProjectMessage2 id="/source_969ef41f7e5bf3a8b5c80c2c" />
+                      : row?.hasUnresolvedAttempt && slot.status !== "cancelled" ? <SfProjectMessage2 id="/source_400d8fa7bdd9dfb63b5798d6" />
                       : STATUS_LABELS[slot.status]}
                   </span>
                 </div>
@@ -269,7 +270,7 @@ export default function TtrpgRuntimeMediaPanel(props: {
                         className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                       >
                         <RefreshCw className="mr-1 inline h-3 w-3" />
-                        {row.canResume ? "继续生成" : `重试 ${row.attemptCount}/${row.maximumAttempts}`}
+                        {row.canResume ? <SfProjectMessage2 id="/source_8f56d4582e974bd868549e88" /> : <SfProjectMessage2 id="/source_4777a0b9a459ee2151f15877" params={{p0: (`${(row.attemptCount)}`), p1: (`${(row.maximumAttempts)}`)}} />}
                       </button>
                     )}
                   {(row?.status === "queued" || slot.status === "failed") &&

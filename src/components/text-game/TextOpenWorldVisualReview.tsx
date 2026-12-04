@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
@@ -37,6 +38,8 @@ export default function TextOpenWorldVisualReview(props: {
   scope: WorkspaceScope; productionId: number; buildId: number; disabled?: boolean
   onChanged?: () => void | Promise<void>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { projectId, worldId, workId } = props.scope
@@ -113,7 +116,7 @@ export default function TextOpenWorldVisualReview(props: {
         <p className="break-all">{asset.source} · {asset.license}</p>
         <code className="block break-all text-[10px]">{asset.artifactKey} · {asset.contentHash.slice(0, 12)}</code>
         {!workspace.immutableRelease && <>
-          <label className="mt-2 block"><SfProjectMessage id="/source_cbd6f8cc945454035d8564a3" params={{p0: (<select aria-label={`图片判断 ${asset.artifactKey}`} disabled={!viewed.has(asset.artifactKey) || busy || props.disabled}
+          <label className="mt-2 block"><SfProjectMessage id="/source_cbd6f8cc945454035d8564a3" params={{p0: (<select aria-label={sfProjectCopy2.text("/source_d091fdc2157713eb9d8b2b22", {p0: (`${(asset.artifactKey)}`)})} disabled={!viewed.has(asset.artifactKey) || busy || props.disabled}
               value={decisions[asset.artifactKey]?.decision ?? ''}
               onChange={event => setDecisions(current => ({ ...current, [asset.artifactKey]: {
                 artifactKey: asset.artifactKey, decision: event.target.value as TextOpenWorldVisualDecisionV1['decision'],
@@ -121,7 +124,7 @@ export default function TextOpenWorldVisualReview(props: {
               } }))} className="ml-2 rounded border border-border bg-bg-base p-2">
               <option value="" disabled>请选择</option><option value="approved">接受</option><option value="rejected"><SfProjectMessage id="/source_e608dd8385577de81f9f381d" /></option>
             </select>)}} /></label>
-          <textarea aria-label={`图片意见 ${asset.artifactKey}`} maxLength={2000}
+          <textarea aria-label={sfProjectCopy2.text("/source_ba98fd90840cdefc71d388ad", {p0: (`${(asset.artifactKey)}`)})} maxLength={2000}
             value={decisions[asset.artifactKey]?.note ?? ''} disabled={!decisions[asset.artifactKey] || busy}
             onChange={event => setDecisions(current => ({ ...current, [asset.artifactKey]: {
               ...current[asset.artifactKey], note: event.target.value,

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Sparkles, Brain, Loader2, Check, AlertCircle, Power, RotateCcw, Trash2, X } from 'lucide-react'
@@ -149,7 +150,7 @@ export default function StyleLearningPanel({ project }: Props) {
           >
             {styleAI.lane.busy
               ? <><SfProjectMessage id="/source_9e5bd3a76eff88d2e6c8e502" params={{p0: (<Loader2 className="w-4 h-4 animate-spin" />)}} /></>
-              : <><Sparkles className="w-4 h-4" /> {hasProfile ? '重新学习我的文风' : '一键学习我的文风'}</>}
+              : <><Sparkles className="w-4 h-4" /> {hasProfile ? <SfProjectMessage2 id="/source_ed3854e63c685adcf4772181" /> : <SfProjectMessage2 id="/source_93ab79c0ca0127ce5c8e5d33" />}</>}
           </button>
 
           <p className="text-[11px] leading-5 text-text-muted">
@@ -238,7 +239,7 @@ export default function StyleLearningPanel({ project }: Props) {
                 }`}
                 title={profile.enabled ? '已开启:生成时注入文风' : '已关闭:生成时不注入'}
               >
-                <Power className="w-3.5 h-3.5" /> {profile.enabled ? '注入中' : '已关闭'}
+                <Power className="w-3.5 h-3.5" /> {profile.enabled ? <SfProjectMessage2 id="/source_0d2bec8d0897ce2076e61be2" /> : '已关闭'}
               </button>
             </div>
 

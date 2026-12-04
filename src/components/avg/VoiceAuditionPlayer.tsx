@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { inspectAvgVoiceBytesV1 } from '../../lib/avg/voice-decoder'
@@ -110,8 +111,8 @@ function VerifiedAudition({ data, assetKey, contentHash, requestIdentityHash, du
       onEnded={e => observe('ended', e.currentTarget)} onError={e => observe('error', e.currentTarget)}
       onSeeking={e => observe('seeking', e.currentTarget)} onSeeked={e => observe('seeked', e.currentTarget)}
       onVolumeChange={e => observe('volumechange', e.currentTarget)} onRateChange={e => observe('ratechange', e.currentTarget)} />}
-    {observation && <p role="status">{observation.outcome === 'ended' ? '本轮完整原速播放结束；仍须作者逐项判断。'
-      : observation.outcome === 'failed' ? '本轮播放失败，未通过审听。'
-      : `本轮已观察 ${observation.playedMs}/${durationMs} 毫秒；尚未形成完整审听。`}</p>}
+    {observation && <p role="status">{observation.outcome === 'ended' ? <SfProjectMessage2 id="/source_373e15f087e3ca5ecc314641" />
+      : observation.outcome === 'failed' ? <SfProjectMessage2 id="/source_694df69ce70576b4a40501af" />
+      : <SfProjectMessage2 id="/source_cc437da46291731016d9cf78" params={{p0: (`${(observation.playedMs)}`), p1: (`${(durationMs)}`)}} />}</p>}
   </section>
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope, WorldRevision } from '../../lib/types'
@@ -98,7 +99,7 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
         <details><summary><SfProjectMessage id="/source_dda9d29c6f4d18e0947341f6" /></summary><ul className="max-h-72 overflow-auto text-sm">
           {update.impact.items.filter(item => item.disposition !== 'unaffected').map(item => <li key={item.key}>
             <strong>{({ rebuild: '重建', stale: '待重验', review: '待复核' } as Record<string, string>)[item.disposition]}</strong>
-            {item.locked && ' · 作者已锁定'} · {item.label}
+            {item.locked && <SfProjectMessage2 id="/source_a44766f5f756d94979f67934" />} · {item.label}
             {item.fieldDiffs.length > 0 && <div><SfProjectMessage id="/source_bdf94365fe93c49a8fc5d25f" params={{p0: ([...new Set(item.fieldDiffs.map(field => fieldLabel(field.pointer)))].join('、'))}} /></div>}
             {item.path.length > 0 && <div><SfProjectMessage id="/source_ba8f5785cc94404231282025" params={{p0: (!item.pathComplete && `${impactNames.get(item.pathRootKey!) ?? '变更来源'} → … → `), p1: ([impactNames.get(item.path[0].from) ?? '原文证据', ...item.path.map(edge => impactNames.get(edge.to) ?? '相关内容')].join(' → ')), p2: (!item.pathComplete && '（这里只展示最近 64 个依赖，完整关系仍保留）')}} /></div>}
             {item.unknownEdges.length > 0 && <div><SfProjectMessage id="/source_3cf338195e96ca51b4388dbd" /></div>}

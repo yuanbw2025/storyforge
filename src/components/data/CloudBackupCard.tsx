@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 云备份卡（GitHub Gist）—— FB-11 数据持久 · A
@@ -114,7 +115,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs text-text-secondary flex items-center gap-1.5"><SfProjectMessage id="/source_830b3acf17a1fa2570f8165e" params={{p0: (<Check className="w-3.5 h-3.5 text-success" />), p1: (<strong>@{username}</strong>), p2: (<em className="not-italic text-[10px] text-text-muted">
-                {rememberPat ? '已在本机记住' : '仅本会话'}
+                {rememberPat ? <SfProjectMessage2 id="/source_0f2db2c2da26b36700a510a1" /> : <SfProjectMessage2 id="/source_03f3abd410a5e2f9c5c7d034" />}
               </em>)}} /></span>
             <button onClick={() => { disconnect(); setBackups(null) }} className="text-[11px] text-text-muted hover:text-error flex items-center gap-0.5"><SfProjectMessage id="/source_2a12fc72a6ebfd62122f7bf9" params={{p0: (<LogOut className="w-3 h-3" />)}} /></button>
           </div>

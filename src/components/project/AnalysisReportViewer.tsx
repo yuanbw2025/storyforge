@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * Phase 28.2 — 结构化分析报告查看器
@@ -211,7 +212,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
               {derivedAI.summary.busy
                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 : <Sparkles className="w-3.5 h-3.5" />}
-              {derivedAI.summary.busy ? '生成中…' : summaryJSON ? '重新生成综合候选' : 'AI 已读范围综合'}
+              {derivedAI.summary.busy ? '生成中…' : summaryJSON ? <SfProjectMessage2 id="/source_6f109675b86730968f126033" /> : <SfProjectMessage2 id="/source_4d6e57ce80a126a4588b475a" />}
             </button>
           )}
         </div>
@@ -336,7 +337,7 @@ function ReferenceDerivedCandidatePanel({
             className="inline-flex items-center gap-1 px-3 py-1 text-xs rounded bg-accent text-white disabled:opacity-50"
           >
             {lane.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-            {lane.adoptionPending ? '继续确认' : '确认写入'}
+            {lane.adoptionPending ? <SfProjectMessage2 id="/source_9907489e098322f3404215b5" /> : '确认写入'}
           </button>
         )}
       </div>
@@ -397,7 +398,7 @@ function MergedView({
                   ? <><SfProjectMessage id="/source_e510aca2af6b6f28eac2b2fc" params={{p0: (<Loader2 className="w-3.5 h-3.5 animate-spin" />)}} /></>
                   : aggregatePending
                     ? <><SfProjectMessage id="/source_53b58d61dfed90c988e04999" params={{p0: (<Sparkles className="w-3.5 h-3.5" />)}} /></>
-                  : <><Sparkles className="w-3.5 h-3.5" /> {aiCharacters.length > 0 ? '重新整理角色卡' : 'AI 整理角色卡'}</>}
+                  : <><Sparkles className="w-3.5 h-3.5" /> {aiCharacters.length > 0 ? <SfProjectMessage2 id="/source_2951c88f7a76215c1c73a221" /> : <SfProjectMessage2 id="/source_5e9b1f4c50842e143e6a685b" />}</>}
               </button>
             )}
           </div>
@@ -537,7 +538,7 @@ function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysi
                   : 'bg-bg-elevated text-text-muted hover:text-text-secondary'
               }`}
             >
-              {c.label || `块 ${i + 1}`}
+              {c.label || <SfProjectMessage2 id="/source_6fb0b768c3ca4e8e8b63ccc4" params={{p0: (`${(i + 1)}`)}} />}
             </button>
           ))}
         </div>

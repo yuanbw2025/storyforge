@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { authorWorldQueryV1, bindWorldQueryResourcesV1, closeWorldQueryAccessV1, openAuthorWorldQueryAccessV1, queryWorldReleaseV1 } from '../../lib/context-gateway/world-query-client'
@@ -113,8 +114,8 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
       <button className="lf-action" disabled={busy}><SfProjectMessage id="/source_6e5c53a17259ea026227dcbd" /></button>
     </form>
     {error && <p role="alert">{error}</p>}
-    {result && <div aria-label={sfProjectCopy.text("/source_4692b6e7812e22f5e321050c")}>{result.diagnostics.map((diagnostic, index) => <p key={index}>{diagnosticLabels[diagnostic.code] ?? '部分内容无法确认。'}</p>)}
-      {result.items.map(item => <article key={item.semanticId}><h4>{item.title}</h4><p>{kindLabels[item.kind]} · {item.modality === 'intent' ? '作者计划' : item.modality === 'belief' ? '角色认知' : '已确认内容'}</p><p><SfProjectMessage id="/source_48110e1437042ec3eab672c8" params={{p0: (item.summary)}} /></p><button disabled={busy || !item.originalAvailable} onClick={() => void readOriginal(item)}><SfProjectMessage id="/source_c997ba6b6106c5a3daf0ce50" /></button></article>)}
+    {result && <div aria-label={sfProjectCopy.text("/source_4692b6e7812e22f5e321050c")}>{result.diagnostics.map((diagnostic, index) => <p key={index}>{diagnosticLabels[diagnostic.code] ?? <SfProjectMessage2 id="/source_d09c10b0da208ac5bc7dbffb" />}</p>)}
+      {result.items.map(item => <article key={item.semanticId}><h4>{item.title}</h4><p>{kindLabels[item.kind]} · {item.modality === 'intent' ? <SfProjectMessage2 id="/source_cf24d3f6a34ac228dcc4658b" /> : item.modality === 'belief' ? '角色认知' : '已确认内容'}</p><p><SfProjectMessage id="/source_48110e1437042ec3eab672c8" params={{p0: (item.summary)}} /></p><button disabled={busy || !item.originalAvailable} onClick={() => void readOriginal(item)}><SfProjectMessage id="/source_c997ba6b6106c5a3daf0ce50" /></button></article>)}
       {result.nextCursor && <button disabled={busy} onClick={() => void run(true)}>下一页</button>}
       <details><summary><SfProjectMessage id="/source_e0408bbce93ee261d7f5680e" /></summary><pre>{JSON.stringify({ release: result.releaseRef, query: result.queryHash, receipt: result.receiptRef, budget: result.budgetUsed }, null, 2)}</pre></details>
     </div>}

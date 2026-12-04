@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -14,6 +15,8 @@ const statuses = { prepared: '尚未发送', dispatched: '等待原回答', succ
 const kinds = { actor: 'NPC', location: '地点', item: '物品' }
 export default function TtrpgOpenEntityModelPanel(props: { input: TtrpgOpenEntityDeskInputV1; oracleSourceRef?: TtrpgOpenSourceRefV1;
   sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [storedPage, setPage] = useState<Desk>(null)
@@ -96,15 +99,15 @@ export default function TtrpgOpenEntityModelPanel(props: { input: TtrpgOpenEntit
         <option value=""><SfProjectMessage id="/source_7b11fbe12bd18adc6ecdc429" /></option>{catalog.map(d => <option key={d.scope.scopeKey} value={d.scope.scopeKey}>{audiences[d.scope.audience]}{d.recipientNames.length ? `：${d.recipientNames.join('、')}` : ''}</option>)}</select>)}} /></label>
       {selected && <>
         <p><SfProjectMessage id="/source_10de922500ad720461f9f104" /></p>
-        <fieldset><legend><SfProjectMessage id="/source_6060d36e04599229d2df858d" /></legend>{selected.templates.map((t, index) => <label key={t.key}><SfProjectMessage id="/source_745bc8b7ce08269f644c4d71" params={{p0: (<input type="checkbox" data-testid={`entity-ai-template-${t.key}`} aria-label={`AI 模板 ${index + 1}（${kinds[t.kind]}）`} disabled={!templates.includes(t.key) && templates.length >= 32} checked={templates.includes(t.key)} onChange={() => toggle(t.key, templates, setTemplates)} />), p1: (kinds[t.kind]), p2: (t.description), p3: (t.remaining), p4: (t.instanceCost)}} /></label>)}</fieldset>
-        <fieldset><legend><SfProjectMessage id="/source_b899337c0be81f7ac2b9f236" /></legend>{selected.placements.map(t => <label key={t.key}><input type="checkbox" data-testid={`entity-ai-placement-${t.key}`} aria-label={`AI 可用${t.use === 'location' ? '地点' : '库存'}：${t.name}`} disabled={!placements.includes(t.key) && placements.length >= 64} checked={placements.includes(t.key)} onChange={() => toggle(t.key, placements, setPlacements)} />{t.use === 'location' ? '地点' : '库存持有人'}：{t.name}</label>)}</fieldset>
+        <fieldset><legend><SfProjectMessage id="/source_6060d36e04599229d2df858d" /></legend>{selected.templates.map((t, index) => <label key={t.key}><SfProjectMessage id="/source_745bc8b7ce08269f644c4d71" params={{p0: (<input type="checkbox" data-testid={`entity-ai-template-${t.key}`} aria-label={sfProjectCopy2.text("/source_612bc2efe42c69dfb30c1aca", {p0: (`${(index + 1)}`), p1: (`${(kinds[t.kind])}`)})} disabled={!templates.includes(t.key) && templates.length >= 32} checked={templates.includes(t.key)} onChange={() => toggle(t.key, templates, setTemplates)} />), p1: (kinds[t.kind]), p2: (t.description), p3: (t.remaining), p4: (t.instanceCost)}} /></label>)}</fieldset>
+        <fieldset><legend><SfProjectMessage id="/source_b899337c0be81f7ac2b9f236" /></legend>{selected.placements.map(t => <label key={t.key}><input type="checkbox" data-testid={`entity-ai-placement-${t.key}`} aria-label={sfProjectCopy2.text("/source_63b63e405c9f030a5c79cffd", {p0: (`${(t.use === 'location' ? '地点' : '库存')}`), p1: (`${(t.name)}`)})} disabled={!placements.includes(t.key) && placements.length >= 64} checked={placements.includes(t.key)} onChange={() => toggle(t.key, placements, setPlacements)} />{t.use === 'location' ? '地点' : <SfProjectMessage2 id="/source_7a458d60bf6094003a78a1e8" />}：{t.name}</label>)}</fieldset>
       </>}
       <label><SfProjectMessage id="/source_cb48f7297300c9df7816977c" params={{p0: (<input aria-label={sfProjectCopy.text("/source_96541be1b2504d76439a4584")} type="number" min="0" max="1000" step="0.01" value={cost} onChange={e => setCost(e.target.value)} />)}} /></label>
       <label><SfProjectMessage id="/source_3e599cedfbdb17604c2509d3" params={{p0: (<input type="checkbox" checked={allowed} onChange={e => setAllowed(e.target.checked)} />)}} /></label>
       <button disabled={!allowed || !selected || !templates.length || !cost.trim() || !Number.isFinite(Number(cost)) || Number(cost) < 0} onClick={() => void send()}><SfProjectMessage id="/source_abdb8cd0e99fae6ed41016a0" /></button>
     </fieldset>}
     {page && !page.canRequest && <p>{page.unavailable}</p>}
-    {sending && <p role="status">{activeRequest.current ? '本次请求已准备，正在处理原回答。' : '正在准备本次资料和请求。'}</p>}
+    {sending && <p role="status">{activeRequest.current ? <SfProjectMessage2 id="/source_3bd7740ec75fff1a5fd1f943" /> : <SfProjectMessage2 id="/source_a358d1167b0d9f7ea4b92a09" />}</p>}
     {sending && activeRequest.current && <aside><p><SfProjectMessage id="/source_b1a4f1e297e4524b04c652b0" /></p><button disabled={stopping} onClick={() => void stop()}><SfProjectMessage id="/source_4fb22e2de1241d60dedf3101" /></button></aside>}
     {Boolean(page?.requests.length) && <label><SfProjectMessage id="/source_81d4071835fd7daf35d3c863" params={{p0: (<select aria-label={sfProjectCopy.text("/source_55db8f5376b86edb8a34934f")} disabled={props.busy} value={requestKey || request?.requestKey || ''} onChange={e => { revision.current += 1; setPage(null); setReviewed(false); setRequestKey(e.target.value) }}>
       {page!.requests.map((r, index) => <option key={r.requestKey} value={r.requestKey}><SfProjectMessage id="/source_37744792a70e7233eabf985a" params={{p0: (index + 1), p1: (audiences[r.audience]), p2: (statuses[r.status])}} /></option>)}</select>)}} /></label>}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Loader2, Network, RefreshCw, Sparkles, Trash2 } from 'lucide-react'
@@ -39,6 +40,8 @@ export default function StorylineProgressPanel(props: {
   onArcsChanged: () => Promise<void>
   initialRecordTarget?: StoryArcInitialRecordTarget | null
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { progress: loadedProgress, crossings: loadedCrossings, loading, loadError: projectionLoadError, loadAll } = useStorylineProgressStore()
@@ -166,7 +169,7 @@ export default function StorylineProgressPanel(props: {
             <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_73e6ec8e513cec18fed8fa77" params={{p0: (<Network className="w-4 h-4 text-accent" />)}} /></h3>
             <p className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_bd96daef902642c0da9ff0f6" /></p>
           </div>
-          <span className="text-[11px] text-text-muted">{loading ? '正在读取进度…' : readError ? '进度读取失败' : `已确认 ${progress.length} 条进度 · ${crossings.length} 个交汇`}</span>
+          <span className="text-[11px] text-text-muted">{loading ? <SfProjectMessage2 id="/source_c167ac174ff3ad8f33012471" /> : readError ? <SfProjectMessage2 id="/source_eb787191930998da67623217" /> : <SfProjectMessage2 id="/source_ac9c3556f8d56062100e3a02" params={{p0: (`${(progress.length)}`), p1: (`${(crossings.length)}`)}} />}</span>
         </div>
 
         <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
@@ -210,7 +213,7 @@ export default function StorylineProgressPanel(props: {
                 }`}
               >
                 <div className="flex justify-between gap-2">
-                  <strong className="text-sm text-text-primary">{arc?.name ?? `故事线 #${row.arcId}`}</strong>
+                  <strong className="text-sm text-text-primary">{arc?.name ?? <SfProjectMessage2 id="/source_565fccd703b4581743a1d0e9" params={{p0: (`${(row.arcId)}`)}} />}</strong>
                   <span className="text-xs text-accent">{STATUS_LABELS[row.status]}</span>
                 </div>
                 {stage && <p className="text-xs text-text-secondary mt-1"><SfProjectMessage id="/source_f9c53e0b725cd336cf642715" params={{p0: (stage.title)}} /></p>}
@@ -268,7 +271,7 @@ export default function StorylineProgressPanel(props: {
                 onClick={() => { void acceptAll() }}
                 disabled={props.copilot.busy || accepted || loading || candidateComposing || Boolean(readError) || !candidateReview.valid}
                 className="text-xs text-accent flex items-center gap-1 disabled:opacity-50"
-              ><Check className="w-3 h-3" /> {accepted ? '已采纳' : '采纳本次映射'}</button>}
+              ><Check className="w-3 h-3" /> {accepted ? '已采纳' : <SfProjectMessage2 id="/source_87cc1cd63b7abebec43bc7fb" />}</button>}
               <button
                 onClick={() => { setAccepted(false); if (pendingCandidate) void props.copilot.rejectCandidate(pendingCandidate) }}
                 disabled={props.copilot.busy}
@@ -292,7 +295,7 @@ export default function StorylineProgressPanel(props: {
           {candidates.progress.map(item => (
             <CandidateCard
               key={`p:${item.arcId}`}
-              title={`推进 · ${arcsById.get(item.arcId)?.name ?? item.arcId}`}
+              title={sfProjectCopy2.text("/source_7334fe88b51956170aff1c44", {p0: (`${(arcsById.get(item.arcId)?.name ?? item.arcId)}`)})}
               text={`${STATUS_LABELS[item.status]} · ${item.progressNote}`}
               quote={item.evidenceQuote}
               accepted={accepted}
@@ -303,7 +306,7 @@ export default function StorylineProgressPanel(props: {
           {candidates.crossings.map(item => (
             <CandidateCard
               key={`c:${item.arcIdA}:${item.arcIdB}`}
-              title={`交汇 · ${arcsById.get(item.arcIdA)?.name} × ${arcsById.get(item.arcIdB)?.name}`}
+              title={sfProjectCopy2.text("/source_382e489fbab5ae5a7c546c92", {p0: (`${(arcsById.get(item.arcIdA)?.name)}`), p1: (`${(arcsById.get(item.arcIdB)?.name)}`)})}
               text={item.note}
               quote={item.evidenceQuote}
               accepted={accepted}
@@ -314,7 +317,7 @@ export default function StorylineProgressPanel(props: {
           {candidates.newArcs.map(item => (
             <CandidateCard
               key={`n:${item.name}`}
-              title={`疑似新故事线 · ${item.name}`}
+              title={sfProjectCopy2.text("/source_09bffe77403b11bb5607e46f", {p0: (`${(item.name)}`)})}
               text={`${item.arcType === 'main' ? '主线' : '支线'} · ${item.description}`}
               quote={item.evidenceQuote}
               accepted={accepted}

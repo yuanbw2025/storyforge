@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { Activity, BookOpen, HeartPulse, Shield, Sparkles, WandSparkles } from 'lucide-react'
 import {
@@ -37,6 +38,8 @@ function ResourceMeter(props: {
 export default function TextOpenWorldCharacterPanel(props: {
   projection: TextOpenWorldSessionProjectionV1
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   // Deliberately recompute from the authoritative Projection on every render.
@@ -59,7 +62,7 @@ export default function TextOpenWorldCharacterPanel(props: {
     >
       <span
         role="img"
-        aria-label={`${identity.name}的头像占位`}
+        aria-label={sfProjectCopy2.text("/source_d235dad3f05b556160b9dc0e", {p0: (`${(identity.name)}`)})}
         className="grid h-[72px] w-[72px] place-items-center rounded-xl border border-accent/35 bg-bg-base font-serif text-3xl text-accent sm:h-[88px] sm:w-[88px]"
         data-testid="text-open-world-character-portrait-placeholder"
       >
@@ -74,7 +77,7 @@ export default function TextOpenWorldCharacterPanel(props: {
           <span className="rounded-full border border-border px-2 py-1 text-[9px] text-text-muted"><SfProjectMessage id="/source_07833c169abe6d450878748c" params={{p0: (progression.level), p1: (identity.pronouns ? ` · ${identity.pronouns}` : '')}} /></span>
         </div>
         <p className="mt-2 break-words text-xs leading-6 text-text-muted">
-          {identity.background || '这位主角的公开背景仍有待故事展开。'}
+          {identity.background || <SfProjectMessage2 id="/source_54dd22fe2a4ab4891042c711" />}
         </p>
       </div>
       <div className="col-span-2 grid gap-2 border-t border-border/70 pt-4 sm:grid-cols-2">
@@ -107,15 +110,15 @@ export default function TextOpenWorldCharacterPanel(props: {
             <span className="font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_70581a558a67abdecef9d125" params={{p0: (progression.experience)}} /></span>
           </span>
           <progress
-            aria-label={`等级经验进度 ${experiencePercent}%`}
+            aria-label={sfProjectCopy2.text("/source_719b22299f9bd60305e5af0a", {p0: (`${(experiencePercent)}`)})}
             className="h-2 w-full accent-accent"
             max={100}
             value={experiencePercent}
           />
           <small className="text-text-muted">
             {progression.atMaximumLevel
-              ? `已达 ${progression.maximumLevel} 级上限`
-              : `本级 ${progression.experienceIntoLevel}/${progression.experienceForNextLevel} EXP`}
+              ? <SfProjectMessage2 id="/source_6d30fa5d465d295ced936ad9" params={{p0: (`${(progression.maximumLevel)}`)}} />
+              : <SfProjectMessage2 id="/source_89e14d7dd44d6114f34f918a" params={{p0: (`${(progression.experienceIntoLevel)}`), p1: (`${(progression.experienceForNextLevel)}`)}} />}
           </small>
         </div>
       </article>
@@ -216,11 +219,11 @@ export default function TextOpenWorldCharacterPanel(props: {
           </div>}
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
             <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_86344fd28ab4ea2d54c4932f" /></dt><dd className="inline">{skill.availabilityLabel}</dd></div>
-            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_409b2c7954c3f2654b989afc" /></dt><dd className="inline">{skill.resourceCost ? `${skill.resourceCost} 技能资源` : '无'}</dd></div>
-            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_47e218e0ad79cc0e308c79f3" /></dt><dd className="inline">{skill.cooldownTurns ? `${skill.cooldownTurns} 回合` : '无'}</dd></div>
+            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_409b2c7954c3f2654b989afc" /></dt><dd className="inline">{skill.resourceCost ? <SfProjectMessage2 id="/source_f37d32b303e8a8b193b59f70" params={{p0: (`${(skill.resourceCost)}`)}} /> : '无'}</dd></div>
+            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_47e218e0ad79cc0e308c79f3" /></dt><dd className="inline">{skill.cooldownTurns ? <SfProjectMessage2 id="/source_38a229be9d2e4b309492afc4" params={{p0: (`${(skill.cooldownTurns)}`)}} /> : '无'}</dd></div>
             {skill.learned && skill.activationLabel === '主动技能' && <div>
               <dt className="inline text-text-muted"><SfProjectMessage id="/source_fca2731847feaa8238780905" /></dt>
-              <dd className="inline">{skill.cooldownRemainingTurns ? `剩余 ${skill.cooldownRemainingTurns} 回合` : '已结束'}</dd>
+              <dd className="inline">{skill.cooldownRemainingTurns ? <SfProjectMessage2 id="/source_8cf18fb05613a9e07511f67a" params={{p0: (`${(skill.cooldownRemainingTurns)}`)}} /> : <SfProjectMessage2 id="/source_d79b1d0e5c61745ba89a882e" />}</dd>
             </div>}
             {skill.scalingAttributeLabel && <div className="col-span-2"><dt className="inline text-text-muted"><SfProjectMessage id="/source_2da8668593278d13f215722c" /></dt><dd className="inline">{skill.scalingAttributeLabel}</dd></div>}
           </dl>

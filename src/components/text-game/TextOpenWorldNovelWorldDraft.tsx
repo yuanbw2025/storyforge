@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Globe2, Loader2 } from 'lucide-react'
@@ -76,7 +77,7 @@ export default function TextOpenWorldNovelWorldDraft({ sourceScope }: { sourceSc
       {derivedProjectId == null && <>
         <label className="flex items-start gap-2 text-xs leading-6"><input type="checkbox" className="mt-1" checked={acknowledged} disabled={busy} onChange={event => setAcknowledged(event.target.checked)} /><span><SfProjectMessage id="/source_712b1e5d4beb61e99d91759d" /></span></label>
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={!acknowledged || busy} onClick={() => void derive()} className="rounded-lg bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><Globe2 className="mr-2 inline h-4 w-4" />{busy ? '正在派生草稿…' : '派生独立世界草稿'}</button>
+          <button type="button" disabled={!acknowledged || busy} onClick={() => void derive()} className="rounded-lg bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><Globe2 className="mr-2 inline h-4 w-4" />{busy ? <SfProjectMessage2 id="/source_b6de34cc0b96a3876ec9e364" /> : <SfProjectMessage2 id="/source_de563e761edb93ebf6f1042b" />}</button>
           <button type="button" disabled={busy} onClick={() => setAcknowledged(false)} className="rounded-lg border border-border px-3 py-2 text-xs"><SfProjectMessage id="/source_8742139a6450f72782858844" /></button>
         </div>
       </>}

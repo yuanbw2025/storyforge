@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import type { StateCard } from '../../lib/types'
@@ -10,6 +11,8 @@ export default function StateCardRepair({ card, error, onSave }: {
   error: string | null
   onSave: (fields: string, expectedFields: unknown) => Promise<void>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [editing, setEditing] = useState(false)
@@ -76,13 +79,13 @@ export default function StateCardRepair({ card, error, onSave }: {
           return <div key={index} className="rounded border border-border p-2 space-y-2">
             <p className="text-xs text-text-muted"><SfProjectMessage id="/source_ec9021323062186ac0e1b00f" params={{p0: (index + 1), p1: (invalid ? ' · 原字段格式异常，请补充或移除' : '')}} /></p>
             <div className="flex flex-wrap gap-2">
-              <CInput aria-label={`${card.entityName}的字段${index + 1}名称`} disabled={saving}
+              <CInput aria-label={sfProjectCopy2.text("/source_d7f675460ef8000c5e4846a0", {p0: (`${(card.entityName)}`), p1: (`${(index + 1)}`)})} disabled={saving}
                 value={typeof field?.key === 'string' ? field.key : ''} onChange={event => changeField(index, { key: event.target.value })}
                 className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-sm" placeholder={sfProjectCopy.text("/source_297c352ee096242367cd1590")} />
-              <CInput aria-label={`${card.entityName}的字段${index + 1}值`} disabled={saving}
+              <CInput aria-label={sfProjectCopy2.text("/source_0d367278cc18e470a6e16994", {p0: (`${(card.entityName)}`), p1: (`${(index + 1)}`)})} disabled={saving}
                 value={typeof field?.value === 'string' ? field.value : ''} onChange={event => changeField(index, { value: event.target.value })}
                 className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-sm" placeholder={sfProjectCopy.text("/source_0f2e15b9ea39aae0f7fd0ae4")} />
-              <button type="button" disabled={saving} aria-label={`删除第${index + 1}项`}
+              <button type="button" disabled={saving} aria-label={sfProjectCopy2.text("/source_d8c0877b898ef68d6c3b8b37", {p0: (`${(index + 1)}`)})}
                 onClick={() => setDraft(JSON.stringify(rows!.filter((_, i) => i !== index)))} className="text-sm text-error">移除此项</button>
             </div>
             {invalid && <details className="text-xs text-text-muted"><summary><SfProjectMessage id="/source_ba28028ab8c92f2365e5bef6" /></summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify(row)}</pre></details>}
@@ -92,17 +95,17 @@ export default function StateCardRepair({ card, error, onSave }: {
           onClick={() => setDraft(JSON.stringify([...rows!, { key: '', value: '' }]))}>添加字段</button>
       </div> : <>
         <p className="text-xs text-text-muted"><SfProjectMessage id="/source_b56535afa8ad0675d70c17e4" /></p>
-        <pre className="text-xs whitespace-pre-wrap break-all">{'[{"key":"位置","value":"山门"}]'}</pre>
-        <CTextarea aria-label={`${card.entityName}的状态字段原文`} value={draft} disabled={saving}
+        <pre className="text-xs whitespace-pre-wrap break-all">{<SfProjectMessage2 id="/source_0566faba1f6b9cce62bfd215" />}</pre>
+        <CTextarea aria-label={sfProjectCopy2.text("/source_b21fb279f62386fe328b7aa4", {p0: (`${(card.entityName)}`)})} value={draft} disabled={saving}
           onChange={event => setDraft(event.target.value)} rows={7}
           className="w-full min-w-0 rounded border border-border bg-bg-base p-2 text-sm font-mono" />
       </>}
       <button type="button" disabled={saving} className="text-xs text-text-muted" onClick={() => setRawMode(value => !value)}>
-        {rawMode ? '返回逐字段修复' : '编辑原始内容'}
+        {rawMode ? <SfProjectMessage2 id="/source_7fba488578df4c468e8585b2" /> : <SfProjectMessage2 id="/source_4d7bfe71caf0f694a5d3ec9d" />}
       </button>
       {saveError && <p role="alert" className="text-sm text-error">{saveError}</p>}
       <div className="flex gap-3 text-sm">
-        <button type="button" disabled={saving} onClick={() => { void save() }} className="rounded bg-accent px-3 py-1.5 text-white disabled:opacity-50">{saving ? '保存中…' : '保存修复'}</button>
+        <button type="button" disabled={saving} onClick={() => { void save() }} className="rounded bg-accent px-3 py-1.5 text-white disabled:opacity-50">{saving ? '保存中…' : <SfProjectMessage2 id="/source_9503d1165aca28c7f7ef0cd3" />}</button>
         <button type="button" disabled={saving} onClick={() => setEditing(false)} className="text-text-secondary">取消</button>
       </div>
     </div>}

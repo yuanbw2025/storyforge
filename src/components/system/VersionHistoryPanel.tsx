@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
@@ -105,7 +106,7 @@ export default function VersionHistoryPanel({ project }: Props) {
             disabled={creating}
             className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded hover:bg-accent-hover disabled:opacity-50"
           >
-            <Plus className="w-4 h-4" /> {creating ? '创建中...' : '创建快照'}
+            <Plus className="w-4 h-4" /> {creating ? <SfProjectMessage2 id="/source_687d8f3ba99e45e8126b03cf" /> : <SfProjectMessage2 id="/source_db20d057704f9bee79ca98ec" />}
           </button>
         </div>
         <p className="mt-2 text-xs text-text-muted">
@@ -143,7 +144,7 @@ export default function VersionHistoryPanel({ project }: Props) {
                         ? 'bg-accent/15 text-accent'
                         : 'bg-info/15 text-info'
                     }`}>
-                      {s.type === 'manual' ? '手动' : '自动'}
+                      {s.type === 'manual' ? '手动' : <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" />}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 mt-0.5 text-xs text-text-muted">
@@ -165,7 +166,7 @@ export default function VersionHistoryPanel({ project }: Props) {
                     className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    {restoring === s.id ? '恢复中...' : '恢复'}
+                    {restoring === s.id ? <SfProjectMessage2 id="/source_c93c8b1cadcc5f18c021dad3" /> : '恢复'}
                   </button>
                   <button
                     onClick={() => handleDelete(s.id!, s.label)}

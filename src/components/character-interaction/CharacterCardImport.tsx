@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
 import {CHAT_CARD_FILE_LIMIT, confirmChatCharacterCardPreviewV1, previewChatCharacterCardV2, type ChatCharacterCardPreviewV1} from '../../lib/character-interaction/character-card'
@@ -36,7 +37,7 @@ export default function CharacterCardImport({disabled, onImport}: {disabled: boo
       <dl className="space-y-3">{[
         ['姓名 → 姓名', preview.name], ['description → 经历与目标', preview.background],
         ['personality → 性格与顾虑', preview.personality], ['mes_example → 说话方式参考', preview.voice],
-      ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded border border-border p-2">{value || '空'}</dd></div>)}</dl>
+      ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded border border-border p-2">{value || <SfProjectMessage2 id="/source_2f8267a89ad55e6b6ccc4831" />}</dd></div>)}</dl>
       {preview.scenario && <details><summary><SfProjectMessage id="/source_8d275295bb9b42d45053d5dd" /></summary><p className="whitespace-pre-wrap break-words">{preview.scenario}</p></details>}
       <p><SfProjectMessage id="/source_dea0a23b4b89aaa36fae4ee8" /></p>
       {!!preview.origin.unsupportedFields.length && <p className="break-words"><SfProjectMessage id="/source_04d2d52a25a65f5620be8308" params={{p0: (preview.origin.unsupportedFields.join('、'))}} /></p>}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -158,7 +159,7 @@ export default function MistHarborPage() {
                 )}
                 <button className="primary" disabled={busy} onClick={() => void start(false)}>
                   {busy ? <Loader2 className="animate-spin" size={18} /> : <ArrowRight size={18} />}{' '}
-                  {resumeId != null ? '从头开始' : '开始故事'}
+                  {resumeId != null ? <SfProjectMessage2 id="/source_a0c4892979def8546b91d62d" /> : <SfProjectMessage2 id="/source_960488b307b96941e3370855" />}
                 </button>
               </div>
             </div>

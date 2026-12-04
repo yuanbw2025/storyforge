@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Landmark, Loader2, ScanSearch, X } from 'lucide-react'
@@ -246,7 +247,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
           <button onClick={() => void extractFromSettings()} disabled={scanBusy || !!scanCandidate || unsafeRunId != null || !scope}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500/15 text-xs text-amber-300 hover:bg-amber-500/25 disabled:opacity-50">
             {scanBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ScanSearch className="w-3.5 h-3.5" />}
-            {scanBusy ? '正在处理扫描…' : '扫描已登记设定'}
+            {scanBusy ? <SfProjectMessage2 id="/source_afe6b57d2002bb42bbd6a4cc" /> : <SfProjectMessage2 id="/source_c5256f885ac8da9d60a36d1a" />}
           </button>
           {unsafeRunId != null && (
             <button onClick={() => void handleAbandonScan()} disabled={scanBusy}
@@ -274,7 +275,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
             <div className="flex items-center gap-2 mt-3">
               <button onClick={() => void handleAdoptScan()} disabled={scanBusy}
                 className="px-3 py-1.5 rounded-md bg-emerald-500/15 text-xs text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50">
-                {resumeAdoption ? '继续已确认写入' : (scanCandidate.assertions.length ? '确认写入事实候选' : '确认完成空批次')}
+                {resumeAdoption ? <SfProjectMessage2 id="/source_da2d95695d32a2e5623bf5cd" /> : (scanCandidate.assertions.length ? <SfProjectMessage2 id="/source_f378dccb28d2a54944531ff5" /> : <SfProjectMessage2 id="/source_c0637e2197b0f255ce7f88b2" />)}
               </button>
               {!resumeAdoption && (
                 <button onClick={() => void handleRejectScan()} disabled={scanBusy}

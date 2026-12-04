@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
 import type { LocalSaveIntentV1, LocalSaveAckV1 } from '../../lib/authoring/local-save-evidence'
@@ -165,7 +166,7 @@ export default function OutlineVolumeDetail({
       <div>
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-sm font-medium text-text-primary">
-            {hasBlocks ? '故事结构' : '章节列表'}
+            {hasBlocks ? <SfProjectMessage2 id="/source_ba5856e1f6d9ef2d9e246553" /> : <SfProjectMessage2 id="/source_b944b729cbbef2b73fbbb263" />}
             <span className="text-text-muted font-normal ml-1"><SfProjectMessage id="/source_e5c2590b38d03352f322a57f" params={{p0: (directChapters.length + blockChapterCount)}} /></span>
           </h3>
           <div className="flex items-center gap-2">

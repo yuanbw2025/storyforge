@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -49,6 +50,8 @@ export default function TextOpenWorldLauncher(props: {
   scope: WorkspaceScope
   worldGroupId: number | null
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const store = useTextOpenWorldPlayerStore()
@@ -137,10 +140,10 @@ export default function TextOpenWorldLauncher(props: {
     <div className="avg-title-atmosphere open-world-launcher-atmosphere" aria-hidden="true" />
     <main className="avg-title-content open-world-launcher-content">
       <span className="avg-title-kicker"><SfProjectMessage id="/source_548b9d749a2b915adb66ada3" params={{p0: (<Globe2 />)}} /></span>
-      <h2>{selectedRelease ? '游戏详情' : '文字开放世界游戏库'}</h2>
+      <h2>{selectedRelease ? <SfProjectMessage2 id="/source_e978ad46c589b401d7e1a8e5" /> : <SfProjectMessage2 id="/source_5435f657c7bd223ff3d5d7e1" />}</h2>
       <p>{selectedRelease
-        ? '确认主角、世界规模与冻结版本，再开始一条新的冒险时间线。'
-        : '从正式发布开始开放世界旅程；新游戏和每一个旧存档都精确绑定自己的不可变版本。'}</p>
+        ? <SfProjectMessage2 id="/source_76357f1e354d4b57b8ac398c" />
+        : <SfProjectMessage2 id="/source_41ce7434c048adc88480be17" />}</p>
 
       {libraryIssue && <TextOpenWorldPlayerStateNotice
         issue={libraryIssue}
@@ -161,11 +164,11 @@ export default function TextOpenWorldLauncher(props: {
           <div className="textgame-title-copy">
             <small><SfProjectMessage id="/source_fa4da2eaad1963b4ae6ec07a" params={{p0: (selectedRelease.release.version), p1: (selectedSummary?.shapeLabel ?? '发布损坏')}} /></small>
             <h3>{selectedSummary?.title ?? selectedRelease.release.label}</h3>
-            <p>{selectedSummary?.description ?? '这个发布未通过完整性校验，不能用于创建新游戏。'}</p>
+            <p>{selectedSummary?.description ?? <SfProjectMessage2 id="/source_32f735ed0505b213a165bf44" />}</p>
             {selectedSummary && <>
               <div className="textgame-player-role"><i>{selectedSummary.protagonistName.slice(0, 1)}</i><span>
                 <small><SfProjectMessage id="/source_904b0eb1f0285a70fd16160b" /></small><strong>{selectedSummary.protagonistName}</strong>
-                <p>{selectedSummary.protagonistDescription || '由当前发布冻结的玩家角色。'}</p>
+                <p>{selectedSummary.protagonistDescription || <SfProjectMessage2 id="/source_3445ce6880df5d32192dee7c" />}</p>
               </span></div>
               <div className="textgame-title-stats">
                 <span><SfProjectMessage id="/source_c4438f60532ed2c3713d764a" params={{p0: (selectedSummary.regionCount)}} /></span>
@@ -202,11 +205,11 @@ export default function TextOpenWorldLauncher(props: {
               : <div className="textgame-title-actions">
                 <button type="button" className="textgame-start" disabled={!selectedRelease.manifest || selectedHistoricalNovel || store.loading || store.busy}
                   onClick={() => void run(() => store.start(selectedRelease.release.id!))}>
-                  <Plus />{selectedHistoricalNovel ? '历史小说来源仅供只读' : '新旅程'}
+                  <Plus />{selectedHistoricalNovel ? <SfProjectMessage2 id="/source_480cd1af3237cd0edebc7e54" /> : <SfProjectMessage2 id="/source_a2872af93849228c151b098c" />}
                 </button>
                 {selectedReleaseSessions[0] && <button type="button" disabled={store.loading || store.busy}
                   onClick={() => void run(() => store.select(selectedReleaseSessions[0]!.id!))}>
-                  <Play />{selectedHistoricalNovel ? '查看最近存档' : '继续最近存档'}
+                  <Play />{selectedHistoricalNovel ? <SfProjectMessage2 id="/source_9a542dc57dfecd11651f6b47" /> : <SfProjectMessage2 id="/source_d9cb920778038355c04c48d0" />}
                 </button>}
               </div>}
           </div>
@@ -220,7 +223,7 @@ export default function TextOpenWorldLauncher(props: {
             {visibleCatalog.map(item => {
               const summary = item.release.id == null ? null : summaries.get(item.release.id) ?? null
               return <article key={item.release.id ?? item.release.contentHash}>
-                <button type="button" aria-label={`查看游戏：${summary?.title ?? item.release.label}`}
+                <button type="button" aria-label={sfProjectCopy2.text("/source_4a04310d9b72c1f603932a18", {p0: (`${(summary?.title ?? item.release.label)}`)})}
                   data-release-id={item.release.id ?? undefined}
                   disabled={store.loading || store.busy}
                   onClick={() => openRelease(item.release.id ?? null)}>
@@ -228,7 +231,7 @@ export default function TextOpenWorldLauncher(props: {
                   <span className="textgame-catalog-copy">
                     <small><SfProjectMessage id="/source_98980a7b0387a4607c316405" params={{p0: (item.release.version), p1: (summary?.shapeLabel ?? '完整性校验失败')}} /></small>
                     <strong>{summary?.title ?? item.release.label}</strong>
-                    <p>{summary?.description ?? '这个版本未通过完整性核对，暂时不能开始新旅程。'}</p>
+                    <p>{summary?.description ?? <SfProjectMessage2 id="/source_13e573b1145fc54fd21295bf" />}</p>
                     {summary && <i><SfProjectMessage id="/source_3d0b7e1b0fd368322b3129da" params={{p0: (summary.regionCount), p1: (summary.locationCount), p2: (summary.questCount), p3: (summary.protagonistName)}} /></i>}
                   </span>
                   <span className="textgame-catalog-open"><SfProjectMessage id="/source_96077b6d386b850c1486340b" params={{p0: (<ChevronRight />)}} /></span>
@@ -254,7 +257,7 @@ export default function TextOpenWorldLauncher(props: {
                   <p><SfProjectMessage id="/source_5bc12c44c9d9e41f087d3f69" params={{p0: (summary?.title ?? releaseItem?.release.label ?? '发布不可用'), p1: (releaseItem?.release.version ?? '?')}} /></p>
                   <small><SfProjectMessage id="/source_0c4b1af8bd4c81bce058731e" params={{p0: (<Clock3 />), p1: (dateLabel(session.updatedAt)), p2: (statusLabel(session.status))}} /></small>
                 </button>
-                <button type="button" aria-label={`删除存档：${session.title}`} disabled={store.loading || store.busy}
+                <button type="button" aria-label={sfProjectCopy2.text("/source_f0871a7e3843bc3a3b06e574", {p0: (`${(session.title)}`)})} disabled={store.loading || store.busy}
                   onClick={() => void run(() => remove(session.id!, session.title))}><Trash2 /></button>
               </article>
             })}</div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import TtrpgOpenProductionReview from './TtrpgOpenProductionReview'
@@ -134,7 +135,7 @@ export default function TtrpgOpenContentRevision(props: {
       {proposal && <div role="status" className="my-3 rounded border border-border p-3">
         {proposal.blockedReason ? <p role="alert"><SfProjectMessage id="/source_d07575d09c0bcebf1ca00e31" params={{p0: (proposal.additionalTaskKeys.length)}} /></p>
           : <p><SfProjectMessage id="/source_9d22ebbdb8790a17c44641a3" params={{p0: (proposal.tasks.filter(task => task.execution === 'model').length)}} /></p>}
-        <ul className="my-2 list-inside list-disc">{proposal.tasks.map(task => <li key={task.taskKey}>{LABELS[task.taskKey] ?? task.taskKey}：{task.execution === 'author' ? proposal.blockedReason ? '原修订稿（未提交）' : '采用本次作者稿' : task.execution === 'model' ? '重新生成并审阅' : '重新校验'}</li>)}</ul>
+        <ul className="my-2 list-inside list-disc">{proposal.tasks.map(task => <li key={task.taskKey}>{LABELS[task.taskKey] ?? task.taskKey}：{task.execution === 'author' ? proposal.blockedReason ? <SfProjectMessage2 id="/source_dc54220259e84afa2b687eee" /> : <SfProjectMessage2 id="/source_2990d65997c1b5f6a1ef0606" /> : task.execution === 'model' ? <SfProjectMessage2 id="/source_04ddedc564d91c3ff379528c" /> : <SfProjectMessage2 id="/source_e61036548bc767fb6c6846ed" />}</li>)}</ul>
         {!proposal.blockedReason && <button type="button" disabled={locked} onClick={() => { void submit() }} className="rounded bg-accent px-3 py-2 text-white"><SfProjectMessage id="/source_814556b2bbd466db89b6ded6" /></button>}
       </div>}
     </>}
@@ -142,6 +143,8 @@ export default function TtrpgOpenContentRevision(props: {
 }
 
 function VisualBaselines(props: { value: string; onChange: (text: string) => void; disabled: boolean }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const [page, setPage] = useState(0)
   type Expression = { expressionKey: string; prompt: string }
   let root: { metadata: { visualBible: { characters: Array<{ characterKey: string; expressionBaselines: Expression[] }> } } }
@@ -165,9 +168,9 @@ function VisualBaselines(props: { value: string; onChange: (text: string) => voi
     {rows.slice(shown * 10, (shown + 1) * 10).map((row, offset) => <article key={`${shown * 10 + offset}:${row.characterKey}`} className="rounded border border-border p-3">
       <p>{row.characterKey}</p>{row.expressionBaselines.length === 0 && <p className="my-2 text-error"><SfProjectMessage id="/source_8763e950e48f692616ed2c1d" /></p>}
       {row.expressionBaselines.map((expression, index) => <div key={index} className="my-2 grid gap-2">
-        <label><SfProjectMessage id="/source_0272811b3677d831c5eb7320" params={{p0: (<input aria-label={`${row.characterKey} 表情 ${index + 1} 标识`} value={typeof expression?.expressionKey === 'string' ? expression.expressionKey : ''} maxLength={200}
+        <label><SfProjectMessage id="/source_0272811b3677d831c5eb7320" params={{p0: (<input aria-label={sfProjectCopy2.text("/source_a202718af11f49586b2b1765", {p0: (`${(row.characterKey)}`), p1: (`${(index + 1)}`)})} value={typeof expression?.expressionKey === 'string' ? expression.expressionKey : ''} maxLength={200}
           onChange={event => change(shown * 10 + offset, index, 'expressionKey', event.target.value)} className="mx-2 rounded border border-border bg-bg-elevated p-2" />)}} /></label>
-        <label><SfProjectMessage id="/source_87d477e23f7720528ecdee2f" params={{p0: (<input aria-label={`${row.characterKey} 表情 ${index + 1} 描述`} value={typeof expression?.prompt === 'string' ? expression.prompt : ''} maxLength={2000}
+        <label><SfProjectMessage id="/source_87d477e23f7720528ecdee2f" params={{p0: (<input aria-label={sfProjectCopy2.text("/source_76f2e5efc30e7f7b92376a89", {p0: (`${(row.characterKey)}`), p1: (`${(index + 1)}`)})} value={typeof expression?.prompt === 'string' ? expression.prompt : ''} maxLength={2000}
           onChange={event => change(shown * 10 + offset, index, 'prompt', event.target.value)} className="mx-2 w-2/3 rounded border border-border bg-bg-elevated p-2" />)}} /></label>
       </div>)}
       <button type="button" disabled={row.expressionBaselines.length >= 32} onClick={() => change(shown * 10 + offset, null)} className="rounded border border-border px-2 py-1"><SfProjectMessage id="/source_7458f58a31f43e4b95588eb9" /></button>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import {
@@ -118,13 +119,15 @@ function QuantityControl(props: {
   disabled: boolean
   onChange(value: number): void
 }) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const disabled = props.disabled || props.maximum < 1
   return <fieldset className="min-w-0 rounded border border-border/70 bg-bg-base/60 p-3" disabled={disabled}>
     <legend className="px-1 text-[10px] text-text-muted">{props.label}</legend>
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <button
         type="button"
-        aria-label={`${props.label}减少一份`}
+        aria-label={sfProjectCopy3.text("/source_aaed3d03e8851f0c50634c5a", {p0: (`${(props.label)}`)})}
         disabled={disabled || props.value <= 1}
         onClick={() => props.onChange(clampQuantity(props.value - 1, props.maximum))}
         className="grid min-h-10 min-w-10 place-items-center rounded border border-border text-text-muted disabled:cursor-not-allowed disabled:opacity-45"
@@ -139,14 +142,14 @@ function QuantityControl(props: {
         step={1}
         value={props.value}
         disabled={disabled}
-        aria-label={`${props.label}数量`}
+        aria-label={sfProjectCopy3.text("/source_21b9f148e33481c49ca997bc", {p0: (`${(props.label)}`)})}
         data-testid="text-open-world-crafting-economy-quantity"
         onChange={event => props.onChange(clampQuantity(Number(event.target.value), props.maximum))}
         className="min-h-10 w-20 rounded border border-border bg-bg-surface px-2 text-center font-mono text-sm outline-none focus:border-accent disabled:cursor-not-allowed disabled:opacity-45"
       />
       <button
         type="button"
-        aria-label={`${props.label}增加一份`}
+        aria-label={sfProjectCopy3.text("/source_a10464a2226d7c5ada017706", {p0: (`${(props.label)}`)})}
         disabled={disabled || props.value >= props.maximum}
         onClick={() => props.onChange(clampQuantity(props.value + 1, props.maximum))}
         className="grid min-h-10 min-w-10 place-items-center rounded border border-border text-text-muted disabled:cursor-not-allowed disabled:opacity-45"
@@ -170,7 +173,7 @@ function TradeEquipmentComparison(props: {
     <summary className="cursor-pointer text-xs font-semibold text-accent"><SfProjectMessage id="/source_486e73c6036e612948b4bfd6" /></summary>
     <p className="mt-2 text-[10px] leading-5 text-text-muted">{props.comparison.note}</p>
     <p className="mt-1 text-[10px] text-text-muted">
-      {props.comparison.slotLabel}：{props.comparison.currentTitle ?? '当前未装备'} → {props.comparison.candidateTitle}
+      {props.comparison.slotLabel}：{props.comparison.currentTitle ?? <SfProjectMessage2 id="/source_5e066e1c1bd3a2727a00f592" />} → {props.comparison.candidateTitle}
     </p>
     <div className="mt-2 overflow-x-auto">
       <table className="w-full min-w-[360px] text-left text-[10px]">
@@ -274,7 +277,7 @@ function ConfirmationDialog(props: {
           onClick={props.onConfirm}
           data-testid="text-open-world-crafting-economy-confirm-submit"
           className="min-h-10 rounded bg-accent px-4 py-2 text-xs text-white disabled:cursor-not-allowed disabled:opacity-45"
-        >{props.busy ? '提交中…' : props.confirmation.submitLabel}</button>
+        >{props.busy ? <SfProjectMessage2 id="/source_18931020ad52e63a09e01c7e" /> : props.confirmation.submitLabel}</button>
       </div>
     </div>
   </section>
@@ -283,6 +286,8 @@ function ConfirmationDialog(props: {
 export default function TextOpenWorldCraftingEconomyPanel(
   props: TextOpenWorldCraftingEconomyPanelProps,
 ) {
+  const sfProjectCopy4 = useSfProjectCopy2()
+
   const sfProjectCopy2 = useSfProjectCopy()
 
   const [primaryView, setPrimaryView] = useState<PrimaryView>('crafting')
@@ -606,7 +611,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
       className="rounded border border-warning/35 bg-warning/5 p-3 text-xs leading-5 text-warning"
       role="note"
     >
-      {props.projection.compatibility.notice ?? '当前版本仅可查看，不能执行新的制作或交易。'}
+      {props.projection.compatibility.notice ?? <SfProjectMessage2 id="/source_780c6dd77e41edb5749d1fef" />}
     </aside>}
 
     <div
@@ -668,7 +673,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
                   data-testid="text-open-world-recipe-option"
                 >
                   <span className="min-w-0"><strong className="block break-words text-xs">{entry.title}</strong><small className="mt-1 block text-[9px] text-text-muted">{entry.categoryLabel}</small></span>
-                  <small className={entry.available ? 'self-center text-success' : 'self-center text-warning'}>{entry.available ? '可制作' : '不可用'}</small>
+                  <small className={entry.available ? 'self-center text-success' : 'self-center text-warning'}>{entry.available ? <SfProjectMessage2 id="/source_643fd70eccf4284fe537e2ad" /> : <SfProjectMessage2 id="/source_460b3574e4bdb8ca1d460510" />}</small>
                 </button>
               </li>)}
             </ul>
@@ -676,8 +681,8 @@ export default function TextOpenWorldCraftingEconomyPanel(
               <PackageOpen className="h-5 w-5 text-text-muted" aria-hidden="true" />
               <p className="m-0 text-xs text-text-muted">
                 {props.projection.crafting.learnedRecipes.length === 0
-                  ? '尚未学习任何可展示的配方。'
-                  : '没有符合当前筛选的配方。'}
+                  ? <SfProjectMessage2 id="/source_e0aa7a83ad0ac140be7658b9" />
+                  : <SfProjectMessage2 id="/source_a087442f3052be1787cf9ccc" />}
               </p>
             </div>}
         {craftingFilter === 'all' && props.projection.crafting.lockedRecipeCount > 0 && props.projection.crafting.lockedPlaceholder && <section className="mt-4" aria-label={sfProjectCopy2.text("/source_623ac993ad8876ee9f623ea7")}>
@@ -824,9 +829,9 @@ export default function TextOpenWorldCraftingEconomyPanel(
                   queueMicrotask(() => document.getElementById(`text-open-world-${next}-tab-control`)?.focus())
                 }}
                 className={tradeView === kind ? 'min-h-10 flex-1 rounded bg-accent px-3 py-2 text-xs text-white' : 'min-h-10 flex-1 rounded border border-border px-3 py-2 text-xs text-text-muted'}
-              >{kind === 'buy' ? '买入' : '卖出'}</button>)}
+              >{kind === 'buy' ? <SfProjectMessage2 id="/source_a1557ec3b0779ac2d5b7b7da" /> : <SfProjectMessage2 id="/source_fb28ba14091d4ffa528d7035" />}</button>)}
             </div>
-            <section className="mt-4 rounded border border-border/70 bg-bg-base/60 p-3" aria-label={`${tradeView === 'buy' ? '买入' : '卖出'}价格说明`}>
+            <section className="mt-4 rounded border border-border/70 bg-bg-base/60 p-3" aria-label={sfProjectCopy4.text("/source_43bc54e0985c3659757c61aa", {p0: (`${(tradeView === 'buy' ? '买入' : '卖出')}`)})}>
               <h3 className="text-xs font-semibold"><SfProjectMessage id="/source_10dce99c4631c4e25b49dbb2" /></h3>
               <ul className="mt-2 grid gap-1 text-[10px] text-text-muted">
                 {vendor.priceExplanation[tradeView].map((part, index) => <li key={index} className="flex justify-between gap-2"><span>{part.label}</span><strong className="font-mono text-text-primary">{part.display}</strong></li>)}
@@ -836,7 +841,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
               </p>
               <p className="mt-2 text-[9px] leading-4 text-text-muted"><SfProjectMessage id="/source_5db62bcf8737d001ca5bc542" /></p>
             </section>
-            <ul className="mt-4 grid gap-2" aria-label={`${tradeView === 'buy' ? '买入' : '卖出'}商品`}>
+            <ul className="mt-4 grid gap-2" aria-label={sfProjectCopy4.text("/source_7ed2a123f1848d0bf119be4b", {p0: (`${(tradeView === 'buy' ? '买入' : '卖出')}`)})}>
               {tradeItems.map((entry, index) => <li key={index}>
                 <button
                   type="button"
@@ -846,7 +851,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
                   data-testid="text-open-world-trade-item-option"
                 >
                   <span className="min-w-0"><strong className="block break-words text-xs">{entry.title}</strong><small className="mt-1 block text-[9px] text-text-muted">{entry.categoryLabel} · {entry.stock.label}</small></span>
-                  <span className="self-center text-right"><strong className="block font-mono text-xs text-accent">{entry.unitPrice ?? '—'}</strong><small className={entry.available ? 'text-success' : 'text-warning'}>{entry.available ? '可交易' : '不可用'}</small></span>
+                  <span className="self-center text-right"><strong className="block font-mono text-xs text-accent">{entry.unitPrice ?? '—'}</strong><small className={entry.available ? 'text-success' : 'text-warning'}>{entry.available ? <SfProjectMessage2 id="/source_7e51630f56d2345388f99b1a" /> : <SfProjectMessage2 id="/source_460b3574e4bdb8ca1d460510" />}</small></span>
                 </button>
               </li>)}
               {!tradeItems.length && <li className="rounded border border-dashed border-border p-5 text-center text-xs text-text-muted"><SfProjectMessage id="/source_4460d5484a374e6aa350071b" params={{p0: (tradeView === 'buy' ? '买入' : '卖出')}} /></li>}
@@ -855,16 +860,16 @@ export default function TextOpenWorldCraftingEconomyPanel(
 
           {tradeItem ? <article className="min-w-0 rounded border border-border bg-bg-surface p-4" data-testid="text-open-world-trade-detail">
             <header>
-              <small className="text-[9px] text-accent">{tradeItem.categoryLabel} · {tradeView === 'buy' ? '买入' : '卖出'}</small>
+              <small className="text-[9px] text-accent">{tradeItem.categoryLabel} · {tradeView === 'buy' ? <SfProjectMessage2 id="/source_a1557ec3b0779ac2d5b7b7da" /> : <SfProjectMessage2 id="/source_fb28ba14091d4ffa528d7035" />}</small>
               <h2 className="mt-1 font-serif text-xl">{tradeItem.title}</h2>
               <p className="mt-2 text-xs leading-5 text-text-muted">{tradeItem.description}</p>
             </header>
             <dl className="mt-4 grid gap-2 rounded border border-border/70 bg-bg-base/60 p-3 text-xs sm:grid-cols-2">
               <div><dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_b04ceb534aea9ea67913adba" /></dt><dd className="mt-1 font-mono font-semibold">{tradeItem.playerQuantity}</dd></div>
               <div><dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_2a421ef62ead9150d61112af" /></dt><dd className="mt-1 font-mono font-semibold">{tradeItem.stock.label}</dd></div>
-              <div><dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_af05b87cf68d5a3af712e58d" /></dt><dd className="mt-1 font-mono font-semibold">{tradeItem.unitPrice == null ? '不可报价' : `${tradeItem.unitPrice} ${props.projection.currency.label}`}</dd></div>
+              <div><dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_af05b87cf68d5a3af712e58d" /></dt><dd className="mt-1 font-mono font-semibold">{tradeItem.unitPrice == null ? <SfProjectMessage2 id="/source_79c727e675d4be4189c07b80" /> : `${tradeItem.unitPrice} ${props.projection.currency.label}`}</dd></div>
               <div><dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_6a9fda60994a00d7bbc301bf" /></dt><dd className="mt-1 font-mono font-semibold">{tradeItem.maximumQuantity}</dd></div>
-              <div className="sm:col-span-2"><dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_8a7fc14c12e4b033a734934e" /></dt><dd className="mt-1 font-mono text-lg font-semibold text-accent">{tradeItem.unitPrice == null ? '不可报价' : `${tradeItem.unitPrice * effectiveQuantity} ${props.projection.currency.label}`}</dd></div>
+              <div className="sm:col-span-2"><dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_8a7fc14c12e4b033a734934e" /></dt><dd className="mt-1 font-mono text-lg font-semibold text-accent">{tradeItem.unitPrice == null ? <SfProjectMessage2 id="/source_79c727e675d4be4189c07b80" /> : `${tradeItem.unitPrice * effectiveQuantity} ${props.projection.currency.label}`}</dd></div>
             </dl>
             {tradeItem.equipmentComparison && <div className="mt-4">
               <TradeEquipmentComparison comparison={tradeItem.equipmentComparison} />

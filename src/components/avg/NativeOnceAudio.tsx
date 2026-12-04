@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { AvgOnceAudioReceiptV1 } from '../../lib/avg/once-audio-runtime'
@@ -7,6 +8,8 @@ import { useAvgGamePlayerStore } from '../../stores/avg-game-player'
  * Only this mounted controller's newly admitted generation may auto-play. */
 export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visit: number; channel: AvgOnceAudioReceiptV1['channel']
   receipt: AvgOnceAudioReceiptV1 | null; src: string; paused: boolean; volume: number; durationMs: number }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [attempt, setAttempt] = useState(0), [generation, setGeneration] = useState<number | null>(null), [error, setError] = useState('')
   const reported = useRef<number | null>(null)
   const audio = useRef<HTMLAudioElement>(null), starts = useRef(new Map<number, Promise<number>>())
@@ -54,7 +57,7 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
   const channelLabel = { bgm: '音乐', ambience: '环境音', sfx: '音效', voice: '配音' }[props.channel]
   return <div className="avg-once-audio-transport" data-cue={props.cueKey} data-status={status ?? 'loading'}>
     <audio ref={audio} src={props.src} preload="auto" data-channel={props.channel} data-generation={generation ?? ''} />
-    {recover && <div className="avg-voice-recovery" role="status" aria-label={`${channelLabel}恢复`}><strong>{channelLabel}</strong><span>{error || (unknown ? '上次声音播放未确认结束。' : props.receipt?.reason)}</span>
+    {recover && <div className="avg-voice-recovery" role="status" aria-label={sfProjectCopy.text("/source_2a8bd20f368f321db6224135", {p0: (`${(channelLabel)}`)})}><strong>{channelLabel}</strong><span>{error || (unknown ? <SfProjectMessage2 id="/source_3feb0f85e95112766ea5d66c" /> : props.receipt?.reason)}</span>
       <button type="button" disabled={props.paused} onClick={() => { audio.current?.pause(); setGeneration(null); setError(''); setAttempt(n => n + 1) }}><SfProjectMessage id="/source_10354b9b858039f78642c007" /></button>
     </div>}
   </div>

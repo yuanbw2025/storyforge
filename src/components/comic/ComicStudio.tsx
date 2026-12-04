@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { comicConfigNoticeV1 } from '../../i18n/comic-ui'
 import { comicOptionTextV1, type ComicUiNoticeV1 } from '../../i18n/comic-ui'
 import { comicDialogNoticeV1 } from '../../i18n/comic-ui'
@@ -751,7 +752,7 @@ const ownedRequestLocale=getLang()
           </div>
         </div>
         <div className={`comic-source ${freshness?.status ?? ""}`}>
-          <span className="comic-status-kicker">{isComplete ? 'RELEASE LOCKED' : 'SOURCE STATUS'}</span>
+          <span className="comic-status-kicker">{isComplete ? <SfProjectMessage id="/source_56acb1c9819f92c4bb0719c0" /> : <SfProjectMessage id="/source_45141813dfc38577b04112f4" />}</span>
           <strong>{isComplete ? comicUiTextV1(getLang(), 'msg_477036e214') : sourceLabel}</strong>
           <small>{comicUiTextV1(getLang(), 'msg_334bc15572', { p0: String(adaptation.activeSourceManifestVersion) })}</small>
           {isComplete ? (

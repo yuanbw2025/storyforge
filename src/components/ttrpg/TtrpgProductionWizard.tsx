@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from "react";
 import type { ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1, TtrpgRulePackRecordV1, WorkspaceScope } from "../../lib/types";
@@ -33,6 +34,8 @@ export default function TtrpgProductionWizard(props: {
   sourceSelection: ProductProductionSourceSelectionV1 | null;
   sourceLabel?: string;
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [localStep, setLocalStep] = useState(0);
@@ -135,7 +138,7 @@ export default function TtrpgProductionWizard(props: {
             type="button"
             key={label}
             title={label}
-            aria-label={`步骤 ${index + 1} ${label}`}
+            aria-label={sfProjectCopy2.text("/source_c6811cd8c7f09eacd212e9ff", {p0: (`${(index + 1)}`), p1: (`${(label)}`)})}
             onClick={() => setStep(index)}
             className={`h-1.5 rounded ${index <= step ? "bg-accent" : "bg-border"}`}
           />
@@ -391,7 +394,7 @@ export default function TtrpgProductionWizard(props: {
                   className="grid gap-2 md:grid-cols-[2fr_1fr_3fr_auto]"
                 >
                   <input
-                    aria-label={`村规 ${index + 1} 路径`}
+                    aria-label={sfProjectCopy2.text("/source_e45887d391bec0df1e556a49", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={custom.path}
                     placeholder={sfProjectCopy.text("/source_b556d8fef4e1ea88825ad9c2")}
@@ -407,7 +410,7 @@ export default function TtrpgProductionWizard(props: {
                     }
                   />
                   <input
-                    aria-label={`村规 ${index + 1} 值`}
+                    aria-label={sfProjectCopy2.text("/source_cf229be5d80c2a5d34a31122", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={custom.value}
                     placeholder={sfProjectCopy.text("/source_f1f1b44c5224c4418430a474")}
@@ -423,7 +426,7 @@ export default function TtrpgProductionWizard(props: {
                     }
                   />
                   <input
-                    aria-label={`村规 ${index + 1} 理由`}
+                    aria-label={sfProjectCopy2.text("/source_7448a7dc90da0b41a77abe75", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={custom.reason}
                     placeholder={sfProjectCopy.text("/source_5a318be9fe0413e48a6bf4b6")}
@@ -440,7 +443,7 @@ export default function TtrpgProductionWizard(props: {
                   />
                   <button
                     type="button"
-                    aria-label={`移除村规 ${index + 1}`}
+                    aria-label={sfProjectCopy2.text("/source_5fa79170fa1833ab90353d24", {p0: (`${(index + 1)}`)})}
                     className="rounded border border-error/30 px-2 text-[10px] text-error"
                     onClick={() =>
                       patch({
@@ -479,7 +482,7 @@ export default function TtrpgProductionWizard(props: {
                   className="grid gap-2 rounded border border-border bg-bg-base p-3 md:grid-cols-4"
                 >
                   <input
-                    aria-label={`席位 ${index + 1} 名称`}
+                    aria-label={sfProjectCopy2.text("/source_eab20016454cac01d0a6ed1f", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={seat.label}
                     onChange={(event) =>
@@ -487,7 +490,7 @@ export default function TtrpgProductionWizard(props: {
                     }
                   />
                   <select
-                    aria-label={`席位 ${index + 1} 控制者`}
+                    aria-label={sfProjectCopy2.text("/source_7c1e2c9d224b91a988ee6de0", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={seat.controller}
                     onChange={(event) =>
@@ -502,7 +505,7 @@ export default function TtrpgProductionWizard(props: {
                     <option value="open"><SfProjectMessage id="/source_f36eab64ff821fcf61450fbe" /></option>
                   </select>
                   <select
-                    aria-label={`席位 ${index + 1} 车卡方式`}
+                    aria-label={sfProjectCopy2.text("/source_7afea295d28c23903fef8544", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={seat.characterMode}
                     onChange={(event) =>
@@ -522,7 +525,7 @@ export default function TtrpgProductionWizard(props: {
                   </select>
                   {seat.characterMode === "world-template" ? (
                     <select
-                      aria-label={`席位 ${index + 1} 世界角色`}
+                      aria-label={sfProjectCopy2.text("/source_bc33f023066f3fac848f2115", {p0: (`${(index + 1)}`)})}
                       className={inputClass}
                       value={seat.sourceCharacterResourceKey ?? ""}
                       onChange={(event) =>
@@ -543,7 +546,7 @@ export default function TtrpgProductionWizard(props: {
                     </select>
                   ) : seat.characterMode === "quick-card" ? (
                     <select
-                      aria-label={`席位 ${index + 1} 阶位`}
+                      aria-label={sfProjectCopy2.text("/source_0706966c7f1bc15a0ac40b58", {p0: (`${(index + 1)}`)})}
                       className={inputClass}
                       value={seat.rankTier ?? "C"}
                       onChange={(event) =>
@@ -559,7 +562,7 @@ export default function TtrpgProductionWizard(props: {
                     </select>
                   ) : (
                     <input
-                      aria-label={`席位 ${index + 1} 角色名`}
+                      aria-label={sfProjectCopy2.text("/source_fce3d3c279a8a0ddc994541e", {p0: (`${(index + 1)}`)})}
                       className={inputClass}
                       value={seat.characterName}
                       placeholder={sfProjectCopy.text("/source_8781da86a917bbc9c35356af")}
@@ -569,7 +572,7 @@ export default function TtrpgProductionWizard(props: {
                     />
                   )}
                   <textarea
-                    aria-label={`席位 ${index + 1} 私人目标`}
+                    aria-label={sfProjectCopy2.text("/source_5f024fc8703a3f3108b64af9", {p0: (`${(index + 1)}`)})}
                     className={`${inputClass} md:col-span-3`}
                     rows={2}
                     value={seat.privateGoal}
@@ -824,7 +827,7 @@ export default function TtrpgProductionWizard(props: {
                   : "· 原版")}} /></span>
               <span><SfProjectMessage id="/source_039f3e111b70646123bbe0e3" params={{p0: (value.gmMode), p1: (value.seats.length)}} /></span>
               <span>
-                {props.runFormat === 'open' ? '开放局势与阶段续团' : <><SfProjectMessage id="/source_8b8fd2259e0db14612f02bc3" params={{p0: (value.structure), p1: (value.targetSceneCount), p2: (value.targetEndingCount)}} /></>}
+                {props.runFormat === 'open' ? <SfProjectMessage2 id="/source_73e492769c0a31006fa1d1f5" /> : <><SfProjectMessage id="/source_8b8fd2259e0db14612f02bc3" params={{p0: (value.structure), p1: (value.targetSceneCount), p2: (value.targetEndingCount)}} /></>}
               </span>
               <span><SfProjectMessage id="/source_bb6ce784f09afb31b830dc13" params={{p0: (mediaCount), p1: (value.maximumGeneratedAssets)}} /></span>
             </div>

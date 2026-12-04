@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {DEFAULT_CHAT_VISUAL_INTENT_V2, type ChatVisualIntent} from '../../lib/character-interaction/visual-intent'
 
@@ -7,6 +8,8 @@ export default function VisualIntent({value, characters, disabled, onChange}: {
   disabled: boolean
   onChange: (value: ChatVisualIntent | undefined) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const current = value ?? DEFAULT_CHAT_VISUAL_INTENT_V2
@@ -26,7 +29,7 @@ export default function VisualIntent({value, characters, disabled, onChange}: {
       {!value && <button type="button" className="lf-action" disabled={disabled} onClick={() => onChange(structuredClone(DEFAULT_CHAT_VISUAL_INTENT_V2))}><SfProjectMessage id="/source_e2294e825c9458ce1f6010bc" /></button>}
     </> }
     <p><SfProjectMessage id="/source_ca5ded9a92b16b1e1e025235" /></p>
-    {characters.map(character => <label key={character.characterKey} className="block"><SfProjectMessage id="/source_52cd9841c8c2dfd4ac054fcf" params={{p0: (character.name), p1: (<textarea className="w-full" disabled={disabled} maxLength={4000} aria-label={`${character.name} · 公开外观`}
+    {characters.map(character => <label key={character.characterKey} className="block"><SfProjectMessage id="/source_52cd9841c8c2dfd4ac054fcf" params={{p0: (character.name), p1: (<textarea className="w-full" disabled={disabled} maxLength={4000} aria-label={sfProjectCopy2.text("/source_dcbc772a2deed76b0ca47003", {p0: (`${(character.name)}`)})}
         placeholder={sfProjectCopy.text("/source_f3f31f01a585a37c7d992f37")}
         value={current.characters.find(row => row.characterKey === character.characterKey)?.description ?? ''}
         onChange={event => changeCharacter(character.characterKey, event.target.value)}/>)}} /></label>)}

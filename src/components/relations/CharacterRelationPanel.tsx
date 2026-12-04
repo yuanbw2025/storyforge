@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useRef, useEffect, useCallback, useMemo, useContext } from 'react'
 import { Plus, Trash2, ArrowRightLeft, ArrowRight, Users, GitFork, List, Sparkles, Check, X, AlertCircle } from 'lucide-react'
@@ -310,7 +311,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
             title={sfProjectCopy.text("/source_4810f83ff910eadf0adb6fc8")}
           >
             <Sparkles className="w-4 h-4" />
-            {extracting ? 'AI 提取中...' : 'AI 提取'}
+            {extracting ? <SfProjectMessage2 id="/source_942a2be018d30b8cf5eb5e25" /> : <SfProjectMessage2 id="/source_5b150c6ca5a5c5e49f06585a" />}
           </button>
           <button
             onClick={() => runAfterInputs(handleAdd)}
@@ -543,7 +544,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                 {isEditing ? (
                   <RelationTextField relation={rel} field="label" scope={workspaceScope} />
                 ) : (
-                  <span className="text-accent font-medium">{rel.label || '未命名关系'}</span>
+                  <span className="text-accent font-medium">{rel.label || <SfProjectMessage2 id="/source_dafa11d18cab1dab12a741ed" />}</span>
                 )}
               </div>
 

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { usePromptLibraryTranslation } from '../../../i18n/use-prompt-library'
 import type { PromptUiKey } from '../../../i18n/prompt-library'
 import { Plus, X, Settings2 } from 'lucide-react'
@@ -83,7 +84,7 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
 
       {parameters.length === 0 ? (
         <p className="text-xs text-text-muted py-2">
-           {pt('noParameters')} <code className="px-1 bg-bg-base rounded">{'{{key}}'}</code> {pt('optionalParameterHelp')} <code className="px-1 bg-bg-base rounded">{'{{#if usesKey}}...{{/if}}'}</code>  {pt('wrapParameterHelp')} </p>
+           {pt('noParameters')} <code className="px-1 bg-bg-base rounded">{'{{key}}'}</code> {pt('optionalParameterHelp')} <code className="px-1 bg-bg-base rounded">{<SfProjectMessage id="/source_a0b2bf40e9a7c2d29877d2f3" />}</code>  {pt('wrapParameterHelp')} </p>
       ) : (
         <div className="space-y-2">
           {parameters.map((p, idx) => (

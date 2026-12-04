@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { readTtrpgOpenAudioDeskV1, prepareTtrpgOpenAudioUploadV1, prepareTtrpgOpenRetainedAudioV1, confirmTtrpgOpenAudioReviewV1,
@@ -237,7 +238,7 @@ export default function TtrpgOpenAudioPanel(props: {
         {pending.request.action === 'play' && pending.request.channel !== 'voice' && <p><SfProjectMessage id="/source_96f71b5ad7b9bd430e94d9c4" params={{p0: (pending.request.fade ? `${pending.request.fade / 1000} 秒` : '无')}} /></p>}
         {pending.request.action === 'stop' && <p><SfProjectMessage id="/source_140384b9bc82c9831549b88e" params={{p0: (pending.request.fade ? `最多 ${Math.min(3000, pending.request.fade) / 1000} 秒` : '立即停止')}} /></p>}
         {pending.asset && <><p><SfProjectMessage id="/source_6a0349f55f692e2266fba3db" params={{p0: (pending.asset.name), p1: (pending.asset.version)}} /></p><p>来源：{pending.asset.source}</p><p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (pending.asset.license)}} /></p></>}
-        <p className="sf-open-audio-caption">{pending.request.channel === 'voice' ? pending.fallbackText : '音轨用于辅助展示，不改变本次已确认行动。'}</p>
+        <p className="sf-open-audio-caption">{pending.request.channel === 'voice' ? pending.fallbackText : <SfProjectMessage2 id="/source_2eef41bcd359112110ca393b" />}</p>
         <label><SfProjectMessage id="/source_f685d2458d3037a02705dc51" params={{p0: (<input type="checkbox" disabled={working} checked={agreed} onChange={event => setAgreed(event.target.checked)} />)}} /></label>
         <button disabled={!agreed || working || props.busy} onClick={() => void perform(async () => {
           const owner = currentIdentity.current; await confirmTtrpgOpenAudioReviewV1({ ...input(), review: pending, decision: 'confirm-this-audio-and-audience' })

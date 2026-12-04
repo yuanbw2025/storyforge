@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
 import { Settings2 } from 'lucide-react'
@@ -86,8 +87,8 @@ export default function OutlineGenerationRequestPanel({
           <span className="font-medium text-text-primary">{requestTitle(request)}</span>
           <span className="ml-2">
             {request.kind === 'single-chapter'
-              ? '单章补全固定只生成当前 1 章；上方"本卷章节数"不参与本次调用。确认后才会调用 API。'
-              : '请先调整上方参数，确认后才会调用 API。'}
+              ? <SfProjectMessage2 id="/source_72e7e16aa99b735d16046044" />
+              : <SfProjectMessage2 id="/source_e3758b97408ddff294a3d7ec" />}
           </span>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
@@ -110,7 +111,7 @@ export default function OutlineGenerationRequestPanel({
             disabled={loading || Boolean(error) || !preparedContext}
             className="px-2.5 py-1 text-xs text-white bg-accent rounded hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {transparentMode && mode !== 'chunked' ? '预览最终提示词' : '确认生成'}
+            {transparentMode && mode !== 'chunked' ? <SfProjectMessage2 id="/source_f1447eabaa3e6afccd54ca28" /> : <SfProjectMessage2 id="/source_a83a7f718ea725ddd9d67eca" />}
           </button>
         </div>
       </div>

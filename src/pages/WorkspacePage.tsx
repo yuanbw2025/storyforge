@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { AuthorRecordSaveScopeV1 } from '../components/shared/AuthorRecordSaveScope'
 import { createPortal } from 'react-dom'
@@ -701,8 +702,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
               <span><SfProjectMessage id="/source_1db6dcbaa44d0bd80b00baa5" params={{p0: (handoffTargetLabel ?? impactHandoff.targetModule)}} /></span>
               <span className="text-text-muted"><SfProjectMessage id="/source_ee5822bee9dd12952a88a2a3" params={{p0: (impactHandoff.table), p1: (impactHandoff.recordId ?? '待定'), p2: (impactHandoff.planHash.slice(0, 12))}} /></span>
               <span className={impactCorrectionStatus === 'completed' ? 'text-emerald-300' : 'text-amber-200'}>
-                {impactCorrectionStatus === 'completed' ? '修正已验证并重新规划'
-                  : impactCorrectionRecovering ? '已恢复原完成确认；等待继续终验' : '等待保存后验证'}
+                {impactCorrectionStatus === 'completed' ? <SfProjectMessage2 id="/source_4164177fb4d7a78e42c223ef" />
+                  : impactCorrectionRecovering ? <SfProjectMessage2 id="/source_ad595419066ce1b0ee4ff73a" /> : <SfProjectMessage2 id="/source_4389ab2849a0883a76963d33" />}
               </span>
               <span className="ml-auto flex items-center gap-2">
                 {impactCorrectionStatus !== 'completed' && (
@@ -712,8 +713,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
                     disabled={impactCorrectionStatus === 'verifying'}
                     className="rounded border border-amber-300/40 bg-amber-300/10 px-2 py-1 text-[11px] text-amber-100 hover:bg-amber-300/15 disabled:cursor-wait disabled:opacity-60"
                   >
-                    {impactCorrectionStatus === 'verifying' ? '正在验证…'
-                      : impactCorrectionRecovering ? '继续完成原终验' : '验证已保存修正'}
+                    {impactCorrectionStatus === 'verifying' ? <SfProjectMessage2 id="/source_c725500abce15983d1566d98" />
+                      : impactCorrectionRecovering ? <SfProjectMessage2 id="/source_9cba1dcb5ceb13ededb3d40c" /> : <SfProjectMessage2 id="/source_2aa3b55ebdd097bbd81656e2" />}
                   </button>
                 )}
                 <button

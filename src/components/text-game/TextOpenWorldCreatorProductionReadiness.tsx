@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -230,13 +231,13 @@ export function TextOpenWorldCreatorProductionReadiness(
         </div>
         <dl className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_663ddbdbe9e4ce68f6c4b34c" /></dt><dd className="mt-1 break-words text-sm font-medium">{preflight.providerBinding.provider}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_c98e118e0a43f078bac8043a" /></dt><dd className="mt-1 break-words text-sm font-medium">{preflight.providerBinding.model || '未配置'}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_875c667ebbb679ac05790bd2" /></dt><dd className="mt-1 break-all font-mono text-xs">{preflight.providerBinding.endpointOrigin || '无效地址'}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_c98e118e0a43f078bac8043a" /></dt><dd className="mt-1 break-words text-sm font-medium">{preflight.providerBinding.model || <SfProjectMessage2 id="/source_80a57e03f0717f9106a3154e" />}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_875c667ebbb679ac05790bd2" /></dt><dd className="mt-1 break-all font-mono text-xs">{preflight.providerBinding.endpointOrigin || <SfProjectMessage2 id="/source_fe2f58e065e0b89c24ac29c1" />}</dd></div>
           <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_f3493fb9d08fb23829dcf5a2" /></dt><dd className="mt-1 flex items-center gap-1.5 text-sm font-medium"><KeyRound className="h-3.5 w-3.5" />{
-            preflight.providerBinding.credentialMode === 'session' ? '已配置 · 仅当前会话'
-              : preflight.providerBinding.credentialMode === 'remembered-browser' ? '已配置 · 作者选择本地记住'
-                : preflight.providerBinding.credentialMode === 'local-no-key' ? '本地服务 · 无需 Key'
-                  : '缺少远程服务 Key'
+            preflight.providerBinding.credentialMode === 'session' ? <SfProjectMessage2 id="/source_a822d2072d2519f2a5f2e657" />
+              : preflight.providerBinding.credentialMode === 'remembered-browser' ? <SfProjectMessage2 id="/source_740ae06cc0b3a1ffa0d7a6a7" />
+                : preflight.providerBinding.credentialMode === 'local-no-key' ? <SfProjectMessage2 id="/source_61bfd0b12dfea7650f4bd2fb" />
+                  : <SfProjectMessage2 id="/source_694922b89176a999b6753b9a" />
           }</dd></div>
         </dl>
         <p className="mt-3 text-[11px] leading-5 text-text-muted"><SfProjectMessage id="/source_e953ad3377f3218b24e9ffb7" params={{p0: (<span className="font-mono">{compactHash(preflight.providerBinding.bindingHash)}</span>)}} /></p>
@@ -315,14 +316,14 @@ export function TextOpenWorldCreatorProductionReadiness(
               : usage.confirmedCalls == null ? '本次确认关联的原会谈调用暂不可核验。'
                 : `本次确认关联 ${usage.confirmedCalls} 次，已包含在会谈累计中。`)}} /></p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="text-open-world-consultation-usage">
-            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_fbc6b40c83ae0996535dca7b" /></span><strong className="mt-1 block text-sm">{consultationCalls.length ? `${consultationCalls.length} 次` : '未知'}</strong>{unresolvedRequests > 0 && <small><SfProjectMessage id="/source_c5684dc8ca355ccfa53292b8" params={{p0: (unresolvedRequests)}} /></small>}</div>
+            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_fbc6b40c83ae0996535dca7b" /></span><strong className="mt-1 block text-sm">{consultationCalls.length ? <SfProjectMessage2 id="/source_8025c91e91f2b78443075b09" params={{p0: (`${(consultationCalls.length)}`)}} /> : '未知'}</strong>{unresolvedRequests > 0 && <small><SfProjectMessage id="/source_c5684dc8ca355ccfa53292b8" params={{p0: (unresolvedRequests)}} /></small>}</div>
             <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_ef899af5d2c267f2f8641e04" /></span><strong className="mt-1 block text-sm">{consultationTotals.inputTokens == null ? '未知' : formatTokens(consultationTotals.inputTokens)} / {consultationTotals.outputTokens == null ? '未知' : formatTokens(consultationTotals.outputTokens)}</strong>{partialTokens && <small><SfProjectMessage id="/source_b8e5d2b929962321cbf91ef7" /></small>}</div>
-            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e14a70ef831e1e5aa4aaf094" /></span><strong className="mt-1 block text-sm">{unresolvedRequests || consultationTotals.latencyMs == null ? '未知' : `${(consultationTotals.latencyMs / 1_000).toFixed(1)} 秒`}</strong></div>
+            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e14a70ef831e1e5aa4aaf094" /></span><strong className="mt-1 block text-sm">{unresolvedRequests || consultationTotals.latencyMs == null ? '未知' : <SfProjectMessage2 id="/source_67d54f9c74b780b7c8b29102" params={{p0: (`${((consultationTotals.latencyMs / 1_000).toFixed(1))}`)}} />}</strong></div>
             <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_1f43683ccfece7f99a355f21" /></span><strong className="mt-1 block text-sm">{displayedConsultationCost}</strong><small className="text-[10px] text-text-muted"><SfProjectMessage id="/source_bfe17a89be8898af1e4f188e" /></small></div>
           </div>
           <ul className="mt-3 space-y-1 text-[11px] text-text-muted">
             {consultationCalls.map((item, index) => <li key={`${item.runId}:${item.generation}:${item.attempt}`}>
-              #{index + 1} {item.provider && item.model ? `${item.provider} / ${item.model}` : '模型身份未知'} · {item.usageSource === 'provider' ? 'Provider token 回传' : item.usageSource === 'estimated' ? '本地 token 估算' : 'token 未知'}
+              #{index + 1} {item.provider && item.model ? `${item.provider} / ${item.model}` : <SfProjectMessage2 id="/source_e53c8ddcd7af3bd637d55e29" />} · {item.usageSource === 'provider' ? <SfProjectMessage2 id="/source_c12584736938a7ceff868986" /> : item.usageSource === 'estimated' ? <SfProjectMessage2 id="/source_0efd24f13362f30ed1550598" /> : <SfProjectMessage2 id="/source_a60c73638e8b7e67ba76ff73" />}
             </li>)}
           </ul>
         </> : usage.confirmedOrigin === 'author' && usage.confirmedCalls === 0
@@ -357,7 +358,7 @@ export function TextOpenWorldCreatorProductionReadiness(
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <p className="text-xs text-text-muted">{confirmation
             ? <><SfProjectMessage id="/source_791318ecba0efd4d75fb143d" params={{p0: (<CheckCircle2 className="mr-1 inline h-4 w-4 text-success" />)}} /></>
-            : '刷新或更换 Brief、模型、Key 状态、端点、价格后必须重新确认。'}</p>
+            : <SfProjectMessage2 id="/source_64e7121f7c281647fb919198" />}</p>
           <button type="button" onClick={confirm}
             disabled={!preflight.ready || !allAcknowledged || Boolean(confirmation)}
             data-testid="text-open-world-preflight-confirm"

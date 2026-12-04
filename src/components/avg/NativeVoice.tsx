@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { AvgReadingPlanV1, AvgVoiceReceiptV1 } from '../../lib/avg/reading-contract'
@@ -53,7 +54,7 @@ export function NativeVoice(props: { sessionId:number; lineKey: string; visit: n
   const failed = status === 'failed' || !!error
   return <div className="avg-voice-transport" data-status={error ? 'failed' : status ?? 'loading'}>
     <audio ref={audio} src={props.src} preload="auto" data-channel="voice" data-generation={generation ?? ''} />
-    {failed && <div className="avg-voice-recovery" role="status" aria-label={sfProjectCopy.text("/source_10cbe23ef50d06de98fea711")}><strong><SfProjectMessage id="/source_41318cd30bbc3cc22ed43940" /></strong><span>{error || c?.reason || '配音无法播放'}</span>
+    {failed && <div className="avg-voice-recovery" role="status" aria-label={sfProjectCopy.text("/source_10cbe23ef50d06de98fea711")}><strong><SfProjectMessage id="/source_41318cd30bbc3cc22ed43940" /></strong><span>{error || c?.reason || <SfProjectMessage2 id="/source_4f74aa6de3e9c13150899b7e" />}</span>
       <button type="button" onClick={() => { audio.current?.pause(); setError(''); setGeneration(null); setRetry(n => n+1) }}><SfProjectMessage id="/source_4641e62be0532e8ab9b7f491" /></button>
       {props.plan.manualVoice === 'interrupt' && c?.generation && <button type="button" onClick={() => {
         void useAvgGamePlayerStore.getState().voiceCommand({ type: 'observe', expectedSessionId:props.sessionId, lineKey: props.lineKey, visit: props.visit, generation: c.generation, outcome: 'interrupted', reason: '用户确认静音继续', playedMs: c.playedMs ?? 0 }).catch(cause => setError(String(cause)))

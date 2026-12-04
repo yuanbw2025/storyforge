@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useMemo, useSyncExternalStore } from 'react'
 import { Accessibility, RotateCcw, Volume2, VolumeX } from 'lucide-react'
@@ -119,11 +120,11 @@ export default function TextOpenWorldPlayerPreferencesPanel(
       <p><SfProjectMessage id="/source_14820357b1a3dec099bcdbcd" params={{p0: (<strong><SfProjectMessage id="/source_225e5d20c5cfe58de4f39f0d" /></strong>)}} /></p>
       <p><SfProjectMessage id="/source_986ba4f8df63284566af8f6d" params={{p0: (<strong><SfProjectMessage id="/source_f123ef59f57483afd074c6a9" /></strong>)}} /></p>
       <p><strong><SfProjectMessage id="/source_7b54e3746de983c99d154074" /></strong>{runtimeAI.directionEnabled
-        ? '已授权在代码先判定为非空、且至少有两个合法非主线候选时调用一次模型。最终选择、冷却、冲突、主线保护与所有结果仍由代码决定。'
-        : '当前关闭，不会为自动地区发牌调用模型；系统继续使用可重放的确定性Director。'}</p>
+        ? <SfProjectMessage2 id="/source_072ce8cf35850d30e1556780" />
+        : <SfProjectMessage2 id="/source_4f5909dab94bc04b028f2c6e" />}</p>
       <p>{props.audioAvailable
-        ? '当前 Release 含音频槽；静音和音量只改变本机播放，不写入存档。'
-        : '当前播放器尚未接入音频播放；静音和音量偏好会保留给同一作品的后续版本。'}</p>
+        ? <SfProjectMessage2 id="/source_08f03a32750bfa5dc7631943" />
+        : <SfProjectMessage2 id="/source_032b0e06b6e64493bf7cc98c" />}</p>
       <small><SfProjectMessage id="/source_52d6c9810a08643847009771" /></small>
     </div>
   </section>

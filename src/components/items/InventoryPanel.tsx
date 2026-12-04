@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 物品栏 — INV-1（按角色归属）
@@ -356,7 +357,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50 transition-colors"
             >
               {extracting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              {extracting ? '正在分析正文…' : '从正文提取物品栏'}
+              {extracting ? <SfProjectMessage2 id="/source_36319fedcc837308386c5222" /> : <SfProjectMessage2 id="/source_11155292edbda99326c56547" />}
             </button>
           </div>
         </div>
@@ -374,7 +375,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
               {groupedCharacters.map(group => (
                 <optgroup key={group.weight} label={group.label}>
                   {group.chars.map(c => (
-                    <option key={c.id} value={c.id}>{c.name}{c.roleWeight === 'main' ? ' · 主要' : ''}</option>
+                    <option key={c.id} value={c.id}>{c.name}{c.roleWeight === 'main' ? <SfProjectMessage2 id="/source_1202794e6c786932529d7159" /> : ''}</option>
                   ))}
                 </optgroup>
               ))}
@@ -434,12 +435,12 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <div>
               <div className="font-medium">
-                {recoverable.safeToResume ? '发现未完成的物品提取' : '上次调用的模型结果无法判定'}
+                {recoverable.safeToResume ? <SfProjectMessage2 id="/source_87e38c10e410ad70ef3edc10" /> : <SfProjectMessage2 id="/source_ffcf1e75cf8f49e8407b7815" />}
               </div>
               <p className="mt-0.5 text-xs text-text-muted">
                 {recoverable.safeToResume
-                  ? `已完成 ${recoverable.nextCallIndex}/${recoverable.totalCalls} 个分块；继续时不会重复调用已完成分块。`
-                  : '为防止重复计费或重复候选，不会自动重试；请放弃这次运行后重新提取。'}
+                  ? <SfProjectMessage2 id="/source_15e7e63889de21763208c90c" params={{p0: (`${(recoverable.nextCallIndex)}`), p1: (`${(recoverable.totalCalls)}`)}} />
+                  : <SfProjectMessage2 id="/source_8aa8a5bb07393dbb04dfe2fe" />}
               </p>
             </div>
           </div>
@@ -449,7 +450,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
               disabled={extracting || candidateAction != null}
               className="px-3 py-1.5 text-xs text-text-muted hover:text-text-primary disabled:opacity-40"
             >
-              {candidateAction === 'abandon' ? '正在放弃…' : '放弃这次运行'}
+              {candidateAction === 'abandon' ? <SfProjectMessage2 id="/source_1d7303ea3ce1416c84f44541" /> : <SfProjectMessage2 id="/source_9bc414b83bc70599d1295f0e" />}
             </button>
             {recoverable.safeToResume && (
               <button
@@ -559,7 +560,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                   <span className={`text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
                     item.quantity > 0 ? 'bg-green-500/10 text-green-400' : 'bg-bg-elevated text-text-muted'
                   }`}>
-                    {item.quantity > 0 ? '持有中' : item.quantity === 0 ? '已耗尽' : '需核对'}
+                    {item.quantity > 0 ? <SfProjectMessage2 id="/source_b5d6d0813cd5a0fb33325a69" /> : item.quantity === 0 ? <SfProjectMessage2 id="/source_ab7e26edb09987e0ad21466d" /> : <SfProjectMessage2 id="/source_db6343cfca183fea2565fde7" />}
                   </span>
                 </button>
 

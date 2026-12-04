@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 故事进程年表 — Phase 25.5.2-a
@@ -263,7 +264,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
               disabled={extracting || candidateAction != null || extractRunId != null || recoverable != null}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50 transition-colors">
               {extracting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              {extracting ? '正在分析正文…' : '从正文提取年表'}
+              {extracting ? <SfProjectMessage2 id="/source_36319fedcc837308386c5222" /> : <SfProjectMessage2 id="/source_352fdf2143c320f404a2cb1f" />}
             </button>
           </div>
         </div>
@@ -277,19 +278,19 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <div>
               <div className="font-medium">
-                {recoverable.safeToResume ? '发现未完成的故事年表提取' : '上次调用的模型结果无法判定'}
+                {recoverable.safeToResume ? <SfProjectMessage2 id="/source_3ca584ab72a3282426a2c2a5" /> : <SfProjectMessage2 id="/source_ffcf1e75cf8f49e8407b7815" />}
               </div>
               <p className="mt-0.5 text-xs text-text-muted">
                 {recoverable.safeToResume
-                  ? `已完成 ${recoverable.nextCallIndex}/${recoverable.totalCalls} 个分块；继续时不会重复调用已完成分块。`
-                  : '为防止重复计费或重复候选，不会自动重试；请放弃这次运行后重新提取。'}
+                  ? <SfProjectMessage2 id="/source_15e7e63889de21763208c90c" params={{p0: (`${(recoverable.nextCallIndex)}`), p1: (`${(recoverable.totalCalls)}`)}} />
+                  : <SfProjectMessage2 id="/source_8aa8a5bb07393dbb04dfe2fe" />}
               </p>
             </div>
           </div>
           <div className="flex justify-end gap-2">
             <button onClick={handleAbandonExtraction} disabled={extracting || candidateAction != null}
               className="px-3 py-1.5 text-xs text-text-muted hover:text-text-primary disabled:opacity-40">
-              {candidateAction === 'abandon' ? '正在放弃…' : '放弃这次运行'}
+              {candidateAction === 'abandon' ? <SfProjectMessage2 id="/source_1d7303ea3ce1416c84f44541" /> : <SfProjectMessage2 id="/source_9bc414b83bc70599d1295f0e" />}
             </button>
             {recoverable.safeToResume && (
               <button onClick={handleResumeExtraction} disabled={extracting || candidateAction != null}

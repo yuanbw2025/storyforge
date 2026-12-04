@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { getLang, type LangCode } from '../../i18n'
 import { outlineRequestTranslatorV1 } from '../../i18n/outline-request-source'
@@ -637,7 +638,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
           <p><SfProjectMessage id="/source_783969a8cac88a2c7568acdb" params={{p0: (chunkedGen.session.volumeTitle), p1: (chunkedGen.session.blocks.length), p2: (chunkedGen.session.config.blockCount)}} /></p>
           {['direction', 'chapters'].includes(chunkedGen.session.phase) && <p><SfProjectMessage id="/source_ca8808e609a72f0627665fb3" /></p>}
           <div className="mt-2 flex gap-3">
-            {chunkedGen.session.phase !== 'completed' && <button className="lf-action" onClick={() => void chunkedGen.resume()}>{['direction', 'chapters'].includes(chunkedGen.session.phase) ? '重新请求未完成部分' : '继续精细生成'}</button>}
+            {chunkedGen.session.phase !== 'completed' && <button className="lf-action" onClick={() => void chunkedGen.resume()}>{['direction', 'chapters'].includes(chunkedGen.session.phase) ? <SfProjectMessage2 id="/source_55dd3381fc9c21bad073ec01" /> : <SfProjectMessage2 id="/source_306c842726ec5a55166a4d4b" />}</button>}
             <button className="lf-action" onClick={() => void chunkedGen.dismiss()}><SfProjectMessage id="/source_b79f553da737d68403e13571" /></button>
           </div>
         </div>}

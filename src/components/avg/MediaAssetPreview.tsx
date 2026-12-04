@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { readAvgRawImageCandidateBytesV5,readAvgProcessedImageCandidateBytesV5,type AvgV5PreviewBoundary,type AvgV5ProcessedImageDisplayEvidence } from '../../lib/avg/media-candidate-preview-v5'
 import type { AvgVisualRawReuseSourceV4 } from '../../lib/avg/visual-image-reuse-contract'
@@ -32,6 +33,8 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
   generatedVoiceSource?: AvgGeneratedVoiceSource
   rawSound?: { artifactKey: string; version: number; contentHash: string }
 }) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [url, setUrl] = useState(''), [error, setError] = useState('')
@@ -107,10 +110,10 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
     return () => { alive = false; element?.pause(); if (created) URL.revokeObjectURL(created) }
   }, [scope, assetJson, productionId, requirementKey, version, contentHash, retained, processed, visualVersion, historicalV5Json, historicalJson, historicalSourceJson, generatedSourceJson, generatedVoiceSourceJson, rawSoundJson, readAttempt])
   return <figure className="avg-assembly-media-preview"><figcaption>{caption??asset.name} · {AVG_MEDIA_KIND_LABELS[asset.kind]}</figcaption>
-    {error && <><p role="alert">{error}</p><button className="lf-action" aria-label={`重新读取媒资：${asset.name}`} onClick={()=>setReadAttempt(value=>value+1)}><SfProjectMessage id="/source_72603b363b1c0a798fe66437" /></button><p><SfProjectMessage id="/source_455c1c764cd38bea79e28474" /></p></>}
+    {error && <><p role="alert">{error}</p><button className="lf-action" aria-label={sfProjectCopy3.text("/source_bcdf065141d385bbad5ae9c1", {p0: (`${(asset.name)}`)})} onClick={()=>setReadAttempt(value=>value+1)}><SfProjectMessage id="/source_72603b363b1c0a798fe66437" /></button><p><SfProjectMessage id="/source_455c1c764cd38bea79e28474" /></p></>}
     {asset.mimeType.startsWith('audio/') ? <audio ref={audio} controls src={url || undefined} preload="metadata" />
       : url ? <>{!error&&<details className="avg-preview-backdrops"><summary><SfProjectMessage id="/source_961693f42ffeac51ef0b1cb0" /></summary>
-          <div role="group" aria-label={`图片对比底色：${asset.name}`}>
+          <div role="group" aria-label={sfProjectCopy3.text("/source_348e80535f91682965cc106a", {p0: (`${(asset.name)}`)})}>
             {(Object.keys(previewBackdrops) as PreviewBackdrop[]).map(value=><button key={value} type="button" className="lf-action"
               aria-pressed={backdrop===value} onClick={()=>setBackdrop(value)}>{previewBackdrops[value].label}</button>)}
           </div><p><SfProjectMessage id="/source_a8633707682d0f604bfee542" /></p>
@@ -118,7 +121,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
         <img key={url} src={url} alt={asset.altText || asset.name} onLoad={onObserved} onError={historicalJson||historicalV5Json||visualVersion===5||generatedSourceJson||onUnavailable?()=>{setError('原图无法解码，请重新读取并核对文件。');setProcessingEvidence(null);unavailable.current?.()}:undefined}
           style={{...previewBackdrops[backdrop].style,...(comparisonAspectRatio?{aspectRatio:comparisonAspectRatio}:{})}}/>
         {processingEvidence?.contentHash===asset.contentHash&&<ProcessingEvidenceView evidence={processingEvidence}/>}
-        {smallImageSizes&&<div className="avg-review-icon-sizes">{smallImageSizes.map(size=><img key={size} src={url} alt={`${asset.name} · ${size} 像素观察`} style={{width:size,height:size,objectFit:'contain',...previewBackdrops[backdrop].style}}/>)}</div>}</> : <p><SfProjectMessage id="/source_a4f353a6c6ad9a26cada90b6" /></p>}
+        {smallImageSizes&&<div className="avg-review-icon-sizes">{smallImageSizes.map(size=><img key={size} src={url} alt={sfProjectCopy3.text("/source_ecb00a78db43a9e3a2d35a4a", {p0: (`${(asset.name)}`), p1: (`${(size)}`)})} style={{width:size,height:size,objectFit:'contain',...previewBackdrops[backdrop].style}}/>)}</div>}</> : <p><SfProjectMessage id="/source_a4f353a6c6ad9a26cada90b6" /></p>}
     <p><SfProjectMessage id="/source_b6154d9548331bb2a05cc3a9" params={{p0: (asset.width && asset.height ? `${asset.width} × ${asset.height}` : `${((asset.durationMs ?? 0) / 1000).toFixed(2)} 秒`), p1: (Math.ceil(asset.byteSize / 1024))}} /></p>
     <p><SfProjectMessage id="/source_aa8706aa0d8ade710caf13af" params={{p0: (asset.source), p1: (asset.license)}} /></p>
     {voiceOrigin && <div aria-label={sfProjectCopy.text("/source_8e98fe1afc969e973621850e")}>
@@ -134,7 +137,7 @@ function ProcessingEvidenceView({evidence}:{evidence:AvgV5ProcessedImageDisplayE
   const foreground=evidence.foreground
   const percent=(value:number)=>`${(value*100).toFixed(1)}%`
   return <section aria-label={sfProjectCopy2.text("/source_094eea63235ed0e011cf5078")}><h6><SfProjectMessage id="/source_a36ab71be78739407b18e3f3" /></h6>
-    <p>{evidence.contentHash.slice(0,12)} · {evidence.output.width} × {evidence.output.height} · {evidence.output.hasAlpha?'含透明像素':'未观察到透明像素'}</p>
+    <p>{evidence.contentHash.slice(0,12)} · {evidence.output.width} × {evidence.output.height} · {evidence.output.hasAlpha?<SfProjectMessage2 id="/source_2f18cb40c8aea46db64447cd" />:<SfProjectMessage2 id="/source_551e86815a16f07189d5736c" />}</p>
     {foreground?<> {'modelId' in foreground
       ? <p><SfProjectMessage id="/source_63eed617a3c76306e2f36118" params={{p0: (foreground.algorithm), p1: (foreground.modelId), p2: (percent(foreground.modelScore)), p3: (percent(foreground.alphaCoverage)), p4: (foreground.device)}} /></p>
       : <p><SfProjectMessage id="/source_5a45227a8f6dc26abd44ffbc" params={{p0: (foreground.algorithm), p1: (percent(foreground.algorithmMaskRatio)), p2: (percent(foreground.removedPixelRatio))}} /></p>}
@@ -144,8 +147,8 @@ function ProcessingEvidenceView({evidence}:{evidence:AvgV5ProcessedImageDisplayE
       {'selectedCandidateIndex'in foreground&&<details><summary><SfProjectMessage id="/source_64039d19932423ad5401f8e7" /></summary>
         <p><SfProjectMessage id="/source_e8b3e1d126e964b671346901" params={{p0: (percent(foreground.maskCoverage)), p1: (percent(foreground.alphaThresholdCoverage))}} /></p>
         <table><thead><tr><th><SfProjectMessage id="/source_b128cc3bb18eff70557f7f67" /></th><th><SfProjectMessage id="/source_767223c18b7c283c85a78c61" /></th><th><SfProjectMessage id="/source_806d4ed27b5ee6a463767a9c" /></th><th>选择</th></tr></thead><tbody>
-          {foreground.candidates.map((candidate,index)=><tr key={index}><td>{candidate.promptIndex===0?'人物框':'人物框与身体定位'} · {candidate.maskIndex+1}</td>
-            <td>{percent(candidate.score)}</td><td>{percent(candidate.maskCoverage)}</td><td>{index===foreground.selectedCandidateIndex?'当前候选':'未选'}</td></tr>)}
+          {foreground.candidates.map((candidate,index)=><tr key={index}><td>{candidate.promptIndex===0?<SfProjectMessage2 id="/source_518a905c4bc78edcb1c1ed1a" />:<SfProjectMessage2 id="/source_e257dbb5766e158c792506b2" />} · {candidate.maskIndex+1}</td>
+            <td>{percent(candidate.score)}</td><td>{percent(candidate.maskCoverage)}</td><td>{index===foreground.selectedCandidateIndex?<SfProjectMessage2 id="/source_711193dea267612f9b62c0de" />:'未选'}</td></tr>)}
         </tbody></table></details>}
       <details><summary><SfProjectMessage id="/source_1a7ff77269e18516725f04b7" /></summary><p><SfProjectMessage id="/source_49baa73ac4e4c3c7a6cefc4f" params={{p0: (foreground.clearedPixelCount), p1: (foreground.translucentPixelCount), p2: (foreground.opaquePixelCount)}} /></p>
         {'correctedPixelCount'in foreground&&<p><SfProjectMessage id="/source_242513a71a7f711dca39e6cf" params={{p0: (foreground.correctedPixelCount), p1: (foreground.unsupportedBoundaryPixelCount)}} /></p>}

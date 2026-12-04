@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readTtrpgOpenIdentityKnowledgeDeskV1, prepareTtrpgOpenIdentityKnowledgeV1, confirmTtrpgOpenIdentityKnowledgeReviewV1,
@@ -43,12 +44,12 @@ export default function TtrpgOpenIdentityKnowledgePanel(props: { input: TtrpgOpe
     <p className="text-sm"><SfProjectMessage id="/source_1314a84985444eba48461ba8" /></p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <button disabled={disabled} onClick={() => { setError(''); void refresh() }}><SfProjectMessage id="/source_f8d059e757a01ee51cbd36b2" /></button>
-    {view && <><ul>{view.learned.map((row, index) => <li key={index}>{row.name} · {row.reliability === 'observed' ? '观察所得' : row.reliability === 'hearsay' ? '转述' : '信念'} · {row.evidence}</li>)}</ul>
+    {view && <><ul>{view.learned.map((row, index) => <li key={index}>{row.name} · {row.reliability === 'observed' ? <SfProjectMessage2 id="/source_5092544eb8a5bdb671d6a0c1" /> : row.reliability === 'hearsay' ? <SfProjectMessage2 id="/source_e3df8b7e7b0af50e230ce0d4" /> : '信念'} · {row.evidence}</li>)}</ul>
       {!view.canReview && <p><SfProjectMessage id="/source_25b8dc47baffc3ec2efada6b" /></p>}
       {view.canReview && !review && <fieldset disabled={disabled} className="space-y-2">
         <label><SfProjectMessage id="/source_44835dd361340fc5e8665cc4" params={{p0: (<select aria-label={sfProjectCopy.text("/source_3f2fb99ed20177ef887758a3")} value={mode} onChange={event => { setMode(event.target.value as typeof mode); setSource(''); setRefs([]); setRecipients([]); reset() }}><option value="observation"><SfProjectMessage id="/source_99d385085ae6ade70bfed8eb" /></option><option value="share"><SfProjectMessage id="/source_911eeddc9c9e4a7e21b18e23" /></option></select>)}} /></label>
         <label><SfProjectMessage id="/source_9a2c7ca7709397ec08da5039" params={{p0: (<select aria-label={sfProjectCopy.text("/source_6eb61ff152fee6c848a03f8b")} value={source} onChange={event => { setSource(event.target.value); setRefs([]); setRecipients([]); reset() }}><option value=""><SfProjectMessage id="/source_50b2287a2c5a14c6388c55af" /></option>
-          {mode === 'observation' ? view.roots.map(row => <option key={row.knowledgeKey} value={row.knowledgeKey}>{row.title}</option>) : view.shareSources.map(row => <option key={`${row.knowledgeKey}:${row.actorKey}`} value={`${row.knowledgeKey}:${row.actorKey}`}>{row.actorName}：{row.title} · {row.reliability === 'observed' ? '本人观察' : '转述'}</option>)}
+          {mode === 'observation' ? view.roots.map(row => <option key={row.knowledgeKey} value={row.knowledgeKey}>{row.title}</option>) : view.shareSources.map(row => <option key={`${row.knowledgeKey}:${row.actorKey}`} value={`${row.knowledgeKey}:${row.actorKey}`}>{row.actorName}：{row.title} · {row.reliability === 'observed' ? <SfProjectMessage2 id="/source_50dcc839fd397e90e7f3711d" /> : <SfProjectMessage2 id="/source_e3df8b7e7b0af50e230ce0d4" />}</option>)}
         </select>)}} /></label>
         {(root || shared) && <p className="whitespace-pre-wrap">{(mode === 'observation' ? root : shared)?.description}</p>}
         <div><SfProjectMessage id="/source_98aefacb51f68b255b70aedd" params={{p0: (choices.map(row => <label key={row.entityRef} className="block"><input type="checkbox" checked={refs.includes(row.entityRef)} onChange={() => { setRefs(toggle(refs, row.entityRef)); reset() }} />{row.name}</label>))}} /></div>

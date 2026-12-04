@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import SourceRunFailure from './SourceRunFailure'
@@ -60,13 +61,13 @@ export default function SourceSuggestions(props: {
     {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_024d83bc190e52aad42d61e8" /></p>}
     <button type="button" className="lf-action" disabled={(props.disabled || busy || unfinished || actorUnavailable || unread.length > 0 || !isAIConfigReady(config) || !props.fragmentKeys.length || props.fragmentKeys.length > 12) || !catalogAllowsAuthoring}
       onClick={() => void act(() => generateChatSourceReviewSuggestionsV1({scope: props.scope, request: {draftRevision: props.revision, projectionHash: props.projectionHash, fragmentKeys: [...props.fragmentKeys], ...(actorKey ? {actorKey} : {})}, config}))}>
-      {busy ? '正在整理…' : '生成所选资料的建议'}
+      {busy ? <SfProjectMessage2 id="/source_df7fe9403b55706ec8b89635" /> : <SfProjectMessage2 id="/source_a728cc7aee9383adf05c9b6b" />}
     </button>
     {error && <p role="alert" className="text-danger">{error}</p>}
     {unfinished && <div className="space-y-2">
-      {!view.failure && <p>{view.status === 'unknown' ? '这次请求的结果尚未留存，刷新不会重新发送。可稍后查看；结束等待后，再次生成会发起新请求。'
-        : view.result ? '这次整理尚未完成，可恢复已保存的结果；恢复不调用模型。' : '这次准备尚未完成，没有可恢复的模型回复。请结束该任务后重新选择资料。'}</p>}
-      {(view.result || view.failure) && <button type="button" className="lf-action" disabled={busy} onClick={() => void act(() => recoverChatSourceReviewRunV1(props.scope, view.runId))}>{view.failure ? '恢复失败记录' : '恢复已保存的建议'}</button>}
+      {!view.failure && <p>{view.status === 'unknown' ? <SfProjectMessage2 id="/source_48996a345b0174e52655f60c" />
+        : view.result ? <SfProjectMessage2 id="/source_71836c1f1fabd84f12006d7e" /> : <SfProjectMessage2 id="/source_9d47e0d6ab92806105e0f7b7" />}</p>}
+      {(view.result || view.failure) && <button type="button" className="lf-action" disabled={busy} onClick={() => void act(() => recoverChatSourceReviewRunV1(props.scope, view.runId))}>{view.failure ? <SfProjectMessage2 id="/source_b67fa0613a709a66d581bdbd" /> : <SfProjectMessage2 id="/source_83d9ef97440ca250a06c9b65" />}</button>}
       <button type="button" className="lf-action" disabled={busy} onClick={() => void act(() => cancelChatSourceReviewRunV1(props.scope, view.runId))}><SfProjectMessage id="/source_5b10c0a982a113aad0ac5c29" /></button>
       <button type="button" className="lf-action" disabled={busy} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_3bd8cdc62bab1126e7f0e785" /></button>
     </div>}
@@ -77,7 +78,7 @@ export default function SourceSuggestions(props: {
     {view?.status === 'blocked' && !view.result && !view.failure && <p><SfProjectMessage id="/source_680b48ff7ecda51f5b74432c" /></p>}
     {view?.result?.artifact.issues.map(issue => <p key={issue.code} className={issue.severity === 'error' ? 'text-danger' : 'text-text-muted'}>{issue.message}</p>)}
     {view?.result?.suggestions?.suggestions.map(row => <article key={row.fragmentKey} className="space-y-1 rounded bg-bg-base p-3" data-testid="chat-source-suggestion">
-      <strong>{props.labels.get(row.fragmentKey) ?? '历史资料片段'} · {PURPOSES[row.purpose]}</strong>
+      <strong>{props.labels.get(row.fragmentKey) ?? <SfProjectMessage2 id="/source_fef53f7b3f07afe85efcfa64" />} · {PURPOSES[row.purpose]}</strong>
       <p className="text-xs">{CAUTIONS[row.caution]}</p><p className="whitespace-pre-wrap break-words">{row.interpretation}</p>
       {row.evidenceQuotes.map((quote, index) => <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-sm" key={index}>{quote}</blockquote>)}
     </article>)}

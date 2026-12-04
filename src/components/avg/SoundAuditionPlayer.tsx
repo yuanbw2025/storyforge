@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { sha256MediaData } from '../../lib/product-production/media-blob-store'
@@ -123,7 +124,7 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
     {playing && <p role="status"><SfProjectMessage id="/source_f641047049d143937555ff05" params={{p0: (observation?.completedCycles ?? 0), p1: (observation?.continuousLoops ?? 0)}} /></p>}
     {playing && <progress aria-label={sfProjectCopy.text("/source_92867e3232d88895983bf665")} max={durationMs * (loop ? 2 : 1)} value={observation?.playedMs ?? 0}/>}
     {observation && !playing && <p role="status">{observation.outcome === 'ended'
-      ? `${versionName}已完整原速播放 ${observation.completedCycles} 遍；仍须作者逐项判断。`
-      : `本轮已中断或改变播放条件，保留 ${observation.playedMs} 毫秒观察；不能据此签发通过。`}</p>}
+      ? <SfProjectMessage2 id="/source_43714d02fd420eb47ff57ae7" params={{p0: (`${(versionName)}`), p1: (`${(observation.completedCycles)}`)}} />
+      : <SfProjectMessage2 id="/source_162fabe73d9002b98241fa51" params={{p0: (`${(observation.playedMs)}`)}} />}</p>}
   </section>
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
@@ -407,8 +408,8 @@ export default function TextOpenWorldSaveSettingsPanel(
     {props.formalSaveAvailable && tab === 'branches' && <div className="open-world-save-settings-content" data-testid="text-open-world-branch-list">
       {currentBranch && <section className="open-world-branch-create">
         <div><strong><SfProjectMessage id="/source_503d4f77d33e5ace24896248" /></strong><p>{currentBranch.terminal
-          ? '这条时间线已经抵达结局；请从结局前的存档建立分支。'
-          : '原时间线保持不变；新分支仍固定使用同一个 Release。'}</p></div>
+          ? <SfProjectMessage2 id="/source_c92452899b2960c1b50accf1" />
+          : <SfProjectMessage2 id="/source_e8f852d07a14807c9061484d" />}</p></div>
         <form onSubmit={event => {
           event.preventDefault()
           const title = branchTitle.trim()
@@ -486,15 +487,15 @@ function BranchCard(props: {
     <header>
       <div>
         <strong>{branch.title}</strong>
-        <small>{branch.relationshipLabel}{branch.parentTitle ? ` · 父分支：${branch.parentTitle}` : ''}</small>
+        <small>{branch.relationshipLabel}{branch.parentTitle ? <SfProjectMessage2 id="/source_e0e5738b08e31631be9e4c3b" params={{p0: (`${(branch.parentTitle)}`)}} /> : ''}</small>
       </div>
-      <span>{branch.isCurrent ? '当前时间线' : branch.statusLabel}</span>
+      <span>{branch.isCurrent ? <SfProjectMessage2 id="/source_2e5430f38c9a932de8f4d343" /> : branch.statusLabel}</span>
     </header>
     <Summary value={branch.summary} />
     <p className="open-world-branch-health"><SfProjectMessage id="/source_e0e39edecb9f9aedbfbc9a5a" params={{p0: (branch.runtimeHealthLabel), p1: (branch.manualSlots.used), p2: (branch.manualSlots.limit)}} /></p>
     <footer>
       <button type="button" disabled={props.disabled || branch.isCurrent || branch.runtimeHealth === 'damaged'} onClick={props.onSelect}>
-        <History aria-hidden="true" />{branch.isCurrent ? '正在游玩' : '继续此时间线'}
+        <History aria-hidden="true" />{branch.isCurrent ? <SfProjectMessage2 id="/source_8a42dc3971ea07e460a37502" /> : <SfProjectMessage2 id="/source_e751ff8ae665647085f45251" />}
       </button>
       {branch.runtimeRepairable && <button type="button" disabled={props.disabled} onClick={props.onRepair}><SfProjectMessage id="/source_b4515ce4c38e288d3975c7d1" params={{p0: (<ShieldCheck aria-hidden="true" />)}} /></button>}
       <button type="button" disabled={props.disabled} onClick={props.onDelete}><SfProjectMessage id="/source_731eacdea67eff3423fe43fe" params={{p0: (<Trash2 aria-hidden="true" />)}} /></button>
@@ -520,7 +521,7 @@ function VersionPanel(props: {
   </section>
   if (projection.availability !== 'ready' || !projection.pinnedRelease) return <section className="open-world-version-notice is-danger">
     <AlertTriangle aria-hidden="true" />
-    <div><strong><SfProjectMessage id="/source_fa0d5f4996fa66322ce3cf56" /></strong><p>{projection.diagnostics[0]?.message ?? '请保留原存档并返回游戏库诊断。'}</p></div>
+    <div><strong><SfProjectMessage id="/source_fa0d5f4996fa66322ce3cf56" /></strong><p>{projection.diagnostics[0]?.message ?? <SfProjectMessage2 id="/source_b5b36fea574eef0e37f81f3e" />}</p></div>
   </section>
   return <>
     <section className="open-world-version-pinned">

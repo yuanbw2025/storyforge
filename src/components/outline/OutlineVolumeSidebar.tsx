@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { Check, GripVertical, Layers, Loader2, Plus, Sparkles, X } from 'lucide-react'
@@ -130,7 +131,7 @@ export default function OutlineVolumeSidebar({
                     disabled={batchConfirming}
                     className="flex-1 flex items-center justify-center gap-1 px-2 py-1 text-[10px] bg-accent text-white rounded hover:bg-accent-hover transition-colors"
                   >
-                    <Check className="w-3 h-3" /> {batchConfirming ? '正在写入…' : '全部写入'}
+                    <Check className="w-3 h-3" /> {batchConfirming ? <SfProjectMessage2 id="/source_df13cc45bd2d4177874be3fc" /> : <SfProjectMessage2 id="/source_848c7fd750bf1c87e1f57e0f" />}
                   </button>
                   <button
                     onClick={onDismissBatch}

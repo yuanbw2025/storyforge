@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { ScrollText } from "lucide-react";
 import type { TtrpgViewerProjectionV1 } from "../../lib/ttrpg/viewer-projection";
@@ -20,14 +21,14 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_7549adceae59114ab9c20fa8" /></div>
           <div className="mt-1">
             {recap.openedSceneTitles.join("、") ||
-              "尚未开始"}
+              <SfProjectMessage2 id="/source_541e6553303b9e13a101aa8e" />}
           </div>
         </div>
         <div className="rounded bg-bg-surface p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_8454216dd5a8342da7b6f105" /></div>
           <div className="mt-1">
             {recap.visibleClueTitles.join("、") ||
-              "尚无"}
+              <SfProjectMessage2 id="/source_0ba9585c89b857063274a9c6" />}
           </div>
         </div>
         <div className="rounded bg-bg-surface p-3">
@@ -40,10 +41,10 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
         <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_6daea5c0255c541714e85bbe" params={{p0: (recap.scope.title)}} /></strong>
         <span className="ml-2">
           {recap.viewerKind === "gm-complete"
-            ? "KP 完整账"
+            ? <SfProjectMessage2 id="/source_9db88aa9aeef39cf4085dbce" />
             : recap.viewerKind === "character-private"
-              ? "本角色私人账"
-              : "公开观战账"}
+              ? <SfProjectMessage2 id="/source_2f7ab04d70e3d58b745e7b16" />
+              : <SfProjectMessage2 id="/source_2da01335b43b76355e469fa0" />}
         </span>
         <span className="ml-2"><SfProjectMessage id="/source_52df26c872d551b99364bae6" params={{p0: (recap.scope.fromSequence), p1: (recap.scope.toSequence)}} /></span>
         <p className="mt-1"><SfProjectMessage id="/source_4d15b02296f1aa5af814cbbe" params={{p0: (recap.discoveredThisSessionTitles.join(
@@ -76,7 +77,7 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
                 {change.conditionName} ×{change.stacks}
                 {change.duration == null
                   ? ""
-                  : ` · 剩余 ${change.duration}`}
+                  : <SfProjectMessage2 id="/source_77521379e7ab34b9a03f019c" params={{p0: (`${(change.duration)}`)}} />}
               </p>
             ))}
             {recap.abilityChanges.map((change) => (
@@ -103,16 +104,16 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
                 {change.operation} ·{" "}
                 {change.ownerBefore
                   ? resolveEntityName(change.ownerBefore)
-                  : "无主"}{" "}
+                  : <SfProjectMessage2 id="/source_d8a4a1e41260adcc16344ecd" />}{" "}
                 →{" "}
                 {change.ownerAfter
                   ? resolveEntityName(change.ownerAfter)
                   : "移除"}
                 {change.chargesBefore !== change.chargesAfter
-                  ? ` · 充能 ${change.chargesBefore ?? "—"} → ${change.chargesAfter ?? "—"}`
+                  ? <SfProjectMessage2 id="/source_1fbbb3ec39a1dc27ddc1c98c" params={{p0: (`${(change.chargesBefore ?? "—")}`), p1: (`${(change.chargesAfter ?? "—")}`)}} />
                   : ""}
                 {change.durabilityBefore !== change.durabilityAfter
-                  ? ` · 耐久 ${change.durabilityBefore ?? "—"} → ${change.durabilityAfter ?? "—"}`
+                  ? <SfProjectMessage2 id="/source_40c43b2a566c0c70379d043b" params={{p0: (`${(change.durabilityBefore ?? "—")}`), p1: (`${(change.durabilityAfter ?? "—")}`)}} />
                   : ""}
               </p>
             ))}

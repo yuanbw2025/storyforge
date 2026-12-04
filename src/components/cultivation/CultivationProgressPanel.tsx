@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { BookOpen, Check, GitBranch, Loader2, Sparkles, Trash2, X } from 'lucide-react'
@@ -35,6 +36,8 @@ const TRANSITION_LABELS = {
 } as const
 
 export default function CultivationProgressPanel({ project }: { project: Project }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -366,7 +369,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-white text-sm disabled:opacity-40"
           >
             {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {analyzing ? '分析中' : '分析本章'}
+            {analyzing ? <SfProjectMessage2 id="/source_2a42a666ee64d9729ab26367" /> : <SfProjectMessage2 id="/source_a2cdfd3c18803e192de4f267" />}
           </button>
         </div>
         {message && <p className="text-xs text-text-secondary">{message}</p>}
@@ -395,7 +398,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
-                      aria-label={`选择修炼候选 ${index + 1}`}
+                      aria-label={sfProjectCopy2.text("/source_272eb7c0eb873cb56459c40c", {p0: (`${(index + 1)}`)})}
                       checked={selectedCandidates.has(index)}
                       disabled={selectionFrozen || analyzing}
                       onChange={event => setSelectedCandidates(current => {
@@ -434,7 +437,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-accent text-white text-xs disabled:opacity-40"
               >
                 {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                {resumeAdoption ? '继续已冻结写入' : extractCandidate.events.length ? `确认所选 ${selectedCandidates.size} 条` : '确认空批次'}
+                {resumeAdoption ? <SfProjectMessage2 id="/source_7d02ce4ef76df04a53c04ad1" /> : extractCandidate.events.length ? <SfProjectMessage2 id="/source_c88c0af92c01ea2c9165a358" params={{p0: (`${(selectedCandidates.size)}`)}} /> : <SfProjectMessage2 id="/source_ec95eb15ce953830df36fdc2" />}
               </button>
             </div>
           </div>
@@ -457,7 +460,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
                     : 'border-border text-text-secondary'
                 }`}
               >
-                {character.name}{character.roleWeight === 'main' ? ' · 主要' : ''}
+                {character.name}{character.roleWeight === 'main' ? <SfProjectMessage2 id="/source_1202794e6c786932529d7159" /> : ''}
               </button>
             ))}
           </div>
@@ -465,9 +468,9 @@ export default function CultivationProgressPanel({ project }: { project: Project
           <section className="rounded-xl border border-border bg-bg-surface p-4">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
-                <p className="text-xs text-text-muted">{selectedSystem?.name ?? '未关联体系'}</p>
+                <p className="text-xs text-text-muted">{selectedSystem?.name ?? <SfProjectMessage2 id="/source_09cc784238303ba7303823a7" />}</p>
                 <h3 className="text-lg font-semibold text-text-primary">
-                  {current ? `正文当前：${current.stageName}` : '正文尚无已确认境界'}
+                  {current ? <SfProjectMessage2 id="/source_428dfb5f3c2810f8acfdc3c3" params={{p0: (`${(current.stageName)}`)}} /> : <SfProjectMessage2 id="/source_e0ba19bb41ce0367721dd248" />}
                 </h3>
               </div>
               {selectedCharacter?.cultivationStageId && (

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
@@ -761,7 +762,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         <div className="mt-3 space-y-1">
           <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
             onClick={() => { void importOriginalNovel() }} className="px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
-            {creatingOriginal ? '正在导入原文…' : '正文原样导入为新长篇'}
+            {creatingOriginal ? <SfProjectMessage2 id="/source_48515f68369ecfc288cd8b3c" /> : <SfProjectMessage2 id="/source_5cafeea617fa4c75de8c13cd" />}
           </button>
           {allowCurrentOriginalImport && <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
             onClick={() => { void importOriginalNovel('current') }} className="ml-2 px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">

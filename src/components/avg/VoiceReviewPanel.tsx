@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState } from 'react'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../../lib/types'
@@ -29,7 +30,7 @@ function candidateHash(row?: ProductBuildArtifactRecordV1) {
 function ReviewSummary({ row }: { row: ProductBuildArtifactRecordV1 }) {
   try {
     const report = parseAvgAuthorVoiceReviewV1(row.payloadJson), evidence = report.audioEvidence!
-    return <><p>{evidence.note}</p><ul>{evidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? '通过' : c.result === 'fail' ? '需返修' : '未观察'} · {c.note}</li>)}</ul>
+    return <><p>{evidence.note}</p><ul>{evidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? '通过' : c.result === 'fail' ? <SfProjectMessage2 id="/source_361691222f9aa4f578648123" /> : <SfProjectMessage2 id="/source_a0ab546f6ac14f8bccf7bfa4" />} · {c.note}</li>)}</ul>
       {report.unobserved.length > 0 && <p><SfProjectMessage id="/source_1b14315811a5ebb645a27a62" params={{p0: (report.unobserved.join('；'))}} /></p>}
       {report.issues.map(issue => <p key={issue.issueKey}><SfProjectMessage id="/source_c95db87d9f6394076b2dd75a" params={{p0: (issue.evidence), p1: (issue.allowedChange), p2: (issue.recheck)}} /></p>)}</>
   } catch { return <p role="alert"><SfProjectMessage id="/source_5594ac0a492467f257574c86" /></p> }

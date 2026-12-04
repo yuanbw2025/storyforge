@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type {CharacterInteractionRuntimeState} from '../../lib/types'
 
@@ -30,9 +31,9 @@ export default function ConversationScope(props: {
       <details><summary className="cursor-pointer py-2 text-text-muted"><SfProjectMessage id="/source_48cf91d1da63c4d24c81391f" /></summary><div className="mt-2 space-y-2">
         <p className="text-text-muted"><SfProjectMessage id="/source_6ff6958bd327ae9d1df558c3" /></p>
         {interaction.profiles.map(profile => <div key={profile.participantKey} className="flex items-center justify-between gap-3">
-          <span>{profile.name} · {active.includes(profile.participantKey) ? '在场' : '离场'}</span>
+          <span>{profile.name} · {active.includes(profile.participantKey) ? <SfProjectMessage2 id="/source_c14539a6c8bda9436dfc9ec3" /> : <SfProjectMessage2 id="/source_d8c6289137c5e8b139db35e4" />}</span>
           <button type="button" disabled={props.presenceDisabled} onClick={() => props.onPresenceChange(profile.participantKey, !active.includes(profile.participantKey))}
-            className="rounded border border-border px-3 py-2 disabled:opacity-40">{active.includes(profile.participantKey) ? `让 ${profile.name} 离场` : `让 ${profile.name} 回归`}</button>
+            className="rounded border border-border px-3 py-2 disabled:opacity-40">{active.includes(profile.participantKey) ? <SfProjectMessage2 id="/source_cb00dd6e11a82a9ab037eb2b" params={{p0: (`${(profile.name)}`)}} /> : <SfProjectMessage2 id="/source_b7103da46214b7843db5326d" params={{p0: (`${(profile.name)}`)}} />}</button>
         </div>)}
       </div></details>
     </div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -108,9 +109,9 @@ export default function TtrpgOpenSituationPanel(props: { input: TtrpgOpenSituati
     {page?.request && !page.request.local && <p><SfProjectMessage id="/source_bdacee6bcd5961ee2a564e2f" /></p>}
     {page?.request?.status === 'succeeded' && !page.summary && page.currentWindow && page.request.local && <button disabled={props.busy} onClick={() => void act(async () => { await recoverTtrpgOpenSituationDeskV1(input()) }, '已恢复原回答，未再次请求模型。')}><SfProjectMessage id="/source_7b53043bf0f0ed271db7050f" /></button>}
     {page?.summary && !page.privateGm && <p role="status"><SfProjectMessage id="/source_6782618b5390a3aba5e2cf76" params={{p0: (page.adopted ? '原局势已采用。' : page.stopped ? '本次局势拟定已结束。' : '私域局势候选已保留。')}} /></p>}
-    {candidate && <section aria-label={sfProjectCopy.text("/source_1e2f5ed64aa92e69dd6071f2")}><h3>{page?.adopted ? '已采用的局势定义' : '待审局势'}</h3>
+    {candidate && <section aria-label={sfProjectCopy.text("/source_1e2f5ed64aa92e69dd6071f2")}><h3>{page?.adopted ? <SfProjectMessage2 id="/source_a750f85c3a3795b7c455f415" /> : <SfProjectMessage2 id="/source_b404d6cb6e2a5dd273af4b09" />}</h3>
       {template ? <><h4><SfProjectMessage id="/source_2e4638d9a07ec35d8dfcbe84" /></h4><p>{template.title}</p><h4><SfProjectMessage id="/source_c8a379e2977b81c6a6b06379" /></h4>
-        {template.interventionPoints.map(p => <article key={p.pointKey}><p>{p.affordanceHint}</p><p>{audiences[p.visibleTo]}：{p.knownByActorKeys.map(name).join('、') || '按本桌公开范围'}；{p.requiresPredicate ? conditionText(p.requiresPredicate, name) : '无额外提示条件'}</p></article>)}
+        {template.interventionPoints.map(p => <article key={p.pointKey}><p>{p.affordanceHint}</p><p>{audiences[p.visibleTo]}：{p.knownByActorKeys.map(name).join('、') || <SfProjectMessage2 id="/source_cba46369b4af81e6b82326f4" />}；{p.requiresPredicate ? conditionText(p.requiresPredicate, name) : <SfProjectMessage2 id="/source_325c6193acd827a228302ec0" />}</p></article>)}
         <h4><SfProjectMessage id="/source_e507decda32c31147b72828e" /></h4>{template.evidence.map(e => <article key={e.clueRef}><strong>{e.title}</strong><p>{e.description}</p>
           <p><SfProjectMessage id="/source_0366098536ca3ba5d5e883a5" params={{p0: (audiences[e.audience]), p1: (e.knownByActorKeys.map(name).join('、') || '无初始知情角色')}} /></p>
           <p><SfProjectMessage id="/source_b6afd223d835af4e9573623a" params={{p0: (audiences[e.discoveryPolicy.allowedAudience]), p1: (e.discoveryPolicy.recipientActorKeys.map(name).join('、') || (['public', 'party'].includes(e.discoveryPolicy.allowedAudience) ? '当时已授权队伍' : '无隐含接收者')), p2: (e.discoveryPolicy.requiresPlayerConfirmation ? '须玩家确认' : '按实际发现结算')}} /></p>
@@ -130,7 +131,7 @@ export default function TtrpgOpenSituationPanel(props: { input: TtrpgOpenSituati
     </section>}
     {page?.adopted && <p role="status"><SfProjectMessage id="/source_2a0c05b40be38f59f6e83e75" /></p>}
     {page?.receiptPending && candidate && <button disabled={props.busy} onClick={() => void act(async () => { await repairTtrpgOpenSituationDeskV1({ ...input(), candidateHash: candidate.candidateHash }) }, '已补齐原采用回执，未重复采用。')}><SfProjectMessage id="/source_b166d8c4bcbf70806ee557f4" /></button>}
-    {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenSituationDeskV1(input()) }, '本次局势拟定已结束，已采用定义和原记录保留。')}>{page.adopted ? '结束本次局势拟定' : '取消本次局势拟定'}</button>}
+    {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenSituationDeskV1(input()) }, '本次局势拟定已结束，已采用定义和原记录保留。')}>{page.adopted ? <SfProjectMessage2 id="/source_146788eb50ac240b487ed9fb" /> : <SfProjectMessage2 id="/source_3390d85232367750a3e65a3a" />}</button>}
     {page?.stopRepairs.map(epochKey => <aside key={epochKey}><p><SfProjectMessage id="/source_7fbfe2d79bffed51a55ed3c1" /></p><button disabled={props.busy} onClick={() => void act(async () => { await reconcileTtrpgOpenStoppedSituationV1({ ...input(), epochKey }) }, '局势拟定的结束记录已补齐。')}><SfProjectMessage id="/source_ff481beb0b636dfcdf38a76b" /></button></aside>)}
     {Boolean(page?.accepted.length) && <section aria-label={sfProjectCopy.text("/source_9074efc05e205c32ef2756c7")}><h3><SfProjectMessage id="/source_9074efc05e205c32ef2756c7" /></h3>{page!.accepted.map(r => <article key={r.templateKey}><p>{r.title} · {{ active: '正在发生', queued: '等待空位', saved: '定义已保存' }[r.status]}</p>
       <button disabled={props.busy || !page!.canEnable || r.status !== 'saved'} onClick={() => void act(async () => {

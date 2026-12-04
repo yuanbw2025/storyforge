@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -38,6 +39,8 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
   scope: WorkspaceScope; view: View; disabled: boolean; visible: boolean; onPending: (value: boolean) => void
   onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (text: string) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const build = view.details?.build, productionId = view.details?.production.id, stored = view.details?.executionBrief?.avgAssembly
@@ -87,7 +90,7 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
   return <section aria-label={sfProjectCopy.text("/source_476eb0325d06ce3b0d95d4d9")}><h4><SfProjectMessage id="/source_029425407373ce339ed829ae" /></h4>
     <p><SfProjectMessage id="/source_364c5ab606a2e5c54b7000f2" /></p>
     {error && <p role="alert">{error}</p>}{!options && !error && <p><SfProjectMessage id="/source_e3a895b3fd5ebbb44dda9e26" /></p>}
-    {options?.voices.map((item, index) => <article aria-label={`恢复配音：第 ${index + 1} 句`} key={item.requirementKey}>
+    {options?.voices.map((item, index) => <article aria-label={sfProjectCopy2.text("/source_ef079c26fb44ec1ce7afe384", {p0: (`${(index + 1)}`)})} key={item.requirementKey}>
       <p>{item.text}</p><p><SfProjectMessage id="/source_a83cd16269ba1c88d4b13fec" params={{p0: (item.voiceId), p1: (item.costUsd === null ? '未知，保留原回执' : `$${item.costUsd}`)}} /></p>
       {item.asset && item.contentHash && item.version !== null ? <>
         <button className="lf-action" disabled={disabled} onClick={() => setVoiceOpen(voiceOpen === item.requirementKey ? '' : item.requirementKey)}><SfProjectMessage id="/source_ae853811ac72fc952558f1f1" params={{p0: (index + 1)}} /></button>

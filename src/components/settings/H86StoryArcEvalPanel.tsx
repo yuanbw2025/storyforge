@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardCopy, Download, FileJson, LoaderCircle, Play, RotateCcw, Upload } from 'lucide-react'
@@ -223,7 +224,7 @@ export default function H86StoryArcEvalPanel() {
           className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1.5 text-xs text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-40"
         >
           {running ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-          {running ? `已尝试 ${attemptedSteps(checkpoint)}/24` : checkpoint && checkpoint.status !== 'completed' ? '继续' : '运行'}
+          {running ? <SfProjectMessage2 id="/source_6ac8ee9a7f56b341799dc39a" params={{p0: (`${(attemptedSteps(checkpoint))}`)}} /> : checkpoint && checkpoint.status !== 'completed' ? '继续' : '运行'}
         </button>
       </div>
 

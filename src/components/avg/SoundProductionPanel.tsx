@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState, type ComponentProps } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -20,6 +21,8 @@ function SoundCandidate({ onReviewPending, ...props }: Omit<ComponentProps<typeo
 }
 export default function SoundProductionPanel({ scope, view, disabled, canAdopt, sourcesReady, declaration, visible, generating,
   onPending, onAction, onReload, onGenerate, onCancel, onNotice }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [planPending, setPlanPending] = useState(false), [reviews, setReviews] = useState<Record<string, boolean>>({}), [expanded, setExpanded] = useState('')
@@ -54,13 +57,13 @@ export default function SoundProductionPanel({ scope, view, disabled, canAdopt, 
     {pendingBrief && <p role="status"><SfProjectMessage id="/source_5eee6ffcde058dfb064710ed" /></p>}
     {generating ? <button className="lf-action" onClick={onCancel}><SfProjectMessage id="/source_3323fec870cc9bbb8a6b7ff0" /></button>
       : <button className="lf-action lf-action-primary" disabled={disabled || planPending || reviewPending || !enabled || !canAdopt || !sourcesReady || pendingBrief || !!proposal && !plan || allActualTargets}
-        onClick={() => void onGenerate()}>{planning.version === 2 ? '加工所选原声音' : proposal ? '继续本批声音制作' : '生成本批声音方案'}</button>}
+        onClick={() => void onGenerate()}>{planning.version === 2 ? <SfProjectMessage2 id="/source_741b827d8f42c3c7a9a83b98" /> : proposal ? <SfProjectMessage2 id="/source_512f452726b8ddc4fe1c68cd" /> : <SfProjectMessage2 id="/source_47c80fe19404912ee7f508fc" />}</button>}
     {proposal && planning.version === 1 && <SoundPlanPanel scope={scope} productionId={productionId} planning={planning.scope} proposal={proposal} adopted={plan} pending={pending(AVG_SOUND_PLAN_KEY_V1)}
       disabled={disabled || reviewPending || generating || !visible || pendingBrief} canAdopt={canAdopt && enabled} compiled={!!compiled} declaration={declaration}
       onPending={setPlanPending} onAction={onAction} onReload={onReload}/>}
-    {templates.map(t => { const raw = accepted(`avg.sound.raw.${t.requirementKey}`); return <article key={t.requirementKey} className="avg-assembly-candidate" aria-label={`声音用途 ${t.requirementKey}`}>
+    {templates.map(t => { const raw = accepted(`avg.sound.raw.${t.requirementKey}`); return <article key={t.requirementKey} className="avg-assembly-candidate" aria-label={sfProjectCopy2.text("/source_9fc2993079a00afd12950abf", {p0: (`${(t.requirementKey)}`)})}>
       <h5>{t.purpose}</h5><p><SfProjectMessage id="/source_99e4354a55338981a8157f22" params={{p0: (t.channel), p1: (t.cue.phase), p2: (t.cue.volume), p3: (t.cue.loop ? '循环' : '一次'), p4: (t.cue.beatKey)}} /></p>
-      {raw ? <><button className="lf-action" disabled={generating || planPending || reviewPending} onClick={() => setExpanded(expanded === t.requirementKey ? '' : t.requirementKey)}>{processingRequired(t.requirementKey) || accepted(`avg.sound.processed.${t.requirementKey}`) ? '查看并审听加工声音' : '查看并审听原声音'}</button>
+      {raw ? <><button className="lf-action" disabled={generating || planPending || reviewPending} onClick={() => setExpanded(expanded === t.requirementKey ? '' : t.requirementKey)}>{processingRequired(t.requirementKey) || accepted(`avg.sound.processed.${t.requirementKey}`) ? <SfProjectMessage2 id="/source_61a35624132b3c8a89ca2fe6" /> : <SfProjectMessage2 id="/source_7be720315521cd3904d72297" />}</button>
         {!generating && expanded === t.requirementKey && <SoundCandidate scope={scope} productionId={productionId} raw={raw}
           processed={accepted(`avg.sound.processed.${t.requirementKey}`)} processingRequired={processingRequired(t.requirementKey)}
           review={accepted(`avg.review.audio.${t.requirementKey}`)} pendingReview={pending(`avg.review.audio.${t.requirementKey}`)}

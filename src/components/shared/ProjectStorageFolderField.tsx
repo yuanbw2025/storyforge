@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import { FolderOpen, Loader2 } from 'lucide-react'
@@ -46,7 +47,7 @@ export default function ProjectStorageFolderField({ value, onChange, disabled = 
         <div className="min-w-0">
           <p className="text-xs text-text-secondary"><SfProjectMessage id="/source_4bb8d3e860c7b8950d59a3e0" /></p>
           <p className="truncate text-xs text-text-muted">
-            {value ? `已选择：${value.name}` : supported ? '尚未选择，可稍后在设置中指定' : '当前浏览器不支持直接选择硬盘文件夹'}
+            {value ? <SfProjectMessage2 id="/source_1c55f8bb0a0666d6206a6f7d" params={{p0: (`${(value.name)}`)}} /> : supported ? <SfProjectMessage2 id="/source_472a4e77bc905af8ebf69b6f" /> : <SfProjectMessage2 id="/source_2152307c30a4e41403d9fca2" />}
           </p>
         </div>
         <button
@@ -56,7 +57,7 @@ export default function ProjectStorageFolderField({ value, onChange, disabled = 
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FolderOpen className="h-3.5 w-3.5" />}
-          {value ? '更换文件夹' : '选择项目文件夹'}
+          {value ? <SfProjectMessage2 id="/source_653965a8b861bc840d720423" /> : <SfProjectMessage2 id="/source_f914606683d320b0817aa50e" />}
         </button>
       </div>
       <p className="text-[11px] leading-relaxed text-text-muted">

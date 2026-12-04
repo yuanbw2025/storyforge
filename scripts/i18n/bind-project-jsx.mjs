@@ -54,10 +54,11 @@ export function bindProjectJsx(file, source, occurrences) {
         && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(parent.operatorToken.kind)) continue
       if (!ts.isJsxExpression(parent) || parent.expression !== current) return false
       const owner = parent.parent
-      if (ts.isJsxFragment(owner)) return true
+      if (ts.isJsxFragment(owner)) return owner
       if (!ts.isJsxElement(owner)) return false
-      return owner.openingElement.tagName.getText(tree) !== 'option'
+      return (owner.openingElement.tagName.getText(tree) !== 'option'
         || owner.openingElement.attributes.properties.some(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText(tree) === 'value')
+      ) && owner
     }
     return false
   }
@@ -102,7 +103,14 @@ export function bindProjectJsx(file, source, occurrences) {
       item.wrapAttribute = ts.isJsxAttribute(node.parent)
       candidates.push(item)
     } else if (node && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) && renderedExpression(node)) {
-      candidates.push({ ...item, renderedExpression: true })
+      const owner = renderedExpression(node)
+      const tag = ts.isJsxElement(owner) ? owner.openingElement.tagName.getText(tree) : ''
+      if (/^[A-Z]/.test(tag) || ['title', 'textarea', 'style', 'script'].includes(tag)) {
+        const scope = attributeScope(node)
+        if (!scope) { skipped.push({ key, line: occurrence.line, reason: 'text-consumer-without-live-component-scope' }); continue }
+        if (!hooks.has(scope)) hooks.set(scope, unique('sfProjectCopy'))
+        candidates.push({ ...item, reader: hooks.get(scope), wrapAttribute: false })
+      } else candidates.push({ ...item, renderedExpression: true })
     }
   }
   candidates.sort((a, b) => a.start - b.start || b.end - a.end)

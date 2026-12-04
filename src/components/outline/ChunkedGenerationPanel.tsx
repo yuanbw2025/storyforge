@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
 import { Loader2, Sparkles, Check, ChevronRight, Layers, RotateCw, Star, StarOff, GitBranch, AlertCircle, CheckCircle } from 'lucide-react'
@@ -33,7 +34,7 @@ function StoryArcComplianceDisplay({ compliance }: { compliance?: StoryArcCompli
 
       <div className="flex items-center gap-2">
         <div className={`px-2 py-0.5 rounded text-[10px] font-medium ${getScoreBg(compliance.score ?? 0)} ${getScoreColor(compliance.score ?? 0)}`}>
-          {compliance.score == null ? '未评估' : `${compliance.score}%`}
+          {compliance.score == null ? <SfProjectMessage2 id="/source_151fe3822355cf3430194c80" /> : `${compliance.score}%`}
         </div>
 
         {compliance.coveredEvents.length > 0 && (
@@ -104,7 +105,7 @@ export default function ChunkedGenerationPanel({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-success" />
-            <span className="text-sm font-medium text-text-primary">{result.cancelled ? '已保存的部分章纲' : '精细生成完成'}</span>
+            <span className="text-sm font-medium text-text-primary">{result.cancelled ? <SfProjectMessage2 id="/source_f82d45f675d8a200f7fcc4e0" /> : <SfProjectMessage2 id="/source_5a33041e3db0d6fdec9d6913" />}</span>
           </div>
           <div className="flex gap-2">
             <button
@@ -118,7 +119,7 @@ export default function ChunkedGenerationPanel({
               disabled={isRunning}
               className="px-3 py-1.5 text-xs text-white bg-accent rounded hover:bg-accent-hover"
             >
-              {isRunning ? '正在采纳…' : '采纳这些章纲'}
+              {isRunning ? <SfProjectMessage2 id="/source_d3b53e0e61b66cb8ae299cb4" /> : <SfProjectMessage2 id="/source_d9290e7baf98d5147ddf4925" />}
             </button>
           </div>
         </div>
@@ -218,7 +219,7 @@ export default function ChunkedGenerationPanel({
             {isRunning && !isRegenerating && <Loader2 className="w-4 h-4 text-accent animate-spin" />}
             {isRegenerating && <Loader2 className="w-4 h-4 text-accent animate-spin" />}
             <span className="text-sm font-medium text-text-primary">
-              {waitingForChoice ? '审阅剧情走向' : '精细生成中'}
+              {waitingForChoice ? <SfProjectMessage2 id="/source_ee9ac7e3bffddb562644143c" /> : <SfProjectMessage2 id="/source_307dc5474707c51ceb49cf0e" />}
             </span>
           </div>
           {!waitingForChoice && isRunning && (
@@ -393,7 +394,7 @@ function DirectionTemplateDisplay({
   if (!hasContent) {
     return (
       <div className="text-xs text-text-secondary line-clamp-3">
-        {template.title || '（方案描述待生成）'}
+        {template.title || <SfProjectMessage2 id="/source_276a8b4dd30c351796739e7c" />}
       </div>
     )
   }
@@ -421,7 +422,7 @@ function DirectionTemplateDisplay({
                 onClick={() => setExpanded(!expanded)}
                 className="text-[10px] text-accent hover:underline"
               >
-                {expanded ? '收起' : `展开全部 (${template.keyEvents.length})`}
+                {expanded ? '收起' : <SfProjectMessage2 id="/source_d64fddca081eac6fa8baa9a0" params={{p0: (`${(template.keyEvents.length)}`)}} />}
               </button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { readTtrpgOpenTableHostConsequenceV1, prepareTtrpgOpenTableConsequenceV1, proposeTtrpgOpenTableConsequenceV1,
@@ -8,6 +9,8 @@ type Prepared = Awaited<ReturnType<typeof prepareTtrpgOpenTableConsequenceV1>>
 export default function TtrpgOpenConsequencePanel(props: {
   input: TtrpgOpenTableInputV1; player: Player; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { input, player: p, busy, perform } = props, locator = p.consequence ? { ...input, ...p.consequence } : null
@@ -25,7 +28,7 @@ export default function TtrpgOpenConsequencePanel(props: {
     setHost(result);setPrepared(null);setBindings(Object.fromEntries(result.parameters.map(p => [p.key, ''])));setAlternative('')
   })
   return <>
-    {p.consequenceApprovals.map(a => <section className="sf-open-table-card" key={`${a.actorKey}:${a.reviewKey}`} aria-label={`确认${a.actorName}的后果`}>
+    {p.consequenceApprovals.map(a => <section className="sf-open-table-card" key={`${a.actorKey}:${a.reviewKey}`} aria-label={sfProjectCopy2.text("/source_bb0b34832fbdeeea3b71f3c0", {p0: (`${(a.actorName)}`)})}>
       <h3><SfProjectMessage id="/source_a511cd81a70bc4bbae7db2ef" params={{p0: (a.actorName)}} /></h3>{a.lines.map((line, i) => <p key={i}>{line}</p>)}
       <p><SfProjectMessage id="/source_d381793f8d51e685de31706e" /></p>
       <button disabled={busy || !a.canApprove || !a.reviewable} onClick={() => void perform(async () => { if (locator) await confirmTtrpgOpenTableConsequenceV1({ ...locator, actorKey: a.actorKey, reviewKey: a.reviewKey, riskHash: a.riskHash, decision: 'approve' }) })}><SfProjectMessage id="/source_28109478cfc2ad0c5e472e4f" /></button>
@@ -38,7 +41,7 @@ export default function TtrpgOpenConsequencePanel(props: {
       {host && locator && <fieldset disabled={busy || !host.canPropose} aria-label={sfProjectCopy.text("/source_2bf26627781e6b3eab4ee649")}>
         <legend>{host.title}</legend>
         {host.history.map(h => <p key={h.revision}><SfProjectMessage id="/source_6b92fca8f309edc878b7c10b" params={{p0: (h.revision), p1: (({ 'awaiting-approval': '等待相关玩家确认', approved: '已确认，等待结算', rejected: '已拒绝', stale: '状态已变化，需重新裁定', unpayable: '代价无法支付，需重新裁定' } as Record<string, string>)[h.status])}} /></p>)}
-        {host.parameters.map(param => <label key={param.key}>{param.label}{param.required ? '（必选）' : '（可选）'}<select aria-label={param.label} value={bindings[param.key] ?? ''} onChange={e => { setBindings(v => ({ ...v, [param.key]: e.target.value }));setPrepared(null) }}><option value="">请选择</option>{!param.required && <option value="__none__"><SfProjectMessage id="/source_826c1583fa1de479c3444f16" /></option>}{param.options.map(o => <option key={o.key} value={o.key}>{o.name}</option>)}</select></label>)}
+        {host.parameters.map(param => <label key={param.key}>{param.label}{param.required ? <SfProjectMessage2 id="/source_faf685fbad9dc6d5c738f09a" /> : '（可选）'}<select aria-label={param.label} value={bindings[param.key] ?? ''} onChange={e => { setBindings(v => ({ ...v, [param.key]: e.target.value }));setPrepared(null) }}><option value="">请选择</option>{!param.required && <option value="__none__"><SfProjectMessage id="/source_826c1583fa1de479c3444f16" /></option>}{param.options.map(o => <option key={o.key} value={o.key}>{o.name}</option>)}</select></label>)}
         {host.alternatives.length > 0 && <label><SfProjectMessage id="/source_e2636bf0023ca92b26474ddc" params={{p0: (<select aria-label={sfProjectCopy.text("/source_c3760e61a37126bd5a8d52fe")} value={alternative} onChange={e => { setAlternative(e.target.value);setPrepared(null) }}><option value=""><SfProjectMessage id="/source_e78dea8b95c20ffdd74ca311" /></option>{host.alternatives.map(a => <option key={a.key} value={a.key}>{a.title}</option>)}</select>)}} /></label>}
         <button disabled={host.parameters.some(p => !bindings[p.key]) || host.alternatives.length > 0 && !alternative} onClick={() => void perform(async () => {
           const version = ++generation.current
@@ -54,11 +57,11 @@ export default function TtrpgOpenConsequencePanel(props: {
         if (active.current && version === generation.current) setStage(result)
       })}><SfProjectMessage id="/source_5bc5ee979881c13760bc96d4" /></button>}
       {stage && <section aria-label={sfProjectCopy.text("/source_b01b0b8361f5ab3376ba7b47")}>{stage.eligible && !stage.stageClosed ? <>
-        <p>{stage.maximumReached ? '本阶段已达到约定的最长时间，需要明确收束。' : '本阶段已满足作者约定的收束条件。'}</p><p>{stage.prompt}</p>
+        <p>{stage.maximumReached ? <SfProjectMessage2 id="/source_83762a884167f0f97734f196" /> : <SfProjectMessage2 id="/source_97750632637ce8338bfd9826" />}</p><p>{stage.prompt}</p>
         <label><SfProjectMessage id="/source_32b5c4313f748baaa16affb4" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_19cd0d5cbdac52dcd1b5192e")} maxLength={16000} value={summary} disabled={busy} onChange={e => setSummary(e.target.value)} />)}} /></label>
         <p><SfProjectMessage id="/source_415ac88b2ffed1ecaad1ce30" /></p>
         <button disabled={busy || !summary.trim()} onClick={() => void perform(async () => { await closeTtrpgOpenTableStageV1({ ...input, operationKey: p.operation!.operationKey, summary }) })}><SfProjectMessage id="/source_c94efbc20eadb4fd6aa3f3ba" /></button>
-      </> : <p>{stage.stageClosed ? '阶段已收束，请继续完成剩余结算。' : '当前尚未满足阶段收束条件，可以关闭审查并处理当前行动。'}</p>}</section>}
+      </> : <p>{stage.stageClosed ? <SfProjectMessage2 id="/source_42ff1fd595e9361f78a32682" /> : <SfProjectMessage2 id="/source_cd9f37529e0471e7c35fa6c1" />}</p>}</section>}
       {(host || stage) && <button disabled={busy} onClick={closeHost}><SfProjectMessage id="/source_928af4a5aeb9535dc26b5a89" /></button>}
     </section>}
   </>

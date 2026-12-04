@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -80,9 +81,9 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
     {page?.request?.status === 'failed' && <p><SfProjectMessage id="/source_a06904290dfc66d68d0863c0" /></p>}
     {page?.summary && !page.adopted && <p role="status"><SfProjectMessage id="/source_414adaf8d225e01560485b27" params={{p0: (['ready', 'usable-with-warnings'].includes(page.summary.status) ? '原候选已保存，尚未完成采用。' : '原回复未通过检查，当前不能采用。')}} /></p>}
     {page?.request?.local && page.request.status === 'succeeded' && page.currentWindow && !page.summary && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) })}><SfProjectMessage id="/source_a0c5e5f9679e43ee7433a696" /></button>}
-    {(page?.canFinalize || page?.receiptPending) && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) }, '已完成原候选采用与回执，未再次请求模型。')}>{page.receiptPending ? '补齐共同局势采用回执' : '按原一次委托完成共同局势采用'}</button>}
+    {(page?.canFinalize || page?.receiptPending) && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) }, '已完成原候选采用与回执，未再次请求模型。')}>{page.receiptPending ? <SfProjectMessage2 id="/source_1d7cf6baa1ebfd43f4ba843c" /> : <SfProjectMessage2 id="/source_ce14f856f04d4a2c4415b823" />}</button>}
     {page?.adopted && <p role="status"><SfProjectMessage id="/source_764f4690aef27da151c8c66a" /></p>}
-    {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenPublicSituationDeskV1(input()) }, '本次共同请求已结束，已保存定义和原记录保留。')}>{page.adopted ? '结束本次共同局势拟定' : '取消本次共同局势拟定'}</button>}
+    {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenPublicSituationDeskV1(input()) }, '本次共同请求已结束，已保存定义和原记录保留。')}>{page.adopted ? <SfProjectMessage2 id="/source_f4fd67de7cfdf3866e56fea0" /> : <SfProjectMessage2 id="/source_475e1801a7ffe0c20ce09711" />}</button>}
     {page?.stopRepairs.map(epochKey => <button key={epochKey} disabled={props.busy} onClick={() => void act(async () => { await reconcileTtrpgOpenStoppedPublicSituationV1({ ...input(), epochKey }) }, '原共同请求结束记录已补齐。')}><SfProjectMessage id="/source_fd3a070744f21833e1a01ca0" /></button>)}
     {Boolean(page?.accepted.length) && <section aria-label={sfProjectCopy.text("/source_2908e871f2f5058d538cc602")}><h3><SfProjectMessage id="/source_2908e871f2f5058d538cc602" /></h3>{page!.accepted.map(r => <article key={r.templateKey}><p>{r.title} · {{ active: '正在发生', queued: '等待空位', saved: '定义已保存' }[r.status]}</p>
       <button disabled={props.busy || !page!.canEnable || r.status !== 'saved'} onClick={() => void act(async () => {

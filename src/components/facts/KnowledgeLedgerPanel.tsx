@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Brain, Check, Plus, X } from 'lucide-react'
@@ -152,7 +153,7 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
               </p>
               {event.belief && <p className="text-xs text-amber-300 mt-1"><SfProjectMessage id="/source_509749f324b6271c44b513ac" params={{p0: (event.belief)}} /></p>}
               <p className="text-[11px] text-text-muted mt-1">
-                来源：{event.sourceChapterId == null ? '基线' : chapters.find(chapter => chapter.id === event.sourceChapterId)?.title ?? `章节#${event.sourceChapterId}`}
+                来源：{event.sourceChapterId == null ? <SfProjectMessage2 id="/source_a7ac587ab52da3506faf9c73" /> : chapters.find(chapter => chapter.id === event.sourceChapterId)?.title ?? <SfProjectMessage2 id="/source_82477e02e0532c17874bdc2f" params={{p0: (`${(event.sourceChapterId)}`)}} />}
               </p>
             </div>
             {REVIEWABLE.includes(event.status) && event.id != null && (

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect,useRef,useState } from 'react'
 import * as api from '../../lib/ttrpg/open-audio-service'
@@ -45,7 +46,7 @@ export default function TtrpgOpenGeneratedVoiceAdoption(props:{input:api.TtrpgOp
     resetPermission();await refresh();await p.onChanged()
   }
   const busy=working||props.busy
-  return <section data-testid="ttrpg-generated-voice-adoption"><h4>{adopted?'已加入本局音轨':'加入本局音轨'}</h4>
+  return <section data-testid="ttrpg-generated-voice-adoption"><h4>{adopted?<SfProjectMessage2 id="/source_2e72d7c6f82f6691a95d1357" />:<SfProjectMessage2 id="/source_008ca7da30e0be10f4c38849" />}</h4>
     <button disabled={busy} onClick={()=>void perform(refresh)}><SfProjectMessage id="/source_a4307f27035051e354ff1289" /></button>
     {message&&<p role="status">{message}</p>}
     {adopted?<><p>{adopted.name}</p><p>来源：{adopted.source}</p><p><SfProjectMessage id="/source_343da6d05bea99cb7a2c94cc" params={{p0: (adopted.license)}} /></p><p><SfProjectMessage id="/source_90e7d09ac8b42de3477ce749" /></p></>:props.reviewed&&props.candidateHash?<>

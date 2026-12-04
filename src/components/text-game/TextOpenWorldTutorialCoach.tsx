@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
   useEffect,
@@ -364,7 +365,7 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
       <header className="flex items-start justify-between gap-3">
         <div>
           <small className="text-[9px] tracking-wide text-warning">
-            {activeHint.replay ? '教程重看' : '渐进提示'} · {VIEW_LABELS[activeHint.step.targetView]}
+            {activeHint.replay ? <SfProjectMessage2 id="/source_ca0903b2866aefd285726d2f" /> : <SfProjectMessage2 id="/source_fcac87a1a70435c35a138834" />} · {VIEW_LABELS[activeHint.step.targetView]}
           </small>
           <h2 id="text-open-world-tutorial-hint-title" className="mt-1 font-serif text-lg">
             {activeHint.step.title}
@@ -473,7 +474,7 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
                 <small className="mt-1 block text-[8px] text-text-muted">{VIEW_LABELS[step.targetView]}</small>
               </div>
               <span className="rounded-full border border-border px-2 py-1 text-[8px]" data-tutorial-status={step.status}>
-                {step.status === 'completed' ? '已完成' : step.status === 'skipped' ? '已跳过' : '待了解'}
+                {step.status === 'completed' ? '已完成' : step.status === 'skipped' ? '已跳过' : <SfProjectMessage2 id="/source_fd9ffc742d1e26b32469171f" />}
               </span>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">

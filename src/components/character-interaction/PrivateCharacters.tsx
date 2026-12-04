@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {createChatPrivateCharacterV1, type ChatPrivateCharacterV1} from '../../lib/character-interaction/private-character'
 import CharacterCardImport from './CharacterCardImport'
@@ -11,6 +12,8 @@ export default function PrivateCharacters({value, worldCharacterCount, mode, dis
   value: ChatPrivateCharacterV1[]; worldCharacterCount: number; mode: 'single' | 'multi'; disabled: boolean
   onChange: (value: ChatPrivateCharacterV1[]) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const count = worldCharacterCount + value.length
@@ -26,8 +29,8 @@ export default function PrivateCharacters({value, worldCharacterCount, mode, dis
         <p className="break-all"><SfProjectMessage id="/source_a3fe3f2c75481b176f5c0fe8" params={{p0: (character.cardOrigin.contentHash)}} /></p>
         {!!character.cardOrigin.unsupportedFields.length && <p className="break-words"><SfProjectMessage id="/source_f1fd5bfd2f94597b4c28155a" params={{p0: (character.cardOrigin.unsupportedFields.join('、'))}} /></p>}
       </details>}
-      {FIELDS.map(([key, label, maxLength]) => <label key={key} className="block">{label}{(key === 'name' || key === 'identity') && '（必填）'}
-        <textarea aria-label={`新角色 ${index + 1} ${label}`} className="w-full" disabled={disabled} maxLength={maxLength}
+      {FIELDS.map(([key, label, maxLength]) => <label key={key} className="block">{label}{(key === 'name' || key === 'identity') && <SfProjectMessage2 id="/source_94b33f6aadc1fdb18d381d7b" />}
+        <textarea aria-label={sfProjectCopy2.text("/source_f597f9cb6dee37c833189deb", {p0: (`${(index + 1)}`), p1: (`${(label)}`)})} className="w-full" disabled={disabled} maxLength={maxLength}
           required={key === 'name' || key === 'identity'} value={character[key]}
           onChange={event => onChange(value.map(row => row.characterKey === character.characterKey ? {...row, [key]: event.target.value} : row))}/>
       </label>)}
@@ -35,6 +38,6 @@ export default function PrivateCharacters({value, worldCharacterCount, mode, dis
     </fieldset>)}
     <button type="button" className="lf-action" disabled={disabled || full} onClick={() => onChange([...value, createChatPrivateCharacterV1()])}><SfProjectMessage id="/source_1793ab5ccd57f0b11d7efbc0" /></button>
     <CharacterCardImport disabled={disabled || full} onImport={character => onChange([...value, character])}/>
-    {full && <p>{mode === 'single' ? '单角色模式已有参与者。可移除当前参与者，或在体验设定中切换为多角色。' : '世界人物与新角色合计最多 8 人。'}</p>}
+    {full && <p>{mode === 'single' ? <SfProjectMessage2 id="/source_ea05137685dfd4ca67958759" /> : <SfProjectMessage2 id="/source_260c1963cbde01604d235433" />}</p>}
   </section>
 }

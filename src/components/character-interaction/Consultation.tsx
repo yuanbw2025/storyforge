@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import SourceRunFailure from './SourceRunFailure'
@@ -14,6 +15,8 @@ import {generateChatConsultationV2, readLatestChatConsultationV2, adoptChatConsu
 export default function Consultation({scope, draft, dirty, onSource, onProduction}: {
   scope: WorkspaceScope | null; draft?: ChatAuthoringDraftV1; dirty: boolean; onSource: () => void; onProduction: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const canAuthor = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
@@ -73,8 +76,8 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
           <p><SfProjectMessage id="/source_aa98899ae6835211036de5ff" /></p>
           <button className="lf-action" disabled={busy || dirty || unfinished || !draft.worldReleaseId} onClick={() => void act(async () => {setProjection(await loadChatSourceProjectionV1(scope, draft.revision)); setFragments([])})}><SfProjectMessage id="/source_cce3f0cc9dec5bf399dc53cc" /></button>
           {projection && chatProjectionResourcesV1(projection).map(resource => <fieldset className="my-3 space-y-2" key={resource.resourceKey}>
-            <legend>{resource.label}{resource.origin === 'product-private' ? ' · 本体验新角色' : ''}</legend>
-            {resource.fragments.map((fragment, index) => <label key={fragment.fragmentKey} className="block rounded border border-border p-2" data-testid="chat-consult-source"><SfProjectMessage id="/source_ff1488457c0ebd68abaef606" params={{p0: (<input type="checkbox" aria-label={`${resource.label} 资料 ${index + 1}`} disabled={busy || dirty || unfinished || fragments.length >= 12 && !fragments.includes(fragment.fragmentKey)} checked={fragments.includes(fragment.fragmentKey)}
+            <legend>{resource.label}{resource.origin === 'product-private' ? <SfProjectMessage2 id="/source_252cc6771cd1d55ef72a44c5" /> : ''}</legend>
+            {resource.fragments.map((fragment, index) => <label key={fragment.fragmentKey} className="block rounded border border-border p-2" data-testid="chat-consult-source"><SfProjectMessage id="/source_ff1488457c0ebd68abaef606" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy2.text("/source_ed7d3be23cdf7c5e6818d356", {p0: (`${(resource.label)}`), p1: (`${(index + 1)}`)})} disabled={busy || dirty || unfinished || fragments.length >= 12 && !fragments.includes(fragment.fragmentKey)} checked={fragments.includes(fragment.fragmentKey)}
                 onChange={event => setFragments(keys => event.target.checked ? [...keys, fragment.fragmentKey] : keys.filter(key => key !== fragment.fragmentKey))}/>), p1: (index + 1), p2: (<span className="block max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm">{typeof JSON.parse(fragment.valueJson) === 'string' ? JSON.parse(fragment.valueJson) : fragment.valueJson}</span>)}} /></label>)}
           </fieldset>)}
         </details>
@@ -86,9 +89,9 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
         {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_246c01497cd95339b292b141" /></p>}
         <button className="lf-action lf-action-primary" disabled={busy || !canAuthor || dirty || unfinished || !question.trim() || !isAIConfigReady(config)} onClick={() => void send()}>{busy ? '会谈中…' : '发送'}</button>
         {busy && <button className="lf-action" onClick={() => controller.current?.abort()}>停止</button>}
-        {unfinished && !view?.failure && <p>{view?.status === 'unknown' ? '这次请求的结果尚未留存。刷新不会重发；结束等待后，下一次发送会发起新请求。' : '本次会谈尚未完成。已有回复可以恢复；恢复不调用模型。'}</p>}
+        {unfinished && !view?.failure && <p>{view?.status === 'unknown' ? <SfProjectMessage2 id="/source_f04f219973cd432bb3ccc28d" /> : <SfProjectMessage2 id="/source_da756a0a2bb26d9b74db932b" />}</p>}
         {view && <div className="avg-actions">
-          {unfinished && (view.result || view.failure) && <button className="lf-action" disabled={busy} onClick={() => void act(() => recoverChatConsultationV2(scope, view.runId))}>{view.failure ? '恢复失败记录' : '恢复已保存结果'}</button>}
+          {unfinished && (view.result || view.failure) && <button className="lf-action" disabled={busy} onClick={() => void act(() => recoverChatConsultationV2(scope, view.runId))}>{view.failure ? <SfProjectMessage2 id="/source_b67fa0613a709a66d581bdbd" /> : '恢复已保存结果'}</button>}
           {view.status !== 'adopted' && view.status !== 'cancelled' && <button className="lf-action" disabled={busy} onClick={() => void act(() => cancelChatConsultationV2(scope, view.runId))}><SfProjectMessage id="/source_f626dadce992ba4014c26ade" /></button>}
           <button className="lf-action" disabled={busy} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_3bd8cdc62bab1126e7f0e785" /></button>
         </div>}
@@ -108,7 +111,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
         <p className="whitespace-pre-wrap">{candidate.answer}</p>
         {candidate.changes.map(change => <article key={change.field} className="space-y-2 rounded border border-border p-3" data-testid="chat-plan-change">
           <label><input type="checkbox" disabled={busy || !canAuthor || dirty || view?.status !== 'ready'} checked={fields.includes(change.field)} onChange={event => setFields(list => event.target.checked ? [...list, change.field] : list.filter(field => field !== change.field))}/>{CHAT_PLAN_FIELDS[change.field]}</label>
-          <p className="text-sm">{change.basis === 'source' ? '有原文依据，仍需作者核对' : '体验创作提议，尚未成为事实'}</p>
+          <p className="text-sm">{change.basis === 'source' ? <SfProjectMessage2 id="/source_c49279918baeed018a5bb9e6" /> : <SfProjectMessage2 id="/source_98b2293a48ebb23b888eb152" />}</p>
           <p className="whitespace-pre-wrap break-words"><SfProjectMessage id="/source_e4628c86d475365ff06fd093" params={{p0: (String(view?.context?.plan[change.field] ?? '') || '尚未填写')}} /></p>
           <p className="whitespace-pre-wrap break-words"><SfProjectMessage id="/source_56a51b8f8672f9049946b122" params={{p0: (change.value)}} /></p><p>{change.reason}</p>
           {change.evidence.map((evidence, index) => <blockquote key={index} className="whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-sm">{evidence.quote}</blockquote>)}

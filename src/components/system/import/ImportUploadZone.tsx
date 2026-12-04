@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { Upload, Sparkles, AlertTriangle, FileText, Wand2 } from 'lucide-react'
 import { ACCEPT_ATTR } from '../../../lib/doc-parser'
@@ -51,7 +52,7 @@ export default function ImportUploadZone({
           }`}
         >
           <Upload className="w-3 h-3" />
-          {loadingFile ? '正在提取...' : '上传文件'}
+          {loadingFile ? <SfProjectMessage2 id="/source_d6a4a0d00b6ae3f6c82fe504" /> : <SfProjectMessage2 id="/source_bb5caa9c59767eb864f7427c" />}
           <input
             type="file"
             accept={ACCEPT_ATTR}
@@ -76,7 +77,7 @@ export default function ImportUploadZone({
       )}
 
       {(loadingFile || largePreview) && <button type="button" onClick={onCancelRead} className="mb-2 text-xs text-accent">
-        {loadingFile ? '取消读取' : '改为粘贴文本'}
+        {loadingFile ? <SfProjectMessage2 id="/source_caf06adff4f18c9eed1de3fd" /> : <SfProjectMessage2 id="/source_f39a2d876bd2ca2906423e52" />}
       </button>}
       <textarea
         readOnly={largePreview}

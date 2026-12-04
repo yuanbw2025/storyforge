@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * Phase 25.3 — 重要地点面板
@@ -48,6 +49,8 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
   onRepair: (tags: string, expectedTags: unknown) => Promise<void>
   onReload: () => Promise<ImportantLocation>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const [original, setOriginal] = useState<unknown>(() => structuredClone(location.tags))
   const [loadedIssue, setLoadedIssue] = useState(issue)
   const [draft, setDraft] = useState(() => rawTagText(location.tags))
@@ -82,12 +85,12 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
   }
   return <div role="alert" className="mb-3 space-y-2 rounded border border-warning/50 bg-bg-surface p-3 text-sm">
     <p><SfProjectMessage id="/source_acb7572dbfccddaf4980feba" params={{p0: (location.name), p1: (location.id), p2: (loadedIssue ? `标签异常：${loadedIssue}` : '载入的标签已符合结构，请确认后保存。')}} /></p>
-    <label className="block text-xs"><SfProjectMessage id="/source_7528d4bd71ce9d79ff59267a" params={{p0: (<textarea aria-label={`${location.name}标签原值`} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
-    <label className="block text-xs"><SfProjectMessage id="/source_abb6380a693c4c1a0a3226ab" params={{p0: (<textarea aria-label={`修复${location.name}标签`} value={draft} disabled={busy}
+    <label className="block text-xs"><SfProjectMessage id="/source_7528d4bd71ce9d79ff59267a" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_7d937e464f90c3443ba2b1c0", {p0: (`${(location.name)}`)})} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
+    <label className="block text-xs"><SfProjectMessage id="/source_abb6380a693c4c1a0a3226ab" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_a6f936aebfbfc898bca7cdaf", {p0: (`${(location.name)}`)})} value={draft} disabled={busy}
         onChange={event => setDraft(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
     {error && <p className="text-warning">{error}</p>}
     <div className="flex gap-3 text-xs">
-      <button type="button" disabled={busy} onClick={() => { void repair() }}>{busy ? '正在保存修复…' : '保存标签修复'}</button>
+      <button type="button" disabled={busy} onClick={() => { void repair() }}>{busy ? <SfProjectMessage2 id="/source_eb333e74cbeddcff0d061488" /> : <SfProjectMessage2 id="/source_96916ae0385a731e489e68f3" />}</button>
       <button type="button" disabled={busy} onClick={() => { void exportOriginal() }}><SfProjectMessage id="/source_bb2d06d4ab959efadacec9e1" /></button>
       <button type="button" disabled={busy} onClick={() => { void reloadOriginal() }}><SfProjectMessage id="/source_9eaa841100f64543224f6275" /></button>
     </div>
@@ -95,6 +98,8 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
 }
 
 export default function LocationPanel({ project }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const {
@@ -409,7 +414,7 @@ export default function LocationPanel({ project }: Props) {
                   <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_ff88dba6f827a1a4054e3f6e" /></label>
                   <select
                     value={loc.parentId ?? ''}
-                    aria-label={`设置${loc.name}的上级地点`}
+                    aria-label={sfProjectCopy3.text("/source_a1392e29c8ce60378aaef07b", {p0: (`${(loc.name)}`)})}
                     onChange={e => handleUpdate(loc.id!, { parentId: e.target.value ? Number(e.target.value) : null })}
                     className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                   >
@@ -548,7 +553,7 @@ export default function LocationPanel({ project }: Props) {
             className="flex items-center gap-1.5 px-3 py-1.5 border border-accent/30 bg-accent/5 text-accent text-sm rounded-md hover:bg-accent/10 disabled:opacity-50 transition-colors"
           >
             {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {extracting ? '正在分析正文…' : 'AI 从正文提取'}
+            {extracting ? <SfProjectMessage2 id="/source_36319fedcc837308386c5222" /> : <SfProjectMessage2 id="/source_5ce5b7a0f86130cd6c615741" />}
           </button>
         </div>
       </div>
@@ -559,12 +564,12 @@ export default function LocationPanel({ project }: Props) {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <div>
               <div className="font-medium">
-                {recoverable.safeToResume ? '发现未完成的地点提取' : '上次调用的模型结果无法判定'}
+                {recoverable.safeToResume ? <SfProjectMessage2 id="/source_cf3c33bb7f4fab6aa596a1ec" /> : <SfProjectMessage2 id="/source_ffcf1e75cf8f49e8407b7815" />}
               </div>
               <p className="mt-0.5 text-xs text-text-muted">
                 {recoverable.safeToResume
-                  ? `已完成 ${recoverable.nextCallIndex}/${recoverable.totalCalls} 个分块；继续时不会重复调用已完成分块。`
-                  : '为防止重复计费或重复候选，不会自动重试；请放弃这次运行后重新提取。'}
+                  ? <SfProjectMessage2 id="/source_15e7e63889de21763208c90c" params={{p0: (`${(recoverable.nextCallIndex)}`), p1: (`${(recoverable.totalCalls)}`)}} />
+                  : <SfProjectMessage2 id="/source_8aa8a5bb07393dbb04dfe2fe" />}
               </p>
             </div>
           </div>
@@ -575,7 +580,7 @@ export default function LocationPanel({ project }: Props) {
               disabled={extracting || candidateAction != null}
               className="px-3 py-1.5 text-xs text-text-muted hover:text-text-primary disabled:opacity-40"
             >
-              {candidateAction === 'abandon' ? '正在放弃…' : '放弃这次运行'}
+              {candidateAction === 'abandon' ? <SfProjectMessage2 id="/source_1d7303ea3ce1416c84f44541" /> : <SfProjectMessage2 id="/source_9bc414b83bc70599d1295f0e" />}
             </button>
             {recoverable.safeToResume && (
               <button

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { OutlineReviewTarget } from '../../lib/outline/review-adoption'
 import { useState } from 'react'
@@ -262,7 +263,7 @@ export default function ChapterReviewDialog({
               ) : (
                 <RotateCw className={`w-3 h-3 ${diagnosis ? '' : ''}`} />
               )}
-              {diagnosing ? '诊断中...' : (diagnosis ? '重新诊断' : '开始诊断')}
+              {diagnosing ? <SfProjectMessage2 id="/source_dd0ac917ac1a3261e2098ff1" /> : (diagnosis ? <SfProjectMessage2 id="/source_471cada84e37316c03a2e883" /> : <SfProjectMessage2 id="/source_5ce51775a064d714f4ba5941" />)}
             </button>
           </div>
           {diagnosis && (
@@ -291,7 +292,7 @@ export default function ChapterReviewDialog({
               {failure.rawOutput !== undefined && (
                 <details className="mt-2">
                   <summary><SfProjectMessage id="/source_05fab3f18272bb867cfc80ad" /></summary>
-                  <pre className="whitespace-pre-wrap break-words">{failure.rawOutput || '（空响应）'}</pre>
+                  <pre className="whitespace-pre-wrap break-words">{failure.rawOutput || <SfProjectMessage2 id="/source_5b4303410069b9515e76182e" />}</pre>
                 </details>
               )}
             </div>
@@ -302,7 +303,7 @@ export default function ChapterReviewDialog({
               <div className="bg-bg-surface border border-border rounded-md px-3 py-2">
                 <div className="text-[10px] text-text-muted mb-1"><SfProjectMessage id="/source_470ed97a54870e5d3f78685c" /></div>
                 <div className="text-xs text-text-secondary" data-testid="chapter-review-summary">
-                  {diagnosis.issues.length ? diagnosis.summary : '本次诊断未定位到问题，请继续核对原稿。'}
+                  {diagnosis.issues.length ? diagnosis.summary : <SfProjectMessage2 id="/source_c0c3b02a1f74ab7eb505ba6c" />}
                 </div>
                 {diagnosis.rawOutput !== undefined && (
                   <details className="text-xs text-text-muted mt-2">
@@ -418,7 +419,7 @@ export default function ChapterReviewDialog({
                                   ) : (
                                     <Wand2 className="w-3 h-3" />
                                   )}
-                                  {isRewriting ? 'AI 生成中...' : 'AI 智能修复'}
+                                  {isRewriting ? <SfProjectMessage2 id="/source_6d7d18514f244cd4e9c4f4e2" /> : <SfProjectMessage2 id="/source_0ca3cd559f1df25c02ea526b" />}
                                 </button>
                                 <button
                                   onClick={() => toggleEditMode(issue)}
@@ -428,7 +429,7 @@ export default function ChapterReviewDialog({
                                   onClick={() => toggleIssueIgnore(issue.id)}
                                   className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
                                 >
-                                  {isIgnored ? '取消忽略' : '忽略'}
+                                  {isIgnored ? <SfProjectMessage2 id="/source_0675fe996f00243e1e05ef3f" /> : '忽略'}
                                 </button>
                               </div>
                             )}
@@ -542,7 +543,7 @@ export default function ChapterReviewDialog({
                                     onClick={() => toggleIssueIgnore(issue.id)}
                                     className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
                                   >
-                                    {isIgnored ? '取消忽略' : '忽略'}
+                                    {isIgnored ? <SfProjectMessage2 id="/source_0675fe996f00243e1e05ef3f" /> : '忽略'}
                                   </button>
                                 </div>
                               </div>
@@ -577,7 +578,7 @@ export default function ChapterReviewDialog({
         {/* Footer */}
         <div className="px-4 py-3 border-t border-border flex justify-between items-center">
           <div className="text-[10px] text-text-muted">
-            {diagnosis ? `共 ${totalIssues} 个问题 · 已应用 ${appliedCount} · 已忽略 ${ignoredCount}` : '点击上方按钮开始诊断'}
+            {diagnosis ? <SfProjectMessage2 id="/source_09747179c5c5e04ef90c260e" params={{p0: (`${(totalIssues)}`), p1: (`${(appliedCount)}`), p2: (`${(ignoredCount)}`)}} /> : <SfProjectMessage2 id="/source_ef0092ec37340730df3f3fcf" />}
           </div>
           <div className="flex gap-2">
             <button
@@ -605,11 +606,13 @@ function ChangeDiffItem({
   accepted: boolean
   onToggle: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   return (
     <div
       role="checkbox"
       aria-checked={accepted}
-      aria-label={`第 ${index} 处修改`}
+      aria-label={sfProjectCopy2.text("/source_6ba365f2782c47d818cbc813", {p0: (`${(index)}`)})}
       tabIndex={0}
       className={`border rounded p-2 transition-all cursor-pointer ${
         accepted ? 'border-accent/30 bg-accent/5' : 'border-border bg-bg-base opacity-60'

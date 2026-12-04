@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { AlertTriangle, RefreshCcw } from 'lucide-react'
 import type { TextOpenWorldRuntimeAIFailureV1 } from '../../lib/open-world/runtime-ai-error'
@@ -29,7 +30,7 @@ export default function TextOpenWorldRuntimeAIFailureNotice(
       disabled={props.busy}
       onClick={props.onRetry}
     >
-      <RefreshCcw aria-hidden="true" />{props.busy ? '正在重试…' : props.retryLabel ?? '明确重试一次'}
+      <RefreshCcw aria-hidden="true" />{props.busy ? <SfProjectMessage2 id="/source_dfd1bea66a52f491bc5dc787" /> : props.retryLabel ?? <SfProjectMessage2 id="/source_d48315c5d93f39dae95901cf" />}
     </button>}
   </aside>
 }

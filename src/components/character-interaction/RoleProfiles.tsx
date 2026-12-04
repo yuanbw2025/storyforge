@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import SourceRunFailure from './SourceRunFailure'
@@ -18,6 +19,8 @@ export default function RoleProfiles(props: {
   scope: WorkspaceScope; draft: ChatAuthoringDraftV1; settings: ChatAuthoringSettings
   projection: ChatSourceProjectionDraftV1; selectedKeys: string[]; disabled: boolean; onConfirmed: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const catalogAllowsAuthoring = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
@@ -99,7 +102,7 @@ export default function RoleProfiles(props: {
         setContext(structuredClone(view.context!)); setTraits(structuredClone(view.result!.candidate!.traits)); setActorKey(view.context!.perspective!.actorKey)
         setAIOrigin({runId: view.runId, candidateHash: view.candidateHash!}); setError('')
       }}><SfProjectMessage id="/source_6cf9e449a46f4783cf0afb71" /></button>}
-      {view.status === 'pending' && (view.result || view.failure) && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => {await recoverChatRoleProfileRunV1(props.scope, view.runId)})}>{view.failure ? '恢复失败记录' : '恢复已保存的人物整理'}</button>}
+      {view.status === 'pending' && (view.result || view.failure) && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => {await recoverChatRoleProfileRunV1(props.scope, view.runId)})}>{view.failure ? <SfProjectMessage2 id="/source_b67fa0613a709a66d581bdbd" /> : <SfProjectMessage2 id="/source_02d285b6afbeb61f8c884757" />}</button>}
       {unfinished && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => {await cancelChatRoleProfileRunV1(props.scope, view.runId); setAIOrigin(null); setContext(null); setTraits([])})}><SfProjectMessage id="/source_9029c911c97e9e6965f49a98" /></button>}
       {unfinished && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_92ebacfbfdea19bfce79ada0" /></button>}
     </div>}
@@ -108,18 +111,18 @@ export default function RoleProfiles(props: {
       <p><SfProjectMessage id="/source_f09c5b3670577b7cfbede265" params={{p0: (props.projection.characters.find(row => row.resourceKey === context.perspective?.actorKey)?.label)}} /></p>
       {traits.map((trait, index) => <fieldset key={index} className="space-y-2 rounded border border-border p-3" data-testid="chat-role-trait-editor">
         <legend><SfProjectMessage id="/source_769df047a84d29dd701f9bdb" params={{p0: (index + 1)}} /></legend>
-        <label><SfProjectMessage id="/source_e43ab760692c4f93c8588610" params={{p0: (<select aria-label={`特征 ${index + 1} 类别`} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.kind} onChange={event => change(index, {kind: event.target.value as Trait['kind']})}>{Object.entries(CHAT_ROLE_TRAIT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
-        <label className="block"><SfProjectMessage id="/source_6a8c092d5d22c0df56f385cc" params={{p0: (<textarea className="w-full" aria-label={`特征 ${index + 1} 内容`} maxLength={600} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.text} onChange={event => change(index, {text: event.target.value})}/>)}} /></label>
+        <label><SfProjectMessage id="/source_e43ab760692c4f93c8588610" params={{p0: (<select aria-label={sfProjectCopy2.text("/source_76772df535de1eb2b8c908b3", {p0: (`${(index + 1)}`)})} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.kind} onChange={event => change(index, {kind: event.target.value as Trait['kind']})}>{Object.entries(CHAT_ROLE_TRAIT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+        <label className="block"><SfProjectMessage id="/source_6a8c092d5d22c0df56f385cc" params={{p0: (<textarea className="w-full" aria-label={sfProjectCopy2.text("/source_8874f3fbbc609984d7687c1f", {p0: (`${(index + 1)}`)})} maxLength={600} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.text} onChange={event => change(index, {text: event.target.value})}/>)}} /></label>
         {trait.evidence.map((evidence, evidenceIndex) => {
           const source = context.fragments.find(row => row.fragmentKey === evidence.fragmentKey)
           const quoteValue: unknown = source ? JSON.parse(source.valueJson) : null
           const update = (patch: Partial<Trait['evidence'][number]>) => change(index, {evidence: trait.evidence.map((row, i) => i === evidenceIndex ? {...row, ...patch} : row)})
           return <div key={evidenceIndex} className="space-y-2">
-            <label><SfProjectMessage id="/source_34c856956da64020d3707bb3" params={{p0: (<select aria-label={`特征 ${index + 1} 依据 ${evidenceIndex + 1} 来源`} disabled={(disabled) || !catalogAllowsAuthoring} value={evidence.fragmentKey} onChange={event => update({fragmentKey: event.target.value, quote: ''})}>
+            <label><SfProjectMessage id="/source_34c856956da64020d3707bb3" params={{p0: (<select aria-label={sfProjectCopy2.text("/source_baca2d935764e0b962362c01", {p0: (`${(index + 1)}`), p1: (`${(evidenceIndex + 1)}`)})} disabled={(disabled) || !catalogAllowsAuthoring} value={evidence.fragmentKey} onChange={event => update({fragmentKey: event.target.value, quote: ''})}>
               <option value=""><SfProjectMessage id="/source_663973e04d9be1f035005c79" /></option>{context.fragments.map((row, i) => <option key={row.fragmentKey} value={row.fragmentKey}><SfProjectMessage id="/source_b306409e7b1e7e8e1d39fbaf" params={{p0: (i + 1), p1: (row.resourceKey === context.perspective!.actorKey ? '本人' : '背景或他人'), p2: (row.pointer)}} /></option>)}
             </select>)}} /></label>
             {source && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-xs">{typeof quoteValue === 'string' ? quoteValue : source.valueJson}</pre>}
-            <label className="block"><SfProjectMessage id="/source_a56fb373999574f7c327f635" params={{p0: (<textarea aria-label={`特征 ${index + 1} 依据 ${evidenceIndex + 1} 引用`} className="w-full" disabled={(disabled) || !catalogAllowsAuthoring} maxLength={800} value={evidence.quote} onChange={event => update({quote: event.target.value})}/>)}} /></label>
+            <label className="block"><SfProjectMessage id="/source_a56fb373999574f7c327f635" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_e6defeb3abac93e1ac47eb26", {p0: (`${(index + 1)}`), p1: (`${(evidenceIndex + 1)}`)})} className="w-full" disabled={(disabled) || !catalogAllowsAuthoring} maxLength={800} value={evidence.quote} onChange={event => update({quote: event.target.value})}/>)}} /></label>
             {trait.evidence.length > 1 && <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => change(index, {evidence: trait.evidence.filter((_, i) => i !== evidenceIndex)})}><SfProjectMessage id="/source_1dd41baa5aa737fe614820e6" params={{p0: (evidenceIndex + 1)}} /></button>}
           </div>
         })}

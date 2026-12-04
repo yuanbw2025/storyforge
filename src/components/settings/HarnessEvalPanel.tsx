@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardCopy, Download, FileJson, LoaderCircle, Play, RotateCcw, ShieldCheck, Upload } from 'lucide-react'
@@ -251,6 +252,8 @@ function downloadJson(raw: string, filename: string): void {
 }
 
 export default function HarnessEvalPanel() {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(state => state.config)
@@ -653,8 +656,8 @@ export default function HarnessEvalPanel() {
             <h4 className="text-xs font-medium text-text-primary">{label}</h4>
             <p className="mt-0.5 text-[11px] text-text-muted">
               {checkpoint
-                ? `生成 ${checkpoint.execution.generator.provider}/${checkpoint.execution.generator.model} · 验证 ${checkpoint.execution.verifier.provider}/${checkpoint.execution.verifier.model} · ${STATUS_LABELS[checkpoint.status]} · ${checkpoint.completed.length}/${checkpoint.fixtureIds.length}`
-                : split === 'development' ? '40 例' : '20 例 · development 通过后解锁'}
+                ? <SfProjectMessage2 id="/source_73d11856261596d4be5a149a" params={{p0: (`${(checkpoint.execution.generator.provider)}`), p1: (`${(checkpoint.execution.generator.model)}`), p2: (`${(checkpoint.execution.verifier.provider)}`), p3: (`${(checkpoint.execution.verifier.model)}`), p4: (`${(STATUS_LABELS[checkpoint.status])}`), p5: (`${(checkpoint.completed.length)}`), p6: (`${(checkpoint.fixtureIds.length)}`)}} />
+                : split === 'development' ? <SfProjectMessage2 id="/source_bd5c54be212ef93d67496f7d" /> : <SfProjectMessage2 id="/source_b5c5666936fa319f28fe6ff1" />}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -674,7 +677,7 @@ export default function HarnessEvalPanel() {
               type="file"
               accept="application/json,.json"
               className="hidden"
-              aria-label={`选择 ${label} checkpoint 文件`}
+              aria-label={sfProjectCopy2.text("/source_4dbca5025866c3f010b0ab68", {p0: (`${(label)}`)})}
               onChange={event => {
                 const file = event.currentTarget.files?.[0]
                 if (file) void importSplitFile(split, file)
@@ -685,7 +688,7 @@ export default function HarnessEvalPanel() {
               onClick={() => setImportingSplit(current => current === split ? null : split)}
               disabled={busy}
               title={sfProjectCopy.text("/source_d7c03296221865ac2f152ff4")}
-              aria-label={`导入 ${label}`}
+              aria-label={sfProjectCopy2.text("/source_ba896be9e50b640fb4946115", {p0: (`${(label)}`)})}
               className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
             >
               <Upload className="h-3.5 w-3.5" />
@@ -696,7 +699,7 @@ export default function HarnessEvalPanel() {
                 onClick={() => { void copySplit(split) }}
                 disabled={busy}
                 title={copiedSplit === split ? '已复制 checkpoint JSON' : '复制 checkpoint JSON'}
-                aria-label={`复制 ${label}`}
+                aria-label={sfProjectCopy2.text("/source_5047afcfa702107a7b3654a1", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
                 <ClipboardCopy className="h-3.5 w-3.5" />
@@ -708,7 +711,7 @@ export default function HarnessEvalPanel() {
                 onClick={() => { void exportSplit(split) }}
                 disabled={busy}
                 title={sfProjectCopy.text("/source_3646a6b449cb33557fc89648")}
-                aria-label={`导出 ${label}`}
+                aria-label={sfProjectCopy2.text("/source_961d7cfd48552ed48cec6e50", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -720,7 +723,7 @@ export default function HarnessEvalPanel() {
                 type="button"
                 onClick={() => { void resetSplit(split) }}
                 title={split === 'development' ? '开始新的 development 评测' : '清除未完成 checkpoint'}
-                aria-label={`清除 ${label}`}
+                aria-label={sfProjectCopy2.text("/source_e67d26f98194689c88a92d4b", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -734,7 +737,7 @@ export default function HarnessEvalPanel() {
               value={importDrafts[split]}
               onChange={event => setImportDrafts(current => ({ ...current, [split]: event.target.value }))}
               placeholder={sfProjectCopy.text("/source_a0f268927497644991eaefeb")}
-              aria-label={`${label} checkpoint JSON`}
+              aria-label={sfProjectCopy2.text("/source_7f2fbb98601b7bfbb47fd670", {p0: (`${(label)}`)})}
               className="h-24 w-full resize-y rounded-md border border-border bg-bg-primary px-2 py-1.5 font-mono text-[10px] text-text-secondary outline-none focus:border-accent"
             />
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -761,8 +764,8 @@ export default function HarnessEvalPanel() {
             <span><SfProjectMessage id="/source_d8d27adddca6afeea87296c9" params={{p0: (formatRate(score.highSeverityHard.recall.estimate))}} /></span>
             <span><SfProjectMessage id="/source_beb050bec37bce8dc95988fd" params={{p0: (formatRate(score.evidence.verificationRate.estimate))}} /></span>
             <span className={score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? 'text-text-muted' : score.gate.passed ? 'text-success' : 'text-error'}>
-              {score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? '历史评分 · 无法验证实测用量'
-                : score.gate.passed ? '门禁 PASS' : `门禁 FAIL · ${score.gate.failures.join(', ')}`}
+              {score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? <SfProjectMessage2 id="/source_d5f1a0981383d5914bb23b98" />
+                : score.gate.passed ? <SfProjectMessage2 id="/source_4d80bee15797fb15f0e60db7" /> : <SfProjectMessage2 id="/source_7f0144d2de12ffc11833f246" params={{p0: (`${(score.gate.failures.join(', '))}`)}} />}
             </span>
             <span><SfProjectMessage id="/source_4049f57de0313127eefd4644" params={{p0: (score.usage.modelCalls)}} /></span>
             {score.usagePolicy === PROVIDER_USAGE_POLICY_V1 && (
@@ -814,12 +817,12 @@ export default function HarnessEvalPanel() {
             <h4 className="text-xs font-medium text-text-primary">{label}</h4>
             <p className="mt-0.5 text-[11px] text-text-muted">
               {checkpoint
-                ? `发现 ${checkpoint.execution.discoveryVerifier.provider}/${checkpoint.execution.discoveryVerifier.model} · 判类 ${checkpoint.execution.adjudicator.provider}/${checkpoint.execution.adjudicator.model} · ${H85_STATUS_LABELS[checkpoint.status]} · ${checkpoint.completed.length}/${checkpoint.fixtureIds.length}`
+                ? <SfProjectMessage2 id="/source_65df06e8b2bf4bceed7cf9b0" params={{p0: (`${(checkpoint.execution.discoveryVerifier.provider)}`), p1: (`${(checkpoint.execution.discoveryVerifier.model)}`), p2: (`${(checkpoint.execution.adjudicator.provider)}`), p3: (`${(checkpoint.execution.adjudicator.model)}`), p4: (`${(H85_STATUS_LABELS[checkpoint.status])}`), p5: (`${(checkpoint.completed.length)}`), p6: (`${(checkpoint.fixtureIds.length)}`)}} />
                 : !baseReady
-                  ? '需要同 split 已完成的 H4 judge v7 父 checkpoint'
+                  ? <SfProjectMessage2 id="/source_504b59486486e300673f6ddc" />
                   : split === 'development'
-                    ? '复用已验签证据对；只新增逐调用记账的定向判类'
-                    : 'H85 development 通过后解锁'}
+                    ? <SfProjectMessage2 id="/source_d46304494183422d57e300ea" />
+                    : <SfProjectMessage2 id="/source_5ffb3b281cb535224007ce8b" />}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -832,7 +835,7 @@ export default function HarnessEvalPanel() {
               {isRunning
                 ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
                 : <Play className="h-3.5 w-3.5" />}
-              {isRunning ? progress : isResumable ? '继续判类' : '运行判类'}
+              {isRunning ? progress : isResumable ? <SfProjectMessage2 id="/source_dad1ce85276e701664657c28" /> : <SfProjectMessage2 id="/source_91abb316449d5f74b4fb7464" />}
             </button>
             {checkpoint && (
               <button
@@ -840,7 +843,7 @@ export default function HarnessEvalPanel() {
                 onClick={() => { void copyAdjudication(split) }}
                 disabled={busy}
                 title={copiedAdjudicationSplit === split ? '已复制 H85 checkpoint JSON' : '复制 H85 checkpoint JSON'}
-                aria-label={`复制 ${label}`}
+                aria-label={sfProjectCopy2.text("/source_5047afcfa702107a7b3654a1", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
                 <ClipboardCopy className="h-3.5 w-3.5" />
@@ -852,7 +855,7 @@ export default function HarnessEvalPanel() {
                 onClick={() => { void exportAdjudication(split) }}
                 disabled={busy}
                 title={sfProjectCopy.text("/source_f555ef717335afb73b0b214d")}
-                aria-label={`导出 ${label}`}
+                aria-label={sfProjectCopy2.text("/source_961d7cfd48552ed48cec6e50", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -876,7 +879,7 @@ export default function HarnessEvalPanel() {
                 type="button"
                 onClick={() => { void resetAdjudication(split) }}
                 title={sfProjectCopy.text("/source_c464b72312459e93c67917cf")}
-                aria-label={`清除 ${label}`}
+                aria-label={sfProjectCopy2.text("/source_e67d26f98194689c88a92d4b", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -890,8 +893,8 @@ export default function HarnessEvalPanel() {
             <span><SfProjectMessage id="/source_d8d27adddca6afeea87296c9" params={{p0: (formatRate(score.highSeverityHard.recall.estimate))}} /></span>
             <span><SfProjectMessage id="/source_beb050bec37bce8dc95988fd" params={{p0: (formatRate(score.evidence.verificationRate.estimate))}} /></span>
             <span className={score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? 'text-text-muted' : score.gate.passed ? 'text-success' : 'text-error'}>
-              {score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? '历史评分 · 无法验证实测用量'
-                : score.gate.passed ? '门禁 PASS' : `门禁 FAIL · ${score.gate.failures.join(', ')}`}
+              {score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? <SfProjectMessage2 id="/source_d5f1a0981383d5914bb23b98" />
+                : score.gate.passed ? <SfProjectMessage2 id="/source_4d80bee15797fb15f0e60db7" /> : <SfProjectMessage2 id="/source_7f0144d2de12ffc11833f246" params={{p0: (`${(score.gate.failures.join(', '))}`)}} />}
             </span>
             <span><SfProjectMessage id="/source_518a3e74966d9412804105c1" params={{p0: (score.usage.discovery.modelCalls)}} /></span>
             <span><SfProjectMessage id="/source_11e5c6791a7bc37fdf6d81f8" params={{p0: (score.usage.adjudication.modelCalls)}} /></span>
@@ -914,7 +917,7 @@ export default function HarnessEvalPanel() {
           <textarea
             data-testid={`h85-${split}-export-json`}
             readOnly
-            aria-label={`${label} checkpoint JSON`}
+            aria-label={sfProjectCopy2.text("/source_7f2fbb98601b7bfbb47fd670", {p0: (`${(label)}`)})}
             value={adjudicationExportJson[split]}
             className="mt-2 h-28 w-full resize-y rounded-md border border-border bg-bg-base p-2 font-mono text-[10px] text-text-secondary"
           />

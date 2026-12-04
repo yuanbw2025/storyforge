@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import { useEffect, useRef, useState } from 'react'
@@ -50,6 +51,8 @@ export default function SourceReview(props: {
   dirty: boolean
   onConfirmed: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const canAuthor = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
@@ -130,11 +133,11 @@ export default function SourceReview(props: {
     {discoveryEnabled && <p><SfProjectMessage id="/source_a4cfa2c479325a6192685a22" /></p>}
     <p><SfProjectMessage id="/source_b86331d240fe68b5b5e166f8" /></p>
     <p><SfProjectMessage id="/source_8f050615b2727e5c53144e87" /></p>
-    <p>{props.settings.version === 1 ? '当前方案使用旧版人物摘要。确认完整资料后，新制作将使用分角色的知识范围；已有发布与存档保持原样。'
-      : props.settings.sourceReview ? '已保存资料确认。更换角色或世界后需要重新检查。' : '开始新制作前，请检查并确认角色资料的可见范围。'}</p>
+    <p>{props.settings.version === 1 ? <SfProjectMessage2 id="/source_9d702206c3ffb797510761aa" />
+      : props.settings.sourceReview ? <SfProjectMessage2 id="/source_c9950533c6eac6e43568cf1d" /> : <SfProjectMessage2 id="/source_079c1c61aedeb01058651319" />}</p>
     {props.dirty && <p><SfProjectMessage id="/source_e6c46e11559f12c82c5bc339" /></p>}
     {error && <p role="alert" className="text-danger">{error}</p>}
-    <button type="button" className="lf-action" disabled={disabled} onClick={() => void load()}>{busy ? '正在处理…' : '读取并检查完整资料'}</button>
+    <button type="button" className="lf-action" disabled={disabled} onClick={() => void load()}>{busy ? '正在处理…' : <SfProjectMessage2 id="/source_491dde8bd8a28d8d063885da" />}</button>
     {projection && <>
       {props.settings.version === 3 && <SourceUnits scope={props.scope} revision={props.draft.revision} projection={projection} selectedKeys={suggestionKeys} disabled={disabled}
         draft={props.draft} settings={props.settings} onConfirmed={props.onConfirmed}/>}
@@ -144,7 +147,7 @@ export default function SourceReview(props: {
       {props.settings.version !== 1 && <RoleProfiles scope={props.scope} draft={props.draft} settings={props.settings} projection={projection}
         selectedKeys={suggestionKeys} disabled={disabled} onConfirmed={props.onConfirmed}/>}
       <div className="space-y-3">{chatProjectionResourcesV1(projection).map(character => <details key={character.resourceKey} open>
-        <summary>{character.label}{'origin' in character && character.origin === 'product-private' && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_598ebc024c480451241cac90" /></span>}{projection.playerCharacter?.resourceKey === character.resourceKey && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_1e2ae2513b6b3493776eda1e" /></span>}{'resourceKind' in character && <span className="ml-2 text-xs text-text-muted">{CHAT_BACKGROUND_LABELS[String(character.resourceKind)] ?? '世界背景'}</span>}</summary>
+        <summary>{character.label}{'origin' in character && character.origin === 'product-private' && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_598ebc024c480451241cac90" /></span>}{projection.playerCharacter?.resourceKey === character.resourceKey && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_1e2ae2513b6b3493776eda1e" /></span>}{'resourceKind' in character && <span className="ml-2 text-xs text-text-muted">{CHAT_BACKGROUND_LABELS[String(character.resourceKind)] ?? <SfProjectMessage2 id="/source_eaf104cbb5de6c9f6a7c5a3a" />}</span>}</summary>
         {'relatedResourceKeys' in character && Array.isArray(character.relatedResourceKeys) && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_7c65dda0d90a8b11ad235221" params={{p0: (character.relatedResourceKeys.map(key => projection.playerCharacter?.resourceKey === key ? '玩家' : audiences.find(a => a.key === key)?.name ?? '未加入聊天的人物').join('、'))}} /></p>}
         {character.fragments.map(fragment => {
           const background = 'resourceKind' in character
@@ -153,18 +156,18 @@ export default function SourceReview(props: {
           const decision: ChatSourceClassificationV1 = decisionsByKey.get(fragment.fragmentKey) ?? {projectionHash: projection.projectionHash, fragmentKey: fragment.fragmentKey, purpose: 'knowledge', visibility: 'unclassified', audienceKeys: []}
           return <div key={fragment.fragmentKey} data-testid="chat-source-fragment" className="my-3 space-y-2 rounded border border-border p-3">
             <strong>{label}</strong>
-            {props.settings.version !== 1 && <label className="ml-3 text-xs"><SfProjectMessage id="/source_562420bed2320b921646331d" params={{p0: (<input type="checkbox" aria-label={`${character.label} ${label} 加入整理建议`}
+            {props.settings.version !== 1 && <label className="ml-3 text-xs"><SfProjectMessage id="/source_562420bed2320b921646331d" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy2.text("/source_80b2360a0dc2fb5a6112aebd", {p0: (`${(character.label)}`), p1: (`${(label)}`)})}
               disabled={disabled || !canAuthor || suggestionKeys.length >= 12 && !suggestionKeys.includes(fragment.fragmentKey)} checked={suggestionKeys.includes(fragment.fragmentKey)}
               onChange={e => setSuggestionKeys(keys => e.target.checked ? [...keys, fragment.fragmentKey] : keys.filter(key => key !== fragment.fragmentKey))}/>)}} /></label>}
             <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs">{readableValue(fragment.pointer, fragment.valueJson)}</pre>
             <div className="flex flex-wrap gap-3">
-              <label><SfProjectMessage id="/source_cb62926133b7c5e11033aff5" params={{p0: (<select disabled={disabled || !canAuthor || background || !!decision.discovery} aria-label={`${character.label} ${label} 用途`} value={decision.purpose} onChange={e => change(fragment.fragmentKey, {purpose: e.target.value as ChatSourceClassificationV1['purpose']})}>{Object.entries(PURPOSES).filter(([value]) => !playerCharacter || ['identity', 'knowledge'].includes(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>)}} /></label>
-              <label><SfProjectMessage id="/source_6d1eb4a009b2270871a53f6f" params={{p0: (<select disabled={disabled || !canAuthor} aria-label={`${character.label} ${label} 可见范围`} value={decision.visibility} onChange={e => change(fragment.fragmentKey, {visibility: e.target.value as ChatSourceClassificationV1['visibility'], audienceKeys: e.target.value === 'participants' ? [playerCharacter ? 'player' : background ? projection.characters[0].resourceKey : character.resourceKey] : []})}>{Object.entries(VISIBILITY).filter(([value]) => discoveryEnabled || value !== 'discoverable').map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>)}} /></label>
+              <label><SfProjectMessage id="/source_cb62926133b7c5e11033aff5" params={{p0: (<select disabled={disabled || !canAuthor || background || !!decision.discovery} aria-label={sfProjectCopy2.text("/source_04d79afa4cb4333b01938d04", {p0: (`${(character.label)}`), p1: (`${(label)}`)})} value={decision.purpose} onChange={e => change(fragment.fragmentKey, {purpose: e.target.value as ChatSourceClassificationV1['purpose']})}>{Object.entries(PURPOSES).filter(([value]) => !playerCharacter || ['identity', 'knowledge'].includes(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>)}} /></label>
+              <label><SfProjectMessage id="/source_6d1eb4a009b2270871a53f6f" params={{p0: (<select disabled={disabled || !canAuthor} aria-label={sfProjectCopy2.text("/source_4803f704943a534aa2372b78", {p0: (`${(character.label)}`), p1: (`${(label)}`)})} value={decision.visibility} onChange={e => change(fragment.fragmentKey, {visibility: e.target.value as ChatSourceClassificationV1['visibility'], audienceKeys: e.target.value === 'participants' ? [playerCharacter ? 'player' : background ? projection.characters[0].resourceKey : character.resourceKey] : []})}>{Object.entries(VISIBILITY).filter(([value]) => discoveryEnabled || value !== 'discoverable').map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>)}} /></label>
             </div>
             {decision.visibility === 'participants' && <div data-testid="chat-initial-audience" className="flex flex-wrap gap-3">{audiences.map(audience => <label key={audience.key}><input type="checkbox" disabled={disabled || !canAuthor || decision.audienceKeys.length === 1 && decision.audienceKeys.includes(audience.key)} checked={decision.audienceKeys.includes(audience.key)} onChange={e => change(fragment.fragmentKey, {audienceKeys: e.target.checked ? [...decision.audienceKeys, audience.key] : decision.audienceKeys.filter(key => key !== audience.key)})}/>{audience.name}</label>)}</div>}
             {discoveryEnabled && decision.visibility === 'participants' && <label><SfProjectMessage id="/source_398f0bec6732ce81dec50e37" params={{p0: (<input type="checkbox" disabled={disabled || !canAuthor || !decision.discovery && projection.characters.every(c => decision.audienceKeys.includes(c.resourceKey))} checked={!!decision.discovery} onChange={e => change(fragment.fragmentKey, {purpose: 'knowledge', discovery: e.target.checked ? {actorKeys: projection.characters.filter(c => !decision.audienceKeys.includes(c.resourceKey)).slice(0, 1).map(c => c.resourceKey), condition: '', prerequisiteFragmentKeys: []} : undefined})}/>)}} /></label>}
             {decision.discovery && <div data-testid="chat-source-discovery" className="space-y-2 rounded bg-surface-secondary p-3">
-              <label className="block"><SfProjectMessage id="/source_e74ceb8cf4c9132b5fac5988" params={{p0: (<textarea aria-label={`${character.label} ${label} 发现条件`} className="w-full" disabled={disabled || !canAuthor} maxLength={2000} value={decision.discovery.condition} onChange={e => change(fragment.fragmentKey, {discovery: {...decision.discovery!, condition: e.target.value}})}/>)}} /></label>
+              <label className="block"><SfProjectMessage id="/source_e74ceb8cf4c9132b5fac5988" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_197d18ccdd7dcd06cb909038", {p0: (`${(character.label)}`), p1: (`${(label)}`)})} className="w-full" disabled={disabled || !canAuthor} maxLength={2000} value={decision.discovery.condition} onChange={e => change(fragment.fragmentKey, {discovery: {...decision.discovery!, condition: e.target.value}})}/>)}} /></label>
               <p className="text-xs text-text-muted"><SfProjectMessage id="/source_e113237a4557b594704cc54e" /></p>
               <fieldset><legend><SfProjectMessage id="/source_b87d39e54f75d2d405ea720d" /></legend>{projection.characters.filter(c => !decision.audienceKeys.includes(c.resourceKey)).map(c => <label className="mr-3 inline-flex gap-1" key={c.resourceKey}><input type="checkbox" disabled={disabled || !canAuthor} checked={decision.discovery!.actorKeys.includes(c.resourceKey)} onChange={e => change(fragment.fragmentKey, {discovery: {...decision.discovery!, actorKeys: e.target.checked ? [...decision.discovery!.actorKeys, c.resourceKey] : decision.discovery!.actorKeys.filter(key => key !== c.resourceKey)}})}/>{c.label}</label>)}</fieldset>
               <fieldset className="max-h-48 overflow-auto"><legend><SfProjectMessage id="/source_1be2a7b37c6afcc89670671d" /></legend>{chatProjectionResourcesV1(projection).flatMap(resource => resource.fragments.map(item => {

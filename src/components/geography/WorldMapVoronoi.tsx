@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * WorldMapVoronoi — Voronoi 地图引擎 Canvas 组件
@@ -382,7 +383,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1e2230] text-gray-300 hover:text-white text-xs rounded-lg shadow-lg border border-gray-700/50 hover:border-gray-600 transition-colors disabled:opacity-50"
           >
             {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-            {exporting ? '导出中...' : '导出高清'}
+            {exporting ? <SfProjectMessage2 id="/source_dc3af0929a89533d00f55455" /> : <SfProjectMessage2 id="/source_32831edb5998f2623abeaa58" />}
           </button>
           {!readOnly && <button
             onClick={() => void regenerate()}

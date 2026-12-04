@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Download, Save, ShieldCheck, Trash2 } from 'lucide-react'
@@ -56,6 +57,8 @@ function CandidateEditor(props: {
   value: H86HumanCandidateReviewV1
   onChange: (value: H86HumanCandidateReviewV1) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   return (
     <div className="rounded-md border border-border bg-bg-base p-2">
       <h6 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_7dc081a3f9bd8883d591d6e1" params={{p0: (props.label)}} /></h6>
@@ -67,7 +70,7 @@ function CandidateEditor(props: {
           <label key={field.key} className="text-[10px] text-text-muted">
             {field.label}
             <select
-              aria-label={`候选 ${props.label} ${field.label}`}
+              aria-label={sfProjectCopy2.text("/source_f2494ef9d23c451b6b13f2d6", {p0: (`${(props.label)}`), p1: (`${(field.label)}`)})}
               value={props.value[field.key]}
               onChange={event => props.onChange({ ...props.value, [field.key]: Number(event.target.value) })}
               className="mt-1 w-full rounded border border-border bg-bg-elevated px-2 py-1 text-xs text-text-primary"
@@ -78,13 +81,13 @@ function CandidateEditor(props: {
         ))}
       </div>
       <label className="mt-2 block text-[10px] text-text-muted"><SfProjectMessage id="/source_a37d83ad078c19cc1f0a44c4" params={{p0: (<textarea
-          aria-label={`候选 ${props.label} 修订稿`}
+          aria-label={sfProjectCopy2.text("/source_881a353370ee2c4593ec7877", {p0: (`${(props.label)}`)})}
           value={props.value.editedOutput}
           onChange={event => props.onChange({ ...props.value, editedOutput: event.target.value })}
           className="mt-1 h-36 w-full resize-y rounded border border-border bg-bg-elevated p-2 font-mono text-[10px] text-text-secondary"
         />)}} /></label>
       <label className="mt-2 block text-[10px] text-text-muted"><SfProjectMessage id="/source_e81e476135b44c9a6055560f" params={{p0: (<textarea
-          aria-label={`候选 ${props.label} 备注`}
+          aria-label={sfProjectCopy2.text("/source_d1f0ccd0b6ce34f76f3b1256", {p0: (`${(props.label)}`)})}
           value={props.value.notes}
           maxLength={2_000}
           onChange={event => props.onChange({ ...props.value, notes: event.target.value })}

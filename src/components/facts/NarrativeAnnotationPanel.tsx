@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Project, RagLibraryEntry, WorkspaceScope } from '../../lib/types'
@@ -60,7 +61,7 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
   </fieldset>
   if (typeof value === 'object') {
     const row = value as Record<string, unknown>
-    if (typeof row.sourceUid === 'string') return <p className="text-sm">{label}：{names.get(row.sourceUid) ?? '选定来源'}</p>
+    if (typeof row.sourceUid === 'string') return <p className="text-sm">{label}：{names.get(row.sourceUid) ?? <SfProjectMessage2 id="/source_746181c96383849dfaf28a6f" />}</p>
     if (row.self === true) return <p className="text-sm"><SfProjectMessage id="/source_34bcae2ad602819a7beb8992" params={{p0: (label)}} /></p>
     return <fieldset className="space-y-2 rounded border border-border p-3"><legend className="px-1 text-sm">{label}</legend>
       {Object.entries(row).filter(([key]) => !HIDDEN_KEYS.has(key)).map(([key, child]) => <ProposalValue key={key} value={child} name={key} path={path + '.' + key}
@@ -160,10 +161,10 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
       <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: '已采纳', cancelled: '已放弃', awaiting_confirmation: '待审核', paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? '未完成')}} /></option>)}
     </select>)}} /></label>}
     {run && <article className="space-y-4 rounded border border-border p-4">
-      <h2 className="font-medium">{run.candidate ? '候选版本 ' + run.candidate.revision : '未完成的生成'}</h2>
-      <p className="text-sm text-text-muted">{run.staleReason ? '来源已变化，这份候选或完成回执已过期。请保留原始记录并重新审核。'
-        : reviewable ? '等待作者审核；来源尚未写入。' : run.needsReverification ? '这是从备份恢复的已采纳记录，需要核验当前内容。'
-        : run.snapshot.projection.state === 'completed' ? '本次注释已采纳。' : '此运行不能直接采纳。可检查保存的响应并放弃；系统不会自动重发模型请求。'}</p>
+      <h2 className="font-medium">{run.candidate ? '候选版本 ' + run.candidate.revision : <SfProjectMessage2 id="/source_4428978835d70ec5fb126bbf" />}</h2>
+      <p className="text-sm text-text-muted">{run.staleReason ? <SfProjectMessage2 id="/source_adafe422f22be9525469b7f8" />
+        : reviewable ? <SfProjectMessage2 id="/source_be47ad9ddbb80959f92b08b2" /> : run.needsReverification ? <SfProjectMessage2 id="/source_6f69dcebc8ffe7dfb780c3f4" />
+        : run.snapshot.projection.state === 'completed' ? <SfProjectMessage2 id="/source_72f60266f745e5164d9c1d4d" /> : <SfProjectMessage2 id="/source_89caaa4978bb84a21078bbd4" />}</p>
       <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_cc78fc7339ef80cb94bacd52" /></summary><div className="space-y-3 py-3">
         {run.state.baseline.originalFields.map(field => <blockquote key={field.key} className="whitespace-pre-wrap border-l border-border pl-3 text-sm"><strong>{names.get(field.sourceUid) ?? '来源'}</strong><p>{field.text}</p></blockquote>)}
       </div></details>
@@ -183,7 +184,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
       </div>}
       {run.candidate?.artifact.issues.map((issue, index) => <p key={index} className="text-sm text-amber-300">{issue.message}</p>)}
       <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_b95ef07806d7b391398e0d3d" /></summary><p className="py-2 text-xs text-text-muted"><SfProjectMessage id="/source_e54a9e87b923046a57038b62" params={{p0: (run.state.model.model), p1: (run.state.calls.length), p2: (run.state.context.catalogReadRestarts ?? 0)}} /></p>
-        {run.state.calls.map(call => <pre key={call.index} className="whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs">{call.output ?? '请求结果未知；没有可确认的响应。'}</pre>)}
+        {run.state.calls.map(call => <pre key={call.index} className="whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs">{call.output ?? <SfProjectMessage2 id="/source_c5f629b012b352a6f7e38d1d" />}</pre>)}
       </details>
       <div className="flex flex-wrap gap-2">
         {run.needsReverification && !run.staleReason && <button className={button} disabled={busy} onClick={() => void act(async () => {
@@ -219,7 +220,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
       </fieldset>
       <p className="text-xs text-text-muted"><SfProjectMessage id="/source_0506d852cb26e875dcfeca3c" /></p>
       <label className="block text-sm"><SfProjectMessage id="/source_80c1a2f8b12b375b7f01cf51" params={{p0: (<textarea className={control} rows={3} maxLength={4000} value={instruction} disabled={busy} onChange={event => setInstruction(event.target.value)}/>)}} /></label>
-      <button className={button} disabled={busy || !scope || !targetEntry || !selected.length || !instruction.trim()} onClick={() => void generate()}>{busy ? '正在生成并保存…' : '生成注释候选'}</button>
+      <button className={button} disabled={busy || !scope || !targetEntry || !selected.length || !instruction.trim()} onClick={() => void generate()}>{busy ? <SfProjectMessage2 id="/source_6ede16a743197cb30c3910ae" /> : <SfProjectMessage2 id="/source_4d6389985d828c2d06f4b7a1" />}</button>
     </div>}
   </section>
 }

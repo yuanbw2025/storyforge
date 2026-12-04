@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import '../components/text-game/adventure-showcase.css'
 import '../components/text-game/open-world-layout.css'
@@ -253,7 +254,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   const studio = <>
     <section className="lf-paper">
-      <h3>{title} · {openWorld ? '展示作品与创作' : '可验证预览'}</h3>
+      <h3>{title} · {openWorld ? <SfProjectMessage2 id="/source_22e23f069fd736734e4f3c6e" /> : <SfProjectMessage2 id="/source_66d038dffd6825538beeb08e" />}</h3>
       <p>{decision.entry.maturityNote}</p>
       {openWorld && <div className="home-actions">
         <button className="lf-action lf-action-primary" onClick={() => navigate('/play/salt-ridge')}>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense } from 'react'
 import type { SidebarModule } from '../layout/sidebar-tree'
@@ -70,7 +71,7 @@ export default function LongformBrowsePage({ section, mode, module, onModule, on
   return <>
     {tabs.length > 0 && <nav className="lf-subtabs" aria-label={section === 'versions' ? '版本与导出' : '通用设置'}>{tabs.map(([id, label]) => <button key={id} aria-current={module === id ? 'page' : undefined} onClick={() => onModule(id)}>{label}</button>)}</nav>}
     {section === 'settings' ? <>
-      <section className="lf-paper"><p><SfProjectMessage id="/source_5cf214775e1fdcbb03bdd006" /></p><button className="lf-action" onClick={onRequireWork}>{module === 'usage-stats' ? '查看作品用量' : '设置作品存储'}</button></section>
+      <section className="lf-paper"><p><SfProjectMessage id="/source_5cf214775e1fdcbb03bdd006" /></p><button className="lf-action" onClick={onRequireWork}>{module === 'usage-stats' ? <SfProjectMessage2 id="/source_c33175ddbb9589dd1905903d" /> : <SfProjectMessage2 id="/source_7a2afb6aa5dd1d4f67aeca34" />}</button></section>
       <Suspense fallback={<p role="status"><SfProjectMessage id="/source_84fb9740df91c5c825ccc0a2" /></p>}>{module === 'usage-stats' ? <UsageStatsPage/> : <SettingsPage/>}</Suspense>
     </> : <section className="lf-paper" aria-label={sfProjectCopy.text("/source_97044eb826d1e896df77137b")}>
       <h3>{heading}</h3><p>{description}</p>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { canonicalProductProductionJsonV2 } from '../../lib/product-production/hash'
 import { useEffect, useState } from 'react'
@@ -56,7 +57,7 @@ export default function SoundLocalRepairPanel({ scope, workspace, view, enabled 
       <p><SfProjectMessage id="/source_dcd4e9688baaed11a698e5b9" params={{p0: (repair.parent.buildNumber)}} /></p>
       <p><SfProjectMessage id="/source_e2cdbd896a09a4b0ae333d5e" params={{p0: (repair.recipe.gainMilliDb / 1000), p1: (repair.recipe.sampleRatePolicy === 'preserve' ? '保留原采样率' : `指定采样率 ${repair.recipe.targetSampleRateHz} Hz`), p2: (repair.recipe.version === 2 && repair.recipe.dynamics ? '缓和突出的音量尖峰。' : '')}} /></p>
       <p>{repair.declaration}</p>
-      <p>{started ? parent?.previewHash ? '本次返修预览已完成。保留已采用声音并结束本批需求后，可以继续编辑下一版本。' : '本次返修已开始，请在声音工作台独立试听、采用和配置，再确认演出与预览。' : '请到制作页重新核对方案并明确开始；新结果仍须独立试听、采用和配置，其他媒资继续沿用。'}</p>
+      <p>{started ? parent?.previewHash ? <SfProjectMessage2 id="/source_4b8bbefff8177e7b0bcfe7c1" /> : <SfProjectMessage2 id="/source_82591fbfd21eb6e2e3ff1cf3" /> : <SfProjectMessage2 id="/source_05f688f5b5bff5667ca51fd1" />}</p>
       <button type="button" className="lf-action" disabled={disabled || !canEdit || saving || configured || started} onClick={() => void action(async () => {
         await clearAvgSoundLocalRepairDraftV1({ scope, expectedDraftRevision: view.draft.revision }); await onReload()
         onNotice('单项声音返修要求已撤销，原音频和旧结果保留。请重新核对制作方案。')
@@ -84,7 +85,7 @@ export default function SoundLocalRepairPanel({ scope, workspace, view, enabled 
     <p><SfProjectMessage id="/source_9e79dec0943e51986404f3fa" params={{p0: (parent.buildNumber)}} /></p>
     <fieldset className="avg-form" disabled={disabled || !canEdit || saving}><legend><SfProjectMessage id="/source_eec22085482151942aa162d7" /></legend>
       <label><SfProjectMessage id="/source_6757b0a4169de54ca1bc7902" params={{p0: (<select value={assetKey} onChange={event => setAssetKey(event.target.value)}><option value=""><SfProjectMessage id="/source_e78dea8b95c20ffdd74ca311" /></option>
-        {choices.map(({ asset }, index) => <option key={asset.assetKey} value={asset.assetKey}>{asset.name || `已采用声音 ${index + 1}`}</option>)}
+        {choices.map(({ asset }, index) => <option key={asset.assetKey} value={asset.assetKey}>{asset.name || <SfProjectMessage2 id="/source_e1eba000b74b929b0ece0d8b" params={{p0: (`${(index + 1)}`)}} />}</option>)}
       </select>)}} /></label>
       {!!assetKey && !target && !error && <p role="status"><SfProjectMessage id="/source_61f2f6b3776f9e2edef816c5" /></p>}
       {template && <><p><SfProjectMessage id="/source_e1d8b44c603f142d4b09acfa" params={{p0: (template.purpose), p1: (NAMES[template.channel]), p2: (template.cue.loop ? '循环播放' : '播放一次')}} /></p>

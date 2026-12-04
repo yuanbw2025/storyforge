@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -48,7 +49,7 @@ export default function CodexConnectionCard() {
     <p className="font-medium text-text-primary"><SfProjectMessage id="/source_f14c286d24ff1404f75832ab" /></p>
     <p className="text-xs"><SfProjectMessage id="/source_78721446436386f4224bf586" /></p>
     {!isLocalCodexHost() ? <p role="status"><SfProjectMessage id="/source_59fb274bc6087a9b447fb42e" /></p> : <>
-      <p role="status">{busy ? '正在连接…' : disconnected ? '连接已停止；本机 Codex 账号仍保持登录。下次检测或生成时会重新连接。' : status?.state === 'ready' ? `已登录：${status.label} · ${status.plan || 'ChatGPT'}${status.version ? ` · ${status.version}` : ''}` : status?.state === 'wrong-auth' ? status.message : status?.state === 'login-required' ? '未检测到 ChatGPT 登录。请使用本机 Codex 登录，或点击下方官方登录入口。' : '尚未连接'}</p>
+      <p role="status">{busy ? <SfProjectMessage2 id="/source_8be0ea36a9bba286a545597e" /> : disconnected ? <SfProjectMessage2 id="/source_2fdb36b285459f026c9be785" /> : status?.state === 'ready' ? <SfProjectMessage2 id="/source_5155061486092908fcae2cfc" params={{p0: (`${(status.label)}`), p1: (`${(status.plan || 'ChatGPT')}`), p2: (`${(status.version ? ` · ${status.version}` : '')}`)}} /> : status?.state === 'wrong-auth' ? status.message : status?.state === 'login-required' ? <SfProjectMessage2 id="/source_0e318664a2fbc4c090ad428e" /> : <SfProjectMessage2 id="/source_93ae902da0d34f7562370bb0" />}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={button} disabled={busy} onClick={() => void refresh()}><SfProjectMessage id="/source_36b9504747f4ef00bbea72fe" /></button>
         {status && status.state !== 'ready' && <button type="button" className={button} disabled={busy} onClick={() => void action('login')}><SfProjectMessage id="/source_88c526b7a08a03f880ebe148" /></button>}
@@ -58,7 +59,7 @@ export default function CodexConnectionCard() {
       <label className="block"><SfProjectMessage id="/source_64b4c281186c3c613a1b7c91" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a67942b2283ba739dff2a26f")} className="mt-1 w-full rounded border border-border bg-bg-surface p-2" value={model} onChange={e => setConfig({ model: e.target.value })}>
           <option value=""><SfProjectMessage id="/source_9e034fe69cb739000b9daae1" /></option>
           {model && !models.some(m => m.id === model) && <option value={model}><SfProjectMessage id="/source_617afc193a0eda356e3c1d8b" params={{p0: (model)}} /></option>}
-          {models.map(m => <option key={m.id} value={m.id}>{m.label} · {m.id}{m.isDefault ? '（Codex 默认）' : ''}</option>)}
+          {models.map(m => <option key={m.id} value={m.id}>{m.label} · {m.id}{m.isDefault ? <SfProjectMessage2 id="/source_017101c3228676252a845535" /> : ''}</option>)}
         </select>)}} /></label>
       <p className="text-xs text-text-muted"><SfProjectMessage id="/source_6b61c746f4053d657e337ccc" /></p>
       {records.length > 0 && <details>

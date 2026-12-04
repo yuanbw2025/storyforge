@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * 地点树状图可视化（D3 + SVG）
@@ -47,6 +48,8 @@ interface Props {
 }
 
 export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { containerRef, svgSize } = useLocationTreeSize()
 
   // 扁平化树
@@ -153,7 +156,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
                 style={{ cursor: onSelect ? 'pointer' : 'default' }}
                 onClick={() => onSelect?.(d.id)}
               >
-                <title>{d.name}{d.tagIssue ? `：标签异常，${d.tagIssue} 原值已保留。` : ''}</title>
+                <title>{d.name}{d.tagIssue ? sfProjectCopy.text("/source_f182985bd5f365bb5e2dec7e", {p0: (`${(d.tagIssue)}`)}) : ''}</title>
                 <circle r={16} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={1.5} />
                 <text y={1} textAnchor="middle" dominantBaseline="middle" fontSize={14} fill={color}>
                   {d.tagIssue ? '⚠' : emoji}

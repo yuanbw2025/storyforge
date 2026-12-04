@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useId } from 'react'
 import { AlertTriangle, RefreshCcw, ShieldAlert, Sparkles } from 'lucide-react'
@@ -34,10 +35,10 @@ export default function TextOpenWorldPlayerStateNotice(
       <small><SfProjectMessage id="/source_72922c6cb8a03961f785b174" params={{p0: (props.issue.guidance), p1: (props.issue.code)}} /></small>
       {(props.onPrimary || props.onSecondary) && <span className="open-world-player-state-actions">
         {props.onPrimary && <button type="button" onClick={props.onPrimary}>
-          <RefreshCcw aria-hidden="true" />{props.primaryLabel ?? '重新核对'}
+          <RefreshCcw aria-hidden="true" />{props.primaryLabel ?? <SfProjectMessage2 id="/source_710b1958f2ab42a69a3bb3cd" />}
         </button>}
         {props.onSecondary && <button type="button" onClick={props.onSecondary}>
-          {props.secondaryLabel ?? '返回游戏库'}
+          {props.secondaryLabel ?? <SfProjectMessage2 id="/source_596a53ed74d56c17902b752a" />}
         </button>}
       </span>}
     </div>

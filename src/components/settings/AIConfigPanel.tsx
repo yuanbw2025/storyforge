@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { invalidateModelCapacityV1 } from '../../lib/ai/model-capacity'
 import './ai-connection-settings.css'
@@ -357,7 +358,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                     className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-accent hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${refreshingModels ? 'animate-spin' : ''}`} />
-                    {refreshingModels ? '刷新中' : '刷新模型'}
+                    {refreshingModels ? <SfProjectMessage2 id="/source_3af7e5489e61ea512400c4a3" /> : <SfProjectMessage2 id="/source_a76952e53abfc0d97bdf4e59" />}
                   </button>
                 )}
               </div>

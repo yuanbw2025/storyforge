@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState, type ComponentProps } from 'react'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../../lib/types'
@@ -115,7 +116,7 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
         }] : old.filter(r => r.sceneKey !== option.sceneKey || r.lineKey !== option.line.lineKey)))} />
         {option.label}：{option.line.text}</label>)}
       {rows.map((row, index) => <fieldset key={row.requirementKey}><legend><SfProjectMessage id="/source_78025d413139ee195ece993d" params={{p0: (index + 1)}} /></legend>
-        <p>{lineOptions.find(o => o.sceneKey === row.sceneKey && o.line.lineKey === row.lineKey)?.line.text ?? '原句已不存在，请撤销此需求后重新选择'}</p>
+        <p>{lineOptions.find(o => o.sceneKey === row.sceneKey && o.line.lineKey === row.lineKey)?.line.text ?? <SfProjectMessage2 id="/source_527b13d4069e2bbae05f3c18" />}</p>
         <label><SfProjectMessage id="/source_62dd2041e86e565d6a3f1d4e" params={{p0: (local ? <select value={row.voiceId} onChange={e => update(index, r => { r.voiceId = e.target.value })}>
           {AVG_LOCAL_VOICE_IDS_V1.map(id => <option key={id} value={id}>{({ Vivian: '明亮女声', Serena: '温柔女声', Uncle_Fu: '沉稳男声', Dylan: '北京男声', Eric: '四川男声' })[id]} · {id}</option>)}
         </select> : <input value={row.voiceId} maxLength={200} onChange={e => update(index, r => { r.voiceId = e.target.value })} />)}} /></label>

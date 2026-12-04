@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
@@ -78,7 +79,7 @@ export default function TextOpenWorldResponsibilityOverview(props: TextOpenWorld
             <ul className="mt-2 max-h-60 space-y-2 overflow-auto">{track.blockers.map(reason => <li className="break-all" key={reason}>{reason}</li>)}</ul>
           </details>}
           {track.failures.map(failure => <p key={failure.taskKey} className="break-all text-warning">{failure.taskKey}：
-            {failure.retryReady ? '调度器允许有界重试' : '需通过原恢复入口处理，结果未知时不得自动重发'}。
+            {failure.retryReady ? <SfProjectMessage2 id="/source_24fc0a494c926868ce649168" /> : <SfProjectMessage2 id="/source_adfbf7f787a3adc82e0adc0a" />}。
           </p>)}
           {track.degradations.length > 0 && <details><summary className="cursor-pointer"><SfProjectMessage id="/source_3690ba98d5bb54e8f42a5a42" params={{p0: (track.degradations.length)}} /></summary>
             <ul className="mt-2 space-y-1">{track.degradations.map(item => <li className="break-words" key={item}>{item}</li>)}</ul>
@@ -97,7 +98,7 @@ export default function TextOpenWorldResponsibilityOverview(props: TextOpenWorld
             <ul className="mt-2 max-h-96 space-y-3 overflow-auto">{track.artifacts.map(artifact => <li key={artifact.artifactKey}>
               <strong className="break-all">{artifact.artifactKey}</strong>
               <p><SfProjectMessage id="/source_d643ffebab7ff17a80263053" params={{p0: (artifact.ownerTaskKey)}} /></p>
-              <p>{artifact.verified ? '生产验证通过' : '待生产或重新核验'}{artifact.version !== null ? ` · v${artifact.version}` : ''}</p>
+              <p>{artifact.verified ? <SfProjectMessage2 id="/source_a286a36100e6a6e21925e746" /> : <SfProjectMessage2 id="/source_db17b8c23ef0241bbf741cf5" />}{artifact.version !== null ? ` · v${artifact.version}` : ''}</p>
               <p className="break-all"><SfProjectMessage id="/source_5e2f6e90c3166300a3863465" params={{p0: (artifact.consumerTaskKeys.join('、') || '来源审计 / 发布证据')}} /></p>
               <button type="button" onClick={() => props.onInspectArtifact(artifact.artifactKey)}
                 className="mt-1 rounded border border-accent/40 px-2 py-1 text-accent"><SfProjectMessage id="/source_b4c55ab8ec9f0174668bf0da" /></button>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -342,7 +343,7 @@ export default function AvgPage() {
         <p><SfProjectMessage id="/source_b24bde8153b9251f62fd353e" /></p>
         <button className="lf-current" disabled={busy} onClick={() => go("library")}>
           <BookOpen />
-          {row?.work.title ?? "选择或新建 AVG"}
+          {row?.work.title ?? <SfProjectMessage2 id="/source_0bfdeddc4b84ae0d3add880e" />}
         </button>
         <nav aria-label={sfProjectCopy.text("/source_0df4cc464109c4c5871b6662")}>
           {AVG_PRIMARY_NAV.map(([id, label, entry]) => (
@@ -370,7 +371,7 @@ export default function AvgPage() {
             </nav>}
           <div className="lf-mobile-controls">
             <button aria-expanded={menu} onClick={() => {setMenu(!menu);setContentMenu(false);}}><SfProjectMessage id="/source_604d058939b82f6b93e78ed9" /></button>
-            {hasContentNav && <button aria-expanded={contentMenu} onClick={() => {setContentMenu(!contentMenu);setMenu(false);}}>{primaryId === 'workbench' ? '制作目录' : '游玩目录'}</button>}
+            {hasContentNav && <button aria-expanded={contentMenu} onClick={() => {setContentMenu(!contentMenu);setMenu(false);}}>{primaryId === 'workbench' ? <SfProjectMessage2 id="/source_69ec96728511dc5bf43aff0c" /> : <SfProjectMessage2 id="/source_8109ae14fd346dc2d7dfc0ab" />}</button>}
           </div>
         </header>
         <div className={`lf-body ${hasContentNav ? 'lf-with-steps' : ''}`}>
@@ -427,13 +428,13 @@ export default function AvgPage() {
                       {visibleRows.map((r) => (
                           <article className="lf-paper avg-library-card" key={r.work.id}>
                             <small>
-                              {r.draft ? "AVG 制作方案" : "已有 AVG 生产记录"}
+                              {r.draft ? <SfProjectMessage2 id="/source_44ea4b2d379e106ff983d5e1" /> : <SfProjectMessage2 id="/source_b7073babf26b9d9a1c04b5c0" />}
                             </small>
                             <h3>{r.work.title}</h3>
                             <p>
                               {r.draft?.worldReleaseId
-                                ? "已选择冻结世界版本"
-                                : "可先规划故事与路线"}
+                                ? <SfProjectMessage2 id="/source_40ebefa6fabfb5d39efc784c" />
+                                : <SfProjectMessage2 id="/source_d625ef58fe100da65c0d054f" />}
                             </p>
                             <div className="avg-actions">
                               <Link
@@ -458,8 +459,8 @@ export default function AvgPage() {
                   <section className="lf-paper">
                     <h3>
                       {page[0] === "vision"
-                        ? "把想法写成一份制作方案"
-                        : "安排路线、选择与结局"}
+                        ? <SfProjectMessage2 id="/source_cc55e8bcdc0ebf1bbeef3127" />
+                        : <SfProjectMessage2 id="/source_28a2802d5d0d24b26a8cf05b" />}
                     </h3>
                     <p><SfProjectMessage id="/source_2e0ffe64d506f09ad519023e" /></p>
                     <fieldset
@@ -623,7 +624,7 @@ export default function AvgPage() {
                             <h4>
                               {w.label}
                               {w.id === handedOffId
-                                ? " · 来自世界引擎的选择"
+                                ? <SfProjectMessage2 id="/source_134b1144185436d80b96e83a" />
                                 : ""}
                             </h4>
                             <p><SfProjectMessage id="/source_c67b17a4d64c42bce815c5c6" params={{p0: (w.worldCode), p1: (w.version), p2: (w.narrative ? ' · 叙事世界接入（实验性）' : '')}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}

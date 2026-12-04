@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useCallback, useEffect, useState } from 'react'
@@ -43,6 +44,8 @@ export default function WorldNarrativeReleasePanel({
   onChanged,
   onOpenProductProduction,
 }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -175,7 +178,7 @@ export default function WorldNarrativeReleasePanel({
               </label>
             ))}
           </fieldset>
-          <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_7d95f93fe79e48a1bb6a451b" params={{p0: (<input value={revisionLabel} onChange={event => setRevisionLabel(event.target.value)} placeholder={`例如：世界修订 ${revisions.length + 1}`} />)}} /></label>
+          <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_7d95f93fe79e48a1bb6a451b" params={{p0: (<input value={revisionLabel} onChange={event => setRevisionLabel(event.target.value)} placeholder={sfProjectCopy2.text("/source_a580b75dc53560f4013cd0b6", {p0: (`${(revisions.length + 1)}`)})} />)}} /></label>
           <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_01e431b9438031f338ee9ef0" params={{p0: (<select value={selectedRevisionId ?? ''} onChange={event=>setSelectedRevisionId(Number(event.target.value)||null)}><option value=""><SfProjectMessage id="/source_9b6d383efa51995d75ac59c4" /></option>{revisions.map(row=><option key={row.id} value={row.id}><SfProjectMessage id="/source_9dbb4102f5d4ab9bce6c0500" params={{p0: (row.revision), p1: (row.label)}} /></option>)}</select>)}} /></label>
           <div className="sf-world-pipeline-actions">
             {!narrativePreview && <button className="sf-button sf-button-secondary" onClick={createRevision} disabled={busy || selectedSections.size === 0}><SfProjectMessage id="/source_a34f324abf1c9b7d7f1a422a" params={{p0: (busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />)}} /></button>}

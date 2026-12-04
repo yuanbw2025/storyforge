@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import TextOpenWorldNovelWorldDraft from './TextOpenWorldNovelWorldDraft'
 import {
@@ -376,7 +377,7 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
         onKeyDown={event => onTabKeyDown(event, index)}
       >
         {kind === 'world-release' ? <Globe2 className="h-4 w-4" aria-hidden="true" /> : <BookOpen className="h-4 w-4" aria-hidden="true" />}
-        {kind === 'world-release' ? '冻结世界版本' : '从小说派生世界'}
+        {kind === 'world-release' ? <SfProjectMessage2 id="/source_3ae31b835a20ef92a060ba9b" /> : <SfProjectMessage2 id="/source_40203cdf248de3fd09f6b4ff" />}
       </button>)}
     </div>
 
@@ -478,7 +479,7 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
     ><TextOpenWorldNovelWorldDraft sourceScope={novelScope} /></section>}
 
     <footer className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg-elevated p-4">
-      <span className="flex items-center gap-2 text-xs text-text-muted"><FileText className="h-4 w-4" aria-hidden="true" />{sourceKind === 'world-release' ? '下一步：主 Agent 会谈与 Brief 确认' : '先检查并封存世界，再回到产品定向'}</span>
+      <span className="flex items-center gap-2 text-xs text-text-muted"><FileText className="h-4 w-4" aria-hidden="true" />{sourceKind === 'world-release' ? <SfProjectMessage2 id="/source_4970db1d089ed07ecadd0cc0" /> : <SfProjectMessage2 id="/source_af07afdf54d43bd0c784471d" />}</span>
       <span className="flex items-center gap-3">
         {!props.onContinue && <small className="text-[10px] text-text-muted"><SfProjectMessage id="/source_70a2f567e60210e5c35d80b9" /></small>}
         <button

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, BookOpenCheck, CheckSquare, Square, X } from 'lucide-react'
@@ -209,7 +210,7 @@ export default function CodexImportReviewModal({
                         {!category && <option value=""><SfProjectMessage id="/source_eebc85f8830aa7798f18d9bc" /></option>}
                         {categories.map(option => (
                           <option key={option.ref} value={option.ref}>
-                            {option.domain === 'natural' ? '自然' : option.domain === 'humanity' ? '人文' : '起源'}
+                            {option.domain === 'natural' ? <SfProjectMessage2 id="/source_4f12408398369b19b2617b36" /> : option.domain === 'humanity' ? <SfProjectMessage2 id="/source_d6631c3402cbd33e9e1418e8" /> : <SfProjectMessage2 id="/source_b508faadf67b427fdb358ccd" />}
                             {' · '}{option.label}
                           </option>
                         ))}
@@ -268,7 +269,7 @@ export default function CodexImportReviewModal({
                 selected.has(index) && (!draft.name.trim() || !categoryByRef.has(draft.categoryRef)))}
               className="px-4 py-2 text-sm bg-accent text-white rounded hover:bg-accent-hover disabled:opacity-50"
             >
-              {submitting ? '正在写入…' : `确认导入 ${selectedCount} 条`}
+              {submitting ? <SfProjectMessage2 id="/source_df13cc45bd2d4177874be3fc" /> : <SfProjectMessage2 id="/source_fa5fd5e45a125cab0253d6e1" params={{p0: (`${(selectedCount)}`)}} />}
             </button>
           </div>
         </div>

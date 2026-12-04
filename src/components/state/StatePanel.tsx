@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * C-4 角色状态卡聚合视图。
@@ -374,7 +375,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
       {changedOwner && <p role="alert" className="text-xs text-amber-400"><SfProjectMessage id="/source_c2718fbcc752c2a3f6a99383" /></p>}
       {conflict && <div role="alert" className="space-y-2 rounded border border-amber-500/30 p-2 text-xs text-amber-400">
         <p><SfProjectMessage id="/source_e96a4fc19fb9239e8e21dda8" /></p>
-        <pre className="whitespace-pre-wrap break-all">{readable.ok ? readable.fields.map(field => `${field.key}：${field.value}`).join('\n') || '（空状态）' : rawFields}</pre>
+        <pre className="whitespace-pre-wrap break-all">{readable.ok ? readable.fields.map(field => `${field.key}：${field.value}`).join('\n') || <SfProjectMessage2 id="/source_0100a62735413eaf143bc671" /> : rawFields}</pre>
         <button type="button" className="mr-3 underline" disabled={!readable.ok}
           onClick={() => {
             if (!readable.ok) return
@@ -521,7 +522,7 @@ function CharacterStateCard({
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated text-text-muted">{characterAxesLabel(character)}</span>
             {!card && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400"><SfProjectMessage id="/source_27e1e84f073299779051d8fc" /></span>}
           </div>
-          <p className="text-xs text-text-muted mt-0.5 line-clamp-2">{character.shortDescription || '暂无角色简介'}</p>
+          <p className="text-xs text-text-muted mt-0.5 line-clamp-2">{character.shortDescription || <SfProjectMessage2 id="/source_eae83226b38726b2524214c6" />}</p>
         </div>
         <button onClick={onToggleEdit} className="p-1 text-text-muted hover:text-accent" title={sfProjectCopy4.text("/source_ac3aa46f5a9d0913d0509a70")}>
           {editing ? <X className="w-4 h-4" /> : <Edit3 className="w-4 h-4" />}
@@ -578,7 +579,7 @@ export function InventoryFact({
     <div className="rounded-lg bg-bg-elevated/60 p-2.5 min-w-0" data-testid="state-inventory-fact">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] text-text-muted flex min-w-0 items-center gap-1"><SfProjectMessage id="/source_043ceb560a24de876ffbd833" params={{p0: (<Package className="w-3 h-3 shrink-0" />), p1: (<span className="truncate text-[9px] text-text-muted/70">
-            · {source === 'inventory' ? '来自物品栏' : '来自状态字段'}
+            · {source === 'inventory' ? <SfProjectMessage2 id="/source_463fcbfe3664fe3ae2f32e28" /> : <SfProjectMessage2 id="/source_9cc451fa51ff1706f5f6a6ea" />}
           </span>)}} /></p>
         {onOpenInventory && (
           <button

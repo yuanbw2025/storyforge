@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readTtrpgOpenNarrativeMemoriesV1, recordTtrpgOpenDeskMemoryV1 } from '../../lib/ttrpg/open-memory-service'
@@ -90,7 +91,7 @@ export default function TtrpgOpenMemoryPanel(props: {
       <label><SfProjectMessage id="/source_a411def2e1efd6e751785c33" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_a1e87f0e4ac3d7f13d48d1c4")} maxLength={20000} value={summary} onChange={event => setSummary(event.target.value)} />)}} /></label>
     </fieldset>}
     {page && !page.canRecord && <p><SfProjectMessage id="/source_ca8920531c3a668752a8df8e" /></p>}
-    {(page || attempted) && <button disabled={props.busy || !attempted && (!page?.canRecord || !summary.trim())} onClick={() => void save()}>{attempted ? '重试保存这条记录' : '确认保存记忆'}</button>}
+    {(page || attempted) && <button disabled={props.busy || !attempted && (!page?.canRecord || !summary.trim())} onClick={() => void save()}>{attempted ? <SfProjectMessage2 id="/source_81eebef354c6af67a01b043e" /> : <SfProjectMessage2 id="/source_8399a29fbe5661750ec4c437" />}</button>}
     {attempted && <><p><SfProjectMessage id="/source_5bc45ac29e793a999ce524cc" /></p><button disabled={props.busy} onClick={() => { clearAttempt(); void load() }}><SfProjectMessage id="/source_2e851ea7d6e1fb00cdcf3961" /></button></>}
   </details>
 }

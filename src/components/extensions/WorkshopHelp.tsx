@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -16,6 +17,8 @@ function GuideLink({ page, children }: { page: string; children: ReactNode }) {
   return <a href={`${docs}${page}`} target="_blank" rel="noopener noreferrer">{children} ↗</a>
 }
 export default function WorkshopHelp({ develop, query }: { develop: boolean; query: string }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [copyStatus, setCopyStatus] = useState('')
@@ -31,10 +34,10 @@ export default function WorkshopHelp({ develop, query }: { develop: boolean; que
   return <div className="sf-workshop-help" data-testid="workshop-help">
     <section className="lf-paper">
       <span className="sf-extension-tag"><SfProjectMessage id="/source_e9eeac2a64e94de1c56ff6f5" /></span>
-      <h2>{develop ? '把你的想法做成插件' : '从一个插件开始'}</h2>
-      <p>{develop ? '说明你想要的效果，让自己的编程 AI 按公开规则完成开发、检查与打包。也可以从模板开始自己编写。' : '插件为当前作品或世界增加独立功能。先试用，再选择适合自己的工具；每部作品都可以有不同的组合。'}</p>
+      <h2>{develop ? <SfProjectMessage2 id="/source_860b7a452f5b5f4108ae2568" /> : <SfProjectMessage2 id="/source_128f449fc6ce451cc1cbc18b" />}</h2>
+      <p>{develop ? <SfProjectMessage2 id="/source_f97d69eca162067cf3054b09" /> : <SfProjectMessage2 id="/source_5030f5fd8677c35f340b762f" />}</p>
       <div className="sf-extension-actions">
-        <Link className="lf-action" to={`/workshop/${develop ? 'help' : 'develop'}${query}`}>{develop ? '我想先了解怎么安装' : '我想用 AI 开发插件'}</Link>
+        <Link className="lf-action" to={`/workshop/${develop ? 'help' : 'develop'}${query}`}>{develop ? sfProjectCopy2.text("/source_95453e9e7ed2b55403be5ee4") : sfProjectCopy2.text("/source_b77d420848b07d89f27bf462")}</Link>
         <GuideLink page=""><SfProjectMessage id="/source_0bae5ba366a62a0156778075" /></GuideLink>
       </div>
       <p className="sf-workshop-help-note"><SfProjectMessage id="/source_cf03caf17a6eb03caca7f9b0" /></p>
@@ -62,7 +65,7 @@ export default function WorkshopHelp({ develop, query }: { develop: boolean; que
       <section className="lf-paper">
         <h2><SfProjectMessage id="/source_4e5fad975d41e611950455c0" /></h2>
         <p><SfProjectMessage id="/source_9bbaf70f23e6896714cb9a52" /></p>
-        <pre>{'npm ci\nnode tools/plugin-sdk/cli.mjs create ../my-plugin\nnode tools/plugin-sdk/cli.mjs check ../my-plugin\nnode tools/plugin-sdk/cli.mjs pack ../my-plugin ../my-plugin.sfplugin'}</pre>
+        <pre>{<SfProjectMessage2 id="/source_395fc8e28d25e5203a57a654" />}</pre>
         <p><SfProjectMessage id="/source_c4256182e4591fbf4b044f67" /></p>
         <GuideLink page="develop"><SfProjectMessage id="/source_64032c042387f90e9c3dc706" /></GuideLink>
       </section>

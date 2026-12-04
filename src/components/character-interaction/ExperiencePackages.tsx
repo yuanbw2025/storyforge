@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
@@ -15,8 +16,8 @@ function Summary({value}: {value: ChatExperiencePackagePreviewV1['summary']}) {
     {value.opening.persona && <p><SfProjectMessage id="/source_d2fdf813027a2f0c2b96dcd4" params={{p0: (value.opening.persona.name), p1: (value.opening.persona.description)}} /></p>}
     {value.maxActions > 0 && <p><SfProjectMessage id="/source_6399b565035ae4ae4923ee40" params={{p0: (value.triggers.map(trigger => triggerNames[trigger]).join('、') || '未开启'), p1: (value.maxActions), p2: (value.newSituations ? '可依据已审查的行动发展新情境' : '保持现有情境')}} /></p>}
     <p><SfProjectMessage id="/source_ef6b404cae8c83522f0b5abe" params={{p0: (value.media.length), p1: (Math.ceil(value.media.reduce((sum, asset) => sum + asset.bytes, 0) / 1024))}} /></p>
-    {value.media.length > 0 && <details><summary><SfProjectMessage id="/source_3ba0f89eb4dbdb9918bb5bd6" /></summary><ul>{value.media.map((asset, index) => <li key={index}>{asset.name} · {asset.license || '未提供许可说明'}</li>)}</ul></details>}
-    {value.credits.length > 0 && <details><summary><SfProjectMessage id="/source_2fee39cf17deeda804630135" /></summary><ul>{value.credits.map((credit, index) => <li key={index}>{credit.name} · {credit.creator || '未提供署名'} · {credit.version || '未提供版本'}</li>)}</ul></details>}
+    {value.media.length > 0 && <details><summary><SfProjectMessage id="/source_3ba0f89eb4dbdb9918bb5bd6" /></summary><ul>{value.media.map((asset, index) => <li key={index}>{asset.name} · {asset.license || <SfProjectMessage2 id="/source_e104c9c0a4692b299b685ba9" />}</li>)}</ul></details>}
+    {value.credits.length > 0 && <details><summary><SfProjectMessage id="/source_2fee39cf17deeda804630135" /></summary><ul>{value.credits.map((credit, index) => <li key={index}>{credit.name} · {credit.creator || <SfProjectMessage2 id="/source_d47b2f12582df3765a77981b" />} · {credit.version || <SfProjectMessage2 id="/source_a805df366f19ba83aff8c826" />}</li>)}</ul></details>}
   </div>
 }
 

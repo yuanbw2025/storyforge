@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { FolderOpen, HardDrive, Loader2, RefreshCw, ShieldAlert, Unplug } from 'lucide-react'
@@ -132,12 +133,12 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
                 {needsAuth ? <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" /> : <FolderOpen className="h-4 w-4 shrink-0 text-green-400" />}
                 <div className="min-w-0">
                   <p className="truncate text-sm text-text-primary">
-                    {handle ? handle.name : '尚未设置项目文件夹'}
+                    {handle ? handle.name : <SfProjectMessage2 id="/source_15878c5bc2dc2d746535ba33" />}
                   </p>
                   <p className="text-[11px] text-text-muted">
                     {handle
-                      ? needsAuth ? '已记住位置，需要重新授权' : '已关联；浏览器出于隐私不会显示完整盘符路径'
-                      : '项目目前只保存在此浏览器中'}
+                      ? needsAuth ? <SfProjectMessage2 id="/source_15b883a86eac3270a5332e8e" /> : <SfProjectMessage2 id="/source_524d4e662508f2f10aca9431" />
+                      : <SfProjectMessage2 id="/source_b8d9facc06d820604df5bd7e" />}
                   </p>
                 </div>
               </div>
@@ -148,7 +149,7 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
                 )}
                 <button type="button" onClick={() => void chooseLocation()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white hover:bg-accent-hover disabled:opacity-40">
                   {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FolderOpen className="h-3.5 w-3.5" />}
-                  {handle ? '更换位置' : '选择项目文件夹'}
+                  {handle ? <SfProjectMessage2 id="/source_484cdba01f3be2f2b5b006a0" /> : <SfProjectMessage2 id="/source_f914606683d320b0817aa50e" />}
                 </button>
               </div>
             </div>

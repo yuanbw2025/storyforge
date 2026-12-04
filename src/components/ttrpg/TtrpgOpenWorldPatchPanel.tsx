@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readTtrpgWorldPatchDeskV1, exportTtrpgWorldPatchCandidateV1, type TtrpgWorldPatchDeskInputV1 } from '../../lib/ttrpg/open-world-patch-service'
@@ -7,6 +8,8 @@ import { downloadTextFile } from '../../lib/export/text-export'
 type Desk = Awaited<ReturnType<typeof readTtrpgWorldPatchDeskV1>>
 /** A reversible file handoff. Choosing, downloading or checking a file never changes world or session truth. */
 export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatchDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [desk, setDesk] = useState<Desk>(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState(false)
@@ -66,8 +69,8 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
       {!desk.facts.length && <p><SfProjectMessage id="/source_2d0890d231c46538baa27f58" /></p>}
       <fieldset disabled={props.busy} aria-label={sfProjectCopy.text("/source_cb90386ac8831fa33ad2514e")}><legend><SfProjectMessage id="/source_b51f4ae9ec00066e8ca66f8d" /></legend>
         {desk.facts.slice(page * 50, (page + 1) * 50).map(({ fact, sourceRef, oracleSourceRef }) => <article key={fact.factKey}>
-          <label><input type="checkbox" aria-label={`交付事实：${fact.detail}`} checked={selected.includes(fact.factKey)} onChange={event => setSelected(keys => event.target.checked ? [...keys, fact.factKey] : keys.filter(key => key !== fact.factKey))} />{fact.detail}</label>
-          <p>{fact.audience === 'gm-only' ? '主持秘密' : fact.audience === 'private' ? '私人事实' : '全队事实'} · {fact.subjectRef} / {fact.predicateKey} / {String(fact.canonicalValue)}</p>
+          <label><input type="checkbox" aria-label={sfProjectCopy2.text("/source_19fc92a580850ab0de44a2e8", {p0: (`${(fact.detail)}`)})} checked={selected.includes(fact.factKey)} onChange={event => setSelected(keys => event.target.checked ? [...keys, fact.factKey] : keys.filter(key => key !== fact.factKey))} />{fact.detail}</label>
+          <p>{fact.audience === 'gm-only' ? <SfProjectMessage2 id="/source_07925e0bf4fcc2332d35aa06" /> : fact.audience === 'private' ? <SfProjectMessage2 id="/source_893e28840884e2525eab9361" /> : <SfProjectMessage2 id="/source_637e15627adc1424a675d145" />} · {fact.subjectRef} / {fact.predicateKey} / {String(fact.canonicalValue)}</p>
           <details><summary><SfProjectMessage id="/source_6122009ba8c7f1baf1638f32" /></summary><p><SfProjectMessage id="/source_6dca2a548b090e5418d5a050" params={{p0: (sourceRef.sessionKey), p1: (sourceRef.sequence)}} /></p><p><SfProjectMessage id="/source_0b34cf097dd10f698a54b798" params={{p0: (oracleSourceRef.sessionKey), p1: (oracleSourceRef.sequence)}} /></p><p><SfProjectMessage id="/source_b30ee11af24b31bdf66c44e5" params={{p0: (fact.sourceFactRefs.join('、') || '无')}} /></p></details>
           {desk.conflicts.filter(c => c.factKey === fact.factKey).map(c => <p key={c.against}><SfProjectMessage id="/source_3faf0a89825085826581c73a" params={{p0: (c.against), p1: (c.reason === 'frozen-invariant-conflict' ? '不变量冲突' : '初始状态有差异')}} /></p>)}
         </article>)}

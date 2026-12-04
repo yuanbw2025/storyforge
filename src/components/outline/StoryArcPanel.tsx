@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 故事线面板 — Phase B2
@@ -43,6 +44,8 @@ interface Props {
 }
 
 export default function StoryArcPanel({ project, worldGroupId, initialRecordTarget }: Props) {
+  const sfProjectCopy5 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -321,7 +324,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               }
               className="px-2 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-accent rounded disabled:opacity-40"
             >
-              {operation === 'expand' ? '扩写' : operation === 'rewrite' ? '重写' : operation === 'polish' ? '润色' : '重规划'}
+              {operation === 'expand' ? '扩写' : operation === 'rewrite' ? '重写' : operation === 'polish' ? '润色' : <SfProjectMessage2 id="/source_50c3c1cebcf8519408110978" />}
             </button>
           ))}
         </div>
@@ -362,8 +365,8 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
             <h3 className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_cc215bed5e28fd7e06cfffea" params={{p0: (candidate.payload.label)}} /></h3>
             <span className="text-[11px] text-text-muted">
               {candidate.payload.contextEvidence
-                ? `约 ${candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString()} tokens`
-                : `${candidate.payload.contextSources.length} 个输入来源`}
+                ? <SfProjectMessage2 id="/source_14cb5e2be6d7f51f4d17ac35" params={{p0: (`${(candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString())}`)}} />
+                : <SfProjectMessage2 id="/source_3a17104b79ad4f0145fac067" params={{p0: (`${(candidate.payload.contextSources.length)}`)}} />}
             </span>
           </div>
           <div className={candidate.payload.storyArcMutationRequest?.operation === 'expand'
@@ -387,7 +390,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               } : undefined
               return (
                 <label className="grid gap-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_3a9175f8fd9f1da88f4e78ce" params={{p0: (<CTextarea
-                    aria-label={`${candidate.payload.label}原版内容`}
+                    aria-label={sfProjectCopy5.text("/source_e170d2232afaf8f4571bd3da", {p0: (`${(candidate.payload.label)}`)})}
                     value={frozen ? JSON.stringify(frozen, null, 2) : '目标原版不可用，请拒绝并重新生成。'}
                     readOnly
                     className="min-h-72 w-full resize-y font-mono text-xs leading-5"
@@ -398,13 +401,13 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               {candidate.payload.storyArcMutationRequest?.operation === 'expand'
                 || candidate.payload.storyArcMutationRequest?.operation === 'polish'
                 || candidate.payload.storyArcMutationRequest?.stageEvents
-                ? '新版（可编辑）'
+                ? <SfProjectMessage2 id="/source_473ab60abfef09a453b11018" />
                 : ''}
               <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}
                 draftState={copilot.readCandidateLocalDraftState?.(candidate.event.id!)} busy={copilot.busy}
                 onRetry={() => copilot.flushCandidateDraft(candidate.event.id!)}>
               <CTextarea
-                aria-label={`${candidate.payload.label}候选内容`}
+                aria-label={sfProjectCopy5.text("/source_fa2c9e39455d86bb86b8691f", {p0: (`${(candidate.payload.label)}`)})}
                 value={candidate.event.content}
                 disabled={copilot.busy}
                 onChange={event => {
@@ -541,7 +544,7 @@ function StoryStageRecovery({ arc, error, onSave }: {
       <p className="text-xs text-text-muted">
         <SfProjectMessage id="/source_bfbf5bf4e1d134151f217ee8" /></p>
       <button type="button" onClick={() => setEditing(!editing)} className="text-xs text-accent">
-        {editing ? '收起阶段数据' : '检查并修复阶段数据'}
+        {editing ? <SfProjectMessage2 id="/source_ee3a777e459afafc29186152" /> : <SfProjectMessage2 id="/source_7e45e79b7dea6104c9da3d1f" />}
       </button>
       {editing && <>
         <CTextarea
@@ -554,7 +557,7 @@ function StoryStageRecovery({ arc, error, onSave }: {
         {saveError && <p role="alert" className="text-xs text-error">{saveError}</p>}
         <div className="flex gap-3">
           <button type="button" disabled={saving} onClick={() => { void save() }} className="text-xs text-accent disabled:opacity-40">
-            {saving ? '保存中…' : '确认保存阶段修复'}
+            {saving ? '保存中…' : <SfProjectMessage2 id="/source_668d0af318a17c166786f01d" />}
           </button>
           <button type="button" disabled={saving} onClick={() => {
             setOriginal(arc.stages)
@@ -870,7 +873,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                   ) : (
                     <ArrowUpDown className="w-3 h-3" />
                   )}
-                  {isSorting || isSortingEvents ? '排序中...' : 'AI排序'}
+                  {isSorting || isSortingEvents ? <SfProjectMessage2 id="/source_e9c3524d7d2a15d1795d0a8b" /> : <SfProjectMessage2 id="/source_a1ea6dbbb4d4236c2cc16c07" />}
                 </button>
                 <button
                   onClick={handleGenerateEvents}

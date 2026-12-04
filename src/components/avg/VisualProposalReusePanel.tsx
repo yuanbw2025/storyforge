@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -27,6 +28,8 @@ export default function VisualProposalReusePanel({scope,view,workspace,disabled,
   scope:WorkspaceScope;view:View;workspace:AvgAuthorWorkspaceV1;disabled:boolean;onAction:(task:()=>Promise<void>)=>Promise<void>;
   onReload:()=>Promise<void>;onNotice:(message:string)=>void;onPending:(pending:boolean)=>void
 }){
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const details=view.details!,brief=parseProductProductionBriefV3(details.brief!.briefJson),build=details.build!
@@ -59,7 +62,7 @@ export default function VisualProposalReusePanel({scope,view,workspace,disabled,
     <button className="lf-action" disabled={disabled||!selected} onClick={()=>void onAction(async()=>{
       setRead(await readAvgVisualReuseOptionsV4({scope,productionId:details.production.id!,buildNumber:selected!.buildNumber,expectedBuildRevision:selected!.stateRevision}))
     })}><SfProjectMessage id="/source_c9deb25d12f63e42ea3ada24" /></button>
-    {read?.options.map(option=><article key={option.artifactKey} aria-label={`历史方案：${label(option.artifactKey)}`}>
+    {read?.options.map(option=><article key={option.artifactKey} aria-label={sfProjectCopy2.text("/source_e56c2b222a030f61dce8b449", {p0: (`${(label(option.artifactKey))}`)})}>
       <p>{label(option.artifactKey)}</p>
       {option.available?<>
         <details><summary><SfProjectMessage id="/source_16bf851bfdeff101ac8080d1" /></summary><p><SfProjectMessage id="/source_a2621a949616c06deab07b74" params={{p0: (option.authorEdited?'（含人工修改）':'')}} /></p><DesignPreview value={option.payload} {...{subjectName,outputName}}/><p><SfProjectMessage id="/source_61109bd14d2a6f15671ca6e2" /></p><DesignPreview value={option.modelPayload} {...{subjectName,outputName}}/></details>

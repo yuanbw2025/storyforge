@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useRef, useEffect } from 'react'
 import {
@@ -131,6 +132,8 @@ function RestoredReferenceReports({ projectId }: { projectId: number }) {
 
 // ── 导出/导入 Tab ────────────────────────────────────────────
 function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const activeWork = useActiveWork(project)
@@ -500,7 +503,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       >
         <div className="flex items-center justify-between gap-3 rounded bg-bg-base px-3 py-2 text-xs">
           <span className="text-text-muted">
-            {memoryEnabled ? '记忆工作区已启用；所有读取与写入仍需你手动触发。' : '记忆工作区已停用；现有目录不会被读取或改写。'}
+            {memoryEnabled ? <SfProjectMessage2 id="/source_fafb7d371f4350d154b75f6b" /> : <SfProjectMessage2 id="/source_57b48b2ff1701b542c22fb1f" />}
           </span>
           <button
             type="button"
@@ -516,7 +519,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
             }}
             className="shrink-0 rounded border border-border px-2 py-1 text-text-secondary hover:border-accent hover:text-accent"
           >
-            {memoryEnabled ? '停用' : '重新启用'}
+            {memoryEnabled ? <SfProjectMessage2 id="/source_4e6fd0e28c55860b8905d8ed" /> : <SfProjectMessage2 id="/source_dced8ae46345387932652b3d" />}
           </button>
         </div>
         {folderHandle ? (
@@ -548,7 +551,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
                 && memoryReport.summary.extra + memoryReport.summary.invalid === 0 && (
                 <ActionButton onClick={handleAdoptFileChanges} disabled={folderBusy || status === 'loading'} variant="orange">
                   <Upload className="w-4 h-4" />
-                  {memoryReport.summary.conflict > 0 ? '以本地文件解决并采纳' : '确认采纳本地改动'}
+                  {memoryReport.summary.conflict > 0 ? sfProjectCopy3.text("/source_f59fabea166f3feafe631abb") : sfProjectCopy3.text("/source_9fd9e063c9735cc2a11f138b")}
                 </ActionButton>
               )}
               {memoryReport && memoryReport.summary.conflict > 0 && memoryReport.summary.fileChanged === 0
@@ -567,7 +570,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
               )}
               <ActionButton onClick={handleSaveToFolder} disabled={folderBusy || status === 'loading'} variant="default">
                 {folderBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                {folderBusy ? '写入中...' : '保存完整 JSON 快照'}
+                {folderBusy ? sfProjectCopy3.text("/source_22a6a5323d7302e7754db0e5") : sfProjectCopy3.text("/source_61f5c8838e6be056948ebc35")}
               </ActionButton>
             </div>
             {memoryEnabled && memoryReport && <MemorySelfCheckSummary
@@ -655,7 +658,7 @@ function MemorySelfCheckSummary({
       ? 'border-amber-500/30 bg-amber-500/5 text-amber-200'
       : 'border-teal-500/30 bg-teal-500/5 text-text-secondary'}`}>
       <div className="font-medium">
-        {blocked > 0 ? '已保护本地改动，尚未写入任何文件' : '三方核对完成'}
+        {blocked > 0 ? <SfProjectMessage2 id="/source_d43bf3d1f32f4d4b32e8fad9" /> : <SfProjectMessage2 id="/source_009bd24f3129b05377ecca22" />}
       </div>
       <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_e567fcf068838f96ca735a63" params={{p0: (summary.clean), p1: (summary.projectChanged), p2: (summary.fileChanged), p3: (' '), p4: (summary.conflict), p5: (summary.missing), p6: (summary.extra + summary.invalid)}} /></p>
       {blocked > 0 && <p className="mt-1"><SfProjectMessage id="/source_69213d7569fa92d66f9b70df" /></p>}
@@ -695,7 +698,7 @@ function BackupTrustResult({ report }: { report: BackupTrustReport }) {
       : 'border-red-500/30 bg-red-500/5 text-red-300'}`}>
       <div className="flex items-center gap-2 font-medium">
         {report.valid ? <CheckCircle className="w-3.5 h-3.5 text-green-400" /> : <AlertCircle className="w-3.5 h-3.5" />}
-        {report.valid ? '备份预检通过' : '备份预检未通过'}
+        {report.valid ? <SfProjectMessage2 id="/source_99efa958855a41039a964841" /> : <SfProjectMessage2 id="/source_2c9437b187a48b83fc09eb7c" />}
         {report.projectName && <span className="text-text-muted font-normal">· {report.projectName}</span>}
       </div>
       {report.valid && (
@@ -771,7 +774,7 @@ function BackupTab({ project }: Props) {
             onClick={() => setShowForm(!showForm)}
             className="text-xs text-accent hover:text-accent-hover transition-colors"
           >
-            {showForm ? '收起' : '+ 新建'}
+            {showForm ? '收起' : <SfProjectMessage2 id="/source_e514cb19f57a9575fc9de1c0" />}
           </button>
         </div>
         {showForm && (

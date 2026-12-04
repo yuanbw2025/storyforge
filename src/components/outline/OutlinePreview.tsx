@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 大纲预览面板 — Phase D3
@@ -49,6 +50,8 @@ const PACE_LABELS: Record<ScenePace, string> = {
 }
 
 export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { nodes, updateNode } = useOutlineStore()
@@ -175,7 +178,7 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
         {/* 出场角色 */}
         {appearingChars.length > 0 && (
           <div>
-            <SectionLabel icon={<Users className="w-3 h-3" />} label={`出场角色 (${appearingChars.length})`} />
+            <SectionLabel icon={<Users className="w-3 h-3" />} label={sfProjectCopy2.text("/source_7fa6c679b053934d46fae513", {p0: (`${(appearingChars.length)}`)})} />
             <div className="flex flex-wrap gap-1.5">
               {appearingChars.map(c => c && (
                 <span key={c.id} className="inline-flex items-center gap-1 px-2 py-1 bg-accent/10 text-accent text-xs rounded-full">
@@ -189,7 +192,7 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
         {/* 相关伏笔 */}
         {allForeshadows.length > 0 && (
           <div>
-            <SectionLabel icon={<Bookmark className="w-3 h-3" />} label={`相关伏笔 (${allForeshadows.length})`} />
+            <SectionLabel icon={<Bookmark className="w-3 h-3" />} label={sfProjectCopy2.text("/source_9ad670541ba92bb1cf60b4aa", {p0: (`${(allForeshadows.length)}`)})} />
             <div className="space-y-1">
               {allForeshadows.map(f => {
                 let role = ''
@@ -218,7 +221,7 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
         {/* 场景列表 */}
         {detail?.scenes && detail.scenes.length > 0 && (
           <div>
-            <SectionLabel icon={<Zap className="w-3 h-3" />} label={`场景 (${detail.scenes.length})`} />
+            <SectionLabel icon={<Zap className="w-3 h-3" />} label={sfProjectCopy2.text("/source_2dd27054b7651be41bdb0ce8", {p0: (`${(detail.scenes.length)}`)})} />
             <div className="space-y-1.5">
               {detail.scenes.map((s, idx) => (
                 <div key={s.sceneId} className="flex items-start gap-2 text-xs">

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { Pencil, X } from 'lucide-react'
 import type { AIConfigPreset } from '../../lib/types'
@@ -33,6 +34,8 @@ export default function AIConfigPresetSection({
   onRenamePreset,
   onDeletePreset,
 }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   return (
@@ -42,7 +45,7 @@ export default function AIConfigPresetSection({
         {editingPreset && !savingPreset ? (
           <div className="flex items-center gap-1.5">
             <button onClick={() => onUpdatePreset(editingPreset.id)}
-              title={`用当前表单内容覆盖「${editingPreset.name}」`}
+              title={sfProjectCopy2.text("/source_0a67bc3859f67320e590e2f0", {p0: (`${(editingPreset.name)}`)})}
               className="text-xs px-2.5 py-1 rounded-lg bg-accent text-white hover:bg-accent-hover transition-colors"><SfProjectMessage id="/source_88db6b6e916c6b9a13629ac7" params={{p0: (editingPreset.name)}} /></button>
             <button onClick={onStartSaving}
               className="text-xs px-2.5 py-1 rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-accent hover:border-accent/50 transition-colors">
@@ -83,11 +86,11 @@ export default function AIConfigPresetSection({
                 <button onClick={() => onUpdatePreset(preset.id)} title={sfProjectCopy.text("/source_be114f9727d0651ceea61e76")} className="opacity-70 hover:opacity-100">保存</button>
               )}
               <button onClick={() => onRenamePreset(preset.id, preset.name)} title="重命名"
-                className="opacity-0 group-hover:opacity-70 hover:opacity-100" aria-label={`重命名预设 ${preset.name}`}>
+                className="opacity-0 group-hover:opacity-70 hover:opacity-100" aria-label={sfProjectCopy2.text("/source_2d73673f64ad35cdb19c9b53", {p0: (`${(preset.name)}`)})}>
                 <Pencil className="h-3 w-3" />
               </button>
               <button onClick={() => onDeletePreset(preset.id, preset.name)} title="删除"
-                className="opacity-0 group-hover:opacity-70 hover:opacity-100 hover:text-red-400" aria-label={`删除预设 ${preset.name}`}>
+                className="opacity-0 group-hover:opacity-70 hover:opacity-100 hover:text-red-400" aria-label={sfProjectCopy2.text("/source_3bba3d54059b02ca7d22152b", {p0: (`${(preset.name)}`)})}>
                 <X className="h-3 w-3" />
               </button>
             </div>

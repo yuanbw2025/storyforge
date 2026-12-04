@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useMemo, useState } from 'react'
 import {
@@ -145,7 +146,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
         >{store.presentationBusy
             ? <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />
             : <Sparkles className="mr-1 inline h-3 w-3" />}
-          {store.presentationBusy ? '正在生成' : 'Harness 场景'}
+          {store.presentationBusy ? '正在生成' : <SfProjectMessage2 id="/source_34f08a2a0777de2358b131fc" />}
         </button>}
       </div>
       {generatedPresentation}
@@ -244,7 +245,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
             >{store.presentationBusy
                 ? <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />
                 : <Sparkles className="mr-1 inline h-3 w-3" />}
-              {store.presentationBusy ? '正在生成' : 'Harness 表达'}
+              {store.presentationBusy ? '正在生成' : <SfProjectMessage2 id="/source_4de1f77fd203d0a3f42ec77b" />}
             </button>}
           </div>
         </article>)}
@@ -258,7 +259,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
               disabled={!action?.available || deterministicLocked}
               onClick={() => void run(() => store.resolveAdventureAction(`resolve.${instance.questKey}`))}
               className="mt-2 rounded bg-accent px-2 py-1 text-white disabled:opacity-40"
-            ><Check className="mr-1 inline h-3 w-3" />{action?.available ? '解决任务' : action?.reason ?? '当前区域不可处理'}</button>
+            ><Check className="mr-1 inline h-3 w-3" />{action?.available ? <SfProjectMessage2 id="/source_c40e4b3623b41890bab08aa7" /> : action?.reason ?? <SfProjectMessage2 id="/source_fc2f4f6721daa7a60c7282f7" />}</button>
           </article>
         })}
         {!revealed.length && !active.length && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_f8e2a5a3370c4a5ed869ecb0" /></p>}
@@ -340,10 +341,10 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
     context={context}
     status={<>
       <span><strong><SfProjectMessage id="/source_cbbc78af3ecbdcfcfa7b7716" /></strong>{world.tick}/{world.tickLimit}</span>
-      <span><strong><SfProjectMessage id="/source_e751bca25e1fc515534aecc2" /></strong>{world.travel ? `前往 ${world.travel.toRegionKey} · 剩余 ${world.travel.remainingTicks}` : '当前驻留'}</span>
+      <span><strong><SfProjectMessage id="/source_e751bca25e1fc515534aecc2" /></strong>{world.travel ? <SfProjectMessage2 id="/source_ee54307d70c47425e1b718e8" params={{p0: (`${(world.travel.toRegionKey)}`), p1: (`${(world.travel.remainingTicks)}`)}} /> : <SfProjectMessage2 id="/source_e90120b55219d2e1d5ca691f" />}</span>
       <span><strong><SfProjectMessage id="/source_7c27592242b84c289b701df3" /></strong>{currentRegionTitle}</span>
       <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong>时间线</strong>), p1: (store.runtimeState.lastSequence)}} /></span>
-      <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? '正在结算' : publicError ? '需要处理' : '事件已落盘'}</span>
+      <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? <SfProjectMessage2 id="/source_b1f3feae4d9cb552e55ceae4" /> : publicError ? '需要处理' : <SfProjectMessage2 id="/source_b1dfdd29e4673136768d5a2f" />}</span>
       {store.presentationBusy && <span
         role="status"
         aria-live="polite"

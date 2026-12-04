@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -94,11 +95,13 @@ function OrdinaryTravelButton(props: {
   blockedReason: string | null
   onConfirm(option: TextOpenWorldTravelOptionV1): void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const disabled = !props.option.available || props.busy || props.blockedReason != null
   return <button
     type="button"
     disabled={disabled}
-    aria-label={`沿道路前往${props.option.destinationTitle}，耗时${props.option.travelMinutes}分钟，${RISK_LABELS[props.option.riskProfile]}`}
+    aria-label={sfProjectCopy2.text("/source_791cd7922b21ceba64047a07", {p0: (`${(props.option.destinationTitle)}`), p1: (`${(props.option.travelMinutes)}`), p2: (`${(RISK_LABELS[props.option.riskProfile])}`)})}
     title={props.blockedReason ?? (!props.option.available ? firstReason(props.option) : props.option.description)}
     onClick={() => props.onConfirm(props.option)}
     className="inline-flex min-h-11 items-center justify-center gap-1 rounded border border-accent/40 px-3 py-2 text-[10px] text-accent disabled:border-border disabled:text-text-muted"
@@ -111,11 +114,13 @@ function FastTravelButton(props: {
   blockedReason: string | null
   onConfirm(option: TextOpenWorldFastTravelOptionV1): void
 }) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const disabled = !props.option.available || props.busy || props.blockedReason != null
   return <button
     type="button"
     disabled={disabled}
-    aria-label={`${props.option.label}：前往${props.option.destinationTitle}${props.option.travelMinutes == null ? '' : `，耗时${props.option.travelMinutes}分钟`}`}
+    aria-label={sfProjectCopy3.text("/source_3c8a1a5ee664234f5aa66a6c", {p0: (`${(props.option.label)}`), p1: (`${(props.option.destinationTitle)}`), p2: (`${(props.option.travelMinutes == null ? '' : `，耗时${props.option.travelMinutes}分钟`)}`)})}
     title={props.blockedReason ?? (!props.option.available ? firstReason(props.option) : props.option.description)}
     onClick={() => props.onConfirm(props.option)}
     className="inline-flex min-h-11 items-center justify-center gap-1 rounded border border-accent/40 px-3 py-2 text-[10px] text-accent disabled:border-border disabled:text-text-muted"
@@ -165,6 +170,8 @@ export default function TextOpenWorldMapPanel(props: {
   focusedLocationRequestId?: number | null
   onTravel(request: TextOpenWorldMapTravelRequestV1): TextOpenWorldMapTravelResultV1
 }) {
+  const sfProjectCopy4 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const map = projectTextOpenWorldPlayerMapScreenV1(props.projection)
@@ -351,7 +358,7 @@ export default function TextOpenWorldMapPanel(props: {
       aria-live="polite"
       aria-atomic="true"
     >
-      <strong>{mapPresentation?.headline ?? '旅行未能执行'}</strong>
+      <strong>{mapPresentation?.headline ?? <SfProjectMessage2 id="/source_7a0be85a7b0f6471872f2bc8" />}</strong>
       {mapPresentation?.details.slice(0, 3).map((detail, index) => <p key={`${index}:${detail}`} className="mt-1 text-text-muted">{detail}</p>)}
       {mapError && <p className="mt-1 text-text-muted">{mapError}</p>}
     </section>}
@@ -411,7 +418,7 @@ export default function TextOpenWorldMapPanel(props: {
               transform={`translate(${location.x} ${location.y})`}
               role="button"
               tabIndex={0}
-              aria-label={`查看地点：${location.title}，${KNOWLEDGE_LABELS[location.knowledge]}${location.current ? '，当前位置' : ''}`}
+              aria-label={sfProjectCopy4.text("/source_cbb4284ee6d9a0a51169ec7d", {p0: (`${(location.title)}`), p1: (`${(KNOWLEDGE_LABELS[location.knowledge])}`), p2: (`${(location.current ? '，当前位置' : '')}`)})}
               aria-pressed={selected}
               data-map-location={location.locationKey}
               data-map-knowledge={location.knowledge}
@@ -530,7 +537,7 @@ export default function TextOpenWorldMapPanel(props: {
               aria-pressed={selected}
               onClick={() => selectLocation(location.locationKey)}
             >
-              <strong className="min-w-0 break-words">{location.current ? `当前位置 · ${location.title}` : location.title}</strong>
+              <strong className="min-w-0 break-words">{location.current ? <SfProjectMessage2 id="/source_c77c8f31cd8b1faf8c0a945f" params={{p0: (`${(location.title)}`)}} /> : location.title}</strong>
               <small className="shrink-0 text-text-muted">{KNOWLEDGE_LABELS[location.knowledge]}</small>
             </button>
             {focused && <small className="mt-1 block text-accent"><SfProjectMessage id="/source_e046a3b498f27ec5157b3f8a" /></small>}
@@ -569,7 +576,7 @@ export default function TextOpenWorldMapPanel(props: {
       <div className="mt-2 space-y-1" aria-label={sfProjectCopy.text("/source_d9d41a660f90826037989de7")}>
         {map.locations.flatMap(location => location.fastTravelOption ? [
           <div key={location.fastTravelOption.fastTravelPointKey} className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded bg-bg-base px-2 py-2 text-[10px] text-text-muted">
-            <span className="min-w-0 break-words">{location.title} · {location.fastTravelOption.travelMinutes == null ? '路线阻断' : `${location.fastTravelOption.travelMinutes}分钟`}</span>
+            <span className="min-w-0 break-words">{location.title} · {location.fastTravelOption.travelMinutes == null ? <SfProjectMessage2 id="/source_df407503c54ef8bb593a36f4" /> : <SfProjectMessage2 id="/source_e235256e9729652257e7e4b7" params={{p0: (`${(location.fastTravelOption.travelMinutes)}`)}} />}</span>
             <button type="button" className="min-h-9 rounded border border-border px-2 py-1 text-accent" onClick={() => selectLocation(location.locationKey)}><SfProjectMessage id="/source_98a89029266ef3af3ee6c520" /></button>
           </div>,
         ] : [])}

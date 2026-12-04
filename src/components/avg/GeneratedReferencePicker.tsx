@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -29,7 +30,7 @@ export default function GeneratedReferencePicker(props:Props){
   return <section aria-label={sfProjectCopy.text("/source_efd976e56d3cecbeea7c5165")}><p><SfProjectMessage id="/source_5b2291a6f10b49e35563c56d" /></p>
     {error&&<p role="alert">{error}</p>}
     <label><SfProjectMessage id="/source_372be78b83c0afa0f9274443" params={{p0: (<select value={choiceId} disabled={disabled} onChange={event=>{request.current.generation++;setChoiceId(event.target.value);setPrepared(null);setObserved('');onSelect(null)}}>
-      <option value="">请选择</option>{items.map(item=><option key={item.choiceId} value={item.choiceId} disabled={item.tooLarge}>{item.name}{item.tooLarge?'（超过参考大小上限）':''}</option>)}
+      <option value="">请选择</option>{items.map(item=><option key={item.choiceId} value={item.choiceId} disabled={item.tooLarge}>{item.name}{item.tooLarge?<SfProjectMessage2 id="/source_5ee5877929cde229f3c9eaea" />:''}</option>)}
     </select>)}} /></label>
     {cursor&&<button className="lf-action" disabled={disabled} onClick={()=>void onAction(async()=>{
       const token=++request.current.generation,page=await listAvgGeneratedReferenceImagesV1(scope,cursor)

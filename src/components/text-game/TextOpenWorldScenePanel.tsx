@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Archive, MessageCircle, MousePointerClick, ScrollText, Send, TerminalSquare } from 'lucide-react'
@@ -216,6 +217,8 @@ export default function TextOpenWorldScenePanel({
   onCommitMemory,
   onTutorialAvailabilityChange,
 }: TextOpenWorldScenePanelProps) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy2 = useSfProjectCopy()
 
   const [selectedSceneKey, setSelectedSceneKey] = useState<string | null>(projection.recommendedSceneKey)
@@ -578,7 +581,7 @@ export default function TextOpenWorldScenePanel({
           <header>
             <strong>{turn.speaker === 'player' ? '你' : turn.actorName}</strong>
             {turn.source && <small>
-              {turn.source === 'ai-candidate' ? `${ATTITUDE_LABELS[turn.tone!]} · AI只读候选` : '冻结安全回退'}
+              {turn.source === 'ai-candidate' ? <SfProjectMessage2 id="/source_267286cb018e8aa267eae5b7" params={{p0: (`${(ATTITUDE_LABELS[turn.tone!])}`)}} /> : <SfProjectMessage2 id="/source_9a01ea712d7eff289928b7a7" />}
             </small>}
           </header>
           <p>{turn.text}</p>
@@ -592,20 +595,20 @@ export default function TextOpenWorldScenePanel({
           disabled={busy || memoryBusy || !memoryAvailable || !onCommitMemory || dialogueWindow.length < 2}
           onClick={() => void commitDialogueMemory()}
         >
-          <Archive aria-hidden="true" />{memoryBusy ? '整理中…' : '整理并保存长期记忆'}
+          <Archive aria-hidden="true" />{memoryBusy ? <SfProjectMessage2 id="/source_d4862818a8af190cb02fd5b6" /> : <SfProjectMessage2 id="/source_1bfbcc6fe3811f29d02a43e3" />}
         </button>
         <small>{memoryAvailable
           ? dialogueWindow.length > 0
-            ? `整理最近 ${dialogueWindow.length / 2} 轮完整对白。只保存摘要、知识键和证据指纹；不保存完整聊天正文。`
-            : '当前没有符合记忆整理范围的完整对白。'
-          : '配置可用的文字模型后，才能整理长期记忆。'}</small>
+            ? <SfProjectMessage2 id="/source_c5494cbda0feb8959be99f04" params={{p0: (`${(dialogueWindow.length / 2)}`)}} />
+            : <SfProjectMessage2 id="/source_35a1a07d6458539496cd5e0e" />
+          : <SfProjectMessage2 id="/source_84aaa450af752a1475bfbd75" />}</small>
       </footer>}
     </section>}
 
     {scene?.actor && longTermMemories.some(memory => memory.actorKey === scene.actor?.key) && <section
       className="open-world-runtime-memory-log"
       data-testid="text-open-world-runtime-memory"
-      aria-label={`${scene.actor.name}的长期记忆`}
+      aria-label={sfProjectCopy3.text("/source_96adc00aaf726808400d1cc0", {p0: (`${(scene.actor.name)}`)})}
     >
       <header><Archive aria-hidden="true" /><strong><SfProjectMessage id="/source_96adc00aaf726808400d1cc0" params={{p0: (scene.actor.name)}} /></strong><small><SfProjectMessage id="/source_560f478f9836463739eccd67" /></small></header>
       {longTermMemories.filter(memory => memory.actorKey === scene.actor?.key).slice(-4).reverse().map(memory => <article key={memory.memoryKey}>
@@ -680,7 +683,7 @@ export default function TextOpenWorldScenePanel({
             placeholder={naturalInputEnabled ? '输入本场景中的行动表达' : '当前场景没有自然语言绑定'}
           />
           <button type="submit" disabled={!naturalInput.trim() || !naturalInputEnabled || busy || interpreting}>
-            <Send aria-hidden="true" />{interpreting ? '理解中…' : '提交'}
+            <Send aria-hidden="true" />{interpreting ? <SfProjectMessage2 id="/source_be92bff2e0b5d293c4aca41a" /> : <SfProjectMessage2 id="/source_08a85f4ab4bab9cac9adb342" />}
           </button>
         </div>
       </form>

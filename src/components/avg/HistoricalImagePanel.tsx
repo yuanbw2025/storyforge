@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useRef,useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -16,6 +17,8 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
   scope:WorkspaceScope;view:View;disabled?:boolean;onAction?:(task:()=>Promise<void>)=>Promise<void>;
   onReload?:()=>Promise<void>;onNotice?:(notice:string)=>void;onPending?:(value:boolean)=>void
 }){
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const details=view.details!,build=details.build!
@@ -60,15 +63,15 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
     {(details.buildHistory??[]).filter(b=>['cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(b.status)).length>1&&<label><SfProjectMessage id="/source_4cc9e59d61bf1488985ff55d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_7b37b374679e9a9a321a470b")} value={sourceBuild.buildNumber} disabled={loading||disabled} onChange={e=>setSourceNumber(Number(e.target.value))}>
       {details.buildHistory.filter(b=>['cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(b.status)).map(b=><option key={b.id} value={b.buildNumber}><SfProjectMessage id="/source_d2b44a8ea2ce877528e23c39" params={{p0: (b.buildNumber)}} /></option>)}
     </select>)}} /></label>}
-    <button className="lf-action" disabled={loading||disabled} onClick={()=>void read()}>{loading?'正在核对原图来源…':'读取原图与来源'}</button>
+    <button className="lf-action" disabled={loading||disabled} onClick={()=>void read()}>{loading?<SfProjectMessage2 id="/source_80f2dc53c47c977bb9e368d7" />:<SfProjectMessage2 id="/source_aef6cf664da8de07ad6f39bd" />}</button>
     {error&&<p role="alert">{error}</p>}
     {snapshot&&<><p role="status"><SfProjectMessage id="/source_c19674f767776ddcc7cf7e4c" params={{p0: (snapshot.buildNumber), p1: (snapshot.candidates.filter(c=>c.available).length)}} /></p>
-      {snapshot.candidates.map(candidate=><article className="avg-input-card" key={candidate.requirement.requirementKey} aria-label={`历史原图：${candidate.requirement.name}`}>
+      {snapshot.candidates.map(candidate=><article className="avg-input-card" key={candidate.requirement.requirementKey} aria-label={sfProjectCopy2.text("/source_8611b4579f4e413dde070e9d", {p0: (`${(candidate.requirement.name)}`)})}>
         <h5>{candidate.requirement.name}</h5>
         {candidate.available?<><p><SfProjectMessage id="/source_a777d4272a71886599e792a7" params={{p0: (candidate.asset.source==='agnes.image-2.5-flash.v1'?'Agnes Image 2.5 Flash':'Agnes Image 2.1 Flash'), p1: (candidate.asset.width), p2: (candidate.asset.height), p3: (candidate.costUsd===null?'未知':`$${candidate.costUsd}`)}} /></p>
-          {canSelect&&next!.avgVisualPlanning!.scope.templates.some(t=>t.parameters.requirementKey===candidate.requirement.requirementKey)&&<label><SfProjectMessage id="/source_17f1781b367b995435f98087" params={{p0: (<input type="checkbox" aria-label={`沿用原图：${candidate.requirement.name}`} disabled={disabled||loading}
+          {canSelect&&next!.avgVisualPlanning!.scope.templates.some(t=>t.parameters.requirementKey===candidate.requirement.requirementKey)&&<label><SfProjectMessage id="/source_17f1781b367b995435f98087" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy2.text("/source_37b5b0a1084d5b02b66b7ff4", {p0: (`${(candidate.requirement.name)}`)})} disabled={disabled||loading}
             checked={selected.some(s=>s.requirementKey===candidate.reuseSource.requirementKey&&s.raw.proofHash===candidate.reuseSource.raw.proofHash)} onChange={e=>setSelected(previous=>[...previous.filter(s=>s.requirementKey!==candidate.reuseSource.requirementKey),...(e.target.checked?[candidate.reuseSource]:[])])}/>)}} /></label>}
-          <button className="lf-action" onClick={()=>setExpanded(expanded===candidate.requirement.requirementKey?'':candidate.requirement.requirementKey)}>{expanded===candidate.requirement.requirementKey?'收起原图':'查看原图'}</button>
+          <button className="lf-action" onClick={()=>setExpanded(expanded===candidate.requirement.requirementKey?'':candidate.requirement.requirementKey)}>{expanded===candidate.requirement.requirementKey?<SfProjectMessage2 id="/source_869b2522bb0c2afbad893ec8" />:<SfProjectMessage2 id="/source_3bf80228de8cb64171a5a76e" />}</button>
           {expanded===candidate.requirement.requirementKey&&<MediaAssetPreview scope={scope} productionId={details.production.id!} asset={candidate.asset}
             raw={{requirementKey:candidate.requirement.requirementKey,version:candidate.raw.version,contentHash:candidate.raw.contentHash,historical:snapshot.boundary,historicalSource:candidate.reuseSource}}/>}
         </>:<p>{candidate.issue}</p>}

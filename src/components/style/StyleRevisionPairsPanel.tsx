@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { GitCompareArrows, Trash2 } from 'lucide-react'
 import type { StyleRevisionPair } from '../../lib/types/user-style'
@@ -13,6 +14,8 @@ function excerpt(value: string): string {
 }
 
 export default function StyleRevisionPairsPanel({ pairs, onUpdateNote, onRemove }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   if (!pairs.length) {
@@ -36,7 +39,7 @@ export default function StyleRevisionPairsPanel({ pairs, onUpdateNote, onRemove 
               onClick={() => { void onRemove(pair.id) }}
               className="rounded p-1 text-text-muted hover:bg-error/10 hover:text-error"
               title={sfProjectCopy.text("/source_b9400e46e4573589d95a8bcc")}
-              aria-label={`删除文风样本：${pair.chapterTitle}`}
+              aria-label={sfProjectCopy2.text("/source_a03e7dc65b9f8cae4cb365dd", {p0: (`${(pair.chapterTitle)}`)})}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>

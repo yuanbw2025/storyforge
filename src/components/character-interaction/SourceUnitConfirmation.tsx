@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import {useEffect, useRef, useState} from 'react'
@@ -112,7 +113,7 @@ export default function SourceUnitConfirmation(props: {scope: WorkspaceScope; dr
       await adoptChatSourceUnitConfirmationV1({scope: props.scope, runId: view!.runId, expectedCandidateHash: view!.candidateHash!, candidate: props.candidate, permissions}); props.onConfirmed()
     })}><SfProjectMessage id="/source_c8e762fc3c040aef490c24fb" /></button>
     {view && <div data-testid="chat-source-unit-confirmation-result">
-      {view.status === 'ready' && <p>{matched ? '事实与权限复核通过，等待你确认保存。' : '候选或权限已编辑，旧复核不能用于保存；结束这次复核后重新检查。'}</p>}
+      {view.status === 'ready' && <p>{matched ? <SfProjectMessage2 id="/source_f9ef591dfad42d740c208739" /> : <SfProjectMessage2 id="/source_8105122b1d09fd3088b4cda7" />}</p>}
       {view.status === 'adopted' && <p><SfProjectMessage id="/source_b2f9d724a45011989df064d7" /></p>}
       {pending && <p><SfProjectMessage id="/source_25b8be330c369d6ad8c6574f" /></p>}
       {view.status === 'stale' && <p><SfProjectMessage id="/source_c62b89cf7303926668d98cd7" /></p>}

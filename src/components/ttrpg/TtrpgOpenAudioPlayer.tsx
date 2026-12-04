@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { TtrpgOpenAudioDeskV1 } from '../../lib/ttrpg/open-audio-service'
@@ -16,6 +17,8 @@ export default function TtrpgOpenAudioPlayer(props: {
   register: (key: string, stop: TtrpgLocalAudioStopV1 | null) => void
   remember: (key: string, seconds: number) => void; onFailure: () => void; onVolumeTakeover?: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { track, url, register, remember } = props, element = useRef<HTMLAudioElement | null>(null)
@@ -98,7 +101,7 @@ export default function TtrpgOpenAudioPlayer(props: {
       <p><SfProjectMessage id="/source_a18159d7d7d3baf5ec4fb11c" /></p>
     </>}
     {url && !props.failed && <audio controls preload="metadata" loop={track.channel === 'music' || track.channel === 'ambience'} src={url} ref={element}
-      aria-label={`${labels[track.channel]}播放`} onError={event => { if (event.currentTarget === element.current) props.onFailure() }} onLoadedMetadata={event => {
+      aria-label={sfProjectCopy2.text("/source_17f3305d6cc78334ee71f0b6", {p0: (`${(labels[track.channel])}`)})} onError={event => { if (event.currentTarget === element.current) props.onFailure() }} onLoadedMetadata={event => {
         const node = event.currentTarget
         if (node !== element.current || !node.getAttribute('src')) return
         if (track.channel === 'voice' && track.durationMs !== null && (!Number.isFinite(node.duration) || node.duration <= 0 || Math.abs(node.duration * 1000 - track.durationMs) > 500)) {

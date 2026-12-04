@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -161,7 +162,7 @@ export default function SaltRidgePage() {
           {resumeId != null && <button type="button" disabled={busy} onClick={() => void start(true)}><SfProjectMessage id="/source_75e73677b86dfc589ca0a6e5" params={{p0: (<Play size={17} />)}} /></button>}
           <button type="button" className="primary" disabled={busy} onClick={() => void start(false)}>
             {busy ? <Loader2 className="animate-spin" size={18} /> : <ArrowRight size={18} />}
-            {resumeId != null ? '开启新旅程' : '安装并开始'}
+            {resumeId != null ? <SfProjectMessage2 id="/source_aa41cdae9debfd81f491ecf5" /> : <SfProjectMessage2 id="/source_1895f4470c0442cb74041202" />}
           </button>
         </div>
         {busy && <p role="status" className="salt-ridge-status">{progress}</p>}

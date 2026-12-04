@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -281,11 +282,11 @@ export default function BuildInspector({
     <section className="lf-paper">
       <h3>
         {page === "narrative"
-          ? "叙事图与对白"
+          ? <SfProjectMessage2 id="/source_35febc8faaac36b0bc3f61c2" />
           : page === "variables"
-            ? "变量与结局"
+            ? <SfProjectMessage2 id="/source_48a7123d1ee88cbac9ade46d" />
             : page === "audio"
-              ? "音频与演出"
+              ? <SfProjectMessage2 id="/source_eb29f635a6222afd1454f2a9" />
               : "视觉与素材"}
       </h3>
       {error && (
@@ -294,7 +295,7 @@ export default function BuildInspector({
         </p>
       )}
       <p role="status">
-        {loading ? "读取真实制作产物…" : saving ? "保存编辑中…" : notice}
+        {loading ? <SfProjectMessage2 id="/source_9f5b5089560f078951e17668" /> : saving ? <SfProjectMessage2 id="/source_384d98e905e680f4889f8d2b" /> : notice}
       </p>
       {!pkg ? (
         <>
@@ -351,7 +352,7 @@ export default function BuildInspector({
                             pkg.narrative.nodes.find((v) => v.key === k)
                               ?.title ?? k,
                         )
-                        .join("、") || "结束"}
+                        .join("、") || <SfProjectMessage2 id="/source_c7b24e7997e96eaa17a73b05" />}
                     </small>
                   </button>
                 ))}

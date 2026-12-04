@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { IS_SHOWCASE } from '../../lib/showcase/policy'
 import ShowcaseNotice from '../showcase/ShowcaseNotice'
@@ -45,8 +46,8 @@ function EmbeddingConfigCardFull() {
           </div>
           <p className="text-[13px] text-text-muted">
             {hasLocalProviderProxy()
-              ? '国内预设默认使用开发服务器的本地代理。'
-              : '线上部署不自带本地代理，预设使用服务商直连地址。直连仍需服务商允许跨域；自建代理请手动填写 Base URL。'}
+              ? <SfProjectMessage2 id="/source_dd77edaca4f6118fa88f8391" />
+              : <SfProjectMessage2 id="/source_66cb6e23371e67be141363c4" />}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>

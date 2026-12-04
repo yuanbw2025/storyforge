@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, LoaderCircle, Pause, Play, RotateCcw, Save, Upload } from 'lucide-react'
@@ -95,15 +96,17 @@ function CandidateReview(props: {
   verdict: CreativeReliabilityBlindVerdictV1
   onChange: (value: CreativeReliabilityBlindVerdictV1) => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   return (
     <div className="rounded-md border border-border bg-bg-base p-2">
       <h6 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_7dc081a3f9bd8883d591d6e1" params={{p0: (props.label)}} /></h6>
       <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded bg-bg-elevated p-2 text-[10px] text-text-secondary">
-        {props.output || '（没有可编辑产物）'}
+        {props.output || <SfProjectMessage2 id="/source_fd1e035a954140e950a1cdeb" />}
       </pre>
       <label className="mt-2 flex items-center gap-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_ffe6152364c94f1c57124c22" params={{p0: (<input
           type="checkbox"
-          aria-label={`候选 ${props.label} 愿意继续编辑`}
+          aria-label={sfProjectCopy.text("/source_bef9f289994317d03e0d4106", {p0: (`${(props.label)}`)})}
           checked={props.verdict.willingToEdit}
           onChange={event => props.onChange({ ...props.verdict, willingToEdit: event.target.checked })}
         />)}} /></label>
@@ -426,7 +429,7 @@ export default function CreativeReliabilityEvalPanel() {
             {running
               ? `${attemptedSteps(checkpoint)}/24`
               : checkpoint?.status === 'completed' && checkpoint.split === 'development'
-                ? '归档并重跑 Development'
+                ? <SfProjectMessage2 id="/source_e11cc5b7cf87688aa08f6a37" />
                 : checkpoint && checkpoint.status !== 'completed' ? '继续' : '运行'}
           </button>
         </div>

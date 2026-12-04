@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Component, type ReactNode, type ErrorInfo } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
@@ -59,7 +60,7 @@ export default class ErrorBoundary extends Component<Props, State> {
           <AlertTriangle className="w-12 h-12 text-warning mb-4" />
           <h2 className="text-lg font-bold text-text-primary mb-2"><SfProjectMessage id="/source_a72a4f64227117d2eaf3c6a9" /></h2>
           <p className="text-sm text-text-muted mb-4 max-w-md">
-            {this.state.error?.message || '发生了未知错误'}
+            {this.state.error?.message || <SfProjectMessage2 id="/source_7b35ec077f6a2af8bd31e4a9" />}
           </p>
           {isModuleLoadFailure(this.state.error) && <p className="text-xs text-text-muted mb-4 max-w-md"><SfProjectMessage id="/source_1e8ce3397ca5d93797dda683" /></p>}
           {this.state.recoveryError && <p role="alert" className="text-sm text-error mb-4">{this.state.recoveryError}</p>}
@@ -68,7 +69,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             disabled={this.state.recovering}
             className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accent-hover transition-colors"
           >
-            <RefreshCw className="w-4 h-4" /> {this.state.recovering ? '正在保存并重新加载…' : '重试'}
+            <RefreshCw className="w-4 h-4" /> {this.state.recovering ? <SfProjectMessage2 id="/source_dfd3d78c97935b5fb71801e6" /> : '重试'}
           </button>
           <FailureFeedbackPanel />
         </div>

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useTranslation, getLang, type LangCode } from '../../i18n'
 import { powerTranslator, powerFailureText, powerTargetLabel, powerCandidateDisplayLabel, PowerMessageErrorV1 } from '../../i18n/power-authoring'
@@ -17,11 +18,13 @@ import { CInput, CTextarea } from '../shared/CompositionInput'
 
 const Context = createContext<((target: PowerAuthoringTargetV1) => void) | null>(null)
 export function PowerAuthoringButtonV1({ target }: { target: PowerAuthoringTargetV1 | null }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { lang } = useTranslation()
   const open = useContext(Context)
   if (!open || !target) return null
   return <button type="button" className="ml-2 inline-flex shrink-0 items-center gap-1 text-[11px] font-normal text-accent"
-    onClick={() => open(target)} aria-label={`AI ${powerTargetLabel(lang, target)}`}><SfProjectMessage id="/source_c27fb1ef089d17ee6e89cc47" params={{p0: (<Sparkles className="h-3 w-3"/>)}} /></button>
+    onClick={() => open(target)} aria-label={sfProjectCopy.text("/source_bf732ed73de2e6cc5b10e365", {p0: (`${(powerTargetLabel(lang, target))}`)})}><SfProjectMessage id="/source_c27fb1ef089d17ee6e89cc47" params={{p0: (<Sparkles className="h-3 w-3"/>)}} /></button>
 }
 function render(value: unknown) { return typeof value === 'string' ? value : JSON.stringify(value, null, 2) }
 

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -27,6 +28,8 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
   scope:WorkspaceScope;workspace:AvgAuthorWorkspaceV1;view:View;prepared?:AvgVisualPlanningScopeV1|AvgVisualPlanningScopeV2;version?:4|5;disabled:boolean;visible:boolean;
   onPending:(value:boolean)=>void;onPrepare:(value:AvgVisualPlanningDraftV4|AvgVisualPlanningDraftV5)=>Promise<void>;onAction:(action:()=>Promise<void>)=>Promise<void>;onCancel:()=>void
 }){
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [draft,setDraft]=useState(()=>initial(workspace,prepared,version)),[pending,setPending]=useState(false)
@@ -81,10 +84,10 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
       const p=t.parameters,c=p.consumer,key=p.requirementKey,stage=c.domain==='stage',character=t.subjectKind==='character',environment=t.subjectKind==='environment'
       const subjectOptions=character?workspace.systemPlan.characters.map(v=>({key:v.key,name:v.displayName})):environment?workspace.systemPlan.scenes.map(v=>({key:v.key,name:v.title})):items
       const item=items.find(v=>v.key===c.subjectKey),identity=draft.referenceCatalog.find(r=>r.reference.purpose==='identity'&&t.allowedReferenceKeys.includes(r.referenceKey))
-      return <article className="avg-input-card" aria-label={`专业用途 ${index+1}`} key={key}><h5>{p.name}</h5>
+      return <article className="avg-input-card" aria-label={sfProjectCopy2.text("/source_cea27644b75c4ef7bc9a4638", {p0: (`${(index+1)}`)})} key={key}><h5>{p.name}</h5>
         <label><SfProjectMessage id="/source_d4464218149b7d61ff43accb" params={{p0: (<input aria-label={sfProjectCopy.text("/source_d3977edbf604cf27c744b30d")} value={p.name} onChange={e=>edit(key,n=>{n.parameters.name=e.target.value})}/>)}} /></label>
         <label><SfProjectMessage id="/source_46dc4d9222d6f17e4372e802" params={{p0: (<input aria-label={sfProjectCopy.text("/source_4048bfe0d6a4f732ca5135e3")} value={p.altText} onChange={e=>edit(key,n=>{n.parameters.altText=e.target.value})}/>)}} /></label>
-        <label>{environment?'专业策划的场景':character?'专业策划的人物':'专业策划的物件'}<select aria-label={environment?'专业策划的场景':character?'专业策划的人物':'专业策划的物件'} value={c.subjectKey} onChange={e=>edit(key,n=>{
+        <label>{environment?<SfProjectMessage2 id="/source_9242ccbd6b90a70ea1e4936b" />:character?<SfProjectMessage2 id="/source_1c5217daab8366310fea190f" />:<SfProjectMessage2 id="/source_29e8878c5708cbb424525e19" />}<select aria-label={environment?'专业策划的场景':character?'专业策划的人物':'专业策划的物件'} value={c.subjectKey} onChange={e=>edit(key,n=>{
           const q=n.parameters;q.consumer.subjectKey=q.family.subjectKey=e.target.value;q.family.familyKey=`visual.${n.subjectKind}.${e.target.value}`
           if(environment){q.consumer.sceneKey=e.target.value;q.triggerBeatKey=null}else if(!character)q.itemVariantKey=null
         })}>{subjectOptions.map(o=><option key={o.key} value={o.key}>{o.name}</option>)}</select></label>
@@ -92,8 +95,8 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
           <label><SfProjectMessage id="/source_91ba95fff6c9cef5f0902bfe" params={{p0: (<select aria-label={sfProjectCopy.text("/source_e5fa17b252624b62ee422fa6")} value={c.sceneKey??''} onChange={e=>edit(key,n=>{n.parameters.consumer.sceneKey=e.target.value;n.parameters.triggerBeatKey=null})}>{workspace.systemPlan.scenes.map(s=><option key={s.key} value={s.key}>{s.title}</option>)}</select>)}} /></label></>}
         {stage&&<label><SfProjectMessage id="/source_1d14a9bd9cc8944b6e89584d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_863f3b0ea421f08e42928ddf")} value={p.triggerBeatKey??''} onChange={e=>edit(key,n=>{n.parameters.triggerBeatKey=e.target.value||null})}><option value=""><SfProjectMessage id="/source_e808bd5dff8e0daa18f2649c" /></option>{workspace.scripts.find(s=>s.sceneKey===c.sceneKey)?.lines.map(l=><option key={l.lineKey} value={l.lineKey}>{l.text}</option>)}</select>)}} /></label>}
         {!stage&&<><p><SfProjectMessage id="/source_bd4eda5cd0d31ee9c45fe8c1" params={{p0: (c.slot==='icon'?'物件图标':'证据详情图')}} /></p><label><SfProjectMessage id="/source_937657a04af8115426eeafdd" params={{p0: (<select aria-label={sfProjectCopy.text("/source_fa9c43da0033fb62700e070c")} value={p.itemVariantKey??''} onChange={e=>edit(key,n=>{n.parameters.itemVariantKey=e.target.value||null})}><option value=""><SfProjectMessage id="/source_3b1bc91ffedc7de030e93664" /></option>{item?.variants.map(v=><option key={v.key} value={v.key}>{v.name}</option>)}</select>)}} /></label></>}
-        <label>{environment?'必须呈现的场景细节（每行一项）':'必须保持或呈现的细节（每行一项）'}<textarea aria-label={environment?'必须呈现的场景细节（每行一项）':'必须保持或呈现的细节（每行一项）'} value={t.requiredDetails.join('\n')} onChange={e=>edit(key,n=>{n.requiredDetails=lines(e.target.value)})}/></label>
-        <label>{environment?'专业场景不得表现的信息（每行一项）':'本用途不得表现的信息（每行一项）'}<textarea aria-label={environment?'专业场景不得表现的信息（每行一项）':'本用途不得表现的信息（每行一项）'} value={t.forbiddenDepictions.join('\n')} onChange={e=>edit(key,n=>{n.forbiddenDepictions=lines(e.target.value)})}/></label>
+        <label>{environment?<SfProjectMessage2 id="/source_c17cb28dac27f324b43dfad7" />:<SfProjectMessage2 id="/source_70bfd2ca9b1401b5ce57255a" />}<textarea aria-label={environment?'必须呈现的场景细节（每行一项）':'必须保持或呈现的细节（每行一项）'} value={t.requiredDetails.join('\n')} onChange={e=>edit(key,n=>{n.requiredDetails=lines(e.target.value)})}/></label>
+        <label>{environment?<SfProjectMessage2 id="/source_818402e5646224b58dc3585c" />:<SfProjectMessage2 id="/source_a9958308595c20f950e1cfe8" />}<textarea aria-label={environment?'专业场景不得表现的信息（每行一项）':'本用途不得表现的信息（每行一项）'} value={t.forbiddenDepictions.join('\n')} onChange={e=>edit(key,n=>{n.forbiddenDepictions=lines(e.target.value)})}/></label>
         {(['width','height'] as const).map((field,i)=><label key={field}>{['图像宽度','图像高度'][i]}<input aria-label={['图像宽度','图像高度'][i]} type="number" min={320} max={8192} value={p[field]} onChange={e=>{
           const next=structuredClone(draft);for(const v of next.templates.filter(v=>character?sameFamily(v,t):v.parameters.requirementKey===key))v.parameters[field]=Number(e.target.value);change(next)
         }}/></label>)}
@@ -121,9 +124,9 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
       onSelect={selected=>{if(selected)replaceReference(generatedFor,avgVisualFormReferenceV4(selected.asset,generatedFor==='style'?'style':'identity',selected.source))}}/>}
       <button className="lf-action" onClick={()=>setGeneratedFor(null)}><SfProjectMessage id="/source_906e686e817f59c836801a75" /></button></section>}
     {version===5&&draft.referenceCatalog.map(entry=>{const ref=entry.reference;if(!('contentPolicy' in ref))throw new Error('[avg-visual-form] 新版表单缺少参考范围')
-      return <fieldset key={entry.referenceKey} aria-label={`参考内容范围：${entry.referenceKey}`}><legend><SfProjectMessage id="/source_28b169f4ee317c1e743293ec" params={{p0: (ref.purpose), p1: (ref.assetKey)}} /></legend>
+      return <fieldset key={entry.referenceKey} aria-label={sfProjectCopy2.text("/source_2ad99463ef92944b3cc3bf4b", {p0: (`${(entry.referenceKey)}`)})}><legend><SfProjectMessage id="/source_28b169f4ee317c1e743293ec" params={{p0: (ref.purpose), p1: (ref.assetKey)}} /></legend>
         <p><SfProjectMessage id="/source_d7bfe8c4a37ea2d44a015eeb" /></p>
-        {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?'允许参考的内容（每行一项）':'必须排除的内容（每行一项）'}<textarea aria-label={`${i===0?'允许参考':'必须排除'}：${entry.referenceKey}`} value={ref.contentPolicy[field].join('\n')} onChange={e=>{
+        {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?<SfProjectMessage2 id="/source_213bfa7fe093a784bd09b297" />:<SfProjectMessage2 id="/source_bea54202aeff8d72ce2addb1" />}<textarea aria-label={`${i===0?'允许参考':'必须排除'}：${entry.referenceKey}`} value={ref.contentPolicy[field].join('\n')} onChange={e=>{
           const next=structuredClone(draft),reference=next.referenceCatalog.find(r=>r.referenceKey===entry.referenceKey)!.reference
           if('contentPolicy' in reference)reference.contentPolicy[field]=lines(e.target.value)
           change(next)

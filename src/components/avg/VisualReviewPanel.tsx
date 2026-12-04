@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useState,type ReactNode } from 'react'
 import type { ProductBuildArtifactRecordV1,WorkspaceScope } from '../../lib/types'
@@ -25,6 +26,8 @@ function applicable(r:Requirement,c:AvgVisualReviewCriterionV1){return c==='iden
 function defaults(r:Requirement):AvgAuthorVisualEvidenceV1['checks']{return AVG_VISUAL_REVIEW_CRITERIA_V1.map(criterion=>({criterion,result:applicable(r,criterion)?'unknown':'not-applicable',note:''}))}
 
 function ReferenceView({scope,reference,ratio,family,onObserved}:{scope:WorkspaceScope;reference:Reference;ratio:number;family:AvgVisualProductionRequirementV1['family'];onObserved:(hash:string,available:boolean)=>void}){
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const [url,setUrl]=useState(''),[error,setError]=useState('')
   const json=JSON.stringify(reference)
   useEffect(()=>{
@@ -34,7 +37,7 @@ function ReferenceView({scope,reference,ratio,family,onObserved}:{scope:Workspac
     return()=>{active=false;if(created)URL.revokeObjectURL(created)}
   },[scope,json,family])
   return <figure className="avg-review-reference"><figcaption><SfProjectMessage id="/source_2bdbfc634a7798ee115919bc" params={{p0: (reference.purpose), p1: (reference.contentHash.slice(0,12))}} /></figcaption>
-    {error?<p role="alert">{error}</p>:url?<img src={url} alt={`准确参考 ${reference.purpose}`} style={{aspectRatio:ratio}} onLoad={()=>onObserved(reference.contentHash,true)} onError={()=>{setError('参考图片无法解码，请重新打开并核对准确文件。');onObserved(reference.contentHash,false)}}/>:<p><SfProjectMessage id="/source_bb91b692005aa9feb757ca2b" /></p>}
+    {error?<p role="alert">{error}</p>:url?<img src={url} alt={sfProjectCopy2.text("/source_1b0d470487aa346eec675649", {p0: (`${(reference.purpose)}`)})} style={{aspectRatio:ratio}} onLoad={()=>onObserved(reference.contentHash,true)} onError={()=>{setError('参考图片无法解码，请重新打开并核对准确文件。');onObserved(reference.contentHash,false)}}/>:<p><SfProjectMessage id="/source_bb91b692005aa9feb757ca2b" /></p>}
     <p>{reference.allowedChange}</p>{reference2(reference)&&<><p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (reference.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_5d64452018409f6f9714b04f" params={{p0: (reference.contentPolicy.excludedFeatures.join('；')||'无额外排除项')}} /></p></>}<p><SfProjectMessage id="/source_277c7c21633dbf4989a99f10" params={{p0: (reference.license)}} /></p>
   </figure>
 }
@@ -47,6 +50,8 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
   reviewedImage?:ProductBuildArtifactRecordV1;
   onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>
 }){
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [observed,setObserved]=useState<string[]>([]),[checks,setChecks]=useState(()=>defaults(r)),[dirty,setDirty]=useState(false)
@@ -80,7 +85,7 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
           policyHash:await hashProductProductionValueV2(ref.contentPolicy),...policy[i]})))}}
     await stageAvgVisualReviewV2({...common,report:value})
   }
-  return <section className="avg-visual-review" aria-label={`视觉评审：${r.name}`}><h6><SfProjectMessage id="/source_ce4e64399609a3fa8e9c55f1" /></h6>
+  return <section className="avg-visual-review" aria-label={sfProjectCopy3.text("/source_3d6b5c3e1d4efe8433a14066", {p0: (`${(r.name)}`)})}><h6><SfProjectMessage id="/source_ce4e64399609a3fa8e9c55f1" /></h6>
     <p><SfProjectMessage id="/source_218e1a4ff2dfbd3c4977a579" /></p>
     <div className="avg-visual-review-grid">{image}{r.references.map((reference,i)=><ReferenceView key={`${identity}:${reference.assetKey}:${i}`} scope={scope} reference={reference} ratio={r.width/r.height} family={r.family}
       onObserved={(hash,available)=>setObserved(old=>available?old.includes(hash)?old:[...old,hash]:old.filter(value=>value!==hash))}/>)}</div>
@@ -88,16 +93,16 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
     {accepted&&<details><summary><SfProjectMessage id="/source_113e0e1dc4960fb4a51fb29d" params={{p0: (accepted.version)}} /></summary><pre>{accepted.payloadJson}</pre><p><SfProjectMessage id="/source_3ecdef7382fb7671d553c62d" /></p></details>}
     {locked&&<p><SfProjectMessage id="/source_ecf9b40d5deae898990fe476" /></p>}
     <fieldset disabled={disabled||!canAdopt||locked} className="avg-form">
-      {checks.map((c,index)=><label key={c.criterion}>{LABELS[c.criterion]}<select aria-label={`观察结果：${LABELS[c.criterion]}`} value={c.result} onChange={event=>{setChecks(old=>old.map((entry,i)=>i===index?{...entry,result:event.target.value as typeof c.result,note:''}:entry));setDirty(true)}}>
+      {checks.map((c,index)=><label key={c.criterion}>{LABELS[c.criterion]}<select aria-label={sfProjectCopy3.text("/source_2f56c67497b922ac4e248076", {p0: (`${(LABELS[c.criterion])}`)})} value={c.result} onChange={event=>{setChecks(old=>old.map((entry,i)=>i===index?{...entry,result:event.target.value as typeof c.result,note:''}:entry));setDirty(true)}}>
         <option value="unknown"><SfProjectMessage id="/source_d23a8968c6603e4d54854f15" /></option><option value="pass" disabled={!rawObserved||!refsReady||['identity','continuity'].includes(c.criterion)&&!applicable(r,c.criterion)}><SfProjectMessage id="/source_29b5fe92810ecfe22c7ec7d6" /></option><option value="fail"><SfProjectMessage id="/source_0d977b65d7696fdec4251445" /></option><option value="not-applicable" disabled={applicable(r,c.criterion)}><SfProjectMessage id="/source_4ce2f80da8deed9585b0e4cf" /></option>
-      </select>{c.result==='fail'&&<textarea aria-label={`问题证据：${LABELS[c.criterion]}`} value={c.note} maxLength={2000} onChange={event=>{setChecks(old=>old.map((entry,i)=>i===index?{...entry,note:event.target.value}:entry));setDirty(true)}}/>}</label>)}
+      </select>{c.result==='fail'&&<textarea aria-label={sfProjectCopy3.text("/source_22dd5ca9eb1e9e2a564e23be", {p0: (`${(LABELS[c.criterion])}`)})} value={c.note} maxLength={2000} onChange={event=>{setChecks(old=>old.map((entry,i)=>i===index?{...entry,note:event.target.value}:entry));setDirty(true)}}/>}</label>)}
       {policyRequirement&&<fieldset aria-label={sfProjectCopy.text("/source_4d596b998dff1c8f2367ab3b")}><legend><SfProjectMessage id="/source_74db3fc8e44f6debfe01ba22" /></legend><p><SfProjectMessage id="/source_69a8130a073124e7ce6431da" /></p>
         {policyRequirement.references.map((ref,index)=><fieldset key={`${ref.assetKey}:${ref.assetVersion}:${ref.contentHash}`}><legend><SfProjectMessage id="/source_aeb3e8718e602632d1a67b9e" params={{p0: (index+1)}} /></legend>
           <p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (ref.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_e0ec1c44693519997b35656e" params={{p0: (ref.contentPolicy.excludedFeatures.join('；')||'无额外排除项')}} /></p>
-          {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?'允许取用的内容符合声明':'排除内容符合声明'}<select aria-label={`参考${index+1}：${i===0?'允许取用':'排除内容'}`} value={policy[index]?.[field]??'unknown'} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,[field]:event.target.value}:p));setDirty(true)}}>
+          {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?<SfProjectMessage2 id="/source_3ccc1f60475b093383de6c78" />:<SfProjectMessage2 id="/source_d062afba740dee86f74129d4" />}<select aria-label={sfProjectCopy3.text("/source_51c9db097453b991cd392829", {p0: (`${(index+1)}`), p1: (`${(i===0?'允许取用':'排除内容')}`)})} value={policy[index]?.[field]??'unknown'} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,[field]:event.target.value}:p));setDirty(true)}}>
             <option value="unknown"><SfProjectMessage id="/source_d23a8968c6603e4d54854f15" /></option><option value="pass" disabled={!rawObserved||!observed.includes(ref.contentHash)}><SfProjectMessage id="/source_52a567e4b6dd7be851667782" /></option><option value="fail" disabled={!rawObserved||!observed.includes(ref.contentHash)}><SfProjectMessage id="/source_acfaf97d491f1c4b9241b61b" /></option>
           </select></label>)}
-          <label><SfProjectMessage id="/source_4efee9b98f45c4eabf190041" params={{p0: (<textarea aria-label={`参考${index+1}：观察依据`} maxLength={2000} value={policy[index]?.note??''} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,note:event.target.value}:p));setDirty(true)}}/>)}} /></label>
+          <label><SfProjectMessage id="/source_4efee9b98f45c4eabf190041" params={{p0: (<textarea aria-label={sfProjectCopy3.text("/source_ca1c9fb9eb32d51861db9e55", {p0: (`${(index+1)}`)})} maxLength={2000} value={policy[index]?.note??''} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,note:event.target.value}:p));setDirty(true)}}/>)}} /></label>
         </fieldset>)}
       </fieldset>}
       {needsRepair&&<label><SfProjectMessage id="/source_9ab6506455baa94ac57efad6" params={{p0: (<textarea value={repair} maxLength={2000} onChange={event=>{setRepair(event.target.value);setDirty(true)}}/>)}} /></label>}

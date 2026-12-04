@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Sparkles } from 'lucide-react'
 import type { TextOpenWorldFeedbackReceiptV1 } from '../../lib/types'
@@ -67,7 +68,7 @@ export default function TextOpenWorldResultExpressionPanel(
         <button type="button" disabled={props.busy} onClick={props.onGenerate}><SfProjectMessage id="/source_1e788b25244b1702f9e0ad09" params={{p0: (<Sparkles aria-hidden="true" />)}} /></button>
       </> : <button type="button" disabled={props.busy} onClick={props.onGenerate}>
           <Sparkles aria-hidden="true" />
-          {props.busy ? '正在核对回执并演绎…' : 'AI演绎本次结果'}
+          {props.busy ? <SfProjectMessage2 id="/source_4b4bb478c4cc2f85e5c146b7" /> : <SfProjectMessage2 id="/source_6f5bec117a8c2f3085694448" />}
         </button>}
     </>}
   </section>

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -20,6 +21,8 @@ const NAMES = { bgm: '背景音乐', ambience: '环境声', sfx: '一次性音�
  * The separate draft-editor switch cannot grant any formal execution rights. */
 export default function SoundRequirementsPanel({ scope, workspace, expectedDraftRevision, disabled, canEdit,
   onPending, onAction, onReload, onNotice }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const saved = workspace.soundProduction?.scope
@@ -61,7 +64,7 @@ export default function SoundRequirementsPanel({ scope, workspace, expectedDraft
     {sourceStale && <p role="status"><SfProjectMessage id="/source_9090562bdb8bd1684c5d2bf8" /></p>}
     {!lines.length && <p><SfProjectMessage id="/source_efb391b5daf6911a25d6bbe8" /></p>}
     <fieldset disabled={locked}>
-      {templates.map((t, index) => <fieldset className="avg-assembly-row" key={t.requirementKey} aria-label={`声音需求 ${index + 1}`}>
+      {templates.map((t, index) => <fieldset className="avg-assembly-row" key={t.requirementKey} aria-label={sfProjectCopy2.text("/source_c7fac154c6e6989cc16f8947", {p0: (`${(index + 1)}`)})}>
         <legend>{NAMES[t.channel]} {index + 1}</legend>
         <label><SfProjectMessage id="/source_7ba6e2ad9ffce67ac2b90718" params={{p0: (<textarea value={t.purpose} maxLength={2000} rows={2} placeholder={sfProjectCopy.text("/source_96e9e300bec625e45835ea08")} onChange={e => update(index, r => { r.purpose = e.target.value })} />)}} /></label>
         <label><SfProjectMessage id="/source_e43ab760692c4f93c8588610" params={{p0: (<select value={t.channel} onChange={e => update(index, r => {

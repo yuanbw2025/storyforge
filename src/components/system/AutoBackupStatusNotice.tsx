@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -85,7 +86,7 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
     </> : maintenance.length > 0 ? <>
       <strong><SfProjectMessage id="/source_11012619d300968d6db23c72" params={{p0: (status?.maintenanceType === 'manual' ? '手动' : '自动')}} /></strong>
       <p><SfProjectMessage id="/source_f6501b4e30d975f30090449c" params={{p0: (maintenance.includes('prune') ? '旧自动快照清理失败。' : ''), p1: (maintenance.includes('refresh') ? '快照列表刷新失败。' : '')}} /></p>
-    </> : <strong>{status?.state === 'saving' ? '正在创建自动快照…' : '自动快照记录'}</strong>}
+    </> : <strong>{status?.state === 'saving' ? <SfProjectMessage2 id="/source_a83907eb1a3473077d530b1a" /> : <SfProjectMessage2 id="/source_56bf58277138fd5778fbe59a" />}</strong>}
     <p>{latest}</p>
     {!compact && <p><SfProjectMessage id="/source_aa5af24264a01d172aa65914" /></p>}
     <div className="mt-2 flex flex-wrap gap-3">

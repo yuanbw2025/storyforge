@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Activity, RefreshCcw, ShieldCheck } from 'lucide-react'
 import type { TextOpenWorldRuntimeAIObservabilityV1 } from '../../lib/open-world/runtime-ai-observability'
@@ -24,15 +25,15 @@ export default function TextOpenWorldRuntimeAIStatusPanel(
     <header>
       <span><Activity aria-hidden="true" /><strong><SfProjectMessage id="/source_6149086cb92b32ef3b93929c" /></strong></span>
       <button type="button" disabled={props.loading} onClick={props.onRefresh}>
-        <RefreshCcw aria-hidden="true" />{props.loading ? '核对中…' : '刷新证据'}
+        <RefreshCcw aria-hidden="true" />{props.loading ? <SfProjectMessage2 id="/source_0d32f419737ded5d42f2d21e" /> : <SfProjectMessage2 id="/source_fda6c41b45feb8653075c6cb" />}
       </button>
     </header>
     <p><SfProjectMessage id="/source_a0e4c52120d66862e9ab4f66" params={{p0: (<ShieldCheck aria-hidden="true" />)}} /></p>
     <dl>
-      <div><dt><SfProjectMessage id="/source_8cbcf741e727dbf720174dc3" /></dt><dd>{props.configured ? '可用' : '尚未配置'}</dd></div>
+      <div><dt><SfProjectMessage id="/source_8cbcf741e727dbf720174dc3" /></dt><dd>{props.configured ? <SfProjectMessage2 id="/source_4d99c976beb8827ecac5f423" /> : <SfProjectMessage2 id="/source_f51bc1439591bd3c86d3e25f" />}</dd></div>
       <div><dt><SfProjectMessage id="/source_98e8e68493ba4918bbb7b3a4" /></dt><dd><SfProjectMessage id="/source_8025c91e91f2b78443075b09" params={{p0: (props.value?.successfulCalls ?? 0)}} /></dd></div>
-      <div><dt><SfProjectMessage id="/source_ef899af5d2c267f2f8641e04" /></dt><dd>{props.value ? `${props.value.inputTokens} / ${props.value.outputTokens} tokens` : '尚未读取'}</dd></div>
-      <div><dt><SfProjectMessage id="/source_c0d39e9c5692d1423ab9f541" /></dt><dd>{props.value?.estimatedCostUsd == null ? '费用未知 / 含订阅额度' : `$${props.value.estimatedCostUsd.toFixed(4)}`}</dd></div>
+      <div><dt><SfProjectMessage id="/source_ef899af5d2c267f2f8641e04" /></dt><dd>{props.value ? `${props.value.inputTokens} / ${props.value.outputTokens} tokens` : <SfProjectMessage2 id="/source_c4cf69f358b6c4fe6c8f6cfe" />}</dd></div>
+      <div><dt><SfProjectMessage id="/source_c0d39e9c5692d1423ab9f541" /></dt><dd>{props.value?.estimatedCostUsd == null ? <SfProjectMessage2 id="/source_ad492bfc132ff55de14fea91" /> : `$${props.value.estimatedCostUsd.toFixed(4)}`}</dd></div>
     </dl>
     <small><SfProjectMessage id="/source_47160ab778b2dc7094a46cb4" /></small>
     {props.value && <details>
@@ -48,7 +49,7 @@ export default function TextOpenWorldRuntimeAIStatusPanel(
         {props.value.recentRuns.map(run => <li key={run.runId}>
           <span>{run.label}</span>
           <strong>{stateLabel(run.state)}</strong>
-          {run.code && <small>{run.code}{run.retryable ? ' · 可明确重试' : ''}</small>}
+          {run.code && <small>{run.code}{run.retryable ? <SfProjectMessage2 id="/source_b60f46247fc20fddd4d3af9a" /> : ''}</small>}
         </li>)}
         {!props.value.recentRuns.length && <li><SfProjectMessage id="/source_29f7a640aef92bd928301994" /></li>}
       </ol>

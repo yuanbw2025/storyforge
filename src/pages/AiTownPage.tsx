@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -611,7 +612,7 @@ export default function AiTownPage() {
         <p><SfProjectMessage id="/source_1b1802b9867ecedd8482cb3f" /></p>
         <button className="lf-current" onClick={() => go("library")}>
           <BookOpen />
-          {row?.work.title ?? "选择或新建小镇"}
+          {row?.work.title ?? <SfProjectMessage2 id="/source_ac4b053867a297fa4534074c" />}
         </button>
         <nav aria-label={sfProjectCopy.text("/source_4dff803ca7d5aabc00198020")}>
           {TOWN_PRIMARY.map(([id, label, entry]) => (
@@ -730,7 +731,7 @@ export default function AiTownPage() {
               <details className="lf-paper" data-testid="town-retained-edits">
                 <summary><SfProjectMessage id="/source_1eaa794a2dfa07d17cafdbc0" params={{p0: (retained.current.size)}} /></summary>
                 {[...retained.current.entries()].map(([key, frame]) => <article key={key}>
-                  <h4>{frame.title || frame.basis?.workTitle || "未命名小镇"}</h4>
+                  <h4>{frame.title || frame.basis?.workTitle || <SfProjectMessage2 id="/source_e10e59d5d56c136e88b4fd94" />}</h4>
                   <p><SfProjectMessage id="/source_c768177f1008aed6b2bc3d65" /></p>
                   <button className="lf-action" disabled={busy} onClick={() => downloadComparison(frame)}><SfProjectMessage id="/source_71f8ba8125a96ff8b075f5ce" /></button>
                   <button className="lf-action" disabled={busy} onClick={() => go("vision", frame.target ?? undefined)}><SfProjectMessage id="/source_77743b6d7337dc1b36206995" /></button>
@@ -781,13 +782,13 @@ export default function AiTownPage() {
                       {visibleRows.map((r) => (
                           <article className="lf-paper town-library-card" key={r.work.id}>
                             <small>
-                              {r.draft ? "制作方案" : "已有AI 小镇作品"}
+                              {r.draft ? <SfProjectMessage2 id="/source_1eb1ed268a849526b4eabc6f" /> : <SfProjectMessage2 id="/source_8088de2f7c57985e617e915f" />}
                             </small>
                             <h3>{r.work.title}</h3>
                             <p>
                               {r.draft?.worldReleaseId
-                                ? "已引用世界版本"
-                                : "可先规划小镇"}
+                                ? <SfProjectMessage2 id="/source_ae11af7bc69725f685ca99bd" />
+                                : <SfProjectMessage2 id="/source_d64c8df99f76d2818f965c06" />}
                             </p>
                             <div className="avg-actions">
                               <Link
@@ -890,7 +891,7 @@ export default function AiTownPage() {
                           <div>
                             <h4>
                               {w.label}
-                              {handoffId === w.id ? " · 世界引擎带入" : ""}
+                              {handoffId === w.id ? <SfProjectMessage2 id="/source_3d79145782a7994ecf672dc0" /> : ""}
                             </h4>
                             <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (w.worldCode), p1: (w.version)}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
                           </div>

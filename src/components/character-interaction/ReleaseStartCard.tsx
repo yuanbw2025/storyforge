@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useState} from 'react'
 import {Plus} from 'lucide-react'
@@ -10,13 +11,15 @@ export default function ReleaseStartCard({item, disabled, onStart}: {
   item: CharacterInteractionLibraryItem; disabled: boolean
   onStart: (sceneKey: string, participantKey?: string) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const preview = item.manifest && !item.error ? chatReleasePreviewV1(item.manifest) : null
   const [sceneKey, setSceneKey] = useState(preview?.scenes[0]?.sceneKey ?? '')
   const [actor, setActor] = useState(preview?.canStartAction && preview.scenes[0]?.participants.length === 1 ? preview.scenes[0].participants[0].participantKey : '')
   const scene = preview?.scenes.find(s => s.sceneKey === sceneKey)
-  return <article className="rounded border border-border bg-bg-base p-3" aria-label={`${preview?.title ?? item.release.label} · 版本 ${item.release.version}`}>
+  return <article className="rounded border border-border bg-bg-base p-3" aria-label={sfProjectCopy2.text("/source_394986b350fd66c7e1b4826f", {p0: (`${(preview?.title ?? item.release.label)}`), p1: (`${(item.release.version)}`)})}>
     <strong className="block text-sm">{preview?.title ?? item.release.label}</strong>
     <span className="mt-1 block text-xs text-text-muted"><SfProjectMessage id="/source_0b7784629f4d4572461be023" params={{p0: (item.release.version)}} /></span>
     {item.error && <p className="mt-2 text-xs text-danger">{item.error}</p>}

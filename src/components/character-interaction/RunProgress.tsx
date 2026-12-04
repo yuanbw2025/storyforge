@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import {liveQuery} from 'dexie'
@@ -30,7 +31,7 @@ export default function RunProgress({scope, sessionId, runId, active}: {
   return <div data-testid="chat-run-progress" className="space-y-1 rounded border border-border bg-bg-base p-3 text-xs text-text-muted">
     <div role="status" className="flex items-center gap-2">
       {waiting && <Loader2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin" />}
-      <span>{!active && '上次保存的阶段：'}{unavailable ? '暂时无法读取运行阶段' : value?.label ?? '正在读取运行记录'}</span>
+      <span>{!active && <SfProjectMessage2 id="/source_a069c2c3358b0b4a2b96f1c5" />}{unavailable ? <SfProjectMessage2 id="/source_79ef9d41a1ba1d01d2453ec2" /> : value?.label ?? <SfProjectMessage2 id="/source_6db1684a0235c36e49bcf8b5" />}</span>
     </div>
     {value && <p>{value.detail}</p>}
     {waiting && value && <p aria-live="off"><SfProjectMessage id="/source_ee169f70d21f65777da6f5f9" params={{p0: (seconds < 60 ? `${seconds} 秒` : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`)}} /></p>}

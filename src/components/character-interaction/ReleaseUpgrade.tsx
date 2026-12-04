@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
@@ -67,7 +68,7 @@ export default function ReleaseUpgrade({scope, sessionId, disabled, releases, ro
           if (generation.current === id) await onCopied(child.id!)
         })}><SfProjectMessage id="/source_2eb31f3f152675216f1627f0" /></button>
       </> : <>
-        <p>{preview.plan.compatibility.disposition === 'same-version' ? '已经是同一版本，无需升级。' : '当前不能承接到这个版本。可以继续原存档，或从目标版本开始新故事。'}</p>
+        <p>{preview.plan.compatibility.disposition === 'same-version' ? <SfProjectMessage2 id="/source_4923ee2589e050a664b2f845" /> : <SfProjectMessage2 id="/source_77c53ee1cccf92e0961fa9c7" />}</p>
         <ul>{preview.plan.compatibility.blockers.map(reason => <li key={reason}>{CHAT_UPGRADE_BLOCKER_LABELS_V1[reason]}</li>)}
           {preview.plan.blockers.map(reason => <li key={reason}>{blockers[reason]}</li>)}</ul>
       </>}

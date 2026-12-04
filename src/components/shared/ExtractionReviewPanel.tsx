@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Check, Loader2, Sparkles, X } from 'lucide-react'
 
@@ -74,7 +75,7 @@ export default function ExtractionReviewPanel<T>({
               {busy
                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 : <Check className="w-3.5 h-3.5" />}
-              {busy ? '正在写入并终验…' : (confirmLabel ?? `确认写入（${selected.size}）`)}
+              {busy ? <SfProjectMessage2 id="/source_75489e6088fecb409fcf609a" /> : (confirmLabel ?? <SfProjectMessage2 id="/source_a9279e48b5d445c07c2e3b4d" params={{p0: (`${(selected.size)}`)}} />)}
             </button>
           </div>
         </>

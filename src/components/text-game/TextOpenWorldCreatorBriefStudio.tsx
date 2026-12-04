@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from '../../lib/open-world/creator-ending-count'
@@ -119,6 +120,8 @@ function compactHash(value: string): string {
 }
 
 export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBriefStudioProps) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const aiConfig = useAIConfigStore(state => state.config)
@@ -283,7 +286,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
   if (!session || !draft) return <main className="mx-auto w-full max-w-6xl p-5" data-testid="text-open-world-creator-brief-loading">
     <section className="rounded-xl border border-border bg-bg-elevated p-6 text-sm text-text-muted">
       {busy === 'opening' && <Loader2 className="mr-2 inline h-4 w-4 animate-spin" aria-hidden="true" />}
-      {busy === 'opening' ? '正在建立来源绑定与创作者会谈…' : error || '等待来源。'}
+      {busy === 'opening' ? <SfProjectMessage2 id="/source_aef3413157d7d2476f75dc63" /> : error || <SfProjectMessage2 id="/source_c7e59d9dfd7639b16e369581" />}
       {error && <button className="ml-3 text-accent underline" type="button" onClick={props.onBack}><SfProjectMessage id="/source_3b5ca68b45ebde16d5b5c2b1" /></button>}
     </section>
   </main>
@@ -294,7 +297,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <span className="text-[10px] font-semibold tracking-[0.2em] text-accent"><SfProjectMessage id="/source_e8e71f4c0091b4f9804e5921" /></span>
-          <h1 className="mt-2 text-xl font-semibold">{readOnly ? '历史小说会谈 · 只读记录' : '确认这款游戏要提供什么体验'}</h1>
+          <h1 className="mt-2 text-xl font-semibold">{readOnly ? <SfProjectMessage2 id="/source_7fecc5ab140fb9ed61035995" /> : <SfProjectMessage2 id="/source_dc30a8c36b36048e40121ac0" />}</h1>
           <p className="mt-2 max-w-3xl text-xs leading-6 text-text-muted">
             <SfProjectMessage id="/source_304433bcb5b7c7189414ba7f" /></p>
         </div>
@@ -309,12 +312,12 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
         </div>
         <div className="rounded-lg border border-border bg-bg-base p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_13a7c655a7d4213c0c7e77e8" /></div>
-          <div className="mt-1 text-sm font-medium">{session.production.status === 'brief-ready' ? 'Brief 已就绪' : '会谈中'}</div>
+          <div className="mt-1 text-sm font-medium">{session.production.status === 'brief-ready' ? <SfProjectMessage2 id="/source_43335474ef5749ac198dedc6" /> : '会谈中'}</div>
           <div className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_b33cb4031620161655f7a331" params={{p0: (session.production.currentBriefRevision ?? 0), p1: (session.production.currentBuildNumber == null ? 'Build 0' : `保留旧 Build #${session.production.currentBuildNumber}`)}} /></div>
         </div>
         <div className="rounded-lg border border-border bg-bg-base p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_ca745aa338649b8349ced45c" /></div>
-          <div className="mt-1 text-sm font-medium">{readOnly ? '只读证据，无新调用' : hasAI ? '可请求主 Agent' : '未配置 Key，可纯人工确认'}</div>
+          <div className="mt-1 text-sm font-medium">{readOnly ? <SfProjectMessage2 id="/source_bad18c6fc53599295505b39d" /> : hasAI ? <SfProjectMessage2 id="/source_00844fb60f82b1ee5231aeab" /> : <SfProjectMessage2 id="/source_d3fb13ed3663a49394446fa1" />}</div>
           <div className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_54f4e49054d9f8d9f4cedef8" /></div>
         </div>
       </div>
@@ -345,8 +348,8 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
             disabled={!currentRoleChoices?.options.length}
             className="w-full rounded-lg border border-border bg-bg-base px-3 py-2 text-sm"
             onChange={event => updateProtagonist('source-character', event.target.value)}>
-            <option value="">{currentRoleChoices ? '请选择一名已封存角色' : readOnly
-              ? (draft.protagonistSourceResourceKey ?? '旧记录没有明确的封存角色') : '正在核对封存角色…'}</option>
+            <option value="">{currentRoleChoices ? <SfProjectMessage2 id="/source_d36e9985750161b417d5517d" /> : readOnly
+              ? (draft.protagonistSourceResourceKey ?? <SfProjectMessage2 id="/source_97536615ba36083292d8e56d" />) : <SfProjectMessage2 id="/source_0e83373ced94bcfcb6297dff" />}</option>
             {readOnly && draft.protagonistSourceResourceKey && <option value={draft.protagonistSourceResourceKey}>
               {draft.protagonistSourceResourceKey}
             </option>}
@@ -437,7 +440,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
         <button type="button" disabled={readOnly} onClick={applyCandidate} className="rounded-lg border border-accent px-3 py-2 text-xs text-accent"><SfProjectMessage id="/source_08a05ea0776eb7a18fef3ef0" /></button>
       </article>}
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <LinesField id="tow-unresolved" label={`未决问题（${draft.unresolvedQuestions.length}）`} value={draft.unresolvedQuestions}
+        <LinesField id="tow-unresolved" label={sfProjectCopy2.text("/source_1b03c7a7fb7953ec27f01da3", {p0: (`${(draft.unresolvedQuestions.length)}`)})} value={draft.unresolvedQuestions}
           hint="正式确认前必须回答、删除或转成明确接受的假设。" onChange={unresolvedQuestions => updateDraft({ unresolvedQuestions })} />
         <LinesField id="tow-assumptions" label={sfProjectCopy.text("/source_f9c535b415c7e8d6d6d31d5e")} value={draft.acceptedAssumptions}
           onChange={acceptedAssumptions => updateDraft({ acceptedAssumptions })} />
@@ -469,7 +472,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       <div className="text-xs text-text-muted">
         {session.confirmedBrief
           ? <><SfProjectMessage id="/source_dfed2278754afbed01a7d058" params={{p0: (<CheckCircle2 className="mr-1 inline h-4 w-4 text-success" />), p1: (session.confirmedBrief.revision)}} /></>
-          : '确认只保存 Brief，不会启动计费生产。'}
+          : <SfProjectMessage2 id="/source_2cfa411bed626c1b3dc052ba" />}
         {session.confirmedBrief && !canContinue && !busy && <p className="mt-1"><SfProjectMessage id="/source_19b01479a75d066833a62f71" /></p>}
       </div>
       <div className="flex flex-wrap gap-2">

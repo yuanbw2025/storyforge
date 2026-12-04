@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { CheckCircle, Wifi, WifiOff } from 'lucide-react'
 import { AI_PROXY_ENDPOINTS } from '../../lib/ai/proxy-endpoints'
@@ -38,7 +39,7 @@ export default function AIConnectionTestSection({
           ) : (
             <Wifi className="w-4 h-4" />
           )}
-          {testing ? '测试中...' : '测试最小连接'}
+          {testing ? <SfProjectMessage2 id="/source_7b6187c41e88b70cf8b14e49" /> : <SfProjectMessage2 id="/source_8784900f062c3017e6fbb4f3" />}
         </button>
       </div>
       {result && (
@@ -48,15 +49,15 @@ export default function AIConnectionTestSection({
         </div>
       )}
       <p className="px-1 text-[10px] text-text-muted">
-        {provider === 'codex' ? '测试将消耗少量 Codex 套餐额度，只验证当前登录和所选模型能完成短请求。' : '只验证当前 Key、Base URL 和模型能完成一次极短请求；不代表长输出、批量评测或剩余额度充足。'}
+        {provider === 'codex' ? <SfProjectMessage2 id="/source_5f6beafabf2e04cd7bb1e8ea" /> : <SfProjectMessage2 id="/source_51eacd670354edfbd1407587" />}
       </p>
       {showCorsHint && (
         <p className="text-xs text-amber-400 px-1">
           {isDevelopment
             ? AI_PROXY_ENDPOINTS[provider]
-              ? '可尝试已有的本地代理（仅转发到该服务商官方地址）。自定义中转站需由服务方允许当前网页来源的 CORS 预检。'
-              : '自定义中转站没有内置通用代理。请让服务方允许当前网页来源的 OPTIONS 预检，以及 Content-Type、Authorization 请求头；或使用你自己部署的同源反向代理。'
-            : '请检查网络和 Base URL。若控制台显示 CORS，需由服务方允许当前网页来源的 OPTIONS 预检及 Content-Type、Authorization 请求头，或配置你自己部署的同源反向代理。'}
+              ? <SfProjectMessage2 id="/source_2ea2ac01c189e44525bbecd4" />
+              : <SfProjectMessage2 id="/source_0dabf959f777493ab6ba2172" />
+            : <SfProjectMessage2 id="/source_33d7e6823e0b55b6d13d08ec" />}
         </p>
       )}
     </div>

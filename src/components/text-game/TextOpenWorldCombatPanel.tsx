@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -68,6 +69,8 @@ export default function TextOpenWorldCombatPanel({
   onRetry,
   onDismissResult,
 }: TextOpenWorldCombatPanelProps) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -162,7 +165,7 @@ export default function TextOpenWorldCombatPanel({
         <div><dt>状态</dt><dd>{projection.phase.statusLabel}</dd></div>
         {projection.phase.round != null && <div><dt><SfProjectMessage id="/source_9fb1d89660c28e488f979606" /></dt><dd>{projection.phase.round}</dd></div>}
         <div><dt><SfProjectMessage id="/source_59eb8d03efea005720fdae40" /></dt><dd>{projection.phase.phaseLabel}</dd></div>
-        <div><dt><SfProjectMessage id="/source_0e2bd07faebd6cc3f1997663" /></dt><dd>{projection.phase.actorLabel ?? '系统结算'}</dd></div>
+        <div><dt><SfProjectMessage id="/source_0e2bd07faebd6cc3f1997663" /></dt><dd>{projection.phase.actorLabel ?? <SfProjectMessage2 id="/source_7c335c603c354df1bc289465" />}</dd></div>
         <div><dt><SfProjectMessage id="/source_f6d0c821269907403b06a260" /></dt><dd>{projection.encounter.recommendedLevel}</dd></div>
       </dl>
     </header>
@@ -191,7 +194,7 @@ export default function TextOpenWorldCombatPanel({
             aria-label={[status.title, ...status.effectDetails].join('；')}
           >
             {status.title}{status.stacks != null && status.stacks > 1 ? ` ×${status.stacks}` : ''}
-            {status.remainingTurns != null ? ` · ${status.remainingTurns} 回合` : ''}
+            {status.remainingTurns != null ? <SfProjectMessage2 id="/source_94d06ea14414e9163c2b834d" params={{p0: (`${(status.remainingTurns)}`)}} /> : ''}
           </span>)}
           {!projection.player.statuses.length && <small><SfProjectMessage id="/source_3f091b31b8a59aca24985097" /></small>}
         </div>
@@ -221,7 +224,7 @@ export default function TextOpenWorldCombatPanel({
               <small>{percentage(enemy.healthRatio)}%</small>
             </span>
             {enemy.description && <small>{enemy.description}</small>}
-            {!!enemy.statuses.length && <span className="open-world-combat-statuses" aria-label={`${enemy.label}的状态`}>
+            {!!enemy.statuses.length && <span className="open-world-combat-statuses" aria-label={sfProjectCopy2.text("/source_824aab3cb61e49c043bbba38", {p0: (`${(enemy.label)}`)})}>
               {enemy.statuses.map((status, statusIndex) => <span
                 key={`${status.title}:${statusIndex}`}
                 data-polarity={status.polarity}
@@ -229,7 +232,7 @@ export default function TextOpenWorldCombatPanel({
                 aria-label={[status.title, ...status.effectDetails].join('；')}
               >
                 {status.title}{status.stacks != null && status.stacks > 1 ? ` ×${status.stacks}` : ''}
-                {status.remainingTurns != null ? ` · ${status.remainingTurns} 回合` : ''}
+                {status.remainingTurns != null ? <SfProjectMessage2 id="/source_94d06ea14414e9163c2b834d" params={{p0: (`${(status.remainingTurns)}`)}} /> : ''}
               </span>)}
             </span>}
           </label>
@@ -240,8 +243,8 @@ export default function TextOpenWorldCombatPanel({
 
     {projection.phase.waitingForSettlement && !projection.compatibility.readOnly && <p className="open-world-combat-settling" role="status">
       {projection.phase.actorLabel && !projection.phase.playerTurn
-        ? `${projection.phase.actorLabel}正在行动，系统会自动完成结算。`
-        : '正在完成本回合的正式结算。'}
+        ? <SfProjectMessage2 id="/source_e09ebef6425209b9d31d4c8d" params={{p0: (`${(projection.phase.actorLabel)}`)}} />
+        : <SfProjectMessage2 id="/source_334ae20b205d4038da19714a" />}
     </p>}
 
     {!projection.compatibility.readOnly && projection.result.status === 'none' && <section className="open-world-combat-actions" aria-label={sfProjectCopy.text("/source_1288c642aaca5781930643df")}>
@@ -283,7 +286,7 @@ export default function TextOpenWorldCombatPanel({
       <header><strong><SfProjectMessage id="/source_267c8e791f954117828f54e7" /></strong><small><SfProjectMessage id="/source_b95456216e4009566b1d1067" /></small></header>
       <ol>
         {projection.log.slice(-16).reverse().map(entry => <li key={entry.id} data-tone={entry.tone}>
-          <div><span>{entry.round == null ? '结算' : `第 ${entry.round} 回合`}</span><p>{entry.summary}</p></div>
+          <div><span>{entry.round == null ? <SfProjectMessage2 id="/source_0e4062a72843c486eea997bd" /> : <SfProjectMessage2 id="/source_4225ce3bac5cb5d74c414c4e" params={{p0: (`${(entry.round)}`)}} />}</span><p>{entry.summary}</p></div>
           {!!entry.details.length && <details>
             <summary><SfProjectMessage id="/source_a9c3b76cfa6de646f565e5e3" /></summary>
             <ul>{entry.details.map((detail, index) => <li key={index}>{detail}</li>)}</ul>
@@ -298,12 +301,12 @@ export default function TextOpenWorldCombatPanel({
       role={projection.result.status === 'defeat' ? 'alert' : 'status'}
     >
       <header>
-        <strong>{projection.result.status === 'defeat' ? '本次战斗失败' : projection.result.title}</strong>
+        <strong>{projection.result.status === 'defeat' ? <SfProjectMessage2 id="/source_45be57b67b2b891b1b2e2ef9" /> : projection.result.title}</strong>
         <small>{projection.phase.statusLabel}</small>
       </header>
       {projection.result.text && <p>{projection.result.text}</p>}
       {projection.result.status === 'victory' && <div className="open-world-combat-reward">
-        <strong>{projection.reward.status === 'granted' ? projection.reward.title ?? '战斗奖励' : '战斗奖励'}</strong>
+        <strong>{projection.reward.status === 'granted' ? projection.reward.title ?? <SfProjectMessage2 id="/source_90b4a34a35fb1db4efd80e22" /> : <SfProjectMessage2 id="/source_90b4a34a35fb1db4efd80e22" />}</strong>
         {projection.reward.status === 'granted' ? <ul>
           {projection.reward.items.map((item, index) => <li key={`${item.kind}:${index}`}>{item.label}</li>)}
           {!projection.reward.items.length && <li><SfProjectMessage id="/source_8678333b3f9b09f7b19f504e" /></li>}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { readTtrpgOpenTableStageOpeningV1, prepareTtrpgOpenTableStageOpeningV1, confirmTtrpgOpenTableStageOpeningV1,
@@ -31,7 +32,7 @@ export default function TtrpgOpenStageOpeningPanel(props: {
     <p><SfProjectMessage id="/source_fc975946eb0aaa33de02631a" /></p>
     {view.choices.map(choice => <label key={choice.templateKey}><input type="checkbox" checked={selected.includes(choice.templateKey)}
       onChange={e => { setSelected(keys => e.target.checked ? [...keys, choice.templateKey] : keys.filter(k => k !== choice.templateKey)); setPreview(null); setAccepted(false) }} />
-      {choice.title}{choice.continuing ? '（沿用当前局势）' : ''}</label>)}
+      {choice.title}{choice.continuing ? <SfProjectMessage2 id="/source_962e15d790e06ca371a72fb8" /> : ''}</label>)}
     {!view.choices.length && <p><SfProjectMessage id="/source_261ff0dd7c2d3f2f77a7065c" /></p>}
     <button disabled={!selected.length || view.worldTurn >= view.maximumWorldTurns} onClick={() => void props.perform(async () => {
       const token = generation.current

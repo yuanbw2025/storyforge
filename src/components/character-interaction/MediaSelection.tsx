@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import type {ProductBuildRecordV1, WorkspaceScope} from '../../lib/types'
@@ -73,7 +74,7 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
       const role = participant && current.review.source.interaction.profiles.find(profile => profile.participantKey === participant.participantKey)
       const scene = current.decision.bindings.scenes.find(binding => binding.backgroundAssetKey === asset.assetKey)
       return <article key={asset.assetKey} className="min-w-0 rounded border border-border bg-bg-base p-3">
-        <h4 className="font-semibold">{role ? `${role.name} · 头像与在场立绘` : `${scene?.location} · 开场背景`}</h4>
+        <h4 className="font-semibold">{role ? <SfProjectMessage2 id="/source_97bf66d2b4cb65b4aa4602c3" params={{p0: (`${(role.name)}`)}} /> : <SfProjectMessage2 id="/source_19e178a307d8b81162f21acb" params={{p0: (`${(scene?.location)}`)}} />}</h4>
         <img src={current.urls[asset.assetKey]} alt={asset.altText} className="mt-2 max-h-80 w-full object-contain"
           onLoad={() => mark(asset.assetKey, false)} onError={() => mark(asset.assetKey, true)}/>
         {current.failed.includes(asset.assetKey) && <p role="alert"><SfProjectMessage id="/source_58e45395e7a706b9df24f0d7" /></p>}

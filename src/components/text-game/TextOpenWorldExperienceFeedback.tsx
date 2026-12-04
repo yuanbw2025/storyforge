@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -54,12 +55,12 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
     <h2 className="text-sm font-semibold"><SfProjectMessage id="/source_5fa95f63329226da042f1966" /></h2>
     <p className="mt-2 leading-5 text-text-muted"><SfProjectMessage id="/source_9f4d76b142db92f57830ef67" /></p>
     <button type="button" onClick={() => void load()} disabled={busy}
-      className="mt-3 rounded border border-border px-3 py-2 disabled:opacity-40">{busy ? '正在处理…' : '读取本地体验记录'}</button>
+      className="mt-3 rounded border border-border px-3 py-2 disabled:opacity-40">{busy ? '正在处理…' : <SfProjectMessage2 id="/source_a82f44e4e28b18959d5081e2" />}</button>
     {error && <p role="alert" className="mt-3 break-words text-error">{error}</p>}
     {summary && <>
       <dl className="mt-3 grid gap-2 sm:grid-cols-2">
         <div><dt className="text-text-muted"><SfProjectMessage id="/source_cc962f1d2f67e0956daae7a1" /></dt><dd><SfProjectMessage id="/source_008c99e0520c094423655a35" params={{p0: (summary.mainline.steps), p1: (summary.mainline.completedQuests)}} /></dd></div>
-        <div><dt className="text-text-muted"><SfProjectMessage id="/source_2a35b39554c96a32ba459dc4" /></dt><dd>{summary.mainline.wallClockSpanMinutes == null ? '证据不足' : `${summary.mainline.wallClockSpanMinutes.toFixed(1)} 分钟（含停留与离线时间）`}</dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_2a35b39554c96a32ba459dc4" /></dt><dd>{summary.mainline.wallClockSpanMinutes == null ? <SfProjectMessage2 id="/source_237a052b92e379fa9cb5759d" /> : <SfProjectMessage2 id="/source_e8df3355518afc5f8575af28" params={{p0: (`${(summary.mainline.wallClockSpanMinutes.toFixed(1))}`)}} />}</dd></div>
         <div><dt className="text-text-muted"><SfProjectMessage id="/source_72ec672b08a12996e38741fd" /></dt><dd><SfProjectMessage id="/source_37540861e0a55f5aeb5b74b1" params={{p0: (summary.sideQuests.accepted), p1: (summary.sideQuests.completed)}} /></dd></div>
         <div><dt className="text-text-muted"><SfProjectMessage id="/source_8ad0d4857703c442294b396d" /></dt><dd><SfProjectMessage id="/source_468c4715d1e00e45038ac6f5" params={{p0: (summary.quests.abandoned), p1: (summary.quests.expired)}} /></dd></div>
         <div><dt className="text-text-muted"><SfProjectMessage id="/source_a642a31e11820a4e919881ad" /></dt><dd><SfProjectMessage id="/source_5eb6fb484644ad4bc49e2fb5" params={{p0: (summary.combat.defeated), p1: (summary.combat.escaped), p2: (summary.combat.respawned)}} /></dd></div>

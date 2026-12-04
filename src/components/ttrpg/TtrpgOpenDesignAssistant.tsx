@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -27,6 +28,8 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
   needsInitialFacts: boolean
   beforeGenerate: () => Promise<number>; beforeAdopt: () => Promise<void>; onAdopted: () => Promise<void>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(state => state.config)
@@ -179,7 +182,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
       </article>)}</div>
       {!review.candidate.proposals && <p role="alert"><SfProjectMessage id="/source_7a59e581919dcf71c275361b" params={{p0: (review.candidate.artifact.issues.map(issue => issue.message).join('；'))}} /></p>}
       {review.candidate.proposals && <fieldset disabled={busy || loading || !!adoption}><legend><SfProjectMessage id="/source_c480e0557a5464423f3aa61b" /></legend>
-        {review.request.sections.map(key => <label key={key}>{labels[key]}<select aria-label={`选择${labels[key]}来源`} value={selection[key] ?? ''} onChange={event => choose({ ...selection, [key]: event.target.value })}>
+        {review.request.sections.map(key => <label key={key}>{labels[key]}<select aria-label={sfProjectCopy2.text("/source_232b26f611bd52ddd1004fcd", {p0: (`${(labels[key])}`)})} value={selection[key] ?? ''} onChange={event => choose({ ...selection, [key]: event.target.value })}>
           {review.candidate.proposals!.proposals.map(item => <option key={item.proposalKey} value={item.proposalKey}>{item.title}</option>)}</select></label>)}
         {composition.error && <p role="alert"><SfProjectMessage id="/source_b9a8cac1fd89d362cbe4319b" params={{p0: (composition.error)}} /></p>}
         {!!facts.length && <section><h5><SfProjectMessage id="/source_203d58b8ecaa3bdf486d73b4" /></h5><p><SfProjectMessage id="/source_9d7cbc7b0a9140e436a749ce" /></p>

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * NS-4 · 事实库面板 — 审阅事实账本候选、确认升 Canon / 否决。
@@ -54,6 +55,8 @@ export default function FactLibraryPanel({
   project: Project
   initialFactId?: number | null
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { facts, loading, load, confirmFact, rejectFact, importCandidateDiff } = useFactLedgerStore()
@@ -169,7 +172,7 @@ export default function FactLibraryPanel({
           {ioMsg && <span className="text-[11px] text-text-muted">{ioMsg}</span>}
         </div>
         <textarea value={diffText} onChange={e => setDiffText(e.target.value)}
-          placeholder={'粘贴外部编辑后的候选 JSON，例如：\n{"facts":[{"subjectName":"林飞","predicate":"location","value":"北境","sourceQuote":"人工整理"}]}\n导入结果只会进入 candidate，必须再由作者确认。'}
+          placeholder={sfProjectCopy2.text("/source_2ef9621e4d8a5e419243d45d")}
           className="w-full min-h-[76px] px-3 py-2 text-xs rounded bg-bg-base border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-sky-500" />
       </div>
 

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import './ai-task-routing.css'
 import type { AIConfigPreset } from '../../lib/types'
@@ -75,6 +76,8 @@ export default function AITaskRoutingSection({
   onSetTeamBudgetProfile,
   onSetCreativeQualityMode,
 }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const renderModelSelect = (taskKind: AITaskKind) => {
@@ -82,7 +85,7 @@ export default function AITaskRoutingSection({
     return (
       <select value={selectedPreset?.id ?? ''}
         onChange={event => onSetRoute(taskKind, event.target.value || null)}
-        aria-label={`${TASK_ROUTE_META[taskKind].label}模型预设`}
+        aria-label={sfProjectCopy2.text("/source_41a4bdbed982cf989455cd3c", {p0: (`${(TASK_ROUTE_META[taskKind].label)}`)})}
         className="ai-route-select rounded border border-border bg-bg-surface px-2 py-1.5 text-xs text-text-primary focus:border-accent focus:outline-none">
         <option value=""><SfProjectMessage id="/source_be7b806b736a20ae01be198f" /></option>
         {presets.map(preset => (
@@ -176,7 +179,7 @@ export default function AITaskRoutingSection({
               <select value={contextProfiles[taskKind]}
                 title={CONTEXT_PROFILE_META[contextProfiles[taskKind]].description}
                 onChange={event => onSetContextProfile(taskKind, event.target.value as AgentContextProfile)}
-                aria-label={`${TASK_ROUTE_META[taskKind].label}上下文输入档位`}
+                aria-label={sfProjectCopy2.text("/source_ca4ce7758dfe2c3ca6ef7ed2", {p0: (`${(TASK_ROUTE_META[taskKind].label)}`)})}
                 className="ai-route-select rounded border border-border bg-bg-surface text-text-primary focus:border-accent focus:outline-none">
                 {(Object.entries(CONTEXT_PROFILE_META) as Array<[AgentContextProfile, typeof CONTEXT_PROFILE_META[AgentContextProfile]]>)
                   .map(([profile, meta]) => <option key={profile} value={profile}>{meta.label}</option>)}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -69,7 +70,7 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
     {page?.request?.status === 'failed' && <p><SfProjectMessage id="/source_00d05955a07129aee40fadd4" /></p>}
     {page?.request?.status === 'succeeded' && !candidate && page.request.local && <button disabled={props.busy} onClick={() => void act(() => recoverTtrpgOpenBriefDeskCandidateV1(input()), '已恢复原复盘回复，未再次请求模型。')}><SfProjectMessage id="/source_d7f217ebc2413f3d12da3e44" /></button>}
     {page?.request && !page.request.local && <p><SfProjectMessage id="/source_62fcddfb216c4fb7ae0333f4" /></p>}
-    {candidate && <section aria-label={sfProjectCopy.text("/source_c985e3e36446241f94cd12a1")}><h3>{page?.saved ? '已保存的阶段复盘' : '复盘候选'}</h3>
+    {candidate && <section aria-label={sfProjectCopy.text("/source_c985e3e36446241f94cd12a1")}><h3>{page?.saved ? <SfProjectMessage2 id="/source_7b65127c6b9af6238544a6f8" /> : <SfProjectMessage2 id="/source_c01750525e01fa8d8aff8aec" />}</h3>
       {candidate.brief?.paragraphs.map((paragraph, index) => <article key={index}>
         <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{paragraph.text}</p>
         <details><summary><SfProjectMessage id="/source_f1343d341b933b24eb5a4f01" /></summary><ul>{paragraph.sourceKeys.map(key => {

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * 地点标签选择器：双列展示自然地形 + 人文场所标签
@@ -56,7 +57,7 @@ export default function LocationTagPicker({ selected, onChange }: Props) {
         className="flex items-center gap-1 text-xs text-text-muted hover:text-text-primary transition-colors mb-2"
       >
         {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-        {expanded ? '收起标签' : '展开标签选择'}
+        {expanded ? <SfProjectMessage2 id="/source_2c96034507deff1934c8fadc" /> : <SfProjectMessage2 id="/source_14ef498843e28e1474d55f36" />}
       </button>
 
       {/* 标签面板 */}

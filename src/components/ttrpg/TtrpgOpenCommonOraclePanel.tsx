@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -13,6 +14,8 @@ type Review = Parameters<typeof review>[0]
 type Choice = { decision: '' | 'adopt' | 'discard'; reason: string }
 const statuses = { authorized: '已授权，尚未准备', prepared: '尚未发送', dispatched: '等待原回答', succeeded: '原回答已保存', failed: '原请求已结束', unknown: '结果及费用未知' }
 export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFactDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { sessionId, viewerKey, scope: { projectId, worldId, workId } } = props.input
@@ -113,7 +116,7 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
       <button disabled={!selected || !allowed || !cost.trim() || !Number.isFinite(Number(cost)) || Number(cost) < 0 || Number(cost) > page.maximumCostUsd} onClick={() => void send()}><SfProjectMessage id="/source_098b8c1a4ca36aecab87eea6" /></button>
     </fieldset>}
     {page && !page.canRequest && <p>{page.unavailable}</p>}
-    {sending && <p role="status">{activeRequest.current ? '原共同请求已授权，正在处理本次回答。' : '正在准备本次共同资料。'}</p>}
+    {sending && <p role="status">{activeRequest.current ? <SfProjectMessage2 id="/source_3120ce779e21492d0fcde481" /> : <SfProjectMessage2 id="/source_25c64fe66324cdb91659c26c" />}</p>}
     {sending && activeRequest.current && <aside><p><SfProjectMessage id="/source_edeaea405ecb9595ad7b6683" /></p><button disabled={stopping} onClick={() => void stop()}><SfProjectMessage id="/source_f1d1c37ca4da37b2a7d4954a" /></button></aside>}
     {Boolean(page?.requests.length) && <label><SfProjectMessage id="/source_c5f13e55482aca8fc8163a2a" params={{p0: (<select aria-label={sfProjectCopy.text("/source_57cf5c22739373e6632f0e3d")} disabled={props.busy || working || sending || stopping} value={requestKey || request?.requestKey || ''}
       onChange={event => { revision.current += 1; setPage(null); setRequestKey(event.target.value); setReviewed(false); setRetry(null) }}>{page!.requests.map((row, index) => <option key={row.requestKey} value={row.requestKey}><SfProjectMessage id="/source_57a6b00f5cd86d968aa6e7fa" params={{p0: (index + 1), p1: (audiences[row.audience]), p2: (statuses[row.status]), p3: (row.closed ? ' · 窗口已结束' : '')}} /></option>)}</select>)}} /></label>}
@@ -131,14 +134,14 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
       {request.archived && <p><SfProjectMessage id="/source_5ac42959fd7e5d23b4bb7ba9" /></p>}
       {request.canResume && <button disabled={disabled} onClick={() => void send(true)}><SfProjectMessage id="/source_477fbcaf4933f3ce551afcb6" /></button>}
       {(request.canRepairResponse || request.canRepairReview || request.canRepairStop) && <button disabled={disabled} onClick={() => void act(() => repair({ ...input(), requestKey: request.requestKey }), '原共同回执已核对补齐，没有重新发送。')}><SfProjectMessage id="/source_55ca562a88ce33e55ceac466" /></button>}
-      {(candidate || request.review) && <section aria-label={sfProjectCopy.text("/source_3f86e710ce985d54aec14405")}><h4><SfProjectMessage id="/source_569593ac6924386a1a031248" /></h4><p>{candidate?.interpretation ?? request.review?.interpretation ?? '原回答未通过检查，请保留原记录。'}</p>
+      {(candidate || request.review) && <section aria-label={sfProjectCopy.text("/source_3f86e710ce985d54aec14405")}><h4><SfProjectMessage id="/source_569593ac6924386a1a031248" /></h4><p>{candidate?.interpretation ?? request.review?.interpretation ?? <SfProjectMessage2 id="/source_d904365a9862776e55e9d7bb" />}</p>
         {displayedFacts?.map(row => <article key={row.index}><h4><SfProjectMessage id="/source_6d1c55ded08764ccc99e8d85" params={{p0: (row.index + 1)}} /></h4><p>{row.detail}</p><p>{row.subject} · {row.predicate}{row.object ? ` · ${row.object}` : ''}：{row.value}</p>
           <p><SfProjectMessage id="/source_ff510e2ce871389353158906" params={{p0: (audiences[row.audience]), p1: (row.recipients.length ? `（${row.recipients.join('、')}）` : ''), p2: (row.sources.join('；') || '原共同咨询与实际交付资料')}} /></p>
           {row.supersedes && <p><SfProjectMessage id="/source_11be5852bc02dd1c4eda3fe5" params={{p0: (row.supersedes), p1: (row.supersedeReason)}} /></p>}
           {request.canReview && <fieldset disabled={disabled || Boolean(originalReview)}><legend><SfProjectMessage id="/source_68aac12d274baf77c70b648d" params={{p0: (row.index + 1)}} /></legend>
-            <select aria-label={`共同事实提案 ${row.index + 1} 决定`} value={choices[row.index]?.decision ?? ''} onChange={event => { setChoices(value => ({ ...value, [row.index]: { decision: event.target.value as Choice['decision'], reason: value[row.index]?.reason ?? '' } })); setReviewed(false) }}>
+            <select aria-label={sfProjectCopy2.text("/source_8019487ba79d28d5086799c2", {p0: (`${(row.index + 1)}`)})} value={choices[row.index]?.decision ?? ''} onChange={event => { setChoices(value => ({ ...value, [row.index]: { decision: event.target.value as Choice['decision'], reason: value[row.index]?.reason ?? '' } })); setReviewed(false) }}>
               <option value=""><SfProjectMessage id="/source_61b08fed02dffb0b54928d42" /></option><option value="adopt" disabled={interpretation === 'reject'}><SfProjectMessage id="/source_747a6d48254bdd5327d1ab75" /></option><option value="discard"><SfProjectMessage id="/source_a5f568e251e1cecb19a67a11" /></option></select>
-            {choices[row.index]?.decision === 'discard' && <textarea aria-label={`共同事实提案 ${row.index + 1} 弃用原因`} maxLength={2000} value={choices[row.index].reason} onChange={event => { setChoices(value => ({ ...value, [row.index]: { ...value[row.index], reason: event.target.value } })); setReviewed(false) }} />}
+            {choices[row.index]?.decision === 'discard' && <textarea aria-label={sfProjectCopy2.text("/source_268a9222fcfac27ceae3817d", {p0: (`${(row.index + 1)}`)})} maxLength={2000} value={choices[row.index].reason} onChange={event => { setChoices(value => ({ ...value, [row.index]: { ...value[row.index], reason: event.target.value } })); setReviewed(false) }} />}
           </fieldset>}
           {request.review?.choices.find(choice => choice.proposalIndex === row.index) && <p><SfProjectMessage id="/source_800e6ce0d13b0ef76062019d" params={{p0: (request.review.choices.find(choice => choice.proposalIndex === row.index)!.decision === 'adopt' ? '采用' : '弃用'), p1: (request.review.choices.find(choice => choice.proposalIndex === row.index)!.reason)}} /></p>}
         </article>)}

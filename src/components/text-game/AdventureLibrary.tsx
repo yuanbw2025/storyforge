@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, Compass, Play, Save, Trash2 } from 'lucide-react'
@@ -60,6 +61,8 @@ export default function AdventureLibrary(props: {
   onOpenSession: (id: number) => void
   onRemoveSession: (id: number, title: string) => Promise<void>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const store = useAdventureGamePlayerStore()
@@ -122,19 +125,19 @@ export default function AdventureLibrary(props: {
       <Cover key={featured.key} item={featured} scope={props.scope} />
       <div className="adventure-feature-copy">
         <span className="adventure-edition"><span />{featured.edition}</span>
-        <p className="adventure-eyebrow">{detail ? 'YOUR STORY STARTS HERE' : '走进故事 / FEATURED ADVENTURE'}</p>
+        <p className="adventure-eyebrow">{detail ? <SfProjectMessage2 id="/source_111a0a7af9a888b08211f035" /> : <SfProjectMessage2 id="/source_793576eedf14bd2ee5200512" />}</p>
         <h2>{featured.title}</h2>
         <p className="adventure-feature-description">{synopsis(featured)}</p>
         <div className="adventure-story-tags"><span><SfProjectMessage id="/source_8afa8e57bbf7011546c1a3a7" params={{p0: (<BookOpen />)}} /></span><span><SfProjectMessage id="/source_28e3957b53c259be78de5842" params={{p0: (<Compass />)}} /></span>{endings > 1 && <span><SfProjectMessage id="/source_9c4e9ab1e034b06527957dbb" params={{p0: (endings)}} /></span>}</div>
         {featured.error ? <p role="alert"><SfProjectMessage id="/source_9a9b7b703a9a13d6615cc64e" params={{p0: (featured.error)}} /></p> : <div className="adventure-feature-actions">
           {detail ? <>
-            {latest && <button className="adventure-primary" disabled={store.busy || store.loading} onClick={() => void open(latest.id!)}><Play />{store.completedSessionEndingKeys[latest.id!] ? '查看通关记录' : '继续上次进度'}<ChevronRight /></button>}
-            <button className={latest ? 'adventure-secondary' : 'adventure-primary'} disabled={!featured.manifest || store.busy} onClick={() => void start(featured)}><Play />{store.busy ? '正在开启旅程…' : '开始新冒险'}</button>
-          </> : <button className="adventure-primary" aria-label={`探索作品：${featured.title}`} onClick={() => setDetailKey(featured.key)}><SfProjectMessage id="/source_572787bab576e71d796361a8" params={{p0: (<ArrowUpRight />)}} /></button>}
+            {latest && <button className="adventure-primary" disabled={store.busy || store.loading} onClick={() => void open(latest.id!)}><Play />{store.completedSessionEndingKeys[latest.id!] ? <SfProjectMessage2 id="/source_ab0a3f831b7284b01eecdf51" /> : <SfProjectMessage2 id="/source_807bfb529561235512dc58aa" />}<ChevronRight /></button>}
+            <button className={latest ? 'adventure-secondary' : 'adventure-primary'} disabled={!featured.manifest || store.busy} onClick={() => void start(featured)}><Play />{store.busy ? <SfProjectMessage2 id="/source_e890802b1ea546cffaae5038" /> : <SfProjectMessage2 id="/source_2dff52fa5e8407fa530f3694" />}</button>
+          </> : <button className="adventure-primary" aria-label={sfProjectCopy2.text("/source_a84f889e2ed3ef6750a64fd8", {p0: (`${(featured.title)}`)})} onClick={() => setDetailKey(featured.key)}><SfProjectMessage id="/source_572787bab576e71d796361a8" params={{p0: (<ArrowUpRight />)}} /></button>}
         </div>}
         {detail && <small className="adventure-start-note"><SfProjectMessage id="/source_c297114ba2ab2970bcac8242" /></small>}
       </div>
-      <span className="adventure-feature-number" aria-hidden="true">{detail ? 'THE JOURNEY' : '01 / DISCOVER'}</span>
+      <span className="adventure-feature-number" aria-hidden="true">{detail ? <SfProjectMessage2 id="/source_126fd5947d12a1ff476a22aa" /> : '01 / DISCOVER'}</span>
     </section>}
     {detail && editions.filter(item => item.title === detail.title).length > 1 && <label className="adventure-edition-select"><SfProjectMessage id="/source_e3a356b510665e7831dd418b" params={{p0: (<select aria-label={sfProjectCopy.text("/source_997cf271964e67f955ca786f")} value={detail.key} onChange={event => setDetailKey(event.target.value)}>
         {editions.filter(item => item.title === detail.title).map(item => <option key={item.key} value={item.key}>{item.edition}</option>)}
@@ -145,14 +148,14 @@ export default function AdventureLibrary(props: {
     </div> : <>
       <div className="adventure-section-heading"><h2><SfProjectMessage id="/source_b8eb5f068cafa8dbc2d17751" /></h2><span><SfProjectMessage id="/source_f7bafb3fceda18657865a598" params={{p0: (items.length)}} /></span></div>
       <section className="adventure-book-grid" aria-label={sfProjectCopy.text("/source_1e6b6023d2f249e01ea6e42a")}>
-        {items.map((item, index) => <article key={item.key}><button aria-label={`查看游戏：${item.title}`} onClick={() => setDetailKey(item.key)}>
+        {items.map((item, index) => <article key={item.key}><button aria-label={sfProjectCopy2.text("/source_4a04310d9b72c1f603932a18", {p0: (`${(item.title)}`)})} onClick={() => setDetailKey(item.key)}>
           <div className="adventure-book-art"><Cover item={item} scope={props.scope} /><span>{String(index + 1).padStart(2, '0')}</span><ArrowUpRight /></div>
-          <div className="adventure-book-copy"><small>{item.edition}</small><h3>{item.title}</h3><p>{item.error ? '版本校验未通过，查看详情' : synopsis(item)}</p><span><SfProjectMessage id="/source_db4f5070d86f8a0ec23bccc2" params={{p0: (<ChevronRight />)}} /></span></div>
+          <div className="adventure-book-copy"><small>{item.edition}</small><h3>{item.title}</h3><p>{item.error ? <SfProjectMessage2 id="/source_404107cde49ce5b1b228302f" /> : synopsis(item)}</p><span><SfProjectMessage id="/source_db4f5070d86f8a0ec23bccc2" params={{p0: (<ChevronRight />)}} /></span></div>
         </button></article>)}
-        {!items.length && <div className="adventure-library-empty" role="status"><Compass /><h3>{allItems.length ? '没有匹配的作品' : '故事正等待启程'}</h3><p>{allItems.length ? '试试其他名称，或清除搜索查看全部作品。' : '在创作工作台完成可验证试玩或发布后，作品就会出现在这里。'}</p></div>}
+        {!items.length && <div className="adventure-library-empty" role="status"><Compass /><h3>{allItems.length ? <SfProjectMessage2 id="/source_aff39ae122ed7a3a072a68e2" /> : <SfProjectMessage2 id="/source_2da1bf6caacdbe699c5a6160" />}</h3><p>{allItems.length ? <SfProjectMessage2 id="/source_ed3385f9110dab29d6f52f3e" /> : <SfProjectMessage2 id="/source_e993682c1e34a31aee8ce700" />}</p></div>}
       </section>
       {!!store.sessions.length && <details className="adventure-saved-journeys"><summary><SfProjectMessage id="/source_946cd23be465d278ef707d1f" params={{p0: (<Save />), p1: (<span><SfProjectMessage id="/source_4fa9f1652da36a7c05666159" params={{p0: (store.sessions.length)}} /></span>)}} /></summary>
-        <div>{store.sessions.map(session => <article key={session.id}><button disabled={store.loading || store.busy} onClick={() => void open(session.id!)}><strong>{session.title}</strong><small>{new Date(session.updatedAt).toLocaleString('zh-CN')} · {store.completedSessionEndingKeys[session.id!] ? '已通关' : '可继续'}</small></button><button aria-label={sfProjectCopy.text("/source_e7a081ad2d9a1a73cb3426aa")} onClick={() => void props.onRemoveSession(session.id!, session.title)}><Trash2 /></button></article>)}</div>
+        <div>{store.sessions.map(session => <article key={session.id}><button disabled={store.loading || store.busy} onClick={() => void open(session.id!)}><strong>{session.title}</strong><small>{new Date(session.updatedAt).toLocaleString('zh-CN')} · {store.completedSessionEndingKeys[session.id!] ? <SfProjectMessage2 id="/source_4fa9ac4eca39ac9c2f8c33dc" /> : '可继续'}</small></button><button aria-label={sfProjectCopy.text("/source_e7a081ad2d9a1a73cb3426aa")} onClick={() => void props.onRemoveSession(session.id!, session.title)}><Trash2 /></button></article>)}</div>
       </details>}
     </>}
     <footer className="adventure-shelf-footer"><span><SfProjectMessage id="/source_8dcaadad197cad34d353c699" /></span><p><SfProjectMessage id="/source_dbc9806eee5fb2e7ac3ad86d" /></p><Compass /></footer>

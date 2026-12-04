@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { ProductProductionBriefV3 } from '../../lib/types'
 
@@ -27,7 +28,7 @@ export default function TtrpgOpenBriefReview({ brief, started, onProduction }: {
     <p><SfProjectMessage id="/source_dff88ab883991dba0671250f" params={{p0: (GM_MODES[settings.wizard.gmMode]), p1: (open.worldReference.releaseVersion)}} /></p>
     <h4><SfProjectMessage id="/source_6a7b3e0e6b470bff7dc52eb6" /></h4>
     <ul>{settings.wizard.seats.map(seat => <li key={seat.seatKey}>
-      {seat.label} · {CONTROLLERS[seat.controller]} · {seat.characterName || '角色将在制作时确认'}
+      {seat.label} · {CONTROLLERS[seat.controller]} · {seat.characterName || <SfProjectMessage2 id="/source_1d2dc0741bd4ddc4301e5685" />}
     </li>)}</ul>
     <h4><SfProjectMessage id="/source_3c28714607583c53ad6f6132" /></h4>
     {open.rulePack.interactionBindings?.length ? <><h4><SfProjectMessage id="/source_1373140df3444f79a31c6db5" /></h4>
@@ -37,7 +38,7 @@ export default function TtrpgOpenBriefReview({ brief, started, onProduction }: {
     {settings.openAuthoring.contextPolicy && <p><SfProjectMessage id="/source_631b51dc7bea4996d99ada0e" params={{p0: (settings.openAuthoring.contextPolicy.maximumContextTokens), p1: (settings.openAuthoring.contextPolicy.triggers.length), p2: (settings.openAuthoring.contextPolicy.cjkTextMatching === 'explicit-phrase' ? '已明确启用' : '未启用')}} /></p>}
     <h4><SfProjectMessage id="/source_73b5710ca17608275eec6f8d" /></h4>
     <ul>{settings.openAuthoring.stageClosurePolicy?.triggers.map(trigger => <li key={trigger.triggerKey}>
-      {trigger.predicate.op === 'world-turn-at-least' ? '达到第 ' + trigger.predicate.value + ' 个世界回合' : '满足作者设置的内容条件'}：{trigger.summaryPrompt}
+      {trigger.predicate.op === 'world-turn-at-least' ? '达到第 ' + trigger.predicate.value + ' 个世界回合' : <SfProjectMessage2 id="/source_b13715b991e5f2cae9d96055" />}：{trigger.summaryPrompt}
       {trigger.predicate.op !== 'world-turn-at-least' && <details><summary><SfProjectMessage id="/source_d986f024bab904277d0fa62f" /></summary><pre>{JSON.stringify(trigger.predicate, null, 2)}</pre></details>}
     </li>)}</ul>
     <h4><SfProjectMessage id="/source_f3b22bc416ca7ee2890e8bde" /></h4>
@@ -46,7 +47,7 @@ export default function TtrpgOpenBriefReview({ brief, started, onProduction }: {
     {open.compatibleOpeningRevision ? <ol><li><SfProjectMessage id="/source_98ce4e576d31de7b9f0584ce" /></li><li><SfProjectMessage id="/source_afa7cf749e5a7e744d2bd3e8" /></li>
       <li><SfProjectMessage id="/source_4b7473e1118149ab058843fb" /></li></ol> : <ol><li><SfProjectMessage id="/source_1745de6a9b2c8d1d5468085f" /></li><li><SfProjectMessage id="/source_af3e2c85a993726222dca809" /></li>
       <li><SfProjectMessage id="/source_95325c3759c9655b921f3570" /></li><li><SfProjectMessage id="/source_f0e0030cc7952a22b151adf6" /></li></ol>}
-    <p>{started ? '本版已经开始制作，方向修改请生成新的方案版本。' : '当前只是已保存的方案，尚未授权开始制作。'}</p>
+    <p>{started ? <SfProjectMessage2 id="/source_53fc3a76aa1e9380b11eaba0" /> : <SfProjectMessage2 id="/source_a29c1e0521eeb6f21dc5db9a" />}</p>
     <p><SfProjectMessage id="/source_fa9e9b9f1884250b674e0428" /></p>
     {onProduction && <button className="lf-action lf-action-primary" onClick={onProduction}><SfProjectMessage id="/source_4ea98b6263b7f90906dc24f5" /></button>}
   </section>

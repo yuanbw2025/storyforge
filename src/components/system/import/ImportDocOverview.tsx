@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useSyncExternalStore } from 'react'
 import { Info } from 'lucide-react'
@@ -58,7 +59,7 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
             <div key={hint.ext} className="text-center px-2 py-1.5 bg-bg-base rounded">
               <div className="text-xs font-mono text-accent">.{hint.ext}</div>
               <div className="text-[10px] text-text-muted">{hint.label}</div>
-              <div className="text-xs text-text-primary font-medium">{hint.mb === null ? '完整读取' : `≤ ${hint.mb} MB`}</div>
+              <div className="text-xs text-text-primary font-medium">{hint.mb === null ? <SfProjectMessage2 id="/source_d55e2bf9485ff7a3a9f4faed" /> : `≤ ${hint.mb} MB`}</div>
             </div>
           ))}
         </div>
@@ -70,6 +71,8 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
 }
 
 function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const tables = structure.blocks.filter(block => block.kind === 'table')
@@ -80,9 +83,9 @@ function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
     <div className="max-h-96 space-y-2 overflow-auto">
       {structure.blocks.slice(0, 20).map(block => <div key={block.index} className="rounded border border-border p-2">
         <p className="mb-1 text-text-muted"><SfProjectMessage id="/source_817c08ca382b19f4971f5047" params={{p0: (block.index + 1), p1: (block.kind === 'table' ? `表格（${block.rows.length} 行）` : block.kind === 'heading' ? `标题 ${block.level}` : '段落')}} /></p>
-        {block.kind === 'table' ? <table className="border-collapse" aria-label={`Word 第 ${block.index + 1} 段表格`}><tbody>{block.rows.slice(0, 8).map((row, ri) => <tr key={ri}>{row.slice(0, 12).map((cell, ci) => <td
+        {block.kind === 'table' ? <table className="border-collapse" aria-label={sfProjectCopy2.text("/source_7c8ade5f3cec0290c50bdbe9", {p0: (`${(block.index + 1)}`)})}><tbody>{block.rows.slice(0, 8).map((row, ri) => <tr key={ri}>{row.slice(0, 12).map((cell, ci) => <td
           key={ci} colSpan={cell.colSpan} rowSpan={cell.rowSpan} className="max-w-xs whitespace-pre-wrap border border-border p-2 align-top">{cell.text}</td>)}</tr>)}</tbody></table>
-          : <p className="whitespace-pre-wrap">{block.text || '（空段落）'}</p>}
+          : <p className="whitespace-pre-wrap">{block.text || <SfProjectMessage2 id="/source_3f841f797293e40a1457b8ee" />}</p>}
       </div>)}
     </div>
   </details>
@@ -114,8 +117,8 @@ export function ImportReusableSessionBanner({
     <div className="rounded-lg border border-purple-400/40 bg-purple-400/5 p-3 text-xs">
       <div className="flex items-center gap-1.5 font-medium text-purple-300 mb-1"><SfProjectMessage id="/source_737e641e7ed1e88190b43384" params={{p0: (session.filename), p1: (session.totalChars.toLocaleString()), p2: (session.totalChunks)}} /></div>
       <div className="text-text-muted mb-2 leading-relaxed">
-        {confirmed ? '可以查看确认结果，或按需将已审查的内容应用到其他模块。' : '这是旧版解析记录，可查看原报告。'}
-        {!originalTextAvailable && confirmed && ' 深层分析需要恢复原文件。'}
+        {confirmed ? <SfProjectMessage2 id="/source_7e9a36a8ac50388c30a7cb22" /> : <SfProjectMessage2 id="/source_5c5812e0a0e8db3140cdb782" />}
+        {!originalTextAvailable && confirmed && <SfProjectMessage2 id="/source_d62b01bbb5e89edeaf816af8" />}
       </div>
       <div className="flex flex-wrap gap-2">
         <button disabled={applying} onClick={onShowReport}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { comicDialogNoticeV1 } from '../../i18n/comic-ui'
 import { getLang, useTranslation } from '../../i18n'
 
@@ -125,7 +126,7 @@ export default function ComicVisualPanel({
               : <div><Sparkles /><span>{selectedSubject ? comicUiTextV1(getLang(), 'msg_a2ff9bbfb5') : comicUiTextV1(getLang(), 'msg_b40ff77b22')}</span><small>{comicUiTextV1(getLang(), 'msg_139c360d56')}</small></div>}
           </div>
           <div className="comic-subject-summary">
-            <span>{selectedSubject?.kind?.toUpperCase() ?? 'VISUAL DEVELOPMENT'}</span>
+            <span>{selectedSubject?.kind?.toUpperCase() ?? <SfProjectMessage id="/source_adc1ebe3640caf4d2043afd0" />}</span>
             <h3>{selectedSubject?.label || subjectDraft.label || comicUiTextV1(getLang(), 'msg_340366e54e')}</h3>
             <p>{subjectDraft.design.description || comicUiTextV1(getLang(), 'msg_8e35c20208')}</p>
             <div>{subjectDraft.design.palette.slice(0, 5).map(color => <i key={color} title={color} style={{ background: /^#[0-9a-f]{6}$/i.test(color) ? color : undefined }}><span>{color}</span></i>)}</div>

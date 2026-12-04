@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import TtrpgOpenContinuationPanel from './TtrpgOpenContinuationPanel'
 import TtrpgOpenStageOpeningPanel from './TtrpgOpenStageOpeningPanel'
@@ -63,11 +64,11 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
     {error && <div role="alert">{error}</div>}{notice && <p role="status">{notice}</p>}
     <button disabled={busy} onClick={() => { setError('');void refresh() }}><SfProjectMessage id="/source_7c4badaa3c7ab4e0306cf1b3" /></button>
     {!view && !error && <p role="status"><SfProjectMessage id="/source_287b8bc90dfdac20f3902ba6" /></p>}
-    {view && !view.started && <fieldset className="sf-open-table-card" disabled={busy}><legend>{view.continuationOpening ? '主持确认续团开局' : '主持确认开团'}</legend>
+    {view && !view.started && <fieldset className="sf-open-table-card" disabled={busy}><legend>{view.continuationOpening ? <SfProjectMessage2 id="/source_b8b752588bdb335a0d78ca69" /> : <SfProjectMessage2 id="/source_4c3b9ec046082070ba1ddeb0" />}</legend>
       <p>{view.agreement.premise}</p>{view.continuationOpening && <p><SfProjectMessage id="/source_ac951290289cf91e2c9e562c" params={{p0: (view.continuationOpening.worldTurn), p1: (view.continuationOpening.interruptedCount), p2: (view.continuationOpening.unknownCount)}} /></p>}<ul>{view.agreement.consentChecklist.map(s => <li key={s}>{s}</li>)}</ul>
       <p><SfProjectMessage id="/source_cf6b5081c5b21c9c8f3d5095" params={{p0: (view.agreement.lines.join('、') || '按本桌约定'), p1: (view.agreement.veils.join('、') || '按本桌约定'), p2: (view.agreement.pauseSignal)}} /></p>
       <p><SfProjectMessage id="/source_780590e7bd028d5f283118bc" /></p><label><SfProjectMessage id="/source_9ff18fcbe75e48404b6eeea9" params={{p0: (<input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />)}} /></label>
-      <button disabled={!accepted} onClick={() => void perform(async () => { await startTtrpgOpenTableV1({ ...input(),acceptedItemKeys: view.requiredItemKeys }) })}>{view.continuationOpening ? '确认续团开局' : '由真人主持开始冒险'}</button>
+      <button disabled={!accepted} onClick={() => void perform(async () => { await startTtrpgOpenTableV1({ ...input(),acceptedItemKeys: view.requiredItemKeys }) })}>{view.continuationOpening ? <SfProjectMessage2 id="/source_988f00115227aa20dc01e895" /> : <SfProjectMessage2 id="/source_bfff54c8cbb92f21b72a14a2" />}</button>
     </fieldset>}
     {host && <TtrpgOpenHistoricalResponses key={`history:${sessionId}:${viewerKey}:${props.state.lastSequence}`} input={input()} entries={host.historicalResponses ?? []} busy={busy} perform={perform} />}
     {view?.sessionZeroComplete && props.state.ttrpg && 'openRun' in props.state.ttrpg && Boolean(props.state.ttrpg.openRun) && <TtrpgOpenMemoryPanel key={`memory:${sessionId}:${viewerKey}`} input={input()} sequence={props.state.lastSequence} busy={busy} perform={perform} />}
@@ -85,7 +86,7 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
     {view?.sessionZeroComplete && props.state.ttrpg && 'openRun' in props.state.ttrpg && Boolean(props.state.ttrpg.openRun) && <TtrpgOpenTableConversation key={`${sessionId}:${viewerKey}`} input={input()} sequence={props.state.lastSequence} busy={busy} perform={job => perform(async () => { await job() })} />}
     {host && <>
       <div className="sf-open-table-toolbar"><span><SfProjectMessage id="/source_fbe669e171ddd1bf01b0382b" params={{p0: (host.worldTurn), p1: (host.stageStatus === 'closed' ? '阶段已收束' : '阶段进行中')}} /></span>
-        <button disabled={busy} onClick={() => void perform(async () => { await changeTtrpgOpenTableSafetyV1({ ...input(),status: view.safetyStatus === 'paused' ? 'active' : 'paused',reason: view.safetyStatus === 'paused' ? '真人主持明确恢复' : '真人主持使用安全暂停' }) })}>{view.safetyStatus === 'paused' ? '主持恢复冒险' : '主持暂停冒险'}</button>
+        <button disabled={busy} onClick={() => void perform(async () => { await changeTtrpgOpenTableSafetyV1({ ...input(),status: view.safetyStatus === 'paused' ? 'active' : 'paused',reason: view.safetyStatus === 'paused' ? '真人主持明确恢复' : '真人主持使用安全暂停' }) })}>{view.safetyStatus === 'paused' ? <SfProjectMessage2 id="/source_a62f55f1b6814627d8b0b61d" /> : <SfProjectMessage2 id="/source_985a0708870f849cfb0ac76d" />}</button>
         <button disabled={busy} onClick={() => void perform(async () => { await props.onCheckpoint(`真人主持 · 世界轮次 ${host.worldTurn}`) })}><SfProjectMessage id="/source_c6dcc93c7ff3dbaef79995f9" /></button>
       </div>
       {props.session.productReleaseId != null && <TtrpgOpenContinuationPanel input={input()} sequence={view.sequence} busy={busy} perform={perform} />}
@@ -106,7 +107,7 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
         {op.risk.privateRoll && ['effect','knowledge'].includes(op.nextStepKey ?? '') && <TtrpgOpenPrivateChoicePanel input={input()} operationKey={op.operationKey} sequence={view.sequence} busy={busy} perform={perform} />}
         <TtrpgOpenConsequencePanel input={input()} player={host} sequence={view.sequence} busy={busy} perform={perform} />
         {op.risk.choices.map(c => <fieldset key={`${c.kind}:${c.templateKey}`} disabled={busy || !c.canChoose}><legend><SfProjectMessage id="/source_b0ae9473ea2a585102a6699d" /></legend>
-          {!c.canChoose && <p><SfProjectMessage id="/source_17d836ccb1000192ddbbbeae" /></p>}{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{a.lines.join('；') || '不追加效果'}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(),operationKey: op.operationKey,kind: c.kind,templateKey: c.templateKey,alternativeKey: a.alternativeKey,riskHash: op.riskHash,...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) }) })}><SfProjectMessage id="/source_6dbb9760b950f10995f007de" params={{p0: (a.title)}} /></button></div>)}</fieldset>)}
+          {!c.canChoose && <p><SfProjectMessage id="/source_17d836ccb1000192ddbbbeae" /></p>}{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{a.lines.join('；') || <SfProjectMessage2 id="/source_45a23cbc5111fa9d942e8516" />}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(),operationKey: op.operationKey,kind: c.kind,templateKey: c.templateKey,alternativeKey: a.alternativeKey,riskHash: op.riskHash,...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) }) })}><SfProjectMessage id="/source_6dbb9760b950f10995f007de" params={{p0: (a.title)}} /></button></div>)}</fieldset>)}
         {op.isStarter && op.status === 'executing' && <button disabled={busy} onClick={() => void perform(async () => { await resumeTtrpgOpenTableV1({ ...input(),operationKey: op.operationKey }) })}><SfProjectMessage id="/source_87a075c22f38a655d65f0602" /></button>}
         {!op.isStarter && <p><SfProjectMessage id="/source_0fc798e03a78ed98557df61a" /></p>}
         {host.gateRecovery?.canAttempt && host.gateRecovery.proof && <button disabled={busy} onClick={() => void perform(async () => { await recoverTtrpgOpenTableGatesV1({ ...input(),operationKey: op.operationKey,proof: host.gateRecovery!.proof }) })}><SfProjectMessage id="/source_63b562e19998aa4e5e9a760a" /></button>}
@@ -115,7 +116,7 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
           <button disabled={!draft.trim()} onClick={() => void perform(async () => { await recordTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey: op.operationKey,text: draft,reason: 'host-authored' });setDraft('');setNotice('主持叙述已保存。') })}><SfProjectMessage id="/source_6231a05a6b0e715806a1ef1d" /></button>
         </fieldset>}
       </section>}
-      {!op && <p>{host.blockedByEntity ? '请先在本局对象面板确认或放弃当前计划。' : '当前没有等待处理的行动。玩家可在自己的桌面提出下一步行动。'}</p>}
+      {!op && <p>{host.blockedByEntity ? <SfProjectMessage2 id="/source_f042b40c1c92baa9781b6ca4" /> : <SfProjectMessage2 id="/source_9f2a88656ec5ff55146a52cf" />}</p>}
       {!op && !host.blockedByEntity && host.epochKey && host.isEpochStarter && <button disabled={busy} onClick={() => void perform(async () => { await finishTtrpgOpenTableWindowV1(input()) })}><SfProjectMessage id="/source_602b95c16681f784ee44626c" /></button>}
     </>}
   </section>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Download, LoaderCircle, Play, RefreshCw, RotateCcw } from 'lucide-react'
@@ -320,7 +321,7 @@ export default function RacesGatewayEvalPanel() {
             className="inline-flex items-center gap-1.5 rounded-md bg-violet-500/10 px-2.5 py-1.5 text-xs text-violet-400 hover:bg-violet-500/20 disabled:opacity-40"
           >
             {running ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-            {running ? progress || '启动中' : checkpoint ? `继续 ${checkpoint.nextIndex}/100` : '运行冻结矩阵'}
+            {running ? progress || <SfProjectMessage2 id="/source_33439d263173fae0bfc5d54c" /> : checkpoint ? <SfProjectMessage2 id="/source_364217c37b7ac7ac1757e8bc" params={{p0: (`${(checkpoint.nextIndex)}`)}} /> : <SfProjectMessage2 id="/source_0df978895e85d2f1955d022a" />}
           </button>
         </div>
       </div>
@@ -400,7 +401,7 @@ export default function RacesGatewayEvalPanel() {
                   className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-[10px] text-violet-400 hover:bg-violet-500/10 disabled:opacity-40"
                 >
                   <RefreshCw className={`h-3 w-3 ${discoveringModels ? 'animate-spin' : ''}`} />
-                  {discoveringModels ? '刷新中' : '刷新服务模型'}
+                  {discoveringModels ? <SfProjectMessage2 id="/source_3af7e5489e61ea512400c4a3" /> : <SfProjectMessage2 id="/source_ad289e01debc7038545d0210" />}
                 </button>)}} /></span>
               <select
                 aria-label={sfProjectCopy.text("/source_a2f063773f3d713da7932b89")}
@@ -437,7 +438,7 @@ export default function RacesGatewayEvalPanel() {
           <span><SfProjectMessage id="/source_9ddf4178e8a8c4accb4026e5" params={{p0: (score.graderAttemptFailureCount)}} /></span>
           <span><SfProjectMessage id="/source_85ad5a1ae70cf3c941b2c66c" params={{p0: (score.nonProviderAttemptFailureCount)}} /></span>
           <span className={score.passed ? 'text-success' : 'text-error'}>
-            {score.passed ? '门禁 PASS' : `门禁 FAIL · ${score.failures.join('、')}`}
+            {score.passed ? <SfProjectMessage2 id="/source_4d80bee15797fb15f0e60db7" /> : <SfProjectMessage2 id="/source_7f0144d2de12ffc11833f246" params={{p0: (`${(score.failures.join('、'))}`)}} />}
           </span>
         </div>
       )}

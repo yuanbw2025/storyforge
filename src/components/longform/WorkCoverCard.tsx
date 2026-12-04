@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { liveQuery } from 'dexie'
@@ -22,6 +23,8 @@ function savedFailure(code: string | null) {
 }
 
 export default function WorkCoverCard({ work, onManual, children }: { work: Work; onManual: () => void; children: ReactNode }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const scope = useMemo<WorkspaceScope>(() => ({ projectId: work.projectId, worldId: work.worldId, workId: work.id! }), [work.projectId, work.worldId, work.id])
@@ -164,10 +167,10 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       <div className="sf-cover-column">
         <button type="button" className="lf-library-cover" aria-label={visiblePreview ? `查看未采用封面：${work.title}` : `修改封面：${work.title}`}
           onClick={() => { if (visiblePreview) setOpen(true); else onManual() }}>
-          {visiblePreview ? <img src={preview} alt={`${work.title}的未采用封面`} loading="lazy"/> : sourceWork.coverImage ? <img src={sourceWork.coverImage} alt="" loading="lazy"/> : <span className="lf-library-cover-placeholder"><BookOpen size={28} aria-hidden="true"/><span><SfProjectMessage id="/source_a39342a1d751bbf11040c4eb" /></span></span>}
-          {visiblePreview ? <span className="sf-cover-unadopted"><SfProjectMessage id="/source_646037fc1564b103ceaaa6ad" /></span> : <span className="lf-library-cover-action"><ImagePlus size={14} aria-hidden="true"/>{sourceWork.coverImage ? '更换封面' : '上传封面'}</span>}
+          {visiblePreview ? <img src={preview} alt={sfProjectCopy2.text("/source_a8e58436561572dd79612a30", {p0: (`${(work.title)}`)})} loading="lazy"/> : sourceWork.coverImage ? <img src={sourceWork.coverImage} alt="" loading="lazy"/> : <span className="lf-library-cover-placeholder"><BookOpen size={28} aria-hidden="true"/><span><SfProjectMessage id="/source_a39342a1d751bbf11040c4eb" /></span></span>}
+          {visiblePreview ? <span className="sf-cover-unadopted"><SfProjectMessage id="/source_646037fc1564b103ceaaa6ad" /></span> : <span className="lf-library-cover-action"><ImagePlus size={14} aria-hidden="true"/>{sourceWork.coverImage ? <SfProjectMessage2 id="/source_0349bb70dec1aaaec632af05" /> : <SfProjectMessage2 id="/source_3d1a8b4ad8e28e64d9691cb8" />}</span>}
         </button>
-        <button type="button" className="sf-cover-toggle" aria-expanded={open} aria-controls={`cover-prompt-${scope.workId}`} onClick={() => setOpen(value => !value)}><Sparkles size={13} aria-hidden="true"/>{busy === 'generate' ? '生成中…' : 'AI封面'}</button>
+        <button type="button" className="sf-cover-toggle" aria-expanded={open} aria-controls={`cover-prompt-${scope.workId}`} onClick={() => setOpen(value => !value)}><Sparkles size={13} aria-hidden="true"/>{busy === 'generate' ? '生成中…' : <SfProjectMessage2 id="/source_396668aa67b41f760ad9d8e4" />}</button>
       </div>
       {children}
     </div>
@@ -176,7 +179,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       <textarea id={`cover-description-${scope.workId}`} value={prompt} maxLength={8_000} rows={3} disabled={busy != null || pending}
         placeholder={sfProjectCopy.text("/source_ac33bf0e3f8349ff16f8abda")} onChange={event => { dirty.current = true; setPrompt(event.target.value) }}/>
       <div className="sf-cover-actions"><button type="button" className="lf-action lf-action-primary" disabled={!snapshot || !prompt.trim() || busy != null || pending || Boolean(connectionError)} onClick={() => void generate()}>
-        {busy === 'generate' && <Loader2 size={14} className="animate-spin" aria-hidden="true"/>}{busy === 'generate' ? '生成中…' : run?.state === 'outcome-unknown' ? '新生成一张' : '生成'}
+        {busy === 'generate' && <Loader2 size={14} className="animate-spin" aria-hidden="true"/>}{busy === 'generate' ? '生成中…' : run?.state === 'outcome-unknown' ? <SfProjectMessage2 id="/source_dbd6655fe3918c90f2e01b19" /> : <SfProjectMessage2 id="/source_1ad1463fe16fc2a6464a3a80" />}
       </button>{busy === 'generate' && <button type="button" className="sf-cover-link" onClick={() => controller.current?.abort()}>停止等待</button>}
         {recoverable && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void recover()}><SfProjectMessage id="/source_a4bd168244a5a879e17771b3" /></button>}
         {run?.canRepairLocally && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void repairLocal()}><SfProjectMessage id="/source_0b3fde2e36678d394abab050" /></button>}
@@ -186,11 +189,11 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       {pending && !busy && <p className="sf-cover-note"><SfProjectMessage id="/source_f499b30923a629412c20a42b" params={{p0: (<button type="button" className="sf-cover-link" onClick={() => void endWait()}><SfProjectMessage id="/source_42845f3003a1232727c1cee7" /></button>)}} /></p>}
       {run?.state === 'outcome-unknown' && <p className="sf-cover-note"><SfProjectMessage id="/source_ef682405952080e9bc24f855" /></p>}
       {run?.state === 'failed' && !error && <p className="sf-cover-note">{run.localRepair?.phase === 'candidate-ready'
-        ? '原请求解析失败；已从保存原答恢复图片，未重新生成。' : `${savedFailure(run.errorCode)}未自动重发，原封面已保留。`}</p>}
+        ? <SfProjectMessage2 id="/source_1f2c9e8b6ea8e57be276a1f7" /> : <SfProjectMessage2 id="/source_f2296d3955c64a998e954a36" params={{p0: (`${(savedFailure(run.errorCode))}`)}} />}</p>}
       {snapshot?.returnedAsset && <p className="sf-cover-note"><SfProjectMessage id="/source_a5f2fe5d45e2eb879a2e906e" params={{p0: (<button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void reviewReturned()}><SfProjectMessage id="/source_ed17e39dfbd710b9441334cb" /></button>)}} /></p>}
     </div>}
     {visiblePreview && <div className="sf-cover-candidate-actions">
-      <button type="button" className="lf-action" disabled={!adoptable || busy != null} onClick={() => void confirmCover()}>{busy === 'adopt' ? '保存中…' : '用作封面'}</button>
+      <button type="button" className="lf-action" disabled={!adoptable || busy != null} onClick={() => void confirmCover()}>{busy === 'adopt' ? '保存中…' : <SfProjectMessage2 id="/source_57522fac92cfc90cc7031d5e" />}</button>
       <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => setShowCandidate(false)}><SfProjectMessage id="/source_05690ad3f08c64ac26e03641" /></button>
       {!adoptable && <p className="sf-cover-note"><SfProjectMessage id="/source_d0b9c7e7a0baa1c8e6e60763" /></p>}
     </div>}

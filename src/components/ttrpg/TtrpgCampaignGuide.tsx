@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -252,6 +253,8 @@ export default function TtrpgCampaignGuide(props: {
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null;
   onOnlineHandoffConsumed?: () => void;
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [frozen, setFrozen] = useState<FrozenCampaignView | null>(null);
@@ -1099,7 +1102,7 @@ export default function TtrpgCampaignGuide(props: {
               className={`rounded border px-3 py-1.5 text-xs ${theaterMode ? "border-accent bg-accent text-white" : "border-border bg-bg-base text-text-secondary"}`}
             >
               <Monitor className="mr-1 inline h-3.5 w-3.5" />
-              {theaterMode ? "退出投屏" : "安全投屏"}
+              {theaterMode ? <SfProjectMessage2 id="/source_891127f31dc2af1051d114f8" /> : <SfProjectMessage2 id="/source_f2c7f49653e3d5afdebb4747" />}
             </button>
           </div>
         </div>
@@ -1130,7 +1133,7 @@ export default function TtrpgCampaignGuide(props: {
                 <div className="text-[10px] uppercase tracking-[0.2em] text-accent">
                   <SfProjectMessage id="/source_8b75cd2a2a0d45073e91562e" /></div>
                 <h3 className="mt-2 text-2xl font-semibold text-text-primary">
-                  {currentScene?.title ?? "战役尚未开场"}
+                  {currentScene?.title ?? <SfProjectMessage2 id="/source_6f52744f68cf7ed503d67a24" />}
                 </h3>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-text-secondary">
                   {currentScene?.description ?? campaign.pitch}
@@ -1139,8 +1142,8 @@ export default function TtrpgCampaignGuide(props: {
               <div className="rounded border border-border bg-bg-base/80 px-3 py-2 text-xs text-text-muted">
                 {currentScene?.locationKey
                   ? (props.state.entities[currentScene.locationKey]?.name ??
-                    "当前场景")
-                  : "叙事场景"}
+                    <SfProjectMessage2 id="/source_60912cb15e307c53f6908a44" />)
+                  : <SfProjectMessage2 id="/source_96d074d14cba0082b89f03ab" />}
               </div>
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -1181,7 +1184,7 @@ export default function TtrpgCampaignGuide(props: {
                   key={index}
                   className={`rounded border p-2 text-center text-[10px] ${scene.status === "current" ? "border-accent bg-accent/10 text-accent" : scene.status === "opened" ? "border-success/40 text-success" : "border-border text-text-muted"}`}
                 >
-                  {scene.title ?? `未探索场景 ${index + 1}`}
+                  {scene.title ?? <SfProjectMessage2 id="/source_4525063df174f70cabc6b8e8" params={{p0: (`${(index + 1)}`)}} />}
                 </div>
               ))}
             </div>
@@ -1281,7 +1284,7 @@ export default function TtrpgCampaignGuide(props: {
                         <span className="ml-2 text-[9px] text-text-muted"><SfProjectMessage id="/source_adedc491393edfb1b3086b80" params={{p0: (row.seatKey), p1: (row.revision)}} /></span>
                       </div>
                       <select
-                        aria-label={`${actorName} 控制方式`}
+                        aria-label={sfProjectCopy2.text("/source_cc67cd7ce04f0fa219fb9dee", {p0: (`${(actorName)}`)})}
                         value={row.controller}
                         disabled={busy}
                         onChange={(event) => {
@@ -1473,7 +1476,7 @@ export default function TtrpgCampaignGuide(props: {
                   ) : (
                     <ShieldCheck className="h-4 w-4 text-success" />
                   )}
-                  {safetyPaused ? "战役已安全暂停" : "安全工具可用"}
+                  {safetyPaused ? <SfProjectMessage2 id="/source_a40453a547ec43c6a1bf72f9" /> : <SfProjectMessage2 id="/source_b35ac66cb18fa200359ad742" />}
                 </div>
                 <p className="mt-1 text-xs text-text-muted">
                   <SfProjectMessage id="/source_c17d88f602e98e742d62670c" /></p>
@@ -1868,7 +1871,7 @@ export default function TtrpgCampaignGuide(props: {
                             {scene.title}
                           </strong>
                           <span className="text-[10px] text-text-muted">
-                            {active ? "当前" : opened ? "已开启" : "未开启"}
+                            {active ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : opened ? <SfProjectMessage2 id="/source_8a4ef3e48e4e8a5a35b62a67" /> : <SfProjectMessage2 id="/source_3cffa9757b693b528a5eccc0" />}
                           </span>
                         </div>
                         <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_c36eb789fc6a1a0aabe3f74a" params={{p0: (scene.nextSceneKeys
@@ -2068,8 +2071,8 @@ export default function TtrpgCampaignGuide(props: {
                     <SfProjectMessage id="/source_81aec70fef6826e8e49183f5" /></span>
                   <span className="rounded bg-accent/10 px-2 py-1 text-accent">
                     {selectedCharacterSheet.privateFieldsVisible
-                      ? "含本人/KP私密层"
-                      : "公开层"}
+                      ? <SfProjectMessage2 id="/source_2429aa3b439786830698bcaa" />
+                      : <SfProjectMessage2 id="/source_757e89a17ae622181b0298fe" />}
                   </span>
                 </div>
               </div>
@@ -2102,7 +2105,7 @@ export default function TtrpgCampaignGuide(props: {
                           ...selectedCharacterSheet.identity.personalityTraits,
                           ...selectedCharacterSheet.identity.beliefs,
                           ...selectedCharacterSheet.identity.flaws,
-                        ].join(" · ") || "未公开"}
+                        ].join(" · ") || <SfProjectMessage2 id="/source_abcd7f6085638921a934af72" />}
                       </dd>
                     </div>
                     <div>
@@ -2139,7 +2142,7 @@ export default function TtrpgCampaignGuide(props: {
                             {[
                               ...selectedCharacterSheet.identity.boundaries,
                               ...selectedCharacterSheet.identity.safetyNotes,
-                            ].join(" · ") || "以 Session Zero 为准"}
+                            ].join(" · ") || <SfProjectMessage2 id="/source_5076981c88826dc138eff5fd" />}
                           </dd>
                         </div>
                       </>
@@ -2152,11 +2155,11 @@ export default function TtrpgCampaignGuide(props: {
                       <SfProjectMessage id="/source_229adc55d5b7aa4843120406" /></strong>
                     <span className="text-[10px] text-accent">
                       {selectedCharacterSheet.rules.progression.model === "rank"
-                        ? `阶位 ${selectedCharacterSheet.rules.progression.rankKey}`
+                        ? <SfProjectMessage2 id="/source_845c38a7d46c198cf69102ed" params={{p0: (`${(selectedCharacterSheet.rules.progression.rankKey)}`)}} />
                         : selectedCharacterSheet.rules.progression.model ===
                             "numeric-level"
-                          ? `等级 ${selectedCharacterSheet.rules.progression.level}`
-                          : "点购成长"}
+                          ? <SfProjectMessage2 id="/source_f09f44054b4f5dbd8464cd0e" params={{p0: (`${(selectedCharacterSheet.rules.progression.level)}`)}} />
+                          : <SfProjectMessage2 id="/source_94ef08ca28fbaa6809031e26" />}
                     </span>
                   </div>
                   <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_be599799d09539f57154dcce" params={{p0: (product.advancement.currencyName), p1: (" "), p2: (selectedCharacterSheet.rules.progression.experience), p3: (" "), p4: (selectedProgression?.spentCurrency ?? 0), p5: (" "), p6: (selectedGrowthAvailable)}} /></p>
@@ -2381,11 +2384,11 @@ export default function TtrpgCampaignGuide(props: {
                               <span>{action?.name ?? actionKey}</span>
                               <span className="text-[9px] text-text-muted">
                                 {ability?.remainingUses == null
-                                  ? "不限次数"
-                                  : `剩余 ${ability.remainingUses}`}
+                                  ? <SfProjectMessage2 id="/source_e06b63bd4fe302fd832ca521" />
+                                  : <SfProjectMessage2 id="/source_b8c53db09738f76bafbb54a3" params={{p0: (`${(ability.remainingUses)}`)}} />}
                                 {ability?.cooldownUntilRound == null
                                   ? ""
-                                  : ` · 冷却至 ${ability.cooldownUntilRound} 轮`}
+                                  : <SfProjectMessage2 id="/source_104ae734d42e9f9fd93e29a0" params={{p0: (`${(ability.cooldownUntilRound)}`)}} />}
                               </span>
                             </div>
                           </div>
@@ -2415,10 +2418,10 @@ export default function TtrpgCampaignGuide(props: {
                             ×{item.quantity}
                           </span>
                           <span className="text-text-muted">
-                            {item.charges == null ? "" : `次数 ${item.charges}`}
+                            {item.charges == null ? "" : <SfProjectMessage2 id="/source_92303805c001c20cbd84c152" params={{p0: (`${(item.charges)}`)}} />}
                             {item.durability == null
                               ? ""
-                              : ` · 耐久 ${item.durability}`}
+                              : <SfProjectMessage2 id="/source_ad8ea2d97a0759d92c92bbcc" params={{p0: (`${(item.durability)}`)}} />}
                             {item.stateTags.length
                               ? ` · ${item.stateTags.join("/")}`
                               : ""}
@@ -2535,10 +2538,10 @@ export default function TtrpgCampaignGuide(props: {
                         className="mt-3 rounded border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover disabled:opacity-40"
                       >
                         {active
-                          ? "正在进行"
+                          ? <SfProjectMessage2 id="/source_055da4d50c7e652466572e71" />
                           : canOpen
-                            ? "打开场景"
-                            : "尚未解锁"}
+                            ? <SfProjectMessage2 id="/source_e131e08f4358baf0dba359c2" />
+                            : <SfProjectMessage2 id="/source_8a558786cc8f9c003e1307f0" />}
                       </button>
                     )}
                   </article>
@@ -2711,8 +2714,8 @@ export default function TtrpgCampaignGuide(props: {
                           <div>
                             <strong className="text-xs text-text-primary">
                               {gmSeat.controller === "ai"
-                                ? "AI KP 的 NPC 回合"
-                                : "混合 KP 的 NPC 回合"}
+                                ? <SfProjectMessage2 id="/source_2aa2cf654c5302d8d061389d" />
+                                : <SfProjectMessage2 id="/source_8e3f216234e7fc981a5d6d7f" />}
                             </strong>
                             <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_ee6cb2de1cc75442d0cbfc20" params={{p0: (gmSeat.controller === "hybrid"
                                 ? "候选必须由真人 KP 确认。"
@@ -2897,8 +2900,8 @@ export default function TtrpgCampaignGuide(props: {
                           <div>
                             <strong className="text-xs text-text-primary">
                               {activePlayerSeat.controller === "ai"
-                                ? "AI 玩家席位"
-                                : "混合玩家席位"}
+                                ? <SfProjectMessage2 id="/source_22316adf7b5bf627da95295f" />
+                                : <SfProjectMessage2 id="/source_9c052c87443712fdef14da15" />}
                             </strong>
                             <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_4bf32c75229034e258c51581" params={{p0: (activePlayerSeat.controller === "hybrid"
                                 ? "建议必须由真人确认。"
@@ -2960,8 +2963,8 @@ export default function TtrpgCampaignGuide(props: {
                               className="rounded bg-purple-600 px-3 py-1.5 text-[10px] text-white disabled:opacity-40"
                             >
                               {activePlayerSeat.controller === "ai"
-                                ? "推进 AI 玩家回合"
-                                : "生成角色内建议"}
+                                ? <SfProjectMessage2 id="/source_0b02e8f2f450ff9fbfb5dfc3" />
+                                : <SfProjectMessage2 id="/source_52f66114cb7747a5af8ec020" />}
                             </button>
                           )}
                         </div>
@@ -3132,11 +3135,11 @@ export default function TtrpgCampaignGuide(props: {
                               {abilityState && (
                                 <p className="mt-1 text-[10px] text-text-muted">
                                   {abilityState.remainingUses == null
-                                    ? "次数：不限"
-                                    : `剩余 ${abilityState.remainingUses} 次`}
+                                    ? <SfProjectMessage2 id="/source_a422ee31d5ee9144440a7dd6" />
+                                    : <SfProjectMessage2 id="/source_759ac0c5dce0fba4a4041713" params={{p0: (`${(abilityState.remainingUses)}`)}} />}
                                   {abilityState.cooldownUntilRound == null
                                     ? ""
-                                    : ` · 冷却至第 ${abilityState.cooldownUntilRound} 轮`}
+                                    : <SfProjectMessage2 id="/source_064dbd094f7d280e90f74042" params={{p0: (`${(abilityState.cooldownUntilRound)}`)}} />}
                                 </p>
                               )}
                             </div>
@@ -3242,15 +3245,15 @@ export default function TtrpgCampaignGuide(props: {
                               className="rounded bg-accent px-3 py-1 text-[10px] text-white disabled:opacity-40"
                             >
                               {!allowed
-                                ? "提交并获取非法原因"
+                                ? <SfProjectMessage2 id="/source_07ba9b9011663ff35d2e8100" />
                                 : !turnAvailable ||
                                     !budgetAvailable ||
                                     onCooldown ||
                                     exhausted
-                                  ? "提交并获取终态反馈"
+                                  ? <SfProjectMessage2 id="/source_a088f796648cf4fff6b47cf8" />
                                   : checkDefinition
-                                    ? "提交意图、检定并结算"
-                                    : "提交意图并直接结算"}
+                                    ? <SfProjectMessage2 id="/source_da8b0ce09b24b2c6d0b02d47" />
+                                    : <SfProjectMessage2 id="/source_65881e568a55413db725a201" />}
                             </button>
                             <button
                               type="button"
@@ -3366,7 +3369,7 @@ export default function TtrpgCampaignGuide(props: {
                         }
                         className="rounded border border-border px-3 py-1.5 text-[10px] text-text-secondary disabled:opacity-40"
                       >
-                        {kind === "short-rest" ? "完成短休" : "完成长休"}
+                        {kind === "short-rest" ? <SfProjectMessage2 id="/source_c3ae0a1037d0569e9934f224" /> : <SfProjectMessage2 id="/source_25896b90f51689960a79914d" />}
                       </button>
                     ))}
                     {latestProjectedRest && (
@@ -3505,12 +3508,12 @@ export default function TtrpgCampaignGuide(props: {
                                 observer.actorKey}{" "}
                               ·{" "}
                               {observer.responsePolicy === "prompt-human"
-                                ? "等待本人回应"
+                                ? <SfProjectMessage2 id="/source_1def2d4fed975f675b102805" />
                                 : observer.responsePolicy === "ai-eligible"
-                                  ? "AI 可按角色卡回应"
+                                  ? <SfProjectMessage2 id="/source_9637e958d6ba97b7a548a47f" />
                                   : observer.responsePolicy === "gm-eligible"
-                                    ? "KP 可代入回应"
-                                    : "仅观察"}
+                                    ? <SfProjectMessage2 id="/source_12cb7f5b8d65787e932b56a7" />
+                                    : <SfProjectMessage2 id="/source_ef42b5f3a3e62de164094480" />}
                             </span>
                           ))}
                       </div>
@@ -3541,8 +3544,8 @@ export default function TtrpgCampaignGuide(props: {
                         {response.text}
                         <span className="ml-2 text-[9px] text-text-muted">
                           {response.audience === "gm-only"
-                            ? "仅本人/KP"
-                            : "全队"}
+                            ? <SfProjectMessage2 id="/source_5ff393bc6622b0034ad4c3cb" />
+                            : <SfProjectMessage2 id="/source_2fd058a25f89031c03558c16" />}
                         </span>
                       </p>
                     ))}
@@ -3944,10 +3947,10 @@ export default function TtrpgCampaignGuide(props: {
                 >
                   <div className="font-medium text-text-primary">
                     {latestNarration.source === "ai-confirmed"
-                      ? "AI GM 叙事（真人已确认）"
+                      ? <SfProjectMessage2 id="/source_5612302813973ae20eacac88" />
                       : latestNarration.source === "human-gm"
-                        ? "真人 GM 叙事"
-                        : "规则结果旁白（确定性降级）"}
+                        ? <SfProjectMessage2 id="/source_7f5a7dd35e4041c65b48ffe6" />
+                        : <SfProjectMessage2 id="/source_a8b9b39862d1a6668ca85de5" />}
                   </div>
                   <p className="mt-1 whitespace-pre-wrap leading-5 text-text-secondary">
                     {latestNarration.text}
@@ -3973,7 +3976,7 @@ export default function TtrpgCampaignGuide(props: {
                                   ：
                                 </strong>
                                 {reaction.text ??
-                                  "由该真人玩家自行决定是否以及如何回应。"}
+                                  <SfProjectMessage2 id="/source_9a55e54e43afe8b58e1d94e8" />}
                               </p>
                             ),
                           )}
@@ -4173,7 +4176,7 @@ export default function TtrpgCampaignGuide(props: {
                                   ?.name ?? reaction.actorKey}
                                 ：
                               </strong>
-                              {reaction.text ?? "必须由真人本人回应"}
+                              {reaction.text ?? <SfProjectMessage2 id="/source_0c4bbd38db94eafa6359e249" />}
                             </p>
                           ),
                         )}
@@ -4365,7 +4368,7 @@ export default function TtrpgCampaignGuide(props: {
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
                             {destinations.length > 0 && (
                               <select
-                                aria-label={`转移${definition?.name ?? item.definitionRef}`}
+                                aria-label={sfProjectCopy2.text("/source_1b1b1d98f344e00eb7f1d44e", {p0: (`${(definition?.name ?? item.definitionRef)}`)})}
                                 defaultValue=""
                                 disabled={busy || safetyPaused}
                                 onChange={(event) => {
@@ -4683,7 +4686,7 @@ export default function TtrpgCampaignGuide(props: {
           <div className="rounded border border-border bg-bg-base p-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
               <ScrollText className="h-4 w-4 text-accent" />
-              {mode === "gm" ? "讲义桌面" : "玩家讲义"}
+              {mode === "gm" ? <SfProjectMessage2 id="/source_e7587f2e1edb17ac2cf38c2a" /> : <SfProjectMessage2 id="/source_87c6f4351e5cae86f1631a17" />}
             </div>
             <div className="mt-2 space-y-2">
               {campaign.handouts
@@ -4757,7 +4760,7 @@ export default function TtrpgCampaignGuide(props: {
                       onChange={(event) =>
                         setCampaignSessionTitle(event.target.value)
                       }
-                      placeholder={`第 ${campaignState.playSessions.length + 1} 场`}
+                      placeholder={sfProjectCopy2.text("/source_12516c33c9eca7ed66798073", {p0: (`${(campaignState.playSessions.length + 1)}`)})}
                       aria-label={sfProjectCopy.text("/source_084f529c6d2f8783fdf5b360")}
                       className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     />
@@ -5032,7 +5035,7 @@ export default function TtrpgCampaignGuide(props: {
                     onChange={(event) =>
                       setCampaignSupplementHash(event.target.value)
                     }
-                    placeholder={`内容 SHA-256（默认当前规则 ${product.rulePackContentHash.slice(0, 8)}…）`}
+                    placeholder={sfProjectCopy2.text("/source_18299f938c08dc453c58cf7a", {p0: (`${(product.rulePackContentHash.slice(0, 8))}`)})}
                     aria-label={sfProjectCopy.text("/source_3d268481f26fe439f2a06af9")}
                     className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 font-mono text-[10px] text-text-primary"
                   />
@@ -5544,7 +5547,7 @@ export default function TtrpgCampaignGuide(props: {
                     <span
                       className={`text-[10px] ${completed ? "text-success" : "text-warning"}`}
                     >
-                      {completed ? "已完成" : "进行中"}
+                      {completed ? "已完成" : <SfProjectMessage2 id="/source_dc9591e56d502b436c29bdd2" />}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-text-muted">
@@ -5613,8 +5616,8 @@ export default function TtrpgCampaignGuide(props: {
               <div className="mt-3">
                 <p className="text-xs text-text-muted">
                   {allQuestsCompleted
-                    ? "终局条件正在依据当前场景与已发现结论计算，由 GM 选择可用结局。"
-                    : "终局场景已开启；可用结局由机器化触发条件计算，失败前进路径仍可补齐线索。"}
+                    ? <SfProjectMessage2 id="/source_3d97298abd76e2abbf2ea0d4" />
+                    : <SfProjectMessage2 id="/source_4c3b68cb9b3766d136895a37" />}
                 </p>
                 {mode === "gm" && (
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -5738,7 +5741,7 @@ export default function TtrpgCampaignGuide(props: {
                       )
                     }
                     className="rounded p-1 text-text-muted hover:bg-bg-hover hover:text-accent disabled:opacity-40"
-                    aria-label={`从检查点 ${checkpoint.name} 建立恢复分支`}
+                    aria-label={sfProjectCopy2.text("/source_7af002381407c4c65d353812", {p0: (`${(checkpoint.name)}`)})}
                     title={sfProjectCopy.text("/source_658cae0b2d266363a9270bd1")}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
@@ -5758,7 +5761,7 @@ export default function TtrpgCampaignGuide(props: {
             aria-live="assertive"
             className="rounded border border-danger/30 bg-danger/10 p-3 text-xs text-danger"
           >
-            {theaterMode ? "操作未完成。请退出投屏查看详情。" : error}
+            {theaterMode ? <SfProjectMessage2 id="/source_883521d4058a8d1c362fa276" /> : error}
           </p>
         )}
         </>}

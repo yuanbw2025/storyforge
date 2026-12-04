@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState } from 'react'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../../lib/types'
@@ -25,7 +26,7 @@ function eligible(a: SoundObservation['audition'] | undefined, criterion: AvgSou
 function Summary({ row }: { row: ProductBuildArtifactRecordV1 }) {
   try {
     const r = parseAvgAuthorSoundReviewV3(row.payloadJson)
-    return <><p>{r.soundEvidence.note}</p><ul>{r.soundEvidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? '通过' : c.result === 'fail' ? '需返修' : '未观察'} · {c.note}</li>)}</ul>
+    return <><p>{r.soundEvidence.note}</p><ul>{r.soundEvidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? '通过' : c.result === 'fail' ? <SfProjectMessage2 id="/source_361691222f9aa4f578648123" /> : <SfProjectMessage2 id="/source_a0ab546f6ac14f8bccf7bfa4" />} · {c.note}</li>)}</ul>
       {r.unobserved.map((text, i) => <p key={i}><SfProjectMessage id="/source_67a21481b94efdad66edc670" params={{p0: (text)}} /></p>)}{r.issues.map(i => <p key={i.issueKey}><SfProjectMessage id="/source_6f29c1305ba655683b2251c2" params={{p0: (i.evidence), p1: (i.allowedChange), p2: (i.recheck)}} /></p>)}</>
   } catch { return <p role="alert"><SfProjectMessage id="/source_258c64ae91b8f8c94c0a65cc" /></p> }
 }
@@ -117,10 +118,10 @@ function CurrentSoundReview({ scope, productionId, raw, processed, processingReq
       <button className="lf-action" disabled={disabled || dirty || !canAdopt || !!choice || !selected || audioMode !== 'candidate' || !candidateHash(pendingReview)} onClick={() => void confirmCandidate(pendingReview)}><SfProjectMessage id="/source_4096e8dfe58a9fd70f58283a" /></button></details>}
     {selected && !choice && <button className="lf-action" disabled={disabled || dirty || !!pendingReview || !canAdopt || !selectable || audioMode !== 'candidate' || !declaration.trim()} onClick={() => void onAction(async () => {
       await stageAvgSoundChoiceV1({ scope, productionId, raw: ref(raw), ...(processed ? { processed: ref(processed) } : {}), declaration }); await onReload()
-    })}>{processed ? '将加工声音列为待确认选择' : '将原声音列为待确认选择'}</button>}
+    })}>{processed ? <SfProjectMessage2 id="/source_b0b735468b8db9f5ff98dfa7" /> : <SfProjectMessage2 id="/source_c6e3c028a8aa594a9eada79a" />}</button>}
     {pendingChoice && <details open><summary><SfProjectMessage id="/source_ced75ae40d2b58de1e5a211f" params={{p0: (pendingChoice.version)}} /></summary>
       <p>{parseAvgAuthorSoundChoice(pendingChoice.payloadJson).declaration}</p>
-      <button className="lf-action" disabled={disabled || dirty || !canAdopt || !selected || audioMode !== 'candidate' || !candidateHash(pendingChoice)} onClick={() => void confirmCandidate(pendingChoice)}>{processed || processingRequired ? '确认采用加工声音' : '确认采用原声音'}</button></details>}
+      <button className="lf-action" disabled={disabled || dirty || !canAdopt || !selected || audioMode !== 'candidate' || !candidateHash(pendingChoice)} onClick={() => void confirmCandidate(pendingChoice)}>{processed || processingRequired ? <SfProjectMessage2 id="/source_5d020e6186e664d0b8a712c8" /> : <SfProjectMessage2 id="/source_f92579a2c8a23f390dd5df52" />}</button></details>}
     {choice && <p><SfProjectMessage id="/source_b01f64bc95fac98b13ef84ed" params={{p0: (choice.version)}} /></p>}
     <p><SfProjectMessage id="/source_b47e8a06aadab872b953acc7" /></p>
   </section>

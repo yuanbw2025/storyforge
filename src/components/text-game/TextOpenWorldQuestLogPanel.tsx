@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { BookOpenCheck, Clock3, History, MapPin, Pin, ScrollText, ShieldCheck } from 'lucide-react'
@@ -168,6 +169,8 @@ export interface TextOpenWorldQuestLogPanelProps {
 }
 
 export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogPanelProps) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [category, setCategory] = useState<CategoryFilter>('all')
@@ -440,13 +443,13 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               <span className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <strong className="break-words">{stage.title}</strong>
                 <small className={stage.position === 'current' ? 'text-accent' : 'text-text-muted'}>
-                  {stage.position === 'current' ? '当前阶段' : '已完成阶段'}
+                  {stage.position === 'current' ? '当前阶段' : <SfProjectMessage2 id="/source_977ca397e931158d10141325" />}
                 </small>
               </span>
               <div className="mt-1 space-y-1">
                 {stage.objectives.map(objective => <div key={objective.objectiveKey} className="min-w-0 rounded px-1 py-1 text-text-muted">
                   <span className="flex min-w-0 flex-wrap justify-between gap-2">
-                    <span className="min-w-0 break-words">{objective.required ? '' : '可选 · '}{objective.title}</span>
+                    <span className="min-w-0 break-words">{objective.required ? '' : <SfProjectMessage2 id="/source_71c10bdab9442cc92f4f8b8d" />}{objective.title}</span>
                     <span className="shrink-0">{OBJECTIVE_STATUS_LABELS[objective.status]}</span>
                   </span>
                   {!!objective.locations.length && <div className="mt-1 flex min-w-0 flex-wrap gap-1">
@@ -456,7 +459,7 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
                       disabled={props.busy}
                       onClick={() => props.onFocusLocation(location.mapFocus.locationKey)}
                       className="max-w-full rounded border border-accent/40 px-2 py-1 text-[10px] text-accent disabled:opacity-40"
-                      aria-label={`在地图定位${location.title}`}
+                      aria-label={sfProjectCopy2.text("/source_596aa99b03bc94a00f4923a3", {p0: (`${(location.title)}`)})}
                     >
                       <MapPin className="mr-1 inline h-3 w-3" aria-hidden="true" />
                       <span className="break-words">{location.title}</span>
@@ -480,7 +483,7 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               disabled={props.busy}
               onClick={() => props.onFocusLocation(location.mapFocus.locationKey)}
               className="max-w-full rounded border border-border bg-bg-base px-2 py-1 text-left text-xs disabled:opacity-40"
-              aria-label={`在地图定位${location.title}`}
+              aria-label={sfProjectCopy2.text("/source_596aa99b03bc94a00f4923a3", {p0: (`${(location.title)}`)})}
             >
               <MapPin className="mr-1 inline h-3 w-3 text-accent" aria-hidden="true" />
               <span className="break-words">{location.regionTitle} · {location.title}</span>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
@@ -19,7 +20,7 @@ function SelectionDetails(props: {title: string; items: Array<{content: string; 
     <summary className="cursor-pointer"><SfProjectMessage id="/source_d5b8ead3a8c61a33b2306570" params={{p0: (props.title), p1: (selected), p2: (props.items.length - selected)}} /></summary>
     {open && <div className="mt-2 space-y-2">
       {props.items.slice(0, limit).map((item, index) => <div key={index} className="border-t border-border pt-2">
-        <p className="text-text-muted">{item.included ? `已选入 · ${selectionReason(item.reason)}` : '本轮省略 · 按相关性排序和长度预算选择'}</p>
+        <p className="text-text-muted">{item.included ? <SfProjectMessage2 id="/source_76a010b509485830a59c5dd1" params={{p0: (`${(selectionReason(item.reason))}`)}} /> : <SfProjectMessage2 id="/source_f970bfeff9e0fdfd5b0787cb" />}</p>
         {item.content.length > 180 ? <details><summary className="cursor-pointer break-words"><SfProjectMessage id="/source_ef9b17220f26ad458b78d464" params={{p0: (item.content.slice(0, 180))}} /></summary><p className="whitespace-pre-wrap break-words">{item.content}</p></details>
           : <p className="whitespace-pre-wrap break-words">{item.content}</p>}
       </div>)}
@@ -57,10 +58,10 @@ export default function NarrativeContextInspector(props: {scope: WorkspaceScope;
   }, [open, runId, props.disabled, props.sessionId, projectId, worldId, workId, revision])
   const list = (items: string[]) => items.length ? <ul className="list-disc space-y-1 pl-4">{items.map((text, i) => <li key={i} className="whitespace-pre-wrap">{text}</li>)}</ul> : <p className="text-text-muted"><SfProjectMessage id="/source_847518b53b8c26b172a2ae01" /></p>
   return <section className="rounded border border-border bg-bg-surface p-4">
-    <button disabled={props.disabled && !open} aria-expanded={open} onClick={() => setOpen(value => !value)} className="text-xs text-text-muted disabled:opacity-40">{open ? '收起本次上下文' : '查看本次上下文'}</button>
+    <button disabled={props.disabled && !open} aria-expanded={open} onClick={() => setOpen(value => !value)} className="text-xs text-text-muted disabled:opacity-40">{open ? <SfProjectMessage2 id="/source_0c17b89cc0087b84ec189189" /> : <SfProjectMessage2 id="/source_f43f53ed596f65c246d0415b" />}</button>
     {open && <div data-testid="chat-context-inspector" className="mt-3 space-y-3 text-xs">
       <p className="text-text-muted"><SfProjectMessage id="/source_6a94489e07a31c99c0d370f3" /></p>
-      {!!rows.length && <label className="block"><SfProjectMessage id="/source_ecb79d0b3ff0642b6d41c128" params={{p0: (<select aria-label={sfProjectCopy.text("/source_653edbb995413148c4541e6f")} value={runId ?? ''} disabled={props.disabled} onChange={event => setRunId(Number(event.target.value))} className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">{rows.map((row, index) => <option key={row.runId} value={row.runId}>{index === 0 ? '最近一次' : `较早第 ${index} 次`} · {new Date(row.createdAt).toLocaleString()}</option>)}</select>)}} /></label>}
+      {!!rows.length && <label className="block"><SfProjectMessage id="/source_ecb79d0b3ff0642b6d41c128" params={{p0: (<select aria-label={sfProjectCopy.text("/source_653edbb995413148c4541e6f")} value={runId ?? ''} disabled={props.disabled} onChange={event => setRunId(Number(event.target.value))} className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">{rows.map((row, index) => <option key={row.runId} value={row.runId}>{index === 0 ? <SfProjectMessage2 id="/source_c7ca79caf924a5ae12014b06" /> : <SfProjectMessage2 id="/source_1af775a181aa461ed66c6eb8" params={{p0: (`${(index)}`)}} />} · {new Date(row.createdAt).toLocaleString()}</option>)}</select>)}} /></label>}
       {loading && <p role="status"><SfProjectMessage id="/source_bf3c0a69a7e91abda3bf9e3f" /></p>}
       {error && <p role="alert">{error}</p>}
       {!loading && !error && !rows.length && <p><SfProjectMessage id="/source_fdaccd444b95a2c0aa4e4443" /></p>}

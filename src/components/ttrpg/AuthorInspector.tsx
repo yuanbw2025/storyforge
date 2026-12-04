@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from "react";
 import type { WorkspaceScope } from "../../lib/types";
@@ -104,12 +105,12 @@ export default function AuthorInspector({
       <section className="lf-paper">
         <h3>
           {page === "characters"
-            ? "角色卡"
+            ? <SfProjectMessage2 id="/source_b2fc88ef97b305bd65f39e9f" />
             : page === "scenes"
-              ? "战役与场景"
+              ? <SfProjectMessage2 id="/source_b4ab89b8f92895d4054a3ce0" />
               : page === "media"
-                ? "地图与手册"
-                : "素材管理"}
+                ? <SfProjectMessage2 id="/source_4a8ae50866f1a4bc7dcb4d0e" />
+                : <SfProjectMessage2 id="/source_9eedd5faf6ec5ab0a79b6966" />}
         </h3>
         <p>
           <SfProjectMessage id="/source_ee6da6a09f3fda3b1c97b393" /></p>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import type { AvgInventoryEntryV1 } from '../../lib/avg/inventory-runtime'
@@ -15,7 +16,7 @@ export function InventoryPanel(props: { entries: AvgInventoryEntryV1[]; mediaUrl
     </button>)}</nav>
     {selected ? <article aria-label={sfProjectCopy.text("/source_50c1b8f7a1bb9a85e6931e2b")}><h3>{selected.name}</h3>
       {selected.detailAssetKey && props.mediaUrls[selected.detailAssetKey] && <img className="avg-inventory-detail-image" src={props.mediaUrls[selected.detailAssetKey]} alt={selected.name} />}
-      <p>{selected.description}</p><small>{selected.inspected ? '已查看' : '尚未查看'}</small>
+      <p>{selected.description}</p><small>{selected.inspected ? <SfProjectMessage2 id="/source_8028201c37f466c72ecb2883" /> : <SfProjectMessage2 id="/source_6d974d18d47d33c5d23bbd96" />}</small>
       <div className="avg-inventory-actions">{selected.actions.map(action => <div key={action.key}><button type="button" disabled={props.busy || !action.enabled} onClick={() => { setFeedback(''); void props.onAction(action).then(setFeedback).catch(error => setFeedback(error instanceof Error ? error.message : String(error))) }}>{action.label}</button>{!action.enabled && <small>{action.reason}</small>}</div>)}</div>
     </article> : <p><SfProjectMessage id="/source_df065b1da163c751f68259bd" /></p>}
   </div>{feedback && <p className="avg-inventory-feedback" role="status">{feedback}</p>}</>

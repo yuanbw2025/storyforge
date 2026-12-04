@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import type {CharacterInteractionRuntimeState} from '../../lib/types'
 import {chatVisibleCommitmentsV1} from '../../lib/character-interaction/narrative-commitments'
@@ -11,14 +12,14 @@ export default function CommitmentPanel({interaction}: {interaction: CharacterIn
     const request = item.requested && interaction.messages.find(m => m.messageId === item.requested!.messageId)!
     const result = item.resolution && interaction.messages.find(m => m.messageId === item.resolution!.messageId)!
     return <article key={item.commitmentKey} data-testid="chat-commitment-entry" className="min-w-0 space-y-2 rounded border border-border bg-bg-base p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><strong>{speaker}</strong><span className="text-text-muted">{item.resolution === null ? '待履行' : item.resolution.kind === 'fulfilled' ? '已履行' : '已撤回'}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><strong>{speaker}</strong><span className="text-text-muted">{item.resolution === null ? <SfProjectMessage2 id="/source_84acae1054f05e59aa9111a0" /> : item.resolution.kind === 'fulfilled' ? <SfProjectMessage2 id="/source_7ba125a0cc5c46f937853676" /> : '已撤回'}</span></div>
       <p className="whitespace-pre-wrap break-words text-sm">{item.terms}</p>
-      {item.resolution && <p className="whitespace-pre-wrap break-words text-xs text-text-muted">{item.resolution.kind === 'fulfilled' ? '履行时的表达' : '撤回时的表达'}：{item.resolution.excerpt}</p>}
+      {item.resolution && <p className="whitespace-pre-wrap break-words text-xs text-text-muted">{item.resolution.kind === 'fulfilled' ? <SfProjectMessage2 id="/source_b638d79eeb86b8dbc6cd28f9" /> : <SfProjectMessage2 id="/source_9cbbb1480d636dc67544cccd" />}：{item.resolution.excerpt}</p>}
       <details className="text-xs"><summary className="cursor-pointer py-1"><SfProjectMessage id="/source_74f57ce7bb012f5ac34a6368" /></summary>
         <div className="mt-2 space-y-3">
           {request && <div><p className="mb-1 font-medium"><SfProjectMessage id="/source_087fed08bf7de457150d03ae" /></p><blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3">{request.text}</blockquote></div>}
           <div><p className="mb-1 font-medium"><SfProjectMessage id="/source_e4ebf8d0bd430f7591ddac28" /></p><blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3">{source.text}</blockquote></div>
-          {result && <div><p className="mb-1 font-medium">{item.resolution!.kind === 'fulfilled' ? '履行时' : '撤回时'}</p><blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3">{result.text}</blockquote></div>}
+          {result && <div><p className="mb-1 font-medium">{item.resolution!.kind === 'fulfilled' ? <SfProjectMessage2 id="/source_38df1b6b3b47f8be042e7378" /> : <SfProjectMessage2 id="/source_73e5076b361b5f1cd01995a9" />}</p><blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3">{result.text}</blockquote></div>}
         </div>
       </details>
     </article>

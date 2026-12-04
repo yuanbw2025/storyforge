@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
   useCallback,
@@ -202,13 +203,13 @@ function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_a80a96aa94b3bf756d0818a6" /></dt><dd className="mt-1 break-all font-mono">{artifact.kind}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_6d43acd98d7caad7ce142961" /></dt><dd className="mt-1"><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (artifact.version), p1: (artifact.artifactStatus)}} /></dd></div>
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_75a01e524d5a04900ac2363c" /></dt><dd className="mt-1 break-all">{artifact.producerRunId == null ? '无' : `#${artifact.producerRunId} · ${artifact.producerRunState ?? '状态未知'}`}</dd></div>
-      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_d51f335c13bdcb610615c74f" /></dt><dd className="mt-1">{artifact.controlEpoch}{artifact.currentEpoch ? ' · 当前' : ' · 历史'}</dd></div>
+      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_d51f335c13bdcb610615c74f" /></dt><dd className="mt-1">{artifact.controlEpoch}{artifact.currentEpoch ? <SfProjectMessage2 id="/source_4b2232f71f258db393281cf1" /> : <SfProjectMessage2 id="/source_c1eb2557f108481bf150c4c1" />}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_df8ca29e9fa4f5c2d8716fca" /></dt><dd className="mt-1 break-all font-mono">{artifact.contentHash}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_85b0457603f39560bb2b3782" /></dt><dd className="mt-1 break-all font-mono">{artifact.inputHash}</dd></div>
       {artifact.producerReceiptHash && <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_2d8278386e46a267b18cbd5c" /></dt><dd className="mt-1 break-all font-mono">{artifact.producerReceiptHash}</dd></div>}
-      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_07b091a3fdc4e4c03cd047b5" /></dt><dd className="mt-1 break-all font-mono">{artifact.schema ?? '未声明'}</dd></div>
+      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_07b091a3fdc4e4c03cd047b5" /></dt><dd className="mt-1 break-all font-mono">{artifact.schema ?? <SfProjectMessage2 id="/source_524a0bd8be900fcf7e5f8276" />}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_59e400da3b0ea4d5079cc50b" /></dt><dd className="mt-1"><SfProjectMessage id="/source_1e23bfb6ee58274cfee2eab9" params={{p0: (artifact.byteSize.toLocaleString('zh-CN')), p1: (formatDate(artifact.updatedAt))}} /></dd></div>
-      <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_6dab65ab7d7d8768991bdd14" /></dt><dd className="mt-1 break-all font-mono">{artifact.validatorId ?? '未获得产品生产验证'}</dd></div>
+      <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_6dab65ab7d7d8768991bdd14" /></dt><dd className="mt-1 break-all font-mono">{artifact.validatorId ?? <SfProjectMessage2 id="/source_7e9bd4afcb45d871f7f7afe4" />}</dd></div>
       {artifact.validationReceiptHash && <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_106bf962cdf614fcacc1ce2f" /></dt><dd className="mt-1 break-all font-mono">{artifact.validationReceiptHash}</dd></div>}
     </dl>
 
@@ -508,7 +509,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <span className="text-[10px] font-semibold tracking-[0.2em] text-accent"><SfProjectMessage id="/source_67bb9b1e20db8ea4baada3d4" /></span>
-          <h2 className="mt-2 text-xl font-semibold">{projection?.production.title ?? '受治理内容浏览'}</h2>
+          <h2 className="mt-2 text-xl font-semibold">{projection?.production.title ?? <SfProjectMessage2 id="/source_480def54fdb70d5f6617e269" />}</h2>
           <p className="mt-2 max-w-3xl text-xs leading-5 text-text-muted">
             <SfProjectMessage id="/source_4c7dcbc1fec19368d541f120" /></p>
         </div>
@@ -614,7 +615,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
               })}
             </ul> : <div className="rounded-lg border border-dashed border-border bg-bg-base p-7 text-center text-xs text-text-muted">
               <FileSearch className="mx-auto mb-2 h-5 w-5" aria-hidden="true" />
-              {mode === 'diagnostics' ? '当前筛选下没有诊断记录。' : '当前筛选下没有内容。'}
+              {mode === 'diagnostics' ? <SfProjectMessage2 id="/source_52156b28fcd126031f2efe10" /> : <SfProjectMessage2 id="/source_9c6745c15a1f37199f18e34f" />}
             </div>}
 
             {page && page.pageCount > 1 && <nav className="mt-3 flex items-center justify-between gap-3" aria-label={sfProjectCopy.text("/source_1e03c7623bb37f02af966aa3")}>
@@ -657,7 +658,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
     </section>}
 
     <p className="sr-only" aria-live="polite">
-      {loading ? '正在刷新 Artifact 快照' : projection ? `已载入快照 ${projection.snapshotHash}` : ''}
+      {loading ? <SfProjectMessage2 id="/source_3bcbd7534effa88ac244f216" /> : projection ? <SfProjectMessage2 id="/source_e72316700da571fa92b6921c" params={{p0: (`${(projection.snapshotHash)}`)}} /> : ''}
     </p>
     {projection && !loading && !error && <span className="sr-only"><SfProjectMessage id="/source_59fbd8493caaf2ae4795d670" params={{p0: (<CheckCircle2 aria-hidden="true" />)}} /></span>}
   </section>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 场景考证 — Phase 27.2a
@@ -26,6 +27,8 @@ interface Props {
 }
 
 export default function SceneVerifyPanel({ project }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { lang } = useTranslation(), streamText = streamUITranslator(lang)
@@ -139,7 +142,7 @@ export default function SceneVerifyPanel({ project }: Props) {
         <AutoResizeTextarea
           value={scene}
           onChange={e => setScene(e.target.value)}
-          placeholder={'描述你正在写或构思的场景，越具体越好。\n\n例如：主角在宋代汴京的酒楼里，与一名丝绸商人讨价还价，想压低一批江南绸缎的进货价。'}
+          placeholder={sfProjectCopy2.text("/source_ba6e1508461479023dd56bde")}
           className="w-full text-sm bg-bg-base border border-border rounded-lg px-4 py-3 text-text-primary placeholder:text-text-muted resize-none focus:outline-none focus:border-accent"
           minRows={4}
         />
@@ -175,7 +178,7 @@ export default function SceneVerifyPanel({ project }: Props) {
           className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           {building || ai.isStreaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          {building ? '读取设定中...' : ai.isStreaming ? '分析中...' : '生成研究建议'}
+          {building ? <SfProjectMessage2 id="/source_f501d88ce6561d85034115d0" /> : ai.isStreaming ? '分析中...' : <SfProjectMessage2 id="/source_eced9fa2e24c0201353492c1" />}
         </button>
         {ai.isStreaming && (
           <button onClick={ai.stop} className="text-xs text-text-muted hover:text-red-500 transition-colors">停止</button>

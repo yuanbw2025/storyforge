@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Globe2, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
@@ -66,7 +67,7 @@ export default function WorldDerivationActions({
         onClick={() => void derive(false)}
       >
         <Globe2 className="mr-1 inline h-3.5 w-3.5" />
-        {busy === 'draft' ? '派生中…' : '派生世界草稿'}
+        {busy === 'draft' ? <SfProjectMessage2 id="/source_963cee9383f86f94caa897eb" /> : <SfProjectMessage2 id="/source_a073a9f74815aa6cc8385eea" />}
       </button>
       {!compact && (
         <button
@@ -76,7 +77,7 @@ export default function WorldDerivationActions({
           onClick={() => void derive(true)}
         >
           <LockKeyhole className="mr-1 inline h-3.5 w-3.5" />
-          {busy === 'release' ? '封存中…' : '派生并封存 v1'}
+          {busy === 'release' ? <SfProjectMessage2 id="/source_afd19ccbf91a15bdabf0aa2f" /> : <SfProjectMessage2 id="/source_058d9f81ae37f9dea464253c" />}
         </button>
       )}
       {error && <span className="max-w-80 truncate text-[11px] text-red-600" title={error}>{error}</span>}

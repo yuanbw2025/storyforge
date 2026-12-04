@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { BookOpen, CheckCircle2, Clock3, Save, Sparkles } from 'lucide-react'
 import { useId } from 'react'
@@ -44,7 +45,7 @@ export default function TextOpenWorldEndingPanel({ projection }: TextOpenWorldEn
         <Sparkles className="mt-1 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-            {isCompleted ? '旅程完成' : '结局正在收束'}
+            {isCompleted ? <SfProjectMessage2 id="/source_388c0c276ff91a785ed7c91d" /> : <SfProjectMessage2 id="/source_bb6bef6918a0e130a330e07b" />}
           </p>
           <h2 id={headingId} className="mt-1 text-2xl font-semibold text-text-primary">
             {projection.ending.title}
@@ -60,7 +61,7 @@ export default function TextOpenWorldEndingPanel({ projection }: TextOpenWorldEn
         aria-live={isCompleted ? undefined : 'polite'}
       >
         <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {isCompleted ? '时间线已保存' : '结局已写入时间线并保存，正在完成最终收束'}
+        {isCompleted ? <SfProjectMessage2 id="/source_09ddb7920c9e3d12eb1ed7c3" /> : <SfProjectMessage2 id="/source_0d5520141a1894d0eba705f2" />}
       </p>
     </header>
 

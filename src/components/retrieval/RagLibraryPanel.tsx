@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -44,6 +45,8 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
 }
 
 export default function RagLibraryPanel({ project }: { project: Project }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const projectId = project.id!
@@ -244,7 +247,7 @@ export default function RagLibraryPanel({ project }: { project: Project }) {
                       <ChevronDown className="h-3.5 w-3.5 text-text-muted transition-transform group-open:rotate-180" />
                       <input
                         type="checkbox"
-                        aria-label={`启用资料 ${group.title}`}
+                        aria-label={sfProjectCopy2.text("/source_ee74ea389fe2b066655385b1", {p0: (`${(group.title)}`)})}
                         checked={first.documentEnabled}
                         onClick={event => event.stopPropagation()}
                         onChange={event => void mutate(() => updateRagDocumentPolicy({
@@ -283,7 +286,7 @@ export default function RagLibraryPanel({ project }: { project: Project }) {
                           <div className="flex items-center gap-2">
                             <input
                               type="checkbox"
-                              aria-label={`启用字段 ${entry.fieldLabel}`}
+                              aria-label={sfProjectCopy2.text("/source_a2ca9cf0f3d4d739ad2412c4", {p0: (`${(entry.fieldLabel)}`)})}
                               checked={entry.enabled}
                               disabled={!entry.documentEnabled}
                               onChange={event => void mutate(() => updateRagFieldPolicy({

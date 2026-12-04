@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useSyncExternalStore } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -14,6 +15,8 @@ export default function TtrpgOpenSeatApprovalEditor({ owner, revision, value, on
   onApply: (draft: SeatApprovalDraft, plan: TtrpgOpenAuthoringSeatPlanV1, policy: TtrpgOpenCompanionPolicyV1) => void
   onDiscard: (draft: SeatApprovalDraft) => void; onVision: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const pending = useSyncExternalStore(subscribeSeatApprovalDraft, readSeatApprovalDraft)
@@ -31,7 +34,7 @@ export default function TtrpgOpenSeatApprovalEditor({ owner, revision, value, on
     <p><SfProjectMessage id="/source_2725be89635fde60b339482f" /></p>
     {error && <p role="alert">{error}</p>}
     {!value.openAuthoring.companionPolicy ? <button type="button" className="lf-action" onClick={onVision}><SfProjectMessage id="/source_0ba5c0b349258e2b298573c9" /></button> : !draft ? <>
-      <p>{value.authoringSeatPlan ? '已有角色预留。重新核对时会保留仍在同一席位的角色标识。' : '尚未确认角色预留。现有设置不会自动改变。'}</p>
+      <p>{value.authoringSeatPlan ? <SfProjectMessage2 id="/source_1e4f33dac6b11eb88b8610d6" /> : <SfProjectMessage2 id="/source_a3e3154c85f72ff82e9c0988" />}</p>
       {!value.authoringSeatPlan && <p><SfProjectMessage id="/source_e1729a9f09d1e2661b0eac74" /></p>}
       <button type="button" className="lf-action" disabled={Boolean(pending)} onClick={() => run(() => beginSeatApprovalDraft(proposeSeatApprovalDraft(owner, revision, value)))}>
         <SfProjectMessage id="/source_6ba5fcd842131af7c7319839" /></button>
@@ -52,8 +55,8 @@ export default function TtrpgOpenSeatApprovalEditor({ owner, revision, value, on
             approvalBindings: [...policy.approvalBindings.filter(item => item.companionActorKey !== seat.characterKey),
               { companionActorKey: seat.characterKey, approverSeatKeys, partyResourceApprovalAllowed }] } })
           return <article className="lf-paper" key={seat.seatKey} data-seat-key={seat.seatKey}>
-            <h4>{label(seat.seatKey)} · {seat.controller === 'ai' ? 'AI 队友' : seat.controller === 'human' ? '真人' : '待认领'}</h4>
-            {proposal.manualIdentity ? <label><SfProjectMessage id="/source_27d9a708160ccb5c28911827" params={{p0: (<input aria-label={`${label(seat.seatKey)} 原角色标识`} value={seat.characterKey} onChange={event => {
+            <h4>{label(seat.seatKey)} · {seat.controller === 'ai' ? <SfProjectMessage2 id="/source_1d97be579519846234e77d42" /> : seat.controller === 'human' ? <SfProjectMessage2 id="/source_271684499104db94fee1e9d4" /> : <SfProjectMessage2 id="/source_563ca7da8f7e45eeb23ebfdb" />}</h4>
+            {proposal.manualIdentity ? <label><SfProjectMessage id="/source_27d9a708160ccb5c28911827" params={{p0: (<input aria-label={sfProjectCopy2.text("/source_865274764c88457667bbdeb5", {p0: (`${(label(seat.seatKey))}`)})} value={seat.characterKey} onChange={event => {
               const key = event.target.value.trim()
               const old = draft.original.policy.approvalBindings.find(item => item.companionActorKey === key.trim())
               update({ ...proposal, removalConfirmed: false, plan: { ...proposal.plan, seats: proposal.plan.seats.map(item => item.seatKey === seat.seatKey ? { ...item, characterKey: key } : item) },
@@ -64,11 +67,11 @@ export default function TtrpgOpenSeatApprovalEditor({ owner, revision, value, on
               <p><SfProjectMessage id="/source_ce210182af123f57ef9cd739" /></p>
               {!human.length && <p role="alert"><SfProjectMessage id="/source_8d1abdc322074cbd409a93d9" /></p>}
               {human.map(approver => <label key={approver.seatKey} className="block"><input type="checkbox"
-                aria-label={`${label(seat.seatKey)} 由 ${approver.label} 批准`} checked={binding?.approverSeatKeys.includes(approver.seatKey) ?? false}
+                aria-label={sfProjectCopy2.text("/source_3b39c19c90b164dd1e61e77e", {p0: (`${(label(seat.seatKey))}`), p1: (`${(approver.label)}`)})} checked={binding?.approverSeatKeys.includes(approver.seatKey) ?? false}
                 onChange={event => setBinding(event.target.checked ? [...(binding?.approverSeatKeys ?? []), approver.seatKey] :
                   (binding?.approverSeatKeys ?? []).filter(key => key !== approver.seatKey), binding?.partyResourceApprovalAllowed ?? false)}/>{approver.label}</label>)}
-              {binding?.approverSeatKeys.filter(key => !human.some(item => item.seatKey === key)).map(key => <label className="block" key={key}><SfProjectMessage id="/source_26939174e5496eb665c3d494" params={{p0: (<input type="checkbox" aria-label={`${label(seat.seatKey)} 移除失效批准席位 ${key}`} checked onChange={() => setBinding(binding.approverSeatKeys.filter(item => item !== key), binding.partyResourceApprovalAllowed)}/>), p1: (key)}} /></label>)}
-              <label className="block"><SfProjectMessage id="/source_e437ed2b0e50504227bfb8b0" params={{p0: (<input type="checkbox" aria-label={`${label(seat.seatKey)} 公共资源批准`} checked={binding?.partyResourceApprovalAllowed ?? false}
+              {binding?.approverSeatKeys.filter(key => !human.some(item => item.seatKey === key)).map(key => <label className="block" key={key}><SfProjectMessage id="/source_26939174e5496eb665c3d494" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy2.text("/source_13232fc836ec3efbd710dae5", {p0: (`${(label(seat.seatKey))}`), p1: (`${(key)}`)})} checked onChange={() => setBinding(binding.approverSeatKeys.filter(item => item !== key), binding.partyResourceApprovalAllowed)}/>), p1: (key)}} /></label>)}
+              <label className="block"><SfProjectMessage id="/source_e437ed2b0e50504227bfb8b0" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy2.text("/source_c4882672f8651deec514666f", {p0: (`${(label(seat.seatKey))}`)})} checked={binding?.partyResourceApprovalAllowed ?? false}
                 onChange={event => setBinding(binding?.approverSeatKeys ?? [], event.target.checked)}/>)}} /></label>
             </>}
           </article>
@@ -76,7 +79,7 @@ export default function TtrpgOpenSeatApprovalEditor({ owner, revision, value, on
         {removed.length > 0 && <label className="block"><SfProjectMessage id="/source_8b607d87627cfe5d808637d4" params={{p0: (<input type="checkbox" checked={proposal.removalConfirmed}
           onChange={event => update({ ...proposal, removalConfirmed: event.target.checked })}/>), p1: (removed.join('、'))}} /></label>}
       </fieldset>
-      <p>{appliedHere ? '配置已应用到本窗口表单，请点击保存方案。暂存副本在实际保存成功后才清除。' : '请逐项核对后应用，再保存方案。浏览器内切换页面会保留这份暂存副本；关闭或刷新前请保存或下载。'}</p>
+      <p>{appliedHere ? <SfProjectMessage2 id="/source_e23c01ac7ef80fc541e19756" /> : <SfProjectMessage2 id="/source_5e879a0c5aa2c2327947c7c0" />}</p>
       <div className="avg-actions">
         <button type="button" className="lf-action" disabled={appliedHere} onClick={() => run(() => {
           const next = reviewSeatApprovalDraft(draft, owner, revision, value); onApply(draft, next.plan, next.policy)

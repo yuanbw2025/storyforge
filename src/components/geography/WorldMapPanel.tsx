@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * WorldMapPanel — 世界地图主面板
@@ -326,7 +327,7 @@ export default function WorldMapPanel({ project }: Props) {
         <div className="mb-3 p-3 bg-accent/10 border border-accent/20 rounded-lg">
           <div className="text-xs text-amber-400 mb-1"><SfProjectMessage id="/source_fb67d28995aa546e76ffb6f6" /></div>
           <div className="text-sm text-text-primary mb-1">
-            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft ? '世界图集 · 地理位置为模型推测' : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
+            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft ? <SfProjectMessage2 id="/source_32008837ad9e35078f3adc71" /> : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
           </div>
           <div className="text-xs text-text-muted mb-2"><SfProjectMessage id="/source_bf63251494d35c911a57f17b" params={{p0: (candidate.mapConfig.spatialEntities?.length ?? 0), p1: (candidate.mapConfig.spatialRelations?.length ?? 0)}} /></div>
           <div className="flex items-center gap-2">

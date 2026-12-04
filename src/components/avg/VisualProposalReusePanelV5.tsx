@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -18,6 +19,8 @@ export default function VisualProposalReusePanelV5({scope,view,workspace,disable
   scope:WorkspaceScope;view:View;workspace:AvgAuthorWorkspaceV1;disabled:boolean;onAction:(task:()=>Promise<void>)=>Promise<void>;
   onReload:()=>Promise<void>;onNotice:(message:string)=>void;onPending:(pending:boolean)=>void
 }){
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const details=view.details!,brief=parseProductProductionBriefV3(details.brief!.briefJson),build=details.build!
@@ -45,7 +48,7 @@ export default function VisualProposalReusePanelV5({scope,view,workspace,disable
     <button className="lf-action" disabled={disabled||!selected} onClick={()=>void onAction(async()=>{
       setRead(await readAvgVisualReuseOptionsV5({scope,productionId:details.production.id!,buildNumber:selected!.buildNumber,expectedBuildRevision:selected!.stateRevision}))
     })}><SfProjectMessage id="/source_c401f8533c575c668f4abba0" /></button>
-    {read?.options.map(option=><article key={option.artifactKey} aria-label={`V5 历史方案：${label(option.artifactKey)}`}>
+    {read?.options.map(option=><article key={option.artifactKey} aria-label={sfProjectCopy2.text("/source_cc3cf0e0cda1c96ba63eeedb", {p0: (`${(label(option.artifactKey))}`)})}>
       <p>{label(option.artifactKey)}</p>
       {option.available?<>
         <details><summary><SfProjectMessage id="/source_9d819694f59d36f0aaedc6ea" /></summary>

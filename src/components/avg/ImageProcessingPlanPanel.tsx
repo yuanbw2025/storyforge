@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -83,7 +84,7 @@ export default function ImageProcessingPlanPanel({scope,workspace,draftRevision,
         if(e.target.checked)edit({...recipe,version:2,background:null,foreground:{schema:'storyforge.avg.foreground-policy',version:1,
           method:'reserved-magenta',reservedColor:'#FF00FF',subjectUsesReservedColor:false,algorithm:DECLARED_MAGENTA_ALPHA_MATTING_ID_V1,declaration:''}})
         else if(recipe.version===2){const {foreground:_foreground,...canvas}=recipe;edit({...canvas,version:1})}
-      }}/>{sam2?'对现有图片使用本机 SAM 2.1 分割并生成透明候选':'生成时使用纯品红底色，并在本地移除底色（实验性）'}</label>}
+      }}/>{sam2?<SfProjectMessage2 id="/source_5cb08fc4e9802221410734a0" />:<SfProjectMessage2 id="/source_84bd7f22eeeb266866922a26" />}</label>}
       {recipe.version===2&&<>{sam2
         ?<p><SfProjectMessage id="/source_201b7e5930e1428a8dddb184" /></p>
         :<p><SfProjectMessage id="/source_93af67b4ee6c085e9db77903" /></p>}
@@ -111,7 +112,7 @@ export default function ImageProcessingPlanPanel({scope,workspace,draftRevision,
         {recipe.foreground.version===4&&<p><SfProjectMessage id="/source_8a98e296318f233ce250b511" /></p>}
         {recipe.foreground.version===5&&<p><SfProjectMessage id="/source_1ef5c4c72624f3d32abc29c4" /></p>}
         {recipe.foreground.version===6&&<p><SfProjectMessage id="/source_a9d6f8ad3969a35a609561eb" /></p>}
-        <label>{sam2?'本机模型处理与作者审阅声明':'保留底色与主体用色声明'}<textarea maxLength={2000} value={recipe.foreground.declaration}
+        <label>{sam2?<SfProjectMessage2 id="/source_49cfa6cb61f4ebca03ceefb5" />:<SfProjectMessage2 id="/source_933197d0e31602230096bb73" />}<textarea maxLength={2000} value={recipe.foreground.declaration}
           onChange={e=>{if(recipe.version===2)edit({...recipe,foreground:{...recipe.foreground,declaration:e.target.value}})}}/></label></>}
       {recipe.version===3?<p><SfProjectMessage id="/source_e0289171d66f9536fb386aa9" params={{p0: (recipe.baseReference.assetVersion), p1: (recipe.width), p2: (recipe.height), p3: (recipe.regions.length)}} /></p>:<>
       <label><SfProjectMessage id="/source_d3f9ae418f79405d611999bb" params={{p0: (<input type="number" min={32} max={4096} value={recipe.width} onChange={e=>edit({...recipe,width:Number(e.target.value)})}/>)}} /></label>

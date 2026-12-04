@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Bell } from 'lucide-react'
@@ -1181,8 +1182,8 @@ export default function TextOpenWorldVNextPlayer() {
     <article className="open-world-game-context-card">
       <small>地点</small>
       <strong>{location?.title ?? state.map.currentLocationKey}</strong>
-      <p>{location?.description || '地点资料尚未展开。'}</p>
-      <span>{region?.title ?? '未知区域'}{region?.theme ? ` · ${region.theme}` : ''}</span>
+      <p>{location?.description || <SfProjectMessage2 id="/source_5db9653d33afbb0b9f72137d" />}</p>
+      <span>{region?.title ?? <SfProjectMessage2 id="/source_2644d8929be766bae8255c03" />}{region?.theme ? ` · ${region.theme}` : ''}</span>
     </article>
     <TextOpenWorldActorsPanel
       runtimePackage={runtimePackage}
@@ -1196,10 +1197,10 @@ export default function TextOpenWorldVNextPlayer() {
       data-testid="text-open-world-media-status"
     >
       <small><SfProjectMessage id="/source_854d0b484897daf74be772ea" /></small>
-      <strong>{mediaLoading ? '正在读取不可变媒资' : `${mediaFailures.length} 项已使用文字回退`}</strong>
+      <strong>{mediaLoading ? <SfProjectMessage2 id="/source_7bc83b5fe4c94a097ec9a71e" /> : <SfProjectMessage2 id="/source_08f1fc7685d417ce9e1a3133" params={{p0: (`${(mediaFailures.length)}`)}} />}</strong>
       <p>{mediaLoading
-        ? '玩法与文字内容保持可用。'
-        : '加载失败不会改变游戏状态；重新打开存档时会再次校验。'}</p>
+        ? <SfProjectMessage2 id="/source_3fc1d3c8c7e0895f20384743" />
+        : <SfProjectMessage2 id="/source_87ef49e537e3d7c15d410940" />}</p>
     </article>}
     {!!notifications.length && <article
       className="open-world-game-context-card open-world-game-notifications"
@@ -1336,25 +1337,25 @@ export default function TextOpenWorldVNextPlayer() {
         <span><strong><SfProjectMessage id="/source_a9a673140eec8b10119ffc8f" /></strong>{hud.player.skillResource}/{hud.player.maximumSkillResource}</span>
         <span><strong>地点</strong>{hud.location.title}</span>
         {state.combat && <span data-testid="text-open-world-combat-status">
-          <strong><SfProjectMessage id="/source_a642a31e11820a4e919881ad" /></strong>{combatProjection?.phase.statusLabel ?? '记录核对中'}
+          <strong><SfProjectMessage id="/source_a642a31e11820a4e919881ad" /></strong>{combatProjection?.phase.statusLabel ?? <SfProjectMessage2 id="/source_127b513552bbb33d9b671a2f" />}
         </span>}
         <span data-testid="text-open-world-clock-weather"><SfProjectMessage id="/source_f24426a76e9a63b3e4745b35" params={{p0: (<strong><SfProjectMessage id="/source_0b4a4274c354d8b61cb1fea4" /></strong>), p1: (hud.clockWeather.day), p2: (hud.clockWeather.timePeriodLabel), p3: (' · '), p4: (hud.clockWeather.weatherLabel), p5: (hud.clockWeather.weatherDescription)}} /></span>
         <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong>时间线</strong>), p1: (projection.lastEventSequence)}} /></span>
         <span data-testid="text-open-world-journey-status">
           <strong><SfProjectMessage id="/source_5f777b3322e95d7424c19294" /></strong>{endingProjection?.phase === 'completed'
             ? '已完成'
-            : endingProjection?.phase === 'settling' ? '正在收束' : '进行中'}
+            : endingProjection?.phase === 'settling' ? <SfProjectMessage2 id="/source_fa4d725c32585bca7e8f08bd" /> : <SfProjectMessage2 id="/source_dc9591e56d502b436c29bdd2" />}
         </span>
         <span data-testid="text-open-world-runtime-package-hash">
           <strong><SfProjectMessage id="/source_1cfcdaa84bee0b58608dd919" /></strong>{runtimeSourceEvidence}
         </span>
-        <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? '正在结算' : issue ? '需要处理' : '事件已落盘'}</span>
+        <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? <SfProjectMessage2 id="/source_b1f3feae4d9cb552e55ceae4" /> : issue ? '需要处理' : <SfProjectMessage2 id="/source_b1dfdd29e4673136768d5a2f" />}</span>
         {store.lastDirectionOutcome && <span data-testid="text-open-world-runtime-direction-status">
           <strong><SfProjectMessage id="/source_bd3763ec834898009f963d33" /></strong>{store.lastDirectionOutcome.status === 'adopted'
-            ? 'AI建议已在合法候选闭集中采用'
+            ? <SfProjectMessage2 id="/source_64ffba6ebfbacb10b290704c" />
             : store.lastDirectionOutcome.status === 'no-bias'
-              ? 'AI本轮不偏置，代码照常选择'
-              : 'AI不可用，已使用确定性选择'}
+              ? <SfProjectMessage2 id="/source_257075c26f3e1c67ab54ceaa" />
+              : <SfProjectMessage2 id="/source_f5d6da91ef85ecd274f0df68" />}
         </span>}
       </>}
       navigationSupplement={trackedQuestContent}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -57,7 +58,7 @@ export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevi
       {diagnostics.report.latestEvaluations.map(e => <article key={e.actorKey}>
         <h4><SfProjectMessage id="/source_548035380d7f941cc6621691" params={{p0: (e.actorKey)}} /></h4>
         <p><SfProjectMessage id="/source_f26ddf3efb131f3b99d2e739" params={{p0: (e.sourceRef.sessionKey), p1: (e.sourceRef.sequence), p2: (e.inherited ? '（继承自父存档）' : '')}} /></p>
-        <ul>{e.gates.map(g => <li key={g.key}><SfProjectMessage id="/source_81abe4f8f25a346677045d51" params={{p0: (<strong>{g.label}：{g.applicability === 'not-applicable' ? '不适用' : g.passed ? '通过' : '未通过'}</strong>), p1: (g.consecutiveFailures)}} /><details><summary><SfProjectMessage id="/source_c8f2ec247b6dd269d0cc67f3" /></summary><ul>{g.evidence.map((text,i) => <li key={i}>{text}</li>)}</ul><p><SfProjectMessage id="/source_c14303e0c3f8f4e636437a31" params={{p0: (e.evaluationBasisHash)}} /></p></details>
+        <ul>{e.gates.map(g => <li key={g.key}><SfProjectMessage id="/source_81abe4f8f25a346677045d51" params={{p0: (<strong>{g.label}：{g.applicability === 'not-applicable' ? <SfProjectMessage2 id="/source_2746d995801b1cc88d3b666d" /> : g.passed ? '通过' : '未通过'}</strong>), p1: (g.consecutiveFailures)}} /><details><summary><SfProjectMessage id="/source_c8f2ec247b6dd269d0cc67f3" /></summary><ul>{g.evidence.map((text,i) => <li key={i}>{text}</li>)}</ul><p><SfProjectMessage id="/source_c14303e0c3f8f4e636437a31" params={{p0: (e.evaluationBasisHash)}} /></p></details>
         </li>)}</ul>
         {e.requestAuthorReview.length > 0 && <p><SfProjectMessage id="/source_1105c535dc2bd2f91ed26594" /></p>}
       </article>)}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useMemo, useState } from 'react'
 import { X, Wand2, AlertTriangle, Info, Gauge, Timer, Coins, BookOpen, ChevronDown, ChevronRight, Microscope } from 'lucide-react'
@@ -312,7 +313,7 @@ export default function ImportConfirmModal({
                 ))}
               </div>
               <button onClick={() => setShowExample(v => !v)} className="mt-1.5 flex items-center gap-0.5 text-[10px] text-purple-400 hover:underline">
-                <Microscope className="w-3 h-3" /> {showExample ? '收起示例' : '看示例：浅 vs 深'}
+                <Microscope className="w-3 h-3" /> {showExample ? <SfProjectMessage2 id="/source_9f28ec16f7167d815d547046" /> : <SfProjectMessage2 id="/source_c42cd4585b4ef647171d7570" />}
               </button>
               {showExample && (
                 <div className="mt-1 text-[10px] leading-relaxed bg-bg-surface rounded p-2 space-y-1.5 border border-border">

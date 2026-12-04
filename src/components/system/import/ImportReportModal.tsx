@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { X, CheckCircle2, AlertTriangle, RotateCcw, FileText, Trash2, ArrowRight, BookOpenCheck } from 'lucide-react'
@@ -83,7 +84,7 @@ export default function ImportReportModal({
               ? <CheckCircle2 className="w-5 h-5 text-success" />
               : <AlertTriangle className="w-5 h-5 text-warning" />}
             <h3 className="text-base font-semibold text-text-primary">
-              {allSuccess ? '✓ 全部导入完成' : `导入记录（已处理 ${done} 块，失败 ${failed} 块）`}
+              {allSuccess ? <SfProjectMessage2 id="/source_8bb7d5a4d8f180a0eb54480c" /> : <SfProjectMessage2 id="/source_5afb1c3aaed79bcae6013c40" params={{p0: (`${(done)}`), p1: (`${(failed)}`)}} />}
             </h3>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-bg-hover rounded">
@@ -114,12 +115,12 @@ export default function ImportReportModal({
             <div className="bg-success/10 border border-success/30 rounded-lg p-3 text-sm">
               <div className="flex items-center gap-1.5 text-success font-medium mb-1">
                 <CheckCircle2 className="w-4 h-4" />
-                {toReference ? (allSuccess ? '已存入「项目参考」' : '已确认的参考内容') : '已导入当前项目'}
+                {toReference ? (allSuccess ? <SfProjectMessage2 id="/source_5da5985c580b4296b1c4133f" /> : <SfProjectMessage2 id="/source_f076988706240c13f5c4110c" />) : <SfProjectMessage2 id="/source_1bd41aa781bae0a1f714d263" />}
               </div>
               <div className="text-text-secondary text-xs leading-relaxed">
                 {toReference
-                  ? allSuccess ? '可在「项目参考」中查看导入内容。' : '项目参考尚未发布；已确认的内容留在原会话中。'
-                  : '可以在「设定库 / 角色设计 / 大纲」查看已导入的内容。'}
+                  ? allSuccess ? <SfProjectMessage2 id="/source_f80732c5006ef3f6832cfc62" /> : <SfProjectMessage2 id="/source_ce5831847d3fcd3b73e5bb77" />
+                  : <SfProjectMessage2 id="/source_70b667a003ce7d6c89e62960" />}
               </div>
             </div>
           )}
@@ -137,8 +138,8 @@ export default function ImportReportModal({
                   }`}>
                     <BookOpenCheck className="w-4 h-4" />
                     {session.codexAdoption
-                      ? `词条审查已完成：新增 ${session.codexAdoption.imported}、补全 ${session.codexAdoption.updated}、跳过 ${session.codexAdoption.skipped}`
-                      : `${codexCandidates} 条 Codex 候选等待作者审查`}
+                      ? <SfProjectMessage2 id="/source_d1d1851803e63dd10d16fb7f" params={{p0: (`${(session.codexAdoption.imported)}`), p1: (`${(session.codexAdoption.updated)}`), p2: (`${(session.codexAdoption.skipped)}`)}} />
+                      : <SfProjectMessage2 id="/source_35fd6f9162c68ee61be74150" params={{p0: (`${(codexCandidates)}`)}} />}
                   </div>
                   <div className="text-xs text-text-secondary mt-1">
                     <SfProjectMessage id="/source_628388da272ffa9419cc1433" /></div>
@@ -176,7 +177,7 @@ export default function ImportReportModal({
                   <div key={c.index} className="bg-bg-base p-2 rounded border border-error/20">
                     <div className="text-text-primary font-medium"><SfProjectMessage id="/source_281852c72e062046fc1bb2b3" params={{p0: (c.index + 1), p1: (c.label ? ` · ${c.label}` : '')}} /></div>
                     <div className="text-text-muted mt-0.5 break-all">
-                      {c.errorMessage || '未知错误'}
+                      {c.errorMessage || <SfProjectMessage2 id="/source_13a46616e16fe5e684349b20" />}
                     </div>
                   </div>
                 ))}
@@ -227,7 +228,7 @@ export default function ImportReportModal({
                 onClick={onNavigate}
                 className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded hover:bg-accent-hover"
               >
-                {toReference ? '前往项目参考' : '前往设定库查看'}
+                {toReference ? <SfProjectMessage2 id="/source_24132e661d28f5c78a946413" /> : <SfProjectMessage2 id="/source_34721cb1c0c74e88beb301b2" />}
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
@@ -370,7 +371,7 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
         <div className="flex justify-end gap-3">
           <button onClick={onClose} disabled={saving} className="px-3 py-2 text-sm"><SfProjectMessage id="/source_e6ee5493ac00e93df3b6575c" /></button>
           <button onClick={confirm} disabled={saving || !review.canConfirm}
-            className="px-4 py-2 rounded bg-accent text-white text-sm disabled:opacity-50">{saving ? '保存中…' : '确认保存本块'}</button>
+            className="px-4 py-2 rounded bg-accent text-white text-sm disabled:opacity-50">{saving ? '保存中…' : <SfProjectMessage2 id="/source_cc4a51962dc580fd3098cc80" />}</button>
         </div>
       </section>
     </div>
@@ -392,6 +393,8 @@ function EditableImportValue({ value, label, onChange, depth = 0 }: {
   onChange: (value: unknown) => void
   depth?: number
 }) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   if (depth > 8 || value == null) return null
   if (typeof value === 'string') {
     return <textarea aria-label={label} rows={Math.min(5, Math.max(1, Math.ceil(value.length / 60)))}
@@ -403,7 +406,7 @@ function EditableImportValue({ value, label, onChange, depth = 0 }: {
       <div key={index} className="border border-border p-2 rounded">
         <div className="flex justify-between mb-1">
           <span>{label} {index + 1}</span>
-          <button aria-label={`移除 ${label} ${index + 1}`} className="text-text-muted hover:text-error"
+          <button aria-label={sfProjectCopy3.text("/source_d53054f936288ae005431989", {p0: (`${(label)}`), p1: (`${(index + 1)}`)})} className="text-text-muted hover:text-error"
             onClick={() => onChange(value.filter((_, position) => position !== index))}>移除</button>
         </div>
         <EditableImportValue label={`${label} ${index + 1}`} value={item} depth={depth + 1}

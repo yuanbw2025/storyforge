@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
@@ -16,6 +17,8 @@ export default function BackgroundSourceSelection(props: {
   scope: WorkspaceScope; worldReleaseId: number | null; settings: ChatAuthoringSettings; disabled: boolean
   onChange: (keys: string[]) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const {projectId, worldId, workId} = props.scope
@@ -42,9 +45,9 @@ export default function BackgroundSourceSelection(props: {
     {!!options.length && <>
       <label className="block text-sm"><SfProjectMessage id="/source_32eddb1f6e7afecda97c83e5" params={{p0: (<input aria-label={sfProjectCopy.text("/source_f06cee4c8dec5a4647e9ddf8")} value={query} onChange={event => {setQuery(event.target.value); setLimit(40)}} className="mt-1 w-full" />)}} /></label>
       <div className="space-y-2">{shown.slice(0, limit).map(option => <label key={option.resourceKey} className="flex items-start gap-2 break-words text-sm">
-        <input type="checkbox" aria-label={`背景资料：${option.label}`} checked={selected.includes(option.resourceKey)} disabled={props.disabled || !selected.includes(option.resourceKey) && selected.length >= 128}
+        <input type="checkbox" aria-label={sfProjectCopy2.text("/source_9ae7318b1414e40fca28e737", {p0: (`${(option.label)}`)})} checked={selected.includes(option.resourceKey)} disabled={props.disabled || !selected.includes(option.resourceKey) && selected.length >= 128}
           onChange={event => props.onChange(event.target.checked ? [...selected, option.resourceKey] : selected.filter(key => key !== option.resourceKey))} />
-        <span>{option.label}<span className="ml-2 text-xs text-text-muted">{CHAT_BACKGROUND_LABELS[option.resourceKind] ?? '世界资料'}</span></span>
+        <span>{option.label}<span className="ml-2 text-xs text-text-muted">{CHAT_BACKGROUND_LABELS[option.resourceKind] ?? <SfProjectMessage2 id="/source_827e4fd8281d531291b850f8" />}</span></span>
       </label>)}</div>
       {!shown.length && <p><SfProjectMessage id="/source_8f297a76a9389cc82021787a" /></p>}
       {shown.length > limit && <button type="button" className="lf-action" onClick={() => setLimit(limit + 40)}><SfProjectMessage id="/source_58c2c1eb996421a36f563887" /></button>}

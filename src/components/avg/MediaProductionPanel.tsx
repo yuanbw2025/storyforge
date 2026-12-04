@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect, useMemo, useState } from 'react'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1, WorkspaceScope } from '../../lib/types'
@@ -43,6 +44,8 @@ function RawChoiceCard({ scope, productionId, requirement,visualVersion, raw, pr
   processed?:ProductBuildArtifactRecordV1;needsProcessing:boolean
   reviewPolicy:boolean;review?:ProductBuildArtifactRecordV1;reviewCandidate?:ProductBuildArtifactRecordV1;reviewLocked:boolean;anyReviewPending:boolean;onReviewPending:(key:string,pending:boolean)=>void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const image=needsProcessing?processed:raw
   const [observed, setObserved] = useState(''),[originalObserved,setOriginalObserved]=useState(''), [reviewed, setReviewed] = useState('')
   useEffect(() => { setObserved('');setOriginalObserved('') }, [expanded, image?.contentHash,raw?.contentHash,scope.projectId,scope.worldId,scope.workId])
@@ -71,9 +74,9 @@ function RawChoiceCard({ scope, productionId, requirement,visualVersion, raw, pr
     raw={{visualVersion,requirementKey:requirement.requirementKey,version:image.version,contentHash:image.contentHash,processed:needsProcessing}} comparisonAspectRatio={reviewPolicy?requirement.width/requirement.height:undefined}
     smallImageSizes={reviewPolicy&&requirement.consumer.slot==='icon'?[32,48]:undefined} onObserved={()=>setObserved(image.contentHash)} onUnavailable={()=>setObserved('')}/></>:null
   const sourcePreviewOnly=needsProcessing&&!processed&&!!raw&&!!rawAsset
-  return <article className="avg-assembly-candidate" aria-label={`图片候选：${requirement.name}`}><h5>{requirement.name}</h5>
-    <p>{selected ? '已确认选用' : raw&&sourcePreviewOnly ? '原图已接收，等待本地加工' : raw ? '原图已接收，等待作者选择' : '等待生成'}{pending ? ` · 选图候选 v${pending.version}` : ''}</p>
-    {raw && rawAsset && <button className="lf-action" disabled={anyReviewPending} onClick={onExpand}>{expanded ? '隐藏原图' : '查看原图'}：{requirement.name}</button>}
+  return <article className="avg-assembly-candidate" aria-label={sfProjectCopy2.text("/source_39ffb91711b5b946f80616fb", {p0: (`${(requirement.name)}`)})}><h5>{requirement.name}</h5>
+    <p>{selected ? <SfProjectMessage2 id="/source_f20500bbda6feef51adc8933" /> : raw&&sourcePreviewOnly ? <SfProjectMessage2 id="/source_ae81e635e9bad9ca7f7fea87" /> : raw ? <SfProjectMessage2 id="/source_928e9013745ce4d7f42722bb" /> : <SfProjectMessage2 id="/source_1b130189d1a91ff1a79e3104" />}{pending ? <SfProjectMessage2 id="/source_bbd997fab6f249ec22182b8b" params={{p0: (`${(pending.version)}`)}} /> : ''}</p>
+    {raw && rawAsset && <button className="lf-action" disabled={anyReviewPending} onClick={onExpand}>{expanded ? <SfProjectMessage2 id="/source_f0b5b542740c778f4515a544" /> : <SfProjectMessage2 id="/source_3bf80228de8cb64171a5a76e" />}：{requirement.name}</button>}
     {sourcePreviewOnly&&<p><SfProjectMessage id="/source_43996dfe69a3d212ab361de7" /></p>}
     {sourcePreviewOnly&&expanded&&<MediaAssetPreview scope={scope} asset={rawAsset!} productionId={productionId} caption="供应商原图（保留，尚未加工）"
       raw={{visualVersion,requirementKey:requirement.requirementKey,version:raw!.version,contentHash:raw!.contentHash}}/>}
@@ -205,7 +208,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
   return <section className="lf-paper avg-image-production" aria-label={sfProjectCopy.text("/source_e83b5e83cd07cd017adb96db")}><h4><SfProjectMessage id="/source_dc31506d7ef10c3277216f87" params={{p0: (<small><SfProjectMessage id="/source_5e42855db36df8e95a65b4c8" /></small>)}} /></h4>
     <p><SfProjectMessage id="/source_32b534ab7ad69898e081f756" /></p>
     {!enabled && <p><SfProjectMessage id="/source_1ca298860666526c9c26d69f" /></p>}
-    {enabled && <p>{zeroImagePlan?'本方案保留原图，图片任务为零调用复验。':readiness.ready ? '本机 Agnes 图片配置已就绪，账户可用性与费用以实际回执为准。' : `${readiness.issue ?? '图片配置尚未就绪'} 请在通用设置中核对 Agnes 配置。`}</p>}
+    {enabled && <p>{zeroImagePlan?<SfProjectMessage2 id="/source_31ccf934a908a649aa8b7f06" />:readiness.ready ? <SfProjectMessage2 id="/source_8e2dccba30689f7ce80de097" /> : <SfProjectMessage2 id="/source_887a0184b6f264db148ccae9" params={{p0: (`${(readiness.issue ?? '图片配置尚未就绪')}`)}} />}</p>}
     {error && <p role="alert">{error}</p>}
     {enabled&&!visualPlanning&&<details open={familyOpen} onToggle={event=>setFamilyOpen(event.currentTarget.open)}><summary><SfProjectMessage id="/source_f4378efe63a048b2deaa4ecd" /></summary><CharacterFamilyPanel scope={scope} view={view} workspace={workspace} visible={visible&&familyOpen} disabled={editDisabled||pending||anyReviewPending||!canEdit} onPending={setFamilyPending} onAction={onAction} onReload={onReload} onNotice={onNotice}/></details>}
     {workspace.mediaBatch?.characterFamily&&<p><SfProjectMessage id="/source_0379773f32d02aaa8488e35e" /></p>}
@@ -245,12 +248,12 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
         <label><SfProjectMessage id="/source_8daf2efe8f07a906eae2c645" params={{p0: (<input type="checkbox" checked={externalAllowed} onChange={e => { setExternalAllowed(e.target.checked); changed() }} />)}} /></label>
         <label><SfProjectMessage id="/source_6c2a3fcb2f956aba6898e242" params={{p0: (<input type="checkbox" checked={derivativeAllowed} onChange={e => { setDerivativeAllowed(e.target.checked); changed() }} />)}} /></label>
         <button className="lf-action" onClick={()=>void onAction(addReference)}><SfProjectMessage id="/source_6cc046055d13c04cdaac7a51" /></button>
-        <ol>{references.map((r, i) => <li key={r.assetKey}>{i + 1}. {referenceNames[r.assetKey]??importImages.find(a => a.assetKey === r.assetKey)?.name ?? '已授权生成参考'} · {PURPOSES.find(([key]) => key === r.purpose)?.[1]}<button className="lf-action" onClick={() => { setReferences(references.filter((_, j) => j !== i)); changed() }}><SfProjectMessage id="/source_66f62c0a690eb23ea5809634" /></button></li>)}</ol>
+        <ol>{references.map((r, i) => <li key={r.assetKey}>{i + 1}. {referenceNames[r.assetKey]??importImages.find(a => a.assetKey === r.assetKey)?.name ?? <SfProjectMessage2 id="/source_c080a7f320ad487d99335199" />} · {PURPOSES.find(([key]) => key === r.purpose)?.[1]}<button className="lf-action" onClick={() => { setReferences(references.filter((_, j) => j !== i)); changed() }}><SfProjectMessage id="/source_66f62c0a690eb23ea5809634" /></button></li>)}</ol>
       </details>
       <button className="lf-action" disabled={!name.trim() || !prompt.trim()} onClick={addRequirement}><SfProjectMessage id="/source_448c95e343cb3629d3b78f2f" /></button>
     </fieldset></details></>}
     {!visualPlanning&&<><h5><SfProjectMessage id="/source_57a06fdff970ad1b4b01186e" params={{p0: (requirements.length)}} /></h5>
-    <ol>{requirements.map((r, i) => <li key={r.requirementKey}><SfProjectMessage id="/source_dd0b75c570531366822fb3a0" params={{p0: (<strong>{r.name}</strong>), p1: (KINDS.find(([key]) => key === (r.consumer.domain === 'reference' ? 'reference' : r.consumer.slot === 'icon' ? 'icon' : r.consumer.slot === 'detail' ? 'detail' : r.mediaKind))?.[1]), p2: (r.references.length)}} /><details><summary><SfProjectMessage id="/source_781c4a49a8a35bb0b10b07a7" /></summary><p>{r.prompt}</p><p><SfProjectMessage id="/source_34d30db42c201e629a843c98" params={{p0: (r.invariants.join('；') || '未另设')}} /></p><p><SfProjectMessage id="/source_1e40953d64592414b45f149a" params={{p0: ([r.negativePrompt, ...r.forbiddenDepictions].filter(Boolean).join('；') || '未另设')}} /></p><p>{r.width} × {r.height} · {r.resolutionTier} · {r.alpha === 'required' ? '要求透明像素' : '未要求透明'}</p><ul>{r.references.map(ref => <li key={ref.assetKey}>{ref.purpose} · {ref.allowedChange} · {ref.license}</li>)}</ul></details>
+    <ol>{requirements.map((r, i) => <li key={r.requirementKey}><SfProjectMessage id="/source_dd0b75c570531366822fb3a0" params={{p0: (<strong>{r.name}</strong>), p1: (KINDS.find(([key]) => key === (r.consumer.domain === 'reference' ? 'reference' : r.consumer.slot === 'icon' ? 'icon' : r.consumer.slot === 'detail' ? 'detail' : r.mediaKind))?.[1]), p2: (r.references.length)}} /><details><summary><SfProjectMessage id="/source_781c4a49a8a35bb0b10b07a7" /></summary><p>{r.prompt}</p><p><SfProjectMessage id="/source_34d30db42c201e629a843c98" params={{p0: (r.invariants.join('；') || '未另设')}} /></p><p><SfProjectMessage id="/source_1e40953d64592414b45f149a" params={{p0: ([r.negativePrompt, ...r.forbiddenDepictions].filter(Boolean).join('；') || '未另设')}} /></p><p>{r.width} × {r.height} · {r.resolutionTier} · {r.alpha === 'required' ? <SfProjectMessage2 id="/source_4f5b72ac1a25c85eb712318f" /> : <SfProjectMessage2 id="/source_e19d2100380d56e6c9353e64" />}</p><ul>{r.references.map(ref => <li key={ref.assetKey}>{ref.purpose} · {ref.allowedChange} · {ref.license}</li>)}</ul></details>
       <button className="lf-action" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily} onClick={() => { setRequirements(requirements.filter((_, j) => j !== i)); changed() }}><SfProjectMessage id="/source_4c4bf3878e17c1cc58dce043" /></button></li>)}</ol>
     <div className="avg-actions"><button className="lf-action" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily || !pending || !requirements.length} onClick={() => {
       if (name.trim() || prompt.trim() || references.length) { setError('请先将正在填写的图片加入需求清单，再保存整批需求'); return }
@@ -262,7 +265,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
         await keepAvgGeneratedStageDraftV1({scope,productionId,expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!})
         await onReload();onNotice('已在编辑草稿中保留准确旧图并结束本批需求；新版本仍需核对方案与确认演出，旧图和调用账单保留。')
       })}><SfProjectMessage id="/source_2f67cc284dccef94d1832be4" /></button>}
-      <span>{pending ? '图片需求尚未保存，请保存或撤销后切换分区。' : workspace.mediaBatch ? '图片需求已保存，尚需在制作页确认方案并开始。' : '保存图片需求不会开始调用。'}</span></div></>}
+      <span>{pending ? <SfProjectMessage2 id="/source_814665649a94a49df53e8a99" /> : workspace.mediaBatch ? <SfProjectMessage2 id="/source_d61bc70ec9cfc42a37e074c3" /> : <SfProjectMessage2 id="/source_f3ae3c350f1868a82e187471" />}</span></div></>}
     {(workspace.mediaBatch?.visualReviewPolicy||visualPlanning)&&<ImageProcessingPlanPanel scope={scope} workspace={workspace} view={view} draftRevision={view.draft.revision} canEdit={(visualPlanning?canPrepareProcessing:canEdit)&&enabled}
       disabled={disabled||rawSelectionPending||pending||familyPending||anyReviewPending} onPending={setProcessingPending} onAction={onAction} onReload={onReload} onNotice={onNotice}/>}
     {currentBatch&&!visualPlanning&&assembly?.version!==3&&<MediaRecoveryPanel scope={scope} view={view} disabled={editDisabled||pending||familyPending||anyReviewPending} visible={visible} onAction={onAction} onReload={onReload} onNotice={onNotice}/>}
@@ -291,7 +294,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
       {!sourcesReady && <p><SfProjectMessage id="/source_54e83adb5a849f14a5b99379" /></p>}
       {blockedProcessing.map(task=><p role="alert" key={task.taskKey}><SfProjectMessage id="/source_3d2436f2bb8620f0e7e4f834" params={{p0: (task.taskKey), p1: (task.blocker??'请检查制作记录')}} /></p>)}
       {recovery&&<p><SfProjectMessage id="/source_d9733bb544558e6ee6f9b29e" params={{p0: (recovery.retained.length), p1: (recovery.rerunRequirementKeys.length)}} /></p>}
-      <button className="lf-action lf-action-primary" disabled={editDisabled || pending || familyPending || anyReviewPending || blockedProcessing.length>0 || assembly?.version===3&&!avgVoiceProductionEnabledV3() || (newRequests>0&&(!enabled||!readiness.ready)) || !canAdopt || !sourcesReady || !unfinished} onClick={() => void onGenerate()}>{assembly?.version===3?'执行已确认的图片及联合配音任务':outstanding===0&&pendingProcessing>0?`执行本地加工（0 次新请求）`:visualPlanning&&view.details?.executionBrief?.avgVisualPlanning?.rawReuse?.length?`复验并执行本批图片（最多 ${newRequests} 次新请求）`:recovery?`复验并执行本批图片（最多 ${newRequests} 次新请求）`:`生成本批图片（最多 ${outstanding} 次）`}</button>
+      <button className="lf-action lf-action-primary" disabled={editDisabled || pending || familyPending || anyReviewPending || blockedProcessing.length>0 || assembly?.version===3&&!avgVoiceProductionEnabledV3() || (newRequests>0&&(!enabled||!readiness.ready)) || !canAdopt || !sourcesReady || !unfinished} onClick={() => void onGenerate()}>{assembly?.version===3?<SfProjectMessage2 id="/source_3f098c7be6b9294f29cd3543" />:outstanding===0&&pendingProcessing>0?<SfProjectMessage2 id="/source_840e1f41c6f5a477f8f3d51f" />:visualPlanning&&view.details?.executionBrief?.avgVisualPlanning?.rawReuse?.length?<SfProjectMessage2 id="/source_556f0c57f4f696683960d4f5" params={{p0: (`${(newRequests)}`)}} />:recovery?<SfProjectMessage2 id="/source_556f0c57f4f696683960d4f5" params={{p0: (`${(newRequests)}`)}} />:<SfProjectMessage2 id="/source_e5bf908295855808f892582a" params={{p0: (`${(outstanding)}`)}} />}</button>
       {generating && <button className="lf-action" onClick={onCancel}><SfProjectMessage id="/source_1ed6c7b1899d84395926d929" /></button>}
       {currentBatch.requirements.map(r => <RawChoiceCard key={`${build.id}:${r.requirementKey}`} scope={scope} productionId={productionId} requirement={r} visualVersion={visual?.version===5?5:undefined}
         expanded={visible && expandedKey === r.requirementKey} onExpand={() => setPreviewKey(expandedKey === r.requirementKey ? '' : r.requirementKey)}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useRef, useState} from 'react'
 import type {CharacterInteractionRuntimeState, WorkspaceScope} from '../../lib/types'
@@ -46,16 +47,16 @@ export default function MemoryPanel(props: Props) {
       {item.authoredByPlayer && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a9fac2ac4d86ab85562ab4fd" /></p>}
       {item.playerPinned && <p className="text-xs text-accent"><SfProjectMessage id="/source_176b5e168c652a22ceddfa48" /></p>}
       <details className="text-xs"><summary className="cursor-pointer py-1 text-accent"><SfProjectMessage id="/source_3565054f080ef7f71a1249d3" params={{p0: (item.sources.length)}} /></summary><div className="mt-2 space-y-2">{item.sources.map(source => <blockquote key={source.messageId} className="border-l-2 border-border pl-3">
-        <p className="mb-1 text-text-muted">{source.speaker}{source.replaced ? ' · 已被后续回复替换' : ''}</p><p className="whitespace-pre-wrap break-words">{source.text}</p>
+        <p className="mb-1 text-text-muted">{source.speaker}{source.replaced ? <SfProjectMessage2 id="/source_a52e8d788466e1134bc40d66" /> : ''}</p><p className="whitespace-pre-wrap break-words">{source.text}</p>
       </blockquote>)}</div></details>
-      {historical ? <p className="text-xs text-text-muted">{item.status === 'superseded' ? '后续对话只使用修正后的有效条目。' : '保留操作历史，不用于后续对话。'}</p> : <div className="flex flex-wrap gap-2">
+      {historical ? <p className="text-xs text-text-muted">{item.status === 'superseded' ? <SfProjectMessage2 id="/source_2445f6f614fbbac682a559ca" /> : <SfProjectMessage2 id="/source_12f2ee1232fe0bec4da7c8bb" />}</p> : <div className="flex flex-wrap gap-2">
         {item.status === 'proposed' && <><button className={button} disabled={disabled || !item.reviewed} onClick={() => void apply(item, {kind: 'accept'})}><SfProjectMessage id="/source_6f6004072ae719c784673f59" /></button><button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'reject'})}>拒绝</button></>}
-        <button className={button} disabled={disabled || plan !== null} onClick={() => void perform(async () => {setPlan(await read(item.memoryId))})}>{item.status === 'proposed' ? '依据原消息修正并采用' : '修正记忆'}</button>
+        <button className={button} disabled={disabled || plan !== null} onClick={() => void perform(async () => {setPlan(await read(item.memoryId))})}>{item.status === 'proposed' ? <SfProjectMessage2 id="/source_26dcfed567f1d0c03f34fac2" /> : <SfProjectMessage2 id="/source_432abbd06eb4f409622ef8d7" />}</button>
         {item.status === 'accepted' && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'disable'})}><SfProjectMessage id="/source_4e6fd0e28c55860b8905d8ed" /></button>}
         {item.status === 'disabled' && <button className={button} disabled={disabled || item.sources.some(s => s.replaced)} onClick={() => void apply(item, {kind: 'enable'})}><SfProjectMessage id="/source_03544575037057b0f94150ca" /></button>}
         {props.interaction.chatNarrative && ['accepted', 'disabled'].includes(item.status) && <button className={button}
           disabled={disabled || !item.playerPinned && (item.content === null || item.sources.some(s => s.replaced))}
-          onClick={() => void apply(item, {kind: item.playerPinned ? 'unpin' : 'pin'})}>{item.playerPinned ? '取消固定' : '固定为必读记忆'}</button>}
+          onClick={() => void apply(item, {kind: item.playerPinned ? 'unpin' : 'pin'})}>{item.playerPinned ? <SfProjectMessage2 id="/source_20590a6a7b9a6ab98794d0a3" /> : <SfProjectMessage2 id="/source_4256e5b65ff71a8ab785ba6d" />}</button>}
         {['accepted', 'disabled'].includes(item.status) && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'revoke'})}><SfProjectMessage id="/source_bf2fa345636549a6e81aac19" /></button>}
       </div>}
       {replacement && <button type="button" className={button} onClick={() => followCorrection(replacement.memoryId)}><SfProjectMessage id="/source_131a434de409f7f67ee6083b" params={{p0: (CHAT_MEMORY_STATUS_LABELS[replacement.status])}} /></button>}
@@ -79,6 +80,8 @@ export default function MemoryPanel(props: Props) {
 
 function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; disabled: boolean; onCancel: () => void;
   onRefresh: () => Promise<void>; onSave: (action: Extract<ChatMemoryManagementActionV1, {kind: 'correct'}>) => Promise<void>}) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const {plan} = props
@@ -101,7 +104,7 @@ function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; 
     <fieldset className="space-y-2"><legend className="text-sm"><SfProjectMessage id="/source_dfaf7f9e1fddc1f4c0197eb1" params={{p0: (selected.length)}} /></legend>
       <input disabled={props.disabled} className={field} aria-label={sfProjectCopy.text("/source_088d17af5b504c0893a50dfb")} placeholder={sfProjectCopy.text("/source_7ed938f33d944a3ccbb6b783")} value={query} onChange={event => {setQuery(event.target.value); setShown(20)}} />
       <div className="max-h-64 space-y-2 overflow-y-auto">{candidates.slice(0, shown).map((source, index) => <label key={source.messageId} className="flex items-start gap-2 rounded border border-border p-2 text-xs">
-        <input disabled={props.disabled} type="checkbox" aria-label={`选用来源 ${index + 1}：${source.speaker}`} className="mt-0.5 shrink-0" checked={selected.includes(source.sequence)} onChange={() => toggle(source.sequence)} />
+        <input disabled={props.disabled} type="checkbox" aria-label={sfProjectCopy2.text("/source_d00118727550e2c163240109", {p0: (`${(index + 1)}`), p1: (`${(source.speaker)}`)})} className="mt-0.5 shrink-0" checked={selected.includes(source.sequence)} onChange={() => toggle(source.sequence)} />
         <span className="min-w-0"><strong>{source.speaker}</strong><span className="mt-1 block whitespace-pre-wrap break-words">{source.text}</span></span>
       </label>)}</div>
       {candidates.length > shown && <button type="button" className={button} onClick={() => setShown(n => n + 20)}><SfProjectMessage id="/source_487cab5d856bded20e62331e" params={{p0: (candidates.length - shown)}} /></button>}
@@ -113,9 +116,9 @@ function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; 
     {!excerptValid && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_2a9f4fa174f39b9b410bd5e9" /></p>}
     <label className="block text-sm"><SfProjectMessage id="/source_10caf8c09aac93543870b9fd" params={{p0: (<input disabled={props.disabled} aria-label={sfProjectCopy.text("/source_2d7ddcf8d90eec83105323fa")} className={field} maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} />)}} /></label>
     <p className="text-xs text-text-muted"><SfProjectMessage id="/source_cbd624e5bb1808b5c7189a44" params={{p0: (plan.memory.status === 'disabled' ? '保存后仍保持停用，不会自动恢复使用。' : '保存后使用你修正的摘要，旧条目进入历史。')}} /></p>
-    {(props.stale || retired) && <p role="status" className="text-xs text-warning">{retired ? '原条目已由其他操作处理。你的文字尚未保存，请保留后重新选择当前条目。' : '聊天已变化。你的修正仍在本页，请重新核对来源后再保存。'}</p>}
+    {(props.stale || retired) && <p role="status" className="text-xs text-warning">{retired ? <SfProjectMessage2 id="/source_3ae7dc96dd00b47724ae1020" /> : <SfProjectMessage2 id="/source_f083841f650dc25bbf97a8b2" />}</p>}
     <div className="flex flex-wrap gap-2">
-      <button type="submit" className={`${button} text-accent`} disabled={props.disabled || props.stale || !valid}>{plan.memory.status === 'proposed' ? '保存修正并采用' : '保存修正'}</button>
+      <button type="submit" className={`${button} text-accent`} disabled={props.disabled || props.stale || !valid}>{plan.memory.status === 'proposed' ? <SfProjectMessage2 id="/source_5d98f930e4ff8425e2bc4105" /> : <SfProjectMessage2 id="/source_46edd6012441ed67c346453c" />}</button>
       <button type="button" className={button} disabled={props.disabled} onClick={() => void props.onRefresh()}><SfProjectMessage id="/source_789f8cd986e9dc396fbb6ea0" /></button>
       <button type="button" className={button} disabled={props.disabled} onClick={props.onCancel}><SfProjectMessage id="/source_275284257b18750e37823d81" /></button>
     </div>

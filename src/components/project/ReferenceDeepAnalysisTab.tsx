@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -318,7 +319,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       {isAnalyzing && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm text-accent"><Loader2 className="w-4 h-4 animate-spin" /> {preparing ? '正在读取并保存原文…' : `正在分析 v${selectedRun?.version}…`}</div>
+            <div className="flex items-center gap-2 text-sm text-accent"><Loader2 className="w-4 h-4 animate-spin" /> {preparing ? <SfProjectMessage2 id="/source_cdd3b99c58a236422b6871d7" /> : <SfProjectMessage2 id="/source_4e69635b3093d83083891948" params={{p0: (`${(selectedRun?.version)}`)}} />}</div>
             <button onClick={() => preparing ? uploadControllerRef.current?.abort() : cancelRefAnalysisPipeline()}
               className="flex items-center gap-1 px-3 py-1 text-xs text-red-400 border border-red-400/30 rounded"><SfProjectMessage id="/source_4ece11a7e5328a4013e6c55b" params={{p0: (<StopCircle className="w-3.5 h-3.5" />)}} /></button>
           </div>
@@ -342,7 +343,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
             )}
             {(selectedRun.status === 'ready' || selectedRun.status === 'superseded') && (
               <button onClick={handleActivate} className="flex items-center gap-1 px-3 py-1.5 text-xs bg-accent text-white rounded">
-                <CheckCircle2 className="w-3.5 h-3.5" /> {selectedRun.status === 'superseded' ? '回滚到此版本' : '确认并激活'}
+                <CheckCircle2 className="w-3.5 h-3.5" /> {selectedRun.status === 'superseded' ? <SfProjectMessage2 id="/source_fd640d4abd9f3f1ee3d0cc35" /> : <SfProjectMessage2 id="/source_0eeeee788cb5d248c49e141a" />}
               </button>
             )}
             {selectedRun.status !== 'active' && (

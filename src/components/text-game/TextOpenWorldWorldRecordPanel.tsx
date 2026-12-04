@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import {
@@ -30,6 +31,8 @@ export default function TextOpenWorldWorldRecordPanel(props: {
   projection: TextOpenWorldPlayerWorldRecordProjectionV1
   onFocusLocation(locationKey: string): void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [activeTab, setActiveTab] = useState<TextOpenWorldPlayerWorldRecordTabV1>('relationships')
@@ -189,7 +192,7 @@ export default function TextOpenWorldWorldRecordPanel(props: {
             className="mt-3 rounded border border-border px-2 py-1 text-[11px] hover:border-accent hover:text-accent"
           ><SfProjectMessage id="/source_48ac3b45dddd86094ce576e4" /></button>}
         </li>)}
-      </ul> : <EmptyState>{props.projection.encyclopedia.entries.length ? '没有匹配当前筛选的百科条目。' : '旅途中还没有形成可查看的百科记录。'}</EmptyState>}
+      </ul> : <EmptyState>{props.projection.encyclopedia.entries.length ? sfProjectCopy2.text("/source_54cd1c05d94258caddf94e48") : sfProjectCopy2.text("/source_ee9e85d05d69fe8750cb2d79")}</EmptyState>}
     </section>}
 
     {activeTab === 'rumors' && <section
@@ -225,7 +228,7 @@ export default function TextOpenWorldWorldRecordPanel(props: {
             <div className="flex flex-wrap items-start justify-between gap-2"><div><span className="text-[10px] text-text-muted">{entry.categoryLabel} · {entry.originLabel}</span><h4 className="font-semibold">{entry.headline}</h4></div>{entry.timeLabel && <span className="text-[10px] text-text-muted">{entry.timeLabel}</span>}</div>
             {entry.details.map((detail, index) => <p key={`${entry.uiId}-detail-${index}`} className="mt-1 text-text-muted">{detail}</p>)}
           </li>)}
-        </ol> : <EmptyState>{props.projection.history.status === 'awaiting-events' ? '等待事件记录同步。' : '还没有可回顾的行动或世界变化。'}</EmptyState>}
+        </ol> : <EmptyState>{props.projection.history.status === 'awaiting-events' ? sfProjectCopy2.text("/source_74c163803fbee233d1b9e582") : sfProjectCopy2.text("/source_fb2a8d52a85b77fc41b2c9f2")}</EmptyState>}
       </div>
       <div>
         <h3 className="mb-2 text-xs font-semibold"><SfProjectMessage id="/source_f25b755315b956f8b5579aa4" /></h3>

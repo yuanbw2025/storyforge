@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * AI 消耗统计页 — 设置区
@@ -161,8 +162,8 @@ export default function UsageStatsPage({ project }: Props) {
                   <td className="px-3 py-2 text-right text-text-secondary tabular-nums">{e.inputTokens.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right text-text-secondary tabular-nums">{e.outputTokens.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
-                    <div className="text-text-primary">{e.costUsd == null ? '订阅额度 / 费用未知' : fmtUsd(e.costUsd)}</div>
-                    <div className="text-text-muted text-xs">{e.costUsd == null ? '不计入 API 费用合计' : fmtCny(e.costUsd * rate)}</div>
+                    <div className="text-text-primary">{e.costUsd == null ? <SfProjectMessage2 id="/source_01d620005fc985c5b5628f1b" /> : fmtUsd(e.costUsd)}</div>
+                    <div className="text-text-muted text-xs">{e.costUsd == null ? <SfProjectMessage2 id="/source_5c1b18350ab7291dc6cc017d" /> : fmtCny(e.costUsd * rate)}</div>
                   </td>
                 </tr>
               )

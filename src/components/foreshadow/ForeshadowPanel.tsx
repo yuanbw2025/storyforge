@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import AcknowledgedTextField from '../shared/AcknowledgedTextField'
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
@@ -45,6 +46,8 @@ const STATUS_FLOW: ForeshadowStatus[] = ['planned', 'planted', 'echoed', 'resolv
 interface Props { project: Project }
 
 export default function ForeshadowPanel({ project }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { foreshadows, loadAll: loadForeshadows, addForeshadow, updateForeshadow, deleteForeshadow, updateStatus, loadError } = useForeshadowStore()
@@ -515,7 +518,7 @@ export default function ForeshadowPanel({ project }: Props) {
                   <label key={`${candidate.name}:${index}`}
                     className={`block rounded-lg border p-3 ${selectedCandidates.has(index) ? 'border-accent/30 bg-accent/5' : 'border-border opacity-60'}`}>
                     <div className="flex items-start gap-3">
-                      <input type="checkbox" aria-label={`选择伏笔候选 ${index + 1}`}
+                      <input type="checkbox" aria-label={sfProjectCopy2.text("/source_f297df7ef6b598cfb375ecbd", {p0: (`${(index + 1)}`)})}
                         checked={selectedCandidates.has(index)} disabled={selectionFrozen || aiBusy}
                         onChange={event => setSelectedCandidates(current => {
                           const next = new Set(current)
@@ -541,7 +544,7 @@ export default function ForeshadowPanel({ project }: Props) {
                     aria-label={sfProjectCopy.text("/source_1101bdfc06ed3ac52b1d1ffe")}
                     disabled={aiBusy || (!resumeAdoption && aiCandidate.suggestions.length > 0 && selectedCandidates.size === 0)}
                     className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40">
-                    {resumeAdoption ? '继续已冻结写入' : `确认所选（${selectedCandidates.size}）`}
+                    {resumeAdoption ? <SfProjectMessage2 id="/source_7d02ce4ef76df04a53c04ad1" /> : <SfProjectMessage2 id="/source_04aef96e0c3c060e2e28bcdf" params={{p0: (`${(selectedCandidates.size)}`)}} />}
                   </button>
                 </div>
               </div>

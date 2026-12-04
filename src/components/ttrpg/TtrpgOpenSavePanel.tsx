@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { ProductRuntimeCheckpoint, ProductRuntimeSession } from '../../lib/types'
@@ -12,6 +13,8 @@ export default function TtrpgOpenSavePanel(props: {
   onBranch: (title: string) => Promise<number>
   onRestoreCheckpoint: (id: number) => Promise<number>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [checkpointName, setCheckpointName] = useState('冒险检查点')
@@ -45,7 +48,7 @@ export default function TtrpgOpenSavePanel(props: {
       <ul className="space-y-2">
         {props.checkpoints.filter(row => row.sessionId === props.session.id).map(row => <li key={row.id} className="flex flex-wrap items-center gap-2">
           <span>{row.name} · {new Date(row.createdAt).toLocaleString('zh-CN')}</span>
-          <button disabled={row.id == null} onClick={() => void run(() => props.onRestoreCheckpoint(row.id!), '已建立恢复分支。')} aria-label={`从检查点 ${row.name} 建立恢复分支`}><SfProjectMessage id="/source_defd452ac99255391f510728" /></button>
+          <button disabled={row.id == null} onClick={() => void run(() => props.onRestoreCheckpoint(row.id!), '已建立恢复分支。')} aria-label={sfProjectCopy2.text("/source_7af002381407c4c65d353812", {p0: (`${(row.name)}`)})}><SfProjectMessage id="/source_defd452ac99255391f510728" /></button>
         </li>)}
       </ul>
       {props.checkpoints.length === 0 && <p className="text-sm text-text-muted"><SfProjectMessage id="/source_40a1f91c32d8f358b2502a39" /></p>}

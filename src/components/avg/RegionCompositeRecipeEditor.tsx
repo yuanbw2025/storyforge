@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -87,7 +88,7 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
       </select>)}} /></label>
       {loading && <p role="status"><SfProjectMessage id="/source_4e318365d4fedee44a2b9f47" /></p>}{loadError && <p role="alert">{loadError}</p>}
       {!!images && <p><SfProjectMessage id="/source_f0fee5696cf8965744ce449d" params={{p0: (images.raw.asset.name), p1: (images.base.asset.name)}} /></p>}
-      {!matches && <button className="lf-action" disabled={!images || disabled || loading || busy} onClick={begin}>{recipe ? '以此底图重新配置区域' : '使用此底图配置局部表情'}</button>}
+      {!matches && <button className="lf-action" disabled={!images || disabled || loading || busy} onClick={begin}>{recipe ? <SfProjectMessage2 id="/source_8c6dfc9e8eb98f5eb9416d8d" /> : <SfProjectMessage2 id="/source_5eca3f409b1ba82ec7ecb36c" />}</button>}
       {!!recipe && matches && <>
         <p><SfProjectMessage id="/source_f566c06cb08fd7236f1302c4" /></p>
         <label><SfProjectMessage id="/source_dfc354ad58d2521e738e0afa" params={{p0: (<select aria-label={sfProjectCopy.text("/source_b1fcb77fdeb3507468405362")} disabled={disabled || !recipe.regions.length || busy} value={index} onChange={event => setIndex(Number(event.target.value))}>

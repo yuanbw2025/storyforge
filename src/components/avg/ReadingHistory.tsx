@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import type { AvgReadingHistoryV1 } from '../../lib/avg/reading-contract'
@@ -14,7 +15,7 @@ export function ReadingHistory(props: { entries: AvgReadingHistoryV1[]; urls: Re
     {entry.voiceAssetKey && (props.urls[entry.voiceAssetKey]||props.onReplayRequested) && <button type="button" onClick={() => {setReplay({ index: entry.index, generation: (replay?.generation ?? 0)+1 });props.onReplayRequested?.(entry.voiceAssetKey)}}><SfProjectMessage id="/source_a1f17094c25ce3c29f25d76e" params={{p0: (entry.index+1)}} /></button>}
   </article>)}{!props.entries.length && <p><SfProjectMessage id="/source_f6eb12d5d0035249a6f51b30" /></p>}
     {selected?.kind==='line'&&selected.voiceAssetKey&&<>
-      {src?<StageAudio key={`${replay!.index}:${replay!.generation}`} src={src} volume={props.volume} loop={false} channel="history" paused={props.paused} />:<p role="status">{props.failedAssetKeys?.includes(selected.voiceAssetKey)?'片段暂不可用，请重试资源或选择其它记录。':'正在读取回听片段…'}</p>}
+      {src?<StageAudio key={`${replay!.index}:${replay!.generation}`} src={src} volume={props.volume} loop={false} channel="history" paused={props.paused} />:<p role="status">{props.failedAssetKeys?.includes(selected.voiceAssetKey)?<SfProjectMessage2 id="/source_9c42557fd3d973833390e063" />:<SfProjectMessage2 id="/source_6daccbf6c2aee41817fb51ea" />}</p>}
       <button type="button" onClick={() => {setReplay(null);props.onReplayRequested?.(null)}}><SfProjectMessage id="/source_c0229fbc8c1a1315fe82f9c6" /></button>
     </>}
   </div>

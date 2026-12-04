@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import {
@@ -60,7 +61,7 @@ function InventoryActionButton(props: {
     {action.confirmationRequired && action.available && <small className="text-[9px] text-text-muted">
       <SfProjectMessage id="/source_be70095a15d5d05e36c3def9" /></small>}
     {!action.available && <small className="max-w-60 text-[9px] leading-4 text-warning">
-      {action.unavailableReasons.map(reason => reason.message).join('；') || '当前不可执行。'}
+      {action.unavailableReasons.map(reason => reason.message).join('；') || <SfProjectMessage2 id="/source_ae009acee8d6393539ea7dfb" />}
     </small>}
   </div>
 }
@@ -159,14 +160,14 @@ function InventoryDetail(props: {
       <div>
         <dt className="text-[9px] text-text-muted">用途</dt>
         <dd className="mt-1">{item.category.kind === 'equipment'
-          ? '装备后改变角色属性。'
+          ? <SfProjectMessage2 id="/source_764f4a976a08998adab4d5b6" />
           : item.category.kind === 'consumable'
-            ? '通过正式使用行动消耗并生效。'
+            ? <SfProjectMessage2 id="/source_28d26b391a9329e0739c8868" />
             : item.category.kind === 'material'
-              ? '用于已发布配方；制作入口在制作功能中。'
+              ? <SfProjectMessage2 id="/source_32537cb3ceeada963f8954ac" />
               : item.category.kind === 'quest'
-                ? '用于任务推进并受到关键保护规则约束。'
-                : '用途由已发布内容决定。'}</dd>
+                ? <SfProjectMessage2 id="/source_eebb09a5c9368a09edf5e757" />
+                : <SfProjectMessage2 id="/source_abd823ba0c6a6bdf7c62fd13" />}</dd>
       </div>
       <div>
         <dt className="text-[9px] text-text-muted"><SfProjectMessage id="/source_39343d0e617966f991e2b173" /></dt>
@@ -238,6 +239,8 @@ export interface TextOpenWorldInventoryPanelProps {
 }
 
 export default function TextOpenWorldInventoryPanel(props: TextOpenWorldInventoryPanelProps) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy2 = useSfProjectCopy()
 
   const inventory = projectTextOpenWorldPlayerInventoryV1(props.projection)
@@ -415,7 +418,7 @@ export default function TextOpenWorldInventoryPanel(props: TextOpenWorldInventor
                   <span className="min-w-0">
                     <strong className="block break-words text-xs">{item.title}</strong>
                     <small className="mt-1 block text-[9px] text-text-muted">
-                      {item.category.label}{item.equippedQuantity ? ` · 已装备 ${item.equippedQuantity}` : ''}
+                      {item.category.label}{item.equippedQuantity ? <SfProjectMessage2 id="/source_abcd80e4e7ff69a5456c308e" params={{p0: (`${(item.equippedQuantity)}`)}} /> : ''}
                     </small>
                   </span>
                   <strong className="self-center font-mono text-xs text-accent">×{item.quantity}</strong>
@@ -425,7 +428,7 @@ export default function TextOpenWorldInventoryPanel(props: TextOpenWorldInventor
           : <div className="mt-6 grid place-items-center gap-2 rounded border border-dashed border-border p-6 text-center">
               <PackageOpen className="h-6 w-6 text-text-muted" aria-hidden="true" />
               <p className="m-0 text-xs text-text-muted">
-                {inventory.items.length ? '没有符合当前筛选的物品。' : '背包为空。'}
+                {inventory.items.length ? <SfProjectMessage2 id="/source_45b52c9508f9113f1e2b82c0" /> : <SfProjectMessage2 id="/source_97ae7b1674e823c97b453fe9" />}
               </p>
               {!!inventory.items.length && <button
                 type="button"
@@ -460,12 +463,12 @@ export default function TextOpenWorldInventoryPanel(props: TextOpenWorldInventor
           <header className="flex items-center justify-between gap-2 border-b border-border/70 pb-3">
             <h3 className="text-sm font-semibold">{slot.label}</h3>
             <span className="rounded-full border border-border px-2 py-1 text-[9px] text-text-muted">
-              {slot.current ? '已装备' : '空槽位'}
+              {slot.current ? <SfProjectMessage2 id="/source_a68821c6195f910352ff4baa" /> : <SfProjectMessage2 id="/source_a244e21556ea3314314c0377" />}
             </span>
           </header>
-          <section className="mt-3 rounded bg-bg-base/60 p-3" aria-label={`${slot.label}当前装备`}>
+          <section className="mt-3 rounded bg-bg-base/60 p-3" aria-label={sfProjectCopy3.text("/source_e95561e3d495e45816e50d53", {p0: (`${(slot.label)}`)})}>
             <small className="text-[9px] text-text-muted"><SfProjectMessage id="/source_96dab22a52cdd219503dcf3b" /></small>
-            <strong className="mt-1 block break-words text-xs">{slot.current?.title ?? '未装备'}</strong>
+            <strong className="mt-1 block break-words text-xs">{slot.current?.title ?? <SfProjectMessage2 id="/source_2e03e7c94fc7b46fa88bf76c" />}</strong>
             {slot.current && <div className="mt-3 grid gap-2">
               <EquipmentPreview title={sfProjectCopy2.text("/source_6f0118f369519b4bcb2e808f")} preview={slot.current.preview} />
               <InventoryActionButton
@@ -476,7 +479,7 @@ export default function TextOpenWorldInventoryPanel(props: TextOpenWorldInventor
               />
             </div>}
           </section>
-          <section className="mt-4" aria-label={`${slot.label}候选装备`}>
+          <section className="mt-4" aria-label={sfProjectCopy3.text("/source_df4de8f01ea3423e8639ce18", {p0: (`${(slot.label)}`)})}>
             <h4 className="text-xs font-semibold"><SfProjectMessage id="/source_793b2b668ae628a1116227f3" /></h4>
             {slot.candidates.length
               ? <ul className="mt-2 grid gap-3">

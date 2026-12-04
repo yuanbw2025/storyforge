@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -579,7 +580,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
     >
       <h4 className="text-xs font-semibold"><SfProjectMessage id="/source_60695f24a7e35a84e43cca47" /></h4>
       <p className="mt-2 text-xs leading-5 text-text-muted">
-        {props.ineligibleReason ?? '只有当前 Build 中完整性与产品生产验证均通过的可编辑内容才能创建修改方案。'}
+        {props.ineligibleReason ?? <SfProjectMessage2 id="/source_88271c962ee3e24ea27e3c46" />}
       </p>
     </section>
   }
@@ -612,7 +613,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
 
     {loading && !context ? <p className="py-6 text-center text-xs text-text-muted"><SfProjectMessage id="/source_d6367e6bc43ca0fddc770024" params={{p0: (<Loader2 className="mx-auto mb-2 h-4 w-4 animate-spin" aria-hidden="true" />)}} /></p> : context && <>
       <dl className="mt-4 grid gap-2 text-[10px] sm:grid-cols-2">
-        <div className="rounded border border-border p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_0ea59770d0ac30a7ee8c2d58" /></dt><dd className="mt-1 break-all font-mono">{context.target.artifactKey}{context.target.entityIdentity ? ` · ${context.target.entityIdentity}` : ' · 整体 Artifact'}</dd></div>
+        <div className="rounded border border-border p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_0ea59770d0ac30a7ee8c2d58" /></dt><dd className="mt-1 break-all font-mono">{context.target.artifactKey}{context.target.entityIdentity ? ` · ${context.target.entityIdentity}` : <SfProjectMessage2 id="/source_29369796a568f17818b9f10c" />}</dd></div>
         <div className="rounded border border-border p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_85346eba4f56207eafcb1141" /></dt><dd className="mt-1"><SfProjectMessage id="/source_055ff70cdd032943e227d700" params={{p0: (context.ownerSiblingGroup.outputArtifactKeys.length), p1: (context.ownerSiblingGroup.ownerTaskKey)}} /></dd></div>
       </dl>
 
@@ -787,7 +788,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
             className="inline-flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs font-medium text-white disabled:opacity-40"
           >
             {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-            {state.candidate ? '修订修改候选' : '生成修改候选'}
+            {state.candidate ? <SfProjectMessage2 id="/source_8c084a4db6cfe2ba680cf8a8" /> : <SfProjectMessage2 id="/source_1ce35359bd275ab7acf3461d" />}
           </button>
         </div>
       </div>}
@@ -804,7 +805,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         <dl className="mt-3 grid gap-2 text-[10px] sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_aef43249b9f7d1758010bbbd" /></dt><dd className="mt-1">{state.candidate.patch.operations.length}</dd></div>
           <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_cbcc68b18bb9b8a34a054165" /></dt><dd className="mt-1">{state.candidate.rebuiltArtifacts.length}/{state.candidate.ownerSiblingGroup.outputArtifactKeys.length}</dd></div>
-          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_b32368daaec1bc087b3856e1" /></dt><dd className="mt-1">{state.candidate.mode} · {state.runState ?? '状态未知'}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_b32368daaec1bc087b3856e1" /></dt><dd className="mt-1">{state.candidate.mode} · {state.runState ?? <SfProjectMessage2 id="/source_93e474c68ed556478a63700b" />}</dd></div>
           <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_1aab53c2481cdacf7bd4a2da" /></dt><dd className="mt-1"><SfProjectMessage id="/source_a36059a6c68d6b2b261b74c8" params={{p0: (state.candidate.modelUsage.modelCalls), p1: (state.candidate.modelUsage.inputTokens + state.candidate.modelUsage.outputTokens), p2: (state.candidate.modelUsage.durationMs), p3: (state.candidate.modelUsage.costUsd == null ? '' : ` · $${state.candidate.modelUsage.costUsd.toFixed(4)}`)}} /></dd></div>
         </dl>
 
@@ -927,7 +928,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
                 <div><dt className="text-text-muted">Tokens</dt><dd>{(repairPreview.impactPlan.estimatedRerunBudget.inputTokens + repairPreview.impactPlan.estimatedRerunBudget.outputTokens).toLocaleString('zh-CN')}</dd></div>
                 <div><dt className="text-text-muted"><SfProjectMessage id="/source_00c2db94e00e7146e9b08e64" /></dt><dd><SfProjectMessage id="/source_67d54f9c74b780b7c8b29102" params={{p0: (Math.ceil(repairPreview.impactPlan.estimatedRerunBudget.durationMs / 1000))}} /></dd></div>
                 <div><dt className="text-text-muted"><SfProjectMessage id="/source_56da0c91e4af574d5fdde7ee" /></dt><dd><SfProjectMessage id="/source_bc6e9e8802708b892fef3341" params={{p0: (repairPreview.impactPlan.estimatedRerunBudget.storageBytes.toLocaleString('zh-CN'))}} /></dd></div>
-                <div><dt className="text-text-muted"><SfProjectMessage id="/source_0dfe4f48d9a95ca1b943b16f" /></dt><dd>{repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd == null ? '未定价' : `$${repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd.toFixed(4)}`}</dd></div>
+                <div><dt className="text-text-muted"><SfProjectMessage id="/source_0dfe4f48d9a95ca1b943b16f" /></dt><dd>{repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd == null ? <SfProjectMessage2 id="/source_b769180d023c4d197936da60" /> : `$${repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd.toFixed(4)}`}</dd></div>
               </dl>
             </section>
           </div>

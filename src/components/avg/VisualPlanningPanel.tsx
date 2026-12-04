@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState } from 'react'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../../lib/types'
@@ -36,6 +37,8 @@ function ProposalCard({scope,view,proposal,workspace,disabled,declaration,onActi
   onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(text:string)=>void;onPending:(key:string,value:boolean)=>void
   onContinue:()=>Promise<void>;continueDisabled:boolean
 }) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const original = JSON.parse(proposal.payloadJson) as {targetArtifactKey:string;payload:Semantic;modelPayload?:Semantic}
@@ -58,7 +61,7 @@ function ProposalCard({scope,view,proposal,workspace,disabled,declaration,onActi
   const change=(update:(next:Semantic)=>void)=>{const next=structuredClone(value);update(next);setValue(next);setChanged(true);setReviewed(false)}
   const selection={scope,productionId,expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision,artifactKey:key,
     proposal:{artifactKey:proposal.artifactKey,version:proposal.version,contentHash:proposal.contentHash}}
-  return <article className="avg-input-card" aria-label={`专业方案：${label}`}><h5>{label}</h5>
+  return <article className="avg-input-card" aria-label={sfProjectCopy3.text("/source_5b1b2f8330ba53a96c76ece9", {p0: (`${(label)}`)})}><h5>{label}</h5>
     <p><SfProjectMessage id="/source_3e25c7b09452ec5067050845" params={{p0: (accepted?'此方案已明确采用。':pending?'已有待确认版本，请核对后采用。':original.modelPayload?'历史方案已复验，尚未采用。':'原始方案已接收，尚未采用。')}} /></p>
     {!accepted&&!producerSettled&&<div role="status"><p><SfProjectMessage id="/source_fc69e3c54885d3e098fcac08" /></p>
       <button className="lf-action" disabled={continueDisabled} onClick={()=>void onContinue()}><SfProjectMessage id="/source_df5b115ce92c77d802f7f52d" /></button></div>}
@@ -69,14 +72,14 @@ function ProposalCard({scope,view,proposal,workspace,disabled,declaration,onActi
         {(['medium','rendering','lighting','composition'] as const).map((field,i)=><label key={field}>{['画面媒介','绘制方式','光照方向','构图与留白'][i]}<textarea aria-label={['画面媒介','绘制方式','光照方向','构图与留白'][i]} value={value.style[field]} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.visual-bible')p.style[field]=e.target.value})}/></label>)}
         <label><SfProjectMessage id="/source_95fced0a4825f91b1acf585b" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_29a114ef61a0494508f49172")} value={value.style.palette.join('\n')} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.visual-bible')p.style.palette=list(e.target.value)})}/>)}} /></label>
         {value.subjects.map((subject,i)=><fieldset key={subject.subjectKey}><legend><SfProjectMessage id="/source_6c0638425e8220b56b19a37c" params={{p0: (subjectName(subject.subjectKey))}} /></legend>
-          {(['identityInvariants','allowedChanges','forbiddenDepictions'] as const).map((field,j)=><label key={field}><SfProjectMessage id="/source_c0d674a13bcd9ff2d9670209" params={{p0: (['主体保持项','主体允许变化','主体不得表现的信息'][j]), p1: (<textarea aria-label={`${['主体保持项','主体允许变化','主体不得表现的信息'][j]}（每行一项）`} value={subject[field].join('\n')} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.visual-bible')p.subjects[i][field]=list(e.target.value)})}/>)}} /></label>)}
+          {(['identityInvariants','allowedChanges','forbiddenDepictions'] as const).map((field,j)=><label key={field}><SfProjectMessage id="/source_c0d674a13bcd9ff2d9670209" params={{p0: (['主体保持项','主体允许变化','主体不得表现的信息'][j]), p1: (<textarea aria-label={sfProjectCopy3.text("/source_7a35263cdcef10d466579544", {p0: (`${(['主体保持项','主体允许变化','主体不得表现的信息'][j])}`)})} value={subject[field].join('\n')} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.visual-bible')p.subjects[i][field]=list(e.target.value)})}/>)}} /></label>)}
         </fieldset>)}
       </>:<>
         <label><SfProjectMessage id="/source_aa1e5377e9c1d06d70dcbb25" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_0b29782d0570060faadabc26")} value={value.designIntent} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.media-brief')p.designIntent=e.target.value})}/>)}} /></label>
         {value.outputs.map((output,i)=>{const template=view.details!.executionBrief!.avgVisualPlanning!.scope.templates.find(t=>t.parameters.requirementKey===output.requirementKey)!;return <fieldset key={output.requirementKey}><legend>{template.parameters.name}</legend>
           <label><SfProjectMessage id="/source_a9d0098f086968f706efb21a" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_8c16c5212f31cfdb515096a2")} value={output.prompt} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.media-brief')p.outputs[i].prompt=e.target.value})}/>)}} /></label>
           <label><SfProjectMessage id="/source_07e23347f61d36f4865de60e" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_7085854dfbec9ac4065c92bf")} value={output.negativePrompt} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.media-brief')p.outputs[i].negativePrompt=e.target.value})}/>)}} /></label>
-          {(['invariants','forbiddenDepictions'] as const).map((field,j)=><label key={field}><SfProjectMessage id="/source_c0d674a13bcd9ff2d9670209" params={{p0: (['本图保持项','本图不得表现的信息'][j]), p1: (<textarea aria-label={`${['本图保持项','本图不得表现的信息'][j]}（每行一项）`} value={output[field].join('\n')} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.media-brief')p.outputs[i][field]=list(e.target.value)})}/>)}} /></label>)}
+          {(['invariants','forbiddenDepictions'] as const).map((field,j)=><label key={field}><SfProjectMessage id="/source_c0d674a13bcd9ff2d9670209" params={{p0: (['本图保持项','本图不得表现的信息'][j]), p1: (<textarea aria-label={sfProjectCopy3.text("/source_7a35263cdcef10d466579544", {p0: (`${(['本图保持项','本图不得表现的信息'][j])}`)})} value={output[field].join('\n')} onChange={e=>change(p=>{if(p.schema==='storyforge.avg.media-brief')p.outputs[i][field]=list(e.target.value)})}/>)}} /></label>)}
           <p><SfProjectMessage id="/source_7f8d51fd88bb53b7acc1fb39" /></p>
         </fieldset>})}
       </>}
@@ -134,7 +137,7 @@ export default function VisualPlanningPanel({scope,view,workspace,disabled,visib
         {generating&&<button className="lf-action" onClick={onCancel}><SfProjectMessage id="/source_4b9c0cf9731310f9f951dfa5" /></button>}
         {proposals.map(proposal=><ProposalCard key={`${build.id}:${proposal.artifactKey}:${proposal.contentHash}`} {...{scope,view,proposal,workspace,declaration,onAction,onReload,onNotice,onPending:cardPending,
           onContinue:onGenerate,continueDisabled:!enabled||disabled||edited||pendingCards||!sourcesReady||!declaration.trim()||generating||closed}} disabled={!enabled||disabled||edited||closed}/>)}
-        {closed&&<p role={failed&&!pendingVersion?'alert':undefined}>{pendingVersion?'上一版已停止，旧方案与账单保留。新方案须另行明确开始，不会自动调用。':failed?'本批尚未完成，已停止自动调用。原始返回、已发生的调用与费用记录保留。可在此准备新版本，核对后另行开始。':'本次制作已结束或暂停，方案与账单保留，当前不会自动调用。'}{build.previewHash&&'冻结预览可在制作页试玩。'}</p>}
+        {closed&&<p role={failed&&!pendingVersion?'alert':undefined}>{pendingVersion?<SfProjectMessage2 id="/source_b07c52ee4180bead0dd2cf26" />:failed?<SfProjectMessage2 id="/source_b28ed14b0a563a67e7bfb201" />:<SfProjectMessage2 id="/source_3ab44a9c3059ffb6522290f4" />}{build.previewHash&&<SfProjectMessage2 id="/source_68eda02cde76838eb185db87" />}</p>}
         {enabled&&!pendingVersion&&!build.previewHash&&['cancelled','failed','recovery-required'].includes(build.status)&&<>
           <p><SfProjectMessage id="/source_2c4c49b4e6569420addd5caa" /></p>
           <button className="lf-action" disabled={disabled||edited||pendingCards||generating} onClick={()=>void onAction(async()=>{

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react'
 import { Plus, Trash2, ChevronDown, ChevronRight, MapPin, GitBranch, List, Sparkles, Image, Copy, Check, Loader2 } from 'lucide-react'
@@ -339,7 +340,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
               className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded-md hover:bg-accent-hover disabled:opacity-50 transition-colors"
             >
               {ai.isStreaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              {ai.isStreaming ? 'AI 生成中...' : '生成 AI 概念地图'}
+              {ai.isStreaming ? <SfProjectMessage2 id="/source_6d7d18514f244cd4e9c4f4e2" /> : <SfProjectMessage2 id="/source_1e667ca7f77381cba0f16851" />}
             </button>
             <button
               onClick={handleGenerateImagePrompt}

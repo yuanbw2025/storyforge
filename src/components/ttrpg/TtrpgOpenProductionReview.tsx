@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ProductProductionBriefV3 } from '../../lib/types'
@@ -53,10 +54,10 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
   const checkboxClass = 'mr-2 accent-accent'
   const cardClass = 'rounded border border-border bg-bg-base p-3'
   return <section className="mt-4 rounded border border-accent/40 bg-accent/5 p-4 text-xs text-text-primary" data-testid="ttrpg-open-production-review">
-    <h3 className="font-semibold">{taskKey === 'ttrpg.open.source-facts' ? '核对来源事实' : '核对角色属性'}</h3>
+    <h3 className="font-semibold">{taskKey === 'ttrpg.open.source-facts' ? <SfProjectMessage2 id="/source_131964978e0aa501825d613f" /> : <SfProjectMessage2 id="/source_c9c1f5874e66ff57fd75d53c" />}</h3>
     <p className="my-2 leading-5 text-text-muted"><SfProjectMessage id="/source_5cfb2ca9cfaf37dbbe586310" /></p>
     {props.owner && !props.value.trim() && <button type="button" className="rounded border border-accent/40 px-3 py-2" disabled={props.disabled || reading} onClick={() => { void load() }}>
-      {reading ? '正在读取原稿…' : '读取本任务待审稿'}
+      {reading ? <SfProjectMessage2 id="/source_9278d222e282f81856e55a3e" /> : <SfProjectMessage2 id="/source_7d35ef697f2fd0a25e1c95d6" />}
     </button>}
     {parsed?.error && <p role="alert" className="my-2 text-error"><SfProjectMessage id="/source_9556cc46b8abd5d72a9d592c" params={{p0: (parsed.error)}} /></p>}
     {draft && <>

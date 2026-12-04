@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useMemo, useState} from 'react'
 import type {ProductRuntimePackageV1, WorkspaceScope} from '../../lib/types'
@@ -47,7 +48,7 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
       return <article key={asset.assetKey} className="min-w-0 rounded border border-border p-3">
         <h4>{asset.name}</h4><p>{uses.join('；')}</p>
         <ChatImage image={current?.urls[asset.assetKey] ? {url: current.urls[asset.assetKey], alt: asset.altText} : null}
-          className="max-h-72 w-full object-contain" fallback={<p>{!current ? '正在校验图片…' : '图片暂不可用，文字内容仍可查看。'}</p>}/>
+          className="max-h-72 w-full object-contain" fallback={<p>{!current ? '正在校验图片…' : <SfProjectMessage2 id="/source_5ddbc5845ce0b429142ee3fc" />}</p>}/>
         {current?.failures[asset.assetKey] && <p role="status">{current.failures[asset.assetKey]}</p>}
         <details><summary><SfProjectMessage id="/source_558fa81a3ae6abca8a91757d" /></summary><p>来源：{asset.source}</p><p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (asset.license)}} /></p><p><SfProjectMessage id="/source_93bc664c32336e23c6a407c7" params={{p0: (asset.width), p1: (asset.height), p2: (asset.mimeType), p3: (asset.byteSize)}} /></p><p className="break-all">{asset.contentHash}</p></details>
       </article>

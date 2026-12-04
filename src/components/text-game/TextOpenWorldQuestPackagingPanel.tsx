@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { MapPinned, Sparkles } from 'lucide-react'
 import type {
@@ -67,7 +68,7 @@ export default function TextOpenWorldQuestPackagingPanel(
       onClick={() => props.onGenerate(props.slot.questInstanceKey)}
     >
       <Sparkles aria-hidden="true" />
-      {props.busy ? '正在核对任务槽并包装…' : presentation ? '重新生成地区文案' : props.issue ? '重新尝试AI包装' : 'AI包装这个地区任务'}
+      {props.busy ? <SfProjectMessage2 id="/source_1bc4557eb4e92354b27d0419" /> : presentation ? <SfProjectMessage2 id="/source_e4e6c11638d4e3cdad7e0b26" /> : props.issue ? <SfProjectMessage2 id="/source_4b21b67c69da87ffb5f924f2" /> : <SfProjectMessage2 id="/source_06afbfed69793c36602ee379" />}
     </button>}
   </section>
 }

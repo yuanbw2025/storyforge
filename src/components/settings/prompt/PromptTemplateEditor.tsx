@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { STORY_CORE_CONTENT_METHODS, STORY_CORE_MODE_METHODS, storyCoreMethodFlags } from '../../../lib/creation/story-core-content-skill'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import {
@@ -320,7 +321,7 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
         <div className="flex flex-col gap-1 mb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <label className="text-sm font-medium text-text-primary">{pt('userPrompt')}</label>
           <span className="text-xs text-text-muted">
-             {pt('supports')} <code className="px-1 bg-bg-base rounded">{'{{var}}'}</code>  {pt('and')} <code className="px-1 bg-bg-base rounded">{'{{#if var}}...{{/if}}'}</code>
+             {pt('supports')} <code className="px-1 bg-bg-base rounded">{'{{var}}'}</code>  {pt('and')} <code className="px-1 bg-bg-base rounded">{<SfProjectMessage id="/source_efb6737236b51b39e58c5aaa" />}</code>
           </span>
         </div>
         <textarea

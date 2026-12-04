@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from "react";
 import type { WorkspaceScope, ProductRuntimePackageV1 } from "../../lib/types";
@@ -81,12 +82,12 @@ export default function AuthorInspector({
       <section className="lf-paper">
         <h3>
           {page === "characters"
-            ? "居民档案"
+            ? <SfProjectMessage2 id="/source_79d8fc556bade433788b9b54" />
             : page === "schedule"
-              ? "日程与事件"
+              ? <SfProjectMessage2 id="/source_080fe11e63f0dd9b0688c986" />
               : page === "media"
-                ? "小镇与设施"
-                : "素材管理"}
+                ? <SfProjectMessage2 id="/source_1086271cdb8de7c231330022" />
+                : <SfProjectMessage2 id="/source_9eedd5faf6ec5ab0a79b6966" />}
         </h3>
         <p>
           <SfProjectMessage id="/source_0f275ffb552b42ca4486d5ab" /></p>
@@ -135,7 +136,7 @@ export default function AuthorInspector({
                               )[k] ?? k}
                             </strong>
                             <div className="town-object-value">
-                              {k==='schedule' && Array.isArray(v) ? <table><thead><tr><th>时段</th><th>地点</th><th><SfProjectMessage id="/source_9e9bead81498b8980af6092c" /></th></tr></thead><tbody>{(v as import('../../lib/types').AiTownScheduleEntryV1[]).map((entry,index)=><tr key={index}><td>{{morning:'早上','late-morning':'上午',noon:'中午',afternoon:'下午',evening:'晚上',midnight:'午夜'}[entry.slot]}</td><td>{campaign.map.locations.find(l=>l.key===entry.locationKey)?.title??'未识别地点'}</td><td>{entry.activity}</td></tr>)}</tbody></table>
+                              {k==='schedule' && Array.isArray(v) ? <table><thead><tr><th>时段</th><th>地点</th><th><SfProjectMessage id="/source_9e9bead81498b8980af6092c" /></th></tr></thead><tbody>{(v as import('../../lib/types').AiTownScheduleEntryV1[]).map((entry,index)=><tr key={index}><td>{{morning:'早上','late-morning':'上午',noon:'中午',afternoon:'下午',evening:'晚上',midnight:'午夜'}[entry.slot]}</td><td>{campaign.map.locations.find(l=>l.key===entry.locationKey)?.title??<SfProjectMessage2 id="/source_b23d999a8564a7e8eb12302b" />}</td><td>{entry.activity}</td></tr>)}</tbody></table>
                               : k==='startingKnowledge' && Array.isArray(v) ? <ul>{(v as Array<{statement:string;visibility:string}>).map((fact,index)=><li key={index}>{fact.statement} · {{public:'公开',private:'私密',secret:'秘密'}[fact.visibility]??fact.visibility}</li>)}</ul>
                               : typeof v==='boolean' ? (v?'是':'否') : Array.isArray(v)&&v.every(item=>typeof item==='string') ? <ul>{v.map((text,index)=><li key={index}>{text}</li>)}</ul> : typeof v==='string' ? v : JSON.stringify(v,null,2)}
                             </div>

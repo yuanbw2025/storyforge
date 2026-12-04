@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
   ATLAS_LAYER_LABELS,
@@ -245,7 +246,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm border-b border-border bg-bg-base text-text-primary">
         {expanded && <strong className="mr-auto">{config.mapName}</strong>}
         {navigation}
-        <strong>{reference ? '作者参考布局' : '设定自动布局'}</strong>
+        <strong>{reference ? <SfProjectMessage2 id="/source_43355ba61ec825b121d32804" /> : <SfProjectMessage2 id="/source_d55a0c43daa9459aec373d37" />}</strong>
         <label className="flex items-center gap-2">
           <span>画风</span>
           <select aria-label={sfProjectCopy.text("/source_f30163cdfb3c958c36a16005")} className="bg-bg-base border border-border rounded px-2 py-1"
@@ -271,7 +272,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
             onChange={event => setTextScale(Number(event.target.value))} className="w-20" />), p1: (<output>{Math.round(textScale * 100)}%</output>)}} /></label>
         {config.atlasReference && (
           <button onClick={() => setAuto((v) => !v)}>
-            {reference ? '查看纯自动结果' : '查看参考布局'}
+            {reference ? <SfProjectMessage2 id="/source_3ef94f68a7865b75cad50a26" /> : <SfProjectMessage2 id="/source_116997ed5f1a6523af1dce02" />}
           </button>
         )}
         {offshore.length > 0 && (
@@ -313,7 +314,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
                       <span>{label}</span>
                       {!available && (
                         <span className="ml-auto text-xs text-text-muted">
-                          {baked ? '绘画底图内' : key === 'scaleBar' ? '未设定距离' : '无此类数据'}
+                          {baked ? <SfProjectMessage2 id="/source_658d6049ab1dc4c24902404e" /> : key === 'scaleBar' ? <SfProjectMessage2 id="/source_066843d8fa3001c447bc4d8e" /> : <SfProjectMessage2 id="/source_427589068b0211cb0f384f2e" />}
                         </span>
                       )}
                     </label>
@@ -324,13 +325,13 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
           )}
         </div>
         <button onClick={() => setExpanded((v) => !v)}>
-          {expanded ? (onReference ? '返回工作台' : '收起地图') : '展开地图'}
+          {expanded ? (onReference ? <SfProjectMessage2 id="/source_de7efab05d739c462aa22a23" /> : <SfProjectMessage2 id="/source_02a0f86110fc01857401a7a8" />) : <SfProjectMessage2 id="/source_fd5062f07cc16f0cd1002934" />}
         </button>
         <button onClick={exportMap} disabled={!terrain}>
           <SfProjectMessage id="/source_e4355e54516fbd2fd490a9f0" /></button>
         {onReference && (
           <label className="cursor-pointer">
-            {loading ? '保存中…' : '导入参考布局'}
+            {loading ? '保存中…' : <SfProjectMessage2 id="/source_5efc3ce977c0e8820bc6bbc9" />}
             <input
               type="file"
               accept=".json"

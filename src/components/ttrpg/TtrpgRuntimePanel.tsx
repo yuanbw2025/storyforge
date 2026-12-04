@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useTtrpgOpenPreviewEnabledV1 } from '../../lib/ttrpg/open-preview-preferences'
 import { Link } from 'react-router'
@@ -28,6 +29,8 @@ export default function TtrpgRuntimePanel(props: {
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null
   onOnlineHandoffConsumed?: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const store = useTtrpgRuntimePlayerStore()
@@ -111,7 +114,7 @@ export default function TtrpgRuntimePanel(props: {
       {!selected ? <div className="flex h-full items-center justify-center text-sm text-text-muted"><SfProjectMessage id="/source_5dff33ceec4b0865a3510ba4" /></div> : store.runtimeState.ttrpg?.product ? <div className="mx-auto max-w-6xl space-y-4">
         <header className="flex items-start justify-between gap-4">
           <div><div className="mb-1 text-xs text-text-muted"><SfProjectMessage id="/source_1814a5adf8ef9090158dd9c3" /></div><h1 className="text-xl font-semibold text-text-primary">{selected.title}</h1><p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_d36d614357138e0b7932ab83" params={{p0: (store.runtimeState.lastSequence), p1: (store.checkpoints.length)}} /></p></div>
-          <button disabled={busy} onClick={() => void remove()} className="rounded p-2 text-danger hover:bg-danger/10" title={sfProjectCopy.text("/source_04bbd05c304362e204c8abff")} aria-label={`删除跑团存档 ${selected.title}`}><Trash2 className="h-4 w-4" /></button>
+          <button disabled={busy} onClick={() => void remove()} className="rounded p-2 text-danger hover:bg-danger/10" title={sfProjectCopy.text("/source_04bbd05c304362e204c8abff")} aria-label={sfProjectCopy2.text("/source_3fb20f4c6b05c6f9d1ac5a08", {p0: (`${(selected.title)}`)})}><Trash2 className="h-4 w-4" /></button>
         </header>
         {(store.error || actionError) && <div className="rounded border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{actionError || store.error}</div>}
         {((!props.authorPanel && !props.initialOnlineHandoff) || (openRun && (props.authorPanel === 'inventory' || props.authorPanel === 'tabletop') && !props.initialOnlineHandoff)) && <fieldset disabled={saving} aria-label={sfProjectCopy.text("/source_0b0b0ae022796ca8edf88af9")}>
@@ -119,7 +122,7 @@ export default function TtrpgRuntimePanel(props: {
             scope={props.workspaceScope} onChanged={() => store.select(selected.id!)} onCheckpoint={name => store.checkpoint(name)} onBusyChange={setPlaying} />
         </fieldset>}
         <Link to={`/play/session/${selected.id}`} className="inline-flex text-sm text-accent"><SfProjectMessage id="/source_83fc44c458de87e53daaa586" /></Link>
-        {(!openRun || openPreview) && <button className="text-xs text-text-muted underline underline-offset-4" onClick={() => setToolsOpen(value => !value)}>{openRun ? (toolsOpen ? '收起存档工具' : '存档与分支') : (toolsOpen ? '收起主持工具' : '主持、联机与存档工具')}</button>}
+        {(!openRun || openPreview) && <button className="text-xs text-text-muted underline underline-offset-4" onClick={() => setToolsOpen(value => !value)}>{openRun ? (toolsOpen ? <SfProjectMessage2 id="/source_3415a4e8e45c06814c535037" /> : <SfProjectMessage2 id="/source_4bcf87f2210688df0accd759" />) : (toolsOpen ? <SfProjectMessage2 id="/source_89e07000b2d1ffb4b1d8c7ca" /> : <SfProjectMessage2 id="/source_e076d17241e13c5a30600576" />)}</button>}
         {openRun ? <>
           {(props.authorPanel === 'room' || props.initialOnlineHandoff) && <section role="status"><p><SfProjectMessage id="/source_62f1fd57489be1332394c880" /></p></section>}
           {openPreview && (props.authorPanel === 'history' || toolsOpen) && <TtrpgOpenSavePanel key={selected.id}
