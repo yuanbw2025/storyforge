@@ -862,6 +862,52 @@ test('MCP library grants find native works and can open a selected work only aft
   }
 })
 
+test('MCP writes and reads back the native snapshot in the author-bound folder', async ({ page }) => {
+  await openHome(page)
+  const project = await createFixture(page, 'independent-work', '文件夹快照属主')
+  await page.evaluate(async projectId => {
+    const module = '/storyforge/src/lib/storage/project-storage-workspace.ts'
+    const { bindCreatedProjectStorageWorkspace } = await import(module) as typeof import('../../src/lib/storage/project-storage-workspace')
+    const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录', { create: true })
+    await bindCreatedProjectStorageWorkspace(projectId, directory)
+  }, project.projectId)
+  await page.goto('./home/settings?project=' + project.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  try {
+    const initial = await invoke(client, 'project_folder_snapshot_get')
+    expect(initial.result).toMatchObject({ bound: true, readable: true, writable: true, snapshot: null })
+    expect(JSON.stringify(initial.result)).not.toContain('独立作者目录')
+    const start = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-first-save', expectedSha256: null })
+    expect(start.state).toBe('awaiting_author')
+    await expect(dialog.getByText('文件夹快照属主 · 独立作者目录', { exact: true })).toBeVisible()
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toBeNull()
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const result = await waitForOperation(client, start.operationId!, 'committed')
+    const observed = result.result?.snapshot as { filename: string; sha256: string; size: number }
+    const payload = await page.evaluate(async name => {
+      const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录')
+      return (await (await directory.getFileHandle(name)).getFile()).text()
+    }, observed.filename)
+    expect(observed.sha256).toBe(createHash('sha256').update(payload).digest('hex'))
+    expect(observed.size).toBe(Buffer.byteLength(payload, 'utf8'))
+    expect(JSON.parse(payload).project.workspaceUid).toBe(result.result?.workspaceUid)
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(observed)
+    expect((await invoke(client, 'project_folder_snapshot_save', { requestKey: 'wrong-native-folder-revision', expectedSha256: null })).state).toBe('conflict')
+    const outdated = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-stale-confirmation', expectedSha256: observed.sha256 })
+    expect(outdated.state).toBe('awaiting_author')
+    await page.evaluate(async projectId => {
+      const module = '/storyforge/src/lib/storage/project-storage-workspace.ts'
+      const { bindCreatedProjectStorageWorkspace } = await import(module) as typeof import('../../src/lib/storage/project-storage-workspace')
+      await bindCreatedProjectStorageWorkspace(projectId,
+        await (await navigator.storage.getDirectory()).getDirectoryHandle('另一独立目录', { create: true }))
+    }, project.projectId)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toBeNull()
+  } finally { await client.close() }
+})
+
 test('MCP saves, exports and removes a locally selected native Work cover', async ({ page }) => {
   await openHome(page)
   const fixture = await createFixture(page, 'independent-work', '授权封面')

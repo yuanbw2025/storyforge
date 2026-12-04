@@ -97,14 +97,21 @@ export function backupFilename(workspaceUid: string): string {
   return `storyforge-uid%${encoded}.json`
 }
 
-async function readSnapshotText(handle: FileSystemDirectoryHandle, filename: string): Promise<string | null> {
+async function readSnapshotFile(handle: FileSystemDirectoryHandle, filename: string): Promise<File | null> {
   try {
     const file = await handle.getFileHandle(filename)
-    return await (await file.getFile()).text()
+    return await file.getFile()
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'NotFoundError') return null
     throw cause
   }
+}
+
+export async function readProjectFolderSnapshot(handle: FileSystemDirectoryHandle, workspaceUid: string) {
+  const file = await readSnapshotFile(handle, backupFilename(workspaceUid))
+  if (!file?.size) return null
+  assertSnapshotOwner(await file.text(), workspaceUid)
+  return file
 }
 
 function assertSnapshotOwner(text: string, workspaceUid: string): void {
@@ -124,6 +131,8 @@ function assertSnapshotOwner(text: string, workspaceUid: string): void {
 export async function writeProjectSnapshotToFolder(
   handle: FileSystemDirectoryHandle,
   projectId: number,
+  options?: { assertOriginal?: (file: File | null) => Promise<void>; assertCommitAuthority?: () => Promise<void>;
+    readBack?: (file: File) => Promise<void> },
 ): Promise<boolean> {
   const project = await db.projects.get(projectId)
   if (!project) return false
@@ -131,10 +140,13 @@ export async function writeProjectSnapshotToFolder(
   const data = await exportProjectJSON(projectId)
   if (data.project.workspaceUid !== project.workspaceUid) throw new Error('工作区身份已变化，请重新保存快照。')
   const payload = JSON.stringify(data, null, 2)
-  const original = await readSnapshotText(handle, filename)
+  const originalFile = await readSnapshotFile(handle, filename)
+  const original = originalFile ? await originalFile.text() : null
   // Creating the first writable handle can leave an empty file if the staged
   // write fails. Only this UID-specific path is eligible for the next attempt.
   if (original !== null && original !== '') assertSnapshotOwner(original, project.workspaceUid)
+  await options?.assertOriginal?.(originalFile?.size ? originalFile : null)
+  await options?.assertCommitAuthority?.()
   const fileHandle = await handle.getFileHandle(filename, { create: true })
   const writable = await fileHandle.createWritable()
   // FSA stages data until close(). Recheck the visible file after opening and
@@ -149,10 +161,16 @@ export async function writeProjectSnapshotToFolder(
     await assertUnchanged()
     await writable.write(payload)
     await assertUnchanged()
+    await options?.assertCommitAuthority?.()
     await writable.close()
   } catch (cause) {
     try { await writable.abort() } catch { /* The stream may already be closed. */ }
     throw cause
+  }
+  if (options?.readBack) {
+    const persisted = await fileHandle.getFile()
+    if (await persisted.text() !== payload) throw new Error('未能读回原样保存的工作区快照。')
+    await options.readBack(persisted)
   }
   return true
 }

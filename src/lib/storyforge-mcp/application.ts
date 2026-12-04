@@ -320,6 +320,7 @@ interface PendingRequest {
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
+  folderSnapshotHandle?: FileSystemDirectoryHandle
 }
 
 export interface McpApproval {
@@ -643,6 +644,11 @@ export class McpApplication {
           const native = await import('./task-center')
           result = { state: 'available', result: command.name === 'storyforge_work_task_center_list' ?
             await native.listMcpWorkTasks(owner!, command.args) : await native.readMcpWorkTask(owner!, command.args) }
+          break
+        }
+        case 'storyforge_project_folder_snapshot_get': {
+          const { readMcpFolderSnapshot } = await import('./folder-snapshot')
+          result = { state: 'available', result: await readMcpFolderSnapshot(owner!, this.auth) }
           break
         }
         case 'storyforge_device_examples_list':
@@ -2596,6 +2602,12 @@ export class McpApplication {
     if (command.name === 'storyforge_work_task_center_open') {
       const { previewMcpOpenWorkTask } = await import('./task-center')
       pending.target = (await previewMcpOpenWorkTask(await readAuthorizedWorkspace(this.auth), command.args)).title
+    }
+    if (command.name === 'storyforge_project_folder_snapshot_save') {
+      const { previewMcpFolderSnapshot } = await import('./folder-snapshot')
+      const current = await readAuthorizedWorkspace(this.auth)
+      pending.folderSnapshotHandle = await previewMcpFolderSnapshot(current, this.auth, command.args.expectedSha256)
+      pending.target = current.work.title + ' · ' + pending.folderSnapshotHandle.name
     }
     if (command.name === 'storyforge_device_appearance_set') {
       const { previewMcpAppearance } = await import('./appearance')
@@ -4595,6 +4607,7 @@ export class McpApplication {
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
+        || command.name === 'storyforge_project_folder_snapshot_save'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
@@ -4771,6 +4784,12 @@ export class McpApplication {
       const { path, task } = await previewMcpOpenWorkTask(owner, command.args)
       await this.navigateToNativeView(path)
       return { state: 'completed', result: { path, task } }
+    }
+    if (command.name === 'storyforge_project_folder_snapshot_save') {
+      const { saveMcpFolderSnapshot } = await import('./folder-snapshot')
+      if (!pending.folderSnapshotHandle) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpFolderSnapshot(owner, this.auth,
+        command.args.expectedSha256, pending.folderSnapshotHandle) }
     }
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {
       const { mcpPaintTarget } = await import('./atlas-paint')

@@ -25,6 +25,11 @@ const STORE = 'handles'
 // other tabs still recover from IndexedDB, so durable binding semantics stay
 // unchanged.
 const liveHandles = new Map<string, FileSystemDirectoryHandle>()
+const handleChanges = typeof window !== 'undefined' && typeof window.BroadcastChannel === 'function'
+  ? new window.BroadcastChannel(DB_NAME + ':changes') : undefined
+handleChanges?.addEventListener('message', event => {
+  if (typeof event.data === 'string') liveHandles.delete(event.data)
+})
 
 /** Stable workspace key; survives numeric project id remapping. */
 export const workspaceFolderKey = (workspaceUid: string) => `workspace-${workspaceUid}`
@@ -53,6 +58,7 @@ export async function saveFolderHandle(key: string, handle: FileSystemDirectoryH
       tx.onerror = () => reject(tx.error)
     })
     liveHandles.set(key, handle)
+    handleChanges?.postMessage(key)
   } finally {
     db.close()
   }
@@ -86,6 +92,7 @@ export async function clearFolderHandle(key: string): Promise<void> {
       tx.onerror = () => reject(tx.error)
     })
     liveHandles.delete(key)
+    handleChanges?.postMessage(key)
   } finally {
     db.close()
   }
