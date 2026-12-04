@@ -2,10 +2,11 @@ import { useAIConfigStore } from '../../../stores/ai-config'
 import { usePromptStore } from '../../../stores/prompt'
 import { buildChapterContentRequestV1 } from '../../ai/adapters/chapter-adapter'
 import { buildChapterOutlinePrompt } from '../../ai/adapters/outline-adapter'
-import { describeResolvedAIRequestSettingsV1, resolveRequestConfig, type ChatResult } from '../../ai/client'
+import { describeResolvedAIRequestSettingsV1, resolveRequestConfig, type ChatRequestOptions, type ChatResult } from '../../ai/client'
 import { readAgentRunArtifactExactV1, recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import type { GeneratedOutlineItem } from '../../outline/adopt-generation'
 import { assembleContext } from '../../registry/assemble-context'
+import type { PromptTemplate } from '../../types/prompt'
 import type { ChatMessage, WorkspaceScope } from '../../types'
 import type { AgentRunEventPayloadByTypeV1 } from '../../types/agent-run'
 import { buildCreativeCallEvidenceV1 } from '../creative-execution'
@@ -25,6 +26,14 @@ export const LONGFORM_DRAFT_MODELS = {
   chapter: { skillId: 'prose.longform-draft', entryId: 'longform.draft.chapter', category: 'chapter.content' },
 } as const
 
+export const LONGFORM_BOOK_MODELS = {
+  foundation: { skillId: 'outline.longform-book-design', entryId: 'longform.book.design', category: 'story.generate' },
+  volumes: { skillId: 'outline.longform-book-design', entryId: 'longform.book.design', category: 'outline.volume' },
+  outline: { skillId: 'outline.longform-book-design', entryId: 'longform.book.design', category: 'outline.chapter' },
+  prose: { skillId: 'prose.longform-book', entryId: 'longform.book.prose', category: 'chapter.content' },
+  memory: { skillId: 'prose.longform-book', entryId: 'longform.book.prose', category: 'chapter.memory' },
+} as const
+
 export const PLAN_STEP = 'longform-draft.plan'
 export const REVIEW_STEP = 'longform-draft.review'
 export const MAX_DRAFT_CHAPTERS = MAX_OUTLINE_COPILOT_ITEMS_V1
@@ -33,9 +42,12 @@ export const chapterStep = (index: number) => 'longform-draft.chapter-' + (index
 
 const CANDIDATE_KIND = 'longform-draft-step-v1'
 type ModelStage = keyof typeof LONGFORM_DRAFT_MODELS
+export type BookModelStage = keyof typeof LONGFORM_BOOK_MODELS
+const MODEL_ROUTES = { ...LONGFORM_DRAFT_MODELS, ...LONGFORM_BOOK_MODELS }
+type LongformModelStage = keyof typeof MODEL_ROUTES
 
-function modelRoute(stage: ModelStage) {
-  const { category } = LONGFORM_DRAFT_MODELS[stage]
+function modelRoute(stage: LongformModelStage) {
+  const { category } = MODEL_ROUTES[stage]
   const template = usePromptStore.getState().getActive(category)
   const meta = {
     category, configOverrides: template.modelOverride,
@@ -45,7 +57,7 @@ function modelRoute(stage: ModelStage) {
   return { template, meta, resolution }
 }
 
-export async function freezeLongformDraftModelV1(stage: ModelStage) {
+export async function freezeLongformDraftModelV1(stage: LongformModelStage) {
   const route = modelRoute(stage)
   const { provider, model, baseUrl, temperature, maxTokens } = route.resolution.config
   const { moduleKey, systemPrompt, userPromptTemplate, parameters, modelOverride, examples, continuityMode } = route.template
@@ -53,7 +65,7 @@ export async function freezeLongformDraftModelV1(stage: ModelStage) {
     provider, model,
     routeHash: await hashCanonicalValue({ provider, model, baseUrl, temperature, maxTokens, presetId: route.resolution.presetId }),
     templateHash: await hashCanonicalValue({ moduleKey, systemPrompt, userPromptTemplate, parameters, modelOverride, examples, continuityMode }),
-    entry: await freezeFormalAIEntryBindingV1(LONGFORM_DRAFT_MODELS[stage].entryId),
+    entry: await freezeFormalAIEntryBindingV1(MODEL_ROUTES[stage].entryId),
   }
 }
 
@@ -94,13 +106,20 @@ export async function readLongformDraftStepV1(snapshot: AgentRunSnapshotV1, step
   const context = [...snapshot.events].reverse().find(event => event.type === 'context.assembled'
     && event.payload.stepId === stepId && event.payload.attempt === step.attempt)
   if (!context || context.type !== 'context.assembled') throw new Error('初稿候选缺少原始资料证据。')
-  return { text: artifact.editableText, hash, manifestHash: context.payload.manifestHash }
+  return { text: artifact.editableText, hash, manifestHash: context.payload.manifestHash, truncated: row.truncated === true }
 }
 
 export class LongformDraftStepError extends Error {
   constructor(message: string, readonly canRetry: boolean, readonly cause?: unknown) {
     super(message)
     this.name = 'LongformDraftStepError'
+  }
+}
+
+export class LongformDraftOutputError extends LongformDraftStepError {
+  constructor(message: string, cause?: unknown) {
+    super(message, true, cause)
+    this.name = 'LongformDraftOutputError'
   }
 }
 
@@ -122,6 +141,55 @@ export async function runLongformDraftStepV1(input: {
   volumeTitle: string
   brief: string
   chapter?: { index: number; outline: GeneratedOutlineItem[]; previousText: string }
+  assertFresh: () => Promise<void>
+  signal?: AbortSignal
+}) {
+  const { chapter } = input
+  const predecessors = chapter && [
+    '【本轮尚未采纳的全书章纲】',
+    ...chapter.outline.map((item, index) => '第 ' + (index + 1) + ' 章 ' + item.title + '：' + item.summary),
+    ...(chapter.previousText ? ['【本轮初稿前一章正文，承接其实际结尾】', chapter.previousText] : []),
+  ].join('\n\n')
+  return runLongformModelStepV1({
+    ...input, predecessors,
+    parse: raw => parseModelDraft(raw, input.stage, input.chapterCount),
+    render: (context, template) => {
+      const count = input.chapterCount
+      if (chapter) {
+        const target = chapter.outline[chapter.index]
+        const position = '第 ' + (chapter.index + 1) + ' 章，共 ' + count + ' 章。'
+        const ending = chapter.index === count - 1 ? '本章是结局，请解决全书主要冲突，收束人物弧光。' : '只写本章，不提前写后续各章。'
+        return buildChapterContentRequestV1(
+          target.title, target.summary, context, '',
+          chapter.previousText ? '（见本轮初稿前一章正文）' : '', '',
+          '本章正文目标约 ' + input.wordsPerChapter + ' 字。' + position + ending
+            + '按上文冻结的作者要求写作，正文直接从场景开始，输出本章正文，不重复章名，不输出提纲或写作说明。',
+          { requiredGatewayContext: context },
+        ).messages
+      }
+      const direction = '根据本轮作者要求，为一部首尾完整的长篇初稿拟定恰好 ' + count
+        + ' 章。第一章建立故事，最后一章收束主要冲突，分配关键转折、伏笔与回收。'
+        + '每章摘要需说明场景目标、行动、结果与交接。仅返回按章序排列的 JSON 数组，每项只有 title 与 summary 两个非空字符串字段。'
+      const messages = buildChapterOutlinePrompt(input.volumeTitle, direction, context, '', direction, {
+        parameterValues: { ...Object.fromEntries((template.parameters ?? []).map(parameter => [parameter.key, parameter.default])), chapterCount: count },
+      })
+      if (!messages.some(message => message.content.includes(context))) messages.push({ role: 'user', content: context })
+      messages.push({ role: 'user', content: direction })
+      return messages
+    },
+  })
+}
+
+export async function runLongformModelStepV1(input: {
+  scope: WorkspaceScope
+  snapshot: AgentRunSnapshotV1
+  stepId: string
+  stage: LongformModelStage
+  model: LongformDraftModelV1
+  brief: string
+  predecessors?: string
+  render: (context: string, template: PromptTemplate) => ChatMessage[] | Promise<ChatMessage[]>
+  parse: (raw: string, truncated: boolean) => string | Promise<string>
   assertFresh: () => Promise<void>
   signal?: AbortSignal
 }) {
@@ -166,49 +234,20 @@ export async function runLongformDraftStepV1(input: {
     if (current.routeHash !== input.model.routeHash || current.templateHash !== input.model.templateHash) {
       throw new LongformDraftStepError('模型连接或写作模板已变化。恢复原设置后可以继续。', true)
     }
-    const skill = getAgentSkillV1(LONGFORM_DRAFT_MODELS[stage].skillId)
+    const skill = getAgentSkillV1(MODEL_ROUTES[stage].skillId)
     const contract = snapshot.contract
     const binding = contract.version === 1 && contract.executionBindings?.find(row => row.stepId === stepId)
     if (!binding) throw new Error('本步缺少已冻结的写作 Skill。')
     const { stepId: _boundStep, ...executionBinding } = binding
     assertAgentSkillExecutionBindingV1(executionBinding, skill)
-    const { chapter } = input
-    const predecessors = chapter && [
-      '【本轮尚未采纳的全书章纲】',
-      ...chapter.outline.map((item, index) => '第 ' + (index + 1) + ' 章 ' + item.title + '：' + item.summary),
-      ...(chapter.previousText ? ['【本轮初稿前一章正文，承接其实际结尾】', chapter.previousText] : []),
-    ].join('\n\n')
     const assembled = await assembleContext({
       projectId: scope.projectId, scope, worldGroupId: snapshot.run.worldGroupId ?? null,
       modelConfig: route.resolution.config, sourceKeys: [...skill.contextSourceKeys],
-      manualSourceText: input.brief, longformDraftPredecessors: predecessors,
+      manualSourceText: input.brief, longformDraftPredecessors: input.predecessors,
     })
-    if (!assembled.included.includes('manualText') || (chapter && !assembled.included.includes('longformDraftPredecessors'))
+    if (!assembled.included.includes('manualText') || (input.predecessors && !assembled.included.includes('longformDraftPredecessors'))
       || assembled.trimmed.length) throw new LongformDraftStepError('本轮写作资料没有完整装配。', true)
-    const count = input.chapterCount
-    if (chapter) {
-      const target = chapter.outline[chapter.index]
-      const position = '第 ' + (chapter.index + 1) + ' 章，共 ' + count + ' 章。'
-      const ending = chapter.index === count - 1 ? '本章是结局，请解决全书主要冲突，收束人物弧光。' : '只写本章，不提前写后续各章。'
-      messages = buildChapterContentRequestV1(
-        target.title, target.summary, assembled.text, '',
-        chapter.previousText ? '（见本轮初稿前一章正文）' : '', '',
-        '本章正文目标约 ' + input.wordsPerChapter + ' 字。' + position + ending
-          + '按上文冻结的作者要求写作，正文直接从场景开始，输出本章正文，不重复章名，不输出提纲或写作说明。',
-        { requiredGatewayContext: assembled.text },
-      ).messages
-    } else {
-      const direction = '根据本轮作者要求，为一部首尾完整的长篇初稿拟定恰好 ' + count
-        + ' 章。第一章建立故事，最后一章收束主要冲突，分配关键转折、伏笔与回收。'
-        + '每章摘要需说明场景目标、行动、结果与交接。仅返回按章序排列的 JSON 数组，每项只有 title 与 summary 两个非空字符串字段。'
-      messages = buildChapterOutlinePrompt(input.volumeTitle, direction, assembled.text, '', direction, {
-        parameterValues: { ...Object.fromEntries((route.template.parameters ?? []).map(parameter => [parameter.key, parameter.default])), chapterCount: count },
-      })
-      if (!messages.some(message => message.content.includes(assembled.text))) {
-        messages.push({ role: 'user', content: assembled.text })
-      }
-      messages.push({ role: 'user', content: direction })
-    }
+    messages = await input.render(assembled.text, route.template)
     const manifest = await createContextManifestFromAssemblyV1({
       runId: snapshot.run.id, stepId, attempt, projectId: scope.projectId, worldGroupId: snapshot.run.worldGroupId ?? null,
       declaredSourceKeys: [...skill.contextSourceKeys], assembled, readerVersion: 'longform-draft-context-v1',
@@ -219,9 +258,12 @@ export async function runLongformDraftStepV1(input: {
       content: JSON.stringify(manifest), expectedLastSequence: snapshot.projection.lastSequence,
     })).snapshot
     snapshot = await appendLongformDraftEventV1(scope, snapshot, 'context.assembled', { stepId, attempt, manifestHash })
+    const requestOptions: ChatRequestOptions | undefined = stage === 'foundation' || stage === 'memory'
+      ? { responseFormat: 'json_object' }
+      : undefined
     const prepared = await recordCreationModelRequestV1({
       scope, snapshot, stepId, attempt, contextManifestHash: manifestHash, messages,
-      requestSettings: describeResolvedAIRequestSettingsV1(route.resolution, false, undefined, messages),
+      requestSettings: describeResolvedAIRequestSettingsV1(route.resolution, false, requestOptions, messages),
     })
     snapshot = prepared.snapshot
     result = {
@@ -238,11 +280,22 @@ export async function runLongformDraftStepV1(input: {
     }
     const startedAt = Date.now()
     try {
-      raw = stage === 'plan'
-        ? await executeFrozenFormalAIEntryV1('longform.draft.plan', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
-          messages, route.resolution.config, { ...route.meta, category: 'outline.chapter', projectId: scope.projectId }, input.signal, result, undefined, route.resolution)
-        : await executeFrozenFormalAIEntryV1('longform.draft.chapter', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
-          messages, route.resolution.config, { ...route.meta, category: 'chapter.content', projectId: scope.projectId }, input.signal, result, undefined, route.resolution)
+      const meta = { ...route.meta, projectId: scope.projectId }
+      if (stage === 'plan') {
+        raw = await executeFrozenFormalAIEntryV1('longform.draft.plan', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
+          messages, route.resolution.config, { ...meta, category: 'outline.chapter' }, input.signal, result, undefined, route.resolution)
+      } else if (stage === 'chapter') {
+        raw = await executeFrozenFormalAIEntryV1('longform.draft.chapter', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
+          messages, route.resolution.config, { ...meta, category: 'chapter.content' }, input.signal, result, undefined, route.resolution)
+      } else if (stage === 'prose' || stage === 'memory') {
+        raw = await executeFrozenFormalAIEntryV1('longform.book.prose', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
+          messages, route.resolution.config, { ...meta, category: stage === 'prose' ? 'chapter.content' : 'chapter.memory' },
+          input.signal, result, requestOptions, route.resolution)
+      } else {
+        raw = await executeFrozenFormalAIEntryV1('longform.book.design', input.model.entry, skill, 'src/lib/agent/run/longform-draft-writing.ts',
+          messages, route.resolution.config, { ...meta, category: stage === 'foundation' ? 'story.generate' : stage === 'volumes' ? 'outline.volume' : 'outline.chapter' },
+          input.signal, result, requestOptions, route.resolution)
+      }
     } catch (error) {
       const failure = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, error, result })
       const phase = result.requestLifecycle?.phase
@@ -258,12 +311,14 @@ export async function runLongformDraftStepV1(input: {
     snapshot = await recordCreationModelResponseV1({ snapshot, request: prepared.request, raw, result })
   }
 
-  if (result.finishReason !== 'stop') throw new LongformDraftStepError('模型没有完整写完本步，已保留原始回复。', true)
+  const truncated = stage === 'prose' && result.finishReason === 'length'
+  if (result.finishReason === 'length' && !truncated) throw new LongformDraftOutputError('结构化输出达到模型长度上限，请压缩内容并保留必填字段。')
+  if (result.finishReason !== 'stop' && !truncated) throw new LongformDraftStepError('模型没有完整写完本步，已保留原始回复。', true)
   let text: string
   try {
-    text = parseModelDraft(raw, stage, input.chapterCount)
+    text = await input.parse(raw, truncated)
   } catch (error) {
-    throw new LongformDraftStepError(error instanceof Error ? error.message : '初稿格式无法验证。', true, error)
+    throw new LongformDraftOutputError(error instanceof Error ? error.message : '初稿格式无法验证。', error)
   }
   const observation = await buildCreativeCallEvidenceV1({
     callIndex: 1, purpose: 'generate', messages, modelIdentity: input.model, result: { output: raw, usage: result.usage, durationMs },
@@ -279,11 +334,11 @@ export async function runLongformDraftStepV1(input: {
   })
   const saved = await recordAgentRunArtifactV1({
     scope, runId: snapshot.run.id, stepId, attempt, artifactKind: 'tool-result',
-    content: JSON.stringify({ kind: CANDIDATE_KIND, stepId, artifact }), expectedLastSequence: snapshot.projection.lastSequence,
+    content: JSON.stringify({ kind: CANDIDATE_KIND, stepId, artifact, ...(truncated ? { truncated } : {}) }), expectedLastSequence: snapshot.projection.lastSequence,
   })
   snapshot = await appendLongformDraftEventV1(scope, saved.snapshot, 'candidate.persisted', {
     stepId, attempt, candidateHash: saved.artifact.contentHash, requiresConfirmation: false,
   })
   snapshot = await appendLongformDraftEventV1(scope, snapshot, 'step.succeeded', { stepId, attempt, outputHash: saved.artifact.contentHash })
-  return { snapshot, text }
+  return { snapshot, text, candidate: { text, hash: saved.artifact.contentHash, manifestHash, truncated } }
 }

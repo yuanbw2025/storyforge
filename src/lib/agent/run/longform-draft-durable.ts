@@ -72,7 +72,7 @@ export async function withLongformDraftLockV1<T>(target: LongformDraftTarget, ac
   })
 }
 
-async function readTargetWork(target: LongformDraftTarget) {
+export async function readTargetWork(target: LongformDraftTarget) {
   const { scope, worldGroupId, conversationId } = target
   const [project, work, conversation] = await Promise.all([
     db.projects.get(scope.projectId), db.works.get(scope.workId), db.agentConversations.get(conversationId),
@@ -96,7 +96,7 @@ async function readTargetWork(target: LongformDraftTarget) {
   return work
 }
 
-export async function assertLongformDraftFreshV1(target: LongformDraftTarget, authorization: DraftAuthorization) {
+export async function assertLongformDraftFreshV1(target: LongformDraftTarget, authorization: Pick<DraftAuthorization, 'workHash' | 'revision'>) {
   const work = await readTargetWork(target)
   if (await Dexie.waitFor(hashCanonicalValue(work)) !== authorization.workHash) throw new Error('作品资料已变更，初稿可查看和导出。')
   await assertWorkspaceContentRevisionFreshV1(authorization.revision, target)
@@ -142,7 +142,7 @@ export function isLongformDraft(snapshot: AgentRunSnapshotV1, target: LongformDr
     && snapshot.run.conversationId === target.conversationId && (snapshot.run.worldGroupId ?? null) === target.worldGroupId
 }
 
-function isImportedDraft(snapshot: AgentRunSnapshotV1) {
+export function isImportedDraft(snapshot: AgentRunSnapshotV1) {
   return snapshot.events.some(event => event.type === 'run.paused' && event.payload.reason.startsWith('project-import-')
     || event.type === 'run.cancelled' && event.payload.reason.startsWith('project-import-')
     || event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound')
@@ -184,7 +184,7 @@ export async function readLongformDraftContentV1(snapshot: AgentRunSnapshotV1, a
   return { plan, outline, chapters }
 }
 
-function pausedReason(snapshot: AgentRunSnapshotV1) {
+export function pausedReason(snapshot: AgentRunSnapshotV1) {
   const event = [...snapshot.events].reverse().find(event => event.type === 'run.paused')
   return event?.type === 'run.paused' ? event.payload : null
 }
@@ -265,7 +265,7 @@ export async function createLongformDraftV1(target: LongformDraftTarget, options
   })
 }
 
-async function startStep(target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, stepId: string) {
+export async function startLongformDraftStepV1(target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, stepId: string) {
   const { scope } = target
   const step = snapshot.projection.steps[stepId]
   if (step?.status === 'running') return snapshot
@@ -312,7 +312,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
         }
         const stage = index < 0 ? 'plan' : 'chapter'
         activeStep = index < 0 ? PLAN_STEP : chapterStep(index)
-        snapshot = await startStep(target, snapshot, activeStep)
+        snapshot = await startLongformDraftStepV1(target, snapshot, activeStep)
         const written = await runLongformDraftStepV1({
           scope, snapshot, stepId: activeStep, stage, model: models[stage], chapterCount, wordsPerChapter, volumeTitle, brief, assertFresh,
           signal: controls.signal,
@@ -329,7 +329,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
       await assertFresh()
       const content = await readLongformDraftContentV1(snapshot, authorization)
       const candidateHash = await hashLongformDraftCandidateV1(content, chapterCount)
-      snapshot = await startStep(target, snapshot, REVIEW_STEP)
+      snapshot = await startLongformDraftStepV1(target, snapshot, REVIEW_STEP)
       await appendLongformDraftEventV1(scope, snapshot, 'candidate.persisted', { stepId: REVIEW_STEP, attempt: 1, candidateHash, requiresConfirmation: true })
     } catch (error) {
       const current = await readAgentRunV1(scope, runId)

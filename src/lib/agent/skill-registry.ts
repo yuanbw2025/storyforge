@@ -1,3 +1,4 @@
+import { BOOK_DESIGN_TARGETS, BOOK_PROSE_FIELDS } from '../longform/book-draft-fields'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
 import {
@@ -347,6 +348,7 @@ const SHORT_NOVEL_DESIGN_CONTEXT_SOURCE_KEYS = ['workStatus', 'shortNovel.produc
 const SHORT_NOVEL_MANUSCRIPT_CONTEXT_SOURCE_KEYS = ['workStatus', 'shortNovel.production', 'shortNovel.manuscript'] as const
 const LONGFORM_DRAFT_PLAN_SOURCES = ['manualText', 'workAuthoringIntent', 'worldview', 'storyCore', 'characters', 'storyArcs', 'creativeRules', 'worldRules'] as const
 const LONGFORM_DRAFT_PROSE_SOURCES = [...LONGFORM_DRAFT_PLAN_SOURCES, 'userStyleProfile', 'longformDraftPredecessors'] as const
+const LONGFORM_BOOK_SOURCES = [...LONGFORM_DRAFT_PROSE_SOURCES, 'historical'] as const
 const LONGFORM_DRAFT_INPUT_POLICY: AgentSkillInputPolicyV1 = {
   sourceKeys: ['manualText'],
   states: {
@@ -1367,6 +1369,26 @@ function productProductionInputPolicy(sourceKeys: readonly string[]): AgentSkill
 }
 
 export const AGENT_SKILLS = [
+  {
+    version: 1, id: 'outline.longform-book-design', agentId: 'outline', defaultForAgent: false,
+    label: '炉娘全书设定和分卷规划', owner: 'outline-agent', promptVersion: 'longform-book-design-v1',
+    executionMode: 'chapters', contextTaskKind: 'agent-outline', readToolNames: [],
+    contextSourceKeys: LONGFORM_BOOK_SOURCES, optionalContextSourceKeys: [],
+    inputPolicy: LONGFORM_DRAFT_INPUT_POLICY, contextCompression: compressionPolicy(LONGFORM_BOOK_SOURCES),
+    maxOutputTokens: 12_000,
+    writeTargets: BOOK_DESIGN_TARGETS,
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-LONGFORM-million-word-book'],
+  },
+  {
+    version: 1, id: 'prose.longform-book', agentId: 'prose', defaultForAgent: false,
+    label: '炉娘全书逐章正文与记忆', owner: 'prose-agent', promptVersion: 'longform-book-prose-v1',
+    executionMode: 'generate', contextTaskKind: 'agent-prose', readToolNames: [],
+    contextSourceKeys: LONGFORM_BOOK_SOURCES, optionalContextSourceKeys: [],
+    inputPolicy: LONGFORM_DRAFT_INPUT_POLICY, contextCompression: compressionPolicy(LONGFORM_BOOK_SOURCES),
+    maxOutputTokens: 8_000,
+    writeTargets: [{ table: 'chapters', fields: BOOK_PROSE_FIELDS }],
+    lastVerifiedAt: '2026-12-04', regressionTests: ['R-LONGFORM-million-word-book'],
+  },
   {
     version: 1, id: 'outline.longform-draft-plan', agentId: 'outline', defaultForAgent: false,
     label: '炉娘全书初稿章纲', owner: 'outline-agent', promptVersion: 'longform-draft-plan-v1',

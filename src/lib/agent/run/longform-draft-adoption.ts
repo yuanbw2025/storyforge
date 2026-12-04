@@ -18,7 +18,7 @@ import {
 import { REVIEW_STEP } from './longform-draft-writing'
 import { createVerificationReceiptV1 } from './verification-receipt'
 
-function appendInTransaction<T extends keyof AgentRunEventPayloadByTypeV1>(
+export function appendLongformDraftEventInTransactionV1<T extends keyof AgentRunEventPayloadByTypeV1>(
   target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T],
 ) {
   return Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({
@@ -74,8 +74,8 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
       const volumeOrder = volumes.reduce((max, row) => Math.max(max, row.order), -1) + 1
       const chapterOrder = chapters.reduce((max, row) => Math.max(max, row.order), -1) + 1
       const intentHash = await Dexie.waitFor(hashCanonicalValue({ candidateHash, volumeTitle: authorization.volumeTitle }))
-      current = await appendInTransaction(target, current, 'confirmation.recorded', { stepId: REVIEW_STEP, candidateHash, decision: 'adopt' })
-      current = await appendInTransaction(target, current, 'adoption.started', { stepId: REVIEW_STEP, candidateHash, intentHash })
+      current = await appendLongformDraftEventInTransactionV1(target, current, 'confirmation.recorded', { stepId: REVIEW_STEP, candidateHash, decision: 'adopt' })
+      current = await appendLongformDraftEventInTransactionV1(target, current, 'adoption.started', { stepId: REVIEW_STEP, candidateHash, intentHash })
       const parentId = await addRow(target, 'outlineNodes', { type: 'volume', parentId: null, title: authorization.volumeTitle, summary: '', order: volumeOrder })
       const volume = await db.outlineNodes.get(parentId)
       if (volume?.title !== authorization.volumeTitle || volume.type !== 'volume'
@@ -104,9 +104,9 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
       }
       const postStateHash = await Dexie.waitFor(hashCanonicalValue({ volume, saved }))
       const adoptionHash = await Dexie.waitFor(hashCanonicalValue({ intentHash, postStateHash }))
-      current = await appendInTransaction(target, current, 'adoption.committed', { stepId: REVIEW_STEP, candidateHash, adoptionHash })
-      current = await appendInTransaction(target, current, 'step.succeeded', { stepId: REVIEW_STEP, attempt: 1, outputHash: adoptionHash })
-      current = await appendInTransaction(target, current, 'verification.started', { verifierSetVersion: LONGFORM_DRAFT_VERIFIER })
+      current = await appendLongformDraftEventInTransactionV1(target, current, 'adoption.committed', { stepId: REVIEW_STEP, candidateHash, adoptionHash })
+      current = await appendLongformDraftEventInTransactionV1(target, current, 'step.succeeded', { stepId: REVIEW_STEP, attempt: 1, outputHash: adoptionHash })
+      current = await appendLongformDraftEventInTransactionV1(target, current, 'verification.started', { verifierSetVersion: LONGFORM_DRAFT_VERIFIER })
       const receipt = await Dexie.waitFor(createVerificationReceiptV1({
         version: 1, runId, generation: current.projection.generation, contractHash: current.run.contractHash,
         contextManifestHashes: [content.plan!.manifestHash, ...content.chapters.map(chapter => chapter.manifestHash)],
@@ -121,7 +121,7 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
       current = (await Dexie.Promise.resolve(createAgentRunCheckpointInTransactionV1({
         snapshot: current, resumePayload: { portable: false, authorization, receipt },
       }))).snapshot
-      await appendInTransaction(target, current, 'verification.accepted', { receiptHash: receipt.receiptHash })
+      await appendLongformDraftEventInTransactionV1(target, current, 'verification.accepted', { receiptHash: receipt.receiptHash })
     })
   })
 }
@@ -138,9 +138,9 @@ export async function endLongformDraftV1(target: LongformDraftTarget, runId: num
       if (current.projection.state === 'cancelled') return
       const candidateHash = current.projection.steps[REVIEW_STEP]?.candidateHash
       if (current.projection.state === 'awaiting_confirmation' && candidateHash) {
-        current = await appendInTransaction(target, current, 'confirmation.recorded', { stepId: REVIEW_STEP, candidateHash, decision: 'reject' })
+        current = await appendLongformDraftEventInTransactionV1(target, current, 'confirmation.recorded', { stepId: REVIEW_STEP, candidateHash, decision: 'reject' })
       }
-      await appendInTransaction(target, current, 'run.cancelled', { reason: '作者结束炉娘长篇初稿任务' })
+      await appendLongformDraftEventInTransactionV1(target, current, 'run.cancelled', { reason: '作者结束炉娘长篇初稿任务' })
     })
   })
 }
