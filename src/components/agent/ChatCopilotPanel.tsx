@@ -34,6 +34,7 @@ import { useCompanionStore } from '../../stores/companion'
 import CompanionPortrait, { companionPose, COMPANION_POSES } from './CompanionPortrait'
 import CompanionSettings from './CompanionSettings'
 import { useCompanionVoice } from './useCompanionVoice'
+import LongformDraftPanel from './LongformDraftPanel'
 
 interface Props {
   project: Project
@@ -75,6 +76,14 @@ export default function ChatCopilotPanel({
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const followLatest = useRef(true)
   const messages = copilot.events.filter((event) => event.kind === 'message')
+  const conversationId = copilot.authorConversationId
+  const longformDraftTarget = useMemo(() => {
+    if (project.workspacePurpose !== 'independent-work' || activeWork?.kind !== 'novel' || activeWork.novelProfile !== 'long'
+      || project.id == null || project.activeWorldId == null || project.activeWorkId == null || conversationId == null
+      || activeWork.id !== project.activeWorkId || Boolean(project.enableMultiWorld) !== (worldGroupId != null)) return null
+    return { scope: { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }, worldGroupId, conversationId }
+  }, [activeWork?.id, activeWork?.kind, activeWork?.novelProfile, conversationId,
+    project.id, project.activeWorldId, project.activeWorkId, project.enableMultiWorld, project.workspacePurpose, worldGroupId])
   const latestReply = [...messages].reverse().find((event) => event.role === 'assistant')
   const voice = useCompanionVoice(
     `${project.id}:${activeWork?.id}:${worldGroupId}`,
@@ -351,6 +360,17 @@ export default function ChatCopilotPanel({
                 )}
                 <p>执行中可随时停止。此处为执行预估，会谈本身也会调用模型。</p>
               </details>
+            )}
+            {longformDraftTarget && (
+              <LongformDraftPanel
+                key={longformDraftTarget.conversationId}
+                target={longformDraftTarget}
+                instruction={copilot.authorRequest}
+                hasAuthorMessages={messages.some(message => message.role === 'user' && message.content.trim().length > 0)}
+                discussionBusy={copilot.busy}
+                onStart={voice.cancel}
+                onOpenChapters={onOpenModule && (() => onOpenModule('chapters-list'))}
+              />
             )}
           </div>
           <form

@@ -93,7 +93,7 @@
 
 ## 二、上下文源清单（CONTEXT_SOURCES · AI 读什么）
 
-共 181 个上下文源。assembleContext({ sourceKeys }) 按 key 装配。
+共 182 个上下文源。assembleContext({ sourceKeys }) 按 key 装配。
 
 | key | 标签 | 作用域 | 层级 | 预算(token) |
 |---|---|---|---|---|
@@ -217,6 +217,7 @@
 | `workAuthoringIntent` | 作者确认的作品意图与文风 | project | L0 | 6000 |
 | `ragSelection` | 作者选择的资料字段 | manual | L0 | 100000 |
 | `manualText` | 用户指定内容 | manual | L0 | 按任务请求预算全文交付（旧装配参考；V2完整捕获不以此截原文） |
+| `longformDraftPredecessors` | 本轮长篇初稿的章纲与前一章 | manual | L0 | 完整任务基线 |
 | `documentImportCodexCategories` | 文档导入已登记词条类别目录 | world | L0 | 8000 |
 | `codexExtractionProgressV2` | 同一提取Run已验证草稿进度（非Canon） | project | L0 | 8000（旧装配参考；V2完整捕获不以此截原文） |
 | `codexExtractionBaseline` | Codex 目标分类与既有词条闭集 | world | L0 | 8000（旧装配参考；V2完整捕获不以此截原文） |
@@ -433,7 +434,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 ## 四、AI 调用点（消耗统计 category · 在哪触发)
 
 共 36 个 category。
-未分类调用: 0 个。动态 category 调用: 38 个。
+未分类调用: 0 个。动态 category 调用: 37 个。
 
 | category | 触发文件 |
 |---|---|
@@ -477,7 +478,6 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 ### 动态 category 调用
 
 - `src/lib/adventure/harness.ts:476 · chat`
-- `src/lib/agent/character-lifecycle-copilot.ts:448 · chat`
 - `src/lib/agent/context-compression.ts:379 · chat`
 - `src/lib/agent/inspiration-copilot.ts:389 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:603 · chat`
@@ -517,7 +517,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ## 五、正式 AI 入口（FormalAIEntryBindingV1）
 
-共 85 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
+共 87 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
 
 | entryId | Skill | category | 边界 | 候选 | 采纳目标 | 调用方 |
 |---|---|---|---|---|---|---|
@@ -555,6 +555,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `ttrpg.open.brief` | `prose.ttrpg-open-brief` | `runtime.ttrpg-open.brief` | formal / product-runtime | `storyforge.ttrpg-open-brief-candidate` | 禁止 | `src/lib/ttrpg/open-intent-harness.ts` |
 | `extensions.generate` | `extensions.generate` | `extension.generate` | formal / durable-run | `extension-record-candidate` | `extensionRecords` | `src/lib/extensions/ai-run.ts` |
 | `ai-town.authoring.consult` | `ai-town.consult.v1` | `authoring.ai-town-consult` | auxiliary / durable-run | `ai-town-settings-preview` | 禁止 | `src/lib/ai-town/consultation.ts` |
+| `longform.draft.plan` | `outline.longform-draft-plan` | `outline.chapter` | formal / durable-run | `longform-draft-plan` | `outlineNodes` | `src/lib/agent/run/longform-draft-writing.ts` |
+| `longform.draft.chapter` | `prose.longform-draft` | `chapter.content` | formal / durable-run | `longform-draft-chapter` | `chapters` | `src/lib/agent/run/longform-draft-writing.ts` |
 | `prose.chapter.generate.v2` | `prose.generate.v2` | `chapter.content` | formal / durable-run | `chapter-task-draft-v2` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
 | `prose.chapter.continue.v2` | `prose.continue.v2` | `chapter.continue` | formal / durable-run | `chapter-task-continuation-v2` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
 | `prose.chapter.generate` | `prose.generate` | `chapter.content` | formal / durable-run | `chapter-draft` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
@@ -621,4 +623,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `15c34a68f`
+生成时间基准:commit `91ccc63ad`

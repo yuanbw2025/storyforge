@@ -132,7 +132,7 @@ interface OutlineCopilotDependencies {
 }
 
 const MAX_CANDIDATE_CHARS = 120_000
-const MAX_ITEMS = 100
+export const MAX_OUTLINE_COPILOT_ITEMS_V1 = 100
 const MAX_TITLE_CHARS = 160
 
 export class OutlineCopilotStaleError extends Error {
@@ -261,7 +261,7 @@ export function parseOutlineCandidateDraft(draft: string): GeneratedOutlineItem[
     parse: value => {
       const rows = value as unknown[]
       if (!rows.length) throw new Error('大纲候选至少需要一项。')
-      if (rows.length > MAX_ITEMS) throw new Error(`单次大纲候选不能超过 ${MAX_ITEMS} 项。`)
+      if (rows.length > MAX_OUTLINE_COPILOT_ITEMS_V1) throw new Error(`单次大纲候选不能超过 ${MAX_OUTLINE_COPILOT_ITEMS_V1} 项。`)
       const result = rows.map((row, index) => {
         if (!row || typeof row !== 'object' || Array.isArray(row)) {
           throw new Error(`大纲候选第 ${index + 1} 项必须是对象。`)

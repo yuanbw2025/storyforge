@@ -752,6 +752,8 @@ export interface AssembleContextInput {
   extraStateIds?: number[]
   /** 手动输入/当前字段内容，供“内容反推结构化设定”类动作走注册表。 */
   manualSourceText?: string
+  /** Verified outline and preceding draft from this one-click run, never Canon. */
+  longformDraftPredecessors?: string
   /** SFQA-022: session selector for the already-frozen project-import category catalog. */
   documentImportSessionId?: number
   /** HARNESS-11: 同一批量章纲任务中，上一卷尚未采纳的结构化候选。 */
