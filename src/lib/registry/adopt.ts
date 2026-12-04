@@ -570,6 +570,7 @@ async function adoptRegisteredRecordFieldsWithCas(
   const transactionTables = adoptionTransactionTablesV1(input.target, patch)
   await db.transaction('rw', transactionTables, async () => {
     await resolveScope(input)
+    if (cas.assertCommitAuthority) await cas.assertCommitAuthority()
     const target = await tableSpec.table.get(input.recordId!)
     if (!target || !await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom })) {
       result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
@@ -587,6 +588,7 @@ async function adoptRegisteredRecordFieldsWithCas(
     if (input.target === 'chapters' && Object.prototype.hasOwnProperty.call(patch, 'content')) {
       await markChapterNarrativeSummariesStale(input.scope!, input.recordId!)
     }
+    if (cas.assertCommitAuthority) await cas.assertCommitAuthority()
     result.written.push({ id: input.recordId!, fields: changedFields })
   })
   if (result.written.length) {

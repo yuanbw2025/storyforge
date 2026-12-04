@@ -863,8 +863,26 @@ test('MCP library grants find native works and can open a selected work only aft
 })
 
 test('MCP writes and reads back the native snapshot in the author-bound folder', async ({ page }) => {
+  test.setTimeout(100_000)
   await openHome(page)
   const project = await createFixture(page, 'independent-work', '文件夹快照属主')
+  const chapterId = await page.evaluate(async projectId => {
+    const database = '/storyforge/src/lib/db/schema.ts'
+    const workspace = '/storyforge/src/lib/workspace/ownership.ts'
+    const stamp = '/storyforge/src/lib/workspace/scope.ts'
+    const { db } = await import(database) as typeof import('../../src/lib/db/schema')
+    const { resolveWorkspaceOwnership } = await import(workspace) as typeof import('../../src/lib/workspace/ownership')
+    const { stampNewRecord } = await import(stamp) as typeof import('../../src/lib/workspace/scope')
+    const { scope } = await resolveWorkspaceOwnership(projectId)
+    const now = Date.now()
+    const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', {
+      projectId, parentId: null, type: 'chapter' as const, title: '灯塔旧章', summary: '', order: 0, createdAt: now, updatedAt: now,
+    }, { owner: 'work' }))
+    return db.chapters.add(stampNewRecord(scope, 'chapters', {
+      projectId, outlineNodeId, title: '灯塔旧章', content: '<p>灯行起锚。</p>', wordCount: 5,
+      status: 'draft' as const, order: 0, notes: '', createdAt: now, updatedAt: now,
+    }, { owner: 'work' }))
+  }, project.projectId)
   await page.goto('./home/settings?project=' + project.projectId)
   await page.evaluate(() => {
     Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: async () =>
@@ -909,6 +927,63 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     })
     expect(synchronized.result).toMatchObject({ summary: { missing: 0, invalid: 0, conflict: 0 },
       receipt: { manifestHash, state: 'completed' } })
+    const path = await page.evaluate(async id => {
+      const module = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(module) as typeof import('../../src/lib/db/schema')
+      return (await db.workspaceDocuments.where('projectId').equals(id).filter(binding => binding.tableName === 'chapters').first())!.relativePath
+    }, project.projectId)
+    const useFile = (relativePath: string, replacement?: { before: string; after: string }) =>
+      page.evaluate(async ({ relativePath, replacement }) => {
+        let directory = await (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录')
+        const parts = relativePath.split('/')
+        const fileName = parts.pop()!
+        for (const segment of parts) directory = await directory.getDirectoryHandle(segment)
+        const file = await directory.getFileHandle(fileName)
+        const original = await (await file.getFile()).text()
+        if (replacement) {
+          if (!original.includes(replacement.before)) throw new Error('Missing native source line.')
+          const stream = await file.createWritable()
+          await stream.write(original.replace(replacement.before, replacement.after))
+          await stream.close()
+        }
+        return original
+      }, { relativePath, replacement })
+    await useFile(path, { before: '灯行起锚。', after: '侧港修订手稿。' })
+    const documentChange = await invoke(client, 'project_folder_check')
+    expect(documentChange.result).toMatchObject({ summary: { fileChanged: 1 } })
+    const filePlanHash = documentChange.result?.planHash
+    const disclose = await invoke(client, 'project_folder_file_candidates', { requestKey: 'folder-native-candidates', expectedPlanHash: filePlanHash })
+    await confirm.click()
+    const candidateReport = await waitForOperation(client, disclose.operationId!, 'completed')
+    const candidateBytes = await readMcpAttachment(client, candidateReport.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(candidateBytes.toString()).candidateSet.candidates).toEqual([
+      expect.objectContaining({ relativePath: path, patch: expect.objectContaining({ content: expect.stringContaining('侧港修订手稿。') }) }),
+    ])
+    const adopt = await invoke(client, 'project_folder_file_adopt', { requestKey: 'folder-adopt-native-file', expectedPlanHash: filePlanHash,
+      strategy: 'file-changes' })
+    await confirm.click()
+    const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ summary: { fileChanged: 0 }, receipt: { databaseAdoptionReceiptHashes: expect.any(Array) } })
+    expect(await page.evaluate(async chapterId => {
+      const module = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(module) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(chapterId))?.content
+    }, chapterId)).toContain('侧港修订手稿。')
+    await useFile(path, { before: '侧港修订手稿。', after: '归档旧文件正文。' })
+    await page.evaluate(async chapterId => {
+      const module = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(module) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(chapterId, { title: '最终由作者保留的项目标题', updatedAt: Date.now() })
+    }, chapterId)
+    const conflict = await invoke(client, 'project_folder_check')
+    expect(conflict.result).toMatchObject({ summary: { conflict: 1 } })
+    const resolve = await invoke(client, 'project_folder_resolve_project', { requestKey: 'folder-native-project-wins',
+      expectedPlanHash: conflict.result?.planHash })
+    await confirm.click()
+    const resolved = await waitForOperation(client, resolve.operationId!, 'committed')
+    const resolvedPlan = (resolved.result?.receipt as { planId: string }).planId
+    expect(await useFile(path)).toContain('最终由作者保留的项目标题')
+    expect(await useFile(`.storyforge/history/${resolvedPlan}/${path}`)).toContain('归档旧文件正文。')
     const start = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-first-save', expectedSha256: null })
     expect(start.state).toBe('awaiting_author')
     await expect(dialog.getByText('文件夹快照属主 · 独立作者目录', { exact: true })).toBeVisible()

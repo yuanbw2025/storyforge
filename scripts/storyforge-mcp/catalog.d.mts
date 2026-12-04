@@ -219,6 +219,9 @@ export interface McpToolArguments {
   storyforge_project_folder_check: Record<string, never>
   storyforge_project_folder_check_read: RequestKey & { expectedPlanHash: string }
   storyforge_project_folder_sync: RequestKey & { expectedPlanHash: string }
+  storyforge_project_folder_resolve_project: RequestKey & { expectedPlanHash: string }
+  storyforge_project_folder_file_candidates: RequestKey & { expectedPlanHash: string; includeConflicts?: boolean }
+  storyforge_project_folder_file_adopt: RequestKey & { expectedPlanHash: string; strategy: 'file-changes' | 'files-win-conflicts' }
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }

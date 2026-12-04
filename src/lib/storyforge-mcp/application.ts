@@ -323,6 +323,7 @@ interface PendingRequest {
   folderSnapshotHandle?: FileSystemDirectoryHandle
   folderBinding?: { current: FileSystemDirectoryHandle | null; selected?: FileSystemDirectoryHandle }
   folderReviewPaths?: string[]
+  folderProposedText?: string
 }
 
 export interface McpApproval {
@@ -410,6 +411,7 @@ export interface McpApproval {
   sharing?: PackageConsent
   folderBinding?: { currentName?: string; selectedName?: string }
   folderReviewPaths?: string[]
+  folderProposedText?: string
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
@@ -531,7 +533,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, styleCalibration, builtinExample, workCoverImage, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, styleCalibration, builtinExample, workCoverImage, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -620,6 +622,7 @@ export class McpApplication {
       workCoverImage,
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
       folderReviewPaths,
+      folderProposedText,
       sharing,
       file: file && filePreview(file),
     })))
@@ -2644,15 +2647,30 @@ export class McpApplication {
       pending.folderBinding = { current: await previewMcpFolderBinding(owner,
         command.name === 'storyforge_project_folder_bind' ? command.args.expectedBound : true) }
     }
-    if (command.name === 'storyforge_project_folder_check_read' || command.name === 'storyforge_project_folder_sync') {
-      const { readMcpWorkspaceFolderCheck } = await import('./folder-sync')
+    if (command.name === 'storyforge_project_folder_check_read' || command.name === 'storyforge_project_folder_sync' ||
+      command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_candidates' ||
+      command.name === 'storyforge_project_folder_file_adopt') {
+      const native = await import('./folder-sync')
       const owner = await readAuthorizedWorkspace(this.auth)
-      const writes = command.name === 'storyforge_project_folder_sync'
-      const { handle, report } = await readMcpWorkspaceFolderCheck(owner, this.auth, command.args.expectedPlanHash, writes)
+      const writes = command.name !== 'storyforge_project_folder_check_read' && command.name !== 'storyforge_project_folder_file_candidates'
+      const { expectedPlanHash } = command.args
+      const { handle, report } = await native.readMcpWorkspaceFolderCheck(owner, this.auth, expectedPlanHash, writes)
       pending.folderSnapshotHandle = handle
       pending.target = owner.work.title + ' · ' + handle.name
-      pending.folderReviewPaths = report.plan.items.filter(item => writes ? ['project-changed', 'file-missing'].includes(item.changeKind)
-        : item.changeKind !== 'clean').map(item => item.relativePath)
+      if (command.name === 'storyforge_project_folder_file_candidates' || command.name === 'storyforge_project_folder_file_adopt') {
+        const includeConflicts = command.name === 'storyforge_project_folder_file_candidates' ? !!command.args.includeConflicts
+          : command.args.strategy === 'files-win-conflicts'
+        const { candidateSet } = await native.readMcpWorkspaceFolderCandidates(owner, this.auth, expectedPlanHash, handle, includeConflicts)
+        if (writes && (candidateSet.blockedDocumentIds.length || !candidateSet.candidates.length))
+          throw new McpActionError('conflict', 'Resolve the blocked documents or select a native plan with adoptable file changes.')
+        pending.folderReviewPaths = candidateSet.candidates.map(candidate => candidate.relativePath)
+        pending.folderProposedText = JSON.stringify(candidateSet.candidates.map(({ relativePath, patch }) => ({ relativePath, patch })), null, 2)
+      } else {
+        const selected = command.name === 'storyforge_project_folder_resolve_project' ? ['project-changed', 'file-missing', 'conflict']
+          : ['project-changed', 'file-missing']
+        pending.folderReviewPaths = report.plan.items.filter(item => writes ? selected.includes(item.changeKind) : item.changeKind !== 'clean')
+          .map(item => item.relativePath)
+      }
     }
     if (command.name === 'storyforge_device_appearance_set') {
       const { previewMcpAppearance } = await import('./appearance')
@@ -4694,6 +4712,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_project_folder_snapshot_save'
         || command.name === 'storyforge_project_folder_sync'
+        || command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_adopt'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
@@ -4883,17 +4902,25 @@ export class McpApplication {
       return { state: 'committed', result: await changeMcpFolderBinding(owner, this.auth,
         pending.folderBinding.current, pending.folderBinding.selected ?? null) }
     }
-    if (command.name === 'storyforge_project_folder_check_read' || command.name === 'storyforge_project_folder_sync') {
+    if (command.name === 'storyforge_project_folder_check_read' || command.name === 'storyforge_project_folder_sync' ||
+      command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_candidates' ||
+      command.name === 'storyforge_project_folder_file_adopt') {
       if (!pending.folderSnapshotHandle) throw mcpUnavailable()
       const native = await import('./folder-sync')
-      if (command.name === 'storyforge_project_folder_sync') {
+      const { expectedPlanHash } = command.args
+      if (command.name === 'storyforge_project_folder_sync' || command.name === 'storyforge_project_folder_resolve_project' ||
+        command.name === 'storyforge_project_folder_file_adopt') {
+        const mode = command.name === 'storyforge_project_folder_file_adopt' ? command.args.strategy
+          : command.name === 'storyforge_project_folder_resolve_project' ? 'project-wins' : 'sync'
         return { state: 'committed', result: await native.syncMcpWorkspaceFolder(owner, this.auth,
-          command.args.expectedPlanHash, pending.folderSnapshotHandle) }
+          expectedPlanHash, pending.folderSnapshotHandle, mode) }
       }
-      const { handle, report, status } = await native.readMcpWorkspaceFolderCheck(owner, this.auth, command.args.expectedPlanHash)
+      const { handle, report, status } = await native.readMcpWorkspaceFolderCheck(owner, this.auth, expectedPlanHash)
       if (!await handle.isSameEntry(pending.folderSnapshotHandle)) throw mcpUnavailable()
-      const attachment = await this.attachments.add(new Blob([JSON.stringify(report)], { type: 'application/json' }),
-        'storyforge-workspace-folder-check.json', this.auth.signal)
+      const candidates = command.name === 'storyforge_project_folder_file_candidates'
+        ? await native.readMcpWorkspaceFolderCandidates(owner, this.auth, expectedPlanHash, handle, !!command.args.includeConflicts) : undefined
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(candidates ?? report)], { type: 'application/json' }),
+        candidates ? 'storyforge-workspace-folder-candidates.json' : 'storyforge-workspace-folder-check.json', this.auth.signal)
       return { state: 'completed', result: { ...status, attachment } }
     }
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {

@@ -1269,6 +1269,8 @@ export async function adoptWorkspaceFileChangesV1(input: {
   root: FileSystemDirectoryHandle
   expectedPlanHash: string
   conflictResolution?: 'reject' | 'file-wins'
+  assertCommitAuthority?: () => Promise<void>
+  assertRecordAuthority?: () => Promise<void>
 }): Promise<WorkspaceSyncReceiptV1> {
   const includeConflicts = input.conflictResolution === 'file-wins'
   const candidateSet = await buildWorkspaceFileAdoptionCandidatesV1({
@@ -1289,6 +1291,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
   })
 
   for (const candidate of candidateSet.candidates) {
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     const scope = await scopeForWorkspaceCandidateV1(input.projectId, candidate)
     const result = await adopt({
       projectId: input.projectId,
@@ -1301,6 +1304,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
         kind: 'record-fields-value-hash',
         fields: candidate.compareAndSetFields,
         expectedHash: candidate.compareAndSetExpectedHash,
+        assertCommitAuthority: input.assertRecordAuthority,
       },
     })
     if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) {
@@ -1322,6 +1326,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
     projectId: input.projectId,
     root: input.root,
     expectedPlanHash: postAdoption.plan.planHash,
+    assertCommitAuthority: input.assertCommitAuthority,
   })
   const receiptBody = {
     ...receipt,
@@ -1492,6 +1497,7 @@ export async function resolveWorkspaceConflictsUsingDatabaseV1(input: {
   projectId: number
   root: FileSystemDirectoryHandle
   expectedPlanHash: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<WorkspaceSyncReceiptV1> {
   const report = await buildWorkspaceSelfCheckReportV1(input.projectId, input.root)
   if (report.plan.planHash !== input.expectedPlanHash) {

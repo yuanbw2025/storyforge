@@ -635,6 +635,7 @@ export interface AdoptInput {
     kind: 'record-fields-value-hash'
     fields: readonly string[]
     expectedHash: string
+    assertCommitAuthority?: () => Promise<void>
   }
   target: string
   data: Record<string, unknown> | Record<string, unknown>[]

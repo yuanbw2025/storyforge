@@ -59,6 +59,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_folder_clear: '解除此工作区的文件夹关联',
   storyforge_project_folder_check_read: '披露此工作区的原生文件夹差异报告',
   storyforge_project_folder_sync: '将已核对的项目改动写入绑定文件夹',
+  storyforge_project_folder_resolve_project: '保留文件历史并用项目内容解决已核对的冲突',
+  storyforge_project_folder_file_candidates: '披露工作区文件的原生改动候选',
+  storyforge_project_folder_file_adopt: '采纳已核对的本地文件改动',
   storyforge_character_lifecycle_generate: '核对证据并生成角色状态候选',
   storyforge_character_lifecycle_candidate_read: '披露已保存的角色状态候选',
   storyforge_character_lifecycle_response_read: '披露角色状态模型原答',
@@ -915,6 +918,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.folderReviewPaths && <div className="mt-2 max-h-48 overflow-auto break-words text-sm">
       <p>{zh ? '本次涉及的文档数' : 'Documents in this review'} · {approval.folderReviewPaths.length}</p>
       <ul>{approval.folderReviewPaths.map(path => <li key={path}>{path}</li>)}</ul>
+      {approval.folderProposedText && <details>
+        <summary>{zh ? '文件拟写入的字段' : 'Fields proposed by the files'}</summary>
+        <pre className="whitespace-pre-wrap">{approval.folderProposedText}</pre>
+      </details>}
     </div>}
     {approval.folderBinding && <div className="mt-2 space-y-2 break-words text-sm">
       {approval.folderBinding.currentName !== undefined && <p>{zh ? '当前目录' : 'Current directory'} · {approval.folderBinding.currentName}</p>}
