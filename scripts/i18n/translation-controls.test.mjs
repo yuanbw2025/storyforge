@@ -343,7 +343,7 @@ test('keeps leading diagnostic module prefixes exact while localizing the messag
     target.replace('commandId', 'commandKey'), target + ' 未译']) {
     assert.equal(validateSourceTranslation(source, changed, { targetLocale: 'en' }).valid, false)
   }
-  assert.equal(inspectSourceMessage('对照 provider/model 或 work/world').reviewRequired, true)
+  assert.equal(inspectSourceMessage('对照 provider/example-model 或 work/alien').reviewRequired, true)
   assert.equal(inspectSourceMessage('普通描述 text-open-world/evolution').reviewRequired, true)
 })
 
@@ -365,8 +365,50 @@ test('keeps the exact schema/version envelope field pair without exempting arbit
     translated.replace('schema/version', ''), translated + ' schema/version']) {
     assert.equal(validateSourceTranslation(source, value, { targetLocale: 'fr' }).valid, false)
   }
-  for (const value of ['schema/version/policy 无效', 'schema/version/product 无效', 'work/world configuration', 'shot/reverse shot']) {
+  for (const value of ['schema/version/new-field 无效', 'schema/version/example-field 无效', 'work/alien configuration', 'shot/reverse shot']) {
     assert.ok(inspectSourceMessage(value).reviews.some(issue => issue.code === 'BARE_CHOICE_REQUIRES_REVIEW'))
+  }
+})
+
+test('preserves reviewed field groups without admitting extensions or translated field identities', () => {
+  const source = '候选包 schema/version/hash 无效'
+  const target = 'Invalid candidate package schema/version/hash'
+  assert.ok(readFileSync(new URL('../../src/lib/adventure/community-package.ts', import.meta.url), 'utf8').includes(source))
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const value of [target.replace('schema/version/hash', 'schema/version'), target.replace('schema/version/hash', 'schema/version/hash/extra'),
+    target.replace('schema/version/hash', 'schéma/version/empreinte'), target + ' schema/version/hash']) {
+    assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
+  }
+})
+
+test('does not freeze a prefix of a mixed-case field group', () => {
+  const source = 'encounterDemands共有{p0}项，必须按demandNumber顺序精确覆盖。语义必须服从需求的title/description/requestedTraits、regionKey和候选地点；locationNumber是一基candidateLocationKeys序号。'
+  const target = 'Total entries in encounterDemands: {p0}. Cover them exactly in demandNumber order. The content must match the demand’s title, description, and requestedTraits, as well as its regionKey and candidate locations. locationNumber is the 1-based index in candidateLocationKeys.'
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  assert.equal(validateSourceTranslation(source, target.replace('requestedTraits', 'requestedFeatures'), { targetLocale: 'en' }).valid, false)
+})
+
+test('preserves caller-declared enum groups inside translated prompt instructions', () => {
+  const source = 'attitudeBands必须覆盖bad/neutral/good且不重复'
+  const target = 'attitudeBands must cover bad/neutral/good without duplicates'
+  assert.ok(readFileSync(new URL('../../src/lib/open-world/npc-runtime-catalog-production.ts', import.meta.url), 'utf8').includes(source))
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const value of [target.replace('bad/neutral/good', 'bad/neutral/great'), target.replace('bad/neutral/good', 'bad and neutral and good'),
+    target.replace('attitudeBands', 'attitudeValues')]) {
+    assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
+  }
+  assert.equal(inspectSourceMessage('描述 hidden/future 或 uninstall/reinstall').reviewRequired, true)
+})
+
+test('preserves explicit expression-kind and waiting-boolean pairs', () => {
+  const source = 'expressionMode 映射：speech=speak/false，speech-awaiting-player=speak/true。'
+  const target = 'expressionMode mapping: speech=speak/false, speech-awaiting-player=speak/true.'
+  const instructions = readFileSync(new URL('../../src/lib/character-interaction/action-instructions.ts', import.meta.url), 'utf8')
+  assert.ok(instructions.includes('speech=speak/false，speech-awaiting-player=speak/true'))
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  for (const value of [target.replace('speak/false', 'speak/true'), target.replace('speak/false', 'speak/faux'),
+    target.replace('speech-awaiting-player', 'speech-ready')]) {
+    assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
   }
 })
 
@@ -385,7 +427,7 @@ test('retains narrative wire choices from their actual types and parsers without
       assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false, value)
     }
   }
-  for (const group of ['continue/open', 'speak/blocked', 'not-discovered/absent', 'work/world', 'provider/model', 'schema/version/product']) {
+  for (const group of ['continue/open', 'speak/blocked', 'not-discovered/absent', 'work/alien', 'provider/example-model', 'schema/version/new-field']) {
     assert.ok(inspectSourceMessage(group).reviews.some(issue => issue.code === 'BARE_CHOICE_REQUIRES_REVIEW'), group)
   }
 })

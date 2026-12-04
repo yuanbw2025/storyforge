@@ -13,6 +13,93 @@ const narrativeChoiceSets = [
   ['speak', 'attempt', 'complete', 'pause'],
   ['discovered', 'not-discovered', 'inconclusive'],
 ].map(values => new Set(values))
+// Closed project identities reviewed at the callers recorded in
+// tests/fixtures/i18n/reviewed-contract-identity-groups-v1.json. Unlisted
+// slash groups remain ambiguous; do not infer a vocabulary from their shape.
+const contractIdentityGroups = new Set([
+  "provider/model",
+  "work/world",
+  "prototype/internal",
+  "bad/neutral/good",
+  "session/run",
+  "step/attempt",
+  "attempt/epoch",
+  "epoch/attempt",
+  "key/hash",
+  "title/description",
+  "accepted/revised",
+  "commit/tree",
+  "plan/manifest",
+  "schema/version/hash",
+  "stale/reuse",
+  "attempt/true",
+  "audio/image",
+  "before/after",
+  "candidate/receipt/lineage",
+  "chapter/hash/version",
+  "character/faction",
+  "codec/hash",
+  "collect/interact/investigate",
+  "complete/false",
+  "complete/true",
+  "condition/effects",
+  "continuity/consequences",
+  "draft/release",
+  "front/fact",
+  "generator/verifier",
+  "hash/version",
+  "narration/action",
+  "owner/hash",
+  "owner/ledger/manifest",
+  "owner/locator",
+  "package/lock",
+  "package/quality",
+  "pause/false",
+  "pause/true",
+  "producer/ledger",
+  "production/build/release/session",
+  "quest/misc",
+  "quest/objective",
+  "release/hash",
+  "release/session",
+  "revision/epoch",
+  "revision/hash",
+  "row/hash",
+  "run/step",
+  "scene/block/revision",
+  "schema/version/kind",
+  "schema/version/policy",
+  "schema/version/portable",
+  "schema/version/product",
+  "schema/version/status",
+  "speak/false",
+  "speak/true",
+  "status/carried",
+  "summary/handoff",
+  "transcript/outcome",
+  "version/digest",
+  "warning/uncertain",
+  "accept/restart",
+  "accepted/carried-forward",
+  "act/part",
+  "active/inactive/committing",
+  "active/passive",
+  "active/queued",
+  "actor/debug",
+  "actor/faction",
+  "actor/faction/enemy/encounter/item/equipment/material/skill/recipe/vendor/reward/action/location-interaction",
+  "actor/moral",
+  "actor/schedule",
+  "adaptation/source/decision",
+  "added/removed",
+  "apply-status/remove-status",
+  "artifacts/gates",
+  "asset/shot/reference",
+  "attack/recovery/resource",
+  "attack/status/resource/recovery",
+  "attempt/timeout"
+])
+
 // Exact MIME operands used by the project's HTTP, Blob and recorder callers.
 // These protocol names remain intact inside translated human diagnostics.
 const protocolMediaTypes = new Set(['application/json', 'application/xml', 'application/wasm', 'application/pdf',
@@ -298,10 +385,11 @@ function bareMachineControls(source, reviews, links) {
     const values = match[0].split('/')
     if (diagnosticPrefix && match.index + match[0].length < diagnosticPrefix.length) continue
     // The paired schema/version diagnostic names the actual envelope fields.
-    // Longer groups may contain human shorthand (policy, product, sequence),
-    // so they still require their own role review rather than a prefix waiver.
+    // Other groups need an exact caller-reviewed identity below. An unknown
+    // suffix never inherits permission from a recognized prefix.
     if (protocolMediaTypes.has(match[0])) tokens.push('media-type:' + match[0])
     else if (match[0] === 'schema/version') tokens.push('field-names:schema/version')
+    else if (contractIdentityGroups.has(match[0]) && !/[./\\]/.test(source[match.index + match[0].length] ?? '')) tokens.push('contract-identities:' + match[0])
     else if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
     else if (narrativeChoiceSets.some(choices => values.every(value => choices.has(value)))) values.forEach(value => tokens.push('narrative-choice:' + value))
     else if (!codeRanges.some(([start, end]) => match.index >= start && match.index + match[0].length <= end)
