@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261204-retired-import-quota-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261204-verified-skill-dates-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261204-retired-import-quota-v1.json",
+        "sha256": "5a80263a815463afba5e3e0de80cbd0b7559b3aa9a572d6a1d94c16d08e19caa",
+        "note": "Preserve receipt before renewing exactly 30 Skill dates after their 24 registered regression files / 361 assertions passed. No corpus, gold, gap, threshold or runtime contract change."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-analysis-v1.json",
         "sha256": "156ed05d68f22c8240c0bad050d2b4adea131d66e9ea654fb68eadcb64175278",
