@@ -1307,74 +1307,70 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
   await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
   const configuration = await page.evaluate(() => (window as Window & { suiteClipboard?: string }).suiteClipboard!)
   const userData = info.outputPath('editor-user-data')
-  const workspace = info.outputPath('editor-workspace')
   const evidence = info.outputPath('ide-evidence')
-  const serverConfig = resolve(userData, 'storyforge-test-server.json')
   await mkdir(resolve(userData, 'User'), { recursive: true, mode: 0o700 })
-  await mkdir(workspace, { recursive: true, mode: 0o700 })
   await mkdir(evidence, { recursive: true })
-  await writeFile(serverConfig, configuration, { mode: 0o600 })
+  await writeFile(resolve(userData, 'User/mcp.json'), configuration, { mode: 0o600 })
   await writeFile(resolve(userData, 'User/settings.json'), JSON.stringify({
     'telemetry.telemetryLevel': 'off', 'workbench.startupEditor': 'none',
   }))
   const extension = resolve('tests/fixtures/vscode-mcp-probe')
   const editor = await _electron.launch({ executablePath, args: [
     '--user-data-dir=' + userData, '--extensions-dir=' + info.outputPath('editor-extensions'),
-    '--skip-welcome', '--skip-release-notes', '--extensionDevelopmentPath=' + extension,
-    '--extensionTestsPath=' + resolve(extension, 'probe.cjs'), workspace,
-  ], env: { ...process.env, STORYFORGE_VSCODE_PROBE_DIR: evidence, STORYFORGE_VSCODE_PROBE_CONFIG: serverConfig } })
+    '--new-window', '--skip-welcome', '--skip-release-notes', '--extensionDevelopmentPath=' + extension,
+    '--extensionTestsPath=' + resolve(extension, 'probe.cjs'),
+  ], env: { ...process.env, STORYFORGE_VSCODE_PROBE_DIR: evidence } })
   try {
     const window = await editor.firstWindow()
     await window.locator('.monaco-workbench').waitFor({ state: 'visible', timeout: 30_000 })
-    const picker = window.locator('.quick-input-widget').filter({ visible: true })
-    const choosePickerRow = async (text: string) => {
-      const row = picker.locator('.monaco-list-row').filter({ has: window.getByText(text, { exact: true }) }).first()
-      if (!await row.isVisible()) return false
-      await row.click()
-      if (await row.isVisible()) await window.keyboard.press('Enter')
-      return true
-    }
-    let serverChosen = false, startChosen = false
     const readEvidence = async (name: string) => {
       try { return JSON.parse(await readFile(resolve(evidence, name + '.json'), 'utf8')) as ToolResponse }
       catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
     }
-    const waitForEvidence = async (name: string, serviceEditorPrompts = false) => {
+    const waitForEvidence = async (name: string) => {
       let found: ToolResponse | undefined
       await expect.poll(async () => {
         const failure = await readEvidence('error')
         if (failure) throw Error(failure.message)
         found = await readEvidence(name)
-        if (serviceEditorPrompts && !found) {
-          // Only confirm this StoryForge test server or its one tool's native dialog.
-          const shelf = window.locator('[role=dialog], .notification-toast, .quick-input-widget').filter({ hasText: /storyforge/i })
-          const confirmation = shelf.getByRole('button', { name: /^(Trust|Trust Server|Allow|Continue|Run)$/ })
-          if (await confirmation.first().isVisible()) await confirmation.first().click()
-          const trustWorkspace = window.getByRole('button', { name: /^Yes, I trust the authors/ })
-          if (await trustWorkspace.first().isVisible()) await trustWorkspace.first().click()
-          if (!serverChosen) serverChosen = await choosePickerRow('StoryForge')
-          if (serverChosen && !startChosen) startChosen = await choosePickerRow('Start Server')
-          const options = await window.locator('.quick-input-widget .quick-input-list').filter({ visible: true }).allTextContents()
-          const promptTitles = await window.locator('[role=dialog] .dialog-message').allTextContents()
-          if (options.length || promptTitles.length) await writeFile(resolve(evidence, 'native-editor-ui.json'),
-            JSON.stringify({ options: options.map(item => item.split('.monaco-list')[0]), promptTitles, serverChosen, startChosen }))
-        }
         return Boolean(found)
-      }, { timeout: 90_000 }).toBe(true)
+      }, { timeout: 45_000 }).toBe(true)
       return found!
     }
     await waitForEvidence('host')
-    const request = await waitForEvidence('request', true)
+    const picker = window.locator('.quick-input-widget').filter({ visible: true })
+    const server = picker.getByText('storyforge', { exact: true })
+    await expect(server).toBeVisible({ timeout: 30_000 })
+    await writeFile(resolve(evidence, 'discovery.json'), JSON.stringify({ label: await server.textContent(), source: 'native MCP picker' }))
+    await window.keyboard.press('Escape')
+    await expect(picker).toBeHidden()
+
+    const request = await waitForEvidence('request')
     expect(request).toMatchObject({ state: 'awaiting_author', operationId: expect.any(String) })
     const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
     const original = Buffer.from(JSON.stringify(fixture.backup))
+    const originalSha256 = createHash('sha256').update(original).digest('hex')
     await approval.getByLabel('选择 MCP 导入备份').setInputFiles({ name: 'vscode-source.json', mimeType: 'application/json', buffer: original })
     await expect(approval.getByText('vscode-source.json', { exact: true })).toBeVisible()
+    expect(await waitForEvidence('preview')).toMatchObject({ state: 'awaiting_author', result: { sha256: originalSha256 } })
     await approval.getByRole('button', { name: '确认导入', exact: true }).click()
-    const committed = await waitForEvidence('committed', true)
+    const committed = await waitForEvidence('committed')
     const imported = committed.result?.workspace as { projectId: number; work: { title: string } }
     expect(imported.projectId).not.toBe(fixture.projectId)
     expect(imported.work.title).toBe('VS Code 实际导入')
+    expect(await waitForEvidence('replay')).toMatchObject({ state: 'committed', operationId: request.operationId })
+    await page.reload()
+    const readback = await page.evaluate(async ({ sourceId, importedId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const ids = [sourceId, importedId]
+      const projects = await db.projects.bulkGet(ids)
+      const roots = await Promise.all(ids.map(id => db.worldNodes.where('projectId').equals(id).first()))
+      return { count: await db.projects.count(), projectIds: projects.map(project => project?.id),
+        rootNames: roots.map(root => root?.name) }
+    }, { sourceId: fixture.projectId, importedId: imported.projectId })
+    expect(readback).toEqual({ count: 2, projectIds: [fixture.projectId, imported.projectId], rootNames: [fixture.nodeName, fixture.nodeName] })
+    await writeFile(resolve(evidence, 'readback.json'), JSON.stringify({ ...readback, originalSha256 }))
   } finally { await editor.close() }
 })
 

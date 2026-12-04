@@ -3,8 +3,5 @@
   "publisher": "storyforge-verification",
   "version": "0.0.0",
   "engines": { "vscode": "^1.137.0" },
-  "main": "./probe.cjs",
-  "contributes": {
-    "mcpServerDefinitionProviders": [{ "id": "storyforge-verification.mcp", "label": "StoryForge verification" }]
-  }
+  "main": "./probe.cjs"
 }
