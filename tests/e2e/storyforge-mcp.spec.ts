@@ -6640,7 +6640,7 @@ test('MCP creates an AVG Work, edits its actual planning form and binds the sele
   } finally { await client.close() }
 })
 
-test('MCP edits the native AVG system, dialogue and stage draft and prepares its exact production Brief', async ({ page }) => {
+test('MCP edits the native AVG system, dialogue and stage draft and separately starts the authorized workbench plan', async ({ page }) => {
   test.setTimeout(140_000)
   await openHome(page)
   const { scope, releaseId, releaseHash, releaseLabel } = await page.evaluate(async () => {
@@ -6722,6 +6722,30 @@ test('MCP edits the native AVG system, dialogue and stage draft and prepares its
     expect((await get()).result).toMatchObject({ productionId: pendingProductionId, editorHash: edited.result?.editorHash })
     await simulateMcpReplyLoss(page, prepared.operationId!)
     expect((await waitForOperation(client, prepared.operationId!, 'committed')).result).toEqual(prepared.result)
+    const briefIdentity = { productionId: pendingProductionId, briefRevision: prepared.result?.briefRevision,
+      briefHash: prepared.result?.briefHash, sourcePlanHash: prepared.result?.sourcePlanHash }
+    const disclose = await invoke(client, 'avg_authoring_assembly_brief_read', { ...briefIdentity, requestKey: 'disclose-native-avg-brief-and-source-plan' })
+    expect(disclose.state, JSON.stringify(disclose)).toBe('awaiting_author')
+    await expect(dialog).toContainText(String(briefIdentity.briefHash))
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const originalBrief = await waitForOperation(client, disclose.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, originalBrief.result?.attachment as McpTestAttachment)).toString())).toMatchObject({
+      brief: { avgAssembly: { sceneKeys: ['dark', 'light'] } },
+      sourcePlan: { worldReference: { releaseHash }, planHash: briefIdentity.sourcePlanHash },
+    })
+    const ready = await get()
+    const start = { productionId: pendingProductionId, expectedStateRevision: production.result?.stateRevision,
+      briefHash: briefIdentity.briefHash, sourcePlanHash: briefIdentity.sourcePlanHash }
+    expect((await invoke(client, 'avg_authoring_assembly_start', { ...start, sourcePlanHash: '0'.repeat(64),
+      expectedRevision: ready.result?.expectedRevision, requestKey: 'reject-mismatched-avg-start-source-plan' })).state).toBe('conflict')
+    const started = await confirm('avg_authoring_assembly_start', ready, 'explicitly-start-verified-avg-workbench-plan', 'committed', '灯光关闭', start)
+    expect(started.result).toMatchObject({ productionId: pendingProductionId, buildId: expect.any(Number), verifiedBriefHash: briefIdentity.briefHash,
+      sourcePlanHash: String(briefIdentity.sourcePlanHash), currentPlanHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await invoke(client, 'product_production_get', { productionId: pendingProductionId })).result).toMatchObject({
+      state: 'producing', build: { buildId: started.result?.buildId, previewHash: null }, artifactCount: 0,
+    })
+    await simulateMcpReplyLoss(page, started.operationId!)
+    expect((await waitForOperation(client, started.operationId!, 'committed')).result).toEqual(started.result)
     await page.goto(`./avg/production?project=${scope.projectId}&work=${scope.workId}&assembly=1`)
     await page.getByText('高级配置：完整规则、脚本与演出', { exact: true }).click()
     await expect(page.getByRole('textbox', { name: '高级组装配置' })).toHaveValue(/真稿里的灯照到旧表盘。/)

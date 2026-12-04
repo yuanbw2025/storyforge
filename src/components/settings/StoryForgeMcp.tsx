@@ -264,6 +264,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_editor_read: '披露 AVG 工作台的原始配置',
   storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
+  storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
+  storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
   storyforge_avg_player_checkpoint_save: '保存当前 AVG 阅读检查点',
   storyforge_avg_player_fork: '从 AVG 检查点另起独立存档',
   storyforge_avg_player_save_delete: '备份并删除此 AVG 存档',
@@ -1130,7 +1132,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.avgAuthoring.assembly && <div>
         {approval.avgAuthoring.assembly.productionId != null && <p>{zh ? '既有制作' : 'Existing production'} #{approval.avgAuthoring.assembly.productionId}</p>}
         <p>{zh ? '冻结世界' : 'Frozen world'} <code className="text-xs">{approval.avgAuthoring.assembly.sourceHash}</code></p>
-        <p>{zh ? '已保存配置' : 'Saved configuration'} <code className="text-xs">{approval.avgAuthoring.assembly.editorHash}</code></p>
+        {approval.avgAuthoring.assembly.editorHash && <p>{zh ? '已保存配置' : 'Saved configuration'} <code className="text-xs">{approval.avgAuthoring.assembly.editorHash}</code></p>}
+        {approval.avgAuthoring.assembly.briefHash && <p>Brief <code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code></p>}
+        {approval.avgAuthoring.assembly.sourcePlanHash && <p>{zh ? '来源计划' : 'SourcePlan'} <code className="text-xs">{approval.avgAuthoring.assembly.sourcePlanHash}</code></p>}
         <ul>{approval.avgAuthoring.assembly.scenes.map((scene, index) => <li key={index}>{scene}</li>)}</ul>
       </div>}
       {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}

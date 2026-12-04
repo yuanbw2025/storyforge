@@ -1,17 +1,21 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { prepareAvgAssemblyBriefV1 } from '../avg/assembly-service'
+import { prepareAvgAssemblyBriefV1, startAvgAssemblyV1 } from '../avg/assembly-service'
 import { parseAvgAuthorWorkspaceV1 } from '../avg/author-workspace-contract'
 import { db } from '../db/schema'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { hashProductProductionValueV2 } from '../product-production/hash'
+import { readProductProductionDetailsV1 } from '../product-production/service'
 import { parseProductProductionSourcePlanV1 } from '../product-production/source-contracts'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
-import { readMcpAvgDraft } from './avg-authoring'
-import { assertWorkspaceCommitAuthority, McpActionError, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpAvgDraft, type AvgAuthoringConsent } from './avg-authoring'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { recoverMcpProductionStart } from './production'
 
 type Owner = WorkspaceOwnershipResolution
 type Prepare = McpToolArguments['storyforge_avg_authoring_assembly_prepare']
+type ReadBrief = McpToolArguments['storyforge_avg_authoring_assembly_brief_read']
+type Start = McpToolArguments['storyforge_avg_authoring_assembly_start']
 
 export async function previewMcpAvgAssemblyPreparation(owner: Owner, input: Prepare) {
   const current = await readMcpAvgDraft(owner, input)
@@ -54,6 +58,56 @@ export async function prepareMcpAvgAssembly(owner: Owner, auth: McpAuthorization
   const result = await recoverMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(auth), operationId)
   if (!result || result.productionId !== native.production.id || result.briefHash !== native.brief?.briefHash) {
     throw new Error('The original AVG workbench Brief and SourcePlan could not be verified.')
+  }
+  return result
+}
+
+export async function readMcpAvgAssemblyBrief(owner: Owner, input: ReadBrief) {
+  const current = await readMcpAvgDraft(owner)
+  const details = await readProductProductionDetailsV1(owner.scope, input.productionId, ['avg']).catch(() => { throw mcpUnavailable() })
+  const brief = details.briefHistory.find(row => row.revision === input.briefRevision)
+  if (!brief || brief.briefHash !== input.briefHash || brief.sourcePlanHash !== input.sourcePlanHash) throw mcpUnavailable()
+  const native = parseProductProductionBriefV3(brief.briefJson)
+  const assembly = native.avgAssembly ?? native.avgVisualPlanning?.assembly ?? native.avgSoundPlanning?.assembly
+  const plan = await parseProductProductionSourcePlanV1(brief)
+  if (!assembly || plan.productType !== 'avg' || plan.worldReference.releaseHash !== brief.sourceWorldContentHash ||
+    await hashProductProductionValueV2(native) !== input.briefHash) throw mcpUnavailable()
+  const review: AvgAuthoringConsent = { ...current.review, assembly: { scenes: assembly.sceneKeys, productionId: input.productionId,
+    sourceHash: brief.sourceWorldContentHash, briefHash: brief.briefHash, sourcePlanHash: plan.planHash } }
+  return { review, details, brief, plan }
+}
+
+export async function previewMcpAvgAssemblyStart(owner: Owner, input: Start) {
+  const { draft, review: current } = await previewMcpAvgAssemblyPreparation(owner, input)
+  if (draft.productionId !== input.productionId) throw mcpUnavailable()
+  const details = await readProductProductionDetailsV1(owner.scope, input.productionId, ['avg'])
+  if (details.production.status !== 'brief-ready' || details.production.stateRevision !== input.expectedStateRevision ||
+    !details.brief || details.brief.status !== 'draft' || details.brief.briefHash !== input.briefHash || details.brief.sourcePlanHash !== input.sourcePlanHash) {
+    throw new McpActionError('conflict', 'Read the current native AVG Brief revision and SourcePlan before starting production.')
+  }
+  const original = await readMcpAvgAssemblyBrief(owner, { ...input, briefRevision: details.brief.revision })
+  const review: AvgAuthoringConsent = { ...current, assembly: { ...current.assembly, ...original.review.assembly,
+    scenes: current.assembly.scenes, editorHash: current.assembly.editorHash } }
+  return { draft, review }
+}
+
+export async function recoverMcpAvgAssemblyStart(owner: Owner, productionId: number, operationId: string) {
+  const current = await recoverMcpProductionStart(owner, productionId, operationId)
+  if (!current || current.state !== 'committed') return current
+  const { build, verifiedBriefHash, sourcePlanHash, confirmedBriefHash, nativeCommandId } = current.result
+  return { state: build.planHash ? 'committed' as const : 'needs_verification' as const, result: { productionId, buildId: build.buildId,
+    buildNumber: build.buildNumber, verifiedBriefHash, sourcePlanHash, confirmedBriefHash, nativeCommandId, currentPlanHash: build.planHash } }
+}
+
+export async function startMcpAvgAssembly(owner: Owner, auth: McpAuthorization, input: Start, operationId: string) {
+  const { draft } = await previewMcpAvgAssemblyStart(owner, input)
+  const native = await startAvgAssemblyV1({ scope: owner.scope, productionId: input.productionId, expectedBriefHash: input.briefHash }, {
+    operationId, expectedDraftRevision: draft.revision, expectedProductionRevision: input.expectedStateRevision, signal: auth.signal,
+    assertMayCommit: () => assertWorkspaceCommitAuthority(auth),
+  })
+  const result = await recoverMcpAvgAssemblyStart(await readAuthorizedWorkspace(auth), input.productionId, operationId)
+  if (!result || result.state !== 'committed' || native.build?.id !== result.result.buildId) {
+    throw new Error('The original AVG workbench authorization or plan could not be verified.')
   }
   return result
 }

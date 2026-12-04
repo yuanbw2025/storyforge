@@ -3299,8 +3299,8 @@ async function executeTransaction(input: {
     ...(command.type === 'adopt-avg-artifact' || command.type === 'evolve' && command.base.kind === 'recovery-build' ? [db.avgDraftMedia] : []),
     // Single-line local voice repair proves the adopted parent stage in the
     // same command snapshot; its manually imported companion media stay scoped.
-    ...(command.type === 'save-brief-revision' && command.brief?.avgAssembly?.version === 3
-      || command.type === 'authorize-start' && input.preparedSourcePlan?.productType === 'avg' ? [db.avgDraftMedia] : []),
+    ...(command.type === 'save-brief-revision' && command.brief?.avgAssembly?.version === 3 ? [db.avgDraftMedia] : []),
+    ...(command.type === 'authorize-start' && input.preparedSourcePlan?.productType === 'avg' ? [db.avgDraftMedia, db.avgAuthoringDrafts] : []),
     db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentRunArtifacts,
     ...(input.preparedSourcePurposeWitness ? worldSourcePurposeTransactionTablesV1() : []),
     ...(input.briefCommit?.tables ?? []),

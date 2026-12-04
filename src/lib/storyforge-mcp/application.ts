@@ -1712,6 +1712,12 @@ export class McpApplication {
       const native = await recoverMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.name === 'storyforge_avg_authoring_assembly_start' && row.nativeProductionId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgAssemblyStart } = await import('./avg-assembly')
+      const native = await recoverMcpAvgAssemblyStart(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (native) return { ...native, operationId: row.id }
+    }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
       const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
@@ -3085,6 +3091,12 @@ export class McpApplication {
       const { previewMcpAvgAssemblyPreparation } = await import('./avg-assembly')
       pending.avgAuthoring = (await previewMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_avg_authoring_assembly_brief_read' || command.name === 'storyforge_avg_authoring_assembly_start') {
+      const native = await import('./avg-assembly')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_brief_read'
+        ? (await native.readMcpAvgAssemblyBrief(owner, command.args)).review : (await native.previewMcpAvgAssemblyStart(owner, command.args)).review
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3657,6 +3669,7 @@ export class McpApplication {
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select' || command.name === 'storyforge_avg_authoring_editor_save'
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
+        || command.name === 'storyforge_avg_authoring_assembly_start'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
@@ -5001,6 +5014,19 @@ export class McpApplication {
     if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
       const { prepareMcpAvgAssembly } = await import('./avg-assembly')
       return { state: 'committed', result: await prepareMcpAvgAssembly(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
+      const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')
+      const { brief } = await readMcpAvgAssemblyBrief(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob(['{"brief":', brief.briefJson, ',"sourcePlan":', brief.sourcePlanJson, '}'],
+        { type: 'application/json' }), 'storyforge-avg-workbench-brief.json', this.auth.signal)
+      return { state: 'completed', result: { productionId: brief.productionId, briefRevision: brief.revision,
+        briefHash: brief.briefHash, sourcePlanHash: brief.sourcePlanHash, attachment } }
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_start') {
+      const { startMcpAvgAssembly } = await import('./avg-assembly')
+      return startMcpAvgAssembly(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_avg_player_action') {
       const { applyMcpAvgAction } = await import('./avg-player')

@@ -1035,13 +1035,17 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   return readProductProductionDetailsV1(input.scope,productionId,['avg'])
 }
 
-export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; productionId: number; expectedBriefHash: string }) {
+export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; productionId: number; expectedBriefHash: string },
+  authority?: { operationId: string; expectedDraftRevision: number; expectedProductionRevision: number; signal: AbortSignal;
+    assertMayCommit: () => Promise<void> }) {
   let details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   const brief = details.brief ? parseProductProductionBriefV3(details.brief.briefJson) : null
   const assembly = brief?.avgAssembly ?? brief?.avgVisualPlanning?.assembly ?? brief?.avgSoundPlanning?.assembly
   if (!brief || !assembly || details.brief!.briefHash !== input.expectedBriefHash) throw new Error('[avg] 制作方案已变化，请重新核对')
   if(brief.avgVisualPlanning?.version===5&&!avgVisualPlanningExecutionReadyV5())throw new Error('[avg] 新版参考媒资工作台尚未开放')
-  const draft=await readAvgDraftV1(input.scope)
+  let draft=await readAvgDraftV1(input.scope)
+  if (authority && (draft.revision !== authority.expectedDraftRevision || details.production.stateRevision !== authority.expectedProductionRevision))
+    throw new Error('[avg] 确认的组装草稿或制作方案已经发生变化')
   let workspace=parseAvgAuthorWorkspaceV1(draft.editorJson)
   if ((workspace.soundLocalRepair || brief.avgSoundPlanning?.version === 2) && (brief.avgSoundPlanning?.version !== 2
     || !sameSoundScope(workspace.soundLocalRepair ?? null, brief.avgSoundPlanning.repair))) throw new Error('[avg-sound-repair] 返修要求与冻结方案不一致，不能回退原声音开始')
@@ -1111,12 +1115,19 @@ export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; product
   }
   const execution = await assemblyExecutionOptions(input.scope, brief, input.productionId)
   if(brief.avgVisualPlanning&&canonicalProductProductionJsonV2(workspace)!==canonicalProductProductionJsonV2(parseAvgAuthorWorkspaceV1(draft.editorJson))){
-    await saveAvgAuthorWorkspaceV1(input.scope,draft.revision,workspace)
+    await authority?.assertMayCommit()
+    draft = await saveAvgAuthorWorkspaceV1(input.scope,draft.revision,workspace)
   }
-  await authorizeProductProductionStartV1({ scope:input.scope,details })
+  await authorizeProductProductionStartV1({ scope: input.scope, details, authority: authority && { commandId: authority.operationId,
+    assertMayCommit: async () => {
+      await authority.assertMayCommit()
+      const current = await readAvgDraftV1(input.scope)
+      if (canonicalStringify(current) !== canonicalStringify(draft)) throw new Error('[avg] 确认的组装草稿已经发生变化')
+    } } })
   details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   // Freezes the real shared Plan/root and waits for manual inputs; never runs a provider.
-  await runProductProductionSchedulerCycleV1({ scope:input.scope,productionId:input.productionId,
+  await authority?.assertMayCommit()
+  await runProductProductionSchedulerCycleV1({ scope:input.scope,productionId:input.productionId,signal:authority?.signal,
     ...execution, executor:createConfiguredProductProductionExecutorV1({ production:details.production,brief,...execution }) })
   return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
 }

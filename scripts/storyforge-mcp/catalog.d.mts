@@ -512,6 +512,8 @@ export interface McpToolArguments {
   storyforge_avg_authoring_editor_save: RequestKey & { expectedRevision: string; source:
     { kind: 'preset'; preset: 'evidence' | 'linear' } | { kind: 'configuration'; configuration: Record<string, unknown> } }
   storyforge_avg_authoring_assembly_prepare: RequestKey & { expectedRevision: string }
+  storyforge_avg_authoring_assembly_brief_read: RequestKey & { productionId: number; briefRevision: number; briefHash: string; sourcePlanHash: string }
+  storyforge_avg_authoring_assembly_start: RequestKey & { expectedRevision: string; productionId: number; expectedStateRevision: number; briefHash: string; sourcePlanHash: string }
   storyforge_avg_player_view: { sessionId: number }
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } | { type: 'item'; actionKey: string } }
