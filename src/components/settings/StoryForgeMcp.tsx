@@ -18,6 +18,7 @@ import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQu
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
+import { captureMcpWorkshopSafeModeStartup } from '../../lib/storyforge-mcp/workshop-safe-mode'
 import {
   mcpStdioConfiguration, openMcpWindow, publishMcpWorkshopTools, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
   type McpWindowConnection,
@@ -134,6 +135,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workspace_delete: '永久删除选定工作区或作品',
   storyforge_world_work_select: '更换世界的当前作品',
   storyforge_workshop_open: '打开创意工坊',
+  storyforge_workshop_safe_mode: '设置此 StoryForge 窗口的工坊安全模式',
   storyforge_workshop_community_catalog: '读取社区插件目录',
   storyforge_workshop_install_file: '安装选定的插件文件',
   storyforge_workshop_install_catalog: '从工坊目录安装插件',
@@ -1087,6 +1089,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.workshop?.kind === 'open' && approval.workshop.enablePreview && <p className="mt-2 text-sm">
       {zh ? '打开前启用创意工坊开发预览。' : 'Enable Workshop development preview before opening it.'}
+    </p>}
+    {approval.workshop?.kind === 'safe-mode' && <p className="mt-2 text-sm">
+      {approval.workshop.reloading ? (zh ? '确认后此窗口会重载。重新授权同一标签页即可查询这次操作。'
+        : 'This window reloads after approval. Authorize the same tab again to check this operation.')
+        : (zh ? '当前窗口已经是请求的安全模式状态。' : 'This window already uses the requested safe mode setting.')}
     </p>}
     {(approval.workshop?.kind === 'read-catalog' || approval.workshop?.kind === 'install-catalog') &&
       <div className="mt-2 space-y-1 break-words text-sm">
@@ -2347,6 +2354,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.workshopWorkflow ? (zh ? '创建可编辑节点流程' : 'Create editable node workflow')
             : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
             : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
+            : approval.workshop?.kind === 'safe-mode' ? (approval.workshop.enabled ? (zh ? '开启工坊安全模式' : 'Enable Workshop safe mode')
+              : (zh ? '退出工坊安全模式' : 'Exit Workshop safe mode'))
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
@@ -2430,6 +2439,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
   }, [close, zh])
 
   useEffect(() => {
+    captureMcpWorkshopSafeModeStartup()
     const actor = new McpAuthorWindow()
     authorWindow.current = actor
     void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })

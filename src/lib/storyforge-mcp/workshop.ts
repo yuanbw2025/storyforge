@@ -4,18 +4,19 @@ import { db } from '../db/schema'
 import { catalogInstallPlan, defaultCatalogUrl, installFromCatalog, matchCatalogEntries, readCatalog, resolveCatalogAddress,
   type ExtensionCatalog } from '../extensions/catalog'
 import { MAX_PACKAGE_BYTES, readPackage } from '../extensions/package'
-import { safeStartup } from '../extensions/runtime'
 import { ExtensionPackageConflict, installPackage, listInstalledExtensionPackages, readInstalledExtensionPackage, uninstallPackage,
   type ExtensionPackageAuthority, type ExtensionPackageIdentity, type ExtensionPackageSummary } from '../extensions/store'
 import type { ExtensionManifest } from '../extensions/types'
-import { enableWorkshopPreview, workshopPreviewEnabled } from '../extensions/workshop-preferences'
+import { enableWorkshopPreview, safeStartup, workshopPreviewEnabled, workshopSafeModeState } from '../extensions/workshop-preferences'
 import { assertMcpAuthorization, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import type { McpReceipt } from './receipts'
+import { applyMcpWorkshopSafeMode } from './workshop-safe-mode'
 import type { Transaction } from 'dexie'
 
 type CatalogQuery = McpToolArguments['storyforge_workshop_catalog']
 type CatalogSource = McpToolArguments['storyforge_workshop_install_catalog']['source']
 export type McpWorkshopRequest = Extract<ParsedMcpTool, { name: 'storyforge_workshop_open' | 'storyforge_workshop_community_catalog'
-  | 'storyforge_workshop_install_file' | 'storyforge_workshop_install_catalog' | 'storyforge_workshop_uninstall' }>
+  | 'storyforge_workshop_install_file' | 'storyforge_workshop_install_catalog' | 'storyforge_workshop_uninstall' | 'storyforge_workshop_safe_mode' }>
 
 function assertWorkshopGrant(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
@@ -59,6 +60,12 @@ export async function reviewMcpWorkshopRequest(auth: McpAuthorization, command: 
     return { kind: 'open' as const, page: command.args.page, enablePreview: command.args.enablePreview === true }
   }
   assertWorkshopOpen(auth)
+  if (command.name === 'storyforge_workshop_safe_mode') {
+    const before = workshopSafeModeState()
+    if (before.safeMode !== command.args.expectedSafeMode) throw changedSafeMode()
+    return { kind: 'safe-mode' as const, before, enabled: command.args.enabled,
+      reloading: before.forcedByUrl || command.args.enabled !== before.tabPreference }
+  }
   if (command.name === 'storyforge_workshop_install_file') return { kind: 'install-file' as const }
   if (command.name === 'storyforge_workshop_uninstall') {
     return { kind: 'uninstall' as const, package: await reviewMcpWorkshopRemoval(auth, command.args) }
@@ -71,6 +78,18 @@ export async function reviewMcpWorkshopRequest(auth: McpAuthorization, command: 
 }
 
 export type McpWorkshopReview = Awaited<ReturnType<typeof reviewMcpWorkshopRequest>>
+
+function changedSafeMode() {
+  return new McpActionError('conflict', 'The Workshop safe mode changed in this window. Read its current status and request a new review.')
+}
+
+export function changeMcpWorkshopSafeMode(auth: McpAuthorization, review: Extract<McpWorkshopReview, { kind: 'safe-mode' }>,
+  operation: Pick<McpReceipt, 'id' | 'expiresAt'>) {
+  assertWorkshopOpen(auth)
+  const current = workshopSafeModeState()
+  if (current.tabPreference !== review.before.tabPreference || current.forcedByUrl !== review.before.forcedByUrl) throw changedSafeMode()
+  return applyMcpWorkshopSafeMode(review.enabled, operation)
+}
 
 async function readAuthorizedCatalog(auth: McpAuthorization, address: string) {
   assertWorkshopOpen(auth)

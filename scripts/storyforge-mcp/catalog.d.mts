@@ -282,6 +282,7 @@ export interface McpToolArguments {
     | { kind: 'remember-credential'; enabled: boolean } }
   storyforge_workspace_get: Record<string, never>
   storyforge_workshop_status: Record<string, never>
+  storyforge_workshop_safe_mode: RequestKey & { enabled: boolean; expectedSafeMode: boolean }
   storyforge_workshop_open: RequestKey & { page: 'discover' | 'installed'; enablePreview?: boolean }
   storyforge_workshop_catalog: { query?: string; kind?: 'feature' | 'content' | 'bundle'; offset?: number }
   storyforge_workshop_community_catalog: RequestKey & McpToolArguments['storyforge_workshop_catalog'] & { address: string }

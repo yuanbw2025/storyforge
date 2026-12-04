@@ -1411,6 +1411,82 @@ test('MCP manages verified local and catalog Workshop packages without activatin
   } finally { await client.close() }
 })
 
+test('MCP changes native Workshop safe mode by reloading and verifies it in the reauthorized tab', async ({ page }) => {
+  test.setTimeout(75_000)
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', '工坊安全模式验收')
+  const settings = './home/settings?project=' + fixture.projectId
+  const bytes = (await readFile('public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin')).toString('base64')
+  await page.evaluate(async ({ bytes, projectId }) => {
+    const storePath = '/storyforge/src/lib/extensions/store.ts'
+    const preferencesPath = '/storyforge/src/lib/extensions/workshop-preferences.ts'
+    const { installPackage, extensionScope, enablePackage } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+    const { enableWorkshopPreview } = await import(preferencesPath) as typeof import('../../src/lib/extensions/workshop-preferences')
+    enableWorkshopPreview()
+    const pkg = await installPackage(Uint8Array.from(atob(bytes), char => char.charCodeAt(0)).buffer)
+    await enablePackage(pkg, await extensionScope(projectId, 'work'))
+  }, { bytes, projectId: fixture.projectId })
+  const grant = '授权管理本机工坊插件包'
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const nativePlugin = page.getByRole('button', { name: '创作便笺', exact: true })
+  const workshop = page.getByRole('link', { name: '插件工作台', exact: true })
+  const approve = (enabled: boolean) => dialog.getByRole('button', { name: enabled ? '开启工坊安全模式' : '退出工坊安全模式', exact: true }).click()
+  const reloadPath = '**/workshop/installed?project=' + fixture.projectId
+  const documentStartedAt = () => page.evaluate(() => performance.timeOrigin)
+  await page.goto(settings)
+  let client = await connect(page, grant)
+  const status = () => invoke(client, 'workshop_status')
+  const request = (enabled: boolean, expectedSafeMode: boolean, requestKey: string) =>
+    invoke(client, 'workshop_safe_mode', { enabled, expectedSafeMode, requestKey })
+  try {
+    const preReload = await documentStartedAt()
+    const pending = await request(true, false, 'enable-native-workshop-safe-mode')
+    expect(pending.state).toBe('awaiting_author')
+    expect((await status()).result?.safeMode).toBe(false)
+    await expect(dialog).toContainText('此窗口会重载')
+    await Promise.all([page.waitForURL(reloadPath), approve(true)])
+    expect(await documentStartedAt()).not.toBe(preReload)
+    await expect(page.getByText('安全模式已开启', { exact: false })).toBeVisible()
+    expect((await status()).state).toBe('application_unavailable')
+    await client.close()
+    await workshop.click()
+    await expect(page.getByText('此作用域尚未启用工作台插件。', { exact: false })).toBeVisible()
+    await expect(nativePlugin).toHaveCount(0)
+
+    const other = await page.context().newPage()
+    try {
+      await openHome(other)
+      const otherClient = await connect(other, grant)
+      try { expect((await invoke(otherClient, 'operation_get', { operationId: pending.operationId })).state).toBe('not_available') }
+      finally { await otherClient.close() }
+    } finally { await other.close() }
+
+    await page.goto(settings + '&safe-plugins=1')
+    client = await connect(page, grant)
+    const recovered = await waitForOperation(client, pending.operationId!, 'completed')
+    expect(recovered.result).toMatchObject({ safeMode: true, previousSafeMode: false, reloaded: true })
+    expect((await request(false, false, 'reject-stale-workshop-mode')).state).toBe('conflict')
+    const exit = await request(false, true, 'exit-native-workshop-safe-mode')
+    const beforeExit = await documentStartedAt()
+    await Promise.all([page.waitForURL(reloadPath), approve(false)])
+    expect(new URL(page.url()).searchParams.has('safe-plugins')).toBe(false)
+    expect(await documentStartedAt()).not.toBe(beforeExit)
+    await client.close()
+    await workshop.click()
+    await expect(nativePlugin).toBeVisible()
+
+    await page.goto(settings)
+    client = await connect(page, grant)
+    expect((await waitForOperation(client, exit.operationId!, 'completed')).result).toMatchObject({ safeMode: false, previousSafeMode: true, reloaded: true })
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(recovered.result)
+    const currentDocument = await documentStartedAt()
+    const matching = await request(false, false, 'existing-workshop-safe-mode')
+    await approve(false)
+    expect((await waitForOperation(client, matching.operationId!, 'completed')).result).toMatchObject({ safeMode: false, changed: false, reloaded: false })
+    expect(await documentStartedAt()).toBe(currentDocument)
+  } finally { await client.close() }
+})
+
 test('MCP changes Workshop plugin profiles in their actual Work or World and restores native generations', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

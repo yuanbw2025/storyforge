@@ -65,6 +65,7 @@ import type { McpWorkshopReview, PreparedMcpWorkshopPackage } from './workshop'
 import type { McpExtensionChangePreparation } from './workshop-scope'
 import type { McpExtensionRecordPreparation } from './workshop-records'
 import type { McpWorkshopWorkflowCommand, McpWorkshopWorkflowPreparation } from './workshop-workflows'
+import { readMcpWorkshopSafeModeReceipt } from './workshop-safe-mode'
 import type { McpLongformDraftCommand, McpLongformDraftPreparation } from './longform-draft'
 import type { PreparedMcpFolderRestore } from './folder-restore'
 
@@ -1771,6 +1772,12 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.name === 'storyforge_workshop_safe_mode' && ['running', 'completed', 'needs_verification'].includes(row.state)) {
+      const actual = readMcpWorkshopSafeModeReceipt(row.id)
+      if (actual) return { ...actual, operationId: row.id }
+      if (this.executing.has(row.id)) return result
+      return { state: 'not_available', operationId: row.id, message: 'Check this safe mode operation in the original StoryForge tab.' }
+    }
     if (row.nativeExtensionWorkflow && ['running', 'needs_verification', 'failed', 'not_available', 'conflict'].includes(row.state)
       && !this.executing.has(row.id)) {
       const { readMcpWorkshopWorkflowReceipt } = await import('./workshop-workflows')
@@ -2951,7 +2958,7 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_workshop_open' || command.name === 'storyforge_workshop_community_catalog'
       || command.name === 'storyforge_workshop_install_file' || command.name === 'storyforge_workshop_install_catalog'
-      || command.name === 'storyforge_workshop_uninstall') {
+      || command.name === 'storyforge_workshop_uninstall' || command.name === 'storyforge_workshop_safe_mode') {
       const { reviewMcpWorkshopRequest } = await import('./workshop')
       pending.workshop = await reviewMcpWorkshopRequest(this.auth, command)
     }
@@ -5253,6 +5260,11 @@ export class McpApplication {
       const result = openMcpWorkshop(this.auth, command.args)
       await this.navigateToNativeView(result.path)
       return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_workshop_safe_mode') {
+      if (pending.workshop?.kind !== 'safe-mode') throw mcpUnavailable()
+      const { changeMcpWorkshopSafeMode } = await import('./workshop')
+      return changeMcpWorkshopSafeMode(this.auth, pending.workshop, row)
     }
     if (command.name === 'storyforge_workshop_community_catalog') {
       if (pending.workshop?.kind !== 'read-catalog') throw mcpUnavailable()

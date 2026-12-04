@@ -7,14 +7,9 @@ import { activePackages, listExtensionRecords, putExtensionRecord, removeExtensi
 import { safePath, verifyInstalledPackage } from './package'
 import { assertJson } from './schema'
 import type { ExtensionContext, ExtensionDefinition, ExtensionFactory, ExtensionPackage, ExtensionReviewRequest, ExtensionScope, Json, RegisteredView } from './types'
-import { WORKSHOP_PREFERENCES_CHANGED } from './workshop-preferences'
+import { safeStartup } from './workshop-preferences'
 
-export function safeStartup(): boolean { return new URLSearchParams(location.search).get('safe-plugins') === '1' || sessionStorage.getItem('storyforge.plugins.safe') === '1' }
-export function setSafeStartup(enabled: boolean): void {
-  if (enabled) sessionStorage.setItem('storyforge.plugins.safe', '1')
-  else sessionStorage.removeItem('storyforge.plugins.safe')
-  window.dispatchEvent(new Event(WORKSHOP_PREFERENCES_CHANGED))
-}
+export { safeStartup, setSafeStartup } from './workshop-preferences'
 export async function loadDefinition(
   pkg: ExtensionPackage, assertEvaluationAuthority?: () => Promise<void>,
 ): Promise<{ definition: ExtensionDefinition; dispose(): void }> {
