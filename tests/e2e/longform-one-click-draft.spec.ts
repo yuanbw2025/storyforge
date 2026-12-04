@@ -6,7 +6,7 @@ import { createLongform } from './helpers/product-entry'
 const baseUrl = 'https://one-click-draft.invalid/v1'
 
 test('炉娘接受一句话，连续生成全书，刷新后一次采纳设定、大纲和正文', async ({ page }) => {
-  const config = { provider: 'ollama', baseUrl, model: 'one-click-draft-test', temperature: 0, maxTokens: 12000, contextWindow: 100_000 }
+  const config = { provider: 'ollama' as const, baseUrl, model: 'one-click-draft-test', temperature: 0, maxTokens: 12000, contextWindow: 100_000 }
   await page.addInitScript(config => {
     localStorage.setItem('storyforge_guide_completed', 'e2e')
     localStorage.setItem('storyforge-ai-config', JSON.stringify(config))
