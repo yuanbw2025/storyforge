@@ -8635,6 +8635,65 @@
           ]
         }
       ]
+    },
+    {
+      "identity": "create/check/pack",
+      "uses": [
+        {
+          "key": "/source_c107ea717e6f6eb21851b974",
+          "sourceSha256": "c107ea717e6f6eb21851b97444b9f47cd15899b85ea3fce533de4f03b7047d6e",
+          "utf16Offset": 3,
+          "evidence": [
+            {
+              "path": "src/components/extensions/developer-prompt.generated.txt",
+              "sha256": "da74d0c01c9a195a4fe80283c3e79ac2e0c1bc887c6a86b61b35132fe2a2681a",
+              "line": 16
+            },
+            {
+              "path": "public/workshop/developer-prompt.txt",
+              "sha256": "da74d0c01c9a195a4fe80283c3e79ac2e0c1bc887c6a86b61b35132fe2a2681a",
+              "line": 16
+            },
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/developer-prompt.txt",
+              "sha256": "da74d0c01c9a195a4fe80283c3e79ac2e0c1bc887c6a86b61b35132fe2a2681a",
+              "line": 16
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/developer-prompt.txt",
+              "sha256": "da74d0c01c9a195a4fe80283c3e79ac2e0c1bc887c6a86b61b35132fe2a2681a",
+              "line": 16
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/developer-prompt.txt",
+              "sha256": "da74d0c01c9a195a4fe80283c3e79ac2e0c1bc887c6a86b61b35132fe2a2681a",
+              "line": 16
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/developer-prompt.txt",
+              "sha256": "da74d0c01c9a195a4fe80283c3e79ac2e0c1bc887c6a86b61b35132fe2a2681a",
+              "line": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "baseline/candidate",
+      "uses": [
+        {
+          "key": "/source_c3de90ae6ee903fc1fc9a45b",
+          "sourceSha256": "c3de90ae6ee903fc1fc9a45b31e9b3d318963f063ae6aa46877834769b4416b6",
+          "utf16Offset": 23,
+          "evidence": [
+            {
+              "path": "tools/plugin-sdk/measure-baseline.mjs",
+              "sha256": "5f3d81ef4e5dad76859c05c6a3b7edda438e0481db2c2fd3d0e633a3b7cf40c9",
+              "line": 8
+            }
+          ]
+        }
+      ]
     }
   ],
   "partialPrefixesExcluded": true,
@@ -22898,6 +22957,23 @@
           ]
         }
       ]
+    },
+    {
+      "phrase": "export/import/delete",
+      "uses": [
+        {
+          "key": "/source_464db1db054999e82c85a14f",
+          "sourceSha256": "464db1db054999e82c85a14fff3c4b0507f829dd275e77dca291bef48b95450a",
+          "utf16Offset": 0,
+          "evidence": [
+            {
+              "path": "src/lib/product-production/context.ts",
+              "sha256": "5dc42fb3f202ce5581f8623f49aa927cb442053d34df7bd4f1576c967a6fd1ba",
+              "line": 1682
+            }
+          ]
+        }
+      ]
     }
   ],
   "illustrativeDiagrams": [
@@ -23934,6 +24010,132 @@
           "end": 32943,
           "context": "ArrayLiteralExpression",
           "purpose": "project-fixed-text"
+        }
+      ]
+    }
+  ],
+  "proseNotations": [
+    {
+      "sourceKey": "/source_9ecc5924ff690c82635dab87",
+      "sourceHash": "9ecc5924ff690c82635dab8786d4823f1ef2cfb7f0fc6d86f98356c5a2c894a1",
+      "mode": "literal-backticks",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "docs/AI-FUNCTIONS-MANUAL.semantic.md",
+          "fileSha256": "9f9c5cf1054ad85997c321d28f1eebda0b1d6181ce36ea30ebae46ca6872d7d4",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_d46117a041bfba2478dad906",
+      "sourceHash": "d46117a041bfba2478dad906e373c38ad8857d7f0869c95e0e55b31d79e08fb6",
+      "mode": "optional-cli-flag",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "scripts/run-narrative-world-baseline.mjs",
+          "fileSha256": "dd83d1e6ea3922c5c588c96f5c55af9b3e2e82ad2c066793314a03064a953dd4",
+          "line": 9,
+          "context": "Error"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_826559ad6598fa028b9d0165",
+      "sourceHash": "826559ad6598fa028b9d0165fab602162ae4449640c45329ae330e3ebc84d6b9",
+      "mode": "display-brackets",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "src/lib/agent/read-sources.ts",
+          "fileSha256": "b1043c8a89989640306f136831ea3c001877b4262220082270128c3385176c8d",
+          "line": 173,
+          "context": "lines.push"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_4e27f0d22b80a98730d36dfd",
+      "sourceHash": "4e27f0d22b80a98730d36dfdacab3b849c0db52a7b67395dd981bb2b3ebaaefb",
+      "mode": "literal-json-delimiters",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "src/lib/ai/adapters/import-adapter.ts",
+          "fileSha256": "bf4a410eef0624664fe0364ecc084107e63d601b138af523a919dbe9cc51bab8",
+          "line": 64,
+          "context": "Error"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_36204969500d527f852d79fe",
+      "sourceHash": "36204969500d527f852d79fe33da2e814297f4e34f462cd3e71a53a1fdd60473",
+      "mode": "source-interval",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/runtime.ts",
+          "fileSha256": "8de6f2ae768bbfed8b2f13d96164faabfd43fc66e7883bf62539ac3c166d143c",
+          "line": 408,
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_160073b8738ced144fa17cab",
+      "sourceHash": "160073b8738ced144fa17cab656fa4e1f12d731eaf0d6f156f52aa5f469b7512",
+      "mode": "display-brackets",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+          "fileSha256": "8d94aeeaa4135482c3dc679074cafd9426641965ba2ff029e8205c23de639d34",
+          "line": 768,
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_7f83609fa696564b9ccbb34b",
+      "sourceHash": "7f83609fa696564b9ccbb34b8dec5ea756b17fda3d2c241a4894cec61bd44220",
+      "mode": "display-brackets",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "src/lib/export/context-snapshot.ts",
+          "fileSha256": "fb7aa8fe57f49325316b1efba4fe42fcee6b37841d9fc4ec74e2d2f03f0c4339",
+          "line": 170,
+          "context": "BinaryExpression"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_6556d959626c6cbb20c8a895",
+      "sourceHash": "6556d959626c6cbb20c8a895fd5542874eb9739626ae386b1148a5d2d1d05263",
+      "mode": "display-brackets",
+      "reason": "Actual display notation, source span or literal syntax description; not an array value, field path or executable JSON. Keep bracketed parameter identity/order and literal delimiters while translating surrounding human text.",
+      "uses": [
+        {
+          "file": "src/lib/ttrpg/viewer-projection.ts",
+          "fileSha256": "6c9d8822c28b7cb28cfb6a7dd5822a968ab3391292fce9892ccea7337efc31ea",
+          "line": 1518,
+          "context": "ReturnStatement"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_81cea6fc9aa099b140a52610",
+      "sourceHash": "81cea6fc9aa099b140a52610cecf1e06b9f97ec7995b9efab4f9a00e95f0606e",
+      "mode": "documented-checker-paths",
+      "reason": "Five literal VitePress checker command paths; digit-containing filename components are not prose alternatives. Preserve whole path identities and localize only command explanations.",
+      "uses": [
+        {
+          "path": "website-docs/AGENTS.md",
+          "sha256": "558e47288e4e9b05dcf132efdadf24a51e93b749b21ae840598f0e8df91716ff",
+          "line": 24
         }
       ]
     }

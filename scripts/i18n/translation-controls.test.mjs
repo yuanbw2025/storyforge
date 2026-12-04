@@ -688,3 +688,36 @@ test('binds the object illustration review to exact source hashes without exempt
   assert.equal(inspectSourceMessage('例子 {{unreviewed:"显示说明",realId:"fixed"}}').reviewRequired, true)
   assert.equal(validateSourceTranslation('例子 {{unreviewed:"显示说明",realId:"fixed"}}', 'Example {{unreviewed:"Display text",realId:"changed"}}', { targetLocale: 'en' }).valid, false)
 })
+
+test('localizes source-bound display notation without accepting changed slots, intervals or literal syntax', () => {
+  const pairs = [
+    [' [{p0}字]', ' [{p0} characters]'],
+    ['[{p0} 项]', '[{p0} items]'],
+    ['；原文区间=[{p0},{p1})', '; original span=[{p0},{p1})'],
+    ['AI 输出里没有找到 JSON 代码块（既没有 ```json 包裹，也没有 {{ / [ 起点）', 'No JSON code block found in the AI output (neither ```json wrapping nor a {{ / [ start)'],
+    ['Usage: npm run test:narrative-world:baseline -- [--output report.json]', '用法：npm run test:narrative-world:baseline -- [--output report.json]'],
+  ]
+  for (const [source, translated] of pairs) {
+    assert.equal(validateSourceTranslation(source, translated, { targetLocale: source.startsWith('Usage:') ? 'zh-CN' : 'en' }).valid, true)
+    assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  }
+  assert.equal(validateSourceTranslation(pairs[0][0], ' [{p1} characters]', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(pairs[0][0], ' {p0} characters', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(pairs[2][0], '; original span=[{p1},{p0})', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(pairs[2][0], '; original span=[{p0},{p1}]', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(pairs[3][0], pairs[3][1].replace('```json', '```text'), { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation(pairs[4][0], pairs[4][1].replace('report.json', 'other.json'), { targetLocale: 'zh-CN' }).valid, false)
+  assert.equal(inspectSourceMessage('Unknown [{p0} 项]').reviewRequired, true)
+  fails('[17]', '[18]', 'MESSAGE_JSON_CONTROLS_CHANGED')
+})
+
+test('retains complete documented checker paths and CLI identities while translating lifecycle descriptions', () => {
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const source = table.rows.find(row => row[1].startsWith('/source_81cea6fc'))[2]
+  assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  assert.equal(validateSourceTranslation(source, source.replace('check-i18n.mjs', 'other.mjs'), { targetLocale: 'zh-CN' }).valid, false)
+  assert.equal(validateSourceTranslation('执行 create/check/pack', 'Run create/check/pack', { targetLocale: 'en' }).valid, true)
+  assert.equal(validateSourceTranslation('执行 create/check/pack', 'Run create/check/other', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('export/import/delete lifecycle E2E', '生命周期端到端检查：导出、导入和删除', { targetLocale: 'zh-CN' }).valid, true)
+  assert.equal(inspectSourceMessage('unknown/check/pack').reviewRequired, true)
+})

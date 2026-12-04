@@ -18,6 +18,8 @@ const narrativeChoiceSets = [
 // tests/fixtures/i18n/reviewed-contract-identity-groups-v1.json. Unlisted
 // slash groups remain ambiguous; do not infer a vocabulary from their shape.
 const contractIdentityGroups = new Set([
+  "create/check/pack",
+  "baseline/candidate",
   "provider/model",
   "work/world",
   "prototype/internal",
@@ -417,6 +419,7 @@ const contractIdentityGroups = new Set([
 // tests/fixtures/i18n/reviewed-prose-choice-groups-v1.json. These words are
 // human descriptions; this grants no exemption to code spans or JSON values.
 const proseChoiceGroups = new Set([
+  "export/import/delete",
   "attention/decoder",
   "audio/model",
   "binding/assembly",
@@ -1781,6 +1784,45 @@ function validateIndexedDisplay(source, translated, options) {
   return freeze({ ...result, valid: false, errors: [...result.errors, { code: 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED', control: 'indexedFields' }] })
 }
 
+// Caller-bound human display notation and descriptions of literal syntax.
+const reviewedProseNotations = new Map([
+  ["81cea6fc9aa099b140a52610cecf1e06b9f97ec7995b9efab4f9a00e95f0606e", "documented-checker-paths"],
+  ["9ecc5924ff690c82635dab8786d4823f1ef2cfb7f0fc6d86f98356c5a2c894a1", "literal-backticks"],
+  ["d46117a041bfba2478dad906e373c38ad8857d7f0869c95e0e55b31d79e08fb6", "optional-cli-flag"],
+  ["826559ad6598fa028b9d0165fab602162ae4449640c45329ae330e3ebc84d6b9", "display-brackets"],
+  ["4e27f0d22b80a98730d36dfdacab3b849c0db52a7b67395dd981bb2b3ebaaefb", "literal-json-delimiters"],
+  ["36204969500d527f852d79fe33da2e814297f4e34f462cd3e71a53a1fdd60473", "source-interval"],
+  ["160073b8738ced144fa17cab656fa4e1f12d731eaf0d6f156f52aa5f469b7512", "display-brackets"],
+  ["7f83609fa696564b9ccbb34b8dec5ea756b17fda3d2c241a4894cec61bd44220", "display-brackets"],
+  ["6556d959626c6cbb20c8a895fd5542874eb9739626ae386b1148a5d2d1d05263", "display-brackets"],
+])
+function proseNotationMode(source) {
+  return typeof source === 'string' ? reviewedProseNotations.get(createHash('sha256').update(source).digest('hex')) : undefined
+}
+function proseNotationView(text, mode) {
+  if (typeof text !== 'string') return null
+  const tokens = []
+  const transform = (pattern, signature, view) => text.replace(pattern, match => { tokens.push(signature(match)); return view(match) })
+  if (mode === 'literal-backticks') text = transform(/\x60\x60/g, value => value, () => ' ')
+  else if (mode === 'literal-json-delimiters') text = transform(/\x60\x60\x60json|\{\{|\[/g, value => value, () => ' ')
+  else if (mode === 'display-brackets') text = transform(/\[[^\[\]\r\n]*\{p\d+\}[^\[\]\r\n]*\]/g,
+    value => '[' + (value.match(/\{p\d+\}/g) ?? []).join(',') + ']', value => value.slice(1, -1))
+  else if (mode === 'source-interval') text = transform(/\[\{p\d+\},\{p\d+\}\)/g, value => value, value => '(' + value.slice(1))
+  else if (mode === 'documented-checker-paths') text = transform(/website-docs\/\.vitepress\/check-(?:content|i18n|links|preview|feedback)\.mjs/g, value => value, () => 'checker')
+  else if (mode === 'optional-cli-flag') text = transform(/\[--output report\.json\]/g, value => value, value => value.slice(1, -1))
+  else return null
+  return tokens.length ? { text, tokens: bag(tokens) } : null
+}
+function inspectReviewedProseNotation(source, mode) {
+  const view = proseNotationView(source, mode)
+  return inspectMessage(view?.text ?? source)
+}
+function validateReviewedProseNotation(source, translated, options, mode) {
+  const before = proseNotationView(source, mode), after = proseNotationView(translated, mode)
+  if (!before || !after || !same(before.tokens, after.tokens)) return freeze({ valid: false, errors: [{ code: 'MESSAGE_PROSE_NOTATION_CHANGED' }], reviewRequired: false, reviews: [] })
+  return validateSourceTranslation(before.text, after.text, options)
+}
+
 // Exact caller-reviewed object/type illustrations. Human placeholders can be
 // translated; the complete surrounding code signature remains immutable.
 const reviewedIllustrativeObjectSources = new Set([
@@ -2058,6 +2100,8 @@ function inspectMessage(source, reviewedJsonRoles) {
 }
 
 export function inspectSourceMessage(source) {
+  const notation = proseNotationMode(source)
+  if (notation) return inspectReviewedProseNotation(source, notation)
   if (isReviewedIllustrativeObject(source)) return inspectReviewedIllustrativeObject(source)
   if (isReviewedIndexedDisplay(source)) return inspectIndexedDisplay(source)
   if (isReviewedMermaid(source)) return inspectReviewedMermaid(source)
@@ -2205,6 +2249,8 @@ function reviewedServiceIdentityRanges(source, translated) {
  * leakage in project translations; this does not detect or constrain author input.
  */
 export function validateSourceTranslation(source, translated, options = {}) {
+  const notation = proseNotationMode(source)
+  if (notation) return validateReviewedProseNotation(source, translated, options, notation)
   if (isReviewedIllustrativeObject(source)) return validateReviewedIllustrativeObject(source, translated, options)
   if (isReviewedIndexedDisplay(source)) return validateIndexedDisplay(source, translated, options)
   if (isReviewedMermaid(source)) return validateReviewedMermaid(source, translated, options)
