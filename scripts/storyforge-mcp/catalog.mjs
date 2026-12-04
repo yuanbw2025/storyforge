@@ -190,6 +190,17 @@ const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinat
 const runtimeSaveHead = { baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), baseStateHash: hash }
 const openWorldActionKey = z.string().min(1).max(200)
 const openWorldActionTarget = { actionKey: openWorldActionKey, targetKey: openWorldActionKey.nullable() }
+const openWorldCreatorPreflight = { conversationId: id, briefHash: hash,
+  resourceProfile: z.enum(['standard-v1', 'bounded-repair-v1']).optional(),
+  pricing: z.union([
+    z.strictObject({ mode: z.enum(['catalog', 'local-zero']) }),
+    z.strictObject({ mode: z.literal('manual'), manual: z.strictObject({
+      inputUsdPerMillionTokens: z.number().min(0).max(1_000_000).nullable(), outputUsdPerMillionTokens: z.number().min(0).max(1_000_000).nullable(),
+      sourceLabel: z.string().trim().min(1).max(200), asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), accountZeroCostConfirmed: z.boolean().optional(),
+    }) }),
+  ]).optional() }
+const openWorldCreatorPlan = { conversationId: id, preflightOperationId: opId, rightsBasis: z.enum(['author-owned', 'licensed', 'public-domain']),
+  rightsNote: z.string().trim().min(1).max(2000) }
 const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
 const checkpointListInput = { sessionId: id, beforeCheckpointId: id.optional() }
 const checkpointSaveInput = { requestKey, sessionId: id, ...runtimeSaveHead, name: z.string().trim().min(1).max(200) }
@@ -1497,6 +1508,19 @@ const registry = Object.freeze({
   storyforge_open_world_creator_brief_read: tool(workspace, 'Disclose an original confirmed open world Creator Brief',
     'Ask the author to disclose the native bytes of a verified historical Brief revision from this Creator session.',
     { requestKey, conversationId: id, revision: id, briefHash: hash }, { readOnlyHint: true }),
+  storyforge_open_world_creator_preflight: tool(workspace, 'Check the native open world Creator model and budget',
+    'Compute the local model binding, quote, budget, and blockers for an exact confirmed Brief. This does not contact a model.',
+    openWorldCreatorPreflight, { readOnlyHint: true }),
+  storyforge_open_world_creator_preflight_confirm: tool(author, 'Confirm the native open world Creator model and budget',
+    'Ask the author to confirm credentials, model identity, token price and budget, and separate media costs. This does not start a Build.',
+    { requestKey, preflightHash: hash, ...openWorldCreatorPreflight }, { destructiveHint: false }),
+  storyforge_open_world_creator_plan_preview: tool(workspace, 'Preview the native open world Creator production plan',
+    'Read the exact source and production plan with the approved model and budget from this connection. Include the author’s source-rights basis and note.',
+    openWorldCreatorPlan, { readOnlyHint: true }),
+  storyforge_open_world_creator_start: tool(author, 'Authorize a native open world Creator Build',
+    'Ask the author to start the exact previewed Build, including the frozen source rights, model budget and task plan.',
+    { requestKey, ...openWorldCreatorPlan, authorizedAt: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), planHash: hash, startHash: hash },
+    { destructiveHint: false }),
   storyforge_adventure_player_view: tool(workspace, 'Read the native text adventure player screen',
     'Read the authorized save’s actual location, visible actions, choices, resources, skills, inventory and quest progress.',
     { sessionId: id }, { readOnlyHint: true }),

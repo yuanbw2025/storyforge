@@ -552,6 +552,66 @@ test('MCP uses the original open world Creator source, conversation and author d
     await simulateMcpReplyLoss(page, confirming.operationId!)
     expect((await waitForOperation(client, confirming.operationId!, 'committed')).result).toEqual(confirmed.result)
     expect(await counts()).toMatchObject({ intents: [{ id: productionId, currentBriefRevision: 1 }], conversations: 1, builds: 0 })
+
+    const preflightArgs = { conversationId, briefHash: confirmed.result?.briefHash, pricing: { mode: 'local-zero' } }
+    const blocked = await invoke(client, 'open_world_creator_preflight', preflightArgs)
+    expect(blocked.result).toMatchObject({ ready: false, blockers: expect.any(Array) })
+    let attemptedModelCalls = 0
+    await page.route('http://127.0.0.1:11434/**', route => { attemptedModelCalls += 1; return route.abort() })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/stores/ai-config.ts'
+      const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+      useAIConfigStore.setState(state => ({ ...state, rememberApiKey: false, config: { ...state.config,
+        provider: 'ollama', apiKey: '', model: 'mcp-local-cost-fixture', baseUrl: 'http://127.0.0.1:11434/v1',
+      } }))
+    })
+    const ready = await invoke(client, 'open_world_creator_preflight', preflightArgs)
+    expect(ready.result).toMatchObject({ ready: true, provider: 'ollama', model: 'mcp-local-cost-fixture', credentialMode: 'local-no-key',
+      price: { inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0 } })
+    expect(JSON.stringify(ready.result)).not.toContain('127.0.0.1')
+    const confirmBudget = (hash: unknown, requestKey: string) => invoke(client, 'open_world_creator_preflight_confirm', {
+      ...preflightArgs, requestKey, preflightHash: hash,
+    })
+    expect((await confirmBudget(blocked.result?.preflightHash, 'creator-stale-model-budget')).state).toBe('conflict')
+    const budget = await confirmBudget(ready.result?.preflightHash, 'creator-reviewed-native-budget')
+    expect(budget.state, JSON.stringify(budget)).toBe('awaiting_author')
+    const planArgs = { conversationId, preflightOperationId: budget.operationId, rightsBasis: 'author-owned', rightsNote: '作者拥有雾港封存世界派生权。' }
+    const planPreview = () => invoke(client, 'open_world_creator_plan_preview', planArgs)
+    expect((await planPreview()).state).toBe('conflict')
+    const budgetChecks = dialog.getByRole('group', { name: '核对模型与预算' }).getByRole('checkbox')
+    await expect(budgetChecks).toHaveCount(4)
+    await expect(dialog.getByRole('button', { name: '确认执行', exact: true })).toBeDisabled()
+    for (const check of await budgetChecks.all()) await check.check()
+    await approve()
+    await waitForOperation(client, budget.operationId!, 'completed')
+    expect(await counts()).toMatchObject({ builds: 0 })
+    const plan = await planPreview()
+    expect(plan.result).toMatchObject({ buildNumber: 1, sourceReleaseHash: releaseHash, rightsBasis: 'author-owned',
+      tasks: expect.arrayContaining([expect.objectContaining({ key: 'p0.source-lock', executionMode: 'deterministic' }),
+        expect.objectContaining({ key: 'p1.source-curation', executionMode: 'model' })]) })
+    const startInput = { ...planArgs, planHash: plan.result?.planHash, startHash: plan.result?.startHash, authorizedAt: plan.result?.authorizedAt }
+    expect((await invoke(client, 'open_world_creator_start', { ...startInput, rightsNote: '企图改写选定许可', requestKey: 'creator-forged-rights' })).state).toBe('conflict')
+    const startingBuild = await invoke(client, 'open_world_creator_start', { ...startInput, requestKey: 'creator-confirm-native-build' })
+    expect(startingBuild.state, JSON.stringify(startingBuild)).toBe('awaiting_author')
+    await expect(dialog).toContainText('作者拥有雾港封存世界派生权。')
+    expect(await counts()).toMatchObject({ builds: 0 })
+    await approve()
+    const built = await waitForOperation(client, startingBuild.operationId!, 'committed', 45_000)
+    expect(built.result).toMatchObject({ productionId, buildNumber: 1, briefHash: confirmed.result?.briefHash,
+      planHash: plan.result?.planHash, startHash: plan.result?.startHash, sourcePlanHash: plan.result?.sourcePlanHash })
+    const originalStart = await page.evaluate(async ({ productionId, buildId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const [brief, build, artifacts] = await Promise.all([
+        db.productProductionBriefs.where('[productionId+revision]').equals([productionId, 1]).first(),
+        db.productBuilds.get(buildId), db.productBuildArtifacts.where('buildId').equals(buildId).count(),
+      ])
+      return { status: brief?.status, sourcePlanHash: brief?.sourcePlanHash, actualPlanHash: build?.planHash, artifacts }
+    }, { productionId: productionId as number, buildId: built.result?.buildId as number })
+    expect(originalStart).toMatchObject({ status: 'authorized', sourcePlanHash: built.result?.sourcePlanHash, actualPlanHash: built.result?.planHash, artifacts: 0 })
+    expect(attemptedModelCalls).toBe(0)
+    await simulateMcpReplyLoss(page, startingBuild.operationId!)
+    expect((await waitForOperation(client, startingBuild.operationId!, 'committed')).result).toEqual(built.result)
   } finally { await client.close() }
 })
 

@@ -25,6 +25,10 @@ export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 type RequestKey = { requestKey: string }
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
+type OpenWorldCreatorPreflight = { conversationId: number; briefHash: string; resourceProfile?: 'standard-v1' | 'bounded-repair-v1';
+  pricing?: { mode: 'catalog' | 'local-zero' } | { mode: 'manual'; manual: { inputUsdPerMillionTokens: number | null;
+    outputUsdPerMillionTokens: number | null; sourceLabel: string; asOf: string; accountZeroCostConfirmed?: boolean } } }
+type OpenWorldCreatorPlan = { conversationId: number; preflightOperationId: string; rightsBasis: 'author-owned' | 'licensed' | 'public-domain'; rightsNote: string }
 type CheckpointList = { sessionId: number; beforeCheckpointId?: number }
 type CheckpointSave = RequestKey & RuntimeSaveHead & { sessionId: number; name: string }
 type RuntimeSaveBranch = RequestKey & { sessionId: number; source:
@@ -568,6 +572,10 @@ export interface McpToolArguments {
   storyforge_open_world_creator_draft_save: RequestKey & { conversationId: number; sequence: number; draftHash: string; draft: Record<string, unknown> }
   storyforge_open_world_creator_brief_confirm: RequestKey & { conversationId: number; sequence: number; draftHash: string }
   storyforge_open_world_creator_brief_read: RequestKey & { conversationId: number; revision: number; briefHash: string }
+  storyforge_open_world_creator_preflight: OpenWorldCreatorPreflight
+  storyforge_open_world_creator_preflight_confirm: RequestKey & { preflightHash: string } & OpenWorldCreatorPreflight
+  storyforge_open_world_creator_plan_preview: OpenWorldCreatorPlan
+  storyforge_open_world_creator_start: RequestKey & OpenWorldCreatorPlan & { authorizedAt: number; planHash: string; startHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

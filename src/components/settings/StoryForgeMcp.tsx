@@ -7,6 +7,7 @@ import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
+import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
@@ -268,6 +269,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_draft_save: '保存此文字开放世界 Creator 草稿',
   storyforge_open_world_creator_brief_confirm: '确认此文字开放世界 Creator 正式简报',
   storyforge_open_world_creator_brief_read: '披露此文字开放世界 Creator 正式简报原件',
+  storyforge_open_world_creator_preflight_confirm: '确认此文字开放世界的模型与制作预算',
+  storyforge_open_world_creator_start: '授权开始此文字开放世界制作',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -649,6 +652,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [creatorAcknowledgements, setCreatorAcknowledgements] = useState<TextOpenWorldCreatorBriefAcknowledgementsV1>({
     sourceIdentityReviewed: false, productBoundaryReviewed: false, unresolvedItemsClosed: false, directPublishWorkflowReviewed: false,
+  })
+  const [creatorBudgetReview, setCreatorBudgetReview] = useState<TextOpenWorldCreatorPreflightAcknowledgementV1>({
+    credentialPolicyReviewed: false, providerAndModelReviewed: false, priceAndBudgetReviewed: false, mediaCostBoundaryReviewed: false,
   })
   const navigate = useNavigate()
   const { lang } = useTranslation()
@@ -1152,6 +1158,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.openWorldCreator.changes?.length && <p>{approval.openWorldCreator.changes.join(' · ')}</p>}
       {approval.openWorldCreator.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.draft, null, 2)}</pre>}
       {approval.openWorldCreator.productBoundary && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.productBoundary, null, 2)}</pre>}
+      {approval.openWorldCreator.preflight && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.preflight, null, 2)}</pre>}
+      {approval.openWorldCreator.plan && <div className="space-y-1">
+        <p>{approval.openWorldCreator.plan.rightsBasis} · {approval.openWorldCreator.plan.rightsNote}</p>
+        <p>{zh ? '正式计划任务数' : 'Tasks in the frozen plan'} · {approval.openWorldCreator.plan.taskCount}</p>
+        <p className="break-all">{zh ? '来源方案' : 'Source plan'} · <code>{approval.openWorldCreator.plan.sourcePlanHash}</code></p>
+        <p className="break-all">{zh ? '制作计划' : 'Production plan'} · <code>{approval.openWorldCreator.plan.planHash}</code></p>
+      </div>}
     </div>}
     {approval.openWorldCreator?.confirmBrief && <fieldset className="mt-2 space-y-1 text-sm">
       <legend>{zh ? '确认简报' : 'Review the Brief'}</legend>
@@ -1163,6 +1176,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorAcknowledgements[key]}
           onChange={event => setCreatorAcknowledgements({ ...creatorAcknowledgements, [key]: event.currentTarget.checked })} />
+        <span>{label}</span>
+      </label>)}
+    </fieldset>}
+    {approval.openWorldCreator?.confirmPreflight && <fieldset className="mt-2 space-y-1 text-sm">
+      <legend>{zh ? '核对模型与预算' : 'Review the model and budget'}</legend>
+      {([
+        ['credentialPolicyReviewed', zh ? '我确认凭证的使用方式' : 'I reviewed the credential policy'],
+        ['providerAndModelReviewed', zh ? '我确认本次制作的提供商与模型' : 'I verified the provider and model for this Build'],
+        ['priceAndBudgetReviewed', zh ? '我确认报价、调用次数和预算上限' : 'I reviewed the quote, call limit and budget cap'],
+        ['mediaCostBoundaryReviewed', zh ? '我确认媒资费用需要另行核对' : 'I reviewed the separate media cost approval'],
+      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
+        <input type="checkbox" checked={creatorBudgetReview[key]}
+          onChange={event => setCreatorBudgetReview({ ...creatorBudgetReview, [key]: event.currentTarget.checked })} />
         <span>{label}</span>
       </label>)}
     </fieldset>}
@@ -1565,8 +1591,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) || (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
         (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
+        (approval.openWorldCreator?.confirmPreflight && !Object.values(creatorBudgetReview).every(Boolean)) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
-        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, creatorAcknowledgements).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
+        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, { brief: creatorAcknowledgements, preflight: creatorBudgetReview })
+          .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>

@@ -1016,11 +1016,13 @@ export async function previewTextOpenWorldCreatorProductionStartV1(
 /** Repeats the full CAS and atomically freezes SourcePlan/Start/Plan/Build. */
 export async function authorizeTextOpenWorldCreatorProductionStartV1(
   input: TextOpenWorldCreatorStartInputV1 & { expectedPlanHash: string },
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<ProductProductionCommandReceiptV1> {
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.productionId,
     now: input.authorizedAt,
+    assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-start',
       commandId: 'text-open-world.start.' + input.confirmation.confirmationHash.slice(0, 16)
