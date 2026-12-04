@@ -28,11 +28,12 @@ import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAut
 type Owner = WorkspaceOwnershipResolution
 type PlayerView = McpToolArguments['storyforge_open_world_player_view']
 type Action = McpToolArguments['storyforge_open_world_player_action']
+type PlayerOffer = { label: string; description: string; subject?: string; price?: { amount: number; currency: string } }
 
 const eventsThrough = (sessionId: number, sequence: number) => db.productRuntimeEvents.where('[sessionId+sequence]')
   .between([sessionId, 0], [sessionId, sequence], true, true).toArray()
 
-async function readOpenWorldSession(owner: Owner, sessionId: number) {
+export async function readOpenWorldSession(owner: Owner, sessionId: number) {
   const session = await assertInstanceBinding(sessionId, owner.scope).catch(() => { throw mcpUnavailable() })
   if (session.kind !== 'text-open-world') throw mcpUnavailable()
   const head = await readVerifiedProductRuntimeHeadV1(session)
@@ -124,7 +125,7 @@ export async function readMcpOpenWorldPlayer(owner: Owner, args: PlayerView) {
   }
 }
 
-async function readVisibleOffer(projection: TextOpenWorldSessionProjectionV1, input: Action) {
+async function readVisibleOffer(projection: TextOpenWorldSessionProjectionV1, input: Action): Promise<PlayerOffer | undefined> {
   const { sessionId, baseSequence, action } = input
   const selected = (candidate: { actionKey: string; targetKey: string | null }) =>
     candidate.actionKey === action.actionKey && candidate.targetKey === action.targetKey
@@ -176,7 +177,7 @@ export async function checkMcpOpenWorldAction(owner: Owner, input: Action) {
   if (!offer) throw mcpUnavailable()
   return { runtime, review: { label: offer.label, description: offer.description, location: projectTextOpenWorldPlayerHudV1(projection).location.title,
     baseSequence: input.baseSequence, quantity: 'quantity' in input.action ? input.action.quantity : undefined,
-    subject: 'subject' in offer ? offer.subject : undefined, price: 'price' in offer ? offer.price : undefined } }
+    subject: offer.subject, price: offer.price } }
 }
 
 const nativePlayerCommandId = (operationId: string) => `mcp.open-world.${operationId}`

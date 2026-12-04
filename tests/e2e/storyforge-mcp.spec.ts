@@ -145,6 +145,14 @@ test('MCP reads the formal open world player and executes scoped native moves an
     ]))
     const scene = await view('scene')
     expect(scene.result).toMatchObject({ sessionId, releaseId, runtimeSourceHash, rules: 'current', data: { hud: { location: { title: '盐港广场' } } } })
+    const checkpoint = await confirm(await invoke(client, 'open_world_player_checkpoint_save', { sessionId,
+      baseSequence: scene.result?.baseSequence, baseStateHash: scene.result?.baseStateHash,
+      name: '盐港采购前', requestKey: 'open-world-save-before-trade' }), '盐港采购前')
+    const checkpointId = checkpoint.result?.checkpointId as number
+    const checkpointHash = checkpoint.result?.checkpointHash as string
+    expect(checkpoint.result).toMatchObject({ purpose: 'manual', throughSequence: scene.result?.baseSequence })
+    expect((await invoke(client, 'open_world_player_checkpoint_list', { sessionId })).result?.checkpoints).toMatchObject([checkpoint.result])
+    expect((await invoke(client, 'open_world_player_checkpoint_inspect', { sessionId, checkpointId })).result).toMatchObject({ valid: true })
     expect((await view('scene', fixture.foreign.sessionId)).state).toBe('not_available')
     expect((await view('quests')).result?.data).toMatchObject({ entries: expect.arrayContaining([expect.objectContaining({ title: '断流的盐渠' })]) })
     expect(JSON.stringify((await view('quests')).result?.data)).not.toContain('交付短缺物资')
@@ -227,6 +235,23 @@ test('MCP reads the formal open world player and executes scoped native moves an
     expect(fresh.result).toMatchObject({ title: '同发行另一局', kind: 'text-open-world', runtimeSourceHash })
     expect((await view('scene', fresh.result?.sessionId as number)).result?.data).toMatchObject({ hud: { location: { title: '盐港广场' } } })
     expect((await view('scene')).result?.data).toMatchObject({ hud: { location: { title: '断脊渠口' } } })
+    const forkArgs = { sessionId, checkpointId, checkpointHash, title: '采购前的独立时间线' }
+    expect((await invoke(client, 'open_world_player_fork', { ...forkArgs, sessionId: fresh.result?.sessionId,
+      requestKey: 'open-world-someone-elses-checkpoint' })).state).toBe('not_available')
+    expect((await invoke(client, 'open_world_player_fork', { ...forkArgs, checkpointHash: '0'.repeat(64),
+      requestKey: 'open-world-wrong-checkpoint-revision' })).state).toBe('conflict')
+    const forkRequest = await invoke(client, 'open_world_player_fork', { ...forkArgs, requestKey: 'open-world-restore-older-branch' })
+    const branch = await confirm(forkRequest, '采购前的独立时间线')
+    expect(branch.result).toMatchObject({ releaseId, parentSessionId: sessionId, parentThroughSequence: checkpoint.result?.throughSequence })
+    expect((await view('economy', branch.result?.sessionId as number)).result?.data).toMatchObject({ location: { title: '盐港广场' }, currency: { amount: 20 } })
+    expect((await view('scene')).result?.data).toMatchObject({ hud: { location: { title: '断脊渠口' } } })
+    const saveCenter = await invoke(client, 'open_world_player_saves', { sessionId })
+    expect(saveCenter.state).toBe('available')
+    expect(JSON.stringify(saveCenter.result)).toContain('采购前的独立时间线')
+    await simulateMcpReplyLoss(page, checkpoint.operationId!)
+    expect((await waitForOperation(client, checkpoint.operationId!, 'committed')).result).toEqual(checkpoint.result)
+    await simulateMcpReplyLoss(page, forkRequest.operationId!)
+    expect((await waitForOperation(client, forkRequest.operationId!, 'committed')).result).toEqual(branch.result)
   } finally { await client.close() }
 
   await page.goto('./home/settings?project=' + fixture.legacy.projectId)

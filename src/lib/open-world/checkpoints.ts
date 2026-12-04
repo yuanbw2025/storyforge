@@ -240,10 +240,12 @@ export async function retryDefeatedTextOpenWorldCombatV1(input: {
 }
 
 /** Branches from a verified historical checkpoint; parent events remain untouched and the child begins at sequence zero. */
-export async function branchTextOpenWorldSessionFromCheckpointV1(input: { checkpointId: number; title: string; seed?: string }): Promise<ProductRuntimeSession> {
+export async function branchTextOpenWorldSessionFromCheckpointV1(input: { checkpointId: number; title: string; seed?: string },
+  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeSession> {
   const inspection = await inspectTextOpenWorldCheckpointV1(input.checkpointId)
   if (!inspection.valid || inspection.sessionId == null || inspection.throughSequence == null) fail(`检查点不可用于分支:${inspection.code}`)
-  const child = await branchProductRuntimeSession({ parentSessionId: inspection.sessionId, throughSequence: inspection.throughSequence, title: input.title, seed: input.seed })
+  const child = await branchProductRuntimeSession({ parentSessionId: inspection.sessionId, throughSequence: inspection.throughSequence,
+    title: input.title, seed: input.seed }, assertCommitAuthority)
   // The shared transaction verifies the frozen parent prefix and commits this
   // child's lineage atomically. Another page may append a valid parent suffix
   // after that commit; the global event count cannot attribute it to this fork.

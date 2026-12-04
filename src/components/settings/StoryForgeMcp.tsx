@@ -256,6 +256,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
   storyforge_open_world_player_action: '执行此文字开放世界玩家操作',
+  storyforge_open_world_player_checkpoint_save: '保存此文字开放世界检查点',
+  storyforge_open_world_player_fork: '从文字开放世界检查点另起时间线',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',

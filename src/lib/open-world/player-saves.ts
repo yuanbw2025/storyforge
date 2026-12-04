@@ -19,7 +19,7 @@ import type {
   ProductRuntimeState,
   WorkspaceScope,
 } from '../types'
-import { resolveScope } from '../workspace/scope'
+import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import {
   branchTextOpenWorldSessionFromCheckpointV1,
   inspectTextOpenWorldCheckpointV1,
@@ -589,7 +589,7 @@ export async function createTextOpenWorldManualSaveV1(input: {
   sessionId: number
   name: string
   expectedThroughSequence?: number
-}): Promise<ProductRuntimeCheckpoint> {
+}, authority?: NonNullable<Parameters<typeof createProductRuntimeCheckpoint>[1]>): Promise<ProductRuntimeCheckpoint> {
   const owner = await resolveOwner(input.owner)
   const previewSession = await ownedSession(owner, input.sessionId)
   await assertVerifiedFormalPlayerSaveSession(previewSession)
@@ -598,7 +598,8 @@ export async function createTextOpenWorldManualSaveV1(input: {
     fail('存档基线已变化，请刷新后重试')
   }
   const name = trimLabel(input.name, '手动存档')
-  const created = await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints, async () => {
+  const tables = [db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints]
+  const created = await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async () => {
     const session = await db.productRuntimeSessions.get(input.sessionId)
     assertSessionMatchesOwner(session, owner)
     if (session.initialStateJson !== previewSession.initialStateJson
@@ -620,7 +621,7 @@ export async function createTextOpenWorldManualSaveV1(input: {
       purpose: 'manual',
       subjectKey: null,
       name,
-    })
+    }, authority)
   })
   if (!created.id) fail('手动存档没有完成持久化')
   if (canonical.runtimeFormat === 'vnext') {
@@ -773,7 +774,7 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
   checkpointId: number
   title: string
   seed?: string
-}): Promise<ProductRuntimeSession> {
+}, assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeSession> {
   const owner = await resolveOwner(input.owner)
   const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
   if (!checkpoint) fail('存档不存在')
@@ -796,13 +797,13 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
       checkpointId: input.checkpointId,
       title: trimLabel(input.title, `${parent.title} · 分支`),
       seed: input.seed,
-    })
+    }, assertCommitAuthority)
     : await branchProductRuntimeSession({
       parentSessionId: parent.id!,
       throughSequence: checkpoint.throughSequence,
       title: trimLabel(input.title, `${parent.title} · 分支`),
       seed: input.seed,
-    })
+    }, assertCommitAuthority)
   if (!sessionMatchesOwner(child, owner)
     || child.productReleaseId !== parent.productReleaseId
     || child.productBuildId !== parent.productBuildId

@@ -548,6 +548,11 @@ export interface McpToolArguments {
     { surface: 'map' | 'quests' | 'inventory' | 'combat'; actionKey: string; targetKey: string | null } |
     { surface: 'economy'; kind: 'craft'; actionKey: string; targetKey: string; quantity: number } |
     { surface: 'economy'; kind: 'buy' | 'sell'; actionKey: string; targetKey: string; itemKey: string; quantity: number } }
+  storyforge_open_world_player_saves: { sessionId: number }
+  storyforge_open_world_player_checkpoint_list: CheckpointList
+  storyforge_open_world_player_checkpoint_inspect: { sessionId: number; checkpointId: number }
+  storyforge_open_world_player_checkpoint_save: CheckpointSave
+  storyforge_open_world_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
