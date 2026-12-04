@@ -1,9 +1,10 @@
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
-import type { Project } from '../types'
+import type { ProductRuntimeSession, Project } from '../types'
 import { db } from '../db/schema'
 import { readClientAccount } from '../account/client-account'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { resolveScope } from '../workspace/scope'
 import { productCatalogIdForWorkV1, type StoryForgeProductIdV1 } from '../product/product-catalog'
 import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
 import { worldNarrativePreviewEnabled } from '../world-engine/narrative-preview'
@@ -24,6 +25,8 @@ export interface McpAuthorization {
   workspace?: AuthorizedWorkspace
   product?: StoryForgeProductIdV1
   narrativePreview?: boolean
+  /** Internal player binding derived only after a native built-in release and save are verified. */
+  builtinRuntime?: { sessionId: number; productReleaseId: number; runtimeSourceHash: string }
   signal: AbortSignal
 }
 
@@ -84,8 +87,35 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
   }
 }
 
+async function assertBuiltinSaveBinding(auth: McpAuthorization, transaction?: Transaction): Promise<AuthorizedWorkspace> {
+  assertMcpAuthorization(auth)
+  if (!auth.builtinRuntime || !auth.workspace || auth.capability !== 'device-example-play') throw mcpUnavailable()
+  const { sessionId, productReleaseId, runtimeSourceHash } = auth.builtinRuntime
+  const { projectId, worldId, workId, workspaceUid } = auth.workspace
+  const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
+  const sessions = transaction ? transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name) : db.productRuntimeSessions
+  const [session, project] = await Promise.all([sessions.get(sessionId), projects.get(projectId)])
+  if (!session || session.projectId !== projectId || session.worldId !== worldId || session.workId !== workId ||
+    session.productReleaseId !== productReleaseId || session.runtimeSourceHash !== runtimeSourceHash ||
+    session.worldGroupId != null || session.status === 'archived' || project?.workspaceUid !== workspaceUid) {
+    throw mcpUnavailable()
+  }
+  assertMcpAuthorization(auth)
+  return auth.workspace
+}
+
+async function readAuthorizedBuiltinOwner(auth: McpAuthorization): Promise<WorkspaceOwnershipResolution> {
+  const { projectId, worldId, workId, workspaceUid } = await assertBuiltinSaveBinding(auth)
+  const scope = await resolveScope({ scope: { projectId, worldId, workId } }).catch(() => { throw mcpUnavailable() })
+  const [project, world, work] = await Promise.all([db.projects.get(projectId), db.worlds.get(worldId), db.works.get(workId)])
+  if (project?.workspaceUid !== workspaceUid || !world || !work) throw mcpUnavailable()
+  assertMcpAuthorization(auth)
+  return { scope, project, world, work }
+}
+
 export async function readAuthorizedWorkspace(auth: McpAuthorization): Promise<WorkspaceOwnershipResolution> {
   assertMcpAuthorization(auth)
+  if (auth.builtinRuntime) return readAuthorizedBuiltinOwner(auth)
   if (!auth.workspace) throw mcpUnavailable()
   const owner = await resolveWorkspaceOwnership(auth.workspace.projectId).catch(() => { throw mcpUnavailable() })
   assertMcpAuthorization(auth)
@@ -99,6 +129,10 @@ export async function readAuthorizedWorkspace(auth: McpAuthorization): Promise<W
  * cached or out-of-transaction ownership lookup. */
 export async function assertWorkspaceCommitAuthority(auth: McpAuthorization, transaction?: Transaction): Promise<void> {
   assertMcpAuthorization(auth)
+  if (auth.builtinRuntime) {
+    await assertBuiltinSaveBinding(auth, transaction)
+    return
+  }
   if (!auth.workspace) throw mcpUnavailable()
   const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
   const project = await projects.get(auth.workspace.projectId)

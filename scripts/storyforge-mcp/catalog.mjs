@@ -194,6 +194,24 @@ const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinat
 const runtimeSaveHead = { baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), baseStateHash: hash }
 const openWorldActionKey = z.string().min(1).max(200)
 const openWorldActionTarget = { actionKey: openWorldActionKey, targetKey: openWorldActionKey.nullable() }
+const avgRuntimeAction = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('reach-beat'), beatKey: z.string().min(1).max(200) }),
+  z.strictObject({ type: z.literal('choose'), choiceKey: z.string().min(1).max(200) }),
+  z.strictObject({ type: z.literal('item'), actionKey: z.string().min(1).max(200) }),
+])
+const adventureRuntimeAction = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('act'), actionKey: z.string().min(1).max(160) }),
+  z.strictObject({ type: z.literal('choose'), choiceKey: z.string().min(1).max(160) }),
+  z.strictObject({ type: z.literal('allocate-skill-point'), abilityKey: z.string().min(1).max(160) }),
+])
+const openWorldRuntimeAction = z.union([
+  z.strictObject({ surface: z.literal('scene'), ...openWorldActionTarget, choiceKey: openWorldActionKey.optional() }),
+  z.strictObject({ surface: z.enum(['map', 'quests', 'inventory', 'combat']), ...openWorldActionTarget }),
+  z.strictObject({ surface: z.literal('economy'), kind: z.literal('craft'), actionKey: openWorldActionKey,
+    targetKey: openWorldActionKey, quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+  z.strictObject({ surface: z.literal('economy'), kind: z.enum(['buy', 'sell']), actionKey: openWorldActionKey,
+    targetKey: openWorldActionKey, itemKey: openWorldActionKey, quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+])
 const openWorldCreatorPreflight = { conversationId: id, briefHash: hash,
   resourceProfile: z.enum(['standard-v1', 'bounded-repair-v1']).optional(),
   pricing: z.union([
@@ -379,6 +397,23 @@ const registry = Object.freeze({
     'Read the exact built-in save in its native player, including available choices. Salt Ridge supports additional player views.',
     { exampleId, sessionId: id, view: z.enum(['scene', 'map', 'quests', 'character', 'inventory', 'economy', 'combat', 'world-record', 'notifications', 'versions']).optional() },
     { readOnlyHint: true }),
+  storyforge_device_example_action: tool(examples, 'Perform one native action in the selected built-in game',
+    'Ask the author to perform an available action at the inspected built-in save head. Each edition retains its native game rules.',
+    { requestKey, exampleId, sessionId: id, ...runtimeSaveHead, perform: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('avg'), action: avgRuntimeAction }),
+      z.strictObject({ kind: z.literal('text-adventure'), action: adventureRuntimeAction }),
+      z.strictObject({ kind: z.literal('text-open-world'), runtimeSourceHash: hash, action: openWorldRuntimeAction }),
+    ]) }, { destructiveHint: false }),
+  storyforge_device_example_checkpoint_list: tool(examples, 'Read checkpoints belonging to the exact built-in save',
+    'List the native checkpoint names, sequences and hashes for the selected built-in game save.',
+    { exampleId, ...checkpointListInput }, { readOnlyHint: true }),
+  storyforge_device_example_checkpoint_save: tool(examples, 'Save a checkpoint in the selected built-in game',
+    'Ask the author to save the inspected position as a named native checkpoint in this built-in save.',
+    { exampleId, ...checkpointSaveInput }, { destructiveHint: false }),
+  storyforge_device_example_fork: tool(examples, 'Branch the selected built-in save from one checkpoint',
+    'Ask the author to create a separate native save from a verified checkpoint in the same frozen built-in release.',
+    { requestKey, exampleId, sessionId: id, checkpointId: id, checkpointHash: hash, title: z.string().trim().min(1).max(200) },
+    { destructiveHint: false }),
   storyforge_work_style_calibration_preview: tool(workspace, 'Preview a native style calibration',
     'Inspect the current Work profile and source text before requesting a short calibration draft.',
     { profileRevision: hash, sourceText: z.string().trim().min(1) }, { readOnlyHint: true }),
@@ -1577,12 +1612,7 @@ const registry = Object.freeze({
     { sessionId: id }, { readOnlyHint: true }),
   storyforge_avg_player_action: tool(author, 'Advance an AVG beat, choose a branch or use visible evidence',
     'Ask the author to perform one exact native player action against the current save head.',
-    { requestKey, sessionId: id, baseSequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), baseStateHash: hash,
-      action: z.discriminatedUnion('type', [
-        z.strictObject({ type: z.literal('reach-beat'), beatKey: z.string().min(1).max(200) }),
-        z.strictObject({ type: z.literal('choose'), choiceKey: z.string().min(1).max(200) }),
-        z.strictObject({ type: z.literal('item'), actionKey: z.string().min(1).max(200) }),
-      ]) }),
+    { requestKey, sessionId: id, ...runtimeSaveHead, action: avgRuntimeAction }),
   storyforge_avg_player_history: tool(workspace, 'Disclose native AVG reading history',
     'Ask the author to disclose the original player-visible lines, choices and recorded voice references at a verified save revision.',
     { requestKey, sessionId: id, ...runtimeSaveHead, throughSequence: z.number().int().nonnegative().optional(),
@@ -1620,14 +1650,7 @@ const registry = Object.freeze({
       requestFingerprint: hash }, { destructiveHint: false }),
   storyforge_open_world_player_action: tool(author, 'Perform an available native text open world action',
     'Confirm an option offered by the selected player screen. Requires the exact frozen source and save head. StoryForge rules settle the action and return its player-visible receipt.',
-    { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, action: z.union([
-      z.strictObject({ surface: z.literal('scene'), ...openWorldActionTarget, choiceKey: openWorldActionKey.optional() }),
-      z.strictObject({ surface: z.enum(['map', 'quests', 'inventory', 'combat']), ...openWorldActionTarget }),
-      z.strictObject({ surface: z.literal('economy'), kind: z.literal('craft'), actionKey: openWorldActionKey,
-        targetKey: openWorldActionKey, quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
-      z.strictObject({ surface: z.literal('economy'), kind: z.enum(['buy', 'sell']), actionKey: openWorldActionKey,
-        targetKey: openWorldActionKey, itemKey: openWorldActionKey, quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
-    ]) }),
+    { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, action: openWorldRuntimeAction }),
   storyforge_open_world_player_saves: tool(workspace, 'Read the native text open world save center',
     'Read formal save groups, frozen versions, branch relationships and checkpoint health in the selected player scope.',
     { sessionId: id }, { readOnlyHint: true }),
@@ -1844,11 +1867,7 @@ const registry = Object.freeze({
     { sessionId: id }, { readOnlyHint: true }),
   storyforge_adventure_player_action: tool(author, 'Perform a native text adventure action, choice or skill allocation',
     'Confirm an available option on the exact native save head. Existing StoryForge rules decide the resulting events.',
-    { requestKey, sessionId: id, ...runtimeSaveHead, action: z.discriminatedUnion('type', [
-      z.strictObject({ type: z.literal('act'), actionKey: z.string().min(1).max(160) }),
-      z.strictObject({ type: z.literal('choose'), choiceKey: z.string().min(1).max(160) }),
-      z.strictObject({ type: z.literal('allocate-skill-point'), abilityKey: z.string().min(1).max(160) }),
-    ]) }, { destructiveHint: false }),
+    { requestKey, sessionId: id, ...runtimeSaveHead, action: adventureRuntimeAction }, { destructiveHint: false }),
   storyforge_adventure_player_history: tool(workspace, 'Disclose the native text adventure player journal',
     'Confirm reading the original player-visible action settlements, narrative and costs at a verified save revision.',
     { requestKey, sessionId: id, ...runtimeSaveHead, throughSequence: z.number().int().nonnegative().optional(),

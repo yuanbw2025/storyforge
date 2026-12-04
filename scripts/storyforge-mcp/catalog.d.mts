@@ -166,6 +166,13 @@ export interface McpToolArguments {
   storyforge_device_example_start: RequestKey & { exampleId: McpBuiltinExampleId; journey: { kind: 'new' } | { kind: 'existing'; sessionId: number } }
   storyforge_device_example_state: { exampleId: McpBuiltinExampleId; sessionId: number;
     view?: McpToolArguments['storyforge_open_world_player_view']['view'] }
+  storyforge_device_example_action: RequestKey & RuntimeSaveHead & { exampleId: McpBuiltinExampleId; sessionId: number;
+    perform: { kind: 'avg'; action: McpToolArguments['storyforge_avg_player_action']['action'] }
+      | { kind: 'text-adventure'; action: McpToolArguments['storyforge_adventure_player_action']['action'] }
+      | { kind: 'text-open-world'; runtimeSourceHash: string; action: McpToolArguments['storyforge_open_world_player_action']['action'] } }
+  storyforge_device_example_checkpoint_list: McpToolArguments['storyforge_avg_player_checkpoint_list'] & { exampleId: McpBuiltinExampleId }
+  storyforge_device_example_checkpoint_save: McpToolArguments['storyforge_avg_player_checkpoint_save'] & { exampleId: McpBuiltinExampleId }
+  storyforge_device_example_fork: McpToolArguments['storyforge_avg_player_fork'] & { exampleId: McpBuiltinExampleId }
   storyforge_work_style_calibration_preview: { profileRevision: string; sourceText: string }
   storyforge_work_style_calibration_start: RequestKey & McpToolArguments['storyforge_work_style_calibration_preview'] & { inputHash: string }
   storyforge_work_style_calibration_read: RequestKey & { draftId: string; draftHash: string; part: 'draft' | 'original' }

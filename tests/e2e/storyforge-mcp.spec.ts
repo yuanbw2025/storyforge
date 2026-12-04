@@ -657,6 +657,60 @@ test('MCP uses the original open world Creator source, conversation and author d
   } finally { await client.close() }
 })
 
+test('MCP starts and advances each real built-in game edition using the author-approved native save', async ({ page }) => {
+  test.setTimeout(160_000)
+  await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort())
+  await openHome(page)
+  const client = await connect(page, '授权游玩内置作品')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (request: ToolResponse, state = 'committed') => {
+    expect(request.state, request.message).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state)
+  }
+  type Scene = { baseSequence: number; baseStateHash: string; runtimeSourceHash: string;
+    beat?: { key: string; canAdvance: boolean }; choices?: { key: string; available?: boolean }[];
+    data?: { actions: { actionKey: string; targetKey: string | null; choiceKey: string | null }[] } }
+  try {
+    expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
+    const catalog = await invoke(client, 'device_examples_list')
+    const examples = catalog.result?.examples as { exampleId: string; kind: string; installed: boolean }[]
+    expect(examples.map(entry => entry.exampleId)).toEqual([
+      'mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion',
+    ])
+    for (const { exampleId, kind, installed } of examples) {
+      expect(installed).toBe(false)
+      const start = await invoke(client, 'device_example_start', { requestKey: exampleId + '.start', exampleId, journey: { kind: 'new' } })
+      expect((await invoke(client, 'device_example_saves', { exampleId })).result?.saves).toEqual([])
+      const opened = await approve(start)
+      const save = opened.result?.save as { sessionId: number; runtimeSourceHash: string }
+      const read = async () => (await invoke(client, 'device_example_state', { exampleId, sessionId: save.sessionId })).result?.state as Scene
+      const before = await read()
+      expect(before.runtimeSourceHash).toBe(save.runtimeSourceHash)
+      const choice = before.choices?.find(item => item.available !== false)
+      const offered = before.data?.actions.find(item => item.choiceKey !== null)
+      const perform = kind === 'avg' && before.beat?.canAdvance
+        ? { kind, action: { type: 'reach-beat', beatKey: before.beat.key } }
+        : kind === 'text-open-world' && offered?.choiceKey
+          ? { kind, runtimeSourceHash: before.runtimeSourceHash,
+            action: { surface: 'scene', actionKey: offered.actionKey, targetKey: offered.targetKey, choiceKey: offered.choiceKey } }
+          : choice && { kind, action: { type: 'choose', choiceKey: choice.key } }
+      expect(perform, exampleId).toBeTruthy()
+      const action = await invoke(client, 'device_example_action', { requestKey: exampleId + '.first-step', exampleId,
+        sessionId: save.sessionId, baseSequence: before.baseSequence, baseStateHash: before.baseStateHash, perform })
+      expect((await read()).baseStateHash).toBe(before.baseStateHash)
+      const applied = await approve(action)
+      const after = await read()
+      expect(after.baseSequence, exampleId).toBeGreaterThan(before.baseSequence)
+      expect(after.runtimeSourceHash).toBe(save.runtimeSourceHash)
+      await simulateMcpReplyLoss(page, applied.operationId!)
+      expect((await waitForOperation(client, applied.operationId!, 'committed')).result).toEqual(applied.result)
+      expect((await invoke(client, 'device_example_state', { exampleId: exampleId === 'tidemark' ? 'tidemark-echo' : 'tidemark',
+        sessionId: save.sessionId })).state).toBe('not_available')
+    }
+  } finally { await client.close() }
+})
+
 test('MCP appearance permission only changes the current device settings after exact author approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

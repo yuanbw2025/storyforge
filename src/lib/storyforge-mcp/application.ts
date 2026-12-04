@@ -635,6 +635,11 @@ export class McpApplication {
           result = { state: 'available', result: example }
           break
         }
+        case 'storyforge_device_example_checkpoint_list': {
+          const { listMcpBuiltinExampleCheckpoints } = await import('./builtin-examples')
+          result = { state: 'available', result: await listMcpBuiltinExampleCheckpoints(this.auth, command.args) }
+          break
+        }
         case 'storyforge_device_appearance_get': {
           const { describeMcpAppearance } = await import('./appearance')
           result = { state: 'available', result: await describeMcpAppearance() }
@@ -1549,6 +1554,19 @@ export class McpApplication {
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpBuiltinExampleStart } = await import('./builtin-examples')
       const native = await recoverMcpBuiltinExampleStart(this.auth, row.nativeExampleId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_device_example_action' && row.nativeExampleId && row.nativeRuntimeSessionId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpBuiltinExampleAction } = await import('./builtin-examples')
+      const native = await recoverMcpBuiltinExampleAction(this.auth, row.nativeExampleId, row.nativeRuntimeSessionId, row.id)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if ((row.name === 'storyforge_device_example_checkpoint_save' || row.name === 'storyforge_device_example_fork') &&
+      row.nativeExampleId && row.nativeRuntimeSessionId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpBuiltinExampleSave } = await import('./builtin-examples')
+      const native = await recoverMcpBuiltinExampleSave(this.auth, row.nativeExampleId, row.nativeRuntimeSessionId, row.id,
+        row.name === 'storyforge_device_example_fork')
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRunId && (row.name === 'storyforge_work_style_start' || row.name === 'storyforge_work_style_control') &&
@@ -2544,6 +2562,14 @@ export class McpApplication {
       const { approvalHash, review } = await previewMcpBuiltinExampleStart(this.auth, command.args)
       pending.builtinExample = review
       pending.builtinExampleApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_device_example_action') {
+      const { previewMcpBuiltinExampleAction } = await import('./builtin-examples')
+      pending.builtinExample = await previewMcpBuiltinExampleAction(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_example_checkpoint_save' || command.name === 'storyforge_device_example_fork') {
+      const { previewMcpBuiltinExampleSave } = await import('./builtin-examples')
+      pending.builtinExample = await previewMcpBuiltinExampleSave(this.auth, command.args)
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { previewMcpModelSettings } = await import('./model-settings')
@@ -4411,6 +4437,9 @@ export class McpApplication {
       } : {}),
       ...(command.name === 'storyforge_work_style_control' ? { nativeStyleDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_device_example_start' && command.args.journey.kind === 'new' ? { nativeExampleId: command.args.exampleId } : {}),
+      ...(command.name === 'storyforge_device_example_action' || command.name === 'storyforge_device_example_checkpoint_save' ||
+        command.name === 'storyforge_device_example_fork'
+        ? { nativeExampleId: command.args.exampleId, nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_work_chapter_after_run' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
@@ -4440,6 +4469,7 @@ export class McpApplication {
         || command.name === 'storyforge_scene_verify_generate'
         || command.name === 'storyforge_device_model_connection_test' || command.name === 'storyforge_device_model_metadata_refresh'
         || command.name === 'storyforge_device_codex_control' || command.name === 'storyforge_device_example_start'
+        || (command.name === 'storyforge_device_example_action' && command.args.perform.kind === 'text-open-world')
         || (command.name === 'storyforge_open_world_creator_edit_generate' && command.args.edit.mode === 'agent')
         || (command.name === 'storyforge_open_world_creator_edit_control' && pending.openWorldCreator?.editControl?.sendsModel === true)
         || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
@@ -4600,6 +4630,14 @@ export class McpApplication {
       if (!pending.builtinExampleApprovalHash) throw mcpUnavailable()
       return { state: command.args.journey.kind === 'new' ? 'committed' : 'completed',
         result: await startMcpBuiltinExample(this.auth, command.args, row.id, pending.builtinExampleApprovalHash) }
+    }
+    if (command.name === 'storyforge_device_example_action') {
+      const { applyMcpBuiltinExampleAction } = await import('./builtin-examples')
+      return applyMcpBuiltinExampleAction(this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_device_example_checkpoint_save' || command.name === 'storyforge_device_example_fork') {
+      const { changeMcpBuiltinExampleSave } = await import('./builtin-examples')
+      return { state: 'committed', result: await changeMcpBuiltinExampleSave(this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')

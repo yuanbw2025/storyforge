@@ -184,6 +184,8 @@ Open **Settings → StoryForge MCP** in the local development, desktop or portab
 
 Keep the authorizing window open. The copied local credential expires after one hour. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.
 
+Use **Authorize built-in game play** to start a journey or continue a save in the selected edition. Review and approve each choice, move or other native action at the current save position. Checkpoints and branches retain the edition's frozen release.
+
 Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
 
 ## Choose your starting point

@@ -9,6 +9,11 @@ import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthori
 
 type Start = McpToolArguments['storyforge_device_example_start']
 type View = McpToolArguments['storyforge_device_example_state']
+type Action = McpToolArguments['storyforge_device_example_action']
+type CheckpointList = McpToolArguments['storyforge_device_example_checkpoint_list']
+type CheckpointSave = McpToolArguments['storyforge_device_example_checkpoint_save']
+type Fork = McpToolArguments['storyforge_device_example_fork']
+type SaveMutation = CheckpointSave | Fork
 type Installed = { scope: WorkspaceScope; releaseId: number }
 type PlayerKind = 'avg' | 'text-adventure' | 'text-open-world'
 type Installer = {
@@ -180,3 +185,135 @@ export async function startMcpBuiltinExample(auth: McpAuthorization, input: Star
 }
 
 export type McpBuiltinExampleReview = Awaited<ReturnType<typeof previewMcpBuiltinExampleStart>>['review']
+  & { actionLabel?: string; actionDescription?: string; baseSequence?: number; location?: string;
+    quantity?: number; price?: { amount: number; currency: string } }
+
+function playerAuthority(auth: McpAuthorization, owner: WorkspaceOwnershipResolution, session: ProductRuntimeSession): McpAuthorization {
+  if (session.id == null || session.productReleaseId == null) throw mcpUnavailable()
+  return {
+    ...auth,
+    workspace: { ...owner.scope, workspaceUid: owner.project.workspaceUid, title: owner.work.title },
+    builtinRuntime: { sessionId: session.id, productReleaseId: session.productReleaseId, runtimeSourceHash: session.runtimeSourceHash },
+  }
+}
+
+async function exampleActionSession(auth: McpAuthorization, input: Action) {
+  const bound = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  if (bound.session.kind !== input.perform.kind) throw mcpUnavailable()
+  return bound
+}
+
+export async function previewMcpBuiltinExampleAction(auth: McpAuthorization, input: Action): Promise<McpBuiltinExampleReview> {
+  const { owner, session } = await exampleActionSession(auth, input)
+  const { perform, sessionId, baseSequence, baseStateHash, requestKey } = input
+  const common = { sessionId, baseSequence, baseStateHash, requestKey }
+  const review = { ...exampleInfo(input.exampleId), existingTitle: session.title, installationNeeded: false, baseSequence }
+  if (perform.kind === 'avg') {
+    const native = await (await import('./avg-player')).checkMcpAvgAction(owner, { ...common, action: perform.action })
+    return { ...review, actionLabel: native.text }
+  }
+  if (perform.kind === 'text-adventure') {
+    const native = await (await import('./adventure-player')).previewMcpAdventureAction(owner, { ...common, action: perform.action })
+    return { ...review, actionLabel: native.review.target, location: native.review.location }
+  }
+  const native = await (await import('./open-world-player')).checkMcpOpenWorldAction(owner,
+    { ...common, action: perform.action, runtimeSourceHash: perform.runtimeSourceHash })
+  return { ...review, actionLabel: [native.review.label, native.review.subject].filter(Boolean).join(' · '),
+    actionDescription: native.review.description, location: native.review.location,
+    quantity: native.review.quantity, price: native.review.price }
+}
+
+export async function applyMcpBuiltinExampleAction(auth: McpAuthorization, input: Action, operationId: string) {
+  const { owner, session } = await exampleActionSession(auth, input)
+  const grant = playerAuthority(auth, owner, session)
+  const { perform, sessionId, baseSequence, baseStateHash, requestKey } = input
+  const common = { sessionId, baseSequence, baseStateHash, requestKey }
+  if (perform.kind === 'avg') {
+    const result = await (await import('./avg-player')).applyMcpAvgAction(owner, grant, { ...common, action: perform.action }, operationId)
+    return { state: 'committed' as const, result }
+  }
+  if (perform.kind === 'text-adventure') {
+    const result = await (await import('./adventure-player')).applyMcpAdventureAction(owner, grant, { ...common, action: perform.action }, operationId)
+    return { state: 'committed' as const, result }
+  }
+  return (await import('./open-world-player')).executeMcpOpenWorldAction(owner, grant,
+    { ...common, action: perform.action, runtimeSourceHash: perform.runtimeSourceHash }, operationId)
+}
+
+export async function recoverMcpBuiltinExampleAction(auth: McpAuthorization, exampleId: McpBuiltinExampleId, sessionId: number, operationId: string) {
+  const { owner, session } = await readBuiltinExampleSession(auth, exampleId, sessionId)
+  if (session.kind === 'avg') {
+    const result = await (await import('./avg-player')).recoverMcpAvgAction(owner, sessionId, operationId)
+    if (result) return { state: 'committed' as const, result }
+  } else if (session.kind === 'text-adventure') {
+    const result = await (await import('./adventure-player')).recoverMcpAdventureAction(owner, sessionId, operationId)
+    if (result) return { state: 'committed' as const, result }
+  } else {
+    const result = await (await import('./open-world-player')).recoverMcpOpenWorldAction(owner, sessionId, operationId)
+    if (result) return { state: result.phase === 'terminal' ? 'committed' as const : 'needs_verification' as const, result }
+  }
+}
+
+export async function listMcpBuiltinExampleCheckpoints(auth: McpAuthorization, input: CheckpointList) {
+  const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  const result = session.kind === 'avg' ? await (await import('./avg-save-data')).listMcpAvgCheckpoints(owner, input)
+    : session.kind === 'text-adventure' ? await (await import('./adventure-save-data')).listMcpAdventureCheckpoints(owner, input)
+      : await (await import('./open-world-saves')).listMcpOpenWorldCheckpoints(owner, input)
+  assertExampleAuthority(auth)
+  return result
+}
+
+export async function previewMcpBuiltinExampleSave(auth: McpAuthorization, input: SaveMutation): Promise<McpBuiltinExampleReview> {
+  const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  const review = { ...exampleInfo(input.exampleId), existingTitle: session.title, installationNeeded: false }
+  if (session.kind === 'avg') {
+    const native = await import('./avg-save-data')
+    const selected = 'name' in input ? await native.previewMcpAvgCheckpoint(owner, input) : await native.previewMcpAvgFork(owner, input)
+    return { ...review, actionLabel: selected.review.text, baseSequence: selected.review.baseSequence }
+  }
+  if (session.kind === 'text-adventure') {
+    const native = await import('./adventure-save-data')
+    const selected = 'name' in input ? await native.previewMcpAdventureCheckpoint(owner, input)
+      : await native.previewMcpAdventureFork(owner, { ...input, source: {
+        kind: 'checkpoint', checkpointId: input.checkpointId, checkpointHash: input.checkpointHash,
+      } })
+    return { ...review, actionLabel: selected.review.target, actionDescription: selected.review.detail, baseSequence: selected.review.baseSequence }
+  }
+  const native = await import('./open-world-saves')
+  const selected = 'name' in input ? await native.previewMcpOpenWorldSave(owner, input) : await native.previewMcpOpenWorldFork(owner, input)
+  return { ...review, actionLabel: selected.review.label, actionDescription: selected.review.description, baseSequence: selected.review.baseSequence }
+}
+
+export async function changeMcpBuiltinExampleSave(auth: McpAuthorization, input: SaveMutation, operationId: string) {
+  const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  const grant = playerAuthority(auth, owner, session)
+  if (session.kind === 'avg') {
+    const native = await import('./avg-save-data')
+    return 'name' in input ? native.saveMcpAvgCheckpoint(owner, grant, input, operationId)
+      : native.forkMcpAvgSave(owner, grant, input, operationId)
+  }
+  if (session.kind === 'text-adventure') {
+    const native = await import('./adventure-save-data')
+    return 'name' in input ? native.saveMcpAdventureCheckpoint(owner, grant, input, operationId)
+      : native.forkMcpAdventureSave(owner, grant, { ...input, source: {
+        kind: 'checkpoint', checkpointId: input.checkpointId, checkpointHash: input.checkpointHash,
+      } }, operationId)
+  }
+  const native = await import('./open-world-saves')
+  return 'name' in input ? native.saveMcpOpenWorldCheckpoint(owner, grant, input, operationId)
+    : native.forkMcpOpenWorldSave(owner, grant, input, operationId)
+}
+
+export async function recoverMcpBuiltinExampleSave(auth: McpAuthorization, exampleId: McpBuiltinExampleId, sessionId: number, operationId: string, fork: boolean) {
+  const { owner, session } = await readBuiltinExampleSession(auth, exampleId, sessionId)
+  if (session.kind === 'avg') {
+    const native = await import('./avg-save-data')
+    return (fork ? native.recoverMcpAvgFork : native.recoverMcpAvgCheckpoint)(owner, sessionId, operationId)
+  }
+  if (session.kind === 'text-adventure') {
+    const native = await import('./adventure-save-data')
+    return (fork ? native.recoverMcpAdventureFork : native.recoverMcpAdventureCheckpoint)(owner, sessionId, operationId)
+  }
+  const native = await import('./open-world-saves')
+  return (fork ? native.recoverMcpOpenWorldFork : native.recoverMcpOpenWorldCheckpoint)(owner, sessionId, operationId)
+}

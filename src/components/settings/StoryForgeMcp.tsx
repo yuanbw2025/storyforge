@@ -44,6 +44,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_example_start: '打开所选 StoryForge 内置作品旅程',
+  storyforge_device_example_action: '在所选内置作品的指定存档中执行游玩动作',
+  storyforge_device_example_checkpoint_save: '保存内置作品的当前进度',
+  storyforge_device_example_fork: '从内置作品的指定检查点建立分支存档',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
   storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
@@ -1730,9 +1733,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.builtinExample && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.builtinExample.title}</p>
-      <p>{approval.builtinExample.existingTitle
+      {approval.builtinExample.actionLabel ? <>
+        <p>{approval.builtinExample.existingTitle} · {approval.builtinExample.actionLabel}
+          {approval.builtinExample.quantity != null && ` × ${approval.builtinExample.quantity}`}</p>
+        {approval.builtinExample.price && <p>{approval.builtinExample.price.amount} {approval.builtinExample.price.currency}</p>}
+        {approval.builtinExample.actionDescription && <p>{approval.builtinExample.actionDescription}</p>}
+        <p>{approval.builtinExample.location && `${approval.builtinExample.location} · `}{zh ? '存档进度' : 'Save sequence'} · {approval.builtinExample.baseSequence}</p>
+      </> : <p>{approval.builtinExample.existingTitle
         ? (zh ? `继续存档「${approval.builtinExample.existingTitle}」` : `Continue “${approval.builtinExample.existingTitle}”`)
-        : (zh ? '开始新旅程并建立独立存档。' : 'Start a new journey with its own save.')}</p>
+        : (zh ? '开始新旅程并建立独立存档。' : 'Start a new journey with its own save.')}</p>}
       {approval.builtinExample.installationNeeded && <p>{zh ? '首次开始时会准备该作品的本机世界和固定版本。'
         : 'First play prepares the local world and its frozen release.'}</p>}
     </div>}
