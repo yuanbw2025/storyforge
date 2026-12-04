@@ -34,7 +34,7 @@ export class McpAttachments {
     for (const [id, entry] of this.files) {
       if (entry.info.expiresAt <= Date.now()) this.files.delete(id)
     }
-    if (this.files.size >= 8) throw Error('已有 8 个可读取的附件。读取并保存后，可释放不用的附件引用。')
+    if (this.files.size >= 8) throw new McpActionError('conflict', 'Eight attachments are still open. Save any files you need, then release an attachment before requesting another.')
     const sha256 = await hashMcpFile(blob, signal)
     if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
       throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')

@@ -37,6 +37,7 @@ export interface McpReceipt {
   nativeDerivedRelease?: boolean
   nativeProductionId?: number
   nativeBuildId?: number
+  nativeAvgAssemblyPlanHash?: string
   nativeRuntimeSessionId?: number
   nativeAdventureDecision?: 'adopt' | 'discard'
   nativeAdventurePackage?: { releaseHash: string; candidateHash: string }
@@ -108,6 +109,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 }
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' | 'nativeAdventurePackage' |
+  'nativeAvgAssemblyPlanHash' |
   'nativeSourceSha256' | 'nativeSnapshotId' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactHandoff' | 'nativeImpactPatchDecision' | 'nativeChapterMemoryDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
   'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |

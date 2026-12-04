@@ -1,7 +1,7 @@
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { avgSoundProductionTemplates } from './sound-production-brief'
 import { db } from '../db/schema'
-import type { Work, WorkspaceScope } from '../types'
+import type { ProductBuildArtifactRecordV1, Work, WorkspaceScope } from '../types'
 import { canonicalStringify } from '../agent/run/hash'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readAvgDraftV1, bindAvgDraftProductionV1 } from './draft-service'
@@ -1151,7 +1151,8 @@ export async function previewAvgWorkspaceInputV1(input: AvgWorkspaceInput) {
   const payload = input.artifactKey === 'avg.system.plan' ? workspace.systemPlan : input.artifactKey === 'avg.author.stage' ? workspace.presentation
     : workspace.scripts.find(script=>`avg.content.scene-script.${script.sceneKey}` === input.artifactKey)
   if (!payload) throw new Error('[avg] 已保存草稿中不存在该输入')
-  const kind = input.artifactKey === 'avg.system.plan' ? 'product-module' : input.artifactKey === 'avg.author.stage' ? 'presentation' : 'narrative'
+  const kind: ProductBuildArtifactRecordV1['kind'] = input.artifactKey === 'avg.system.plan' ? 'product-module'
+    : input.artifactKey === 'avg.author.stage' ? 'presentation' : 'narrative'
   return { draft, details, build: details.build, taskKey: task.taskKey, payload, kind }
 }
 
@@ -1171,15 +1172,22 @@ export async function stageAvgWorkspaceInputV1(input: AvgWorkspaceInput & { decl
   })
 }
 
-export async function runAvgAssemblyV1(input: { scope: WorkspaceScope; productionId: number; signal?: AbortSignal }) {
+export async function runAvgAssemblyV1(input: { scope: WorkspaceScope; productionId: number; signal?: AbortSignal },
+  authority?: { buildId: number; expectedBuildRevision: number; planHash: string; assertMayExecute: () => Promise<void> }) {
   const details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
+  if (authority && (details.build?.id !== authority.buildId || details.build.stateRevision !== authority.expectedBuildRevision ||
+    details.build.planHash !== authority.planHash)) throw new Error('[avg] 作者确认要组装的 Build 或计划已变化')
+  await authority?.assertMayExecute()
   if (details.executionBrief?.avgSoundPlanning) return (await import('./sound-production-service')).runAvgSoundProductionV1({
     ...input, expectedBuildId: details.build?.id,
   })
   if (!details.executionBrief?.avgAssembly&&!details.executionBrief?.avgVisualPlanning || !details.build || !['authorized','building','integrating'].includes(details.build.status)) throw new Error('[avg] 当前 Build 不可组装')
   const execution = await assemblyExecutionOptions(input.scope, details.executionBrief, input.productionId, details.build.id!)
-  return runProductProductionUntilBlockedV1({ ...input, ...execution, executor:createConfiguredProductProductionExecutorV1({ production:details.production,brief:details.executionBrief,...execution }),
-  })
+  const executor = createConfiguredProductProductionExecutorV1({ production:details.production,brief:details.executionBrief,...execution })
+  return runProductProductionUntilBlockedV1({ ...input, ...execution, executor: authority ? async task => {
+    await authority.assertMayExecute()
+    return executor(task)
+  } : executor })
 }
 
 /** Creates a reviewable child Brief only. Start, each choice and stage adoption

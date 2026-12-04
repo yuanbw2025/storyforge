@@ -6640,8 +6640,8 @@ test('MCP creates an AVG Work, edits its actual planning form and binds the sele
   } finally { await client.close() }
 })
 
-test('MCP edits native AVG inputs, starts the workbench plan and adopts its exact original candidates', async ({ page }) => {
-  test.setTimeout(140_000)
+test('MCP edits native AVG inputs, adopts the original candidates and plays the actual frozen workbench preview', async ({ page }) => {
+  test.setTimeout(190_000)
   await openHome(page)
   const { scope, releaseId, releaseHash, releaseLabel } = await page.evaluate(async () => {
     const draftPath = '/storyforge/src/lib/avg/draft-service.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
@@ -6667,7 +6667,9 @@ test('MCP edits native AVG inputs, starts the workbench plan and adopts its exac
   const get = () => invoke(client, 'avg_authoring_get')
   const read = async (row: ToolResponse, requestKey: string) => {
     const original = await confirm('avg_authoring_editor_read', row, requestKey, 'completed', '联合工作台原生作者')
-    const bytes = await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)
+    const attachment = original.result?.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, attachment)
+    await invoke(client, 'attachment_release', { attachmentId: attachment.id })
     expect(original.result?.hash).toBe(createHash('sha256').update(bytes).digest('hex'))
     return { persisted: original.result?.persisted, configuration: JSON.parse(bytes.toString()) as import('../../src/lib/avg/author-workspace-contract').AvgAuthorWorkspaceV1 }
   }
@@ -6757,6 +6759,11 @@ test('MCP edits native AVG inputs, starts the workbench plan and adopts its exac
     }
     const candidates = ['avg.system.plan', 'avg.content.scene-script.dark', 'avg.content.scene-script.light', 'avg.author.stage']
     expect((await inputs()).result?.inputs).toEqual(expect.arrayContaining(candidates.map(artifactKey => ({ artifactKey, pending: null, accepted: null }))))
+    const assembleInput = async () => {
+      const head = await inputs()
+      return { ...build, expectedBuildRevision: head.result?.buildRevision, planHash: head.result?.planHash }
+    }
+    expect((await invoke(client, 'avg_authoring_assembly_compile', { ...await assembleInput(), requestKey: 'reject-unadopted-avg-inputs-before-compilation' })).state).toBe('conflict')
     for (const artifactKey of candidates) {
       const head = await inputs()
       const creation = { ...build, expectedRevision: ready.result?.expectedRevision, expectedBuildRevision: head.result?.buildRevision,
@@ -6767,7 +6774,9 @@ test('MCP edits native AVG inputs, starts the workbench plan and adopts its exac
         pending: expect.objectContaining({ candidateHash: candidate.result?.candidateHash }) })]))
       const coordinate = { ...build, artifactKey, candidateHash: candidate.result?.candidateHash, version: candidate.result?.version }
       const disclose = await confirmBuild('avg_authoring_assembly_candidate_read', { ...coordinate, requestKey: `read-exact-${artifactKey}-candidate` }, 'completed')
-      const original = await readMcpAttachment(client, disclose.result?.attachment as McpTestAttachment)
+      const attachment = disclose.result?.attachment as McpTestAttachment
+      const original = await readMcpAttachment(client, attachment)
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
       expect(createHash('sha256').update(original).digest('hex')).toBe(candidate.result?.contentHash)
       if (artifactKey === 'avg.content.scene-script.dark') expect(JSON.parse(original.toString()).lines[0].text).toBe('真稿里的灯照到旧表盘。')
       const acceptance = { ...coordinate, expectedBuildRevision: head.result?.buildRevision }
@@ -6797,6 +6806,38 @@ test('MCP edits native AVG inputs, starts the workbench plan and adopts its exac
       await simulateMcpReplyLoss(page, accepted.operationId!)
       expect((await waitForOperation(client, accepted.operationId!, 'committed')).result).toEqual(accepted.result)
     }
+    const settle = async (tool: string, payload: object, label: string, expected: string) => {
+      const operation = await invoke(client, tool, payload)
+      expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+      await expect(dialog).toContainText(label)
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, operation.operationId!, expected)
+    }
+    const compiled = await settle('avg_authoring_assembly_compile', { ...await assembleInput(), requestKey: 'compile-native-adopted-avg-inputs' }, '已采用的输入项 4', 'committed')
+    expect(compiled.result).toMatchObject({ buildId: build.buildId, previewHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      packageHash: expect.stringMatching(/^[a-f0-9]{64}$/), terminalReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, compiled.operationId!)
+    expect((await waitForOperation(client, compiled.operationId!, 'committed')).result).toEqual(compiled.result)
+    const nativePreview = { ...build, previewHash: compiled.result?.previewHash }
+    expect((await invoke(client, 'avg_authoring_assembly_preview_play', { ...nativePreview, previewHash: '0'.repeat(64),
+      requestKey: 'reject-unrelated-frozen-avg-preview' })).state).toBe('not_available')
+    const preview = await settle('avg_authoring_assembly_preview_read', { ...nativePreview, requestKey: 'disclose-original-compiled-avg-preview' },
+      String(nativePreview.previewHash), 'completed')
+    const manifest = JSON.parse((await readMcpAttachment(client, preview.result?.attachment as McpTestAttachment)).toString())
+    expect(manifest).toMatchObject({ previewHash: nativePreview.previewHash, packageHash: compiled.result?.packageHash, runtimePackage: { productType: 'avg' } })
+    expect(JSON.stringify(manifest.runtimePackage)).toContain('真稿里的灯照到旧表盘。')
+    const played = await settle('avg_authoring_assembly_preview_play', { ...nativePreview, requestKey: 'play-compiled-native-avg-preview' },
+      String(nativePreview.previewHash), 'committed')
+    const sessionId = played.result?.sessionId
+    const view = await invoke(client, 'avg_player_view', { sessionId })
+    expect(view.result).toMatchObject({ runtimeSourceHash: played.result?.runtimeSourceHash, beat: { text: '真稿里的灯照到旧表盘。', canAdvance: true } })
+    const play = (head: ToolResponse, action: object, requestKey: string, label: string) => settle('avg_player_action',
+      { sessionId, baseSequence: head.result?.baseSequence, baseStateHash: head.result?.baseStateHash, action, requestKey }, label, 'committed')
+    const beat = await play(view, { type: 'reach-beat', beatKey: 'line.dark' }, 'advance-line-of-compiled-avg-preview', '读完并继续')
+    const choice = await play(beat, { type: 'choose', choiceKey: 'switch' }, 'pick-real-native-avg-preview-branch', '打开灯光')
+    expect(choice.result).toMatchObject({ scene: { key: 'light' } })
+    await simulateMcpReplyLoss(page, played.operationId!)
+    expect((await waitForOperation(client, played.operationId!, 'committed')).result).toEqual(played.result)
     await page.goto(`./avg/production?project=${scope.projectId}&work=${scope.workId}&assembly=1`)
     await page.getByText('高级配置：完整规则、脚本与演出', { exact: true }).click()
     await expect(page.getByRole('textbox', { name: '高级组装配置' })).toHaveValue(/真稿里的灯照到旧表盘。/)

@@ -1968,7 +1968,9 @@ export async function startProductProductionPreviewV1(input: {
   expectedBuildId?: number
   expectedPreviewHash?: string
   worldGroupId?: number | null
-}): Promise<{ sessionId: number; productType: ProductProductionBriefV3['intent']['productType'] }> {
+}, authority?: { commandId: string; seed: string; assertMayCommit: () => Promise<void> }): Promise<{
+  sessionId: number; productType: ProductProductionBriefV3['intent']['productType']
+}> {
   input = { ...input, scope: structuredClone(input.scope) }
   const details = await readProductProductionDetailsV1(input.scope, input.productionId)
   if (!details.brief || !details.build || !details.build.previewHash) {
@@ -1982,9 +1984,9 @@ export async function startProductProductionPreviewV1(input: {
     assertTextOpenWorldProductionNewWorkV1(details.production, details.brief, '创建新的 Build 试玩 Session')
   }
   const receipt = await executeProductProductionCommand({
-    scope: input.scope, productionId: details.production.id!,
+    scope: input.scope, productionId: details.production.id!, assertCommitAuthority: authority?.assertMayCommit,
     command: {
-      type: 'request-preview', commandId: commandId('preview'),
+      type: 'request-preview', commandId: authority?.commandId ?? commandId('preview'),
       expectedStateRevision: details.production.stateRevision,
       buildNumber: details.build.buildNumber,
     },
@@ -2001,7 +2003,8 @@ export async function startProductProductionPreviewV1(input: {
     source: { kind: 'build', productBuildId: details.build.id!, expectedPreviewHash: previewHash },
     title: `${details.production.title} · Build #${details.build.buildNumber} 预览`,
     worldGroupId: input.worldGroupId ?? null,
-  })
+    seed: authority?.seed,
+  }, authority?.assertMayCommit)
   if (brief.intent.productType === 'ai-town') {
     await startAiTownInitialSceneV1({
       sessionId: session.id!,

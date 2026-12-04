@@ -87,7 +87,7 @@ export async function readMcpAvgAssemblyCandidate(owner: Owner, input: Read | Ad
   return { row, review: { ...current.review, artifact } }
 }
 
-async function requireOwnedAvgBuild(owner: Owner, productionId: number, buildId: number) {
+export async function requireOwnedAvgBuild(owner: Owner, productionId: number, buildId: number) {
   const [production, build] = await Promise.all([db.productProductions.get(productionId), db.productBuilds.get(buildId)])
   if (production?.productType !== 'avg' || build?.productionId !== productionId ||
     !await assertRecordInScope(owner.scope, 'productProductions', production, { owner: 'work' }) ||

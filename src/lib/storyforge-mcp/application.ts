@@ -1730,6 +1730,15 @@ export class McpApplication {
       const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
       if (actual) return { state: row.name === 'storyforge_avg_authoring_assembly_input_stage' ? 'candidate_ready' : 'committed', operationId: row.id, result: actual }
     }
+    if ((row.name === 'storyforge_avg_authoring_assembly_compile' || row.name === 'storyforge_avg_authoring_assembly_preview_play') &&
+      row.nativeProductionId && row.nativeBuildId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const native = await import('./avg-assembly-preview')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const build = { productionId: row.nativeProductionId, buildId: row.nativeBuildId }
+      const actual = row.name === 'storyforge_avg_authoring_assembly_preview_play' ? await native.recoverMcpAvgAssemblyPreviewPlay(owner, build, row.id)
+        : row.nativeAvgAssemblyPlanHash && await native.recoverMcpAvgAssemblyCompile(owner, { ...build, planHash: row.nativeAvgAssemblyPlanHash })
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
       const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
@@ -3116,6 +3125,13 @@ export class McpApplication {
       pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_input_stage'
         ? (await native.previewMcpAvgAssemblyInput(owner, command.args)).review : (await native.readMcpAvgAssemblyCandidate(owner, command.args)).review
     }
+    if (command.name === 'storyforge_avg_authoring_assembly_compile' || command.name === 'storyforge_avg_authoring_assembly_preview_read' ||
+      command.name === 'storyforge_avg_authoring_assembly_preview_play') {
+      const native = await import('./avg-assembly-preview')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_compile'
+        ? (await native.previewMcpAvgAssemblyCompile(owner, command.args)).review : (await native.readMcpAvgAssemblyPreview(owner, command.args)).review
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3536,7 +3552,9 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(command.name === 'storyforge_product_production_run' || command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
-        command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' ? { nativeBuildId: command.args.buildId } : {}),
+        command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
+        command.name === 'storyforge_avg_authoring_assembly_preview_play' ? { nativeBuildId: command.args.buildId } : {}),
+      ...(command.name === 'storyforge_avg_authoring_assembly_compile' ? { nativeAvgAssemblyPlanHash: command.args.planHash } : {}),
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
@@ -3691,6 +3709,7 @@ export class McpApplication {
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
         || command.name === 'storyforge_avg_authoring_assembly_start'
         || command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_assembly_candidate_adopt'
+        || command.name === 'storyforge_avg_authoring_assembly_compile' || command.name === 'storyforge_avg_authoring_assembly_preview_play'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
@@ -5067,6 +5086,22 @@ export class McpApplication {
             `storyforge-${row.artifactKey}-v${row.version}.json`, this.auth.signal, row.contentHash)
           return { state: 'completed', result: { buildId: row.buildId, artifactKey: row.artifactKey, version: row.version,
             candidateHash: review.artifact.hash, declaration: review.artifact.declaration, attachment } }
+        }
+      }
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_compile' || command.name === 'storyforge_avg_authoring_assembly_preview_read' ||
+      command.name === 'storyforge_avg_authoring_assembly_preview_play') {
+      const native = await import('./avg-assembly-preview')
+      switch (command.name) {
+        case 'storyforge_avg_authoring_assembly_compile': return native.compileMcpAvgAssembly(owner, this.auth, command.args)
+        case 'storyforge_avg_authoring_assembly_preview_play':
+          return { state: 'committed', result: await native.playMcpAvgAssemblyPreview(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_authoring_assembly_preview_read': {
+          const { build } = await native.readMcpAvgAssemblyPreview(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([build.previewManifestJson], { type: 'application/json' }),
+            'storyforge-avg-workbench-preview.json', this.auth.signal)
+          return { state: 'completed', result: { buildId: build.id, previewHash: build.previewHash, packageHash: build.packageHash, attachment } }
         }
       }
     }

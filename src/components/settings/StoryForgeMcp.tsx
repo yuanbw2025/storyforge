@@ -269,6 +269,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_assembly_input_stage: '保存此 AVG 原生作者候选',
   storyforge_avg_authoring_assembly_candidate_read: '披露此 AVG 原生作者候选的原文',
   storyforge_avg_authoring_assembly_candidate_adopt: '确认采用此 AVG 原生作者候选',
+  storyforge_avg_authoring_assembly_compile: '组装此 AVG 制作版本的已采用输入',
+  storyforge_avg_authoring_assembly_preview_read: '披露 AVG 原生试玩预览文件',
+  storyforge_avg_authoring_assembly_preview_play: '为此 AVG 预览另开试玩存档',
   storyforge_avg_player_checkpoint_save: '保存当前 AVG 阅读检查点',
   storyforge_avg_player_fork: '从 AVG 检查点另起独立存档',
   storyforge_avg_player_save_delete: '备份并删除此 AVG 存档',
@@ -1145,6 +1148,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <code className="text-xs">{approval.avgAuthoring.artifact.hash}</code>
         <p>{approval.avgAuthoring.artifact.declaration}</p>
         {approval.avgAuthoring.artifact.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.artifact.json}</pre>}
+      </div>}
+      {approval.avgAuthoring.assemblyBuild && <div>
+        <p>Build #{approval.avgAuthoring.assemblyBuild.buildNumber}</p>
+        <code className="text-xs">{approval.avgAuthoring.assemblyBuild.hash}</code>
+        {approval.avgAuthoring.assemblyBuild.acceptedInputs != null && <p>{zh ? '已采用的输入项' : 'Adopted inputs'} {approval.avgAuthoring.assemblyBuild.acceptedInputs}</p>}
       </div>}
       {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}
       {approval.avgAuthoring.source && <div>
