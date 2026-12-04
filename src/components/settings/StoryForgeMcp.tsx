@@ -266,6 +266,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
   storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
   storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
+  storyforge_avg_authoring_assembly_input_stage: '保存此 AVG 原生作者候选',
+  storyforge_avg_authoring_assembly_candidate_read: '披露此 AVG 原生作者候选的原文',
+  storyforge_avg_authoring_assembly_candidate_adopt: '确认采用此 AVG 原生作者候选',
   storyforge_avg_player_checkpoint_save: '保存当前 AVG 阅读检查点',
   storyforge_avg_player_fork: '从 AVG 检查点另起独立存档',
   storyforge_avg_player_save_delete: '备份并删除此 AVG 存档',
@@ -1136,6 +1139,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.avgAuthoring.assembly.briefHash && <p>Brief <code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code></p>}
         {approval.avgAuthoring.assembly.sourcePlanHash && <p>{zh ? '来源计划' : 'SourcePlan'} <code className="text-xs">{approval.avgAuthoring.assembly.sourcePlanHash}</code></p>}
         <ul>{approval.avgAuthoring.assembly.scenes.map((scene, index) => <li key={index}>{scene}</li>)}</ul>
+      </div>}
+      {approval.avgAuthoring.artifact && <div>
+        <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>
+        <code className="text-xs">{approval.avgAuthoring.artifact.hash}</code>
+        <p>{approval.avgAuthoring.artifact.declaration}</p>
+        {approval.avgAuthoring.artifact.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.artifact.json}</pre>}
       </div>}
       {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}
       {approval.avgAuthoring.source && <div>

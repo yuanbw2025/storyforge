@@ -6640,7 +6640,7 @@ test('MCP creates an AVG Work, edits its actual planning form and binds the sele
   } finally { await client.close() }
 })
 
-test('MCP edits the native AVG system, dialogue and stage draft and separately starts the authorized workbench plan', async ({ page }) => {
+test('MCP edits native AVG inputs, starts the workbench plan and adopts its exact original candidates', async ({ page }) => {
   test.setTimeout(140_000)
   await openHome(page)
   const { scope, releaseId, releaseHash, releaseLabel } = await page.evaluate(async () => {
@@ -6746,6 +6746,57 @@ test('MCP edits the native AVG system, dialogue and stage draft and separately s
     })
     await simulateMcpReplyLoss(page, started.operationId!)
     expect((await waitForOperation(client, started.operationId!, 'committed')).result).toEqual(started.result)
+    const build = { productionId: pendingProductionId, buildId: started.result?.buildId }
+    const inputs = () => invoke(client, 'avg_authoring_assembly_inputs', build)
+    const confirmBuild = async (name: string, payload: object, expected: string) => {
+      const pending = await invoke(client, name, payload)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog).toContainText('我确认此次制作使用有权使用的规则、对白与演出。')
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, pending.operationId!, expected)
+    }
+    const candidates = ['avg.system.plan', 'avg.content.scene-script.dark', 'avg.content.scene-script.light', 'avg.author.stage']
+    expect((await inputs()).result?.inputs).toEqual(expect.arrayContaining(candidates.map(artifactKey => ({ artifactKey, pending: null, accepted: null }))))
+    for (const artifactKey of candidates) {
+      const head = await inputs()
+      const creation = { ...build, expectedRevision: ready.result?.expectedRevision, expectedBuildRevision: head.result?.buildRevision,
+        controlEpoch: head.result?.controlEpoch, artifactKey, declaration: '我确认此次制作使用有权使用的规则、对白与演出。' }
+      const candidate = await confirmBuild('avg_authoring_assembly_input_stage', { ...creation, requestKey: `stage-${artifactKey}-from-current-avg-draft` }, 'candidate_ready')
+      expect(candidate.result).toMatchObject({ buildId: build.buildId, artifactKey, version: 1, candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      expect((await inputs()).result?.inputs).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey, accepted: null,
+        pending: expect.objectContaining({ candidateHash: candidate.result?.candidateHash }) })]))
+      const coordinate = { ...build, artifactKey, candidateHash: candidate.result?.candidateHash, version: candidate.result?.version }
+      const disclose = await confirmBuild('avg_authoring_assembly_candidate_read', { ...coordinate, requestKey: `read-exact-${artifactKey}-candidate` }, 'completed')
+      const original = await readMcpAttachment(client, disclose.result?.attachment as McpTestAttachment)
+      expect(createHash('sha256').update(original).digest('hex')).toBe(candidate.result?.contentHash)
+      if (artifactKey === 'avg.content.scene-script.dark') expect(JSON.parse(original.toString()).lines[0].text).toBe('真稿里的灯照到旧表盘。')
+      const acceptance = { ...coordinate, expectedBuildRevision: head.result?.buildRevision }
+      if (artifactKey === candidates[0]) {
+        await simulateMcpReplyLoss(page, candidate.operationId!)
+        expect((await waitForOperation(client, candidate.operationId!, 'candidate_ready')).result).toEqual(candidate.result)
+        expect((await invoke(client, 'avg_authoring_assembly_candidate_adopt', { ...acceptance, candidateHash: '0'.repeat(64),
+          requestKey: 'reject-incorrect-avg-system-adoption-hash' })).state).toBe('conflict')
+        await page.evaluate(async id => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          const fail = (_changes: Record<string, unknown>, rowId: number) => { if (rowId === id) throw Error('MCP QA interrupted the original AVG adoption') }
+          db.productBuilds.hook('updating', fail)
+          ;(window as Window & { clearAvgAdoptionFault?: () => void }).clearAvgAdoptionFault = () => db.productBuilds.hook('updating').unsubscribe(fail)
+        }, build.buildId)
+        try {
+          await confirmBuild('avg_authoring_assembly_candidate_adopt', { ...acceptance, requestKey: 'interrupt-avg-system-at-original-build-adoption' }, 'needs_verification')
+          expect((await inputs()).result?.inputs).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey, accepted: null,
+            pending: expect.objectContaining({ candidateHash: candidate.result?.candidateHash }) })]))
+        } finally { await page.evaluate(() => (window as Window & { clearAvgAdoptionFault?: () => void }).clearAvgAdoptionFault?.()) }
+      }
+      const accepted = await confirmBuild('avg_authoring_assembly_candidate_adopt', { ...acceptance, requestKey: `adopt-exact-${artifactKey}-candidate` }, 'committed')
+      expect(accepted.result).toMatchObject({ buildId: build.buildId, artifactKey, version: coordinate.version,
+        candidateHash: coordinate.candidateHash, authorReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      expect((await inputs()).result?.inputs).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey, pending: null,
+        accepted: expect.objectContaining({ receiptHash: accepted.result?.authorReceiptHash }) })]))
+      await simulateMcpReplyLoss(page, accepted.operationId!)
+      expect((await waitForOperation(client, accepted.operationId!, 'committed')).result).toEqual(accepted.result)
+    }
     await page.goto(`./avg/production?project=${scope.projectId}&work=${scope.workId}&assembly=1`)
     await page.getByText('高级配置：完整规则、脚本与演出', { exact: true }).click()
     await expect(page.getByRole('textbox', { name: '高级组装配置' })).toHaveValue(/真稿里的灯照到旧表盘。/)

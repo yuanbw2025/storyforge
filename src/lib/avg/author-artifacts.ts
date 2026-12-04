@@ -2,7 +2,7 @@ import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { avgSoundProductionTemplates } from './sound-production-brief'
 /** Author-supplied professional candidates. No provider/Skill invocation occurs here.
  * AI candidates keep the closed admission gate until their role package is registered. */
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { AgentRunSnapshotV1 } from '../agent/run/event-store'
 import type { ProductBuildArtifactRecordV1, ProductProductionCommandV1, ProductProductionRecordV1, WorkspaceScope } from '../types'
@@ -87,6 +87,27 @@ type AdoptCommand = Extract<ProductProductionCommandV1, { type: 'adopt-avg-artif
 export class AvgAuthorArtifactErrorV1 extends Error {}
 const hash = hashProductProductionValueV2
 const ref = (row: ProductBuildArtifactRecordV1): Ref => ({ artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash })
+
+/** Read the exact authored payload and native candidate/adoption preimage. */
+export async function verifyAvgAuthorCandidateRecordV1(row: ProductBuildArtifactRecordV1) {
+  const envelope = JSON.parse(row.metadataJson) as AuthorCandidate | {
+    schema: 'storyforge.avg.author-adoption'; candidate: AuthorCandidate; commandId: string; receiptHash: string
+  }
+  const accepted = envelope.schema === 'storyforge.avg.author-adoption'
+  const witness = accepted ? envelope.candidate : envelope
+  if (!witness || witness.schema !== 'storyforge.avg.author-candidate') throw new Error('[avg] 工件缺少作者候选凭证')
+  const { candidateHash, ...body } = witness
+  if (body.artifactKey !== row.artifactKey || body.kind !== row.kind || body.controlEpoch !== row.controlEpoch ||
+    body.payloadHash !== row.contentHash || await hash(JSON.parse(row.payloadJson)) !== row.contentHash || await hash(body) !== candidateHash) {
+    throw new Error('[avg] 作者候选的内容或凭证不一致')
+  }
+  if (accepted) {
+    const { receiptHash, ...receipt } = envelope
+    if (!receipt.commandId || receiptHash !== await hash(receipt)) throw new Error('[avg] 作者采用凭证不一致')
+    return { witness, receiptHash, commandId: receipt.commandId }
+  }
+  return { witness, receiptHash: null, commandId: null }
+}
 
 async function mediaProofTables(buildId: number, withStageSources = false) {
   const build = await db.productBuilds.get(buildId)
@@ -642,10 +663,16 @@ async function validateSoundProposal(context: Awaited<ReturnType<typeof authorit
 
 /** Stores only a pending candidate, never an author receipt or accepted content.
  * The frozen human-import task supplies the complete output/input domain. */
+export interface AvgAuthorStageCommitAuthorityV1 {
+  operationId: string
+  tables: readonly Table[]
+  assertCurrent: (transaction: Transaction) => Promise<void>
+}
+
 export async function stageAvgAuthorArtifactV1(input: {
   scope: WorkspaceScope; buildId: number; expectedBuildRevision: number; controlEpoch: number
   taskKey: string; artifactKey: string; kind: ProductBuildArtifactRecordV1['kind']; payload: unknown; declaration: string
-}) {
+}, commit?: AvgAuthorStageCommitAuthorityV1) {
   input = structuredClone(input)
   const scope = await resolveScope({ scope: input.scope })
   const taskKey = avgKey(input.taskKey, 'taskKey'); const artifactKey = avgKey(input.artifactKey, 'artifactKey')
@@ -656,7 +683,7 @@ export async function stageAvgAuthorArtifactV1(input: {
   const proofTables = await mediaProofTables(input.buildId,prepared.payload.schema==='storyforge.avg.author-stage'
     && (!!prepared.payload.inheritedImages?.length || !!prepared.payload.inheritedVoices?.length || !!prepared.payload.inheritedSounds?.length))
   return db.transaction('rw', scopeTransactionTables(db.productProductions, db.productProductionBriefs, db.productProductionCommands, db.productBuilds, db.productBuildArtifacts, db.avgDraftMedia, db.mediaBlobObjects,
-    ...proofTables), async () => {
+    ...proofTables, ...(commit?.tables ?? [])), async transaction => {
     const context = await authority(scope, input.buildId)
     if (prepared.payload.schema === 'storyforge.avg.author-stage' && prepared.payload.inheritedSounds?.length) assertAvgSoundPrototypeWriteEnabledV1()
     if (context.build.stateRevision !== input.expectedBuildRevision || context.build.controlEpoch !== input.controlEpoch) throw new Error('[avg] Build revision/epoch 已 stale')
@@ -689,6 +716,7 @@ export async function stageAvgAuthorArtifactV1(input: {
       base, inputs: inputs.map(ref), declaration, systemValidation, assemblyValidation, mediaChoiceValidation, voiceChoiceValidation, visualProposalValidation, soundProposalValidation, soundChoiceValidation })
     const candidateHash = await hash(body)
     const metadataJson = canonicalProductProductionJsonV2({ ...body, candidateHash } satisfies AuthorCandidate)
+    if (commit) await commit.assertCurrent(transaction)
     const existing = rows.find(row => row.artifactKey === artifactKey && row.status === 'pending' && row.metadataJson === metadataJson)
     if (existing) {
       if (!await assertRecordInScope(scope, 'productBuildArtifacts', existing, { owner: 'work' })
@@ -700,13 +728,15 @@ export async function stageAvgAuthorArtifactV1(input: {
       ...scope, buildId: input.buildId, artifactKey, requirementKey: null,
       version: Math.max(0, ...rows.filter(row => row.artifactKey === artifactKey).map(row => row.version)) + 1,
       kind: input.kind, mediaKind: null, status: 'pending' as const, producerRunId: null, producerReceiptHash: null,
+      ...(commit && { authorStageOperationId: commit.operationId }),
       controlEpoch: input.controlEpoch, inputHash: await hash({ ...body, payloadHash: null }), contentHash,
       payloadJson: prepared.payloadJson, metadataJson, qualityJson: '{}', rightsJson: canonicalProductProductionJsonV2({ origin: body.origin, declaration }),
       blobObjectId: null, mimeType: null, byteSize: new TextEncoder().encode(prepared.payloadJson).byteLength,
       parentArtifactHash: base?.contentHash ?? null, carriedFrom: null, createdAt: now, updatedAt: now,
     } satisfies ProductBuildArtifactRecordV1, { owner: 'work' })
     assertCurrentProductEntryV1('upper.avg')
-    const id = await db.productBuildArtifacts.add(row) as number
+    const id = await transaction.table<ProductBuildArtifactRecordV1, number>(db.productBuildArtifacts.name).add(row) as number
+    if (commit) await commit.assertCurrent(transaction)
     return { ...row, id }
   })
 }
@@ -1506,12 +1536,15 @@ export async function applyAvgAuthorArtifactAdoptionV1(input: {
   const derivedInputHash = derived ? await hash({ baseScriptHash: derived.base.contentHash, patchHash: candidate.contentHash, receiptHash }) : null
   await db.productBuildArtifacts.update(candidate.id!, { status: 'accepted', metadataJson, updatedAt: input.now })
   if (invalidated.length) await db.productBuildArtifacts.where('id').anyOf(invalidated).modify({ status: 'invalid', updatedAt: input.now })
-  if (derived) await db.productBuildArtifacts.add(stampNewRecord(input.scope, 'productBuildArtifacts', {
-    ...derived.base, id: undefined, version: derived.version, status: 'accepted' as const,
-    payloadJson: derived.payloadJson, contentHash: derived.contentHash, inputHash: derivedInputHash!,
-    parentArtifactHash: derived.base.contentHash, metadataJson,
-    byteSize: new TextEncoder().encode(derived.payloadJson).byteLength, createdAt: input.now, updatedAt: input.now,
-  }, { owner: 'work' }))
+  if (derived) {
+    const { authorStageOperationId: _origin, ...base } = derived.base
+    await db.productBuildArtifacts.add(stampNewRecord(input.scope, 'productBuildArtifacts', {
+      ...base, id: undefined, version: derived.version, status: 'accepted' as const,
+      payloadJson: derived.payloadJson, contentHash: derived.contentHash, inputHash: derivedInputHash!,
+      parentArtifactHash: derived.base.contentHash, metadataJson,
+      byteSize: new TextEncoder().encode(derived.payloadJson).byteLength, createdAt: input.now, updatedAt: input.now,
+    }, { owner: 'work' }))
+  }
   const stateRevision = input.production.stateRevision + 1
   await db.productBuilds.update(context.build.id!, { stateRevision: context.build.stateRevision + 1, updatedAt: input.now })
   await db.productProductions.update(input.production.id, { stateRevision, updatedAt: input.now })

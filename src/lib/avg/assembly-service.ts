@@ -704,12 +704,16 @@ export async function readAvgAssemblyWorkspaceV1(scope: WorkspaceScope, selected
   return { draft,details,artifacts,media:await listAvgDraftMediaV1(scope),processingTasks,imageDefinition,visualProgress,visualRecordedUsage,visualProofRecoveryRequired,soundProgress,soundRecordedUsage }
 }
 
-export async function confirmAvgWorkspaceInputV1(input: { scope: WorkspaceScope; productionId: number; artifactKey: string; candidateVersion: number; candidateHash: string }) {
+export async function confirmAvgWorkspaceInputV1(input: { scope: WorkspaceScope; productionId: number; artifactKey: string; candidateVersion: number; candidateHash: string },
+  authority?: { operationId: string; buildId: number; expectedBuildRevision: number; assertMayCommit: () => Promise<void> }) {
   const details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   if (!details.build || !details.executionBrief?.avgAssembly&&!details.executionBrief?.avgVisualPlanning&&!details.executionBrief?.avgSoundPlanning) throw new Error('[avg] 当前制作缺少作者组装 Build')
+  if (authority && (details.build.id !== authority.buildId || details.build.stateRevision !== authority.expectedBuildRevision))
+    throw new Error('[avg] 作者确认的 Build 已变化')
   if (details.executionBrief.avgSoundPlanning && !avgSoundProductionExecutionReadyV1()) throw new Error('[avg-sound] 正式声音工作流尚未开放')
-  const result = await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'adopt-avg-artifact',
-    commandId:commandId('confirm'),expectedStateRevision:details.production.stateRevision,expectedBuildRevision:details.build.stateRevision,
+  const result = await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,assertCommitAuthority:authority?.assertMayCommit,
+    command:{type:'adopt-avg-artifact',commandId:authority?.operationId ?? commandId('confirm'),
+    expectedStateRevision:details.production.stateRevision,expectedBuildRevision:details.build.stateRevision,
     buildNumber:details.build.buildNumber,controlEpoch:details.build.controlEpoch,artifactKey:input.artifactKey,candidateVersion:input.candidateVersion,candidateHash:input.candidateHash}})
   if (!result.ok) throw new Error(String(result.result.message??result.errorCode))
   return result
@@ -1132,8 +1136,9 @@ export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; product
   return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
 }
 
-/** Staging and confirmation are separate UI actions; payload is always from a saved draft. */
-export async function stageAvgWorkspaceInputV1(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number; artifactKey: string; declaration: string }) {
+type AvgWorkspaceInput = { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number; artifactKey: string }
+
+export async function previewAvgWorkspaceInputV1(input: AvgWorkspaceInput) {
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId) throw new Error('[avg] 草稿或制作指针已变化')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -1146,9 +1151,24 @@ export async function stageAvgWorkspaceInputV1(input: { scope: WorkspaceScope; p
   const payload = input.artifactKey === 'avg.system.plan' ? workspace.systemPlan : input.artifactKey === 'avg.author.stage' ? workspace.presentation
     : workspace.scripts.find(script=>`avg.content.scene-script.${script.sceneKey}` === input.artifactKey)
   if (!payload) throw new Error('[avg] 已保存草稿中不存在该输入')
-  return stageAvgAuthorArtifactV1({ scope:input.scope,buildId:details.build.id!,expectedBuildRevision:details.build.stateRevision,
-    controlEpoch:details.build.controlEpoch,taskKey:task.taskKey,artifactKey:input.artifactKey,
-    kind:input.artifactKey === 'avg.system.plan' ? 'product-module' : input.artifactKey === 'avg.author.stage' ? 'presentation' : 'narrative',payload,declaration:input.declaration })
+  const kind = input.artifactKey === 'avg.system.plan' ? 'product-module' : input.artifactKey === 'avg.author.stage' ? 'presentation' : 'narrative'
+  return { draft, details, build: details.build, taskKey: task.taskKey, payload, kind }
+}
+
+/** Staging and confirmation are separate UI actions; payload is always from a saved draft. */
+export async function stageAvgWorkspaceInputV1(input: AvgWorkspaceInput & { declaration: string },
+  authority?: { operationId: string; buildId: number; expectedBuildRevision: number; controlEpoch: number; assertMayCommit: () => Promise<void> }) {
+  const { draft, build, taskKey, payload, kind } = await previewAvgWorkspaceInputV1(input)
+  if (authority && (build.id !== authority.buildId || build.stateRevision !== authority.expectedBuildRevision || build.controlEpoch !== authority.controlEpoch))
+    throw new Error('[avg] 作者确认的 Build 或执行代次已变化')
+  return stageAvgAuthorArtifactV1({ scope: input.scope, buildId: build.id!, expectedBuildRevision: build.stateRevision,
+    controlEpoch: build.controlEpoch, taskKey, artifactKey: input.artifactKey, kind, payload, declaration: input.declaration }, authority && {
+    operationId: authority.operationId, tables: [db.avgAuthoringDrafts], assertCurrent: async transaction => {
+      await authority.assertMayCommit()
+      const current = await readAvgDraftV1(input.scope, transaction)
+      if (canonicalStringify(current) !== canonicalStringify(draft)) throw new Error('[avg] 作者草稿在候选保存前已变化')
+    },
+  })
 }
 
 export async function runAvgAssemblyV1(input: { scope: WorkspaceScope; productionId: number; signal?: AbortSignal }) {

@@ -35,6 +35,7 @@ export interface AvgAuthoringConsent {
   editor?: { json?: string; hash: string; persisted: boolean }
   assembly?: { scenes: string[]; sourceHash: string; editorHash?: string; productionId: number | null;
     briefHash?: string; sourcePlanHash?: string }
+  artifact?: { artifactKey: string; buildId: number; hash: string; declaration: string; json?: string; version?: number }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
 }
