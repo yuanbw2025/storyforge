@@ -10857,6 +10857,10 @@
         {
           "command": "Final compiled CSS and theme labels",
           "result": "All six native navigation labels match the master. At320px, title and document overflow0, page errors0; final German narrow screenshot retained. Common feedback logic was not rerun for the final CSS-only correction."
+        },
+        {
+          "command": "Canonical heading migration guard",
+          "result": "Future removal/rename of a retained canonical section requires an explicit anchor migration;6document contracts and focused lint pass. Only generator/test/evidence metadata changed; compiled help and business checks are reused."
         }
       ],
       "remaining": [
@@ -11132,7 +11136,7 @@
     },
     "documentProjection": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
-      "manifestHash": "367dbc38f7d8e7716fba3fb2478ffc7785402d522d694e7706ac7c340835ede7",
+      "manifestHash": "932aa4039f4195f6f2062180e38ea01f8e476e33064569bbba62be23fba29c73",
       "canonicalPages": 136,
       "translatedPages": 680,
       "canonicalBindings": 5347,

@@ -146,6 +146,8 @@ export function stabilizeDocument(source, translated, file, locale, routes, md, 
   const original = splitFront(source), target = splitFront(translated)
   validateMetadata(original.metadata, target.metadata, file)
   const sourceHeadings = md.parse(original.body, {}).filter(t => t.type === 'heading_open')
+  const originalIds = new Set(sourceHeadings.map(heading => heading.attrGet('id')))
+  for (const entry of legacy) if (!originalIds.has(entry.anchor)) fail('DOC_ANCHOR_MIGRATION_REQUIRED', file + ':' + entry.anchor)
   const targetTokens = md.parse(target.body, {}), headings = targetTokens.filter(t => t.type === 'heading_open')
   if (sourceHeadings.length !== headings.length || sourceHeadings.some((h, i) => h.tag !== headings[i].tag)) {
     throw Object.assign(Error('DOC_HEADING_STRUCTURE_CHANGED: ' + file), { details: {

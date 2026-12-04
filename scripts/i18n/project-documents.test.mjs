@@ -66,6 +66,7 @@ test('translated headings preserve canonical and old English section identities,
   assert.match(result,/\{#小节\}/);assert.match(result,/id="old-section"/);assert.match(result,/id="section"/)
   assert.match(result,/\]\(\/de\/guide\/\)/);assert.match(result,/"url":"\/guide\/"/)
   assert.throws(()=>stabilizeDocument(source,translated.replace('stable','other'),'a','de',new Set(),md),/DOC_FRONTMATTER_CONTROL_CHANGED/)
+  assert.throws(()=>stabilizeDocument(source.replace('小节','新节'),translated,'a','de',new Set(),md,compatibility.sources[0].headings),/DOC_ANCHOR_MIGRATION_REQUIRED/)
   assert.throws(()=>stabilizeDocument(source,translated.replace('## Section','### Section'),'a','de',new Set(),md),/DOC_HEADING_STRUCTURE_CHANGED/)
   installProjectDocMarkdown(md,()=> 'Kopieren',compatibility)
   const root=md.render(source,{relativePath:'test.md'})
