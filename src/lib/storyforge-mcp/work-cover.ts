@@ -45,7 +45,7 @@ export async function prepareMcpWorkCover(owner: Owner, auth: McpAuthorization, 
   const { image, width, height } = await prepareManualWorkCover(file).catch(() => {
     throw new McpActionError('invalid_input', 'Choose a decodable PNG, JPEG or WebP within the native Work cover limits.')
   })
-  return { kind: 'work-cover' as const, fileName: file.name, digest: await hashMcpFile(file, auth.signal), image,
+  return { kind: 'work-cover' as const, fileName: file.name, byteSize: file.size, digest: await hashMcpFile(file, auth.signal), image,
     preview: { width, height, mimeType: file.type } }
 }
 
