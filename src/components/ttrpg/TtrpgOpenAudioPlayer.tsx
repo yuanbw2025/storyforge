@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { TtrpgOpenAudioDeskV1 } from '../../lib/ttrpg/open-audio-service'
 import { startTtrpgAudioFadeInV1, ttrpgVoiceCaptionNavigationV1, ttrpgVoiceCaptionMarksV1 } from '../../lib/ttrpg/open-audio-playback'
@@ -15,6 +16,8 @@ export default function TtrpgOpenAudioPlayer(props: {
   register: (key: string, stop: TtrpgLocalAudioStopV1 | null) => void
   remember: (key: string, seconds: number) => void; onFailure: () => void; onVolumeTakeover?: () => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { track, url, register, remember } = props, element = useRef<HTMLAudioElement | null>(null)
   const narrationRate = useTtrpgNarrationRateV1()
   useLayoutEffect(() => {
@@ -90,9 +93,9 @@ export default function TtrpgOpenAudioPlayer(props: {
       {mark ? <>{text.slice(0, mark.textOffset)}<mark ref={captionMark} data-testid="ttrpg-audio-caption-active">{text.slice(mark.textOffset, mark.textOffset + mark.textLength)}</mark>{text.slice(mark.textOffset + mark.textLength)}</> : text}
     </p>
     {generated&&<>
-      <p aria-label="音轨朗读原文片段">{track.fallbackText.slice(generated.clock.originalPart.textOffset,generated.clock.originalPart.textOffset+generated.clock.originalPart.textLength)}</p>
-      <p className="sf-open-audio-caption" ref={captionBox} aria-label="音轨实际读法">{readingMark?<>{generated.normalizedText.slice(0,readingMark.readingOffsetUtf16)}<mark ref={captionMark} data-testid="ttrpg-audio-reading-active">{generated.normalizedText.slice(readingMark.readingOffsetUtf16,readingMark.readingOffsetUtf16+readingMark.readingLengthUtf16)}</mark>{generated.normalizedText.slice(readingMark.readingOffsetUtf16+readingMark.readingLengthUtf16)}</>:generated.normalizedText}</p>
-      <p>高亮按实际朗读片段定位，不代表逐字时间。</p>
+      <p aria-label={sfProjectCopy.text("/source_9491e9ee4cb707d7eb77840f")}>{track.fallbackText.slice(generated.clock.originalPart.textOffset,generated.clock.originalPart.textOffset+generated.clock.originalPart.textLength)}</p>
+      <p className="sf-open-audio-caption" ref={captionBox} aria-label={sfProjectCopy.text("/source_522df2003e81dae61c7046c7")}>{readingMark?<>{generated.normalizedText.slice(0,readingMark.readingOffsetUtf16)}<mark ref={captionMark} data-testid="ttrpg-audio-reading-active">{generated.normalizedText.slice(readingMark.readingOffsetUtf16,readingMark.readingOffsetUtf16+readingMark.readingLengthUtf16)}</mark>{generated.normalizedText.slice(readingMark.readingOffsetUtf16+readingMark.readingLengthUtf16)}</>:generated.normalizedText}</p>
+      <p><SfProjectMessage id="/source_a18159d7d7d3baf5ec4fb11c" /></p>
     </>}
     {url && !props.failed && <audio controls preload="metadata" loop={track.channel === 'music' || track.channel === 'ambience'} src={url} ref={element}
       aria-label={`${labels[track.channel]}播放`} onError={event => { if (event.currentTarget === element.current) props.onFailure() }} onLoadedMetadata={event => {
@@ -130,11 +133,11 @@ export default function TtrpgOpenAudioPlayer(props: {
         cancelFrame(); stopFade.current()
         if (event.currentTarget.getAttribute('src')) remember(track.clipKey, event.currentTarget.ended ? 0 : event.currentTarget.currentTime)
       }} onEnded={event => { if (event.currentTarget !== element.current || !event.currentTarget.ended) return; cancelFrame(); stopFade.current(); remember(track.clipKey, 0); sample(event.currentTarget) }} />}
-    {url && !props.failed && resumed && <p>已定位到本次身份上次暂停的位置，按播放继续。</p>}
-    {url && !props.failed && track.channel === 'voice' && (generated?generated.clock.segments.length:marks.length) > 1 && <div className="sf-open-audio-actions" aria-label="配音字幕定位">
-      <button disabled={caption.previous < 0} onClick={() => seek(caption.previous)}>上一段字幕</button>
-      <button disabled={caption.active < 0} onClick={() => seek(caption.active)}>回到本段开头</button>
-      <button disabled={caption.next < 0} onClick={() => seek(caption.next)}>下一段字幕</button>
+    {url && !props.failed && resumed && <p><SfProjectMessage id="/source_4560840eb539098ec801c030" /></p>}
+    {url && !props.failed && track.channel === 'voice' && (generated?generated.clock.segments.length:marks.length) > 1 && <div className="sf-open-audio-actions" aria-label={sfProjectCopy.text("/source_692593800966cfd97f75194f")}>
+      <button disabled={caption.previous < 0} onClick={() => seek(caption.previous)}><SfProjectMessage id="/source_0e7e67438eea7d1cc23d0323" /></button>
+      <button disabled={caption.active < 0} onClick={() => seek(caption.active)}><SfProjectMessage id="/source_ec8122412d086476a12223c9" /></button>
+      <button disabled={caption.next < 0} onClick={() => seek(caption.next)}><SfProjectMessage id="/source_09c16686ffc7861977718865" /></button>
     </div>}
   </>
 }

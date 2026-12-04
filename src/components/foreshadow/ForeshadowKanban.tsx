@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useForeshadowStore } from '../../stores/foreshadow'
 import type { Foreshadow, ForeshadowStatus, ForeshadowType, WorkspaceScope } from '../../lib/types'
 import { useState } from 'react'
@@ -22,6 +23,8 @@ interface Props {
 }
 
 export default function ForeshadowKanban({ onSelectForeshadow, scope }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { foreshadows, updateStatus, loadedScope } = useForeshadowStore()
   const [error, setError] = useState('')
   const persistStatus = async (f: Foreshadow, status: ForeshadowStatus) => {
@@ -73,8 +76,7 @@ export default function ForeshadowKanban({ onSelectForeshadow, scope }: Props) {
             <div className="min-h-[520px] space-y-3 px-3 py-4">
               {items.length === 0 ? (
                 <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-border text-xs text-text-muted/50">
-                  暂无伏笔
-                </div>
+                  <SfProjectMessage id="/source_db86fccb6b81578497639caf" /></div>
               ) : (
                 items.map(f => (
                   <div
@@ -103,18 +105,16 @@ export default function ForeshadowKanban({ onSelectForeshadow, scope }: Props) {
                         onClick={(e) => { e.stopPropagation(); handleRevert(f) }}
                         disabled={f.status === 'planned'}
                         className="text-xs text-text-muted hover:text-text-primary disabled:opacity-20 disabled:cursor-default"
-                        title="回退状态"
+                        title={sfProjectCopy.text("/source_35aaea3d9653348e09476670")}
                       >
-                        ← 回退
-                      </button>
+                        <SfProjectMessage id="/source_e7768c1961b8a4a7aed023ee" /></button>
                       <button
                         onClick={(e) => { e.stopPropagation(); handleAdvance(f) }}
                         disabled={f.status === 'resolved'}
                         className="text-xs text-accent hover:text-accent-hover disabled:opacity-20 disabled:cursor-default"
-                        title="推进状态"
+                        title={sfProjectCopy.text("/source_378e7e39b997dc4dedb2e4ae")}
                       >
-                        推进 →
-                      </button>
+                        <SfProjectMessage id="/source_ac5d4294bf6284fa9485909b" /></button>
                     </div>
                   </div>
                 ))

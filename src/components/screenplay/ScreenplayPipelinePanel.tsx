@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { screenplayConfigNoticeV1 } from '../../i18n/screenplay-ui'
 import { screenplayDialogNoticeV1 } from '../../i18n/screenplay-ui'
 import { getLang, useTranslation } from '../../i18n'
@@ -224,7 +225,7 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
   ]
 
   return <section className="screenplay-pipeline">
-    <header><div><h3>{allowedStages?screenplayUiTextV1(getLang(), 'msg_2324999da0'):screenplayUiTextV1(getLang(), 'msg_ae6ba1c513')}</h3></div><strong>manifest v{adaptation.activeSourceManifestVersion}</strong></header>
+    <header><div><h3>{allowedStages?screenplayUiTextV1(getLang(), 'msg_2324999da0'):screenplayUiTextV1(getLang(), 'msg_ae6ba1c513')}</h3></div><strong><SfProjectMessage id="/source_01340aefab7cf308a8e77810" params={{p0: (adaptation.activeSourceManifestVersion)}} /></strong></header>
     <p>{screenplayUiTextV1(getLang(), 'msg_0dec976154')}</p>
     <label className="sp-instruction">{screenplayUiTextV1(getLang(), 'msg_38344a4485')}<textarea disabled={!instructionLoaded} value={instruction} onChange={e=>setInstruction(e.target.value)} placeholder={screenplayUiTextV1(getLang(), 'msg_c3d7e63918')}/></label>
     {tasks.length>0&&<details className="sp-tasks"><summary>{screenplayUiTextV1(getLang(), 'msg_d2f734e859', { p0: String(tasks.length) })}</summary>{tasks.map(task=><div key={task.id}><span>{screenplayUiTextV1(getLang(), 'msg_74daa753e2', { p0: String(task.id), p1: String(task.intent?screenplayUiTextV1(getLang(), 'msg_7b921ba399'):task.status==='paused'?screenplayUiTextV1(getLang(), 'msg_65762335bd'):task.status==='awaiting_confirmation'?screenplayUiTextV1(getLang(), 'msg_7ad469c9bb'):screenplayUiTextV1(getLang(), 'msg_694b71bc80')) })}</span><button disabled={busy} onClick={()=>void(async()=>{

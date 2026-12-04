@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * AI 消耗统计页 — 设置区
  *
@@ -42,6 +43,8 @@ const TASK_KIND_LABELS = {
 } as const
 
 export default function UsageStatsPage({ project }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const dialog = useDialog()
   const { entries, loading, loadAll, clearAll } = useAIUsageStore()
   const [rate, setRate] = useState(getUsdCnyRate())
@@ -83,43 +86,32 @@ export default function UsageStatsPage({ project }: Props) {
     <div className="max-w-5xl mx-auto p-6 space-y-4">
       <div className="flex items-center gap-2">
         <Coins className="w-5 h-5 text-accent" />
-        <h2 className="text-xl font-bold text-text-primary">消耗统计</h2>
-        <span className="text-xs text-text-muted">（{totals.count} 次调用）</span>
+        <h2 className="text-xl font-bold text-text-primary"><SfProjectMessage id="/source_6f77eac49cf0fae180003e8a" /></h2>
+        <span className="text-xs text-text-muted"><SfProjectMessage id="/source_457cd68a0ff323375c837497" params={{p0: (totals.count)}} /></span>
         <div className="ml-auto flex items-center gap-3">
-          <label className="text-xs text-text-muted flex items-center gap-1">
-            汇率 1$ =
-            <input
+          <label className="text-xs text-text-muted flex items-center gap-1"><SfProjectMessage id="/source_4ac0749da88128f553c4f468" params={{p0: (<input
               type="number" value={rate} step="0.1" min="0.1"
               onChange={e => handleRateChange(e.target.value)}
               className="w-16 px-1.5 py-1 rounded bg-bg-elevated border border-border text-text-primary text-xs"
-            />
-            ¥
-          </label>
-          <label className="text-xs text-text-muted flex items-center gap-1">
-            <input type="checkbox" checked={scopeProject} onChange={e => setScopeProject(e.target.checked)} />
-            仅当前项目
-          </label>
+            />)}} /></label>
+          <label className="text-xs text-text-muted flex items-center gap-1"><SfProjectMessage id="/source_e6f4382d1492477c218732fd" params={{p0: (<input type="checkbox" checked={scopeProject} onChange={e => setScopeProject(e.target.checked)} />)}} /></label>
           <button
             onClick={() => loadAll(scopeProject ? (project?.id ?? null) : null)}
             className="text-xs text-text-muted hover:text-text-primary inline-flex items-center gap-1"
-          >
-            <RefreshCw className="w-3.5 h-3.5" /> 刷新
-          </button>
+          ><SfProjectMessage id="/source_f86a84f7148d66eeae37ab23" params={{p0: (<RefreshCw className="w-3.5 h-3.5" />)}} /></button>
           <button
             onClick={() => { void handleClear() }}
             className="text-xs text-red-400 hover:text-red-300 inline-flex items-center gap-1"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> 清空
-          </button>
+          ><SfProjectMessage id="/source_209f7587cbc285a9e6a8176c" params={{p0: (<Trash2 className="w-3.5 h-3.5" />)}} /></button>
         </div>
       </div>
 
       {/* 汇总卡 */}
       <div className="grid grid-cols-3 gap-3">
-        <SummaryCard label="总输入 Token" value={totals.input.toLocaleString()} />
-        <SummaryCard label="总输出 Token" value={totals.output.toLocaleString()} />
+        <SummaryCard label={sfProjectCopy.text("/source_c3992998333bf1d4f08d8d99")} value={totals.input.toLocaleString()} />
+        <SummaryCard label={sfProjectCopy.text("/source_06ee83411648ec8a9241155b")} value={totals.output.toLocaleString()} />
         <SummaryCard
-          label="API 估算费用（不含订阅）"
+          label={sfProjectCopy.text("/source_d4c4d072cc3cb71a2ec1ca7e")}
           value={fmtUsd(totals.usd)}
           sub={fmtCny(totals.usd * rate)}
         />
@@ -131,11 +123,11 @@ export default function UsageStatsPage({ project }: Props) {
           <thead>
             <tr className="bg-bg-elevated text-text-muted text-xs">
               <th className="text-left font-medium px-3 py-2">时间</th>
-              <th className="text-left font-medium px-3 py-2">消耗类型</th>
-              <th className="text-left font-medium px-3 py-2">模型</th>
+              <th className="text-left font-medium px-3 py-2"><SfProjectMessage id="/source_2922bec66e0360c5cef4eff5" /></th>
+              <th className="text-left font-medium px-3 py-2"><SfProjectMessage id="/source_c98e118e0a43f078bac8043a" /></th>
               <th className="text-right font-medium px-3 py-2">输入</th>
               <th className="text-right font-medium px-3 py-2">输出</th>
-              <th className="text-right font-medium px-3 py-2">花费</th>
+              <th className="text-right font-medium px-3 py-2"><SfProjectMessage id="/source_311fd2d94ce8c2eb2eca621f" /></th>
             </tr>
           </thead>
           <tbody>
@@ -143,7 +135,7 @@ export default function UsageStatsPage({ project }: Props) {
               <tr><td colSpan={6} className="text-center text-text-muted py-6">加载中…</td></tr>
             )}
             {!loading && entries.length === 0 && (
-              <tr><td colSpan={6} className="text-center text-text-muted py-8">暂无消耗记录。使用任意 AI 生成功能后，这里会自动记录。</td></tr>
+              <tr><td colSpan={6} className="text-center text-text-muted py-8"><SfProjectMessage id="/source_791bd1af7d6fae1eea451be2" /></td></tr>
             )}
             {entries.map(e => {
               const meta = categoryMeta(e.category)
@@ -180,9 +172,7 @@ export default function UsageStatsPage({ project }: Props) {
       </div>
 
       <p className="text-xs text-text-muted leading-relaxed">
-        Codex 订阅请求只记录 token，用量受套餐限制，不计入 API 费用合计，也不表示免费或无限。说明：其他费用按模型估算单价 × token 计算（不同中转站实际价格不同，仅供参考）；可上方调整美元→人民币汇率。
-        消耗类型来自各 AI 行为标识，未标注的归「其他」（将随统一执行层逐步补全）。
-      </p>
+        <SfProjectMessage id="/source_3da61308d66f44538dccec8f" /></p>
     </div>
   )
 }

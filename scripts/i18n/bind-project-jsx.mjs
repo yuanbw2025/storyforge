@@ -34,7 +34,7 @@ export function bindProjectJsx(file, source, occurrences) {
     return name
   }
   const messageName = unique('SfProjectMessage'), hookName = unique('useSfProjectCopy')
-  const hooks = new Map(), candidates = [], skipped = []
+  const hooks = new Map(), candidates = [], skipped = [], structural = []
   function attributeScope(node) {
     for (let parent = node.parent; parent; parent = parent.parent) {
       if (ts.isCallExpression(parent) && /^(?:React\.)?use(?:Memo|Callback|State|Effect|LayoutEffect|Reducer)$/.test(parent.expression.getText(tree))) return undefined
@@ -45,22 +45,64 @@ export function bindProjectJsx(file, source, occurrences) {
       }
     }
   }
+  function renderedExpression(node) {
+    let current = node
+    for (let parent = current.parent; parent; current = parent, parent = parent.parent) {
+      if (ts.isParenthesizedExpression(parent)) continue
+      if (ts.isConditionalExpression(parent) && parent.condition !== current) continue
+      if (ts.isBinaryExpression(parent) && parent.right === current
+        && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(parent.operatorToken.kind)) continue
+      if (!ts.isJsxExpression(parent) || parent.expression !== current) return false
+      const owner = parent.parent
+      if (ts.isJsxFragment(owner)) return true
+      if (!ts.isJsxElement(owner)) return false
+      return owner.openingElement.tagName.getText(tree) !== 'option'
+        || owner.openingElement.attributes.properties.some(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText(tree) === 'value')
+    }
+    return false
+  }
   for (const occurrence of occurrences) {
     if (occurrence.references?.length !== 1 || occurrence.references[0][0] !== 'domain:project-source') continue
     const key = occurrence.references[0][1], node = nodes.get(occurrence.start + ':' + occurrence.end)
     const item = { ...occurrence, key }
     if (occurrence.kind === 'jsx-message') {
+      const owner = [...nodes.values()].find(node => ts.isJsxElement(node) && node.openingElement.end <= occurrence.start && node.closingElement.pos >= occurrence.end
+        && node.openingElement.tagName.getText(tree) === 'option' && !node.openingElement.attributes.properties.some(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText(tree) === 'value'))
+      if (owner) { skipped.push({ key, line: occurrence.line, reason: 'implicit-dynamic-option-value' }); continue }
       if (occurrence.paramLocations?.length !== occurrence.params.length) throw Error('I18N_JSX_PARAMETER_LOCATIONS_MISSING')
       candidates.push(item)
-    } else if (occurrence.kind === 'jsx-text' && node && ts.isJsxText(node)) candidates.push(item)
-    else if (occurrence.kind === 'jsx-attribute' && node && ts.isStringLiteral(node) && ts.isJsxAttribute(node.parent)) {
-      const attribute = node.parent.name.getText(tree)
+    } else if (occurrence.kind === 'jsx-text' && node && ts.isJsxText(node)) {
+      const owner = node.parent
+      if (ts.isJsxElement(owner) && owner.openingElement.tagName.getText(tree) === 'option'
+        && !owner.openingElement.attributes.properties.some(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText(tree) === 'value')) {
+        if (owner.children.some(child => child !== node && (!ts.isJsxText(child) || child.text.trim()))) {
+          skipped.push({ key, line: occurrence.line, reason: 'implicit-dynamic-option-value' }); continue
+        }
+        const value = node.text.replace(/[\t\n\f\r ]+/g, ' ').trim()
+        // Recover entity decoding from the collector's exact displayed value.
+        structural.push({ position: owner.openingElement.end - 1, text: ' value={' + quoted(item.optionValue ?? value) + '}' })
+      }
+      candidates.push(item)
+    }
+    else if (node && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node))
+      && (ts.isJsxAttribute(node.parent) || ts.isJsxExpression(node.parent) && ts.isJsxAttribute(node.parent.parent))) {
+      const attributeNode = ts.isJsxAttribute(node.parent) ? node.parent : node.parent.parent
+      const attribute = attributeNode.name.getText(tree)
+      if (!(occurrence.purpose === 'ui-attribute' || occurrence.kind === 'jsx-attribute')) continue
+      if (attribute === 'label' && /^(?:A|B)$/.test(node.text)
+        && /^(?:CandidateReview|CandidateEditor)$/.test(attributeNode.parent.parent.tagName.getText(tree))
+        && /^src\/components\/settings\/(?:CreativeReliabilityEvalPanel|H86HumanReviewPanel)\.tsx$/.test(file)) {
+        skipped.push({ key, line: occurrence.line, reason: 'fixed-candidate-identity' }); continue
+      }
       if (attribute === 'defaultValue' || attribute === 'value') { skipped.push({ key, line: occurrence.line, reason: 'controlled-or-initial-form-value' }); continue }
       const scope = attributeScope(node)
       if (!scope) { skipped.push({ key, line: occurrence.line, reason: 'attribute-without-live-component-scope' }); continue }
       if (!hooks.has(scope)) hooks.set(scope, unique('sfProjectCopy'))
       item.reader = hooks.get(scope)
+      item.wrapAttribute = ts.isJsxAttribute(node.parent)
       candidates.push(item)
+    } else if (node && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) && renderedExpression(node)) {
+      candidates.push({ ...item, renderedExpression: true })
     }
   }
   candidates.sort((a, b) => a.start - b.start || b.end - a.end)
@@ -72,14 +114,26 @@ export function bindProjectJsx(file, source, occurrences) {
   function rewrite(start, end, exclude) {
     const selected = candidates.filter(item => item !== exclude && item.start >= start && item.end <= end)
       .filter((item, index, list) => !list.slice(0, index).some(parent => parent.start <= item.start && parent.end >= item.end))
+    const edits = [...selected.map(item => ({ position: item.start, end: item.end, text: render(item) })),
+      ...structural.filter(edit => edit.position >= start && edit.position < end
+        && !selected.some(item => edit.position >= item.start && edit.position < item.end))]
     let result = source.slice(start, end)
-    for (const item of selected.toReversed()) result = result.slice(0, item.start - start) + render(item) + result.slice(item.end - start)
+    for (const edit of edits.sort((a, b) => b.position - a.position)) result = result.slice(0, edit.position - start) + edit.text + result.slice((edit.end ?? edit.position) - start)
     return result
   }
   function render(item) {
     rendered.add(item)
-    if (item.reader) return '{' + item.reader + '.text(' + quoted(item.key) + ')}'
+    const scalarValues = () => (item.paramLocations ?? []).map((parameter, index) => 'p' + index + ': (`${(' + rewrite(parameter.start, parameter.end, item) + ')}`)')
+    if (item.reader) {
+      const values = scalarValues()
+      const call = item.reader + '.text(' + quoted(item.key) + (values.length ? ', {' + values.join(', ') + '}' : '') + ')'
+      return item.wrapAttribute ? '{' + call + '}' : call
+    }
     messages++
+    if (item.renderedExpression) {
+      const values = scalarValues()
+      return '<' + messageName + ' id=' + quoted(item.key) + (values.length ? ' params={{' + values.join(', ') + '}}' : '') + ' />'
+    }
     if (item.kind === 'jsx-message') {
       const values = item.paramLocations.map((parameter, index) => 'p' + index + ': (' + rewrite(parameter.start, parameter.end, item) + ')')
       return '<' + messageName + ' id=' + quoted(item.key) + ' params={{' + values.join(', ') + '}} />'
@@ -95,13 +149,8 @@ export function bindProjectJsx(file, source, occurrences) {
   }
   if (!candidates.length) return { source, bindings: [], skipped }
   // Hook insertions are outside literal ranges and before any component return.
-  const insertions = [...hooks].map(([scope, name]) => ({ position: scope.body.getStart(tree) + 1, text: '\n  const ' + name + ' = ' + hookName + '()\n' }))
-  // Apply all edits in original coordinates so nested message length changes
-  // cannot move the component body insertion point.
-  const top = candidates.filter((item, index, list) => !list.slice(0, index).some(parent => parent.start <= item.start && parent.end >= item.end))
-  const edits = [...top.map(item => ({ position: item.start, end: item.end, text: render(item) })), ...insertions]
-  let output = source
-  for (const edit of edits.sort((a, b) => b.position - a.position)) output = output.slice(0, edit.position) + edit.text + output.slice(edit.end ?? edit.position)
+  structural.push(...[...hooks].map(([scope, name]) => ({ position: scope.body.getStart(tree) + 1, text: '\n  const ' + name + ' = ' + hookName + '()\n' })))
+  let output = rewrite(0, source.length)
   const imports = []
   if (messages) imports.push('ProjectCopyMessage as ' + messageName)
   if (hooks.size) imports.push('useProjectCopy as ' + hookName)

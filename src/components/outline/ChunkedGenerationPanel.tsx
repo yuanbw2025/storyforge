@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
 import { Loader2, Sparkles, Check, ChevronRight, Layers, RotateCw, Star, StarOff, GitBranch, AlertCircle, CheckCircle } from 'lucide-react'
 import type { ChunkedGenerationProgress, ChunkedGenerationResult, StoryArcCompliance } from '../../lib/outline/chunked-generator'
@@ -24,7 +25,7 @@ function StoryArcComplianceDisplay({ compliance }: { compliance?: StoryArcCompli
     <div className="mt-2 pt-2 border-t border-border">
       <div className="flex items-center gap-1 text-[10px] text-accent mb-1">
         <GitBranch className="w-3 h-3" />
-        <span className="font-medium">故事线符合度</span>
+        <span className="font-medium"><SfProjectMessage id="/source_4b4811f87c8781ffc0363f3f" /></span>
         {compliance.storyArcStage && (
           <span className="text-text-muted">({compliance.storyArcStage})</span>
         )}
@@ -38,23 +39,20 @@ function StoryArcComplianceDisplay({ compliance }: { compliance?: StoryArcCompli
         {compliance.coveredEvents.length > 0 && (
           <div className="flex items-center gap-1 text-[10px] text-success">
             <CheckCircle className="w-3 h-3" />
-            <span>{compliance.coveredEvents.length} 个关键事件</span>
+            <span><SfProjectMessage id="/source_404dc6f28c1c46159959ff7c" params={{p0: (compliance.coveredEvents.length)}} /></span>
           </div>
         )}
 
         {compliance.missingEvents.length > 0 && (
           <div className="flex items-center gap-1 text-[10px] text-warning">
             <AlertCircle className="w-3 h-3" />
-            <span>缺 {compliance.missingEvents.length} 个</span>
+            <span><SfProjectMessage id="/source_ca1820dcbbf69c3145ff5d97" params={{p0: (compliance.missingEvents.length)}} /></span>
           </div>
         )}
       </div>
 
       {compliance.missingEvents.length > 0 && (
-        <div className="mt-1 text-[10px] text-warning">
-          建议补充：{compliance.missingEvents.slice(0, 2).join('、')}
-          {compliance.missingEvents.length > 2 && '...'}
-        </div>
+        <div className="mt-1 text-[10px] text-warning"><SfProjectMessage id="/source_6c3592f2455f754941d7b819" params={{p0: (compliance.missingEvents.slice(0, 2).join('、')), p1: (compliance.missingEvents.length > 2 && '...')}} /></div>
       )}
     </div>
   )
@@ -85,6 +83,8 @@ export default function ChunkedGenerationPanel({
   isRunning,
   isRegenerating,
 }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [expandedBlocks, setExpandedBlocks] = useState<Set<number>>(new Set())
 
   useEffect(() => {
@@ -123,9 +123,7 @@ export default function ChunkedGenerationPanel({
           </div>
         </div>
 
-        <div className="text-xs text-text-secondary">
-          共生成 {completedBlocks} 块，{totalChapters} 章
-        </div>
+        <div className="text-xs text-text-secondary"><SfProjectMessage id="/source_5557611e57cbf27c64e60d04" params={{p0: (completedBlocks), p1: (totalChapters)}} /></div>
 
         <div className="space-y-2">
           {result.blocks.map((block) => {
@@ -147,20 +145,12 @@ export default function ChunkedGenerationPanel({
                 >
                   <div className="flex items-center gap-2">
                     <Layers className="w-3.5 h-3.5 text-accent" />
-                    <span className="text-xs font-medium text-text-primary">
-                      第 {block.blockIndex + 1} 块：{block.blockLabel}
-                    </span>
-                    <span className="text-[10px] text-text-muted">
-                      章节 {block.chapterRange[0] + 1}-{block.chapterRange[1] + 1}
-                    </span>
+                    <span className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_7a4dad25c80a53c6691115ef" params={{p0: (block.blockIndex + 1), p1: (block.blockLabel)}} /></span>
+                    <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_050f8585195d0eb295b70f24" params={{p0: (block.chapterRange[0] + 1), p1: (block.chapterRange[1] + 1)}} /></span>
                     {hasDiff ? (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${countDiff > 0 ? 'bg-warning/10 text-warning' : 'bg-info/10 text-info'}`}>
-                        预期 {expectedCount} 章 · 实际 {actualCount} 章 {countDiff > 0 ? `(+${countDiff})` : `(${countDiff})`}
-                      </span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${countDiff > 0 ? 'bg-warning/10 text-warning' : 'bg-info/10 text-info'}`}><SfProjectMessage id="/source_c65f498e8f27daac87003c88" params={{p0: (expectedCount), p1: (actualCount), p2: (countDiff > 0 ? `(+${countDiff})` : `(${countDiff})`)}} /></span>
                     ) : (
-                      <span className="text-[10px] text-text-muted">
-                        · {actualCount} 章 ✓
-                      </span>
+                      <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_0e89a500fe88df760a2ab53b" params={{p0: (actualCount)}} /></span>
                     )}
                   </div>
                   <ChevronRight
@@ -173,16 +163,14 @@ export default function ChunkedGenerationPanel({
                   <div className="px-3 py-2 bg-bg-elevated border-t border-border space-y-3">
                     {block.selectedChoice && (
                       <div>
-                        <div className="text-[10px] text-text-muted mb-1">选定的剧情走向</div>
+                        <div className="text-[10px] text-text-muted mb-1"><SfProjectMessage id="/source_22ffd4b9f41006f1acb5d28b" /></div>
                         <div className="border border-accent/30 rounded-md p-2 bg-bg-surface">
                           <div className="text-xs font-medium text-text-primary mb-1">
                             《{block.selectedChoice.title}》
                           </div>
                           <DirectionTemplateDisplay template={block.selectedChoice.template} />
                           <div className="mt-2 pt-1 border-t border-border flex items-center justify-between text-[10px]">
-                            <div className="text-text-muted">
-                              主轨：<span className="text-accent">{translateTrackName(block.selectedChoice.focus.mainTrack)}</span>
-                            </div>
+                            <div className="text-text-muted"><SfProjectMessage id="/source_f00e736cd5996b060a521e4c" params={{p0: (<span className="text-accent">{translateTrackName(block.selectedChoice.focus.mainTrack)}</span>)}} /></div>
                             <TensionDisplay value={block.selectedChoice.focus.targetTension} compact />
                           </div>
                         </div>
@@ -190,7 +178,7 @@ export default function ChunkedGenerationPanel({
                     )}
                     {block.chapters.length > 0 && (
                       <div>
-                        <div className="text-[10px] text-text-muted mb-1">生成的章节（{block.chapters.length} 章）</div>
+                        <div className="text-[10px] text-text-muted mb-1"><SfProjectMessage id="/source_37f412171f684010df906925" params={{p0: (block.chapters.length)}} /></div>
                         <div className="space-y-1 max-h-60 overflow-y-auto">
                           {block.chapters.map((ch, idx) => (
                             <div key={idx} className="border border-border rounded px-2 py-1.5 bg-bg-surface">
@@ -252,7 +240,7 @@ export default function ChunkedGenerationPanel({
 
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-text-muted">进度：</span>
+            <span className="text-text-muted"><SfProjectMessage id="/source_410e0558d5c996563fd9dfe3" /></span>
             <span className="text-accent font-medium">
               {currentBlockIndex + 1} / {totalBlocks}
             </span>
@@ -267,11 +255,9 @@ export default function ChunkedGenerationPanel({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-accent" />
-                <span className="text-xs font-medium text-text-primary">当前方案</span>
+                <span className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_4bd62c41f7b7497f3e15e67a" /></span>
               </div>
-              <div className="text-[10px] text-text-muted">
-                已收藏 {favoriteChoices.length} 个方案
-              </div>
+              <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e31f0340ca1f4761d544e99b" params={{p0: (favoriteChoices.length)}} /></div>
             </div>
 
             <div className="border border-accent/30 rounded-md overflow-hidden bg-bg-surface">
@@ -298,9 +284,7 @@ export default function ChunkedGenerationPanel({
                 <DirectionTemplateDisplay template={currentChoice.template} />
 
                 <div className="mt-2 pt-2 border-t border-border flex items-center justify-between text-[10px]">
-                  <div className="text-text-muted">
-                    主轨：<span className="text-accent">{translateTrackName(currentChoice.focus.mainTrack)}</span>
-                  </div>
+                  <div className="text-text-muted"><SfProjectMessage id="/source_f00e736cd5996b060a521e4c" params={{p0: (<span className="text-accent">{translateTrackName(currentChoice.focus.mainTrack)}</span>)}} /></div>
                   <TensionDisplay value={currentChoice.focus.targetTension} />
                 </div>
 
@@ -313,7 +297,7 @@ export default function ChunkedGenerationPanel({
                   onClick={onRegenerate}
                   disabled={isRegenerating}
                   className="flex-1 py-2 text-xs text-text-muted hover:text-accent hover:bg-accent/10 transition-colors flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed border-r border-border"
-                  title="重新生成一个新方案"
+                  title={sfProjectCopy.text("/source_9a55fcf45562fd867206cb41")}
                 >
                   <RotateCw className={`w-3 h-3 ${isRegenerating ? 'animate-spin' : ''}`} />
                   {isRegenerating ? '生成中...' : '重新生成'}
@@ -321,20 +305,14 @@ export default function ChunkedGenerationPanel({
                 <button
                   onClick={() => onSelectChoice(currentChoice.id)}
                   className="flex-1 py-2 text-xs text-accent hover:bg-accent/10 transition-colors flex items-center justify-center gap-1"
-                  title="选定此方案"
-                >
-                  <Check className="w-3 h-3" />
-                  选定此方案
-                </button>
+                  title={sfProjectCopy.text("/source_13dc9109ba984f783fadb5e9")}
+                ><SfProjectMessage id="/source_9758155101c47f34223365e7" params={{p0: (<Check className="w-3 h-3" />)}} /></button>
               </div>
             </div>
 
             {favoriteChoices.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-medium text-text-muted flex items-center gap-1">
-                  <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                  收藏的候选方案
-                </div>
+                <div className="text-xs font-medium text-text-muted flex items-center gap-1"><SfProjectMessage id="/source_4c2dbe4ba210e5a4b02ed372" params={{p0: (<Star className="w-3 h-3 text-yellow-500 fill-current" />)}} /></div>
                 <div className="space-y-1.5">
                   {favoriteChoices.map((choice) => (
                     <div key={choice.id} className="border border-border rounded-md overflow-hidden bg-bg-elevated">
@@ -347,7 +325,7 @@ export default function ChunkedGenerationPanel({
                             <button
                               onClick={() => onToggleFavorite(choice.id)}
                               className="p-0.5 rounded text-yellow-500 hover:bg-yellow-500/10"
-                              title="取消收藏"
+                              title={sfProjectCopy.text("/source_dca60869e7d26839d6bb6310")}
                             >
                               <Star className="w-3 h-3 fill-current" />
                             </button>
@@ -366,8 +344,7 @@ export default function ChunkedGenerationPanel({
                             onClick={() => onSelectChoice(choice.id)}
                             className="text-[10px] text-accent hover:underline"
                           >
-                            选定
-                          </button>
+                            <SfProjectMessage id="/source_ea18760322ebd3f0fbe75ec6" /></button>
                         </div>
 
                         {/* 收藏方案的故事线符合度 */}
@@ -380,13 +357,12 @@ export default function ChunkedGenerationPanel({
             )}
 
             <div className="text-[10px] text-text-muted text-center">
-              点击"重新生成"获取新方案，收藏满意的方案，最后"选定"开始生成章节
-            </div>
+              <SfProjectMessage id="/source_8a1f0f515a135085c84c928b" /></div>
           </div>
         )}
 
         {!waitingForChoice && !isRunning && (
-          <div className="text-xs text-accent">生成中断</div>
+          <div className="text-xs text-accent"><SfProjectMessage id="/source_f22f1a5f123e27c28d4b33e3" /></div>
         )}
       </div>
     )
@@ -402,9 +378,7 @@ function TensionDisplay({ value, compact }: { value: number; compact?: boolean }
     <span
       className={`text-accent font-medium cursor-help ${compact ? '' : ''}`}
       title={tooltip}
-    >
-      张力：{value}/10
-    </span>
+    ><SfProjectMessage id="/source_f89c6e1083a1e4845e62f0ac" params={{p0: (value)}} /></span>
   )
 }
 
@@ -428,7 +402,7 @@ function DirectionTemplateDisplay({
     <div className="text-xs text-text-secondary space-y-1">
       {template.coreConflict && (
         <div className="flex gap-1">
-          <span className="text-text-muted flex-shrink-0 w-12">冲突：</span>
+          <span className="text-text-muted flex-shrink-0 w-12"><SfProjectMessage id="/source_402d9dea1d5291cc707c5d54" /></span>
           <span className={expanded ? '' : 'line-clamp-2'}>{template.coreConflict}</span>
         </div>
       )}
@@ -441,7 +415,7 @@ function DirectionTemplateDisplay({
       {template.keyEvents.length > 0 && (
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-text-muted">关键事件：</span>
+            <span className="text-text-muted"><SfProjectMessage id="/source_0c2a0e2ea928061c371d2d0c" /></span>
             {template.keyEvents.length > 3 && (
               <button
                 onClick={() => setExpanded(!expanded)}
@@ -459,9 +433,7 @@ function DirectionTemplateDisplay({
               <button
                 onClick={() => setExpanded(true)}
                 className="text-[10px] text-accent hover:underline mt-0.5"
-              >
-                显示更多 {template.keyEvents.length - 3} 个事件
-              </button>
+              ><SfProjectMessage id="/source_0914fcc7704dabf338dbed9f" params={{p0: (template.keyEvents.length - 3)}} /></button>
             )}
           </div>
         </div>

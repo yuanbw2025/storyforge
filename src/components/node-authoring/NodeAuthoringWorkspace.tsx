@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import type { LangCode } from '../../i18n/catalog'
 import { newBlankNodeFlowTextV1, newChainNodeFlowTextV1, newOverviewNodeFlowTextV1, newOfficialNodeFlowTextV1 } from '../../i18n/node-flow-text'
 import { authoringNodeTitleV1, authoringNodeRequestV1, authoringSystemTextValueV1, withNewCatalogNodeTitleV1 } from '../../i18n/node-defaults'
@@ -1092,7 +1093,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
         <div className="node-result-grid grid max-h-80 grid-cols-2 gap-0 overflow-y-auto border-t border-border">
           <div className="border-r border-border p-3">
             <div className="mb-2 flex items-center gap-1 text-[10px] font-semibold text-text-secondary"><Database className="h-3 w-3" />{nw('inputSnapshot')}</div>
-            {selectedSnapshot ? <><p className="text-[10px] text-text-muted">{nw('inputEstimate', { tokens: selectedSnapshot.totalTokens.toLocaleString(lang) })}</p>{selectedSnapshot.inputs.map(input => <details key={`${input.sourceNodeId}:${input.targetPortId}`} className="mt-2 rounded border border-border bg-bg-base p-2"><summary className="cursor-pointer text-[10px]">{input.targetPortId} ← {input.sourceNodeId} · {input.tokens} tokens</summary><pre className="mt-2 max-h-24 overflow-auto whitespace-pre-wrap text-[9px] text-text-muted">{input.content}</pre></details>)}</> : <p className="text-[10px] text-text-muted">{nw('chooseRunInput')}</p>}
+            {selectedSnapshot ? <><p className="text-[10px] text-text-muted">{nw('inputEstimate', { tokens: selectedSnapshot.totalTokens.toLocaleString(lang) })}</p>{selectedSnapshot.inputs.map(input => <details key={`${input.sourceNodeId}:${input.targetPortId}`} className="mt-2 rounded border border-border bg-bg-base p-2"><summary className="cursor-pointer text-[10px]"><SfProjectMessage id="/source_c417c51b5dca065ef54dbcd9" params={{p0: (input.targetPortId), p1: (input.sourceNodeId), p2: (input.tokens)}} /></summary><pre className="mt-2 max-h-24 overflow-auto whitespace-pre-wrap text-[9px] text-text-muted">{input.content}</pre></details>)}</> : <p className="text-[10px] text-text-muted">{nw('chooseRunInput')}</p>}
           </div>
           <div className="p-3">
             <div className="mb-2 flex items-center justify-between">

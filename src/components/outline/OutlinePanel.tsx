@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { getLang, type LangCode } from '../../i18n'
 import { outlineRequestTranslatorV1 } from '../../i18n/outline-request-source'
 import { adoptOutlineReview, freezeOutlineReviewTarget, type OutlineReviewTarget } from '../../lib/outline/review-adoption'
@@ -580,14 +581,12 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
 
   // ── 右侧编辑区 ──
 
-  if (loadError) return <div role="alert" className="p-4 text-error">{loadError}；原数据已保留。
-    <button type="button" onClick={() => { void loadAll(project.id!) }} className="ml-2 underline">重试读取大纲</button>
-  </div>
-  if (loading && nodes.length === 0) return <div role="status" className="p-4 text-text-muted">正在读取大纲…</div>
+  if (loadError) return <div role="alert" className="p-4 text-error"><SfProjectMessage id="/source_5c860085de45c16941c70529" params={{p0: (loadError), p1: (<button type="button" onClick={() => { void loadAll(project.id!) }} className="ml-2 underline"><SfProjectMessage id="/source_b2c1ebc60c330e4a646b827c" /></button>)}} /></div>
+  if (loading && nodes.length === 0) return <div role="status" className="p-4 text-text-muted"><SfProjectMessage id="/source_2e1033e7a73edc388f1defad" /></div>
 
   return (
     <div ref={dragScrollRoot} className="h-full min-h-0" data-testid="outline-drag-scroll" aria-busy={authorCommandPending} onDragStartCapture={event => { if (authorCommandPending) event.preventDefault() }}>
-    {authorCommandError && <div role="alert" className="mb-2 p-2 text-sm text-error border border-error/30 rounded">大纲操作未完成：{authorCommandError}。请核对当前内容后重试。</div>}
+    {authorCommandError && <div role="alert" className="mb-2 p-2 text-sm text-error border border-error/30 rounded"><SfProjectMessage id="/source_0e41766930d208be9ae99bb0" params={{p0: (authorCommandError)}} /></div>}
     <fieldset className="contents" disabled={authorCommandPending}>
     <PanelLayout
       mobileStack
@@ -635,11 +634,11 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
 
         {chunkedGen.error && <p role="alert" className="mb-3 text-sm text-warning">{chunkedGen.error}</p>}
         {chunkedGen.session && !chunkedGen.isRunning && <div className="mb-3 rounded-lg border border-border p-3 text-sm">
-          <p>精细章纲 · {chunkedGen.session.volumeTitle} · 已保存 {chunkedGen.session.blocks.length}/{chunkedGen.session.config.blockCount} 块</p>
-          {['direction', 'chapters'].includes(chunkedGen.session.phase) && <p>上次请求可能已停止或结果未知。继续会重新请求当前未完成部分，可能再次计费。</p>}
+          <p><SfProjectMessage id="/source_783969a8cac88a2c7568acdb" params={{p0: (chunkedGen.session.volumeTitle), p1: (chunkedGen.session.blocks.length), p2: (chunkedGen.session.config.blockCount)}} /></p>
+          {['direction', 'chapters'].includes(chunkedGen.session.phase) && <p><SfProjectMessage id="/source_ca8808e609a72f0627665fb3" /></p>}
           <div className="mt-2 flex gap-3">
             {chunkedGen.session.phase !== 'completed' && <button className="lf-action" onClick={() => void chunkedGen.resume()}>{['direction', 'chapters'].includes(chunkedGen.session.phase) ? '重新请求未完成部分' : '继续精细生成'}</button>}
-            <button className="lf-action" onClick={() => void chunkedGen.dismiss()}>关闭这次任务</button>
+            <button className="lf-action" onClick={() => void chunkedGen.dismiss()}><SfProjectMessage id="/source_b79f553da737d68403e13571" /></button>
           </div>
         </div>}
         {(chunkedGen.isRunning || chunkedGen.result) && (

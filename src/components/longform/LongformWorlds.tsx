@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { db } from '../../lib/db/schema'
@@ -36,10 +37,10 @@ export default function LongformWorlds({ project, community, onOpen }: { project
     catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
     finally { setBusy(false) }
   }
-  return <div><section className="lf-paper"><h3>{community ? '派生世界的分享与发行' : '从这部作品派生世界'}</h3><p>选择已确认的内容，生成带有作品来源记录的独立世界草稿或封存版本。原作品保留，后续修改由你决定何时再次派生。</p><WorldDerivationActions project={project} onDerived={id => setSelected(id)} /></section>
+  return <div><section className="lf-paper"><h3>{community ? '派生世界的分享与发行' : '从这部作品派生世界'}</h3><p><SfProjectMessage id="/source_5de79f975762633e96e660e4" /></p><WorldDerivationActions project={project} onDerived={id => setSelected(id)} /></section>
     {error && <p role="alert">{error}</p>}
-    <section className="lf-paper"><h3>已派生的世界</h3>{!rows.length ? <p>这部作品还没有派生世界。完成派生后，可以在这里查看来源并制作世界分享包。</p> : <><label>选择世界 <select value={current?.project.id ?? ''} onChange={event => setSelected(Number(event.target.value))}>{rows.map(row => <option key={row.project.id} value={row.project.id}>{row.project.name}</option>)}</select></label><p>{current.release ? `已封存 · v${current.release.version} · ${current.release.label}` : '草稿修订 · 尚未封存'}</p><p>源作品修订：{new Date(current.lineage.sourceWorkRevision).toLocaleString()}<br/>派生时间：{new Date(current.lineage.createdAt).toLocaleString()}</p><div className="flex flex-wrap gap-3"><button className="lf-action" onClick={() => onOpen(current.project.id!)}>打开世界</button><button className="lf-action" disabled={busy || !!current.release || !current.lineage.targetRevisionId} onClick={() => void seal()}>{busy ? '封存中…' : current.release ? '已封存' : '封存派生修订'}</button></div></>}</section>
+    <section className="lf-paper"><h3><SfProjectMessage id="/source_325ed4699f8ac4cf7fe6e03a" /></h3>{!rows.length ? <p><SfProjectMessage id="/source_2469bc6e97b2ebef49fcf0bd" /></p> : <><label><SfProjectMessage id="/source_7f7e89a7c8e93ce0e4802daa" params={{p0: (<select value={current?.project.id ?? ''} onChange={event => setSelected(Number(event.target.value))}>{rows.map(row => <option key={row.project.id} value={row.project.id}>{row.project.name}</option>)}</select>)}} /></label><p>{current.release ? `已封存 · v${current.release.version} · ${current.release.label}` : '草稿修订 · 尚未封存'}</p><p><SfProjectMessage id="/source_87895cc1ca8151e351ee8458" params={{p0: (new Date(current.lineage.sourceWorkRevision).toLocaleString()), p1: (<br/>), p2: (new Date(current.lineage.createdAt).toLocaleString())}} /></p><div className="flex flex-wrap gap-3"><button className="lf-action" onClick={() => onOpen(current.project.id!)}><SfProjectMessage id="/source_278968b99a956e1c1b33eaa6" /></button><button className="lf-action" disabled={busy || !!current.release || !current.lineage.targetRevisionId} onClick={() => void seal()}>{busy ? '封存中…' : current.release ? '已封存' : '封存派生修订'}</button></div></>}</section>
     {community && current && <section className="lf-paper"><WorldSharingPanel key={current.project.id} project={current.project} worldReleaseRevision={revision} onImported={onOpen}/></section>}
-    {community && <section className="lf-paper"><h3>社区数据</h3><p>当前分享方式为本地世界文件包。在线发布、浏览量、使用量及社区反馈尚未接入服务，暂无可展示的数据。</p></section>}
+    {community && <section className="lf-paper"><h3><SfProjectMessage id="/source_7911b546f2845ef9d4a1334b" /></h3><p><SfProjectMessage id="/source_7d61b3186c0f23ed792d2725" /></p></section>}
   </div>
 }

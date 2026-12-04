@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import type { Project } from '../../lib/types'
@@ -35,5 +36,5 @@ export default function LongformCompletion({ project }: { project: Project }) {
     finally { setBusy(false) }
   }
   if (!report) return null
-  return <details className="lf-paper" open><summary className="cursor-pointer text-lg">全书验收与交付</summary><p>{report.chapterCount} 个章纲 · {report.words.toLocaleString()} 字 · 目标 {report.work.targetWordCount.toLocaleString()} 字</p>{report.problems.length ? <ul className="my-3 max-h-40 overflow-auto text-sm">{report.problems.map((problem, index) => <li key={index}>{problem}</li>)}</ul> : <p>现有章纲均已有正文，已持久化的创作运行没有待处理项。</p>}<label className="flex gap-2 items-start my-4"><input type="checkbox" checked={accepted} disabled={!report.ready || busy} onChange={event => setAccepted(event.target.checked)}/><span>我已核对全书目标、结局、卷章覆盖与必要修订，确认当前作品可以交付。</span></label><button className="lf-action lf-action-primary" disabled={!accepted || !report.ready || busy} onClick={() => void complete()}>{busy ? '验收与备份中…' : '确认作品完成并备份'}</button>{message && <p role="status">{message}</p>}</details>
+  return <details className="lf-paper" open><summary className="cursor-pointer text-lg"><SfProjectMessage id="/source_21d73e9c1a8ddee28c2aaaba" /></summary><p><SfProjectMessage id="/source_5919b8f39558f2fc3b589003" params={{p0: (report.chapterCount), p1: (report.words.toLocaleString()), p2: (report.work.targetWordCount.toLocaleString())}} /></p>{report.problems.length ? <ul className="my-3 max-h-40 overflow-auto text-sm">{report.problems.map((problem, index) => <li key={index}>{problem}</li>)}</ul> : <p><SfProjectMessage id="/source_7d99ff7aedc271d7cd314c40" /></p>}<label className="flex gap-2 items-start my-4"><input type="checkbox" checked={accepted} disabled={!report.ready || busy} onChange={event => setAccepted(event.target.checked)}/><span><SfProjectMessage id="/source_c54e0a5670832fe7bca3baec" /></span></label><button className="lf-action lf-action-primary" disabled={!accepted || !report.ready || busy} onClick={() => void complete()}>{busy ? '验收与备份中…' : '确认作品完成并备份'}</button>{message && <p role="status">{message}</p>}</details>
 }

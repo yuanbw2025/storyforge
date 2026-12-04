@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
@@ -17,6 +18,8 @@ import type {ChatAuthoringDraftV1, ChatAuthoringSettingsV3} from '../../lib/char
 const pending = (view: ChatSourceUnitsRunViewV1 | ChatSourceUnitsReviewRunViewV1 | null) => view?.status === 'unknown' || view?.status === 'pending'
 export default function SourceUnits(props: {scope: WorkspaceScope; revision: number; projection: ChatSourceProjectionDraftV1; selectedKeys: string[]; disabled: boolean;
   draft: ChatAuthoringDraftV1; settings: ChatAuthoringSettingsV3; onConfirmed: () => void}) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const catalogAllowsAuthoring = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
   const config = useAIConfigStore(state => state.config)
   const [generation, setGeneration] = useState<ChatSourceUnitsRunViewV1 | null>(null)
@@ -66,25 +69,25 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
   const resources = chatProjectionResourcesV1(props.projection)
   const retainedSource = [retainedContext, review?.context?.source, generation?.context].find(context => context?.projectionHash === source?.projectionHash && context?.draftRevision === source?.draftRevision)
   const change = (fragmentKey: string, kind: 'facts' | 'constraints', items: ChatSourceUnitV1[]) => setCandidate(previous => previous && ({fragments: previous.fragments.map(row => row.fragmentKey === fragmentKey ? {...row, [kind]: items} : row)}))
-  return <section aria-label="事实拆分与复核" className="space-y-3 rounded border border-border p-3">
-    <h5>事实拆分与复核 · 实验</h5>
-    <p>把位置、经手者、用途等整理为可分别验证的事实。完整原文始终保留；未来安排、初始未知和其他限制须单独列出。</p>
-    <p>候选不会自动进入聊天。须在下方设置逐项知情范围，复核并明确确认后才用于新制作。编辑后须重新复核；未提交复核的手工修改刷新后会丢失。</p>
+  return <section aria-label={sfProjectCopy.text("/source_793d00af0a17f3f88a6965eb")} className="space-y-3 rounded border border-border p-3">
+    <h5><SfProjectMessage id="/source_61bdcb13cc3a958639b901f6" /></h5>
+    <p><SfProjectMessage id="/source_67dd6966a0134fdac75452e5" /></p>
+    <p><SfProjectMessage id="/source_6589fe733931707efcdc5eab" /></p>
     <div className="flex flex-wrap gap-2">
       <button type="button" className="lf-action" disabled={(disabled || !selected || pending(generation) || pending(review) || !isAIConfigReady(config)) || !catalogAllowsAuthoring} onClick={() => void act(async ticket => {
         const selectedSource = request(), view = await generateChatSourceUnitsV1({scope: props.scope, request: selectedSource, config})
         if (ticket === epoch.value && view.result?.candidate) {setCandidate(view.result.candidate); setRetainedContext(view.context); setSource(selectedSource)}
-      })}>整理所选原文的事实</button>
+      })}><SfProjectMessage id="/source_2979d4c083288163df80b726" /></button>
       <button type="button" className="lf-action" disabled={(disabled || !selected || pending(generation) || pending(review)) || !catalogAllowsAuthoring} onClick={() => {
         const selectedSource = request(); setSource(selectedSource); setCandidate({fragments: selectedSource.fragmentKeys.map(fragmentKey => ({fragmentKey, facts: [], constraints: []}))})
-      }}>手动整理所选原文</button>
+      }}><SfProjectMessage id="/source_410a22c492228e4ab16913f5" /></button>
     </div>
-    {!isAIConfigReady(config) && <p>配置全局 AI 后可生成候选和独立复核。</p>}
+    {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_8d3bbb2a04265364faf933d2" /></p>}
     {error && <p role="alert" className="text-danger">{error}</p>}
     {([{view: generation, label: '事实整理', recover: recoverChatSourceUnitsRunV1, cancel: cancelChatSourceUnitsRunV1},
       {view: review, label: '独立复核', recover: recoverChatSourceUnitsReviewRunV1, cancel: cancelChatSourceUnitsReviewRunV1}] as const).map(({view, label, recover, cancel}) => view && <div key={label}>
       {pending(view) && <>
-        <p>{label}尚未结束。结果未知时不会自动重发；已留存的回复可恢复。</p>
+        <p><SfProjectMessage id="/source_6c18dc9bf4577e8c689d6e69" params={{p0: (label)}} /></p>
         <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async ticket => {
           const restored = await recover(props.scope, view.runId)
           if (ticket === epoch.value && 'candidate' in (restored.result ?? {}) && restored.context && 'fragments' in restored.context) {
@@ -93,14 +96,14 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
               setCandidate(generated.result.candidate); setRetainedContext(generated.context); setSource({draftRevision: generated.context.draftRevision, projectionHash: generated.context.projectionHash, fragmentKeys: generated.context.fragments.map(row => row.fragmentKey)})
             }
           }
-        })}>恢复{label}记录</button>
-        <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(() => cancel(props.scope, view.runId))}>结束这次{label}</button>
-        <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => undefined)}>查看{label}最新结果</button>
+        })}><SfProjectMessage id="/source_8853c95d9d93bf9772c826b7" params={{p0: (label)}} /></button>
+        <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(() => cancel(props.scope, view.runId))}><SfProjectMessage id="/source_ad5f0fac5d8540c2649f8201" params={{p0: (label)}} /></button>
+        <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_9528e78b272f380153fdbccd" params={{p0: (label)}} /></button>
       </>}
-      {view.status === 'cancelled' && <p>{label}已结束，没有自动重发。</p>}
-      {view.status === 'stale' && <p>{label}依据的方案或来源已变化，历史结果不能用于当前方案。</p>}
+      {view.status === 'cancelled' && <p><SfProjectMessage id="/source_bdce69bdc4280156bbb2b4eb" params={{p0: (label)}} /></p>}
+      {view.status === 'stale' && <p><SfProjectMessage id="/source_315614268cd61f0505475b2e" params={{p0: (label)}} /></p>}
       {view.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
-      {view.status === 'blocked' && <p className="text-danger">{label}未完成有效结果，请检查原始错误后再明确发起新请求。</p>}
+      {view.status === 'blocked' && <p className="text-danger"><SfProjectMessage id="/source_4e521648eb976d4cf971d433" params={{p0: (label)}} /></p>}
       {view.result?.artifact.issues.map(issue => <p key={issue.code}>{label}：{issue.message}</p>)}
     </div>)}
     {candidate && <div data-testid="chat-source-units-candidate" className="space-y-3">
@@ -108,17 +111,16 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
         const resource = resources.find(row => row.fragments.some(item => item.fragmentKey === fragment.fragmentKey))
         const original = stale ? retainedSource?.fragments.find(row => row.fragmentKey === fragment.fragmentKey) : resource?.fragments.find(row => row.fragmentKey === fragment.fragmentKey)
         return <article key={fragment.fragmentKey} className="space-y-2 rounded bg-bg-base p-3">
-          <strong>{resource?.label ?? '历史资料'} · 原文与整理</strong>
+          <strong><SfProjectMessage id="/source_457cb2deb71ed5b3c3a2e294" params={{p0: (resource?.label ?? '历史资料')}} /></strong>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs">{original ? JSON.stringify(JSON.parse(original.valueJson), null, 2) : '来源已变化，请查看历史运行记录。'}</pre>
           {(['facts', 'constraints'] as const).map(kind => <fieldset key={kind} className="space-y-2"><legend>{kind === 'facts' ? '可分别验证的事实' : '必须保留的限制'}</legend>
             {fragment[kind].map((item, index) => <div key={item.key} className="space-y-1 border-l-2 border-border pl-2">
               <label className="block">{kind === 'facts' ? '事实' : '限制'} {index + 1}<textarea aria-label={`${kind === 'facts' ? '事实' : '限制'} ${index + 1}`} className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={600} value={item.text}
                 onChange={event => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, text: event.target.value} : row))}/></label>
-              {item.quotes.map((quote, quoteIndex) => <label key={quoteIndex} className="block text-xs">原文引用 {quoteIndex + 1}<textarea className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={800} value={quote}
-                onChange={event => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.map((value, i) => i === quoteIndex ? event.target.value : value)} : row))}/>
-                <button type="button" disabled={(disabled || stale || item.quotes.length <= 1) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.filter((_, i) => i !== quoteIndex)} : row))}>删除引用 {quoteIndex + 1}</button></label>)}
-              <button type="button" disabled={(disabled || stale || item.quotes.length >= 4) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: [...row.quotes, '']} : row))}>添加原文引用</button>
-              <button type="button" disabled={(disabled || stale) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].filter(row => row.key !== item.key))}>删除此{kind === 'facts' ? '事实' : '限制'}</button>
+              {item.quotes.map((quote, quoteIndex) => <label key={quoteIndex} className="block text-xs"><SfProjectMessage id="/source_35a6774aee78318b6df3c765" params={{p0: (quoteIndex + 1), p1: (<textarea className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={800} value={quote}
+                onChange={event => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.map((value, i) => i === quoteIndex ? event.target.value : value)} : row))}/>), p2: (<button type="button" disabled={(disabled || stale || item.quotes.length <= 1) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.filter((_, i) => i !== quoteIndex)} : row))}><SfProjectMessage id="/source_4c1fd5e930836334e2d941ed" params={{p0: (quoteIndex + 1)}} /></button>)}} /></label>)}
+              <button type="button" disabled={(disabled || stale || item.quotes.length >= 4) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: [...row.quotes, '']} : row))}><SfProjectMessage id="/source_88a79f0fcdbd954969465323" /></button>
+              <button type="button" disabled={(disabled || stale) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].filter(row => row.key !== item.key))}><SfProjectMessage id="/source_14ab29504875c2e91fcb448c" params={{p0: (kind === 'facts' ? '事实' : '限制')}} /></button>
             </div>)}
             <button type="button" className="lf-action" disabled={(disabled || stale || fragment[kind].length >= 16) || !catalogAllowsAuthoring} onClick={() => {
               const keys = new Set([...fragment.facts, ...fragment.constraints].map(row => row.key)); let n = 1
@@ -128,13 +130,13 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
           </fieldset>)}
         </article>
       })}
-      <button type="button" className="lf-action" disabled={(disabled || stale || pending(review) || pending(generation) || !isAIConfigReady(config)) || !catalogAllowsAuthoring} onClick={() => void act(() => reviewChatSourceUnitsV1({scope: props.scope, request: {source: source!, candidate}, config}))}>独立复核当前候选</button>
+      <button type="button" className="lf-action" disabled={(disabled || stale || pending(review) || pending(generation) || !isAIConfigReady(config)) || !catalogAllowsAuthoring} onClick={() => void act(() => reviewChatSourceUnitsV1({scope: props.scope, request: {source: source!, candidate}, config}))}><SfProjectMessage id="/source_757ae80967c8db576dec8e80" /></button>
       <p role="status">{matchesReview ? review.result?.passed ? '当前候选已获独立复核通过，尚未确认用于制作。' : '当前候选未通过独立复核，请按原因修改。'
         : stale ? '这是历史候选；请按当前所选原文重新整理。' : '当前候选没有匹配的有效复核结果。'}</p>
     </div>}
     {review?.result?.report && <details open><summary>{matchesReview ? '当前候选的逐项复核' : '历史候选的逐项复核'}</summary>
       {review.result.report.fragments.map(fragment => <div key={fragment.fragmentKey} className="space-y-1 p-2">
-        <p>整段覆盖：{fragment.complete ? '通过' : '未通过'} · {fragment.reason}</p>
+        <p><SfProjectMessage id="/source_f697f880b2364ea471f1f949" params={{p0: (fragment.complete ? '通过' : '未通过'), p1: (fragment.reason)}} /></p>
         {[...fragment.facts, ...fragment.constraints].map(item => <p key={item.key}>{review.context?.candidate.fragments.find(row => row.fragmentKey === fragment.fragmentKey)?.facts.find(row => row.key === item.key)?.text
           ?? review.context?.candidate.fragments.find(row => row.fragmentKey === fragment.fragmentKey)?.constraints.find(row => row.key === item.key)?.text}：{item.reason}</p>)}
       </div>)}

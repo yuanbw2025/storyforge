@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import type { StateCard } from '../../lib/types'
 import { parseFields } from '../../lib/types/state-card'
@@ -9,6 +10,8 @@ export default function StateCardRepair({ card, error, onSave }: {
   error: string | null
   onSave: (fields: string, expectedFields: unknown) => Promise<void>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [expectedFields, setExpectedFields] = useState<unknown>()
@@ -52,8 +55,8 @@ export default function StateCardRepair({ card, error, onSave }: {
   }
 
   return <article data-testid={`state-card-repair-${card.id}`} className="rounded-xl border border-warning/50 bg-bg-surface p-4 space-y-3">
-    <h3 className="font-semibold text-text-primary">{card.entityName} · 状态字段需要修复</h3>
-    <p className="text-sm text-text-secondary">{error ?? '检测到字段异常。'} 原始记录已保留，修复前不会作为完整状态用于生成。</p>
+    <h3 className="font-semibold text-text-primary"><SfProjectMessage id="/source_e9c28fce3f18f62175dc78d5" params={{p0: (card.entityName)}} /></h3>
+    <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_27129cabffdae859f4730abf" params={{p0: (error ?? '检测到字段异常。')}} /></p>
     <div className="flex flex-wrap gap-3 text-sm">
       {!editing && <button type="button" className="text-accent" onClick={() => {
         setExpectedFields(card.fields)
@@ -62,33 +65,33 @@ export default function StateCardRepair({ card, error, onSave }: {
         try { setRawMode(!Array.isArray(JSON.parse(originalText))) } catch { setRawMode(true) }
         setEditing(true)
       }}>修复状态字段</button>}
-      <button type="button" className="text-accent" onClick={downloadOriginal}>导出原始字段</button>
+      <button type="button" className="text-accent" onClick={downloadOriginal}><SfProjectMessage id="/source_69a8cb3c79030c1cfd79346a" /></button>
     </div>
     {editing && <div className="space-y-2">
       {rows && !rawMode ? <div className="space-y-3">
-        <p className="text-xs text-text-muted">逐项补充字段名和文本值；不需要的异常项可明确移除。保存前原始记录不会变化。</p>
+        <p className="text-xs text-text-muted"><SfProjectMessage id="/source_b1fbef3af71edbb0120a6ecb" /></p>
         {rows.map((row, index) => {
           const field = row && typeof row === 'object' && !Array.isArray(row) ? row as Record<string, unknown> : null
           const invalid = !field || typeof field.key !== 'string' || typeof field.value !== 'string'
           return <div key={index} className="rounded border border-border p-2 space-y-2">
-            <p className="text-xs text-text-muted">第{index + 1}项{invalid ? ' · 原字段格式异常，请补充或移除' : ''}</p>
+            <p className="text-xs text-text-muted"><SfProjectMessage id="/source_ec9021323062186ac0e1b00f" params={{p0: (index + 1), p1: (invalid ? ' · 原字段格式异常，请补充或移除' : '')}} /></p>
             <div className="flex flex-wrap gap-2">
               <CInput aria-label={`${card.entityName}的字段${index + 1}名称`} disabled={saving}
                 value={typeof field?.key === 'string' ? field.key : ''} onChange={event => changeField(index, { key: event.target.value })}
-                className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-sm" placeholder="字段名，如位置" />
+                className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-sm" placeholder={sfProjectCopy.text("/source_297c352ee096242367cd1590")} />
               <CInput aria-label={`${card.entityName}的字段${index + 1}值`} disabled={saving}
                 value={typeof field?.value === 'string' ? field.value : ''} onChange={event => changeField(index, { value: event.target.value })}
-                className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-sm" placeholder="字段值，如山门" />
+                className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-sm" placeholder={sfProjectCopy.text("/source_0f2e15b9ea39aae0f7fd0ae4")} />
               <button type="button" disabled={saving} aria-label={`删除第${index + 1}项`}
                 onClick={() => setDraft(JSON.stringify(rows!.filter((_, i) => i !== index)))} className="text-sm text-error">移除此项</button>
             </div>
-            {invalid && <details className="text-xs text-text-muted"><summary>查看该项原始内容</summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify(row)}</pre></details>}
+            {invalid && <details className="text-xs text-text-muted"><summary><SfProjectMessage id="/source_ba28028ab8c92f2365e5bef6" /></summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify(row)}</pre></details>}
           </div>
         })}
         <button type="button" disabled={saving} className="text-sm text-accent"
           onClick={() => setDraft(JSON.stringify([...rows!, { key: '', value: '' }]))}>添加字段</button>
       </div> : <>
-        <p className="text-xs text-text-muted">每项的 key（字段名）和 value（字段值）都使用文本。例如：</p>
+        <p className="text-xs text-text-muted"><SfProjectMessage id="/source_b56535afa8ad0675d70c17e4" /></p>
         <pre className="text-xs whitespace-pre-wrap break-all">{'[{"key":"位置","value":"山门"}]'}</pre>
         <CTextarea aria-label={`${card.entityName}的状态字段原文`} value={draft} disabled={saving}
           onChange={event => setDraft(event.target.value)} rows={7}

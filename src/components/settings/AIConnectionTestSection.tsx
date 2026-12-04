@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { CheckCircle, Wifi, WifiOff } from 'lucide-react'
 import { AI_PROXY_ENDPOINTS } from '../../lib/ai/proxy-endpoints'
 import type { AIProvider } from '../../lib/types'
@@ -43,7 +44,7 @@ export default function AIConnectionTestSection({
       {result && (
         <div className={`text-sm px-3 py-2 rounded-lg ${result.ok ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
           <p>{result.message}</p>
-          {result.duration && <p className="text-xs mt-0.5 opacity-70">耗时 {result.duration}ms</p>}
+          {result.duration && <p className="text-xs mt-0.5 opacity-70"><SfProjectMessage id="/source_b3c33e21d47c9fe04fdda3ae" params={{p0: (result.duration)}} /></p>}
         </div>
       )}
       <p className="px-1 text-[10px] text-text-muted">

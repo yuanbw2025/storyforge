@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { saveTtrpgOpenPreviewEnabledV1, useTtrpgOpenPreviewEnabledV1 } from '../lib/ttrpg/open-preview-preferences'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -77,6 +78,8 @@ type Row = {
 const sameScope = (a: WorkspaceScope | null, b: WorkspaceScope | null) => Boolean(a && b &&
   a.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId);
 export default function TtrpgPage() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.ttrpg')
   const canAuthor = catalogEntry.enterable
@@ -401,7 +404,7 @@ export default function TtrpgPage() {
   const needsSource = (
     <section className="lf-paper">
       <h3>开始制作，需要一个世界引擎</h3>
-      <p>可以继续填写和保存配置。正式制作前，请选择一个已封存的世界版本。</p>
+      <p><SfProjectMessage id="/source_5fc91488a335d5dbc2eac666" /></p>
       <button
         className="lf-action lf-action-primary"
         disabled={busy}
@@ -485,7 +488,7 @@ export default function TtrpgPage() {
           <BookOpen />
           {row?.work.title ?? "选择或新建战役"}
         </button>
-        <nav aria-label="跑团页面导航">
+        <nav aria-label={sfProjectCopy.text("/source_ff4e3f8ad146f742189b19f2")}>
           {TTRPG_PRIMARY.map(([id, label, entry]) => (
             <button
               key={id}
@@ -512,14 +515,10 @@ export default function TtrpgPage() {
       </aside>
       <section className="lf-main">
         <header className="lf-heading">
-          <small>
-            跑团 › {TTRPG_PRIMARY.find((p) => p[0] === primary)?.[1]} ›{" "}
-            {page[1]}
-            {row ? ` · ${row.work.title}` : ""}
-          </small>
+          <small><SfProjectMessage id="/source_d755bd56b97cd55397fcbb4a" params={{p0: (TTRPG_PRIMARY.find((p) => p[0] === primary)?.[1]), p1: (" "), p2: (page[1]), p3: (row ? ` · ${row.work.title}` : "")}} /></small>
           <h2>{page[1]}</h2>
             {!["library", "player", "community"].includes(primary) && (
-              <nav className="avg-phases" aria-label="制作阶段">
+              <nav className="avg-phases" aria-label={sfProjectCopy.text("/source_5ca18c52162d8a714ecc5f8f")}>
                 {[
                   ["source", "S1 · 世界封存"],
                   ["vision", "S2 · 产品定向"],
@@ -538,8 +537,7 @@ export default function TtrpgPage() {
                 setInnerMenu(false);
               }}
             >
-              跑团目录
-            </button>
+              <SfProjectMessage id="/source_5eddfe51b3fb9985f58d25f2" /></button>
             {["workbench", "player"].includes(primary) && (
               <button
                 onClick={() => {
@@ -557,7 +555,7 @@ export default function TtrpgPage() {
         >
           {["workbench", "player"].includes(primary) && (
             <aside className="lf-steps avg-content-sidebar">
-              <nav aria-label="跑团内容导航">
+              <nav aria-label={sfProjectCopy.text("/source_46c7433e2abffbd4c44e32af")}>
                 {(primary === "workbench"
                   ? [
                       {
@@ -598,28 +596,28 @@ export default function TtrpgPage() {
               </p>
             )}
             {notice && <p role="status">{notice}</p>}
-            {seatApprovalDraft && <section className="lf-paper" data-testid="ttrpg-seat-approval-recovery" aria-label="批准配置暂存副本">
-              <p>“{rows.find(item => item.work.id === seatApprovalDraft.owner.workId && item.project.id === seatApprovalDraft.owner.projectId)?.work.title ?? '原作品'}”有一份 AI 队友批准配置尚待保存。关闭或刷新页面会丢失暂存副本，请先保存或下载。</p>
+            {seatApprovalDraft && <section className="lf-paper" data-testid="ttrpg-seat-approval-recovery" aria-label={sfProjectCopy.text("/source_a884cf06dcd8db7f0bf9357e")}>
+              <p><SfProjectMessage id="/source_f213a35829b5c213c193abfd" params={{p0: (rows.find(item => item.work.id === seatApprovalDraft.owner.workId && item.project.id === seatApprovalDraft.owner.projectId)?.work.title ?? '原作品')}} /></p>
               <div className="avg-actions">
                 <button type="button" className="lf-action" disabled={busy} onClick={() => {
                   // Recovery preserves the existing pending buffer and grants no writes.
                   navigate(`/ttrpg/seats?project=${seatApprovalDraft.owner.projectId}&work=${seatApprovalDraft.owner.workId}`);
-                }}>恢复核对批准配置</button>
+                }}><SfProjectMessage id="/source_eef79a5ddb132b98ef8746b3" /></button>
                 <button type="button" className="lf-action" disabled={busy} onClick={() => void run(async () => {
                   await downloadTextFile(JSON.stringify({ purpose: 'unsaved-seat-approval-comparison', ...seatApprovalDraft }, null, 2), '跑团-待确认批准配置.json', 'application/json');
-                })}>下载待确认批准配置</button>
-                <button type="button" className="lf-action" disabled={busy} onClick={() => discardSeatApprovalCopy(seatApprovalDraft)}>清除批准配置暂存副本</button>
+                })}><SfProjectMessage id="/source_5f608596fea30b1bac0ba26e" /></button>
+                <button type="button" className="lf-action" disabled={busy} onClick={() => discardSeatApprovalCopy(seatApprovalDraft)}><SfProjectMessage id="/source_6b57f23e25bd2797468480b0" /></button>
               </div>
             </section>}
-            {draftConflict && <section className="lf-paper" data-testid="ttrpg-draft-conflict" aria-label="方案版本冲突">
-              <h3>方案已在其他窗口或作品中变化</h3>
-              <p>本窗口未保存的修改仍保留，不能直接覆盖最新方案。请先下载修改副本；载入最新方案后可对照副本继续编辑。</p>
+            {draftConflict && <section className="lf-paper" data-testid="ttrpg-draft-conflict" aria-label={sfProjectCopy.text("/source_43e375990121e3de67bd9843")}>
+              <h3><SfProjectMessage id="/source_b67394c2e6c01c9a71c60af1" /></h3>
+              <p><SfProjectMessage id="/source_a785896cb46eaf3ec94af0f4" /></p>
               <div className="avg-actions">
                 <button className="lf-action" disabled={busy} onClick={() => void run(async () => {
                   await flushPendingEditsV1();
                   await downloadTextFile(JSON.stringify({ productType: 'ttrpg', purpose: 'unsaved-authoring-comparison',
                     scope: editBasis?.scope, baseRevision: editBasis?.revision, title, settings }, null, 2), '跑团-未保存修改.json', 'application/json');
-                })}>下载本窗口修改副本</button>
+                })}><SfProjectMessage id="/source_6dc94856f0d154c7b177f0b1" /></button>
                 <button className="lf-action" disabled={(busy || !scope || !row?.draft) || !canAuthor} onClick={() => void run(async () => {
                   await flushPendingEditsV1();
                   if (!await dialog.confirm({ title: '载入最新方案？',
@@ -633,16 +631,16 @@ export default function TtrpgPage() {
                     (!item.draft || item.draft.revision <= latest.revision) ? { ...item, draft: latest, work } : item));
                   setSettings(settingsFromTtrpgDraft(latest)); setTitle(work.title); setEditBasis({ scope, revision: latest.revision }); setDirty(false);
                   setNotice('最新方案已载入；修改副本可用于人工比对，不是完整作品备份。');
-                })}>载入最新方案</button>
+                })}><SfProjectMessage id="/source_eb6ffc408dd24268e9acf5c4" /></button>
               </div>
             </section>}
             {loading ? (
-              <p>读取跑团作品…</p>
+              <p><SfProjectMessage id="/source_cc9515e5a1f86fc9ba7e9bc9" /></p>
             ) : (
-              <Suspense fallback={<p>打开功能…</p>}>
+              <Suspense fallback={<p><SfProjectMessage id="/source_a82c26d0664f9be846603efe" /></p>}>
                 {page[0] === "library" ? (
                   <>
-                    <section className="ttrpg-library-tools" aria-label="战役工具">
+                    <section className="ttrpg-library-tools" aria-label={sfProjectCopy.text("/source_f39ad9ccdba5294ceb31256f")}>
                       <div className="avg-actions">
                         <button
                           className="lf-action lf-action-primary"
@@ -656,29 +654,26 @@ export default function TtrpgPage() {
                             navigate("/ttrpg/vision");
                           }}
                         >
-                          新建战役
-                        </button>
+                          <SfProjectMessage id="/source_094663409ebdaf71fb904fb3" /></button>
                         {openPreview && <button className="lf-action" disabled={(busy || draftConflict) || !canAuthor} onClick={() => {
                           createdRouteHandoff.current = null;
                           setDirty(false); setEditBasis(null); setSettings(defaultTtrpgSettingsV2('open')); setTitle(''); navigate('/ttrpg/vision?format=open');
-                        }}>新建开放跑团（预览）</button>}
+                        }}><SfProjectMessage id="/source_d13b04dea392fd8b9fff6efb" /></button>}
                         <input
-                          aria-label="搜索战役"
-                          placeholder="搜索战役名称"
+                          aria-label={sfProjectCopy.text("/source_218e26b299aa0be619e0a3e4")}
+                          placeholder={sfProjectCopy.text("/source_20215c1c6305b902ae21940f")}
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                         />
                       </div>
                       <div className="ttrpg-library-options">
-                        {import.meta.env.VITE_ENABLE_TTRPG_OPEN_PREVIEW !== '1' && <label className="flex items-center gap-2 text-sm">
-                          <input type="checkbox" aria-label="启用开放跑团试用" checked={openPreview} disabled={busy || draftConflict} onChange={event => {
+                        {import.meta.env.VITE_ENABLE_TTRPG_OPEN_PREVIEW !== '1' && <label className="flex items-center gap-2 text-sm"><SfProjectMessage id="/source_a410b402fbecfc3aa86d7557" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy.text("/source_b691c9979897446ee24012b9")} checked={openPreview} disabled={busy || draftConflict} onChange={event => {
                             if (!saveTtrpgOpenPreviewEnabledV1(event.target.checked)) setError('未能保存试用偏好，请检查浏览器存储。');
-                          }} />启用开放跑团试用（实验性）
-                        </label>}
-                        <details><summary>试用说明</summary><p>试用选择只在当前浏览器保存。开启后仍需确认制作方案和每次模型调用；长局体验与不同设备的配音效果待你实际试玩。</p></details>
+                          }} />)}} /></label>}
+                        <details><summary><SfProjectMessage id="/source_bdcef2b438d0d304d0f58257" /></summary><p><SfProjectMessage id="/source_9a42304e8f854bd2ace736e9" /></p></details>
                       </div>
-                      {!rows.length ? <p className="ttrpg-library-empty">还没有自己的战役，可新建制作或体验下方冒险。作品版本与冒险存档分别保存。</p>
-                        : !visibleRows.length && <p className="ttrpg-library-empty" role="status">没有找到匹配的战役，请更换搜索词。</p>}
+                      {!rows.length ? <p className="ttrpg-library-empty"><SfProjectMessage id="/source_527a3f3ed8e89ec0b707885b" /></p>
+                        : !visibleRows.length && <p className="ttrpg-library-empty" role="status"><SfProjectMessage id="/source_57b6874c0fc03a39ed1fbe27" /></p>}
                     </section>
                     <div className="lf-library-grid">
                       {visibleRows
@@ -710,36 +705,30 @@ export default function TtrpgPage() {
                           </article>
                         ))}
                     </div>
-                    <button className="lf-action" onClick={() => navigate(`/community/market${scope ? `?project=${scope.projectId}&work=${scope.workId}` : ""}`)}>打开社区市场与在线招募</button>
+                    <button className="lf-action" onClick={() => navigate(`/community/market${scope ? `?project=${scope.projectId}&work=${scope.workId}` : ""}`)}><SfProjectMessage id="/source_91dc94b95cbc661b92265a21" /></button>
                     <Community embedded />
                   </>
                 ) : step >= 0 ? (
                   <>
                     <section className="lf-paper">
                       <p>
-                        保存配置不会调用模型或开始制作。未选择世界时也可以填写。
-                      </p>
+                        <SfProjectMessage id="/source_bb54c0fbda6254e65f5acb5f" /></p>
                       <fieldset
                         disabled={(busy || loading || Boolean(projectId && !row) || Boolean(readCreatedRouteHandoff() && !row) || Boolean(row && !row.draft)) || !canAuthor}
                         className="avg-form"
                       >
-                        <label>
-                          战役名称
-                          <input disabled={!canAuthor}
-                            aria-label="战役名称"
+                        <label><SfProjectMessage id="/source_ec2d6bdf73fb3a9ce3645983" params={{p0: (<input disabled={!canAuthor}
+                            aria-label={sfProjectCopy.text("/source_a8324d9b07621234a41b79da")}
                             value={title}
                             maxLength={200}
                             onChange={(e) => {
                               setTitle(e.target.value);
                               setDirty(true);
                             }}
-                          />
-                        </label>
+                          />)}} /></label>
                         {[0, 1].includes(step) && (
                           <>
-                            <label>
-                              开场与核心目标
-                              <textarea disabled={!canAuthor}
+                            <label><SfProjectMessage id="/source_89b74d54de1f1a7d69482dc0" params={{p0: (<textarea disabled={!canAuthor}
                                 value={settings.openingSituation}
                                 onChange={(e) => {
                                   setSettings((s) => ({
@@ -748,11 +737,8 @@ export default function TtrpgPage() {
                                   }));
                                   setDirty(true);
                                 }}
-                              />
-                            </label>
-                            <label>
-                              玩家身份
-                              <input disabled={!canAuthor}
+                              />)}} /></label>
+                            <label><SfProjectMessage id="/source_6e6e8aa018ff6a3066d146d8" params={{p0: (<input disabled={!canAuthor}
                                 value={settings.playerRole}
                                 onChange={(e) => {
                                   setSettings((s) => ({
@@ -761,8 +747,7 @@ export default function TtrpgPage() {
                                   }));
                                   setDirty(true);
                                 }}
-                              />
-                            </label>
+                              />)}} /></label>
                           </>
                         )}
                         <div className="ttrpg-wizard">
@@ -799,11 +784,9 @@ export default function TtrpgPage() {
                             const next = { ...settings, authoringSeatPlan: plan, openAuthoring: { ...settings.openAuthoring, companionPolicy: policy } };
                             markSeatApprovalApplied(pending, next); setSettings(next); setDirty(true);
                           }}/>
-                          : <p>请先保存并载入当前作品，再配置 AI 队友批准关系。</p>)}
+                          : <p><SfProjectMessage id="/source_d7ea9081f8ba4054aeb2c28f" /></p>)}
                         {step === 7 && (
-                          <label>
-                            制作质量
-                            <select disabled={!canAuthor}
+                          <label><SfProjectMessage id="/source_e8b32002f522af2c9cff0adf" params={{p0: (<select disabled={!canAuthor}
                               value={settings.qualityProfile}
                               onChange={(e) => {
                                 setSettings((s) => ({
@@ -815,18 +798,14 @@ export default function TtrpgPage() {
                               }}
                             >
                               <option value="prototype">
-                                原型（占位素材）
-                              </option>
+                                <SfProjectMessage id="/source_a5d7751302a7da5eb61735a0" /></option>
                               <option value="internal">内部评审</option>
                               <option value="commercial-candidate">
-                                商业候选（须验收）
-                              </option>
-                            </select>
-                          </label>
+                                <SfProjectMessage id="/source_3e531f9c1b6630d2f48e8a59" /></option>
+                            </select>)}} /></label>
                         )}
                         {step === 8 && settings.runFormat === 'open' && productionId && <p>
-                          发布后先在原制作流程建立新版本，再明确保存本次修改的阶段条件。新条件随新版本发布生效，已有存档保留原条件。
-                        </p>}
+                          <SfProjectMessage id="/source_6fbfcb0e0579b1635603854f" /></p>}
                         <div className="avg-actions">
                           <button disabled={!canAuthor}
                             className="lf-action lf-action-primary"
@@ -840,22 +819,19 @@ export default function TtrpgPage() {
                               })
                             }
                           >
-                            保存制作方案
-                          </button>
+                            <SfProjectMessage id="/source_2ec78312a8a20e894691a75e" /></button>
                           {step === 8 ? (
                             <button disabled={!canAuthor} className="lf-action" onClick={compile}>
-                              生成或更新审查方案
-                            </button>
+                              <SfProjectMessage id="/source_0d3f4a99aaab6f90924cad02" /></button>
                           ) : null}
                           {step === 8 && settings.runFormat === 'open' && productionId && (
                             <button disabled={!canAuthor} className="lf-action" onClick={compileStagePolicyRevision}>
-                              为待开始的新版本更新阶段条件
-                            </button>
+                              <SfProjectMessage id="/source_9d9c46b2dfde8b0bb6167226" /></button>
                           )}
-                          {step === 8 && settings.runFormat === 'open' && productionId && <button disabled={!canAuthor} className="lf-action" onClick={compileCompatibleOpeningRevision}>为待开始的新版本保存兼容开局</button>}
+                          {step === 8 && settings.runFormat === 'open' && productionId && <button disabled={!canAuthor} className="lf-action" onClick={compileCompatibleOpeningRevision}><SfProjectMessage id="/source_a339bce7ec2207c479349392" /></button>}
                           {step === 8 && settings.runFormat === 'open' && productionId && <div>
-                            <p>完整方案可更新规则、角色安排和其他制作设置，仍使用原冻结世界与读取范围。原发布和存档保留；新版本须另行开始，不能据此宣称旧存档可兼容续团。</p>
-                            <button disabled={!canAuthor} className="lf-action" onClick={compileAuthoringRevision}>为待开始的新版本更新完整方案</button>
+                            <p><SfProjectMessage id="/source_c00b22be03dd62494aaf6798" /></p>
+                            <button disabled={!canAuthor} className="lf-action" onClick={compileAuthoringRevision}><SfProjectMessage id="/source_728cbb6176292d7fb90f0f02" /></button>
                           </div>}
                         </div>
                       </fieldset>
@@ -865,8 +841,7 @@ export default function TtrpgPage() {
                           disabled={busy}
                           onClick={() => go("production")}
                         >
-                          继续已有制作记录
-                        </button>
+                          <SfProjectMessage id="/source_eaebe3a81f5196b4575ed67d" /></button>
                       )}
                     </section>
                     {step === 8 && row?.draft && !row.draft.worldReleaseId
@@ -875,33 +850,29 @@ export default function TtrpgPage() {
                     {step === 8 && productionId && (
                       <section className="lf-paper">
                         <p>
-                          已有审查方案。修改配置后请先更新方案；正式开始在制作流程中单独授权。
-                        </p>
+                          <SfProjectMessage id="/source_8391d9b50fa3311bad9aed85" /></p>
                         <button
                           className="lf-action"
                           disabled={busy}
                           onClick={() => go("agent")}
                         >
-                          比较战役提案
-                        </button>
+                          <SfProjectMessage id="/source_aadb8577f2ae7f2751d6f08e" /></button>
                         <button
                           className="lf-action"
                           disabled={busy}
                           onClick={() => go("production")}
                         >
-                          打开制作流程
-                        </button>
+                          <SfProjectMessage id="/source_4c3f53557b2c577d9deef829" /></button>
                       </section>
                     )}
                   </>
                 ) : page[0] === "source" ? (
                   <>
                     <section className="lf-paper">
-                      <h3>世界版本与本战役的数据出口</h3>
-                      <p>调整读取范围，不修改原世界；没有世界也可继续配置。</p>
+                      <h3><SfProjectMessage id="/source_2856da4770785422f8a39444" /></h3>
+                      <p><SfProjectMessage id="/source_606f6be4f302c1b6147fdda6" /></p>
                       <Link className="lf-action" to="/world/worlds">
-                        创建或封存世界
-                      </Link>
+                        <SfProjectMessage id="/source_0530a8d9cd4af9862d99fe89" /></Link>
                       {handoffError && <p role="alert">{handoffError}</p>}
                       {worlds.map((w) => (
                         <article className="avg-source" key={w.choiceKey ?? w.id}>
@@ -910,9 +881,7 @@ export default function TtrpgPage() {
                               {w.label}
                               {handoffId === w.id ? " · 世界引擎带入" : ""}
                             </h4>
-                            <p>
-                              {w.worldCode} · v{w.version}
-                            </p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
+                            <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (w.worldCode), p1: (w.version)}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
                           </div>
                           <button
                             className="lf-action"
@@ -942,7 +911,7 @@ export default function TtrpgPage() {
                         </article>
                       ))}
                       {!worlds.length && (
-                        <p>尚无已封存世界。可以先填写战役方案。</p>
+                        <p><SfProjectMessage id="/source_8be622a757c832e6b6032e68" /></p>
                       )}
                     </section>
                     {scope && row?.draft?.worldReleaseId && (
@@ -955,10 +924,8 @@ export default function TtrpgPage() {
                         />
                         {sources && selection && (
                           <section className="lf-paper">
-                            <h3>选择本战役读取的资源</h3>
-                            <label>
-                              建议起点
-                              <select disabled={!canAuthor}
+                            <h3><SfProjectMessage id="/source_76f001b6a4843fccf1929375" /></h3>
+                            <label><SfProjectMessage id="/source_7c9a0fa6b7de51d625017495" params={{p0: (<select disabled={!canAuthor}
                                 value={suggestionKey}
                                 onChange={(e) => {
                                   setSuggestionKey(e.target.value);
@@ -975,8 +942,7 @@ export default function TtrpgPage() {
                                     {s.title}
                                   </option>
                                 ))}
-                              </select>
-                            </label>
+                              </select>)}} /></label>
                             {(
                               [
                                 ["storyResourceKeys", "storySources", "故事"],
@@ -1037,8 +1003,7 @@ export default function TtrpgPage() {
                                 })
                               }
                             >
-                              保存出口范围
-                            </button>
+                              <SfProjectMessage id="/source_b8ef207472308b58f78944b2" /></button>
                           </section>
                         )}
                       </>
@@ -1049,20 +1014,17 @@ export default function TtrpgPage() {
                     <Proposal scope={scope} productionId={productionId} onProduction={() => go('production')} />
                   ) : (
                     <section className="lf-paper">
-                      <h3>把想法整理成可以比较的战役方案</h3>
+                      <h3><SfProjectMessage id="/source_e3759ef271328057479f45b8" /></h3>
                       <p>
-                        先填写需求与九步配置，再生成审查方案。这里将提供真实的提案比较、混合与局部重做。
-                      </p>
+                        <SfProjectMessage id="/source_8f5a1bbbd625a263439bcf60" /></p>
                       <button
                         className="lf-action"
                         disabled={busy}
                         onClick={() => go("instruction")}
                       >
-                        填写创作指令
-                      </button>
+                        <SfProjectMessage id="/source_b9ada2fe893edefaeef01b34" /></button>
                       <button disabled={!canAuthor} className="lf-action" onClick={compile}>
-                        准备审查方案
-                      </button>
+                        <SfProjectMessage id="/source_1562fc661869c9ac086ed14c" /></button>
                     </section>
                   )
                 ) : ["production", "review", "release"].includes(page[0]) ? (
@@ -1074,16 +1036,14 @@ export default function TtrpgPage() {
                             row.draft.preparedRevision !==
                               row.draft.revision && (
                               <p>
-                                配置已调整；下方仍是之前保存的制作方案。请到确认页生成新方案后再开始。
-                              </p>
+                                <SfProjectMessage id="/source_7eab885b4ede002aa1d551ca" /></p>
                             )}
                           <button
                             className="lf-action"
                             disabled={busy}
                             onClick={() => go("confirm")}
                           >
-                            回到方案确认
-                          </button>
+                            <SfProjectMessage id="/source_5e8d008bf9c1e72cfb349ae7" /></button>
                           {!row?.project.productPlatformOptIns
                             ?.productProductionV3 && (
                             <button disabled={!canAuthor}
@@ -1130,7 +1090,7 @@ export default function TtrpgPage() {
                       needsSource
                     ) : (
                       <section className="lf-paper">
-                        <p>这里将显示实际制作步骤、质量检查与发布版本。</p>
+                        <p><SfProjectMessage id="/source_4a918bd84d584e587b4a4a23" /></p>
                         <button
                           className="lf-action"
                           disabled={busy}
@@ -1154,8 +1114,7 @@ export default function TtrpgPage() {
                             )
                           }
                         >
-                          导出跑团备份
-                        </button>
+                          <SfProjectMessage id="/source_6d144aef9208c54560904b4d" /></button>
                       </section>
                     )}
                   </>
@@ -1174,19 +1133,17 @@ export default function TtrpgPage() {
                 ) : page[0] === "community" ? (
                   <>
                     <section className="lf-paper">
-                      <h3>跑团作品与本地冒险</h3>
+                      <h3><SfProjectMessage id="/source_cda3a38c9bcb6805f5366d14" /></h3>
                       <p>
-                        可安装已发布作品开始游玩。自己的战役可在“发布与版本”导出游戏包；公共联机与发行服务是否可用，取决于部署配置。
-                      </p>
+                        <SfProjectMessage id="/source_12feb3bfd2a1005b3c963c15" /></p>
                       <button
                         className="lf-action"
                         disabled={busy}
                         onClick={() => go("release")}
                       >
-                        我的发布与版本
-                      </button>
+                        <SfProjectMessage id="/source_4da473866af5f38cea04d717" /></button>
                     </section>
-                    <button className="lf-action" onClick={() => navigate(`/community/market${scope ? `?project=${scope.projectId}&work=${scope.workId}` : ""}`)}>打开社区市场与在线招募</button>
+                    <button className="lf-action" onClick={() => navigate(`/community/market${scope ? `?project=${scope.projectId}&work=${scope.workId}` : ""}`)}><SfProjectMessage id="/source_91dc94b95cbc661b92265a21" /></button>
                     <Community embedded />
                   </>
                 ) : (

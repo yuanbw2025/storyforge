@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
 import type { LocalSaveIntentV1, LocalSaveAckV1 } from '../../lib/authoring/local-save-evidence'
 import { useEffect, useState } from 'react'
@@ -55,6 +56,8 @@ export function OutlineChapterRow({
   onChapterDragStart,
   onChapterDragEnd,
 }: ChapterRowProps) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const savedText = useAuthorRecordSavesV1('outlineNodes', ch)
   const crossParentDrop = parentId != null && onMoveChapter
     ? chapterDropProps({
@@ -112,7 +115,7 @@ export function OutlineChapterRow({
             onChapterDragEnd()
           }}
           data-outline-chapter-id={ch.id}
-          title="拖动调整章节顺序"
+          title={sfProjectCopy.text("/source_0bbb066a29bc0afb1e138e7d")}
           className="shrink-0 mt-1 cursor-grab active:cursor-grabbing text-text-muted/40 group-hover:text-text-muted"
         >
           <GripVertical className="w-3.5 h-3.5" />
@@ -126,11 +129,11 @@ export function OutlineChapterRow({
           onCommit={(value, expected, confirmation) => onUpdate(ch.id!, { title: value }, { expected: { title: expected as string }, ...(confirmation ? { confirmation } : {}) })}
           className="w-full bg-transparent text-text-primary text-sm font-medium outline-none"
         />
-        <AcknowledgedTextField markdownRead autoGrow label="章节摘要" rows={1}
+        <AcknowledgedTextField markdownRead autoGrow label={sfProjectCopy.text("/source_edb0ff72d26a74d0e7a3eacf")} rows={1}
           value={ch.summary}
           localSave={savedText('summary')}
           onCommit={(value, expected, confirmation) => onUpdate(ch.id!, { summary: value }, { expected: { summary: expected as string }, ...(confirmation ? { confirmation } : {}) })}
-          placeholder="章节摘要（可编辑，失焦自动保存）"
+          placeholder={sfProjectCopy.text("/source_24b30e490e05d2d90ecc2b9a")}
           className="w-full bg-transparent text-text-muted text-xs outline-none mt-0.5 resize-none overflow-hidden leading-relaxed"
         />
       </div>
@@ -138,22 +141,22 @@ export function OutlineChapterRow({
         !ch.summary.trim() && onGenerate ? 'opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100'
       }`}>
         {!ch.summary.trim() && onGenerate && (
-          <button onClick={onGenerate} className="p-1 text-text-muted hover:text-accent rounded" title="AI 生成本章章纲">
+          <button onClick={onGenerate} className="p-1 text-text-muted hover:text-accent rounded" title={sfProjectCopy.text("/source_d072718d443ff36d78baa06a")}>
             <Sparkles className="w-3.5 h-3.5" />
           </button>
         )}
         {onInsertAfter && (
-          <button onClick={onInsertAfter} className="p-1 text-text-muted hover:text-accent rounded" title="在此章下方插入一章">
+          <button onClick={onInsertAfter} className="p-1 text-text-muted hover:text-accent rounded" title={sfProjectCopy.text("/source_0ba7fd4eedd25bb1f00f23bc")}>
             <CornerDownRight className="w-3.5 h-3.5" />
           </button>
         )}
         {onOpen && (
-          <button onClick={() => onOpen(ch.id!)} className="p-1 text-text-muted hover:text-accent rounded" title="编辑章节">
+          <button onClick={() => onOpen(ch.id!)} className="p-1 text-text-muted hover:text-accent rounded" title={sfProjectCopy.text("/source_4012a073cdb675c0bb46b69b")}>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         )}
-        {onOpenDetail && <button type="button" onClick={() => onOpenDetail(ch.id!)} className="rounded px-2 py-1 text-xs text-accent" title="编辑本章细纲">细纲</button>}
-        <button title="删除章节" onClick={() => onDelete(ch.id!)} className="p-1 text-text-muted hover:text-error rounded">
+        {onOpenDetail && <button type="button" onClick={() => onOpenDetail(ch.id!)} className="rounded px-2 py-1 text-xs text-accent" title={sfProjectCopy.text("/source_a1a24d3839e49aa1068f0e59")}>细纲</button>}
+        <button title={sfProjectCopy.text("/source_d19ac1c1010cd0ae34b99949")} onClick={() => onDelete(ch.id!)} className="p-1 text-text-muted hover:text-error rounded">
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -196,6 +199,8 @@ export function OutlineStoryBlockSection({
   onChapterDragStart: (payload: ChapterDragPayload) => void
   onChapterDragEnd: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const savedText = useAuthorRecordSavesV1('outlineNodes', block)
   const toast = useToast()
   const [expanded, setExpanded] = useState(true)
@@ -235,25 +240,25 @@ export function OutlineStoryBlockSection({
           {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         </button>
         <LayoutList className="w-3.5 h-3.5 text-accent/60" />
-        <AcknowledgedTextField input label="故事块标题"
+        <AcknowledgedTextField input label={sfProjectCopy2.text("/source_5b7f395ac5b3d6c7d71aae8c")}
           value={block.title}
           localSave={savedText('title')}
           onCommit={(value, expected, confirmation) => onUpdateNode(block.id!, { title: value }, { expected: { title: expected as string }, ...(confirmation ? { confirmation } : {}) })}
           className="flex-1 bg-transparent text-text-primary text-sm font-medium outline-none"
         />
         <span className="text-[10px] text-text-muted">{chapters.length} 章</span>
-        <button onClick={onAddChapter} className="p-1 text-text-muted hover:text-accent rounded" title="添加章节">
+        <button onClick={onAddChapter} className="p-1 text-text-muted hover:text-accent rounded" title={sfProjectCopy2.text("/source_03e5c10295eb13b75ad26d8a")}>
           <Plus className="w-3 h-3" />
         </button>
-        <button title="删除故事块" onClick={() => { void handleDeleteBlock() }} className="p-1 text-text-muted hover:text-error rounded">
+        <button title={sfProjectCopy2.text("/source_13f28559e3a3e44e4aa49893")} onClick={() => { void handleDeleteBlock() }} className="p-1 text-text-muted hover:text-error rounded">
           <Trash2 className="w-3 h-3" />
         </button>
       </div>
-      <AcknowledgedTextField input label="故事块摘要"
+      <AcknowledgedTextField input label={sfProjectCopy2.text("/source_e8c079bd91831c134ae8ae70")}
         value={block.summary}
         localSave={savedText('summary')}
           onCommit={(value, expected, confirmation) => onUpdateNode(block.id!, { summary: value }, { expected: { summary: expected as string }, ...(confirmation ? { confirmation } : {}) })}
-        placeholder="故事块描述..."
+        placeholder={sfProjectCopy2.text("/source_8d9d561fe10ef696c7ef5961")}
         className="w-full px-3 py-1.5 bg-bg-surface text-text-muted text-xs border-b border-border focus:outline-none"
       />
       {expanded && (
@@ -264,8 +269,7 @@ export function OutlineStoryBlockSection({
               onDrop={event => { if (dropToBlockEnd) void dropToBlockEnd.onDrop(event) }}
               className="text-center py-3 text-text-muted text-xs border border-dashed border-transparent hover:border-accent/40 rounded"
             >
-              点击 + 添加章节
-            </div>
+              <SfProjectMessage id="/source_37bf6f66e45b8ffe2014770d" /></div>
           ) : (
             chapters.map((chapter, index) => (
               <OutlineChapterRow

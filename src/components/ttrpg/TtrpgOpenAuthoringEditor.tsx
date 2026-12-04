@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { TtrpgOpenAuthoringV1 } from '../../lib/ttrpg/open-contract'
 import { parseTtrpgOpenAuthoringV1 } from '../../lib/ttrpg/open-content-authoring'
@@ -14,6 +15,8 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
   value: TtrpgOpenAuthoringV1; onChange: (next: TtrpgOpenAuthoringV1) => void
   releaseBase?: { scope: WorkspaceScope; productionId: number }
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [text, setText] = useState(() => JSON.stringify(value, null, 2)), [pending, setPending] = useState(false)
   const [candidate, setCandidate] = useState<TtrpgOpenAuthoringV1 | null>(null), [confirmed, setConfirmed] = useState<string[]>([])
   const [error, setError] = useState(''), [reading, setReading] = useState(false), [factPage, setFactPage] = useState(0)
@@ -62,26 +65,25 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
   const policy = value.runtimePolicy
   const facts = candidate?.factPolicy ?? [], pages = Math.max(1, Math.ceil(facts.length / 25))
   return <section className="md:col-span-2 ttrpg-open-authoring-editor" data-testid="ttrpg-open-authoring-editor">
-    <h4>开放设计草稿</h4>
-    <p>局势、压力、队友和运行边界随本作品保存。导入后先核对内容，再应用到草稿；制作前还会检查世界来源和规则。</p>
-    <p>已有 {value.situationTemplates.length} 个局势、{value.pressure.clocks.length} 个压力时钟、{value.factPolicy.length} 条事实。
-      {value.factPolicy.some(item => !item.authorConfirmed) && '仍有事实等待本人确认。'}</p>
-    {releaseBase && <details><summary>从已发布设计准备续团开局</summary>
-      <p>先读取原发布的实际设计，核对后载入草稿，再添加新开局。载入会替换当前开放设计；不会开始制作或修改旧发布、旧存档。</p>
+    <h4><SfProjectMessage id="/source_b288ef9fe50dd99c1e2b123a" /></h4>
+    <p><SfProjectMessage id="/source_f1fb76da0c917f10f2105b6f" /></p>
+    <p><SfProjectMessage id="/source_b7622614a81c5b02b38d497b" params={{p0: (value.situationTemplates.length), p1: (value.pressure.clocks.length), p2: (value.factPolicy.length), p3: (value.factPolicy.some(item => !item.authorConfirmed) && '仍有事实等待本人确认。')}} /></p>
+    {releaseBase && <details><summary><SfProjectMessage id="/source_fa8d7a0dceee31d1a218dbe7" /></summary>
+      <p><SfProjectMessage id="/source_fc7d522303d07f8b2c931b02" /></p>
       <button type="button" disabled={pending || reading || baseLoading} onClick={() => {
         const token = ++baseGeneration.current; setBaseLoading(true); setError(''); setPublishedBase(null)
         void readTtrpgCompatibleOpeningAuthoringBaseV1(releaseBase).then(next => {
           if (active.current && baseGeneration.current === token) setPublishedBase(next)
         }).catch(e => { if (active.current && baseGeneration.current === token) setError(e instanceof Error ? e.message : String(e)) })
           .finally(() => { if (active.current && baseGeneration.current === token) setBaseLoading(false) })
-      }}>读取当前发布设计</button>
-      {publishedBase && <><p>{publishedBase.label}（版本 {publishedBase.version}）：{publishedBase.authoring.situationTemplates.length} 个原局势，原规则与压力安排保留。</p>
-        <button type="button" disabled={pending || reading} onClick={() => { change(structuredClone(publishedBase.authoring)); setPublishedBase(null); setCopyFrom('') }}>确认将已发布设计载入草稿</button>
+      }}><SfProjectMessage id="/source_93ba1246ca3c5e26f5c67cb4" /></button>
+      {publishedBase && <><p><SfProjectMessage id="/source_e42e600a3e3e63b8b6f6b787" params={{p0: (publishedBase.label), p1: (publishedBase.version), p2: (publishedBase.authoring.situationTemplates.length)}} /></p>
+        <button type="button" disabled={pending || reading} onClick={() => { change(structuredClone(publishedBase.authoring)); setPublishedBase(null); setCopyFrom('') }}><SfProjectMessage id="/source_3d03e5e4edaa522b4b345a3c" /></button>
       </>}
     </details>}
-    {!!value.situationTemplates.length && <fieldset disabled={pending || reading || baseLoading} aria-label="添加续团开局">
-      <legend>添加新开局</legend><label>参考局势<select aria-label="参考局势" value={copyFrom} onChange={e => setCopyFrom(e.target.value)}><option value="">选择要复制的局势</option>
-        {value.situationTemplates.map(t => <option key={t.templateKey} value={t.templateKey}>{t.title}</option>)}</select></label>
+    {!!value.situationTemplates.length && <fieldset disabled={pending || reading || baseLoading} aria-label={sfProjectCopy.text("/source_fdfc269a5987a7e77c74279b")}>
+      <legend><SfProjectMessage id="/source_9e32d9e78c82ba710f4b384d" /></legend><label><SfProjectMessage id="/source_f10683250c21140d64a0afd6" params={{p0: (<select aria-label={sfProjectCopy.text("/source_edb1b5e3f5a0d0b0aa68ee71")} value={copyFrom} onChange={e => setCopyFrom(e.target.value)}><option value=""><SfProjectMessage id="/source_371a10fd8662973e888c1cb1" /></option>
+        {value.situationTemplates.map(t => <option key={t.templateKey} value={t.templateKey}>{t.title}</option>)}</select>)}} /></label>
       <button type="button" disabled={!value.situationTemplates.some(t => t.templateKey === copyFrom)} onClick={() => {
         const original = value.situationTemplates.find(t => t.templateKey === copyFrom); if (!original) return
         const templateKey = `author.opening.${crypto.randomUUID()}`
@@ -92,50 +94,50 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
             effectPlanTemplates: [...value.effectPlanTemplates, ...copied.effectPlanTemplates], openingSituationKeys: [templateKey] }))
           setCopyFrom('')
         } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
-      }}>复制为新开局并选中</button>
-      <p>复制后请核对新局势的标题、动机、征兆、发现路径和期限。原局势和原后果保留；涉及本地线索的发现后果另存副本，代价和接收范围保留。复杂条件可在下方完整设计中修改。</p>
+      }}><SfProjectMessage id="/source_5e0e609712b77f36cf15a9eb" /></button>
+      <p><SfProjectMessage id="/source_efdeedc7600b00a20575e540" /></p>
     </fieldset>}
     {value.factPolicy.some(item => !item.authorConfirmed) && <button className="lf-action" type="button" disabled={pending || reading} onClick={() => {
       markPending(); const source = JSON.stringify(current.current, null, 2); setText(source); inspect(source)
       setConfirmed(current.current.factPolicy.filter(item => item.authorConfirmed).map(item => item.fact.factKey))
-    }}>继续核对草稿事实</button>}
+    }}><SfProjectMessage id="/source_fe6495e5715a1eb0c4424ad6" /></button>}
     <fieldset disabled={pending || reading}>
-      {(!value.companionPolicy || !value.stageClosurePolicy || !policy) && <button className="lf-action" type="button" onClick={() => change(initializeTtrpgOpenAuthoringPoliciesV1(value))}>填写本桌边界草稿</button>}
+      {(!value.companionPolicy || !value.stageClosurePolicy || !policy) && <button className="lf-action" type="button" onClick={() => change(initializeTtrpgOpenAuthoringPoliciesV1(value))}><SfProjectMessage id="/source_2e1f5be83ad97b358f80b9c8" /></button>}
       {policy && <div className="avg-form">
-        <p className="md:col-span-2">运行额度随制作方案冻结。调整后请保存配置并更新审查方案，再核对新版本；已发布作品的后续版本可在正式开始前调整这里的运行额度。</p>
-        <label><input type="checkbox" checked={policy.enabled} onChange={event => change({ ...value, runtimePolicy: { ...policy, enabled: event.target.checked } })}/>本作品允许使用 AI 主持与队友，开局仍需确认</label>
+        <p className="md:col-span-2"><SfProjectMessage id="/source_8da63084e275783054b16480" /></p>
+        <label><SfProjectMessage id="/source_d2856a040431feba73f3903c" params={{p0: (<input type="checkbox" checked={policy.enabled} onChange={event => change({ ...value, runtimePolicy: { ...policy, enabled: event.target.checked } })}/>)}} /></label>
         {([
           ['每次授权最多模型调用', 'maximumCallsPerEpoch', 1, 9], ['每次授权最多 AI 行动', 'maxAiActions', 0, 5],
           ['每次授权费用上限（美元）', 'maximumEpochCostUsd', 0, 1000], ['最多修复次数', 'maximumRepairAttempts', 0, 3],
         ] as const).map(([label, key, min, max]) => <label key={key}>{label}<input type="number" min={min} max={max} step={key === 'maximumEpochCostUsd' ? '0.01' : '1'}
           value={policy[key]} onChange={event => change({ ...value, runtimePolicy: { ...policy, [key]: Number(event.target.value) } })}/></label>)}
       </div>}
-      {value.stageClosurePolicy && <label>单局最多世界轮次<input type="number" min="10" max="1000" value={value.stageClosurePolicy.maximumWorldTurns}
-        onChange={event => change({ ...value, stageClosurePolicy: { ...value.stageClosurePolicy!, maximumWorldTurns: Number(event.target.value) } })}/></label>}
-      {value.stageClosurePolicy && <details><summary>阶段收束条件</summary>
-        <p>满足条件后由真人确认收束。请核对这些条件与开局局势的持续时间，并保存配置后更新审查方案。</p>
+      {value.stageClosurePolicy && <label><SfProjectMessage id="/source_074f70ca2f8c36994ca57404" params={{p0: (<input type="number" min="10" max="1000" value={value.stageClosurePolicy.maximumWorldTurns}
+        onChange={event => change({ ...value, stageClosurePolicy: { ...value.stageClosurePolicy!, maximumWorldTurns: Number(event.target.value) } })}/>)}} /></label>}
+      {value.stageClosurePolicy && <details><summary><SfProjectMessage id="/source_794b61f620e631aec39a4a4e" /></summary>
+        <p><SfProjectMessage id="/source_ed2c44a51919716b275feffe" /></p>
         {value.stageClosurePolicy.triggers.map((trigger, index) => <div key={trigger.triggerKey}>
           {trigger.predicate.op === 'world-turn-at-least'
-            ? <label>条件 {index + 1}：允许收束的世界回合<input type="number" min="1" max={value.stageClosurePolicy!.maximumWorldTurns}
+            ? <label><SfProjectMessage id="/source_d1d69b9f00978fa5dc317493" params={{p0: (index + 1), p1: (<input type="number" min="1" max={value.stageClosurePolicy!.maximumWorldTurns}
               value={trigger.predicate.value} onChange={event => change({ ...value, stageClosurePolicy: { ...value.stageClosurePolicy!,
-                triggers: value.stageClosurePolicy!.triggers.map((item, i) => i === index ? { ...item, predicate: { op: 'world-turn-at-least', value: Number(event.target.value) } } : item) } })}/></label>
-            : <details><summary>条件 {index + 1}：作者设置的内容条件</summary><pre>{JSON.stringify(trigger.predicate, null, 2)}</pre></details>}
-          <label>条件 {index + 1}：收束时需要整理的事项<textarea value={trigger.summaryPrompt}
+                triggers: value.stageClosurePolicy!.triggers.map((item, i) => i === index ? { ...item, predicate: { op: 'world-turn-at-least', value: Number(event.target.value) } } : item) } })}/>)}} /></label>
+            : <details><summary><SfProjectMessage id="/source_3a3f13b678fd6bf382614431" params={{p0: (index + 1)}} /></summary><pre>{JSON.stringify(trigger.predicate, null, 2)}</pre></details>}
+          <label><SfProjectMessage id="/source_7ab07c48309f809ab9fc779a" params={{p0: (index + 1), p1: (<textarea value={trigger.summaryPrompt}
             onChange={event => change({ ...value, stageClosurePolicy: { ...value.stageClosurePolicy!,
-              triggers: value.stageClosurePolicy!.triggers.map((item, i) => i === index ? { ...item, summaryPrompt: event.target.value } : item) } })}/></label>
+              triggers: value.stageClosurePolicy!.triggers.map((item, i) => i === index ? { ...item, summaryPrompt: event.target.value } : item) } })}/>)}} /></label>
         </div>)}
-        <p>其他内容条件可通过完整开放设计修改，并在应用前核对。</p>
+        <p><SfProjectMessage id="/source_d8a3ec9b1c0eea4401254e69" /></p>
       </details>}
-      {!!value.situationTemplates.length && <details><summary>局势与开场</summary>{value.situationTemplates.map((situation, index) => <div key={situation.templateKey}>
-        <label>局势 {index + 1} 标题<input value={situation.title} onChange={event => change({ ...value, situationTemplates: value.situationTemplates.map((item, i) => i === index ? { ...item, title: event.target.value } : item) })}/></label>
-        <label><input type="checkbox" checked={value.openingSituationKeys.includes(situation.templateKey)} onChange={event => change({ ...value,
-          openingSituationKeys: event.target.checked ? [...value.openingSituationKeys, situation.templateKey] : value.openingSituationKeys.filter(key => key !== situation.templateKey) })}/>作为开局局势</label>
-        <label>驱动者目标<textarea value={situation.driverGoal} onChange={event => change({ ...value, situationTemplates: value.situationTemplates.map((item, i) => i === index ? { ...item, driverGoal: event.target.value } : item) })}/></label>
+      {!!value.situationTemplates.length && <details><summary><SfProjectMessage id="/source_17b2e6d0901bfff4274e30ef" /></summary>{value.situationTemplates.map((situation, index) => <div key={situation.templateKey}>
+        <label><SfProjectMessage id="/source_d777e086e8a3e13e448a5ae3" params={{p0: (index + 1), p1: (<input value={situation.title} onChange={event => change({ ...value, situationTemplates: value.situationTemplates.map((item, i) => i === index ? { ...item, title: event.target.value } : item) })}/>)}} /></label>
+        <label><SfProjectMessage id="/source_94792b3294c75250437a1647" params={{p0: (<input type="checkbox" checked={value.openingSituationKeys.includes(situation.templateKey)} onChange={event => change({ ...value,
+          openingSituationKeys: event.target.checked ? [...value.openingSituationKeys, situation.templateKey] : value.openingSituationKeys.filter(key => key !== situation.templateKey) })}/>)}} /></label>
+        <label><SfProjectMessage id="/source_80906a1c3cc866996d3039d1" params={{p0: (<textarea value={situation.driverGoal} onChange={event => change({ ...value, situationTemplates: value.situationTemplates.map((item, i) => i === index ? { ...item, driverGoal: event.target.value } : item) })}/>)}} /></label>
       </div>)}</details>}
     </fieldset>
-    <details><summary>导入或修改完整开放设计</summary>
-      <p>使用开放设计对象的 JSON，包含局势、事实、压力和边界；作品名称、席位、世界和规则仍在各自页面选择。文件中的事实确认标记须由本人重新核对。</p>
-      <label>开放设计文件<input type="file" accept=".json,application/json" disabled={reading} onChange={event => {
+    <details><summary><SfProjectMessage id="/source_e9d5e02e2679449b0666d4bb" /></summary>
+      <p><SfProjectMessage id="/source_564d24d34421ae3d665ebfbd" /></p>
+      <label><SfProjectMessage id="/source_13d8fbf58b3f346e795fafca" params={{p0: (<input type="file" accept=".json,application/json" disabled={reading} onChange={event => {
         const file = event.target.files?.[0]; if (!file) return
         const token = ++epoch.current; markPending(); setCandidate(null); setConfirmed([]); setReading(true)
         if (file.size > MAX_TTRPG_OPEN_AUTHORING_EDIT_BYTES_V1) { setReading(false); setError('开放设计文件不能超过 4 MB；原草稿保持不变'); return }
@@ -144,24 +146,21 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
           setText(source); inspect(source)
         }).catch(e => { if (active.current && token === epoch.current) setError(e instanceof Error ? e.message : String(e)) })
           .finally(() => { if (active.current && token === epoch.current) setReading(false) })
-      }}/></label>
-      <label>开放设计 JSON<textarea aria-label="开放设计 JSON" rows={12} value={text} disabled={reading} onChange={event => {
+      }}/>)}} /></label>
+      <label><SfProjectMessage id="/source_6b7925d500d2bdd60bf45d7c" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_5a2d633e2b09292706a9d9de")} rows={12} value={text} disabled={reading} onChange={event => {
         epoch.current++; markPending(); setText(event.target.value); setCandidate(null); setConfirmed([])
-      }}/></label>
-      <div className="avg-actions"><button className="lf-action" type="button" disabled={reading || !pending} onClick={() => { try { setError(''); inspect(text) } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }}>检查开放设计修改</button>
-        <button className="lf-action" type="button" disabled={reading} onClick={() => { try { downloadTextFile(JSON.stringify(parseTtrpgOpenAuthoringV1(value), null, 2), '开放设计草稿.json', 'application/json') } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }}>导出当前开放设计</button></div>
+      }}/>)}} /></label>
+      <div className="avg-actions"><button className="lf-action" type="button" disabled={reading || !pending} onClick={() => { try { setError(''); inspect(text) } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }}><SfProjectMessage id="/source_0736df72227ce213d7e043cf" /></button>
+        <button className="lf-action" type="button" disabled={reading} onClick={() => { try { downloadTextFile(JSON.stringify(parseTtrpgOpenAuthoringV1(value), null, 2), '开放设计草稿.json', 'application/json') } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }}><SfProjectMessage id="/source_04471cc84455f82465414d6b" /></button></div>
     </details>
-    {candidate && <section data-testid="ttrpg-open-authoring-candidate"><h5>待应用的开放设计</h5>
-      <p>{candidate.situationTemplates.length} 个局势，{candidate.pressure.clocks.length} 个压力时钟，{candidate.effectPlanTemplates.length} 组后果，{facts.length} 条事实。尚未修改原草稿。</p>
-      <p>事实确认 {confirmed.length}/{facts.length}；未勾选的内容可留作草稿，正式制作前须继续核对。</p>
-      {facts.slice(factPage * 25, factPage * 25 + 25).map(item => <div key={item.fact.factKey}><label>
-        <input type="checkbox" checked={confirmed.includes(item.fact.factKey)} onChange={event => setConfirmed(prior => event.target.checked ? [...prior, item.fact.factKey] : prior.filter(key => key !== item.fact.factKey))}/>
-        我确认事实 {item.fact.factKey}：{item.fact.subjectRef} · {item.fact.predicateKey} · {JSON.stringify(item.fact.canonicalValue)}
-      </label><details><summary>查看事实范围与来源</summary><pre>{JSON.stringify(item.fact, null, 2)}</pre></details></div>)}
-      {pages > 1 && <div><button className="lf-action" type="button" disabled={factPage === 0} onClick={() => setFactPage(page => page - 1)}>上一页事实</button><span>{factPage + 1}/{pages}</span><button className="lf-action" type="button" disabled={factPage + 1 === pages} onClick={() => setFactPage(page => page + 1)}>下一页事实</button></div>}
-      <button className="lf-action lf-action-primary" type="button" onClick={apply}>应用到开放设计草稿</button>
+    {candidate && <section data-testid="ttrpg-open-authoring-candidate"><h5><SfProjectMessage id="/source_d9acf4a3536d968d2e4a194c" /></h5>
+      <p><SfProjectMessage id="/source_558e62732e3c24bfa90a064e" params={{p0: (candidate.situationTemplates.length), p1: (candidate.pressure.clocks.length), p2: (candidate.effectPlanTemplates.length), p3: (facts.length)}} /></p>
+      <p><SfProjectMessage id="/source_33ba18cdc2ce0f03b33b1701" params={{p0: (confirmed.length), p1: (facts.length)}} /></p>
+      {facts.slice(factPage * 25, factPage * 25 + 25).map(item => <div key={item.fact.factKey}><label><SfProjectMessage id="/source_441b8ed41cfaf48b28aa8f4d" params={{p0: (<input type="checkbox" checked={confirmed.includes(item.fact.factKey)} onChange={event => setConfirmed(prior => event.target.checked ? [...prior, item.fact.factKey] : prior.filter(key => key !== item.fact.factKey))}/>), p1: (item.fact.factKey), p2: (item.fact.subjectRef), p3: (item.fact.predicateKey), p4: (JSON.stringify(item.fact.canonicalValue))}} /></label><details><summary><SfProjectMessage id="/source_11a332a5ba006a5d03e10117" /></summary><pre>{JSON.stringify(item.fact, null, 2)}</pre></details></div>)}
+      {pages > 1 && <div><button className="lf-action" type="button" disabled={factPage === 0} onClick={() => setFactPage(page => page - 1)}><SfProjectMessage id="/source_627ba43fc6ee92083b93e2b5" /></button><span>{factPage + 1}/{pages}</span><button className="lf-action" type="button" disabled={factPage + 1 === pages} onClick={() => setFactPage(page => page + 1)}><SfProjectMessage id="/source_ec74b8bbec729bddd65bb0b3" /></button></div>}
+      <button className="lf-action lf-action-primary" type="button" onClick={apply}><SfProjectMessage id="/source_238cdaf881fb7e6aca93ae86" /></button>
     </section>}
-    {pending && <p role="status">开放设计有未应用的修改；请应用或明确放弃后再切换页面。<button className="lf-action" type="button" onClick={discard}>放弃未应用的设计修改</button></p>}
+    {pending && <p role="status"><SfProjectMessage id="/source_2205a74356859c40de741ddf" params={{p0: (<button className="lf-action" type="button" onClick={discard}><SfProjectMessage id="/source_8b31ffc0b45e97b55e5d0135" /></button>)}} /></p>}
     {error && <p role="alert">{error}</p>}
   </section>
 }

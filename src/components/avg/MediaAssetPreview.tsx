@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { readAvgRawImageCandidateBytesV5,readAvgProcessedImageCandidateBytesV5,type AvgV5PreviewBoundary,type AvgV5ProcessedImageDisplayEvidence } from '../../lib/avg/media-candidate-preview-v5'
 import type { AvgVisualRawReuseSourceV4 } from '../../lib/avg/visual-image-reuse-contract'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -31,6 +32,8 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
   generatedVoiceSource?: AvgGeneratedVoiceSource
   rawSound?: { artifactKey: string; version: number; contentHash: string }
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [url, setUrl] = useState(''), [error, setError] = useState('')
   const [processingEvidence,setProcessingEvidence]=useState<AvgV5ProcessedImageDisplayEvidence|null>(null)
   const [backdrop, setBackdrop] = useState<PreviewBackdrop>('original')
@@ -104,48 +107,50 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
     return () => { alive = false; element?.pause(); if (created) URL.revokeObjectURL(created) }
   }, [scope, assetJson, productionId, requirementKey, version, contentHash, retained, processed, visualVersion, historicalV5Json, historicalJson, historicalSourceJson, generatedSourceJson, generatedVoiceSourceJson, rawSoundJson, readAttempt])
   return <figure className="avg-assembly-media-preview"><figcaption>{caption??asset.name} · {AVG_MEDIA_KIND_LABELS[asset.kind]}</figcaption>
-    {error && <><p role="alert">{error}</p><button className="lf-action" aria-label={`重新读取媒资：${asset.name}`} onClick={()=>setReadAttempt(value=>value+1)}>重新读取媒资</button><p>重新核验已保存文件与准确来源，不会新增生成请求。</p></>}
+    {error && <><p role="alert">{error}</p><button className="lf-action" aria-label={`重新读取媒资：${asset.name}`} onClick={()=>setReadAttempt(value=>value+1)}><SfProjectMessage id="/source_72603b363b1c0a798fe66437" /></button><p><SfProjectMessage id="/source_455c1c764cd38bea79e28474" /></p></>}
     {asset.mimeType.startsWith('audio/') ? <audio ref={audio} controls src={url || undefined} preload="metadata" />
-      : url ? <>{!error&&<details className="avg-preview-backdrops"><summary>透明边缘与底色检查</summary>
+      : url ? <>{!error&&<details className="avg-preview-backdrops"><summary><SfProjectMessage id="/source_961693f42ffeac51ef0b1cb0" /></summary>
           <div role="group" aria-label={`图片对比底色：${asset.name}`}>
             {(Object.keys(previewBackdrops) as PreviewBackdrop[]).map(value=><button key={value} type="button" className="lf-action"
               aria-pressed={backdrop===value} onClick={()=>setBackdrop(value)}>{previewBackdrops[value].label}</button>)}
-          </div><p>切换底色检查边缘残色、孔隙和主体完整性。仅改变当前预览，仍须逐项记录实际观察并独立选用。</p>
+          </div><p><SfProjectMessage id="/source_a8633707682d0f604bfee542" /></p>
         </details>}
         <img key={url} src={url} alt={asset.altText || asset.name} onLoad={onObserved} onError={historicalJson||historicalV5Json||visualVersion===5||generatedSourceJson||onUnavailable?()=>{setError('原图无法解码，请重新读取并核对文件。');setProcessingEvidence(null);unavailable.current?.()}:undefined}
           style={{...previewBackdrops[backdrop].style,...(comparisonAspectRatio?{aspectRatio:comparisonAspectRatio}:{})}}/>
         {processingEvidence?.contentHash===asset.contentHash&&<ProcessingEvidenceView evidence={processingEvidence}/>}
-        {smallImageSizes&&<div className="avg-review-icon-sizes">{smallImageSizes.map(size=><img key={size} src={url} alt={`${asset.name} · ${size} 像素观察`} style={{width:size,height:size,objectFit:'contain',...previewBackdrops[backdrop].style}}/>)}</div>}</> : <p>读取图片…</p>}
-    <p>{asset.width && asset.height ? `${asset.width} × ${asset.height}` : `${((asset.durationMs ?? 0) / 1000).toFixed(2)} 秒`} · {Math.ceil(asset.byteSize / 1024)} KiB</p>
-    <p>来源：{asset.source} · 授权：{asset.license}</p>
-    {voiceOrigin && <div aria-label="沿用配音来源">
-      <p>原已采用版本 {voiceOrigin.buildNumber} · {voiceOrigin.speaker} · 音色 {voiceOrigin.voiceId}</p>
-      <p>准确原句：{voiceOrigin.text}</p><p>音色使用权说明：{voiceOrigin.declaration}</p><p>条款或授权依据：{voiceOrigin.reference}</p>
+        {smallImageSizes&&<div className="avg-review-icon-sizes">{smallImageSizes.map(size=><img key={size} src={url} alt={`${asset.name} · ${size} 像素观察`} style={{width:size,height:size,objectFit:'contain',...previewBackdrops[backdrop].style}}/>)}</div>}</> : <p><SfProjectMessage id="/source_a4f353a6c6ad9a26cada90b6" /></p>}
+    <p><SfProjectMessage id="/source_b6154d9548331bb2a05cc3a9" params={{p0: (asset.width && asset.height ? `${asset.width} × ${asset.height}` : `${((asset.durationMs ?? 0) / 1000).toFixed(2)} 秒`), p1: (Math.ceil(asset.byteSize / 1024))}} /></p>
+    <p><SfProjectMessage id="/source_aa8706aa0d8ade710caf13af" params={{p0: (asset.source), p1: (asset.license)}} /></p>
+    {voiceOrigin && <div aria-label={sfProjectCopy.text("/source_8e98fe1afc969e973621850e")}>
+      <p><SfProjectMessage id="/source_04a9c6e2a782157bfda2d80d" params={{p0: (voiceOrigin.buildNumber), p1: (voiceOrigin.speaker), p2: (voiceOrigin.voiceId)}} /></p>
+      <p><SfProjectMessage id="/source_628eb5d18f537c315f527905" params={{p0: (voiceOrigin.text)}} /></p><p><SfProjectMessage id="/source_ed40def8f7f8b37415027d09" params={{p0: (voiceOrigin.declaration)}} /></p><p><SfProjectMessage id="/source_87b777fd02df2e38f6ad8dd8" params={{p0: (voiceOrigin.reference)}} /></p>
     </div>}
   </figure>
 }
 
 function ProcessingEvidenceView({evidence}:{evidence:AvgV5ProcessedImageDisplayEvidence}){
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const foreground=evidence.foreground
   const percent=(value:number)=>`${(value*100).toFixed(1)}%`
-  return <section aria-label="本地图像加工测量"><h6>准确加工候选的解码与像素观察</h6>
+  return <section aria-label={sfProjectCopy2.text("/source_094eea63235ed0e011cf5078")}><h6><SfProjectMessage id="/source_a36ab71be78739407b18e3f3" /></h6>
     <p>{evidence.contentHash.slice(0,12)} · {evidence.output.width} × {evidence.output.height} · {evidence.output.hasAlpha?'含透明像素':'未观察到透明像素'}</p>
     {foreground?<> {'modelId' in foreground
-      ? <p>算法：{foreground.algorithm} · 模型 {foreground.modelId} · 模型分数 {percent(foreground.modelScore)} · alpha 覆盖 {percent(foreground.alphaCoverage)} · 设备 {foreground.device}</p>
-      : <p>算法：{foreground.algorithm} · 遮罩比例 {percent(foreground.algorithmMaskRatio)} · 移除/半透明像素 {percent(foreground.removedPixelRatio)}</p>}
-      {'backdropColor'in foreground&&<p>估算底色 RGB({foreground.backdropColor.red}, {foreground.backdropColor.green}, {foreground.backdropColor.blue}) · 边缘色系覆盖 {percent(foreground.backdropBorderCoverage)}</p>}
-      {'reservedBorderRatio'in foreground&&<p>声明色键边缘覆盖 {percent(foreground.reservedBorderRatio)}</p>}
-      {'background'in foreground&&<details><summary>亮灰背景检查</summary><p>边缘底色 RGB({foreground.background.median.join(', ')}) · 可确认边缘 {percent(foreground.background.borderCoverage)} · 连通背景 {foreground.background.floodPixelCount} 像素 · 从分割掩模移除 {foreground.background.removedMaskPixelCount} 像素</p><p>只清除与外缘连通且符合底色检查的区域；相近颜色的衣饰仍须人工对照。</p></details>}
-      {'selectedCandidateIndex'in foreground&&<details><summary>分割候选与选择依据</summary>
-        <p>掩模覆盖 {percent(foreground.maskCoverage)} · alpha 过半覆盖 {percent(foreground.alphaThresholdCoverage)}</p>
-        <table><thead><tr><th>提示与掩模</th><th>模型分数</th><th>掩模覆盖</th><th>选择</th></tr></thead><tbody>
+      ? <p><SfProjectMessage id="/source_63eed617a3c76306e2f36118" params={{p0: (foreground.algorithm), p1: (foreground.modelId), p2: (percent(foreground.modelScore)), p3: (percent(foreground.alphaCoverage)), p4: (foreground.device)}} /></p>
+      : <p><SfProjectMessage id="/source_5a45227a8f6dc26abd44ffbc" params={{p0: (foreground.algorithm), p1: (percent(foreground.algorithmMaskRatio)), p2: (percent(foreground.removedPixelRatio))}} /></p>}
+      {'backdropColor'in foreground&&<p><SfProjectMessage id="/source_1054d87d5550cdec0e50c3c5" params={{p0: (foreground.backdropColor.red), p1: (foreground.backdropColor.green), p2: (foreground.backdropColor.blue), p3: (percent(foreground.backdropBorderCoverage))}} /></p>}
+      {'reservedBorderRatio'in foreground&&<p><SfProjectMessage id="/source_39c442d1cc9ded08a388f106" params={{p0: (percent(foreground.reservedBorderRatio))}} /></p>}
+      {'background'in foreground&&<details><summary><SfProjectMessage id="/source_035210bcb74febe9fe031100" /></summary><p><SfProjectMessage id="/source_87f40ae71d247fe85f3c10c7" params={{p0: (foreground.background.median.join(', ')), p1: (percent(foreground.background.borderCoverage)), p2: (foreground.background.floodPixelCount), p3: (foreground.background.removedMaskPixelCount)}} /></p><p><SfProjectMessage id="/source_e295673ff9fae7d62802b9f8" /></p></details>}
+      {'selectedCandidateIndex'in foreground&&<details><summary><SfProjectMessage id="/source_64039d19932423ad5401f8e7" /></summary>
+        <p><SfProjectMessage id="/source_e8b3e1d126e964b671346901" params={{p0: (percent(foreground.maskCoverage)), p1: (percent(foreground.alphaThresholdCoverage))}} /></p>
+        <table><thead><tr><th><SfProjectMessage id="/source_b128cc3bb18eff70557f7f67" /></th><th><SfProjectMessage id="/source_767223c18b7c283c85a78c61" /></th><th><SfProjectMessage id="/source_806d4ed27b5ee6a463767a9c" /></th><th>选择</th></tr></thead><tbody>
           {foreground.candidates.map((candidate,index)=><tr key={index}><td>{candidate.promptIndex===0?'人物框':'人物框与身体定位'} · {candidate.maskIndex+1}</td>
             <td>{percent(candidate.score)}</td><td>{percent(candidate.maskCoverage)}</td><td>{index===foreground.selectedCandidateIndex?'当前候选':'未选'}</td></tr>)}
         </tbody></table></details>}
-      <details><summary>像素加工计数与边缘残差</summary><p>清除 {foreground.clearedPixelCount} · 半透明 {foreground.translucentPixelCount} · 不透明 {foreground.opaquePixelCount}</p>
-        {'correctedPixelCount'in foreground&&<p>边缘修正 {foreground.correctedPixelCount} · 未支持边缘 {foreground.unsupportedBoundaryPixelCount}</p>}
-        {'maxCompositeResidual'in foreground&&<p>最大合成残差 {foreground.maxCompositeResidual}</p>}</details>
-    </>:<p>该加工回执没有前景像素分项观察。</p>}
-    <p>这些是绑定当前加工候选的算法与解码测量，不能证明边缘自然、主体无损、角色一致或美术评审通过。</p>
+      <details><summary><SfProjectMessage id="/source_1a7ff77269e18516725f04b7" /></summary><p><SfProjectMessage id="/source_49baa73ac4e4c3c7a6cefc4f" params={{p0: (foreground.clearedPixelCount), p1: (foreground.translucentPixelCount), p2: (foreground.opaquePixelCount)}} /></p>
+        {'correctedPixelCount'in foreground&&<p><SfProjectMessage id="/source_242513a71a7f711dca39e6cf" params={{p0: (foreground.correctedPixelCount), p1: (foreground.unsupportedBoundaryPixelCount)}} /></p>}
+        {'maxCompositeResidual'in foreground&&<p><SfProjectMessage id="/source_23da1f70bee175dc8198a98d" params={{p0: (foreground.maxCompositeResidual)}} /></p>}</details>
+    </>:<p><SfProjectMessage id="/source_0377d4a0161c65cc844c7323" /></p>}
+    <p><SfProjectMessage id="/source_8a54c7fa85dcb7513cd3c02b" /></p>
   </section>
 }

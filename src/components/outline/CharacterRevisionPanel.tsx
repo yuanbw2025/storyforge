@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { useTranslation } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
@@ -353,7 +354,7 @@ export default function CharacterRevisionPanel({
             />
             {plan && (
               <p className="text-xs text-text-muted">
-                {u('comparePlanPrefix')}<span className="text-text-primary">{plan.name} · v{plan.version}</span>
+                {u('comparePlanPrefix')}<span className="text-text-primary"><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (plan.name), p1: (plan.version)}} /></span>
               </p>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import {liveQuery} from 'dexie'
 import {Loader2} from 'lucide-react'
@@ -32,8 +33,8 @@ export default function RunProgress({scope, sessionId, runId, active}: {
       <span>{!active && '上次保存的阶段：'}{unavailable ? '暂时无法读取运行阶段' : value?.label ?? '正在读取运行记录'}</span>
     </div>
     {value && <p>{value.detail}</p>}
-    {waiting && value && <p aria-live="off">本阶段已等待 {seconds < 60 ? `${seconds} 秒` : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`}；等待时间不代表完成比例。</p>}
-    {!active && <p>这是保存的记录，不代表模型仍在运行；请按恢复提示处理。</p>}
-    {unavailable && <p>这不表示生成已停止；本提示不会重发请求。</p>}
+    {waiting && value && <p aria-live="off"><SfProjectMessage id="/source_ee169f70d21f65777da6f5f9" params={{p0: (seconds < 60 ? `${seconds} 秒` : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`)}} /></p>}
+    {!active && <p><SfProjectMessage id="/source_afab33ec7b7f8042b634d499" /></p>}
+    {unavailable && <p><SfProjectMessage id="/source_e7d6e98375fc7c759bc2cfb4" /></p>}
   </div>
 }

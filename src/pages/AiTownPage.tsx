@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import BrandIcon from '../components/shared/BrandIcon'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -117,6 +118,8 @@ function comparisonCopy(local: EditingFrame, committed: EditingFrame | null) {
     committed: committed ? copy(committed) : null };
 }
 export default function AiTownPage() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.ai-town')
   const canAuthor = catalogEntry.enterable
@@ -522,7 +525,7 @@ export default function AiTownPage() {
   const needsSource = (
     <section className="lf-paper">
       <h3>开始制作，需要一个世界引擎</h3>
-      <p>可以继续填写和保存配置。正式制作前，请选择一个已封存的世界版本。</p>
+      <p><SfProjectMessage id="/source_5fc91488a335d5dbc2eac666" /></p>
       <button
         className="lf-action lf-action-primary"
         onClick={() => go("source")}
@@ -603,14 +606,14 @@ export default function AiTownPage() {
         </nav>
       </header>
       <aside className="lf-sidebar">
-        <small>AFTERSTORY TOWN</small>
+        <small><SfProjectMessage id="/source_1cca1b4fb2d7bb1efdf82d2e" /></small>
         <h1>AI 小镇</h1>
-        <p>让故事之后的生活，慢慢生长。</p>
+        <p><SfProjectMessage id="/source_1b1802b9867ecedd8482cb3f" /></p>
         <button className="lf-current" onClick={() => go("library")}>
           <BookOpen />
           {row?.work.title ?? "选择或新建小镇"}
         </button>
-        <nav aria-label="AI 小镇页面导航">
+        <nav aria-label={sfProjectCopy.text("/source_4dff803ca7d5aabc00198020")}>
           {TOWN_PRIMARY.map(([id, label, entry]) => (
             <button
               key={id}
@@ -634,7 +637,7 @@ export default function AiTownPage() {
             {row && <span className="town-current-title">{row.work.title}</span>}
           </div>
             {!["library", "player", "community"].includes(primary) && (
-              <nav className="avg-phases" aria-label="制作阶段">
+              <nav className="avg-phases" aria-label={sfProjectCopy.text("/source_5ca18c52162d8a714ecc5f8f")}>
                 {[
                   ["source", "S1 · 世界封存"],
                   ["vision", "S2 · 产品定向"],
@@ -653,8 +656,7 @@ export default function AiTownPage() {
                 setInnerMenu(false);
               }}
             >
-              AI 小镇目录
-            </button>
+              <SfProjectMessage id="/source_352c949cf6c2e7123ce2c51d" /></button>
             {["workbench", "player"].includes(primary) && (
               <button
                 onClick={() => {
@@ -672,7 +674,7 @@ export default function AiTownPage() {
         >
           {["workbench", "player"].includes(primary) && (
             <aside className="lf-steps avg-content-sidebar">
-              <nav aria-label="AI 小镇内容导航">
+              <nav aria-label={sfProjectCopy.text("/source_e85fc979e21f453ba86604ef")}>
                 {(primary === "workbench"
                   ? [
                       {
@@ -710,43 +712,41 @@ export default function AiTownPage() {
             {notice && <p role="status">{notice}</p>}
             {conflict && (
               <section className="lf-paper" data-testid="town-edit-conflict">
-                <h3>本地输入与已提交方案不同</h3>
-                <p>本地输入仍完整保留。保存只使用载入时的版本，不会自动覆盖其他页面的修改。</p>
-                <details><summary>比较本地与已提交的完整方案</summary>
-                  <h4>本地未保存方案</h4>
+                <h3><SfProjectMessage id="/source_7d0d3c5e5bf69bbda94cc965" /></h3>
+                <p><SfProjectMessage id="/source_9ec8bed8f4534e94c65bdab2" /></p>
+                <details><summary><SfProjectMessage id="/source_50861c5241cdb8ecf3cb742e" /></summary>
+                  <h4><SfProjectMessage id="/source_cfddd84bf2eb00676f95e1a6" /></h4>
                   <pre>{JSON.stringify(comparisonCopy(frameRef.current, committed).local, null, 2)}</pre>
-                  <h4>已提交方案</h4>
+                  <h4><SfProjectMessage id="/source_b52a3ec7f99cf20e0a38ae96" /></h4>
                   <pre>{JSON.stringify(comparisonCopy(frameRef.current, committed).committed, null, 2)}</pre>
                 </details>
                 <button className="lf-action" disabled={busy} onClick={() => downloadComparison()}>
-                  下载本地与已提交方案比较
-                </button>
+                  <SfProjectMessage id="/source_ec327a45e590df4c7a248b9f" /></button>
                 <button className="lf-action" disabled={busy} onClick={loadCommitted}>
-                  保留本地副本，载入已提交版本
-                </button>
+                  <SfProjectMessage id="/source_d0a77505acfcfc7fd56b1587" /></button>
               </section>
             )}
             {retained.current.size > 0 && (
               <details className="lf-paper" data-testid="town-retained-edits">
-                <summary>保留的未保存输入（{retained.current.size}）</summary>
+                <summary><SfProjectMessage id="/source_1eaa794a2dfa07d17cafdbc0" params={{p0: (retained.current.size)}} /></summary>
                 {[...retained.current.entries()].map(([key, frame]) => <article key={key}>
                   <h4>{frame.title || frame.basis?.workTitle || "未命名小镇"}</h4>
-                  <p>仅保存在当前页面内存中；请下载后再关闭页面。没有写入其他作品。</p>
-                  <button className="lf-action" disabled={busy} onClick={() => downloadComparison(frame)}>下载此本地副本与已提交方案</button>
-                  <button className="lf-action" disabled={busy} onClick={() => go("vision", frame.target ?? undefined)}>打开此作品</button>
+                  <p><SfProjectMessage id="/source_c768177f1008aed6b2bc3d65" /></p>
+                  <button className="lf-action" disabled={busy} onClick={() => downloadComparison(frame)}><SfProjectMessage id="/source_71f8ba8125a96ff8b075f5ce" /></button>
+                  <button className="lf-action" disabled={busy} onClick={() => go("vision", frame.target ?? undefined)}><SfProjectMessage id="/source_77743b6d7337dc1b36206995" /></button>
                   <button className="lf-action" disabled={busy} onClick={() => {
                     retained.current.delete(key); refreshRetained(value => value + 1);
-                  }}>仅移除此内存副本</button>
+                  }}><SfProjectMessage id="/source_23500c366851133bc9e85303" /></button>
                 </article>)}
               </details>
             )}
             {loading ? (
-              <p>读取AI 小镇作品…</p>
+              <p><SfProjectMessage id="/source_5820b8d2a1c966d2f7e5f371" /></p>
             ) : (
-              <Suspense fallback={<p>打开功能…</p>}>
+              <Suspense fallback={<p><SfProjectMessage id="/source_a82c26d0664f9be846603efe" /></p>}>
                 {page[0] === "library" ? (
                   <>
-                    <section className="town-library-tools" aria-label="小镇作品库工具">
+                    <section className="town-library-tools" aria-label={sfProjectCopy.text("/source_852c4607d08338482e85092c")}>
                       <div className="avg-actions">
                         <button disabled={!canAuthor}
                           className="lf-action lf-action-primary"
@@ -762,20 +762,19 @@ export default function AiTownPage() {
                             navigate("/town/vision");
                           }}
                         >
-                          新建小镇
-                        </button>
+                          <SfProjectMessage id="/source_744627fada7abfc17e5573fa" /></button>
                         <input
-                          aria-label="搜索小镇"
-                          placeholder="搜索小镇名称"
+                          aria-label={sfProjectCopy.text("/source_c7ce2c729da481b9d2112713")}
+                          placeholder={sfProjectCopy.text("/source_352a01f80b26ede84018a293")}
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                         />
                       </div>
-                      <p className="town-library-hint">{rows.length} 个小镇 · 作品版本与生活存档分别保存。</p>
+                      <p className="town-library-hint"><SfProjectMessage id="/source_e0422f3b2bc0762d003905ab" params={{p0: (rows.length)}} /></p>
                       {!rows.length ? (
-                        <p className="town-library-empty" role="status">还没有自己的小镇，可新建制作方案，或体验下方社区作品。</p>
+                        <p className="town-library-empty" role="status"><SfProjectMessage id="/source_9782853a50f290149132f1ca" /></p>
                       ) : !visibleRows.length ? (
-                        <p className="town-library-empty" role="status">没有匹配的小镇。<button className="lf-action" onClick={() => setSearch("")}>清除搜索</button></p>
+                        <p className="town-library-empty" role="status"><SfProjectMessage id="/source_5d6d085ce7241e3b3b14a11f" params={{p0: (<button className="lf-action" onClick={() => setSearch("")}><SfProjectMessage id="/source_ee32f25f70508f9c7f88ddd9" /></button>)}} /></p>
                       ) : null}
                     </section>
                     <div className="lf-library-grid town-library-grid">
@@ -813,15 +812,12 @@ export default function AiTownPage() {
                     <section className="lf-paper">
                       <h3>{page[1]}</h3>
                       <p>
-                        保存配置不会调用模型或开始制作。未选择世界时也可以填写。
-                      </p>
+                        <SfProjectMessage id="/source_bb54c0fbda6254e65f5acb5f" /></p>
                       <fieldset
                         disabled={(busy || !formReady || Boolean(row && !row.draft)) || !canAuthor}
                         className="avg-form town-plan-form"
                       >
-                        <label>
-                          小镇名称
-                          <input disabled={!canAuthor}
+                        <label><SfProjectMessage id="/source_24940e61946546f4b2b8c836" params={{p0: (<input disabled={!canAuthor}
                             aria-label="小镇名称"
                             value={title}
                             maxLength={200}
@@ -829,8 +825,7 @@ export default function AiTownPage() {
                               setTitle(e.target.value);
                               setDirty(true);
                             }}
-                          />
-                        </label>
+                          />)}} /></label>
                         <AuthorSettings settings={settings} page={page[0]} onChange={s=>{setSettings(s);setDirty(true)}}/>
                         <div className="avg-actions">
                           <button disabled={!canAuthor}
@@ -847,12 +842,10 @@ export default function AiTownPage() {
                               })
                             }
                           >
-                            保存制作方案
-                          </button>
+                            <SfProjectMessage id="/source_2ec78312a8a20e894691a75e" /></button>
                           {step === 4 ? (
                             <button disabled={!canAuthor} className="lf-action" onClick={compile}>
-                              生成或更新审查方案
-                            </button>
+                              <SfProjectMessage id="/source_0d3f4a99aaab6f90924cad02" /></button>
                           ) : null}
                         </div>
                       </fieldset>
@@ -861,8 +854,7 @@ export default function AiTownPage() {
                           className="lf-action"
                           onClick={() => go("production")}
                         >
-                          继续已有制作记录
-                        </button>
+                          <SfProjectMessage id="/source_eaebe3a81f5196b4575ed67d" /></button>
                       )}
                     </section>
                     {step === 4 && row?.draft && !row.draft.worldReleaseId
@@ -871,31 +863,27 @@ export default function AiTownPage() {
                     {step === 4 && productionId && (
                       <section className="lf-paper">
                         <p>
-                          已有审查方案。修改配置后请先更新方案；正式开始在制作流程中单独授权。
-                        </p>
+                          <SfProjectMessage id="/source_8391d9b50fa3311bad9aed85" /></p>
                         <button
                           className="lf-action"
                           onClick={() => go("agent")}
                         >
-                          讨论制作方案
-                        </button>
+                          <SfProjectMessage id="/source_31a9b7eda4cb722393fbf14e" /></button>
                         <button
                           className="lf-action"
                           onClick={() => go("production")}
                         >
-                          打开制作流程
-                        </button>
+                          <SfProjectMessage id="/source_4c3f53557b2c577d9deef829" /></button>
                       </section>
                     )}
                   </>
                 ) : page[0] === "source" ? (
                   <>
                     <section className="lf-paper">
-                      <h3>世界版本与本小镇的数据出口</h3>
-                      <p>调整读取范围，不修改原世界；没有世界也可继续配置。</p>
+                      <h3><SfProjectMessage id="/source_bf77298f9d1878748b232094" /></h3>
+                      <p><SfProjectMessage id="/source_606f6be4f302c1b6147fdda6" /></p>
                       <Link className="lf-action" to="/world/worlds">
-                        创建或封存世界
-                      </Link>
+                        <SfProjectMessage id="/source_0530a8d9cd4af9862d99fe89" /></Link>
                       {handoffError && <p role="alert">{handoffError}</p>}
                       {worlds.map((w) => (
                         <article className="avg-source" key={w.choiceKey ?? w.id}>
@@ -904,9 +892,7 @@ export default function AiTownPage() {
                               {w.label}
                               {handoffId === w.id ? " · 世界引擎带入" : ""}
                             </h4>
-                            <p>
-                              {w.worldCode} · v{w.version}
-                            </p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
+                            <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (w.worldCode), p1: (w.version)}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
                           </div>
                           <button
                             className="lf-action"
@@ -941,7 +927,7 @@ export default function AiTownPage() {
                         </article>
                       ))}
                       {!worlds.length && (
-                        <p>尚无已封存世界。可以先填写小镇方案。</p>
+                        <p><SfProjectMessage id="/source_aefdf2084909dfb071458e69" /></p>
                       )}
                     </section>
                     {scope && row?.draft?.worldReleaseId && (
@@ -954,10 +940,8 @@ export default function AiTownPage() {
                         />
                         {sources && selection && (
                           <section className="lf-paper">
-                            <h3>选择本小镇读取的资源</h3>
-                            <label>
-                              建议起点
-                              <select disabled={!canAuthor}
+                            <h3><SfProjectMessage id="/source_aca22ac84d0fa64b3fc4ff56" /></h3>
+                            <label><SfProjectMessage id="/source_7c9a0fa6b7de51d625017495" params={{p0: (<select disabled={!canAuthor}
                                 value={suggestionKey}
                                 onChange={(e) => {
                                   setSuggestionKey(e.target.value);setSourceDirty(true);
@@ -974,8 +958,7 @@ export default function AiTownPage() {
                                     {s.title}
                                   </option>
                                 ))}
-                              </select>
-                            </label>
+                              </select>)}} /></label>
                             {(
                               [
                                 ["storyResourceKeys", "storySources", "故事"],
@@ -1032,8 +1015,7 @@ export default function AiTownPage() {
                                 })
                               }
                             >
-                              保存出口范围
-                            </button>
+                              <SfProjectMessage id="/source_b8ef207472308b58f78944b2" /></button>
                           </section>
                         )}
                       </>
@@ -1044,7 +1026,7 @@ export default function AiTownPage() {
                     const isCurrent = currentAction(), target = await save();
                     if (!isCurrent()) return;
                     navigate(path('agent',target));setNotice('制作方案已保存');
-                  })}>保存制作方案</button>
+                  })}><SfProjectMessage id="/source_2ec78312a8a20e894691a75e" /></button>
                   <Proposal key={row?.work.id ?? 'new'} scope={scope} draft={row?.draft} settings={settings} onSource={()=>go('source')} onConfirm={value=>void run(async()=>{
                     const captured = captureEditingFrame(scope ?? undefined), isCurrent = currentAction();
                     if (!captured.basis) throw new Error('请先保存方案');
@@ -1069,15 +1051,13 @@ export default function AiTownPage() {
                             row.draft.preparedRevision !==
                               row.draft.revision && (
                               <p>
-                                配置已调整；下方仍是之前保存的制作方案。请到确认页生成新方案后再开始。
-                              </p>
+                                <SfProjectMessage id="/source_7eab885b4ede002aa1d551ca" /></p>
                             )}
                           <button
                             className="lf-action"
                             onClick={() => go("confirm")}
                           >
-                            回到方案确认
-                          </button>
+                            <SfProjectMessage id="/source_5e8d008bf9c1e72cfb349ae7" /></button>
                           {!row?.project.productPlatformOptIns
                             ?.productProductionV3 && (
                             <button disabled={!canAuthor}
@@ -1126,7 +1106,7 @@ export default function AiTownPage() {
                     ) : (
                       <section className="lf-paper">
                         <h3>{page[1]}</h3>
-                        <p>这里将显示实际制作步骤、质量检查与发布版本。</p>
+                        <p><SfProjectMessage id="/source_4a918bd84d584e587b4a4a23" /></p>
                         <button
                           className="lf-action"
                           onClick={() => go("confirm")}
@@ -1149,8 +1129,7 @@ export default function AiTownPage() {
                             )
                           }
                         >
-                          导出AI 小镇备份
-                        </button>
+                          <SfProjectMessage id="/source_1c9cd369efffdbcb52fb1c66" /></button>
                       </section>
                     )}
                   </>
@@ -1167,16 +1146,14 @@ export default function AiTownPage() {
                 ) : page[0] === "community" ? (
                   <>
                     <section className="lf-paper">
-                      <h3>AI 小镇作品与本地生活</h3>
+                      <h3><SfProjectMessage id="/source_d80013f96c89e769e0ba0550" /></h3>
                       <p>
-                        可安装已发布作品开始游玩。自己的小镇可在“发布与版本”导出游戏包；公共联机与发行服务是否可用，取决于部署配置。
-                      </p>
+                        <SfProjectMessage id="/source_2c7334f7b08581c15760f1ed" /></p>
                       <button
                         className="lf-action"
                         onClick={() => go("release")}
                       >
-                        我的发布与版本
-                      </button>
+                        <SfProjectMessage id="/source_4da473866af5f38cea04d717" /></button>
                     </section>
                     <div className="town-community">
                       <Community productType="ai-town" onImported={release => navigate(`/town/play?project=${release.projectId}&work=${release.workId}`)} />

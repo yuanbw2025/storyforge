@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * C-4 角色状态卡聚合视图。
  *
@@ -72,6 +73,8 @@ function findField(fields: StateField[], keys: string[]): string {
 }
 
 export default function StatePanel({ project, onOpenInventory, initialStateCardId }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const activeWork = useActiveWork(project)
   const projectId = project.id!
   const { cards, loading, loadAll, addCard, updateCard, buildStateContext } = useStateCardStore()
@@ -170,27 +173,22 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
     <div className="max-w-5xl space-y-5">
       <div className="flex items-start justify-between gap-3 pb-4 border-b border-border/40">
         <div>
-          <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <UserRound className="w-5 h-5" /> 角色状态卡
-          </h2>
+          <h2 className="text-xl font-bold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_643de99f316beaa24aa875b3" params={{p0: (<UserRound className="w-5 h-5" />)}} /></h2>
           <p className="text-xs text-text-muted mt-1">
-            以角色为中心聚合当前状态、地点、剧情进度、持有物与势力。章节编辑器的“提取状态”只会更新已登记角色。
-          </p>
+            <SfProjectMessage id="/source_d23ff13a4a1d1bbe29a7019f" /></p>
         </div>
         <button
           onClick={handleExportText}
           disabled={!characterCards.length || damagedCards.length > 0}
           title={damagedCards.length ? '请先修复状态字段；原始字段可在修复卡片中单独导出。' : '导出状态文本'}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-border bg-bg-elevated text-text-secondary disabled:opacity-40"
-        >
-          <Download className="w-3.5 h-3.5" /> 导出
-        </button>
+        ><SfProjectMessage id="/source_901289aefaec51d72327d613" params={{p0: (<Download className="w-3.5 h-3.5" />)}} /></button>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Summary label="角色总数" value={characters.length} />
-        <Summary label="已建立状态" value={characterCards.length} accent />
-        <Summary label="待补状态" value={Math.max(0, characters.length - characterCards.length)} />
+        <Summary label={sfProjectCopy.text("/source_cdd23b2dfbb6fff7cf6e9b4c")} value={characters.length} />
+        <Summary label={sfProjectCopy.text("/source_4111e8ea04e957b2ae410bc5")} value={characterCards.length} accent />
+        <Summary label={sfProjectCopy.text("/source_72272f5ec47683da36f06df4")} value={Math.max(0, characters.length - characterCards.length)} />
       </div>
       {editError && <p role="alert" className="text-xs text-error">{editError}</p>}
 
@@ -216,8 +214,8 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
       ) : characters.length === 0 ? (
         <div className="text-center py-12 text-text-muted">
           <UserRound className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">还没有角色</p>
-          <p className="text-xs mt-1">先在“角色设计”登记角色，再从章节正文提取动态状态。</p>
+          <p className="text-sm"><SfProjectMessage id="/source_90c06ac3df4883b2968ba9d7" /></p>
+          <p className="text-xs mt-1"><SfProjectMessage id="/source_d6c4512c5346cf579cf7cdb1" /></p>
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -281,6 +279,8 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
   onSave: SaveStateFields
   onClose: () => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const readable = useMemo(() => inspectStateFields(rawFields), [rawFields])
   const initial = readable.ok && readable.fields.length ? readable.fields : [{ key: '当前状态', value: '' }]
   const [draft, setDraft] = useState(initial)
@@ -364,16 +364,16 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
     onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}>
     <fieldset disabled={saving} className="space-y-2">
       {draft.map((field, index) => <div key={index} className="flex gap-2">
-        <CInput value={field.key} placeholder="字段" className="w-28 rounded border border-border bg-bg-base px-2 py-1.5 text-xs"
+        <CInput value={field.key} placeholder={sfProjectCopy2.text("/source_49ecd0e342d6d23bd00d6709")} className="w-28 rounded border border-border bg-bg-base px-2 py-1.5 text-xs"
           onChange={event => changeDraft(draftRef.current.map((item, i) => i === index ? { ...item, key: event.target.value } : item))} />
         <CInput value={field.value} placeholder="当前值" className="flex-1 rounded border border-border bg-bg-base px-2 py-1.5 text-xs"
           onChange={event => changeDraft(draftRef.current.map((item, i) => i === index ? { ...item, value: event.target.value } : item))} />
-        <button type="button" aria-label="删除字段" onClick={() => changeDraft(draftRef.current.filter((_, i) => i !== index))}
+        <button type="button" aria-label={sfProjectCopy2.text("/source_32025c825b14c72a8b17606a")} onClick={() => changeDraft(draftRef.current.filter((_, i) => i !== index))}
           className="p-1 text-text-muted hover:text-red-400"><X className="h-3.5 w-3.5" /></button>
       </div>)}
-      {changedOwner && <p role="alert" className="text-xs text-amber-400">当前作品或卡片已变化；本地输入仍属于原编辑目标，保存不会写入新目标。</p>}
+      {changedOwner && <p role="alert" className="text-xs text-amber-400"><SfProjectMessage id="/source_c2718fbcc752c2a3f6a99383" /></p>}
       {conflict && <div role="alert" className="space-y-2 rounded border border-amber-500/30 p-2 text-xs text-amber-400">
-        <p>其他页面已更新状态。本地输入已保留，请检查外部最新版本：</p>
+        <p><SfProjectMessage id="/source_e96a4fc19fb9239e8e21dda8" /></p>
         <pre className="whitespace-pre-wrap break-all">{readable.ok ? readable.fields.map(field => `${field.key}：${field.value}`).join('\n') || '（空状态）' : rawFields}</pre>
         <button type="button" className="mr-3 underline" disabled={!readable.ok}
           onClick={() => {
@@ -382,19 +382,19 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
             baseline.current = rawFields; baselineDraft.current = stringifyFields(fields)
             draftRef.current = fields; dirty.current = false; editedSession.current = false; errorRef.current = ''
             setDraft(fields); setError('')
-          }}>重载外部版本（舍弃本地输入）</button>
+          }}><SfProjectMessage id="/source_638f41341ac8af7370b08b69" /></button>
         <button type="button" className="underline"
-          onClick={() => { void saveDraft(true, rawFields).then(onClose).catch(() => undefined) }}>用本地输入替换已查看版本</button>
+          onClick={() => { void saveDraft(true, rawFields).then(onClose).catch(() => undefined) }}><SfProjectMessage id="/source_43c5e48619423d49db1a911c" /></button>
       </div>}
       {confirmed !== undefined ? <LocalSaveStatus status={error ? 'failed' : saving ? 'saving' : dirty.current || composing ? 'dirty' : confirmed ? 'saved' : 'unconfirmed'}
         error={error} retryLabel="重试保存状态" retry={() => { void saveDraft(true).then(onClose).catch(() => undefined) }} />
         : error && <p role="alert" className="text-xs text-error">{error}</p>}
       <div className="flex items-center justify-between">
-        <button type="button" className="text-xs text-accent" onClick={() => changeDraft([...draftRef.current, { key: '', value: '' }])}>+ 添加字段</button>
+        <button type="button" className="text-xs text-accent" onClick={() => changeDraft([...draftRef.current, { key: '', value: '' }])}><SfProjectMessage id="/source_fd092dea09e57672959e7a59" /></button>
         <div className="flex items-center gap-3">
           {(dirty.current || error) && <button type="button" className="text-xs text-text-muted" onClick={() => {
             dirty.current = false; editedSession.current = false; errorRef.current = ''; onClose()
-          }}>放弃未保存输入</button>}
+          }}><SfProjectMessage id="/source_f4f45b6dac7921b8de14ea38" /></button>}
           <button type="button" onClick={() => { void saveDraft(true).then(onClose).catch(() => undefined) }}
             className="inline-flex items-center gap-1 rounded bg-accent px-2.5 py-1.5 text-xs text-white">
             <Save className="h-3.5 w-3.5" /> {saving ? '保存中…' : '保存'}
@@ -416,6 +416,8 @@ function StandaloneStateTargetCard({
   ownerKey: string
   onSave: SaveStateFields
 }) {
+  const sfProjectCopy3 = useSfProjectCopy()
+
   const confirmed = useStateCardLocalSave(card)
   const result = useMemo(() => inspectStateFields(card.fields), [card.fields])
   const fields = useMemo(() => result.ok ? result.fields : [], [result])
@@ -436,13 +438,13 @@ function StandaloneStateTargetCard({
               {STATE_CATEGORY_LABELS[card.category]}
             </span>
           </div>
-          {chapterTitle && <p className="mt-1 text-xs text-text-muted">最近：{chapterTitle}</p>}
+          {chapterTitle && <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_9793c5dda812118fd091c510" params={{p0: (chapterTitle)}} /></p>}
         </div>
         <button
           type="button"
           onClick={() => { void flushPendingEditsV1().then(() => setEditing(value => !value)).catch(() => undefined) }}
           className="p-1 text-text-muted hover:text-accent"
-          title="编辑状态"
+          title={sfProjectCopy3.text("/source_ac3aa46f5a9d0913d0509a70")}
         >
           {editing ? <X className="h-4 w-4" /> : <Edit3 className="h-4 w-4" />}
         </button>
@@ -459,7 +461,7 @@ function StandaloneStateTargetCard({
           ))}
         </div>
       ) : (
-        <p className="mt-3 text-xs text-text-muted">暂无状态字段。</p>
+        <p className="mt-3 text-xs text-text-muted"><SfProjectMessage id="/source_ca78ec1e4058a69f4b07b415" /></p>
       )}
       {!editing && confirmed !== undefined && <LocalSaveStatus status={confirmed ? 'saved' : 'unconfirmed'} error="" retry={() => undefined} />}
     </article>
@@ -484,6 +486,8 @@ function CharacterStateCard({
   onClose: () => void
   onSave: SaveStateFields
 }) {
+  const sfProjectCopy4 = useSfProjectCopy()
+
   const confirmed = useStateCardLocalSave(card)
   const cardFields = card ? card.fields : '[]'
   const result = useMemo(() => inspectStateFields(cardFields), [cardFields])
@@ -515,11 +519,11 @@ function CharacterStateCard({
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-text-primary truncate">{character.name}</h3>
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated text-text-muted">{characterAxesLabel(character)}</span>
-            {!card && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400">待提取</span>}
+            {!card && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400"><SfProjectMessage id="/source_27e1e84f073299779051d8fc" /></span>}
           </div>
           <p className="text-xs text-text-muted mt-0.5 line-clamp-2">{character.shortDescription || '暂无角色简介'}</p>
         </div>
-        <button onClick={onToggleEdit} className="p-1 text-text-muted hover:text-accent" title="编辑状态">
+        <button onClick={onToggleEdit} className="p-1 text-text-muted hover:text-accent" title={sfProjectCopy4.text("/source_ac3aa46f5a9d0913d0509a70")}>
           {editing ? <X className="w-4 h-4" /> : <Edit3 className="w-4 h-4" />}
         </button>
       </div>
@@ -531,7 +535,7 @@ function CharacterStateCard({
           <div className="grid grid-cols-2 gap-2 mt-4">
             <Fact icon={MapPin} label="所在地点" value={location} />
             <Fact icon={Shield} label="所属势力" value={faction} />
-            <Fact icon={BookOpenCheck} label="剧情进度" value={chapterTitle || '未记录'} />
+            <Fact icon={BookOpenCheck} label={sfProjectCopy4.text("/source_dae05c3274b224da10725c06")} value={chapterTitle || '未记录'} />
             <InventoryFact
               value={heldItems}
               source={inventoryBacked ? 'inventory' : 'state'}
@@ -539,9 +543,7 @@ function CharacterStateCard({
             />
           </div>
           <div className="mt-3 pt-3 border-t border-border/50">
-            <p className="text-[10px] uppercase tracking-wide text-text-muted flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> 当前状态
-            </p>
+            <p className="text-[10px] uppercase tracking-wide text-text-muted flex items-center gap-1"><SfProjectMessage id="/source_512055ee27cab14190e32f8a" params={{p0: (<Sparkles className="w-3 h-3" />)}} /></p>
             {coreFields.length ? (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {coreFields.map((field, index) => (
@@ -551,7 +553,7 @@ function CharacterStateCard({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-text-muted mt-2">尚无动态状态。可在章节编辑器中点击“提取状态”。</p>
+              <p className="text-xs text-text-muted mt-2"><SfProjectMessage id="/source_272cc1a3f5651071e708e91a" /></p>
             )}
           </div>
         </>
@@ -570,21 +572,20 @@ export function InventoryFact({
   source: 'inventory' | 'state'
   onOpenInventory?: () => void
 }) {
+  const sfProjectCopy5 = useSfProjectCopy()
+
   return (
     <div className="rounded-lg bg-bg-elevated/60 p-2.5 min-w-0" data-testid="state-inventory-fact">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] text-text-muted flex min-w-0 items-center gap-1">
-          <Package className="w-3 h-3 shrink-0" /> 持有物
-          <span className="truncate text-[9px] text-text-muted/70">
+        <p className="text-[10px] text-text-muted flex min-w-0 items-center gap-1"><SfProjectMessage id="/source_043ceb560a24de876ffbd833" params={{p0: (<Package className="w-3 h-3 shrink-0" />), p1: (<span className="truncate text-[9px] text-text-muted/70">
             · {source === 'inventory' ? '来自物品栏' : '来自状态字段'}
-          </span>
-        </p>
+          </span>)}} /></p>
         {onOpenInventory && (
           <button
             type="button"
             onClick={onOpenInventory}
-            title="去物品栏"
-            aria-label="去物品栏"
+            title={sfProjectCopy5.text("/source_dd82fec6800501c46fefb9a3")}
+            aria-label={sfProjectCopy5.text("/source_dd82fec6800501c46fefb9a3")}
             className="shrink-0 rounded p-0.5 text-text-muted hover:bg-accent/10 hover:text-accent"
           >
             <ArrowRight className="h-3 w-3" />

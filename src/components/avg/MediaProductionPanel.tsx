@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect, useMemo, useState } from 'react'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1, WorkspaceScope } from '../../lib/types'
 import type { AvgAuthorWorkspaceV1 } from '../../lib/avg/author-workspace-contract'
@@ -73,29 +74,29 @@ function RawChoiceCard({ scope, productionId, requirement,visualVersion, raw, pr
   return <article className="avg-assembly-candidate" aria-label={`图片候选：${requirement.name}`}><h5>{requirement.name}</h5>
     <p>{selected ? '已确认选用' : raw&&sourcePreviewOnly ? '原图已接收，等待本地加工' : raw ? '原图已接收，等待作者选择' : '等待生成'}{pending ? ` · 选图候选 v${pending.version}` : ''}</p>
     {raw && rawAsset && <button className="lf-action" disabled={anyReviewPending} onClick={onExpand}>{expanded ? '隐藏原图' : '查看原图'}：{requirement.name}</button>}
-    {sourcePreviewOnly&&<p>原图已保留，可先查看准确来源；加工结果返回前不能提交视觉评审或选用。</p>}
+    {sourcePreviewOnly&&<p><SfProjectMessage id="/source_43996dfe69a3d212ab361de7" /></p>}
     {sourcePreviewOnly&&expanded&&<MediaAssetPreview scope={scope} asset={rawAsset!} productionId={productionId} caption="供应商原图（保留，尚未加工）"
       raw={{visualVersion,requirementKey:requirement.requirementKey,version:raw!.version,contentHash:raw!.contentHash}}/>}
     {raw && image&&asset && expanded && <>{reviewPolicy?<VisualReviewPanel scope={scope} productionId={productionId} requirement={requirement} policyVersion={visualVersion===5?2:undefined} raw={raw} reviewedImage={image} accepted={review} pending={reviewCandidate}
       image={original} rawObserved={displayReady} disabled={disabled} canAdopt={canAdopt} locked={reviewLocked} declaration={declaration} onPending={reviewPendingChanged} onAction={onAction} onReload={onReload}/>:original}
-      {processed&&<details><summary>核对加工来源、配方与回执</summary><pre>{processed.payloadJson}</pre><p>本地加工没有供应商请求；原图费用和权利记录保留。</p></details>}
-      {reviewPolicy&&!reviewReady&&<p>请先记录并确认准确视觉评审；未观察项或 blocking 问题解决前不能选用。</p>}
-      <p>{typeof cost === 'number' ? `已记录费用：$${cost}` : '费用未知，请核对供应商账单。'} 使用前须核对本账号输出条款及参考授权。</p>
+      {processed&&<details><summary><SfProjectMessage id="/source_151cc7cfc8b882c2e1ad83a7" /></summary><pre>{processed.payloadJson}</pre><p><SfProjectMessage id="/source_3b6a2370cba909b2d7c58524" /></p></details>}
+      {reviewPolicy&&!reviewReady&&<p><SfProjectMessage id="/source_cf21045f3291d42f69534803" /></p>}
+      <p><SfProjectMessage id="/source_6b84be89c4a24da575ce88ab" params={{p0: (typeof cost === 'number' ? `已记录费用：$${cost}` : '费用未知，请核对供应商账单。')}} /></p>
       <button className="lf-action" disabled={disabled || anyReviewPending || !reviewReady || !canAdopt || !!selected || !displayReady} onClick={() => void onAction(async () => {
         const selection={scope,productionId,requirementKey:requirement.requirementKey,rawVersion:raw.version,rawContentHash:raw.contentHash,declaration}
         if(visualVersion===5)await stageAvgMediaChoiceV5(selection)
         else await stageAvgMediaChoiceV2({...selection,...(processed?{processed:{version:processed.version,contentHash:processed.contentHash}}:{})})
         await onReload()
-      })}>保存选图候选：{requirement.name}</button>
-      {pending && <><details><summary>查看选图版本、用途与声明</summary><pre>{pending.payloadJson}</pre></details>
-        <label><input type="checkbox" disabled={disabled || !canAdopt || !displayReady} checked={reviewed === reviewedKey}
-          onChange={event => setReviewed(event.target.checked ? reviewedKey : '')} />我已查看这张图片并核对用途、来源与使用权</label>
+      })}><SfProjectMessage id="/source_74c40855ec6a1633df9df947" params={{p0: (requirement.name)}} /></button>
+      {pending && <><details><summary><SfProjectMessage id="/source_1e0d0cc32348aa0c44a09f35" /></summary><pre>{pending.payloadJson}</pre></details>
+        <label><SfProjectMessage id="/source_a91b0e95852848336752ac26" params={{p0: (<input type="checkbox" disabled={disabled || !canAdopt || !displayReady} checked={reviewed === reviewedKey}
+          onChange={event => setReviewed(event.target.checked ? reviewedKey : '')} />)}} /></label>
         <button className="lf-action" disabled={disabled || anyReviewPending || !reviewReady || !canAdopt || !candidateHash || !displayReady || reviewed !== reviewedKey} onClick={() => void onAction(async () => {
           await confirmAvgWorkspaceInputV1({ scope, productionId, artifactKey: pending.artifactKey, candidateVersion: pending.version, candidateHash })
           await onReload()
-        })}>确认选用：{requirement.name}</button></>}
+        })}><SfProjectMessage id="/source_985d2d3d4b2d2dd8bc612d65" params={{p0: (requirement.name)}} /></button></>}
     </>}
-    {image && !asset && <p role="alert">原图记录无法读取，请保留制作记录后检查备份。</p>}
+    {image && !asset && <p role="alert"><SfProjectMessage id="/source_2a5dd080cf2b944b90cc7c17" /></p>}
   </article>
 }
 
@@ -108,6 +109,8 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
   onSave: (requirements: AvgVisualProductionRequirementV1[]) => Promise<void>; onClear: () => Promise<void>; onReload: () => Promise<void>; onNotice: (notice: string) => void;
   onGenerate: () => Promise<void>; onCancel: () => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const batchJson = JSON.stringify(workspace.mediaBatch ?? null)
   const [requirements, setRequirements] = useState(workspace.mediaBatch?.requirements ?? [])
   const [pending, setPending] = useState(false), [error, setError] = useState('')
@@ -199,99 +202,97 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
       setReferences(next);setReferenceNames(old=>({...old,[asset.assetKey]:asset.name})); setExternalAllowed(false); setDerivativeAllowed(false); setAllowedChange(''); changed(); setError('')
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
   }
-  return <section className="lf-paper avg-image-production" aria-label="图片生产（实验）"><h4>图片生产 <small>实验</small></h4>
-    <p>先保存规则和对白，再声明图片用途与合法参考。每批最多 8 项、每项一次图片请求；供应商费用可能未知，原图返回后仍须查看和确认选用。</p>
-    {!enabled && <p>当前仅可查看已有需求和候选，新增图片调用未开放。</p>}
+  return <section className="lf-paper avg-image-production" aria-label={sfProjectCopy.text("/source_e83b5e83cd07cd017adb96db")}><h4><SfProjectMessage id="/source_dc31506d7ef10c3277216f87" params={{p0: (<small><SfProjectMessage id="/source_5e42855db36df8e95a65b4c8" /></small>)}} /></h4>
+    <p><SfProjectMessage id="/source_32b534ab7ad69898e081f756" /></p>
+    {!enabled && <p><SfProjectMessage id="/source_1ca298860666526c9c26d69f" /></p>}
     {enabled && <p>{zeroImagePlan?'本方案保留原图，图片任务为零调用复验。':readiness.ready ? '本机 Agnes 图片配置已就绪，账户可用性与费用以实际回执为准。' : `${readiness.issue ?? '图片配置尚未就绪'} 请在通用设置中核对 Agnes 配置。`}</p>}
     {error && <p role="alert">{error}</p>}
-    {enabled&&!visualPlanning&&<details open={familyOpen} onToggle={event=>setFamilyOpen(event.currentTarget.open)}><summary>批量制作人物家族</summary><CharacterFamilyPanel scope={scope} view={view} workspace={workspace} visible={visible&&familyOpen} disabled={editDisabled||pending||anyReviewPending||!canEdit} onPending={setFamilyPending} onAction={onAction} onReload={onReload} onNotice={onNotice}/></details>}
-    {workspace.mediaBatch?.characterFamily&&<p>当前批次保存了人物家族方案。请在家族面板中修订；如需普通需求，先明确结束或移除当前批次。</p>}
-    {enabled && canImportReference && <details><summary>导入仅供生成使用的参考图</summary><fieldset className="avg-form" disabled={editDisabled || !canImportReference || !enabled}>
-      <label>参考图文件<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => setReferenceFile(event.target.files?.[0] ?? null)} /></label>
-      <label>参考图来源与授权<input value={referenceLicense} onChange={event => setReferenceLicense(event.target.value)} /></label>
+    {enabled&&!visualPlanning&&<details open={familyOpen} onToggle={event=>setFamilyOpen(event.currentTarget.open)}><summary><SfProjectMessage id="/source_f4378efe63a048b2deaa4ecd" /></summary><CharacterFamilyPanel scope={scope} view={view} workspace={workspace} visible={visible&&familyOpen} disabled={editDisabled||pending||anyReviewPending||!canEdit} onPending={setFamilyPending} onAction={onAction} onReload={onReload} onNotice={onNotice}/></details>}
+    {workspace.mediaBatch?.characterFamily&&<p><SfProjectMessage id="/source_0379773f32d02aaa8488e35e" /></p>}
+    {enabled && canImportReference && <details><summary><SfProjectMessage id="/source_7be843a6d226664c7d0100c9" /></summary><fieldset className="avg-form" disabled={editDisabled || !canImportReference || !enabled}>
+      <label><SfProjectMessage id="/source_7e743b00ee88dfcfb56362a2" params={{p0: (<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => setReferenceFile(event.target.files?.[0] ?? null)} />)}} /></label>
+      <label><SfProjectMessage id="/source_21d2ffe1c873138126474bd8" params={{p0: (<input value={referenceLicense} onChange={event => setReferenceLicense(event.target.value)} />)}} /></label>
       <button className="lf-action" disabled={!referenceFile || !referenceLicense.trim()} onClick={() => void onAction(async () => {
         if (!referenceFile || referenceFile.size > 8 * 1024 * 1024) throw new Error('单份参考图最多 8 MiB')
         const type = referenceFile.type || ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' } as Record<string, string>)[referenceFile.name.split('.').pop()?.toLowerCase() ?? '']
         await importAvgMediaForAssemblyV1({ scope, data: await referenceFile.arrayBuffer(), mimeType: type, kind: 'background', name: referenceFile.name,
           license: referenceLicense, altText: referenceFile.name, characterTag: '' })
         await onReload(); setReferenceFile(null); onNotice('参考图已解码并保留在当前作品，尚未加入演出。请逐项授权本次外发与衍生使用。')
-      })}>导入为参考，不加入演出</button>
+      })}><SfProjectMessage id="/source_3ee6035849e5641765decd50" /></button>
     </fieldset></details>}
-    {enabled && canEdit && <><details open={formOpen} onToggle={event => setFormOpen(event.currentTarget.open)}><summary>新增图片需求</summary><fieldset className="avg-form" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily}>
-      <legend>新增图片需求</legend>
-      <label>图片用途<select value={kind} onChange={e => { setKind(e.target.value as Kind); setSubject(''); setVariant(''); changed() }}>{KINDS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-      {!itemKind && kind !== 'reference' && <label>图片出现的场景<select value={scene?.key ?? ''} onChange={e => { setSceneKey(e.target.value); setSubject(''); setLineKey(''); changed() }}>{workspace.systemPlan.scenes.map(s => <option key={s.key} value={s.key}>{s.title}</option>)}</select></label>}
-      {(actor || itemKind || kind === 'reference') && <label>图片主体<select value={target?.key ?? ''} onChange={e => { setSubject(e.target.value); setVariant(''); changed() }}>{subjects.map((s, i) => <option key={`${s.kind}:${s.key}:${i}`} value={s.key}>{s.label}</option>)}</select></label>}
-      {itemKind && <label>物件显示状态<select value={variant} onChange={e => { setVariant(e.target.value); changed() }}><option value="">默认显示</option>{targetItem?.variants.map(v => <option key={v.key} value={v.key}>{v.name}</option>)}</select></label>}
-      {!itemKind && kind !== 'reference' && <label>图片出现的对白<select value={trigger?.lineKey ?? ''} onChange={e => { setLineKey(e.target.value); changed() }}>{script?.lines.map(line => <option key={line.lineKey} value={line.lineKey}>{line.text}</option>)}</select></label>}
-      <label>需求名称<input value={name} maxLength={200} onChange={e => { setName(e.target.value); changed() }} /></label>
-      <label>画面要求<textarea value={prompt} maxLength={12000} onChange={e => { setPrompt(e.target.value); changed() }} /></label>
-      <label>必须保持（每行一项）<textarea value={invariants} onChange={e => { setInvariants(e.target.value); changed() }} /></label>
-      <label>排除的画面<input value={negative} maxLength={4000} onChange={e => { setNegative(e.target.value); changed() }} /></label>
-      <label>不得表现的信息（每行一项）<textarea value={forbidden} onChange={e => { setForbidden(e.target.value); changed() }} /></label>
-      <label>画幅与最小尺寸<select value={size} onChange={e => { setSize(Number(e.target.value)); changed() }}>{SIZES.map((s, i) => <option key={s.label} value={i}>{s.label} · 至少 {s.width} × {s.height}</option>)}</select></label>
-      <label>生成档位<select value={tier} onChange={e => { setTier(e.target.value as '1K' | '2K'); changed() }}><option>1K</option><option>2K</option></select></label>
-      <label><input type="checkbox" checked={alpha} onChange={e => { setAlpha(e.target.checked); changed() }} />必须有透明像素（不满足时保留原图待加工）</label>
-      <details><summary>为此需求添加合法参考（最多 4 张）</summary>
-        <label>已导入参考图<select value={referenceKey} onChange={e => { setReferenceKey(e.target.value);setGeneratedReference(null); resetReferenceConsent(); changed() }}><option value="">请选择</option>{importImages.map(a => <option key={a.assetKey} value={a.assetKey}>{a.name}</option>)}</select></label>
+    {enabled && canEdit && <><details open={formOpen} onToggle={event => setFormOpen(event.currentTarget.open)}><summary><SfProjectMessage id="/source_d1b2f051350abf8c8cd0fa07" /></summary><fieldset className="avg-form" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily}>
+      <legend><SfProjectMessage id="/source_d1b2f051350abf8c8cd0fa07" /></legend>
+      <label><SfProjectMessage id="/source_8caf88400c532ece4bb0ccb9" params={{p0: (<select value={kind} onChange={e => { setKind(e.target.value as Kind); setSubject(''); setVariant(''); changed() }}>{KINDS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+      {!itemKind && kind !== 'reference' && <label><SfProjectMessage id="/source_3f20ae0c0e83402ebf9c8f47" params={{p0: (<select value={scene?.key ?? ''} onChange={e => { setSceneKey(e.target.value); setSubject(''); setLineKey(''); changed() }}>{workspace.systemPlan.scenes.map(s => <option key={s.key} value={s.key}>{s.title}</option>)}</select>)}} /></label>}
+      {(actor || itemKind || kind === 'reference') && <label><SfProjectMessage id="/source_9e8c7b0956fa9e59be04a6b0" params={{p0: (<select value={target?.key ?? ''} onChange={e => { setSubject(e.target.value); setVariant(''); changed() }}>{subjects.map((s, i) => <option key={`${s.kind}:${s.key}:${i}`} value={s.key}>{s.label}</option>)}</select>)}} /></label>}
+      {itemKind && <label><SfProjectMessage id="/source_49bb8401c90ff7c1f909ca2d" params={{p0: (<select value={variant} onChange={e => { setVariant(e.target.value); changed() }}><option value=""><SfProjectMessage id="/source_6dfe6683449173821b13e364" /></option>{targetItem?.variants.map(v => <option key={v.key} value={v.key}>{v.name}</option>)}</select>)}} /></label>}
+      {!itemKind && kind !== 'reference' && <label><SfProjectMessage id="/source_a0a621f7e5247c5bc2ebf5a3" params={{p0: (<select value={trigger?.lineKey ?? ''} onChange={e => { setLineKey(e.target.value); changed() }}>{script?.lines.map(line => <option key={line.lineKey} value={line.lineKey}>{line.text}</option>)}</select>)}} /></label>}
+      <label><SfProjectMessage id="/source_26b54735802876dec830fc45" params={{p0: (<input value={name} maxLength={200} onChange={e => { setName(e.target.value); changed() }} />)}} /></label>
+      <label><SfProjectMessage id="/source_46dd7850dd099c83c7dcb854" params={{p0: (<textarea value={prompt} maxLength={12000} onChange={e => { setPrompt(e.target.value); changed() }} />)}} /></label>
+      <label><SfProjectMessage id="/source_7239d036918d03622d62217b" params={{p0: (<textarea value={invariants} onChange={e => { setInvariants(e.target.value); changed() }} />)}} /></label>
+      <label><SfProjectMessage id="/source_76c38407fe39832250393391" params={{p0: (<input value={negative} maxLength={4000} onChange={e => { setNegative(e.target.value); changed() }} />)}} /></label>
+      <label><SfProjectMessage id="/source_dac5023e57fb86ec5158e8cb" params={{p0: (<textarea value={forbidden} onChange={e => { setForbidden(e.target.value); changed() }} />)}} /></label>
+      <label><SfProjectMessage id="/source_91f457fddf37d600d6504ae6" params={{p0: (<select value={size} onChange={e => { setSize(Number(e.target.value)); changed() }}>{SIZES.map((s, i) => <option key={s.label} value={i}><SfProjectMessage id="/source_b3fb0984ca9649e4feb07c0c" params={{p0: (s.label), p1: (s.width), p2: (s.height)}} /></option>)}</select>)}} /></label>
+      <label><SfProjectMessage id="/source_4591318358598fd069d3aedd" params={{p0: (<select value={tier} onChange={e => { setTier(e.target.value as '1K' | '2K'); changed() }}><option>1K</option><option>2K</option></select>)}} /></label>
+      <label><SfProjectMessage id="/source_823931ca23207be643f9a276" params={{p0: (<input type="checkbox" checked={alpha} onChange={e => { setAlpha(e.target.checked); changed() }} />)}} /></label>
+      <details><summary><SfProjectMessage id="/source_a36284f3e8dc8ffee059dfc8" /></summary>
+        <label><SfProjectMessage id="/source_df81fe814bee432069639e4b" params={{p0: (<select value={referenceKey} onChange={e => { setReferenceKey(e.target.value);setGeneratedReference(null); resetReferenceConsent(); changed() }}><option value="">请选择</option>{importImages.map(a => <option key={a.assetKey} value={a.assetKey}>{a.name}</option>)}</select>)}} /></label>
         <GeneratedReferencePicker scope={scope} disabled={editDisabled} visible={visible} refreshKey={`${view.details?.build?.id??''}:${view.details?.build?.stateRevision??''}`} onAction={onAction}
           onSelect={value=>{setGeneratedReference(value);setReferenceKey('');resetReferenceConsent();changed()}}/>
-        {generatedReference&&<p>当前选择的生成参考：{generatedReference.asset.name}。请明确本次用途、允许变化和授权。</p>}
-        <label>参考用途<select value={purpose} onChange={e => { setPurpose(e.target.value as AvgMediaReferenceV1['purpose']); resetReferenceConsent(); changed() }}>{PURPOSES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        <label>允许改变什么<textarea value={allowedChange} maxLength={2000} onChange={e => { setAllowedChange(e.target.value); resetReferenceConsent(); changed() }} /></label>
-        <label><input type="checkbox" checked={externalAllowed} onChange={e => { setExternalAllowed(e.target.checked); changed() }} />我有权将该参考图发送给本次图片供应商</label>
-        <label><input type="checkbox" checked={derivativeAllowed} onChange={e => { setDerivativeAllowed(e.target.checked); changed() }} />我有权以该参考图进行本次衍生创作</label>
-        <button className="lf-action" onClick={()=>void onAction(addReference)}>添加这张授权参考</button>
-        <ol>{references.map((r, i) => <li key={r.assetKey}>{i + 1}. {referenceNames[r.assetKey]??importImages.find(a => a.assetKey === r.assetKey)?.name ?? '已授权生成参考'} · {PURPOSES.find(([key]) => key === r.purpose)?.[1]}<button className="lf-action" onClick={() => { setReferences(references.filter((_, j) => j !== i)); changed() }}>移除参考</button></li>)}</ol>
+        {generatedReference&&<p><SfProjectMessage id="/source_837e31c189793b052a37038b" params={{p0: (generatedReference.asset.name)}} /></p>}
+        <label><SfProjectMessage id="/source_cff1f1d9b9c486f6f5929dde" params={{p0: (<select value={purpose} onChange={e => { setPurpose(e.target.value as AvgMediaReferenceV1['purpose']); resetReferenceConsent(); changed() }}>{PURPOSES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+        <label><SfProjectMessage id="/source_bb7ca6c359b967064d728fd3" params={{p0: (<textarea value={allowedChange} maxLength={2000} onChange={e => { setAllowedChange(e.target.value); resetReferenceConsent(); changed() }} />)}} /></label>
+        <label><SfProjectMessage id="/source_8daf2efe8f07a906eae2c645" params={{p0: (<input type="checkbox" checked={externalAllowed} onChange={e => { setExternalAllowed(e.target.checked); changed() }} />)}} /></label>
+        <label><SfProjectMessage id="/source_6c2a3fcb2f956aba6898e242" params={{p0: (<input type="checkbox" checked={derivativeAllowed} onChange={e => { setDerivativeAllowed(e.target.checked); changed() }} />)}} /></label>
+        <button className="lf-action" onClick={()=>void onAction(addReference)}><SfProjectMessage id="/source_6cc046055d13c04cdaac7a51" /></button>
+        <ol>{references.map((r, i) => <li key={r.assetKey}>{i + 1}. {referenceNames[r.assetKey]??importImages.find(a => a.assetKey === r.assetKey)?.name ?? '已授权生成参考'} · {PURPOSES.find(([key]) => key === r.purpose)?.[1]}<button className="lf-action" onClick={() => { setReferences(references.filter((_, j) => j !== i)); changed() }}><SfProjectMessage id="/source_66f62c0a690eb23ea5809634" /></button></li>)}</ol>
       </details>
-      <button className="lf-action" disabled={!name.trim() || !prompt.trim()} onClick={addRequirement}>加入本批需求</button>
+      <button className="lf-action" disabled={!name.trim() || !prompt.trim()} onClick={addRequirement}><SfProjectMessage id="/source_448c95e343cb3629d3b78f2f" /></button>
     </fieldset></details></>}
-    {!visualPlanning&&<><h5>需求清单（{requirements.length}/8）</h5>
-    <ol>{requirements.map((r, i) => <li key={r.requirementKey}><strong>{r.name}</strong> · {KINDS.find(([key]) => key === (r.consumer.domain === 'reference' ? 'reference' : r.consumer.slot === 'icon' ? 'icon' : r.consumer.slot === 'detail' ? 'detail' : r.mediaKind))?.[1]} · {r.references.length} 张参考
-      <details><summary>查看画面要求、用途与参考授权</summary><p>{r.prompt}</p><p>必须保持：{r.invariants.join('；') || '未另设'}</p><p>排除：{[r.negativePrompt, ...r.forbiddenDepictions].filter(Boolean).join('；') || '未另设'}</p><p>{r.width} × {r.height} · {r.resolutionTier} · {r.alpha === 'required' ? '要求透明像素' : '未要求透明'}</p><ul>{r.references.map(ref => <li key={ref.assetKey}>{ref.purpose} · {ref.allowedChange} · {ref.license}</li>)}</ul></details>
-      <button className="lf-action" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily} onClick={() => { setRequirements(requirements.filter((_, j) => j !== i)); changed() }}>移除此需求</button></li>)}</ol>
+    {!visualPlanning&&<><h5><SfProjectMessage id="/source_57a06fdff970ad1b4b01186e" params={{p0: (requirements.length)}} /></h5>
+    <ol>{requirements.map((r, i) => <li key={r.requirementKey}><SfProjectMessage id="/source_dd0b75c570531366822fb3a0" params={{p0: (<strong>{r.name}</strong>), p1: (KINDS.find(([key]) => key === (r.consumer.domain === 'reference' ? 'reference' : r.consumer.slot === 'icon' ? 'icon' : r.consumer.slot === 'detail' ? 'detail' : r.mediaKind))?.[1]), p2: (r.references.length)}} /><details><summary><SfProjectMessage id="/source_781c4a49a8a35bb0b10b07a7" /></summary><p>{r.prompt}</p><p><SfProjectMessage id="/source_34d30db42c201e629a843c98" params={{p0: (r.invariants.join('；') || '未另设')}} /></p><p><SfProjectMessage id="/source_1e40953d64592414b45f149a" params={{p0: ([r.negativePrompt, ...r.forbiddenDepictions].filter(Boolean).join('；') || '未另设')}} /></p><p>{r.width} × {r.height} · {r.resolutionTier} · {r.alpha === 'required' ? '要求透明像素' : '未要求透明'}</p><ul>{r.references.map(ref => <li key={ref.assetKey}>{ref.purpose} · {ref.allowedChange} · {ref.license}</li>)}</ul></details>
+      <button className="lf-action" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily} onClick={() => { setRequirements(requirements.filter((_, j) => j !== i)); changed() }}><SfProjectMessage id="/source_4c4bf3878e17c1cc58dce043" /></button></li>)}</ol>
     <div className="avg-actions"><button className="lf-action" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily || !pending || !requirements.length} onClick={() => {
       if (name.trim() || prompt.trim() || references.length) { setError('请先将正在填写的图片加入需求清单，再保存整批需求'); return }
       void onAction(() => onSave(requirements))
-    }}>保存并冻结图片需求</button>
-      <button className="lf-action" disabled={editDisabled || !pending} onClick={() => { setRequirements(workspace.mediaBatch?.requirements ?? []); setPending(false); setName(''); setPrompt(''); setReferences([]); setReferenceKey(''); setAllowedChange(''); resetReferenceConsent(); setError('') }}>撤销未保存的图片需求</button>
-      {workspace.mediaBatch && <button className="lf-action" disabled={editDisabled || !canEdit || !enabled || pending || familyPending} onClick={() => void onAction(onClear)}>移除尚未使用的生成批次</button>}
+    }}><SfProjectMessage id="/source_e6411d6c09b9c99d0ab7264e" /></button>
+      <button className="lf-action" disabled={editDisabled || !pending} onClick={() => { setRequirements(workspace.mediaBatch?.requirements ?? []); setPending(false); setName(''); setPrompt(''); setReferences([]); setReferenceKey(''); setAllowedChange(''); resetReferenceConsent(); setError('') }}><SfProjectMessage id="/source_a6b48aefeffd8564e5ef1561" /></button>
+      {workspace.mediaBatch && <button className="lf-action" disabled={editDisabled || !canEdit || !enabled || pending || familyPending} onClick={() => void onAction(onClear)}><SfProjectMessage id="/source_bb4f0e8496571e2c4dbcc095" /></button>}
       {workspace.mediaBatch&&build&&productionId&&(build.previewHash||closed)&&workspace.presentation.stage.assets.length>0&&<button className="lf-action" disabled={editDisabled||pending||familyPending||!canEdit} onClick={()=>void onAction(async()=>{
         await keepAvgGeneratedStageDraftV1({scope,productionId,expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!})
         await onReload();onNotice('已在编辑草稿中保留准确旧图并结束本批需求；新版本仍需核对方案与确认演出，旧图和调用账单保留。')
-      })}>保留已选演出图片，结束本批需求</button>}
+      })}><SfProjectMessage id="/source_2f67cc284dccef94d1832be4" /></button>}
       <span>{pending ? '图片需求尚未保存，请保存或撤销后切换分区。' : workspace.mediaBatch ? '图片需求已保存，尚需在制作页确认方案并开始。' : '保存图片需求不会开始调用。'}</span></div></>}
     {(workspace.mediaBatch?.visualReviewPolicy||visualPlanning)&&<ImageProcessingPlanPanel scope={scope} workspace={workspace} view={view} draftRevision={view.draft.revision} canEdit={(visualPlanning?canPrepareProcessing:canEdit)&&enabled}
       disabled={disabled||rawSelectionPending||pending||familyPending||anyReviewPending} onPending={setProcessingPending} onAction={onAction} onReload={onReload} onNotice={onNotice}/>}
     {currentBatch&&!visualPlanning&&assembly?.version!==3&&<MediaRecoveryPanel scope={scope} view={view} disabled={editDisabled||pending||familyPending||anyReviewPending} visible={visible} onAction={onAction} onReload={onReload} onNotice={onNotice}/>}
     {enabled&&visualPlanning&&build&&productionId&&(closed||build.previewHash)&&workspace.presentation.stage.assets.length>0
-      &&(!pendingNextBrief||retainedVisualDraft)&&<section aria-label="保留专业演出图片">
-      <h5>保留已选图片，继续编辑演出</h5><p>核对原专业方案、作者评审、选图与图片，再准备零生成调用的新方案。本批未采用的物件图占位会解除，已选图片与其他绑定保留。到制作页明确开始，逐项确认系统、对白和演出。</p>
-      <p>已保存的旧图可以来自更早版本。本批未完成的用途、原结果和账单继续保留，新方案不会重试图片；配音需求可在新方案中另行准备。</p>
-      {pendingNextBrief&&<p>当前有待开始方案。再次准备会核对是否为同一次图片沿用；其他方案请到制作页查看。</p>}
-      {build.previewHash&&workspace.basePreviewHash!==build.previewHash&&<p>请先在制作页选择“以此预览开始修订”，保存草稿后再准备新方案。</p>}
+      &&(!pendingNextBrief||retainedVisualDraft)&&<section aria-label={sfProjectCopy.text("/source_305fcd508004288c6c29b319")}>
+      <h5><SfProjectMessage id="/source_7ee171ff4137356b23b628d2" /></h5><p><SfProjectMessage id="/source_4b828328a932d64ed7f79096" /></p>
+      <p><SfProjectMessage id="/source_11330e612e64d738087789f1" /></p>
+      {pendingNextBrief&&<p><SfProjectMessage id="/source_061290b3223cc924b206bbf1" /></p>}
+      {build.previewHash&&workspace.basePreviewHash!==build.previewHash&&<p><SfProjectMessage id="/source_fcb443d9bb755d1153af08d5" /></p>}
       <button className="lf-action" disabled={editDisabled||pending||familyPending||anyReviewPending||!!build.previewHash&&workspace.basePreviewHash!==build.previewHash} onClick={()=>void onAction(async()=>{
         await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision,visualStageContinuation:{expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision}})
         await onReload();onNotice('已保留准确专业演出图并准备零生成调用的新方案；请到制作页核对并明确开始，当前演出仍需重新确认。')
-      })}>保留专业演出图并准备新方案</button>
+      })}><SfProjectMessage id="/source_3fb0affaefd4f54dce43ca62" /></button>
     </section>}
-    {!!workspace.presentation.inheritedImages?.length&&<details><summary>新版本待确认的旧图来源（{workspace.presentation.inheritedImages.length} 张）</summary><ul>{workspace.presentation.inheritedImages.map(entry=>{
+    {!!workspace.presentation.inheritedImages?.length&&<details><summary><SfProjectMessage id="/source_85610b7ae0ff2733e3f63911" params={{p0: (workspace.presentation.inheritedImages.length)}} /></summary><ul>{workspace.presentation.inheritedImages.map(entry=>{
       const source=entry.source,originalBuild=source.version===3?source.original.raw.buildNumber:source.version===4?source.original?.raw.buildNumber??source.raw.buildNumber:source.raw.buildNumber
-      return <li key={entry.assetKey}>{workspace.presentation.stage.assets.find(asset=>asset.assetKey===entry.assetKey)?.name} · 原图 Build #{originalBuild} · {source.raw.contentHash.slice(0,12)}
-        {(source.version===4||source.version===6)&&<span> · 加工字节 {source.processing.contentHash.slice(0,12)}</span>}<p>{entry.declaration}</p></li>
-    })}</ul><p>保留已选字节不会重新调用图片服务；新版本的用途和演出须再次确认采用。</p></details>}
-    {currentBatch&&closed&&<section aria-label="已停止的图片调用"><p>本次调用已停止。请先核对原始记录与未知费用，当前不会自动重发。</p><p>如需更改需求或制作下一批，请先到制作页准备新版本，再回此处编辑。</p><button className="lf-action" disabled>生成本批图片（最多 {outstanding} 次）</button></section>}
-    {currentBatch?.visualReviewPolicy&&closed&&<details><summary>已停止批次的作者视觉记录</summary><p>保留原记录和未观察项；新版需要重新核对，不能继承旧选用授权。</p>{view.artifacts.filter(row=>row.artifactKey.startsWith('avg.review.visual.')).map(row=><article key={row.id}><p>{row.artifactKey} · v{row.version} · {row.status}</p><pre>{row.payloadJson}</pre></article>)}</details>}
+      return <li key={entry.assetKey}><SfProjectMessage id="/source_3aa86449ce621617ae6d25b2" params={{p0: (workspace.presentation.stage.assets.find(asset=>asset.assetKey===entry.assetKey)?.name), p1: (originalBuild), p2: (source.raw.contentHash.slice(0,12)), p3: ((source.version===4||source.version===6)&&<span><SfProjectMessage id="/source_77d773fe8f2541678c1f30ad" params={{p0: (source.processing.contentHash.slice(0,12))}} /></span>)}} /><p>{entry.declaration}</p></li>
+    })}</ul><p><SfProjectMessage id="/source_7cfed46e7adf76a5c34d3a1b" /></p></details>}
+    {currentBatch&&closed&&<section aria-label={sfProjectCopy.text("/source_941447176c610fe100883a78")}><p><SfProjectMessage id="/source_c607bbcb23e91fad4dd31a1c" /></p><p><SfProjectMessage id="/source_06d492c43d6578344ee3d96c" /></p><button className="lf-action" disabled><SfProjectMessage id="/source_e5bf908295855808f892582a" params={{p0: (outstanding)}} /></button></section>}
+    {currentBatch?.visualReviewPolicy&&closed&&<details><summary><SfProjectMessage id="/source_86d036d316c8dec06ce3c523" /></summary><p><SfProjectMessage id="/source_520825bacebfff376e1fb18d" /></p>{view.artifacts.filter(row=>row.artifactKey.startsWith('avg.review.visual.')).map(row=><article key={row.id}><p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (row.artifactKey), p1: (row.version), p2: (row.status)}} /></p><pre>{row.payloadJson}</pre></article>)}</details>}
     {visual?.version===5&&build&&['paused','cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(build.status)&&<HistoricalImagePanelV5 scope={scope} view={view}
       disabled={disabled||processingPending||pending||familyPending||anyReviewPending} visible={visible} onAction={onAction} onReload={onReload} onNotice={onNotice} onPending={setRawSelectionPending}/>}
     {visual?.version===4&&build&&['paused','cancelled','failed','recovery-required'].includes(build.status)&&view.artifacts.some(row=>row.artifactKey==='avg.media.compiled-visual-requirements'&&row.status==='accepted')&&<HistoricalImagePanel scope={scope} view={view} disabled={disabled||processingPending||pending||familyPending||anyReviewPending} onAction={onAction} onReload={onReload} onNotice={onNotice} onPending={setRawSelectionPending}/>}
-    {currentBatch && productionId && build && !closed && <section aria-label="本次图片生成与选用"><h5>本次图片生成与选用 · Build #{build.buildNumber}</h5>
-      <p>本批 {currentBatch.requirements.length} 项，尚待接收 {outstanding} 项。原图接收后逐项确认，再配置并确认演出。</p>
-      {!sourcesReady && <p>请先在制作页确认系统规则和全部场景脚本。</p>}
-      {blockedProcessing.map(task=><p role="alert" key={task.taskKey}>本地加工已暂停：{task.taskKey} · {task.blocker??'请检查制作记录'}。原图保留，本版本不会重试；请明确保留并准备新版本后复验。</p>)}
-      {recovery&&<p>本方案保留 {recovery.retained.length} 张原图，以零调用复验；其余 {recovery.rerunRequirementKeys.length} 项在本版本至多各请求一次。原图、旧账单和回执留在原版本。</p>}
+    {currentBatch && productionId && build && !closed && <section aria-label={sfProjectCopy.text("/source_b62459a8c23098de45269652")}><h5><SfProjectMessage id="/source_2ae420e81b384fed83891bdd" params={{p0: (build.buildNumber)}} /></h5>
+      <p><SfProjectMessage id="/source_0a106e8b7b34309964a23537" params={{p0: (currentBatch.requirements.length), p1: (outstanding)}} /></p>
+      {!sourcesReady && <p><SfProjectMessage id="/source_54e83adb5a849f14a5b99379" /></p>}
+      {blockedProcessing.map(task=><p role="alert" key={task.taskKey}><SfProjectMessage id="/source_3d2436f2bb8620f0e7e4f834" params={{p0: (task.taskKey), p1: (task.blocker??'请检查制作记录')}} /></p>)}
+      {recovery&&<p><SfProjectMessage id="/source_d9733bb544558e6ee6f9b29e" params={{p0: (recovery.retained.length), p1: (recovery.rerunRequirementKeys.length)}} /></p>}
       <button className="lf-action lf-action-primary" disabled={editDisabled || pending || familyPending || anyReviewPending || blockedProcessing.length>0 || assembly?.version===3&&!avgVoiceProductionEnabledV3() || (newRequests>0&&(!enabled||!readiness.ready)) || !canAdopt || !sourcesReady || !unfinished} onClick={() => void onGenerate()}>{assembly?.version===3?'执行已确认的图片及联合配音任务':outstanding===0&&pendingProcessing>0?`执行本地加工（0 次新请求）`:visualPlanning&&view.details?.executionBrief?.avgVisualPlanning?.rawReuse?.length?`复验并执行本批图片（最多 ${newRequests} 次新请求）`:recovery?`复验并执行本批图片（最多 ${newRequests} 次新请求）`:`生成本批图片（最多 ${outstanding} 次）`}</button>
-      {generating && <button className="lf-action" onClick={onCancel}>停止等待并保留调用记录</button>}
+      {generating && <button className="lf-action" onClick={onCancel}><SfProjectMessage id="/source_1ed6c7b1899d84395926d929" /></button>}
       {currentBatch.requirements.map(r => <RawChoiceCard key={`${build.id}:${r.requirementKey}`} scope={scope} productionId={productionId} requirement={r} visualVersion={visual?.version===5?5:undefined}
         expanded={visible && expandedKey === r.requirementKey} onExpand={() => setPreviewKey(expandedKey === r.requirementKey ? '' : r.requirementKey)}
         raw={accepted(avgRawMediaArtifactKeyV1(r.requirementKey))} processed={accepted(avgProcessedImageArtifactKeyV1(r.requirementKey))} needsProcessing={!!definition?.imageProcessing?.entries.some(e=>e.requirementKey===r.requirementKey)} selected={accepted(avgMediaChoiceArtifactKeyV1(r.requirementKey))}
@@ -302,8 +303,8 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
         reviewLocked={Object.prototype.hasOwnProperty.call((JSON.parse(build.budgetLedgerJson) as {tasks?:object}).tasks??{},`avg.author.visual-review.${r.requirementKey}`)} anyReviewPending={anyReviewPending} onReviewPending={onReviewPending}/>) }
       <button className="lf-action" disabled={editDisabled || pending || familyPending || anyReviewPending || !canAdopt || !allChoices} onClick={() => void onAction(async () => {
         await configureAvgChosenMediaDraftV2({ scope, productionId, expectedDraftRevision: view.draft.revision }); await onReload(); onNotice('已选图片已配置到演出草稿，请到制作页查看并确认演出候选。')
-      })}>将已选图片配置到演出草稿</button>
-      {['recovery-required', 'failed', 'cancelled'].includes(build.status) && <p>本次调用已停止。请先核对原始记录与未知费用，当前不会自动重发。</p>}
+      })}><SfProjectMessage id="/source_096bbe51a7fb3e5095c38cf4" /></button>
+      {['recovery-required', 'failed', 'cancelled'].includes(build.status) && <p><SfProjectMessage id="/source_c607bbcb23e91fad4dd31a1c" /></p>}
     </section>}
   </section>
 }

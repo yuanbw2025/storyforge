@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TtrpgOpenProductionBudgetOwnerV1, TtrpgOpenProductionBudgetValuesV1,
   inspectTtrpgOpenProductionBudgetRevisionV1, prepareTtrpgOpenProductionBudgetRevisionV1,
@@ -71,26 +72,24 @@ export default function TtrpgOpenProductionBudgetRevision(props: {
     if (valid(before, token)) before.onSaved(result)
   })
   return <section className="mt-3 rounded border border-accent/40 bg-accent/5 p-4 text-xs" data-testid="ttrpg-open-budget-revision">
-    <h3 className="font-semibold">修订下一轮制作预算</h3>
-    <p className="my-2 leading-5 text-text-muted">旧轮次已经停止。旧回答、费用和未确认用量继续保留；新上限只用于新方案。核对并保存后，仍需单独确认开始制作。</p>
-    {!inspection && !error && <p role="status">正在读取原制作上限…</p>}
+    <h3 className="font-semibold"><SfProjectMessage id="/source_27627da139eb9127bc369aa1" /></h3>
+    <p className="my-2 leading-5 text-text-muted"><SfProjectMessage id="/source_401fc99e7b716a58ec8c2737" /></p>
+    {!inspection && !error && <p role="status"><SfProjectMessage id="/source_f0ccb4f44a72f911d48a70f3" /></p>}
     {inspection && <>
       <div className="grid gap-3 sm:grid-cols-3">{FIELDS.map(([name, label]) => <label key={name} className="grid gap-1">
         {label}<input aria-label={label} type="number" min="1" step="1" disabled={props.disabled || busy} value={fields[name]}
           onChange={event => { const next = { ...currentFields.current, [name]: event.target.value }; currentFields.current = next; setFields(next); setProposal(null); saveId.current = null }}
           className="rounded border border-border bg-bg-base p-2" />
-        <span className="text-text-muted">原上限 {inspection.budget[name].toLocaleString()}</span>
+        <span className="text-text-muted"><SfProjectMessage id="/source_bcf685fbf33f1b550be28f61" params={{p0: (inspection.budget[name].toLocaleString())}} /></span>
       </label>)}</div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" disabled={props.disabled || busy || !numbersValid} onClick={() => { void preview() }} className="rounded border border-accent/40 px-3 py-2">核对新预算</button>
-        <button type="button" disabled={props.disabled || busy || !proposal || proposal.fieldsKey !== fieldKey(fields)} onClick={() => { void save() }} className="rounded border border-accent/40 px-3 py-2">保存为新制作方案</button>
+        <button type="button" disabled={props.disabled || busy || !numbersValid} onClick={() => { void preview() }} className="rounded border border-accent/40 px-3 py-2"><SfProjectMessage id="/source_c5781c3844ebb7c67016107f" /></button>
+        <button type="button" disabled={props.disabled || busy || !proposal || proposal.fieldsKey !== fieldKey(fields)} onClick={() => { void save() }} className="rounded border border-accent/40 px-3 py-2"><SfProjectMessage id="/source_8960e38ca9726fb7ca773402" /></button>
       </div>
       {proposal && <div className="mt-3 rounded border border-border bg-bg-base p-3" role="status">
-        <p>下一轮最多 {proposal.value.values.maximumModelCalls} 次文本调用，输入 {proposal.value.values.maximumInputTokens.toLocaleString()}、输出 {proposal.value.values.maximumOutputTokens.toLocaleString()} tokens。</p>
-        <ul className="my-2 space-y-1">{proposal.value.previewPlan.tasks.filter(task => task.executionMode === 'model').map(task => <li key={task.taskKey}>
-          {TASKS[task.taskKey] ?? '素材制作'}：输入最多 {task.budgetReservation.inputTokens.toLocaleString()}，输出最多 {task.budgetReservation.outputTokens.toLocaleString()} tokens
-        </li>)}</ul>
-        <p>这是计划预览。原世界、角色设置、媒资要求及费用策略沿用原方案；正式请求仍须通过完整输入与剩余额度检查。</p>
+        <p><SfProjectMessage id="/source_76599cbaa489438cb89c7f0c" params={{p0: (proposal.value.values.maximumModelCalls), p1: (proposal.value.values.maximumInputTokens.toLocaleString()), p2: (proposal.value.values.maximumOutputTokens.toLocaleString())}} /></p>
+        <ul className="my-2 space-y-1">{proposal.value.previewPlan.tasks.filter(task => task.executionMode === 'model').map(task => <li key={task.taskKey}><SfProjectMessage id="/source_c37c94335d7b0cd749657757" params={{p0: (TASKS[task.taskKey] ?? '素材制作'), p1: (task.budgetReservation.inputTokens.toLocaleString()), p2: (task.budgetReservation.outputTokens.toLocaleString())}} /></li>)}</ul>
+        <p><SfProjectMessage id="/source_5ddbe9cb9ac49c15410f9a57" /></p>
       </div>}
     </>}
     {error && <p role="alert" className="mt-3 text-error">{error.replace(/^\[[^\]]+\]\s*/, '')}</p>}

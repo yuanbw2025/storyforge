@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import * as design from '../../lib/ttrpg/open-authoring-design'
@@ -26,6 +27,8 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
   needsInitialFacts: boolean
   beforeGenerate: () => Promise<number>; beforeAdopt: () => Promise<void>; onAdopted: () => Promise<void>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const config = useAIConfigStore(state => state.config)
   const [instruction, setInstruction] = useState(''), [sections, setSections] = useState<Section[]>(() => defaultSections(needsInitialFacts))
   const [runs, setRuns] = useState<Awaited<ReturnType<typeof design.listTtrpgOpenAuthoringDesignRunsV1>>>([])
@@ -136,78 +139,78 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
   const canAdopt = !!review?.adoptionAllowed && review.current && review.runStatus === 'awaiting_confirmation' && !!composition.value && !adoption && !hasUnsavedEdits && !requestDirty
   const missingInitialFacts = needsInitialFacts && sections.includes('situationTemplates') && !sections.includes('factProposals')
   return <section className="md:col-span-2 ttrpg-open-design-assistant" data-testid="ttrpg-open-design-assistant">
-    <h4>与 AI 起草开放设计</h4>
-    <p>使用本作品已保存的世界出口、规则与本桌边界，一次请求三个方向。只在确认选择后保存草稿；正式开始制作仍在后续页面。</p>
+    <h4><SfProjectMessage id="/source_5763c953cbb9eb109ca10677" /></h4>
+    <p><SfProjectMessage id="/source_43da78ecde8739e63eaae5cd" /></p>
     <fieldset disabled={busy || loading}>
-      <label>本次设计要求<textarea aria-label="本次设计要求" maxLength={5000} rows={3} value={instruction} onChange={event => { mark(); setRequestDirty(true); setInstruction(event.target.value) }}/></label>
-      <fieldset><legend>本次要起草的分区</legend>{design.TTRPG_OPEN_AUTHORING_DESIGN_SECTIONS_V1.map(key => <label className="ttrpg-check" key={key}>
+      <label><SfProjectMessage id="/source_5bf9a962ba004edb5d93fcef" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_8117e09e8d5e08cdf6bd64d5")} maxLength={5000} rows={3} value={instruction} onChange={event => { mark(); setRequestDirty(true); setInstruction(event.target.value) }}/>)}} /></label>
+      <fieldset><legend><SfProjectMessage id="/source_c4f677680da062896c2586da" /></legend>{design.TTRPG_OPEN_AUTHORING_DESIGN_SECTIONS_V1.map(key => <label className="ttrpg-check" key={key}>
         <input type="checkbox" checked={sections.includes(key)} onChange={event => { mark(); setRequestDirty(true); setSections(previous => event.target.checked ? [...previous, key] : previous.filter(item => item !== key)) }}/>{labels[key]}</label>)}</fieldset>
-      {missingInitialFacts && <p>空白作品的局势需要事实来源，请勾选“新增世界事实”。生成后仍需本人逐条核对。</p>}
-      <p>本次最多调用 1 次模型；输出验收上限 {design.ttrpgOpenDesignOutputBudgetV1(sections).toLocaleString('zh-CN')} tokens。超出时保留原回答，不能采用。</p>
-      <button className="lf-action lf-action-primary" type="button" disabled={!instruction.trim() || !sections.length || missingInitialFacts || runs.some(item => !terminal.has(item.status))} onClick={generate}>生成三个开放设计方向</button>
-      {runs.some(item => !terminal.has(item.status)) && <p>先查看并处理原请求，之后才能发起新的请求。</p>}
+      {missingInitialFacts && <p><SfProjectMessage id="/source_ed91dc0dccf894c282e3edef" /></p>}
+      <p><SfProjectMessage id="/source_a03b4c351d71d0ed8c113740" params={{p0: (design.ttrpgOpenDesignOutputBudgetV1(sections).toLocaleString('zh-CN'))}} /></p>
+      <button className="lf-action lf-action-primary" type="button" disabled={!instruction.trim() || !sections.length || missingInitialFacts || runs.some(item => !terminal.has(item.status))} onClick={generate}><SfProjectMessage id="/source_fa43e9dbca76568a61c435f7" /></button>
+      {runs.some(item => !terminal.has(item.status)) && <p><SfProjectMessage id="/source_e47123b1472a9e2ce49f0ae1" /></p>}
       {pending && <button className="lf-action" type="button" onClick={() => {
         setInstruction(''); setConfirmed([]); setFactPage(0)
         setSelection(Object.fromEntries(review?.request.sections.map(key => [key, review.candidate.proposals?.proposals[0]?.proposalKey ?? '']) ?? [])); clearPending()
-      }}>放弃本页未保存的要求与选择</button>}
-      {!!runs.length && <label>本作品的设计请求<select aria-label="本作品的设计请求" disabled={pending} value={selectedId ?? ''} onChange={event => {
+      }}><SfProjectMessage id="/source_b6cced7850ca75ecc67a8bc2" /></button>}
+      {!!runs.length && <label><SfProjectMessage id="/source_2cc9c1080efde1d83e048d2a" params={{p0: (<select aria-label={sfProjectCopy.text("/source_019292c615fae6994e6267d8")} disabled={pending} value={selectedId ?? ''} onChange={event => {
         epoch.current++; loadedCandidate.current = ''; setReview(null); setAdoption(null); setRaw(null); setFrozenOutputBudget(null); setUnknownAck(false); setError(''); setRunId(Number(event.target.value))
-      }}>{runs.map(item => <option key={item.id} value={item.id}>请求 {item.id} · {statusLabels[item.status] ?? item.status} · {new Date(item.createdAt).toLocaleString()}</option>)}</select></label>}
-      <button className="lf-action" type="button" onClick={() => setRefresh(value => value + 1)}>刷新原请求状态</button>
+      }}>{runs.map(item => <option key={item.id} value={item.id}><SfProjectMessage id="/source_8910e33738cd5d46de904ddd" params={{p0: (item.id), p1: (statusLabels[item.status] ?? item.status), p2: (new Date(item.createdAt).toLocaleString())}} /></option>)}</select>)}} /></label>}
+      <button className="lf-action" type="button" onClick={() => setRefresh(value => value + 1)}><SfProjectMessage id="/source_2dc2950c274d85ba4b4d96b5" /></button>
     </fieldset>
-    {busy && <p role="status">正在处理本次操作。{controller.current && <button className="lf-action" type="button" onClick={() => controller.current?.abort()}>停止本机等待</button>}</p>}
-    {loading && <p role="status">正在读取原记录…</p>}
-    {selectedRun && <p>原请求状态：{statusLabels[selectedRun.status] ?? selectedRun.status}</p>}
-    {selectedRun && frozenOutputBudget != null && <p>原请求冻结的输出验收上限：{frozenOutputBudget.toLocaleString('zh-CN')} tokens。</p>}
-    {raw != null && <details><summary>查看与下载模型原始回答</summary><pre className="ttrpg-design-json">{raw}</pre>
-      <button className="lf-action" type="button" onClick={() => downloadTextFile(raw, `跑团设计请求-${selectedId}-原始回答.txt`, 'text/plain')}>下载原始回答</button></details>}
+    {busy && <p role="status"><SfProjectMessage id="/source_6e24cb95c06a554a165575db" params={{p0: (controller.current && <button className="lf-action" type="button" onClick={() => controller.current?.abort()}><SfProjectMessage id="/source_0f505fbcf67e5bd4f2cc12d8" /></button>)}} /></p>}
+    {loading && <p role="status"><SfProjectMessage id="/source_a314960cb3e53aedc6ac1f08" /></p>}
+    {selectedRun && <p><SfProjectMessage id="/source_824384eabe47548922b5c10e" params={{p0: (statusLabels[selectedRun.status] ?? selectedRun.status)}} /></p>}
+    {selectedRun && frozenOutputBudget != null && <p><SfProjectMessage id="/source_6efc638857ba4cdbaa3c6a52" params={{p0: (frozenOutputBudget.toLocaleString('zh-CN'))}} /></p>}
+    {raw != null && <details><summary><SfProjectMessage id="/source_7e793bda8f3cd2f2f2b25cbb" /></summary><pre className="ttrpg-design-json">{raw}</pre>
+      <button className="lf-action" type="button" onClick={() => downloadTextFile(raw, `跑团设计请求-${selectedId}-原始回答.txt`, 'text/plain')}><SfProjectMessage id="/source_04f77438152460b91c6f617c" /></button></details>}
     {review && !adoption && <>
-      <p>这份候选的原要求：{review.request.instruction}</p>
-      {requestDirty && <p role="status">上方还有未发送的新要求。请先放弃本页未保存的要求与选择，再确认这份原候选。</p>}
-      {terminal.has(review.runStatus) && <p role="status">原请求已结束，内容保留参考。</p>}
-      {!review.adoptionAllowed && <p role="status">这份历史请求只允许参考。请明确结束原请求后，以当前权限重新起草。</p>}
-      {!review.current && <p role="alert">原草稿、规则或来源已变化，这份设计只可参考。{review.staleReason}</p>}
-      {review.handoffPending && <p role="status">原回答已保存在本作品，本机副本的交接回执仍待核对；可点击“读取原回答并恢复候选”再次交接，不会重新生成。</p>}
-      {hasUnsavedEdits && <p role="status">本窗口还有人工修改，请先保存；原候选不会覆盖这些修改。</p>}
-      <p>原草稿版本 {review.source.revision}；实际读取 {review.readWorldResourceKeys.length} 项世界资源。分区混合后仍会核对局部引用和来源。</p>
+      <p><SfProjectMessage id="/source_4bd9a2ad4558a5ec6ffa033d" params={{p0: (review.request.instruction)}} /></p>
+      {requestDirty && <p role="status"><SfProjectMessage id="/source_3901079916beb5871a968ea6" /></p>}
+      {terminal.has(review.runStatus) && <p role="status"><SfProjectMessage id="/source_eddf2ce39c0bd07d34f5af3c" /></p>}
+      {!review.adoptionAllowed && <p role="status"><SfProjectMessage id="/source_2fca1c682c17aa072706768d" /></p>}
+      {!review.current && <p role="alert"><SfProjectMessage id="/source_7720ef4bd2379d268de89ceb" params={{p0: (review.staleReason)}} /></p>}
+      {review.handoffPending && <p role="status"><SfProjectMessage id="/source_d604b31629a9ae71aae697dd" /></p>}
+      {hasUnsavedEdits && <p role="status"><SfProjectMessage id="/source_46ad77c69357429f8fed73d2" /></p>}
+      <p><SfProjectMessage id="/source_35caa5681673769418b82c88" params={{p0: (review.source.revision), p1: (review.readWorldResourceKeys.length)}} /></p>
       <div className="ttrpg-design-proposals">{review.candidate.proposals?.proposals.map(proposal => <article key={proposal.proposalKey} className="ttrpg-design-proposal">
         <h5>{proposal.title}</h5><p>{proposal.pitch}</p><Comparison patch={proposal.patch}/>
-        <button className="lf-action" type="button" disabled={busy || loading || !!adoption} onClick={() => choose(Object.fromEntries(review.request.sections.map(key => [key, proposal.proposalKey])))}>选择整套：{proposal.title}</button>
+        <button className="lf-action" type="button" disabled={busy || loading || !!adoption} onClick={() => choose(Object.fromEntries(review.request.sections.map(key => [key, proposal.proposalKey])))}><SfProjectMessage id="/source_ed8893de2232a49091983657" params={{p0: (proposal.title)}} /></button>
       </article>)}</div>
-      {!review.candidate.proposals && <p role="alert">原回答未通过候选检查：{review.candidate.artifact.issues.map(issue => issue.message).join('；')}。原草稿保持原样。</p>}
-      {review.candidate.proposals && <fieldset disabled={busy || loading || !!adoption}><legend>比较后选择分区</legend>
+      {!review.candidate.proposals && <p role="alert"><SfProjectMessage id="/source_7a59e581919dcf71c275361b" params={{p0: (review.candidate.artifact.issues.map(issue => issue.message).join('；'))}} /></p>}
+      {review.candidate.proposals && <fieldset disabled={busy || loading || !!adoption}><legend><SfProjectMessage id="/source_c480e0557a5464423f3aa61b" /></legend>
         {review.request.sections.map(key => <label key={key}>{labels[key]}<select aria-label={`选择${labels[key]}来源`} value={selection[key] ?? ''} onChange={event => choose({ ...selection, [key]: event.target.value })}>
           {review.candidate.proposals!.proposals.map(item => <option key={item.proposalKey} value={item.proposalKey}>{item.title}</option>)}</select></label>)}
-        {composition.error && <p role="alert">组合未通过检查：{composition.error}</p>}
-        {!!facts.length && <section><h5>逐条核对选中的新增事实</h5><p>只有勾选的新增事实会记录为本人确认。未勾选的保留为待确认草稿。</p>
-          {facts.slice(factPage * 25, factPage * 25 + 25).map(item => <div key={item.fact.factKey}><label><input type="checkbox" checked={confirmed.includes(item.fact.factKey)} onChange={event => {
+        {composition.error && <p role="alert"><SfProjectMessage id="/source_b9a8cac1fd89d362cbe4319b" params={{p0: (composition.error)}} /></p>}
+        {!!facts.length && <section><h5><SfProjectMessage id="/source_203d58b8ecaa3bdf486d73b4" /></h5><p><SfProjectMessage id="/source_9d7cbc7b0a9140e436a749ce" /></p>
+          {facts.slice(factPage * 25, factPage * 25 + 25).map(item => <div key={item.fact.factKey}><label><SfProjectMessage id="/source_54aa2f1fee3f7bf6fa807da8" params={{p0: (<input type="checkbox" checked={confirmed.includes(item.fact.factKey)} onChange={event => {
             mark(); setConfirmed(previous => event.target.checked ? [...previous, item.fact.factKey] : previous.filter(key => key !== item.fact.factKey))
-          }}/>我确认新增事实 {item.fact.factKey}：{item.fact.subjectRef} · {item.fact.predicateKey} · {JSON.stringify(item.fact.canonicalValue)}</label>
-            <details><summary>核对事实范围与字段来源</summary><pre className="ttrpg-design-json">{JSON.stringify(item.fact, null, 2)}</pre></details></div>)}
-          {facts.length > 25 && <div><button type="button" className="lf-action" disabled={factPage === 0} onClick={() => setFactPage(value => value - 1)}>上一页新增事实</button>
-            <span>{factPage + 1}/{Math.ceil(facts.length / 25)}</span><button type="button" className="lf-action" disabled={(factPage + 1) * 25 >= facts.length} onClick={() => setFactPage(value => value + 1)}>下一页新增事实</button></div>}
+          }}/>), p1: (item.fact.factKey), p2: (item.fact.subjectRef), p3: (item.fact.predicateKey), p4: (JSON.stringify(item.fact.canonicalValue))}} /></label>
+            <details><summary><SfProjectMessage id="/source_b38eda61d299e80fd4faa34b" /></summary><pre className="ttrpg-design-json">{JSON.stringify(item.fact, null, 2)}</pre></details></div>)}
+          {facts.length > 25 && <div><button type="button" className="lf-action" disabled={factPage === 0} onClick={() => setFactPage(value => value - 1)}><SfProjectMessage id="/source_b560d6420f973b9f25400282" /></button>
+            <span>{factPage + 1}/{Math.ceil(facts.length / 25)}</span><button type="button" className="lf-action" disabled={(factPage + 1) * 25 >= facts.length} onClick={() => setFactPage(value => value + 1)}><SfProjectMessage id="/source_497072ccacc2e4fd5c4c9f0f" /></button></div>}
         </section>}
-        <button className="lf-action lf-action-primary" type="button" disabled={!canAdopt} onClick={adopt}>确认选择并保存到开放草稿</button>
+        <button className="lf-action lf-action-primary" type="button" disabled={!canAdopt} onClick={adopt}><SfProjectMessage id="/source_5ecaf165c624da5ccf0b5969" /></button>
       </fieldset>}
     </>}
-    {adoption && <section role="status"><p>这份设计已保存到草稿版本 {adoption.targetRevision}。当前页面读取作者最新草稿。</p>
+    {adoption && <section role="status"><p><SfProjectMessage id="/source_a1b90e6627c6561d519253b9" params={{p0: (adoption.targetRevision)}} /></p>
       {selectedRun?.status !== 'completed' && <button className="lf-action" type="button" disabled={busy || loading} onClick={() => void act(async () => {
         const result = await design.reconcileTtrpgOpenAuthoringDesignAdoptionV1({ scope, runId: adoption.runId })
         if (live.current) setNotice(result.receiptPending ? `草稿已保存，回执仍待补齐：${result.terminalError}` : '原采纳回执已补齐；保留作者之后的修改。')
-      })}>补齐原采纳回执</button>}</section>}
+      })}><SfProjectMessage id="/source_5582e2c136df23087ef8f51b" /></button>}</section>}
     {selectedRun && !terminal.has(selectedRun.status) && !adoption && <fieldset disabled={busy || loading}>
-      {(['paused', 'recovering', 'running'].includes(selectedRun.status) || review?.handoffPending) && <><p>刷新或停止等待不会重新发送。已绑定的本机请求只读取原服务回执；其他历史请求只读取已保存回答。</p>
+      {(['paused', 'recovering', 'running'].includes(selectedRun.status) || review?.handoffPending) && <><p><SfProjectMessage id="/source_2d7e4db755b02887514b1632" /></p>
         <button className="lf-action" type="button" onClick={() => void act(async () => {
           const result = await design.recoverTtrpgOpenDesignOriginalReceiptV1({ scope, runId: selectedRun.id })
           if (live.current) setNotice(result.candidate ? `已从原回答恢复候选，没有重新请求模型。${result.handoffPending ? '本机副本交接待核对，原回答已保存。' : ''}`
             : result.status === 'accepted' || result.status === 'running' ? '原本机请求仍在执行，请稍后明确刷新；没有重发。'
               : '原本机请求未完整成功，原回执及部分回答已保留；没有生成候选或重发。')
-        })}>读取原回答并恢复候选</button></>}
-      {['paused', 'running', 'recovering'].includes(selectedRun.status) && <label><input type="checkbox" checked={unknownAck} onChange={event => setUnknownAck(event.target.checked)}/>我已核对原请求，仍需结束这份结果未知的等待；服务端可能已经处理</label>}
+        })}><SfProjectMessage id="/source_99af075f6f3afe829b2a96a3" /></button></>}
+      {['paused', 'running', 'recovering'].includes(selectedRun.status) && <label><SfProjectMessage id="/source_9d88cb21a17c3c8f8ea4d47b" params={{p0: (<input type="checkbox" checked={unknownAck} onChange={event => setUnknownAck(event.target.checked)}/>)}} /></label>}
       <button className="lf-action" type="button" disabled={['paused', 'running', 'recovering'].includes(selectedRun.status) && !unknownAck} onClick={() => void act(async () => {
         await design.dismissTtrpgOpenAuthoringDesignRequestV1({ scope, runId: selectedRun.id, confirmation: 'discard-design-request-v1', acknowledgeUnknown: unknownAck })
         if (live.current) { clearPending(); setNotice('这份请求已明确结束，原回答与记录保留。') }
-      })}>结束这份请求，不采用候选</button>
+      })}><SfProjectMessage id="/source_b7ae302f5755c8e97a9d27fd" /></button>
     </fieldset>}
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
   </section>

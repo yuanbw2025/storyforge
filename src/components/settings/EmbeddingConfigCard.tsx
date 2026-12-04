@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { IS_SHOWCASE } from '../../lib/showcase/policy'
 import ShowcaseNotice from '../showcase/ShowcaseNotice'
 /** Independent vector-service configuration. Local retrieval is automatic; no maintenance control is shown here. */
@@ -19,17 +20,15 @@ export default function EmbeddingConfigCard() {
 }
 
 function EmbeddingConfigCardFull() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { embedding, setEmbeddingConfig } = useAIConfigStore()
   return (
     <details className="bg-bg-surface border border-border rounded-xl p-4 mb-6">
-      <summary className="cursor-pointer text-sm font-medium text-text-primary">独立语义检索服务（高级 · 可选）</summary>
+      <summary className="cursor-pointer text-sm font-medium text-text-primary"><SfProjectMessage id="/source_d3df4f4b16e91c67bb0b9c81" /></summary>
       <p className="mt-3 mb-3 text-[13px] leading-relaxed text-text-muted">
-        本机检索自动工作，无需维护索引。配置独立向量服务后可补充语义匹配；相关查询和正文片段会发往该服务，聊天模型的 Key 不会用于此处。
-      </p>
-      <label className="mb-3 flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
-        <input type="checkbox" checked={embedding.enabled} onChange={e => setEmbeddingConfig({ enabled: e.target.checked })} className="accent-accent" />
-        使用独立向量服务
-      </label>
+        <SfProjectMessage id="/source_6b70d4497dbfc37cb09e1d5a" /></p>
+      <label className="mb-3 flex items-center gap-2 text-sm text-text-secondary cursor-pointer"><SfProjectMessage id="/source_23c1f6d289459acbacd58391" params={{p0: (<input type="checkbox" checked={embedding.enabled} onChange={e => setEmbeddingConfig({ enabled: e.target.checked })} className="accent-accent" />)}} /></label>
       {embedding.enabled && (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
@@ -51,8 +50,8 @@ function EmbeddingConfigCardFull() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-text-secondary mb-1">Base URL</label>
-              <input aria-label="语义检索服务 Base URL" type="text" value={embedding.baseUrl} onChange={e => setEmbeddingConfig({ baseUrl: e.target.value })}
+              <label className="block text-xs text-text-secondary mb-1"><SfProjectMessage id="/source_70589413a3c9793339fcf764" /></label>
+              <input aria-label={sfProjectCopy.text("/source_98d8d08a1064aca89f2f6e3e")} type="text" value={embedding.baseUrl} onChange={e => setEmbeddingConfig({ baseUrl: e.target.value })}
                 className="w-full px-3 py-1.5 bg-bg-base border border-border rounded text-text-primary text-xs focus:outline-none focus:border-accent" />
               {(() => {
                 const pair = PROXY_PAIRS.find(p => embedding.baseUrl === p.proxy || embedding.baseUrl === p.direct)
@@ -61,28 +60,26 @@ function EmbeddingConfigCardFull() {
                 return isProxy ? (
                   <button onClick={() => setEmbeddingConfig({ baseUrl: pair.direct })}
                     className="mt-1 text-[13px] px-2 py-1 rounded bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors">
-                    🔗 切换到直连(线上部署用)
-                  </button>
+                    <SfProjectMessage id="/source_6b248ea3f2a23bcbb333294b" /></button>
                 ) : hasLocalProviderProxy() ? (
                   <button onClick={() => setEmbeddingConfig({ baseUrl: pair.proxy })}
                     className="mt-1 text-[13px] px-2 py-1 rounded bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors">
-                    🔄 切换到本地代理(本地运行用)
-                  </button>
+                    <SfProjectMessage id="/source_870e8fe2be4ce39d692b66f3" /></button>
                 ) : null
               })()}
             </div>
             <div>
-              <label className="block text-xs text-text-secondary mb-1">嵌入模型</label>
-              <input aria-label="嵌入模型" type="text" value={embedding.model} onChange={e => setEmbeddingConfig({ model: e.target.value })}
+              <label className="block text-xs text-text-secondary mb-1"><SfProjectMessage id="/source_11497d72d8d8e866b961f958" /></label>
+              <input aria-label={sfProjectCopy.text("/source_11497d72d8d8e866b961f958")} type="text" value={embedding.model} onChange={e => setEmbeddingConfig({ model: e.target.value })}
                 className="w-full px-3 py-1.5 bg-bg-base border border-border rounded text-text-primary text-xs focus:outline-none focus:border-accent" />
             </div>
           </div>
           <div>
-            <label className="block text-xs text-text-secondary mb-1">API Key <span className="text-text-muted">(本地 Ollama 可留空)</span></label>
-            <input aria-label="语义检索服务 API Key" type="password" value={embedding.apiKey} onChange={e => setEmbeddingConfig({ apiKey: e.target.value })}
-              placeholder="sk-..." className="w-full px-3 py-1.5 bg-bg-base border border-border rounded text-text-primary text-xs focus:outline-none focus:border-accent" />
+            <label className="block text-xs text-text-secondary mb-1"><SfProjectMessage id="/source_d2a45d9e5d0564050fb89aa4" params={{p0: (<span className="text-text-muted"><SfProjectMessage id="/source_85cc651dbd480b4dfbc37fa7" /></span>)}} /></label>
+            <input aria-label={sfProjectCopy.text("/source_277c65ecdbaec7e5b621579b")} type="password" value={embedding.apiKey} onChange={e => setEmbeddingConfig({ apiKey: e.target.value })}
+              placeholder={sfProjectCopy.text("/source_6946d3ffe03d648cf11d876d")} className="w-full px-3 py-1.5 bg-bg-base border border-border rounded text-text-primary text-xs focus:outline-none focus:border-accent" />
             {hasUnmatchedSessionCredentialV1('embedding') && (
-              <p className="mt-2 text-xs text-text-secondary" role="status">临时 API Key 未能与当前配置匹配，请确认嵌入服务地址后重新填写。</p>
+              <p className="mt-2 text-xs text-text-secondary" role="status"><SfProjectMessage id="/source_6cbaadd896d800326b2bfbd1" /></p>
             )}
           </div>
         </div>

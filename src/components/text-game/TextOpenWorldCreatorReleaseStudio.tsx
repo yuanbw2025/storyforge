@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
 import { CheckCircle2, LoaderCircle, Rocket, ShieldCheck } from 'lucide-react'
@@ -40,6 +41,8 @@ export default function TextOpenWorldCreatorReleaseStudio(props: {
   disabled?: boolean
   onPublished: (receipt: ProductProductionPublishReceiptV1) => void | Promise<void>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [prepared, setPrepared] = useState<PreparedTextOpenWorldCreatorPublicationV1 | null>(null)
   const [releaseLabel, setReleaseLabel] = useState('')
   const [acknowledgement, setAcknowledgement] = useState(EMPTY_ACKNOWLEDGEMENT)
@@ -110,9 +113,9 @@ export default function TextOpenWorldCreatorReleaseStudio(props: {
   }
 
   return <section className="mt-5 rounded border border-success/30 bg-bg-elevated p-5" data-testid="text-open-world-creator-release-studio">
-    <div className="flex items-center gap-2"><Rocket className="h-4 w-4 text-success" /><h2 className="text-sm font-semibold">正式发布 ProductRelease</h2></div>
-    <p className="mt-2 text-[10px] leading-5 text-text-muted">发布前重新读取完整权威链，并在一个事务中冻结来源、受治理产物、装配报告、质量回执、媒资与作者授权。</p>
-    {loading && <p className="mt-4 flex items-center gap-2 text-xs text-text-muted" role="status"><LoaderCircle className="h-4 w-4 animate-spin" />正在复验发布候选…</p>}
+    <div className="flex items-center gap-2"><Rocket className="h-4 w-4 text-success" /><h2 className="text-sm font-semibold"><SfProjectMessage id="/source_fa4c0c23a26d8fed9abe5e7f" /></h2></div>
+    <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_a3c4566a978a2f892b3e6ee8" /></p>
+    {loading && <p className="mt-4 flex items-center gap-2 text-xs text-text-muted" role="status"><SfProjectMessage id="/source_95b41bf338d6bc310f6c5dc8" params={{p0: (<LoaderCircle className="h-4 w-4 animate-spin" />)}} /></p>}
     {error && <p className="mt-4 rounded border border-error/30 bg-error/5 p-3 text-xs text-error" role="alert">{error}</p>}
     {prepared && !receipt && <>
       <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3" data-testid="text-open-world-creator-release-evidence">
@@ -126,21 +129,19 @@ export default function TextOpenWorldCreatorReleaseStudio(props: {
           ['媒资', `${prepared.mediaAssetKeys.length} 项`],
         ].map(([label, value]) => <div key={label} className="rounded bg-bg-base p-3 text-[10px]"><span className="block text-text-muted">{label}</span><code className="mt-1 block break-all text-text-primary">{value}</code></div>)}
       </div>
-      <label className="mt-4 block text-xs text-text-muted">发布名称<input aria-label="Creator Release 发布名称" maxLength={500} value={releaseLabel} onChange={event => setReleaseLabel(event.target.value)} className="mt-2 block w-full rounded border border-border bg-bg-base p-3 text-text-primary" /></label>
+      <label className="mt-4 block text-xs text-text-muted"><SfProjectMessage id="/source_b0161bea2ecf76794bcd7154" params={{p0: (<input aria-label={sfProjectCopy.text("/source_55b17d6371b81f52aedf02c1")} maxLength={500} value={releaseLabel} onChange={event => setReleaseLabel(event.target.value)} className="mt-2 block w-full rounded border border-border bg-bg-base p-3 text-text-primary" />)}} /></label>
       <fieldset className="mt-4 grid gap-2" disabled={busy || props.disabled}>
-        <legend className="mb-2 flex items-center gap-2 text-xs font-semibold"><ShieldCheck className="h-4 w-4 text-success" />作者最终确认</legend>
+        <legend className="mb-2 flex items-center gap-2 text-xs font-semibold"><SfProjectMessage id="/source_f5cfc9d4b754fc6fecd3e7be" params={{p0: (<ShieldCheck className="h-4 w-4 text-success" />)}} /></legend>
         {ACKNOWLEDGEMENT_ROWS.map(row => <label key={row.key} className="flex gap-3 rounded border border-border bg-bg-base p-3 text-xs">
           <input type="checkbox" checked={acknowledgement[row.key]} onChange={event => setAcknowledgement(current => ({ ...current, [row.key]: event.target.checked }))} />
           <span><strong className="block text-text-primary">{row.label}</strong><span className="mt-1 block text-[10px] leading-5 text-text-muted">{row.description}</span></span>
         </label>)}
       </fieldset>
-      <button type="button" disabled={busy || props.disabled || !allAcknowledged || !releaseLabel.trim()} onClick={() => void publish()} className="mt-4 flex items-center gap-2 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40">
-        {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Rocket className="h-3.5 w-3.5" />}复验并原子发布 v{prepared.releaseVersion}
-      </button>
+      <button type="button" disabled={busy || props.disabled || !allAcknowledged || !releaseLabel.trim()} onClick={() => void publish()} className="mt-4 flex items-center gap-2 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_8d790bd73b71769239419c85" params={{p0: (busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Rocket className="h-3.5 w-3.5" />), p1: (prepared.releaseVersion)}} /></button>
     </>}
     {receipt && <div className="mt-4 rounded border border-success/30 bg-success/5 p-4 text-xs text-success" data-testid="text-open-world-creator-release-success">
-      <strong className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" />ProductRelease v{receipt.releaseVersion} 已发布</strong>
-      <p className="mt-2">玩家运行时将读取不可变 Release；后续修复不会改写这一版本。</p><code className="mt-2 block break-all">{receipt.releaseContentHash}</code>
+      <strong className="flex items-center gap-2"><SfProjectMessage id="/source_79e7505689338318c0ca2282" params={{p0: (<CheckCircle2 className="h-4 w-4" />), p1: (receipt.releaseVersion)}} /></strong>
+      <p className="mt-2"><SfProjectMessage id="/source_b7352a18ff43299bba6ee82d" /></p><code className="mt-2 block break-all">{receipt.releaseContentHash}</code>
     </div>}
   </section>
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { X, CheckCircle2, AlertTriangle, RotateCcw, FileText, Trash2, ArrowRight, BookOpenCheck } from 'lucide-react'
 import type { UnifiedParseResult } from '../../../lib/types'
@@ -38,6 +39,8 @@ interface Props {
 export default function ImportReportModal({
   session, onRetryFailed, onClose, onDiscard, onNavigate, onReviewCodex, review, evidence, onStartAnalysis, onDownloadOriginal,
 }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const toReference = session.importTarget === 'reference'
   const { done, failed, totalWv, totalChars, totalOl, failedChunks } = useMemo(() => {
     const done = session.chunks.filter(c => c.status === 'done').length
@@ -91,27 +94,20 @@ export default function ImportReportModal({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {/* 文件信息 */}
           <div className="bg-bg-base border border-border rounded-lg p-3">
-            <div className="flex items-center gap-1.5 text-xs text-text-muted mb-1">
-              <FileText className="w-3 h-3" /> 文件
-            </div>
+            <div className="flex items-center gap-1.5 text-xs text-text-muted mb-1"><SfProjectMessage id="/source_7133c24858781cc11ca1f94c" params={{p0: (<FileText className="w-3 h-3" />)}} /></div>
             <div className="text-sm text-text-primary font-medium break-all">{session.filename}</div>
-            <div className="text-xs text-text-muted mt-1">
-              {session.totalChars.toLocaleString()} 字 · {session.totalChunks} 块 ·
-              每块 {session.chunkSize.toLocaleString()} 字
-            </div>
+            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_248e5f89b05e5d47ce0e986f" params={{p0: (session.totalChars.toLocaleString()), p1: (session.totalChunks), p2: (session.chunkSize.toLocaleString())}} /></div>
           </div>
 
           {/* 结果摘要 */}
           <div className="grid grid-cols-5 gap-2">
-            <StatCard label="成功块" value={done} color="text-success" />
-            <StatCard label="失败块" value={failed} color={failed > 0 ? 'text-error' : 'text-text-muted'} />
-            <StatCard label="世界观字段+" value={totalWv} color="text-accent" />
-            <StatCard label="累计角色+" value={totalChars} color="text-accent" />
-            <StatCard label="词条候选" value={codexCandidates} color="text-accent" />
+            <StatCard label={sfProjectCopy.text("/source_47f3bfee03412af6f881aec4")} value={done} color="text-success" />
+            <StatCard label={sfProjectCopy.text("/source_676d0488224678e97c9db8b5")} value={failed} color={failed > 0 ? 'text-error' : 'text-text-muted'} />
+            <StatCard label={sfProjectCopy.text("/source_1737bd4172e68a432fcfa18c")} value={totalWv} color="text-accent" />
+            <StatCard label={sfProjectCopy.text("/source_944a6a61761cb12f6caa468c")} value={totalChars} color="text-accent" />
+            <StatCard label={sfProjectCopy.text("/source_f0d3867da8c0de08546f8a6e")} value={codexCandidates} color="text-accent" />
           </div>
-          <div className="text-xs text-text-muted">
-            大纲节点累计 +{totalOl} 个。异名角色请由作者核对；不会自动合并。
-          </div>
+          <div className="text-xs text-text-muted"><SfProjectMessage id="/source_470ae7635046516222dfa9e9" params={{p0: (totalOl)}} /></div>
 
           {/* 已导入提示 —— 数据在解析时已实时入库,无需再点「导入」 */}
           {done > 0 && (
@@ -145,16 +141,14 @@ export default function ImportReportModal({
                       : `${codexCandidates} 条 Codex 候选等待作者审查`}
                   </div>
                   <div className="text-xs text-text-secondary mt-1">
-                    AI 分类不会自动写库；可逐条取消、改名或改分类后再确认。
-                  </div>
+                    <SfProjectMessage id="/source_628388da272ffa9419cc1433" /></div>
                 </div>
                 {onReviewCodex && !session.codexAdoption && (
                   <button
                     onClick={onReviewCodex}
                     className="px-3 py-2 bg-accent text-white text-xs rounded hover:bg-accent-hover shrink-0"
                   >
-                    审查并选择
-                  </button>
+                    <SfProjectMessage id="/source_4e8d07e7d781dedf4021c578" /></button>
                 )}
               </div>
             </div>
@@ -163,7 +157,7 @@ export default function ImportReportModal({
           {/* finalReport 详文 */}
           {session.finalReport && (
             <div className="bg-bg-base border border-border rounded-lg p-3">
-              <div className="text-xs text-text-secondary mb-1.5">任务汇报</div>
+              <div className="text-xs text-text-secondary mb-1.5"><SfProjectMessage id="/source_8384cb87aca5ab555cc12d6b" /></div>
               <pre className="text-xs text-text-primary font-mono whitespace-pre-wrap max-h-64 overflow-y-auto leading-relaxed">
                 {session.finalReport}
               </pre>
@@ -175,14 +169,12 @@ export default function ImportReportModal({
             <div className="bg-error/5 border border-error/30 rounded-lg p-3">
               <div className="flex items-center gap-1.5 text-xs text-error mb-2">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                <strong>{failedChunks.length} 个块解析失败或已停止</strong>
+                <strong><SfProjectMessage id="/source_368b7e7aef336d7b0bf8c8e0" params={{p0: (failedChunks.length)}} /></strong>
               </div>
               <div className="max-h-40 overflow-y-auto space-y-1 text-xs">
                 {failedChunks.map(c => (
                   <div key={c.index} className="bg-bg-base p-2 rounded border border-error/20">
-                    <div className="text-text-primary font-medium">
-                      第 {c.index + 1} 块{c.label ? ` · ${c.label}` : ''}
-                    </div>
+                    <div className="text-text-primary font-medium"><SfProjectMessage id="/source_281852c72e062046fc1bb2b3" params={{p0: (c.index + 1), p1: (c.label ? ` · ${c.label}` : '')}} /></div>
                     <div className="text-text-muted mt-0.5 break-all">
                       {c.errorMessage || '未知错误'}
                     </div>
@@ -190,17 +182,16 @@ export default function ImportReportModal({
                 ))}
               </div>
               <div className="mt-2 text-[11px] text-text-muted leading-relaxed">
-                旧尝试的结果无法核实时，不会自动发送新的请求。
-              </div>
+                <SfProjectMessage id="/source_04c6bdfae28d2b0fe7bfe75f" /></div>
             </div>
           )}
 
           {evidence && !evidence.candidate && (
             <div className="bg-warning/5 border border-warning/30 rounded-lg p-3 text-sm">
-              <p>本块有保留的尝试记录。打开或继续本任务不会重新发送请求。</p>
+              <p><SfProjectMessage id="/source_5d00a0025e02212cc1f20d3f" /></p>
               {attemptNote && <p className="mt-1 text-xs text-text-secondary">{attemptNote}</p>}
               {evidence.raw !== null && <details className="mt-2">
-                <summary>查看已保留的模型原答</summary>
+                <summary><SfProjectMessage id="/source_675547702c125e2e471383dd" /></summary>
                 <pre className="whitespace-pre-wrap max-h-40 overflow-y-auto">{evidence.raw}</pre>
               </details>}
             </div>
@@ -213,28 +204,24 @@ export default function ImportReportModal({
           )}
         </div>
 
-        {onDownloadOriginal && <p className="px-5 pb-3 text-xs text-text-muted">原件保存在本机，清理会话时才删除。项目 JSON 备份不含原文件，请单独下载保留。</p>}
+        {onDownloadOriginal && <p className="px-5 pb-3 text-xs text-text-muted"><SfProjectMessage id="/source_a1b0b1de29a92b5544f0626b" /></p>}
         {/* Footer */}
         <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-border bg-bg-base">
           <button
             onClick={onDiscard}
             className="flex items-center gap-1.5 px-3 py-2 text-xs text-text-muted hover:text-error hover:bg-error/10 rounded"
-            title="删除本次会话、日志和本机原件（保留已入库的数据）"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> 清理会话
-          </button>
+            title={sfProjectCopy.text("/source_ab2114d460d5800ca7cc25e9")}
+          ><SfProjectMessage id="/source_2c078a7c512e57271b67e3ad" params={{p0: (<Trash2 className="w-3.5 h-3.5" />)}} /></button>
           <div className="flex items-center gap-2">
-            {onDownloadOriginal && <button type="button" onClick={onDownloadOriginal} className="px-3 py-2 text-xs text-accent border border-border rounded">下载原文件</button>}
+            {onDownloadOriginal && <button type="button" onClick={onDownloadOriginal} className="px-3 py-2 text-xs text-accent border border-border rounded"><SfProjectMessage id="/source_aa1d4263667a808615b73785" /></button>}
             {failedChunks.length > 0 && !evidence && (
               <button
                 onClick={onRetryFailed}
                 className="flex items-center gap-1.5 px-4 py-2 bg-warning text-white text-sm rounded hover:bg-warning/90"
-              >
-                <RotateCcw className="w-4 h-4" /> 核对并继续
-              </button>
+              ><SfProjectMessage id="/source_b9b6eef17cdce0abf149d23f" params={{p0: (<RotateCcw className="w-4 h-4" />)}} /></button>
             )}
             {onStartAnalysis && <button onClick={onStartAnalysis}
-              className="px-3 py-2 bg-accent text-white text-sm rounded">开始{session.analysisDepth === 'deep' ? '深层' : '浅层'}分析</button>}
+              className="px-3 py-2 bg-accent text-white text-sm rounded"><SfProjectMessage id="/source_77d82265f2199f9cc2487feb" params={{p0: (session.analysisDepth === 'deep' ? '深层' : '浅层')}} /></button>}
             {onNavigate && done > 0 && (
               <button
                 onClick={onNavigate}
@@ -280,6 +267,8 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
   /** 目标 scope（session.targetScope）：同名对照只在该实际写入范围内做，避免跨世界误报。 */
   targetScope?: WorkspaceScope
 }) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const [draft, setDraft] = useState(() => structuredClone(review.candidate.result))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -331,36 +320,30 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
   }
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-      <section role="dialog" aria-modal="true" aria-label="审查导入候选"
+      <section role="dialog" aria-modal="true" aria-label={sfProjectCopy2.text("/source_3c35d12af414cfd991a9e73b")}
         className="bg-bg-surface border border-border rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto p-5 space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="font-semibold text-text-primary">审查第 {review.candidate.chunkIndex + 1} 块</h3>
-          <button aria-label="稍后审查" onClick={onClose} disabled={saving}><X className="w-4 h-4" /></button>
+          <h3 className="font-semibold text-text-primary"><SfProjectMessage id="/source_88905bcfbebe9a7e502a05b4" params={{p0: (review.candidate.chunkIndex + 1)}} /></h3>
+          <button aria-label={sfProjectCopy2.text("/source_e6ee5493ac00e93df3b6575c")} onClick={onClose} disabled={saving}><X className="w-4 h-4" /></button>
         </div>
-        <p className="text-sm text-text-secondary break-all">{filename}。确认后才保存本块内容，可先修改或删除不需要的内容。</p>
+        <p className="text-sm text-text-secondary break-all"><SfProjectMessage id="/source_0b1cc5c9ebe54c75cbd4b17e" params={{p0: (filename)}} /></p>
 
         {/* 032-L1-d-CHAR：同名提示（仅当候选与目标世界既有条目同名时出现） */}
         {sameNameConflicts.length > 0 && (
           <div role="status" className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed">
             <div className="flex items-start gap-1.5 mb-1.5 text-warning">
               <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-              <span className="font-medium">检测到 {sameNameConflicts.length} 处同名条目（目标世界内已存在）</span>
+              <span className="font-medium"><SfProjectMessage id="/source_3182c99bb379ff6a2e64322d" params={{p0: (sameNameConflicts.length)}} /></span>
             </div>
             <ul className="space-y-1 mb-2">
               {sameNameConflicts.map((conflict, index) => (
                 <li key={`${conflict.kind}-${conflict.incomingName}-${index}`} className="text-text-secondary">
-                  <span className="text-text-primary font-medium">
-                    候选{conflict.kind === 'character' ? '角色' : '大纲'}「{conflict.incomingName}」
-                  </span>
-                  <span className="text-text-muted"> → 已有同名{conflict.kind === 'character' ? '角色' : '大纲'}「{conflict.existingName}」
-                    {conflict.similarity != null && conflict.similarity !== 1 && `（相似度 ${Math.round(conflict.similarity * 100)}%）`}
-                  </span>
+                  <span className="text-text-primary font-medium"><SfProjectMessage id="/source_4cdd3f2f45aeea251afb5226" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.incomingName)}} /></span>
+                  <span className="text-text-muted"><SfProjectMessage id="/source_5b3b778db23af08ea4d0e13a" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.existingName), p2: (conflict.similarity != null && conflict.similarity !== 1 && `（相似度 ${Math.round(conflict.similarity * 100)}%）`)}} /></span>
                 </li>
               ))}
             </ul>
-            <p className="text-text-muted">
-              将按既有规则处理，不会静默覆盖或删除：世界观同名字段去重后追加；{SAME_NAME_CONFLICT_RULES_V1.characterAppend}{SAME_NAME_CONFLICT_RULES_V1.outlineMerge}异名条目一律保留不动。
-            </p>
+            <p className="text-text-muted"><SfProjectMessage id="/source_eb0a3bac6973a214697a4e5d" params={{p0: (SAME_NAME_CONFLICT_RULES_V1.characterAppend), p1: (SAME_NAME_CONFLICT_RULES_V1.outlineMerge)}} /></p>
           </div>
         )}
 
@@ -373,21 +356,19 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
                   onChange={next => setDraft(current => ({ ...current, [key]: next }))} />
               </details>
             ))}
-          {Boolean(draft.codexCandidates?.length) && <p className="text-sm text-text-secondary">
-            另有 {draft.codexCandidates?.length} 条词条候选，完成文档导入后可单独审查。
-          </p>}
+          {Boolean(draft.codexCandidates?.length) && <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_07555f6ccb8f9b142b9ba876" params={{p0: (draft.codexCandidates?.length)}} /></p>}
           {!Object.values(draft).some(value => value && Object.keys(value).length > 0) &&
-            <p className="text-sm text-text-secondary">本块没有提取到可保存的内容。确认后可继续处理下一块。</p>}
+            <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_cd9f61426b607cf06996e62e" /></p>}
         </div>
         {attemptNote && <p className="text-xs text-text-secondary">{attemptNote}</p>}
         {review.raw !== null && <details className="text-sm text-text-secondary">
-          <summary>查看模型原答</summary>
+          <summary><SfProjectMessage id="/source_73ea7686cac497f93ba58562" /></summary>
           <pre className="whitespace-pre-wrap max-h-40 overflow-y-auto mt-2">{review.raw}</pre>
         </details>}
-        {!review.canConfirm && <p className="text-sm text-text-secondary">需要先恢复或重新上传相同原文件，才能确认本块。</p>}
+        {!review.canConfirm && <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_1195a6ba32817b8f43cc21b0" /></p>}
         {error && <p role="alert" className="text-sm text-error">{error}</p>}
         <div className="flex justify-end gap-3">
-          <button onClick={onClose} disabled={saving} className="px-3 py-2 text-sm">稍后审查</button>
+          <button onClick={onClose} disabled={saving} className="px-3 py-2 text-sm"><SfProjectMessage id="/source_e6ee5493ac00e93df3b6575c" /></button>
           <button onClick={confirm} disabled={saving || !review.canConfirm}
             className="px-4 py-2 rounded bg-accent text-white text-sm disabled:opacity-50">{saving ? '保存中…' : '确认保存本块'}</button>
         </div>

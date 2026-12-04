@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Landmark, Loader2, ScanSearch, X } from 'lucide-react'
 import type { FactStatus, Project, WorkspaceScope } from '../../lib/types'
@@ -31,6 +32,8 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
   project: Project
   onShowFacts: () => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const {
     facts, loading, load, confirmFact, replaceConstitutionFact, rejectFact,
   } = useFactLedgerStore()
@@ -229,16 +232,14 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
       <div className="flex items-center justify-between gap-3 mb-1">
         <div className="flex items-center gap-2">
           <Landmark className="w-5 h-5 text-amber-400" />
-          <h1 className="text-lg font-bold text-text-primary">世界宪法（CONSISTENCY-3）</h1>
+          <h1 className="text-lg font-bold text-text-primary"><SfProjectMessage id="/source_a90253389da03963c15f0ab0" /></h1>
         </div>
         <button onClick={onShowFacts}
           className="px-3 py-1.5 text-xs rounded-md bg-bg-elevated text-text-secondary hover:text-text-primary">
-          查看世界事实
-        </button>
+          <SfProjectMessage id="/source_f03fcbfab8e109fea647a647" /></button>
       </div>
       <p className="text-xs text-text-muted mb-4">
-        扫描只从登记过的设定字段和主题闭集中提取逐字证据，结果一律是候选。作者确认时，同一主体、同一主题的不同值会被硬性阻止。
-      </p>
+        <SfProjectMessage id="/source_3278ee5ad49f4842aa168359" /></p>
 
       <div className="mb-4 p-3 rounded-lg border border-border bg-bg-elevated/60">
         <div className="flex items-center gap-2 flex-wrap">
@@ -250,22 +251,18 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
           {unsafeRunId != null && (
             <button onClick={() => void handleAbandonScan()} disabled={scanBusy}
               className="px-3 py-1.5 rounded-md border border-rose-500/40 bg-rose-500/10 text-xs text-rose-300 hover:bg-rose-500/20 disabled:opacity-50">
-              放弃不可判定运行
-            </button>
+              <SfProjectMessage id="/source_72b1b818be27da3a386b72ba" /></button>
           )}
           {message && <span className="text-[11px] text-text-muted">{message}</span>}
         </div>
         {scanCandidate && (
           <div className="mt-3 p-3 rounded-md border border-amber-500/30 bg-amber-500/5">
-            <p className="text-xs font-medium text-amber-300">
-              扫描批次待确认（{scanCandidate.assertions.length} 条）
-            </p>
+            <p className="text-xs font-medium text-amber-300"><SfProjectMessage id="/source_94733e99f558354d00309941" params={{p0: (scanCandidate.assertions.length)}} /></p>
             <p className="text-[11px] text-text-muted mt-1">
-              当前仅保存在可恢复候选中，尚未写入事实库。批次确认后也只会成为“待确认”事实，不会直接成为 Canon。
-            </p>
+              <SfProjectMessage id="/source_9d40919547002ae0c7102649" /></p>
             <div className="mt-2 space-y-1.5 max-h-48 overflow-y-auto">
               {scanCandidate.assertions.length === 0 && (
-                <p className="text-xs text-text-muted">本次没有可靠闭集断言，可确认完成空批次或直接否决。</p>
+                <p className="text-xs text-text-muted"><SfProjectMessage id="/source_05d4f04e34b75e39d9680968" /></p>
               )}
               {scanCandidate.assertions.map((item, index) => (
                 <div key={`${item.sourceKey}:${index}`} className="text-xs text-text-secondary">
@@ -282,8 +279,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
               {!resumeAdoption && (
                 <button onClick={() => void handleRejectScan()} disabled={scanBusy}
                   className="px-3 py-1.5 rounded-md bg-rose-500/10 text-xs text-rose-300 hover:bg-rose-500/20 disabled:opacity-50">
-                  否决本批扫描
-                </button>
+                  <SfProjectMessage id="/source_38ec7c645c4d5a4ab76e2ed4" /></button>
               )}
             </div>
           </div>
@@ -291,8 +287,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
         {replacementCandidateId != null && (
           <button onClick={() => void handleExplicitReplacement()}
             className="mt-2 px-3 py-1.5 rounded-md border border-rose-500/40 bg-rose-500/10 text-xs text-rose-300 hover:bg-rose-500/20">
-            明确以本候选取代互斥旧宪法
-          </button>
+            <SfProjectMessage id="/source_f1ee84fc2ce8bf7e682923f6" /></button>
         )}
       </div>
 
@@ -307,7 +302,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
 
       {loading && <p className="text-sm text-text-muted">加载中…</p>}
       {!loading && rows.length === 0 && (
-        <p className="text-sm text-text-muted py-8 text-center">暂无{TAB_LABEL[tab]}世界宪法断言。</p>
+        <p className="text-sm text-text-muted py-8 text-center"><SfProjectMessage id="/source_9732786afd1afa16829c0428" params={{p0: (TAB_LABEL[tab])}} /></p>
       )}
       <div className="space-y-2">
         {rows.map(fact => (
@@ -318,18 +313,15 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
                 <span className="text-text-muted"> · {getFactPredicate(fact.predicate)?.label ?? fact.predicate}：</span>
                 <span>{fact.value}</span>
               </p>
-              <p className="text-[11px] text-text-muted mt-1">
-                来源：{fact.sourceRecordTable ?? '未知'}.{fact.sourceField ?? '未知字段'}
-                {fact.sourceQuote ? ` · 证据：“${fact.sourceQuote}”` : ''}
-              </p>
+              <p className="text-[11px] text-text-muted mt-1"><SfProjectMessage id="/source_d075e7f48dd86f2787cde1fa" params={{p0: (fact.sourceRecordTable ?? '未知'), p1: (fact.sourceField ?? '未知字段'), p2: (fact.sourceQuote ? ` · 证据：“${fact.sourceQuote}”` : '')}} /></p>
             </div>
             {(['candidate', ...EXCEPTIONS] as FactStatus[]).includes(fact.status) && fact.id != null && (
               <div className="flex items-center gap-1 shrink-0">
-                <button onClick={() => void handleConfirm(fact.id!)} title="确认世界宪法"
+                <button onClick={() => void handleConfirm(fact.id!)} title={sfProjectCopy.text("/source_e04fd646d0d112d6d9524546")}
                   className="p-1.5 text-emerald-400 hover:bg-emerald-500/15 rounded">
                   <Check className="w-4 h-4" />
                 </button>
-                <button onClick={() => void rejectFact(project.id!, fact.id!)} title="否决"
+                <button onClick={() => void rejectFact(project.id!, fact.id!)} title={sfProjectCopy.text("/source_84ffb3e8bb88cd3c25da3b0f")}
                   className="p-1.5 text-rose-400 hover:bg-rose-500/15 rounded">
                   <X className="w-4 h-4" />
                 </button>

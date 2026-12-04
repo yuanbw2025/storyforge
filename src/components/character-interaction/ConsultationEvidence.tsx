@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import {liveQuery} from 'dexie'
 import type {WorkspaceScope} from '../../lib/types'
@@ -9,6 +10,8 @@ import {CHAT_PLAN_FIELDS} from '../../lib/character-interaction/consultation-pla
 
 /** Author-only inspection of the saved production, never current draft provenance inferred as frozen evidence. */
 export default function ConsultationEvidence({scope, productionId}: {scope: WorkspaceScope; productionId: number}) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [result, setResult] = useState<{total: number; rows: ChatConsultationProductionEvidenceV1[]} | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -22,21 +25,21 @@ export default function ConsultationEvidence({scope, productionId}: {scope: Work
     return () => subscription.unsubscribe()
   }, [scope, productionId])
   if (!result && !error) return null
-  return <section className="lf-paper space-y-3" aria-label="已保存方案的会谈依据">
-    <h3>已保存方案的会谈依据</h3>
-    {error ? <p role="alert">会谈依据暂时无法核对：{error}</p> : <>
+  return <section className="lf-paper space-y-3" aria-label={sfProjectCopy.text("/source_81a5816b4204e78b303e584f")}>
+    <h3><SfProjectMessage id="/source_81a5816b4204e78b303e584f" /></h3>
+    {error ? <p role="alert"><SfProjectMessage id="/source_ebb026762e2b28951a93dcb9" params={{p0: (error)}} /></p> : <>
       <p>{result!.total ? `已冻结 ${result!.total} 次已采用会谈的读取记录。` : '此方案没有可核对的会谈读取记录；手动填写和旧版记录仍可使用。'}</p>
-      {result!.rows.length < result!.total && <p>部分历史正文在当前作品中不可用，冻结的读取记录仍保留；不会据此重新调用模型。</p>}
+      {result!.rows.length < result!.total && <p><SfProjectMessage id="/source_8d79705fab249c1f84583fa3" /></p>}
       {result!.rows.map(row => <details key={row.pointer.manifestHash}>
         <summary>{row.changes.map(change => CHAT_PLAN_FIELDS[change.field]).join('、')}</summary>
-        {!row.hasSelectedSources && <p>本轮未带入原文，仅依据作者方案与讨论。</p>}
+        {!row.hasSelectedSources && <p><SfProjectMessage id="/source_8f44221466ceb398f3af217d" /></p>}
         {row.changes.map(change => <article key={change.field} className="my-3 space-y-2">
           <strong>{CHAT_PLAN_FIELDS[change.field]}</strong><p className="whitespace-pre-wrap break-words">{change.value}</p>
           <p>{change.basis === 'source' ? '原文支持，经过作者采用' : '作者采用的创作提议'}：{change.reason}</p>
           {change.evidence.map((citation, index) => <blockquote key={index} className="whitespace-pre-wrap break-words border-l-2 border-border pl-3">{citation.quote}</blockquote>)}
         </article>)}
       </details>)}
-      <p>这里只说明方案依据；角色实际知道什么仍由资料知情范围决定。</p>
+      <p><SfProjectMessage id="/source_8cdae59bafccab1d8cada73b" /></p>
     </>}
   </section>
 }

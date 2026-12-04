@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useChapterStore } from '../../stores/chapter'
@@ -23,8 +24,8 @@ export default function GlobalReplacePanel({ project }: { project: Project }) {
       .catch(reason => { if (active) setError(String(reason)) })
     return () => { active = false }
   }, [project.id, project.activeWorkId, project.activeWorldId])
-  if (error) return <p role="alert">资料加载失败：{error}</p>
-  if (!ready) return <p role="status">正在读取当前作品…</p>
+  if (error) return <p role="alert"><SfProjectMessage id="/source_9cf22909a8a787ae62c1136a" params={{p0: (error)}} /></p>
+  if (!ready) return <p role="status"><SfProjectMessage id="/source_695b16876e59bc15ba88b118" /></p>
   return <FindReplacePanel key={`${project.id}:${project.activeWorkId}:${project.activeWorldId}:${activeGroupId}`} projectId={project.id!} chapters={chapters} outlineNodes={nodes}
     initialScope="book" worldGroupId={project.enableMultiWorld ? activeGroupId : null} selectedOutlineNodeId={null}
     onSelectOutlineNode={id => { navigate(`/workspace/${project.id}?module=chapters-list&chapter=${id}`) }} />

@@ -227,6 +227,7 @@ export function parseFormalAIEntryRegistryV1(
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('OFFLINE_DEVELOPMENT_ENTRY_INVALID')
     const entry = raw as Record<string, unknown>
     const keys = ['adoptAllowed', 'boundary', 'caller', 'contract', 'entryId', 'reason', 'transport']
+    if (typeof entry.entryId !== 'string' || typeof entry.caller !== 'string') fail('OFFLINE_DEVELOPMENT_BOUNDARY_INVALID')
     const configured = entry.entryId === 'development.i18n.configured-source-translation'
     if (JSON.stringify(Object.keys(entry).sort()) !== JSON.stringify(keys)
       || (!configured && entry.entryId !== 'development.i18n.source-translation')
@@ -236,10 +237,10 @@ export function parseFormalAIEntryRegistryV1(
       || entry.transport !== (configured ? 'configured-chat-text-v1' : 'local-codex-subscription')) fail('OFFLINE_DEVELOPMENT_BOUNDARY_INVALID')
     if (typeof entry.reason !== 'string' || !entry.reason.trim()) fail('OFFLINE_DEVELOPMENT_REASON_INVALID')
     const caller = entry.caller
-    if (developmentIds.has(entry.entryId as string) || ids.has(entry.entryId) || offlineIds.has(entry.entryId)
+    if (developmentIds.has(entry.entryId) || ids.has(entry.entryId) || offlineIds.has(entry.entryId)
       || entries.some(binding => binding.allowedCallers.includes(caller))
       || transports.some(transport => transport.entryId === entry.entryId || transport.allowedCallers.includes(caller))) fail('OFFLINE_DEVELOPMENT_IDENTITY_COLLISION')
-    developmentIds.add(entry.entryId as string)
+    developmentIds.add(entry.entryId)
     }
     if (!developmentIds.has('development.i18n.source-translation')) fail('OFFLINE_DEVELOPMENT_ENTRY_INVALID')
   }

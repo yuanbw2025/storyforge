@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 故事进程年表 — Phase 25.5.2-a
  *
@@ -45,6 +46,8 @@ const IMPORTANCE_STYLE: Record<number, string> = {
 }
 
 export default function StoryTimelinePanel({ project, onOpenChapter, initialEventId }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { events, loading, loadAll, addEvent, updateEvent, deleteEvent } = useStoryTimelineStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
   const aiConfig = useAIConfigStore(s => s.config)
@@ -249,18 +252,13 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       <div className="pb-4 border-b border-border/40">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-              <CalendarClock className="w-5 h-5" /> 故事进程年表
-            </h2>
+            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_3a546a781b52fcc887ab5c9e" params={{p0: (<CalendarClock className="w-5 h-5" />)}} /></h2>
             <p className="text-xs text-text-muted mt-0.5">
-              AI 从已写正文中提取剧情大事，按故事进程排列。区别于「历史年表」（世界背景）和「故事线」（结构）。
-            </p>
+              <SfProjectMessage id="/source_15a93b3b4086284fed74cc19" /></p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button onClick={handleManualAdd}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-text-primary transition-colors">
-              <Plus className="w-3.5 h-3.5" /> 手动添加
-            </button>
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-text-primary transition-colors"><SfProjectMessage id="/source_14b4005bc2f12eb3485dbe0b" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
             <button onClick={handleExtract}
               disabled={extracting || candidateAction != null || extractRunId != null || recoverable != null}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50 transition-colors">
@@ -295,10 +293,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
             </button>
             {recoverable.safeToResume && (
               <button onClick={handleResumeExtraction} disabled={extracting || candidateAction != null}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40">
-                {extracting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-                继续提取
-              </button>
+                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_57156f0b544a9a2ee50f36d8" params={{p0: (extracting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />)}} /></button>
             )}
           </div>
         </div>
@@ -306,7 +301,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
 
       {(extracting || extractRunId != null || candidates.length > 0) && (
         <ExtractionReviewPanel
-          title="故事年表候选"
+          title={sfProjectCopy.text("/source_e83e492ba8ec2266173fa779")}
           items={candidates}
           selected={selectedCandidates}
           loading={extracting}
@@ -349,8 +344,8 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       ) : sorted.length === 0 ? (
         <div className="text-center py-12 text-text-muted">
           <CalendarClock className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">还没有故事年表</p>
-          <p className="text-xs mt-1">写完一些章节后，点「从正文提取年表」让 AI 自动梳理剧情大事</p>
+          <p className="text-sm"><SfProjectMessage id="/source_b0deb2b7e910be7f1c894d3a" /></p>
+          <p className="text-xs mt-1"><SfProjectMessage id="/source_0cb229b80d552cf9090ea6e8" /></p>
         </div>
       ) : (
         <div className="relative pl-6 border-l border-border/80 space-y-3 ml-2">
@@ -376,7 +371,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
                       onClick={() => e.chapterId != null && onOpenChapter?.(e.chapterId)}
                       disabled={e.chapterId == null || !onOpenChapter}
                       className="inline-flex items-center gap-1 text-[10px] text-accent hover:underline disabled:text-text-muted disabled:no-underline"
-                      title="跳转到关联章节"
+                      title={sfProjectCopy.text("/source_7d885b17b93d5d467079baa6")}
                     >
                       <BookOpen className="w-3 h-3" /> {e.chapterTitle}
                     </button>
@@ -389,7 +384,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
                     >
                       <option value={1}>次要</option>
                       <option value={2}>重要</option>
-                      <option value={3}>关键</option>
+                      <option value={3}><SfProjectMessage id="/source_6dbda89fdbd123b26aad4c07" /></option>
                     </select>
                     <button onClick={() => deleteEvent(e.id!)} className="p-0.5 text-text-muted hover:text-red-400">
                       <Trash2 className="w-3 h-3" />

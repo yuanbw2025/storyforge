@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from "react";
 import type { WorkspaceScope } from "../../lib/types";
 import type { ProductRuntimePackageWithTtrpgV2 } from '../../lib/ttrpg/content-version';
@@ -19,6 +20,8 @@ export default function AuthorInspector({
   page: string;
   onProduction: () => void;
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [pkg, setPkg] = useState<ProductRuntimePackageWithTtrpgV2 | null>(null),
     [details, setDetails] = useState<Awaited<
       ReturnType<typeof readProductProductionDetailsV1>
@@ -109,17 +112,14 @@ export default function AuthorInspector({
                 : "素材管理"}
         </h3>
         <p>
-          这里读取当前制作版本的真实内容。作者检查包含主持秘密，游玩者只接收自己的可见内容。
-        </p>
+          <SfProjectMessage id="/source_ee6da6a09f3fda3b1c97b393" /></p>
         {error && <p role="alert">{error}</p>}
         {!campaign ? (
           <>
             <p>
-              还没有可检查的制作产物。先准备方案并执行制作；生成失败时可在制作流程查看原始草稿并修复。
-            </p>
+              <SfProjectMessage id="/source_bd8ec88987dc55c2ec230b14" /></p>
             <button className="lf-action" onClick={onProduction}>
-              查看制作流程
-            </button>
+              <SfProjectMessage id="/source_6fbd70faabe0aa366f426c38" /></button>
           </>
         ) : (
           <>
@@ -180,7 +180,7 @@ export default function AuthorInspector({
                     <p>
                       {a.kind} · {a.source}
                     </p>
-                    <p>许可：{a.license}</p>
+                    <p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (a.license)}} /></p>
                   </article>
                 ))}
               </div>
@@ -198,12 +198,11 @@ export default function AuthorInspector({
         }} />}
       {details && (
         <section className="lf-paper">
-          <h3>修订这一版</h3>
+          <h3><SfProjectMessage id="/source_64b078417a00244b6ef5fa7f" /></h3>
           <p>
-            写明需要修改的场景、角色或素材。确认后创建新的制作轮次，再到制作流程授权执行并检查结果；当前发布与已有存档保持原版本。
-          </p>
+            <SfProjectMessage id="/source_da9a7ea8f27e2ea0cd23151f" /></p>
           <textarea
-            aria-label="跑团内容修订要求"
+            aria-label={sfProjectCopy.text("/source_5a236272c9db80633cb89b80")}
             value={request}
             onChange={(e) => setRequest(e.target.value)}
             maxLength={10000}
@@ -229,9 +228,8 @@ export default function AuthorInspector({
                 .finally(() => setBusy(false));
             }}
           >
-            创建修订轮次
-          </button>
-          <p>若当前生成失败，可在制作流程提交作者校订稿并经过原校验链重试。</p>
+            <SfProjectMessage id="/source_2e71be1cab5ffcbf68c721b9" /></button>
+          <p><SfProjectMessage id="/source_a6a6788bc6033d5c3ebee627" /></p>
         </section>
       )}
     </>

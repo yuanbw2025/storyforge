@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * Phase 26.3 — 角色驱动剧情面板
  *
@@ -376,9 +377,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
           aria-label={u('currentPlan')}
         >
           {plans.map(plan => (
-            <option key={plan.id} value={plan.id}>
-              {plan.name} · v{plan.version} · {outlineRulesPlanStatus(lang, plan.status)}
-            </option>
+            <option key={plan.id} value={plan.id}><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (plan.name), p1: (plan.version), p2: (outlineRulesPlanStatus(lang, plan.status))}} /></option>
           ))}
         </select>
         <button onClick={() => runAfterInputs(handleCreatePlan)} disabled={planMutationDisabled} className="inline-flex items-center gap-1 text-xs text-accent disabled:opacity-40">

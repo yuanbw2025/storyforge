@@ -1,17 +1,20 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import './showcase.css'
 
 export default function ShowcaseShell({ children }: { children: ReactNode }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [details, setDetails] = useState(false)
   return <div className="showcase-shell">
-    <header className="showcase-bar" aria-label="官网体验导航">
-      <a href="/">← 官网</a><strong>项目体验版</strong>
-      <span className="showcase-hint">真实项目界面 · AI 生成已关闭</span>
-      <nav><Link to="/home/examples">示例作品</Link><a href="/workshop">创意工坊</a><button onClick={() => setDetails(!details)} aria-expanded={details}>体验说明</button><a className="showcase-download" href="https://github.com/yuanbw2025/storyforge" target="_blank" rel="noreferrer">下载项目 ↗</a></nav>
+    <header className="showcase-bar" aria-label={sfProjectCopy.text("/source_bd7a63f3f4b1b2409f161e26")}>
+      <a href="/"><SfProjectMessage id="/source_e35286a42963655b73653846" /></a><strong><SfProjectMessage id="/source_8e17853acbead5c059183b8f" /></strong>
+      <span className="showcase-hint"><SfProjectMessage id="/source_6746ca700ee5a3d59bbf3f7b" /></span>
+      <nav><Link to="/home/examples">示例作品</Link><a href="/workshop">创意工坊</a><button onClick={() => setDetails(!details)} aria-expanded={details}><SfProjectMessage id="/source_e6d3a3afebc9b9d945016ad7" /></button><a className="showcase-download" href="https://github.com/yuanbw2025/storyforge" target="_blank" rel="noreferrer"><SfProjectMessage id="/source_705466c3450eecbaaa3f411a" /></a></nav>
     </header>
-    {details && <section className="showcase-explanation"><h2>先看看你的创作空间</h2><p>这是与开源项目共用代码的官网体验版。顶部产品导航可以切换各模块；从“示例作品”阅读小说、剧本、漫画与漫剧制作包，也可以创建体验副本，进入编辑界面。</p><p>API 配置、AI 生成、外部工具和云端上传均关闭。预写游戏仍可体验，实时 AI 对话不开放。手动操作只保存到此浏览器的独立体验空间，不会上传；请勿在这里存放唯一手稿。完整创作请下载项目。</p><button onClick={() => setDetails(false)}>开始探索</button></section>}
+    {details && <section className="showcase-explanation"><h2><SfProjectMessage id="/source_047a8083c54d165347719d1e" /></h2><p><SfProjectMessage id="/source_7aa35e38a23ef9fb3f81e0ff" /></p><p><SfProjectMessage id="/source_be6fdbc2832f534318a4bf51" /></p><button onClick={() => setDetails(false)}><SfProjectMessage id="/source_0baf07bca4e63587478eec54" /></button></section>}
     <div className="showcase-app">{children}</div>
-    <footer className="showcase-footer"><span>北京悬象科技有限公司</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">京ICP备2026061833号-1</a><a href="https://beian.mps.gov.cn/#/query/webSearch?code=11011502040776" target="_blank" rel="noreferrer">京公网安备11011502040776号</a><a href="/privacy">隐私与数据</a></footer>
+    <footer className="showcase-footer"><span><SfProjectMessage id="/source_a2d6423cd892a459cf582573" /></span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer"><SfProjectMessage id="/source_1da602ed58bf8051826d43e3" /></a><a href="https://beian.mps.gov.cn/#/query/webSearch?code=11011502040776" target="_blank" rel="noreferrer"><SfProjectMessage id="/source_34746bde1fdb0231ad3a1f5b" /></a><a href="/privacy"><SfProjectMessage id="/source_d51db0e607273cd97235db9c" /></a></footer>
   </div>
 }

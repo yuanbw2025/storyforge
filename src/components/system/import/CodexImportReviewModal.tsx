@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, BookOpenCheck, CheckSquare, Square, X } from 'lucide-react'
 import type { CodexImportCategoryOption } from '../../../lib/import/codex-classification'
@@ -133,13 +134,8 @@ export default function CodexImportReviewModal({
       <div className="bg-bg-surface border border-border rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div>
-            <div className="flex items-center gap-2 text-text-primary font-semibold">
-              <BookOpenCheck className="w-5 h-5 text-accent" />
-              审查 Codex 词条候选
-            </div>
-            <div className="text-xs text-text-muted mt-1">
-              {filename} · AI 只做分类建议，点击确认前不会写入词条库
-            </div>
+            <div className="flex items-center gap-2 text-text-primary font-semibold"><SfProjectMessage id="/source_4fa9ee3635ccd884e2525b5f" params={{p0: (<BookOpenCheck className="w-5 h-5 text-accent" />)}} /></div>
+            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_3c8f6ce98c66bab185786e0b" params={{p0: (filename)}} /></div>
           </div>
           <button onClick={onCancel} className="p-1.5 rounded hover:bg-bg-hover">
             <X className="w-4 h-4 text-text-muted" />
@@ -147,9 +143,7 @@ export default function CodexImportReviewModal({
         </div>
 
         <div className="px-5 py-3 border-b border-border bg-bg-base flex items-center justify-between gap-3">
-          <div className="text-xs text-text-secondary">
-            已选择 {selectedCount} / {drafts.length} 条。分类、名称、摘要和描述都可在确认前修改。
-          </div>
+          <div className="text-xs text-text-secondary"><SfProjectMessage id="/source_49ad47aac87a8218ff0a1b3e" params={{p0: (selectedCount), p1: (drafts.length)}} /></div>
           <button
             onClick={() => setSelected(selectedCount === drafts.length
               ? new Set()
@@ -168,13 +162,13 @@ export default function CodexImportReviewModal({
             <div role="status" className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed">
               <div className="flex items-start gap-1.5 mb-1.5 text-warning">
                 <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-                <span className="font-medium">检测到 {sameNameConflicts.length} 处同名词条（目标世界同分类下已存在）</span>
+                <span className="font-medium"><SfProjectMessage id="/source_5e1c9a3fe30d06ef9e129bd1" params={{p0: (sameNameConflicts.length)}} /></span>
               </div>
               <ul className="space-y-1 mb-2">
                 {sameNameConflicts.map((conflict, index) => (
                   <li key={`${conflict.categoryRef}-${conflict.incomingName}-${index}`} className="text-text-secondary">
-                    <span className="text-text-primary font-medium">候选词条「{conflict.incomingName}」</span>
-                    <span className="text-text-muted"> → 已有同名词条「{conflict.existingName}」（同一分类）</span>
+                    <span className="text-text-primary font-medium"><SfProjectMessage id="/source_3ad17a5e37761a70f0c24b56" params={{p0: (conflict.incomingName)}} /></span>
+                    <span className="text-text-muted"><SfProjectMessage id="/source_ded38ce91450e75ac973475b" params={{p0: (conflict.existingName)}} /></span>
                   </li>
                 ))}
               </ul>
@@ -202,75 +196,55 @@ export default function CodexImportReviewModal({
                       : <Square className="w-4 h-4" />}
                   </button>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1">
-                    <label className="text-[11px] text-text-muted">
-                      词条名称
-                      <input
+                    <label className="text-[11px] text-text-muted"><SfProjectMessage id="/source_257d5a653f6ca9a0b6d73004" params={{p0: (<input
                         value={candidate.name}
                         onChange={event => updateDraft(index, { name: event.target.value })}
                         className="mt-1 w-full px-2.5 py-2 bg-bg-base border border-border rounded text-sm text-text-primary"
-                      />
-                    </label>
-                    <label className="text-[11px] text-text-muted">
-                      分类
-                      <select
+                      />)}} /></label>
+                    <label className="text-[11px] text-text-muted"><SfProjectMessage id="/source_1040a61562edce1b47d7c76b" params={{p0: (<select
                         value={category ? candidate.categoryRef : ''}
                         onChange={event => updateDraft(index, { categoryRef: event.target.value })}
                         className="mt-1 w-full px-2.5 py-2 bg-bg-base border border-border rounded text-sm text-text-primary"
                       >
-                        {!category && <option value="">原分类已不可用，请重新选择</option>}
+                        {!category && <option value=""><SfProjectMessage id="/source_eebc85f8830aa7798f18d9bc" /></option>}
                         {categories.map(option => (
                           <option key={option.ref} value={option.ref}>
                             {option.domain === 'natural' ? '自然' : option.domain === 'humanity' ? '人文' : '起源'}
                             {' · '}{option.label}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </select>)}} /></label>
                   </div>
                   <div className={`text-[11px] px-2 py-1 rounded ${
                     candidate.confidence >= 0.75
                       ? 'bg-success/10 text-success'
                       : 'bg-warning/10 text-warning'
-                  }`}>
-                    置信度 {Math.round(candidate.confidence * 100)}%
-                  </div>
+                  }`}><SfProjectMessage id="/source_5f4c50a0067f40c5f6b11a36" params={{p0: (Math.round(candidate.confidence * 100))}} /></div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pl-7">
-                  <label className="text-[11px] text-text-muted">
-                    一句话简介
-                    <textarea
+                  <label className="text-[11px] text-text-muted"><SfProjectMessage id="/source_830e56777cf23c60db6b1861" params={{p0: (<textarea
                       value={candidate.summary}
                       onChange={event => updateDraft(index, { summary: event.target.value })}
                       rows={2}
                       className="mt-1 w-full px-2.5 py-2 bg-bg-base border border-border rounded text-xs text-text-primary resize-y"
-                    />
-                  </label>
-                  <label className="text-[11px] text-text-muted">
-                    详细描述
-                    <textarea
+                    />)}} /></label>
+                  <label className="text-[11px] text-text-muted"><SfProjectMessage id="/source_8b14990e6fb480ffff59c7ac" params={{p0: (<textarea
                       value={candidate.description}
                       onChange={event => updateDraft(index, { description: event.target.value })}
                       rows={2}
                       className="mt-1 w-full px-2.5 py-2 bg-bg-base border border-border rounded text-xs text-text-primary resize-y"
-                    />
-                  </label>
+                    />)}} /></label>
                 </div>
 
                 <div className="pl-7 text-[11px] text-text-muted space-y-1">
-                  <div>
-                    标签：{candidate.tags.join('、') || '无'}
-                    {Object.keys(candidate.fields).length > 0
+                  <div><SfProjectMessage id="/source_26087c5a6d8424ecdc480333" params={{p0: (candidate.tags.join('、') || '无'), p1: (Object.keys(candidate.fields).length > 0
                       ? ` · 结构化字段：${Object.keys(candidate.fields).join('、')}`
-                      : ''}
-                  </div>
+                      : '')}} /></div>
                   <div className="bg-bg-base border border-border rounded p-2 text-text-secondary">
-                    <span className="text-text-muted">逐字证据：</span>
+                    <span className="text-text-muted"><SfProjectMessage id="/source_09b8f40ac60aa87f727190aa" /></span>
                     {candidate.evidence.map((evidence, evidenceIndex) => (
-                      <span key={`${evidence.chunkIndex}:${evidenceIndex}`}>
-                        {evidenceIndex > 0 && '；'}
-                        第 {evidence.chunkIndex + 1} 块“{evidence.quote}”
-                      </span>
+                      <span key={`${evidence.chunkIndex}:${evidenceIndex}`}><SfProjectMessage id="/source_8ad5401521542e77e17ce1bd" params={{p0: (evidenceIndex > 0 && '；'), p1: (evidence.chunkIndex + 1), p2: (evidence.quote)}} /></span>
                     ))}
                   </div>
                 </div>
@@ -280,18 +254,14 @@ export default function CodexImportReviewModal({
         </div>
 
         <div className="px-5 py-3 border-t border-border bg-bg-base flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
-            <AlertTriangle className="w-3.5 h-3.5 text-warning" />
-            同名已有词条只补空字段，不覆盖作者的非空内容。
-          </div>
+          <div className="flex items-center gap-1.5 text-[11px] text-text-muted"><SfProjectMessage id="/source_25e6aa81de92bba71f002640" params={{p0: (<AlertTriangle className="w-3.5 h-3.5 text-warning" />)}} /></div>
           <div className="flex items-center gap-2">
             <button
               onClick={onCancel}
               disabled={submitting}
               className="px-4 py-2 text-sm border border-border rounded text-text-secondary hover:bg-bg-hover disabled:opacity-50"
             >
-              暂不导入
-            </button>
+              <SfProjectMessage id="/source_d6c4adb0e4e29ac4b62d6c2d" /></button>
             <button
               onClick={submit}
               disabled={submitting || selectedCount === 0 || drafts.some((draft, index) =>

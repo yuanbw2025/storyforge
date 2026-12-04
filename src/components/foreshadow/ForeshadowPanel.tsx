@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import AcknowledgedTextField from '../shared/AcknowledgedTextField'
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -44,6 +45,8 @@ const STATUS_FLOW: ForeshadowStatus[] = ['planned', 'planted', 'echoed', 'resolv
 interface Props { project: Project }
 
 export default function ForeshadowPanel({ project }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { foreshadows, loadAll: loadForeshadows, addForeshadow, updateForeshadow, deleteForeshadow, updateStatus, loadError } = useForeshadowStore()
   const projectScope = useMemo(() => ({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }), [project.id, project.activeWorldId, project.activeWorkId])
   const { chapters, loadAll: loadChapters } = useChapterStore()
@@ -390,26 +393,16 @@ export default function ForeshadowPanel({ project }: Props) {
       <div className="flex items-start justify-between gap-6">
         <div>
           <p className="text-[11px] uppercase tracking-[0.22em] text-text-muted">创作区</p>
-          <h1 className="mt-3 font-serif text-4xl font-semibold tracking-wide text-text-primary">伏笔追踪</h1>
-          <p className="mt-3 text-sm text-text-secondary">
-            {projectForeshadows.length} 个伏笔 ·{' '}
-            <span className="text-error">{statusCounts.planted} 已埋设</span> ·{' '}
-            <span className="text-warning">{statusCounts.echoed} 已呼应</span> ·{' '}
-            <span className="text-success">{statusCounts.resolved} 已回收</span>
-          </p>
+          <h1 className="mt-3 font-serif text-4xl font-semibold tracking-wide text-text-primary"><SfProjectMessage id="/source_4f0ecd011243f528ae794ed4" /></h1>
+          <p className="mt-3 text-sm text-text-secondary"><SfProjectMessage id="/source_2fe3d70f022caaee0ee42082" params={{p0: (projectForeshadows.length), p1: (' '), p2: (<span className="text-error"><SfProjectMessage id="/source_0fa1bb9648aa2829e01a7773" params={{p0: (statusCounts.planted)}} /></span>), p3: (' '), p4: (<span className="text-warning"><SfProjectMessage id="/source_93b66546ea0739fa7aafbae3" params={{p0: (statusCounts.echoed)}} /></span>), p5: (' '), p6: (<span className="text-success"><SfProjectMessage id="/source_52869d99d0886675e23eb310" params={{p0: (statusCounts.resolved)}} /></span>)}} /></p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => { void guarded(handleAISuggest) }}
             disabled={aiBusy || aiCandidate != null || unsafeRunId != null || !isAIConfigReady(resolveRequestConfig(config, { category: 'foreshadow.suggest' }).config)}
             className="flex items-center gap-1.5 rounded-md border border-border bg-bg-elevated px-3 py-2 text-sm text-text-secondary transition-colors hover:text-accent disabled:opacity-40"
-            title="AI 建议伏笔">
-            {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            AI 建议
-          </button>
+            title={sfProjectCopy.text("/source_b8926593e89b168f9391d062")}><SfProjectMessage id="/source_fc93c42d0ba5cdead9bd2ccb" params={{p0: (aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />)}} /></button>
           <button onClick={() => { void guarded(handleAdd) }}
-            className="flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover">
-            <Plus className="w-4 h-4" /> 新建伏笔
-          </button>
+            className="flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"><SfProjectMessage id="/source_3ccaa89241891c936382bd24" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
         </div>
       </div>
 
@@ -417,8 +410,8 @@ export default function ForeshadowPanel({ project }: Props) {
       <div className="flex items-start gap-2 rounded-lg border border-accent/20 bg-accent/5 px-4 py-3 text-xs text-text-secondary">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
         <div className="space-y-0.5">
-          <p>伏笔<strong>不会自动改写你已经写好的正文</strong>。给伏笔指定埋设 / 呼应 / 回收章节后，<strong>生成或续写那一章时</strong>，AI 会把它作为写作任务提醒注入上下文。</p>
-          <p>目前没有"一键把伏笔插入已写正文"的按钮；要在已写好的正文里补线索，请手动修改，或用审校 / 改稿功能。</p>
+          <p><SfProjectMessage id="/source_7b55c405e0a15470fe7bd48b" params={{p0: (<strong><SfProjectMessage id="/source_a411231e62a60a9644dfea25" /></strong>), p1: (<strong><SfProjectMessage id="/source_db8f3148363a682aaa546c3e" /></strong>)}} /></p>
+          <p><SfProjectMessage id="/source_634af85eb2527ad5c9b66019" /></p>
         </div>
       </div>
 
@@ -426,12 +419,9 @@ export default function ForeshadowPanel({ project }: Props) {
         <div className="flex items-start gap-2">
           <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-accent" />
           <div className="space-y-1">
-            <p>
-              <strong className="text-text-primary">伏笔不会自动改写正文。</strong>
-              这里管理的是埋设、呼应、回收任务，避免直接改动已经写好的手稿。
-            </p>
-            <p>指定「埋设章节 / 呼应章节 / 回收章节」后，对应任务会进入章节生成、续写与质量审校的上下文。</p>
-            <p>如果该章已经写完，请回到正文页按任务手动补写、续写或重生成，再把伏笔状态推进到「已埋设 / 已呼应 / 已回收」。</p>
+            <p><SfProjectMessage id="/source_7d431a831b4e09981cc0d1bb" params={{p0: (<strong className="text-text-primary"><SfProjectMessage id="/source_3278834ec367c29e4bab6bd8" /></strong>)}} /></p>
+            <p><SfProjectMessage id="/source_75681eb34ea8482305647c9b" /></p>
+            <p><SfProjectMessage id="/source_d873b49c82f3759c4fb1b30c" /></p>
           </div>
         </div>
       </div>
@@ -444,24 +434,20 @@ export default function ForeshadowPanel({ project }: Props) {
             className={`flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-md transition ${
               viewMode === 'list' ? 'bg-bg-surface text-accent shadow-sm' : 'text-text-muted hover:text-text-primary'
             }`}
-            title="列表视图"
-          >
-            <LayoutList className="w-3.5 h-3.5" /> 列表
-          </button>
+            title={sfProjectCopy.text("/source_d56220435194bc1e2cab3f95")}
+          ><SfProjectMessage id="/source_c5aa99edfac338adac49adae" params={{p0: (<LayoutList className="w-3.5 h-3.5" />)}} /></button>
           <button
             onClick={() => { void guarded(() => setViewMode('kanban')) }}
             className={`flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-md transition ${
               viewMode === 'kanban' ? 'bg-bg-surface text-accent shadow-sm' : 'text-text-muted hover:text-text-primary'
             }`}
-            title="看板视图"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" /> 看板
-          </button>
+            title={sfProjectCopy.text("/source_85c98c4536c9575fb3b5e747")}
+          ><SfProjectMessage id="/source_7adc1b1a4f973f5582d41faf" params={{p0: (<LayoutGrid className="w-3.5 h-3.5" />)}} /></button>
         </div>
       </div>
 
       {(commandError || loadError) && <p role="alert" className="text-sm text-error">{commandError || loadError}
-        {loadError && <button type="button" className="ml-2 underline" onClick={() => { void guarded(() => loadForeshadows(projectScope)) }}>重新读取伏笔</button>}
+        {loadError && <button type="button" className="ml-2 underline" onClick={() => { void guarded(() => loadForeshadows(projectScope)) }}><SfProjectMessage id="/source_408dcb2a31c3b4a749bf5e35" /></button>}
       </p>}
       {/* 看板视图 */}
       {viewMode === 'kanban' ? (
@@ -504,9 +490,7 @@ export default function ForeshadowPanel({ project }: Props) {
         {/* AI 建议区域 */}
         {showAI && (
           <div className="bg-bg-surface border border-accent/20 rounded-lg p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-accent mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" /> AI 伏笔建议
-            </h3>
+            <h3 className="text-sm font-semibold text-accent mb-2 flex items-center gap-1.5"><SfProjectMessage id="/source_5dc94c12fef3a0c0f6e69008" params={{p0: (<Sparkles className="w-4 h-4" />)}} /></h3>
             <PromptRunPanel
               moduleKey="foreshadow.generate"
               parameterValues={parameterValues}
@@ -517,16 +501,13 @@ export default function ForeshadowPanel({ project }: Props) {
               onUserOverrideChange={setUserOverride}
             />
             {aiBusy && (
-              <div className="flex items-center gap-2 text-xs text-accent">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" /> 正在处理伏笔候选与 durable 证据…
-              </div>
+              <div className="flex items-center gap-2 text-xs text-accent"><SfProjectMessage id="/source_f7a295edc8b69bd9da3b7af3" params={{p0: (<Loader2 className="w-3.5 h-3.5 animate-spin" />)}} /></div>
             )}
             {aiMessage && <div className="text-xs text-text-muted">{aiMessage}</div>}
             {unsafeRunId != null && (
               <button onClick={handleAbandonUnsafeRun} disabled={aiBusy}
                 className="rounded border border-error/40 px-3 py-1.5 text-xs text-error disabled:opacity-40">
-                放弃不可判定运行
-              </button>
+                <SfProjectMessage id="/source_72b1b818be27da3a386b72ba" /></button>
             )}
             {aiCandidate && (
               <div className="space-y-2">
@@ -554,11 +535,10 @@ export default function ForeshadowPanel({ project }: Props) {
                   {!selectionFrozen && (
                     <button onClick={() => { void guarded(handleRejectSuggestions) }} disabled={aiBusy}
                       className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40">
-                      拒绝整批
-                    </button>
+                      <SfProjectMessage id="/source_23f0c4dcaa94eda8a8fbbc49" /></button>
                   )}
                   <button onClick={() => { void guarded(handleAcceptSuggestions) }}
-                    aria-label="确认所选伏笔候选"
+                    aria-label={sfProjectCopy.text("/source_1101bdfc06ed3ac52b1d1ffe")}
                     disabled={aiBusy || (!resumeAdoption && aiCandidate.suggestions.length > 0 && selectedCandidates.size === 0)}
                     className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40">
                     {resumeAdoption ? '继续已冻结写入' : `确认所选（${selectedCandidates.size}）`}
@@ -572,15 +552,13 @@ export default function ForeshadowPanel({ project }: Props) {
         {selectedF ? (
           <div key={selectedF.id} className="bg-bg-surface border border-border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <AcknowledgedTextField input label="伏笔名称" localSave={localSave('name')} value={selectedF.name} onCommit={(value, expected, confirmation) => handleUpdate('name', value, expected, confirmation)}
+              <AcknowledgedTextField input label={sfProjectCopy.text("/source_1de6a15bc5c59f618d33ab16")} localSave={localSave('name')} value={selectedF.name} onCommit={(value, expected, confirmation) => handleUpdate('name', value, expected, confirmation)}
                 className="text-lg font-bold bg-transparent text-text-primary border-none outline-none" />
               <div className="flex items-center gap-2">
                 <button onClick={() => { void guarded(() => handleNextStatus(selectedF)) }}
                   disabled={selectedF.status === 'resolved'}
-                  className="flex items-center gap-1 px-2 py-1 text-xs bg-bg-elevated text-text-secondary rounded hover:text-accent disabled:opacity-30">
-                  <ArrowRight className="w-3 h-3" /> 推进状态
-                </button>
-                <button onClick={() => { void handleDelete(selectedF.id!) }} aria-label="删除伏笔"
+                  className="flex items-center gap-1 px-2 py-1 text-xs bg-bg-elevated text-text-secondary rounded hover:text-accent disabled:opacity-30"><SfProjectMessage id="/source_6ef1e766e1220e3c9afb8df8" params={{p0: (<ArrowRight className="w-3 h-3" />)}} /></button>
+                <button onClick={() => { void handleDelete(selectedF.id!) }} aria-label={sfProjectCopy.text("/source_525def1728dfb3bc2232227b")}
                   disabled={deleting?.ownerKey === ownerKey && deleting.id === selectedF.id}
                   className="text-text-muted hover:text-error disabled:opacity-40"><Trash2 className="w-4 h-4" /></button>
               </div>
@@ -607,18 +585,18 @@ export default function ForeshadowPanel({ project }: Props) {
             </div>
 
             <div>
-              <label className="block text-xs text-text-muted mb-1">伏笔描述</label>
-              <AcknowledgedTextField markdownRead label="伏笔描述" localSave={localSave('description')} value={selectedF.description} onCommit={(value, expected, confirmation) => handleUpdate('description', value, expected, confirmation)}
+              <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_a8677d20572b6ad717650437" /></label>
+              <AcknowledgedTextField markdownRead label={sfProjectCopy.text("/source_a8677d20572b6ad717650437")} localSave={localSave('description')} value={selectedF.description} onCommit={(value, expected, confirmation) => handleUpdate('description', value, expected, confirmation)}
                 rows={4} className="w-full p-2 bg-bg-base border border-border rounded text-sm text-text-primary resize-y focus:outline-none focus:border-accent" />
             </div>
 
             {/* 章节关联区域 */}
             <div className="border-t border-border pt-3 space-y-3">
-              <h4 className="text-sm font-semibold text-text-primary">📌 章节关联</h4>
+              <h4 className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_2593211e462c03e225310f8c" /></h4>
 
               {/* 埋设章节 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">埋设章节（在哪一章埋下伏笔）</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_ef7ac1425b253171b3ac43c0" /></label>
                 <select
                   value={selectedF.plantChapterId ?? ''}
                   onChange={e => { const value = e.target.value ? Number(e.target.value) : null; void guarded(() => handleUpdate('plantChapterId', value)) }}
@@ -629,7 +607,7 @@ export default function ForeshadowPanel({ project }: Props) {
 
               {/* 呼应章节（多选） */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">呼应章节（在哪些章节呼应伏笔，可多选）</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_41d565183460b3dc56a822ef" /></label>
                 {chapterOptions.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-2 bg-bg-base border border-border rounded">
                     {chapterOptions.map(ch => {
@@ -645,7 +623,7 @@ export default function ForeshadowPanel({ project }: Props) {
                     })}
                   </div>
                 ) : (
-                  <p className="text-xs text-text-muted">暂无章节，请先在大纲中创建章节</p>
+                  <p className="text-xs text-text-muted"><SfProjectMessage id="/source_d36cb8c7b3ce7cca548f6924" /></p>
                 )}
                 {getEchoIds(selectedF).some(id => !chapterOptionById.has(id)) && (
                   <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs text-warning">
@@ -654,7 +632,7 @@ export default function ForeshadowPanel({ project }: Props) {
                         key={id}
                         onClick={() => { void guarded(() => toggleEchoChapter(id)) }}
                         className="rounded border border-warning/40 bg-warning/10 px-2 py-0.5 hover:bg-warning/20"
-                        title="点击移除这个失效/非规范章节引用"
+                        title={sfProjectCopy.text("/source_8e195d48852167bb904a7cf0")}
                       >
                         ⚠ {getChapterLabel(id)}
                       </button>
@@ -665,7 +643,7 @@ export default function ForeshadowPanel({ project }: Props) {
 
               {/* 回收章节 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">回收章节（在哪一章回收伏笔）</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_cf14c2b876490896cb1e9ed7" /></label>
                 <select
                   value={selectedF.resolveChapterId ?? ''}
                   onChange={e => { const value = e.target.value ? Number(e.target.value) : null; void guarded(() => handleUpdate('resolveChapterId', value)) }}
@@ -677,14 +655,13 @@ export default function ForeshadowPanel({ project }: Props) {
 
             <div>
               <label className="block text-xs text-text-muted mb-1">备注</label>
-              <AcknowledgedTextField markdownRead label="伏笔备注" localSave={localSave('notes')} value={selectedF.notes} onCommit={(value, expected, confirmation) => handleUpdate('notes', value, expected, confirmation)}
+              <AcknowledgedTextField markdownRead label={sfProjectCopy.text("/source_abaa2a5b8dfb2521df6e8c4e")} localSave={localSave('notes')} value={selectedF.notes} onCommit={(value, expected, confirmation) => handleUpdate('notes', value, expected, confirmation)}
                 rows={2} className="w-full p-2 bg-bg-base border border-border rounded text-xs text-text-muted resize-y focus:outline-none focus:border-accent" />
             </div>
           </div>
         ) : !showAI ? (
           <div className="flex items-center justify-center h-64 text-text-muted text-sm">
-            ← 选择或添加一个伏笔
-          </div>
+            <SfProjectMessage id="/source_240d22e682694d2ce8a4487f" /></div>
         ) : null}
       </div>
     </div>

@@ -10851,7 +10851,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six columns of the one master table are complete: zero missing cells, zero deferred translation cells and no planned translation tasks. All 62,450 source rows still require uniform binding. Foreign locales remain publicly unready; translation completeness is not product or display acceptance.",
+    "translationStatus": "All six columns are complete: zero missing/deferred cells. 7,656 actual JSX/attribute bindings are connected in 320 files; 55,619 source keys still have unbound uses. Foreign locales remain publicly unready; translation or partial bindings are not whole-project acceptance.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -10865,7 +10865,7 @@
       "resourceCommit": "60a44dfcb1c7a4ab7a9d6af8041e1129ab57dff4",
       "masterSha256": "2e86e6259fcfb7cb37a62c3e86830e1714bf6edbb8b460fb258efc7cf077ade2",
       "totalRows": 77475,
-      "unboundSourceRows": 62450,
+      "unboundSourceRows": 55619,
       "registeredRowsPreserved": 15025,
       "missingTranslationCells": 0,
       "matchingRuleTokensRequiringLocaleReview": 879,
@@ -10887,10 +10887,15 @@
       "additionalDirectManualCellsFromCompleteOriginals": 14,
       "webProjectionGenerated": true,
       "webProjectedSourceKeys": 49824,
-      "playerProjectedSourceKeys": 28874
+      "playerProjectedSourceKeys": 28874,
+      "collectedSourceRows": 62450,
+      "actualBoundOccurrences": 7656,
+      "sourceKeysWithBindings": 7107,
+      "sourceKeysWithOnlyBoundUses": 6831,
+      "remainingBindingReviewOccurrences": 70338
     },
     "bindingFoundation": {
-      "status": "web-global-language-host-connected-source-literal-bindings-pending",
+      "status": "web-host-connected-first-bulk-source-bindings-integrated",
       "masterOnlyMaintenance": true,
       "projectSourceRowsCheckedForMessageFormatAndParameters": 62450,
       "localeColumns": 6,
@@ -10911,7 +10916,7 @@
         "scoped resource synchronization and incremental source gate passed"
       ],
       "remaining": [
-        "Verify corrected host build footprints; continue replacing actual hardcoded consumers with the existing global-language reader.",
+        "Continue actual source binding, including registered text copies, live module labels, stateful messages, complete prompts and all remaining hosts; do not infer acceptance from the host build.",
         "Replace source literals using their existing AST positions and stable keys, retaining machine identities and author content.",
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
@@ -10919,7 +10924,22 @@
       "webProjectedSourceKeys": 49824,
       "playerProjectedSourceKeys": 28874,
       "sourceLiteralBindingComplete": false,
-      "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports."
+      "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
+      "actualBoundOccurrences": 7656,
+      "changedJsxFiles": 320,
+      "hostBuildChecks": {
+        "playerCommit": "382c9e6c052e80f9cf28ff92527ac2111afde064",
+        "playerAppResourceLeak": false,
+        "appCommit": "ba677ff9bc6666a32b681b568e6c2c05f854da4c",
+        "appAssetsMeasured": 1073,
+        "appBudgetViolations": 0,
+        "compiledBootstrapPassed": true,
+        "compiledBootstrapLocale": "zh-CN",
+        "compiledSelectedLocaleChunks": 16,
+        "compiledOtherLocaleChunks": 0,
+        "modelCalls": 0,
+        "scope": "Host checks precede the physical JSX batch; not full current-product or native acceptance."
+      }
     }
   }
 }

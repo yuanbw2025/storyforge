@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -32,6 +33,8 @@ export default function Consultation({
   onConfirm: (value: AiTownAuthoringSettingsV1) => void;
   onSource: () => void;
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const canAuthor = evaluateCurrentProductEntryV1('upper.ai-town').enterable
   const config = useAIConfigStore((s) => s.config);
   const [question, setQuestion] = useState(""),
@@ -68,10 +71,9 @@ export default function Consultation({
     <div className="avg-consult">
       {!canAuthor && <p role="status">当前产品尚未开放新会谈或方案确认；原始回答和历史候选仍可查看或恢复。</p>}
       <section className="lf-paper">
-        <h3>AI 小镇 主 Agent</h3>
+        <h3><SfProjectMessage id="/source_ed35e8430b971c072917a478" /></h3>
         <p>
-          一起确定结局后的生活、居民与地点、日程、经营和视听目标。建议先成为候选，确认后才回填制作方案。世界事实会在确认制作时通过所选出口校验。
-        </p>
+          <SfProjectMessage id="/source_6e57c9d844adab5324a6996a" /></p>
         {!scope || !draft ? (
           <p>请先保存一份制作方案，再开始可恢复的会谈。</p>
         ) : (
@@ -119,18 +121,13 @@ export default function Consultation({
                 </article>
               ))}
             </div>
-            <label>
-              你的想法
-              <textarea disabled={!canAuthor}
-                aria-label="AI 小镇 会谈输入"
+            <label><SfProjectMessage id="/source_f691aadaeb1729cf97dbae2d" params={{p0: (<textarea disabled={!canAuthor}
+                aria-label={sfProjectCopy.text("/source_2c36d06e1febae2766420d72")}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-              />
-            </label>
+              />)}} /></label>
             {!isAIConfigReady(config) && (
-              <p>
-                尚未配置文本模型。<Link to="/home/settings">打开全局设置</Link>
-              </p>
+              <p><SfProjectMessage id="/source_28044d7af79be36e09930e48" params={{p0: (<Link to="/home/settings">打开全局设置</Link>)}} /></p>
             )}
             <div className="avg-actions">
               <button

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { Activity, BookOpen, HeartPulse, Shield, Sparkles, WandSparkles } from 'lucide-react'
 import {
   projectTextOpenWorldPlayerCharacterV1,
@@ -29,13 +30,15 @@ function ResourceMeter(props: {
       max={hasCapacity ? resource.maximum : 1}
       value={hasCapacity ? resource.current : 0}
     />
-    {!hasCapacity && <small className="text-text-muted">暂无资源容量</small>}
+    {!hasCapacity && <small className="text-text-muted"><SfProjectMessage id="/source_65e99c23b641ef2586f97ee2" /></small>}
   </div>
 }
 
 export default function TextOpenWorldCharacterPanel(props: {
   projection: TextOpenWorldSessionProjectionV1
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   // Deliberately recompute from the authoritative Projection on every render.
   // Restores may replace nested state without changing its outer object identity.
   const character = projectTextOpenWorldPlayerCharacterV1(props.projection)
@@ -48,7 +51,7 @@ export default function TextOpenWorldCharacterPanel(props: {
     className="grid min-w-0 gap-4"
     data-testid="text-open-world-character-panel"
     data-open-world-ui-key="overlay.character"
-    aria-label="角色与成长"
+    aria-label={sfProjectCopy.text("/source_aa2a1d54719314829fe586aa")}
   >
     <header
       className="grid min-w-0 grid-cols-[72px_minmax(0,1fr)] gap-4 rounded border border-accent/25 bg-gradient-to-br from-accent/10 via-bg-surface to-bg-surface p-4 sm:grid-cols-[88px_minmax(0,1fr)] sm:p-5"
@@ -63,14 +66,12 @@ export default function TextOpenWorldCharacterPanel(props: {
         {portraitInitial(identity.name)}
       </span>
       <div className="min-w-0 self-center">
-        <small className="font-mono text-[8px] tracking-[0.16em] text-accent">主角档案</small>
+        <small className="font-mono text-[8px] tracking-[0.16em] text-accent"><SfProjectMessage id="/source_fbb48fdbcca1a7e8d4f8514c" /></small>
         <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="min-w-0 break-words font-serif text-2xl font-medium text-text-primary sm:text-3xl">
             {identity.name}
           </h1>
-          <span className="rounded-full border border-border px-2 py-1 text-[9px] text-text-muted">
-            Lv.{progression.level}{identity.pronouns ? ` · ${identity.pronouns}` : ''}
-          </span>
+          <span className="rounded-full border border-border px-2 py-1 text-[9px] text-text-muted"><SfProjectMessage id="/source_07833c169abe6d450878748c" params={{p0: (progression.level), p1: (identity.pronouns ? ` · ${identity.pronouns}` : '')}} /></span>
         </div>
         <p className="mt-2 break-words text-xs leading-6 text-text-muted">
           {identity.background || '这位主角的公开背景仍有待故事展开。'}
@@ -78,17 +79,17 @@ export default function TextOpenWorldCharacterPanel(props: {
       </div>
       <div className="col-span-2 grid gap-2 border-t border-border/70 pt-4 sm:grid-cols-2">
         <p className="m-0 min-w-0 break-words text-xs leading-5">
-          <strong className="text-accent">近期目标：</strong>{identity.shortGoal || '未设置'}
+          <strong className="text-accent"><SfProjectMessage id="/source_ef18fd6c52496f221b37a117" /></strong>{identity.shortGoal || '未设置'}
         </p>
         <p className="m-0 min-w-0 break-words text-xs leading-5">
-          <strong className="text-accent">长期目标：</strong>{identity.longGoal || '未设置'}
+          <strong className="text-accent"><SfProjectMessage id="/source_2194d4af63b88ed7185106db" /></strong>{identity.longGoal || '未设置'}
         </p>
         {(identity.appearance || identity.personality || identity.publicKnowledge) && <details className="col-span-full text-[10px] text-text-muted">
-          <summary className="cursor-pointer text-accent">查看公开角色设定</summary>
+          <summary className="cursor-pointer text-accent"><SfProjectMessage id="/source_ca1989c1ff3084a23a9acf99" /></summary>
           <div className="mt-2 grid gap-2 rounded bg-bg-base/70 p-3 sm:grid-cols-2">
-            {identity.appearance && <p className="m-0 break-words"><strong>外貌：</strong>{identity.appearance}</p>}
-            {identity.personality && <p className="m-0 break-words"><strong>性格：</strong>{identity.personality}</p>}
-            {identity.publicKnowledge && <p className="m-0 break-words sm:col-span-2"><strong>公开经历：</strong>{identity.publicKnowledge}</p>}
+            {identity.appearance && <p className="m-0 break-words"><strong><SfProjectMessage id="/source_92a4ba3ac1afeec632494079" /></strong>{identity.appearance}</p>}
+            {identity.personality && <p className="m-0 break-words"><strong><SfProjectMessage id="/source_355ffd3bd071cd9eebb4a94b" /></strong>{identity.personality}</p>}
+            {identity.publicKnowledge && <p className="m-0 break-words sm:col-span-2"><strong><SfProjectMessage id="/source_5def90056e739b4a7c5a25ee" /></strong>{identity.publicKnowledge}</p>}
           </div>
         </details>}
       </div>
@@ -99,13 +100,11 @@ export default function TextOpenWorldCharacterPanel(props: {
         className="rounded border border-border bg-bg-surface p-4"
         data-testid="text-open-world-character-progression"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />成长进度
-        </div>
+        <div className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_3a7689332822866a48156068" params={{p0: (<Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></div>
         <div className="mt-4 grid gap-2" data-testid="text-open-world-character-experience">
           <span className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-            <strong>等级 {progression.level} / {progression.maximumLevel}</strong>
-            <span className="font-mono text-[10px] text-text-muted">累计 {progression.experience} EXP</span>
+            <strong><SfProjectMessage id="/source_5c790c6817286159215b097c" params={{p0: (progression.level), p1: (progression.maximumLevel)}} /></strong>
+            <span className="font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_70581a558a67abdecef9d125" params={{p0: (progression.experience)}} /></span>
           </span>
           <progress
             aria-label={`等级经验进度 ${experiencePercent}%`}
@@ -125,9 +124,7 @@ export default function TextOpenWorldCharacterPanel(props: {
         className="rounded border border-border bg-bg-surface p-4"
         data-testid="text-open-world-character-resources"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <HeartPulse className="h-4 w-4 text-accent" aria-hidden="true" />当前资源
-        </div>
+        <div className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_188f3bd2179c8b1f6c678db0" params={{p0: (<HeartPulse className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <ResourceMeter resource={resources.health} />
           <ResourceMeter resource={resources.skillResource} />
@@ -140,10 +137,8 @@ export default function TextOpenWorldCharacterPanel(props: {
         className="rounded border border-border bg-bg-surface p-4"
         data-testid="text-open-world-character-attributes"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <Activity className="h-4 w-4 text-accent" aria-hidden="true" />核心属性
-        </div>
-        <p className="mt-1 text-[10px] text-text-muted">属性随等级自动成长，不需要手动分配点数。</p>
+        <div className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_acde13316cdb571ec5d44ed9" params={{p0: (<Activity className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></div>
+        <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_b32e132c5107b8cf0263f015" /></p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-3">
           {character.attributes.map(attribute => <section
             key={attribute.semantic}
@@ -153,9 +148,7 @@ export default function TextOpenWorldCharacterPanel(props: {
               <strong className="text-xs">{attribute.label}</strong>
               <b className="font-mono text-lg text-accent">{attribute.value}</b>
             </span>
-            <small className="mt-1 block text-text-muted">
-              初始 {attribute.initialValue} · 等级成长 +{attribute.levelGrowth}
-            </small>
+            <small className="mt-1 block text-text-muted"><SfProjectMessage id="/source_b05c99784fde0a7ce0158ce9" params={{p0: (attribute.initialValue), p1: (attribute.levelGrowth)}} /></small>
           </section>)}
         </div>
       </article>
@@ -164,9 +157,7 @@ export default function TextOpenWorldCharacterPanel(props: {
         className="rounded border border-border bg-bg-surface p-4"
         data-testid="text-open-world-character-derived-stats"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <Shield className="h-4 w-4 text-accent" aria-hidden="true" />派生战斗属性
-        </div>
+        <div className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_4f3e0eebb6d84bb7b749c4ff" params={{p0: (<Shield className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
           {character.derivedStats.map(stat => <details
             key={stat.semantic}
@@ -178,7 +169,7 @@ export default function TextOpenWorldCharacterPanel(props: {
                 <strong className="text-xs">{stat.label}</strong>
                 <b className="font-mono text-base text-accent">{stat.displayValue}</b>
               </span>
-              <small className="mt-1 block text-text-muted">展开查看数值来源</small>
+              <small className="mt-1 block text-text-muted"><SfProjectMessage id="/source_2104fecdfd525487125c4f82" /></small>
             </summary>
             <ul className="mt-3 grid gap-1 border-t border-border/70 pt-2 text-[10px] text-text-muted">
               {stat.sources.map((source, index) => <li
@@ -199,12 +190,9 @@ export default function TextOpenWorldCharacterPanel(props: {
       data-testid="text-open-world-character-skills"
       data-open-world-ui-key="overlay.skills"
     >
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <WandSparkles className="h-4 w-4 text-accent" aria-hidden="true" />技能
-      </div>
+      <div className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_c1edfa4f52773259696626e7" params={{p0: (<WandSparkles className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></div>
       <p className="mt-1 text-[10px] text-text-muted">
-        技能效果由已发布规则确定；“条件就绪”只表示资源、冷却和公开使用条件满足，实际能否施放仍由战斗回合判定。
-      </p>
+        <SfProjectMessage id="/source_76862febc133ae433bb7ef59" /></p>
       <div className="mt-3 grid min-w-0 gap-3 lg:grid-cols-2">
         {character.skills.map((skill, index) => <section
           key={`${skill.title}:${index}`}
@@ -223,30 +211,30 @@ export default function TextOpenWorldCharacterPanel(props: {
             </span>
           </header>
           <p className="m-0 break-words text-xs leading-5 text-text-muted">{skill.description}</p>
-          {!!skill.tags.length && <div className="flex flex-wrap gap-1" aria-label="技能标签">
+          {!!skill.tags.length && <div className="flex flex-wrap gap-1" aria-label={sfProjectCopy.text("/source_72a78e7f82ba271f36c130fb")}>
             {skill.tags.map(tag => <span key={tag} className="rounded border border-border px-2 py-0.5 text-[8px] text-text-muted">{tag}</span>)}
           </div>}
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
-            <div><dt className="inline text-text-muted">状态：</dt><dd className="inline">{skill.availabilityLabel}</dd></div>
-            <div><dt className="inline text-text-muted">消耗：</dt><dd className="inline">{skill.resourceCost ? `${skill.resourceCost} 技能资源` : '无'}</dd></div>
-            <div><dt className="inline text-text-muted">规则冷却：</dt><dd className="inline">{skill.cooldownTurns ? `${skill.cooldownTurns} 回合` : '无'}</dd></div>
+            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_86344fd28ab4ea2d54c4932f" /></dt><dd className="inline">{skill.availabilityLabel}</dd></div>
+            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_409b2c7954c3f2654b989afc" /></dt><dd className="inline">{skill.resourceCost ? `${skill.resourceCost} 技能资源` : '无'}</dd></div>
+            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_47e218e0ad79cc0e308c79f3" /></dt><dd className="inline">{skill.cooldownTurns ? `${skill.cooldownTurns} 回合` : '无'}</dd></div>
             {skill.learned && skill.activationLabel === '主动技能' && <div>
-              <dt className="inline text-text-muted">当前冷却：</dt>
+              <dt className="inline text-text-muted"><SfProjectMessage id="/source_fca2731847feaa8238780905" /></dt>
               <dd className="inline">{skill.cooldownRemainingTurns ? `剩余 ${skill.cooldownRemainingTurns} 回合` : '已结束'}</dd>
             </div>}
-            {skill.scalingAttributeLabel && <div className="col-span-2"><dt className="inline text-text-muted">成长属性：</dt><dd className="inline">{skill.scalingAttributeLabel}</dd></div>}
+            {skill.scalingAttributeLabel && <div className="col-span-2"><dt className="inline text-text-muted"><SfProjectMessage id="/source_2da8668593278d13f215722c" /></dt><dd className="inline">{skill.scalingAttributeLabel}</dd></div>}
           </dl>
           {!!skill.unavailableReasons.length && <p className="m-0 rounded border border-warning/25 bg-warning/5 px-2 py-1 text-[9px] text-warning">
             {skill.unavailableReasons.join('；')}
           </p>}
           <div className="border-t border-border/70 pt-2">
-            <small className="text-text-muted">可能获得方式</small>
+            <small className="text-text-muted"><SfProjectMessage id="/source_c23985b2d3bd44b434d7690a" /></small>
             <ul className="mt-1 grid gap-1 text-[10px]">
               {skill.acquisition.map((source, sourceIndex) => <li key={`${source.kind}:${sourceIndex}`}>· {source.label}</li>)}
             </ul>
           </div>
         </section>)}
-        {!character.skills.length && <p className="text-xs text-text-muted">这个世界尚未发布技能。</p>}
+        {!character.skills.length && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_57066784fe04ac2280b4487d" /></p>}
       </div>
     </article>
 
@@ -254,9 +242,7 @@ export default function TextOpenWorldCharacterPanel(props: {
       className="rounded border border-border bg-bg-surface p-4"
       data-testid="text-open-world-character-statuses"
     >
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <BookOpen className="h-4 w-4 text-accent" aria-hidden="true" />当前状态
-      </div>
+      <div className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_5f9d22e5b0ab915bd57d9ae8" params={{p0: (<BookOpen className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {character.statuses.map((status, index) => <section
           key={`${status.title}:${index}`}
@@ -268,7 +254,7 @@ export default function TextOpenWorldCharacterPanel(props: {
           </span>
           <p className="mt-2 break-words text-[10px] leading-5 text-text-muted">{status.description}</p>
         </section>)}
-        {!character.statuses.length && <p className="text-xs text-text-muted">当前没有持续状态。</p>}
+        {!character.statuses.length && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_61841766f588be7f58ff54b9" /></p>}
       </div>
     </article>
   </section>

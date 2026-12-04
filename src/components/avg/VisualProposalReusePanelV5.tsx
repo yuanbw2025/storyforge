@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import type { AvgAuthorWorkspaceV1 } from '../../lib/avg/author-workspace-contract'
@@ -17,6 +18,8 @@ export default function VisualProposalReusePanelV5({scope,view,workspace,disable
   scope:WorkspaceScope;view:View;workspace:AvgAuthorWorkspaceV1;disabled:boolean;onAction:(task:()=>Promise<void>)=>Promise<void>;
   onReload:()=>Promise<void>;onNotice:(message:string)=>void;onPending:(pending:boolean)=>void
 }){
+  const sfProjectCopy = useSfProjectCopy()
+
   const details=view.details!,brief=parseProductProductionBriefV3(details.brief!.briefJson),build=details.build!
   const saved=(brief.avgVisualPlanning?.version===5?brief.avgVisualPlanning.proposalReuse??[]:[]).map(r=>({buildNumber:r.buildNumber,buildRevision:r.buildRevision,artifact:r.artifact}))
   const savedKey=key(saved),[choices,setChoices]=useState<AvgVisualReuseSelectionV5[]>(saved),[sourceNumber,setSourceNumber]=useState(String(build.buildNumber))
@@ -33,35 +36,35 @@ export default function VisualProposalReusePanelV5({scope,view,workspace,disable
     artifactKey.startsWith('avg.media.environment-brief.')?`场景方案：${subjectName(artifactKey.slice('avg.media.environment-brief.'.length))}`:
       artifactKey.startsWith('avg.media.character-brief.')?`人物方案：${subjectName(artifactKey.slice('avg.media.character-brief.'.length))}`:
         artifactKey.startsWith('avg.media.prop-brief.')?`物件方案：${subjectName(artifactKey.slice('avg.media.prop-brief.'.length))}`:'专业方案'
-  return <section className="avg-input-card" aria-label="V5 历史专业方案复用">
-    <h5>复用已确认的视觉方案</h5>
-    <p>读取历史版本中已确认的改稿作为新版本候选初稿。旧版本的采用和模型调用只保留为来源证据；新版本开始后仍须逐项重新确认。语义范围或岗位方法不一致时，系统会拒绝复用。</p>
-    <label>来源版本<select aria-label="V5 方案复用来源版本" value={sourceNumber} disabled={disabled} onChange={e=>{setSourceNumber(e.target.value);setRead(null)}}>
-      {histories.map(b=><option key={b.buildNumber} value={b.buildNumber}>制作版本 {b.buildNumber} · {statusLabel[b.status]??b.status}</option>)}
-    </select></label>
+  return <section className="avg-input-card" aria-label={sfProjectCopy.text("/source_a6dc979f47c78b9be1d5018b")}>
+    <h5><SfProjectMessage id="/source_a742aec346bdb5d7e1a81f08" /></h5>
+    <p><SfProjectMessage id="/source_4120fff7e00d57795810b668" /></p>
+    <label><SfProjectMessage id="/source_4cc9e59d61bf1488985ff55d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_4d67e62d05c93219dde1e50f")} value={sourceNumber} disabled={disabled} onChange={e=>{setSourceNumber(e.target.value);setRead(null)}}>
+      {histories.map(b=><option key={b.buildNumber} value={b.buildNumber}><SfProjectMessage id="/source_0ba88e76626b7d929e358213" params={{p0: (b.buildNumber), p1: (statusLabel[b.status]??b.status)}} /></option>)}
+    </select>)}} /></label>
     <button className="lf-action" disabled={disabled||!selected} onClick={()=>void onAction(async()=>{
       setRead(await readAvgVisualReuseOptionsV5({scope,productionId:details.production.id!,buildNumber:selected!.buildNumber,expectedBuildRevision:selected!.stateRevision}))
-    })}>读取已确认方案</button>
+    })}><SfProjectMessage id="/source_c401f8533c575c668f4abba0" /></button>
     {read?.options.map(option=><article key={option.artifactKey} aria-label={`V5 历史方案：${label(option.artifactKey)}`}>
       <p>{label(option.artifactKey)}</p>
       {option.available?<>
-        <details><summary>查看已确认改稿与原模型方案</summary>
-          <h6>历史作者已确认版本{option.authorEdited?'（经过人工修改）':''}</h6><pre>{JSON.stringify(option.payload,null,2)}</pre>
-          <h6>原模型方案</h6><pre>{JSON.stringify(option.modelPayload,null,2)}</pre>
+        <details><summary><SfProjectMessage id="/source_9d819694f59d36f0aaedc6ea" /></summary>
+          <h6><SfProjectMessage id="/source_474b018cb9d8d7e1d6473980" params={{p0: (option.authorEdited?'（经过人工修改）':'')}} /></h6><pre>{JSON.stringify(option.payload,null,2)}</pre>
+          <h6><SfProjectMessage id="/source_ab096ab8eb5802b42627fce4" /></h6><pre>{JSON.stringify(option.modelPayload,null,2)}</pre>
         </details>
-        <label><input type="checkbox" disabled={disabled} checked={choices.some(c=>key([c])===key([option.selection]))} onChange={e=>{
+        <label><SfProjectMessage id="/source_869f7a7f7d38052f7fd0bc8c" params={{p0: (<input type="checkbox" disabled={disabled} checked={choices.some(c=>key([c])===key([option.selection]))} onChange={e=>{
           setChoices(old=>[...old.filter(c=>c.artifact.artifactKey!==option.artifactKey),...(e.target.checked?[option.selection]:[])])
-        }}/>在新版本复用：{label(option.artifactKey)}</label>
-      </>:<p role="status">不可复用：{option.reason}</p>}
+        }}/>), p1: (label(option.artifactKey))}} /></label>
+      </>:<p role="status"><SfProjectMessage id="/source_5eaf2085e199e6524d8053ab" params={{p0: (option.reason)}} /></p>}
     </article>)}
-    <p>已选 {choices.length} 个岗位。未选岗位按新方案预算执行。</p>
-    {choices.map(choice=><p key={choice.artifact.artifactKey}>版本 {choice.buildNumber}：{label(choice.artifact.artifactKey)} <button className="lf-action" disabled={disabled}
-      onClick={()=>setChoices(old=>old.filter(c=>c.artifact.artifactKey!==choice.artifact.artifactKey))}>移除此复用项</button></p>)}
+    <p><SfProjectMessage id="/source_62a72c8a940e1873a6a9bbde" params={{p0: (choices.length)}} /></p>
+    {choices.map(choice=><p key={choice.artifact.artifactKey}><SfProjectMessage id="/source_bb0c294831e59f341d3df7de" params={{p0: (choice.buildNumber), p1: (label(choice.artifact.artifactKey)), p2: (<button className="lf-action" disabled={disabled}
+      onClick={()=>setChoices(old=>old.filter(c=>c.artifact.artifactKey!==choice.artifact.artifactKey))}><SfProjectMessage id="/source_4f99a45ae0438b82676ea71a" /></button>)}} /></p>)}
     <button className="lf-action" disabled={disabled||!changed} onClick={()=>void onAction(async()=>{
       await prepareAvgVisualProposalReuseV5({scope,productionId:details.production.id!,expectedBriefHash:details.brief!.briefHash,
         expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision,selections:choices})
       await onReload();onNotice('V5 历史方案来源与预算已保存；尚未开始新制作。')
-    })}>保存 V5 复用选择</button>
-    {changed&&<button className="lf-action" disabled={disabled} onClick={()=>setChoices(JSON.parse(savedKey) as AvgVisualReuseSelectionV5[])}>撤销未保存的选择</button>}
+    })}><SfProjectMessage id="/source_0aa3b787cf300f55024c3fa2" /></button>
+    {changed&&<button className="lf-action" disabled={disabled} onClick={()=>setChoices(JSON.parse(savedKey) as AvgVisualReuseSelectionV5[])}><SfProjectMessage id="/source_775d42e3124ef3ad8dde8e09" /></button>}
   </section>
 }

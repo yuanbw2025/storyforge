@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
@@ -764,9 +765,8 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
           </button>
           {allowCurrentOriginalImport && <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
             onClick={() => { void importOriginalNovel('current') }} className="ml-2 px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
-            原文追加到当前长篇（新卷）
-          </button>}
-          <p className="text-xs text-text-muted">TXT / Markdown 或粘贴文本，最多 500 万字符。按原文章序创建正文，不调用 AI；上方“开始解析”用于另行提取设定。</p>
+            <SfProjectMessage id="/source_a47e7cc499cc05df1c2201a2" /></button>}
+          <p className="text-xs text-text-muted"><SfProjectMessage id="/source_482a15d62d6e034a3cf3e9af" /></p>
         </div>
       </>)}
 

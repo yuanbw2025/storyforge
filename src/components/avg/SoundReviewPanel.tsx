@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState } from 'react'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../../lib/types'
 import { readAvgRawSoundCandidateV1, readAvgSoundCandidateV1, stageAvgSoundReviewV1, stageAvgSoundChoiceV1 } from '../../lib/avg/sound-workbench-service'
@@ -25,13 +26,15 @@ function Summary({ row }: { row: ProductBuildArtifactRecordV1 }) {
   try {
     const r = parseAvgAuthorSoundReviewV3(row.payloadJson)
     return <><p>{r.soundEvidence.note}</p><ul>{r.soundEvidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? '通过' : c.result === 'fail' ? '需返修' : '未观察'} · {c.note}</li>)}</ul>
-      {r.unobserved.map((text, i) => <p key={i}>未观察：{text}</p>)}{r.issues.map(i => <p key={i.issueKey}>问题：{i.evidence}；允许返修：{i.allowedChange}；复验：{i.recheck}</p>)}</>
-  } catch { return <p role="alert">声音观察记录无法核验，不能签作通过。</p> }
+      {r.unobserved.map((text, i) => <p key={i}><SfProjectMessage id="/source_67a21481b94efdad66edc670" params={{p0: (text)}} /></p>)}{r.issues.map(i => <p key={i.issueKey}><SfProjectMessage id="/source_6f29c1305ba655683b2251c2" params={{p0: (i.evidence), p1: (i.allowedChange), p2: (i.recheck)}} /></p>)}</>
+  } catch { return <p role="alert"><SfProjectMessage id="/source_258c64ae91b8f8c94c0a65cc" /></p> }
 }
 export default function SoundReviewPanel(props: Props) {
   return <CurrentSoundReview key={`${props.scope.workId}:${props.raw.buildId}:${props.raw.controlEpoch}:${props.raw.artifactKey}:${props.raw.version}:${props.raw.contentHash}:${props.processingRequired ?? false}:${props.processed?.artifactKey ?? ''}:${props.processed?.version ?? ''}:${props.processed?.contentHash ?? ''}:${props.processed?.producerReceiptHash ?? ''}`} {...props}/>
 }
 function CurrentSoundReview({ scope, productionId, raw, processed, processingRequired = false, review, pendingReview, choice, pendingChoice, disabled, canAdopt, declaration, onPending, onAction, onReload }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [selected, setSelected] = useState<Selected | null>(null), [error, setError] = useState('')
   const [observation, setObservation] = useState<SoundObservation | null>(null), [checks, setChecks] = useState<AvgAuthorSoundEvidenceV1['checks']>([])
   const [note, setNote] = useState(''), [repair, setRepair] = useState(''), [dirty, setDirty] = useState(false)
@@ -76,53 +79,49 @@ function CurrentSoundReview({ scope, productionId, raw, processed, processingReq
     await confirmAvgWorkspaceInputV1({ scope, productionId, artifactKey: row.artifactKey, candidateVersion: row.version, candidateHash: candidateHash(row) })
     setDirty(false); await onReload()
   })
-  return <section className="avg-sound-review" aria-label="声音审听与选择">
-    {error && <p role="alert">{error}</p>}{waitingForProcessing && <p role="status">等待本批已确认的音量加工完成，再审听和选择加工后的声音。</p>}
-    {!selected && !error && !waitingForProcessing && <p role="status">正在核验准确声音与来源…</p>}
-    {(processed || waitingForProcessing) && <div className="avg-actions" aria-label="声音对照版本">
-      <button className="lf-action" disabled={disabled} aria-pressed={audioMode === 'candidate'} onClick={() => switchAudio('candidate')}>审听加工候选</button>
-      <button className="lf-action" disabled={disabled} aria-pressed={audioMode === 'original'} onClick={() => switchAudio('original')}>对照原始声音（只读）</button>
+  return <section className="avg-sound-review" aria-label={sfProjectCopy.text("/source_9caf16b6cbd755771d1f1478")}>
+    {error && <p role="alert">{error}</p>}{waitingForProcessing && <p role="status"><SfProjectMessage id="/source_d16c6b7152a0d6795d0651c2" /></p>}
+    {!selected && !error && !waitingForProcessing && <p role="status"><SfProjectMessage id="/source_27f2ede4440983aaebf076b9" /></p>}
+    {(processed || waitingForProcessing) && <div className="avg-actions" aria-label={sfProjectCopy.text("/source_ed8ff25efaf00ff9c7248603")}>
+      <button className="lf-action" disabled={disabled} aria-pressed={audioMode === 'candidate'} onClick={() => switchAudio('candidate')}><SfProjectMessage id="/source_ca76cec38d25f3bc3f10db56" /></button>
+      <button className="lf-action" disabled={disabled} aria-pressed={audioMode === 'original'} onClick={() => switchAudio('original')}><SfProjectMessage id="/source_570cb5c0a9a3381b964befad" /></button>
     </div>}
     {audioMode === 'original' && <OriginalAudioComparisonPlayer identityKey={`${raw.buildId}:${raw.controlEpoch}:${raw.artifactKey}:${raw.version}:${raw.contentHash}`}
       expectedContentHash={raw.contentHash} loadSource={loadOriginal} disabled={disabled}/>}
-    {selected && <><h5>准确声音 · {selected.payload.requirement.template.purpose}</h5>
-      {processed && <p>本轮评审针对加工后的版本；原音频与原始调用记录保留，审听结论只适用于这份加工音频。</p>}
-      <p>{selected.measurement.durationMs} 毫秒 · {selected.measurement.channelCount} 声道</p>
-      {processed && selected.originalMeasurement && <p>原始声音基准：{selected.originalMeasurement.decodedSampleRateHz.toLocaleString('zh-CN')} Hz ·
-        {selected.originalMeasurement.integratedLufs.toFixed(1)} LUFS 响度估计 · {selected.originalMeasurement.truePeakDbtp.toFixed(1)} dBTP 峰值估计。</p>}
-      <p>{processed ? '当前加工版本' : '当前原始版本'}技术分析：{selected.measurement.decodedSampleRateHz.toLocaleString('zh-CN')} Hz ·
-        {selected.measurement.integratedLufs.toFixed(1)} LUFS 响度估计 · {selected.measurement.truePeakDbtp.toFixed(1)} dBTP 峰值估计
-        {'loopSeamDbfs' in selected.measurement && <> · 循环接缝估计 {selected.measurement.loopSeamDbfs.toFixed(1)} dBFS</>}。</p>
-      <p>这些是应用内解码分析值，不是专业听感、混音目标或广播符合性证明。</p>
-      <p>许可：{selected.asset.license}。已核对音频与原始来源，选择仍需作者确认实际适用权利。
-        {selected.payload.requirement.dispatch.operation === 'import-licensed-audio' && <a href={selected.payload.requirement.dispatch.source.publisherPage} target="_blank" rel="noreferrer">查看原始来源</a>}</p>
+    {selected && <><h5><SfProjectMessage id="/source_968f4c95ee5ccacd1cbd64e9" params={{p0: (selected.payload.requirement.template.purpose)}} /></h5>
+      {processed && <p><SfProjectMessage id="/source_217671fe7c6fc968ebee154b" /></p>}
+      <p><SfProjectMessage id="/source_e8669f98c81fc62ba30ee9f2" params={{p0: (selected.measurement.durationMs), p1: (selected.measurement.channelCount)}} /></p>
+      {processed && selected.originalMeasurement && <p><SfProjectMessage id="/source_3b9c25530347b4afb248606f" params={{p0: (selected.originalMeasurement.decodedSampleRateHz.toLocaleString('zh-CN')), p1: (selected.originalMeasurement.integratedLufs.toFixed(1)), p2: (selected.originalMeasurement.truePeakDbtp.toFixed(1))}} /></p>}
+      <p><SfProjectMessage id="/source_78edd044531af3a3c9b4dc70" params={{p0: (processed ? '当前加工版本' : '当前原始版本'), p1: (selected.measurement.decodedSampleRateHz.toLocaleString('zh-CN')), p2: (selected.measurement.integratedLufs.toFixed(1)), p3: (selected.measurement.truePeakDbtp.toFixed(1)), p4: ('loopSeamDbfs' in selected.measurement && <><SfProjectMessage id="/source_3ab5dcde64e699aac1338c10" params={{p0: (selected.measurement.loopSeamDbfs.toFixed(1))}} /></>)}} /></p>
+      <p><SfProjectMessage id="/source_10927381b3e8f5d553c46939" /></p>
+      <p><SfProjectMessage id="/source_2c5a4b2af2b69e764c1bbb6d" params={{p0: (selected.asset.license), p1: (selected.payload.requirement.dispatch.operation === 'import-licensed-audio' && <a href={selected.payload.requirement.dispatch.source.publisherPage} target="_blank" rel="noreferrer"><SfProjectMessage id="/source_f0019c94355ffb43b305aa70" /></a>)}} /></p>
       {audioMode === 'candidate' && <SoundAuditionPlayer sourceKey={selected.sourceKey} data={selected.data} assetKey={selected.asset.assetKey} contentHash={selected.asset.contentHash}
         requestIdentityHash={selected.payload.requirement.identityHash} durationMs={selected.measurement.durationMs}
         channelCount={selected.measurement.channelCount} loop={selected.payload.requirement.template.cue.loop} variant={processed ? 'processed' : 'original'} disabled={disabled} onObservation={observe}/>}
-      <fieldset className="avg-form" disabled={disabled || !canAdopt || !!choice || audioMode !== 'candidate'}><legend>逐项记录作者声音观察</legend>
+      <fieldset className="avg-form" disabled={disabled || !canAdopt || !!choice || audioMode !== 'candidate'}><legend><SfProjectMessage id="/source_c8d5c31e4b1f5b3bdbf10766" /></legend>
         {checks.map((check, index) => <div className="avg-assembly-row" key={check.criterion}>
           <label>{LABELS[check.criterion]}<select aria-label={LABELS[check.criterion]} value={check.result} onChange={event => {
             const value = event.target.value as typeof check.result; setDirty(true); setChecks(old => old.map((c, i) => i === index ? { ...c, result: value } : c))
-          }}><option value="unknown">未观察</option><option value="pass" disabled={!eligible(a, check.criterion, true)}>通过</option><option value="fail" disabled={!eligible(a, check.criterion, false)}>需返修</option></select></label>
-          <label>观察依据<input value={check.note} maxLength={2000} onChange={event => { const value = event.target.value; setDirty(true); setChecks(old => old.map((c, i) => i === index ? { ...c, note: value } : c)) }}/></label>
+          }}><option value="unknown"><SfProjectMessage id="/source_a0ab546f6ac14f8bccf7bfa4" /></option><option value="pass" disabled={!eligible(a, check.criterion, true)}>通过</option><option value="fail" disabled={!eligible(a, check.criterion, false)}><SfProjectMessage id="/source_361691222f9aa4f578648123" /></option></select></label>
+          <label><SfProjectMessage id="/source_f3a4c47cd211dc5acde52a5a" params={{p0: (<input value={check.note} maxLength={2000} onChange={event => { const value = event.target.value; setDirty(true); setChecks(old => old.map((c, i) => i === index ? { ...c, note: value } : c)) }}/>)}} /></label>
         </div>)}
-        <label>本轮声音审听依据<textarea value={note} maxLength={4000} onChange={e => { setNote(e.target.value); setDirty(true) }}/></label>
-        {checks.some(c => c.result === 'fail') && <label>允许的声音返修范围<textarea value={repair} maxLength={4000} onChange={e => { setRepair(e.target.value); setDirty(true) }}/></label>}
+        <label><SfProjectMessage id="/source_6d7745f67d08fcfdb533fc5c" params={{p0: (<textarea value={note} maxLength={4000} onChange={e => { setNote(e.target.value); setDirty(true) }}/>)}} /></label>
+        {checks.some(c => c.result === 'fail') && <label><SfProjectMessage id="/source_7b359e8148dc1b20181f909b" params={{p0: (<textarea value={repair} maxLength={4000} onChange={e => { setRepair(e.target.value); setDirty(true) }}/>)}} /></label>}
         <button className="lf-action" disabled={!dirty || !note.trim() || !declaration.trim()} onClick={() => void onAction(async () => {
           await stageAvgSoundReviewV1({ scope, productionId, raw: ref(raw), ...(processed ? { processed: ref(processed) } : {}), report: report(), declaration }); setDirty(false); await onReload()
-        })}>保存为待确认声音观察</button>
-        <button className="lf-action" disabled={!dirty} onClick={() => { setChecks(old => old.map(c => ({ ...c, result: 'unknown', note: '' }))); setNote(''); setRepair(''); setDirty(false) }}>撤销未保存的声音观察</button>
+        })}><SfProjectMessage id="/source_043d1176ffceb0effda74e4a" /></button>
+        <button className="lf-action" disabled={!dirty} onClick={() => { setChecks(old => old.map(c => ({ ...c, result: 'unknown', note: '' }))); setNote(''); setRepair(''); setDirty(false) }}><SfProjectMessage id="/source_2343e95ad5b8b0a2f3ebb111" /></button>
       </fieldset></>}
-    {review && <details><summary>已确认声音观察 v{review.version}</summary><Summary row={review}/></details>}
-    {pendingReview && <details open><summary>待确认声音观察 v{pendingReview.version}</summary><Summary row={pendingReview}/>
-      <button className="lf-action" disabled={disabled || dirty || !canAdopt || !!choice || !selected || audioMode !== 'candidate' || !candidateHash(pendingReview)} onClick={() => void confirmCandidate(pendingReview)}>确认这份声音观察</button></details>}
+    {review && <details><summary><SfProjectMessage id="/source_2ede5c3fc4ecad2ba3497493" params={{p0: (review.version)}} /></summary><Summary row={review}/></details>}
+    {pendingReview && <details open><summary><SfProjectMessage id="/source_3109ef27fc6a643bad05524e" params={{p0: (pendingReview.version)}} /></summary><Summary row={pendingReview}/>
+      <button className="lf-action" disabled={disabled || dirty || !canAdopt || !!choice || !selected || audioMode !== 'candidate' || !candidateHash(pendingReview)} onClick={() => void confirmCandidate(pendingReview)}><SfProjectMessage id="/source_4096e8dfe58a9fd70f58283a" /></button></details>}
     {selected && !choice && <button className="lf-action" disabled={disabled || dirty || !!pendingReview || !canAdopt || !selectable || audioMode !== 'candidate' || !declaration.trim()} onClick={() => void onAction(async () => {
       await stageAvgSoundChoiceV1({ scope, productionId, raw: ref(raw), ...(processed ? { processed: ref(processed) } : {}), declaration }); await onReload()
     })}>{processed ? '将加工声音列为待确认选择' : '将原声音列为待确认选择'}</button>}
-    {pendingChoice && <details open><summary>待确认声音选择 v{pendingChoice.version}</summary>
+    {pendingChoice && <details open><summary><SfProjectMessage id="/source_ced75ae40d2b58de1e5a211f" params={{p0: (pendingChoice.version)}} /></summary>
       <p>{parseAvgAuthorSoundChoice(pendingChoice.payloadJson).declaration}</p>
       <button className="lf-action" disabled={disabled || dirty || !canAdopt || !selected || audioMode !== 'candidate' || !candidateHash(pendingChoice)} onClick={() => void confirmCandidate(pendingChoice)}>{processed || processingRequired ? '确认采用加工声音' : '确认采用原声音'}</button></details>}
-    {choice && <p>已采用声音 v{choice.version}。舞台配置和演出确认仍须另行完成。</p>}
-    <p>播放记录及作者观察不证明独立听众、专业听感或商业作品通过。</p>
+    {choice && <p><SfProjectMessage id="/source_b01f64bc95fac98b13ef84ed" params={{p0: (choice.version)}} /></p>}
+    <p><SfProjectMessage id="/source_b47e8a06aadab872b953acc7" /></p>
   </section>
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { liveQuery } from 'dexie'
 import { BookOpen, ImagePlus, Loader2, Sparkles } from 'lucide-react'
@@ -21,6 +22,8 @@ function savedFailure(code: string | null) {
 }
 
 export default function WorkCoverCard({ work, onManual, children }: { work: Work; onManual: () => void; children: ReactNode }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const scope = useMemo<WorkspaceScope>(() => ({ projectId: work.projectId, worldId: work.worldId, workId: work.id! }), [work.projectId, work.worldId, work.id])
   const [open, setOpen] = useState(false), [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [prompt, setPrompt] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('')
@@ -161,36 +164,36 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
       <div className="sf-cover-column">
         <button type="button" className="lf-library-cover" aria-label={visiblePreview ? `查看未采用封面：${work.title}` : `修改封面：${work.title}`}
           onClick={() => { if (visiblePreview) setOpen(true); else onManual() }}>
-          {visiblePreview ? <img src={preview} alt={`${work.title}的未采用封面`} loading="lazy"/> : sourceWork.coverImage ? <img src={sourceWork.coverImage} alt="" loading="lazy"/> : <span className="lf-library-cover-placeholder"><BookOpen size={28} aria-hidden="true"/><span>暂无封面</span></span>}
-          {visiblePreview ? <span className="sf-cover-unadopted">未采用</span> : <span className="lf-library-cover-action"><ImagePlus size={14} aria-hidden="true"/>{sourceWork.coverImage ? '更换封面' : '上传封面'}</span>}
+          {visiblePreview ? <img src={preview} alt={`${work.title}的未采用封面`} loading="lazy"/> : sourceWork.coverImage ? <img src={sourceWork.coverImage} alt="" loading="lazy"/> : <span className="lf-library-cover-placeholder"><BookOpen size={28} aria-hidden="true"/><span><SfProjectMessage id="/source_a39342a1d751bbf11040c4eb" /></span></span>}
+          {visiblePreview ? <span className="sf-cover-unadopted"><SfProjectMessage id="/source_646037fc1564b103ceaaa6ad" /></span> : <span className="lf-library-cover-action"><ImagePlus size={14} aria-hidden="true"/>{sourceWork.coverImage ? '更换封面' : '上传封面'}</span>}
         </button>
         <button type="button" className="sf-cover-toggle" aria-expanded={open} aria-controls={`cover-prompt-${scope.workId}`} onClick={() => setOpen(value => !value)}><Sparkles size={13} aria-hidden="true"/>{busy === 'generate' ? '生成中…' : 'AI封面'}</button>
       </div>
       {children}
     </div>
     {open && <div className="sf-cover-prompt" id={`cover-prompt-${scope.workId}`}>
-      <label className="sr-only" htmlFor={`cover-description-${scope.workId}`}>封面提示词：{work.title}</label>
+      <label className="sr-only" htmlFor={`cover-description-${scope.workId}`}><SfProjectMessage id="/source_93248e7bb97c73846e65fcd7" params={{p0: (work.title)}} /></label>
       <textarea id={`cover-description-${scope.workId}`} value={prompt} maxLength={8_000} rows={3} disabled={busy != null || pending}
-        placeholder="描述你想要的封面画面…" onChange={event => { dirty.current = true; setPrompt(event.target.value) }}/>
+        placeholder={sfProjectCopy.text("/source_ac33bf0e3f8349ff16f8abda")} onChange={event => { dirty.current = true; setPrompt(event.target.value) }}/>
       <div className="sf-cover-actions"><button type="button" className="lf-action lf-action-primary" disabled={!snapshot || !prompt.trim() || busy != null || pending || Boolean(connectionError)} onClick={() => void generate()}>
         {busy === 'generate' && <Loader2 size={14} className="animate-spin" aria-hidden="true"/>}{busy === 'generate' ? '生成中…' : run?.state === 'outcome-unknown' ? '新生成一张' : '生成'}
       </button>{busy === 'generate' && <button type="button" className="sf-cover-link" onClick={() => controller.current?.abort()}>停止等待</button>}
-        {recoverable && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void recover()}>恢复已返回图片</button>}
-        {run?.canRepairLocally && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void repairLocal()}>从已保存原答恢复图片</button>}
+        {recoverable && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void recover()}><SfProjectMessage id="/source_a4bd168244a5a879e17771b3" /></button>}
+        {run?.canRepairLocally && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void repairLocal()}><SfProjectMessage id="/source_0b3fde2e36678d394abab050" /></button>}
       </div>
-      {connectionError ? <p className="sf-cover-note">{connectionError} <Link to="/home/settings">配置图片连接</Link></p> : <p className="sf-cover-note">{connectionLabel}</p>}
-      <details className="sf-cover-disclosure"><summary>生成会发送哪些资料</summary><p>作品名、简介、题材和上方提示词；不读取或发送正文。</p><pre>{JSON.stringify({ 作品名: sourceWork.title, 简介: sourceWork.description, 题材: sourceWork.genres, 提示词: prompt.trim() }, null, 2)}</pre></details>
-      {pending && !busy && <p className="sf-cover-note">原图片请求的结果尚未确认，不会自动重发。等待超过三分钟后可 <button type="button" className="sf-cover-link" onClick={() => void endWait()}>结束等待</button>。</p>}
-      {run?.state === 'outcome-unknown' && <p className="sf-cover-note">上次请求结果未知；新生成是另一笔请求，费用未知。</p>}
+      {connectionError ? <p className="sf-cover-note">{connectionError} <Link to="/home/settings"><SfProjectMessage id="/source_19e5834941dac4705f2cf069" /></Link></p> : <p className="sf-cover-note">{connectionLabel}</p>}
+      <details className="sf-cover-disclosure"><summary><SfProjectMessage id="/source_d19731133467714c56e9396e" /></summary><p><SfProjectMessage id="/source_2684487795927d88dea1082a" /></p><pre>{JSON.stringify({ 作品名: sourceWork.title, 简介: sourceWork.description, 题材: sourceWork.genres, 提示词: prompt.trim() }, null, 2)}</pre></details>
+      {pending && !busy && <p className="sf-cover-note"><SfProjectMessage id="/source_f499b30923a629412c20a42b" params={{p0: (<button type="button" className="sf-cover-link" onClick={() => void endWait()}><SfProjectMessage id="/source_42845f3003a1232727c1cee7" /></button>)}} /></p>}
+      {run?.state === 'outcome-unknown' && <p className="sf-cover-note"><SfProjectMessage id="/source_ef682405952080e9bc24f855" /></p>}
       {run?.state === 'failed' && !error && <p className="sf-cover-note">{run.localRepair?.phase === 'candidate-ready'
         ? '原请求解析失败；已从保存原答恢复图片，未重新生成。' : `${savedFailure(run.errorCode)}未自动重发，原封面已保留。`}</p>}
-      {snapshot?.returnedAsset && <p className="sf-cover-note">较早输入的图片已保存。<button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void reviewReturned()}>查看已保存图片</button></p>}
+      {snapshot?.returnedAsset && <p className="sf-cover-note"><SfProjectMessage id="/source_a5f2fe5d45e2eb879a2e906e" params={{p0: (<button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void reviewReturned()}><SfProjectMessage id="/source_ed17e39dfbd710b9441334cb" /></button>)}} /></p>}
     </div>}
     {visiblePreview && <div className="sf-cover-candidate-actions">
       <button type="button" className="lf-action" disabled={!adoptable || busy != null} onClick={() => void confirmCover()}>{busy === 'adopt' ? '保存中…' : '用作封面'}</button>
-      <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => setShowCandidate(false)}>保留旧封面</button>
-      {!adoptable && <p className="sf-cover-note">图片已保留；封面须在 5 MiB、2000 万像素与编码上限以内。</p>}
+      <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => setShowCandidate(false)}><SfProjectMessage id="/source_05690ad3f08c64ac26e03641" /></button>
+      {!adoptable && <p className="sf-cover-note"><SfProjectMessage id="/source_d0b9c7e7a0baa1c8e6e60763" /></p>}
     </div>}
-    {(error || notice) && <p className="sf-cover-note" role={error ? 'alert' : 'status'}>{error || notice} {error && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void reload()}>重新载入</button>}</p>}
+    {(error || notice) && <p className="sf-cover-note" role={error ? 'alert' : 'status'}>{error || notice} {error && <button type="button" className="sf-cover-link" disabled={busy != null} onClick={() => void reload()}><SfProjectMessage id="/source_35588dcb9be3dc8eb1761b0a" /></button>}</p>}
   </div>
 }

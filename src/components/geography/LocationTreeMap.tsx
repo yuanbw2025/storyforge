@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useMemo, useRef } from 'react'
 import { useLocationTreeSize } from '../../hooks/useLocationTreeSize'
 import { stratify, tree, type HierarchyPointNode } from 'd3-hierarchy'
@@ -59,16 +60,14 @@ export default function LocationTreeMap({ locations }: Props) {
   if (locations.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        暂无地点数据，请在下方添加地点
-      </div>
+        <SfProjectMessage id="/source_b9e9fa0abaf7ab803071f1c3" /></div>
     )
   }
 
   if (!treeLayout) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        地点层级结构有误，请检查父级关系
-      </div>
+        <SfProjectMessage id="/source_38d90279304abfbf05ecf20d" /></div>
     )
   }
 

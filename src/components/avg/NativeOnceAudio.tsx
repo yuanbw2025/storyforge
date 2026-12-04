@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { AvgOnceAudioReceiptV1 } from '../../lib/avg/once-audio-runtime'
 import { useAvgGamePlayerStore } from '../../stores/avg-game-player'
@@ -54,7 +55,7 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
   return <div className="avg-once-audio-transport" data-cue={props.cueKey} data-status={status ?? 'loading'}>
     <audio ref={audio} src={props.src} preload="auto" data-channel={props.channel} data-generation={generation ?? ''} />
     {recover && <div className="avg-voice-recovery" role="status" aria-label={`${channelLabel}恢复`}><strong>{channelLabel}</strong><span>{error || (unknown ? '上次声音播放未确认结束。' : props.receipt?.reason)}</span>
-      <button type="button" disabled={props.paused} onClick={() => { audio.current?.pause(); setGeneration(null); setError(''); setAttempt(n => n + 1) }}>重新播放声音片段</button>
+      <button type="button" disabled={props.paused} onClick={() => { audio.current?.pause(); setGeneration(null); setError(''); setAttempt(n => n + 1) }}><SfProjectMessage id="/source_10354b9b858039f78642c007" /></button>
     </div>}
   </div>
 }

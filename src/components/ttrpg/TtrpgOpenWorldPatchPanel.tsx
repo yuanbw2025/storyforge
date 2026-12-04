@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readTtrpgWorldPatchDeskV1, exportTtrpgWorldPatchCandidateV1, type TtrpgWorldPatchDeskInputV1 } from '../../lib/ttrpg/open-world-patch-service'
 import { MAX_TTRPG_WORLD_PATCH_BYTES_V1, verifyTtrpgWorldPatchCandidateV1, type TtrpgWorldPatchCandidateV1 } from '../../lib/ttrpg/open-world-patch-contract'
@@ -6,6 +7,8 @@ import { downloadTextFile } from '../../lib/export/text-export'
 type Desk = Awaited<ReturnType<typeof readTtrpgWorldPatchDeskV1>>
 /** A reversible file handoff. Choosing, downloading or checking a file never changes world or session truth. */
 export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatchDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [desk, setDesk] = useState<Desk>(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState(false)
   const [includePrivate, setIncludePrivate] = useState(false), [includeGmOnly, setIncludeGmOnly] = useState(false), [selected, setSelected] = useState<string[]>([])
   const [checked, setChecked] = useState<TtrpgWorldPatchCandidateV1 | null>(null), [matches, setMatches] = useState(false), [page, setPage] = useState(0)
@@ -48,37 +51,37 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
     } catch (cause) { if (live.current && token === generation.current) setError(cause instanceof Error ? cause.message : String(cause)) }
   }
   if (!desk && !error) return null
-  return <details className="sf-open-table-card" data-testid="ttrpg-world-patch" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary>世界补丁 · 交给作者审阅</summary>
-    <p>选择本局已经确认的事实，交给世界作者决定是否创作新版本。传闻、个人推测、复盘记忆和未确认提案不会成为补丁事实。</p>
+  return <details className="sf-open-table-card" data-testid="ttrpg-world-patch" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary><SfProjectMessage id="/source_653782b7ffe4e601fed09164" /></summary>
+    <p><SfProjectMessage id="/source_24cf423b4e639b548259b7a6" /></p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    <button disabled={props.busy} onClick={() => void load()}>重新读取补丁资料</button>
+    <button disabled={props.busy} onClick={() => void load()}><SfProjectMessage id="/source_332c07cf676f98c9622d4961" /></button>
     {desk && !desk.canExport && <p>{desk.unavailable}</p>}
     {desk?.canExport && <>
-      <p>原世界：{desk.source.worldReference.worldCode} · 第 {desk.source.worldReference.releaseVersion} 版；冒险发布版本 {desk.source.releaseVersion}。团局切点 {desk.cutpoint.throughSequence}。</p>
-      <p>刷新或资料变化后，请重新核对并勾选。导出含私人内容时，请作为私密审阅材料交付。</p>
-      <fieldset disabled={props.busy}><legend>本次审阅范围</legend>
-        <label><input type="checkbox" checked={includePrivate} onChange={event => { setDesk(null); setSelected([]); setIncludePrivate(event.target.checked) }} />明确包含本人有权读取的私人事实</label>
-        {desk.canIncludeGmOnly && <label><input type="checkbox" checked={includeGmOnly} onChange={event => { setDesk(null); setSelected([]); setIncludeGmOnly(event.target.checked) }} />明确包含主持秘密，作为私密审阅材料</label>}
+      <p><SfProjectMessage id="/source_af07268ffc7502618c2ef943" params={{p0: (desk.source.worldReference.worldCode), p1: (desk.source.worldReference.releaseVersion), p2: (desk.source.releaseVersion), p3: (desk.cutpoint.throughSequence)}} /></p>
+      <p><SfProjectMessage id="/source_8c004966e9c75045322494ff" /></p>
+      <fieldset disabled={props.busy}><legend><SfProjectMessage id="/source_7e24644d2575aa2d7f84d968" /></legend>
+        <label><SfProjectMessage id="/source_5d94164f15e15f2660b169ec" params={{p0: (<input type="checkbox" checked={includePrivate} onChange={event => { setDesk(null); setSelected([]); setIncludePrivate(event.target.checked) }} />)}} /></label>
+        {desk.canIncludeGmOnly && <label><SfProjectMessage id="/source_ee3de14a04ae391f1f487a27" params={{p0: (<input type="checkbox" checked={includeGmOnly} onChange={event => { setDesk(null); setSelected([]); setIncludeGmOnly(event.target.checked) }} />)}} /></label>}
       </fieldset>
-      {!desk.facts.length && <p>当前范围没有可交付的已确认事实。</p>}
-      <fieldset disabled={props.busy} aria-label="选择补丁事实"><legend>逐条选择待作者审阅的事实</legend>
+      {!desk.facts.length && <p><SfProjectMessage id="/source_2d0890d231c46538baa27f58" /></p>}
+      <fieldset disabled={props.busy} aria-label={sfProjectCopy.text("/source_cb90386ac8831fa33ad2514e")}><legend><SfProjectMessage id="/source_b51f4ae9ec00066e8ca66f8d" /></legend>
         {desk.facts.slice(page * 50, (page + 1) * 50).map(({ fact, sourceRef, oracleSourceRef }) => <article key={fact.factKey}>
           <label><input type="checkbox" aria-label={`交付事实：${fact.detail}`} checked={selected.includes(fact.factKey)} onChange={event => setSelected(keys => event.target.checked ? [...keys, fact.factKey] : keys.filter(key => key !== fact.factKey))} />{fact.detail}</label>
           <p>{fact.audience === 'gm-only' ? '主持秘密' : fact.audience === 'private' ? '私人事实' : '全队事实'} · {fact.subjectRef} / {fact.predicateKey} / {String(fact.canonicalValue)}</p>
-          <details><summary>查看事实依据</summary><p>确认来源：{sourceRef.sessionKey} · {sourceRef.sequence}</p><p>Oracle 来源：{oracleSourceRef.sessionKey} · {oracleSourceRef.sequence}</p><p>原事实引用：{fact.sourceFactRefs.join('、') || '无'}</p></details>
-          {desk.conflicts.filter(c => c.factKey === fact.factKey).map(c => <p key={c.against}>待作者处理：与冻结事实 {c.against} 的{c.reason === 'frozen-invariant-conflict' ? '不变量冲突' : '初始状态有差异'}，保留两方依据。</p>)}
+          <details><summary><SfProjectMessage id="/source_6122009ba8c7f1baf1638f32" /></summary><p><SfProjectMessage id="/source_6dca2a548b090e5418d5a050" params={{p0: (sourceRef.sessionKey), p1: (sourceRef.sequence)}} /></p><p><SfProjectMessage id="/source_0b34cf097dd10f698a54b798" params={{p0: (oracleSourceRef.sessionKey), p1: (oracleSourceRef.sequence)}} /></p><p><SfProjectMessage id="/source_b30ee11af24b31bdf66c44e5" params={{p0: (fact.sourceFactRefs.join('、') || '无')}} /></p></details>
+          {desk.conflicts.filter(c => c.factKey === fact.factKey).map(c => <p key={c.against}><SfProjectMessage id="/source_3faf0a89825085826581c73a" params={{p0: (c.against), p1: (c.reason === 'frozen-invariant-conflict' ? '不变量冲突' : '初始状态有差异')}} /></p>)}
         </article>)}
-        {desk.facts.length > 50 && <nav aria-label="补丁事实分页"><button disabled={page === 0} onClick={() => setPage(n => n - 1)}>上一页</button><span>第 {page + 1} 页 / {Math.ceil(desk.facts.length / 50)} 页</span><button disabled={(page + 1) * 50 >= desk.facts.length} onClick={() => setPage(n => n + 1)}>下一页</button></nav>}
+        {desk.facts.length > 50 && <nav aria-label={sfProjectCopy.text("/source_312641bceb120ea338785033")}><button disabled={page === 0} onClick={() => setPage(n => n - 1)}>上一页</button><span><SfProjectMessage id="/source_95db8f50e131911f70f859ee" params={{p0: (page + 1), p1: (Math.ceil(desk.facts.length / 50))}} /></span><button disabled={(page + 1) * 50 >= desk.facts.length} onClick={() => setPage(n => n + 1)}>下一页</button></nav>}
       </fieldset>
-      <p>已选 {selected.length} 条，未选 {desk.facts.length - selected.length} 条保持待审。</p>
-      <button disabled={props.busy || !selected.length} onClick={() => void exportFile()}>导出待作者审阅的世界补丁</button>
+      <p><SfProjectMessage id="/source_09f11fe4d7b3b3c44784405e" params={{p0: (selected.length), p1: (desk.facts.length - selected.length)}} /></p>
+      <button disabled={props.busy || !selected.length} onClick={() => void exportFile()}><SfProjectMessage id="/source_625212b68929817490b23ed3" /></button>
     </>}
-    <section aria-label="检查已有补丁文件"><h3>检查另一台电脑上的补丁文件</h3>
-      <label>选择补丁文件<input type="file" accept="application/json,.json" disabled={props.busy} onChange={event => { void checkFile(event.target.files?.[0]); event.target.value = '' }} /></label>
-      <p>检查格式、内容校验和与原确认哈希。这只能证明文件内部一致性；作者仍须核对可信来源并明确采纳，文件不授予世界编辑权限。</p>
-      {checked && <div role="status"><p>文件校验通过。{matches ? '来源匹配当前冒险的冻结版本。' : '尚未与当前冒险的可信来源匹配。'}</p>
-        <p>原世界 {checked.source.worldReference.worldCode} · 第 {checked.source.worldReference.releaseVersion} 版；{checked.facts.length} 条待审事实，{checked.conflicts.length} 项冲突或差异。</p>
-        {(checked.includePrivate || checked.includeGmOnly) && <p>该文件包含明确选择的私密审阅范围。</p>}
+    <section aria-label={sfProjectCopy.text("/source_ed9f0dbcec9d050237fdc2d3")}><h3><SfProjectMessage id="/source_f1771129333976a1fd25adbf" /></h3>
+      <label><SfProjectMessage id="/source_a0b90d356c71974057991382" params={{p0: (<input type="file" accept="application/json,.json" disabled={props.busy} onChange={event => { void checkFile(event.target.files?.[0]); event.target.value = '' }} />)}} /></label>
+      <p><SfProjectMessage id="/source_ac7a630506407ae4d2f04506" /></p>
+      {checked && <div role="status"><p><SfProjectMessage id="/source_ec60875cab94bb39f9d7b2f3" params={{p0: (matches ? '来源匹配当前冒险的冻结版本。' : '尚未与当前冒险的可信来源匹配。')}} /></p>
+        <p><SfProjectMessage id="/source_759eeeeb8b0519854e4a8dec" params={{p0: (checked.source.worldReference.worldCode), p1: (checked.source.worldReference.releaseVersion), p2: (checked.facts.length), p3: (checked.conflicts.length)}} /></p>
+        {(checked.includePrivate || checked.includeGmOnly) && <p><SfProjectMessage id="/source_4c6859ba2cd5bab903b2dce1" /></p>}
         {checked.facts.map(f => <p key={f.entry.fact.factKey}>{f.entry.fact.detail}</p>)}
       </div>}
     </section>

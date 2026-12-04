@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { FolderOpen, HardDrive, Loader2, RefreshCw, ShieldAlert, Unplug } from 'lucide-react'
 import type { Project } from '../../lib/types'
@@ -111,21 +112,18 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
       <div className="mb-4 flex items-start gap-3">
         <div className="rounded-lg bg-orange-500/10 p-2 text-orange-400"><HardDrive className="h-5 w-5" /></div>
         <div>
-          <h3 className="text-sm font-semibold text-text-primary">项目存储工作区</h3>
+          <h3 className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_40dcbd18a0028a44bbdcfa42" /></h3>
           <p className="mt-1 text-xs leading-relaxed text-text-muted">
-            项目的可读内容、记忆和恢复证据都跟随这个文件夹。你可以把它放在 D 盘或任意本地硬盘位置。
-          </p>
+            <SfProjectMessage id="/source_af8659a9678de6778edaef31" /></p>
         </div>
       </div>
 
       {!project ? (
         <div className="rounded-lg border border-dashed border-border px-3 py-3 text-xs text-text-muted">
-          请先进入一个项目，再为它设置存储位置。
-        </div>
+          <SfProjectMessage id="/source_f1a7c58e66f0d190b6dbea4f" /></div>
       ) : !supported ? (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-3 text-xs text-amber-300">
-          当前浏览器不支持直接绑定本地文件夹。仍可在数据管理中导出、导入自校验工作区包。
-        </div>
+          <SfProjectMessage id="/source_063d397ca6e4c1ff2021334e" /></div>
       ) : (
         <>
           <div className="rounded-lg border border-border bg-bg-base px-3 py-3">
@@ -146,8 +144,7 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
               <div className="flex flex-wrap gap-2">
                 {needsAuth && handle && (
                   <button type="button" onClick={() => void reauthorize()} disabled={busy} className="rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs text-amber-300 hover:bg-amber-500/10 disabled:opacity-40">
-                    重新授权
-                  </button>
+                    <SfProjectMessage id="/source_6a84698a4758f236bd36dd51" /></button>
                 )}
                 <button type="button" onClick={() => void chooseLocation()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white hover:bg-accent-hover disabled:opacity-40">
                   {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FolderOpen className="h-3.5 w-3.5" />}
@@ -158,19 +155,14 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
           </div>
 
           <p className="mt-2 text-[11px] leading-relaxed text-text-muted">
-            选择或更换位置只保存文件夹授权，不会自动覆盖任何文件。请在数据管理中人工检查差异后再确认同步。
-          </p>
+            <SfProjectMessage id="/source_79cc91ca1500090e86cdbad4" /></p>
 
           <div className="mt-3 flex flex-wrap gap-2">
             {handle && onOpenDataManagement && (
-              <button type="button" onClick={onOpenDataManagement} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:border-accent hover:text-accent">
-                <RefreshCw className="h-3.5 w-3.5" />核对与同步
-              </button>
+              <button type="button" onClick={onOpenDataManagement} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:border-accent hover:text-accent"><SfProjectMessage id="/source_2557669cd0e2a7cf446cb18a" params={{p0: (<RefreshCw className="h-3.5 w-3.5" />)}} /></button>
             )}
             {handle && (
-              <button type="button" onClick={() => void disconnect()} disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted hover:border-error/60 hover:text-error disabled:opacity-40">
-                <Unplug className="h-3.5 w-3.5" />解除关联
-              </button>
+              <button type="button" onClick={() => void disconnect()} disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted hover:border-error/60 hover:text-error disabled:opacity-40"><SfProjectMessage id="/source_fad44f0ddc76583d750e9d69" params={{p0: (<Unplug className="h-3.5 w-3.5" />)}} /></button>
             )}
           </div>
         </>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { OutlineReviewTarget } from '../../lib/outline/review-adoption'
 import { useState } from 'react'
 import { X, Loader2, AlertTriangle, AlertCircle, Info, ChevronDown, ChevronUp, Check, RotateCw, Sparkles, Wand2, ArrowRight, Trash2, Plus, RefreshCw, MessageSquare } from 'lucide-react'
@@ -47,6 +48,8 @@ export default function ChapterReviewDialog({
   onReview,
   onRewrite,
 }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [applyError, setApplyError] = useState('')
   const [failures, setFailures] = useState<Array<{ message: string; rawOutput?: string }>>([])
   const [applying, setApplying] = useState(false)
@@ -230,7 +233,7 @@ export default function ChapterReviewDialog({
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-accent" />
-            <h2 className="text-sm font-medium text-text-primary">AI 章纲智能诊断</h2>
+            <h2 className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_f55f3b23c12ee0489dfb8559" /></h2>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-bg-hover rounded">
             <X className="w-4 h-4 text-text-muted" />
@@ -239,15 +242,13 @@ export default function ChapterReviewDialog({
 
         {/* Input area */}
         <div className="px-4 py-3 border-b border-border">
-          <div className="text-xs text-text-muted mb-2">
-            第 1 步：AI 诊断 — 检查 {chapters.length} 章的逻辑一致性与设定匹配
-          </div>
+          <div className="text-xs text-text-muted mb-2"><SfProjectMessage id="/source_097a442d9a2a52fb40ff87c2" params={{p0: (chapters.length)}} /></div>
           <div className="flex gap-2">
             <input
               type="text"
               value={userQuestion}
               onChange={e => setUserQuestion(e.target.value)}
-              placeholder="可选：特别关注的问题（如：为什么第2章突然出现一把神剑？）"
+              placeholder={sfProjectCopy.text("/source_daa924a737b7c273ec58442b")}
               className="flex-1 px-3 py-1.5 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
               onKeyDown={e => { if (e.key === 'Enter' && !diagnosing) void handleDiagnose() }}
             />
@@ -265,36 +266,31 @@ export default function ChapterReviewDialog({
             </button>
           </div>
           {diagnosis && (
-            <div className="text-[10px] text-text-muted mt-1">
-              诊断完成 ✓ 发现 {totalIssues} 个问题 · 点击问题展开 → 选择 AI 修复 / 手动修改 / 忽略
-            </div>
+            <div className="text-[10px] text-text-muted mt-1"><SfProjectMessage id="/source_77a98e74d2d18bdc34474834" params={{p0: (totalIssues)}} /></div>
           )}
         </div>
 
         {/* Results area */}
         <div className="flex-1 overflow-y-auto px-4 py-3">
           {!diagnosis && !diagnosing && (
-            <div className="text-center py-12 text-text-muted text-sm">
-              <Sparkles className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              点击"开始诊断"让 AI 检查章纲问题
-            </div>
+            <div className="text-center py-12 text-text-muted text-sm"><SfProjectMessage id="/source_0a8f29dd84beb328c19a3585" params={{p0: (<Sparkles className="w-8 h-8 mx-auto mb-2 opacity-50" />)}} /></div>
           )}
 
           {diagnosing && (
             <div className="flex flex-col items-center justify-center py-12 gap-2">
               <Loader2 className="w-8 h-8 text-accent animate-spin" />
-              <div className="text-xs text-text-muted">AI 正在分析章节逻辑与设定匹配...</div>
+              <div className="text-xs text-text-muted"><SfProjectMessage id="/source_4eb12037503059e01ebee1c3" /></div>
             </div>
           )}
 
           {applyError && <p role="alert" className="text-error p-3">{applyError}</p>}
           {failures.map((failure, index) => (
             <div key={index} role="alert" className="text-error text-xs border border-error/30 rounded p-3 mb-3">
-              <p>第 {index + 1} 次失败：{failure.message}</p>
-              <p>可明确重新诊断或重改；本次没有保存章纲修改。</p>
+              <p><SfProjectMessage id="/source_b57209ac0e92fd878e298297" params={{p0: (index + 1), p1: (failure.message)}} /></p>
+              <p><SfProjectMessage id="/source_7de3dec8c99d7c18fc7f5270" /></p>
               {failure.rawOutput !== undefined && (
                 <details className="mt-2">
-                  <summary>查看本次原始响应</summary>
+                  <summary><SfProjectMessage id="/source_05fab3f18272bb867cfc80ad" /></summary>
                   <pre className="whitespace-pre-wrap break-words">{failure.rawOutput || '（空响应）'}</pre>
                 </details>
               )}
@@ -304,13 +300,13 @@ export default function ChapterReviewDialog({
             <div className="space-y-4">
               {/* Summary */}
               <div className="bg-bg-surface border border-border rounded-md px-3 py-2">
-                <div className="text-[10px] text-text-muted mb-1">诊断总结</div>
+                <div className="text-[10px] text-text-muted mb-1"><SfProjectMessage id="/source_470ed97a54870e5d3f78685c" /></div>
                 <div className="text-xs text-text-secondary" data-testid="chapter-review-summary">
                   {diagnosis.issues.length ? diagnosis.summary : '本次诊断未定位到问题，请继续核对原稿。'}
                 </div>
                 {diagnosis.rawOutput !== undefined && (
                   <details className="text-xs text-text-muted mt-2">
-                    <summary>查看诊断原始响应</summary>
+                    <summary><SfProjectMessage id="/source_962abbfdeebcbee82c1899fe" /></summary>
                     <pre className="whitespace-pre-wrap break-words">{diagnosis.rawOutput}</pre>
                   </details>
                 )}
@@ -318,34 +314,21 @@ export default function ChapterReviewDialog({
 
               {/* Stats */}
               <div className="flex flex-wrap gap-2 text-[10px]">
-                <div className="px-2 py-1 bg-error/10 text-error rounded">
-                  严重 {diagnosis.issues.filter(i => i.severity === 'high').length}
-                </div>
-                <div className="px-2 py-1 bg-warning/10 text-warning rounded">
-                  中等 {diagnosis.issues.filter(i => i.severity === 'medium').length}
-                </div>
-                <div className="px-2 py-1 bg-accent/10 text-accent rounded">
-                  轻微 {diagnosis.issues.filter(i => i.severity === 'low').length}
-                </div>
+                <div className="px-2 py-1 bg-error/10 text-error rounded"><SfProjectMessage id="/source_3645cb76fa7d43c888d02b19" params={{p0: (diagnosis.issues.filter(i => i.severity === 'high').length)}} /></div>
+                <div className="px-2 py-1 bg-warning/10 text-warning rounded"><SfProjectMessage id="/source_c52f1dd75690b3bd6e4aa27f" params={{p0: (diagnosis.issues.filter(i => i.severity === 'medium').length)}} /></div>
+                <div className="px-2 py-1 bg-accent/10 text-accent rounded"><SfProjectMessage id="/source_f19e85b29570e8b4a9889087" params={{p0: (diagnosis.issues.filter(i => i.severity === 'low').length)}} /></div>
                 {withRewrites > 0 && (
-                  <div className="px-2 py-1 bg-accent/10 text-accent rounded flex items-center gap-1">
-                    <Wand2 className="w-3 h-3" />
-                    已生成 {withRewrites} 个智能修复
-                  </div>
+                  <div className="px-2 py-1 bg-accent/10 text-accent rounded flex items-center gap-1"><SfProjectMessage id="/source_b75f11fa6bdfa4947c337bb6" params={{p0: (<Wand2 className="w-3 h-3" />), p1: (withRewrites)}} /></div>
                 )}
                 {appliedCount > 0 && (
-                  <div className="px-2 py-1 bg-success/10 text-success rounded flex items-center gap-1">
-                    <Check className="w-3 h-3" />
-                    已应用 {appliedCount}
-                  </div>
+                  <div className="px-2 py-1 bg-success/10 text-success rounded flex items-center gap-1"><SfProjectMessage id="/source_6dc44ff0848e7f20a18295f3" params={{p0: (<Check className="w-3 h-3" />), p1: (appliedCount)}} /></div>
                 )}
               </div>
 
               {/* Issue list */}
               {sortedIssues.length === 0 ? (
                 <div className="text-center py-8 text-text-muted text-sm">
-                  本次诊断未定位到问题，请继续核对原稿。
-                </div>
+                  <SfProjectMessage id="/source_c0c3b02a1f74ab7eb505ba6c" /></div>
               ) : (
                 <div className="space-y-3">
                   {sortedIssues.map((issue) => {
@@ -386,9 +369,7 @@ export default function ChapterReviewDialog({
                                 </span>
                               )}
                               {applied && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/20 text-success flex items-center gap-0.5">
-                                  <Check className="w-3 h-3" />已应用
-                                </span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/20 text-success flex items-center gap-0.5"><SfProjectMessage id="/source_ca8300e040c488406392b5c1" params={{p0: (<Check className="w-3 h-3" />)}} /></span>
                               )}
                             </div>
                             {isExpanded ? (
@@ -400,9 +381,7 @@ export default function ChapterReviewDialog({
                                 {issue.description}
                               </div>
                             )}
-                            <div className="text-[10px] text-text-muted mt-0.5">
-                              影响：{issue.affectedChapters.map(c => getChapterTitle(c)).join('、')}
-                            </div>
+                            <div className="text-[10px] text-text-muted mt-0.5"><SfProjectMessage id="/source_886fbbd4b1fd0abf0af39d7a" params={{p0: (issue.affectedChapters.map(c => getChapterTitle(c)).join('、'))}} /></div>
                           </div>
                           {applied ? (
                             <Check className="w-4 h-4 text-success flex-shrink-0" />
@@ -420,7 +399,7 @@ export default function ChapterReviewDialog({
                           <div className="px-3 py-3 border-t border-border space-y-3 bg-bg-elevated/30">
                             {/* Suggestion */}
                             <div>
-                              <div className="text-[10px] text-text-muted mb-1">修改方向</div>
+                              <div className="text-[10px] text-text-muted mb-1"><SfProjectMessage id="/source_a4bce1761167d45517ba1b1a" /></div>
                               <div className="text-xs text-text-secondary bg-bg-surface p-2 rounded border border-border">
                                 {issue.suggestion}
                               </div>
@@ -444,10 +423,7 @@ export default function ChapterReviewDialog({
                                 <button
                                   onClick={() => toggleEditMode(issue)}
                                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-bg-elevated text-text-secondary border border-border rounded hover:text-text-primary"
-                                >
-                                  <MessageSquare className="w-3 h-3" />
-                                  编辑建议
-                                </button>
+                                ><SfProjectMessage id="/source_be3616d8a3e3d119d366edcc" params={{p0: (<MessageSquare className="w-3 h-3" />)}} /></button>
                                 <button
                                   onClick={() => toggleIssueIgnore(issue.id)}
                                   className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
@@ -460,29 +436,21 @@ export default function ChapterReviewDialog({
                             {/* Edit suggestion mode */}
                             {editMode[issue.id] && (
                               <div className="space-y-2 bg-bg-elevated p-2 rounded border border-border">
-                                <div className="text-[10px] text-accent flex items-center gap-1">
-                                  <MessageSquare className="w-3 h-3" />
-                                  编辑修改建议（AI 将根据此建议重新生成）
-                                </div>
-                                <div className="text-[10px] text-text-muted">
-                                  AI 原始建议：<span className="text-text-secondary">{issue.suggestion}</span>
-                                </div>
+                                <div className="text-[10px] text-accent flex items-center gap-1"><SfProjectMessage id="/source_312bf24b3966b7f33b09afd3" params={{p0: (<MessageSquare className="w-3 h-3" />)}} /></div>
+                                <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_47d26766f37f582dee4056c4" params={{p0: (<span className="text-text-secondary">{issue.suggestion}</span>)}} /></div>
                                 <textarea
                                   value={customSuggestions[issue.id] || ''}
                                   onChange={e => updateCustomSuggestion(issue.id, e.target.value)}
                                   rows={3}
                                   className="w-full px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent resize-none"
-                                  placeholder="输入你希望的修改方向..."
+                                  placeholder={sfProjectCopy.text("/source_fbfd31388c5a19f15b5361d2")}
                                 />
                                 <div className="flex gap-2">
                                   <button
                                     onClick={() => { void handleRewriteIssue(issue) }}
                                     disabled={!customSuggestions[issue.id] || isRewriting}
                                     className="flex items-center gap-1 px-3 py-1.5 text-xs bg-accent text-white rounded hover:bg-accent-hover disabled:opacity-50"
-                                  >
-                                    <Wand2 className="w-3 h-3" />
-                                    根据此建议生成
-                                  </button>
+                                  ><SfProjectMessage id="/source_995af53915c640c2ccac94e5" params={{p0: (<Wand2 className="w-3 h-3" />)}} /></button>
                                   <button
                                     onClick={() => toggleEditMode(issue)}
                                     className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
@@ -501,7 +469,7 @@ export default function ChapterReviewDialog({
                                   {rewrite.summary}
                                 </div>
                                 <details className="text-xs text-text-muted">
-                                  <summary>查看改写原始响应</summary>
+                                  <summary><SfProjectMessage id="/source_a3a578622c9c0ded832ad683" /></summary>
                                   <pre className="whitespace-pre-wrap break-words">{rewrite.rawOutput}</pre>
                                 </details>
 
@@ -509,9 +477,7 @@ export default function ChapterReviewDialog({
                                 {rewrite.changes.length > 0 ? (
                                   <div className="space-y-2">
                                     <div className="flex items-center justify-between">
-                                      <div className="text-[10px] text-text-muted">
-                                        {getAcceptedCount(issue.id)}/{getTotalChanges(issue.id)} 处修改已选中
-                                      </div>
+                                      <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_9c7d990fb5a9b62898c1cc35" params={{p0: (getAcceptedCount(issue.id)), p1: (getTotalChanges(issue.id))}} /></div>
                                       <div className="flex gap-1">
                                         <button
                                           onClick={() => acceptAllChanges(issue.id)}
@@ -524,8 +490,7 @@ export default function ChapterReviewDialog({
                                           onClick={() => rejectAllChanges(issue.id)}
                                           className="text-[10px] text-text-muted hover:underline"
                                         >
-                                          全不选
-                                        </button>
+                                          <SfProjectMessage id="/source_ab9084a640fbb86405913a79" /></button>
                                       </div>
                                     </div>
 
@@ -544,14 +509,13 @@ export default function ChapterReviewDialog({
                                   </div>
                                 ) : (
                                   <div className="text-[10px] text-text-muted bg-bg-surface p-2 rounded border border-border text-center">
-                                    本次没有生成修改补丁，原稿保留。
-                                  </div>
+                                    <SfProjectMessage id="/source_2981ac742635da7697934e63" /></div>
                                 )}
 
                                 {/* Final preview */}
                                 {getAcceptedCount(issue.id) > 0 && (
                                   <div className="bg-bg-surface border border-border rounded p-2">
-                                    <div className="text-[10px] text-text-muted mb-1">应用后预览</div>
+                                    <div className="text-[10px] text-text-muted mb-1"><SfProjectMessage id="/source_32bf5f1a76d970943ae5638b" /></div>
                                     <div className="text-xs text-text-secondary whitespace-pre-wrap" data-testid="chapter-review-preview">
                                       {preview.error ? <p role="alert" className="text-error">{preview.error}</p> : preview.text}
                                     </div>
@@ -564,25 +528,16 @@ export default function ChapterReviewDialog({
                                     onClick={() => { void applyIssueChanges(issue) }}
                                     disabled={applying || rewriting === issue.id || getAcceptedCount(issue.id) === 0 || Boolean(preview.error)}
                                     className="flex items-center gap-1 px-3 py-1.5 text-xs bg-success text-white rounded hover:bg-success/80 disabled:opacity-50"
-                                  >
-                                    <Check className="w-3 h-3" />
-                                    应用选中修改
-                                  </button>
+                                  ><SfProjectMessage id="/source_fd8f22d1551c44f2421c0a01" params={{p0: (<Check className="w-3 h-3" />)}} /></button>
                                   <button
                                     onClick={() => regenerateRewrite(issue)}
                                     disabled={rewriting === issue.id}
                                     className="flex items-center gap-1 px-3 py-1.5 text-xs bg-bg-elevated text-accent border border-accent/30 rounded hover:bg-accent/10 disabled:opacity-50"
-                                  >
-                                    <RefreshCw className={`w-3 h-3 ${rewriting === issue.id ? 'animate-spin' : ''}`} />
-                                    重改
-                                  </button>
+                                  ><SfProjectMessage id="/source_a9b175ebf80cb6d37704d3e0" params={{p0: (<RefreshCw className={`w-3 h-3 ${rewriting === issue.id ? 'animate-spin' : ''}`} />)}} /></button>
                                   <button
                                     onClick={() => toggleEditMode(issue)}
                                     className="flex items-center gap-1 px-3 py-1.5 text-xs bg-bg-elevated text-text-secondary border border-border rounded hover:text-text-primary"
-                                  >
-                                    <MessageSquare className="w-3 h-3" />
-                                    编辑建议
-                                  </button>
+                                  ><SfProjectMessage id="/source_be3616d8a3e3d119d366edcc" params={{p0: (<MessageSquare className="w-3 h-3" />)}} /></button>
                                   <button
                                     onClick={() => toggleIssueIgnore(issue.id)}
                                     className="px-3 py-1.5 text-xs text-text-muted border border-border rounded hover:text-text-primary"
@@ -598,10 +553,7 @@ export default function ChapterReviewDialog({
                         {/* Applied indicator */}
                         {applied && (
                           <div className="px-3 py-2 border-t border-border bg-success/5">
-                            <div className="text-[10px] text-success flex items-center gap-1">
-                              <Check className="w-3 h-3" />
-                              已应用到：{issue.affectedChapters.map(c => getChapterTitle(c)).join('、')}
-                            </div>
+                            <div className="text-[10px] text-success flex items-center gap-1"><SfProjectMessage id="/source_8b6db117e465473e36665948" params={{p0: (<Check className="w-3 h-3" />), p1: (issue.affectedChapters.map(c => getChapterTitle(c)).join('、'))}} /></div>
                           </div>
                         )}
                       </div>
@@ -613,10 +565,9 @@ export default function ChapterReviewDialog({
               {/* Ignored issues summary */}
               {ignoredCount > 0 && (
                 <div className="border border-border bg-bg-base rounded-md px-3 py-2">
-                  <div className="text-[10px] text-text-muted font-medium">已忽略 {ignoredCount} 个问题</div>
+                  <div className="text-[10px] text-text-muted font-medium"><SfProjectMessage id="/source_d3e412e42d93d40e49d231a3" params={{p0: (ignoredCount)}} /></div>
                   <div className="text-[10px] text-text-muted mt-0.5">
-                    展开问题后可点击"取消忽略"恢复
-                  </div>
+                    <SfProjectMessage id="/source_71c3b4fad1c6f499ea5861ee" /></div>
                 </div>
               )}
             </div>
@@ -679,9 +630,7 @@ function ChangeDiffItem({
           {/* Before */}
           {change.before && (
             <div>
-              <div className="text-[9px] text-error mb-0.5 flex items-center gap-0.5">
-                <Trash2 className="w-2.5 h-2.5" /> 删除
-              </div>
+              <div className="text-[9px] text-error mb-0.5 flex items-center gap-0.5"><SfProjectMessage id="/source_93bd08d70692eeff520f7a5a" params={{p0: (<Trash2 className="w-2.5 h-2.5" />)}} /></div>
               <div className="text-xs text-text-secondary bg-error/10 px-2 py-1 rounded border border-error/20 line-through">
                 {change.before}
               </div>
@@ -696,9 +645,7 @@ function ChangeDiffItem({
           {/* After */}
           {change.after && (
             <div>
-              <div className="text-[9px] text-success mb-0.5 flex items-center gap-0.5">
-                <Plus className="w-2.5 h-2.5" /> 新增
-              </div>
+              <div className="text-[9px] text-success mb-0.5 flex items-center gap-0.5"><SfProjectMessage id="/source_f149267fc9be4ec02675b0ed" params={{p0: (<Plus className="w-2.5 h-2.5" />)}} /></div>
               <div className="text-xs text-text-secondary bg-success/10 px-2 py-1 rounded border border-success/20">
                 {change.after}
               </div>

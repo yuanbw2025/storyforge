@@ -428,7 +428,12 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       add(node, jsx.get(node) ?? node.text, ts.isJsxAttribute(p) ? 'jsx-attribute' : 'string')
       return
     }
-    if (ts.isJsxText(node)) { if (!groupedText.has(node)) add(node, jsxText(node).trim(), 'jsx-text'); return }
+    if (ts.isJsxText(node)) {
+      if (!groupedText.has(node)) add(node, jsxText(node).trim(), 'jsx-text', [],
+        ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText(tree) === 'option'
+          ? { optionValue: jsxText(node).replace(/[\t\n\f\r ]+/g, ' ').trim() } : {})
+      return
+    }
     ts.forEachChild(node, visit)
   }
   visit(tree)

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { sumProductTaskBudgetReservationsV1 } from '../../lib/product-production/task-budget-totals'
 import { useMemo, useRef, useState } from 'react'
 import {
@@ -139,10 +140,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
   }
 
   if (!brief || !sourceLocator) return <main className="mx-auto w-full max-w-6xl p-5">
-    <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger">
-      当前 Creator Brief 缺少可复验的本地来源坐标，不能创建 Build。请返回重新核验来源。
-      <button type="button" onClick={props.onBack} className="ml-3 underline">返回</button>
-    </section>
+    <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger"><SfProjectMessage id="/source_dcf38de90f9ea1004cd9edf0" params={{p0: (<button type="button" onClick={props.onBack} className="ml-3 underline">返回</button>)}} /></section>
   </main>
 
   const tasks = preparation?.plan.tasks ?? []
@@ -154,104 +152,85 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
     <header className="rounded-xl border border-border bg-bg-elevated p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="text-[10px] font-semibold tracking-[0.2em] text-accent">TEXT OPEN WORLD · BUILD PLAN</span>
-          <h1 className="mt-2 text-xl font-semibold">冻结来源、生产计划与作者授权</h1>
+          <span className="text-[10px] font-semibold tracking-[0.2em] text-accent"><SfProjectMessage id="/source_439543ab5f4bba25635592b4" /></span>
+          <h1 className="mt-2 text-xl font-semibold"><SfProjectMessage id="/source_59d374b9a4b31fc0503038a7" /></h1>
           <p className="mt-2 max-w-4xl text-xs leading-6 text-text-muted">
-            先生成零写入计划供你检查。点击正式开始时，系统会再次复验 Brief、来源、模型、报价与预算，并在同一事务中冻结 SourcePlan、Start、Plan 和 Build；成功前不会调用模型。
-          </p>
+            <SfProjectMessage id="/source_681e04fcaf81627991dc88a5" /></p>
         </div>
         <button type="button" onClick={props.onBack} disabled={busy != null}
-          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40">
-          <ArrowLeft className="h-4 w-4" />返回模型与预算
-        </button>
+          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40"><SfProjectMessage id="/source_1de5df4a91f7aa0f1d3c5ebb" params={{p0: (<ArrowLeft className="h-4 w-4" />)}} /></button>
       </div>
       <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-text-muted">
         <span className="rounded-full border border-border bg-bg-base px-3 py-1">Brief r{brief.revision}</span>
-        <span className="rounded-full border border-border bg-bg-base px-3 py-1">{brief.sourceBinding.kind === 'world-release' ? 'WorldRelease' : '小说'}来源</span>
+        <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage id="/source_3c2616df08cadb3fb1277f81" params={{p0: (brief.sourceBinding.kind === 'world-release' ? 'WorldRelease' : '小说')}} /></span>
         <span className="rounded-full border border-border bg-bg-base px-3 py-1 font-mono">{compactHash(brief.briefHash)}</span>
       </div>
     </header>
 
     {error && <div role="alert" className="rounded-lg border border-danger/40 bg-danger/5 p-4 text-sm text-danger">
       <AlertTriangle className="mr-2 inline h-4 w-4" />{error}
-      <p className="mt-2 text-xs text-text-muted">没有按旧快照继续启动。请返回检查变化，或重新生成计划。</p>
+      <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_6deee118afb9b1bc6b686f78" /></p>
     </div>}
 
     <section className="rounded-xl border border-border bg-bg-elevated p-5">
-      <h2 className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="h-4 w-4 text-accent" />1. 来源权利声明</h2>
-      <p className="mt-1 text-xs leading-5 text-text-muted">权利声明只约束本次 Build；更换来源版本或 Brief 后必须重新授权。</p>
+      <h2 className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_d47e88745fad491daafd5ac7" params={{p0: (<ShieldCheck className="h-4 w-4 text-accent" />)}} /></h2>
+      <p className="mt-1 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_dda26116b2a08d5a3c11f419" /></p>
       <div className="mt-4 grid gap-4 md:grid-cols-[260px_minmax(0,1fr)]">
-        <label className="grid gap-1.5 text-xs font-medium">权利基础
-          <select value={rightsBasis} onChange={event => chooseRights(event.target.value as TextOpenWorldSourceRightsBasisV1 | '')}
+        <label className="grid gap-1.5 text-xs font-medium"><SfProjectMessage id="/source_acdd8abcef8efeea228854d8" params={{p0: (<select value={rightsBasis} onChange={event => chooseRights(event.target.value as TextOpenWorldSourceRightsBasisV1 | '')}
             className="rounded-lg border border-border bg-bg-base px-3 py-2 text-sm">
-            <option value="">请选择并确认</option>
-            <option value="author-owned">作者拥有</option>
-            <option value="licensed">已取得许可</option>
-            <option value="public-domain">公版内容</option>
-          </select>
-        </label>
-        <label className="grid gap-1.5 text-xs font-medium">说明
-          <textarea value={rightsNote} rows={3} maxLength={2_000}
+            <option value=""><SfProjectMessage id="/source_ec5768ae6eebc59d9c218d1d" /></option>
+            <option value="author-owned"><SfProjectMessage id="/source_282b4ec9a44cb25e22c9d2a8" /></option>
+            <option value="licensed"><SfProjectMessage id="/source_0cb6ff62f46da6d1d0fca2ab" /></option>
+            <option value="public-domain"><SfProjectMessage id="/source_fc8bc0a8136410a68f16836d" /></option>
+          </select>)}} /></label>
+        <label className="grid gap-1.5 text-xs font-medium"><SfProjectMessage id="/source_72adabf82043869ed33a8445" params={{p0: (<textarea value={rightsNote} rows={3} maxLength={2_000}
             onChange={event => { setRightsNote(event.target.value); setPreparation(null); authorizedAt.current = null }}
-            className="rounded-lg border border-border bg-bg-base px-3 py-2 text-sm" />
-        </label>
+            className="rounded-lg border border-border bg-bg-base px-3 py-2 text-sm" />)}} /></label>
       </div>
       <button type="button" onClick={() => void preview()}
         disabled={busy != null || !rightsBasis || !rightsNote.trim()}
-        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent disabled:opacity-40">
-        {busy === 'preview' ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitFork className="h-4 w-4" />}
-        生成并检查冻结计划
-      </button>
+        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent disabled:opacity-40"><SfProjectMessage id="/source_73c32be887a55e5da0f5521d" params={{p0: (busy === 'preview' ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitFork className="h-4 w-4" />)}} /></button>
     </section>
 
     {preparation && <>
       <section className="rounded-xl border border-border bg-bg-elevated p-5" data-testid="text-open-world-creator-plan-preview">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-semibold"><WalletCards className="h-4 w-4 text-accent" />2. Build #{preparation.buildNumber} 预算与执行边界</h2>
-            <p className="mt-1 text-xs text-text-muted">{props.preflight.providerBinding.provider} · {props.preflight.providerBinding.model} · {tasks.length} 个任务 · {groups.length} 个并行组</p>
+            <h2 className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_0d1e0ef90c4799fe069f6d20" params={{p0: (<WalletCards className="h-4 w-4 text-accent" />), p1: (preparation.buildNumber)}} /></h2>
+            <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_1474ee41a5255e8e8b3ddaf7" params={{p0: (props.preflight.providerBinding.provider), p1: (props.preflight.providerBinding.model), p2: (tasks.length), p3: (groups.length)}} /></p>
           </div>
-          <span className="rounded-full border border-success/30 bg-success/5 px-3 py-1 text-[10px] text-success"><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />零写预览已复验</span>
+          <span className="rounded-full border border-success/30 bg-success/5 px-3 py-1 text-[10px] text-success"><SfProjectMessage id="/source_e2bdc56f3ce800f6deaa283f" params={{p0: (<CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />)}} /></span>
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted">模型调用</span><strong className="mt-1 block">{total.modelCalls}</strong></article>
-          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted">输入 / 输出 token</span><strong className="mt-1 block">{formatNumber(total.inputTokens)} / {formatNumber(total.outputTokens)}</strong></article>
-          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted">冻结最高文本费用</span><strong className="mt-1 block">{taskCost(total.maximumCostUsd)}</strong></article>
-          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted">总时长 / 存储上限</span><strong className="mt-1 block">{formatDuration(total.durationMs)} / {(total.storageBytes / 1_000_000).toFixed(0)} MB</strong></article>
+          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted"><SfProjectMessage id="/source_bc9b653fb09406eaa49ad44a" /></span><strong className="mt-1 block">{total.modelCalls}</strong></article>
+          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted"><SfProjectMessage id="/source_607f953adb95480eabea30d1" /></span><strong className="mt-1 block">{formatNumber(total.inputTokens)} / {formatNumber(total.outputTokens)}</strong></article>
+          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted"><SfProjectMessage id="/source_9846ea35eaf5910502ae4928" /></span><strong className="mt-1 block">{taskCost(total.maximumCostUsd)}</strong></article>
+          <article className="rounded-lg bg-bg-base p-3 text-xs"><span className="text-text-muted"><SfProjectMessage id="/source_4c06984ddf22bce69a20ab65" /></span><strong className="mt-1 block">{formatDuration(total.durationMs)} / {(total.storageBytes / 1_000_000).toFixed(0)} MB</strong></article>
         </div>
         <dl className="mt-4 grid gap-2 text-[10px] text-text-muted md:grid-cols-3">
-          <div className="rounded border border-border bg-bg-base p-3"><dt>Creator Brief</dt><dd className="mt-1 font-mono" title={brief.briefHash}>{compactHash(brief.briefHash)}</dd></div>
-          <div className="rounded border border-border bg-bg-base p-3"><dt>SourcePlan</dt><dd className="mt-1 font-mono" title={preparation.sourcePlan.planHash}>{compactHash(preparation.sourcePlan.planHash)}</dd></div>
-          <div className="rounded border border-border bg-bg-base p-3"><dt>Production Plan</dt><dd className="mt-1 font-mono" title={preparation.start.productionPlanHash}>{compactHash(preparation.start.productionPlanHash)}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-3"><dt><SfProjectMessage id="/source_a782bdeb21b5ebd401244f6d" /></dt><dd className="mt-1 font-mono" title={brief.briefHash}>{compactHash(brief.briefHash)}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-3"><dt><SfProjectMessage id="/source_ffa47a65b6eda025ee396c26" /></dt><dd className="mt-1 font-mono" title={preparation.sourcePlan.planHash}>{compactHash(preparation.sourcePlan.planHash)}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-3"><dt><SfProjectMessage id="/source_2f689f73ae7f35cadad4068b" /></dt><dd className="mt-1 font-mono" title={preparation.start.productionPlanHash}>{compactHash(preparation.start.productionPlanHash)}</dd></div>
         </dl>
       </section>
 
       <section className="rounded-xl border border-border bg-bg-elevated p-5">
-        <h2 className="text-base font-semibold">3. DAG 任务、依赖与恢复边界</h2>
-        <p className="mt-1 text-xs leading-5 text-text-muted">每个外部调用都有独立 attempt、预算预留、checkpoint 与结果未知停机边界。依赖回执未通过时，下游不会执行。</p>
+        <h2 className="text-base font-semibold"><SfProjectMessage id="/source_910052aab5f03cea1263a047" /></h2>
+        <p className="mt-1 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_39ca272738628542bd36b4d6" /></p>
         <div className="mt-4 grid gap-3 lg:grid-cols-2" data-testid="text-open-world-creator-plan-tasks">
           {tasks.map(task => <article key={task.taskKey} className="rounded-lg border border-border bg-bg-base p-4">
             <div className="flex items-start justify-between gap-3"><strong className="text-xs">{task.taskKey}</strong><span className="rounded bg-bg-elevated px-2 py-1 text-[9px] text-accent">{task.lane} · {task.executionMode}</span></div>
-            <p className="mt-2 text-[10px] leading-5 text-text-muted">
-              依赖：{task.dependsOn.length ? task.dependsOn.join('、') : '起点'}<br />
-              并行组：{task.concurrencyGroup} · 尝试 {task.maxAttempts} 次 · 超时 {formatDuration(task.timeoutMs)}<br />
-              预算：{task.budgetReservation.modelCalls} 次模型 / {formatNumber(task.budgetReservation.inputTokens)} 入 / {formatNumber(task.budgetReservation.outputTokens)} 出 / {taskCost(task.budgetReservation.maximumCostUsd)}<br />
-              完成门：{task.acceptanceGateIds.length ? task.acceptanceGateIds.join('、') : '仅结构与回执校验'}
-            </p>
+            <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_2190c133b95c697855d82c09" params={{p0: (task.dependsOn.length ? task.dependsOn.join('、') : '起点'), p1: (<br />), p2: (task.concurrencyGroup), p3: (task.maxAttempts), p4: (formatDuration(task.timeoutMs)), p5: (<br />), p6: (task.budgetReservation.modelCalls), p7: (formatNumber(task.budgetReservation.inputTokens)), p8: (formatNumber(task.budgetReservation.outputTokens)), p9: (taskCost(task.budgetReservation.maximumCostUsd)), p10: (<br />), p11: (task.acceptanceGateIds.length ? task.acceptanceGateIds.join('、') : '仅结构与回执校验')}} /></p>
           </article>)}
         </div>
       </section>
 
       <section className="rounded-xl border border-success/30 bg-success/5 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold"><Play className="h-4 w-4" />4. 正式开始</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_d875558266544069b413bc59" params={{p0: (<Play className="h-4 w-4" />)}} /></h2>
         <p className="mt-2 text-xs leading-6 text-text-muted">
-          开始后会自动进入持久化制作工作台。关闭页面或刷新不会丢失已完成任务；遇到来源、配置、预算、协议或结果未知问题时会停在明确恢复点。
-        </p>
+          <SfProjectMessage id="/source_25b11a4927ebd4e9e3d3ea9a" /></p>
         <button type="button" onClick={() => void start()} disabled={busy != null}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40">
-          {busy === 'start' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Clock3 className="h-4 w-4" />}
-          再次复验并创建 Build
-        </button>
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40"><SfProjectMessage id="/source_b297cfa3fdb015b4532a7429" params={{p0: (busy === 'start' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Clock3 className="h-4 w-4" />)}} /></button>
       </section>
     </>}
   </main>

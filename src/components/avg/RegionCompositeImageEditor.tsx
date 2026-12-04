@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useRef, type PointerEvent } from 'react'
 import type { AvgRegionRectV1 } from '../../lib/avg/image-region-composite-contract'
 
@@ -26,11 +27,11 @@ export default function RegionCompositeImageEditor({ label, url, width, height, 
       onPointerUp={event => { if (drag.current?.pointerId === event.pointerId) { drag.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId) } }}
       onPointerCancel={() => { const previous = drag.current?.before; drag.current = null; if (previous) onChange(previous) }}
       onLostPointerCapture={() => { const previous = drag.current?.before; drag.current = null; if (previous) onChange(previous) }}>
-      <title>{label}：拖动标出区域，也可填写下方百分比</title>
+      <title><SfProjectMessage id="/source_3006177e6c7079078fdce20b" params={{p0: (label)}} /></title>
       <image href={url} width={10000} height={10000} preserveAspectRatio="none" pointerEvents="none" />
       {!!value?.width && !!value.height && <rect {...value} fill="rgba(60,170,255,0.12)" stroke="#087cd8" strokeWidth={45} pointerEvents="none" />}
     </svg>
-    <fieldset disabled={disabled || !value} style={{ minWidth: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}><legend>{label}区域（%）</legend>{fields.map((field, index) => <label key={field} style={{ minWidth: 0 }}>{labels[index]}
+    <fieldset disabled={disabled || !value} style={{ minWidth: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}><legend><SfProjectMessage id="/source_25a3da7db8ce6057ee06ee43" params={{p0: (label)}} /></legend>{fields.map((field, index) => <label key={field} style={{ minWidth: 0 }}>{labels[index]}
       <input aria-label={`${label}${labels[index]}（%）`} type="number" min={0} max={100} step={0.01} value={(value ?? zero)[field] / 100}
         style={{ width: '100%', minWidth: 0 }}
         onChange={event => { const number = Number(event.target.value); if (value && Number.isFinite(number)) onChange({ ...value, [field]: Math.round(number * 100) }) }} />

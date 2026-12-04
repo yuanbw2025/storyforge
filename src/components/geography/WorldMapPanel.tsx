@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * WorldMapPanel — 世界地图主面板
  * 顶层容器：世界树导航 + AI 生成按钮 + Voronoi/2D/3D 切换 + Canvas + 属性编辑器
@@ -34,6 +35,8 @@ const WorldAtlasPreview = lazy(() => import('./WorldAtlasPreview'))
 type ViewMode = 'atlas' | 'voronoi' | 'saved'
 
 export default function WorldMapPanel({ project }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { nodes, activeWorldId, loadNodes, ensureRootWorld, updateNode } = useWorldNodeStore()
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
   const aiConfig = useAIConfigStore(state => state.config)
@@ -258,15 +261,11 @@ export default function WorldMapPanel({ project }: Props) {
     <div className="h-full flex flex-col">
       {/* 工具栏 */}
       <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-          <Map className="w-5 h-5" />
-          世界地图
-          {activeNode && (
+        <h2 className="text-xl font-bold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_4ba4924a07f093d3b801343b" params={{p0: (<Map className="w-5 h-5" />), p1: (activeNode && (
             <span className="text-sm font-normal text-text-muted ml-1">
               — {activeNode.icon} {activeNode.name}
             </span>
-          )}
-        </h2>
+          ))}} /></h2>
         <div className="flex items-center gap-2">
           {/* 多世界：世界组切换（切换后整套世界树+地图跟随） */}
           {project.enableMultiWorld && <WorldGroupSwitcher />}
@@ -279,19 +278,15 @@ export default function WorldMapPanel({ project }: Props) {
                   ? 'bg-accent text-white'
                   : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <Globe className="w-3 h-3" /> 奇幻
-            </button>
+            ><SfProjectMessage id="/source_0aa99498c39bcf6ee6628a6b" params={{p0: (<Globe className="w-3 h-3" />)}} /></button>
             <button type="button" aria-pressed={viewMode === 'atlas'} onClick={() => setViewMode('atlas')}
-              className="px-2.5 py-1 text-xs rounded">地图图集</button>
+              className="px-2.5 py-1 text-xs rounded"><SfProjectMessage id="/source_1c973ec8e483d2ef6b419808" /></button>
             <button
               type="button"
               disabled
-              title="3D 地图仍处于 Labs 阶段，当前不可用"
+              title={sfProjectCopy.text("/source_522b7036d53e6be93158059a")}
               className="flex items-center gap-1 px-2.5 py-1 text-xs rounded transition-colors text-text-muted/50 cursor-not-allowed"
-            >
-              <Box className="w-3 h-3" /> 3D Labs
-            </button>
+            ><SfProjectMessage id="/source_57955b778e45dc4909cdee17" params={{p0: (<Box className="w-3 h-3" />)}} /></button>
           </div>
 
           <button
@@ -300,20 +295,14 @@ export default function WorldMapPanel({ project }: Props) {
             className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors"
           >
             {busy ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                记录可恢复运行...
-              </>
+              <><SfProjectMessage id="/source_2ab28917cfaccdbf7bdab910" params={{p0: (<Loader2 className="w-4 h-4 animate-spin" />)}} /></>
             ) : voronoiConfig ? (
               <>
                 <RefreshCw className="w-4 h-4" />
                 {generateButtonLabel}
               </>
             ) : (
-              <>
-                <Sparkles className="w-4 h-4" />
-                AI 生成地图
-              </>
+              <><SfProjectMessage id="/source_2bd52a25fbab151b8e933aec" params={{p0: (<Sparkles className="w-4 h-4" />)}} /></>
             )}
           </button>
         </div>
@@ -332,28 +321,22 @@ export default function WorldMapPanel({ project }: Props) {
         </div>
       )}
 
-      {candidate && voronoiConfig?.atlasReference && <p>采纳整张新地图将替换当前参考布局；可从原布局文件重新导入。</p>}
+      {candidate && voronoiConfig?.atlasReference && <p><SfProjectMessage id="/source_acab0adb5dea41f257b7e3ba" /></p>}
       {candidate && (
         <div className="mb-3 p-3 bg-accent/10 border border-accent/20 rounded-lg">
-          <div className="text-xs text-amber-400 mb-1">地图候选尚未写入</div>
+          <div className="text-xs text-amber-400 mb-1"><SfProjectMessage id="/source_fb67d28995aa546e76ffb6f6" /></div>
           <div className="text-sm text-text-primary mb-1">
             {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft ? '世界图集 · 地理位置为模型推测' : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
           </div>
-          <div className="text-xs text-text-muted mb-2">
-            命名实体 {candidate.mapConfig.spatialEntities?.length ?? 0} 个，空间关系 {candidate.mapConfig.spatialRelations?.length ?? 0} 条。确认前主地图和正式数据保持不变。
-          </div>
+          <div className="text-xs text-text-muted mb-2"><SfProjectMessage id="/source_bf63251494d35c911a57f17b" params={{p0: (candidate.mapConfig.spatialEntities?.length ?? 0), p1: (candidate.mapConfig.spatialRelations?.length ?? 0)}} /></div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => { void handleAcceptCandidate() }} disabled={busy}
-              className="flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-50">
-              <Check className="h-3 w-3" />确认使用此地图
-            </button>
+              className="flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-50"><SfProjectMessage id="/source_a0cced55f3a4112ae71b5cfa" params={{p0: (<Check className="h-3 w-3" />)}} /></button>
             <button type="button" onClick={() => { void handleRejectCandidate() }} disabled={busy}
-              className="flex items-center gap-1 rounded px-2 py-1 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-50">
-              <X className="h-3 w-3" />放弃候选
-            </button>
+              className="flex items-center gap-1 rounded px-2 py-1 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-50"><SfProjectMessage id="/source_56a551fa4d01de4bf7836a6e" params={{p0: (<X className="h-3 w-3" />)}} /></button>
           </div>
-          <details className="mt-3"><summary>预览候选地图与配置</summary>
-            <div className="h-[420px] mt-3"><Suspense fallback={<p>加载候选地图…</p>}>{candidate.mapConfig.atlasDraft ? <WorldAtlasPreview config={candidate.mapConfig}/> : <WorldMapVoronoi config={candidate.mapConfig} readOnly />}</Suspense></div>
+          <details className="mt-3"><summary><SfProjectMessage id="/source_cd6f96812fab125610e1641e" /></summary>
+            <div className="h-[420px] mt-3"><Suspense fallback={<p><SfProjectMessage id="/source_7332477b2b9a091e1ebf3ab6" /></p>}>{candidate.mapConfig.atlasDraft ? <WorldAtlasPreview config={candidate.mapConfig}/> : <WorldMapVoronoi config={candidate.mapConfig} readOnly />}</Suspense></div>
             <pre className="text-xs whitespace-pre-wrap overflow-auto max-h-64">{JSON.stringify(candidate.mapConfig,null,2)}</pre>
           </details>
         </div>
@@ -370,14 +353,14 @@ export default function WorldMapPanel({ project }: Props) {
             <div className="w-full h-full flex items-center justify-center bg-[#1a1f2e]">
               <div className="text-center text-text-muted">
                 <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2 text-accent" />
-                <p className="text-sm">加载地图引擎...</p>
+                <p className="text-sm"><SfProjectMessage id="/source_db1ac3a5dcb60ec5ea53d35e" /></p>
               </div>
             </div>
           }>
             {viewMode === 'atlas' && voronoiConfig
               ? <WorldAtlasPreview key={activeWorldId} config={voronoiConfig} onReference={saveReference}
                   ownerKey={project.workspaceUid && activeWorldId != null ? project.workspaceUid + ':map:' + activeWorldId : undefined}
-                  navigation={<select aria-label="选择地图" value={activeWorldId ?? ''}
+                  navigation={<select aria-label={sfProjectCopy.text("/source_7a134f96ddf4bf4ad661dcaf")} value={activeWorldId ?? ''}
                     className="bg-bg-base border border-border rounded px-2 py-1 max-w-64"
                     onChange={event => useWorldNodeStore.getState().setActiveWorld(Number(event.target.value))}>
                     {nodes.map(node => <option key={node.id} value={node.id}>{node.name}</option>)}

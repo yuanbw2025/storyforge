@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -151,18 +152,15 @@ export default function AuthorProposal({
   </>;
   return (
     <section className="lf-paper">
-      {!canAuthor && <p role="status">当前产品尚未开放新提案或方案确认；已有提案仍可查看。</p>}
-      <h3>讨论方案，比较不同的战役方向</h3>
+      {!canAuthor && <p role="status"><SfProjectMessage id="/source_79b2111293365390b4fa5d66" /></p>}
+      <h3><SfProjectMessage id="/source_3f33efeae8f988388195a043" /></h3>
       <p>
-        需求来自“世界与指令”和九步配置。可比较提案、混合分区、锁定满意部分，再按需请
-        AI 重做；不会调用游玩时的 KP。
-      </p>
+        <SfProjectMessage id="/source_3d9405c9951a54376493389c" /></p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {details?.build ? (
         <p>
-          本方案已进入制作，以下内容只读。要改变方向，请修改配置并生成新的审查方案。
-        </p>
+          <SfProjectMessage id="/source_a06b2bc8edb7f114a9d60f4d" /></p>
       ) : null}
       {design ? (
         <fieldset disabled={busy || !canAuthor || Boolean(details?.build)}>
@@ -181,12 +179,11 @@ export default function AuthorProposal({
             disabled={!dirty}
             onClick={() => void run(() => save(design))}
           >
-            保存提案选择
-          </button>
-          {dirty && <p>选择尚未保存，切换跑团页签时会先保存；也可手动保存。</p>}
+            <SfProjectMessage id="/source_c2f308b56d08abe03770d922" /></button>
+          {dirty && <p><SfProjectMessage id="/source_09727ad7b28e5f357bc58e50" /></p>}
         </fieldset>
       ) : (
-        <p>先在确认页生成可审查方案，这里会显示真实提案。</p>
+        <p><SfProjectMessage id="/source_0c637c2ea4e65eeb7c4b717e" /></p>
       )}
     </section>
   );

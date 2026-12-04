@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { Library, Upload } from 'lucide-react'
 import { useReferenceStore } from '../../stores/reference'
@@ -75,10 +76,7 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
       {/* 左侧列表 */}
       <div className="w-52 shrink-0 space-y-2">
         {/* 导入提示 */}
-        <div className="bg-bg-elevated rounded-lg p-2.5 text-xs text-text-muted">
-          <Upload className="w-3.5 h-3.5 inline mr-1 text-accent" />
-          通过侧边栏「导入」上传文档，解析后选择「导入项目参考」即可自动添加到此处。
-        </div>
+        <div className="bg-bg-elevated rounded-lg p-2.5 text-xs text-text-muted"><SfProjectMessage id="/source_745fcd8fd3e082b40ca05ca7" params={{p0: (<Upload className="w-3.5 h-3.5 inline mr-1 text-accent" />)}} /></div>
 
         {/* 筛选 tabs */}
         <div className="flex gap-1 bg-bg-elevated rounded-lg p-1">
@@ -96,9 +94,7 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
         </div>
 
         {importedCount > 0 && (
-          <div className="text-[10px] text-text-muted px-1">
-            其中 {importedCount} 条来自导入解析
-          </div>
+          <div className="text-[10px] text-text-muted px-1"><SfProjectMessage id="/source_463a202ee78e2e1af5a7cbb7" params={{p0: (importedCount)}} /></div>
         )}
 
         {/* 列表 */}
@@ -106,7 +102,7 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
           {displayed.length === 0 && (
             <div className="text-center text-text-muted text-sm py-8">
               <Library className="w-8 h-8 mx-auto mb-2 opacity-30" />
-              <p>暂无项目参考</p>
+              <p><SfProjectMessage id="/source_f771b0ad328e37108b119205" /></p>
             </div>
           )}
           {displayed.map((ref, i) => {
@@ -150,7 +146,7 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
       {/* 右侧详情 */}
       <div className="flex-1 min-w-0">
         {(navigationError || loadError) && <p role="alert" className="mb-3 text-sm text-error">{navigationError || loadError}
-          {loadError && <button type="button" className="ml-2 underline" onClick={() => { void guarded(() => loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! })) }}>重新读取参考</button>}
+          {loadError && <button type="button" className="ml-2 underline" onClick={() => { void guarded(() => loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! })) }}><SfProjectMessage id="/source_fa6c015601477fd21999f332" /></button>}
         </p>}
         {selectedRef ? (
           <ReferenceDetailCard
@@ -170,12 +166,12 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
         ) : (
           <div className="flex flex-col items-center justify-center h-64 text-text-muted text-sm gap-3">
             <Library className="w-12 h-12 opacity-20" />
-            <p>← 从左侧选择一条项目参考查看详情</p>
+            <p><SfProjectMessage id="/source_d26858acae1f4d9a54086dec" /></p>
             <div className="text-xs text-text-muted/60 text-center max-w-xs space-y-0.5">
-              <p>· <span className="text-accent">故事参考</span>：借鉴情节结构、世界观框架</p>
-              <p>· <span className="text-purple-400">风格参考</span>：借鉴文风、叙事节奏</p>
-              <p>· <span className="text-amber-500">历史资料</span>：考证历史背景、社会制度、日常生活细节</p>
-              <p>· <span className="text-blue-400">导入参考</span>：通过「导入」解析文档自动填充</p>
+              <p><SfProjectMessage id="/source_a388ce56e060a9b654e361f6" params={{p0: (<span className="text-accent"><SfProjectMessage id="/source_1a46a577f406d92cd318ede6" /></span>)}} /></p>
+              <p><SfProjectMessage id="/source_0b55d9a5de562cb6f6286bda" params={{p0: (<span className="text-purple-400"><SfProjectMessage id="/source_458113a12520256326c16c89" /></span>)}} /></p>
+              <p><SfProjectMessage id="/source_3690df954b9fadd7b29fd6a3" params={{p0: (<span className="text-amber-500"><SfProjectMessage id="/source_cd6e4d84ed8423cd49928bab" /></span>)}} /></p>
+              <p><SfProjectMessage id="/source_39aa947ddb741c47b7198cad" params={{p0: (<span className="text-blue-400"><SfProjectMessage id="/source_aa482998fbab8e47055364fc" /></span>)}} /></p>
             </div>
           </div>
         )}

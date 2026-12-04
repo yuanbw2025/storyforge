@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardCopy, Download, FileJson, LoaderCircle, Play, RotateCcw, ShieldCheck, Upload } from 'lucide-react'
 import { classifyEvalTransportErrorV1, H4CheckpointWriteErrorV1 } from '../../lib/evals/long-consistency/h4-runner'
@@ -250,6 +251,8 @@ function downloadJson(raw: string, filename: string): void {
 }
 
 export default function HarnessEvalPanel() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const config = useAIConfigStore(state => state.config)
   const dialog = useDialog()
   const [splits, setSplits] = useState<Record<EvalSplit, SplitViewState>>(EMPTY_SPLIT_STATE)
@@ -681,7 +684,7 @@ export default function HarnessEvalPanel() {
               type="button"
               onClick={() => setImportingSplit(current => current === split ? null : split)}
               disabled={busy}
-              title="从文件或粘贴 JSON 导入并验证 checkpoint"
+              title={sfProjectCopy.text("/source_d7c03296221865ac2f152ff4")}
               aria-label={`导入 ${label}`}
               className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
             >
@@ -704,7 +707,7 @@ export default function HarnessEvalPanel() {
                 type="button"
                 onClick={() => { void exportSplit(split) }}
                 disabled={busy}
-                title="导出 checkpoint artifact"
+                title={sfProjectCopy.text("/source_3646a6b449cb33557fc89648")}
                 aria-label={`导出 ${label}`}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
@@ -730,7 +733,7 @@ export default function HarnessEvalPanel() {
             <textarea
               value={importDrafts[split]}
               onChange={event => setImportDrafts(current => ({ ...current, [split]: event.target.value }))}
-              placeholder="粘贴 H4 checkpoint JSON；导入前会验签并核对 split"
+              placeholder={sfProjectCopy.text("/source_a0f268927497644991eaefeb")}
               aria-label={`${label} checkpoint JSON`}
               className="h-24 w-full resize-y rounded-md border border-border bg-bg-primary px-2 py-1.5 font-mono text-[10px] text-text-secondary outline-none focus:border-accent"
             />
@@ -741,54 +744,47 @@ export default function HarnessEvalPanel() {
                 disabled={!importDrafts[split].trim()}
                 className="rounded-md bg-accent/10 px-2.5 py-1.5 text-xs text-accent hover:bg-accent/20 disabled:opacity-40"
               >
-                验证并导入
-              </button>
+                <SfProjectMessage id="/source_8a19af99e6794e7ac2a1fdb8" /></button>
               <button
                 type="button"
                 onClick={() => importInputRefs.current[split]?.click()}
                 className="rounded-md px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
               >
-                选择 JSON 文件
-              </button>
-              <span className="text-[10px] text-text-muted">完整性、父 hash、fixture 与 split 均通过后才替换当前槽。</span>
+                <SfProjectMessage id="/source_405a583fb01990d07bb0c9ee" /></button>
+              <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_0d0c32aa4f9742cb31357206" /></span>
             </div>
           </div>
         )}
         {score && (
           <div data-testid={`h4-${split}-score`} className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-text-secondary sm:grid-cols-4">
-            <span>高严重度精确率 {formatRate(score.highSeverityHard.precision.estimate)}</span>
-            <span>高严重度召回率 {formatRate(score.highSeverityHard.recall.estimate)}</span>
-            <span>证据回查 {formatRate(score.evidence.verificationRate.estimate)}</span>
+            <span><SfProjectMessage id="/source_e93bea4c6994ad4d521b7fd6" params={{p0: (formatRate(score.highSeverityHard.precision.estimate))}} /></span>
+            <span><SfProjectMessage id="/source_d8d27adddca6afeea87296c9" params={{p0: (formatRate(score.highSeverityHard.recall.estimate))}} /></span>
+            <span><SfProjectMessage id="/source_beb050bec37bce8dc95988fd" params={{p0: (formatRate(score.evidence.verificationRate.estimate))}} /></span>
             <span className={score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? 'text-text-muted' : score.gate.passed ? 'text-success' : 'text-error'}>
               {score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? '历史评分 · 无法验证实测用量'
                 : score.gate.passed ? '门禁 PASS' : `门禁 FAIL · ${score.gate.failures.join(', ')}`}
             </span>
-            <span>验证调用 {score.usage.modelCalls}</span>
+            <span><SfProjectMessage id="/source_4049f57de0313127eefd4644" params={{p0: (score.usage.modelCalls)}} /></span>
             {score.usagePolicy === PROVIDER_USAGE_POLICY_V1 && (
-              <span>实测 {score.usage.meteredModelCalls} · 缺完整实测 {score.usage.unmeteredModelCalls}</span>
+              <span><SfProjectMessage id="/source_0e012e17d068861938500dab" params={{p0: (score.usage.meteredModelCalls), p1: (score.usage.unmeteredModelCalls)}} /></span>
             )}
-            <span>验证输入 {score.usage.inputTokens} tokens</span>
-            <span>验证输出 {score.usage.outputTokens} tokens</span>
-            <span>验证估算成本 ${score.usage.costUsd.toFixed(4)}</span>
-            <span>累计延迟 {(score.usage.durationMs / 1_000).toFixed(1)}s</span>
+            <span><SfProjectMessage id="/source_329c1c4d5b04cf0af254b802" params={{p0: (score.usage.inputTokens)}} /></span>
+            <span><SfProjectMessage id="/source_d26a41e8a4cf8054ceb96a9c" params={{p0: (score.usage.outputTokens)}} /></span>
+            <span><SfProjectMessage id="/source_ac25fd8f4ef5caee7160309c" params={{p0: (score.usage.costUsd.toFixed(4))}} /></span>
+            <span><SfProjectMessage id="/source_f30712638aae9869762a2190" params={{p0: ((score.usage.durationMs / 1_000).toFixed(1))}} /></span>
           </div>
         )}
         {checkpoint && (
           <p
             data-testid={`h4-${split}-checkpoint-hash`}
             className="mt-2 break-all font-mono text-[10px] text-text-muted"
-          >
-            checkpoint {checkpoint.checkpointHash}
-          </p>
+          ><SfProjectMessage id="/source_4dd6271a76fa23ce373b6b04" params={{p0: (checkpoint.checkpointHash)}} /></p>
         )}
         {latestFailure && (
           <p
             data-testid={`h4-${split}-failure`}
             className="mt-2 break-words text-[11px] text-error"
-          >
-            最近失败：{latestFailure.code} · {latestFailure.message}
-            {latestFailure.usage == null ? ' · 未取得 provider 用量' : ''}
-          </p>
+          ><SfProjectMessage id="/source_3c2f191b0638791435ab52be" params={{p0: (latestFailure.code), p1: (latestFailure.message), p2: (latestFailure.usage == null ? ' · 未取得 provider 用量' : '')}} /></p>
         )}
       </section>
     )
@@ -855,7 +851,7 @@ export default function HarnessEvalPanel() {
                 type="button"
                 onClick={() => { void exportAdjudication(split) }}
                 disabled={busy}
-                title="导出 H85 checkpoint artifact"
+                title={sfProjectCopy.text("/source_f555ef717335afb73b0b214d")}
                 aria-label={`导出 ${label}`}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
@@ -879,7 +875,7 @@ export default function HarnessEvalPanel() {
               <button
                 type="button"
                 onClick={() => { void resetAdjudication(split) }}
-                title="开始新的 H85 判类评测"
+                title={sfProjectCopy.text("/source_c464b72312459e93c67917cf")}
                 aria-label={`清除 ${label}`}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary"
               >
@@ -890,31 +886,29 @@ export default function HarnessEvalPanel() {
         </div>
         {score && (
           <div data-testid={`h85-${split}-score`} className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-text-secondary sm:grid-cols-4">
-            <span>高严重度精确率 {formatRate(score.highSeverityHard.precision.estimate)}</span>
-            <span>高严重度召回率 {formatRate(score.highSeverityHard.recall.estimate)}</span>
-            <span>证据回查 {formatRate(score.evidence.verificationRate.estimate)}</span>
+            <span><SfProjectMessage id="/source_e93bea4c6994ad4d521b7fd6" params={{p0: (formatRate(score.highSeverityHard.precision.estimate))}} /></span>
+            <span><SfProjectMessage id="/source_d8d27adddca6afeea87296c9" params={{p0: (formatRate(score.highSeverityHard.recall.estimate))}} /></span>
+            <span><SfProjectMessage id="/source_beb050bec37bce8dc95988fd" params={{p0: (formatRate(score.evidence.verificationRate.estimate))}} /></span>
             <span className={score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? 'text-text-muted' : score.gate.passed ? 'text-success' : 'text-error'}>
               {score.usagePolicy !== PROVIDER_USAGE_POLICY_V1 ? '历史评分 · 无法验证实测用量'
                 : score.gate.passed ? '门禁 PASS' : `门禁 FAIL · ${score.gate.failures.join(', ')}`}
             </span>
-            <span>发现调用 {score.usage.discovery.modelCalls}</span>
-            <span>判类调用 {score.usage.adjudication.modelCalls}</span>
+            <span><SfProjectMessage id="/source_518a3e74966d9412804105c1" params={{p0: (score.usage.discovery.modelCalls)}} /></span>
+            <span><SfProjectMessage id="/source_11e5c6791a7bc37fdf6d81f8" params={{p0: (score.usage.adjudication.modelCalls)}} /></span>
             {score.usagePolicy === PROVIDER_USAGE_POLICY_V1 && (
-              <span>实测 {score.usage.total.meteredModelCalls} · 缺完整实测 {score.usage.total.unmeteredModelCalls}</span>
+              <span><SfProjectMessage id="/source_0e012e17d068861938500dab" params={{p0: (score.usage.total.meteredModelCalls), p1: (score.usage.total.unmeteredModelCalls)}} /></span>
             )}
-            <span>总输入 {score.usage.total.inputTokens} tokens</span>
-            <span>总输出 {score.usage.total.outputTokens} tokens</span>
-            <span>总估算成本 ${score.usage.total.costUsd.toFixed(4)}</span>
-            <span>累计延迟 {(score.usage.total.durationMs / 1_000).toFixed(1)}s</span>
+            <span><SfProjectMessage id="/source_e1a1c3a075d1655d8dc4c80b" params={{p0: (score.usage.total.inputTokens)}} /></span>
+            <span><SfProjectMessage id="/source_233ba4e760e6ada411db10a0" params={{p0: (score.usage.total.outputTokens)}} /></span>
+            <span><SfProjectMessage id="/source_a6586c8a491da10ffad44871" params={{p0: (score.usage.total.costUsd.toFixed(4))}} /></span>
+            <span><SfProjectMessage id="/source_f30712638aae9869762a2190" params={{p0: ((score.usage.total.durationMs / 1_000).toFixed(1))}} /></span>
           </div>
         )}
         {checkpoint && (
           <p
             data-testid={`h85-${split}-checkpoint-hash`}
             className="mt-2 break-all font-mono text-[10px] text-text-muted"
-          >
-            checkpoint {checkpoint.checkpointHash} · parent {checkpoint.baseCheckpointHash}
-          </p>
+          ><SfProjectMessage id="/source_abc54814037041b81052625c" params={{p0: (checkpoint.checkpointHash), p1: (checkpoint.baseCheckpointHash)}} /></p>
         )}
         {adjudicationExportJson[split] != null && (
           <textarea
@@ -926,10 +920,7 @@ export default function HarnessEvalPanel() {
           />
         )}
         {latestFailure && (
-          <p data-testid={`h85-${split}-failure`} className="mt-2 break-words text-[11px] text-error">
-            最近失败：{latestFailure.code} · {latestFailure.message}
-            {latestFailure.usage == null ? ' · 未取得 provider 用量' : ''}
-          </p>
+          <p data-testid={`h85-${split}-failure`} className="mt-2 break-words text-[11px] text-error"><SfProjectMessage id="/source_3c2f191b0638791435ab52be" params={{p0: (latestFailure.code), p1: (latestFailure.message), p2: (latestFailure.usage == null ? ' · 未取得 provider 用量' : '')}} /></p>
         )}
       </section>
     )
@@ -939,8 +930,8 @@ export default function HarnessEvalPanel() {
     <div data-testid="harness-eval-panel" className="mt-6 w-full min-w-0 rounded-lg border border-border bg-bg-surface p-4">
       <div className="mb-2 flex items-center gap-2">
         <ShieldCheck className="h-4 w-4 text-accent" />
-        <h3 className="text-sm font-semibold text-text-primary">Harness 长篇一致性评测</h3>
-        <span className="text-[10px] text-text-muted">仅开发环境</span>
+        <h3 className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_12942b5644eeb2395f376a05" /></h3>
+        <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e61f6fbc73f16ebdf8297e01" /></span>
       </div>
       {renderSplit('development', 'H4 Development')}
       {renderSplit('held-out', 'H4 Held-out')}
@@ -954,7 +945,7 @@ export default function HarnessEvalPanel() {
 
       <section className="border-t border-border pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-xs font-medium text-text-primary">H17 上下文质量对照</h4>
+          <h4 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_04543ab727f7b9b42ad9be92" /></h4>
           <button
             type="button"
             onClick={() => { void runCompressionMatrix() }}
@@ -968,14 +959,14 @@ export default function HarnessEvalPanel() {
           </button>
         </div>
         {!compressionRunning && (lastCompressionAttempt === 'unknown' || lastCompressionAttempt === 'prepared') &&
-          <p role="status">上次评测请求结果未知，已保留本地证据。再次运行会开始新评测。</p>}
-        {compressionSaveBlocked && <button type="button" onClick={retryCompressionEvidenceSave}>重存评测证据</button>}
+          <p role="status"><SfProjectMessage id="/source_11793e624a5ab7e8b332276d" /></p>}
+        {compressionSaveBlocked && <button type="button" onClick={retryCompressionEvidenceSave}><SfProjectMessage id="/source_e11f0bf0c45b1946e6214342" /></button>}
         {compressionRecords.length > 0 && (
           <div data-testid="h17-context-compression-result" className="mt-3 overflow-x-auto">
             <table className="w-full text-[11px] text-text-secondary">
               <thead>
                 <tr className="text-left text-text-muted">
-                  <th>方案</th><th>事实</th><th>约束</th><th>泄漏</th><th>生成输入</th><th>总输入</th><th>调用</th>
+                  <th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th>事实</th><th>约束</th><th><SfProjectMessage id="/source_7b82f5704fe3f26ead8ee99e" /></th><th><SfProjectMessage id="/source_c9b8004efa346f8a3bd04281" /></th><th><SfProjectMessage id="/source_5afe809ebb00a9e36acc66db" /></th><th><SfProjectMessage id="/source_653b123c956d3bcbafa7e5ec" /></th>
                 </tr>
               </thead>
               <tbody>
@@ -993,11 +984,7 @@ export default function HarnessEvalPanel() {
               </tbody>
             </table>
             {compressionGate && (
-              <p className={`mt-2 text-[11px] ${compressionGate.passed ? 'text-success' : 'text-error'}`}>
-                H17 非劣门：{compressionGate.passed ? 'PASS' : `FAIL · ${compressionGate.failures.join(', ')}`}
-                {' '}· 生成输入下降 {(compressionGate.generationInputReduction * 100).toFixed(1)}%
-                {' '}· 总输入倍率 {compressionGate.totalInputMultiplier.toFixed(2)}x
-              </p>
+              <p className={`mt-2 text-[11px] ${compressionGate.passed ? 'text-success' : 'text-error'}`}><SfProjectMessage id="/source_9cd3b913bc50bf4faeec9836" params={{p0: (compressionGate.passed ? 'PASS' : `FAIL · ${compressionGate.failures.join(', ')}`), p1: (' '), p2: ((compressionGate.generationInputReduction * 100).toFixed(1)), p3: (' '), p4: (compressionGate.totalInputMultiplier.toFixed(2))}} /></p>
             )}
           </div>
         )}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import SourceRunFailure from './SourceRunFailure'
 import {useEffect, useRef, useState} from 'react'
@@ -17,6 +18,8 @@ export default function RoleProfiles(props: {
   scope: WorkspaceScope; draft: ChatAuthoringDraftV1; settings: ChatAuthoringSettings
   projection: ChatSourceProjectionDraftV1; selectedKeys: string[]; disabled: boolean; onConfirmed: () => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const catalogAllowsAuthoring = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
   const config = useAIConfigStore(state => state.config)
   const [view, setView] = useState<ChatRoleProfileRunViewV1 | null>(null)
@@ -53,10 +56,10 @@ export default function RoleProfiles(props: {
   const change = (index: number, patch: Partial<Trait>) => setTraits(rows => rows.map((row, i) => i === index ? {...row, ...patch} : row))
   const disabled = busy || props.disabled
   const unfinished = !!view && ['ready', 'pending', 'unknown', 'stale'].includes(view.status)
-  return <section aria-label="人物特征整理" className="space-y-3 rounded border border-border p-3">
-    <h5>人物特征整理</h5>
-    <p>把已确认的原文整理成角色的价值观、期望、顾虑、底线和说话习惯，每项保留引用。保存后用于新制作的情境与角色演绎，已有发布和存档保持原样。</p>
-    <p>可让AI整理所选原文，也可手工填写。候选保留原始回复；修改后须明确确认才用于新制作。尚未确认的编辑不会自动保存。</p>
+  return <section aria-label={sfProjectCopy.text("/source_563070c4840e46bf7896a999")} className="space-y-3 rounded border border-border p-3">
+    <h5><SfProjectMessage id="/source_563070c4840e46bf7896a999" /></h5>
+    <p><SfProjectMessage id="/source_339348df2908bec24bf79993" /></p>
+    <p><SfProjectMessage id="/source_c80282889cc93df3f0fb4d89" /></p>
     {invalid && <p role="alert" className="text-danger">{invalid}</p>}
     {saved?.profiles.map(profile => {
       const label = props.projection.characters.find(row => row.resourceKey === profile.actorKey)?.label ?? '历史人物'
@@ -66,70 +69,70 @@ export default function RoleProfiles(props: {
         validateChatRoleProfilesForSourceV1({...saved!, profiles: [profile]}, props.projection, props.settings.sourceReview)
       } catch (cause) {issue = cause instanceof Error ? cause.message : String(cause)}
       return <article key={profile.actorKey} data-testid="chat-role-profile" className="space-y-2 rounded bg-bg-base p-3">
-        <strong>{label} · 已保存人物整理</strong>
-        {issue && <p role="status" className="text-danger">{issue}；新制作暂不能使用这份整理。</p>}
+        <strong><SfProjectMessage id="/source_58f8da6893f22e7d40d3235b" params={{p0: (label)}} /></strong>
+        {issue && <p role="status" className="text-danger"><SfProjectMessage id="/source_0e176d3ba8b69d45dbfda216" params={{p0: (issue)}} /></p>}
         {profile.candidate.traits.map((trait, index) => <div key={index}><p>{CHAT_ROLE_TRAIT_LABELS[trait.kind]}：{trait.text}</p>{trait.evidence.map((evidence, i) => <blockquote className="border-l-2 border-border pl-3 text-xs" key={i}>{evidence.quote}</blockquote>)}</div>)}
-        <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => void prepare(profile.actorKey, profile.sourceFragments.map(row => row.fragmentKey), profile.candidate)}>编辑并重新确认{label}的整理</button>
-        <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => void act(async () => {await removeChatRoleProfileV1(props.scope, props.draft.revision, profile.actorKey); props.onConfirmed()})}>移除{label}的整理</button>
+        <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => void prepare(profile.actorKey, profile.sourceFragments.map(row => row.fragmentKey), profile.candidate)}><SfProjectMessage id="/source_d1498e88aff7101f9da9e1f8" params={{p0: (label)}} /></button>
+        <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => void act(async () => {await removeChatRoleProfileV1(props.scope, props.draft.revision, profile.actorKey); props.onConfirmed()})}><SfProjectMessage id="/source_a2cec6811dbd2feca40029ce" params={{p0: (label)}} /></button>
       </article>
     })}
-    <label>整理人物<select aria-label="整理人物" disabled={(disabled) || !catalogAllowsAuthoring} value={actorKey} onChange={event => {setActorKey(event.target.value); setContext(null); setTraits([]); setAIOrigin(null)}}>
+    <label><SfProjectMessage id="/source_bba1fea447e3d564ca0a2e8c" params={{p0: (<select aria-label={sfProjectCopy.text("/source_97a139e6a5f685103305acc5")} disabled={(disabled) || !catalogAllowsAuthoring} value={actorKey} onChange={event => {setActorKey(event.target.value); setContext(null); setTraits([]); setAIOrigin(null)}}>
       <option value="">请选择角色</option>{props.projection.characters.map(row => <option key={row.resourceKey} value={row.resourceKey}>{row.label}</option>)}
-    </select></label>
-    <p>使用下方勾选的 {props.selectedKeys.length} 项原文；所有原文都须在该角色已保存的知情范围内。</p>
+    </select>)}} /></label>
+    <p><SfProjectMessage id="/source_050d923d5b7e614b86b04a3f" params={{p0: (props.selectedKeys.length)}} /></p>
     <button type="button" className="lf-action" disabled={(disabled || !actorKey || !props.selectedKeys.length || props.selectedKeys.length > 12) || !catalogAllowsAuthoring}
-      onClick={() => void prepare(actorKey, [...props.selectedKeys])}>手工整理所选原文</button>
-    {!isAIConfigReady(config) && <p>配置全局AI后可生成人物整理，仍可手工填写。</p>}
+      onClick={() => void prepare(actorKey, [...props.selectedKeys])}><SfProjectMessage id="/source_e0ab6be04788b8cf4e39874f" /></button>
+    {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_ce97308c78c56d6bb9356518" /></p>}
     <button type="button" className="lf-action" disabled={(disabled || unfinished || !isAIConfigReady(config) || !actorKey || !props.selectedKeys.length || props.selectedKeys.length > 12) || !catalogAllowsAuthoring}
-      onClick={() => void act(async () => {await generateChatRoleProfileCandidateV1({scope: props.scope, request: {actorKey, fragmentKeys: [...props.selectedKeys], draftRevision: props.draft.revision, projectionHash: props.projection.projectionHash}, config})})}>AI整理人物特征</button>
+      onClick={() => void act(async () => {await generateChatRoleProfileCandidateV1({scope: props.scope, request: {actorKey, fragmentKeys: [...props.selectedKeys], draftRevision: props.draft.revision, projectionHash: props.projection.projectionHash}, config})})}><SfProjectMessage id="/source_eac07db89da294c5b25b8b83" /></button>
     {view && <div className="space-y-2" data-testid="chat-role-profile-candidate">
-      {view.status === 'unknown' && <p role="status">这次请求结果尚未留存，刷新不会重发。结束等待后才能明确发起新请求。</p>}
-      {view.status === 'pending' && !view.failure && <p role="status">人物整理尚未完成；已有回复可零调用恢复，没有回复时须结束本次任务。</p>}
-      {view.status === 'stale' && <p role="status">候选依据的方案或来源已经变化，不能采纳；请结束本次任务并按当前资料重新整理。</p>}
-      {view.status === 'adopted' && <p role="status">这次候选已采纳；后续修改请编辑上方已保存的人物整理。</p>}
-      {view.status === 'cancelled' && <p>本次候选已结束，没有自动重发。</p>}
+      {view.status === 'unknown' && <p role="status"><SfProjectMessage id="/source_0eb54924549230a749dc1df4" /></p>}
+      {view.status === 'pending' && !view.failure && <p role="status"><SfProjectMessage id="/source_6b242ae150b4e40ba0421c0f" /></p>}
+      {view.status === 'stale' && <p role="status"><SfProjectMessage id="/source_e719a69a386a1a1cacc8579b" /></p>}
+      {view.status === 'adopted' && <p role="status"><SfProjectMessage id="/source_86ff60961639d96b8b279835" /></p>}
+      {view.status === 'cancelled' && <p><SfProjectMessage id="/source_f8f1a2ec8e9ec2c3a1a62582" /></p>}
       {view.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
-      {view.status === 'blocked' && !view.failure && <p role="status">本次人物整理未通过检查，未写入角色资料。可检查原始回复或手工整理。</p>}
+      {view.status === 'blocked' && !view.failure && <p role="status"><SfProjectMessage id="/source_50d6cc442bf31838d73c2a20" /></p>}
       {view.result?.artifact.issues.map(issue => <p key={issue.code} className={issue.severity === 'error' ? 'text-danger' : 'text-text-muted'}>{issue.message}</p>)}
-      {view.result && <details><summary>查看人物整理原始回复</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{view.result.artifact.originalText}</pre></details>}
+      {view.result && <details><summary><SfProjectMessage id="/source_0ab56ce45009fc1c3cb00b71" /></summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{view.result.artifact.originalText}</pre></details>}
       {view.status === 'ready' && view.result?.candidate && view.context && view.candidateHash && <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => {
         setContext(structuredClone(view.context!)); setTraits(structuredClone(view.result!.candidate!.traits)); setActorKey(view.context!.perspective!.actorKey)
         setAIOrigin({runId: view.runId, candidateHash: view.candidateHash!}); setError('')
-      }}>检查并编辑AI人物候选</button>}
+      }}><SfProjectMessage id="/source_6cf9e449a46f4783cf0afb71" /></button>}
       {view.status === 'pending' && (view.result || view.failure) && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => {await recoverChatRoleProfileRunV1(props.scope, view.runId)})}>{view.failure ? '恢复失败记录' : '恢复已保存的人物整理'}</button>}
-      {unfinished && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => {await cancelChatRoleProfileRunV1(props.scope, view.runId); setAIOrigin(null); setContext(null); setTraits([])})}>结束本次人物候选</button>}
-      {unfinished && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => undefined)}>查看人物整理最新结果</button>}
+      {unfinished && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => {await cancelChatRoleProfileRunV1(props.scope, view.runId); setAIOrigin(null); setContext(null); setTraits([])})}><SfProjectMessage id="/source_9029c911c97e9e6965f49a98" /></button>}
+      {unfinished && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_92ebacfbfdea19bfce79ada0" /></button>}
     </div>}
     {error && <p role="alert" className="text-danger">{error}</p>}
     {context && <div className="space-y-3">
-      <p>本次人物：{props.projection.characters.find(row => row.resourceKey === context.perspective?.actorKey)?.label}。整理不是原文事实，目标也不代表行动已经完成；保存前请核对主体、否定、条件和时态。</p>
+      <p><SfProjectMessage id="/source_f09c5b3670577b7cfbede265" params={{p0: (props.projection.characters.find(row => row.resourceKey === context.perspective?.actorKey)?.label)}} /></p>
       {traits.map((trait, index) => <fieldset key={index} className="space-y-2 rounded border border-border p-3" data-testid="chat-role-trait-editor">
-        <legend>特征 {index + 1}</legend>
-        <label>类别<select aria-label={`特征 ${index + 1} 类别`} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.kind} onChange={event => change(index, {kind: event.target.value as Trait['kind']})}>{Object.entries(CHAT_ROLE_TRAIT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        <label className="block">整理内容<textarea className="w-full" aria-label={`特征 ${index + 1} 内容`} maxLength={600} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.text} onChange={event => change(index, {text: event.target.value})}/></label>
+        <legend><SfProjectMessage id="/source_769df047a84d29dd701f9bdb" params={{p0: (index + 1)}} /></legend>
+        <label><SfProjectMessage id="/source_e43ab760692c4f93c8588610" params={{p0: (<select aria-label={`特征 ${index + 1} 类别`} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.kind} onChange={event => change(index, {kind: event.target.value as Trait['kind']})}>{Object.entries(CHAT_ROLE_TRAIT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+        <label className="block"><SfProjectMessage id="/source_6a8c092d5d22c0df56f385cc" params={{p0: (<textarea className="w-full" aria-label={`特征 ${index + 1} 内容`} maxLength={600} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.text} onChange={event => change(index, {text: event.target.value})}/>)}} /></label>
         {trait.evidence.map((evidence, evidenceIndex) => {
           const source = context.fragments.find(row => row.fragmentKey === evidence.fragmentKey)
           const quoteValue: unknown = source ? JSON.parse(source.valueJson) : null
           const update = (patch: Partial<Trait['evidence'][number]>) => change(index, {evidence: trait.evidence.map((row, i) => i === evidenceIndex ? {...row, ...patch} : row)})
           return <div key={evidenceIndex} className="space-y-2">
-            <label>原文依据<select aria-label={`特征 ${index + 1} 依据 ${evidenceIndex + 1} 来源`} disabled={(disabled) || !catalogAllowsAuthoring} value={evidence.fragmentKey} onChange={event => update({fragmentKey: event.target.value, quote: ''})}>
-              <option value="">请选择原文</option>{context.fragments.map((row, i) => <option key={row.fragmentKey} value={row.fragmentKey}>资料 {i + 1} · {row.resourceKey === context.perspective!.actorKey ? '本人' : '背景或他人'} · {row.pointer}</option>)}
-            </select></label>
+            <label><SfProjectMessage id="/source_34c856956da64020d3707bb3" params={{p0: (<select aria-label={`特征 ${index + 1} 依据 ${evidenceIndex + 1} 来源`} disabled={(disabled) || !catalogAllowsAuthoring} value={evidence.fragmentKey} onChange={event => update({fragmentKey: event.target.value, quote: ''})}>
+              <option value=""><SfProjectMessage id="/source_663973e04d9be1f035005c79" /></option>{context.fragments.map((row, i) => <option key={row.fragmentKey} value={row.fragmentKey}><SfProjectMessage id="/source_b306409e7b1e7e8e1d39fbaf" params={{p0: (i + 1), p1: (row.resourceKey === context.perspective!.actorKey ? '本人' : '背景或他人'), p2: (row.pointer)}} /></option>)}
+            </select>)}} /></label>
             {source && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-xs">{typeof quoteValue === 'string' ? quoteValue : source.valueJson}</pre>}
-            <label className="block">连续原文引用<textarea aria-label={`特征 ${index + 1} 依据 ${evidenceIndex + 1} 引用`} className="w-full" disabled={(disabled) || !catalogAllowsAuthoring} maxLength={800} value={evidence.quote} onChange={event => update({quote: event.target.value})}/></label>
-            {trait.evidence.length > 1 && <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => change(index, {evidence: trait.evidence.filter((_, i) => i !== evidenceIndex)})}>移除依据 {evidenceIndex + 1}</button>}
+            <label className="block"><SfProjectMessage id="/source_a56fb373999574f7c327f635" params={{p0: (<textarea aria-label={`特征 ${index + 1} 依据 ${evidenceIndex + 1} 引用`} className="w-full" disabled={(disabled) || !catalogAllowsAuthoring} maxLength={800} value={evidence.quote} onChange={event => update({quote: event.target.value})}/>)}} /></label>
+            {trait.evidence.length > 1 && <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => change(index, {evidence: trait.evidence.filter((_, i) => i !== evidenceIndex)})}><SfProjectMessage id="/source_1dd41baa5aa737fe614820e6" params={{p0: (evidenceIndex + 1)}} /></button>}
           </div>
         })}
-        <button type="button" className="lf-action" disabled={(disabled || trait.evidence.length >= 4) || !catalogAllowsAuthoring} onClick={() => change(index, {evidence: [...trait.evidence, {fragmentKey: '', quote: ''}]})}>增加依据</button>
-        <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => setTraits(rows => rows.filter((_, i) => i !== index))}>移除特征 {index + 1}</button>
+        <button type="button" className="lf-action" disabled={(disabled || trait.evidence.length >= 4) || !catalogAllowsAuthoring} onClick={() => change(index, {evidence: [...trait.evidence, {fragmentKey: '', quote: ''}]})}><SfProjectMessage id="/source_cd92532a36d32a0cc7d15199" /></button>
+        <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => setTraits(rows => rows.filter((_, i) => i !== index))}><SfProjectMessage id="/source_871c2fcf97a19ac8e00c987d" params={{p0: (index + 1)}} /></button>
       </fieldset>)}
-      <p>整理正文共 {traits.reduce((sum, row) => sum + row.text.length, 0)} / 3000 字符。</p>
-      <button type="button" className="lf-action" disabled={(disabled || traits.length >= 12) || !catalogAllowsAuthoring} onClick={() => setTraits(rows => [...rows, blank()])}>增加人物特征</button>
+      <p><SfProjectMessage id="/source_90a113ceabf20274f2c12190" params={{p0: (traits.reduce((sum, row) => sum + row.text.length, 0))}} /></p>
+      <button type="button" className="lf-action" disabled={(disabled || traits.length >= 12) || !catalogAllowsAuthoring} onClick={() => setTraits(rows => [...rows, blank()])}><SfProjectMessage id="/source_4a4450dd5917f10d7b08ea00" /></button>
       <button type="button" className="lf-action lf-action-primary" disabled={(disabled || !traits.length) || !catalogAllowsAuthoring} onClick={() => void act(async () => {
         if (aiOrigin) await adoptChatRoleProfileCandidateV1({scope: props.scope, runId: aiOrigin.runId, expectedCandidateHash: aiOrigin.candidateHash, candidate: {traits}})
         else await confirmChatRoleProfileV1(props.scope, {draftRevision: context.draftRevision, projectionHash: context.projectionHash, actorKey: context.perspective!.actorKey, fragmentKeys: context.fragments.map(row => row.fragmentKey)}, {traits})
         props.onConfirmed()
-      })}>确认人物整理并用于新制作</button>
+      })}><SfProjectMessage id="/source_d608e769b7f42739132da353" /></button>
     </div>}
   </section>
 }

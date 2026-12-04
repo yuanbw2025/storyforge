@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { AlertTriangle, RefreshCcw } from 'lucide-react'
 import type { TextOpenWorldRuntimeAIFailureV1 } from '../../lib/open-world/runtime-ai-error'
 
@@ -20,11 +21,9 @@ export default function TextOpenWorldRuntimeAIFailureNotice(
     <header><AlertTriangle aria-hidden="true" /><strong>{props.failure.message}</strong></header>
     <p>{props.failure.recovery}</p>
     {props.failure.possibleCharge && <small>
-      这次请求可能已经产生模型费用；费用记录以服务商账单为准。
-    </small>}
+      <SfProjectMessage id="/source_ce4611f8bee3c420018f22f9" /></small>}
     {props.failure.unknownResult && <small>
-      结果状态未知，StoryForge不会把“没有显示候选”当作“没有调用”，也不会暗中重发。
-    </small>}
+      <SfProjectMessage id="/source_0938a13dcf24e04cb65352bc" /></small>}
     {props.failure.retryable && props.onRetry && <button
       type="button"
       disabled={props.busy}

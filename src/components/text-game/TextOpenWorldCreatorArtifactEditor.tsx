@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -199,6 +200,8 @@ function errorMessage(cause: unknown): string {
 export default function TextOpenWorldCreatorArtifactEditor(
   props: TextOpenWorldCreatorArtifactEditorProps,
 ) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const selectionKey = [
     props.selection.scope.projectId,
     props.selection.scope.worldId,
@@ -574,7 +577,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
       className="mt-5 rounded-lg border border-border bg-bg-base p-4"
       data-testid="text-open-world-creator-artifact-editor-unavailable"
     >
-      <h4 className="text-xs font-semibold">受治理内容修改</h4>
+      <h4 className="text-xs font-semibold"><SfProjectMessage id="/source_60695f24a7e35a84e43cca47" /></h4>
       <p className="mt-2 text-xs leading-5 text-text-muted">
         {props.ineligibleReason ?? '只有当前 Build 中完整性与产品生产验证均通过的可编辑内容才能创建修改方案。'}
       </p>
@@ -588,22 +591,16 @@ export default function TextOpenWorldCreatorArtifactEditor(
   >
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h4 className="flex items-center gap-2 text-sm font-semibold">
-          <PencilLine className="h-4 w-4 text-accent" aria-hidden="true" />编辑受治理内容
-        </h4>
+        <h4 className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_c38f7507f73988dd6773ee62" params={{p0: (<PencilLine className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></h4>
         <p className="mt-1 max-w-2xl text-[11px] leading-5 text-text-muted">
-          此处只生成可复核修改候选。确认后会进入影响分析，由下一轮修复 Build 承接；当前 Build、正式 Artifact 与已发布版本不会被原地改写。
-        </p>
+          <SfProjectMessage id="/source_786cb31a043062b53a9e5ebb" /></p>
       </div>
       <button
         type="button"
         onClick={() => void restore()}
         disabled={loading || submitting}
         className="inline-flex items-center gap-1.5 rounded border border-border px-2.5 py-1.5 text-[11px] disabled:opacity-40"
-      >
-        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
-        恢复修改进度
-      </button>
+      ><SfProjectMessage id="/source_d475b5f2535195a11f98be19" params={{p0: (loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />)}} /></button>
     </div>
 
     {error && <div role="alert" className="mt-3 rounded border border-danger/40 bg-danger/5 p-3 text-xs text-danger">
@@ -613,39 +610,31 @@ export default function TextOpenWorldCreatorArtifactEditor(
       <CheckCircle2 className="mr-1.5 inline h-3.5 w-3.5 text-accent" aria-hidden="true" />{notice}
     </p>}
 
-    {loading && !context ? <p className="py-6 text-center text-xs text-text-muted">
-      <Loader2 className="mx-auto mb-2 h-4 w-4 animate-spin" aria-hidden="true" />正在核验目标、完整 sibling 与当前 Build 快照…
-    </p> : context && <>
+    {loading && !context ? <p className="py-6 text-center text-xs text-text-muted"><SfProjectMessage id="/source_d6367e6bc43ca0fddc770024" params={{p0: (<Loader2 className="mx-auto mb-2 h-4 w-4 animate-spin" aria-hidden="true" />)}} /></p> : context && <>
       <dl className="mt-4 grid gap-2 text-[10px] sm:grid-cols-2">
-        <div className="rounded border border-border p-2"><dt className="text-text-muted">精确目标</dt><dd className="mt-1 break-all font-mono">{context.target.artifactKey}{context.target.entityIdentity ? ` · ${context.target.entityIdentity}` : ' · 整体 Artifact'}</dd></div>
-        <div className="rounded border border-border p-2"><dt className="text-text-muted">完整 sibling</dt><dd className="mt-1">{context.ownerSiblingGroup.outputArtifactKeys.length} 个 · {context.ownerSiblingGroup.ownerTaskKey}</dd></div>
+        <div className="rounded border border-border p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_0ea59770d0ac30a7ee8c2d58" /></dt><dd className="mt-1 break-all font-mono">{context.target.artifactKey}{context.target.entityIdentity ? ` · ${context.target.entityIdentity}` : ' · 整体 Artifact'}</dd></div>
+        <div className="rounded border border-border p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_85346eba4f56207eafcb1141" /></dt><dd className="mt-1"><SfProjectMessage id="/source_055ff70cdd032943e227d700" params={{p0: (context.ownerSiblingGroup.outputArtifactKeys.length), p1: (context.ownerSiblingGroup.ownerTaskKey)}} /></dd></div>
       </dl>
 
       {state.blockerKind === 'intake-ready' && <div
         className="mt-4 rounded border border-accent/40 bg-accent/5 p-3 text-xs leading-5"
         data-testid="text-open-world-creator-edit-intake-ready"
       >
-        <strong>修改请求已安全保存，尚未调用模型/形成候选。</strong>
-        <p className="mt-1">
-          {state.blockedReason} Run #{state.runId ?? '未知'} · {state.intakeMode ?? '模式未知'}；
-          页面恢复不会自动继续，也不会产生新的模型费用。
-        </p>
+        <strong><SfProjectMessage id="/source_2eb827b6f2aad3dd5ba1dde8" /></strong>
+        <p className="mt-1"><SfProjectMessage id="/source_f4e1f1314d7e0a158ace9f45" params={{p0: (state.blockedReason), p1: (state.runId ?? '未知'), p2: (state.intakeMode ?? '模式未知')}} /></p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             disabled={submitting || state.runId == null}
             onClick={() => void cancelIntake()}
             className="rounded border border-border px-3 py-2 text-[11px] disabled:opacity-40"
-          >取消未调用请求</button>
+          ><SfProjectMessage id="/source_6ab9402521b2d4d4234d4260" /></button>
           <button
             type="button"
             disabled={submitting || state.runId == null}
             onClick={() => void resumeIntake()}
             className="inline-flex items-center gap-2 rounded bg-accent px-3 py-2 text-[11px] font-medium text-white disabled:opacity-40"
-          >
-            {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-            继续生成修改候选
-          </button>
+          ><SfProjectMessage id="/source_f4da89e87a407f8ceb2208fb" params={{p0: (submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />)}} /></button>
         </div>
       </div>}
 
@@ -653,19 +642,19 @@ export default function TextOpenWorldCreatorArtifactEditor(
         className="mt-4 rounded border border-warning/40 bg-warning/5 p-3 text-xs leading-5"
         data-testid="text-open-world-creator-edit-model-outcome-blocker"
       >
-        <strong>模型结果状态未知，已阻止同组再次生成。</strong>
-        <p className="mt-1">{state.blockedReason} Run #{state.runId ?? '未知'} 保留审计证据；当前 Build 未被改写。</p>
+        <strong><SfProjectMessage id="/source_e302c5283925bdc22e1bc096" /></strong>
+        <p className="mt-1"><SfProjectMessage id="/source_02f89743e1833d23378dd18d" params={{p0: (state.blockedReason), p1: (state.runId ?? '未知')}} /></p>
         {!abandonUnknownOutcomeArmed ? <button
           type="button"
           disabled={submitting || state.runId == null}
           onClick={() => setAbandonUnknownOutcomeArmed(true)}
           className="mt-3 rounded border border-warning/60 px-3 py-2 text-[11px] disabled:opacity-40"
-        >放弃这个结果未知的请求</button> : <div
+        ><SfProjectMessage id="/source_cb57395b1e5255e4fcb55a54" /></button> : <div
           className="mt-3 rounded border border-danger/40 bg-danger/5 p-3"
           data-testid="text-open-world-creator-edit-abandon-confirmation"
         >
-          <strong className="text-danger">远端模型请求可能已经产生费用。</strong>
-          <p className="mt-1">放弃只会关闭当前 Run，不会找回响应，也不会自动重试。之后可重新生成一次新的修改候选。</p>
+          <strong className="text-danger"><SfProjectMessage id="/source_c3d04fad32a14a751a131aba" /></strong>
+          <p className="mt-1"><SfProjectMessage id="/source_220b98a37af6ee3cb8c0ace2" /></p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -678,7 +667,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
               disabled={submitting}
               onClick={() => void abandonUnknownOutcome()}
               className="rounded bg-danger px-3 py-2 text-[11px] font-medium text-white disabled:opacity-40"
-            >我已知晓，确认放弃</button>
+            ><SfProjectMessage id="/source_21c55150786d544c6ecfd106" /></button>
           </div>
         </div>}
       </div>}
@@ -687,12 +676,12 @@ export default function TextOpenWorldCreatorArtifactEditor(
         className="mt-4 rounded border border-accent/40 bg-accent/5 p-3 text-xs leading-5"
         data-testid="text-open-world-creator-edit-impact-analysis-blocker"
       >
-        <strong>同一内容组已有确认修改，正在等待影响分析。</strong>
-        <p className="mt-1">{state.blockedReason} Run #{state.runId ?? '未知'} 保留完整交接证据；在修复 Build 承接前不会创建相互冲突的新修改。</p>
+        <strong><SfProjectMessage id="/source_3434f084ed115b315b51284a" /></strong>
+        <p className="mt-1"><SfProjectMessage id="/source_ea7cfb169ed8dea08bced49f" params={{p0: (state.blockedReason), p1: (state.runId ?? '未知')}} /></p>
       </div>}
 
       {!state.intent && !state.blockedReason && <div className="mt-4">
-        <div role="tablist" aria-label="内容修改方式" className="grid grid-cols-2 gap-1 rounded-lg bg-bg-surface p-1">
+        <div role="tablist" aria-label={sfProjectCopy.text("/source_d376c7916e1790f97621c442")} className="grid grid-cols-2 gap-1 rounded-lg bg-bg-surface p-1">
           <button
             id="text-open-world-creator-edit-tab-direct"
             type="button"
@@ -708,7 +697,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
               }
             }}
             className={`rounded px-3 py-2 text-xs ${mode === 'direct' ? 'bg-accent text-white' : 'text-text-muted'}`}
-          ><PencilLine className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />直接修改字段</button>
+          ><SfProjectMessage id="/source_3a6f90dc0756686ef180f987" params={{p0: (<PencilLine className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />)}} /></button>
           <button
             id="text-open-world-creator-edit-tab-agent"
             type="button"
@@ -726,12 +715,11 @@ export default function TextOpenWorldCreatorArtifactEditor(
             disabled={state.candidate != null}
             title={state.candidate ? '候选形成后只能使用确定性字段修订，避免追加模型调用。' : undefined}
             className={`rounded px-3 py-2 text-xs disabled:opacity-40 ${mode === 'agent' ? 'bg-accent text-white' : 'text-text-muted'}`}
-          ><Bot className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />让 Agent 修改</button>
+          ><SfProjectMessage id="/source_78dbcfebbc719c8e4225372c" params={{p0: (<Bot className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />)}} /></button>
         </div>
 
         {state.candidate && <p className="mt-2 text-[10px] leading-4 text-text-muted">
-          候选已经形成；后续只允许确定性字段修订，不会追加第二次模型调用。
-        </p>}
+          <SfProjectMessage id="/source_114439a527aa09d276ec79bb" /></p>}
 
         {mode === 'direct' ? <div
           id="text-open-world-creator-edit-panel-direct"
@@ -742,13 +730,11 @@ export default function TextOpenWorldCreatorArtifactEditor(
           {fields.map(field => <label key={field.descriptor.fieldId} className="block rounded border border-border p-3 text-xs">
             <span className="font-medium">{field.descriptor.label}</span>
             <code className="ml-2 break-all text-[9px] text-text-muted">{field.descriptor.fieldId}</code>
-            {field.descriptor.valueKind === 'boolean' ? <span className="mt-2 flex items-center gap-2">
-              <input
+            {field.descriptor.valueKind === 'boolean' ? <span className="mt-2 flex items-center gap-2"><SfProjectMessage id="/source_63957cb2f53c9454f3708603" params={{p0: (<input
                 type="checkbox"
                 checked={displayValue(field) === true}
                 onChange={event => updateField(field.descriptor.fieldId, event.target.checked)}
-              />启用
-            </span> : field.descriptor.valueKind === 'number' ? <input
+              />)}} /></span> : field.descriptor.valueKind === 'number' ? <input
               type="number"
               aria-label={field.descriptor.label}
               value={displayValue(field) as string | number}
@@ -768,34 +754,30 @@ export default function TextOpenWorldCreatorArtifactEditor(
               placeholder={field.descriptor.valueKind === 'string-array' ? '每行一项' : undefined}
               className="mt-2 w-full resize-y rounded border border-border bg-bg-elevated px-3 py-2 text-text-primary"
             />}
-            <span className="mt-1 block text-[9px] text-text-muted">{field.descriptor.valueKind} · replace-only · 稳定 ID 与集合顺序保持不变</span>
+            <span className="mt-1 block text-[9px] text-text-muted"><SfProjectMessage id="/source_822afec27083919dbd8e1cee" params={{p0: (field.descriptor.valueKind)}} /></span>
           </label>)}
-          {!fields.length && <p className="rounded border border-dashed border-border p-5 text-center text-xs text-text-muted">该精确目标没有作者可修改字段。</p>}
+          {!fields.length && <p className="rounded border border-dashed border-border p-5 text-center text-xs text-text-muted"><SfProjectMessage id="/source_fcf5943b8bd3af0aeccbf1c7" /></p>}
         </div> : <div
           id="text-open-world-creator-edit-panel-agent"
           role="tabpanel"
           aria-labelledby="text-open-world-creator-edit-tab-agent"
           className="mt-3"
         >
-          <label className="block text-xs font-medium">修改要求
-            <textarea
+          <label className="block text-xs font-medium"><SfProjectMessage id="/source_5e5c621232115917e991d039" params={{p0: (<textarea
               value={authorInstruction}
               onChange={event => setAuthorInstruction(event.target.value)}
               rows={5}
               maxLength={8_000}
-              placeholder="说明要修改什么、必须保留什么。Agent 只会对上方精确目标的已登记字段生成一次候选。"
+              placeholder={sfProjectCopy.text("/source_27612c432681b18fab0fe94e")}
               className="mt-2 w-full resize-y rounded border border-border bg-bg-elevated px-3 py-2 text-text-primary"
-            />
-          </label>
-          <p className="mt-2 text-[10px] leading-5 text-text-muted">Agent 模式需要已配置的文本模型；没有 AI Key 时仍可切回“直接修改字段”。</p>
+            />)}} /></label>
+          <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_6224299e731f2638a2e0c6af" /></p>
         </div>}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <button type="button" onClick={resetFields} disabled={submitting} className="rounded border border-border px-3 py-2 text-xs disabled:opacity-40">恢复基线</button>
-            {mode === 'direct' && <span className={`ml-2 text-[10px] ${tooManyOperations ? 'text-danger' : 'text-text-muted'}`}>
-              已改 {operations.length}/{TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumPatchOperations} 个字段
-            </span>}
+            <button type="button" onClick={resetFields} disabled={submitting} className="rounded border border-border px-3 py-2 text-xs disabled:opacity-40"><SfProjectMessage id="/source_8dd7c823be2d28a99acabb50" /></button>
+            {mode === 'direct' && <span className={`ml-2 text-[10px] ${tooManyOperations ? 'text-danger' : 'text-text-muted'}`}><SfProjectMessage id="/source_84b6145a60d9557afd351aa2" params={{p0: (operations.length), p1: (TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumPatchOperations)}} /></span>}
           </div>
           <button
             type="button"
@@ -813,31 +795,29 @@ export default function TextOpenWorldCreatorArtifactEditor(
       {state.candidate && <section className="mt-4 rounded-lg border border-border bg-bg-elevated p-4" aria-labelledby="text-open-world-edit-candidate-title">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h5 id="text-open-world-edit-candidate-title" className="text-xs font-semibold">修改候选</h5>
+            <h5 id="text-open-world-edit-candidate-title" className="text-xs font-semibold"><SfProjectMessage id="/source_a603ef6d10dbe08030508079" /></h5>
             <code className="mt-1 block break-all text-[9px] text-text-muted">{state.candidate.candidateHash}</code>
           </div>
           <span className="rounded-full border border-border px-2 py-1 text-[10px]">{state.candidate.status}</span>
         </div>
 
         <dl className="mt-3 grid gap-2 text-[10px] sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">修改字段</dt><dd className="mt-1">{state.candidate.patch.operations.length}</dd></div>
-          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">完整 sibling 重建</dt><dd className="mt-1">{state.candidate.rebuiltArtifacts.length}/{state.candidate.ownerSiblingGroup.outputArtifactKeys.length}</dd></div>
-          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">模式 / Run</dt><dd className="mt-1">{state.candidate.mode} · {state.runState ?? '状态未知'}</dd></div>
-          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">模型调用 / Tokens / 耗时</dt><dd className="mt-1">{state.candidate.modelUsage.modelCalls} / {state.candidate.modelUsage.inputTokens + state.candidate.modelUsage.outputTokens} / {state.candidate.modelUsage.durationMs} ms{state.candidate.modelUsage.costUsd == null ? '' : ` · $${state.candidate.modelUsage.costUsd.toFixed(4)}`}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_aef43249b9f7d1758010bbbd" /></dt><dd className="mt-1">{state.candidate.patch.operations.length}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_cbcc68b18bb9b8a34a054165" /></dt><dd className="mt-1">{state.candidate.rebuiltArtifacts.length}/{state.candidate.ownerSiblingGroup.outputArtifactKeys.length}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_b32368daaec1bc087b3856e1" /></dt><dd className="mt-1">{state.candidate.mode} · {state.runState ?? '状态未知'}</dd></div>
+          <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_1aab53c2481cdacf7bd4a2da" /></dt><dd className="mt-1"><SfProjectMessage id="/source_a36059a6c68d6b2b261b74c8" params={{p0: (state.candidate.modelUsage.modelCalls), p1: (state.candidate.modelUsage.inputTokens + state.candidate.modelUsage.outputTokens), p2: (state.candidate.modelUsage.durationMs), p3: (state.candidate.modelUsage.costUsd == null ? '' : ` · $${state.candidate.modelUsage.costUsd.toFixed(4)}`)}} /></dd></div>
         </dl>
 
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           <section className="rounded border border-border bg-bg-base p-3">
-            <h6 className="text-[11px] font-medium">完整 sibling 输出</h6>
+            <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_d1df19d623e36f32fd6204eb" /></h6>
             <ul className="mt-2 space-y-1.5 text-[10px]">
-              {state.candidate.rebuiltArtifacts.map(artifact => <li key={artifact.artifactKey} className="break-all font-mono">
-                {artifact.artifactKey} · v{artifact.nextVersion} · {artifact.contentHash.slice(0, 12)}…
-              </li>)}
+              {state.candidate.rebuiltArtifacts.map(artifact => <li key={artifact.artifactKey} className="break-all font-mono"><SfProjectMessage id="/source_6f47fa6f45b2b0845ca92c0c" params={{p0: (artifact.artifactKey), p1: (artifact.nextVersion), p2: (artifact.contentHash.slice(0, 12))}} /></li>)}
             </ul>
           </section>
           <section className="rounded border border-border bg-bg-base p-3">
-            <h6 className="text-[11px] font-medium">验证 Gates</h6>
-            <p className="mt-2 text-[10px] text-text-muted">通过 {state.candidate.validation.passedGateIds.length}/{state.candidate.validation.requiredGateIds.length}</p>
+            <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_63e0d9085bdc1380d0b59106" /></h6>
+            <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_be9d7b13d6592e8dba14c1b6" params={{p0: (state.candidate.validation.passedGateIds.length), p1: (state.candidate.validation.requiredGateIds.length)}} /></p>
             <ul className="mt-2 space-y-1 text-[10px]">
               {state.candidate.validation.requiredGateIds.map(gate => <li key={gate}>
                 {state.candidate!.validation.passedGateIds.includes(gate) ? '✓' : '○'} {gate}
@@ -847,7 +827,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         </div>
 
         {!!state.candidate.validation.issues.length && <section className="mt-3">
-          <h6 className="text-[11px] font-medium">验证问题</h6>
+          <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_581a7d2843385db98623c961" /></h6>
           <ul className="mt-2 space-y-2">
             {state.candidate.validation.issues.map((issue, index) => <li
               key={`${issue.code}:${issue.fieldId ?? ''}:${index}`}
@@ -860,7 +840,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         </section>}
 
         {!!warnings.length && !state.intent && <fieldset className="mt-3 rounded border border-warning/40 bg-warning/5 p-3">
-          <legend className="px-1 text-[11px] font-medium">逐项确认警告</legend>
+          <legend className="px-1 text-[11px] font-medium"><SfProjectMessage id="/source_9fc7fd1ce5318369dc0433c6" /></legend>
           <div className="space-y-2">
             {warnings.map(code => {
               const candidate = state.candidate!
@@ -885,13 +865,13 @@ export default function TextOpenWorldCreatorArtifactEditor(
             onClick={() => void reject()}
             disabled={submitting || state.runId == null}
             className="inline-flex items-center justify-center gap-1.5 rounded border border-danger/50 px-3 py-2 text-xs text-danger disabled:opacity-40"
-          ><XCircle className="h-3.5 w-3.5" aria-hidden="true" />拒绝此修改方案</button>
+          ><SfProjectMessage id="/source_f5200c2990168dae4be2895f" params={{p0: (<XCircle className="h-3.5 w-3.5" aria-hidden="true" />)}} /></button>
           <button
             type="button"
             onClick={() => void confirmCandidate()}
             disabled={submitting || !candidateConfirmable || state.runId == null}
             className="inline-flex items-center justify-center gap-1.5 rounded bg-accent px-4 py-2 text-xs font-medium text-white disabled:opacity-40"
-          ><ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />确认修改方案并进入影响分析</button>
+          ><SfProjectMessage id="/source_fc9a77c527094df7071c1e4e" params={{p0: (<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />)}} /></button>
         </div>}
       </section>}
 
@@ -903,46 +883,38 @@ export default function TextOpenWorldCreatorArtifactEditor(
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h5 id="text-open-world-repair-impact-title" className="text-xs font-semibold">
-              修改影响与局部修复 Build
-            </h5>
+              <SfProjectMessage id="/source_d6c852395dd5cf81c5e763fe" /></h5>
             <p className="mt-1 max-w-2xl text-[10px] leading-5 text-text-muted">
-              系统按冻结任务 DAG 重算直接修改、下游失效与可复用任务。此处确认的是新 Build 的施工范围，不会覆盖原 Build 或已发布版本。
-            </p>
+              <SfProjectMessage id="/source_4a4fa09d3166fbf87342b8e8" /></p>
           </div>
           <button
             type="button"
             onClick={() => void loadRepairPreview()}
             disabled={repairPreviewLoading || submitting || repairCreated}
             className="inline-flex items-center gap-1.5 rounded border border-border px-2.5 py-1.5 text-[10px] disabled:opacity-40"
-          >
-            {repairPreviewLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-            重新分析影响
-          </button>
+          ><SfProjectMessage id="/source_4053100aa9863f5fb01cbd88" params={{p0: (repairPreviewLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />)}} /></button>
         </div>
 
-        {repairPreviewLoading && <p className="mt-4 text-xs text-text-muted">
-          <Loader2 className="mr-1.5 inline h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          正在核验全部确认交接、基础 Artifact 与下游依赖…
-        </p>}
+        {repairPreviewLoading && <p className="mt-4 text-xs text-text-muted"><SfProjectMessage id="/source_cab21450b24965c252bcc473" params={{p0: (<Loader2 className="mr-1.5 inline h-3.5 w-3.5 animate-spin" aria-hidden="true" />)}} /></p>}
 
         {repairPreview && <>
           <dl className="mt-4 grid gap-2 text-[10px] sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">Build</dt><dd className="mt-1">#{repairPreview.baseBuildNumber} → #{repairPreview.impactPlan.targetBuildNumber}</dd></div>
-            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">直接修改任务</dt><dd className="mt-1">{repairPreview.impactPlan.targetTaskKeys.length}</dd></div>
-            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">影响闭包任务</dt><dd className="mt-1">{repairPreview.impactPlan.staleTaskKeys.length}</dd></div>
-            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">安全复用任务</dt><dd className="mt-1">{repairPreview.impactPlan.reuseTaskKeys.length}</dd></div>
-            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted">预计模型 / 媒资调用</dt><dd className="mt-1">{repairPreview.impactPlan.estimatedRerunBudget.modelCalls} / {repairPreview.impactPlan.estimatedRerunBudget.mediaCalls}</dd></div>
+            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_8e3ca88620b8eb2c15473786" /></dt><dd className="mt-1">{repairPreview.impactPlan.targetTaskKeys.length}</dd></div>
+            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_9439041d7fcbce60c1cd1a61" /></dt><dd className="mt-1">{repairPreview.impactPlan.staleTaskKeys.length}</dd></div>
+            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_725f248a2c0b7560dbc5b4cf" /></dt><dd className="mt-1">{repairPreview.impactPlan.reuseTaskKeys.length}</dd></div>
+            <div className="rounded border border-border bg-bg-base p-2"><dt className="text-text-muted"><SfProjectMessage id="/source_43fb2e31c651881e29210e36" /></dt><dd className="mt-1">{repairPreview.impactPlan.estimatedRerunBudget.modelCalls} / {repairPreview.impactPlan.estimatedRerunBudget.mediaCalls}</dd></div>
           </dl>
 
           <div className="mt-3 grid gap-3 lg:grid-cols-3">
             <section className="rounded border border-border bg-bg-base p-3">
-              <h6 className="text-[11px] font-medium">直接采用确认修改</h6>
+              <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_ae1bb109993c5a951023b4d6" /></h6>
               <ul className="mt-2 space-y-1 text-[10px]">
                 {repairPreview.impactPlan.targetTaskKeys.map(key => <li key={key}><code>{key}</code></li>)}
               </ul>
             </section>
             <section className="rounded border border-border bg-bg-base p-3">
-              <h6 className="text-[11px] font-medium">下游重新生成与验证</h6>
+              <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_3145d0ea70be288f727c99ab" /></h6>
               <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-[10px]">
                 {repairPreview.impactPlan.staleTaskKeys
                   .filter(key => !repairPreview.impactPlan.targetTaskKeys.includes(key))
@@ -950,12 +922,12 @@ export default function TextOpenWorldCreatorArtifactEditor(
               </ul>
             </section>
             <section className="rounded border border-border bg-bg-base p-3">
-              <h6 className="text-[11px] font-medium">预算上限估算</h6>
+              <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_9667c7bc0be822f24a08f8f6" /></h6>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
                 <div><dt className="text-text-muted">Tokens</dt><dd>{(repairPreview.impactPlan.estimatedRerunBudget.inputTokens + repairPreview.impactPlan.estimatedRerunBudget.outputTokens).toLocaleString('zh-CN')}</dd></div>
-                <div><dt className="text-text-muted">最长耗时</dt><dd>{Math.ceil(repairPreview.impactPlan.estimatedRerunBudget.durationMs / 1000)} 秒</dd></div>
-                <div><dt className="text-text-muted">新增存储</dt><dd>{repairPreview.impactPlan.estimatedRerunBudget.storageBytes.toLocaleString('zh-CN')} B</dd></div>
-                <div><dt className="text-text-muted">最高成本</dt><dd>{repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd == null ? '未定价' : `$${repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd.toFixed(4)}`}</dd></div>
+                <div><dt className="text-text-muted"><SfProjectMessage id="/source_00c2db94e00e7146e9b08e64" /></dt><dd><SfProjectMessage id="/source_67d54f9c74b780b7c8b29102" params={{p0: (Math.ceil(repairPreview.impactPlan.estimatedRerunBudget.durationMs / 1000))}} /></dd></div>
+                <div><dt className="text-text-muted"><SfProjectMessage id="/source_56da0c91e4af574d5fdde7ee" /></dt><dd><SfProjectMessage id="/source_bc6e9e8802708b892fef3341" params={{p0: (repairPreview.impactPlan.estimatedRerunBudget.storageBytes.toLocaleString('zh-CN'))}} /></dd></div>
+                <div><dt className="text-text-muted"><SfProjectMessage id="/source_0dfe4f48d9a95ca1b943b16f" /></dt><dd>{repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd == null ? '未定价' : `$${repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd.toFixed(4)}`}</dd></div>
               </dl>
             </section>
           </div>
@@ -967,7 +939,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
                 checked={repairAcknowledged}
                 onChange={event => setRepairAcknowledged(event.target.checked)}
               />
-              <span>我已核对：直接修改会在新 Build 中采用，所有下游失效任务将重新执行，其余任务只在逐项复验通过后跨 Build 复用。</span>
+              <span><SfProjectMessage id="/source_aec44c0b2ddb3f023bde3127" /></span>
             </label>
             <div className="mt-3 flex justify-end">
               <button
@@ -975,10 +947,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
                 onClick={() => void authorizeRepair()}
                 disabled={submitting || !repairAcknowledged}
                 className="inline-flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs font-medium text-white disabled:opacity-40"
-              >
-                {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                确认范围并创建修复 Build
-              </button>
+              ><SfProjectMessage id="/source_4b08492bfacd8097f04a99a3" params={{p0: (submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />)}} /></button>
             </div>
           </div>}
         </>}

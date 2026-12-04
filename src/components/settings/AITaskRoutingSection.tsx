@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import './ai-task-routing.css'
 import type { AIConfigPreset } from '../../lib/types'
 import {
@@ -74,6 +75,8 @@ export default function AITaskRoutingSection({
   onSetTeamBudgetProfile,
   onSetCreativeQualityMode,
 }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const renderModelSelect = (taskKind: AITaskKind) => {
     const selectedPreset = presets.find(preset => preset.id === routes[taskKind])
     return (
@@ -81,7 +84,7 @@ export default function AITaskRoutingSection({
         onChange={event => onSetRoute(taskKind, event.target.value || null)}
         aria-label={`${TASK_ROUTE_META[taskKind].label}模型预设`}
         className="ai-route-select rounded border border-border bg-bg-surface px-2 py-1.5 text-xs text-text-primary focus:border-accent focus:outline-none">
-        <option value="">使用当前全局模型</option>
+        <option value=""><SfProjectMessage id="/source_be7b806b736a20ae01be198f" /></option>
         {presets.map(preset => (
           <option key={preset.id} value={preset.id}>{preset.name} · {preset.config.provider}/{preset.config.model}</option>
         ))}
@@ -104,28 +107,25 @@ export default function AITaskRoutingSection({
   return (
     <div className="ai-task-routing mb-4 border-b border-border/50 pb-4">
       <div className="mb-2">
-        <h4 className="text-sm font-medium text-text-secondary">任务模型路由</h4>
+        <h4 className="text-sm font-medium text-text-secondary"><SfProjectMessage id="/source_6aed35d39c35d18a8aaa1737" /></h4>
         <p className="mt-1 text-[13px] text-text-muted">
-          按任务自动使用已保存预设；未绑定、预设被删除或专用预设缺少 API Key 时，回退到当前全局模型。Codex 预设无需 Key；其登录或连接失败会停止，不会回退到付费 API。云端预设会接收对应任务的提示词与上下文。
-        </p>
+          <SfProjectMessage id="/source_5ae1e8e0961f7c9c07f7ec3c" /></p>
       </div>
       {renderGeneralRoutes()}
       <div className="mb-2 mt-4">
-        <h5 className="text-sm font-medium text-text-secondary">主 Agent 团队角色</h5>
+        <h5 className="text-sm font-medium text-text-secondary"><SfProjectMessage id="/source_77062ddedee905ba243563ac" /></h5>
         <p className="mt-1 text-[13px] text-text-muted">
-          只影响主 Agent 幕后执行；手工面板仍使用上方四类路由。未绑定的角色沿用当前全局模型。
-          五个领域可独立设置输入预算：精简约 45%、均衡约 72%、完整 100%（登记源原上限）。
-        </p>
+          <SfProjectMessage id="/source_8f5b884e9e49f9a9025d85dc" /></p>
       </div>
-      <section className="ai-team-strategy rounded-lg border border-border bg-bg-base" aria-label="团队策略">
-        <h6 className="text-xs font-medium text-text-secondary">团队策略</h6>
+      <section className="ai-team-strategy rounded-lg border border-border bg-bg-base" aria-label={sfProjectCopy.text("/source_d75f288fe6bd0b0eabc76182")}>
+        <h6 className="text-xs font-medium text-text-secondary"><SfProjectMessage id="/source_d75f288fe6bd0b0eabc76182" /></h6>
         <div className="ai-team-controls">
           <label className="ai-team-control">
-            <span className="block text-sm font-medium text-text-primary">创作结果模式</span>
+            <span className="block text-sm font-medium text-text-primary"><SfProjectMessage id="/source_e285b74a159986865a56e42c" /></span>
             <select
               value={creativeQualityMode}
               onChange={event => onSetCreativeQualityMode(event.target.value as CreativeQualityModeV1)}
-              aria-label="创作结果模式"
+              aria-label={sfProjectCopy.text("/source_e285b74a159986865a56e42c")}
               className="ai-route-select mt-2 w-full rounded border border-border bg-bg-surface px-2 py-1.5 text-xs text-text-primary focus:border-accent focus:outline-none"
             >
               {(Object.entries(CREATIVE_QUALITY_META) as Array<[CreativeQualityModeV1, typeof CREATIVE_QUALITY_META[CreativeQualityModeV1]]>)
@@ -133,14 +133,14 @@ export default function AITaskRoutingSection({
                   <option key={mode} value={mode}>{meta.label}</option>
                 ))}
             </select>
-            <span className="ai-team-selected-detail text-text-muted">{CREATIVE_QUALITY_META[creativeQualityMode].description}；不自动切换服务商。</span>
+            <span className="ai-team-selected-detail text-text-muted"><SfProjectMessage id="/source_283a74fd9d091acd1932c56b" params={{p0: (CREATIVE_QUALITY_META[creativeQualityMode].description)}} /></span>
           </label>
           <label className="ai-team-control">
-            <span className="block text-sm font-medium text-text-primary">本轮团队总预算</span>
+            <span className="block text-sm font-medium text-text-primary"><SfProjectMessage id="/source_53dc031ad7f3b7a8ad012b00" /></span>
             <select
               value={teamBudgetProfile}
               onChange={event => onSetTeamBudgetProfile(event.target.value as AgentTeamBudgetProfile)}
-              aria-label="主 Agent 团队总预算"
+              aria-label={sfProjectCopy.text("/source_1ed18c8cd17a0fd71e8ceb92")}
               className="ai-route-select mt-2 w-full rounded border border-border bg-bg-surface px-2 py-1.5 text-xs text-text-primary focus:border-accent focus:outline-none"
             >
               {(Object.entries(TEAM_BUDGET_META) as Array<[AgentTeamBudgetProfile, typeof TEAM_BUDGET_META[AgentTeamBudgetProfile]]>)
@@ -148,13 +148,13 @@ export default function AITaskRoutingSection({
                   <option key={profile} value={profile}>{meta.label}</option>
                 ))}
             </select>
-            <span className="ai-team-selected-detail text-text-muted">{TEAM_BUDGET_META[teamBudgetProfile].description}；用于编辑器、独立审校、修订和采纳后处理等任务的流程额度，不代表模型的上下文窗口。新主 Agent 的规划与生成按服务实际容量执行；历史运行沿用各自冻结的预算。</span>
+            <span className="ai-team-selected-detail text-text-muted"><SfProjectMessage id="/source_0be0b25f5f03afb895f185c6" params={{p0: (TEAM_BUDGET_META[teamBudgetProfile].description)}} /></span>
           </label>
         </div>
       </section>
-      <div className="ai-team-roles rounded-lg border border-border" role="group" aria-label="团队角色配置">
+      <div className="ai-team-roles rounded-lg border border-border" role="group" aria-label={sfProjectCopy.text("/source_fa70ad591fbfa69566fc2bf5")}>
         <div className="ai-team-role-head text-xs text-text-muted" aria-hidden="true">
-          <span>角色</span><span>模型预设</span><span>上下文输入档位</span>
+          <span>角色</span><span><SfProjectMessage id="/source_cc1c6dcf7415908df2818fb3" /></span><span><SfProjectMessage id="/source_fd14ae1f8c35190abc2cb5f3" /></span>
         </div>
         {AGENT_ROLE_TASK_KINDS.map(taskKind => {
           const selectedPreset = presets.find(preset => preset.id === routes[taskKind])
@@ -165,14 +165,14 @@ export default function AITaskRoutingSection({
               <span className="ai-team-description text-text-muted">{TASK_ROUTE_META[taskKind].description}</span>
             </div>
             <label className="ai-team-role-model">
-              <span className="ai-team-mobile-label text-xs text-text-muted">模型预设</span>
+              <span className="ai-team-mobile-label text-xs text-text-muted"><SfProjectMessage id="/source_cc1c6dcf7415908df2818fb3" /></span>
               {renderModelSelect(taskKind)}
               {selectedPreset && <span className="ai-team-description text-text-muted">
                 {selectedPreset.name} · {selectedPreset.config.provider}/{selectedPreset.config.model}
               </span>}
             </label>
             {contextTask ? <label className="ai-team-role-context">
-              <span className="ai-team-mobile-label text-xs text-text-muted">上下文输入档位</span>
+              <span className="ai-team-mobile-label text-xs text-text-muted"><SfProjectMessage id="/source_fd14ae1f8c35190abc2cb5f3" /></span>
               <select value={contextProfiles[taskKind]}
                 title={CONTEXT_PROFILE_META[contextProfiles[taskKind]].description}
                 onChange={event => onSetContextProfile(taskKind, event.target.value as AgentContextProfile)}
@@ -181,12 +181,12 @@ export default function AITaskRoutingSection({
                 {(Object.entries(CONTEXT_PROFILE_META) as Array<[AgentContextProfile, typeof CONTEXT_PROFILE_META[AgentContextProfile]]>)
                   .map(([profile, meta]) => <option key={profile} value={profile}>{meta.label}</option>)}
               </select>
-            </label> : <div className="ai-team-description ai-team-orchestrator-note text-text-muted">仅编排任务，无领域输入档位</div>}
+            </label> : <div className="ai-team-description ai-team-orchestrator-note text-text-muted"><SfProjectMessage id="/source_3b57d6616b4335af1d883185" /></div>}
           </div>
         })}
       </div>
       {presets.length === 0 && (
-        <p className="mt-2 text-[13px] text-amber-400">先保存至少一个配置预设，才能给任务绑定专用模型。</p>
+        <p className="mt-2 text-[13px] text-amber-400"><SfProjectMessage id="/source_6480c1016363a843980670bf" /></p>
       )}
     </div>
   )

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useCallback, useEffect, useState } from 'react'
 import {
@@ -42,6 +43,8 @@ export default function WorldNarrativeReleasePanel({
   onChanged,
   onOpenProductProduction,
 }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const dialog = useDialog()
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
   const [revisions, setRevisions] = useState<WorldRevision[]>([])
@@ -142,20 +145,20 @@ export default function WorldNarrativeReleasePanel({
   }
 
   return (
-    <section className="sf-world-pipeline" aria-label="世界修订、发布与产品交接">
+    <section className="sf-world-pipeline" aria-label={sfProjectCopy.text("/source_40c050a20b1f5ae229862ef3")}>
       <div className="sf-world-pipeline-heading">
         <div>
-          <span className="sf-card-kicker"><GitBranch className="h-4 w-4" /> SEMANTIC WORLD RELEASE</span>
-          <h3>冻结世界与交给具体产品</h3>
+          <span className="sf-card-kicker"><SfProjectMessage id="/source_eaaed78a6535e3e028fccce1" params={{p0: (<GitBranch className="h-4 w-4" />)}} /></span>
+          <h3><SfProjectMessage id="/source_9214fae16d12dfced0c72ff0" /></h3>
         </div>
-        <span className="sf-project-status"><ShieldCheck className="h-3.5 w-3.5" />世界页不创建产品或运行实例</span>
+        <span className="sf-project-status"><SfProjectMessage id="/source_1cf6ced69795780211f3c462" params={{p0: (<ShieldCheck className="h-3.5 w-3.5" />)}} /></span>
       </div>
 
       <div className="sf-world-pipeline-grid">
         <div className="sf-world-pipeline-stage">
-          <div className="sf-world-pipeline-stage-head"><span>1</span><div><strong>选择语义范围</strong><small>选择希望在这个版本中分享的内容</small></div></div>
+          <div className="sf-world-pipeline-stage-head"><span>1</span><div><strong><SfProjectMessage id="/source_ace4ff15ade0333e5bd72d58" /></strong><small><SfProjectMessage id="/source_ec452238c2f98b5f03e2db2c" /></small></div></div>
           <fieldset className="sf-world-release-sections">
-            <legend>封存范围</legend>
+            <legend><SfProjectMessage id="/source_cba4d8588702176c5ff89435" /></legend>
             {WORLD_RELEASE_SECTIONS.map(section => (
               <label key={section.key} title={section.description}>
                 <input
@@ -172,44 +175,34 @@ export default function WorldNarrativeReleasePanel({
               </label>
             ))}
           </fieldset>
-          <label className="sf-world-pipeline-field">修订名称<input value={revisionLabel} onChange={event => setRevisionLabel(event.target.value)} placeholder={`例如：世界修订 ${revisions.length + 1}`} /></label>
-          <label className="sf-world-pipeline-field">待发布修订<select value={selectedRevisionId ?? ''} onChange={event=>setSelectedRevisionId(Number(event.target.value)||null)}><option value="">选择冻结修订</option>{revisions.map(row=><option key={row.id} value={row.id}>修订 {row.revision} · {row.label}</option>)}</select></label>
+          <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_7d95f93fe79e48a1bb6a451b" params={{p0: (<input value={revisionLabel} onChange={event => setRevisionLabel(event.target.value)} placeholder={`例如：世界修订 ${revisions.length + 1}`} />)}} /></label>
+          <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_01e431b9438031f338ee9ef0" params={{p0: (<select value={selectedRevisionId ?? ''} onChange={event=>setSelectedRevisionId(Number(event.target.value)||null)}><option value=""><SfProjectMessage id="/source_9b6d383efa51995d75ac59c4" /></option>{revisions.map(row=><option key={row.id} value={row.id}><SfProjectMessage id="/source_9dbb4102f5d4ab9bce6c0500" params={{p0: (row.revision), p1: (row.label)}} /></option>)}</select>)}} /></label>
           <div className="sf-world-pipeline-actions">
-            {!narrativePreview && <button className="sf-button sf-button-secondary" onClick={createRevision} disabled={busy || selectedSections.size === 0}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}冻结修订
-            </button>}
-            <button className="sf-button sf-button-primary" onClick={publish} disabled={busy || !selectedRevision?.id || releases.some(release=>release.revisionId === selectedRevision.id)}>
-              <Rocket className="h-4 w-4" />发布版本
-            </button>
+            {!narrativePreview && <button className="sf-button sf-button-secondary" onClick={createRevision} disabled={busy || selectedSections.size === 0}><SfProjectMessage id="/source_a34f324abf1c9b7d7f1a422a" params={{p0: (busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />)}} /></button>}
+            <button className="sf-button sf-button-primary" onClick={publish} disabled={busy || !selectedRevision?.id || releases.some(release=>release.revisionId === selectedRevision.id)}><SfProjectMessage id="/source_5183e8322fec2efb67f156bd" params={{p0: (<Rocket className="h-4 w-4" />)}} /></button>
           </div>
           {narrativePreview && scope && <NarrativeCompilationPanel scope={scope}
             selectedTables={[...selectedSections].flatMap(section => worldReleaseSectionTables(section, 4))}
             label={revisionLabel} parentRevisionId={latestRevision?.id ?? null} revisions={revisions} disabled={busy}
             onSealed={async revision => { setSelectedRevisionId(revision.id!); setRevisionLabel(''); await load() }} />}
-          <div className="sf-world-pipeline-status"><span>修订 {revisions.length}</span><span>发布 {releases.length}</span>{latestRelease && <span>当前 v{latestRelease.version}</span>}</div>
-          {revisionDiff && <div className="sf-world-revision-diff" role="region" aria-label="最新修订差异">
-            <strong>最新修订相对修订 {revisions[1]?.revision}（数据表计数）</strong>
-            <span>新增 {revisionDiff.added.length}</span>
-            <span>变更 {revisionDiff.changed.length}</span>
-            <span>移除 {revisionDiff.removed.length}</span>
+          <div className="sf-world-pipeline-status"><span><SfProjectMessage id="/source_cb1df5ec02386e947e8575bb" params={{p0: (revisions.length)}} /></span><span><SfProjectMessage id="/source_5550f812508feba4e150c049" params={{p0: (releases.length)}} /></span>{latestRelease && <span><SfProjectMessage id="/source_b4502bb01b8bf9614b30f5b4" params={{p0: (latestRelease.version)}} /></span>}</div>
+          {revisionDiff && <div className="sf-world-revision-diff" role="region" aria-label={sfProjectCopy.text("/source_f1a0a94f8630d86544f76676")}>
+            <strong><SfProjectMessage id="/source_e8841addac22295c1a027bd9" params={{p0: (revisions[1]?.revision)}} /></strong>
+            <span><SfProjectMessage id="/source_7f7cc352b7b6c55c4ca3b84a" params={{p0: (revisionDiff.added.length)}} /></span>
+            <span><SfProjectMessage id="/source_fc9c5137817e88af321c9976" params={{p0: (revisionDiff.changed.length)}} /></span>
+            <span><SfProjectMessage id="/source_912bb1fc3b17be61bbedfafc" params={{p0: (revisionDiff.removed.length)}} /></span>
           </div>}
         </div>
 
         <div className="sf-world-pipeline-stage">
-          <div className="sf-world-pipeline-stage-head"><span>2</span><div><strong>显式交给产品</strong><small>进入产品配置，确认需求后再明确开始</small></div></div>
-          <label className="sf-world-pipeline-field">冻结世界版本<select value={selectedReleaseId ?? ''} onChange={event => setSelectedReleaseId(Number(event.target.value) || null)}><option value="">选择 WorldRelease</option>{releases.map(release => <option key={release.id} value={release.id}>v{release.version} · {release.label}</option>)}</select></label>
-          <p className="sf-world-pipeline-note">这里不会生成游戏、媒资、聊天会话或跑团实例。进入具体产品后，用户仍需确认产品设置和 Brief，并明确下达开始指令。</p>
-          {selectedRelease && <code>{selectedRelease.sourceWorldCode}@v{selectedRelease.version} · {selectedRelease.contentHash.slice(0, 16)}…</code>}
+          <div className="sf-world-pipeline-stage-head"><span>2</span><div><strong><SfProjectMessage id="/source_0a8f9a86eff16458a0d1482a" /></strong><small><SfProjectMessage id="/source_59eb009fc3b9bbd61f211bfd" /></small></div></div>
+          <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_64a55dc9b05464965badd71f" params={{p0: (<select value={selectedReleaseId ?? ''} onChange={event => setSelectedReleaseId(Number(event.target.value) || null)}><option value=""><SfProjectMessage id="/source_7505411e2d616b127efdbe68" /></option>{releases.map(release => <option key={release.id} value={release.id}><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (release.version), p1: (release.label)}} /></option>)}</select>)}} /></label>
+          <p className="sf-world-pipeline-note"><SfProjectMessage id="/source_c44785f95f187f5587255afd" /></p>
+          {selectedRelease && <code><SfProjectMessage id="/source_15384466fc8d23c57dc0dd95" params={{p0: (selectedRelease.sourceWorldCode), p1: (selectedRelease.version), p2: (selectedRelease.contentHash.slice(0, 16))}} /></code>}
           <div className="sf-world-pipeline-actions">
-            <button className="sf-button sf-button-secondary" onClick={() => handoff('text-adventure')} disabled={!selectedRelease?.id}>
-              <Gamepad2 className="h-4 w-4" />交给文字冒险
-            </button>
-            <button className="sf-button sf-button-secondary" onClick={() => handoff('text-open-world')} disabled={!selectedRelease?.id}>
-              <Globe2 className="h-4 w-4" />交给文字开放世界
-            </button>
-            <button className="sf-button sf-button-primary" onClick={() => handoff('ttrpg')} disabled={!selectedRelease?.id}>
-              <WandSparkles className="h-4 w-4" />交给跑团
-            </button>
+            <button className="sf-button sf-button-secondary" onClick={() => handoff('text-adventure')} disabled={!selectedRelease?.id}><SfProjectMessage id="/source_70b5725e75c1cbe5778dbdae" params={{p0: (<Gamepad2 className="h-4 w-4" />)}} /></button>
+            <button className="sf-button sf-button-secondary" onClick={() => handoff('text-open-world')} disabled={!selectedRelease?.id}><SfProjectMessage id="/source_40aa24f2d23e0218880f2aa6" params={{p0: (<Globe2 className="h-4 w-4" />)}} /></button>
+            <button className="sf-button sf-button-primary" onClick={() => handoff('ttrpg')} disabled={!selectedRelease?.id}><SfProjectMessage id="/source_a916de1edc5a3b1ca1bcfc20" params={{p0: (<WandSparkles className="h-4 w-4" />)}} /></button>
           </div>
         </div>
       </div>

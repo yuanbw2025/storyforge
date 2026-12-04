@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readTtrpgOpenFactDeskV1, prepareTtrpgOpenFactDeskAssertionV1, prepareTtrpgOpenFactDeskRetirementV1, confirmTtrpgOpenFactDeskV1,
   startTtrpgOpenFactDeskConsultationV1, consultTtrpgOpenFactDeskV1, closeTtrpgOpenFactDeskV1, type TtrpgOpenFactDeskInputV1 } from '../../lib/ttrpg/open-fact-desk'
@@ -9,6 +10,8 @@ type Desk = Awaited<ReturnType<typeof readTtrpgOpenFactDeskV1>>
 const empty = () => ({ oracle: '', subject: '', predicate: '', object: '', kind: '' as TtrpgOpenFactKind | '', value: 'true', detail: '',
   audience: 'gm-only' as TtrpgOpenAudience, recipients: [] as string[], sources: [] as string[], runtime: false, supersedes: '', supersedeReason: '' })
 export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { sessionId, viewerKey, scope: { projectId, worldId, workId } } = props.input, owner = `${projectId}:${worldId}:${workId}:${sessionId}:${viewerKey}`
   const input = useCallback(() => ({ scope: { projectId, worldId, workId }, sessionId, viewerKey }), [projectId, worldId, workId, sessionId, viewerKey])
   const identity = useRef(owner); identity.current = owner
@@ -65,45 +68,45 @@ export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInpu
     remember(value, own); return '本版本已通过原事实预检，请完整审阅后再明确确认。'
   })
   return <details className="sf-open-table-card sf-open-fact-desk" data-testid="ttrpg-open-fact-desk">
-    <summary>本局事实：咨询、审阅与确认</summary>
-    <p>真人 GM 根据原咨询结果确认本局语义事实。不会替玩家决定，也不修改角色资源、物品、位置或世界版本。</p>
+    <summary><SfProjectMessage id="/source_e713e37655bfec1b5da2662c" /></summary>
+    <p><SfProjectMessage id="/source_6a2cf1c08ada45773e24d5b7" /></p>
     {current.error && <p role="alert">{current.error}</p>}{current.notice && <p role="status">{current.notice}</p>}
-    <button disabled={props.busy} onClick={() => void load()}>读取事实进度</button>
+    <button disabled={props.busy} onClick={() => void load()}><SfProjectMessage id="/source_85443e05806ae71ae4ae729a" /></button>
     {page && <>
       {page.canStart && <button disabled={props.busy} onClick={() => void act(async () => {
         await startTtrpgOpenFactDeskConsultationV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-fact-consultation' }); return '本次咨询已开始。'
-      })}>明确开始本次事实咨询</button>}
+      })}><SfProjectMessage id="/source_b8a92da26e596f4c36123e06" /></button>}
       {!page.canPrepare && <p>{page.unavailable}</p>}
-      {page.canConsult && table && <fieldset disabled={props.busy}><legend>保存一次原咨询结果</legend>
-        <label>事实咨询表<select aria-label="事实咨询表" value={table.key} onChange={e => { setTableKey(e.target.value); setTier('') }}>{page.tables.map(row => <option key={row.key} value={row.key}>{row.title}</option>)}</select></label>
-        {table.tiers.length > 0 && <label>事实咨询可能性<select aria-label="事实咨询可能性" value={tier} onChange={e => setTier(e.target.value)}><option value="">请选择</option>{table.tiers.map(row => <option key={row.key} value={row.key}>{row.label}</option>)}</select></label>}
-        <label>事实咨询问题<textarea aria-label="事实咨询问题" value={question} maxLength={2000} onChange={e => setQuestion(e.target.value)} /></label>
+      {page.canConsult && table && <fieldset disabled={props.busy}><legend><SfProjectMessage id="/source_3bd08b3797862c7d486e1d45" /></legend>
+        <label><SfProjectMessage id="/source_16758d586a74039417fcb644" params={{p0: (<select aria-label={sfProjectCopy.text("/source_40c91143cd24bc7048d4ded3")} value={table.key} onChange={e => { setTableKey(e.target.value); setTier('') }}>{page.tables.map(row => <option key={row.key} value={row.key}>{row.title}</option>)}</select>)}} /></label>
+        {table.tiers.length > 0 && <label><SfProjectMessage id="/source_c65a432f44d39b7bd7eebd47" params={{p0: (<select aria-label={sfProjectCopy.text("/source_f7f2eb103958565e4a30544c")} value={tier} onChange={e => setTier(e.target.value)}><option value="">请选择</option>{table.tiers.map(row => <option key={row.key} value={row.key}>{row.label}</option>)}</select>)}} /></label>}
+        <label><SfProjectMessage id="/source_ddd84bc27907abb5d1dfc420" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_063597256f4bd1c289907519")} value={question} maxLength={2000} onChange={e => setQuestion(e.target.value)} />)}} /></label>
         <button disabled={!question.trim() || table.tiers.length > 0 && !tier} onClick={() => void act(async () => {
           await consultTtrpgOpenFactDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'consult-this-once', oracleKey: table.key, question, likelihoodTierKey: tier || null }); return '原咨询结果已保存，尚未确认任何新事实。'
-        })}>明确进行本次事实咨询</button>
+        })}><SfProjectMessage id="/source_d70049be2806bf84afb08d84" /></button>
       </fieldset>}
-      {page.canPrepare && oracle && predicate && <fieldset disabled={props.busy}><legend>准备一条手写事实</legend>
-        <label>事实依据<select aria-label="事实依据" value={`${oracle.sourceRef.sessionKey}:${oracle.sourceRef.sequence}`} onChange={e => edit({ oracle: e.target.value })}>{page.oracles.map(row => <option key={`${row.sourceRef.sessionKey}:${row.sourceRef.sequence}`} value={`${row.sourceRef.sessionKey}:${row.sourceRef.sequence}`}>世界轮次 {row.worldTurn} · {row.question} · {row.result}</option>)}</select></label>
-        <label><input type="checkbox" checked={form.runtime} onChange={e => edit({ runtime: e.target.checked, subject: '', object: '' })} />本次事实允许引用本局已实际创建的对象。</label>
-        <label>事实主体<select aria-label="事实主体" value={form.subject} onChange={e => edit({ subject: e.target.value })}><option value="">请选择</option>{refs.map(row => <option key={row.key} value={row.key}>{row.name}{row.dynamic ? '（本局创建）' : ''}</option>)}</select></label>
-        <label>事实含义<select aria-label="事实含义" value={predicate.predicateKey} onChange={e => { const next = page.predicates.find(row => row.predicateKey === e.target.value)!; edit({ predicate: next.predicateKey, value: next.valueType === 'boolean' ? 'true' : '', kind: '', object: '' }) }}>{page.predicates.map(row => <option key={row.predicateKey} value={row.predicateKey}>{row.label}</option>)}</select></label>
-        <label>事实类别<select aria-label="事实类别" value={kind} onChange={e => edit({ kind: e.target.value as TtrpgOpenFactKind })}>{predicate.allowedKinds.map(key => <option key={key} value={key}>{kinds[key]}</option>)}</select></label>
-        {predicate.cardinality === 'many' && <label>事实关联对象<select aria-label="事实关联对象" value={form.object} onChange={e => edit({ object: e.target.value })}><option value="">请选择</option>{refs.map(row => <option key={row.key} value={row.key}>{row.name}</option>)}</select></label>}
-        <label>事实取值{predicate.valueType === 'boolean' ? <select aria-label="事实取值" value={form.value} onChange={e => edit({ value: e.target.value })}><option value="true">成立</option><option value="false">不成立</option></select>
-          : predicate.valueType === 'entity-ref' ? <select aria-label="事实取值" value={form.value} onChange={e => edit({ value: e.target.value })}><option value="">请选择</option>{refs.map(row => <option key={row.key} value={row.key}>{row.name}</option>)}</select>
-            : <input aria-label="事实取值" type={predicate.valueType === 'number' ? 'number' : 'text'} value={form.value} maxLength={20000} onChange={e => edit({ value: e.target.value })} />}</label>
-        <label>事实正文<textarea aria-label="事实正文" value={form.detail} maxLength={20000} onChange={e => edit({ detail: e.target.value })} /></label>
-        <fieldset><legend>事实来源（最多 100 条）</legend>{page.sources.map(row => <label key={row.key}><input type="checkbox" checked={sourceKeys.includes(row.key)} disabled={row.key === form.supersedes || sourceKeys.length >= 100 && !sourceKeys.includes(row.key)} onChange={() => edit({ sources: form.sources.includes(row.key) ? form.sources.filter(key => key !== row.key) : [...form.sources, row.key] })} />{row.label}</label>)}</fieldset>
-        <label>事实知情范围<select aria-label="事实知情范围" value={form.audience} onChange={e => edit({ audience: e.target.value as TtrpgOpenAudience, recipients: [] })}>{Object.entries(audiences).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        {form.audience === 'private' && <fieldset><legend>本次事实接收者</legend>{page.recipients.map(row => <label key={row.key}><input type="checkbox" checked={form.recipients.includes(row.key)} onChange={() => edit({ recipients: form.recipients.includes(row.key) ? form.recipients.filter(key => key !== row.key) : [...form.recipients, row.key] })} />{row.name}</label>)}</fieldset>}
-        <label>替代旧事实<select aria-label="替代旧事实" value={form.supersedes} onChange={e => edit({ supersedes: e.target.value })}><option value="">不替代</option>{page.facts.filter(row => !row.fact.retired).map(row => <option key={row.fact.factKey} value={row.fact.factKey}>{row.fact.detail}</option>)}</select></label>
-        {form.supersedes && <label>事实替代理由<input aria-label="事实替代理由" value={form.supersedeReason} maxLength={1000} onChange={e => edit({ supersedeReason: e.target.value })} /></label>}
-        <button disabled={!form.subject || !form.detail.trim() || !form.value.trim() || predicate.cardinality === 'many' && !form.object || Boolean(form.supersedes && !form.supersedeReason.trim())} onClick={() => void prepare()}>准备并审阅本条事实</button>
+      {page.canPrepare && oracle && predicate && <fieldset disabled={props.busy}><legend><SfProjectMessage id="/source_29a5bdcc090bdef13083e862" /></legend>
+        <label><SfProjectMessage id="/source_b18fe868c13f9da660a7205f" params={{p0: (<select aria-label={sfProjectCopy.text("/source_ec9638ef2022fde4b6186995")} value={`${oracle.sourceRef.sessionKey}:${oracle.sourceRef.sequence}`} onChange={e => edit({ oracle: e.target.value })}>{page.oracles.map(row => <option key={`${row.sourceRef.sessionKey}:${row.sourceRef.sequence}`} value={`${row.sourceRef.sessionKey}:${row.sourceRef.sequence}`}><SfProjectMessage id="/source_5c6bcd79ab9fe427bfaa777a" params={{p0: (row.worldTurn), p1: (row.question), p2: (row.result)}} /></option>)}</select>)}} /></label>
+        <label><SfProjectMessage id="/source_f4fb158989ee41f30574c872" params={{p0: (<input type="checkbox" checked={form.runtime} onChange={e => edit({ runtime: e.target.checked, subject: '', object: '' })} />)}} /></label>
+        <label><SfProjectMessage id="/source_290bfcf73d00b03670ccf45b" params={{p0: (<select aria-label={sfProjectCopy.text("/source_b07273d21727a432f590b887")} value={form.subject} onChange={e => edit({ subject: e.target.value })}><option value="">请选择</option>{refs.map(row => <option key={row.key} value={row.key}>{row.name}{row.dynamic ? '（本局创建）' : ''}</option>)}</select>)}} /></label>
+        <label><SfProjectMessage id="/source_e7bcc37ca4d82f0dd3574afa" params={{p0: (<select aria-label={sfProjectCopy.text("/source_87f8dce301bc38f8ce6f8d1a")} value={predicate.predicateKey} onChange={e => { const next = page.predicates.find(row => row.predicateKey === e.target.value)!; edit({ predicate: next.predicateKey, value: next.valueType === 'boolean' ? 'true' : '', kind: '', object: '' }) }}>{page.predicates.map(row => <option key={row.predicateKey} value={row.predicateKey}>{row.label}</option>)}</select>)}} /></label>
+        <label><SfProjectMessage id="/source_61d8a9f9a88fc06fa5322efc" params={{p0: (<select aria-label={sfProjectCopy.text("/source_ee18f056db9d98a12c27e985")} value={kind} onChange={e => edit({ kind: e.target.value as TtrpgOpenFactKind })}>{predicate.allowedKinds.map(key => <option key={key} value={key}>{kinds[key]}</option>)}</select>)}} /></label>
+        {predicate.cardinality === 'many' && <label><SfProjectMessage id="/source_308d86ac0677b2883ec73928" params={{p0: (<select aria-label={sfProjectCopy.text("/source_8c889ef0ddeb0c1de39ab5c0")} value={form.object} onChange={e => edit({ object: e.target.value })}><option value="">请选择</option>{refs.map(row => <option key={row.key} value={row.key}>{row.name}</option>)}</select>)}} /></label>}
+        <label><SfProjectMessage id="/source_75cf2f8e82eb42f2a49faacc" params={{p0: (predicate.valueType === 'boolean' ? <select aria-label={sfProjectCopy.text("/source_927f0730a68d07f3b34839bf")} value={form.value} onChange={e => edit({ value: e.target.value })}><option value="true"><SfProjectMessage id="/source_a5642d7f87e51dedba2f9bfc" /></option><option value="false"><SfProjectMessage id="/source_38e361538a014f538e539bb7" /></option></select>
+          : predicate.valueType === 'entity-ref' ? <select aria-label={sfProjectCopy.text("/source_927f0730a68d07f3b34839bf")} value={form.value} onChange={e => edit({ value: e.target.value })}><option value="">请选择</option>{refs.map(row => <option key={row.key} value={row.key}>{row.name}</option>)}</select>
+            : <input aria-label={sfProjectCopy.text("/source_927f0730a68d07f3b34839bf")} type={predicate.valueType === 'number' ? 'number' : 'text'} value={form.value} maxLength={20000} onChange={e => edit({ value: e.target.value })} />)}} /></label>
+        <label><SfProjectMessage id="/source_9f971d5603a710109e30845d" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_3d177530c50320f618cdc155")} value={form.detail} maxLength={20000} onChange={e => edit({ detail: e.target.value })} />)}} /></label>
+        <fieldset><legend><SfProjectMessage id="/source_fd0fe96f2d0f22207af3e2c4" /></legend>{page.sources.map(row => <label key={row.key}><input type="checkbox" checked={sourceKeys.includes(row.key)} disabled={row.key === form.supersedes || sourceKeys.length >= 100 && !sourceKeys.includes(row.key)} onChange={() => edit({ sources: form.sources.includes(row.key) ? form.sources.filter(key => key !== row.key) : [...form.sources, row.key] })} />{row.label}</label>)}</fieldset>
+        <label><SfProjectMessage id="/source_3cc7fd165b44746933bc6987" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a3fa18cba0c171f20c0b5dbe")} value={form.audience} onChange={e => edit({ audience: e.target.value as TtrpgOpenAudience, recipients: [] })}>{Object.entries(audiences).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+        {form.audience === 'private' && <fieldset><legend><SfProjectMessage id="/source_83a43fd1df128bea4db59e5c" /></legend>{page.recipients.map(row => <label key={row.key}><input type="checkbox" checked={form.recipients.includes(row.key)} onChange={() => edit({ recipients: form.recipients.includes(row.key) ? form.recipients.filter(key => key !== row.key) : [...form.recipients, row.key] })} />{row.name}</label>)}</fieldset>}
+        <label><SfProjectMessage id="/source_7722e7c6ed25571a04ee6a1b" params={{p0: (<select aria-label={sfProjectCopy.text("/source_cca6704877c700a9e2d3c13e")} value={form.supersedes} onChange={e => edit({ supersedes: e.target.value })}><option value=""><SfProjectMessage id="/source_316e52c3da3f0a2073dc84fb" /></option>{page.facts.filter(row => !row.fact.retired).map(row => <option key={row.fact.factKey} value={row.fact.factKey}>{row.fact.detail}</option>)}</select>)}} /></label>
+        {form.supersedes && <label><SfProjectMessage id="/source_2c6d93e8605a982bc44209d1" params={{p0: (<input aria-label={sfProjectCopy.text("/source_c7aadf96053724fcbdd77c22")} value={form.supersedeReason} maxLength={1000} onChange={e => edit({ supersedeReason: e.target.value })} />)}} /></label>}
+        <button disabled={!form.subject || !form.detail.trim() || !form.value.trim() || predicate.cardinality === 'many' && !form.object || Boolean(form.supersedes && !form.supersedeReason.trim())} onClick={() => void prepare()}><SfProjectMessage id="/source_5e9d39fa4d4dedbd3d45ce55" /></button>
       </fieldset>}
-      {review && <section aria-label="本版本事实审阅"><h3>本版本事实审阅</h3><dl>{review.rows.map(row => <div key={row.label}><dt>{row.label}</dt><dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{row.value}</dd></div>)}</dl>
-        {!retry && review.envelope.baseSequence !== page.sequence && <p>进度已变化，请重新准备并审阅；原事实记录保留。</p>}
-        {retry && <p>原确认未得到回执。重试仍使用同一条原命令，已保存时只核对原记录。</p>}
-        <label><input type="checkbox" checked={accepted} disabled={props.busy} onChange={e => setAccepted(e.target.checked)} />我已核对本版本全文、依据和准确知情范围，明确确认本次变更。</label>
+      {review && <section aria-label={sfProjectCopy.text("/source_acd0af4327f69eec81b1f1c3")}><h3><SfProjectMessage id="/source_acd0af4327f69eec81b1f1c3" /></h3><dl>{review.rows.map(row => <div key={row.label}><dt>{row.label}</dt><dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{row.value}</dd></div>)}</dl>
+        {!retry && review.envelope.baseSequence !== page.sequence && <p><SfProjectMessage id="/source_731c70f3afd8b0fe0a05a8e5" /></p>}
+        {retry && <p><SfProjectMessage id="/source_6c75323abefb859dbd9fc2eb" /></p>}
+        <label><SfProjectMessage id="/source_6ecb7905a5f597255bcd4cb3" params={{p0: (<input type="checkbox" checked={accepted} disabled={props.busy} onChange={e => setAccepted(e.target.checked)} />)}} /></label>
         <button disabled={props.busy || !accepted || !retry && review.envelope.baseSequence !== page.sequence} onClick={() => void act(async () => {
           const own = owner
           try { await confirmTtrpgOpenFactDeskV1({ ...input(), review, decision: 'confirm-this-exact-fact-change' }) }
@@ -111,18 +114,18 @@ export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInpu
           if (live.current && identity.current === own) { setReviewed(null); setAccepted(false); setRetry(false); setForm(empty()); setRetireKey(''); setRetireReason('') }
           return '本条事实变更已确认保存，原历史与来源保留。'
         })}>{retry ? '核对并重试原事实确认' : '确认本版本事实变更'}</button>
-        <button disabled={props.busy} onClick={() => { setReviewed(null); setAccepted(false); setRetry(false) }}>放弃本次未确认审阅</button>
+        <button disabled={props.busy} onClick={() => { setReviewed(null); setAccepted(false); setRetry(false) }}><SfProjectMessage id="/source_547347c6c39b684ece15a1af" /></button>
       </section>}
-      <section aria-label="本局事实记录"><h3>本局事实记录</h3>{page.facts.map(row => <article key={row.fact.factKey}><p>{row.fact.detail}</p>
+      <section aria-label={sfProjectCopy.text("/source_ee9ef09964aa6e5783384a6b")}><h3><SfProjectMessage id="/source_ee9ef09964aa6e5783384a6b" /></h3>{page.facts.map(row => <article key={row.fact.factKey}><p>{row.fact.detail}</p>
         <p>{row.subjectName} · {predicates[row.fact.predicateKey]}{row.objectName ? ' · ' + row.objectName : ''}：{ttrpgOpenFactScalarLabelV1(row.fact.canonicalValue)}；{row.fact.retired ? '已退休' : '活动'}；{audiences[row.fact.audience]}；{row.origin === 'human' ? '真人手写确认' : '原模型候选确认'}。</p>
-        <details><summary>原事实依据</summary><p>{row.question}</p>{row.retirementReason && <p>退休或替代理由：{row.retirementReason}</p>}</details>
-        {!row.fact.retired && <button disabled={props.busy || !page.canPrepare} onClick={() => { setRetireKey(row.fact.factKey); setRetireReason(''); setReviewed(null); setAccepted(false); setRetry(false) }}>准备退休这条事实</button>}
-      </article>)}{!page.facts.length && <p>尚无已确认的会话事实。</p>}</section>
-      {retireKey && page.canPrepare && <fieldset disabled={props.busy}><legend>准备事实退休</legend><p>{page.facts.find(row => row.fact.factKey === retireKey)?.fact.detail}</p>
-        <label>事实退休理由<input aria-label="事实退休理由" value={retireReason} maxLength={1000} onChange={e => { setRetireReason(e.target.value); setReviewed(null); setAccepted(false); setRetry(false) }} /></label>
-        <button disabled={!retireReason.trim()} onClick={() => void act(async () => { const own = owner, value = await prepareTtrpgOpenFactDeskRetirementV1({ ...input(), factKey: retireKey, reason: retireReason, submissionKey: crypto.randomUUID() }); remember(value, own); return '退休版本已准备，请审阅并另行确认。' })}>准备退休审阅</button>
+        <details><summary><SfProjectMessage id="/source_10b76723ce6dd1a3323f75c5" /></summary><p>{row.question}</p>{row.retirementReason && <p><SfProjectMessage id="/source_b78ea8c227aab9545fc80579" params={{p0: (row.retirementReason)}} /></p>}</details>
+        {!row.fact.retired && <button disabled={props.busy || !page.canPrepare} onClick={() => { setRetireKey(row.fact.factKey); setRetireReason(''); setReviewed(null); setAccepted(false); setRetry(false) }}><SfProjectMessage id="/source_17e2314edf81b4a376e376fa" /></button>}
+      </article>)}{!page.facts.length && <p><SfProjectMessage id="/source_6c2f80e18e4270c7c7aa38e5" /></p>}</section>
+      {retireKey && page.canPrepare && <fieldset disabled={props.busy}><legend><SfProjectMessage id="/source_bc9441c86492252182ac0710" /></legend><p>{page.facts.find(row => row.fact.factKey === retireKey)?.fact.detail}</p>
+        <label><SfProjectMessage id="/source_93c62b51906ea234ff81b95a" params={{p0: (<input aria-label={sfProjectCopy.text("/source_03f6034760a86b04256da1bc")} value={retireReason} maxLength={1000} onChange={e => { setRetireReason(e.target.value); setReviewed(null); setAccepted(false); setRetry(false) }} />)}} /></label>
+        <button disabled={!retireReason.trim()} onClick={() => void act(async () => { const own = owner, value = await prepareTtrpgOpenFactDeskRetirementV1({ ...input(), factKey: retireKey, reason: retireReason, submissionKey: crypto.randomUUID() }); remember(value, own); return '退休版本已准备，请审阅并另行确认。' })}><SfProjectMessage id="/source_f6b5dc64ba280a51cd1d78b2" /></button>
       </fieldset>}
-      {page.canClose && <button disabled={props.busy} onClick={() => void act(async () => { await closeTtrpgOpenFactDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'close-this-fact-consultation' }); return '本次咨询已结束，已确认的事实和原结果保留。' })}>结束本次事实咨询</button>}
+      {page.canClose && <button disabled={props.busy} onClick={() => void act(async () => { await closeTtrpgOpenFactDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'close-this-fact-consultation' }); return '本次咨询已结束，已确认的事实和原结果保留。' })}><SfProjectMessage id="/source_f267fbaf8a3d007bc8f2a78a" /></button>}
     </>}
   </details>
 }

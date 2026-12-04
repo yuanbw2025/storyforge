@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useRef, useEffect } from 'react'
 import {
   Download, Upload, FileJson, FileText, FileType,
@@ -70,8 +71,8 @@ export default function DataManagementPanel({ project, onImported, onOpenStorage
   return (
     <div className="max-w-2xl space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-text-primary mb-1">数据管理</h2>
-        <p className="text-sm text-text-muted">备份、恢复、导出正文。（AI 解析导入请用左侧「文档导入」面板。）</p>
+        <h2 className="text-xl font-bold text-text-primary mb-1"><SfProjectMessage id="/source_9bb882c6229ac143d2c048dc" /></h2>
+        <p className="text-sm text-text-muted"><SfProjectMessage id="/source_f8c1f6ec60cb517504e0c89b" /></p>
       </div>
 
       {/* Tab 切换 */}
@@ -117,12 +118,12 @@ function RestoredReferenceReports({ projectId }: { projectId: number }) {
       }).catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [projectId])
-  if (failed) return <p role="status" className="text-xs text-text-muted">未能读取当前作品的备份恢复便签。</p>
+  if (failed) return <p role="status" className="text-xs text-text-muted"><SfProjectMessage id="/source_9f498abc00960741fa3ff678" /></p>
   if (!reports.length) return null
   return (
     <details className="rounded-lg border border-border px-3 py-2 text-sm">
       <summary className="cursor-pointer font-medium">{BACKUP_REFERENCE_REVIEW_TITLE}</summary>
-      <p className="mt-2 text-text-muted">这些原值保存在当前作品的便签中，可在核对后手动重新建立关联。</p>
+      <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_f920e023600164d6fc3df46d" /></p>
       {reports.map(note => <pre key={note.id} className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{note.content}</pre>)}
     </details>
   )
@@ -130,6 +131,8 @@ function RestoredReferenceReports({ projectId }: { projectId: number }) {
 
 // ── 导出/导入 Tab ────────────────────────────────────────────
 function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const activeWork = useActiveWork(project)
   const [status, setStatus] = useState<ExportStatus>('idle')
   const [message, setMessage] = useState('')
@@ -454,19 +457,14 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       {/* JSON */}
       <SectionCard
         icon={<FileJson className="w-5 h-5 text-accent" />}
-        title="JSON（完整备份）"
+        title={sfProjectCopy.text("/source_4553bf60445011e709754bf9")}
         desc="导出包含所有数据的完整备份文件，可用于恢复项目。"
       >
         <p className="text-[11px] text-text-muted bg-bg-base border border-border rounded px-3 py-2">
-          导入前会检查版本、项目根记录和所有已登记表的结构；预检不通过时不会写入任何项目数据。
-        </p>
+          <SfProjectMessage id="/source_c630727effbf2424857216f0" /></p>
         <div className="flex gap-3 flex-wrap">
-          <ActionButton onClick={handleExportJSON} disabled={status === 'loading'} variant="accent">
-            <Download className="w-4 h-4" /> 导出 JSON
-          </ActionButton>
-          <ActionButton onClick={() => fileInputRef.current?.click()} disabled={status === 'loading'} variant="default">
-            <Upload className="w-4 h-4" /> 导入 JSON
-          </ActionButton>
+          <ActionButton onClick={handleExportJSON} disabled={status === 'loading'} variant="accent"><SfProjectMessage id="/source_5f3b9eb29bf32e528b027dce" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
+          <ActionButton onClick={() => fileInputRef.current?.click()} disabled={status === 'loading'} variant="default"><SfProjectMessage id="/source_e3236a7d8af4439e5b57b621" params={{p0: (<Upload className="w-4 h-4" />)}} /></ActionButton>
           <input ref={fileInputRef} type="file" accept=".json" onChange={handleFileSelected} className="hidden" />
         </div>
         {backupReport && <BackupTrustResult report={backupReport} />}
@@ -478,29 +476,25 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       {/* Markdown */}
       <SectionCard
         icon={<FileText className="w-5 h-5 text-blue-400" />}
-        title="Markdown（正文导出）"
+        title={sfProjectCopy.text("/source_7b0b49b0118ea880ec809d2e")}
         desc="按大纲结构导出所有章节正文。"
       >
-        <ActionButton onClick={handleExportMarkdown} disabled={status === 'loading'} variant="blue">
-          <Download className="w-4 h-4" /> 导出 Markdown
-        </ActionButton>
+        <ActionButton onClick={handleExportMarkdown} disabled={status === 'loading'} variant="blue"><SfProjectMessage id="/source_8181eba70ab3fd0ce0f6a6bd" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
       </SectionCard>
 
       {/* TXT */}
       <SectionCard
         icon={<FileType className="w-5 h-5 text-yellow-400" />}
-        title="纯文本 TXT"
+        title={sfProjectCopy.text("/source_a106df10281bacae74316829")}
         desc="适合直接发布到小说平台。"
       >
-        <ActionButton onClick={handleExportTXT} disabled={status === 'loading'} variant="yellow">
-          <Download className="w-4 h-4" /> 导出 TXT
-        </ActionButton>
+        <ActionButton onClick={handleExportTXT} disabled={status === 'loading'} variant="yellow"><SfProjectMessage id="/source_a385827b011c4910c23c3c65" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
       </SectionCard>
 
       {/* 本地文件夹 */}
       <SectionCard
         icon={<FolderOpen className="w-5 h-5 text-orange-400" />}
-        title="本地记忆工作区"
+        title={sfProjectCopy.text("/source_0a57aea40b3de5ff1fe645f5")}
         desc="存储位置统一在“设置 → 项目存储工作区”管理。这里负责人工核对、同步和恢复；完整 JSON 恢复快照仍是独立操作。"
         badge={!isFSASupported() ? '仅 Chrome/Edge 支持' : undefined}
       >
@@ -530,33 +524,25 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
             {folderNeedsAuth ? (
               <div className="flex items-center gap-2 text-sm text-amber-400 bg-amber-500/10 px-3 py-2 rounded-lg">
                 <ShieldAlert className="w-4 h-4 shrink-0" />
-                <span className="flex-1 truncate">已绑定「{folderName}」，保存前需要重新授权</span>
+                <span className="flex-1 truncate"><SfProjectMessage id="/source_b1b9a6911007112984eb3e5c" params={{p0: (folderName)}} /></span>
               </div>
             ) : (
               <div className="flex items-center gap-2 text-sm text-green-400 bg-green-500/10 px-3 py-2 rounded-lg">
                 <FolderOpen className="w-4 h-4 shrink-0" />
-                <span className="flex-1 truncate">项目存储工作区：{folderName}（不会自动写入）</span>
+                <span className="flex-1 truncate"><SfProjectMessage id="/source_d2776287f19c7fd922114e05" params={{p0: (folderName)}} /></span>
               </div>
             )}
             <div className="flex gap-2 flex-wrap">
               {folderNeedsAuth && (
-                <ActionButton onClick={handleReauthFolder} disabled={folderBusy} variant="orange">
-                  {folderBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldAlert className="w-4 h-4" />}
-                  重新授权
-                </ActionButton>
+                <ActionButton onClick={handleReauthFolder} disabled={folderBusy} variant="orange"><SfProjectMessage id="/source_543a16dd7fcb4f93d0329ebd" params={{p0: (folderBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldAlert className="w-4 h-4" />)}} /></ActionButton>
               )}
               {memoryEnabled && (
-                <ActionButton onClick={handleCheckMemoryWorkspace} disabled={folderBusy || status === 'loading'} variant="orange">
-                  {folderBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompareArrows className="w-4 h-4" />}
-                  检查记忆与本地文件
-                </ActionButton>
+                <ActionButton onClick={handleCheckMemoryWorkspace} disabled={folderBusy || status === 'loading'} variant="orange"><SfProjectMessage id="/source_eb5dfa9737325eebac2150a1" params={{p0: (folderBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompareArrows className="w-4 h-4" />)}} /></ActionButton>
               )}
               {memoryReport && memoryReport.summary.fileChanged + memoryReport.summary.conflict
                 + memoryReport.summary.extra + memoryReport.summary.invalid === 0
                 && memoryReport.summary.projectChanged + memoryReport.summary.missing + memoryReport.summary.sameChange > 0 && (
-                <ActionButton onClick={handleSyncProjectChanges} disabled={folderBusy || status === 'loading'} variant="orange">
-                  <RefreshCw className="w-4 h-4" /> 确认写入项目改动
-                </ActionButton>
+                <ActionButton onClick={handleSyncProjectChanges} disabled={folderBusy || status === 'loading'} variant="orange"><SfProjectMessage id="/source_c3803475a8000137c171950a" params={{p0: (<RefreshCw className="w-4 h-4" />)}} /></ActionButton>
               )}
               {memoryReport && memoryReport.summary.fileChanged + memoryReport.summary.conflict > 0
                 && memoryReport.summary.extra + memoryReport.summary.invalid === 0 && (
@@ -567,23 +553,17 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
               )}
               {memoryReport && memoryReport.summary.conflict > 0 && memoryReport.summary.fileChanged === 0
                 && memoryReport.summary.extra + memoryReport.summary.invalid === 0 && (
-                <ActionButton onClick={handleResolveConflictsUsingProject} disabled={folderBusy || status === 'loading'} variant="default">
-                  <Download className="w-4 h-4" /> 以项目内容解决冲突
-                </ActionButton>
+                <ActionButton onClick={handleResolveConflictsUsingProject} disabled={folderBusy || status === 'loading'} variant="default"><SfProjectMessage id="/source_2a2c6f517a32b8e319de5d6e" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
               )}
               {memoryReport && memoryReport.summary.missing > 0
                 && memoryReport.plan.items.filter(item => item.changeKind === 'file-missing')
                   .every(item => item.identity.documentKind === 'chapter')
                 && memoryReport.summary.fileChanged + memoryReport.summary.conflict
                   + memoryReport.summary.extra + memoryReport.summary.invalid === 0 && (
-                <ActionButton onClick={handleConfirmMissingChapterDeletion} disabled={folderBusy || status === 'loading'} variant="default">
-                  <Trash2 className="w-4 h-4" /> 确认删除缺失章节
-                </ActionButton>
+                <ActionButton onClick={handleConfirmMissingChapterDeletion} disabled={folderBusy || status === 'loading'} variant="default"><SfProjectMessage id="/source_895c2239f8cbb91fefe5e397" params={{p0: (<Trash2 className="w-4 h-4" />)}} /></ActionButton>
               )}
               {memoryEnabled && (
-                <ActionButton onClick={handleRestoreWorkspace} disabled={folderBusy || status === 'loading'} variant="default">
-                  <RotateCcw className="w-4 h-4" /> 从工作区恢复浏览器数据
-                </ActionButton>
+                <ActionButton onClick={handleRestoreWorkspace} disabled={folderBusy || status === 'loading'} variant="default"><SfProjectMessage id="/source_17acdae211fa2493ebd89363" params={{p0: (<RotateCcw className="w-4 h-4" />)}} /></ActionButton>
               )}
               <ActionButton onClick={handleSaveToFolder} disabled={folderBusy || status === 'loading'} variant="default">
                 {folderBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
@@ -599,24 +579,18 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border px-3 py-3">
             <div>
-              <p className="text-sm text-text-secondary">尚未设置项目存储工作区</p>
-              <p className="mt-0.5 text-xs text-text-muted">先在设置中选择项目文件夹，再回到这里核对并确认首次写入。</p>
+              <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_ad75776307c05fa45a11223b" /></p>
+              <p className="mt-0.5 text-xs text-text-muted"><SfProjectMessage id="/source_d5b4389ab7953a5b90466282" /></p>
             </div>
             {onOpenStorageSettings && (
-              <ActionButton onClick={onOpenStorageSettings} disabled={!isFSASupported()} variant="orange">
-                <FolderOpen className="w-4 h-4" /> 前往设置
-              </ActionButton>
+              <ActionButton onClick={onOpenStorageSettings} disabled={!isFSASupported()} variant="orange"><SfProjectMessage id="/source_64d23a0ff72f243d55a0c882" params={{p0: (<FolderOpen className="w-4 h-4" />)}} /></ActionButton>
             )}
           </div>
         )}
         <div className="flex gap-2 flex-wrap border-t border-border/60 pt-3">
           {memoryEnabled && <>
-            <ActionButton onClick={handleExportWorkspacePackage} disabled={status === 'loading'} variant="default">
-              <Download className="w-4 h-4" /> 导出工作区包
-            </ActionButton>
-            <ActionButton onClick={() => workspacePackageInputRef.current?.click()} disabled={status === 'loading'} variant="default">
-              <Upload className="w-4 h-4" /> 导入工作区包
-            </ActionButton>
+            <ActionButton onClick={handleExportWorkspacePackage} disabled={status === 'loading'} variant="default"><SfProjectMessage id="/source_86c6962b87e88dc30a401bb3" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
+            <ActionButton onClick={() => workspacePackageInputRef.current?.click()} disabled={status === 'loading'} variant="default"><SfProjectMessage id="/source_1a457ef21f3e8e2f6369c5d8" params={{p0: (<Upload className="w-4 h-4" />)}} /></ActionButton>
           </>}
           <input
             ref={workspacePackageInputRef}
@@ -630,12 +604,10 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
 
       <SectionCard
         icon={<Stethoscope className="w-5 h-5 text-teal-400" />}
-        title="本地诊断信息"
+        title={sfProjectCopy.text("/source_db3820cecd670c0a501bc40d")}
         desc="仅包含应用/浏览器版本、数据库表记录数量和最近 7 天最多 20 条错误的位置；不包含作品正文、设定、API Key 或其他 localStorage 内容，也不会自动上传。问题反馈入口位于通用设置。"
       >
-        <ActionButton onClick={handleDownloadDiagnostics} disabled={status === 'loading'} variant="default">
-          <Download className="w-4 h-4" /> 下载诊断信息
-        </ActionButton>
+        <ActionButton onClick={handleDownloadDiagnostics} disabled={status === 'loading'} variant="default"><SfProjectMessage id="/source_e2e67f63e2d0c4ff9e33ee68" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
       </SectionCard>
     </div>
   )
@@ -685,26 +657,23 @@ function MemorySelfCheckSummary({
       <div className="font-medium">
         {blocked > 0 ? '已保护本地改动，尚未写入任何文件' : '三方核对完成'}
       </div>
-      <p className="mt-1 text-text-muted">
-        已一致 {summary.clean} · 项目内改动 {summary.projectChanged} · 本地改动 {summary.fileChanged}
-        {' '}· 双方冲突 {summary.conflict} · 缺失 {summary.missing} · 异常 {summary.extra + summary.invalid}
-      </p>
-      {blocked > 0 && <p className="mt-1">本地改动、冲突或损坏项不会被“同步项目改动”覆盖。</p>}
+      <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_e567fcf068838f96ca735a63" params={{p0: (summary.clean), p1: (summary.projectChanged), p2: (summary.fileChanged), p3: (' '), p4: (summary.conflict), p5: (summary.missing), p6: (summary.extra + summary.invalid)}} /></p>
+      {blocked > 0 && <p className="mt-1"><SfProjectMessage id="/source_69213d7569fa92d66f9b70df" /></p>}
       {changedItems.length > 0 && (
         <div className="mt-2 space-y-1 border-t border-border/60 pt-2">
-          <p className="font-medium">需要处理的文件</p>
+          <p className="font-medium"><SfProjectMessage id="/source_41e47a4fe765f9f3f8ddc152" /></p>
           {changedItems.slice(0, 12).map(item => (
             <div key={item.identity.documentId} className="text-text-muted">
               <p>{item.relativePath} · {changeLabels[item.changeKind]}</p>
               {item.issues.map(issue => <p key={issue} className="pl-2 text-amber-300">{issue}</p>)}
             </div>
           ))}
-          {changedItems.length > 12 && <p className="text-text-muted">另有 {changedItems.length - 12} 项未展开</p>}
+          {changedItems.length > 12 && <p className="text-text-muted"><SfProjectMessage id="/source_dec80736aac2ba4840268daa" params={{p0: (changedItems.length - 12)}} /></p>}
         </div>
       )}
       {candidates && candidates.candidates.length > 0 && (
         <div className="mt-2 space-y-1 border-t border-border/60 pt-2">
-          <p className="font-medium">待确认的本地候选（未写入项目）</p>
+          <p className="font-medium"><SfProjectMessage id="/source_6c56a79849a43f0af5491cb9" /></p>
           {candidates.candidates.map(candidate => (
             <p key={candidate.candidateId} className="text-text-muted">
               {candidate.relativePath} · {candidate.changedFields.map(field => fieldLabels[field] ?? field).join('、')}
@@ -713,10 +682,7 @@ function MemorySelfCheckSummary({
         </div>
       )}
       {impactPlan && (
-        <p className="mt-2 text-text-muted">
-          影响计划：可确定重建 {impactPlan.counts.deterministic} · 需人工复核 {impactPlan.counts.manualReview}
-          {' '}· 可选生成候选 {impactPlan.counts.generativeCandidate}（本次检查零模型调用）
-        </p>
+        <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_0cbf848f3393dd5bbdc9008b" params={{p0: (impactPlan.counts.deterministic), p1: (impactPlan.counts.manualReview), p2: (' '), p3: (impactPlan.counts.generativeCandidate)}} /></p>
       )}
     </div>
   )
@@ -733,7 +699,7 @@ function BackupTrustResult({ report }: { report: BackupTrustReport }) {
         {report.projectName && <span className="text-text-muted font-normal">· {report.projectName}</span>}
       </div>
       {report.valid && (
-        <p className="mt-1 text-text-muted">v{report.version} · {report.presentTables} 张表 · {report.recordCount} 条记录</p>
+        <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_27952a551fa042e2696c78aa" params={{p0: (report.version), p1: (report.presentTables), p2: (report.recordCount)}} /></p>
       )}
       {report.errors.map(error => <p key={error} className="mt-1 text-red-300">{error}</p>)}
       {report.warnings.map(warning => <p key={warning} className="mt-1 text-amber-300">{warning}</p>)}
@@ -743,6 +709,8 @@ function BackupTrustResult({ report }: { report: BackupTrustReport }) {
 
 // ── 版本历史 Tab ─────────────────────────────────────────────
 function BackupTab({ project }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const { snapshots: storedSnapshots, snapshotsOwner, loading, loadSnapshots, createSnapshot, deleteSnapshot, restoreSnapshot } = useBackupStore()
   const snapshots = snapshotsOwner !== null && snapshotsOwner.projectId === project.id && snapshotsOwner.workspaceUid === project.workspaceUid ? storedSnapshots : []
   const toast = useToast()
@@ -797,7 +765,7 @@ function BackupTab({ project }: Props) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <HardDrive className="w-4 h-4 text-accent" />
-            <span className="text-sm font-medium text-text-primary">创建快照</span>
+            <span className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_db20d057704f9bee79ca98ec" /></span>
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
@@ -811,17 +779,14 @@ function BackupTab({ project }: Props) {
             <input
               value={label}
               onChange={e => setLabel(e.target.value)}
-              placeholder="快照备注（可选）"
+              placeholder={sfProjectCopy2.text("/source_5d4cf016aa0ad053dce123eb")}
               className="flex-1 px-3 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
             />
             <button
               onClick={handleCreate}
               disabled={creating}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded hover:bg-accent-hover disabled:opacity-50 transition-colors"
-            >
-              {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-              创建
-            </button>
+            ><SfProjectMessage id="/source_4b551b657127bbf52f65b18c" params={{p0: (creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />)}} /></button>
           </div>
         )}
       </div>
@@ -829,15 +794,10 @@ function BackupTab({ project }: Props) {
       {/* 快照列表 */}
       <div className="space-y-2">
         {loading && (
-          <div className="flex items-center justify-center py-8 text-text-muted">
-            <Loader2 className="w-5 h-5 animate-spin mr-2" /> 加载中...
-          </div>
+          <div className="flex items-center justify-center py-8 text-text-muted"><SfProjectMessage id="/source_ce37c6170950e923d7392d5b" params={{p0: (<Loader2 className="w-5 h-5 animate-spin mr-2" />)}} /></div>
         )}
         {!loading && snapshots.length === 0 && (
-          <div className="text-center text-text-muted text-sm py-10">
-            <History className="w-8 h-8 mx-auto mb-2 opacity-30" />
-            暂无快照，创建第一个吧
-          </div>
+          <div className="text-center text-text-muted text-sm py-10"><SfProjectMessage id="/source_2712500346a1147b1314f621" params={{p0: (<History className="w-8 h-8 mx-auto mb-2 opacity-30" />)}} /></div>
         )}
         {snapshots.map(snap => (
           <div key={snap.id} className="bg-bg-surface border border-border rounded-lg p-3 flex items-center gap-3">
@@ -849,14 +809,14 @@ function BackupTab({ project }: Props) {
               <button
                 onClick={() => handleRestore(snap)}
                 disabled={restoring === snap.id}
-                title="从此快照恢复"
+                title={sfProjectCopy2.text("/source_bc68bcd3bac6b497e121e193")}
                 className="p-1.5 text-text-muted hover:text-accent rounded hover:bg-accent/10 transition-colors disabled:opacity-50"
               >
                 {restoring === snap.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => deleteSnapshot(snap.id!)}
-                title="删除快照"
+                title={sfProjectCopy2.text("/source_ce2dde335d2fcce9cbe98375")}
                 className="p-1.5 text-text-muted hover:text-error rounded hover:bg-error/10 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />

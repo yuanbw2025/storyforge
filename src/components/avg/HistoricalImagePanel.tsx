@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useRef,useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import type { readAvgAssemblyWorkspaceV1 } from '../../lib/avg/assembly-service'
@@ -15,6 +16,8 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
   scope:WorkspaceScope;view:View;disabled?:boolean;onAction?:(task:()=>Promise<void>)=>Promise<void>;
   onReload?:()=>Promise<void>;onNotice?:(notice:string)=>void;onPending?:(value:boolean)=>void
 }){
+  const sfProjectCopy = useSfProjectCopy()
+
   const details=view.details!,build=details.build!
   const next=details.brief?parseProductProductionBriefV3(details.brief.briefJson):null
   const canSelect=!!onAction&&!!onReload&&details.production.status==='brief-ready'&&!!next?.avgVisualPlanning
@@ -52,27 +55,27 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
       sources:[...selected].sort((a,b)=>a.requirementKey.localeCompare(b.requirementKey))})
     await onReload!();onNotice?.('已保存原图沿用方案；到制作页核对并明确开始，本版仍需评审、选图和演出确认。')
   })
-  return <section className="avg-input-card" aria-label="已停止版本的原图"><h5>已停止版本的原图</h5>
-    <p>查看原始方案、生成记录和图片。读取只核对本机保存的来源与字节；下一版的用途、评审和选用仍需重新确认。</p>
-    {(details.buildHistory??[]).filter(b=>['cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(b.status)).length>1&&<label>来源版本<select aria-label="原图来源版本" value={sourceBuild.buildNumber} disabled={loading||disabled} onChange={e=>setSourceNumber(Number(e.target.value))}>
-      {details.buildHistory.filter(b=>['cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(b.status)).map(b=><option key={b.id} value={b.buildNumber}>制作版本 {b.buildNumber}</option>)}
-    </select></label>}
+  return <section className="avg-input-card" aria-label={sfProjectCopy.text("/source_8c71cbcac1d5eaf79ac9d15d")}><h5><SfProjectMessage id="/source_8c71cbcac1d5eaf79ac9d15d" /></h5>
+    <p><SfProjectMessage id="/source_f00d3b9e59441e221f98b1e1" /></p>
+    {(details.buildHistory??[]).filter(b=>['cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(b.status)).length>1&&<label><SfProjectMessage id="/source_4cc9e59d61bf1488985ff55d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_7b37b374679e9a9a321a470b")} value={sourceBuild.buildNumber} disabled={loading||disabled} onChange={e=>setSourceNumber(Number(e.target.value))}>
+      {details.buildHistory.filter(b=>['cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(b.status)).map(b=><option key={b.id} value={b.buildNumber}><SfProjectMessage id="/source_d2b44a8ea2ce877528e23c39" params={{p0: (b.buildNumber)}} /></option>)}
+    </select>)}} /></label>}
     <button className="lf-action" disabled={loading||disabled} onClick={()=>void read()}>{loading?'正在核对原图来源…':'读取原图与来源'}</button>
     {error&&<p role="alert">{error}</p>}
-    {snapshot&&<><p role="status">已核对版本 {snapshot.buildNumber} 的原始编译来源；{snapshot.candidates.filter(c=>c.available).length} 张原图来源可读取。</p>
+    {snapshot&&<><p role="status"><SfProjectMessage id="/source_c19674f767776ddcc7cf7e4c" params={{p0: (snapshot.buildNumber), p1: (snapshot.candidates.filter(c=>c.available).length)}} /></p>
       {snapshot.candidates.map(candidate=><article className="avg-input-card" key={candidate.requirement.requirementKey} aria-label={`历史原图：${candidate.requirement.name}`}>
         <h5>{candidate.requirement.name}</h5>
-        {candidate.available?<><p>{candidate.asset.source==='agnes.image-2.5-flash.v1'?'Agnes Image 2.5 Flash':'Agnes Image 2.1 Flash'} · {candidate.asset.width} × {candidate.asset.height} · 原调用费用：{candidate.costUsd===null?'未知':`$${candidate.costUsd}`}</p>
-          {canSelect&&next!.avgVisualPlanning!.scope.templates.some(t=>t.parameters.requirementKey===candidate.requirement.requirementKey)&&<label><input type="checkbox" aria-label={`沿用原图：${candidate.requirement.name}`} disabled={disabled||loading}
-            checked={selected.some(s=>s.requirementKey===candidate.reuseSource.requirementKey&&s.raw.proofHash===candidate.reuseSource.raw.proofHash)} onChange={e=>setSelected(previous=>[...previous.filter(s=>s.requirementKey!==candidate.reuseSource.requirementKey),...(e.target.checked?[candidate.reuseSource]:[])])}/>沿用此原图为新版本候选</label>}
+        {candidate.available?<><p><SfProjectMessage id="/source_a777d4272a71886599e792a7" params={{p0: (candidate.asset.source==='agnes.image-2.5-flash.v1'?'Agnes Image 2.5 Flash':'Agnes Image 2.1 Flash'), p1: (candidate.asset.width), p2: (candidate.asset.height), p3: (candidate.costUsd===null?'未知':`$${candidate.costUsd}`)}} /></p>
+          {canSelect&&next!.avgVisualPlanning!.scope.templates.some(t=>t.parameters.requirementKey===candidate.requirement.requirementKey)&&<label><SfProjectMessage id="/source_17f1781b367b995435f98087" params={{p0: (<input type="checkbox" aria-label={`沿用原图：${candidate.requirement.name}`} disabled={disabled||loading}
+            checked={selected.some(s=>s.requirementKey===candidate.reuseSource.requirementKey&&s.raw.proofHash===candidate.reuseSource.raw.proofHash)} onChange={e=>setSelected(previous=>[...previous.filter(s=>s.requirementKey!==candidate.reuseSource.requirementKey),...(e.target.checked?[candidate.reuseSource]:[])])}/>)}} /></label>}
           <button className="lf-action" onClick={()=>setExpanded(expanded===candidate.requirement.requirementKey?'':candidate.requirement.requirementKey)}>{expanded===candidate.requirement.requirementKey?'收起原图':'查看原图'}</button>
           {expanded===candidate.requirement.requirementKey&&<MediaAssetPreview scope={scope} productionId={details.production.id!} asset={candidate.asset}
             raw={{requirementKey:candidate.requirement.requirementKey,version:candidate.raw.version,contentHash:candidate.raw.contentHash,historical:snapshot.boundary,historicalSource:candidate.reuseSource}}/>}
         </>:<p>{candidate.issue}</p>}
       </article>)}
     </>}
-    {canSelect&&<><p>已保留 {selected.length} 项原图，剩余 {next!.avgVisualPlanning!.scope.templates.length-selected.length} 项仍需有限图片请求。保存选择不会开始调用，原请求与费用保留。</p>
-      {selected.map(source=><p key={source.requirementKey}>版本 {source.raw.buildNumber} · {source.requirementKey}<button className="lf-action" disabled={disabled} onClick={()=>setSelected(previous=>previous.filter(s=>s.requirementKey!==source.requirementKey))}>移除此原图沿用</button></p>)}
-      <button className="lf-action" disabled={disabled||loading||!changed} onClick={()=>void save()}>保存原图沿用方案</button></>}
+    {canSelect&&<><p><SfProjectMessage id="/source_f9bf21b7f98fff8edf1f9b50" params={{p0: (selected.length), p1: (next!.avgVisualPlanning!.scope.templates.length-selected.length)}} /></p>
+      {selected.map(source=><p key={source.requirementKey}><SfProjectMessage id="/source_b90ecd4af14389a44f966d3c" params={{p0: (source.raw.buildNumber), p1: (source.requirementKey), p2: (<button className="lf-action" disabled={disabled} onClick={()=>setSelected(previous=>previous.filter(s=>s.requirementKey!==source.requirementKey))}><SfProjectMessage id="/source_cf9f2673bac3949a3d8e6134" /></button>)}} /></p>)}
+      <button className="lf-action" disabled={disabled||loading||!changed} onClick={()=>void save()}><SfProjectMessage id="/source_7c609fd9e4b2a83a87f43d26" /></button></>}
   </section>
 }

@@ -1,8 +1,11 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readTtrpgOpenIdentityKnowledgeDeskV1, prepareTtrpgOpenIdentityKnowledgeV1, confirmTtrpgOpenIdentityKnowledgeReviewV1,
   type TtrpgOpenIdentityKnowledgeDeskInputV1, type TtrpgOpenIdentityKnowledgeDeskV1, type TtrpgOpenIdentityKnowledgeReviewV1 } from '../../lib/ttrpg/open-identity-knowledge-service'
 
 export default function TtrpgOpenIdentityKnowledgePanel(props: { input: TtrpgOpenIdentityKnowledgeDeskInputV1; sequence: number; busy: boolean; onChanged: () => Promise<void> }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { scope: { projectId, worldId, workId }, sessionId, viewerKey } = props.input
   const identity = `${projectId}:${worldId}:${workId}:${sessionId}:${viewerKey}`, current = useRef({ identity })
   if (current.current.identity !== identity) current.current = { identity }
@@ -35,36 +38,36 @@ export default function TtrpgOpenIdentityKnowledgePanel(props: { input: TtrpgOpe
     try { await job() } catch (cause) { if (live.current && current.current === visit) setError(cause instanceof Error ? cause.message : '本次核对失败，请重新读取。') }
     finally { if (live.current && current.current === visit) { locked.current = false; setWorking(false) } }
   }
-  return <section className="space-y-3 rounded border p-3" aria-label="观察与身份知识" data-testid="ttrpg-open-identity-knowledge-panel">
-    <h3 className="font-medium">观察与身份知识</h3>
-    <p className="text-sm">核对实际观察识别了谁；分享给他人时保留转述标记。名称不代表装备、位置或能力权限。</p>
+  return <section className="space-y-3 rounded border p-3" aria-label={sfProjectCopy.text("/source_e3e7d8482fc3406fd94af63b")} data-testid="ttrpg-open-identity-knowledge-panel">
+    <h3 className="font-medium"><SfProjectMessage id="/source_e3e7d8482fc3406fd94af63b" /></h3>
+    <p className="text-sm"><SfProjectMessage id="/source_1314a84985444eba48461ba8" /></p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    <button disabled={disabled} onClick={() => { setError(''); void refresh() }}>重新读取身份知识</button>
+    <button disabled={disabled} onClick={() => { setError(''); void refresh() }}><SfProjectMessage id="/source_f8d059e757a01ee51cbd36b2" /></button>
     {view && <><ul>{view.learned.map((row, index) => <li key={index}>{row.name} · {row.reliability === 'observed' ? '观察所得' : row.reliability === 'hearsay' ? '转述' : '信念'} · {row.evidence}</li>)}</ul>
-      {!view.canReview && <p>本次本人窗口内，完成原结算和待办后可核对或分享知识。知识读取不推进游戏。</p>}
+      {!view.canReview && <p><SfProjectMessage id="/source_25b8dc47baffc3ec2efada6b" /></p>}
       {view.canReview && !review && <fieldset disabled={disabled} className="space-y-2">
-        <label>操作<select aria-label="身份知识操作" value={mode} onChange={event => { setMode(event.target.value as typeof mode); setSource(''); setRefs([]); setRecipients([]); reset() }}><option value="observation">核对原观察</option><option value="share">明确分享</option></select></label>
-        <label>原知识<select aria-label="原知识" value={source} onChange={event => { setSource(event.target.value); setRefs([]); setRecipients([]); reset() }}><option value="">请选择原记录</option>
+        <label><SfProjectMessage id="/source_44835dd361340fc5e8665cc4" params={{p0: (<select aria-label={sfProjectCopy.text("/source_3f2fb99ed20177ef887758a3")} value={mode} onChange={event => { setMode(event.target.value as typeof mode); setSource(''); setRefs([]); setRecipients([]); reset() }}><option value="observation"><SfProjectMessage id="/source_99d385085ae6ade70bfed8eb" /></option><option value="share"><SfProjectMessage id="/source_911eeddc9c9e4a7e21b18e23" /></option></select>)}} /></label>
+        <label><SfProjectMessage id="/source_9a2c7ca7709397ec08da5039" params={{p0: (<select aria-label={sfProjectCopy.text("/source_6eb61ff152fee6c848a03f8b")} value={source} onChange={event => { setSource(event.target.value); setRefs([]); setRecipients([]); reset() }}><option value=""><SfProjectMessage id="/source_50b2287a2c5a14c6388c55af" /></option>
           {mode === 'observation' ? view.roots.map(row => <option key={row.knowledgeKey} value={row.knowledgeKey}>{row.title}</option>) : view.shareSources.map(row => <option key={`${row.knowledgeKey}:${row.actorKey}`} value={`${row.knowledgeKey}:${row.actorKey}`}>{row.actorName}：{row.title} · {row.reliability === 'observed' ? '本人观察' : '转述'}</option>)}
-        </select></label>
+        </select>)}} /></label>
         {(root || shared) && <p className="whitespace-pre-wrap">{(mode === 'observation' ? root : shared)?.description}</p>}
-        <div>本次明确识别的对象{choices.map(row => <label key={row.entityRef} className="block"><input type="checkbox" checked={refs.includes(row.entityRef)} onChange={() => { setRefs(toggle(refs, row.entityRef)); reset() }} />{row.name}</label>)}</div>
-        <div>指定接收角色{receivers.map(row => <label key={row.actorKey} className="block"><input type="checkbox" checked={recipients.includes(row.actorKey)} onChange={() => { setRecipients(toggle(recipients, row.actorKey)); reset() }} />{row.name}</label>)}</div>
+        <div><SfProjectMessage id="/source_98aefacb51f68b255b70aedd" params={{p0: (choices.map(row => <label key={row.entityRef} className="block"><input type="checkbox" checked={refs.includes(row.entityRef)} onChange={() => { setRefs(toggle(refs, row.entityRef)); reset() }} />{row.name}</label>))}} /></div>
+        <div><SfProjectMessage id="/source_8ec63121c917088ca036b5a6" params={{p0: (receivers.map(row => <label key={row.actorKey} className="block"><input type="checkbox" checked={recipients.includes(row.actorKey)} onChange={() => { setRecipients(toggle(recipients, row.actorKey)); reset() }} />{row.name}</label>))}} /></div>
         <button disabled={!source || refs.length === 0 || recipients.length === 0} onClick={() => void act(async () => {
           const value = await prepareTtrpgOpenIdentityKnowledgeV1({ ...input(), submissionKey: crypto.randomUUID(), request: { mode, actorKey: mode === 'share' ? shared!.actorKey : view.humanGm ? null : view.actorKey,
             sourceKnowledgeKey: mode === 'share' ? shared!.knowledgeKey : source, entityRefs: refs, audience: 'private', recipientActorKeys: recipients } })
           if (live.current && current.current === visit) { setPending({ visit, sequence: props.sequence, value }); setAgreed(false) }
-        })}>核对这次内容与接收者</button>
+        })}><SfProjectMessage id="/source_dbc0bbcd42988985fd0e9489" /></button>
       </fieldset>}
     </>}
-    {review && <div className="space-y-2" aria-label="身份知识确认" data-testid="ttrpg-open-identity-knowledge-review">
-      <p>{review.evidence.title}：{review.evidence.description}</p><p>对象：{review.identities.map(row => row.name).join('、')}</p><p>指定接收者：{review.recipients.join('、')}；{review.mode === 'share' ? '按转述保存' : '绑定原实际观察'}</p>
-      <label><input type="checkbox" disabled={disabled} checked={agreed} onChange={event => setAgreed(event.target.checked)} />我已核对这次身份、原观察与接收者</label>
+    {review && <div className="space-y-2" aria-label={sfProjectCopy.text("/source_3bc69c20850740ac40f5bc20")} data-testid="ttrpg-open-identity-knowledge-review">
+      <p>{review.evidence.title}：{review.evidence.description}</p><p>对象：{review.identities.map(row => row.name).join('、')}</p><p><SfProjectMessage id="/source_c81299c4c9e89711c58170f5" params={{p0: (review.recipients.join('、')), p1: (review.mode === 'share' ? '按转述保存' : '绑定原实际观察')}} /></p>
+      <label><SfProjectMessage id="/source_2d4a13d5c4beb8c3211b8093" params={{p0: (<input type="checkbox" disabled={disabled} checked={agreed} onChange={event => setAgreed(event.target.checked)} />)}} /></label>
       <button disabled={disabled || !agreed} onClick={() => void act(async () => {
         await confirmTtrpgOpenIdentityKnowledgeReviewV1({ ...input(), review, decision: 'confirm-these-identities-and-recipients' })
         if (live.current && current.current === visit) { setPending(null); setAgreed(false); setNotice('知识已保存，原实例范围与机械状态保持原记录。'); await props.onChanged(); await refresh() }
-      })}>明确保存这次知识</button>
-      <button disabled={disabled} onClick={() => { setPending(null); setAgreed(false) }}>返回重选</button>
+      })}><SfProjectMessage id="/source_71c57ece0c48d887f7bdb536" /></button>
+      <button disabled={disabled} onClick={() => { setPending(null); setAgreed(false) }}><SfProjectMessage id="/source_557d4dcfec52a672e45b413d" /></button>
     </div>}
   </section>
 }

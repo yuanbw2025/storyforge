@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
   useEffect,
   useMemo,
@@ -170,6 +171,8 @@ function trapDialogFocus(event: React.KeyboardEvent, dialog: HTMLElement | null)
 }
 
 export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialCoachProps) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const scope = useMemo(() => ({
     productionKey: props.productionKey,
     runtimeChannel: props.runtimeChannel,
@@ -338,15 +341,13 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
       className="open-world-tutorial-trigger inline-flex min-h-9 w-full items-center justify-center gap-2 rounded border border-accent/30 bg-accent/10 px-3 text-[10px] text-accent disabled:cursor-not-allowed disabled:opacity-50"
       disabled={props.suspended}
       data-testid="text-open-world-tutorial-trigger"
-      aria-label="帮助与教程"
+      aria-label={sfProjectCopy.text("/source_5aea54db54106c249b747781")}
       title={props.suspended ? '请先处理当前确认或上下文面板' : undefined}
       onClick={() => {
         closeHint()
         setHelpOpen(true)
       }}
-    >
-      <CircleHelp aria-hidden="true" className="h-4 w-4" />帮助与教程
-    </button>
+    ><SfProjectMessage id="/source_6b42b6d34173c99f9b86f433" params={{p0: (<CircleHelp aria-hidden="true" className="h-4 w-4" />)}} /></button>
 
     {props.containerRef.current && createPortal(<>
       {activeHint && !props.suspended && <aside
@@ -369,7 +370,7 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
             {activeHint.step.title}
           </h2>
         </div>
-        <button ref={hintCloseRef} type="button" aria-label="稍后再看教程" onClick={() => closeHint(true)}>
+        <button ref={hintCloseRef} type="button" aria-label={sfProjectCopy.text("/source_8929dc91fbabaa584964ffca")} onClick={() => closeHint(true)}>
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
       </header>
@@ -381,7 +382,7 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
           closeHint()
           props.onSelectView(activeHint.step.targetView)
         }}
-      >前往{VIEW_LABELS[activeHint.step.targetView]}</button>}
+      ><SfProjectMessage id="/source_7581e30d057a72f5e1da1350" params={{p0: (VIEW_LABELS[activeHint.step.targetView])}} /></button>}
       <footer className="open-world-tutorial-actions mt-4 flex flex-wrap gap-2">
         <button
           type="button"
@@ -390,7 +391,7 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
             tutorialStore.complete(activeHint.step.key)
             closeHint(true)
           }}
-        ><Check aria-hidden="true" className="h-3 w-3" />知道了</button>
+        ><SfProjectMessage id="/source_d40508dd20bb3481c9a20667" params={{p0: (<Check aria-hidden="true" className="h-3 w-3" />)}} /></button>
         <button
           type="button"
           className="inline-flex items-center gap-1 rounded border border-border px-3 py-2 text-[9px] text-text-muted"
@@ -398,7 +399,7 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
             tutorialStore.skip(activeHint.step.key)
             closeHint(true)
           }}
-        ><SkipForward aria-hidden="true" className="h-3 w-3" />跳过此提示</button>
+        ><SfProjectMessage id="/source_2bfbbf2e2c18c6b2cd932295" params={{p0: (<SkipForward aria-hidden="true" className="h-3 w-3" />)}} /></button>
         <button
           type="button"
           className="inline-flex items-center gap-1 rounded border border-border px-3 py-2 text-[9px] text-text-muted"
@@ -406,7 +407,7 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
             tutorialStore.setSuppress(true)
             closeHint(true)
           }}
-        ><PauseCircle aria-hidden="true" className="h-3 w-3" />暂停全部自动提示</button>
+        ><SfProjectMessage id="/source_4cacda9bc3a5c93ad035811a" params={{p0: (<PauseCircle aria-hidden="true" className="h-3 w-3" />)}} /></button>
       </footer>
       </aside>}
 
@@ -429,13 +430,11 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
       <div className="open-world-tutorial-card max-h-[min(44rem,calc(100dvh-2rem))] w-full max-w-2xl overflow-y-auto rounded-lg border border-accent/35 bg-bg-surface p-5 shadow-2xl" onMouseDown={event => event.stopPropagation()}>
         <header className="flex items-start justify-between gap-3">
           <div>
-            <small className="text-[9px] tracking-wide text-warning">玩家本机进度</small>
-            <h2 id="text-open-world-tutorial-help-title" className="mt-1 font-serif text-xl">帮助与教程</h2>
-            <p className="open-world-tutorial-progress mt-1 text-[10px] text-text-muted" data-testid="text-open-world-tutorial-progress">
-              已完成 {completed}/{projection.steps.length}{skipped > 0 ? ` · 已跳过 ${skipped}` : ''}
-            </p>
+            <small className="text-[9px] tracking-wide text-warning"><SfProjectMessage id="/source_489e9fe6b3c003cc52f486d0" /></small>
+            <h2 id="text-open-world-tutorial-help-title" className="mt-1 font-serif text-xl"><SfProjectMessage id="/source_5aea54db54106c249b747781" /></h2>
+            <p className="open-world-tutorial-progress mt-1 text-[10px] text-text-muted" data-testid="text-open-world-tutorial-progress"><SfProjectMessage id="/source_efd67550e9cf4814e9941170" params={{p0: (completed), p1: (projection.steps.length), p2: (skipped > 0 ? ` · 已跳过 ${skipped}` : '')}} /></p>
           </div>
-          <button ref={helpCloseRef} type="button" aria-label="关闭帮助与教程" onClick={() => closeHelp()}>
+          <button ref={helpCloseRef} type="button" aria-label={sfProjectCopy.text("/source_5f850075d854e74257f181f7")} onClick={() => closeHelp()}>
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </header>
@@ -445,30 +444,27 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
             type="button"
             className="inline-flex items-center gap-1 rounded border border-border px-3 py-2 text-[9px]"
             onClick={() => tutorialStore.setSuppress(true)}
-          ><PauseCircle aria-hidden="true" className="h-3 w-3" />暂停全部自动提示</button>}
+          ><SfProjectMessage id="/source_4cacda9bc3a5c93ad035811a" params={{p0: (<PauseCircle aria-hidden="true" className="h-3 w-3" />)}} /></button>}
           {progress.suppressAutomatic && <button
             type="button"
             className="inline-flex items-center gap-1 rounded border border-accent/40 px-3 py-2 text-[9px] text-accent"
             onClick={() => tutorialStore.setSuppress(false)}
-          ><CircleHelp aria-hidden="true" className="h-3 w-3" />恢复自动提示</button>}
+          ><SfProjectMessage id="/source_46abb74c768c771641b8edce" params={{p0: (<CircleHelp aria-hidden="true" className="h-3 w-3" />)}} /></button>}
           <button
             type="button"
             className="inline-flex items-center gap-1 rounded border border-border px-3 py-2 text-[9px]"
             onClick={() => tutorialStore.reset()}
-          ><RotateCcw aria-hidden="true" className="h-3 w-3" />重置自动提示进度</button>
+          ><SfProjectMessage id="/source_9675c08ed8f5ec03916dc837" params={{p0: (<RotateCcw aria-hidden="true" className="h-3 w-3" />)}} /></button>
         </div>
         <p className="mt-2 text-[9px] text-text-muted">
-          重看不会改变已完成状态；只有显式重置才会清除完成和跳过记录。
-        </p>
+          <SfProjectMessage id="/source_5d2dcc5aab28da1f2d62be72" /></p>
         {projection.incompatibleAuthoredTutorialCount > 0 && <p
           className="mt-3 rounded border border-warning/35 bg-warning/10 px-3 py-2 text-[9px] leading-4 text-warning"
           data-testid="text-open-world-tutorial-compatibility-warning"
           role="status"
-        >
-          此版本有 {projection.incompatibleAuthoredTutorialCount} 条作者教程超出当前客户端的安全展示能力，已跳过；游戏进度不受影响。
-        </p>}
+        ><SfProjectMessage id="/source_355f306e0048a8ed627d2206" params={{p0: (projection.incompatibleAuthoredTutorialCount)}} /></p>}
 
-        <ol className="open-world-tutorial-step-list mt-4 grid gap-2" aria-label="教程清单" data-testid="text-open-world-tutorial-step-list">
+        <ol className="open-world-tutorial-step-list mt-4 grid gap-2" aria-label={sfProjectCopy.text("/source_c2a6a7ac57f528e50e72443e")} data-testid="text-open-world-tutorial-step-list">
           {projection.steps.map(step => <li key={step.key} className="rounded border border-border bg-bg-base/45 p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -485,12 +481,12 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
                 type="button"
                 className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 text-[9px]"
                 onClick={() => showReplay(step)}
-              ><Eye aria-hidden="true" className="h-3 w-3" />重看</button>
+              ><SfProjectMessage id="/source_ff94dce2e601a2433168fff7" params={{p0: (<Eye aria-hidden="true" className="h-3 w-3" />)}} /></button>
               {step.status === 'pending' && <button
                 type="button"
                 className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 text-[9px] text-text-muted"
                 onClick={() => tutorialStore.skip(step.key)}
-              ><SkipForward aria-hidden="true" className="h-3 w-3" />跳过</button>}
+              ><SfProjectMessage id="/source_21a911f81322110349b79f37" params={{p0: (<SkipForward aria-hidden="true" className="h-3 w-3" />)}} /></button>}
             </div>
           </li>)}
         </ol>

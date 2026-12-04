@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * Phase 25.3 — 重要地点面板
  * 树状图 / 列表双视图 + 多标签组合 + 树状父子层级
@@ -80,24 +81,22 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
     finally { setBusy(false) }
   }
   return <div role="alert" className="mb-3 space-y-2 rounded border border-warning/50 bg-bg-surface p-3 text-sm">
-    <p>{location.name}（#{location.id}）{loadedIssue ? `标签异常：${loadedIssue}` : '载入的标签已符合结构，请确认后保存。'} 原记录与正文已保留。</p>
-    <label className="block text-xs">载入时原值
-      <textarea aria-label={`${location.name}标签原值`} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />
-    </label>
-    <label className="block text-xs">修复标签（JSON 数组，例如 ["港口"] 或 []）
-      <textarea aria-label={`修复${location.name}标签`} value={draft} disabled={busy}
-        onChange={event => setDraft(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />
-    </label>
+    <p><SfProjectMessage id="/source_acb7572dbfccddaf4980feba" params={{p0: (location.name), p1: (location.id), p2: (loadedIssue ? `标签异常：${loadedIssue}` : '载入的标签已符合结构，请确认后保存。')}} /></p>
+    <label className="block text-xs"><SfProjectMessage id="/source_7528d4bd71ce9d79ff59267a" params={{p0: (<textarea aria-label={`${location.name}标签原值`} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
+    <label className="block text-xs"><SfProjectMessage id="/source_abb6380a693c4c1a0a3226ab" params={{p0: (<textarea aria-label={`修复${location.name}标签`} value={draft} disabled={busy}
+        onChange={event => setDraft(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
     {error && <p className="text-warning">{error}</p>}
     <div className="flex gap-3 text-xs">
       <button type="button" disabled={busy} onClick={() => { void repair() }}>{busy ? '正在保存修复…' : '保存标签修复'}</button>
-      <button type="button" disabled={busy} onClick={() => { void exportOriginal() }}>导出标签原值</button>
-      <button type="button" disabled={busy} onClick={() => { void reloadOriginal() }}>重新载入当前原值</button>
+      <button type="button" disabled={busy} onClick={() => { void exportOriginal() }}><SfProjectMessage id="/source_bb2d06d4ab959efadacec9e1" /></button>
+      <button type="button" disabled={busy} onClick={() => { void reloadOriginal() }}><SfProjectMessage id="/source_9eaa841100f64543224f6275" /></button>
     </div>
   </div>
 }
 
 export default function LocationPanel({ project }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const {
     locations, loading, loadAll,
     addLocation, updateLocation, deleteLocation,
@@ -389,9 +388,7 @@ export default function LocationPanel({ project }: Props) {
               )}
             </div>
             {children.length > 0 && (
-              <span className="text-[10px] text-text-muted bg-bg-elevated px-1.5 py-0.5 rounded shrink-0">
-                {children.length} 子地点
-              </span>
+              <span className="text-[10px] text-text-muted bg-bg-elevated px-1.5 py-0.5 rounded shrink-0"><SfProjectMessage id="/source_ffbe65c029f9ac78e08a4280" params={{p0: (children.length)}} /></span>
             )}
           </button>
 
@@ -409,15 +406,15 @@ export default function LocationPanel({ project }: Props) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-text-muted mb-1">上级地点</label>
+                  <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_ff88dba6f827a1a4054e3f6e" /></label>
                   <select
                     value={loc.parentId ?? ''}
                     aria-label={`设置${loc.name}的上级地点`}
                     onChange={e => handleUpdate(loc.id!, { parentId: e.target.value ? Number(e.target.value) : null })}
                     className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                   >
-                    <option value="">（顶级）</option>
-                    {invalidCurrentParent && <option value={loc.parentId!} disabled>当前上级关系异常，请重新选择</option>}
+                    <option value=""><SfProjectMessage id="/source_2c5c8a8d2fcbde8ea51b810e" /></option>
+                    {invalidCurrentParent && <option value={loc.parentId!} disabled><SfProjectMessage id="/source_29efcfc7c006c5a058751100" /></option>}
                     {locations
                       .filter(l => l.id != null && !excludedParents.has(l.id))
                       .map(l => (
@@ -429,8 +426,8 @@ export default function LocationPanel({ project }: Props) {
 
               {/* 标签 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">地点标签（可多选组合）</label>
-                {damagedTags.some(row => row.location.id === loc.id) ? <p className="text-xs text-warning">标签原值异常，请使用页面上方的修复输入。</p> : <LocationTagPicker
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_1816fc8ff4403779ac0b4940" /></label>
+                {damagedTags.some(row => row.location.id === loc.id) ? <p className="text-xs text-warning"><SfProjectMessage id="/source_e01ceb9b13b2b5713308a4f3" /></p> : <LocationTagPicker
                   selected={tags}
                   onChange={newTags => handleUpdateTags(loc.id!, newTags)}
                 />}
@@ -438,22 +435,22 @@ export default function LocationPanel({ project }: Props) {
 
               {/* 描述 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">描述</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_dc2ba467fc7ac96247845dff" /></label>
                 <textarea
                   value={loc.description}
                   onChange={e => handleUpdate(loc.id!, { description: e.target.value })}
-                  placeholder="地点的详细描述、外观、氛围…"
+                  placeholder={sfProjectCopy.text("/source_45bb14e74241a65144d1406d")}
                   className="w-full h-20 p-2 bg-bg-base border border-border rounded text-sm text-text-primary resize-y focus:outline-none focus:border-accent"
                 />
               </div>
 
               {/* 剧情重要性 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">剧情重要性</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_f26f54dbf91ab4a7466e5a98" /></label>
                 <textarea
                   value={loc.significance}
                   onChange={e => handleUpdate(loc.id!, { significance: e.target.value })}
-                  placeholder="此地点在故事中的作用、关键事件、与角色的关联…"
+                  placeholder={sfProjectCopy.text("/source_8d4b7fde08ce60b972ea23e6")}
                   className="w-full h-16 p-2 bg-bg-base border border-border rounded text-sm text-text-primary resize-y focus:outline-none focus:border-accent"
                 />
               </div>
@@ -463,13 +460,10 @@ export default function LocationPanel({ project }: Props) {
                 <button
                   onClick={() => handleAdd(loc.id!)}
                   className="flex items-center gap-1 px-3 py-1.5 text-accent hover:bg-accent/10 text-xs rounded transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  添加子地点
-                </button>
+                ><SfProjectMessage id="/source_7dc1dd457dc84d8eba9a8f44" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
                 {isConfirmingDelete ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-red-400">确认删除？子地点也会一并删除</span>
+                    <span className="text-xs text-red-400"><SfProjectMessage id="/source_6341f253752e9177f4337d8d" /></span>
                     <button
                       onClick={() => handleDelete(loc.id!)}
                       className="px-2 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
@@ -487,10 +481,7 @@ export default function LocationPanel({ project }: Props) {
                   <button
                     onClick={() => setConfirmDeleteId(loc.id!)}
                     className="flex items-center gap-1 px-3 py-1.5 text-red-400 hover:bg-red-500/10 text-xs rounded transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    删除地点
-                  </button>
+                  ><SfProjectMessage id="/source_35c5d298fe5c560f2b0c536a" params={{p0: (<Trash2 className="w-3.5 h-3.5" />)}} /></button>
                 )}
               </div>
             </div>
@@ -512,13 +503,10 @@ export default function LocationPanel({ project }: Props) {
 
   return (
     <div className="max-w-4xl">
-      <h2 className="text-xl font-bold text-text-primary mb-1">📍 重要地点</h2>
+      <h2 className="text-xl font-bold text-text-primary mb-1"><SfProjectMessage id="/source_1503904e4bb4990efa9c080b" /></h2>
       <p className="text-sm text-text-muted mb-4">
-        管理故事中的重要场景地点，支持标签组合与树状层级
-      </p>
-      {issueCount > 0 && <p role="status" className="mb-3 rounded border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-text-secondary">
-        有 {issueCount} 个地点的上级关系异常。原记录已保留，请在列表中选择有效上级或设为顶级；修复后再删除。
-      </p>}
+        <SfProjectMessage id="/source_ac6a27e4fee2b44bc38906cd" /></p>
+      {issueCount > 0 && <p role="status" className="mb-3 rounded border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-text-secondary"><SfProjectMessage id="/source_b24426838a8d5ede3f485a2c" params={{p0: (issueCount)}} /></p>}
       {editError && <p role="alert" className="mb-3 text-sm text-red-400">{editError}</p>}
       {damagedTags.map(({ location, issue }) => <LocationTagRepair key={`${viewScopeKey}:${location.id}`}
         location={location} issue={issue} onRepair={(tags, expectedTags) => updateLocation(location.id!, { tags }, { expectedTags })}
@@ -533,9 +521,7 @@ export default function LocationPanel({ project }: Props) {
 
       {/* 工具栏 */}
       <div className="mb-4 flex items-center justify-between flex-wrap gap-2">
-        <div className="text-sm text-text-secondary">
-          共 <span className="text-text-primary font-medium">{locations.length}</span> 个地点
-        </div>
+        <div className="text-sm text-text-secondary"><SfProjectMessage id="/source_55d7c2d2bd02a0734a2c16db" params={{p0: (<span className="text-text-primary font-medium">{locations.length}</span>)}} /></div>
         <div className="flex items-center gap-2">
           {/* 视图切换 */}
           <div className="flex bg-bg-elevated rounded-lg p-0.5">
@@ -544,25 +530,18 @@ export default function LocationPanel({ project }: Props) {
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'tree' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <GitBranch className="w-3.5 h-3.5" /> 树状图
-            </button>
+            ><SfProjectMessage id="/source_c7a50f3d149e14fb7791b110" params={{p0: (<GitBranch className="w-3.5 h-3.5" />)}} /></button>
             <button
               onClick={() => setView('list')}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'list' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <List className="w-3.5 h-3.5" /> 列表
-            </button>
+            ><SfProjectMessage id="/source_c5aa99edfac338adac49adae" params={{p0: (<List className="w-3.5 h-3.5" />)}} /></button>
           </div>
           <button
             onClick={() => handleAdd(null)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded-md hover:bg-accent-hover transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            添加地点
-          </button>
+          ><SfProjectMessage id="/source_c7d802c1fdb033ce5f19bf26" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
           <button
             onClick={handleExtractLocations}
             disabled={extracting || candidateAction != null || extractRunId != null || recoverable != null}
@@ -603,12 +582,9 @@ export default function LocationPanel({ project }: Props) {
                 onClick={handleResumeExtraction}
                 disabled={extracting || candidateAction != null}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"
-              >
-                {extracting
+              ><SfProjectMessage id="/source_57156f0b544a9a2ee50f36d8" params={{p0: (extracting
                   ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  : <RotateCcw className="h-3.5 w-3.5" />}
-                继续提取
-              </button>
+                  : <RotateCcw className="h-3.5 w-3.5" />)}} /></button>
             )}
           </div>
         </div>
@@ -616,7 +592,7 @@ export default function LocationPanel({ project }: Props) {
 
       {(extracting || (extractError && !recoverable) || extractRunId != null || candidates.length > 0) && (
         <ExtractionReviewPanel
-          title="地点候选"
+          title={sfProjectCopy.text("/source_b7270cab0a2ec7e2733f00b6")}
           items={candidates}
           selected={selectedCandidates}
           loading={extracting}
@@ -653,7 +629,7 @@ export default function LocationPanel({ project }: Props) {
             }}
           />
           {locations.length > 0 && (
-            <p className="text-xs text-text-muted mt-2 text-center">点击节点可跳转到列表编辑</p>
+            <p className="text-xs text-text-muted mt-2 text-center"><SfProjectMessage id="/source_c241ac06fed8e5a5292acb1a" /></p>
           )}
         </div>
       )}
@@ -664,14 +640,11 @@ export default function LocationPanel({ project }: Props) {
           {locations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-text-muted">
               <MapPin className="w-12 h-12 mb-3 opacity-30" />
-              <p className="text-sm mb-3">暂无地点</p>
+              <p className="text-sm mb-3"><SfProjectMessage id="/source_f3093e5a96c26f47a1fc28b9" /></p>
               <button
                 onClick={() => handleAdd(null)}
                 className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded-md hover:bg-accent-hover transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-                添加第一个地点
-              </button>
+              ><SfProjectMessage id="/source_a79e520bce26748385a1bbc3" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
             </div>
           ) : (
             listRows.map(({ location, depth }) => renderListItem(location, depth))

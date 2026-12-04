@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
 import type {ChatAuthoringSettings} from '../../lib/character-interaction/authoring-contract'
@@ -15,6 +16,8 @@ export default function BackgroundSourceSelection(props: {
   scope: WorkspaceScope; worldReleaseId: number | null; settings: ChatAuthoringSettings; disabled: boolean
   onChange: (keys: string[]) => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const {projectId, worldId, workId} = props.scope
   const [options, setOptions] = useState<Awaited<ReturnType<typeof loadChatBackgroundOptionsV1>>>([])
   const [error, setError] = useState(''), [loading, setLoading] = useState(false), [query, setQuery] = useState(''), [limit, setLimit] = useState(40)
@@ -27,26 +30,26 @@ export default function BackgroundSourceSelection(props: {
       .finally(() => {if (active) setLoading(false)})
     return () => {active = false}
   }, [projectId, worldId, workId, props.worldReleaseId])
-  if (props.settings.version === 1) return <p>确认下方的完整人物资料后，可以选择世界背景资料。</p>
+  if (props.settings.version === 1) return <p><SfProjectMessage id="/source_3297248f1c918beca9e90445" /></p>
   const selected = props.settings.backgroundResourceKeys ?? []
   const shown = options.filter(option => `${option.label} ${CHAT_BACKGROUND_LABELS[option.resourceKind] ?? '世界资料'}`.includes(query.trim()))
   return <details className="mt-5 space-y-3 rounded border border-border p-3" data-testid="chat-background-selection">
-    <summary className="cursor-pointer">世界背景资料（已选 {selected.length} 项）</summary>
-    <p className="text-sm text-text-muted">选择本次故事会用到的地点、规则、人物关系或原作片段。保存方案后，在下方逐项决定谁知道哪些内容；选择资料本身不会公开内容，也不会调用模型。</p>
-    {loading && <p role="status">正在读取可选资料…</p>}
+    <summary className="cursor-pointer"><SfProjectMessage id="/source_1e9fda4fb1fae1243cbbd9fd" params={{p0: (selected.length)}} /></summary>
+    <p className="text-sm text-text-muted"><SfProjectMessage id="/source_4e10425a84a8715732141efd" /></p>
+    {loading && <p role="status"><SfProjectMessage id="/source_fefb31a4b4e0c92128d773d7" /></p>}
     {error && <p role="alert" className="text-danger">{error}</p>}
-    {!props.worldReleaseId && <p>先选择冻结的世界版本。</p>}
+    {!props.worldReleaseId && <p><SfProjectMessage id="/source_7b123df348a0352c7faf7963" /></p>}
     {!!options.length && <>
-      <label className="block text-sm">查找背景资料<input aria-label="查找背景资料" value={query} onChange={event => {setQuery(event.target.value); setLimit(40)}} className="mt-1 w-full" /></label>
+      <label className="block text-sm"><SfProjectMessage id="/source_32eddb1f6e7afecda97c83e5" params={{p0: (<input aria-label={sfProjectCopy.text("/source_f06cee4c8dec5a4647e9ddf8")} value={query} onChange={event => {setQuery(event.target.value); setLimit(40)}} className="mt-1 w-full" />)}} /></label>
       <div className="space-y-2">{shown.slice(0, limit).map(option => <label key={option.resourceKey} className="flex items-start gap-2 break-words text-sm">
         <input type="checkbox" aria-label={`背景资料：${option.label}`} checked={selected.includes(option.resourceKey)} disabled={props.disabled || !selected.includes(option.resourceKey) && selected.length >= 128}
           onChange={event => props.onChange(event.target.checked ? [...selected, option.resourceKey] : selected.filter(key => key !== option.resourceKey))} />
         <span>{option.label}<span className="ml-2 text-xs text-text-muted">{CHAT_BACKGROUND_LABELS[option.resourceKind] ?? '世界资料'}</span></span>
       </label>)}</div>
-      {!shown.length && <p>没有匹配的资料。</p>}
-      {shown.length > limit && <button type="button" className="lf-action" onClick={() => setLimit(limit + 40)}>显示更多背景资料</button>}
+      {!shown.length && <p><SfProjectMessage id="/source_8f297a76a9389cc82021787a" /></p>}
+      {shown.length > limit && <button type="button" className="lf-action" onClick={() => setLimit(limit + 40)}><SfProjectMessage id="/source_58c2c1eb996421a36f563887" /></button>}
     </>}
-    {!!props.worldReleaseId && !loading && !error && !options.length && <p>这个世界版本暂无可选背景资料。</p>}
-    <p className="text-xs text-text-muted">最多选择 128 项；修改范围后，原来的资料确认需要重新检查。</p>
+    {!!props.worldReleaseId && !loading && !error && !options.length && <p><SfProjectMessage id="/source_ba63e333e9f3d922ccbf46ec" /></p>}
+    <p className="text-xs text-text-muted"><SfProjectMessage id="/source_d7cae213a02458c031cccdfc" /></p>
   </details>
 }

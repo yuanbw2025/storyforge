@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react'
 import { Plus, Trash2, ChevronDown, ChevronRight, MapPin, GitBranch, List, Sparkles, Image, Copy, Check, Loader2 } from 'lucide-react'
 import { useGeographyStore } from '../../stores/project-singletons'
@@ -56,6 +57,8 @@ export default function GeographyPanel({ project }: Props) {
 }
 
 function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupId: number | null }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const confirmedMode = useContext(AuthorRecordSaveScopeV1) !== null
   const activeWork = useActiveWork(project)
   const { geography, loadAll, save, loadedScope, loading, loadError } = useGeographyStore()
@@ -256,31 +259,28 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
   return (
     <div className="max-w-4xl">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-text-primary">🗺️ 地理环境</h2>
+        <h2 className="text-xl font-bold text-text-primary"><SfProjectMessage id="/source_df7f5a8acb6e23faf1a3af1e" /></h2>
         {project.enableMultiWorld && <WorldGroupSwitcher />}
       </div>
 
       {(loadError || readError) && <div role="alert" className="mb-3 text-sm text-error">
         {loadError || readError}
-        <button type="button" className="ml-3 underline" onClick={() => { void loadAll(scope, groupId).catch(() => undefined) }}>重新读取地理</button>
+        <button type="button" className="ml-3 underline" onClick={() => { void loadAll(scope, groupId).catch(() => undefined) }}><SfProjectMessage id="/source_14a7df7f345bbc025908f126" /></button>
       </div>}
-      {!confirmedMode && saveError && <div role="alert" className="mb-3 text-sm text-error">
-        未保存：{saveError} 输入已保留。
-        <button type="button" className="ml-3 underline" onClick={() => { void persistDraft(true).catch(() => undefined) }}>重试保存</button>
-      </div>}
+      {!confirmedMode && saveError && <div role="alert" className="mb-3 text-sm text-error"><SfProjectMessage id="/source_3cbb830782e5c0fa4f5571c7" params={{p0: (saveError), p1: (<button type="button" className="ml-3 underline" onClick={() => { void persistDraft(true).catch(() => undefined) }}>重试保存</button>)}} /></div>}
       {!confirmedMode && saving && <p role="status" className="text-xs text-text-muted">正在保存…</p>}
       {confirmedMode && <LocalSaveStatus status={saveError ? 'failed' : saving ? 'saving' : dirty || composing ? 'dirty'
         : confirmedForm && confirmedForm.overview === overview && confirmedForm.locations === JSON.stringify(locations) ? 'saved' : 'unconfirmed'}
         error={saveError} retryLabel="重试保存地理" retry={() => { void persistDraft(true).catch(() => undefined) }} />}
-      <fieldset disabled={!readReady || !!readError || (confirmedMode && !proofReady)} inert={!readReady || !!readError || (confirmedMode && !proofReady)} className="contents" aria-label="地理读取保护"
+      <fieldset disabled={!readReady || !!readError || (confirmedMode && !proofReady)} inert={!readReady || !!readError || (confirmedMode && !proofReady)} className="contents" aria-label={sfProjectCopy.text("/source_5cd27e0c5711d72be4c9da1c")}
         onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }}
         onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}>
 
       {/* 总述 */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-text-secondary mb-1">地理总述</label>
+        <label className="block text-sm font-medium text-text-secondary mb-1"><SfProjectMessage id="/source_74d2d8023c1272e931783032" /></label>
         <CTextarea
-          aria-label="地理总述"
+          aria-label={sfProjectCopy.text("/source_74d2d8023c1272e931783032")}
           value={overview}
           onChange={e => {
             draft.current.overview = e.target.value
@@ -289,14 +289,14 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
             setOverview(e.target.value)
           }}
           onBlur={() => { void persistDraft().catch(() => undefined) }}
-          placeholder="描述这个世界的整体地理面貌、大陆分布、气候特征等..."
+          placeholder={sfProjectCopy.text("/source_a62d93b36a22913f5af63d1c")}
           className="w-full h-32 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
       </div>
 
       {/* 地点工具栏 */}
       <div className="mb-4 flex items-center justify-between flex-wrap gap-2">
-        <h3 className="text-base font-semibold text-text-primary">地点列表 ({locations.length})</h3>
+        <h3 className="text-base font-semibold text-text-primary"><SfProjectMessage id="/source_68c3012714b09f2e17b274a9" params={{p0: (locations.length)}} /></h3>
         <div className="flex items-center gap-2 flex-wrap">
           {/* 视图切换 */}
           <div className="flex bg-bg-elevated rounded-lg p-0.5">
@@ -305,33 +305,24 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'map' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <GitBranch className="w-3.5 h-3.5" /> 树状图
-            </button>
+            ><SfProjectMessage id="/source_c7a50f3d149e14fb7791b110" params={{p0: (<GitBranch className="w-3.5 h-3.5" />)}} /></button>
             <button
               onClick={() => setView('aimap')}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'aimap' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" /> AI地图
-            </button>
+            ><SfProjectMessage id="/source_ce60228e3e202b983dbde7eb" params={{p0: (<Sparkles className="w-3.5 h-3.5" />)}} /></button>
             <button
               onClick={() => setView('list')}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'list' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <List className="w-3.5 h-3.5" /> 列表
-            </button>
+            ><SfProjectMessage id="/source_c5aa99edfac338adac49adae" params={{p0: (<List className="w-3.5 h-3.5" />)}} /></button>
           </div>
           <button
             onClick={handleAddLocation}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded-md hover:bg-accent-hover transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            添加地点
-          </button>
+          ><SfProjectMessage id="/source_c7d802c1fdb033ce5f19bf26" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
         </div>
       </div>
 
@@ -354,29 +345,20 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
               onClick={handleGenerateImagePrompt}
               disabled={locations.length === 0}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-elevated text-text-secondary text-sm rounded-md hover:text-text-primary disabled:opacity-50 transition-colors"
-            >
-              <Image className="w-4 h-4" />
-              生成图像 Prompt
-            </button>
+            ><SfProjectMessage id="/source_83320cc910b7f1bec1fcbaa9" params={{p0: (<Image className="w-4 h-4" />)}} /></button>
             {locations.length === 0 && (
-              <span className="text-xs text-text-muted">请先在列表中添加地点</span>
+              <span className="text-xs text-text-muted"><SfProjectMessage id="/source_e98abb32254fb654af05a35b" /></span>
             )}
           </div>
 
           {/* SVG 概念地图输出 */}
           {ai.isStreaming && !svgContent && (
-            <div className="flex items-center gap-2 text-text-muted text-sm py-8 justify-center">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              AI 正在绘制地图...
-              {ai.output.length > 0 && (
-                <span className="text-xs">≈ ~{Math.round(ai.output.length * 1.5).toLocaleString()} tokens</span>
-              )}
-            </div>
+            <div className="flex items-center gap-2 text-text-muted text-sm py-8 justify-center"><SfProjectMessage id="/source_e6cb3c35a6912b03fbd02fe4" params={{p0: (<Loader2 className="w-4 h-4 animate-spin" />), p1: (ai.output.length > 0 && (
+                <span className="text-xs"><SfProjectMessage id="/source_df17ae73da0e93f9b73fb14b" params={{p0: (Math.round(ai.output.length * 1.5).toLocaleString())}} /></span>
+              ))}} /></div>
           )}
           {ai.tokenUsage && !ai.isStreaming && (
-            <div className="text-[10px] text-text-muted mb-2">
-              Token: ↑{ai.tokenUsage.inputTokens.toLocaleString()} ↓{ai.tokenUsage.outputTokens.toLocaleString()}
-            </div>
+            <div className="text-[10px] text-text-muted mb-2"><SfProjectMessage id="/source_80896ae716237f670cd53315" params={{p0: (ai.tokenUsage.inputTokens.toLocaleString()), p1: (ai.tokenUsage.outputTokens.toLocaleString())}} /></div>
           )}
           {ai.error && (
             <div className="text-error text-sm p-3 bg-error/10 rounded-lg">{ai.error}</div>
@@ -389,9 +371,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
           {imagePrompt && (
             <div className="mt-4 p-3 bg-bg-elevated border border-border rounded-lg">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-text-secondary flex items-center gap-1">
-                  <Image className="w-3.5 h-3.5" /> 图像生成 Prompt（适用于 Midjourney / DALL-E）
-                </span>
+                <span className="text-xs font-medium text-text-secondary flex items-center gap-1"><SfProjectMessage id="/source_f7ec19f8abe8c95a0aa4d6eb" params={{p0: (<Image className="w-3.5 h-3.5" />)}} /></span>
                 <button
                   onClick={handleCopyPrompt}
                   className="flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-accent transition-colors"
@@ -408,7 +388,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
 
       <div className={`space-y-2 ${view === 'map' ? 'hidden' : ''}`}>
         {locations.length === 0 ? (
-          <p className="text-text-muted text-sm py-8 text-center">暂无地点，点击上方按钮添加</p>
+          <p className="text-text-muted text-sm py-8 text-center"><SfProjectMessage id="/source_e1b3ccddd040b678b3b74412" /></p>
         ) : (
           locations.map(loc => {
             const isExpanded = expandedId === loc.id
@@ -434,7 +414,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                       <div>
                         <label className="block text-xs text-text-muted mb-1">名称</label>
                         <CInput
-                          aria-label="地点名称"
+                          aria-label={sfProjectCopy.text("/source_7bf97d3a48aebf05c062c1ce")}
                           value={loc.name}
                           onChange={e => handleUpdateLocation(loc.id, { name: e.target.value })}
                           className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
@@ -453,13 +433,13 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs text-text-muted mb-1">上级地点</label>
+                        <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_ff88dba6f827a1a4054e3f6e" /></label>
                         <select
                           value={loc.parentId ?? ''}
                           onChange={e => handleUpdateLocation(loc.id, { parentId: e.target.value || null })}
                           className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         >
-                          <option value="">（顶级）</option>
+                          <option value=""><SfProjectMessage id="/source_2c5c8a8d2fcbde8ea51b810e" /></option>
                           {locations.filter(l => l.id !== loc.id).map(l => (
                             <option key={l.id} value={l.id}>{l.name}</option>
                           ))}
@@ -467,18 +447,18 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs text-text-muted mb-1">描述</label>
+                      <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_dc2ba467fc7ac96247845dff" /></label>
                       <CTextarea
-                        aria-label="地点描述"
+                        aria-label={sfProjectCopy.text("/source_4e3a614b089e65fcd658c5ec")}
                         value={loc.description}
                         onChange={e => handleUpdateLocation(loc.id, { description: e.target.value })}
                         className="w-full h-20 p-2 bg-bg-base border border-border rounded text-sm text-text-primary resize-y focus:outline-none focus:border-accent"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs text-text-muted mb-1">剧情重要性</label>
+                      <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_f26f54dbf91ab4a7466e5a98" /></label>
                       <CInput
-                        aria-label="剧情重要性"
+                        aria-label={sfProjectCopy.text("/source_f26f54dbf91ab4a7466e5a98")}
                         value={loc.significance}
                         onChange={e => handleUpdateLocation(loc.id, { significance: e.target.value })}
                         className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
@@ -488,10 +468,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                       <button
                         onClick={() => handleDeleteLocation(loc.id)}
                         className="flex items-center gap-1 px-3 py-1.5 text-red-400 hover:bg-red-500/10 text-xs rounded transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        删除地点
-                      </button>
+                      ><SfProjectMessage id="/source_35c5d298fe5c560f2b0c536a" params={{p0: (<Trash2 className="w-3.5 h-3.5" />)}} /></button>
                     </div>
                   </div>
                 )}
@@ -510,6 +487,8 @@ type SvgPreviewUrl = { source: string; url: string; attempt: number; dispose: ()
 
 /** The component owns only its temporary image URL, never stored SVG/media. */
 function GeographySvgPreview({ svg }: { svg: string }) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const [preview, setPreview] = useState<SvgPreviewUrl | null>(null)
   const owned = useRef<SvgPreviewUrl | null>(null)
   const [failedSource, setFailedSource] = useState<string | null>(null)
@@ -543,10 +522,7 @@ function GeographySvgPreview({ svg }: { svg: string }) {
     setFailedSource(svg)
   }
   return <div className="rounded-lg overflow-hidden border border-border bg-bg-base">
-    {currentUrl ? <img key={`${attempt}:${currentUrl}`} src={currentUrl} onError={handleImageError} alt="地理概念地图" className="block h-auto w-full" />
-      : failedSource === svg && <div role="alert" className="p-3 text-sm text-text-secondary">
-        地图预览暂不可用，原图已保留。
-        <button type="button" className="ml-3 underline" onClick={() => setAttempt(value => value + 1)}>重试预览</button>
-      </div>}
+    {currentUrl ? <img key={`${attempt}:${currentUrl}`} src={currentUrl} onError={handleImageError} alt={sfProjectCopy2.text("/source_7cdfc745c4a197d4234da159")} className="block h-auto w-full" />
+      : failedSource === svg && <div role="alert" className="p-3 text-sm text-text-secondary"><SfProjectMessage id="/source_041c06cebea4ad06534cb5c4" params={{p0: (<button type="button" className="ml-3 underline" onClick={() => setAttempt(value => value + 1)}><SfProjectMessage id="/source_0b484155ac5ac8a5bd10ff03" /></button>)}} /></div>}
   </div>
 }

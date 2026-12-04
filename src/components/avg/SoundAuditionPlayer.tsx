@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { sha256MediaData } from '../../lib/product-production/media-blob-store'
 import { createAvgSoundAuditionCaptureV1, type AvgSoundAuditionObservationV1 } from '../../lib/avg/sound-audition'
@@ -16,6 +17,8 @@ export default function SoundAuditionPlayer(props: Props) {
     props.durationMs, props.channelCount, props.loop, props.variant ?? 'original'])} {...props} />
 }
 function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs, channelCount, loop, disabled, variant = 'original', onObservation }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const versionName = variant === 'processed' ? '加工声音' : '原声音'
   const [playing, setPlaying] = useState(false), [error, setError] = useState('')
   const [observation, setObservation] = useState<AvgSoundAuditionObservationV1 | null>(null)
@@ -104,21 +107,21 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
       if (!e && alive.current) setError('当前浏览器不支持所需的原生声音输出，请使用兼容浏览器。')
     }
   }
-  return <section className="avg-sound-audition" aria-label="准确声音审听">
-    <p>{loop ? '本轮连续原速播放两遍，观察循环接缝后自动结束。' : '本轮从头完整原速播放一次，结束后逐项记录观察。'}中断、切换页面或静音后须重新从头审听。</p>
+  return <section className="avg-sound-audition" aria-label={sfProjectCopy.text("/source_c51b1f4ba645e1ecf4ce916a")}>
+    <p><SfProjectMessage id="/source_1006faeb00280b7644681703" params={{p0: (loop ? '本轮连续原速播放两遍，观察循环接缝后自动结束。' : '本轮从头完整原速播放一次，结束后逐项记录观察。')}} /></p>
     {error && <p role="alert">{error}</p>}
-    <div className="avg-actions"><button className="lf-action" disabled={disabled || playing || muted || volume <= 0} onClick={() => void start()}>从头审听{versionName}</button>
-      <button className="lf-action" disabled={!playing} onClick={interrupt}>中断本轮审听</button></div>
-    <label><input type="checkbox" checked={muted} onChange={event => {
+    <div className="avg-actions"><button className="lf-action" disabled={disabled || playing || muted || volume <= 0} onClick={() => void start()}><SfProjectMessage id="/source_39231c106fddf567d37c144f" params={{p0: (versionName)}} /></button>
+      <button className="lf-action" disabled={!playing} onClick={interrupt}><SfProjectMessage id="/source_d88469f619336c38550b3c7c" /></button></div>
+    <label><SfProjectMessage id="/source_3cf5cadca3eb53a927b22bf8" params={{p0: (<input type="checkbox" checked={muted} onChange={event => {
       const next = event.target.checked; setMuted(next)
       const e = engine.current; if (e?.gain) { e.gain.gain.value = next ? 0 : volume; observe(e, 'sample') }
-    }}/>审听静音</label>
-    <label>审听音量<input type="range" min="0" max="1" step="0.05" value={volume} onChange={event => {
+    }}/>)}} /></label>
+    <label><SfProjectMessage id="/source_7e0f3172865edd853dc09e15" params={{p0: (<input type="range" min="0" max="1" step="0.05" value={volume} onChange={event => {
       const next = Number(event.target.value); setVolume(next)
       const e = engine.current; if (e?.gain) { e.gain.gain.value = muted ? 0 : next; observe(e, 'sample') }
-    }}/></label>
-    {playing && <p role="status">原生审听进行中；完整次数 {observation?.completedCycles ?? 0}，连续接缝 {observation?.continuousLoops ?? 0}。</p>}
-    {playing && <progress aria-label="本轮原生播放进度" max={durationMs * (loop ? 2 : 1)} value={observation?.playedMs ?? 0}/>}
+    }}/>)}} /></label>
+    {playing && <p role="status"><SfProjectMessage id="/source_f641047049d143937555ff05" params={{p0: (observation?.completedCycles ?? 0), p1: (observation?.continuousLoops ?? 0)}} /></p>}
+    {playing && <progress aria-label={sfProjectCopy.text("/source_92867e3232d88895983bf665")} max={durationMs * (loop ? 2 : 1)} value={observation?.playedMs ?? 0}/>}
     {observation && !playing && <p role="status">{observation.outcome === 'ended'
       ? `${versionName}已完整原速播放 ${observation.completedCycles} 遍；仍须作者逐项判断。`
       : `本轮已中断或改变播放条件，保留 ${observation.playedMs} 毫秒观察；不能据此签发通过。`}</p>}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useTtrpgOpenPreviewEnabledV1 } from '../../lib/ttrpg/open-preview-preferences'
 import { Link } from 'react-router'
 import { useEffect, useMemo, useState } from 'react'
@@ -27,6 +28,8 @@ export default function TtrpgRuntimePanel(props: {
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null
   onOnlineHandoffConsumed?: () => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const store = useTtrpgRuntimePlayerStore()
   const { loading: selectionLoading, selectedSessionId, select: selectSession } = store
   const dialog = useDialog()
@@ -89,36 +92,36 @@ export default function TtrpgRuntimePanel(props: {
   return <div className="flex h-full min-h-[36rem] flex-col bg-bg-base lg:flex-row" data-testid="ttrpg-runtime-panel">
     <aside className="max-h-[28rem] w-full shrink-0 overflow-y-auto border-b border-border bg-bg-surface p-4 lg:max-h-none lg:w-72 lg:border-b-0 lg:border-r">
       <div className="mb-4">
-        <div className="mb-1 flex items-center gap-2"><Dices className="h-4 w-4 text-accent" /><h2 className="font-semibold text-text-primary">跑团存档</h2></div>
-        <p className="text-xs leading-relaxed text-text-muted">选择一个存档，继续你的冒险。每个存档独立保存角色、线索与选择。</p>
+        <div className="mb-1 flex items-center gap-2"><Dices className="h-4 w-4 text-accent" /><h2 className="font-semibold text-text-primary"><SfProjectMessage id="/source_8a4280be4f13075248b31189" /></h2></div>
+        <p className="text-xs leading-relaxed text-text-muted"><SfProjectMessage id="/source_bc88ba8d0ca661f0f2321e8c" /></p>
       </div>
       <div className="mb-4 rounded-lg border border-accent/30 bg-accent/5 p-3 text-xs leading-5 text-text-secondary" data-testid="formal-runtime-release-only">
-        <div className="flex items-center gap-2 font-medium text-text-primary"><ShieldCheck className="h-3.5 w-3.5 text-accent" />产品来源已锁定</div>
-        <p className="mt-1">游戏内容已固定，冒险进度自动保存在当前设备。</p>
+        <div className="flex items-center gap-2 font-medium text-text-primary"><SfProjectMessage id="/source_89167eacd8dce175a53415fe" params={{p0: (<ShieldCheck className="h-3.5 w-3.5 text-accent" />)}} /></div>
+        <p className="mt-1"><SfProjectMessage id="/source_026a279298f531cdf644f1bc" /></p>
       </div>
       <div className="space-y-1">
         {sessions.map(session => <button key={session.id} disabled={busy} onClick={() => { void store.select(session.id!); props.onSessionSelected?.(session.id!) }} className={`w-full rounded px-3 py-2 text-left ${session.id === store.selectedSessionId ? 'bg-accent/10 text-accent' : 'text-text-secondary hover:bg-bg-hover'}`}>
           <div className="truncate text-sm font-medium">{session.title}</div>
-          <div className="mt-0.5 text-[11px] text-text-muted">跑团 · {session.status}</div>
+          <div className="mt-0.5 text-[11px] text-text-muted"><SfProjectMessage id="/source_5151d48ab3e9fab382fcb349" params={{p0: (session.status)}} /></div>
         </button>)}
-        {!store.loading && sessions.length === 0 && <p className="py-6 text-center text-xs text-text-muted">还没有跑团产品存档，请先完成制作或启动可玩预览。</p>}
+        {!store.loading && sessions.length === 0 && <p className="py-6 text-center text-xs text-text-muted"><SfProjectMessage id="/source_251be29bd8ef0f1940f4211c" /></p>}
       </div>
     </aside>
     <main className="min-w-0 flex-1 overflow-y-auto p-6">
-      {!selected ? <div className="flex h-full items-center justify-center text-sm text-text-muted">请先完成跑团制作，并从已验证的发布或预览进入。</div> : store.runtimeState.ttrpg?.product ? <div className="mx-auto max-w-6xl space-y-4">
+      {!selected ? <div className="flex h-full items-center justify-center text-sm text-text-muted"><SfProjectMessage id="/source_5dff33ceec4b0865a3510ba4" /></div> : store.runtimeState.ttrpg?.product ? <div className="mx-auto max-w-6xl space-y-4">
         <header className="flex items-start justify-between gap-4">
-          <div><div className="mb-1 text-xs text-text-muted">PLAY / TTRPG</div><h1 className="text-xl font-semibold text-text-primary">{selected.title}</h1><p className="mt-1 text-xs text-text-muted">冻结来源 · 事件 {store.runtimeState.lastSequence} · 检查点 {store.checkpoints.length}</p></div>
-          <button disabled={busy} onClick={() => void remove()} className="rounded p-2 text-danger hover:bg-danger/10" title="删除跑团存档" aria-label={`删除跑团存档 ${selected.title}`}><Trash2 className="h-4 w-4" /></button>
+          <div><div className="mb-1 text-xs text-text-muted"><SfProjectMessage id="/source_1814a5adf8ef9090158dd9c3" /></div><h1 className="text-xl font-semibold text-text-primary">{selected.title}</h1><p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_d36d614357138e0b7932ab83" params={{p0: (store.runtimeState.lastSequence), p1: (store.checkpoints.length)}} /></p></div>
+          <button disabled={busy} onClick={() => void remove()} className="rounded p-2 text-danger hover:bg-danger/10" title={sfProjectCopy.text("/source_04bbd05c304362e204c8abff")} aria-label={`删除跑团存档 ${selected.title}`}><Trash2 className="h-4 w-4" /></button>
         </header>
         {(store.error || actionError) && <div className="rounded border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{actionError || store.error}</div>}
-        {((!props.authorPanel && !props.initialOnlineHandoff) || (openRun && (props.authorPanel === 'inventory' || props.authorPanel === 'tabletop') && !props.initialOnlineHandoff)) && <fieldset disabled={saving} aria-label="跑团游玩桌面">
+        {((!props.authorPanel && !props.initialOnlineHandoff) || (openRun && (props.authorPanel === 'inventory' || props.authorPanel === 'tabletop') && !props.initialOnlineHandoff)) && <fieldset disabled={saving} aria-label={sfProjectCopy.text("/source_0b0b0ae022796ca8edf88af9")}>
           <TtrpgPlayTable key={selected.id} session={selected} state={store.runtimeState}
             scope={props.workspaceScope} onChanged={() => store.select(selected.id!)} onCheckpoint={name => store.checkpoint(name)} onBusyChange={setPlaying} />
         </fieldset>}
-        <Link to={`/play/session/${selected.id}`} className="inline-flex text-sm text-accent">打开沉浸游玩页面 →</Link>
+        <Link to={`/play/session/${selected.id}`} className="inline-flex text-sm text-accent"><SfProjectMessage id="/source_83fc44c458de87e53daaa586" /></Link>
         {(!openRun || openPreview) && <button className="text-xs text-text-muted underline underline-offset-4" onClick={() => setToolsOpen(value => !value)}>{openRun ? (toolsOpen ? '收起存档工具' : '存档与分支') : (toolsOpen ? '收起主持工具' : '主持、联机与存档工具')}</button>}
         {openRun ? <>
-          {(props.authorPanel === 'room' || props.initialOnlineHandoff) && <section role="status"><p>开放跑团的联机桌面尚未开放。当前冒险与进度已保留，请返回游玩页继续。</p></section>}
+          {(props.authorPanel === 'room' || props.initialOnlineHandoff) && <section role="status"><p><SfProjectMessage id="/source_62f1fd57489be1332394c880" /></p></section>}
           {openPreview && (props.authorPanel === 'history' || toolsOpen) && <TtrpgOpenSavePanel key={selected.id}
             session={selected} checkpoints={store.checkpoints} busy={playing}
             onBusyChange={setSaving} onCheckpoint={name => store.checkpoint(name)}
@@ -137,7 +140,7 @@ export default function TtrpgRuntimePanel(props: {
           initialOnlineHandoff={props.initialOnlineHandoff}
           onOnlineHandoffConsumed={props.onOnlineHandoffConsumed}
         />}
-      </div> : <div className="rounded border border-danger/30 bg-danger/10 p-4 text-sm text-danger">该存档缺少正式跑团产品状态，已被拒绝进入运行界面。请从 ProductRelease 重新创建实例。</div>}
+      </div> : <div className="rounded border border-danger/30 bg-danger/10 p-4 text-sm text-danger"><SfProjectMessage id="/source_8bec2489e296f6bcfe76a0ee" /></div>}
     </main>
   </div>
 }

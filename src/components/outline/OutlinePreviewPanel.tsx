@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Check, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
@@ -34,9 +35,7 @@ export default function OutlinePreviewPanel({
         <span className="text-sm font-medium text-accent">{label}</span>
         <div className="flex gap-2">
           <button onClick={onCancel} disabled={saving}
-            className="flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-text-primary rounded transition-colors">
-            <X className="w-3 h-3" /> 取消
-          </button>
+            className="flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-text-primary rounded transition-colors"><SfProjectMessage id="/source_4ece11a7e5328a4013e6c55b" params={{p0: (<X className="w-3 h-3" />)}} /></button>
           <button onClick={() => { void handleConfirm() }} disabled={!canConfirm || saving}
             className="flex items-center gap-1 px-3 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
             <Check className="w-3 h-3" /> {saving ? '正在写入…' : canConfirm ? '确认写入' : (disabledReason ?? '缺少 durable 候选')}

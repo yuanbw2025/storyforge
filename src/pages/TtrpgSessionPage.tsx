@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import ProductFrame from '../components/navigation/ProductFrame'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -16,6 +17,8 @@ export default function TtrpgSessionPage() {
 }
 
 export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: number; embedded?: boolean }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const navigate = useNavigate()
   const [checkpoints, setCheckpoints] = useState<ProductRuntimeCheckpoint[]>([])
   const [restoring, setRestoring] = useState(false), [playing, setPlaying] = useState(false)
@@ -62,21 +65,21 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
     }
   }
   return <div className={`sf-community sf-community-playing${embedded ? " sf-community-embedded" : ""}`}>
-    <header className="sf-community-nav"><Link to="/ttrpg/library"><ArrowLeft size={16} />我的冒险</Link><Link to={`/home/settings?returnTo=${encodeURIComponent(`/play/session/${sessionId}`)}`}><Settings size={16} />API 设置</Link></header>
+    <header className="sf-community-nav"><Link to="/ttrpg/library"><SfProjectMessage id="/source_ebdd7809934251547ab7127c" params={{p0: (<ArrowLeft size={16} />)}} /></Link><Link to={`/home/settings?returnTo=${encodeURIComponent(`/play/session/${sessionId}`)}`}><SfProjectMessage id="/source_d0025068b4f303a6e270e96b" params={{p0: (<Settings size={16} />)}} /></Link></header>
     <main className="sf-community-table">
-      {loaded && checkpoints.length > 0 && <details className="sf-community-checkpoints"><summary>读取存档 · {checkpoints.length}</summary>
-        <p>读取时会另建一条冒险记录，保留现在的进度。</p>
-        {playing && <p>请等待本轮主持结束，或停止主持后再读取存档。</p>}
+      {loaded && checkpoints.length > 0 && <details className="sf-community-checkpoints"><summary><SfProjectMessage id="/source_041cdbf7e543bc91e9450139" params={{p0: (checkpoints.length)}} /></summary>
+        <p><SfProjectMessage id="/source_3b6263118cd8ba36e976ec84" /></p>
+        {playing && <p><SfProjectMessage id="/source_5e69b611f7b6d617bb8cf851" /></p>}
         {checkpoints.map(checkpoint => <button key={checkpoint.id} disabled={restoring || playing} onClick={() => void restore(checkpoint)}>
           {checkpoint.name} · {new Date(checkpoint.createdAt).toLocaleString('zh-CN')}</button>)}
       </details>}
-      {restoreError && <div className="sf-community-error" role="alert"><p>{restoreError}</p><p>当前冒险没有被替换，你可以继续游玩或选择其他存档。</p><button onClick={() => setRestoreError('')}>返回当前冒险</button></div>}
-      {loadError && <div className="sf-community-error" role="alert"><p>{loadError}</p><button onClick={() => setLoadAttempt(attempt => attempt + 1)}>重新读取冒险</button></div>}
-      {restoring && <p role="status">正在读取存档，当前进度会保留…</p>}
-      {loaded ? <fieldset className="sf-community-table-controls" disabled={restoring} aria-label="冒险桌面">
+      {restoreError && <div className="sf-community-error" role="alert"><p>{restoreError}</p><p><SfProjectMessage id="/source_5f91ab02860200893e31c9c8" /></p><button onClick={() => setRestoreError('')}><SfProjectMessage id="/source_64eed5c5c2c2184af2f1dd7d" /></button></div>}
+      {loadError && <div className="sf-community-error" role="alert"><p>{loadError}</p><button onClick={() => setLoadAttempt(attempt => attempt + 1)}><SfProjectMessage id="/source_06dc947683143ee11a326dfc" /></button></div>}
+      {restoring && <p role="status"><SfProjectMessage id="/source_62e60dba985cd9b78f16ad9a" /></p>}
+      {loaded ? <fieldset className="sf-community-table-controls" disabled={restoring} aria-label={sfProjectCopy.text("/source_40807a13475175b3f908b466")}>
         <TtrpgPlayTable {...loaded} onChanged={refresh} onBusyChange={setPlaying}
           onCheckpoint={async name => { await createProductRuntimeCheckpoint({ sessionId, name }); await refresh() }} />
-      </fieldset> : !loadError && <p role="status">正在恢复你的冒险…</p>}
+      </fieldset> : !loadError && <p role="status"><SfProjectMessage id="/source_cf4e383a1f8c7ba4e79ba840" /></p>}
     </main>
   </div>
 }

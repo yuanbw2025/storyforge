@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Archive, MessageCircle, MousePointerClick, ScrollText, Send, TerminalSquare } from 'lucide-react'
 import type {
@@ -140,6 +141,8 @@ function SystemReceipt({ feedback, notifications }: {
   feedback: TextOpenWorldFeedbackReceiptV1 | null
   notifications: readonly TextOpenWorldPlayerNotificationV1[]
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   if (!feedback) return null
   const presentation = projectTextOpenWorldPlayerFeedbackV1(feedback, notifications)
   return <section
@@ -148,15 +151,12 @@ function SystemReceipt({ feedback, notifications }: {
     role="status"
     aria-live="polite"
     aria-atomic="true"
-    aria-label="系统结算回执"
+    aria-label={sfProjectCopy.text("/source_e9b4f0605f53ac3d1e6ebcc4")}
   >
-    <header><TerminalSquare aria-hidden="true" /><strong>系统结算回执</strong></header>
+    <header><TerminalSquare aria-hidden="true" /><strong><SfProjectMessage id="/source_e9b4f0605f53ac3d1e6ebcc4" /></strong></header>
     <h3>{presentation.headline}</h3>
     {presentation.details.map((detail, index) => <p key={index}>{detail}</p>)}
-    <small>
-      正式证据 {feedback.evidenceEventSequences.map(sequence => `#${sequence}`).join('、') || '预检'}
-      {' · '}{feedback.status}
-    </small>
+    <small><SfProjectMessage id="/source_0f06a380b72986d877ca0a40" params={{p0: (feedback.evidenceEventSequences.map(sequence => `#${sequence}`).join('、') || '预检'), p1: (' · '), p2: (feedback.status)}} /></small>
   </section>
 }
 
@@ -180,7 +180,7 @@ function PublishedScene({
       data-asset-key={background.assetKey ?? undefined}
     />}
     <header>
-      <span><ScrollText aria-hidden="true" />冻结叙事</span>
+      <span><SfProjectMessage id="/source_80750bb1afb47c00cf76d9cd" params={{p0: (<ScrollText aria-hidden="true" />)}} /></span>
       <small>{scene.sourceKind}</small>
     </header>
     <h1>{scene.title}</h1>
@@ -191,7 +191,7 @@ function PublishedScene({
     <p>{scene.bodyText}</p>
     {scene.sourceKind === 'actor-dialogue' && scene.actor && <section className="open-world-scene-dialogue" data-testid="text-open-world-npc-dialogue">
       <header>
-        <span><MessageCircle aria-hidden="true" />NPC 对话 · {scene.actor.name}</span>
+        <span><SfProjectMessage id="/source_add0337887495a297c091526" params={{p0: (<MessageCircle aria-hidden="true" />), p1: (scene.actor.name)}} /></span>
         <small>{ATTITUDE_LABELS[scene.actor.attitude]} · {scene.actor.greetingTone}</small>
       </header>
       <blockquote>{scene.openingText}</blockquote>
@@ -216,6 +216,8 @@ export default function TextOpenWorldScenePanel({
   onCommitMemory,
   onTutorialAvailabilityChange,
 }: TextOpenWorldScenePanelProps) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const [selectedSceneKey, setSelectedSceneKey] = useState<string | null>(projection.recommendedSceneKey)
   const [naturalInput, setNaturalInput] = useState('')
   const [notice, setNotice] = useState<InteractionNotice>(null)
@@ -516,7 +518,7 @@ export default function TextOpenWorldScenePanel({
   return <div className="open-world-scene-stack">
     {projection.status === 'ready' && scenes.length > 1 && <nav
       className="open-world-scene-selector"
-      aria-label="当前可演绎场景"
+      aria-label={sfProjectCopy2.text("/source_248de1e42d5fe44637007ea2")}
     >
       {scenes.map(item => <button
         key={item.key}
@@ -547,13 +549,12 @@ export default function TextOpenWorldScenePanel({
         alt={background.altText}
         data-asset-key={background.assetKey ?? undefined}
       />}
-      <small>{fallback.regionTitle} · 兼容场景</small>
+      <small><SfProjectMessage id="/source_5ccbf094c758799ceb7d5c6e" params={{p0: (fallback.regionTitle)}} /></small>
       <h1>{fallback.locationTitle}</h1>
       <p>{fallback.description}</p>
-      <span>{fallback.playerName} · 事件 #{eventSequence}</span>
+      <span><SfProjectMessage id="/source_7a30cf26818641fb7deb37f3" params={{p0: (fallback.playerName), p1: (eventSequence)}} /></span>
       {projection.status === 'unsupported' && <aside className="open-world-scene-compatibility" role="note">
-        此存档绑定的是旧版运行包，不含冻结的 P9 场景正文和三类输入绑定；系统行动仍可继续，叙事与自然输入不会被伪造。
-      </aside>}
+        <SfProjectMessage id="/source_e161d13496d2fe17766e34ce" /></aside>}
     </article>}
 
     <SystemReceipt feedback={feedback} notifications={notifications} />
@@ -563,9 +564,9 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-runtime-dialogue"
       role="log"
       aria-live="polite"
-      aria-label="本场景临时对白"
+      aria-label={sfProjectCopy2.text("/source_ff6906bd1988e839f68ac0d1")}
     >
-      <header><MessageCircle aria-hidden="true" /><strong>本场景临时对白</strong><small>不直接写入游戏状态</small></header>
+      <header><MessageCircle aria-hidden="true" /><strong><SfProjectMessage id="/source_ff6906bd1988e839f68ac0d1" /></strong><small><SfProjectMessage id="/source_494a135982f884102949f0be" /></small></header>
       {dialogueTurns.map((turn, index) => {
         const actionLabels = turn.recommendedActionKeys.flatMap(key => actionByKey.get(key)?.action.label ?? [])
         const choiceLabels = turn.recommendedChoiceKeys.flatMap(key => scene?.fixedChoices.find(choice => choice.key === key)?.label ?? [])
@@ -581,7 +582,7 @@ export default function TextOpenWorldScenePanel({
             </small>}
           </header>
           <p>{turn.text}</p>
-          {recommendations.length > 0 && <small>可考虑：{recommendations.join('、')}（未执行）</small>}
+          {recommendations.length > 0 && <small><SfProjectMessage id="/source_ebd8dd82e2d95af25e28af45" params={{p0: (recommendations.join('、'))}} /></small>}
           {turn.source === 'frozen-scene-fallback' && turn.boundaryExplanation && <small>{turn.boundaryExplanation}</small>}
         </article>
       })}
@@ -606,10 +607,10 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-runtime-memory"
       aria-label={`${scene.actor.name}的长期记忆`}
     >
-      <header><Archive aria-hidden="true" /><strong>{scene.actor.name}的长期记忆</strong><small>随当前存档分支重放</small></header>
+      <header><Archive aria-hidden="true" /><strong><SfProjectMessage id="/source_96adc00aaf726808400d1cc0" params={{p0: (scene.actor.name)}} /></strong><small><SfProjectMessage id="/source_560f478f9836463739eccd67" /></small></header>
       {longTermMemories.filter(memory => memory.actorKey === scene.actor?.key).slice(-4).reverse().map(memory => <article key={memory.memoryKey}>
         <p>{memory.summary}</p>
-        <small>第 {Math.floor(memory.worldMinute / 1_440) + 1} 天 · {memory.inherited ? '继承自父分支' : `事件 #${memory.committedSequence}`}</small>
+        <small><SfProjectMessage id="/source_b07bea0c18ec102d407bbb0a" params={{p0: (Math.floor(memory.worldMinute / 1_440) + 1), p1: (memory.inherited ? '继承自父分支' : `事件 #${memory.committedSequence}`)}} /></small>
       </article>)}
     </section>}
 
@@ -630,7 +631,7 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-fixed-choices"
       data-open-world-ui-key="play.fixed-choices"
     >
-      <header><MousePointerClick aria-hidden="true" /><strong>固定选项</strong><small>选择后进入同一 Action 规则</small></header>
+      <header><MousePointerClick aria-hidden="true" /><strong><SfProjectMessage id="/source_34c9775a5f235f2c28ef16f4" /></strong><small><SfProjectMessage id="/source_c3ee1b5673fe5806391c9c17" /></small></header>
       <div className="open-world-scene-choice-list">
         {scene.fixedChoices.map(choice => <button
           key={choice.key}
@@ -648,7 +649,7 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-system-actions"
       data-open-world-ui-key="play.system-actions"
     >
-      <header><TerminalSquare aria-hidden="true" /><strong>系统 Action · 当前可执行行动</strong><small>由确定性规则直接校验</small></header>
+      <header><TerminalSquare aria-hidden="true" /><strong><SfProjectMessage id="/source_d6d81768b6def2688f259a59" /></strong><small><SfProjectMessage id="/source_e762ea55bac5a200dca29906" /></small></header>
       <div className="open-world-scene-action-list">
         {sceneActions.map(action => <button
           key={action.action.key}
@@ -658,7 +659,7 @@ export default function TextOpenWorldScenePanel({
         >
           <strong>{action.action.label}</strong><small>{action.action.description}</small>
         </button>)}
-        {!sceneActions.length && <p>当前场景没有可执行的系统行动。</p>}
+        {!sceneActions.length && <p><SfProjectMessage id="/source_edb2d82da44bd7363642c947" /></p>}
       </div>
     </section>
 
@@ -667,9 +668,9 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-natural-input"
       data-open-world-ui-key="play.natural-language"
     >
-      <header><MessageCircle aria-hidden="true" /><strong>自然语言</strong><small>冻结例句 + AI 语义理解</small></header>
+      <header><MessageCircle aria-hidden="true" /><strong><SfProjectMessage id="/source_45187020c9bce6283e0c76b4" /></strong><small><SfProjectMessage id="/source_ca22ff46006daba8859ba0af" /></small></header>
       <form onSubmit={event => { event.preventDefault(); void submitNaturalInput() }}>
-        <label htmlFor="text-open-world-natural-command">你想怎么做？</label>
+        <label htmlFor="text-open-world-natural-command"><SfProjectMessage id="/source_fb8d3c6ed2d53a6c80f33cd8" /></label>
         <div>
           <input
             id="text-open-world-natural-command"
@@ -683,16 +684,13 @@ export default function TextOpenWorldScenePanel({
           </button>
         </div>
       </form>
-      {naturalCandidates.length > 0 && <p className="open-world-scene-examples">
-        可识别示例：{naturalCandidates.slice(0, 3).map(candidate => candidate.example).join(' / ')}
-      </p>}
+      {naturalCandidates.length > 0 && <p className="open-world-scene-examples"><SfProjectMessage id="/source_ac43c23c18e22595ffd6938e" params={{p0: (naturalCandidates.slice(0, 3).map(candidate => candidate.example).join(' / '))}} /></p>}
       <p className="open-world-scene-boundary-copy">
-        AI只可选择当前已投影的既有行动；角色对白场景还可生成不写状态的受限对白。无法识别的描述不会创建任务、地点、结果或直接修改状态。
-      </p>
+        <SfProjectMessage id="/source_9620a09060ae125f14a9efe7" /></p>
       {pendingIntentOptions.length > 0 && <div
         className="open-world-scene-choice-list"
         role="group"
-        aria-label="请选择自由输入的解释"
+        aria-label={sfProjectCopy2.text("/source_c5083bf4cfcc52a8730835a7")}
         data-testid="text-open-world-intent-options"
       >
         {pendingIntentOptions.map(option => <button

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Component, type ReactNode, type ErrorInfo } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { recordRuntimeDiagnosticError } from '../../lib/diagnostics/runtime-errors'
@@ -56,11 +57,11 @@ export default class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="flex flex-col items-center justify-center min-h-[300px] p-8 text-center">
           <AlertTriangle className="w-12 h-12 text-warning mb-4" />
-          <h2 className="text-lg font-bold text-text-primary mb-2">出了点问题 😅</h2>
+          <h2 className="text-lg font-bold text-text-primary mb-2"><SfProjectMessage id="/source_a72a4f64227117d2eaf3c6a9" /></h2>
           <p className="text-sm text-text-muted mb-4 max-w-md">
             {this.state.error?.message || '发生了未知错误'}
           </p>
-          {isModuleLoadFailure(this.state.error) && <p className="text-xs text-text-muted mb-4 max-w-md">重试会先保存编辑，再重新加载页面；尚在运行的任务可能中断。</p>}
+          {isModuleLoadFailure(this.state.error) && <p className="text-xs text-text-muted mb-4 max-w-md"><SfProjectMessage id="/source_1e8ce3397ca5d93797dda683" /></p>}
           {this.state.recoveryError && <p role="alert" className="text-sm text-error mb-4">{this.state.recoveryError}</p>}
           <button
             data-diagnostic-action="retry" onClick={() => void this.handleReset()}

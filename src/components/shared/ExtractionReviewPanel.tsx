@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Check, Loader2, Sparkles, X } from 'lucide-react'
 
 interface Props<T> {
@@ -37,13 +38,11 @@ export default function ExtractionReviewPanel<T>({
         </button>
       </div>
       {loading && (
-        <div className="flex items-center gap-2 text-xs text-text-muted">
-          <Loader2 className="w-4 h-4 animate-spin" /> AI 正在分析并整理候选项…
-        </div>
+        <div className="flex items-center gap-2 text-xs text-text-muted"><SfProjectMessage id="/source_bdd2f28c594e3030702234e1" params={{p0: (<Loader2 className="w-4 h-4 animate-spin" />)}} /></div>
       )}
       {error && <p className="text-xs text-red-400">{error}</p>}
       {!loading && !error && items.length === 0 && (
-        <p className="text-xs text-text-muted">没有发现可写入的新内容。</p>
+        <p className="text-xs text-text-muted"><SfProjectMessage id="/source_40869333980530bbc8ef607b" /></p>
       )}
       {(items.length > 0 || (!loading && !error && allowEmptyConfirm)) && (
         <>

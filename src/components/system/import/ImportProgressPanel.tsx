@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { useImportStatusStore } from '../../../stores/import-status'
 import { useImportSessionStore } from '../../../stores/import-session'
@@ -29,12 +30,8 @@ export default function ImportProgressPanel() {
     <div className="bg-bg-surface border border-border rounded-xl p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <div className="text-sm font-semibold text-text-primary">
-            分块进度 · {session.filename}
-          </div>
-          <div className="text-xs text-text-muted mt-0.5">
-            共 {session.totalChunks} 块 · 每块约 {session.chunkSize.toLocaleString()} 字 · 总 {session.totalChars.toLocaleString()} 字
-          </div>
+          <div className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_fa797974edecfa9933e90665" params={{p0: (session.filename)}} /></div>
+          <div className="text-xs text-text-muted mt-0.5"><SfProjectMessage id="/source_56c829e9473b53ae1966b641" params={{p0: (session.totalChunks), p1: (session.chunkSize.toLocaleString()), p2: (session.totalChars.toLocaleString())}} /></div>
         </div>
         <div className="text-right text-xs">
           <div className="text-success">✓ {status.finishedChunks}</div>
@@ -56,13 +53,8 @@ export default function ImportProgressPanel() {
 
       {/* 当前正在跑的 chunk 明细 */}
       {status.activeChunkIndex !== null && (
-        <div className="mt-3 px-3 py-2 bg-accent/5 border border-accent/20 rounded text-xs text-accent">
-          <Loader2 className="inline w-3 h-3 animate-spin mr-1" />
-          正在处理第 {status.activeChunkIndex + 1}/{session.totalChunks} 块
-          {status.activeAttempts > 1 && ` · 第 ${status.activeAttempts} 次尝试`}
-          {session.chunks[status.activeChunkIndex]?.label &&
-            ` · ${session.chunks[status.activeChunkIndex].label}`}
-        </div>
+        <div className="mt-3 px-3 py-2 bg-accent/5 border border-accent/20 rounded text-xs text-accent"><SfProjectMessage id="/source_40fa36e66ae6e0484e26b3ce" params={{p0: (<Loader2 className="inline w-3 h-3 animate-spin mr-1" />), p1: (status.activeChunkIndex + 1), p2: (session.totalChunks), p3: (status.activeAttempts > 1 && ` · 第 ${status.activeAttempts} 次尝试`), p4: (session.chunks[status.activeChunkIndex]?.label &&
+            ` · ${session.chunks[status.activeChunkIndex].label}`)}} /></div>
       )}
     </div>
   )

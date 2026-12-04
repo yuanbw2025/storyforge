@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useRef, useState} from 'react'
 import type {CharacterInteractionRuntimeState, WorkspaceScope} from '../../lib/types'
 import {CHAT_MEMORY_KIND_LABELS, CHAT_MEMORY_STATUS_LABELS, chatMemoryPlayerViewV1, readChatMemoryManagementPlanV1,
@@ -42,42 +43,44 @@ export default function MemoryPanel(props: Props) {
       className="space-y-2 rounded border border-border bg-bg-base p-3 text-sm focus:outline focus:outline-2 focus:outline-accent">
       <div className="flex flex-wrap items-center justify-between gap-2"><strong>{item.participantName} · {CHAT_MEMORY_KIND_LABELS[item.kind]}</strong><span className="text-xs text-text-muted">{CHAT_MEMORY_STATUS_LABELS[item.status]}</span></div>
       <p className="whitespace-pre-wrap break-words text-text-secondary">{item.content ?? legacyNotice}</p>
-      {item.authoredByPlayer && <p className="text-xs text-text-muted">由你修正 · 作为记忆摘要使用，不改写已发生的故事</p>}
-      {item.playerPinned && <p className="text-xs text-accent">已固定 · 使用期间每轮保留，停用期间不读取</p>}
-      <details className="text-xs"><summary className="cursor-pointer py-1 text-accent">查看原消息依据（{item.sources.length}）</summary><div className="mt-2 space-y-2">{item.sources.map(source => <blockquote key={source.messageId} className="border-l-2 border-border pl-3">
+      {item.authoredByPlayer && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a9fac2ac4d86ab85562ab4fd" /></p>}
+      {item.playerPinned && <p className="text-xs text-accent"><SfProjectMessage id="/source_176b5e168c652a22ceddfa48" /></p>}
+      <details className="text-xs"><summary className="cursor-pointer py-1 text-accent"><SfProjectMessage id="/source_3565054f080ef7f71a1249d3" params={{p0: (item.sources.length)}} /></summary><div className="mt-2 space-y-2">{item.sources.map(source => <blockquote key={source.messageId} className="border-l-2 border-border pl-3">
         <p className="mb-1 text-text-muted">{source.speaker}{source.replaced ? ' · 已被后续回复替换' : ''}</p><p className="whitespace-pre-wrap break-words">{source.text}</p>
       </blockquote>)}</div></details>
       {historical ? <p className="text-xs text-text-muted">{item.status === 'superseded' ? '后续对话只使用修正后的有效条目。' : '保留操作历史，不用于后续对话。'}</p> : <div className="flex flex-wrap gap-2">
-        {item.status === 'proposed' && <><button className={button} disabled={disabled || !item.reviewed} onClick={() => void apply(item, {kind: 'accept'})}>采用</button><button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'reject'})}>拒绝</button></>}
+        {item.status === 'proposed' && <><button className={button} disabled={disabled || !item.reviewed} onClick={() => void apply(item, {kind: 'accept'})}><SfProjectMessage id="/source_6f6004072ae719c784673f59" /></button><button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'reject'})}>拒绝</button></>}
         <button className={button} disabled={disabled || plan !== null} onClick={() => void perform(async () => {setPlan(await read(item.memoryId))})}>{item.status === 'proposed' ? '依据原消息修正并采用' : '修正记忆'}</button>
-        {item.status === 'accepted' && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'disable'})}>停用</button>}
-        {item.status === 'disabled' && <button className={button} disabled={disabled || item.sources.some(s => s.replaced)} onClick={() => void apply(item, {kind: 'enable'})}>恢复使用</button>}
+        {item.status === 'accepted' && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'disable'})}><SfProjectMessage id="/source_4e6fd0e28c55860b8905d8ed" /></button>}
+        {item.status === 'disabled' && <button className={button} disabled={disabled || item.sources.some(s => s.replaced)} onClick={() => void apply(item, {kind: 'enable'})}><SfProjectMessage id="/source_03544575037057b0f94150ca" /></button>}
         {props.interaction.chatNarrative && ['accepted', 'disabled'].includes(item.status) && <button className={button}
           disabled={disabled || !item.playerPinned && (item.content === null || item.sources.some(s => s.replaced))}
           onClick={() => void apply(item, {kind: item.playerPinned ? 'unpin' : 'pin'})}>{item.playerPinned ? '取消固定' : '固定为必读记忆'}</button>}
-        {['accepted', 'disabled'].includes(item.status) && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'revoke'})}>撤回并保留历史</button>}
+        {['accepted', 'disabled'].includes(item.status) && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'revoke'})}><SfProjectMessage id="/source_bf2fa345636549a6e81aac19" /></button>}
       </div>}
-      {replacement && <button type="button" className={button} onClick={() => followCorrection(replacement.memoryId)}>查看修正后的条目 · {CHAT_MEMORY_STATUS_LABELS[replacement.status]}</button>}
-      {item.sources.some(s => s.replaced) && <p className="text-xs text-text-muted">原依据已有替换；可以停用或撤回，修正时请选用有效消息。</p>}
+      {replacement && <button type="button" className={button} onClick={() => followCorrection(replacement.memoryId)}><SfProjectMessage id="/source_131a434de409f7f67ee6083b" params={{p0: (CHAT_MEMORY_STATUS_LABELS[replacement.status])}} /></button>}
+      {item.sources.some(s => s.replaced) && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_c2d6c09828ffbf85ee188a48" /></p>}
     </article>
   }
   return <div data-testid="chat-memory-panel" className="min-w-0 rounded border border-border bg-bg-surface p-4">
-    <h2 className="text-sm font-semibold">角色关键记忆</h2>
-    <p className="mb-3 mt-1 text-xs text-text-muted">使用中的摘要会影响后续对话。停用可恢复；撤回保留历史。修正不改变原消息或已经发生的剧情。</p>
-    {props.interaction.chatNarrative && <p className="mb-3 text-xs text-text-muted">普通记忆按本轮话题、角色目标和未完成事项选取。固定记忆每轮保留；固定内容超出预算时会暂停，请减少固定范围。旧摘要须先修正再固定。</p>}
+    <h2 className="text-sm font-semibold"><SfProjectMessage id="/source_55fe9730a0b5ddcf0c364430" /></h2>
+    <p className="mb-3 mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_0966074942962527ba3fab5f" /></p>
+    {props.interaction.chatNarrative && <p className="mb-3 text-xs text-text-muted"><SfProjectMessage id="/source_84674ab3340d36749e2eb7ee" /></p>}
     {error && <p role="alert" className="mb-3 break-words text-sm text-danger">{error}</p>}
     {plan && <MemoryEditor key={plan.memory.memoryId} plan={plan} stale={props.sequence !== plan.baseSequence} disabled={disabled}
       onRefresh={() => perform(async () => {setPlan(await read(plan.memory.memoryId))})}
       onCancel={() => {setPlan(null); setError('')}}
       onSave={action => perform(async () => {await props.onApply(plan, action); setPlan(null)})} />}
     <div className="space-y-3">{current.map(item => card(item))}</div>
-    {!current.length && <p className="text-sm text-text-muted">暂无使用中或待确认的记忆。结束场景时可整理提议，采用后才用于后续对话。</p>}
-    {!!history.length && <details className="mt-4"><summary className="cursor-pointer py-2 text-sm">历史记录（{history.length}）</summary><div className="mt-2 space-y-3">{history.map(item => card(item, true))}</div></details>}
+    {!current.length && <p className="text-sm text-text-muted"><SfProjectMessage id="/source_15c2873c9f6987de9cbe0aec" /></p>}
+    {!!history.length && <details className="mt-4"><summary className="cursor-pointer py-2 text-sm"><SfProjectMessage id="/source_92902dd0985123535c8cda93" params={{p0: (history.length)}} /></summary><div className="mt-2 space-y-3">{history.map(item => card(item, true))}</div></details>}
   </div>
 }
 
 function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; disabled: boolean; onCancel: () => void;
   onRefresh: () => Promise<void>; onSave: (action: Extract<ChatMemoryManagementActionV1, {kind: 'correct'}>) => Promise<void>}) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const {plan} = props
   const [content, setContent] = useState(plan.memory.content ?? '')
   const [selected, setSelected] = useState(plan.memory.sources.filter(s => !s.replaced).map(s => s.sequence))
@@ -92,29 +95,29 @@ function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; 
   const valid = content.trim().length > 0 && selected.length > 0 && reason.trim().length > 0 && excerptValid && !missingSource && !retired
   const toggle = (sequence: number) => setSelected(current => current.includes(sequence) ? current.filter(s => s !== sequence) : [...current, sequence])
   return <form data-testid="chat-memory-editor" className="mb-4 space-y-3 rounded border border-accent/40 bg-bg-base p-3" onSubmit={event => {event.preventDefault(); if (valid && !props.disabled && !props.stale) void props.onSave({kind: 'correct', content, sourceEventSequences: selected, evidenceExcerpt: excerpt, reason})}}>
-    <h3 className="font-semibold">修正 {plan.memory.participantName} 的记忆</h3>
-    {!plan.memory.content && <p className="text-xs text-text-muted">旧摘要未展示，请依据下方原消息写下你确认的内容。</p>}
-    <label className="block text-sm">修正后的记忆<textarea disabled={props.disabled} aria-label="修正后的记忆" className={field} rows={4} maxLength={8000} value={content} onChange={event => setContent(event.target.value)} /></label>
-    <fieldset className="space-y-2"><legend className="text-sm">选择真实依据（已选 {selected.length} 条）</legend>
-      <input disabled={props.disabled} className={field} aria-label="查找记忆依据" placeholder="查找消息内容或说话者" value={query} onChange={event => {setQuery(event.target.value); setShown(20)}} />
+    <h3 className="font-semibold"><SfProjectMessage id="/source_7e62e9bc1898046096425072" params={{p0: (plan.memory.participantName)}} /></h3>
+    {!plan.memory.content && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a5fe6e22de732861ad926e16" /></p>}
+    <label className="block text-sm"><SfProjectMessage id="/source_adc84103b84901f875c2ef68" params={{p0: (<textarea disabled={props.disabled} aria-label={sfProjectCopy.text("/source_fbea8d1c9834d2a45c55df68")} className={field} rows={4} maxLength={8000} value={content} onChange={event => setContent(event.target.value)} />)}} /></label>
+    <fieldset className="space-y-2"><legend className="text-sm"><SfProjectMessage id="/source_dfaf7f9e1fddc1f4c0197eb1" params={{p0: (selected.length)}} /></legend>
+      <input disabled={props.disabled} className={field} aria-label={sfProjectCopy.text("/source_088d17af5b504c0893a50dfb")} placeholder={sfProjectCopy.text("/source_7ed938f33d944a3ccbb6b783")} value={query} onChange={event => {setQuery(event.target.value); setShown(20)}} />
       <div className="max-h-64 space-y-2 overflow-y-auto">{candidates.slice(0, shown).map((source, index) => <label key={source.messageId} className="flex items-start gap-2 rounded border border-border p-2 text-xs">
         <input disabled={props.disabled} type="checkbox" aria-label={`选用来源 ${index + 1}：${source.speaker}`} className="mt-0.5 shrink-0" checked={selected.includes(source.sequence)} onChange={() => toggle(source.sequence)} />
         <span className="min-w-0"><strong>{source.speaker}</strong><span className="mt-1 block whitespace-pre-wrap break-words">{source.text}</span></span>
       </label>)}</div>
-      {candidates.length > shown && <button type="button" className={button} onClick={() => setShown(n => n + 20)}>显示更多依据（还有 {candidates.length - shown} 条）</button>}
-      {!candidates.length && <p className="text-xs text-text-muted">没有匹配的共同可见消息。</p>}
-      {missingSource && <p className="text-xs text-danger">先前选中的部分依据已不可用，请重新选择。</p>}
-      {missingSource && <button type="button" className={button} onClick={() => setSelected(current => current.filter(s => plan.availableSources.some(m => m.sequence === s)))}>移除已失效的依据</button>}
+      {candidates.length > shown && <button type="button" className={button} onClick={() => setShown(n => n + 20)}><SfProjectMessage id="/source_487cab5d856bded20e62331e" params={{p0: (candidates.length - shown)}} /></button>}
+      {!candidates.length && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a1020f5acf3b22c0fe6d2581" /></p>}
+      {missingSource && <p className="text-xs text-danger"><SfProjectMessage id="/source_75cf5fb840cc7173cd3660ef" /></p>}
+      {missingSource && <button type="button" className={button} onClick={() => setSelected(current => current.filter(s => plan.availableSources.some(m => m.sequence === s)))}><SfProjectMessage id="/source_eae4feb81fd9d6b3073f46ba" /></button>}
     </fieldset>
-    <label className="block text-sm">原消息摘录<textarea disabled={props.disabled} aria-label="原消息摘录" className={field} rows={2} maxLength={1000} value={excerpt} onChange={event => setExcerpt(event.target.value)} /></label>
-    {!excerptValid && <p className="text-xs text-text-muted">摘录须逐字来自已勾选的原消息。</p>}
-    <label className="block text-sm">修正原因<input disabled={props.disabled} aria-label="修正原因" className={field} maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} /></label>
-    <p className="text-xs text-text-muted">{plan.memory.status === 'disabled' ? '保存后仍保持停用，不会自动恢复使用。' : '保存后使用你修正的摘要，旧条目进入历史。'}不会自动改写已经发生的事实、目标或关系。</p>
+    <label className="block text-sm"><SfProjectMessage id="/source_479e2c76f3a471a5b4cb1ea1" params={{p0: (<textarea disabled={props.disabled} aria-label={sfProjectCopy.text("/source_bd0f3325398eb3c182f206b4")} className={field} rows={2} maxLength={1000} value={excerpt} onChange={event => setExcerpt(event.target.value)} />)}} /></label>
+    {!excerptValid && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_2a9f4fa174f39b9b410bd5e9" /></p>}
+    <label className="block text-sm"><SfProjectMessage id="/source_10caf8c09aac93543870b9fd" params={{p0: (<input disabled={props.disabled} aria-label={sfProjectCopy.text("/source_2d7ddcf8d90eec83105323fa")} className={field} maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} />)}} /></label>
+    <p className="text-xs text-text-muted"><SfProjectMessage id="/source_cbd624e5bb1808b5c7189a44" params={{p0: (plan.memory.status === 'disabled' ? '保存后仍保持停用，不会自动恢复使用。' : '保存后使用你修正的摘要，旧条目进入历史。')}} /></p>
     {(props.stale || retired) && <p role="status" className="text-xs text-warning">{retired ? '原条目已由其他操作处理。你的文字尚未保存，请保留后重新选择当前条目。' : '聊天已变化。你的修正仍在本页，请重新核对来源后再保存。'}</p>}
     <div className="flex flex-wrap gap-2">
       <button type="submit" className={`${button} text-accent`} disabled={props.disabled || props.stale || !valid}>{plan.memory.status === 'proposed' ? '保存修正并采用' : '保存修正'}</button>
-      <button type="button" className={button} disabled={props.disabled} onClick={() => void props.onRefresh()}>重新核对来源</button>
-      <button type="button" className={button} disabled={props.disabled} onClick={props.onCancel}>取消修正</button>
+      <button type="button" className={button} disabled={props.disabled} onClick={() => void props.onRefresh()}><SfProjectMessage id="/source_789f8cd986e9dc396fbb6ea0" /></button>
+      <button type="button" className={button} disabled={props.disabled} onClick={props.onCancel}><SfProjectMessage id="/source_275284257b18750e37823d81" /></button>
     </div>
   </form>
 }

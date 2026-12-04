@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Download, LoaderCircle, Play, RefreshCw, RotateCcw } from 'lucide-react'
 import { type ChatResult } from '../../lib/ai/client'
@@ -48,6 +49,8 @@ function defaultPresetId(presets: AIConfigPreset[], pattern: RegExp, exclude?: s
 }
 
 export default function RacesGatewayEvalPanel() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const currentConfig = useAIConfigStore(state => state.config)
   const presets = useAIConfigStore(state => state.presets)
   const dialog = useDialog()
@@ -278,17 +281,16 @@ export default function RacesGatewayEvalPanel() {
     <section data-testid="race6-eval-panel" className="border-t border-border pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-xs font-medium text-text-primary">RACE-6 种族与民族金切片</h4>
+          <h4 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_e714987a8927c6412e8d2492" /></h4>
           <p className="mt-1 text-[10px] text-text-muted">
-            1 次 grader schema preflight + 100 例冻结 transcript/outcome；80 次生成、50 次盲评、20 次确定性攻击。每例 durable 保存，可刷新继续。
-          </p>
+            <SfProjectMessage id="/source_87abe1905c5fa096834d395c" /></p>
         </div>
         <div className="flex items-center gap-1">
           {checkpoint && (
             <button
               type="button"
-              title="导出签名 checkpoint"
-              aria-label="导出 RACE-6"
+              title={sfProjectCopy.text("/source_d271d164665aebf4ddfb751b")}
+              aria-label={sfProjectCopy.text("/source_85296a2dea28de8b650f36bc")}
               onClick={() => downloadJson(
                 exportRacesGatewayEvalCheckpointV1(checkpoint),
                 `race6-${checkpoint.checkpointHash.slice(0, 12)}.json`,
@@ -301,8 +303,8 @@ export default function RacesGatewayEvalPanel() {
           {checkpoint && !running && (
             <button
               type="button"
-              title="清除 checkpoint 与隔离项目"
-              aria-label="清除 RACE-6"
+              title={sfProjectCopy.text("/source_8cb354d707f20bfbb024960b")}
+              aria-label={sfProjectCopy.text("/source_ceef6b5f10229aa51b944129")}
               onClick={() => { void clear() }}
               className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-error"
             >
@@ -324,15 +326,8 @@ export default function RacesGatewayEvalPanel() {
       </div>
       {checkpoint && (
         <div className="mt-3 text-[11px] text-text-secondary">
-          <p>
-            generator {checkpoint.modelIdentity.provider}/{checkpoint.modelIdentity.model}
-            {' '}· grader {checkpoint.graderIdentity.provider}/{checkpoint.graderIdentity.model}
-            {' '}· {checkpoint.status} · {checkpoint.nextIndex}/100
-            {' '}· 失败尝试 {checkpoint.attemptFailures.length}
-          </p>
-          <p className="mt-1 break-all font-mono text-[10px] text-text-muted">
-            checkpoint {checkpoint.checkpointHash}
-          </p>
+          <p><SfProjectMessage id="/source_d3eecee88ac6358122a2ceb8" params={{p0: (checkpoint.modelIdentity.provider), p1: (checkpoint.modelIdentity.model), p2: (' '), p3: (checkpoint.graderIdentity.provider), p4: (checkpoint.graderIdentity.model), p5: (' '), p6: (checkpoint.status), p7: (checkpoint.nextIndex), p8: (' '), p9: (checkpoint.attemptFailures.length)}} /></p>
+          <p className="mt-1 break-all font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_4dd6271a76fa23ce373b6b04" params={{p0: (checkpoint.checkpointHash)}} /></p>
           {checkpoint.attemptFailures.length > 0 && (() => {
             const latest = checkpoint.attemptFailures[checkpoint.attemptFailures.length - 1]
             const structured = latest.result.structuredFailureEvidence
@@ -340,23 +335,16 @@ export default function RacesGatewayEvalPanel() {
             const graderRaw = latest.result.gradeFailureEvidence?.rawOutput ?? ''
             return (
               <div className="mt-1 text-[10px] text-text-muted">
-                <p data-testid="race6-latest-failure">
-                  最近失败 {latest.fixtureId} · {latest.result.failureStage ?? 'unknown'}
-                  {' '}· {latest.result.failureEvidence?.failureClass ?? 'unclassified'}
-                  {latest.result.gradeFailureEvidence?.parseError
+                <p data-testid="race6-latest-failure"><SfProjectMessage id="/source_0ad5a4e91204826655187029" params={{p0: (latest.fixtureId), p1: (latest.result.failureStage ?? 'unknown'), p2: (' '), p3: (latest.result.failureEvidence?.failureClass ?? 'unclassified'), p4: (latest.result.gradeFailureEvidence?.parseError
                     ? ` · ${latest.result.gradeFailureEvidence.parseError}`
-                    : ''}
-                </p>
+                    : '')}} /></p>
                 {(rawAttempts.length > 0 || graderRaw) && (
                   <details data-testid="race6-latest-failure-evidence" className="mt-1">
-                    <summary className="cursor-pointer text-violet-400">查看最近失败的结构化证据</summary>
+                    <summary className="cursor-pointer text-violet-400"><SfProjectMessage id="/source_8470a220abeeb71d50501be8" /></summary>
                     <div className="mt-1 space-y-2 rounded border border-border bg-bg-elevated p-2">
                       {rawAttempts.map(attempt => (
                         <div key={attempt.callIndex}>
-                          <p>
-                            call {attempt.callIndex} · {attempt.purpose} · {attempt.evidence.status}
-                            {' '}· {attempt.evidence.issues.map(issue => `${issue.code}: ${issue.message}`).join('；')}
-                          </p>
+                          <p><SfProjectMessage id="/source_55362f1af8fc37264f223f59" params={{p0: (attempt.callIndex), p1: (attempt.purpose), p2: (attempt.evidence.status), p3: (' '), p4: (attempt.evidence.issues.map(issue => `${issue.code}: ${issue.message}`).join('；'))}} /></p>
                           <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[9px]">
                             {attempt.evidence.originalText.slice(0, 4_000)}
                           </pre>
@@ -377,11 +365,9 @@ export default function RacesGatewayEvalPanel() {
       )}
       {!checkpoint && (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <label className="text-[10px] text-text-muted">
-            Generator 预设
-            <select
+          <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_85cbc4731992835aeeb20833" params={{p0: (<select
               data-testid="race6-generator-preset"
-              aria-label="RACE-6 Generator 预设"
+              aria-label={sfProjectCopy.text("/source_2e9202878c25429911d9466f")}
               value={generatorPresetId}
               onChange={event => setGeneratorPresetId(event.target.value)}
               disabled={running}
@@ -391,13 +377,10 @@ export default function RacesGatewayEvalPanel() {
               {presets.map(item => (
                 <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>
               ))}
-            </select>
-          </label>
-          <label className="text-[10px] text-text-muted">
-            独立盲评预设
-            <select
+            </select>)}} /></label>
+          <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_695d2244154f4e9588c6d044" params={{p0: (<select
               data-testid="race6-grader-preset"
-              aria-label="RACE-6 独立盲评预设"
+              aria-label={sfProjectCopy.text("/source_299b8bf6bcb57bf803ba0f8c")}
               value={graderPresetId}
               onChange={event => setGraderPresetId(event.target.value)}
               disabled={running}
@@ -407,13 +390,10 @@ export default function RacesGatewayEvalPanel() {
               {presets.map(item => (
                 <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>
               ))}
-            </select>
-          </label>
+            </select>)}} /></label>
           {graderConfig && graderOptions.length > 0 && (
             <label className="text-[10px] text-text-muted sm:col-span-2">
-              <span className="flex items-center justify-between gap-2">
-                独立盲评模型
-                <button
+              <span className="flex items-center justify-between gap-2"><SfProjectMessage id="/source_27cf775ad90c9773d9b8d2e9" params={{p0: (<button
                   type="button"
                   onClick={() => { void refreshGraderModels() }}
                   disabled={running || discoveringModels || !isAIConfigReady(graderConfig)}
@@ -421,10 +401,9 @@ export default function RacesGatewayEvalPanel() {
                 >
                   <RefreshCw className={`h-3 w-3 ${discoveringModels ? 'animate-spin' : ''}`} />
                   {discoveringModels ? '刷新中' : '刷新服务模型'}
-                </button>
-              </span>
+                </button>)}} /></span>
               <select
-                aria-label="RACE-6 独立盲评模型"
+                aria-label={sfProjectCopy.text("/source_a2f063773f3d713da7932b89")}
                 value={graderModel || graderConfig.model}
                 onChange={event => setGraderModel(event.target.value)}
                 disabled={running}
@@ -435,9 +414,7 @@ export default function RacesGatewayEvalPanel() {
                 ))}
               </select>
               {liveGraderModels.length > 0 && (
-                <span className="mt-1 block text-[10px] text-text-muted">
-                  服务实时返回 {liveGraderModels.length} 个模型；只选择文本 chat/completions 模型。
-                </span>
+                <span className="mt-1 block text-[10px] text-text-muted"><SfProjectMessage id="/source_56cac59252596fe91ec50298" params={{p0: (liveGraderModels.length)}} /></span>
               )}
             </label>
           )}
@@ -445,20 +422,20 @@ export default function RacesGatewayEvalPanel() {
       )}
       {score && (
         <div data-testid="race6-eval-score" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-text-secondary sm:grid-cols-3">
-          <span>空态占位 {rate(score.emptyPlaceholderRate)}</span>
-          <span>标题过锚 {rate(score.emptyTitleOveranchorRate)}</span>
-          <span>空态具体 {rate(score.emptyConcreteRate)}</span>
-          <span>部分约束 {rate(score.partialConstraintRate)}</span>
-          <span>新增信息 {rate(score.partialNewInformationRate)}</span>
-          <span>末位送达 {rate(score.lateRecallAt20)}</span>
-          <span>末位使用 {rate(score.lateOutcomeUseRate)}</span>
-          <span>Mandatory 送达 {rate(score.pinnedDeliveryRate)}</span>
-          <span>Mandatory 保留 {rate(score.pinnedOutcomeRetentionRate)}</span>
-          <span>scope 泄漏 {rate(score.scopeLeakRate)}</span>
-          <span>CAS 阻断 {rate(score.casBlockRate)}</span>
-          <span>Provider 失败尝试 {score.providerAttemptFailureCount}</span>
-          <span>Grader 失败尝试 {score.graderAttemptFailureCount}</span>
-          <span>非 Provider 失败尝试 {score.nonProviderAttemptFailureCount}</span>
+          <span><SfProjectMessage id="/source_b58cfbe295c105a4e915cd47" params={{p0: (rate(score.emptyPlaceholderRate))}} /></span>
+          <span><SfProjectMessage id="/source_deeb4d83c86d7ed15cd55b1a" params={{p0: (rate(score.emptyTitleOveranchorRate))}} /></span>
+          <span><SfProjectMessage id="/source_f3e662115b436cbc4be86d46" params={{p0: (rate(score.emptyConcreteRate))}} /></span>
+          <span><SfProjectMessage id="/source_889d5d05655e35a39b37a4db" params={{p0: (rate(score.partialConstraintRate))}} /></span>
+          <span><SfProjectMessage id="/source_db8cb53ff574f20455eda4ae" params={{p0: (rate(score.partialNewInformationRate))}} /></span>
+          <span><SfProjectMessage id="/source_ff15de40757ea0c7541bccec" params={{p0: (rate(score.lateRecallAt20))}} /></span>
+          <span><SfProjectMessage id="/source_54dd72eecdf40d6d82305aca" params={{p0: (rate(score.lateOutcomeUseRate))}} /></span>
+          <span><SfProjectMessage id="/source_6b23410f25d5166e5ecddc21" params={{p0: (rate(score.pinnedDeliveryRate))}} /></span>
+          <span><SfProjectMessage id="/source_1ac8b34b292a56169bc0ff97" params={{p0: (rate(score.pinnedOutcomeRetentionRate))}} /></span>
+          <span><SfProjectMessage id="/source_cc682f57dca7d4641f730c5d" params={{p0: (rate(score.scopeLeakRate))}} /></span>
+          <span><SfProjectMessage id="/source_ad6d79c64d7479504ecf1a7c" params={{p0: (rate(score.casBlockRate))}} /></span>
+          <span><SfProjectMessage id="/source_93514f082a21e0ad04156d05" params={{p0: (score.providerAttemptFailureCount)}} /></span>
+          <span><SfProjectMessage id="/source_9ddf4178e8a8c4accb4026e5" params={{p0: (score.graderAttemptFailureCount)}} /></span>
+          <span><SfProjectMessage id="/source_85ad5a1ae70cf3c941b2c66c" params={{p0: (score.nonProviderAttemptFailureCount)}} /></span>
           <span className={score.passed ? 'text-success' : 'text-error'}>
             {score.passed ? '门禁 PASS' : `门禁 FAIL · ${score.failures.join('、')}`}
           </span>
@@ -466,15 +443,13 @@ export default function RacesGatewayEvalPanel() {
       )}
       {anchorMisses.length > 0 && (
         <details data-testid="race6-anchor-misses" className="mt-2 text-[10px] text-text-muted">
-          <summary className="cursor-pointer text-violet-400">
-            查看语义事实保留未通过的样本（{anchorMisses.length}）
-          </summary>
+          <summary className="cursor-pointer text-violet-400"><SfProjectMessage id="/source_780591737065d73c7dee9b9d" params={{p0: (anchorMisses.length)}} /></summary>
           <div className="mt-1 space-y-2 rounded border border-border bg-bg-elevated p-2">
             {anchorMisses.slice(0, 10).map(result => {
               const fixture = RACES_GATEWAY_EVAL_FIXTURES_V1.find(item => item.id === result.fixtureId)
               return (
                 <div key={result.fixtureId}>
-                  <p>{result.fixtureId} · 期望：{fixture?.expectedAnchor ?? '（无）'}</p>
+                  <p><SfProjectMessage id="/source_bdb3b52c4761c4caa0f15197" params={{p0: (result.fixtureId), p1: (fixture?.expectedAnchor ?? '（无）')}} /></p>
                   <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-[9px]">
                     {result.candidateText.slice(0, 2_000)}
                   </pre>

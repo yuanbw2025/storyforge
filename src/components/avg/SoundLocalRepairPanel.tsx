@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { canonicalProductProductionJsonV2 } from '../../lib/product-production/hash'
 import { useEffect, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -20,6 +21,8 @@ const NAMES = { bgm: '背景音乐', ambience: '环境声', sfx: '音效' }
  * available. Existing proposals remain readable and explicitly removable. */
 export default function SoundLocalRepairPanel({ scope, workspace, view, enabled = false, disabled, canEdit,
   onPending, onAction, onReload, onNotice }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [assetKey, setAssetKey] = useState(''), [gain, setGain] = useState('-3'), [declaration, setDeclaration] = useState('')
   const [limitPeaks, setLimitPeaks] = useState(false), [sampleRatePolicy, setSampleRatePolicy] = useState<'preserve' | 'explicit'>('preserve')
   const [targetSampleRateHz, setTargetSampleRateHz] = useState('48000'), [saving, setSaving] = useState(false), [error, setError] = useState('')
@@ -48,17 +51,16 @@ export default function SoundLocalRepairPanel({ scope, workspace, view, enabled 
     const execution = view.details?.executionBrief?.avgSoundPlanning
     const started = execution?.version === 2 && canonicalProductProductionJsonV2(execution.repair) === canonicalProductProductionJsonV2(repair)
     const configured = !workspace.presentation.inheritedSounds?.some(e => e.assetKey === repair.sourceAsset.assetKey && canonicalProductProductionJsonV2(e.source) === canonicalProductProductionJsonV2(repair.source))
-    return <section className="lf-paper" aria-label="已保存的单项声音返修"><h4>单项声音返修要求已保存</h4>
-      <p>{repair.sourceAsset.name}{template && <> · {NAMES[template.channel]}；原用途：{template.purpose}</>}</p>
-      <p>基于预览版本 #{repair.parent.buildNumber}，只调整这一项。原音频和旧加工结果保留，不重新生成音乐或导入音效。</p>
-      <p>相对原音频调整 {repair.recipe.gainMilliDb / 1000} dB；{repair.recipe.sampleRatePolicy === 'preserve' ? '保留原采样率' : `指定采样率 ${repair.recipe.targetSampleRateHz} Hz`}。
-        {repair.recipe.version === 2 && repair.recipe.dynamics ? '缓和突出的音量尖峰。' : ''}</p>
+    return <section className="lf-paper" aria-label={sfProjectCopy.text("/source_01bcfd5b6a3cc6c2d17699d7")}><h4><SfProjectMessage id="/source_7e1a7bcfa3c13ecc174f9b75" /></h4>
+      <p>{repair.sourceAsset.name}{template && <><SfProjectMessage id="/source_5c98f2d446cf7570ec0e9b48" params={{p0: (NAMES[template.channel]), p1: (template.purpose)}} /></>}</p>
+      <p><SfProjectMessage id="/source_dcd4e9688baaed11a698e5b9" params={{p0: (repair.parent.buildNumber)}} /></p>
+      <p><SfProjectMessage id="/source_e2cdbd896a09a4b0ae333d5e" params={{p0: (repair.recipe.gainMilliDb / 1000), p1: (repair.recipe.sampleRatePolicy === 'preserve' ? '保留原采样率' : `指定采样率 ${repair.recipe.targetSampleRateHz} Hz`), p2: (repair.recipe.version === 2 && repair.recipe.dynamics ? '缓和突出的音量尖峰。' : '')}} /></p>
       <p>{repair.declaration}</p>
       <p>{started ? parent?.previewHash ? '本次返修预览已完成。保留已采用声音并结束本批需求后，可以继续编辑下一版本。' : '本次返修已开始，请在声音工作台独立试听、采用和配置，再确认演出与预览。' : '请到制作页重新核对方案并明确开始；新结果仍须独立试听、采用和配置，其他媒资继续沿用。'}</p>
       <button type="button" className="lf-action" disabled={disabled || !canEdit || saving || configured || started} onClick={() => void action(async () => {
         await clearAvgSoundLocalRepairDraftV1({ scope, expectedDraftRevision: view.draft.revision }); await onReload()
         onNotice('单项声音返修要求已撤销，原音频和旧结果保留。请重新核对制作方案。')
-      })}>撤销尚未开始的声音返修要求</button>
+      })}><SfProjectMessage id="/source_2485501c8881114b55005ef7" /></button>
       {error && <p role="alert">{error}</p>}
     </section>
   }
@@ -78,25 +80,24 @@ export default function SoundLocalRepairPanel({ scope, workspace, view, enabled 
     && target.originalAsset.mimeType === 'audio/wav' && originalDurationMs !== null && originalDurationMs !== undefined
     && Number.isFinite(originalDurationMs) && originalDurationMs > 0 && originalDurationMs <= 120_000
   const template = target?.rawPayload.requirement.template
-  return <section className="lf-paper" aria-label="已完成声音的单项返修"><h4>只调整一项已采用声音 <small>实验</small></h4>
-    <p>以当前预览版本 #{parent.buildNumber} 为基线，从保留的原音频重新调整。保存不生成或修改音频，原用途和其他媒资保持。</p>
-    <fieldset className="avg-form" disabled={disabled || !canEdit || saving}><legend>选择已采用声音</legend>
-      <label>返修声音<select value={assetKey} onChange={event => setAssetKey(event.target.value)}><option value="">请选择一项</option>
+  return <section className="lf-paper" aria-label={sfProjectCopy.text("/source_2b32e198e9942fb4a99072e1")}><h4><SfProjectMessage id="/source_b8b8b3cc84806051b671b0c9" params={{p0: (<small><SfProjectMessage id="/source_5e42855db36df8e95a65b4c8" /></small>)}} /></h4>
+    <p><SfProjectMessage id="/source_9e79dec0943e51986404f3fa" params={{p0: (parent.buildNumber)}} /></p>
+    <fieldset className="avg-form" disabled={disabled || !canEdit || saving}><legend><SfProjectMessage id="/source_eec22085482151942aa162d7" /></legend>
+      <label><SfProjectMessage id="/source_6757b0a4169de54ca1bc7902" params={{p0: (<select value={assetKey} onChange={event => setAssetKey(event.target.value)}><option value=""><SfProjectMessage id="/source_e78dea8b95c20ffdd74ca311" /></option>
         {choices.map(({ asset }, index) => <option key={asset.assetKey} value={asset.assetKey}>{asset.name || `已采用声音 ${index + 1}`}</option>)}
-      </select></label>
-      {!!assetKey && !target && !error && <p role="status">正在核对已采用声音与原音频…</p>}
-      {template && <><p>原用途：{template.purpose} · {NAMES[template.channel]} · {template.cue.loop ? '循环播放' : '播放一次'}</p>
-        <label>相对原音频的音量增减（dB）<input type="number" step={0.1} value={gain}
-          min={AVG_AUDIO_GAIN_MIN_MILLI_DB_V1 / 1000} max={AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 / 1000} onChange={event => setGain(event.target.value)}/></label>
-        <label><input type="checkbox" checked={limitPeaks} onChange={event => setLimitPeaks(event.target.checked)}/>缓和突出的音量尖峰</label>
-        <label>采样率<select value={sampleRatePolicy} onChange={event => setSampleRatePolicy(event.target.value as 'preserve' | 'explicit')}>
-          <option value="preserve">保留原采样率</option><option value="explicit">指定采样率</option></select></label>
-        {sampleRatePolicy === 'explicit' && <label>指定采样率（Hz）<input type="number" min="8000" max="48000" step="1" list="sound-repair-sample-rates"
-          value={targetSampleRateHz} onChange={event => setTargetSampleRateHz(event.target.value)}/>
-          <datalist id="sound-repair-sample-rates">{[16000, 22050, 24000, 44100, 48000].map(rate => <option key={rate} value={rate}/>)}</datalist></label>}
-        <label>本次返修说明<textarea maxLength={2000} value={declaration} onChange={event => setDeclaration(event.target.value)}/></label>
+      </select>)}} /></label>
+      {!!assetKey && !target && !error && <p role="status"><SfProjectMessage id="/source_61f2f6b3776f9e2edef816c5" /></p>}
+      {template && <><p><SfProjectMessage id="/source_e1d8b44c603f142d4b09acfa" params={{p0: (template.purpose), p1: (NAMES[template.channel]), p2: (template.cue.loop ? '循环播放' : '播放一次')}} /></p>
+        <label><SfProjectMessage id="/source_b89ae4e8508273845309a65c" params={{p0: (<input type="number" step={0.1} value={gain}
+          min={AVG_AUDIO_GAIN_MIN_MILLI_DB_V1 / 1000} max={AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 / 1000} onChange={event => setGain(event.target.value)}/>)}} /></label>
+        <label><SfProjectMessage id="/source_380be7fdcd5040ade15c2b5e" params={{p0: (<input type="checkbox" checked={limitPeaks} onChange={event => setLimitPeaks(event.target.checked)}/>)}} /></label>
+        <label><SfProjectMessage id="/source_15184f348eabf0043e0b1cf8" params={{p0: (<select value={sampleRatePolicy} onChange={event => setSampleRatePolicy(event.target.value as 'preserve' | 'explicit')}>
+          <option value="preserve"><SfProjectMessage id="/source_97228d0af33a94c2b0297c8b" /></option><option value="explicit"><SfProjectMessage id="/source_8a7122c0df37036edf8e3cfa" /></option></select>)}} /></label>
+        {sampleRatePolicy === 'explicit' && <label><SfProjectMessage id="/source_5ac34b90c98ef080647ef340" params={{p0: (<input type="number" min="8000" max="48000" step="1" list="sound-repair-sample-rates"
+          value={targetSampleRateHz} onChange={event => setTargetSampleRateHz(event.target.value)}/>)}} /><datalist id="sound-repair-sample-rates">{[16000, 22050, 24000, 44100, 48000].map(rate => <option key={rate} value={rate}/>)}</datalist></label>}
+        <label><SfProjectMessage id="/source_5f2273ed1d0a3fd2e41db571" params={{p0: (<textarea maxLength={2000} value={declaration} onChange={event => setDeclaration(event.target.value)}/>)}} /></label>
       </>}
-      {target && !validTarget && <p role="alert">所选声音的原音频无法用于本地调整，请核对原件与已采用来源。</p>}
+      {target && !validTarget && <p role="alert"><SfProjectMessage id="/source_f02bbf6d6e3c3e58b5191273" /></p>}
       <button type="button" className="lf-action" disabled={!validTarget || !validGain || !validRate || !declaration.trim()} onClick={() => void action(async () => {
         const original = { schema: 'storyforge.avg.audio-processing-recipe' as const, version: 1 as const, gainMilliDb: Math.round(Number(gain) * 1000),
           maximumDurationMs: Math.max(1000, Math.ceil(originalDurationMs!)), sampleRatePolicy: 'preserve' as const, channelPolicy: 'preserve' as const,
@@ -108,10 +109,10 @@ export default function SoundLocalRepairPanel({ scope, workspace, view, enabled 
         await saveAvgSoundLocalRepairDraftV1({ scope, expectedDraftRevision: view.draft.revision, expectedBuildId: parent.id!,
           expectedBuildRevision: parent.stateRevision, expectedPreviewHash: parent.previewHash, assetKey, recipe: advanced ?? original })
         setAssetKey(''); await onReload(); onNotice('单项声音返修要求已保存，没有生成或修改音频。请到制作页核对方案后明确开始。')
-      })}>以当前预览保存此声音返修</button>
+      })}><SfProjectMessage id="/source_e93a1edee420d6bdcf29f8e4" /></button>
       {!!assetKey && <button type="button" className="lf-action" onClick={() => {
         setAssetKey(''); setGain('-3'); setDeclaration(''); setLimitPeaks(false); setSampleRatePolicy('preserve'); setTargetSampleRateHz('48000'); setError('')
-      }}>撤销未保存的声音返修选择</button>}
+      }}><SfProjectMessage id="/source_d56c21b0c90143b92be914e9" /></button>}
     </fieldset>
     {error && <p role="alert">{error}</p>}
   </section>

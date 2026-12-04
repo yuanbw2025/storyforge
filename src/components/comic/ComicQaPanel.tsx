@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { comicOwnedDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
 import { getLang, useTranslation } from '../../i18n'
 
@@ -157,7 +158,7 @@ const ownedRequestLocale=getLang()
         <button className="primary" onClick={() => void publish('storyboard')} disabled={busy || adaptation.status === 'complete' || !quality?.canStoryboardRelease}><Lock />{comicUiTextV1(getLang(), 'msg_2ec41bded4')}</button>
         <button className="primary" onClick={() => void publish('visual')} disabled={busy || adaptation.status === 'complete' || !quality?.canVisualRelease}><Lock />{comicUiTextV1(getLang(), 'msg_93b86f8589')}</button>
       </div>
-      <div className="comic-release-list">{releases.length ? releases.map(release => { let tier = comicUiTextV1(getLang(), 'msg_5f76b2bf82'); try { tier = JSON.parse(release.manifestJson).tier === 'visual' ? comicUiTextV1(getLang(), 'msg_07d87292af') : comicUiTextV1(getLang(), 'msg_d0c1f84a72') } catch { /* read codec will expose corruption when opened */ } return <article key={release.id}><strong>v{release.version} · {tier} · {release.label}</strong><small>{new Date(release.createdAt).toLocaleString(getLang())} · {release.contentHash.slice(0, 12)}</small></article> }) : <p>{comicUiTextV1(getLang(), 'msg_9060330cb8')}</p>}</div>
+      <div className="comic-release-list">{releases.length ? releases.map(release => { let tier = comicUiTextV1(getLang(), 'msg_5f76b2bf82'); try { tier = JSON.parse(release.manifestJson).tier === 'visual' ? comicUiTextV1(getLang(), 'msg_07d87292af') : comicUiTextV1(getLang(), 'msg_d0c1f84a72') } catch { /* read codec will expose corruption when opened */ } return <article key={release.id}><strong><SfProjectMessage id="/source_786cd28ff5ba93e9fee33d13" params={{p0: (release.version), p1: (tier), p2: (release.label)}} /></strong><small>{new Date(release.createdAt).toLocaleString(getLang())} · {release.contentHash.slice(0, 12)}</small></article> }) : <p>{comicUiTextV1(getLang(), 'msg_9060330cb8')}</p>}</div>
     </section>
   )
 }

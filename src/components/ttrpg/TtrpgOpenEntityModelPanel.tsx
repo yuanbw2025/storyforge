@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { TtrpgOpenEntityDeskInputV1 } from '../../lib/ttrpg/open-entity-desk'
@@ -13,6 +14,8 @@ const statuses = { prepared: '尚未发送', dispatched: '等待原回答', succ
 const kinds = { actor: 'NPC', location: '地点', item: '物品' }
 export default function TtrpgOpenEntityModelPanel(props: { input: TtrpgOpenEntityDeskInputV1; oracleSourceRef?: TtrpgOpenSourceRefV1;
   sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const config = useAIConfigStore(s => s.config), [storedPage, setPage] = useState<Desk>(null)
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [requestKey, setRequestKey] = useState('')
   const [scopeKey, setScopeKey] = useState(''), [templates, setTemplates] = useState<string[]>([]), [placements, setPlacements] = useState<string[]>([])
@@ -82,47 +85,47 @@ export default function TtrpgOpenEntityModelPanel(props: { input: TtrpgOpenEntit
     finally { abort?.abort(); if (stillOwned()) { stopLock.current = false; setStopping(false); await load() } }
   }
   if (!page && !displayError && !sending) return null
-  return <section data-testid="ttrpg-open-entity-model-desk" aria-label="AI 实体起草与审阅"><h3>让 AI 起草本次对象</h3>
-    <p>只读取本次选定范围、模板和已有地点或持有人。回答先保存为候选；审阅采用后，仍须相关角色分别确认再创建。</p>
+  return <section data-testid="ttrpg-open-entity-model-desk" aria-label={sfProjectCopy.text("/source_e48417d9ab13aa8315a17c4b")}><h3><SfProjectMessage id="/source_b49813a31cb763a0b2c0a91e" /></h3>
+    <p><SfProjectMessage id="/source_00ec3c48d581ad68013156cd" /></p>
     {displayError && <p role="alert">{displayError}</p>}{displayNotice && <p role="status">{displayNotice}</p>}
-    <button disabled={props.busy} onClick={() => { setError(''); setReviewed(false); void load() }}>读取 AI 实体起草进度</button>
-    {page?.budget && <p>原咨询剩余模型次数：{page.budget.remainingCalls}；剩余预留上限：${page.budget.remainingCostUsd.toFixed(2)}。</p>}
-    {page?.canRequest && <fieldset disabled={disabled}><legend>本次 AI 可读资料</legend>
-      {!props.oracleSourceRef && <p>请先在“本次创建依据”中选择已保存的咨询结果。</p>}
-      <label>AI 实体提案范围<select aria-label="AI 实体提案范围" value={scopeKey} onChange={e => { setScopeKey(e.target.value); setTemplates([]); setPlacements([]) }}>
-        <option value="">明确选择本次范围</option>{catalog.map(d => <option key={d.scope.scopeKey} value={d.scope.scopeKey}>{audiences[d.scope.audience]}{d.recipientNames.length ? `：${d.recipientNames.join('、')}` : ''}</option>)}</select></label>
+    <button disabled={props.busy} onClick={() => { setError(''); setReviewed(false); void load() }}><SfProjectMessage id="/source_82707e627b052a25e184dff7" /></button>
+    {page?.budget && <p><SfProjectMessage id="/source_c6fd79d57bd55356136f6fb6" params={{p0: (page.budget.remainingCalls), p1: (page.budget.remainingCostUsd.toFixed(2))}} /></p>}
+    {page?.canRequest && <fieldset disabled={disabled}><legend><SfProjectMessage id="/source_3aa61e2643f6cd877689b91f" /></legend>
+      {!props.oracleSourceRef && <p><SfProjectMessage id="/source_bbc03fc62ffdc2599c184ffc" /></p>}
+      <label><SfProjectMessage id="/source_560b3b04652fe34aa19584c7" params={{p0: (<select aria-label={sfProjectCopy.text("/source_7e68ec343dcba02d541bb9e5")} value={scopeKey} onChange={e => { setScopeKey(e.target.value); setTemplates([]); setPlacements([]) }}>
+        <option value=""><SfProjectMessage id="/source_7b11fbe12bd18adc6ecdc429" /></option>{catalog.map(d => <option key={d.scope.scopeKey} value={d.scope.scopeKey}>{audiences[d.scope.audience]}{d.recipientNames.length ? `：${d.recipientNames.join('、')}` : ''}</option>)}</select>)}} /></label>
       {selected && <>
-        <p>候选的每个对象都受此范围限制，不会自动扩大给其他角色。</p>
-        <fieldset><legend>允许使用的冻结模板（至少一个，最多 32 个）</legend>{selected.templates.map((t, index) => <label key={t.key}><input type="checkbox" data-testid={`entity-ai-template-${t.key}`} aria-label={`AI 模板 ${index + 1}（${kinds[t.kind]}）`} disabled={!templates.includes(t.key) && templates.length >= 32} checked={templates.includes(t.key)} onChange={() => toggle(t.key, templates, setTemplates)} />{kinds[t.kind]}：{t.description}；余 {t.remaining}，每个含初始装备占 {t.instanceCost} 个名额。</label>)}</fieldset>
-        <fieldset><legend>允许引用的已有地点或持有人（最多 64 个）</legend>{selected.placements.map(t => <label key={t.key}><input type="checkbox" data-testid={`entity-ai-placement-${t.key}`} aria-label={`AI 可用${t.use === 'location' ? '地点' : '库存'}：${t.name}`} disabled={!placements.includes(t.key) && placements.length >= 64} checked={placements.includes(t.key)} onChange={() => toggle(t.key, placements, setPlacements)} />{t.use === 'location' ? '地点' : '库存持有人'}：{t.name}</label>)}</fieldset>
+        <p><SfProjectMessage id="/source_10de922500ad720461f9f104" /></p>
+        <fieldset><legend><SfProjectMessage id="/source_6060d36e04599229d2df858d" /></legend>{selected.templates.map((t, index) => <label key={t.key}><SfProjectMessage id="/source_745bc8b7ce08269f644c4d71" params={{p0: (<input type="checkbox" data-testid={`entity-ai-template-${t.key}`} aria-label={`AI 模板 ${index + 1}（${kinds[t.kind]}）`} disabled={!templates.includes(t.key) && templates.length >= 32} checked={templates.includes(t.key)} onChange={() => toggle(t.key, templates, setTemplates)} />), p1: (kinds[t.kind]), p2: (t.description), p3: (t.remaining), p4: (t.instanceCost)}} /></label>)}</fieldset>
+        <fieldset><legend><SfProjectMessage id="/source_b899337c0be81f7ac2b9f236" /></legend>{selected.placements.map(t => <label key={t.key}><input type="checkbox" data-testid={`entity-ai-placement-${t.key}`} aria-label={`AI 可用${t.use === 'location' ? '地点' : '库存'}：${t.name}`} disabled={!placements.includes(t.key) && placements.length >= 64} checked={placements.includes(t.key)} onChange={() => toggle(t.key, placements, setPlacements)} />{t.use === 'location' ? '地点' : '库存持有人'}：{t.name}</label>)}</fieldset>
       </>}
-      <label>本次实体起草预留上限（美元）<input aria-label="实体起草预留上限" type="number" min="0" max="1000" step="0.01" value={cost} onChange={e => setCost(e.target.value)} /></label>
-      <label><input type="checkbox" checked={allowed} onChange={e => setAllowed(e.target.checked)} />我同意 AI 仅按以上本次资料和预留上限起草候选。</label>
-      <button disabled={!allowed || !selected || !templates.length || !cost.trim() || !Number.isFinite(Number(cost)) || Number(cost) < 0} onClick={() => void send()}>按本次选择请求 AI 起草</button>
+      <label><SfProjectMessage id="/source_cb48f7297300c9df7816977c" params={{p0: (<input aria-label={sfProjectCopy.text("/source_96541be1b2504d76439a4584")} type="number" min="0" max="1000" step="0.01" value={cost} onChange={e => setCost(e.target.value)} />)}} /></label>
+      <label><SfProjectMessage id="/source_3e599cedfbdb17604c2509d3" params={{p0: (<input type="checkbox" checked={allowed} onChange={e => setAllowed(e.target.checked)} />)}} /></label>
+      <button disabled={!allowed || !selected || !templates.length || !cost.trim() || !Number.isFinite(Number(cost)) || Number(cost) < 0} onClick={() => void send()}><SfProjectMessage id="/source_abdb8cd0e99fae6ed41016a0" /></button>
     </fieldset>}
     {page && !page.canRequest && <p>{page.unavailable}</p>}
     {sending && <p role="status">{activeRequest.current ? '本次请求已准备，正在处理原回答。' : '正在准备本次资料和请求。'}</p>}
-    {sending && activeRequest.current && <aside><p>停止会保留原回答和实际费用；未确认的结果与费用保持未知，并结束本次咨询。</p><button disabled={stopping} onClick={() => void stop()}>停止并放弃本次 AI 起草</button></aside>}
-    {Boolean(page?.requests.length) && <label>原实体 AI 请求<select aria-label="原实体 AI 请求" disabled={props.busy} value={requestKey || request?.requestKey || ''} onChange={e => { revision.current += 1; setPage(null); setReviewed(false); setRequestKey(e.target.value) }}>
-      {page!.requests.map((r, index) => <option key={r.requestKey} value={r.requestKey}>第 {index + 1} 次：{audiences[r.audience]} · {statuses[r.status]}</option>)}</select></label>}
-    {request && <section aria-label="本次实体 AI 请求状态"><p>{statuses[request.status]}</p>
-      {request.modelIdentity && <p>原模型：{request.modelIdentity.provider} / {request.modelIdentity.model}。继续时保持原模型与预算。</p>}
-      {!request.local && <p>这是历史请求，仅供查阅，不恢复发送或采用权限。</p>}
-      {request.canResume && <button disabled={disabled} onClick={() => void send(true)}>继续原实体 AI 请求</button>}
-      {(request.canRepairResponse || request.canRepairAdoption || request.canRepairStop) && <button disabled={disabled} onClick={() => void act(() => repairTtrpgOpenEntityModelDeskV1({ ...input(), requestKey: request.requestKey }), '原请求回执已补齐；没有重新发送或创建对象。')}>补齐原实体 AI 回执</button>}
-      {request.adopted && <p>本候选已保存为计划。请在待确认计划中逐人确认或明确放弃。</p>}
-      {candidate && <section aria-label="原模型实体候选"><h4>原模型候选</h4><p>原范围：{audiences[candidate.audience]}{candidate.recipients.length ? `（${candidate.recipients.join('、')}）` : ''}</p>
+    {sending && activeRequest.current && <aside><p><SfProjectMessage id="/source_b1a4f1e297e4524b04c652b0" /></p><button disabled={stopping} onClick={() => void stop()}><SfProjectMessage id="/source_4fb22e2de1241d60dedf3101" /></button></aside>}
+    {Boolean(page?.requests.length) && <label><SfProjectMessage id="/source_81d4071835fd7daf35d3c863" params={{p0: (<select aria-label={sfProjectCopy.text("/source_55db8f5376b86edb8a34934f")} disabled={props.busy} value={requestKey || request?.requestKey || ''} onChange={e => { revision.current += 1; setPage(null); setReviewed(false); setRequestKey(e.target.value) }}>
+      {page!.requests.map((r, index) => <option key={r.requestKey} value={r.requestKey}><SfProjectMessage id="/source_37744792a70e7233eabf985a" params={{p0: (index + 1), p1: (audiences[r.audience]), p2: (statuses[r.status])}} /></option>)}</select>)}} /></label>}
+    {request && <section aria-label={sfProjectCopy.text("/source_65f36e10aebd8ea666696cbc")}><p>{statuses[request.status]}</p>
+      {request.modelIdentity && <p><SfProjectMessage id="/source_495a4c8e64e53cc98d940ac9" params={{p0: (request.modelIdentity.provider), p1: (request.modelIdentity.model)}} /></p>}
+      {!request.local && <p><SfProjectMessage id="/source_3736481ddd64ea7a162d5506" /></p>}
+      {request.canResume && <button disabled={disabled} onClick={() => void send(true)}><SfProjectMessage id="/source_430e8ece4b08b0e6c4db4297" /></button>}
+      {(request.canRepairResponse || request.canRepairAdoption || request.canRepairStop) && <button disabled={disabled} onClick={() => void act(() => repairTtrpgOpenEntityModelDeskV1({ ...input(), requestKey: request.requestKey }), '原请求回执已补齐；没有重新发送或创建对象。')}><SfProjectMessage id="/source_1d52966086f56ef725cedc6f" /></button>}
+      {request.adopted && <p><SfProjectMessage id="/source_2bf0a2ac60190183500fb070" /></p>}
+      {candidate && <section aria-label={sfProjectCopy.text("/source_6e7aafa63d6d105b93e61cba")}><h4><SfProjectMessage id="/source_55f7f6dbd0921bfbe95a9175" /></h4><p><SfProjectMessage id="/source_57b51468eab13ea6811b3f80" params={{p0: (audiences[candidate.audience]), p1: (candidate.recipients.length ? `（${candidate.recipients.join('、')}）` : '')}} /></p>
         {candidate.items.map((proposal, index) => <article key={index}><h4>{kinds[proposal.kind]}：{proposal.name}</h4><p>{proposal.description}</p>
-          {proposal.parameterValues.map((value, parameter) => <p key={parameter}>模板参数 {parameter + 1}：{value}</p>)}<p>{proposal.placement}</p></article>)}
-        {!candidate.items.length && <p>本次没有可采用的实体提案；原回答保留。</p>}
-        {candidate.status === 'blocked' && <p>原回答未通过检查，不能采用；请保留原记录。</p>}
-        {request.canAdopt && <><label><input type="checkbox" checked={reviewed} disabled={disabled} onChange={e => setReviewed(e.target.checked)} />我已审阅以上原模型候选及本次范围，采用为待确认计划。</label>
-          <button disabled={disabled || !reviewed} onClick={() => void act(() => acceptTtrpgOpenEntityModelDeskV1({ ...input(), requestKey: request.requestKey, candidateHash: candidate.candidateHash, decision: 'reviewed-this-model-entity-candidate' }), '本候选已保存为待确认计划；尚未创建对象，请分别确认。')}>采用原模型候选为待确认计划</button></>}
+          {proposal.parameterValues.map((value, parameter) => <p key={parameter}><SfProjectMessage id="/source_15fc20aeefca1585ff850176" params={{p0: (parameter + 1), p1: (value)}} /></p>)}<p>{proposal.placement}</p></article>)}
+        {!candidate.items.length && <p><SfProjectMessage id="/source_cf5939cbef776b7c0c0fdf48" /></p>}
+        {candidate.status === 'blocked' && <p><SfProjectMessage id="/source_c013b1bb7de66167d708cef4" /></p>}
+        {request.canAdopt && <><label><SfProjectMessage id="/source_f8704af9e550045910e752f9" params={{p0: (<input type="checkbox" checked={reviewed} disabled={disabled} onChange={e => setReviewed(e.target.checked)} />)}} /></label>
+          <button disabled={disabled || !reviewed} onClick={() => void act(() => acceptTtrpgOpenEntityModelDeskV1({ ...input(), requestKey: request.requestKey, candidateHash: candidate.candidateHash, decision: 'reviewed-this-model-entity-candidate' }), '本候选已保存为待确认计划；尚未创建对象，请分别确认。')}><SfProjectMessage id="/source_e5c589b2b4266a8dbc386bb8" /></button></>}
       </section>}
-      {request.canFinish && !sending && <button disabled={disabled} onClick={() => void act(() => finishTtrpgOpenEntityModelDeskV1({ ...input(), requestKey: request.requestKey, decision: 'discard-this-entity-request-and-close-window' }), '原候选已放弃，本次咨询已结束，原回答与费用记录保留。')}>放弃本次 AI 候选并结束咨询</button>}
+      {request.canFinish && !sending && <button disabled={disabled} onClick={() => void act(() => finishTtrpgOpenEntityModelDeskV1({ ...input(), requestKey: request.requestKey, decision: 'discard-this-entity-request-and-close-window' }), '原候选已放弃，本次咨询已结束，原回答与费用记录保留。')}><SfProjectMessage id="/source_0eeff1786eda7dbbbe38a96a" /></button>}
     </section>}
     {page?.closeWindowEpochKey && !sending && <button disabled={disabled} onClick={() => void act(() => closeTtrpgOpenEntityModelWindowDeskV1({
       ...input(), epochKey: page.closeWindowEpochKey!, decision: 'close-this-consultation-and-discard-unused-ai-drafts',
-    }), '本次咨询已结束，未采用的 AI 草稿已放弃，原回答与费用记录保留。')}>结束咨询并放弃未采用的 AI 草稿</button>}
+    }), '本次咨询已结束，未采用的 AI 草稿已放弃，原回答与费用记录保留。')}><SfProjectMessage id="/source_972082c072d8f4d3611ea2f6" /></button>}
   </section>
 }

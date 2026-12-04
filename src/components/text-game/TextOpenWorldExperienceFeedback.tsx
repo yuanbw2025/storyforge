@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import { downloadTextFile } from '../../lib/export/text-export'
@@ -9,6 +10,8 @@ import {
 type Summary = Awaited<ReturnType<typeof readTextOpenWorldExperienceV1>>
 
 export default function TextOpenWorldExperienceFeedback(props: { scope: WorkspaceScope; sessionId: number }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [summary, setSummary] = useState<Summary | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -46,41 +49,37 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
     } catch (cause) { if (request.current.generation === id) setError(cause instanceof Error ? cause.message : '导出失败') }
     finally { if (request.current.generation === id) setBusy(false) }
   }
-  return <section aria-label="本地体验记录与反馈" data-testid="text-open-world-experience-feedback"
+  return <section aria-label={sfProjectCopy.text("/source_6ceadab2b9db1ec1f2edd331")} data-testid="text-open-world-experience-feedback"
     className="rounded border border-border bg-bg-surface p-4 text-xs">
-    <h2 className="text-sm font-semibold">体验记录与反馈</h2>
-    <p className="mt-2 leading-5 text-text-muted">读取当前存档分支的实际行动统计。仅在本机处理，不上传游戏正文或输入内容。
-      这些统计不代表真人试玩验收；反馈填写后需要主动导出文件保存。</p>
+    <h2 className="text-sm font-semibold"><SfProjectMessage id="/source_5fa95f63329226da042f1966" /></h2>
+    <p className="mt-2 leading-5 text-text-muted"><SfProjectMessage id="/source_9f4d76b142db92f57830ef67" /></p>
     <button type="button" onClick={() => void load()} disabled={busy}
       className="mt-3 rounded border border-border px-3 py-2 disabled:opacity-40">{busy ? '正在处理…' : '读取本地体验记录'}</button>
     {error && <p role="alert" className="mt-3 break-words text-error">{error}</p>}
     {summary && <>
       <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-        <div><dt className="text-text-muted">主线推进</dt><dd>{summary.mainline.steps} 次 · 完成 {summary.mainline.completedQuests} 个任务</dd></div>
-        <div><dt className="text-text-muted">首末主线推进间隔</dt><dd>{summary.mainline.wallClockSpanMinutes == null ? '证据不足' : `${summary.mainline.wallClockSpanMinutes.toFixed(1)} 分钟（含停留与离线时间）`}</dd></div>
-        <div><dt className="text-text-muted">支线参与</dt><dd>接取 {summary.sideQuests.accepted} · 完成 {summary.sideQuests.completed}</dd></div>
-        <div><dt className="text-text-muted">任务终止</dt><dd>放弃 {summary.quests.abandoned} · 过期 {summary.quests.expired}</dd></div>
-        <div><dt className="text-text-muted">战斗</dt><dd>失败 {summary.combat.defeated} · 逃跑 {summary.combat.escaped} · 复活 {summary.combat.respawned}</dd></div>
-        <div><dt className="text-text-muted">地图</dt><dd>已访问 {summary.map.knownVisitedLocations} 处（含继承） · 本分支快速旅行 {summary.map.fastTravel} 次</dd></div>
-        <div><dt className="text-text-muted">自由输入</dt><dd>提供行动映射 {summary.freeInput.mappingOffered} · 已结算映射行动 {summary.freeInput.mappedCommands} · 拒绝或低置信度 {summary.freeInput.boundaryResponses}</dd></div>
-        <div><dt className="text-text-muted">边界提示后继续主线</dt><dd>{summary.freeInput.mainlineAfterBoundary} 次（仅表示随后行动推进主线）</dd></div>
-        <div><dt className="text-text-muted">重复内容</dt><dd>同指纹重复 {summary.repetition.sameFingerprint} · 同来源重复 {summary.repetition.sameSource}；语义相似度未测量</dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_cc962f1d2f67e0956daae7a1" /></dt><dd><SfProjectMessage id="/source_008c99e0520c094423655a35" params={{p0: (summary.mainline.steps), p1: (summary.mainline.completedQuests)}} /></dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_2a35b39554c96a32ba459dc4" /></dt><dd>{summary.mainline.wallClockSpanMinutes == null ? '证据不足' : `${summary.mainline.wallClockSpanMinutes.toFixed(1)} 分钟（含停留与离线时间）`}</dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_72ec672b08a12996e38741fd" /></dt><dd><SfProjectMessage id="/source_37540861e0a55f5aeb5b74b1" params={{p0: (summary.sideQuests.accepted), p1: (summary.sideQuests.completed)}} /></dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_8ad0d4857703c442294b396d" /></dt><dd><SfProjectMessage id="/source_468c4715d1e00e45038ac6f5" params={{p0: (summary.quests.abandoned), p1: (summary.quests.expired)}} /></dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_a642a31e11820a4e919881ad" /></dt><dd><SfProjectMessage id="/source_5eb6fb484644ad4bc49e2fb5" params={{p0: (summary.combat.defeated), p1: (summary.combat.escaped), p2: (summary.combat.respawned)}} /></dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_41ab2e0ecbec6674679cf06c" /></dt><dd><SfProjectMessage id="/source_06be1ff07d767dc26be706f0" params={{p0: (summary.map.knownVisitedLocations), p1: (summary.map.fastTravel)}} /></dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_248b7c46d4827ed2d943c833" /></dt><dd><SfProjectMessage id="/source_ca46358e893b04d2b1522640" params={{p0: (summary.freeInput.mappingOffered), p1: (summary.freeInput.mappedCommands), p2: (summary.freeInput.boundaryResponses)}} /></dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_4f8e19495b0d99128f820659" /></dt><dd><SfProjectMessage id="/source_d7f04dd7f2a022821676c3a9" params={{p0: (summary.freeInput.mainlineAfterBoundary)}} /></dd></div>
+        <div><dt className="text-text-muted"><SfProjectMessage id="/source_67b1ed54eefd0fb1de4c903a" /></dt><dd><SfProjectMessage id="/source_8cf43fdbea93c8af3208a401" params={{p0: (summary.repetition.sameFingerprint), p1: (summary.repetition.sameSource)}} /></dd></div>
       </dl>
-      <p className="mt-3 text-text-muted">统计至第 {summary.throughSequence} 条事件；无法核验的 AI 记录 {summary.freeInput.unavailableRuns} 条。
-        {summary.inheritedFromBranch ? '此存档继承了父分支状态，行动次数只统计当前分支。' : ''}</p>
-      <label className="mt-3 block">问题分类
-        <select value={category} onChange={event => setCategory(event.target.value as TextOpenWorldFeedbackCategoryV1)}
+      <p className="mt-3 text-text-muted"><SfProjectMessage id="/source_ba50e7dcb4dc15fff20f4f95" params={{p0: (summary.throughSequence), p1: (summary.freeInput.unavailableRuns), p2: (summary.inheritedFromBranch ? '此存档继承了父分支状态，行动次数只统计当前分支。' : '')}} /></p>
+      <label className="mt-3 block"><SfProjectMessage id="/source_a463d41d76a59a591609eb22" params={{p0: (<select value={category} onChange={event => setCategory(event.target.value as TextOpenWorldFeedbackCategoryV1)}
           className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">
           {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-      </label>
-      <label className="mt-3 block">问题描述（至少五字）<textarea value={note} maxLength={2000}
-        onChange={event => setNote(event.target.value)} placeholder="说明遇到的问题与预期，不粘贴游戏原文、模型回应或私人信息。"
-        className="mt-2 w-full rounded border border-border bg-bg-base p-2" /></label>
-      <label className="mt-2 flex items-start gap-2"><input type="checkbox" checked={sourceExcluded}
-        onChange={event => setSourceExcluded(event.target.checked)} />我已确认描述不含原文或敏感信息。</label>
+        </select>)}} /></label>
+      <label className="mt-3 block"><SfProjectMessage id="/source_09091276d420f13447af1c4f" params={{p0: (<textarea value={note} maxLength={2000}
+        onChange={event => setNote(event.target.value)} placeholder={sfProjectCopy.text("/source_d0271c50756c303844ea0483")}
+        className="mt-2 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
+      <label className="mt-2 flex items-start gap-2"><SfProjectMessage id="/source_103ab2330b8dc27835dd2afd" params={{p0: (<input type="checkbox" checked={sourceExcluded}
+        onChange={event => setSourceExcluded(event.target.checked)} />)}} /></label>
       <button type="button" disabled={busy || !sourceExcluded || note.trim().length < 5} onClick={() => void exportFeedback()}
-        className="mt-3 rounded bg-accent px-4 py-2 text-white disabled:opacity-40">导出本地反馈文件</button>
+        className="mt-3 rounded bg-accent px-4 py-2 text-white disabled:opacity-40"><SfProjectMessage id="/source_b5133d1db11a5ab2da5badaf" /></button>
       {notice && <p role="status" className="mt-3">{notice}</p>}
     </>}
   </section>

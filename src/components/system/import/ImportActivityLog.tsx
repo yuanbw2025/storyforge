@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useImportStatusStore } from '../../../stores/import-status'
 import { Info, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
 import type { ImportLogLevel } from '../../../lib/types/import-session'
@@ -23,8 +24,8 @@ export default function ImportActivityLog() {
   return (
     <div className="bg-bg-surface border border-border rounded-xl p-4">
       <div className="flex items-center justify-between mb-2">
-        <div className="text-sm font-semibold text-text-primary">活动日志</div>
-        <div className="text-xs text-text-muted">最近 {activity.length} 条</div>
+        <div className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_5f5cf70aba7d564e8badfae1" /></div>
+        <div className="text-xs text-text-muted"><SfProjectMessage id="/source_fd89b8e3618a04e9b0c33f1b" params={{p0: (activity.length)}} /></div>
       </div>
       <div className="max-h-64 overflow-y-auto space-y-1 pr-1">
         {activity.map(entry => {

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardCopy, Download, FileJson, LoaderCircle, Play, RotateCcw, Upload } from 'lucide-react'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
@@ -64,6 +65,8 @@ function defaultPresetId(presets: AIConfigPreset[], pattern: RegExp, exclude?: s
 }
 
 export default function H86StoryArcEvalPanel() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const currentConfig = useAIConfigStore(state => state.config)
   const presets = useAIConfigStore(state => state.presets)
   const dialog = useDialog()
@@ -208,10 +211,9 @@ export default function H86StoryArcEvalPanel() {
     <section data-testid="h86-story-arc-eval" className="border-t border-border pt-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="text-xs font-medium text-text-primary">H86 真实故事线主路径 A/B</h4>
+          <h4 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_50221ed698eb125a135ba12d" /></h4>
           <p className="mt-1 text-[10px] text-text-muted">
-            6 组合成 development · 旧直连 vs outline.story-arcs durable · 同 generator / 独立 verifier
-          </p>
+            <SfProjectMessage id="/source_263ad087a4391ad082c44718" /></p>
         </div>
         <button
           type="button"
@@ -226,9 +228,7 @@ export default function H86StoryArcEvalPanel() {
       </div>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <label className="text-[10px] text-text-muted">
-          Generator 预设
-          <select
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_85cbc4731992835aeeb20833" params={{p0: (<select
             data-testid="h86-generator-preset"
             value={generatorPresetId}
             disabled={running || checkpoint != null}
@@ -237,11 +237,8 @@ export default function H86StoryArcEvalPanel() {
           >
             <option value="">请选择</option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
-          </select>
-        </label>
-        <label className="text-[10px] text-text-muted">
-          独立 Verifier 预设
-          <select
+          </select>)}} /></label>
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_20cf48f3dcab0c51e958a603" params={{p0: (<select
             data-testid="h86-verifier-preset"
             value={verifierPresetId}
             disabled={running || checkpoint != null}
@@ -250,31 +247,30 @@ export default function H86StoryArcEvalPanel() {
           >
             <option value="">请选择</option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
-          </select>
-        </label>
+          </select>)}} /></label>
       </div>
 
       {checkpoint && (
         <div className="mt-3 rounded-md border border-border bg-bg-base p-2 text-[11px] text-text-secondary">
           <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <span>状态 {checkpoint.status}</span>
-            <span>已尝试 {attemptedSteps(checkpoint)}/24</span>
-            <span>成功阶段 {successfulSteps(checkpoint)}/24</span>
+            <span><SfProjectMessage id="/source_65424fa3a7734e99be3cf822" params={{p0: (checkpoint.status)}} /></span>
+            <span><SfProjectMessage id="/source_6ac8ee9a7f56b341799dc39a" params={{p0: (attemptedSteps(checkpoint))}} /></span>
+            <span><SfProjectMessage id="/source_7c744e8c4427e164e08ed607" params={{p0: (successfulSteps(checkpoint))}} /></span>
             <span>{frozenIdentity}</span>
           </div>
           {aggregate && (
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="text-text-muted">
-                  <tr><th>方案</th><th>完成</th><th>事实</th><th>语义</th><th>p95</th><th>tokens</th><th>成本</th></tr>
+                  <tr><th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th>完成</th><th>事实</th><th><SfProjectMessage id="/source_becb5df9dbcbfe121f736487" /></th><th><SfProjectMessage id="/source_f771f4d32eee4ed24b0532b7" /></th><th>tokens</th><th><SfProjectMessage id="/source_639de58eb608d490b08f1e7e" /></th></tr>
                 </thead>
                 <tbody>
                   <tr className="border-t border-border/50">
-                    <td>旧直连</td>
+                    <td><SfProjectMessage id="/source_5232efda5d85f50a08958db7" /></td>
                     <td>{(aggregate.baselineDirect.completionRate * 100).toFixed(0)}%</td>
                     <td>{(aggregate.baselineDirect.requiredFactCoverage * 100).toFixed(1)}%</td>
                     <td>{(aggregate.baselineDirect.semanticScore * 100).toFixed(1)}%</td>
-                    <td>{(aggregate.baselineDirect.p95LatencyMs / 1_000).toFixed(1)}s</td>
+                    <td><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: ((aggregate.baselineDirect.p95LatencyMs / 1_000).toFixed(1))}} /></td>
                     <td>{aggregate.baselineDirect.inputTokens + aggregate.baselineDirect.outputTokens}</td>
                     <td>${aggregate.baselineDirect.costUsd.toFixed(4)}</td>
                   </tr>
@@ -283,7 +279,7 @@ export default function H86StoryArcEvalPanel() {
                     <td>{(aggregate.agentHarness.completionRate * 100).toFixed(0)}%</td>
                     <td>{(aggregate.agentHarness.requiredFactCoverage * 100).toFixed(1)}%</td>
                     <td>{(aggregate.agentHarness.semanticScore * 100).toFixed(1)}%</td>
-                    <td>{(aggregate.agentHarness.p95LatencyMs / 1_000).toFixed(1)}s</td>
+                    <td><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: ((aggregate.agentHarness.p95LatencyMs / 1_000).toFixed(1))}} /></td>
                     <td>{aggregate.agentHarness.inputTokens + aggregate.agentHarness.outputTokens}</td>
                     <td>${aggregate.agentHarness.costUsd.toFixed(4)}</td>
                   </tr>
@@ -292,27 +288,16 @@ export default function H86StoryArcEvalPanel() {
             </div>
           )}
           {gate && (
-            <p data-testid="h86-machine-gate" className={`mt-2 ${gate.passed ? 'text-success' : 'text-error'}`}>
-              机器门：{gate.passed ? 'PASS' : `FAIL · ${gate.failures.join(', ')}`}
-              {' '}· 始终还需独立人工盲评，不等于生产发布门
-            </p>
+            <p data-testid="h86-machine-gate" className={`mt-2 ${gate.passed ? 'text-success' : 'text-error'}`}><SfProjectMessage id="/source_d0cb8ef4a0ca6d99eaf9636b" params={{p0: (gate.passed ? 'PASS' : `FAIL · ${gate.failures.join(', ')}`), p1: (' ')}} /></p>
           )}
-          <p className="mt-2 break-all font-mono text-[10px] text-text-muted">
-            checkpoint {checkpoint.checkpointHash}
-          </p>
+          <p className="mt-2 break-all font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_4dd6271a76fa23ce373b6b04" params={{p0: (checkpoint.checkpointHash)}} /></p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={() => { void exportCheckpoint('download') }} className="inline-flex items-center gap-1 text-accent">
-              <Download className="h-3 w-3" />下载
-            </button>
+            <button type="button" onClick={() => { void exportCheckpoint('download') }} className="inline-flex items-center gap-1 text-accent"><SfProjectMessage id="/source_9bb0d87ee5d8d6e2cb199f1c" params={{p0: (<Download className="h-3 w-3" />)}} /></button>
             <button type="button" onClick={() => { void exportCheckpoint('copy') }} className="inline-flex items-center gap-1 text-accent">
               <ClipboardCopy className="h-3 w-3" />{copied ? '已复制' : '复制'}
             </button>
-            <button type="button" onClick={() => { void exportCheckpoint('readonly') }} className="inline-flex items-center gap-1 text-accent">
-              <FileJson className="h-3 w-3" />只读 JSON
-            </button>
-            <button type="button" onClick={() => { void reset() }} className="inline-flex items-center gap-1 text-error">
-              <RotateCcw className="h-3 w-3" />清除
-            </button>
+            <button type="button" onClick={() => { void exportCheckpoint('readonly') }} className="inline-flex items-center gap-1 text-accent"><SfProjectMessage id="/source_24d1e7c0d88cf6921746f564" params={{p0: (<FileJson className="h-3 w-3" />)}} /></button>
+            <button type="button" onClick={() => { void reset() }} className="inline-flex items-center gap-1 text-error"><SfProjectMessage id="/source_866907d5073e7907fd485aa3" params={{p0: (<RotateCcw className="h-3 w-3" />)}} /></button>
           </div>
         </div>
       )}
@@ -333,13 +318,11 @@ export default function H86StoryArcEvalPanel() {
         onClick={() => fileInputRef.current?.click()}
         disabled={running}
         className="mt-2 inline-flex items-center gap-1 text-[10px] text-text-muted hover:text-accent disabled:opacity-40"
-      >
-        <Upload className="h-3 w-3" />导入 H86 checkpoint
-      </button>
+      ><SfProjectMessage id="/source_3542456364b7fa374a64ee67" params={{p0: (<Upload className="h-3 w-3" />)}} /></button>
       {exportDraft && (
         <textarea
           readOnly
-          aria-label="H86 checkpoint JSON"
+          aria-label={sfProjectCopy.text("/source_b1aba4b26aaa49df96c31d70")}
           value={exportDraft}
           className="mt-2 h-28 w-full resize-y rounded border border-border bg-bg-base p-2 font-mono text-[10px] text-text-secondary"
         />

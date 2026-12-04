@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect,useRef,useState } from 'react'
 import type { TtrpgRulePackRecordV1,WorkspaceScope } from '../../lib/types'
 import type { RulePackV2 } from '../../lib/ttrpg/open-contract'
@@ -14,13 +15,13 @@ export default function TtrpgOpenRuleImport({ scope,onSaved }: {
   useEffect(() => { saved.current = onSaved },[onSaved])
   useEffect(() => { active.current = true;return () => { active.current = false } },[])
   return <section className="md:col-span-2" data-testid="ttrpg-open-rule-import">
-    <h4>准备开放跑团规则</h4>
-    <p>可以预览内置规则，也可以选择已经确认的规则文件，检查内容后保存。已有同版本内容会保留；修改规则请使用新版本。</p>
+    <h4><SfProjectMessage id="/source_6098ec8ef41b61dcc3e8f778" /></h4>
+    <p><SfProjectMessage id="/source_2feca728a34f573932c955d9" /></p>
     <button className="lf-action" type="button" disabled={busy} onClick={() => {
       ++revision.current;setCandidate(null);setError('')
       try { setCandidate(createStoryForgeOpenRulePackV2()) } catch (e) { setError(String(e)) }
-    }}>预览内置开放 2d6 规则</button>
-    <label>开放跑团规则文件<input type="file" accept=".json,application/json" disabled={busy} onChange={event => {
+    }}><SfProjectMessage id="/source_5823d58d5a7bdb914c00b423" /></button>
+    <label><SfProjectMessage id="/source_028098168bc473bf290881ee" params={{p0: (<input type="file" accept=".json,application/json" disabled={busy} onChange={event => {
       const file = event.target.files?.[0],request = ++revision.current
       setCandidate(null);setError('')
       if (!file) return
@@ -29,15 +30,15 @@ export default function TtrpgOpenRuleImport({ scope,onSaved }: {
         const parsed = parseRulePackV2(JSON.parse(text))
         if (active.current && request === revision.current) setCandidate(parsed)
       }).catch(e => { if (active.current && request === revision.current) setError(String(e)) })
-    }} /></label>
+    }} />)}} /></label>
     {candidate && <div data-testid="ttrpg-open-rule-candidate">
-      <p>{candidate.title} · {candidate.ruleSystemVersion} · {candidate.actions.length} 项行动 · {candidate.interactionBindings?.length ?? 0} 项无检定互动</p>
+      <p><SfProjectMessage id="/source_cd5d4a3c8ec234f49452e70e" params={{p0: (candidate.title), p1: (candidate.ruleSystemVersion), p2: (candidate.actions.length), p3: (candidate.interactionBindings?.length ?? 0)}} /></p>
       <p>{candidate.description}</p>
       <p>{candidate.license.name} · {candidate.license.attribution}</p>
-      <p>{candidate.genericChecks.length} 项通用检定 · {candidate.oracles.length} 项概率问答</p>
-      <details><summary>查看规则说明</summary>{candidate.compendium.map(entry => <article key={entry.key}><h5>{entry.title}</h5><p>{entry.body}</p></article>)}</details>
-      <ul>{candidate.interactionBindings?.map(binding => <li key={binding.interactionKey}>{binding.title} · 耗时 {binding.timeCostWorldTurns} 个世界回合</li>)}</ul>
-      <p>保存规则后仍需保存配置并生成方案；互动后果会在制作与发布时继续检查。</p>
+      <p><SfProjectMessage id="/source_5132a1728df95353d0690fb4" params={{p0: (candidate.genericChecks.length), p1: (candidate.oracles.length)}} /></p>
+      <details><summary><SfProjectMessage id="/source_e3fde859a3d914061c36cede" /></summary>{candidate.compendium.map(entry => <article key={entry.key}><h5>{entry.title}</h5><p>{entry.body}</p></article>)}</details>
+      <ul>{candidate.interactionBindings?.map(binding => <li key={binding.interactionKey}><SfProjectMessage id="/source_acee3d2aef901867eace0f30" params={{p0: (binding.title), p1: (binding.timeCostWorldTurns)}} /></li>)}</ul>
+      <p><SfProjectMessage id="/source_ab6b98abb8b7a211d27ae9a3" /></p>
       <button className="lf-action" type="button" disabled={busy} onClick={() => {
         setBusy(true);setError('')
         void saveTtrpgRulePackV2({ scope,rulePack: candidate,status: 'validated',immutable: true }).then(record => {

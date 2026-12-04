@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 故事线面板 — Phase B2
  * 展示/编辑全局故事线（主线+支线），支持 AI 生成
@@ -42,6 +43,8 @@ interface Props {
 }
 
 export default function StoryArcPanel({ project, worldGroupId, initialRecordTarget }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const dialog = useDialog()
   const {
     arcs,
@@ -238,13 +241,13 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
 
   return (
     <div className="max-w-4xl">
-      <h2 className="text-xl font-bold text-text-primary mb-4">🧵 全局故事线</h2>
+      <h2 className="text-xl font-bold text-text-primary mb-4"><SfProjectMessage id="/source_d3cf77d0e77da8b22f6258a7" /></h2>
       {authorError && <p role="alert" className="mb-3 rounded border border-error/30 p-3 text-xs text-error">{authorError}</p>}
       {commandRecovery && <div className="mb-3 flex gap-2 text-xs">
-        <button disabled={authorBusy} onClick={() => { void resolveCommand(true) }}>重试本次操作</button>
-        <button disabled={authorBusy} onClick={() => { void resolveCommand(false) }}>取消本次操作</button>
+        <button disabled={authorBusy} onClick={() => { void resolveCommand(true) }}><SfProjectMessage id="/source_97dfa044f34f5371eb779c9c" /></button>
+        <button disabled={authorBusy} onClick={() => { void resolveCommand(false) }}><SfProjectMessage id="/source_93345dca7749e9c4bed9fa2d" /></button>
       </div>}
-      {loading && <p role="status">正在读取故事线…</p>}
+      {loading && <p role="status"><SfProjectMessage id="/source_718d8c42ffc68bb28d29a470" /></p>}
       {loadError && <div role="alert" className="mb-3 text-xs text-error">{loadError} <button onClick={() => void runAuthorAction(() => loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }))}>重新读取</button></div>}
       <fieldset className="contents" disabled={authorBusy || loading || Boolean(loadError) || commandRecovery !== null}>
 
@@ -263,10 +266,10 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
             <span className={`w-2 h-2 rounded-full ${arc.type === 'main' ? 'bg-amber-400' : 'bg-blue-400'}`} />
             {arc.name}
             {arc.id != null && intentAlignmentByArcId[arc.id] === 'stale' && (
-              <span title="故事核心意图的冻结 hash 已变化，当前故事线不会被自动覆盖">意图已变</span>
+              <span title={sfProjectCopy.text("/source_f71e2f945dff539dc5354825")}><SfProjectMessage id="/source_6ae71c1320b423f5d736a783" /></span>
             )}
             {arc.id != null && intentAlignmentByArcId[arc.id] === 'source-missing' && (
-              <span title="故事线记录的故事核心来源已经缺失或不属于当前 Work">来源缺失</span>
+              <span title={sfProjectCopy.text("/source_eddc0e35a59247b30ec3c396")}>来源缺失</span>
             )}
           </button>
         ))}
@@ -276,25 +279,21 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
           <button
             onClick={() => handleAddArc('main')}
             className="flex items-center gap-1 px-2 py-1.5 text-xs text-text-muted hover:text-accent transition-colors"
-            title="新增主线"
-          >
-            <Plus className="w-3.5 h-3.5" /> 主线
-          </button>
+            title={sfProjectCopy.text("/source_e192a1e6af91f75d3f859b4c")}
+          ><SfProjectMessage id="/source_0e1e4298ab5857e999225fb2" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
           <button
             onClick={() => handleAddArc('sub')}
             className="flex items-center gap-1 px-2 py-1.5 text-xs text-text-muted hover:text-accent transition-colors"
-            title="新增支线"
-          >
-            <Plus className="w-3.5 h-3.5" /> 支线
-          </button>
+            title={sfProjectCopy.text("/source_813acc67ce3938de2b92e230")}
+          ><SfProjectMessage id="/source_be503164a0ce4e6b95a8978a" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
           <div className="w-px h-4 bg-border mx-1" />
           <select
             value={genType}
             onChange={e => setGenType(e.target.value as StoryArcType)}
             className="px-1 py-1 bg-bg-elevated border border-border rounded text-xs text-text-secondary"
           >
-            <option value="main">生成主线</option>
-            <option value="sub">生成支线</option>
+            <option value="main"><SfProjectMessage id="/source_088e2a807124dafde71c6064" /></option>
+            <option value="sub"><SfProjectMessage id="/source_df679231f44804d871da1a94" /></option>
           </select>
           <button
             onClick={handleGenerate}
@@ -306,10 +305,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               || (project.enableMultiWorld === true && worldGroupId == null)
             }
             className="flex items-center gap-1 px-3 py-1.5 text-xs bg-accent text-white rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors"
-          >
-            {copilot.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-            AI 生成
-          </button>
+          ><SfProjectMessage id="/source_d928d25c5950aedb37546d20" params={{p0: (copilot.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />)}} /></button>
           {(['expand', 'rewrite', 'polish', 'replan'] as const).map(operation => (
             <button
               key={operation}
@@ -339,24 +335,15 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
 
       {hasInvalidStages && (
         <p className="mb-4 rounded border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-          有故事线的阶段数据格式异常，原始数据已保留。请切换到对应故事线检查并修复后，再使用 AI 生成。
-        </p>
+          <SfProjectMessage id="/source_aed4e507599b74ffa420be64" /></p>
       )}
 
       {(activeIntentAlignment === 'stale' || activeIntentAlignment === 'source-missing') && activeArc && (
         <div className="mb-4 rounded border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-          <p>
-            {activeIntentAlignment === 'stale'
+          <p><SfProjectMessage id="/source_8fd56d19d21880511678cf3b" params={{p0: (activeIntentAlignment === 'stale'
               ? '过期原因：故事核心意图的冻结 hash 已在这条故事线生成后变化。'
-              : '过期原因：这条故事线记录的故事核心来源已经缺失或不属于当前 Work。'}
-            系统不会静默选择或覆盖任何一边；请检查 provenance 后另行生成并确认重规划候选。
-          </p>
-          <p className="mt-1 font-mono text-[10px] text-text-muted">
-            provenance：storyCore #{activeArc.sourceStoryCoreId ?? '未记录'}
-            {' · '}revision {activeArc.sourceStoryCoreRevision ?? '未记录'}
-            {' · '}run #{activeArc.producerRunId ?? '未记录'}
-            {' · '}candidate {activeArc.producerCandidateHash?.slice(0, 12) ?? '未记录'}
-          </p>
+              : '过期原因：这条故事线记录的故事核心来源已经缺失或不属于当前 Work。')}} /></p>
+          <p className="mt-1 font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_37299f2dc651263e61a63dae" params={{p0: (activeArc.sourceStoryCoreId ?? '未记录'), p1: (' · '), p2: (activeArc.sourceStoryCoreRevision ?? '未记录'), p3: (' · '), p4: (activeArc.producerRunId ?? '未记录'), p5: (' · '), p6: (activeArc.producerCandidateHash?.slice(0, 12) ?? '未记录')}} /></p>
         </div>
       )}
 
@@ -372,7 +359,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
           className="mb-4 border border-accent/30 bg-bg-surface p-4 rounded-lg"
         >
           <div className="mb-2 flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-text-primary">待确认 · {candidate.payload.label}</h3>
+            <h3 className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_cc215bed5e28fd7e06cfffea" params={{p0: (candidate.payload.label)}} /></h3>
             <span className="text-[11px] text-text-muted">
               {candidate.payload.contextEvidence
                 ? `约 ${candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString()} tokens`
@@ -399,15 +386,12 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
                 stages: inspection?.valid ? inspection.stages : { error: inspection?.error, originalJson: original.stages },
               } : undefined
               return (
-                <label className="grid gap-1 text-[11px] text-text-muted">
-                  原版（冻结）
-                  <CTextarea
+                <label className="grid gap-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_3a9175f8fd9f1da88f4e78ce" params={{p0: (<CTextarea
                     aria-label={`${candidate.payload.label}原版内容`}
                     value={frozen ? JSON.stringify(frozen, null, 2) : '目标原版不可用，请拒绝并重新生成。'}
                     readOnly
                     className="min-h-72 w-full resize-y font-mono text-xs leading-5"
-                  />
-                </label>
+                  />)}} /></label>
               )
             })()}
             <label className="grid gap-1 text-[11px] text-text-muted">
@@ -431,7 +415,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               </CandidateSaveFeedback>
             </label>
           </div>
-          {candidate.payload.storyArcMutationRequest?.stageEvents && <p className="mt-2 text-xs text-text-muted">本轮只处理所选阶段事件；追加时保留已有事件，排序时只调整顺序。</p>}
+          {candidate.payload.storyArcMutationRequest?.stageEvents && <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_b3abadd4afa1d652ee3d75cb" /></p>}
           {candidate.payload.creativeArtifact && (
             <CreativeArtifactSummary
               artifact={candidate.payload.creativeArtifact}
@@ -449,10 +433,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               disabled={copilot.busy}
               onClick={() => { void copilot.rejectCandidate(candidate) }}
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary rounded disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              拒绝
-            </button>
+            ><SfProjectMessage id="/source_8aecea709edc1f4d03a77718" params={{p0: (<Trash2 className="h-3.5 w-3.5" />)}} /></button>
             <button
               type="button"
               disabled={
@@ -515,8 +496,8 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
         </>
       ) : (
         <div className="text-center py-16 text-text-muted">
-          <p className="text-sm mb-3">还没有故事线。</p>
-          <p className="text-xs">点击上方「AI 生成」或「+ 主线/支线」创建。</p>
+          <p className="text-sm mb-3"><SfProjectMessage id="/source_be3b58a72c08a693d7f06254" /></p>
+          <p className="text-xs"><SfProjectMessage id="/source_a8e68e53a4de6740ede20470" /></p>
         </div>
       )}
       </fieldset>
@@ -530,6 +511,8 @@ function StoryStageRecovery({ arc, error, onSave }: {
   error: string
   onSave: (stages: StoryStage[], original: string) => Promise<void>
 }) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const [editing, setEditing] = useState(false)
   const [original, setOriginal] = useState(arc.stages)
   const [draft, setDraft] = useState(arc.stages)
@@ -553,18 +536,16 @@ function StoryStageRecovery({ arc, error, onSave }: {
   }
   return (
     <section className="rounded-xl border border-warning/40 bg-bg-surface p-4 space-y-3">
-      <h3 className="text-sm font-semibold text-text-primary">{arc.name}：阶段数据格式异常</h3>
-      <p role="alert" className="text-xs text-text-secondary">故事阶段格式异常：{error} 原始数据已保留，尚未修改。</p>
+      <h3 className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_dd1055e9e164ad318d2b1d0e" params={{p0: (arc.name)}} /></h3>
+      <p role="alert" className="text-xs text-text-secondary"><SfProjectMessage id="/source_f022cca7039c9820be972286" params={{p0: (error)}} /></p>
       <p className="text-xs text-text-muted">
-        请先导出项目备份。可在下方检查原始阶段数据并修复格式；保留阶段 ID 和已有内容，没有关键事件时填写 []。
-        保存会沿用阶段更新流程，删除阶段会解除对应进度引用。
-      </p>
+        <SfProjectMessage id="/source_bfbf5bf4e1d134151f217ee8" /></p>
       <button type="button" onClick={() => setEditing(!editing)} className="text-xs text-accent">
         {editing ? '收起阶段数据' : '检查并修复阶段数据'}
       </button>
       {editing && <>
         <CTextarea
-          aria-label="修复故事线阶段数据"
+          aria-label={sfProjectCopy2.text("/source_9095e0ee5d71a98639a6ecdd")}
           value={draft}
           disabled={saving}
           onChange={event => setDraft(event.target.value)}
@@ -579,7 +560,7 @@ function StoryStageRecovery({ arc, error, onSave }: {
             setOriginal(arc.stages)
             setDraft(arc.stages)
             setSaveError('')
-          }} className="text-xs text-text-muted">放弃编辑稿</button>
+          }} className="text-xs text-text-muted"><SfProjectMessage id="/source_0b4b638b4600b4e849d5d040" /></button>
         </div>
       </>}
     </section>
@@ -601,6 +582,8 @@ function StoryArcEditor({ arc, stages, targeted, onUpdateArc, onEditStage, onCom
   isGeneratingEvents: boolean
   isSortingEvents: boolean
 }) {
+  const sfProjectCopy3 = useSfProjectCopy()
+
   const localSave = useAuthorRecordSavesV1('storyArcs', arc)
   const handleAddStage = () => {
     const newStage: StoryStage = {
@@ -630,20 +613,20 @@ function StoryArcEditor({ arc, stages, targeted, onUpdateArc, onEditStage, onCom
       <div className="bg-bg-surface border border-border rounded-xl p-4">
         <div className="flex items-center gap-3 mb-3">
           <span className={`w-3 h-3 rounded-full ${arc.type === 'main' ? 'bg-amber-400' : 'bg-blue-400'}`} />
-          <AcknowledgedTextField localSave={localSave('name')} input label="故事线名称" value={arc.name}
+          <AcknowledgedTextField localSave={localSave('name')} input label={sfProjectCopy3.text("/source_733d5dd5c3044ef54f62a45f")} value={arc.name}
             onCommit={(value, expected, confirmation) => confirmation ? onUpdateArc({ name: value }, { name: expected as string }, confirmation) : onUpdateArc({ name: value }, { name: expected as string })}
             className="flex-1 text-lg font-bold bg-transparent text-text-primary border-none focus:outline-none"
           />
           <span className="text-xs px-2 py-0.5 bg-bg-elevated text-text-muted rounded">
             {arc.type === 'main' ? '主线' : '支线'}
           </span>
-          <button onClick={onDelete} title="删除故事线" className="p-1 text-text-muted hover:text-error transition-colors">
+          <button onClick={onDelete} title={sfProjectCopy3.text("/source_ad2fa94dc3214915cfeeae9a")} className="p-1 text-text-muted hover:text-error transition-colors">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
-        <AcknowledgedTextField localSave={localSave('description')} markdownRead label="故事线整体描述" rows={3} value={arc.description}
+        <AcknowledgedTextField localSave={localSave('description')} markdownRead label={sfProjectCopy3.text("/source_a7145cb453b0f1d0ebe7b586")} rows={3} value={arc.description}
           onCommit={(value, expected, confirmation) => confirmation ? onUpdateArc({ description: value }, { description: expected as string }, confirmation) : onUpdateArc({ description: value }, { description: expected as string })}
-          placeholder="故事线整体描述..."
+          placeholder={sfProjectCopy3.text("/source_65233753440ed825b9243a7b")}
           className="w-full h-16 p-2 bg-bg-base border border-border rounded text-sm text-text-secondary resize-y focus:outline-none focus:border-accent"
         />
       </div>
@@ -651,13 +634,11 @@ function StoryArcEditor({ arc, stages, targeted, onUpdateArc, onEditStage, onCom
       {/* 时间线可视化 + 阶段列表 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-text-secondary">阶段列表（{stages.length}）</h3>
+          <h3 className="text-sm font-medium text-text-secondary"><SfProjectMessage id="/source_bf2092a06e435758aaa64b05" params={{p0: (stages.length)}} /></h3>
           <button
             onClick={handleAddStage}
             className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" /> 添加阶段
-          </button>
+          ><SfProjectMessage id="/source_cc4eba475b3fb621ce0d1467" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
         </div>
 
         {/* 进度条可视化 */}
@@ -696,8 +677,7 @@ function StoryArcEditor({ arc, stages, targeted, onUpdateArc, onEditStage, onCom
 
         {stages.length === 0 && (
           <div className="text-center py-8 text-text-muted text-sm border border-dashed border-border rounded-lg">
-            暂无阶段，点击「添加阶段」或用 AI 生成
-          </div>
+            <SfProjectMessage id="/source_15fc082deae84b9c01de72c0" /></div>
         )}
       </div>
     </div>
@@ -719,6 +699,8 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
   isSortingEvents: boolean
   allStages: StoryStage[]
 }) {
+  const sfProjectCopy4 = useSfProjectCopy()
+
   const [expanded, setExpanded] = useState(false)
   const [newEvent, setNewEvent] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
@@ -835,7 +817,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
             <span className="text-[10px] px-1.5 py-0.5 bg-amber-500/15 text-amber-400 rounded">转折</span>
           )}
           {stage.keyEvents.length > 0 && (
-            <span className="text-[10px] text-text-muted">{stage.keyEvents.length} 事件</span>
+            <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_d901b6f6aeba76b18fba2f87" params={{p0: (stage.keyEvents.length)}} /></span>
           )}
           {expanded ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
         </div>
@@ -846,28 +828,28 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
       {expanded && (
         <div className="p-3 pt-0 space-y-3 border-t border-border">
           {/* 标题 */}
-          <AcknowledgedTextField localSave={localSave('stages.title', stage.id)} input label="故事阶段标题"
+          <AcknowledgedTextField localSave={localSave('stages.title', stage.id)} input label={sfProjectCopy4.text("/source_baaabcf6bc508f2762ba8c11")}
             value={stage.title}
             onCommit={(value, expected, confirmation) => confirmation ? onUpdate({ title: value }, { title: expected as string }, confirmation) : onUpdate({ title: value }, { title: expected as string })}
-            placeholder="阶段标题"
+            placeholder={sfProjectCopy4.text("/source_96fed7772558a795cc30c8f1")}
             className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm font-medium text-text-primary focus:outline-none focus:border-accent"
           />
 
           {/* 描述 */}
-          <AcknowledgedTextField localSave={localSave('stages.description', stage.id)} markdownRead label="故事阶段描述" rows={4}
+          <AcknowledgedTextField localSave={localSave('stages.description', stage.id)} markdownRead label={sfProjectCopy4.text("/source_aaec4c9b376281cae598d773")} rows={4}
             value={stage.description}
             onCommit={(value, expected, confirmation) => confirmation ? onUpdate({ description: value }, { description: expected as string }, confirmation) : onUpdate({ description: value }, { description: expected as string })}
-            placeholder="这个阶段发生什么..."
+            placeholder={sfProjectCopy4.text("/source_524181a3995093bd791c4dbd")}
             className="w-full h-20 p-2 bg-bg-base border border-border rounded text-sm text-text-secondary resize-y focus:outline-none focus:border-accent"
           />
 
           {/* 转折点 */}
           <div>
-            <label className="text-xs text-text-muted mb-1 block">转折点（可选）</label>
-            <AcknowledgedTextField localSave={localSave('stages.turningPoint', stage.id)} input label="故事阶段转折点"
+            <label className="text-xs text-text-muted mb-1 block"><SfProjectMessage id="/source_6d9e26a00e62aa8e99e481f7" /></label>
+            <AcknowledgedTextField localSave={localSave('stages.turningPoint', stage.id)} input label={sfProjectCopy4.text("/source_49b0066859450ba48b6c3f7c")}
               value={stage.turningPoint}
               onCommit={(value, expected, confirmation) => confirmation ? onUpdate({ turningPoint: value }, { turningPoint: expected as string | undefined }, confirmation) : onUpdate({ turningPoint: value || undefined }, { turningPoint: expected as string | undefined })}
-              placeholder="这个阶段的关键转折..."
+              placeholder={sfProjectCopy4.text("/source_be7a77714af0457e91841c6f")}
               className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-secondary focus:outline-none focus:border-accent"
             />
           </div>
@@ -875,7 +857,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
           {/* 关键事件 */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs text-text-muted block">关键事件（{stage.keyEvents.length}）</label>
+              <label className="text-xs text-text-muted block"><SfProjectMessage id="/source_2e928c5bc9de315eae8665a2" params={{p0: (stage.keyEvents.length)}} /></label>
               <div className="flex items-center gap-1">
                 <button
                   onClick={handleSortEvents}
@@ -906,7 +888,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
               </div>
             </div>
             {!stage.description?.trim() && (
-              <p className="text-[10px] text-warning mb-1">提示：AI生成需要先填写阶段描述</p>
+              <p className="text-[10px] text-warning mb-1"><SfProjectMessage id="/source_ecdfcb96083782801d1e23c6" /></p>
             )}
             <div className="space-y-1">
               {stage.keyEvents.map((ev, i) => (
@@ -926,7 +908,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                       onClick={() => moveEventDown(i)}
                       disabled={i === stage.keyEvents.length - 1}
                       className="p-0.5 text-text-muted hover:text-accent disabled:opacity-30 disabled:hover:text-text-muted"
-                      title="下移"
+                      title={sfProjectCopy4.text("/source_e75e8b4e5c971227e1676bd7")}
                     >
                       <ChevronDown className="w-3 h-3" />
                     </button>
@@ -949,7 +931,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                   onCompositionStartCapture={() => { eventComposingRef.current = true; setEventComposing(true) }}
                   onCompositionEndCapture={() => { eventComposingRef.current = false; setEventComposing(false) }}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addEvent() } }}
-                  placeholder="手动添加关键事件..."
+                  placeholder={sfProjectCopy4.text("/source_8dc5942bd2de8c00903308d1")}
                   className="flex-1 px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                 />
                 <button onClick={addEvent} disabled={eventBusy || Boolean(eventError) || !newEvent.trim()}
@@ -958,19 +940,17 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                 </button>
               </div>
             </div>
-            {eventError && <div role="alert" className="space-x-2 text-xs text-error">{eventError}<button disabled={eventBusy} onClick={() => { if (retryEvent.current) void eventAction(retryEvent.current, false) }}>重试操作</button><button disabled={eventBusy} onClick={() => {
+            {eventError && <div role="alert" className="space-x-2 text-xs text-error">{eventError}<button disabled={eventBusy} onClick={() => { if (retryEvent.current) void eventAction(retryEvent.current, false) }}><SfProjectMessage id="/source_fa660d2969610b6934e6ae72" /></button><button disabled={eventBusy} onClick={() => {
               try {
                 if (eventFailure.current) acknowledgePendingEditFailureV1({ token: eventFailure.current, decision: 'abandon-command' })
                 eventFailure.current = undefined; setEventError(''); retryEvent.current = null
               } catch (error) { setEventError(error instanceof Error ? error.message : '操作未取消，请保留输入后重试。') }
-            }}>放弃本次操作</button></div>}
+            }}><SfProjectMessage id="/source_b16ad530454813d39b8f0c4f" /></button></div>}
           </div>
 
           {/* 删除按钮 */}
           <div className="flex justify-end pt-1">
-            <button onClick={onDelete} className="flex items-center gap-1 px-2 py-1 text-xs text-error/60 hover:text-error transition-colors">
-              <Trash2 className="w-3 h-3" /> 删除此阶段
-            </button>
+            <button onClick={onDelete} className="flex items-center gap-1 px-2 py-1 text-xs text-error/60 hover:text-error transition-colors"><SfProjectMessage id="/source_a1d6efc0cd9660e756e8f84c" params={{p0: (<Trash2 className="w-3 h-3" />)}} /></button>
           </div>
         </div>
       )}

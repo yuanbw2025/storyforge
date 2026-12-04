@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   BarChart3,
@@ -53,6 +54,8 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
 }
 
 export default function ReferenceDeepAnalysisTab({ reference }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { getChunkAnalyses, loadAll } = useReferenceStore()
   const [runs, setRuns] = useState<ReferenceAnalysisRun[]>([])
   const [selectedRunId, setSelectedRunId] = useState<number>()
@@ -252,65 +255,57 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-bg-elevated rounded-lg p-3 text-xs text-text-muted leading-relaxed">
-        <Microscope className="w-4 h-4 inline mr-1.5 text-accent" />
-        {isHistorical ? '从历史背景、制度、日常生活、物质文化与称谓中提炼可追溯方法论。'
-          : '从叙事、结构、节奏、人物、冲突、伏笔、文笔与世界观中提炼方法论。'}
-        新上传先生成独立版本；只有你激活的版本会进入创作上下文，失败或取消不会覆盖当前结果。
-      </div>
+      <div className="bg-bg-elevated rounded-lg p-3 text-xs text-text-muted leading-relaxed"><SfProjectMessage id="/source_b77ba6d8173c985d35cac6b1" params={{p0: (<Microscope className="w-4 h-4 inline mr-1.5 text-accent" />), p1: (isHistorical ? '从历史背景、制度、日常生活、物质文化与称谓中提炼可追溯方法论。'
+          : '从叙事、结构、节奏、人物、冲突、伏笔、文笔与世界观中提炼方法论。')}} /></div>
 
       <div className="grid gap-3 md:grid-cols-[1fr_1fr] bg-bg-elevated/60 border border-border rounded-lg p-3">
         <div className="space-y-2">
-          <p className="text-xs font-medium text-text-primary">新分析设置</p>
+          <p className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_13f649d3d407fa4ac14deb67" /></p>
           <div className="flex flex-wrap gap-2">
             <select value={depth} onChange={event => setDepth(event.target.value as ReferenceAnalysisDepth)}
               className="bg-bg-elevated border border-border rounded px-2 py-1.5 text-xs text-text-primary">
-              <option value="quick">浅层 · 省 token</option>
-              <option value="deep">深层 · 逐块精读</option>
+              <option value="quick"><SfProjectMessage id="/source_4801507aeaa3a3297ea5c1a5" /></option>
+              <option value="deep"><SfProjectMessage id="/source_2d098b806d84a2837e1f8892" /></option>
             </select>
             <select value={sourceKind} onChange={event => setSourceKind(event.target.value as ReferenceSourceKind)}
               className="bg-bg-elevated border border-border rounded px-2 py-1.5 text-xs text-text-primary">
-              <option value="own-work">本人原创</option>
-              <option value="authorized">已获授权</option>
-              <option value="public-domain">公版 / 明确许可</option>
+              <option value="own-work"><SfProjectMessage id="/source_c5a9f92c470ab2d372156fe0" /></option>
+              <option value="authorized"><SfProjectMessage id="/source_e2a7b494b5790730a4145adb" /></option>
+              <option value="public-domain"><SfProjectMessage id="/source_71a5d9b9b1df966088f81647" /></option>
               <option value="research">研究资料</option>
-              <option value="unknown">来源待确认</option>
+              <option value="unknown"><SfProjectMessage id="/source_980ad8407d16e07b1fa00cb6" /></option>
             </select>
             <select value={usageScope} onChange={event => setUsageScope(event.target.value as ReferenceUsageScope)}
               className="bg-bg-elevated border border-border rounded px-2 py-1.5 text-xs text-text-primary">
-              <option value="analysis-only">仅分析</option>
-              <option value="creative-reference" disabled={sourceKind === 'research' || sourceKind === 'unknown'}>创作参考</option>
-              <option value="continuation-authorized" disabled={sourceKind === 'research' || sourceKind === 'unknown'}>已获续写授权</option>
+              <option value="analysis-only"><SfProjectMessage id="/source_d9b405017f108017c83edf41" /></option>
+              <option value="creative-reference" disabled={sourceKind === 'research' || sourceKind === 'unknown'}><SfProjectMessage id="/source_756c9966a8498e36069bf69f" /></option>
+              <option value="continuation-authorized" disabled={sourceKind === 'research' || sourceKind === 'unknown'}><SfProjectMessage id="/source_e834c765d2ed0b17bb4b3a74" /></option>
             </select>
           </div>
           <input value={rightsNote} onChange={event => setRightsNote(event.target.value)}
-            placeholder="可选：授权、许可或来源备注"
+            placeholder={sfProjectCopy.text("/source_1b56ad4339c575203ab2f935")}
             className="w-full bg-bg-elevated border border-border rounded px-2 py-1.5 text-xs text-text-primary" />
           <label className="flex items-start gap-2 text-[11px] text-text-muted">
             <input type="checkbox" checked={rightsConfirmed} onChange={event => setRightsConfirmed(event.target.checked)}
               className="mt-0.5" />
-            <span>我确认以上来源声明准确；StoryForge 只记录声明，不代替法律或版权核验。</span>
+            <span><SfProjectMessage id="/source_ec09cdd7c61ac672ce023576" /></span>
           </label>
           <input ref={fileInputRef} type="file" accept=".txt,.md" onChange={handleFileUpload} className="hidden" />
           <button onClick={() => fileInputRef.current?.click()} disabled={isAnalyzing}
-            className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors">
-            <UploadCloud className="w-4 h-4" /> 上传并建立新版本
-          </button>
+            className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors"><SfProjectMessage id="/source_b8f887586fefa7f8908db8f3" params={{p0: (<UploadCloud className="w-4 h-4" />)}} /></button>
           {statusMessage && <p className="text-[11px] text-text-muted">{statusMessage}</p>}
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-medium text-text-primary flex items-center gap-1">
-            <History className="w-3.5 h-3.5" /> 分析版本
-          </p>
+          <p className="text-xs font-medium text-text-primary flex items-center gap-1"><SfProjectMessage id="/source_5087a63f23b624c0756bdc66" params={{p0: (<History className="w-3.5 h-3.5" />)}} /></p>
           <div className="space-y-1 max-h-40 overflow-y-auto">
-            {runs.length === 0 && <p className="text-xs text-text-muted">暂无分析版本</p>}
+            {runs.length === 0 && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_0409198b0d378145d5734b12" /></p>}
             {runs.map(run => (
               <button key={run.id} onClick={() => handleSelectRun(run)}
                 className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded border text-xs ${
                   selectedRunId === run.id ? 'border-accent/50 bg-accent/10' : 'border-border hover:bg-bg-hover'
                 }`}>
-                <span className="text-text-primary">v{run.version} · {run.depth === 'deep' ? '深层' : '浅层'} · {run.sourceFilename}</span>
+                <span className="text-text-primary"><SfProjectMessage id="/source_786cd28ff5ba93e9fee33d13" params={{p0: (run.version), p1: (run.depth === 'deep' ? '深层' : '浅层'), p2: (run.sourceFilename)}} /></span>
                 <span className={run.status === 'active' ? 'text-green-400' : run.status === 'ready' ? 'text-amber-400' : 'text-text-muted'}>
                   {STATUS_LABEL[run.status]}
                 </span>
@@ -325,9 +320,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm text-accent"><Loader2 className="w-4 h-4 animate-spin" /> {preparing ? '正在读取并保存原文…' : `正在分析 v${selectedRun?.version}…`}</div>
             <button onClick={() => preparing ? uploadControllerRef.current?.abort() : cancelRefAnalysisPipeline()}
-              className="flex items-center gap-1 px-3 py-1 text-xs text-red-400 border border-red-400/30 rounded">
-              <StopCircle className="w-3.5 h-3.5" /> 取消
-            </button>
+              className="flex items-center gap-1 px-3 py-1 text-xs text-red-400 border border-red-400/30 rounded"><SfProjectMessage id="/source_4ece11a7e5328a4013e6c55b" params={{p0: (<StopCircle className="w-3.5 h-3.5" />)}} /></button>
           </div>
           <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
             <div className="h-full bg-accent transition-all rounded-full" style={{ width: `${progress}%` }} />
@@ -339,20 +332,13 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       {!isAnalyzing && selectedRun && (
         <div className="flex items-center justify-between gap-3 border border-border rounded-lg p-3">
           <div className="text-xs text-text-muted">
-            <p className="text-sm text-text-primary flex items-center gap-1.5">
-              <BarChart3 className="w-4 h-4" /> v{selectedRun.version} · {STATUS_LABEL[selectedRun.status]} · {chunks.length}/{selectedRun.expectedChunks} 块
-            </p>
-            <p className="mt-1">
-              来源：{selectedRun.sourceKind} · 范围：{selectedRun.usageScope}
-              {!selectedRun.rightsConfirmed && <span className="text-amber-400"> · 来源权利尚未确认</span>}
-            </p>
+            <p className="text-sm text-text-primary flex items-center gap-1.5"><SfProjectMessage id="/source_2d2d7d9f4b2908b9c10355ff" params={{p0: (<BarChart3 className="w-4 h-4" />), p1: (selectedRun.version), p2: (STATUS_LABEL[selectedRun.status]), p3: (chunks.length), p4: (selectedRun.expectedChunks)}} /></p>
+            <p className="mt-1"><SfProjectMessage id="/source_ad4a13f1c8baba362f367b7c" params={{p0: (selectedRun.sourceKind), p1: (selectedRun.usageScope), p2: (!selectedRun.rightsConfirmed && <span className="text-amber-400"> {" "}<SfProjectMessage id="/source_e61f0971330bc1eeb9ffa22d" /></span>)}} /></p>
             {selectedRun.error && <p className="text-amber-400 mt-1">{selectedRun.error}</p>}
           </div>
           <div className="flex items-center gap-2">
             {(selectedRun.status === 'analyzing' || selectedRun.status === 'failed' || selectedRun.status === 'cancelled') && (
-              <button onClick={handleResume} className="flex items-center gap-1 px-3 py-1.5 text-xs border border-accent/40 text-accent rounded">
-                <RotateCcw className="w-3.5 h-3.5" /> 断点续跑
-              </button>
+              <button onClick={handleResume} className="flex items-center gap-1 px-3 py-1.5 text-xs border border-accent/40 text-accent rounded"><SfProjectMessage id="/source_01f6b37ad9a5de85554fb5a8" params={{p0: (<RotateCcw className="w-3.5 h-3.5" />)}} /></button>
             )}
             {(selectedRun.status === 'ready' || selectedRun.status === 'superseded') && (
               <button onClick={handleActivate} className="flex items-center gap-1 px-3 py-1.5 text-xs bg-accent text-white rounded">
@@ -360,7 +346,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
               </button>
             )}
             {selectedRun.status !== 'active' && (
-              <button onClick={handleDiscard} className="p-1.5 text-text-muted hover:text-red-400" aria-label="删除此分析版本">
+              <button onClick={handleDiscard} className="p-1.5 text-text-muted hover:text-red-400" aria-label={sfProjectCopy.text("/source_e81dcd452fc1df04b2325775")}>
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
@@ -370,10 +356,8 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
 
       {diff && (
         <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3 text-xs">
-          <p className="font-medium text-amber-400 mb-1">激活前差异</p>
-          <p className="text-text-muted">
-            新增 {diff.added.length} 维、变化 {diff.changed.length} 维、移除 {diff.removed.length} 维、未变 {diff.unchanged.length} 维
-          </p>
+          <p className="font-medium text-amber-400 mb-1"><SfProjectMessage id="/source_f1f625d4245fff0eea88bb4c" /></p>
+          <p className="text-text-muted"><SfProjectMessage id="/source_0ee56d54f2e73ec71f1a91f8" params={{p0: (diff.added.length), p1: (diff.changed.length), p2: (diff.removed.length), p3: (diff.unchanged.length)}} /></p>
           {(diff.added.length + diff.changed.length + diff.removed.length) > 0 && (
             <p className="mt-1 text-text-primary">
               {[...diff.added, ...diff.changed, ...diff.removed].map(dim => DIMENSION_LABELS[dim]).join('、')}
@@ -398,7 +382,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       {communityClientConfig() && !isAnalyzing && selectedRun?.id &&
         ['ready', 'active', 'superseded'].includes(selectedRun.status) && chunks.length > 0 && <>
           <button type="button" className="px-4 py-2 bg-accent text-white rounded-lg text-sm"
-            onClick={() => setShowCommunityShare(true)}>分享此版本到社区作品集</button>
+            onClick={() => setShowCommunityShare(true)}><SfProjectMessage id="/source_1980dabbb09b231acfa81484" /></button>
           {showCommunityShare && <AnalysisSharePanel key={`${reference.id}:${selectedRun.id}`}
             reference={reference} run={selectedRun} chunks={chunks}
             onClose={() => setShowCommunityShare(false)} />}

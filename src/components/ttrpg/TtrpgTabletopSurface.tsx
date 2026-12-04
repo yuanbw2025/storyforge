@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { MapPinned } from 'lucide-react'
 import { measureTtrpgTabletopDistanceV1 } from '../../lib/ttrpg/tabletop'
 import type { TtrpgViewerProjectionV1 } from '../../lib/ttrpg/viewer-projection'
@@ -18,6 +19,8 @@ export default function TtrpgTabletopSurface(props: {
   testId?: string
   label?: string
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const canControl = (controllerKey: string | null) => props.viewerRole === 'gm'
     || (props.viewerRole === 'player' && !!props.viewerActorKey && controllerKey === props.viewerActorKey)
   const selected = props.tabletop.tokens.find(token => token.tokenKey === props.selectedTokenKey && canControl(token.controllerKey))
@@ -36,7 +39,7 @@ export default function TtrpgTabletopSurface(props: {
 
   return <section className="rounded border border-border bg-bg-base p-3" data-testid={props.testId ?? 'ttrpg-tabletop'} aria-label={props.label ?? '战术桌面'}>
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><MapPinned className="h-4 w-4 text-accent" />{props.tabletop.title}</div><p className="mt-1 text-[10px] text-text-muted">{props.tabletop.grid.kind === 'square' ? '方格' : '区域'} · 每格 {props.tabletop.grid.distancePerCell} {props.tabletop.grid.unit} · {props.tabletop.width}×{props.tabletop.height}</p></div>
+      <div><div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><MapPinned className="h-4 w-4 text-accent" />{props.tabletop.title}</div><p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_88e4d8999de031e51eb13c75" params={{p0: (props.tabletop.grid.kind === 'square' ? '方格' : '区域'), p1: (props.tabletop.grid.distancePerCell), p2: (props.tabletop.grid.unit), p3: (props.tabletop.width), p4: (props.tabletop.height)}} /></p></div>
       <span className="rounded bg-bg-surface px-2 py-1 text-[10px] text-text-muted">{props.viewerRole === 'gm' ? 'GM 完整桌面' : props.viewerRole === 'player' ? '玩家安全投影' : '观战安全投影'}</span>
     </div>
     <div className="relative mt-3 aspect-[5/3] min-h-[260px] overflow-hidden rounded-lg border border-border bg-[#101820]" style={{
@@ -53,17 +56,17 @@ export default function TtrpgTabletopSurface(props: {
       })}
     </div>
     <p className="mt-2 text-[10px] leading-4 text-text-muted">{props.tabletop.fallbackDescription}</p>
-    <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="token 移动控制">
+    <div className="mt-3 flex flex-wrap items-center gap-2" aria-label={sfProjectCopy.text("/source_47e706587eb4b5147fb2a9eb")}>
       <span className="text-[10px] text-text-muted">{selected ? `已选：${props.resolveEntityName(selected.entityKey)}` : props.viewerRole === 'spectator' ? '观战席不可控制 token' : '选择可控制 token'}</span>
       {([['↑', 0, -5], ['←', -5, 0], ['↓', 0, 5], ['→', 5, 0]] as const).map(([label, dx, dy]) => <button key={label} type="button" disabled={props.disabled || !canMove} onClick={() => void move(dx, dy)} className="h-7 w-8 rounded border border-border text-xs text-text-secondary disabled:opacity-40" aria-label={`token 向${label}移动`}>{label}</button>)}
     </div>
-    {selected && <div className="mt-2 flex flex-wrap gap-1" aria-label="token 距离">{props.tabletop.tokens.filter(token => token.tokenKey !== selected.tokenKey).map(token => {
+    {selected && <div className="mt-2 flex flex-wrap gap-1" aria-label={sfProjectCopy.text("/source_ea2b353f362cee4402a65a74")}>{props.tabletop.tokens.filter(token => token.tokenKey !== selected.tokenKey).map(token => {
       const measured = measureTtrpgTabletopDistanceV1({ map: props.tabletop, from: selected, to: token })
-      return <span key={token.tokenKey} className="rounded bg-bg-surface px-2 py-1 text-[9px] text-text-muted">至 {props.resolveEntityName(token.entityKey)}：{measured.distance} {measured.unit}</span>
+      return <span key={token.tokenKey} className="rounded bg-bg-surface px-2 py-1 text-[9px] text-text-muted"><SfProjectMessage id="/source_3a0f37711272109a714bc9f8" params={{p0: (props.resolveEntityName(token.entityKey)), p1: (measured.distance), p2: (measured.unit)}} /></span>
     })}</div>}
     {props.viewerRole === 'gm' && <div className="mt-3 grid gap-3 md:grid-cols-2">
-      <div><strong className="text-[10px] text-text-secondary">图层</strong><div className="mt-1 flex flex-wrap gap-1">{props.tabletop.layers.map(layer => <button key={layer.layerKey} type="button" disabled={props.disabled || !props.onSetLayer} aria-pressed={layer.visible} onClick={() => void props.onSetLayer?.({ layerKey: layer.layerKey, visible: !layer.visible })} className={`rounded border px-2 py-1 text-[9px] ${layer.visible ? 'border-accent text-accent' : 'border-border text-text-muted'}`}>{layer.title}{layer.gmOnly ? ' · GM' : ''}</button>)}</div></div>
-      <div><strong className="text-[10px] text-text-secondary">迷雾</strong><div className="mt-1 flex flex-wrap gap-1">{props.tabletop.fog.map(fog => <button key={fog.fogKey} type="button" disabled={props.disabled || !props.onSetFog} aria-pressed={fog.revealed} onClick={() => void props.onSetFog?.({ fogKey: fog.fogKey, revealed: !fog.revealed })} className={`rounded border px-2 py-1 text-[9px] ${fog.revealed ? 'border-success text-success' : 'border-border text-text-muted'}`}>{fog.title ?? '迷雾'} · {fog.revealed ? '已揭示' : '遮蔽'}</button>)}</div></div>
+      <div><strong className="text-[10px] text-text-secondary"><SfProjectMessage id="/source_f2926eb3bb7c6252a339017a" /></strong><div className="mt-1 flex flex-wrap gap-1">{props.tabletop.layers.map(layer => <button key={layer.layerKey} type="button" disabled={props.disabled || !props.onSetLayer} aria-pressed={layer.visible} onClick={() => void props.onSetLayer?.({ layerKey: layer.layerKey, visible: !layer.visible })} className={`rounded border px-2 py-1 text-[9px] ${layer.visible ? 'border-accent text-accent' : 'border-border text-text-muted'}`}>{layer.title}{layer.gmOnly ? ' · GM' : ''}</button>)}</div></div>
+      <div><strong className="text-[10px] text-text-secondary"><SfProjectMessage id="/source_06f43f4185628e8e60d9edc0" /></strong><div className="mt-1 flex flex-wrap gap-1">{props.tabletop.fog.map(fog => <button key={fog.fogKey} type="button" disabled={props.disabled || !props.onSetFog} aria-pressed={fog.revealed} onClick={() => void props.onSetFog?.({ fogKey: fog.fogKey, revealed: !fog.revealed })} className={`rounded border px-2 py-1 text-[9px] ${fog.revealed ? 'border-success text-success' : 'border-border text-text-muted'}`}>{fog.title ?? '迷雾'} · {fog.revealed ? '已揭示' : '遮蔽'}</button>)}</div></div>
     </div>}
   </section>
 }

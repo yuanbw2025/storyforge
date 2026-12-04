@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import SourceRunFailure from './SourceRunFailure'
 import {useEffect, useRef, useState} from 'react'
@@ -14,6 +15,8 @@ export default function SourceSuggestions(props: {
   labels: Map<string, string>
   actors: Array<{key: string; label: string; knownFragmentKeys: string[] | null}>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const catalogAllowsAuthoring = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
   const config = useAIConfigStore(state => state.config)
   const [view, setView] = useState<ChatSourceReviewRunViewV1 | null>(null)
@@ -44,17 +47,17 @@ export default function SourceSuggestions(props: {
   const actor = props.actors.find(row => row.key === actorKey)
   const unread = actorKey ? props.fragmentKeys.filter(key => !actor?.knownFragmentKeys?.includes(key)) : []
   const actorUnavailable = !!actorKey && !actor?.knownFragmentKeys
-  return <section aria-label="原文整理建议" className="space-y-2 rounded border border-border p-3">
-    <h5>原文整理建议</h5>
-    <p>勾选下方想讨论的资料，一次最多12项。AI 会解释用途并提示秘密、时态等风险；引用可对照原文，解释仍需你判断。建议不会修改资料或知情范围。</p>
-    <p>已选 {props.fragmentKeys.length} 项。以已保存的方案为依据。</p>
-    <label>整理视角<select aria-label="整理视角" disabled={(props.disabled || busy || unfinished) || !catalogAllowsAuthoring} value={actorKey} onChange={event => setActorKey(event.target.value)}>
-      <option value="">作者完整审查</option>{props.actors.map(row => <option value={row.key} key={row.key}>仅按{row.label}已知资料整理</option>)}
-    </select></label>
-    {actorKey && <p>只读取该角色已获准知道的所选原文；不传入作者隐情、发现条件或未公开的人物称呼。结果仍供作者检查，不会自动进入聊天。</p>}
-    {actorUnavailable ? <p role="status">请先确认并保存资料知情范围，再按角色视角整理。</p>
-      : unread.length > 0 && <p role="status">所选 {unread.length} 项不在该角色已保存的知情范围内，请取消选择：{unread.map(key => props.labels.get(key) ?? '资料片段').join('、')}。</p>}
-    {!isAIConfigReady(config) && <p>配置全局 AI 后可生成建议，仍可直接手动检查资料。</p>}
+  return <section aria-label={sfProjectCopy.text("/source_43cd6761a0dbc0432607ea9d")} className="space-y-2 rounded border border-border p-3">
+    <h5><SfProjectMessage id="/source_43cd6761a0dbc0432607ea9d" /></h5>
+    <p><SfProjectMessage id="/source_cec1219a5484190ee9e4b9ee" /></p>
+    <p><SfProjectMessage id="/source_30fbc0fde164aea485323061" params={{p0: (props.fragmentKeys.length)}} /></p>
+    <label><SfProjectMessage id="/source_3b2fffe70f7db9b1430c74a0" params={{p0: (<select aria-label={sfProjectCopy.text("/source_5a6a4acb5d56fce344af9852")} disabled={(props.disabled || busy || unfinished) || !catalogAllowsAuthoring} value={actorKey} onChange={event => setActorKey(event.target.value)}>
+      <option value=""><SfProjectMessage id="/source_1225f6cad8d1fe94ecc24332" /></option>{props.actors.map(row => <option value={row.key} key={row.key}><SfProjectMessage id="/source_b4cdf08a613f504c89c796aa" params={{p0: (row.label)}} /></option>)}
+    </select>)}} /></label>
+    {actorKey && <p><SfProjectMessage id="/source_89ca02b67b790b830470da48" /></p>}
+    {actorUnavailable ? <p role="status"><SfProjectMessage id="/source_9f4986a2e86457a239c5ae70" /></p>
+      : unread.length > 0 && <p role="status"><SfProjectMessage id="/source_7edd323c69bdbd3097217f78" params={{p0: (unread.length), p1: (unread.map(key => props.labels.get(key) ?? '资料片段').join('、'))}} /></p>}
+    {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_024d83bc190e52aad42d61e8" /></p>}
     <button type="button" className="lf-action" disabled={(props.disabled || busy || unfinished || actorUnavailable || unread.length > 0 || !isAIConfigReady(config) || !props.fragmentKeys.length || props.fragmentKeys.length > 12) || !catalogAllowsAuthoring}
       onClick={() => void act(() => generateChatSourceReviewSuggestionsV1({scope: props.scope, request: {draftRevision: props.revision, projectionHash: props.projectionHash, fragmentKeys: [...props.fragmentKeys], ...(actorKey ? {actorKey} : {})}, config}))}>
       {busy ? '正在整理…' : '生成所选资料的建议'}
@@ -64,14 +67,14 @@ export default function SourceSuggestions(props: {
       {!view.failure && <p>{view.status === 'unknown' ? '这次请求的结果尚未留存，刷新不会重新发送。可稍后查看；结束等待后，再次生成会发起新请求。'
         : view.result ? '这次整理尚未完成，可恢复已保存的结果；恢复不调用模型。' : '这次准备尚未完成，没有可恢复的模型回复。请结束该任务后重新选择资料。'}</p>}
       {(view.result || view.failure) && <button type="button" className="lf-action" disabled={busy} onClick={() => void act(() => recoverChatSourceReviewRunV1(props.scope, view.runId))}>{view.failure ? '恢复失败记录' : '恢复已保存的建议'}</button>}
-      <button type="button" className="lf-action" disabled={busy} onClick={() => void act(() => cancelChatSourceReviewRunV1(props.scope, view.runId))}>结束这次整理</button>
-      <button type="button" className="lf-action" disabled={busy} onClick={() => void act(async () => undefined)}>查看最新结果</button>
+      <button type="button" className="lf-action" disabled={busy} onClick={() => void act(() => cancelChatSourceReviewRunV1(props.scope, view.runId))}><SfProjectMessage id="/source_5b10c0a982a113aad0ac5c29" /></button>
+      <button type="button" className="lf-action" disabled={busy} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_3bd8cdc62bab1126e7f0e785" /></button>
     </div>}
-    {view?.status === 'stale' && <p role="status">方案或来源已经变化，下面是历史建议，请按当前资料重新判断。</p>}
-    {view?.result && <p>下面的建议依据：{view.context?.perspective ? `${props.actors.find(row => row.key === view.context?.perspective?.actorKey)?.label ?? '历史角色'}当时已知的所选资料` : '作者完整审查的所选资料'}。</p>}
-    {view?.status === 'cancelled' && <p>这次整理已结束，没有自动重发。</p>}
+    {view?.status === 'stale' && <p role="status"><SfProjectMessage id="/source_e265b56580b412c15bbba3b5" /></p>}
+    {view?.result && <p><SfProjectMessage id="/source_f3cbabe6bbc3298101363171" params={{p0: (view.context?.perspective ? `${props.actors.find(row => row.key === view.context?.perspective?.actorKey)?.label ?? '历史角色'}当时已知的所选资料` : '作者完整审查的所选资料')}} /></p>}
+    {view?.status === 'cancelled' && <p><SfProjectMessage id="/source_d8c81b284997051b56b9eaa0" /></p>}
     {view?.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
-    {view?.status === 'blocked' && !view.result && !view.failure && <p>模型服务拒绝了这次请求，没有生成建议。请检查配置或服务状态后再明确发起新请求。</p>}
+    {view?.status === 'blocked' && !view.result && !view.failure && <p><SfProjectMessage id="/source_680b48ff7ecda51f5b74432c" /></p>}
     {view?.result?.artifact.issues.map(issue => <p key={issue.code} className={issue.severity === 'error' ? 'text-danger' : 'text-text-muted'}>{issue.message}</p>)}
     {view?.result?.suggestions?.suggestions.map(row => <article key={row.fragmentKey} className="space-y-1 rounded bg-bg-base p-3" data-testid="chat-source-suggestion">
       <strong>{props.labels.get(row.fragmentKey) ?? '历史资料片段'} · {PURPOSES[row.purpose]}</strong>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { History, HardDrive, PlayCircle } from 'lucide-react'
 import type { ImportSession } from '../../../lib/types/import-session'
 
@@ -36,45 +37,30 @@ export default function ImportUnfinishedBanner({
       <History className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" />
       <div className="flex-1">
         <div className="text-sm font-semibold text-warning mb-1">
-          发现未完成的解析任务
-        </div>
-        <div className="text-xs text-text-secondary leading-relaxed">
-          文件「<strong>{unfinished.filename}</strong>」还剩 {remaining} 块未处理
-          （共 {unfinished.totalChunks} 块 · 状态：{unfinished.status}）。
-        </div>
+          <SfProjectMessage id="/source_805a1c5906bbabfab65c812e" /></div>
+        <div className="text-xs text-text-secondary leading-relaxed"><SfProjectMessage id="/source_dd173ba5eee972e01ad600e3" params={{p0: (<strong>{unfinished.filename}</strong>), p1: (remaining), p2: (unfinished.totalChunks), p3: (unfinished.status)}} /></div>
         {restoringBlob && (
-          <div className="mt-1.5 text-[11px] text-text-muted flex items-center gap-1">
-            <HardDrive className="w-3 h-3 animate-pulse" />
-            正在从本地存档恢复原文...
-          </div>
+          <div className="mt-1.5 text-[11px] text-text-muted flex items-center gap-1"><SfProjectMessage id="/source_8b546baea90e22914210859c" params={{p0: (<HardDrive className="w-3 h-3 animate-pulse" />)}} /></div>
         )}
         {!restoringBlob && blobRestored && (
-          <div className="mt-1.5 text-[11px] text-accent flex items-center gap-1">
-            <HardDrive className="w-3 h-3" />
-            已从本地存档恢复原文
-          </div>
+          <div className="mt-1.5 text-[11px] text-accent flex items-center gap-1"><SfProjectMessage id="/source_c9b5389fdab50d57bbefdf79" params={{p0: (<HardDrive className="w-3 h-3" />)}} /></div>
         )}
         <div className="flex items-center gap-2 mt-2">
           {!boundToOriginal ? (
-            <span className="text-xs text-text-muted">这份旧任务未保存准确的目标或原文。可查看原记录；继续导入请重新确认文件和目标。</span>
+            <span className="text-xs text-text-muted"><SfProjectMessage id="/source_ea399e19e01558dce561dc7f" /></span>
           ) : blobRestored ? (
             <button
               onClick={onResume}
               className="flex items-center gap-1 px-3 py-1.5 bg-warning text-white text-xs rounded hover:bg-warning/90"
-            >
-              <PlayCircle className="w-3.5 h-3.5" /> 继续处理
-            </button>
+            ><SfProjectMessage id="/source_c6cd56d37050121ee8b1097f" params={{p0: (<PlayCircle className="w-3.5 h-3.5" />)}} /></button>
           ) : hasRawText ? (
             <button
               onClick={onResumeWithUploaded}
               className="flex items-center gap-1 px-3 py-1.5 bg-warning text-white text-xs rounded hover:bg-warning/90"
-            >
-              <PlayCircle className="w-3.5 h-3.5" /> 用当前文件继续
-            </button>
+            ><SfProjectMessage id="/source_192164970994f1b20b4c06cd" params={{p0: (<PlayCircle className="w-3.5 h-3.5" />)}} /></button>
           ) : !restoringBlob ? (
             <span className="text-xs text-text-muted">
-              ⚠ 本地存档丢失（可能已清理浏览器数据），请在下方重新上传同一文件
-            </span>
+              <SfProjectMessage id="/source_6317813e72e71fe4733abcb2" /></span>
           ) : null}
           <button
             onClick={onShowDetail}

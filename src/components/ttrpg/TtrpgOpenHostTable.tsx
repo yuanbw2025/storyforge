@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import TtrpgOpenContinuationPanel from './TtrpgOpenContinuationPanel'
 import TtrpgOpenStageOpeningPanel from './TtrpgOpenStageOpeningPanel'
 import TtrpgOpenBriefPanel from './TtrpgOpenBriefPanel'
@@ -26,6 +27,8 @@ import { readTtrpgOpenSettledViewV1 } from '../../lib/ttrpg/open-read-conflict'
 
 const steps: Record<string,string> = { rule: '规则裁定',mechanics: '规则后果',effect: '行动后果',time: '世界时间',knowledge: '线索发现',pressure: '威胁推进',situations: '局势变化',terminal: '阶段检查',gates: '继续冒险的条件',narration: '主持叙述',handoff: '下一位行动者' }
 export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { viewerKey: string; onExit: () => void }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [view,setView] = useState<TtrpgOpenHostTableViewV1 | null>(null),[error,setError] = useState(''),[notice,setNotice] = useState(''),[busy,setBusy] = useState(false)
   const [accepted,setAccepted] = useState(false),[draft,setDraft] = useState('')
   const live = useRef(true),generation = useRef(0),locked = useRef(false)
@@ -53,17 +56,17 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
   }
   const host = view?.host,op = host?.operation
   return <section className="sf-open-table" data-testid="ttrpg-open-host-table">
-    <header><p className="sf-open-table-preview">开放跑团 · 开发预览</p><h1>真人主持桌面</h1><p>{view?.title ?? props.session.title}</p>
-      <p>此处可能显示主持专用资料。交接给玩家前，请返回身份选择。</p>
-      <button disabled={busy} onClick={props.onExit}>返回身份选择</button></header>
+    <header><p className="sf-open-table-preview"><SfProjectMessage id="/source_d7eb2e89bcfaee93be220bcc" /></p><h1><SfProjectMessage id="/source_d7448feab06fb79aef7aa84d" /></h1><p>{view?.title ?? props.session.title}</p>
+      <p><SfProjectMessage id="/source_d2396967af3849159893d3d3" /></p>
+      <button disabled={busy} onClick={props.onExit}><SfProjectMessage id="/source_60b3d75808c078096cb702c5" /></button></header>
     <TtrpgNarrationListeningSettings key={`listening:${sessionId}:${viewerKey}`} paused={props.state.ttrpg?.product.safety.status !== 'active'}/>
     {error && <div role="alert">{error}</div>}{notice && <p role="status">{notice}</p>}
-    <button disabled={busy} onClick={() => { setError('');void refresh() }}>读取主持最新进度</button>
-    {!view && !error && <p role="status">正在读取主持进度…</p>}
+    <button disabled={busy} onClick={() => { setError('');void refresh() }}><SfProjectMessage id="/source_7c4badaa3c7ab4e0306cf1b3" /></button>
+    {!view && !error && <p role="status"><SfProjectMessage id="/source_287b8bc90dfdac20f3902ba6" /></p>}
     {view && !view.started && <fieldset className="sf-open-table-card" disabled={busy}><legend>{view.continuationOpening ? '主持确认续团开局' : '主持确认开团'}</legend>
-      <p>{view.agreement.premise}</p>{view.continuationOpening && <p>承接到世界轮次 {view.continuationOpening.worldTurn}，保留 {view.continuationOpening.interruptedCount} 项中断行动及 {view.continuationOpening.unknownCount} 条未知结果。确认后按本桌新席位检查开局。</p>}<ul>{view.agreement.consentChecklist.map(s => <li key={s}>{s}</li>)}</ul>
-      <p>不涉及：{view.agreement.lines.join('、') || '按本桌约定'}；淡出处理：{view.agreement.veils.join('、') || '按本桌约定'}；暂停信号：{view.agreement.pauseSignal}</p>
-      <p>每位真人须分别认领并确认自己的席位。</p><label><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />我确认以上开团约定。</label>
+      <p>{view.agreement.premise}</p>{view.continuationOpening && <p><SfProjectMessage id="/source_ac951290289cf91e2c9e562c" params={{p0: (view.continuationOpening.worldTurn), p1: (view.continuationOpening.interruptedCount), p2: (view.continuationOpening.unknownCount)}} /></p>}<ul>{view.agreement.consentChecklist.map(s => <li key={s}>{s}</li>)}</ul>
+      <p><SfProjectMessage id="/source_cf6b5081c5b21c9c8f3d5095" params={{p0: (view.agreement.lines.join('、') || '按本桌约定'), p1: (view.agreement.veils.join('、') || '按本桌约定'), p2: (view.agreement.pauseSignal)}} /></p>
+      <p><SfProjectMessage id="/source_780590e7bd028d5f283118bc" /></p><label><SfProjectMessage id="/source_9ff18fcbe75e48404b6eeea9" params={{p0: (<input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />)}} /></label>
       <button disabled={!accepted} onClick={() => void perform(async () => { await startTtrpgOpenTableV1({ ...input(),acceptedItemKeys: view.requiredItemKeys }) })}>{view.continuationOpening ? '确认续团开局' : '由真人主持开始冒险'}</button>
     </fieldset>}
     {host && <TtrpgOpenHistoricalResponses key={`history:${sessionId}:${viewerKey}:${props.state.lastSequence}`} input={input()} entries={host.historicalResponses ?? []} busy={busy} perform={perform} />}
@@ -81,39 +84,39 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
     {view?.sessionZeroComplete && props.state.ttrpg && 'openRun' in props.state.ttrpg && Boolean(props.state.ttrpg.openRun) && <TtrpgOpenWorldPatchPanel key={`patch:${sessionId}:${viewerKey}`} input={input()} sequence={props.state.lastSequence} busy={busy} perform={perform} />}
     {view?.sessionZeroComplete && props.state.ttrpg && 'openRun' in props.state.ttrpg && Boolean(props.state.ttrpg.openRun) && <TtrpgOpenTableConversation key={`${sessionId}:${viewerKey}`} input={input()} sequence={props.state.lastSequence} busy={busy} perform={job => perform(async () => { await job() })} />}
     {host && <>
-      <div className="sf-open-table-toolbar"><span>世界轮次 {host.worldTurn} · {host.stageStatus === 'closed' ? '阶段已收束' : '阶段进行中'}</span>
+      <div className="sf-open-table-toolbar"><span><SfProjectMessage id="/source_fbe669e171ddd1bf01b0382b" params={{p0: (host.worldTurn), p1: (host.stageStatus === 'closed' ? '阶段已收束' : '阶段进行中')}} /></span>
         <button disabled={busy} onClick={() => void perform(async () => { await changeTtrpgOpenTableSafetyV1({ ...input(),status: view.safetyStatus === 'paused' ? 'active' : 'paused',reason: view.safetyStatus === 'paused' ? '真人主持明确恢复' : '真人主持使用安全暂停' }) })}>{view.safetyStatus === 'paused' ? '主持恢复冒险' : '主持暂停冒险'}</button>
-        <button disabled={busy} onClick={() => void perform(async () => { await props.onCheckpoint(`真人主持 · 世界轮次 ${host.worldTurn}`) })}>保存主持检查点</button>
+        <button disabled={busy} onClick={() => void perform(async () => { await props.onCheckpoint(`真人主持 · 世界轮次 ${host.worldTurn}`) })}><SfProjectMessage id="/source_c6dcc93c7ff3dbaef79995f9" /></button>
       </div>
       {props.session.productReleaseId != null && <TtrpgOpenContinuationPanel input={input()} sequence={view.sequence} busy={busy} perform={perform} />}
       {host.stageStatus === 'closed' && <TtrpgOpenStageOpeningPanel input={input()} sequence={view.sequence} busy={busy} perform={perform} />}
-      {view.safetyStatus === 'paused' && <p role="status">冒险已暂停，现有进度保留。</p>}
-      <section className="sf-open-table-card" aria-label="主持冒险记录"><h2>全队冒险记录</h2>{host.narrations.map(n => <article key={n.key}>{n.paragraphs.map((text,i) => <p key={i}>{text}</p>)}</article>)}</section>
-      <section className="sf-open-table-card" aria-label="主持当前局势"><h2>当前局势</h2>{host.situations.map(s => <p key={s.key}>{s.title}</p>)}</section>
-      {host.humanNarrationRepairs.map(operationKey => <aside className="sf-open-table-card" key={operationKey}><p>主持叙述已保存，原模型候选的停止回执需要补齐；不会重新发送请求。</p><button disabled={busy} onClick={() => void perform(async () => { await repairTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey }) })}>补齐主持叙述回执</button></aside>)}
-      {op && <section className="sf-open-table-card" aria-label="主持当前行动"><h2>{op.ruleLabel}</h2><p>行动者：{op.actorName}；耗时：{op.timeCostWorldTurns} 个世界轮次。</p><p>当前步骤：{steps[op.nextStepKey ?? ''] ?? '等待相关玩家确认'}</p>
-        {op.risk.privateRoll && <p>本次为保密裁定；主持审查不会替玩家确认风险或代价。</p>}
-        {op.ruleResult && <div aria-label="主持查看已保存裁定"><h3>已保存的规则结果</h3><p>{({ automatic: '无需掷骰','critical-success': '大成功','extreme-success': '极难成功','hard-success': '困难成功',success: '成功','partial-success': '部分成功',failure: '失败','critical-failure': '大失败' } as Record<string,string>)[op.ruleResult.outcome] ?? op.ruleResult.outcome}</p>{op.ruleResult.check && <p>骰式 {op.ruleResult.check.expression}；骰点 {op.ruleResult.check.dice.join('、')}；修正 {op.ruleResult.check.modifier}；合计 {op.ruleResult.check.total}；难度 {op.ruleResult.check.dc}</p>}</div>}
-        {op.risk.lines.map((line,i) => <p key={i}>{line}</p>)}{op.risk.templates.map((t,i) => <div key={`${t.templateKey}:${i}`}><p>{t.when}的后果：</p>{t.lines.map((text,n) => <p key={n}>{text}</p>)}{t.alternatives.map(a => <p key={a.alternativeKey}>可选「{a.title}」：{a.lines.join('；') || '不追加效果'}</p>)}</div>)}
+      {view.safetyStatus === 'paused' && <p role="status"><SfProjectMessage id="/source_8ccdbf78dbd5e96f09d357b7" /></p>}
+      <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_42b89a009b30193b4bee781f")}><h2><SfProjectMessage id="/source_23e1f7f6be967b7ffaaa5489" /></h2>{host.narrations.map(n => <article key={n.key}>{n.paragraphs.map((text,i) => <p key={i}>{text}</p>)}</article>)}</section>
+      <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_b0f3d6c3c59b14fa9ac6c870")}><h2><SfProjectMessage id="/source_b6017511b7c2dcc4f3b27191" /></h2>{host.situations.map(s => <p key={s.key}>{s.title}</p>)}</section>
+      {host.humanNarrationRepairs.map(operationKey => <aside className="sf-open-table-card" key={operationKey}><p><SfProjectMessage id="/source_7e4b33bc14401541c28e7c0f" /></p><button disabled={busy} onClick={() => void perform(async () => { await repairTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey }) })}><SfProjectMessage id="/source_55858704d86b7a930e4ca846" /></button></aside>)}
+      {op && <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_2632ec1de100f45e55779204")}><h2>{op.ruleLabel}</h2><p><SfProjectMessage id="/source_c2e785690a32189f41100038" params={{p0: (op.actorName), p1: (op.timeCostWorldTurns)}} /></p><p><SfProjectMessage id="/source_297d3e65ba2b96e679c3949f" params={{p0: (steps[op.nextStepKey ?? ''] ?? '等待相关玩家确认')}} /></p>
+        {op.risk.privateRoll && <p><SfProjectMessage id="/source_329ef40dd6dc9ad9d9ac1507" /></p>}
+        {op.ruleResult && <div aria-label={sfProjectCopy.text("/source_f4374970a6ca46cd65ae4e93")}><h3><SfProjectMessage id="/source_23532f04e1bd79b8ac518bc0" /></h3><p>{({ automatic: '无需掷骰','critical-success': '大成功','extreme-success': '极难成功','hard-success': '困难成功',success: '成功','partial-success': '部分成功',failure: '失败','critical-failure': '大失败' } as Record<string,string>)[op.ruleResult.outcome] ?? op.ruleResult.outcome}</p>{op.ruleResult.check && <p><SfProjectMessage id="/source_af8631ec2ac557340bfa398b" params={{p0: (op.ruleResult.check.expression), p1: (op.ruleResult.check.dice.join('、')), p2: (op.ruleResult.check.modifier), p3: (op.ruleResult.check.total), p4: (op.ruleResult.check.dc)}} /></p>}</div>}
+        {op.risk.lines.map((line,i) => <p key={i}>{line}</p>)}{op.risk.templates.map((t,i) => <div key={`${t.templateKey}:${i}`}><p><SfProjectMessage id="/source_558bc0969d0d42e3f6bcde6c" params={{p0: (t.when)}} /></p>{t.lines.map((text,n) => <p key={n}>{text}</p>)}{t.alternatives.map(a => <p key={a.alternativeKey}><SfProjectMessage id="/source_6860724f9856f33a91ab8e78" params={{p0: (a.title), p1: (a.lines.join('；') || '不追加效果')}} /></p>)}</div>)}
         {op.risk.blockers.map(s => <p key={s}>{s}</p>)}
-        {op.status === 'awaiting-approval' && op.approvals.map(a => <div key={a.actorKey}><p>开团时由主持批准：{a.name}</p>
-          <button disabled={busy || !op.risk.reviewable} onClick={() => void perform(async () => { await confirmTtrpgOpenHostRiskV1({ ...input(),operationKey: op.operationKey,actorKey: a.actorKey,riskHash: op.riskHash,decision: 'approve' }) })}>确认授权范围内的风险</button>
-          <button disabled={busy} onClick={() => void perform(async () => { await confirmTtrpgOpenHostRiskV1({ ...input(),operationKey: op.operationKey,actorKey: a.actorKey,riskHash: op.riskHash,decision: 'reject' }) })}>拒绝该行动</button></div>)}
-        {host.privateChoiceReviews.some(r => r.disclosed) && <p role="status">必要后果告知已保存，等待有权确认的人亲自选择。</p>}
+        {op.status === 'awaiting-approval' && op.approvals.map(a => <div key={a.actorKey}><p><SfProjectMessage id="/source_98c2283dfafc0c2017f27f29" params={{p0: (a.name)}} /></p>
+          <button disabled={busy || !op.risk.reviewable} onClick={() => void perform(async () => { await confirmTtrpgOpenHostRiskV1({ ...input(),operationKey: op.operationKey,actorKey: a.actorKey,riskHash: op.riskHash,decision: 'approve' }) })}><SfProjectMessage id="/source_774302e1bb82cafaba71b4da" /></button>
+          <button disabled={busy} onClick={() => void perform(async () => { await confirmTtrpgOpenHostRiskV1({ ...input(),operationKey: op.operationKey,actorKey: a.actorKey,riskHash: op.riskHash,decision: 'reject' }) })}><SfProjectMessage id="/source_8f803ff84a45f3ca8a7fce8b" /></button></div>)}
+        {host.privateChoiceReviews.some(r => r.disclosed) && <p role="status"><SfProjectMessage id="/source_405f8014233bff0fbc8cc4b1" /></p>}
         {op.risk.privateRoll && ['effect','knowledge'].includes(op.nextStepKey ?? '') && <TtrpgOpenPrivateChoicePanel input={input()} operationKey={op.operationKey} sequence={view.sequence} busy={busy} perform={perform} />}
         <TtrpgOpenConsequencePanel input={input()} player={host} sequence={view.sequence} busy={busy} perform={perform} />
-        {op.risk.choices.map(c => <fieldset key={`${c.kind}:${c.templateKey}`} disabled={busy || !c.canChoose}><legend>本次裁定的后果选项</legend>
-          {!c.canChoose && <p>此项须由对应玩家或开团时明确的批准者确认。</p>}{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{a.lines.join('；') || '不追加效果'}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(),operationKey: op.operationKey,kind: c.kind,templateKey: c.templateKey,alternativeKey: a.alternativeKey,riskHash: op.riskHash,...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) }) })}>选择「{a.title}」</button></div>)}</fieldset>)}
-        {op.isStarter && op.status === 'executing' && <button disabled={busy} onClick={() => void perform(async () => { await resumeTtrpgOpenTableV1({ ...input(),operationKey: op.operationKey }) })}>继续主持发起的结算</button>}
-        {!op.isStarter && <p>该行动由玩家发起；主持审查或叙述完成后，由该玩家继续原有结算。</p>}
-        {host.gateRecovery?.canAttempt && host.gateRecovery.proof && <button disabled={busy} onClick={() => void perform(async () => { await recoverTtrpgOpenTableGatesV1({ ...input(),operationKey: op.operationKey,proof: host.gateRecovery!.proof }) })}>执行本次允许的条件修复</button>}
-        {op.nextStepKey === 'narration' && !op.narrationRecorded && <fieldset disabled={busy || view.safetyStatus === 'paused'}><legend>真人主持叙述</legend><p>只描述全队已知的实际结算，不修改骰点、规则事实或角色秘密。</p>
-          <label>主持叙述<textarea aria-label="主持叙述" maxLength={16000} value={draft} onChange={e => setDraft(e.target.value)} /></label>
-          <button disabled={!draft.trim()} onClick={() => void perform(async () => { await recordTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey: op.operationKey,text: draft,reason: 'host-authored' });setDraft('');setNotice('主持叙述已保存。') })}>确认保存主持叙述</button>
+        {op.risk.choices.map(c => <fieldset key={`${c.kind}:${c.templateKey}`} disabled={busy || !c.canChoose}><legend><SfProjectMessage id="/source_b0ae9473ea2a585102a6699d" /></legend>
+          {!c.canChoose && <p><SfProjectMessage id="/source_17d836ccb1000192ddbbbeae" /></p>}{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{a.lines.join('；') || '不追加效果'}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(),operationKey: op.operationKey,kind: c.kind,templateKey: c.templateKey,alternativeKey: a.alternativeKey,riskHash: op.riskHash,...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) }) })}><SfProjectMessage id="/source_6dbb9760b950f10995f007de" params={{p0: (a.title)}} /></button></div>)}</fieldset>)}
+        {op.isStarter && op.status === 'executing' && <button disabled={busy} onClick={() => void perform(async () => { await resumeTtrpgOpenTableV1({ ...input(),operationKey: op.operationKey }) })}><SfProjectMessage id="/source_87a075c22f38a655d65f0602" /></button>}
+        {!op.isStarter && <p><SfProjectMessage id="/source_0fc798e03a78ed98557df61a" /></p>}
+        {host.gateRecovery?.canAttempt && host.gateRecovery.proof && <button disabled={busy} onClick={() => void perform(async () => { await recoverTtrpgOpenTableGatesV1({ ...input(),operationKey: op.operationKey,proof: host.gateRecovery!.proof }) })}><SfProjectMessage id="/source_63b562e19998aa4e5e9a760a" /></button>}
+        {op.nextStepKey === 'narration' && !op.narrationRecorded && <fieldset disabled={busy || view.safetyStatus === 'paused'}><legend><SfProjectMessage id="/source_4924f7504428b7c949de6236" /></legend><p><SfProjectMessage id="/source_a21fff8330d77d56b00e84c1" /></p>
+          <label><SfProjectMessage id="/source_459e9495db4cc2bf2244e9b2" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_cfb642e274ef036087695376")} maxLength={16000} value={draft} onChange={e => setDraft(e.target.value)} />)}} /></label>
+          <button disabled={!draft.trim()} onClick={() => void perform(async () => { await recordTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey: op.operationKey,text: draft,reason: 'host-authored' });setDraft('');setNotice('主持叙述已保存。') })}><SfProjectMessage id="/source_6231a05a6b0e715806a1ef1d" /></button>
         </fieldset>}
       </section>}
       {!op && <p>{host.blockedByEntity ? '请先在本局对象面板确认或放弃当前计划。' : '当前没有等待处理的行动。玩家可在自己的桌面提出下一步行动。'}</p>}
-      {!op && !host.blockedByEntity && host.epochKey && host.isEpochStarter && <button disabled={busy} onClick={() => void perform(async () => { await finishTtrpgOpenTableWindowV1(input()) })}>结束本轮主持授权</button>}
+      {!op && !host.blockedByEntity && host.epochKey && host.isEpochStarter && <button disabled={busy} onClick={() => void perform(async () => { await finishTtrpgOpenTableWindowV1(input()) })}><SfProjectMessage id="/source_602b95c16681f784ee44626c" /></button>}
     </>}
   </section>
 }

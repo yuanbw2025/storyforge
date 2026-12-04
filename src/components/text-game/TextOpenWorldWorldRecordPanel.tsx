@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import {
   TEXT_OPEN_WORLD_PLAYER_WORLD_RECORD_TABS_V1,
   type TextOpenWorldPlayerWorldRecordEncyclopediaCategoryV1,
@@ -20,7 +21,7 @@ const ATTITUDE_CLASSES = {
   good: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300',
 } as const
 
-function EmptyState({ children }: { children: string }) {
+function EmptyState({ children }: { children: ReactNode }) {
   return <p className="rounded border border-dashed border-border bg-bg-base/60 px-3 py-5 text-center text-xs text-text-muted">{children}</p>
 }
 
@@ -29,6 +30,8 @@ export default function TextOpenWorldWorldRecordPanel(props: {
   projection: TextOpenWorldPlayerWorldRecordProjectionV1
   onFocusLocation(locationKey: string): void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [activeTab, setActiveTab] = useState<TextOpenWorldPlayerWorldRecordTabV1>('relationships')
   const [encyclopediaCategory, setEncyclopediaCategory] = useState<'all' | TextOpenWorldPlayerWorldRecordEncyclopediaCategoryV1>('all')
   const [encyclopediaQuery, setEncyclopediaQuery] = useState('')
@@ -66,13 +69,13 @@ export default function TextOpenWorldWorldRecordPanel(props: {
     data-testid="text-open-world-world-record-panel"
   >
     <div className="mb-3">
-      <h2 className="text-sm font-semibold">世界记录</h2>
-      <p className="mt-1 text-[11px] text-text-muted">只记录角色已经接触、听闻或亲历的世界内容。</p>
+      <h2 className="text-sm font-semibold"><SfProjectMessage id="/source_a55224c98a97b8eb3ff4cf05" /></h2>
+      <p className="mt-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_09e7830e16660974861eaad0" /></p>
     </div>
 
     <div
       role="tablist"
-      aria-label="世界记录分类"
+      aria-label={sfProjectCopy.text("/source_14f1bc0bdf704a4494e30372")}
       className="grid grid-cols-3 gap-1 rounded bg-bg-base p-1 sm:grid-cols-5"
     >
       {TEXT_OPEN_WORLD_PLAYER_WORLD_RECORD_TABS_V1.map((tab, index) => <button
@@ -100,7 +103,7 @@ export default function TextOpenWorldWorldRecordPanel(props: {
     >
       <div className="rounded border border-border bg-bg-base p-3">
         <div className="flex items-center justify-between gap-3 text-xs">
-          <strong>道德评价</strong>
+          <strong><SfProjectMessage id="/source_5a9d00ebb4a37ef520ee656f" /></strong>
           <span>{props.projection.relationships.morality.value}</span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded bg-border" aria-hidden="true">
@@ -109,16 +112,16 @@ export default function TextOpenWorldWorldRecordPanel(props: {
             style={{ width: `${Math.max(0, Math.min(100, ((props.projection.relationships.morality.value - props.projection.relationships.morality.minimum) / Math.max(1, props.projection.relationships.morality.maximum - props.projection.relationships.morality.minimum)) * 100))}%` }}
           />
         </div>
-        <p className="mt-1 text-[10px] text-text-muted">范围 {props.projection.relationships.morality.minimum}～{props.projection.relationships.morality.maximum}</p>
+        <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_c5e6a4617f4ce299b417586f" params={{p0: (props.projection.relationships.morality.minimum), p1: (props.projection.relationships.morality.maximum)}} /></p>
       </div>
 
       <div>
-        <h3 className="mb-2 text-xs font-semibold">已接触势力</h3>
+        <h3 className="mb-2 text-xs font-semibold"><SfProjectMessage id="/source_f4e1e2aea201f0d073343667" /></h3>
         {props.projection.relationships.factions.length ? <ul className="space-y-1">
           {props.projection.relationships.factions.map(faction => <li key={faction.uiId} className="flex items-center justify-between gap-3 rounded bg-bg-base px-3 py-2 text-xs">
-            <span>{faction.title}</span><strong>亲合度 {faction.affinity}</strong>
+            <span>{faction.title}</span><strong><SfProjectMessage id="/source_bd44c0027df6fdf06c32a708" params={{p0: (faction.affinity)}} /></strong>
           </li>)}
-        </ul> : <EmptyState>尚未接触任何有记录的势力。</EmptyState>}
+        </ul> : <EmptyState><SfProjectMessage id="/source_3abeb17925f01493550b8ed9" /></EmptyState>}
       </div>
 
       <div>
@@ -129,23 +132,23 @@ export default function TextOpenWorldWorldRecordPanel(props: {
               <strong>{actor.name}</strong>
               <span className={`rounded border px-2 py-0.5 text-[10px] ${ATTITUDE_CLASSES[actor.attitude]}`}>{actor.attitudeLabel}</span>
             </div>
-            <p className="mt-2 text-text-muted">问候语气：{actor.greetingTone}</p>
-            {actor.factionTitle && <p className="mt-1 text-[11px] text-text-muted">所属势力：{actor.factionTitle}</p>}
+            <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_f903ca5584653f219cfac451" params={{p0: (actor.greetingTone)}} /></p>
+            {actor.factionTitle && <p className="mt-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_9264914e70860c3cc3eb123b" params={{p0: (actor.factionTitle)}} /></p>}
             {!!actor.contextLabels.length && <p className="mt-1 text-[11px] text-text-muted">{actor.contextLabels.join(' · ')}</p>}
-            {!!actor.knownReasonLabels.length && <p className="mt-1 text-[11px] text-text-muted">关系受以下已知经历影响：{actor.knownReasonLabels.join('、')}</p>}
+            {!!actor.knownReasonLabels.length && <p className="mt-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_b3971c0dd8be99714c8fe23f" params={{p0: (actor.knownReasonLabels.join('、'))}} /></p>}
             <p className="mt-1 text-[11px] text-text-muted">{actor.optionalInteractionSummary}{actor.tradeSummary ? ` · ${actor.tradeSummary}` : ''}</p>
           </li>)}
-        </ul> : <EmptyState>当前位置和已揭示任务中还没有可记录的人物关系。</EmptyState>}
+        </ul> : <EmptyState><SfProjectMessage id="/source_b33b2c33ba13490b6d97e888" /></EmptyState>}
       </div>
 
       <div>
-        <h3 className="mb-2 text-xs font-semibold">近期关系变化</h3>
+        <h3 className="mb-2 text-xs font-semibold"><SfProjectMessage id="/source_7a5ed8170da27967b8ac121a" /></h3>
         {props.projection.relationships.recentChanges.length ? <ol className="space-y-2">
           {props.projection.relationships.recentChanges.map(change => <li key={change.uiId} className="rounded bg-bg-base p-3 text-xs">
             <div className="flex flex-wrap justify-between gap-2"><strong>{change.title}</strong>{change.timeLabel && <span className="text-[10px] text-text-muted">{change.timeLabel}</span>}</div>
             {change.detail && <p className="mt-1 text-text-muted">{change.detail}</p>}
           </li>)}
-        </ol> : <EmptyState>还没有可回顾的关系变化。</EmptyState>}
+        </ol> : <EmptyState><SfProjectMessage id="/source_ecf4a91e732a230742f0f017" /></EmptyState>}
       </div>
     </section>}
 
@@ -156,27 +159,21 @@ export default function TextOpenWorldWorldRecordPanel(props: {
       className="mt-4 space-y-3"
     >
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
-        <label className="text-[11px] text-text-muted">
-          搜索百科
-          <input
+        <label className="text-[11px] text-text-muted"><SfProjectMessage id="/source_6861bafb31f5444e9c18dead" params={{p0: (<input
             type="search"
             value={encyclopediaQuery}
             onChange={event => setEncyclopediaQuery(event.target.value)}
-            placeholder="搜索名称或已知内容"
+            placeholder={sfProjectCopy.text("/source_5c90d6011cebb95c45e71661")}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-2 text-xs text-text-primary"
-          />
-        </label>
-        <label className="text-[11px] text-text-muted">
-          分类
-          <select
+          />)}} /></label>
+        <label className="text-[11px] text-text-muted"><SfProjectMessage id="/source_1040a61562edce1b47d7c76b" params={{p0: (<select
             value={encyclopediaCategory}
             onChange={event => setEncyclopediaCategory(event.target.value as typeof encyclopediaCategory)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-2 text-xs text-text-primary"
           >
             <option value="all">全部</option>
             {props.projection.encyclopedia.categories.map(category => <option key={category.kind} value={category.kind}>{category.label}（{category.count}）</option>)}
-          </select>
-        </label>
+          </select>)}} /></label>
       </div>
       {filteredEncyclopediaEntries.length ? <ul className="grid gap-2 lg:grid-cols-2">
         {filteredEncyclopediaEntries.map(entry => <li key={entry.uiId} className="rounded border border-border p-3 text-xs">
@@ -190,7 +187,7 @@ export default function TextOpenWorldWorldRecordPanel(props: {
             type="button"
             onClick={() => props.onFocusLocation(entry.mapFocus!.locationKey)}
             className="mt-3 rounded border border-border px-2 py-1 text-[11px] hover:border-accent hover:text-accent"
-          >在地图中查看</button>}
+          ><SfProjectMessage id="/source_48ac3b45dddd86094ce576e4" /></button>}
         </li>)}
       </ul> : <EmptyState>{props.projection.encyclopedia.entries.length ? '没有匹配当前筛选的百科条目。' : '旅途中还没有形成可查看的百科记录。'}</EmptyState>}
     </section>}
@@ -204,14 +201,14 @@ export default function TextOpenWorldWorldRecordPanel(props: {
       {props.projection.rumors.entries.length ? <ul className="space-y-2">
         {props.projection.rumors.entries.map(rumor => <li key={rumor.uiId} className="rounded border border-border p-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong>传闻记录</strong>
-            <span className="rounded bg-bg-base px-2 py-1 text-[10px]">可信程度：{rumor.reliabilityLabel}</span>
+            <strong><SfProjectMessage id="/source_4d8d30629c22fd22afd794d9" /></strong>
+            <span className="rounded bg-bg-base px-2 py-1 text-[10px]"><SfProjectMessage id="/source_5b6732f1603f0a10ec8cb4e4" params={{p0: (rumor.reliabilityLabel)}} /></span>
           </div>
           <p className="mt-2">{rumor.text}</p>
           <p className="mt-2 text-[11px] text-text-muted">{rumor.relatedFactStatusLabel}</p>
           {(rumor.heardAtLabel || rumor.regionTitle) && <p className="mt-1 text-[10px] text-text-muted">{[rumor.heardAtLabel, rumor.regionTitle].filter(Boolean).join(' · ')}</p>}
         </li>)}
-      </ul> : <EmptyState>还没有亲自听闻并记录的传闻。</EmptyState>}
+      </ul> : <EmptyState><SfProjectMessage id="/source_8432fc5954336b12cb91dc3c" /></EmptyState>}
     </section>}
 
     {activeTab === 'history' && <section
@@ -220,9 +217,9 @@ export default function TextOpenWorldWorldRecordPanel(props: {
       aria-labelledby="text-open-world-world-record-tab-history"
       className="mt-4 space-y-4"
     >
-      {props.projection.history.status === 'awaiting-events' && <p className="rounded border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs" role="status">事件记录正在与当前存档同步，完成前不会展示不完整历程。</p>}
+      {props.projection.history.status === 'awaiting-events' && <p className="rounded border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs" role="status"><SfProjectMessage id="/source_d1b596cf36f203fc97163956" /></p>}
       <div>
-        <h3 className="mb-2 text-xs font-semibold">行动与世界变化</h3>
+        <h3 className="mb-2 text-xs font-semibold"><SfProjectMessage id="/source_d874ef32f947fbb946d4a027" /></h3>
         {props.projection.history.eventEntries.length ? <ol className="space-y-2">
           {props.projection.history.eventEntries.map(entry => <li key={entry.uiId} className="rounded border border-border p-3 text-xs">
             <div className="flex flex-wrap items-start justify-between gap-2"><div><span className="text-[10px] text-text-muted">{entry.categoryLabel} · {entry.originLabel}</span><h4 className="font-semibold">{entry.headline}</h4></div>{entry.timeLabel && <span className="text-[10px] text-text-muted">{entry.timeLabel}</span>}</div>
@@ -231,14 +228,14 @@ export default function TextOpenWorldWorldRecordPanel(props: {
         </ol> : <EmptyState>{props.projection.history.status === 'awaiting-events' ? '等待事件记录同步。' : '还没有可回顾的行动或世界变化。'}</EmptyState>}
       </div>
       <div>
-        <h3 className="mb-2 text-xs font-semibold">见闻与发现</h3>
+        <h3 className="mb-2 text-xs font-semibold"><SfProjectMessage id="/source_f25b755315b956f8b5579aa4" /></h3>
         {props.projection.history.knowledgeEntries.length ? <ol className="space-y-2">
           {props.projection.history.knowledgeEntries.map(entry => <li key={entry.uiId} className="rounded bg-bg-base p-3 text-xs">
             <div className="flex flex-wrap items-start justify-between gap-2"><div><span className="text-[10px] text-text-muted">{entry.kindLabel}</span><h4 className="font-semibold">{entry.headline}</h4></div><span className="text-[10px] text-text-muted">{entry.timeLabel}</span></div>
             {entry.details.map((detail, index) => <p key={`${entry.uiId}-detail-${index}`} className="mt-1 text-text-muted">{detail}</p>)}
-            {entry.regionTitle && <p className="mt-1 text-[10px] text-text-muted">记录地点：{entry.regionTitle}</p>}
+            {entry.regionTitle && <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_64940e5de8c81ac400473ef1" params={{p0: (entry.regionTitle)}} /></p>}
           </li>)}
-        </ol> : <EmptyState>还没有可回顾的见闻与发现。</EmptyState>}
+        </ol> : <EmptyState><SfProjectMessage id="/source_16a316c2b6d75fb72e5ef236" /></EmptyState>}
       </div>
     </section>}
 
@@ -249,16 +246,16 @@ export default function TextOpenWorldWorldRecordPanel(props: {
       className="mt-4 space-y-3"
     >
       <div className="rounded bg-bg-base p-3 text-xs">
-        <strong>已获得 {props.projection.achievements.earnedCount} / {props.projection.achievements.totalCount}</strong>
-        <p className="mt-1 text-[11px] text-text-muted">另有 {props.projection.achievements.lockedCount} 项尚未解锁；未解锁内容保持隐藏。</p>
+        <strong><SfProjectMessage id="/source_68f1b539a15d4afb99d6c988" params={{p0: (props.projection.achievements.earnedCount), p1: (props.projection.achievements.totalCount)}} /></strong>
+        <p className="mt-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_4444a0d638f103e43a52e7ac" params={{p0: (props.projection.achievements.lockedCount)}} /></p>
       </div>
       {props.projection.achievements.earned.length ? <ul className="space-y-2">
         {props.projection.achievements.earned.map(achievement => <li key={achievement.uiId} className="rounded border border-border p-3 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-2"><strong>{achievement.title}</strong>{achievement.earnedAtLabel && <span className="text-[10px] text-text-muted">{achievement.earnedAtLabel}</span>}</div>
           <p className="mt-1 text-text-muted">{achievement.description}</p>
-          {achievement.regionTitle && <p className="mt-1 text-[10px] text-text-muted">获得地点：{achievement.regionTitle}</p>}
+          {achievement.regionTitle && <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_86167c856f4ba81f5e26844c" params={{p0: (achievement.regionTitle)}} /></p>}
         </li>)}
-      </ul> : <EmptyState>还没有获得成就。继续探索时，未解锁成就不会提前剧透。</EmptyState>}
+      </ul> : <EmptyState><SfProjectMessage id="/source_ef7b3cf646de0091008d24f2" /></EmptyState>}
     </section>}
   </article>
 }

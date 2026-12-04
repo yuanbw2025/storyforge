@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useState, useEffect } from 'react'
 import { Settings2 } from 'lucide-react'
 import type { PreparedGenerationContext, OutlineGenerationRequest } from '../../lib/outline/generation-request'
@@ -119,7 +120,7 @@ export default function OutlineGenerationRequestPanel({
           <div>
             <div className="flex items-center gap-1.5 mb-2">
               <Settings2 className="w-3.5 h-3.5 text-accent" />
-              <span className="text-xs font-medium text-text-primary">生成模式</span>
+              <span className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_29ccb41251806b08c068a25a" /></span>
             </div>
             <div className="flex gap-2">
               {(Object.keys(GENERATION_MODE_LABELS) as GenerationMode[]).map(m => (
@@ -141,12 +142,12 @@ export default function OutlineGenerationRequestPanel({
 
           {mode === 'chunked' && (
             <div className="bg-bg-surface border border-border rounded-md p-3 space-y-3">
-              <div className="text-xs font-medium text-text-primary">精细模式参数</div>
+              <div className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_3891940fd8122f34b2cad343" /></div>
               <div className="space-y-2">
                 <label className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-text-muted">分块数</span>
-                    <span className="text-[10px] text-accent font-medium">{chunkedConfig.blockCount} 块</span>
+                    <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_3a0fb74abe2460b648d79ef0" /></span>
+                    <span className="text-[10px] text-accent font-medium"><SfProjectMessage id="/source_e9501e7e2490c2c742a8af34" params={{p0: (chunkedConfig.blockCount)}} /></span>
                   </div>
                   <input
                     type="range"
@@ -158,19 +159,18 @@ export default function OutlineGenerationRequestPanel({
                     className="w-full h-1.5 bg-border rounded-lg appearance-none cursor-pointer accent-accent"
                   />
                   <div className="flex justify-between text-[10px] text-text-muted">
-                    <span>3 块</span>
-                    <span>5 块（推荐）</span>
-                    <span>7 块</span>
+                    <span><SfProjectMessage id="/source_13f0ff08284f365a506db048" /></span>
+                    <span><SfProjectMessage id="/source_88fc963a363edb88e7d194a9" /></span>
+                    <span><SfProjectMessage id="/source_bf46d5b292aed9f5e67a1a28" /></span>
                   </div>
                 </label>
                 <label className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-text-muted">生成模式</span>
-                    <span className="text-[10px] text-accent font-medium">单方案迭代</span>
+                    <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_29ccb41251806b08c068a25a" /></span>
+                    <span className="text-[10px] text-accent font-medium"><SfProjectMessage id="/source_d74cb48e0e152d8f7575b0b2" /></span>
                   </div>
                   <div className="text-[10px] text-text-muted leading-tight">
-                    每次生成一个方案，可不断收藏或重新生成，最后选定
-                  </div>
+                    <SfProjectMessage id="/source_aeb77af1a15910223bf636c8" /></div>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -180,12 +180,12 @@ export default function OutlineGenerationRequestPanel({
                     className="w-3.5 h-3.5 rounded border-border text-accent focus:ring-accent"
                   />
                   <div className="flex flex-col">
-                    <span className="text-[10px] text-text-muted whitespace-nowrap">启用5轨引擎</span>
-                    <span className="text-[9px] text-text-muted/70 leading-tight">在生成章节细纲时按叙事侧重控制节奏</span>
+                    <span className="text-[10px] text-text-muted whitespace-nowrap"><SfProjectMessage id="/source_3918dbc1fd6ca79fd4101689" /></span>
+                    <span className="text-[9px] text-text-muted/70 leading-tight"><SfProjectMessage id="/source_f004bc51e29146b07c5f9411" /></span>
                   </div>
                 </label>
               </div>
-              <div className="text-[10px] text-text-muted">注：每章字数由上方参数统一控制</div>
+              <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_af2b47be6c8a8789ccd9993b" /></div>
             </div>
           )}
         </div>
@@ -199,13 +199,12 @@ export default function OutlineGenerationRequestPanel({
           className="mt-0.5 accent-accent"
         />
         <span>
-          <span className="font-medium text-text-secondary">透明模式（高级）</span>
+          <span className="font-medium text-text-secondary"><SfProjectMessage id="/source_7f19bb547b01b70e6213880a" /></span>
           <span className="ml-2 text-[10px] text-text-muted">
-            发送前查看并临时编辑拼接后的最终消息；默认关闭，本次编辑不会保存。
-          </span>
+            <SfProjectMessage id="/source_b90fe870dee4f7121b310b5e" /></span>
         </span>
       </label>}
-      {mode === 'chunked' && <p className="text-xs text-text-muted">精细模式先生成方向草案，选定后才生成该块章纲；每一块都会保存进度与候选。</p>}
+      {mode === 'chunked' && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_c62073fc29087c877a6e3ebd" /></p>}
       <div className="border-t border-accent/20 pt-3">
         <OutlineGenerationBasis
           context={preparedContext?.assembled ?? null}

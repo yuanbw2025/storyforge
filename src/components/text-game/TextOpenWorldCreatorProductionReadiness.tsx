@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -75,6 +76,8 @@ function cost(value: number | null): string {
 export function TextOpenWorldCreatorProductionReadiness(
   props: TextOpenWorldCreatorProductionReadinessProps,
 ) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const aiConfig = useAIConfigStore(state => state.config)
   const rememberApiKey = useAIConfigStore(state => state.rememberApiKey)
   const presets = useAIConfigStore(state => state.presets)
@@ -186,10 +189,7 @@ export function TextOpenWorldCreatorProductionReadiness(
   }
 
   if (!brief) return <main className="mx-auto w-full max-w-6xl p-5">
-    <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger">
-      缺少已确认的 Creator Brief，不能进入模型与预算检查。
-      <button type="button" onClick={props.onBack} className="ml-3 underline">返回 Brief</button>
-    </section>
+    <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger"><SfProjectMessage id="/source_9dfb3eb294f139661b964385" params={{p0: (<button type="button" onClick={props.onBack} className="ml-3 underline"><SfProjectMessage id="/source_d639e60cfaddc8c08101e5a4" /></button>)}} /></section>
   </main>
 
   return <main
@@ -199,79 +199,69 @@ export function TextOpenWorldCreatorProductionReadiness(
     <header className="rounded-xl border border-border bg-bg-elevated p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="text-[10px] font-semibold tracking-[0.2em] text-accent">TEXT OPEN WORLD · PREFLIGHT</span>
-          <h1 className="mt-2 text-xl font-semibold">核对模型、凭证与生产预算</h1>
+          <span className="text-[10px] font-semibold tracking-[0.2em] text-accent"><SfProjectMessage id="/source_c90670a36d7ec9e2d76e3327" /></span>
+          <h1 className="mt-2 text-xl font-semibold"><SfProjectMessage id="/source_ca63cccce6669ec1ca779b2e" /></h1>
           <p className="mt-2 max-w-3xl text-xs leading-6 text-text-muted">
-            这里只形成不含密钥的检查快照。确认不会创建 Build、SourcePlan 或启动计费；正式生产将在下一阶段再次复验 Brief、模型和报价。
-          </p>
+            <SfProjectMessage id="/source_407670c362c5329db54466a6" /></p>
         </div>
         <button type="button" onClick={props.onBack}
-          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:border-accent">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />返回 Brief
-        </button>
+          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:border-accent"><SfProjectMessage id="/source_5f95636e913a0f8dd5526c09" params={{p0: (<ArrowLeft className="h-4 w-4" aria-hidden="true" />)}} /></button>
       </div>
       <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-text-muted">
-        <span className="rounded-full border border-border bg-bg-base px-3 py-1">Brief v{brief.revision}</span>
+        <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage id="/source_956151bee540e55c164298b9" params={{p0: (brief.revision)}} /></span>
         <span className="rounded-full border border-border bg-bg-base px-3 py-1 font-mono">{compactHash(brief.briefHash)}</span>
-        <span className="rounded-full border border-border bg-bg-base px-3 py-1">新 Build · 未启动</span>
+        <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage id="/source_8395e377a704d0ea3ba95952" /></span>
       </div>
     </header>
 
     {error && <div role="alert" className="rounded-lg border border-danger/40 bg-danger/5 p-4 text-sm text-danger">{error}</div>}
-    {!preflight && !error && <div role="status" className="rounded-lg border border-border bg-bg-elevated p-4 text-sm text-text-muted">
-      <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />正在本地计算检查快照…
-    </div>}
+    {!preflight && !error && <div role="status" className="rounded-lg border border-border bg-bg-elevated p-4 text-sm text-text-muted"><SfProjectMessage id="/source_4d7815f7997249dd65f10c48" params={{p0: (<Loader2 className="mr-2 inline h-4 w-4 animate-spin" />)}} /></div>}
 
     {preflight && <>
       <section className="rounded-xl border border-border bg-bg-elevated p-5" aria-labelledby="tow-provider-heading">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="tow-provider-heading" className="flex items-center gap-2 text-base font-semibold"><Server className="h-4 w-4 text-accent" />1. 当前模型绑定</h2>
-            <p className="mt-1 text-xs leading-5 text-text-muted">复用全局 AI 设置；本页没有第二个 Key 输入框，也不会读取或显示 Key 内容。</p>
+            <h2 id="tow-provider-heading" className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_02d4736b5d012a0183ee6f27" params={{p0: (<Server className="h-4 w-4 text-accent" />)}} /></h2>
+            <p className="mt-1 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_64df409adcf158724187d280" /></p>
           </div>
           {props.onOpenSettings
-            ? <button type="button" onClick={props.onOpenSettings} className="inline-flex items-center gap-2 rounded-lg border border-accent/40 px-3 py-2 text-xs text-accent">
-              打开 AI 设置<ExternalLink className="h-3.5 w-3.5" />
-            </button>
-            : <a href="/settings" className="inline-flex items-center gap-2 rounded-lg border border-accent/40 px-3 py-2 text-xs text-accent">打开 AI 设置<ExternalLink className="h-3.5 w-3.5" /></a>}
+            ? <button type="button" onClick={props.onOpenSettings} className="inline-flex items-center gap-2 rounded-lg border border-accent/40 px-3 py-2 text-xs text-accent"><SfProjectMessage id="/source_c487f81f6b778fb411d2d284" params={{p0: (<ExternalLink className="h-3.5 w-3.5" />)}} /></button>
+            : <a href="/settings" className="inline-flex items-center gap-2 rounded-lg border border-accent/40 px-3 py-2 text-xs text-accent"><SfProjectMessage id="/source_c487f81f6b778fb411d2d284" params={{p0: (<ExternalLink className="h-3.5 w-3.5" />)}} /></a>}
         </div>
         <dl className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">提供商</dt><dd className="mt-1 break-words text-sm font-medium">{preflight.providerBinding.provider}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">模型</dt><dd className="mt-1 break-words text-sm font-medium">{preflight.providerBinding.model || '未配置'}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">安全端点域名</dt><dd className="mt-1 break-all font-mono text-xs">{preflight.providerBinding.endpointOrigin || '无效地址'}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">凭证状态</dt><dd className="mt-1 flex items-center gap-1.5 text-sm font-medium"><KeyRound className="h-3.5 w-3.5" />{
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_663ddbdbe9e4ce68f6c4b34c" /></dt><dd className="mt-1 break-words text-sm font-medium">{preflight.providerBinding.provider}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_c98e118e0a43f078bac8043a" /></dt><dd className="mt-1 break-words text-sm font-medium">{preflight.providerBinding.model || '未配置'}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_875c667ebbb679ac05790bd2" /></dt><dd className="mt-1 break-all font-mono text-xs">{preflight.providerBinding.endpointOrigin || '无效地址'}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_f3493fb9d08fb23829dcf5a2" /></dt><dd className="mt-1 flex items-center gap-1.5 text-sm font-medium"><KeyRound className="h-3.5 w-3.5" />{
             preflight.providerBinding.credentialMode === 'session' ? '已配置 · 仅当前会话'
               : preflight.providerBinding.credentialMode === 'remembered-browser' ? '已配置 · 作者选择本地记住'
                 : preflight.providerBinding.credentialMode === 'local-no-key' ? '本地服务 · 无需 Key'
                   : '缺少远程服务 Key'
           }</dd></div>
         </dl>
-        <p className="mt-3 text-[11px] leading-5 text-text-muted">绑定 Hash：<span className="font-mono">{compactHash(preflight.providerBinding.bindingHash)}</span>。只含提供商、模型、端点 origin、不可反显的基础路径 Hash 和非敏感生成参数。</p>
+        <p className="mt-3 text-[11px] leading-5 text-text-muted"><SfProjectMessage id="/source_e953ad3377f3218b24e9ffb7" params={{p0: (<span className="font-mono">{compactHash(preflight.providerBinding.bindingHash)}</span>)}} /></p>
       </section>
 
       <section className="rounded-xl border border-border bg-bg-elevated p-5" aria-labelledby="tow-price-heading">
-        <h2 id="tow-price-heading" className="flex items-center gap-2 text-base font-semibold"><Coins className="h-4 w-4 text-accent" />2. 文本模型价格快照</h2>
-        <p className="mt-1 text-xs leading-5 text-text-muted">价格按提供商与模型共同识别。中转站、同名模型或未知目录不会套用其他平台价格。</p>
+        <h2 id="tow-price-heading" className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_ecd18e8bd1a098382d41bccb" params={{p0: (<Coins className="h-4 w-4 text-accent" />)}} /></h2>
+        <p className="mt-1 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_eb599f56e3304b1157aebc19" /></p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <label className="space-y-1.5 text-xs font-medium" htmlFor="tow-pricing-mode">报价方式
-            <select id="tow-pricing-mode" value={pricingMode}
+          <label className="space-y-1.5 text-xs font-medium" htmlFor="tow-pricing-mode"><SfProjectMessage id="/source_940531dee16ef24b4579d87e" params={{p0: (<select id="tow-pricing-mode" value={pricingMode}
               onChange={event => setPricingMode(event.target.value as TextOpenWorldCreatorPricingModeV1)}
               className="mt-1 w-full rounded-lg border border-border bg-bg-base px-3 py-2 text-sm">
-              <option value="catalog" disabled={!hasCatalogPrice}>StoryForge 内置工程报价{hasCatalogPrice ? '' : '（当前模型无条目）'}</option>
-              <option value="manual">作者核对并录入供应商报价</option>
+              <option value="catalog" disabled={!hasCatalogPrice}><SfProjectMessage id="/source_9406504994d734c2825c5555" params={{p0: (hasCatalogPrice ? '' : '（当前模型无条目）')}} /></option>
+              <option value="manual"><SfProjectMessage id="/source_0ed5eebe49dce8a10db109a0" /></option>
               <option value="local-zero" disabled={!localEndpoint || !preflight
-                || !['ollama', 'custom'].includes(preflight.providerBinding.provider)}>本地自托管 token 零费用</option>
-            </select>
-          </label>
+                || !['ollama', 'custom'].includes(preflight.providerBinding.provider)}><SfProjectMessage id="/source_38abbf8f5b330d5607ae3e97" /></option>
+            </select>)}} /></label>
           {preflight.priceQuote && <div className="rounded-lg border border-border bg-bg-base p-3 text-xs">
-            <div className="text-text-muted">当前快照</div>
+            <div className="text-text-muted"><SfProjectMessage id="/source_ec2c0548d6287b3235f26767" /></div>
             <div className="mt-1 font-medium">{preflight.priceQuote.sourceLabel} · {preflight.priceQuote.asOf}</div>
-            <div className="mt-2 font-mono text-[11px]">输入 ${preflight.priceQuote.inputUsdPerMillionTokens}/1M · 输出 ${preflight.priceQuote.outputUsdPerMillionTokens}/1M</div>
+            <div className="mt-2 font-mono text-[11px]"><SfProjectMessage id="/source_4f54d34f53f1b8a4b604bac9" params={{p0: (preflight.priceQuote.inputUsdPerMillionTokens), p1: (preflight.priceQuote.outputUsdPerMillionTokens)}} /></div>
           </div>}
         </div>
         {pricingMode === 'manual' && <div className="mt-4 grid gap-3 rounded-lg border border-border bg-bg-base p-4 md:grid-cols-2" data-testid="text-open-world-manual-price-fields">
-          {preflight.providerBinding.provider === 'agnes' && preflight.providerBinding.catalogPricingEligible && <label className="flex items-start gap-2 text-xs leading-5 md:col-span-2">
-            <input type="checkbox" checked={manualPrice.accountZeroCostConfirmed === true}
+          {preflight.providerBinding.provider === 'agnes' && preflight.providerBinding.catalogPricingEligible && <label className="flex items-start gap-2 text-xs leading-5 md:col-span-2"><SfProjectMessage id="/source_909170c67b77f97ece651f7e" params={{p0: (<input type="checkbox" checked={manualPrice.accountZeroCostConfirmed === true}
               onChange={event => setManualPrice(current => ({
                 ...current,
                 accountZeroCostConfirmed: event.target.checked,
@@ -280,70 +270,55 @@ export function TextOpenWorldCreatorProductionReadiness(
                   outputUsdPerMillionTokens: 0,
                   sourceLabel: current.sourceLabel || '作者确认当前 Agnes 账户的本次文本调用免计费',
                 } : {}),
-              }))} />
-            我确认当前 Agnes 账户的本次文本调用免计费，仍遵守调用与资源上限
-          </label>}
-          <label className="text-xs text-text-muted" htmlFor="tow-input-price">输入价格（USD / 1M tokens）
-            <input id="tow-input-price" type="number" min={0} step="0.0001" value={manualPrice.inputUsdPerMillionTokens ?? ''}
+              }))} />)}} /></label>}
+          <label className="text-xs text-text-muted" htmlFor="tow-input-price"><SfProjectMessage id="/source_bd782ad5f1d4b772d0ae6c70" params={{p0: (<input id="tow-input-price" type="number" min={0} step="0.0001" value={manualPrice.inputUsdPerMillionTokens ?? ''}
               onChange={event => setManualPrice(current => ({ ...current, accountZeroCostConfirmed: false, inputUsdPerMillionTokens: event.target.value === '' ? null : Number(event.target.value) }))}
-              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" />
-          </label>
-          <label className="text-xs text-text-muted" htmlFor="tow-output-price">输出价格（USD / 1M tokens）
-            <input id="tow-output-price" type="number" min={0} step="0.0001" value={manualPrice.outputUsdPerMillionTokens ?? ''}
+              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" />)}} /></label>
+          <label className="text-xs text-text-muted" htmlFor="tow-output-price"><SfProjectMessage id="/source_3b7eb1ab92142a2b7704d3e8" params={{p0: (<input id="tow-output-price" type="number" min={0} step="0.0001" value={manualPrice.outputUsdPerMillionTokens ?? ''}
               onChange={event => setManualPrice(current => ({ ...current, accountZeroCostConfirmed: false, outputUsdPerMillionTokens: event.target.value === '' ? null : Number(event.target.value) }))}
-              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" />
-          </label>
-          <label className="text-xs text-text-muted" htmlFor="tow-price-source">报价来源说明（短文字，不填 URL）
-            <input id="tow-price-source" maxLength={100} value={manualPrice.sourceLabel}
+              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" />)}} /></label>
+          <label className="text-xs text-text-muted" htmlFor="tow-price-source"><SfProjectMessage id="/source_768868553a0da3eaf47e1338" params={{p0: (<input id="tow-price-source" maxLength={100} value={manualPrice.sourceLabel}
               onChange={event => setManualPrice(current => ({ ...current, sourceLabel: event.target.value }))}
-              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" placeholder="例如：供应商官方定价页，作者已核对" />
-          </label>
-          <label className="text-xs text-text-muted" htmlFor="tow-price-date">核对日期
-            <input id="tow-price-date" type="date" value={manualPrice.asOf}
+              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" placeholder={sfProjectCopy.text("/source_e3bd8bb04bb8768e47730c2b")} />)}} /></label>
+          <label className="text-xs text-text-muted" htmlFor="tow-price-date"><SfProjectMessage id="/source_ccef0b11298a35680f0f0fc7" params={{p0: (<input id="tow-price-date" type="date" value={manualPrice.asOf}
               onChange={event => setManualPrice(current => ({ ...current, asOf: event.target.value }))}
-              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" />
-          </label>
+              className="mt-1 w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary" />)}} /></label>
         </div>}
       </section>
 
       <section className="rounded-xl border border-border bg-bg-elevated p-5" aria-labelledby="tow-budget-heading">
-        <h2 id="tow-budget-heading" className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="h-4 w-4 text-accent" />3. 单 Build 生产保护</h2>
-        <p className="mt-1 text-xs leading-5 text-text-muted">下列 token 数是完整 DAG 的授权保留上界，不是承诺一定消耗；费用是按冻结单价计算的文本模型上界，不是供应商实际账单。</p>
-        <label className="mt-3 block text-xs">生产预算档位
-          <select aria-label="生产预算档位" value={resourceProfile}
+        <h2 id="tow-budget-heading" className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_a414e8fbda2310685fd94d57" params={{p0: (<ShieldCheck className="h-4 w-4 text-accent" />)}} /></h2>
+        <p className="mt-1 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_646c2843ad257e2e81c508ff" /></p>
+        <label className="mt-3 block text-xs"><SfProjectMessage id="/source_3111662a6808169ec282c746" params={{p0: (<select aria-label={sfProjectCopy.text("/source_5548433ed28fbe526904b6ba")} value={resourceProfile}
             onChange={event => setResourceProfile(event.target.value as TextOpenWorldProductionBudgetProfileV1)}
             className="mt-1 block w-full rounded-lg border border-border bg-bg-base px-3 py-2 text-sm">
-            <option value="standard-v1">标准预算</option>
-            <option value="bounded-repair-v1">预留有界修复预算</option>
-          </select>
-        </label>
-        <p className="mt-2 text-xs leading-5 text-text-muted">修复档位为每项模型任务的两次尝试预留调用与 token，并保留次数、费用和时长上限。切换后须重新确认；只用于新 Build，已有用量与旧 Build 预算不变。</p>
+            <option value="standard-v1"><SfProjectMessage id="/source_8afaa6d5e10acf6de0350498" /></option>
+            <option value="bounded-repair-v1"><SfProjectMessage id="/source_f07d01d95e2fb64b2b49869b" /></option>
+          </select>)}} /></label>
+        <p className="mt-2 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_9115652bc9ea65a26d96f404" /></p>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="text-open-world-preflight-budget">
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">模型调用</dt><dd className="mt-1 text-sm font-semibold">{preflight.estimate.recommendedModelCalls} / {preflight.estimate.maximumModelCalls}</dd><small className="text-[10px] text-text-muted">计划授权 / 硬上限</small></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">输入 token 上界</dt><dd className="mt-1 text-sm font-semibold">{formatTokens(preflight.estimate.reservedInputTokens)}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">输出 token 上界</dt><dd className="mt-1 text-sm font-semibold">{formatTokens(preflight.estimate.reservedOutputTokens)}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">文本模型估算上界</dt><dd className="mt-1 text-sm font-semibold">{cost(preflight.estimate.estimatedTextCostUsd)} / ${preflight.estimate.maximumCostUsd.toFixed(2)}</dd></div>
-          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted">资源保护</dt><dd className="mt-1 text-sm font-semibold">{formatDuration(preflight.estimate.maximumDurationMs)}</dd><small className="text-[10px] text-text-muted">新增存储 {formatBytes(preflight.estimate.maximumStorageBytes)}</small></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_bc9b653fb09406eaa49ad44a" /></dt><dd className="mt-1 text-sm font-semibold">{preflight.estimate.recommendedModelCalls} / {preflight.estimate.maximumModelCalls}</dd><small className="text-[10px] text-text-muted"><SfProjectMessage id="/source_64123dc049d8f01b5350bf61" /></small></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_13abdb7bcc7c78f80f57b6ee" /></dt><dd className="mt-1 text-sm font-semibold">{formatTokens(preflight.estimate.reservedInputTokens)}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_1096311175d10302e9a326de" /></dt><dd className="mt-1 text-sm font-semibold">{formatTokens(preflight.estimate.reservedOutputTokens)}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_276b33e6dc247336a762610f" /></dt><dd className="mt-1 text-sm font-semibold">{cost(preflight.estimate.estimatedTextCostUsd)} / ${preflight.estimate.maximumCostUsd.toFixed(2)}</dd></div>
+          <div className="rounded-lg border border-border bg-bg-base p-3"><dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_6b70caea657096edac810c0b" /></dt><dd className="mt-1 text-sm font-semibold">{formatDuration(preflight.estimate.maximumDurationMs)}</dd><small className="text-[10px] text-text-muted"><SfProjectMessage id="/source_10250bdf50a1787e7519e2e8" params={{p0: (formatBytes(preflight.estimate.maximumStorageBytes))}} /></small></div>
         </dl>
       </section>
 
       <section className="rounded-xl border border-border bg-bg-elevated p-5" aria-labelledby="tow-usage-heading">
-        <h2 id="tow-usage-heading" className="flex items-center gap-2 text-base font-semibold"><Clock3 className="h-4 w-4 text-accent" />4. 已发生的 Creator Brief 会谈用量</h2>
-        {currentUsage == null ? <p role="status">正在核验当前会谈的模型用量…</p>
-          : !usage ? <p role="status">会谈用量暂不可核验，不能确认调用次数或费用。</p>
+        <h2 id="tow-usage-heading" className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_d2184aa97a893acc3844db90" params={{p0: (<Clock3 className="h-4 w-4 text-accent" />)}} /></h2>
+        {currentUsage == null ? <p role="status"><SfProjectMessage id="/source_2fde31b2f69dacf7a10972e7" /></p>
+          : !usage ? <p role="status"><SfProjectMessage id="/source_97f6964cd920f3b4dbb794c7" /></p>
           : consultationCalls.length || unresolvedRequests ? <>
-          <p className="mt-3 text-xs text-text-muted">
-            当前制作的会谈累计用量。
-            {usage.confirmedOrigin === 'author'
+          <p className="mt-3 text-xs text-text-muted"><SfProjectMessage id="/source_6ac090c190118cbc678be067" params={{p0: (usage.confirmedOrigin === 'author'
               ? '本次由作者整理确认，之前的会谈用量仍计入。'
               : usage.confirmedCalls == null ? '本次确认关联的原会谈调用暂不可核验。'
-                : `本次确认关联 ${usage.confirmedCalls} 次，已包含在会谈累计中。`}
-          </p>
+                : `本次确认关联 ${usage.confirmedCalls} 次，已包含在会谈累计中。`)}} /></p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="text-open-world-consultation-usage">
-            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted">已核验实际请求</span><strong className="mt-1 block text-sm">{consultationCalls.length ? `${consultationCalls.length} 次` : '未知'}</strong>{unresolvedRequests > 0 && <small>{unresolvedRequests} 次请求的发送状态未核验</small>}</div>
-            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted">输入 / 输出</span><strong className="mt-1 block text-sm">{consultationTotals.inputTokens == null ? '未知' : formatTokens(consultationTotals.inputTokens)} / {consultationTotals.outputTokens == null ? '未知' : formatTokens(consultationTotals.outputTokens)}</strong>{partialTokens && <small>仅合计已知用量</small>}</div>
-            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted">累计耗时</span><strong className="mt-1 block text-sm">{unresolvedRequests || consultationTotals.latencyMs == null ? '未知' : `${(consultationTotals.latencyMs / 1_000).toFixed(1)} 秒`}</strong></div>
-            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted">按已知价格估算</span><strong className="mt-1 block text-sm">{displayedConsultationCost}</strong><small className="text-[10px] text-text-muted">不是 Provider 实际账单</small></div>
+            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_fbc6b40c83ae0996535dca7b" /></span><strong className="mt-1 block text-sm">{consultationCalls.length ? `${consultationCalls.length} 次` : '未知'}</strong>{unresolvedRequests > 0 && <small><SfProjectMessage id="/source_c5684dc8ca355ccfa53292b8" params={{p0: (unresolvedRequests)}} /></small>}</div>
+            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_ef899af5d2c267f2f8641e04" /></span><strong className="mt-1 block text-sm">{consultationTotals.inputTokens == null ? '未知' : formatTokens(consultationTotals.inputTokens)} / {consultationTotals.outputTokens == null ? '未知' : formatTokens(consultationTotals.outputTokens)}</strong>{partialTokens && <small><SfProjectMessage id="/source_b8e5d2b929962321cbf91ef7" /></small>}</div>
+            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e14a70ef831e1e5aa4aaf094" /></span><strong className="mt-1 block text-sm">{unresolvedRequests || consultationTotals.latencyMs == null ? '未知' : `${(consultationTotals.latencyMs / 1_000).toFixed(1)} 秒`}</strong></div>
+            <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_1f43683ccfece7f99a355f21" /></span><strong className="mt-1 block text-sm">{displayedConsultationCost}</strong><small className="text-[10px] text-text-muted"><SfProjectMessage id="/source_bfe17a89be8898af1e4f188e" /></small></div>
           </div>
           <ul className="mt-3 space-y-1 text-[11px] text-text-muted">
             {consultationCalls.map((item, index) => <li key={`${item.runId}:${item.generation}:${item.attempt}`}>
@@ -352,22 +327,21 @@ export function TextOpenWorldCreatorProductionReadiness(
           </ul>
         </> : usage.confirmedOrigin === 'author' && usage.confirmedCalls === 0
           ? <p className="mt-3 rounded-lg border border-border bg-bg-base p-3 text-xs text-text-muted">
-            本次 Brief 由作者人工确认，没有发生模型调用或费用。
-          </p>
-          : <p role="status">会谈用量暂不可核验，不能确认调用次数或费用。</p>}
+            <SfProjectMessage id="/source_f82394aef875fb9875a59e3d" /></p>
+          : <p role="status"><SfProjectMessage id="/source_97f6964cd920f3b4dbb794c7" /></p>}
       </section>
 
       {preflight.blockers.length > 0 && <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger" data-testid="text-open-world-preflight-blockers">
-        <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle className="h-4 w-4" />尚不能确认生产准备</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><SfProjectMessage id="/source_7064d0860d7a28cf1c0476ca" params={{p0: (<AlertTriangle className="h-4 w-4" />)}} /></h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5">{preflight.blockers.map(item => <li key={item}>{item}</li>)}</ul>
       </section>}
       {preflight.warnings.length > 0 && <section className="rounded-xl border border-warning/35 bg-warning/5 p-5 text-xs leading-5 text-text-muted">
-        <h2 className="font-semibold text-text-primary">必须理解的估算边界</h2>
+        <h2 className="font-semibold text-text-primary"><SfProjectMessage id="/source_56a6d800c90aedcc75d50b5b" /></h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">{preflight.warnings.map(item => <li key={item}>{item}</li>)}</ul>
       </section>}
 
       <section className="rounded-xl border border-border bg-bg-elevated p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold"><Database className="h-4 w-4 text-accent" />5. 作者确认</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_ba76902159ba14965c698adb" params={{p0: (<Database className="h-4 w-4 text-accent" />)}} /></h2>
         <div className="mt-4 space-y-2">
           {([
             ['credentialPolicyReviewed', '我理解 Key 只由全局凭证设置持有，不进入 Prompt、Artifact、日志、项目备份或本检查快照'],
@@ -382,14 +356,12 @@ export function TextOpenWorldCreatorProductionReadiness(
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <p className="text-xs text-text-muted">{confirmation
-            ? <><CheckCircle2 className="mr-1 inline h-4 w-4 text-success" />检查快照已确认；尚未创建新 Build 或发出本轮生产请求，历史用量保留。</>
+            ? <><SfProjectMessage id="/source_791318ecba0efd4d75fb143d" params={{p0: (<CheckCircle2 className="mr-1 inline h-4 w-4 text-success" />)}} /></>
             : '刷新或更换 Brief、模型、Key 状态、端点、价格后必须重新确认。'}</p>
           <button type="button" onClick={confirm}
             disabled={!preflight.ready || !allAcknowledged || Boolean(confirmation)}
             data-testid="text-open-world-preflight-confirm"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">
-            <ShieldCheck className="h-4 w-4" />确认当前模型与预算
-          </button>
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"><SfProjectMessage id="/source_c0efe3bac951a58980d0c072" params={{p0: (<ShieldCheck className="h-4 w-4" />)}} /></button>
         </div>
       </section>
     </>}

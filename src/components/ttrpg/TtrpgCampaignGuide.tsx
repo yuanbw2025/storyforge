@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpenText,
@@ -251,6 +252,8 @@ export default function TtrpgCampaignGuide(props: {
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null;
   onOnlineHandoffConsumed?: () => void;
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [frozen, setFrozen] = useState<FrozenCampaignView | null>(null);
   const [mode, setMode] = useState<PlayerMode>("gm");
   const [theaterMode, setTheaterMode] = useState(false);
@@ -986,14 +989,9 @@ export default function TtrpgCampaignGuide(props: {
     return (
       <section className="rounded-lg border border-accent/30 bg-bg-surface p-5">
         {error ? (
-          <p className="text-xs text-danger" role="alert">
-            冻结 TTRPG 产品校验失败：{error}
-          </p>
+          <p className="text-xs text-danger" role="alert"><SfProjectMessage id="/source_bc9f0daf511d0f296adae68e" params={{p0: (error)}} /></p>
         ) : (
-          <div className="flex items-center gap-2 text-sm text-text-secondary">
-            <Loader2 className="h-4 w-4 animate-spin text-accent" />
-            正在校验冻结 RulePack 与 CampaignPack…
-          </div>
+          <div className="flex items-center gap-2 text-sm text-text-secondary"><SfProjectMessage id="/source_49d252d8f9d2815dee2ea074" params={{p0: (<Loader2 className="h-4 w-4 animate-spin text-accent" />)}} /></div>
         )}
       </section>
     );
@@ -1069,9 +1067,7 @@ export default function TtrpgCampaignGuide(props: {
       <header className="border-b border-border bg-accent/5 px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-accent">
-              FORMAL CAMPAIGN · {rulePack.title}
-            </div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-accent"><SfProjectMessage id="/source_0f3c9109885e2f961dddd92a" params={{p0: (rulePack.title)}} /></div>
             <h2 className="mt-1 text-lg font-semibold text-text-primary">
               {campaign.title}
             </h2>
@@ -1086,18 +1082,12 @@ export default function TtrpgCampaignGuide(props: {
                   aria-pressed={mode === "player"}
                   onClick={() => setMode("player")}
                   className={`rounded px-3 py-1.5 ${mode === "player" ? "bg-accent text-white" : "text-text-secondary"}`}
-                >
-                  <Users className="mr-1 inline h-3.5 w-3.5" />
-                  玩家视图
-                </button>
+                ><SfProjectMessage id="/source_48adc8d84893b73744eba9c5" params={{p0: (<Users className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
                 <button
                   aria-pressed={mode === "gm"}
                   onClick={() => setMode("gm")}
                   className={`rounded px-3 py-1.5 ${mode === "gm" ? "bg-accent text-white" : "text-text-secondary"}`}
-                >
-                  <ShieldCheck className="mr-1 inline h-3.5 w-3.5" />
-                  主持人视图
-                </button>
+                ><SfProjectMessage id="/source_c763fe8a171d4dd2abec2c30" params={{p0: (<ShieldCheck className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
               </div>
             )}
             <button
@@ -1114,39 +1104,31 @@ export default function TtrpgCampaignGuide(props: {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-text-muted">
-          <span className="rounded bg-bg-base px-2 py-1">
-            {campaign.playerCount.minimum}–{campaign.playerCount.maximum} 人
-          </span>
-          <span className="rounded bg-bg-base px-2 py-1">
-            约 {campaign.estimatedMinutes} 分钟
-          </span>
+          <span className="rounded bg-bg-base px-2 py-1"><SfProjectMessage id="/source_7ab3c7cf688fe34304b38dbf" params={{p0: (campaign.playerCount.minimum), p1: (campaign.playerCount.maximum)}} /></span>
+          <span className="rounded bg-bg-base px-2 py-1"><SfProjectMessage id="/source_f7d4c2cd62dcf9cc139b375f" params={{p0: (campaign.estimatedMinutes)}} /></span>
           <span className="rounded bg-bg-base px-2 py-1">
             {DIFFICULTY_LABELS[campaign.difficulty]}
           </span>
-          <span className="rounded bg-bg-base px-2 py-1">
-            规则 {rulePack.ruleSystemVersion}
-          </span>
+          <span className="rounded bg-bg-base px-2 py-1"><SfProjectMessage id="/source_8bc210423061a133c81f8474" params={{p0: (rulePack.ruleSystemVersion)}} /></span>
         </div>
       </header>
 
       <div className="space-y-5 p-5">
         {publicProjectionUnavailable && (
           <p role="status" className="text-sm text-text-muted">
-            公开投影尚未就绪。请退出投屏完成 Session Zero 或检查冻结战役。
-          </p>
+            <SfProjectMessage id="/source_476bdaae28731fe4f867af54" /></p>
         )}
         {!publicProjectionUnavailable && <>
         {theaterMode && (
           <section
             className="overflow-hidden rounded-xl border border-accent/40 bg-gradient-to-br from-bg-base via-bg-surface to-accent/10 p-5"
             data-testid="ttrpg-theater-mode"
-            aria-label="玩家安全投屏模式"
+            aria-label={sfProjectCopy.text("/source_9a2fc580b060298610efffe0")}
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="text-[10px] uppercase tracking-[0.2em] text-accent">
-                  PLAYER-SAFE THEATER
-                </div>
+                  <SfProjectMessage id="/source_8b75cd2a2a0d45073e91562e" /></div>
                 <h3 className="mt-2 text-2xl font-semibold text-text-primary">
                   {currentScene?.title ?? "战役尚未开场"}
                 </h3>
@@ -1186,7 +1168,7 @@ export default function TtrpgCampaignGuide(props: {
             </div>
             <div
               className="mt-5 grid gap-2 sm:grid-cols-4"
-              aria-label="玩家可见场景进度"
+              aria-label={sfProjectCopy.text("/source_886a739bfe333828b9b29915")}
             >
               {(
                 viewerProjection?.scenes ??
@@ -1205,13 +1187,9 @@ export default function TtrpgCampaignGuide(props: {
             </div>
             <div className="mt-4 grid gap-2 text-[10px] text-text-muted sm:grid-cols-2">
               <p>
-                视觉
-                fallback：当前发布未绑定场景图时，使用地点、角色和文本舞台。
-              </p>
+                <SfProjectMessage id="/source_2a3bbd6b6316066fc5e43ecb" /></p>
               <p>
-                音频
-                fallback：当前无音轨；全部关键信息均以文字呈现，不依赖声音。
-              </p>
+                <SfProjectMessage id="/source_6a187a4699da944ee91e23b9" /></p>
             </div>
           </section>
         )}
@@ -1220,17 +1198,12 @@ export default function TtrpgCampaignGuide(props: {
             className="rounded border border-warning/40 bg-warning/5 p-4"
             data-testid="ttrpg-session-zero"
           >
-            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <ShieldCheck className="h-4 w-4 text-warning" />
-              开局共识与安全工具
-            </div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_c21804968f13128a9718dc6b" params={{p0: (<ShieldCheck className="h-4 w-4 text-warning" />)}} /></div>
             <p className="mt-2 text-xs leading-5 text-text-secondary">
               {campaign.sessionZero.premise}
             </p>
             {campaign.contentWarnings.length > 0 && (
-              <p className="mt-2 text-xs text-warning">
-                内容提醒：{campaign.contentWarnings.join("、")}
-              </p>
+              <p className="mt-2 text-xs text-warning"><SfProjectMessage id="/source_a4004714a94a0b4706183ac3" params={{p0: (campaign.contentWarnings.join("、"))}} /></p>
             )}
             <div
               className="mt-3 grid gap-2 sm:grid-cols-2"
@@ -1261,27 +1234,18 @@ export default function TtrpgCampaignGuide(props: {
               })}
             </div>
             <div className="mt-3 grid gap-2 text-xs text-text-muted sm:grid-cols-3">
-              <div>
-                暂停信号：
-                <strong className="text-text-primary">
+              <div><SfProjectMessage id="/source_3d7ff779ec5d9d9349ee16f8" params={{p0: (<strong className="text-text-primary">
                   {campaign.sessionZero.pauseSignal}
-                </strong>
-              </div>
-              <div>
-                淡出内容：{campaign.sessionZero.veils.join("、") || "现场协商"}
-              </div>
-              <div>
-                随时离场：
-                {campaign.sessionZero.openDoor ? "允许" : "需主持人确认"}
-              </div>
+                </strong>)}} /></div>
+              <div><SfProjectMessage id="/source_069bf718e88fb53b6059d9f9" params={{p0: (campaign.sessionZero.veils.join("、") || "现场协商")}} /></div>
+              <div><SfProjectMessage id="/source_54b7e68cbacc8b83a3bbc7db" params={{p0: (campaign.sessionZero.openDoor ? "允许" : "需主持人确认")}} /></div>
             </div>
             <div
               className="mt-4 space-y-2"
               data-testid="ttrpg-session-participants"
             >
               <div className="text-xs font-medium text-text-primary">
-                席位、AI 身份与代打授权
-              </div>
+                <SfProjectMessage id="/source_f5aa2416b6c2e15dd52bcb2d" /></div>
               {participants.map((row) => {
                 const actorName = row.actorKey
                   ? (props.state.entities[row.actorKey]?.name ?? row.actorKey)
@@ -1314,9 +1278,7 @@ export default function TtrpgCampaignGuide(props: {
                         <strong className="text-xs text-text-primary">
                           {actorName}
                         </strong>
-                        <span className="ml-2 text-[9px] text-text-muted">
-                          {row.seatKey} · rev {row.revision}
-                        </span>
+                        <span className="ml-2 text-[9px] text-text-muted"><SfProjectMessage id="/source_adedc491393edfb1b3086b80" params={{p0: (row.seatKey), p1: (row.revision)}} /></span>
                       </div>
                       <select
                         aria-label={`${actorName} 控制方式`}
@@ -1343,17 +1305,16 @@ export default function TtrpgCampaignGuide(props: {
                         }}
                         className="rounded border border-border bg-bg-surface px-2 py-1 text-[10px] text-text-primary"
                       >
-                        <option value="human">真人</option>
+                        <option value="human"><SfProjectMessage id="/source_271684499104db94fee1e9d4" /></option>
                         <option value="ai">AI</option>
-                        <option value="hybrid">真人最终确认 + AI 建议</option>
+                        <option value="hybrid"><SfProjectMessage id="/source_6f0ea2295e33679bd00dc8ac" /></option>
                         {row.role === "player" && (
-                          <option value="vacant">待加入</option>
+                          <option value="vacant"><SfProjectMessage id="/source_f36eab64ff821fcf61450fbe" /></option>
                         )}
                       </select>
                     </div>
                     <div className="mt-2 grid gap-2 text-[10px] text-text-secondary sm:grid-cols-4">
-                      <label className="flex items-center gap-2">
-                        <input
+                      <label className="flex items-center gap-2"><SfProjectMessage id="/source_781feec5b06928e2a7b33e73" params={{p0: (<input
                           type="checkbox"
                           checked={row.consent.aiIdentityDisclosed}
                           disabled={busy}
@@ -1374,11 +1335,8 @@ export default function TtrpgCampaignGuide(props: {
                               },
                             })
                           }
-                        />
-                        已知晓本团 AI 身份
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <input
+                        />)}} /></label>
+                      <label className="flex items-center gap-2"><SfProjectMessage id="/source_bdfb32f9b65c040135e38102" params={{p0: (<input
                           type="checkbox"
                           checked={row.consent.aiAdviceAllowed}
                           disabled={busy || !row.consent.aiIdentityDisclosed}
@@ -1399,11 +1357,8 @@ export default function TtrpgCampaignGuide(props: {
                               },
                             })
                           }
-                        />
-                        允许 AI 给角色内建议
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <input
+                        />)}} /></label>
+                      <label className="flex items-center gap-2"><SfProjectMessage id="/source_d3e165e754a08d1161918482" params={{p0: (<input
                           type="checkbox"
                           checked={row.consent.aiSubstitutionAllowed}
                           disabled={
@@ -1431,12 +1386,9 @@ export default function TtrpgCampaignGuide(props: {
                                 : "never",
                             })
                           }
-                        />
-                        允许缺席时 AI 代打
-                      </label>
+                        />)}} /></label>
                       {row.role === "player" && (
-                        <label className="flex items-center gap-2">
-                          <input
+                        <label className="flex items-center gap-2"><SfProjectMessage id="/source_d157550fbaa802169d498ca5" params={{p0: (<input
                             type="checkbox"
                             checked={row.consent.generatedPortraitAllowed}
                             disabled={busy}
@@ -1458,15 +1410,12 @@ export default function TtrpgCampaignGuide(props: {
                                 },
                               })
                             }
-                          />
-                          允许生成角色立绘、表情与 Token
-                        </label>
+                          />)}} /></label>
                       )}
                     </div>
                     {aiEnabled && !row.consent.aiIdentityDisclosed && (
                       <p className="mt-2 text-[10px] text-warning">
-                        该 AI/混合席位尚未完成身份披露，Session Zero 会被阻止。
-                      </p>
+                        <SfProjectMessage id="/source_bd01d23889fa72e3dc0b6382" /></p>
                     )}
                   </article>
                 );
@@ -1474,15 +1423,10 @@ export default function TtrpgCampaignGuide(props: {
             </div>
             <p
               className={`mt-3 text-xs ${rosterReady ? "text-success" : "text-warning"}`}
-            >
-              本局角色：已选择 {selectedCharacterKeys.size} 名（需要{" "}
-              {campaign.playerCount.minimum}–{campaign.playerCount.maximum}{" "}
-              名）。在下方角色卡中选择或取消。
-            </p>
+            ><SfProjectMessage id="/source_b81c444ac05714181dc94de7" params={{p0: (selectedCharacterKeys.size), p1: (" "), p2: (campaign.playerCount.minimum), p3: (campaign.playerCount.maximum), p4: (" ")}} /></p>
             {!participantReady && (
               <p className="mt-2 text-xs text-warning">
-                请先认领全部已选席位，并完成 AI 身份披露；AI 代打默认关闭。
-              </p>
+                <SfProjectMessage id="/source_49f3c416796d2b207668df25" /></p>
             )}
             <button
               disabled={
@@ -1510,14 +1454,10 @@ export default function TtrpgCampaignGuide(props: {
               }
               className="mt-4 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"
             >
-              确认共识并开始战役
-            </button>
+              <SfProjectMessage id="/source_b5994996108373c7a9b2b3b0" /></button>
           </section>
         ) : (
-          <div className="flex items-center gap-2 rounded border border-success/30 bg-success/5 px-3 py-2 text-xs text-success">
-            <CheckCircle2 className="h-4 w-4" />
-            Session Zero 已完成；安全共识已写入可回放事件。
-          </div>
+          <div className="flex items-center gap-2 rounded border border-success/30 bg-success/5 px-3 py-2 text-xs text-success"><SfProjectMessage id="/source_afb427947a7cda945b9abf95" params={{p0: (<CheckCircle2 className="h-4 w-4" />)}} /></div>
         )}
 
         {product.sessionZero.completed && (
@@ -1536,13 +1476,9 @@ export default function TtrpgCampaignGuide(props: {
                   {safetyPaused ? "战役已安全暂停" : "安全工具可用"}
                 </div>
                 <p className="mt-1 text-xs text-text-muted">
-                  暂停会在事件层阻断场景、规则、线索、结局与 AI
-                  调用；不是只隐藏按钮。
-                </p>
+                  <SfProjectMessage id="/source_c17d88f602e98e742d62670c" /></p>
                 {safetyPaused && (
-                  <p className="mt-1 text-xs text-warning">
-                    原因：{product.safety.reason}
-                  </p>
+                  <p className="mt-1 text-xs text-warning"><SfProjectMessage id="/source_0f5f84640216b13607eee721" params={{p0: (product.safety.reason)}} /></p>
                 )}
               </div>
               {safetyPaused ? (
@@ -1569,16 +1505,13 @@ export default function TtrpgCampaignGuide(props: {
                     })
                   }
                   className="rounded bg-success px-3 py-1.5 text-xs text-white disabled:opacity-40"
-                >
-                  <PlayCircle className="mr-1 inline h-3.5 w-3.5" />
-                  确认边界并恢复
-                </button>
+                ><SfProjectMessage id="/source_fe9eb6713ccc7ebc491e6f2e" params={{p0: (<PlayCircle className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
               ) : (
                 <div className="flex min-w-[260px] flex-1 flex-wrap justify-end gap-2">
                   {!theaterMode && <input
                     value={safetyReason}
                     onChange={(event) => setSafetyReason(event.target.value)}
-                    aria-label="安全暂停原因"
+                    aria-label={sfProjectCopy.text("/source_c724b681da3ea4de08d40af7")}
                     className="min-w-[220px] flex-1 rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   />}
                   <button
@@ -1606,10 +1539,7 @@ export default function TtrpgCampaignGuide(props: {
                       })
                     }
                     className="rounded border border-warning/50 px-3 py-1.5 text-xs text-warning disabled:opacity-40"
-                  >
-                    <PauseCircle className="mr-1 inline h-3.5 w-3.5" />
-                    立即暂停
-                  </button>
+                  ><SfProjectMessage id="/source_ec7cc08237471bf57b78809f" params={{p0: (<PauseCircle className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
                 </div>
               )}
             </div>
@@ -1617,7 +1547,7 @@ export default function TtrpgCampaignGuide(props: {
         )}
 
         </>}
-        {props.panel === "room" && frozen.onlineReleaseHash == null && <p>在线房间需要已发布战役。当前是制作预览，可先进行本地试玩。</p>}
+        {props.panel === "room" && frozen.onlineReleaseHash == null && <p><SfProjectMessage id="/source_48261201430365992c0857d0" /></p>}
         {(!props.panel || props.panel === "room") && frozen.onlineReleaseHash != null &&
           (product.sessionZero.completed ||
             props.initialOnlineHandoff != null) && (
@@ -1683,18 +1613,11 @@ export default function TtrpgCampaignGuide(props: {
             className="rounded border border-border bg-bg-base p-4"
             data-testid="ttrpg-character-builder"
           >
-            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <Pencil className="h-4 w-4 text-accent" />
-              角色创建器
-            </div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_aac2ea3b66afe374c406fe50" params={{p0: (<Pencil className="h-4 w-4 text-accent" />)}} /></div>
             <p className="mt-1 text-xs text-text-muted">
-              完整车卡分为叙事身份与机械权限两层：身份可由玩家完善，属性总点数、技能、资源、能力、物品与成长模式必须通过冻结
-              RulePack 校验。
-            </p>
+              <SfProjectMessage id="/source_0e5eddb63a718d50e0bda4c2" /></p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
-              <label className="grid gap-1 text-[10px] text-text-muted">
-                角色骨架
-                <select
+              <label className="grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_598e8c54e45889d8b16cd86c" params={{p0: (<select
                   value={builderCharacterKey}
                   onChange={(event) =>
                     setBuilderCharacterKey(event.target.value)
@@ -1710,36 +1633,28 @@ export default function TtrpgCampaignGuide(props: {
                         character.name}
                     </option>
                   ))}
-                </select>
-              </label>
-              <label className="grid gap-1 text-[10px] text-text-muted">
-                角色姓名
-                <input
+                </select>)}} /></label>
+              <label className="grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_3d659dfffbd498077dc1a87d" params={{p0: (<input
                   value={builderName}
                   maxLength={300}
                   onChange={(event) => setBuilderName(event.target.value)}
                   className="rounded border border-border bg-bg-surface px-2 py-1.5 text-xs text-text-primary"
-                />
-              </label>
+                />)}} /></label>
             </div>
-            <label className="mt-3 grid gap-1 text-[10px] text-text-muted">
-              人物说明
-              <textarea
+            <label className="mt-3 grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_447a57683a849b8253fa10f5" params={{p0: (<textarea
                 value={builderDescription}
                 maxLength={20_000}
                 rows={3}
                 onChange={(event) => setBuilderDescription(event.target.value)}
                 className="rounded border border-border bg-bg-surface p-2 text-xs text-text-primary"
-              />
-            </label>
+              />)}} /></label>
             <details
               open
               className="mt-3 rounded border border-border bg-bg-surface p-3"
               data-testid="ttrpg-complete-character-identity"
             >
               <summary className="cursor-pointer text-xs font-semibold text-text-primary">
-                完整身份、目标、秘密与扮演信息
-              </summary>
+                <SfProjectMessage id="/source_dbd5fbff7c6217bb4f8a6ead" /></summary>
               <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {CHARACTER_IDENTITY_TEXT_FIELDS.map(([field, label]) => (
                   <label
@@ -1783,9 +1698,7 @@ export default function TtrpgCampaignGuide(props: {
                     )}
                   </label>
                 ))}
-                <label className="grid gap-1 text-[10px] text-text-muted md:col-span-2 xl:col-span-3">
-                  详细背景
-                  <textarea
+                <label className="grid gap-1 text-[10px] text-text-muted md:col-span-2 xl:col-span-3"><SfProjectMessage id="/source_0ae9976eef7cf31faa8516fe" params={{p0: (<textarea
                     rows={4}
                     value={
                       typeof builderIdentity.background === "string"
@@ -1799,8 +1712,7 @@ export default function TtrpgCampaignGuide(props: {
                       }))
                     }
                     className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"
-                  />
-                </label>
+                  />)}} /></label>
                 {CHARACTER_IDENTITY_LIST_FIELDS.map(([field, label]) => (
                   <label
                     key={field}
@@ -1830,9 +1742,7 @@ export default function TtrpgCampaignGuide(props: {
                 ))}
               </div>
               <p className="mt-3 text-[10px] leading-4 text-text-muted">
-                关系、世界绑定与来源许可由制作流程冻结；私密知识、安全备注和非公开关系只投影给本角色与
-                KP。
-              </p>
+                <SfProjectMessage id="/source_794cc2705991192652639a6d" /></p>
             </details>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {rulePack.attributes.map((attribute) => (
@@ -1865,9 +1775,7 @@ export default function TtrpgCampaignGuide(props: {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <span
                 className={`text-xs ${builderAllocated === builderBudget ? "text-success" : "text-warning"}`}
-              >
-                属性点 {builderAllocated} / {builderBudget}
-              </span>
+              ><SfProjectMessage id="/source_72897a187dd8971837fd1615" params={{p0: (builderAllocated), p1: (builderBudget)}} /></span>
               <button
                 disabled={
                   busy ||
@@ -1900,8 +1808,7 @@ export default function TtrpgCampaignGuide(props: {
                 }
                 className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"
               >
-                保存角色卡
-              </button>
+                <SfProjectMessage id="/source_5fe1bed265c0588ce5505dfb" /></button>
             </div>
           </section>
         )}
@@ -1910,63 +1817,41 @@ export default function TtrpgCampaignGuide(props: {
           <section hidden={Boolean(props.panel && !["tabletop"].includes(props.panel))}
             className="rounded border border-border bg-bg-base p-4"
             data-testid="ttrpg-gm-prep-board"
-            aria-label="主持人准备台"
+            aria-label={sfProjectCopy.text("/source_c08c3a9605b3fedb3a664c98")}
           >
-            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <Target className="h-4 w-4 text-accent" />
-              主持人准备台
-            </div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_0fd696e2f5a16c58186a79b9" params={{p0: (<Target className="h-4 w-4 text-accent" />)}} /></div>
             <p className="mt-1 text-xs text-text-muted">
-              用玩家不可见的目标、秘密和场景关系主持；这里不要求理解内部 key
-              或事件字段。
-            </p>
+              <SfProjectMessage id="/source_76443da12fe79edbb87addb1" /></p>
             <div className="mt-3 grid gap-2 text-xs sm:grid-cols-4">
               <div className="rounded bg-bg-surface p-3">
                 <span className="block text-[10px] text-text-muted">
-                  场景路径
-                </span>
-                <strong>{campaign.scenes.length} 个场景</strong>
+                  <SfProjectMessage id="/source_676abfcdaf614cfea3c554f9" /></span>
+                <strong><SfProjectMessage id="/source_e09255d7737cdc4fd9c18385" params={{p0: (campaign.scenes.length)}} /></strong>
               </div>
               <div className="rounded bg-bg-surface p-3">
                 <span className="block text-[10px] text-text-muted">
-                  必需线索
-                </span>
-                <strong>
-                  {campaign.clues.filter((clue) => clue.required).length} 条
-                </strong>
+                  <SfProjectMessage id="/source_3d6043dcf961ce7dda7b4dfd" /></span>
+                <strong><SfProjectMessage id="/source_9c36867c2b56304c7c69aa03" params={{p0: (campaign.clues.filter((clue) => clue.required).length)}} /></strong>
               </div>
               <div className="rounded bg-bg-surface p-3">
                 <span className="block text-[10px] text-text-muted">
-                  失败前进
-                </span>
-                <strong>
-                  {
-                    campaign.clues.filter(
+                  <SfProjectMessage id="/source_9d18df3d6bef5bb907a04d1e" /></span>
+                <strong><SfProjectMessage id="/source_0bb2c9a61d1bc91b26d27c40" params={{p0: (campaign.clues.filter(
                       (clue) =>
                         clue.required && clue.discoveryPaths.length >= 2,
-                    ).length
-                  }{" "}
-                  条已双路径
-                </strong>
+                    ).length), p1: (" ")}} /></strong>
               </div>
               <div className="rounded bg-bg-surface p-3">
                 <span className="block text-[10px] text-text-muted">
-                  讲义备用
-                </span>
-                <strong>
-                  {
-                    campaign.handouts.filter((handout) => !handout.assetKey)
-                      .length
-                  }{" "}
-                  份文本版
-                </strong>
+                  <SfProjectMessage id="/source_90b405d164e17ff9bdda1bd9" /></span>
+                <strong><SfProjectMessage id="/source_61ade1380177a5becb6c2bc9" params={{p0: (campaign.handouts.filter((handout) => !handout.assetKey)
+                      .length), p1: (" ")}} /></strong>
               </div>
             </div>
             <div className="mt-3 grid gap-3 lg:grid-cols-2">
               <div className="rounded border border-border bg-bg-surface p-3">
                 <div className="text-xs font-semibold text-text-primary">
-                  场景关系图
-                </div>
+                  <SfProjectMessage id="/source_9bf07fe944ef02eab133e580" /></div>
                 <ol className="mt-2 space-y-2">
                   {campaign.scenes.map((scene) => {
                     const active = currentScene?.sceneKey === scene.sceneKey;
@@ -1986,21 +1871,15 @@ export default function TtrpgCampaignGuide(props: {
                             {active ? "当前" : opened ? "已开启" : "未开启"}
                           </span>
                         </div>
-                        <p className="mt-1 text-text-muted">
-                          通往：
-                          {scene.nextSceneKeys
+                        <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_c36eb789fc6a1a0aabe3f74a" params={{p0: (scene.nextSceneKeys
                             .map(
                               (key) =>
                                 campaign.scenes.find(
                                   (item) => item.sceneKey === key,
                                 )?.title ?? key,
                             )
-                            .join("、") || "结局"}{" "}
-                          · 线索 {scene.clueKeys.length}
-                        </p>
-                        <p className="mt-1 text-warning">
-                          失败前进：{scene.failureForward}
-                        </p>
+                            .join("、") || "结局"), p1: (" "), p2: (scene.clueKeys.length)}} /></p>
+                        <p className="mt-1 text-warning"><SfProjectMessage id="/source_86205a5aa316df48957ef5d8" params={{p0: (scene.failureForward)}} /></p>
                       </li>
                     );
                   })}
@@ -2008,8 +1887,7 @@ export default function TtrpgCampaignGuide(props: {
               </div>
               <div className="rounded border border-border bg-bg-surface p-3">
                 <div className="text-xs font-semibold text-text-primary">
-                  NPC 目标与压力
-                </div>
+                  <SfProjectMessage id="/source_15c0e7ebda2b85717f10573d" /></div>
                 <div className="mt-2 space-y-2">
                   {npcTemplates.map((npc) => {
                     const profile = npc.gmProfile ?? {
@@ -2036,26 +1914,22 @@ export default function TtrpgCampaignGuide(props: {
                           </div>
                           <div>
                             <dt className="text-[10px] text-text-muted">
-                              筹码
-                            </dt>
+                              <SfProjectMessage id="/source_ce25524782a44a4240dbf4f0" /></dt>
                             <dd>{profile.leverage}</dd>
                           </div>
                           <div>
                             <dt className="text-[10px] text-text-muted">
-                              秘密
-                            </dt>
+                              <SfProjectMessage id="/source_062a2931da683a9897c5a0b5" /></dt>
                             <dd>{profile.secret}</dd>
                           </div>
                           <div>
                             <dt className="text-[10px] text-text-muted">
-                              扮演提示
-                            </dt>
+                              <SfProjectMessage id="/source_646f2d44f7b5170dd1e15914" /></dt>
                             <dd>{profile.portrayal}</dd>
                           </div>
                           <div>
                             <dt className="text-[10px] text-text-muted">
-                              升级压力
-                            </dt>
+                              <SfProjectMessage id="/source_a84504cf0ca22a2d843bdc7a" /></dt>
                             <dd>{profile.escalation}</dd>
                           </div>
                         </dl>
@@ -2064,10 +1938,7 @@ export default function TtrpgCampaignGuide(props: {
                   })}
                   {npcTemplates.length === 0 && (
                     <p className="text-xs text-warning">
-                      当前旧发布没有 NPC
-                      模板；战役仍可主持，但建议从制作页重新编译以获得 NPC
-                      准备卡。
-                    </p>
+                      <SfProjectMessage id="/source_4a58332f2e2b72ca28214df2" /></p>
                   )}
                 </div>
               </div>
@@ -2076,10 +1947,7 @@ export default function TtrpgCampaignGuide(props: {
         )}
 
         <section hidden={Boolean(props.panel && !["inventory"].includes(props.panel))}>
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Users className="h-4 w-4 text-accent" />
-            预生成角色
-          </div>
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_1c5e03f8e8cda2900f120438" params={{p0: (<Users className="h-4 w-4 text-accent" />)}} /></div>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {playerTemplates
               .filter(
@@ -2130,13 +1998,11 @@ export default function TtrpgCampaignGuide(props: {
                       <span className="flex gap-1">
                         {rosterSelected && (
                           <span className="rounded bg-success/10 px-2 py-0.5 text-[10px] text-success">
-                            本局角色
-                          </span>
+                            <SfProjectMessage id="/source_df8124e8dc1a39094083c2c0" /></span>
                         )}
                         {active && (
                           <span className="rounded bg-accent/10 px-2 py-0.5 text-[10px] text-accent">
-                            当前行动
-                          </span>
+                            <SfProjectMessage id="/source_ef26096871c7cc29adb767d1" /></span>
                         )}
                       </span>
                     </div>
@@ -2168,8 +2034,7 @@ export default function TtrpgCampaignGuide(props: {
                     </div>
                     {!entity && (
                       <div className="mt-2 text-[10px] text-danger">
-                        运行时角色投影缺失
-                      </div>
+                        <SfProjectMessage id="/source_fa06f7d0be520be852f136e3" /></div>
                     )}
                   </button>
                 );
@@ -2186,10 +2051,7 @@ export default function TtrpgCampaignGuide(props: {
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                    <BookOpenText className="h-4 w-4 text-accent" />
-                    {selectedCharacterSheet.identity.name} · 完整角色卡
-                  </div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_42062a017b3b1433f066254a" params={{p0: (<BookOpenText className="h-4 w-4 text-accent" />), p1: (selectedCharacterSheet.identity.name)}} /></div>
                   <p className="mt-1 text-xs text-text-muted">
                     {selectedCharacterSheet.identity.occupation} ·{" "}
                     {selectedCharacterSheet.identity.ancestry} ·{" "}
@@ -2199,14 +2061,11 @@ export default function TtrpgCampaignGuide(props: {
                 </div>
                 <div className="flex flex-wrap gap-1 text-[10px]">
                   <span className="rounded bg-success/10 px-2 py-1 text-success">
-                    角色完整
-                  </span>
+                    <SfProjectMessage id="/source_3d45f3e7845ee633dc0a8769" /></span>
                   <span className="rounded bg-success/10 px-2 py-1 text-success">
-                    规则合法
-                  </span>
+                    <SfProjectMessage id="/source_44bb826ae0a3248731b16c6f" /></span>
                   <span className="rounded bg-success/10 px-2 py-1 text-success">
-                    可游玩
-                  </span>
+                    <SfProjectMessage id="/source_81aec70fef6826e8e49183f5" /></span>
                   <span className="rounded bg-accent/10 px-2 py-1 text-accent">
                     {selectedCharacterSheet.privateFieldsVisible
                       ? "含本人/KP私密层"
@@ -2217,8 +2076,7 @@ export default function TtrpgCampaignGuide(props: {
               <div className="mt-4 grid gap-4 xl:grid-cols-3">
                 <article className="rounded border border-border bg-bg-surface p-3 text-xs">
                   <strong className="text-text-primary">
-                    身份、动机与扮演
-                  </strong>
+                    <SfProjectMessage id="/source_cc222984a0754df9c4f3e7ca" /></strong>
                   <dl className="mt-2 grid gap-2 text-text-secondary">
                     <div>
                       <dt className="text-[10px] text-text-muted">外观</dt>
@@ -2230,8 +2088,7 @@ export default function TtrpgCampaignGuide(props: {
                     </div>
                     <div>
                       <dt className="text-[10px] text-text-muted">
-                        短期 / 长期目标
-                      </dt>
+                        <SfProjectMessage id="/source_cb89bf00e58c03fe5630333e" /></dt>
                       <dd>
                         {selectedCharacterSheet.identity.shortTermGoal} /{" "}
                         {selectedCharacterSheet.identity.longTermGoal}
@@ -2239,8 +2096,7 @@ export default function TtrpgCampaignGuide(props: {
                     </div>
                     <div>
                       <dt className="text-[10px] text-text-muted">
-                        性格 / 信念 / 缺点
-                      </dt>
+                        <SfProjectMessage id="/source_16a6a45d98391276a3032c47" /></dt>
                       <dd>
                         {[
                           ...selectedCharacterSheet.identity.personalityTraits,
@@ -2250,7 +2106,7 @@ export default function TtrpgCampaignGuide(props: {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] text-text-muted">公开知识</dt>
+                      <dt className="text-[10px] text-text-muted"><SfProjectMessage id="/source_61777ffe161ee4c27cb40397" /></dt>
                       <dd>
                         {selectedCharacterSheet.identity.publicKnowledge.join(
                           " · ",
@@ -2260,7 +2116,7 @@ export default function TtrpgCampaignGuide(props: {
                     {selectedCharacterSheet.privateFieldsVisible && (
                       <>
                         <div>
-                          <dt className="text-[10px] text-warning">私密知识</dt>
+                          <dt className="text-[10px] text-warning"><SfProjectMessage id="/source_bf73ec0c1782cb308feeb637" /></dt>
                           <dd>
                             {selectedCharacterSheet.identity.privateKnowledge.join(
                               " · ",
@@ -2269,8 +2125,7 @@ export default function TtrpgCampaignGuide(props: {
                         </div>
                         <div>
                           <dt className="text-[10px] text-warning">
-                            恐惧 / 欲望
-                          </dt>
+                            <SfProjectMessage id="/source_32f6ae58b81253b6a077b73f" /></dt>
                           <dd>
                             {[
                               ...selectedCharacterSheet.identity.fears,
@@ -2279,7 +2134,7 @@ export default function TtrpgCampaignGuide(props: {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[10px] text-warning">安全边界</dt>
+                          <dt className="text-[10px] text-warning"><SfProjectMessage id="/source_13527e1b3be295c627764ef2" /></dt>
                           <dd>
                             {[
                               ...selectedCharacterSheet.identity.boundaries,
@@ -2294,8 +2149,7 @@ export default function TtrpgCampaignGuide(props: {
                 <article className="rounded border border-border bg-bg-surface p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="text-text-primary">
-                      数值、技能与成长
-                    </strong>
+                      <SfProjectMessage id="/source_229adc55d5b7aa4843120406" /></strong>
                     <span className="text-[10px] text-accent">
                       {selectedCharacterSheet.rules.progression.model === "rank"
                         ? `阶位 ${selectedCharacterSheet.rules.progression.rankKey}`
@@ -2305,12 +2159,7 @@ export default function TtrpgCampaignGuide(props: {
                           : "点购成长"}
                     </span>
                   </div>
-                  <p className="mt-2 text-[10px] text-text-muted">
-                    {product.advancement.currencyName}：获得{" "}
-                    {selectedCharacterSheet.rules.progression.experience} · 已用{" "}
-                    {selectedProgression?.spentCurrency ?? 0} · 可用{" "}
-                    {selectedGrowthAvailable}
-                  </p>
+                  <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_be599799d09539f57154dcce" params={{p0: (product.advancement.currencyName), p1: (" "), p2: (selectedCharacterSheet.rules.progression.experience), p3: (" "), p4: (selectedProgression?.spentCurrency ?? 0), p5: (" "), p6: (selectedGrowthAvailable)}} /></p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {rulePack.attributes.map((attribute) => (
                       <div
@@ -2375,7 +2224,7 @@ export default function TtrpgCampaignGuide(props: {
                     ))}
                   </div>
                   <div className="mt-3">
-                    <span className="text-[10px] text-text-muted">技能</span>
+                    <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_99aea2f9131ad6dad0e5f8ee" /></span>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {Object.entries(selectedCharacterSheet.rules.skills).map(
                         ([skillKey, value]) => (
@@ -2469,12 +2318,8 @@ export default function TtrpgCampaignGuide(props: {
                           })
                         }
                         className="mt-3 rounded border border-accent/40 px-3 py-1 text-[10px] text-accent disabled:opacity-40"
-                      >
-                        提升阶位（
-                        {rulePack.advancement.rankIncreaseCost ??
-                          rulePack.advancement.attributeIncreaseCost}
-                        ）
-                      </button>
+                      ><SfProjectMessage id="/source_14caa5ed656ca7d6c1f6e2f5" params={{p0: (rulePack.advancement.rankIncreaseCost ??
+                          rulePack.advancement.attributeIncreaseCost)}} /></button>
                     )}
                   {mayAdvanceSelected &&
                     selectedCharacterSheet.rules.progression.model ===
@@ -2510,18 +2355,13 @@ export default function TtrpgCampaignGuide(props: {
                           })
                         }
                         className="mt-3 rounded border border-accent/40 px-3 py-1 text-[10px] text-accent disabled:opacity-40"
-                      >
-                        提升等级（
-                        {rulePack.advancement.levelIncreaseCost ??
-                          rulePack.advancement.attributeIncreaseCost}
-                        ）
-                      </button>
+                      ><SfProjectMessage id="/source_c88fa028cc4e01676dc03243" params={{p0: (rulePack.advancement.levelIncreaseCost ??
+                          rulePack.advancement.attributeIncreaseCost)}} /></button>
                     )}
                 </article>
                 <article className="rounded border border-border bg-bg-surface p-3 text-xs">
                   <strong className="text-text-primary">
-                    能力、次数与随身物品
-                  </strong>
+                    <SfProjectMessage id="/source_ff3fc87374456d293f72059a" /></strong>
                   <div className="mt-2 space-y-2">
                     {selectedCharacterSheet.rules.abilityKeys.map(
                       (actionKey) => {
@@ -2555,8 +2395,7 @@ export default function TtrpgCampaignGuide(props: {
                   </div>
                   {!theaterMode && <div className="mt-3">
                     <span className="text-[10px] text-text-muted">
-                      物品实例
-                    </span>
+                      <SfProjectMessage id="/source_23e75ecff80ecad3bf2c7453" /></span>
                     <div className="mt-1 space-y-1">
                       {(product.inventory
                         ? Object.values(product.inventory.items).filter(
@@ -2590,9 +2429,7 @@ export default function TtrpgCampaignGuide(props: {
                   </div>}
                   {selectedProgression?.history.length ? (
                     <details className="mt-3">
-                      <summary className="cursor-pointer text-[10px] text-accent">
-                        成长历史 {selectedProgression.history.length} 笔
-                      </summary>
+                      <summary className="cursor-pointer text-[10px] text-accent"><SfProjectMessage id="/source_c8c9e645a31d63082965b247" params={{p0: (selectedProgression.history.length)}} /></summary>
                       <ol className="mt-1 space-y-1 text-[10px] text-text-muted">
                         {selectedProgression.history.map((entry) => (
                           <li key={entry.eventSequence}>
@@ -2611,10 +2448,7 @@ export default function TtrpgCampaignGuide(props: {
 
         <section hidden={Boolean(props.panel && !["tabletop", "inventory"].includes(props.panel))} className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <MapPinned className="h-4 w-4 text-accent" />
-              战役场景
-            </div>
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_86c614031087e858998faf12" params={{p0: (<MapPinned className="h-4 w-4 text-accent" />)}} /></div>
             <div className="space-y-2">
               {campaign.scenes.map((scene, sceneIndex) => {
                 const active =
@@ -2634,11 +2468,9 @@ export default function TtrpgCampaignGuide(props: {
                       className="rounded border border-dashed border-border bg-bg-base p-3"
                     >
                       <strong className="text-sm text-text-muted">
-                        未探索场景
-                      </strong>
+                        <SfProjectMessage id="/source_ec46075527e713c63abbeefb" /></strong>
                       <p className="mt-1 text-xs text-text-muted">
-                        标题、地点与内容会在主持人开启后公开。
-                      </p>
+                        <SfProjectMessage id="/source_03827fdf39a85c230d590bc6" /></p>
                     </article>
                   );
                 }
@@ -2658,21 +2490,17 @@ export default function TtrpgCampaignGuide(props: {
                       </div>
                       {active && (
                         <span className="shrink-0 rounded bg-accent px-2 py-1 text-[10px] text-white">
-                          当前
-                        </span>
+                          <SfProjectMessage id="/source_cb62ebd689ee8f2076e71579" /></span>
                       )}
                     </div>
                     {mode === "gm" && (
                       <details className="mt-2 text-xs text-warning">
                         <summary className="cursor-pointer">
-                          GM 私密提示
-                        </summary>
+                          <SfProjectMessage id="/source_a6cc82e0d48f967570f5b42e" /></summary>
                         <p className="mt-1 whitespace-pre-wrap">
                           {scene.gmSecret}
                         </p>
-                        <p className="mt-1 text-text-muted">
-                          失败推进：{scene.failureForward}
-                        </p>
+                        <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_af728757ec02d9f9dc1ed43d" params={{p0: (scene.failureForward)}} /></p>
                       </details>
                     )}
                     {mode === "gm" && (
@@ -2721,29 +2549,21 @@ export default function TtrpgCampaignGuide(props: {
 
           <div className="space-y-4">
             <section className="rounded border border-border bg-bg-base p-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <Dices className="h-4 w-4 text-accent" />
-                可用行动
-              </div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_0bf19b988d5cf40f79d0d6c7" params={{p0: (<Dices className="h-4 w-4 text-accent" />)}} /></div>
               {currentScene && activeActorKey && (
                 <p
                   className="mt-2 text-xs text-text-secondary"
                   data-testid="ttrpg-active-actor"
-                >
-                  当前行动者：
-                  <strong className="text-text-primary">
+                ><SfProjectMessage id="/source_cb6e15384a858b7e5be4b239" params={{p0: (<strong className="text-text-primary">
                     {props.state.entities[activeActorKey]?.name ??
                       activeActorKey}
-                  </strong>
-                  {activePlayerSeat
+                  </strong>), p1: (activePlayerSeat
                     ? ` · ${activePlayerSeat.controller === "human" ? "真人" : activePlayerSeat.controller === "ai" ? "AI 玩家" : activePlayerSeat.controller === "hybrid" ? "真人确认 + AI 建议" : "待加入"}`
-                    : " · KP 控制"}
-                </p>
+                    : " · KP 控制")}} /></p>
               )}
               {!currentScene && (
                 <p className="mt-2 text-xs text-text-muted">
-                  由主持人打开场景后，系统会按角色卡和 RulePack 显示可用行动。
-                </p>
+                  <SfProjectMessage id="/source_b6f824edf794e3105773a506" /></p>
               )}
               {!theaterMode && currentScene &&
               selectedActor &&
@@ -2758,39 +2578,22 @@ export default function TtrpgCampaignGuide(props: {
                       className="flex flex-wrap gap-2 text-[10px] text-text-muted"
                       data-testid="ttrpg-action-budget"
                     >
-                      <span className="rounded bg-bg-surface px-2 py-1">
-                        主要行动{" "}
-                        {
-                          product.actionEconomy.budgets[
+                      <span className="rounded bg-bg-surface px-2 py-1"><SfProjectMessage id="/source_2476c5224b648cc537af8c30" params={{p0: (" "), p1: (product.actionEconomy.budgets[
                             selectedActor.characterKey
-                          ].actionsRemaining
-                        }
-                      </span>
-                      <span className="rounded bg-bg-surface px-2 py-1">
-                        反应{" "}
-                        {
-                          product.actionEconomy.budgets[
+                          ].actionsRemaining)}} /></span>
+                      <span className="rounded bg-bg-surface px-2 py-1"><SfProjectMessage id="/source_735aeff229ab14795b098c33" params={{p0: (" "), p1: (product.actionEconomy.budgets[
                             selectedActor.characterKey
-                          ].reactionsRemaining
-                        }
-                      </span>
-                      <span className="rounded bg-bg-surface px-2 py-1">
-                        自由行动{" "}
-                        {
-                          product.actionEconomy.budgets[
+                          ].reactionsRemaining)}} /></span>
+                      <span className="rounded bg-bg-surface px-2 py-1"><SfProjectMessage id="/source_56df1dd86ce771c856155091" params={{p0: (" "), p1: (product.actionEconomy.budgets[
                             selectedActor.characterKey
-                          ].freeActionsRemaining
-                        }
-                      </span>
+                          ].freeActionsRemaining)}} /></span>
                     </div>
                   )}
                   {(props.state.ttrpg?.initiative?.entries.length ?? 0) > 0 && (
                     <div
                       className="flex flex-wrap gap-1 text-[10px] text-text-muted"
                       data-testid="ttrpg-initiative-order"
-                    >
-                      先攻：
-                      {props.state.ttrpg!.initiative!.entries.map((entry) => (
+                    ><SfProjectMessage id="/source_46f81c4afac7cf045e388082" params={{p0: (props.state.ttrpg!.initiative!.entries.map((entry) => (
                         <span
                           key={entry.actorKey}
                           className="rounded bg-bg-surface px-2 py-1"
@@ -2799,30 +2602,25 @@ export default function TtrpgCampaignGuide(props: {
                             entry.actorKey}{" "}
                           {entry.total}
                         </span>
-                      ))}
-                    </div>
+                      )))}} /></div>
                   )}
                   <div
                     className="rounded border border-accent/30 bg-accent/5 p-3"
                     data-testid="ttrpg-natural-language-intent"
                   >
-                    <label className="text-[10px] font-medium text-text-primary">
-                      角色行动声明
-                      <textarea
+                    <label className="text-[10px] font-medium text-text-primary"><SfProjectMessage id="/source_ad383b2c77244da1f01658c4" params={{p0: (<textarea
                         value={declaredActionIntent}
                         onChange={(event) =>
                           setDeclaredActionIntent(event.target.value)
                         }
                         rows={3}
                         maxLength={10_000}
-                        placeholder="例如：我消耗最后一次洞察专注，检查印章是否被替换，并把发现告诉岑遥。"
+                        placeholder={sfProjectCopy.text("/source_2bed659039757a95767f066a")}
                         className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs leading-5 text-text-primary"
-                      />
-                    </label>
+                      />)}} /></label>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                       <p className="text-[10px] text-text-muted">
-                        先写清目标与方法，再点击下方规则行动；若你不确定该用哪项，可先提交澄清收据。
-                      </p>
+                        <SfProjectMessage id="/source_8962c74d14932c4c2a80cf4d" /></p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
@@ -2866,8 +2664,7 @@ export default function TtrpgCampaignGuide(props: {
                           }
                           className="rounded border border-accent/40 px-2 py-1 text-[10px] text-accent disabled:opacity-40"
                         >
-                          我不确定规则，先请求澄清
-                        </button>
+                          <SfProjectMessage id="/source_e8f50334fafa1358d77e9450" /></button>
                         <button
                           type="button"
                           disabled={
@@ -2888,8 +2685,7 @@ export default function TtrpgCampaignGuide(props: {
                           }
                           className="rounded border border-border px-2 py-1 text-[10px] text-text-muted disabled:opacity-40"
                         >
-                          撤回并记录
-                        </button>
+                          <SfProjectMessage id="/source_e38335507930c7358de83c7c" /></button>
                       </div>
                     </div>
                   </div>
@@ -2918,14 +2714,9 @@ export default function TtrpgCampaignGuide(props: {
                                 ? "AI KP 的 NPC 回合"
                                 : "混合 KP 的 NPC 回合"}
                             </strong>
-                            <p className="mt-1 text-[10px] leading-4 text-text-muted">
-                              模型只从当前 NPC
-                              的合法行动闭集提出意图；骰点、效果、次数、物品和回合推进仍由冻结
-                              RulePack 结算。
-                              {gmSeat.controller === "hybrid"
+                            <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_ee6cb2de1cc75442d0cbfc20" params={{p0: (gmSeat.controller === "hybrid"
                                 ? "候选必须由真人 KP 确认。"
-                                : "每次只推进一个 NPC 行动，避免自动主持失控。"}
-                            </p>
+                                : "每次只推进一个 NPC 行动，避免自动主持失控。")}} /></p>
                           </div>
                           {!gmActorCandidate && aiGmDecision.enabled && (
                             <button
@@ -2988,8 +2779,7 @@ export default function TtrpgCampaignGuide(props: {
                               }
                               className="rounded bg-purple-600 px-3 py-1.5 text-[10px] text-white disabled:opacity-40"
                             >
-                              推进 AI KP 的 NPC 回合
-                            </button>
+                              <SfProjectMessage id="/source_0a7e188b70eb5b4b8c7edd7d" /></button>
                           )}
                         </div>
                         {!aiGmDecision.enabled && (
@@ -3002,19 +2792,15 @@ export default function TtrpgCampaignGuide(props: {
                                 onClick={() => void setAiGmExperiment(true)}
                                 className="mt-2 block rounded bg-purple-600 px-3 py-1.5 text-[10px] text-white disabled:opacity-40"
                               >
-                                将当前项目加入 AI GM 实验
-                              </button>
+                                <SfProjectMessage id="/source_2bf175469c2547c639b968f7" /></button>
                             )}
                           </div>
                         )}
                         {gmActorCandidate && (
                           <div className="mt-3 rounded border border-border bg-bg-surface p-3">
-                            <strong className="text-xs text-text-primary">
-                              建议：{gmActorCandidate.actionName}
-                              {gmActorCandidate.targetName
+                            <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_a5100724959380b1feec7c23" params={{p0: (gmActorCandidate.actionName), p1: (gmActorCandidate.targetName
                                 ? ` → ${gmActorCandidate.targetName}`
-                                : ""}
-                            </strong>
+                                : "")}} /></strong>
                             <p className="mt-1 text-xs leading-5 text-text-secondary">
                               {gmActorCandidate.approach}
                             </p>
@@ -3054,8 +2840,7 @@ export default function TtrpgCampaignGuide(props: {
                                 }
                                 className="rounded bg-success px-3 py-1 text-[10px] text-white disabled:opacity-40"
                               >
-                                真人 KP 确认并结算
-                              </button>
+                                <SfProjectMessage id="/source_cbf18bb46258d4462c02ceaa" /></button>
                               <button
                                 disabled={busy || !props.workspaceScope}
                                 onClick={() =>
@@ -3086,8 +2871,7 @@ export default function TtrpgCampaignGuide(props: {
                                 }
                                 className="rounded border border-border px-3 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                               >
-                                拒绝建议
-                              </button>
+                                <SfProjectMessage id="/source_0f87ff4ffec53b39dde7c6f0" /></button>
                             </div>
                           </div>
                         )}
@@ -3116,13 +2900,9 @@ export default function TtrpgCampaignGuide(props: {
                                 ? "AI 玩家席位"
                                 : "混合玩家席位"}
                             </strong>
-                            <p className="mt-1 text-[10px] leading-4 text-text-muted">
-                              只读取该角色的玩家投影并从可用行动闭集提议；骰点和结果仍由
-                              RulePack 结算。
-                              {activePlayerSeat.controller === "hybrid"
+                            <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_4bf32c75229034e258c51581" params={{p0: (activePlayerSeat.controller === "hybrid"
                                 ? "建议必须由真人确认。"
-                                : "连续 AI 席位会有界推进，遇到真人或 KP 即停止。"}
-                            </p>
+                                : "连续 AI 席位会有界推进，遇到真人或 KP 即停止。")}} /></p>
                           </div>
                           {!playerCandidate && (
                             <button
@@ -3187,12 +2967,9 @@ export default function TtrpgCampaignGuide(props: {
                         </div>
                         {playerCandidate && (
                           <div className="mt-3 rounded border border-border bg-bg-surface p-3">
-                            <div className="text-xs font-medium text-text-primary">
-                              建议：{playerCandidate.actionName}
-                              {playerCandidate.targetName
+                            <div className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_a5100724959380b1feec7c23" params={{p0: (playerCandidate.actionName), p1: (playerCandidate.targetName
                                 ? ` → ${playerCandidate.targetName}`
-                                : ""}
-                            </div>
+                                : "")}} /></div>
                             <p className="mt-1 text-xs leading-5 text-text-secondary">
                               {playerCandidate.approach}
                             </p>
@@ -3219,8 +2996,7 @@ export default function TtrpgCampaignGuide(props: {
                                 }
                                 className="rounded bg-accent px-3 py-1 text-[10px] text-white disabled:opacity-40"
                               >
-                                由真人确认并结算
-                              </button>
+                                <SfProjectMessage id="/source_7cff80ed18b14ef6a547dce3" /></button>
                               <button
                                 disabled={busy}
                                 onClick={() =>
@@ -3241,23 +3017,15 @@ export default function TtrpgCampaignGuide(props: {
                                 }
                                 className="rounded border border-border px-3 py-1 text-[10px] text-text-muted disabled:opacity-40"
                               >
-                                拒绝建议
-                              </button>
+                                <SfProjectMessage id="/source_0f87ff4ffec53b39dde7c6f0" /></button>
                             </div>
-                            <div className="mt-2 font-mono text-[9px] text-text-muted">
-                              Run #{playerCandidate.runId} · base #
-                              {playerCandidate.baseSequence} · candidate{" "}
-                              {playerCandidate.candidateHash.slice(0, 12)} ·{" "}
-                              {playerCandidate.modelEvidence.totalTokens} tokens
-                            </div>
+                            <div className="mt-2 font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_439b2f555a6162c21b4f07ff" params={{p0: (playerCandidate.runId), p1: (playerCandidate.baseSequence), p2: (" "), p3: (playerCandidate.candidateHash.slice(0, 12)), p4: (" "), p5: (playerCandidate.modelEvidence.totalTokens)}} /></div>
                           </div>
                         )}
                       </div>
                     )}
                   {otherTargets.length > 0 && (
-                    <label className="grid gap-1 text-[10px] text-text-muted">
-                      单体行动目标
-                      <select
+                    <label className="grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_c718efbe6e2bf8585e89b5dd" params={{p0: (<select
                         value={selectedTargetKey}
                         onChange={(event) => setTargetKey(event.target.value)}
                         className="rounded border border-border bg-bg-surface p-2 text-xs text-text-primary"
@@ -3271,8 +3039,7 @@ export default function TtrpgCampaignGuide(props: {
                               key}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </select>)}} /></label>
                   )}
                   {currentScene.actionKeys
                     .map((actionKey) =>
@@ -3386,20 +3153,14 @@ export default function TtrpgCampaignGuide(props: {
                                 onChange={(event) =>
                                   setDifficulty(event.target.value)
                                 }
-                                aria-label="正式规则难度"
+                                aria-label={sfProjectCopy.text("/source_cc44896dab5b3e253b6fe812")}
                                 className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                               >
-                                <option value={difficultyOptions?.easy ?? 0}>
-                                  容易 {difficultyOptions?.easy ?? 0}
-                                </option>
+                                <option value={difficultyOptions?.easy ?? 0}><SfProjectMessage id="/source_83ea94a08ac18a519bcf1fcb" params={{p0: (difficultyOptions?.easy ?? 0)}} /></option>
                                 <option
                                   value={difficultyOptions?.standard ?? 0}
-                                >
-                                  标准 {difficultyOptions?.standard ?? 0}
-                                </option>
-                                <option value={difficultyOptions?.hard ?? 0}>
-                                  困难 {difficultyOptions?.hard ?? 0}
-                                </option>
+                                ><SfProjectMessage id="/source_91bf2390a1da6cbf5b5b31df" params={{p0: (difficultyOptions?.standard ?? 0)}} /></option>
+                                <option value={difficultyOptions?.hard ?? 0}><SfProjectMessage id="/source_c6426ba041ee389a9787a0d2" params={{p0: (difficultyOptions?.hard ?? 0)}} /></option>
                               </select>
                             )}
                             {checkDefinition &&
@@ -3412,11 +3173,11 @@ export default function TtrpgCampaignGuide(props: {
                                         "public" | "gm-only",
                                     )
                                   }
-                                  aria-label="检定可见性"
+                                  aria-label={sfProjectCopy.text("/source_cdb257be76dc1cc7b30c75ba")}
                                   className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                                 >
-                                  <option value="public">公开骰</option>
-                                  <option value="gm-only">暗骰（仅 KP）</option>
+                                  <option value="public"><SfProjectMessage id="/source_fc0f6de7a3b01a61e2213256" /></option>
+                                  <option value="gm-only"><SfProjectMessage id="/source_cff9d8ab1907574d689a8428" /></option>
                                 </select>
                               )}
                             <button
@@ -3517,8 +3278,7 @@ export default function TtrpgCampaignGuide(props: {
                               }
                               className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                             >
-                              延迟并记录
-                            </button>
+                              <SfProjectMessage id="/source_7964b25740876dcb9d9e001e" /></button>
                             {mode === "gm" && (
                               <button
                                 type="button"
@@ -3544,8 +3304,7 @@ export default function TtrpgCampaignGuide(props: {
                                 }
                                 className="rounded border border-warning/50 px-2 py-1 text-[10px] text-warning disabled:opacity-40"
                               >
-                                KP 确认被打断
-                              </button>
+                                <SfProjectMessage id="/source_709a4f66f8530b9e0a804f74" /></button>
                             )}
                           </div>
                         </div>
@@ -3554,12 +3313,8 @@ export default function TtrpgCampaignGuide(props: {
                 </div>
               ) : (
                 currentScene && (
-                  <p className="mt-2 text-xs text-text-muted">
-                    正在等待{" "}
-                    {props.state.entities[activeActorKey]?.name ??
-                      activeActorKey}{" "}
-                    行动。
-                  </p>
+                  <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_c7dcc84b4101022b59ef109b" params={{p0: (" "), p1: (props.state.entities[activeActorKey]?.name ??
+                      activeActorKey), p2: (" ")}} /></p>
                 )
               )}
               {mode === "gm" &&
@@ -3571,11 +3326,9 @@ export default function TtrpgCampaignGuide(props: {
                   >
                     <div className="mr-auto">
                       <strong className="text-xs text-text-primary">
-                        规则化休息
-                      </strong>
+                        <SfProjectMessage id="/source_4a2d5132d396fe3c56ce79cf" /></strong>
                       <p className="mt-0.5 text-[10px] text-text-muted">
-                        只恢复冻结规则明确声明的短休/长休次数与冷却，并写入可重放收据。
-                      </p>
+                        <SfProjectMessage id="/source_ac3372f1455a24648de3084f" /></p>
                     </div>
                     {(["short-rest", "long-rest"] as const).map((kind) => (
                       <button
@@ -3617,14 +3370,9 @@ export default function TtrpgCampaignGuide(props: {
                       </button>
                     ))}
                     {latestProjectedRest && (
-                      <span className="w-full text-[9px] text-text-muted">
-                        最近：
-                        {latestProjectedRest.kind === "short-rest"
+                      <span className="w-full text-[9px] text-text-muted"><SfProjectMessage id="/source_ddea710beb75d279944799ae" params={{p0: (latestProjectedRest.kind === "short-rest"
                           ? "短休"
-                          : "长休"}
-                        ，恢复了 {latestProjectedRest.resetAbilityKeys.length}{" "}
-                        项能力状态。
-                      </span>
+                          : "长休"), p1: (latestProjectedRest.resetAbilityKeys.length), p2: (" ")}} /></span>
                     )}
                   </div>
                 )}
@@ -3637,12 +3385,9 @@ export default function TtrpgCampaignGuide(props: {
                     aria-live="polite"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong className="text-text-primary">
-                        行动意图终态：
-                        {INTENT_TERMINAL_LABELS[
+                      <strong className="text-text-primary"><SfProjectMessage id="/source_88534a2017a505cda7898d74" params={{p0: (INTENT_TERMINAL_LABELS[
                           latestProjectedIntentReceipt.terminalStatus
-                        ] ?? latestProjectedIntentReceipt.terminalStatus}
-                      </strong>
+                        ] ?? latestProjectedIntentReceipt.terminalStatus)}} /></strong>
                       <span className="font-mono text-[9px] text-text-muted">
                         {latestProjectedIntentReceipt.receiptKey}
                       </span>
@@ -3655,29 +3400,23 @@ export default function TtrpgCampaignGuide(props: {
                     </p>
                     {latestProjectedIntentReceipt.suggestedActionKeys.length >
                       0 && (
-                      <p className="mt-2 text-[10px] text-text-muted">
-                        可行替代：
-                        {latestProjectedIntentReceipt.suggestedActionKeys
+                      <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_b7a5b92c7481567412eb360c" params={{p0: (latestProjectedIntentReceipt.suggestedActionKeys
                           .map(
                             (key) =>
                               rulePack.actions.find(
                                 (action) => action.key === key,
                               )?.name ?? key,
                           )
-                          .join("、")}
-                      </p>
+                          .join("、"))}} /></p>
                     )}
                   </div>
                 )}
               {latestAction && (
                 <div className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-xs">
-                  <div className="font-medium text-text-primary">
-                    最近行动：{latestAction.actionName} ·{" "}
-                    {latestProjectedAction?.outcome === "hidden"
+                  <div className="font-medium text-text-primary"><SfProjectMessage id="/source_c6371bc970ff24fd8cfd2ec0" params={{p0: (latestAction.actionName), p1: (" "), p2: (latestProjectedAction?.outcome === "hidden"
                       ? "暗骰待 KP 反馈"
                       : (OUTCOME_LABELS[latestAction.outcome] ??
-                        latestAction.outcome)}
-                  </div>
+                        latestAction.outcome))}} /></div>
                   {latestAction.resourceChanges.length > 0 && (
                     <div className="mt-1 text-text-secondary">
                       {latestAction.resourceChanges
@@ -3689,15 +3428,12 @@ export default function TtrpgCampaignGuide(props: {
                     </div>
                   )}
                   {latestAction.conditionChanges.length > 0 && (
-                    <div className="mt-1 text-text-secondary">
-                      状态：
-                      {latestAction.conditionChanges
+                    <div className="mt-1 text-text-secondary"><SfProjectMessage id="/source_d2448497a2c4b9a56c09cb5a" params={{p0: (latestAction.conditionChanges
                         .map(
                           (change) =>
                             `${rulePack.conditions.find((item) => item.key === change.conditionKey)?.name ?? change.conditionKey}${change.stacks ? `×${change.stacks}` : "移除"}`,
                         )
-                        .join(" · ")}
-                    </div>
+                        .join(" · "))}} /></div>
                   )}
                 </div>
               )}
@@ -3708,42 +3444,34 @@ export default function TtrpgCampaignGuide(props: {
                   aria-live="polite"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="text-text-primary">行动终态回执</strong>
+                    <strong className="text-text-primary"><SfProjectMessage id="/source_2068cebdb45f031f112f5bfd" /></strong>
                     <span className="font-mono text-[9px] text-text-muted">
                       {latestProjectedAction.receipt.receiptKey} ·{" "}
                       {latestProjectedAction.receipt.criticality}
                     </span>
                   </div>
                   {latestProjectedAction.receipt.declaredIntent && (
-                    <p className="mt-2 rounded bg-bg-surface p-2 text-text-secondary">
-                      原行动声明：“
-                      {latestProjectedAction.receipt.declaredIntent.rawInput}”
-                    </p>
+                    <p className="mt-2 rounded bg-bg-surface p-2 text-text-secondary"><SfProjectMessage id="/source_342c1442d9fd630e8bf90f11" params={{p0: (latestProjectedAction.receipt.declaredIntent.rawInput)}} /></p>
                   )}
                   <p className="mt-2 leading-5 text-text-secondary">
                     {latestProjectedAction.receipt.mechanicalSummary}
                   </p>
                   {latestVisibleCheck ? (
-                    <p className="mt-2 rounded bg-bg-surface p-2 font-mono text-[10px] text-text-secondary" data-testid="ttrpg-dice-proof-summary">
-                      骰式 {latestVisibleCheck.expression} · 骰值 [{latestVisibleCheck.dice.join("、")}] · 修正 {latestVisibleCheck.modifier >= 0 ? "+" : ""}{latestVisibleCheck.modifier}
-                      {latestVisibleCheck.rule?.proofHash ? ` · 证明 ${latestVisibleCheck.rule.proofHash.slice(0, 16)}…` : ""}
-                    </p>
+                    <p className="mt-2 rounded bg-bg-surface p-2 font-mono text-[10px] text-text-secondary" data-testid="ttrpg-dice-proof-summary"><SfProjectMessage id="/source_3e5668762609254b9f3ff42a" params={{p0: (latestVisibleCheck.expression), p1: (latestVisibleCheck.dice.join("、")), p2: (latestVisibleCheck.modifier >= 0 ? "+" : ""), p3: (latestVisibleCheck.modifier), p4: (latestVisibleCheck.rule?.proofHash ? ` · 证明 ${latestVisibleCheck.rule.proofHash.slice(0, 16)}…` : "")}} /></p>
                   ) : latestProjectedAction.outcome === "hidden" ? (
-                    <p className="mt-2 rounded bg-bg-surface p-2 text-[10px] text-text-muted">暗骰的骰式、骰值与证明只向 KP 展示；玩家仅获得可行动的结果反馈。</p>
+                    <p className="mt-2 rounded bg-bg-surface p-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_147d1a73b8fb994ed2d31eb4" /></p>
                   ) : null}
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     <div className="rounded bg-bg-surface p-2">
                       <span className="text-[9px] text-text-muted">
-                        行动者后果
-                      </span>
+                        <SfProjectMessage id="/source_ada476379265d6c1c2f4be36" /></span>
                       <p className="mt-1 text-text-secondary">
                         {latestProjectedAction.receipt.actorConsequence}
                       </p>
                     </div>
                     <div className="rounded bg-bg-surface p-2">
                       <span className="text-[9px] text-text-muted">
-                        场景反馈
-                      </span>
+                        <SfProjectMessage id="/source_546f5fb4e2d953f123d4e632" /></span>
                       <p className="mt-1 text-text-secondary">
                         {latestProjectedAction.receipt.sceneConsequence}
                       </p>
@@ -3751,8 +3479,7 @@ export default function TtrpgCampaignGuide(props: {
                   </div>
                   {latestProjectedAction.receipt.failForwardAvailable && (
                     <p className="mt-2 rounded border border-warning/30 bg-warning/5 p-2 text-warning">
-                      失败前进已开启：失败会带来代价或局势变化，但不会锁死继续行动的路径。
-                    </p>
+                      <SfProjectMessage id="/source_d33219535df9ee60e24fb374" /></p>
                   )}
                   {latestProjectedAction.receipt.observers.some(
                     (observer) =>
@@ -3761,8 +3488,7 @@ export default function TtrpgCampaignGuide(props: {
                   ) && (
                     <div className="mt-2">
                       <span className="text-[9px] text-text-muted">
-                        在场相关角色与响应权限
-                      </span>
+                        <SfProjectMessage id="/source_e29152dfe86c312611d79f1d" /></span>
                       <div className="mt-1 flex flex-wrap gap-1.5">
                         {latestProjectedAction.receipt.observers
                           .filter(
@@ -3793,14 +3519,11 @@ export default function TtrpgCampaignGuide(props: {
                   {latestProjectedAction.receipt.reactionWindows.some(
                     (window) => window.status === "open",
                   ) && (
-                    <p className="mt-2 text-[10px] text-accent">
-                      反应窗口已开放：
-                      {latestProjectedAction.receipt.reactionWindows
+                    <p className="mt-2 text-[10px] text-accent"><SfProjectMessage id="/source_0b052c600c3b0d118f31d871" params={{p0: (latestProjectedAction.receipt.reactionWindows
                         .filter((window) => window.status === "open")
                         .flatMap((window) => window.eligibleActorKeys)
                         .map((key) => props.state.entities[key]?.name ?? key)
-                        .join("、")}
-                    </p>
+                        .join("、"))}} /></p>
                   )}
                   {(viewerProjection?.humanResponses ?? [])
                     .filter(
@@ -3813,11 +3536,8 @@ export default function TtrpgCampaignGuide(props: {
                         key={response.responseKey}
                         className="mt-2 rounded border border-border bg-bg-surface p-2 text-text-secondary"
                       >
-                        <strong>
-                          {props.state.entities[response.actorKey]?.name ??
-                            response.actorKey}{" "}
-                          本人回应：
-                        </strong>
+                        <strong><SfProjectMessage id="/source_c55b268f14708a4024dbfd5c" params={{p0: (props.state.entities[response.actorKey]?.name ??
+                            response.actorKey), p1: (" ")}} /></strong>
                         {response.text}
                         <span className="ml-2 text-[9px] text-text-muted">
                           {response.audience === "gm-only"
@@ -3838,27 +3558,21 @@ export default function TtrpgCampaignGuide(props: {
                     className="mt-3 rounded border border-accent/30 bg-bg-surface p-3 text-xs"
                     data-testid="ttrpg-human-response-window"
                   >
-                    <strong className="text-text-primary">轮到本人回应</strong>
-                    <p className="mt-1 text-[10px] text-text-muted">
-                      这是角色所有者的非机械回应，绑定 ActionReceipt{" "}
-                      {pendingHumanResponse.actionReceiptKey}；KP 和 AI
-                      不能替你填写。若要发动规则 reaction，请另走正式行动结算。
-                    </p>
+                    <strong className="text-text-primary"><SfProjectMessage id="/source_e4c65424f15a50fffa9eae64" /></strong>
+                    <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_5cdcad4426021228326e38b4" params={{p0: (" "), p1: (pendingHumanResponse.actionReceiptKey)}} /></p>
                     <textarea
-                      aria-label="真人角色回应"
+                      aria-label={sfProjectCopy.text("/source_507d36376095a191f45ddf82")}
                       value={humanResponseText}
                       onChange={(event) =>
                         setHumanResponseText(event.target.value)
                       }
                       rows={2}
                       className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
-                      placeholder="说出本角色的话，或描述由本人决定、且不直接改写规则状态的反应。"
+                      placeholder={sfProjectCopy.text("/source_6c69598843553cecdcc847a7")}
                     />
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                      <label className="text-[10px] text-text-muted">
-                        回应类型
-                        <select
-                          aria-label="真人回应类型"
+                      <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_a0574f3621e949aa5fbc8e56" params={{p0: (<select
+                          aria-label={sfProjectCopy.text("/source_b6b2017c54b063dc04463b65")}
                           value={humanResponseKind}
                           onChange={(event) =>
                             setHumanResponseKind(
@@ -3867,16 +3581,12 @@ export default function TtrpgCampaignGuide(props: {
                           }
                           className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                         >
-                          <option value="speak">本人发言</option>
+                          <option value="speak"><SfProjectMessage id="/source_7269c1003df88afac005533a" /></option>
                           <option value="act-narratively">
-                            本人叙事动作（无机械写入）
-                          </option>
-                        </select>
-                      </label>
-                      <label className="text-[10px] text-text-muted">
-                        可见范围
-                        <select
-                          aria-label="真人回应可见范围"
+                            <SfProjectMessage id="/source_148e83b603e1d2ab53b4a680" /></option>
+                        </select>)}} /></label>
+                      <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_3cc909ecefcab6f0ec780cef" params={{p0: (<select
+                          aria-label={sfProjectCopy.text("/source_6a22bfa9a0eee9cdcfec1d1e")}
                           value={humanResponseAudience}
                           onChange={(event) =>
                             setHumanResponseAudience(
@@ -3885,10 +3595,9 @@ export default function TtrpgCampaignGuide(props: {
                           }
                           className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                         >
-                          <option value="party">全队</option>
-                          <option value="gm-only">仅本人和 KP</option>
-                        </select>
-                      </label>
+                          <option value="party"><SfProjectMessage id="/source_2fd058a25f89031c03558c16" /></option>
+                          <option value="gm-only"><SfProjectMessage id="/source_6283f24ed094519d91c8aa73" /></option>
+                        </select>)}} /></label>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <button
@@ -3923,8 +3632,7 @@ export default function TtrpgCampaignGuide(props: {
                         }
                         className="rounded border border-accent/40 bg-accent/5 px-3 py-1.5 text-xs text-accent disabled:opacity-40"
                       >
-                        提交本角色回应
-                      </button>
+                        <SfProjectMessage id="/source_79966a61a39b434d9eac1be2" /></button>
                       <button
                         disabled={busy}
                         onClick={() =>
@@ -3956,8 +3664,7 @@ export default function TtrpgCampaignGuide(props: {
                         }
                         className="rounded border border-border px-3 py-1.5 text-xs text-text-muted disabled:opacity-40"
                       >
-                        本人选择不回应
-                      </button>
+                        <SfProjectMessage id="/source_225e2fe912b3dacbfe4b5542" /></button>
                     </div>
                   </div>
                 )}
@@ -3967,24 +3674,18 @@ export default function TtrpgCampaignGuide(props: {
                   data-testid="ttrpg-action-effect-builder"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="text-text-primary">行动后果计划</strong>
-                    <span className="font-mono text-[9px] text-text-muted">
-                      source event.{latestAction.eventSequence} ·{" "}
-                      {latestAction.actionKey}
-                    </span>
+                    <strong className="text-text-primary"><SfProjectMessage id="/source_25f133a7983ddbd4191ec181" /></strong>
+                    <span className="font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_e5315670f8eccfec8e60d013" params={{p0: (latestAction.eventSequence), p1: (" "), p2: (latestAction.actionKey)}} /></span>
                   </div>
                   {latestActionEffectCommitted ? (
                     <p className="mt-2 rounded border border-success/30 bg-success/5 p-2 text-success">
-                      本次行动的唯一原子后果计划已经入账，不能重复发放奖励或重复推进时钟。
-                    </p>
+                      <SfProjectMessage id="/source_d69f8e42df52b762e34c1582" /></p>
                   ) : (
                     <>
                       <p className="mt-2 text-[10px] leading-4 text-text-muted">
-                        KP
-                        确认后，所选线索、物品、时钟和社交变化会在同一事件中全部成功或全部回滚。
-                      </p>
+                        <SfProjectMessage id="/source_bf53ae8bebad7749ed81eddc" /></p>
                       <textarea
-                        aria-label="行动后果原因"
+                        aria-label={sfProjectCopy.text("/source_408cfb5627c2d46d3e979c68")}
                         value={effectReason}
                         onChange={(event) =>
                           setEffectReason(event.target.value)
@@ -3993,9 +3694,7 @@ export default function TtrpgCampaignGuide(props: {
                         className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                       />
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                        <label className="text-[10px] text-text-muted">
-                          可见范围
-                          <select
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_3cc909ecefcab6f0ec780cef" params={{p0: (<select
                             value={effectAudience}
                             onChange={(event) =>
                               setEffectAudience(
@@ -4004,24 +3703,20 @@ export default function TtrpgCampaignGuide(props: {
                             }
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                           >
-                            <option value="party">全队</option>
-                            <option value="public">公开</option>
-                            <option value="gm">仅 KP</option>
+                            <option value="party"><SfProjectMessage id="/source_2fd058a25f89031c03558c16" /></option>
+                            <option value="public"><SfProjectMessage id="/source_7a73baf0ce9abe54e3b5011d" /></option>
+                            <option value="gm"><SfProjectMessage id="/source_8630d54991dfaab24bee9156" /></option>
                             <option value={`actor:${latestAction.actorKey}`}>
-                              仅行动者
-                            </option>
-                          </select>
-                        </label>
-                        <label className="text-[10px] text-text-muted">
-                          发现当前场景线索（可选）
-                          <select
+                              <SfProjectMessage id="/source_aa2eea865d336f53be6e47c6" /></option>
+                          </select>)}} /></label>
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_80f5740be4b2ab91e7ce85c3" params={{p0: (<select
                             value={effectClueKey}
                             onChange={(event) =>
                               setEffectClueKey(event.target.value)
                             }
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                           >
-                            <option value="">不结算线索</option>
+                            <option value=""><SfProjectMessage id="/source_f71d6e6f2ad9f44d12b3045c" /></option>
                             {(currentScene?.clueKeys ?? []).map((clueKey) => {
                               const clue = campaign.clues.find(
                                 (item) => item.clueKey === clueKey,
@@ -4032,39 +3727,30 @@ export default function TtrpgCampaignGuide(props: {
                                 </option>
                               );
                             })}
-                          </select>
-                        </label>
-                        <label className="text-[10px] text-text-muted">
-                          授予规则物品（可选）
-                          <select
+                          </select>)}} /></label>
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_2eaecd204ac1c76d23758ed4" params={{p0: (<select
                             value={effectItemKey}
                             onChange={(event) =>
                               setEffectItemKey(event.target.value)
                             }
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                           >
-                            <option value="">不授予物品</option>
+                            <option value=""><SfProjectMessage id="/source_423a2b8132260aa5be601527" /></option>
                             {rulePack.items.map((item) => (
                               <option key={item.key} value={item.key}>
                                 {item.name}
                               </option>
                             ))}
-                          </select>
-                        </label>
-                        <label className="text-[10px] text-text-muted">
-                          世界时钟 key（可选）
-                          <input
+                          </select>)}} /></label>
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_7061573dde05251149ef9882" params={{p0: (<input
                             value={effectClockKey}
                             onChange={(event) =>
                               setEffectClockKey(event.target.value)
                             }
-                            placeholder="alarm"
+                            placeholder={sfProjectCopy.text("/source_5e94ec139442cfe98f5cdb0f")}
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
-                          />
-                        </label>
-                        <label className="text-[10px] text-text-muted">
-                          时钟推进值
-                          <input
+                          />)}} /></label>
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_c67edcc179bd2a680c912b82" params={{p0: (<input
                             type="number"
                             step={1}
                             value={effectClockAmount}
@@ -4072,18 +3758,15 @@ export default function TtrpgCampaignGuide(props: {
                               setEffectClockAmount(Number(event.target.value))
                             }
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
-                          />
-                        </label>
-                        <label className="text-[10px] text-text-muted">
-                          社交目标（可选）
-                          <select
+                          />)}} /></label>
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_c5ee183dac42347073dccbb7" params={{p0: (<select
                             value={effectSocialTargetKey}
                             onChange={(event) =>
                               setEffectSocialTargetKey(event.target.value)
                             }
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                           >
-                            <option value="">不结算社交变化</option>
+                            <option value=""><SfProjectMessage id="/source_3e523debdd2df62dfe7e061d" /></option>
                             {(latestAction.receipt?.context.observers ?? [])
                               .filter(
                                 (observer) =>
@@ -4098,21 +3781,15 @@ export default function TtrpgCampaignGuide(props: {
                                     ?.name ?? observer.actorKey}
                                 </option>
                               ))}
-                          </select>
-                        </label>
-                        <label className="text-[10px] text-text-muted">
-                          社交账本 key
-                          <input
+                          </select>)}} /></label>
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_4d24afa898a2d86e8a110a5b" params={{p0: (<input
                             value={effectSocialKey}
                             onChange={(event) =>
                               setEffectSocialKey(event.target.value)
                             }
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
-                          />
-                        </label>
-                        <label className="text-[10px] text-text-muted">
-                          社交变化值
-                          <input
+                          />)}} /></label>
+                        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_af43ea4700f66d5a922aa767" params={{p0: (<input
                             type="number"
                             step={1}
                             value={effectSocialAmount}
@@ -4120,8 +3797,7 @@ export default function TtrpgCampaignGuide(props: {
                               setEffectSocialAmount(Number(event.target.value))
                             }
                             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
-                          />
-                        </label>
+                          />)}} /></label>
                       </div>
                       <button
                         type="button"
@@ -4227,8 +3903,7 @@ export default function TtrpgCampaignGuide(props: {
                         }
                         className="mt-3 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
                       >
-                        原子提交行动后果
-                      </button>
+                        <SfProjectMessage id="/source_5677428dbb73114c1139ce28" /></button>
                     </>
                   )}
                 </div>
@@ -4236,9 +3911,7 @@ export default function TtrpgCampaignGuide(props: {
               {latestCheck?.rule &&
               (mode === "gm" || latestCheck.visibility !== "gm-only") ? (
                 <div className="mt-3 rounded border border-accent/30 bg-accent/5 p-3 text-xs">
-                  <div className="font-medium text-text-primary">
-                    最近裁定：{latestCheck.skill}
-                  </div>
+                  <div className="font-medium text-text-primary"><SfProjectMessage id="/source_acc9f03232aee05edda743f5" params={{p0: (latestCheck.skill)}} /></div>
                   <div className="mt-1 text-text-secondary">
                     {latestCheck.dice.join(" + ")}{" "}
                     {latestCheck.modifier >= 0 ? "+" : "−"}{" "}
@@ -4252,8 +3925,7 @@ export default function TtrpgCampaignGuide(props: {
                   {mode === "gm" && (
                     <details className="mt-1">
                       <summary className="cursor-pointer text-[9px] text-text-muted">
-                        展开审计证明
-                      </summary>
+                        <SfProjectMessage id="/source_1b4a0a41dccfb55176e6d128" /></summary>
                       <div className="mt-1 break-all font-mono text-[9px] text-text-muted">
                         {latestCheck.rule.proofHash}
                       </div>
@@ -4262,8 +3934,7 @@ export default function TtrpgCampaignGuide(props: {
                 </div>
               ) : latestCheck?.rule ? (
                 <div className="mt-3 rounded border border-accent/30 bg-accent/5 p-3 text-xs text-text-secondary">
-                  暗骰已提交：骰点、合计与成功等级仅 KP 可见；等待主持反馈。
-                </div>
+                  <SfProjectMessage id="/source_615068b2f159dea2f858c735" /></div>
               ) : null}
               {latestNarration && (
                 <div
@@ -4285,8 +3956,7 @@ export default function TtrpgCampaignGuide(props: {
                     <div className="mt-3 space-y-2 border-t border-border pt-2">
                       <p className="text-[10px] text-text-secondary">
                         <strong className="text-text-primary">
-                          场景更新：
-                        </strong>
+                          <SfProjectMessage id="/source_451c40d8452b293b9a5412b5" /></strong>
                         {latestNarration.synthesisFrame.sceneUpdate}
                       </p>
                       {latestNarration.synthesisFrame.reactions.length > 0 && (
@@ -4311,30 +3981,20 @@ export default function TtrpgCampaignGuide(props: {
                       )}
                       {latestNarration.synthesisFrame.nextPrompts.length >
                         0 && (
-                        <p className="text-[10px] text-accent">
-                          接下来：
-                          {latestNarration.synthesisFrame.nextPrompts.join(
+                        <p className="text-[10px] text-accent"><SfProjectMessage id="/source_db01abe192d82f75a2ce40ef" params={{p0: (latestNarration.synthesisFrame.nextPrompts.join(
                             " · ",
-                          )}
-                        </p>
+                          ))}} /></p>
                       )}
                     </div>
                   )}
                   {latestNarration.source === "ai-confirmed" ? (
-                    <div className="mt-2 font-mono text-[9px] text-text-muted">
-                      Run #{latestNarration.runId} · candidate{" "}
-                      {latestNarration.candidateHash?.slice(0, 12)}
-                      {latestNarration.modelEvidence
+                    <div className="mt-2 font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_975f0087fdbc3c398bf451d8" params={{p0: (latestNarration.runId), p1: (" "), p2: (latestNarration.candidateHash?.slice(0, 12)), p3: (latestNarration.modelEvidence
                         ? ` · ${latestNarration.modelCalls.length || 1} call${latestNarration.repairApplied ? " · 已有限修复" : ""} · ${latestNarration.modelEvidence.totalTokens} tokens · ${latestNarration.modelEvidence.latencyMs} ms${latestNarration.modelEvidence.estimatedCostUsd == null ? "" : ` · $${latestNarration.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
-                        : ""}
-                    </div>
+                        : "")}} /></div>
                   ) : (
-                    <div className="mt-2 text-[9px] text-text-muted">
-                      无模型调用 ·{" "}
-                      {latestNarration.source === "human-gm"
+                    <div className="mt-2 text-[9px] text-text-muted"><SfProjectMessage id="/source_7279ca30aa15b8925f79f3cb" params={{p0: (" "), p1: (latestNarration.source === "human-gm"
                         ? "由房间真人主持正式提交"
-                        : "全文来自已提交的 RulePack 结果"}
-                    </div>
+                        : "全文来自已提交的 RulePack 结果")}} /></div>
                   )}
                 </div>
               )}
@@ -4345,11 +4005,9 @@ export default function TtrpgCampaignGuide(props: {
                 >
                   <div className="rounded border border-border bg-bg-surface p-3">
                     <div className="font-medium text-text-primary">
-                      真人 KP 回应
-                    </div>
+                      <SfProjectMessage id="/source_e11b957237738d31a11f094f" /></div>
                     <p className="mt-1 text-[10px] text-text-muted">
-                      机械回执已经立即生效；这里补充场景叙述。提交不会修改骰点、资源、状态或回合。
-                    </p>
+                      <SfProjectMessage id="/source_3951b1b03452d1720858769a" /></p>
                     <textarea
                       value={humanGmNarration}
                       onChange={(event) =>
@@ -4357,7 +4015,7 @@ export default function TtrpgCampaignGuide(props: {
                       }
                       rows={3}
                       className="mt-2 w-full rounded border border-border bg-bg-base p-2 text-xs text-text-primary"
-                      aria-label="真人 KP 行动反馈"
+                      aria-label={sfProjectCopy.text("/source_daa6c4052d66165624a0d688")}
                     />
                     <button
                       disabled={
@@ -4387,36 +4045,26 @@ export default function TtrpgCampaignGuide(props: {
                       }
                       className="mt-2 rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"
                     >
-                      提交真人 KP 反馈
-                    </button>
+                      <SfProjectMessage id="/source_d4d0221e359119a7a407deba" /></button>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 font-medium text-text-primary">
-                    <Sparkles className="h-4 w-4 text-purple-400" />
-                    可信 AI GM{" "}
-                    <span className="rounded bg-warning/10 px-2 py-0.5 text-[9px] font-normal text-warning">
-                      实验性 · 真实模型 Beta 门未验收
-                    </span>
-                    {aiExperimentEnabled && (
+                  <div className="flex flex-wrap items-center gap-2 font-medium text-text-primary"><SfProjectMessage id="/source_0a07dc7ef37802ad0aba51a6" params={{p0: (<Sparkles className="h-4 w-4 text-purple-400" />), p1: (" "), p2: (<span className="rounded bg-warning/10 px-2 py-0.5 text-[9px] font-normal text-warning">
+                      <SfProjectMessage id="/source_57550e4979ec648ca6f84819" /></span>), p3: (aiExperimentEnabled && (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void setAiGmExperiment(false)}
                         className="ml-auto rounded border border-border px-2 py-1 text-[9px] font-normal text-text-muted disabled:opacity-40"
                       >
-                        退出当前项目实验
-                      </button>
-                    )}
-                  </div>
+                        <SfProjectMessage id="/source_99216164bb1376c20f5c4197" /></button>
+                    ))}} /></div>
                   <p className="mt-1 leading-5 text-text-muted">
-                    只为刚刚完成的 RulePack 行动生成叙事候选。AI
-                    无权改骰点、资源、状态、回合、线索权限或场景。
-                  </p>
+                    <SfProjectMessage id="/source_dcfd8ab1de76b868f196170d" /></p>
                   {!aiGmDecision.enabled && (
                     <div
                       className="mt-2 rounded border border-warning/30 bg-warning/5 p-3 text-[10px] leading-5 text-warning"
                       data-testid="ttrpg-ai-gm-capability-blocker"
                     >
-                      <strong className="block">AI GM 当前未开放</strong>
+                      <strong className="block"><SfProjectMessage id="/source_8eef01434d2b2931984e61e5" /></strong>
                       <span>{aiGmDecision.blockers.join("；")}</span>
                       {!aiExperimentEnabled && (
                         <button
@@ -4425,13 +4073,10 @@ export default function TtrpgCampaignGuide(props: {
                           onClick={() => void setAiGmExperiment(true)}
                           className="mt-2 block rounded bg-purple-600 px-3 py-1.5 text-xs text-white disabled:opacity-40"
                         >
-                          将当前项目加入 AI GM 实验
-                        </button>
+                          <SfProjectMessage id="/source_2bf175469c2547c639b968f7" /></button>
                       )}
                       <span className="mt-2 block text-text-muted">
-                        确定性旁白与人类 GM
-                        始终可用；加入实验不会通过生产环境的真实样本门。
-                      </span>
+                        <SfProjectMessage id="/source_fc2daf301a34ba7eb69ebf26" /></span>
                     </div>
                   )}
                   {!gmCandidate ? (
@@ -4441,7 +4086,7 @@ export default function TtrpgCampaignGuide(props: {
                         onChange={(event) => setGmObjective(event.target.value)}
                         rows={3}
                         className="mt-2 w-full rounded border border-border bg-bg-surface p-2 text-xs text-text-primary"
-                        aria-label="AI GM 主持目标"
+                        aria-label={sfProjectCopy.text("/source_3c5464f9fb7207ccb0fd449e")}
                       />
                       <div className="mt-2 flex flex-wrap gap-2">
                         <button
@@ -4475,8 +4120,7 @@ export default function TtrpgCampaignGuide(props: {
                           }
                           className="rounded bg-purple-600 px-3 py-1.5 text-xs text-white disabled:opacity-40"
                         >
-                          生成受治理候选
-                        </button>
+                          <SfProjectMessage id="/source_09e4e7306e8f77e61d82ec28" /></button>
                         <button
                           disabled={busy || safetyPaused}
                           onClick={() =>
@@ -4500,8 +4144,7 @@ export default function TtrpgCampaignGuide(props: {
                           }
                           className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40"
                         >
-                          使用确定性旁白
-                        </button>
+                          <SfProjectMessage id="/source_ef12498ac3c4c4165a0e03f7" /></button>
                       </div>
                     </>
                   ) : (
@@ -4512,12 +4155,11 @@ export default function TtrpgCampaignGuide(props: {
                       <div className="mt-2 space-y-1 border-t border-border pt-2">
                         <p className="text-[10px] text-text-secondary">
                           <strong className="text-text-primary">
-                            行动者：
-                          </strong>
+                            <SfProjectMessage id="/source_c6e9c0e562ec5474c58f6df9" /></strong>
                           {gmCandidate.synthesisFrame.actorFeedback}
                         </p>
                         <p className="text-[10px] text-text-secondary">
-                          <strong className="text-text-primary">场景：</strong>
+                          <strong className="text-text-primary"><SfProjectMessage id="/source_026ddaeb42f35c91da48f920" /></strong>
                           {gmCandidate.synthesisFrame.sceneUpdate}
                         </p>
                         {gmCandidate.synthesisFrame.reactions.map(
@@ -4537,30 +4179,24 @@ export default function TtrpgCampaignGuide(props: {
                         )}
                       </div>
                       {gmCandidate.offeredClueKeys.length > 0 && (
-                        <p className="mt-2 text-[10px] text-warning">
-                          线索建议（不会自动公开）：
-                          {gmCandidate.offeredClueKeys
+                        <p className="mt-2 text-[10px] text-warning"><SfProjectMessage id="/source_8de627a5fc422fcf0ecd0420" params={{p0: (gmCandidate.offeredClueKeys
                             .map(
                               (key) =>
                                 campaign.clues.find(
                                   (item) => item.clueKey === key,
                                 )?.title ?? key,
                             )
-                            .join("、")}
-                        </p>
+                            .join("、"))}} /></p>
                       )}
                       {gmCandidate.recommendedNextSceneKeys.length > 0 && (
-                        <p className="mt-1 text-[10px] text-text-muted">
-                          后继场景建议（不会自动推进）：
-                          {gmCandidate.recommendedNextSceneKeys
+                        <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_830dfb57a7da31df5f784336" params={{p0: (gmCandidate.recommendedNextSceneKeys
                             .map(
                               (key) =>
                                 campaign.scenes.find(
                                   (item) => item.sceneKey === key,
                                 )?.title ?? key,
                             )
-                            .join("、")}
-                        </p>
+                            .join("、"))}} /></p>
                       )}
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button
@@ -4581,10 +4217,7 @@ export default function TtrpgCampaignGuide(props: {
                             })
                           }
                           className="rounded bg-success px-3 py-1.5 text-xs text-white disabled:opacity-40"
-                        >
-                          <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
-                          确认并写入叙事
-                        </button>
+                        ><SfProjectMessage id="/source_e74b98f2cf5f8f736ce4bdd9" params={{p0: (<CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
                         <button
                           disabled={busy || !props.workspaceScope}
                           onClick={() =>
@@ -4601,19 +4234,11 @@ export default function TtrpgCampaignGuide(props: {
                             })
                           }
                           className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40"
-                        >
-                          <X className="mr-1 inline h-3.5 w-3.5" />
-                          拒绝
-                        </button>
+                        ><SfProjectMessage id="/source_8aecea709edc1f4d03a77718" params={{p0: (<X className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
                       </div>
-                      <div className="mt-2 font-mono text-[9px] text-text-muted">
-                        Run #{gmCandidate.runId} · base #
-                        {gmCandidate.baseSequence} · candidate{" "}
-                        {gmCandidate.candidateHash.slice(0, 12)}
-                        {gmCandidate.modelEvidence
+                      <div className="mt-2 font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_0deea3d41a411c7d7927874f" params={{p0: (gmCandidate.runId), p1: (gmCandidate.baseSequence), p2: (" "), p3: (gmCandidate.candidateHash.slice(0, 12)), p4: (gmCandidate.modelEvidence
                           ? ` · ${gmCandidate.modelCalls?.length ?? 1} call${gmCandidate.repairEvidence ? " · 已有限修复" : ""} · ${gmCandidate.modelEvidence.totalTokens} tokens · ${gmCandidate.modelEvidence.latencyMs} ms${gmCandidate.modelEvidence.estimatedCostUsd == null ? "" : ` · $${gmCandidate.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
-                          : ""}
-                      </div>
+                          : "")}} /></div>
                     </div>
                   )}
                 </div>
@@ -4624,46 +4249,37 @@ export default function TtrpgCampaignGuide(props: {
               className="rounded border border-border bg-bg-base p-3"
               data-testid="ttrpg-inventory-ledger"
             >
-              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <ScrollText className="h-4 w-4 text-accent" />
-                物品与装备
-              </div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_373b57459544116a0eecb6de" params={{p0: (<ScrollText className="h-4 w-4 text-accent" />)}} /></div>
               {mode === "gm" && (
                 <div className="mt-3 grid gap-2 rounded border border-border bg-bg-surface p-2 sm:grid-cols-[1fr_1fr_auto]">
-                  <label className="text-[10px] text-text-muted">
-                    授予规则物品
-                    <select
+                  <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_92f46b2fb9d98925ecdd5e3c" params={{p0: (<select
                       value={inventoryGrantItemKey}
                       onChange={(event) =>
                         setInventoryGrantItemKey(event.target.value)
                       }
                       className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     >
-                      <option value="">选择物品…</option>
+                      <option value=""><SfProjectMessage id="/source_2b9dfcf1ec9a206fa5480a80" /></option>
                       {rulePack.items.map((item) => (
                         <option key={item.key} value={item.key}>
                           {item.name}
                         </option>
                       ))}
-                    </select>
-                  </label>
-                  <label className="text-[10px] text-text-muted">
-                    持有者
-                    <select
+                    </select>)}} /></label>
+                  <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_aa15cd5dd173478d38b92077" params={{p0: (<select
                       value={inventoryGrantOwnerKey}
                       onChange={(event) =>
                         setInventoryGrantOwnerKey(event.target.value)
                       }
                       className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     >
-                      <option value="">选择角色…</option>
+                      <option value=""><SfProjectMessage id="/source_0e6be63d590619e31e66a83d" /></option>
                       {(props.state.ttrpg?.turnOrder ?? []).map((key) => (
                         <option key={key} value={key}>
                           {props.state.entities[key]?.name ?? key}
                         </option>
                       ))}
-                    </select>
-                  </label>
+                    </select>)}} /></label>
                   <button
                     type="button"
                     disabled={
@@ -4693,8 +4309,7 @@ export default function TtrpgCampaignGuide(props: {
                     }
                     className="self-end rounded bg-accent px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
                   >
-                    授予
-                  </button>
+                    <SfProjectMessage id="/source_2e87bd556c124fb7656aee0c" /></button>
                 </div>
               )}
               <div className="mt-3 space-y-2">
@@ -4733,26 +4348,18 @@ export default function TtrpgCampaignGuide(props: {
                               definition?.name ??
                               item.definitionRef}
                           </strong>
-                          <p className="mt-0.5 text-[10px] text-text-muted">
-                            持有者：
-                            {item.ownerRef
+                          <p className="mt-0.5 text-[10px] text-text-muted"><SfProjectMessage id="/source_0e3245786ebde793846a92a4" params={{p0: (item.ownerRef
                               ? (props.state.entities[item.ownerRef]?.name ??
                                 item.ownerRef)
-                              : "场景/无主"}{" "}
-                            · 数量 {item.quantity}
-                            {item.charges == null
+                              : "场景/无主"), p1: (" "), p2: (item.quantity), p3: (item.charges == null
                               ? ""
-                              : ` · 充能 ${item.charges}`}
-                            {item.durability == null
+                              : ` · 充能 ${item.charges}`), p4: (item.durability == null
                               ? ""
-                              : ` · 耐久 ${item.durability}`}
-                            {item.equippedSlots.length
+                              : ` · 耐久 ${item.durability}`), p5: (item.equippedSlots.length
                               ? ` · 装备 ${item.equippedSlots.join("、")}`
-                              : ""}
-                            {item.stateTags.length
+                              : ""), p6: (item.stateTags.length
                               ? ` · ${item.stateTags.join("、")}`
-                              : ""}
-                          </p>
+                              : "")}} /></p>
                         </div>
                         {canOperate && item.ownerRef && (
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -4779,7 +4386,7 @@ export default function TtrpgCampaignGuide(props: {
                                 }}
                                 className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                               >
-                                <option value="">转移给…</option>
+                                <option value=""><SfProjectMessage id="/source_89aa6aece7df41db5c30b8d9" /></option>
                                 {destinations.map((key) => (
                                   <option key={key} value={key}>
                                     {props.state.entities[key]?.name ?? key}
@@ -4806,8 +4413,7 @@ export default function TtrpgCampaignGuide(props: {
                                 }
                                 className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                               >
-                                使用 1 次
-                              </button>
+                                <SfProjectMessage id="/source_305f493c60a6baac885188a8" /></button>
                             )}
                             {equipSlots.length > 0 &&
                               item.equippedSlots.length === 0 && (
@@ -4833,8 +4439,7 @@ export default function TtrpgCampaignGuide(props: {
                                   }
                                   className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                                 >
-                                  装备
-                                </button>
+                                  <SfProjectMessage id="/source_144a327039fee815aaee2481" /></button>
                               )}
                             {item.equippedSlots.length > 0 && (
                               <button
@@ -4854,8 +4459,7 @@ export default function TtrpgCampaignGuide(props: {
                                 }
                                 className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                               >
-                                卸下
-                              </button>
+                                <SfProjectMessage id="/source_048e6cea31c1f6bbb7f37a48" /></button>
                             )}
                             {definition?.mechanics?.requiresAttunement &&
                               item.attunedToActorRef !== item.ownerRef && (
@@ -4876,8 +4480,7 @@ export default function TtrpgCampaignGuide(props: {
                                   }
                                   className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                                 >
-                                  绑定
-                                </button>
+                                  <SfProjectMessage id="/source_3dd97f4d27669a7fd47f2e20" /></button>
                               )}
                             {maximumDurability != null &&
                               item.durability != null &&
@@ -4899,8 +4502,7 @@ export default function TtrpgCampaignGuide(props: {
                                   }
                                   className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                                 >
-                                  修理 +1
-                                </button>
+                                  <SfProjectMessage id="/source_8c22ae551828458ce5d51f63" /></button>
                               )}
                             {mode === "gm" &&
                               item.durability != null &&
@@ -4922,8 +4524,7 @@ export default function TtrpgCampaignGuide(props: {
                                   }
                                   className="rounded border border-warning/40 px-2 py-1 text-[10px] text-warning disabled:opacity-40"
                                 >
-                                  损坏 -1
-                                </button>
+                                  <SfProjectMessage id="/source_6ce7ff8fd914299830710d73" /></button>
                               )}
                             {mode === "gm" && (
                               <button
@@ -4959,21 +4560,17 @@ export default function TtrpgCampaignGuide(props: {
                       mode === "gm" || item.ownerRef === clueRecipientKey,
                   ).length === 0) && (
                   <p className="text-xs text-text-muted">
-                    当前视图没有可见物品。
-                  </p>
+                    <SfProjectMessage id="/source_53e800e0a64c4b94f10de035" /></p>
                 )}
               </div>
             </section>}
 
             <section className="rounded border border-border bg-bg-base p-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                {mode === "gm" ? (
+              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_ada8707d7774a98b3237d41a" params={{p0: (mode === "gm" ? (
                   <EyeOff className="h-4 w-4 text-accent" />
                 ) : (
                   <Eye className="h-4 w-4 text-accent" />
-                )}
-                线索
-              </div>
+                ))}} /></div>
               <div className="mt-2 space-y-2">
                 {(currentScene?.clueKeys ?? [])
                   .map((clueKey) =>
@@ -4990,8 +4587,7 @@ export default function TtrpgCampaignGuide(props: {
                           key={clue.clueKey}
                           className="rounded border border-dashed border-border p-2 text-xs text-text-muted"
                         >
-                          尚未发现的线索
-                        </div>
+                          <SfProjectMessage id="/source_51933f2e583d0d417d8a4c2a" /></div>
                       );
                     return (
                       <div
@@ -5037,8 +4633,7 @@ export default function TtrpgCampaignGuide(props: {
                               }
                               className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-40"
                             >
-                              告知当前玩家
-                            </button>
+                              <SfProjectMessage id="/source_4f5503ec029ac905d441665f" /></button>
                             <button
                               disabled={
                                 busy ||
@@ -5069,8 +4664,7 @@ export default function TtrpgCampaignGuide(props: {
                               }
                               className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-40"
                             >
-                              向队伍公开
-                            </button>
+                              <SfProjectMessage id="/source_47e82ee1970dd86258029c65" /></button>
                           </div>
                         )}
                       </div>
@@ -5078,8 +4672,7 @@ export default function TtrpgCampaignGuide(props: {
                   })}
                 {!currentScene && (
                   <p className="text-xs text-text-muted">
-                    打开场景后显示该场景的线索。
-                  </p>
+                    <SfProjectMessage id="/source_0ed27629eb8c085ba7ba6795" /></p>
                 )}
               </div>
             </section>
@@ -5114,18 +4707,14 @@ export default function TtrpgCampaignGuide(props: {
                     </p>
                     {!handout.assetKey && (
                       <span className="mt-1 block text-[10px] text-text-muted">
-                        文本备用版
-                      </span>
+                        <SfProjectMessage id="/source_3441c4636edd26d170d670a0" /></span>
                     )}
                   </article>
                 ))}
             </div>
           </div>
           <div className="rounded border border-border bg-bg-base p-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <BookOpenText className="h-4 w-4 text-accent" />
-              规则速查
-            </div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_54812be39b1b746e829d7440" params={{p0: (<BookOpenText className="h-4 w-4 text-accent" />)}} /></div>
             <div className="mt-2 space-y-2">
               {rulePack.compendium.map((entry) => (
                 <details
@@ -5150,47 +4739,35 @@ export default function TtrpgCampaignGuide(props: {
             data-testid="ttrpg-long-campaign"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <GitBranch className="h-4 w-4 text-accent" />
-                长期战役连续性
-              </div>
-              <span className="text-[10px] text-text-muted">
-                已完成 {campaignState.playSessions.length} 场
-                {activeCampaignSession
+              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_23b088aff4261a01dfe488cf" params={{p0: (<GitBranch className="h-4 w-4 text-accent" />)}} /></div>
+              <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_37703a25070d74af8a6147b8" params={{p0: (campaignState.playSessions.length), p1: (activeCampaignSession
                   ? ` · 正在进行：${activeCampaignSession.title}`
-                  : " · 当前为会间阶段"}
-              </span>
+                  : " · 当前为会间阶段")}} /></span>
             </div>
             <p className="mt-1 text-xs text-text-muted">
-              分场、编组、跨场记忆、次数重置、补充包和世界演化都写入同一事件流；世界演化批准只进入世界引擎复审，不会直接改写世界正典。
-            </p>
+              <SfProjectMessage id="/source_ac5d457eaa34b4eb571cc009" /></p>
 
             {mode === "gm" && (
               <div className="mt-3 grid gap-3 lg:grid-cols-2">
                 {!activeCampaignSession ? (
                   <div className="rounded border border-border bg-bg-surface p-3">
-                    <div className="text-xs font-medium text-text-primary">
-                      开始第 {campaignState.playSessions.length + 1} 场
-                    </div>
+                    <div className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_ef9dc8270a46de3e96672ab4" params={{p0: (campaignState.playSessions.length + 1)}} /></div>
                     <input
                       value={campaignSessionTitle}
                       onChange={(event) =>
                         setCampaignSessionTitle(event.target.value)
                       }
                       placeholder={`第 ${campaignState.playSessions.length + 1} 场`}
-                      aria-label="长期战役分场标题"
+                      aria-label={sfProjectCopy.text("/source_084f529c6d2f8783fdf5b360")}
                       className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     />
-                    <div className="mt-2 text-[10px] text-text-muted">
-                      活动角色：
-                      {activeCampaignRoster
+                    <div className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_4a96b4c2d66d214cc0a76932" params={{p0: (activeCampaignRoster
                         .map(
                           (entry) =>
                             props.state.entities[entry.characterKey]?.name ??
                             entry.characterKey,
                         )
-                        .join("、") || "无"}
-                    </div>
+                        .join("、") || "无")}} /></div>
                     <button
                       disabled={
                         busy || safetyPaused || !activeCampaignRoster.length
@@ -5224,21 +4801,19 @@ export default function TtrpgCampaignGuide(props: {
                       }
                       className="mt-2 rounded border border-accent/40 bg-accent/5 px-3 py-1.5 text-xs text-accent disabled:opacity-40"
                     >
-                      宣布本场开始
-                    </button>
+                      <SfProjectMessage id="/source_408b28b14d968d7fc3184c41" /></button>
                   </div>
                 ) : (
                   <div className="rounded border border-border bg-bg-surface p-3">
                     <div className="text-xs font-medium text-text-primary">
-                      完成本场并固化连续性
-                    </div>
+                      <SfProjectMessage id="/source_b6493da7a6b8110c336c43cd" /></div>
                     <textarea
                       value={campaignSessionSummary}
                       onChange={(event) =>
                         setCampaignSessionSummary(event.target.value)
                       }
-                      placeholder="可选：补充主持人口吻、桌上笑点或事实账本以外的说明；事实对账会自动生成。"
-                      aria-label="长期战役分场摘要"
+                      placeholder={sfProjectCopy.text("/source_1f4764adbd2fe0134622fdf4")}
+                      aria-label={sfProjectCopy.text("/source_c4bd605a521a7696daeb74c0")}
                       className="mt-2 min-h-20 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     />
                     <textarea
@@ -5246,8 +4821,8 @@ export default function TtrpgCampaignGuide(props: {
                       onChange={(event) =>
                         setCampaignMemorySummary(event.target.value)
                       }
-                      placeholder="可选：写入一条供后续 AI KP 和角色引用的跨场记忆。"
-                      aria-label="长期战役跨场记忆"
+                      placeholder={sfProjectCopy.text("/source_669474c041017a5ea07cd192")}
+                      aria-label={sfProjectCopy.text("/source_50a446e09ce032b19e04ecd3")}
                       className="mt-2 min-h-16 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     />
                     <select
@@ -5258,15 +4833,13 @@ export default function TtrpgCampaignGuide(props: {
                             "party" | "gm-only" | `actor:${string}`,
                         )
                       }
-                      aria-label="长期战役记忆受众"
+                      aria-label={sfProjectCopy.text("/source_b61db8e9543802e9a679b972")}
                       className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     >
-                      <option value="party">全队记忆</option>
-                      <option value="gm-only">仅 KP</option>
+                      <option value="party"><SfProjectMessage id="/source_8dcf9604dd0663551e9b7b2b" /></option>
+                      <option value="gm-only"><SfProjectMessage id="/source_8630d54991dfaab24bee9156" /></option>
                       {activeCampaignSession.participantKeys.map((key) => (
-                        <option key={key} value={`actor:${key}`}>
-                          仅角色：{props.state.entities[key]?.name ?? key}
-                        </option>
+                        <option key={key} value={`actor:${key}`}><SfProjectMessage id="/source_8213e503419ee907f059e39b" params={{p0: (props.state.entities[key]?.name ?? key)}} /></option>
                       ))}
                     </select>
                     <button
@@ -5334,25 +4907,21 @@ export default function TtrpgCampaignGuide(props: {
                       }
                       className="mt-2 rounded border border-success/40 bg-success/5 px-3 py-1.5 text-xs text-success disabled:opacity-40"
                     >
-                      自动对账并结束本场
-                    </button>
+                      <SfProjectMessage id="/source_af6186be4d06d62c6873a04e" /></button>
                     <p className="mt-2 text-[10px] text-text-muted">
-                      结束时自动冻结一份公开事实回顾、一份 KP
-                      完整回顾，以及每个参与角色各自的信息隔离私人回顾；上方输入只作为主持补充。
-                    </p>
+                      <SfProjectMessage id="/source_8be0575d9bb3c893f7217639" /></p>
                   </div>
                 )}
 
                 <div className="rounded border border-border bg-bg-surface p-3">
                   <div className="text-xs font-medium text-text-primary">
-                    会间编组：补员、轮换、退役
-                  </div>
+                    <SfProjectMessage id="/source_87cc36778d2d3a150fdfa088" /></div>
                   <input
                     value={campaignRosterReason}
                     onChange={(event) =>
                       setCampaignRosterReason(event.target.value)
                     }
-                    aria-label="长期战役编组变更理由"
+                    aria-label={sfProjectCopy.text("/source_9324a53e91121b3b165b1396")}
                     className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   />
                   <div className="mt-2 space-y-2">
@@ -5405,8 +4974,7 @@ export default function TtrpgCampaignGuide(props: {
                                 onClick={() => void run(() => change("active"))}
                                 className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-40"
                               >
-                                加入
-                              </button>
+                                <SfProjectMessage id="/source_451755e3831fa39eeec844bf" /></button>
                             )}
                             {entry.status === "active" && (
                               <>
@@ -5423,8 +4991,7 @@ export default function TtrpgCampaignGuide(props: {
                                   }
                                   className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-40"
                                 >
-                                  转后备
-                                </button>
+                                  <SfProjectMessage id="/source_2548d53d51cc8fd391b3a865" /></button>
                                 <button
                                   disabled={
                                     busy ||
@@ -5439,8 +5006,7 @@ export default function TtrpgCampaignGuide(props: {
                                   }
                                   className="rounded border border-warning/40 px-2 py-1 text-[10px] text-warning disabled:opacity-40"
                                 >
-                                  退役
-                                </button>
+                                  <SfProjectMessage id="/source_46feae7e473bfdade71c9a25" /></button>
                               </>
                             )}
                           </div>
@@ -5452,14 +5018,13 @@ export default function TtrpgCampaignGuide(props: {
 
                 <div className="rounded border border-border bg-bg-surface p-3">
                   <div className="text-xs font-medium text-text-primary">
-                    会间扩展与世界回流
-                  </div>
+                    <SfProjectMessage id="/source_64e0731184aaa616ee8b0182" /></div>
                   <input
                     value={campaignSupplementTitle}
                     onChange={(event) =>
                       setCampaignSupplementTitle(event.target.value)
                     }
-                    aria-label="长期战役补充包标题"
+                    aria-label={sfProjectCopy.text("/source_27c214308e2ce0db4b343986")}
                     className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   />
                   <input
@@ -5468,7 +5033,7 @@ export default function TtrpgCampaignGuide(props: {
                       setCampaignSupplementHash(event.target.value)
                     }
                     placeholder={`内容 SHA-256（默认当前规则 ${product.rulePackContentHash.slice(0, 8)}…）`}
-                    aria-label="长期战役补充包哈希"
+                    aria-label={sfProjectCopy.text("/source_3d268481f26fe439f2a06af9")}
                     className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 font-mono text-[10px] text-text-primary"
                   />
                   <input
@@ -5476,7 +5041,7 @@ export default function TtrpgCampaignGuide(props: {
                     onChange={(event) =>
                       setCampaignSupplementSource(event.target.value)
                     }
-                    aria-label="长期战役补充包来源"
+                    aria-label={sfProjectCopy.text("/source_6693ef8148144e039f3d5400")}
                     className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   />
                   <button
@@ -5515,16 +5080,15 @@ export default function TtrpgCampaignGuide(props: {
                     }
                     className="mt-2 rounded border border-border px-3 py-1.5 text-[10px] text-text-secondary disabled:opacity-40"
                   >
-                    激活并记录补充包收据
-                  </button>
+                    <SfProjectMessage id="/source_f7acebf930fc6c4144638f52" /></button>
 
                   <textarea
                     value={campaignWorldSummary}
                     onChange={(event) =>
                       setCampaignWorldSummary(event.target.value)
                     }
-                    placeholder="本场故事对世界产生了什么可持续变化？"
-                    aria-label="长期战役世界演化摘要"
+                    placeholder={sfProjectCopy.text("/source_0a8c671ef6a56fd10060d653")}
+                    aria-label={sfProjectCopy.text("/source_ab09e52488f7cdebb26b1ec7")}
                     className="mt-3 min-h-16 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   />
                   <select
@@ -5534,7 +5098,7 @@ export default function TtrpgCampaignGuide(props: {
                         event.target.value as typeof campaignWorldCategory,
                       )
                     }
-                    aria-label="长期战役世界演化类别"
+                    aria-label={sfProjectCopy.text("/source_56592deecefad7b9f07e1b1f")}
                     className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   >
                     <option value="event">事件</option>
@@ -5579,22 +5143,20 @@ export default function TtrpgCampaignGuide(props: {
                     }
                     className="mt-2 rounded border border-border px-3 py-1.5 text-[10px] text-text-secondary disabled:opacity-40"
                   >
-                    提交世界引擎复审候选
-                  </button>
+                    <SfProjectMessage id="/source_a6e90cad8155c95d2ee901dc" /></button>
                 </div>
 
                 <div className="rounded border border-border bg-bg-surface p-3 lg:col-span-2">
                   <div className="text-xs font-medium text-text-primary">
-                    下一发布续团计划
-                  </div>
+                    <SfProjectMessage id="/source_90168c140317f1c3d001607f" /></div>
                   <div className="mt-2 grid gap-2 md:grid-cols-2">
                     <input
                       value={campaignTransitionHash}
                       onChange={(event) =>
                         setCampaignTransitionHash(event.target.value)
                       }
-                      placeholder="目标 RulePack SHA-256"
-                      aria-label="长期战役目标规则哈希"
+                      placeholder={sfProjectCopy.text("/source_df5129c1f8bd354d6cca9922")}
+                      aria-label={sfProjectCopy.text("/source_7262748371c875992153ac94")}
                       className="rounded border border-border bg-bg-base px-2 py-1.5 font-mono text-[10px] text-text-primary"
                     />
                     <input
@@ -5602,8 +5164,8 @@ export default function TtrpgCampaignGuide(props: {
                       onChange={(event) =>
                         setCampaignTransitionCampaignKey(event.target.value)
                       }
-                      placeholder="目标 CampaignPack key"
-                      aria-label="长期战役目标战役 key"
+                      placeholder={sfProjectCopy.text("/source_cc712cffa0c709ec074393da")}
+                      aria-label={sfProjectCopy.text("/source_4ce73e648bdfec366c2240f5")}
                       className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     />
                   </div>
@@ -5612,8 +5174,8 @@ export default function TtrpgCampaignGuide(props: {
                     onChange={(event) =>
                       setCampaignTransitionNotes(event.target.value)
                     }
-                    placeholder="说明兼容字段、需要人工复核的成长/物品/规则变化。"
-                    aria-label="长期战役版本迁移说明"
+                    placeholder={sfProjectCopy.text("/source_0a2000c25e91dd3d9caccff7")}
+                    aria-label={sfProjectCopy.text("/source_0fdfabe8295b520864daaae4")}
                     className="mt-2 min-h-16 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   />
                   <button
@@ -5652,16 +5214,12 @@ export default function TtrpgCampaignGuide(props: {
                     }
                     className="mt-2 rounded border border-border px-3 py-1.5 text-[10px] text-text-secondary disabled:opacity-40"
                   >
-                    冻结续团迁移计划
-                  </button>
+                    <SfProjectMessage id="/source_8c1cbc40b2ecfea3d41ecec1" /></button>
                   <p className="mt-2 text-[10px] text-text-muted">
-                    这里只计划迁移；不同规则/战役发布不能热替换当前
-                    Instance，必须创建新的跨发布续团并携带兼容性收据。
-                  </p>
+                    <SfProjectMessage id="/source_3ec80f84a4310ea4bc6f4bd5" /></p>
                   <div className="mt-3 border-t border-border pt-3">
                     <div className="text-[10px] font-medium text-text-primary">
-                      从已发布版本创建真正的续团 Instance
-                    </div>
+                      <SfProjectMessage id="/source_e57302f012fe8a39a1a11d3a" /></div>
                     <select
                       value={continuationTargetReleaseId}
                       onChange={(event) => {
@@ -5669,16 +5227,13 @@ export default function TtrpgCampaignGuide(props: {
                         setContinuationPlan(null);
                         setCreatedContinuationSessionId(null);
                       }}
-                      aria-label="跨发布续团目标版本"
+                      aria-label={sfProjectCopy.text("/source_625140aeabafc753f3aee7c1")}
                       className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                     >
                       {continuationReleases.map((release) => (
-                        <option key={release.id} value={release.id}>
-                          v{release.version} · {release.label}
-                          {release.id === props.session.productReleaseId
+                        <option key={release.id} value={release.id}><SfProjectMessage id="/source_2dc80ed9ff3265c295d1d02e" params={{p0: (release.version), p1: (release.label), p2: (release.id === props.session.productReleaseId
                             ? "（同内容安全续团）"
-                            : ""}
-                        </option>
+                            : "")}} /></option>
                       ))}
                     </select>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -5743,8 +5298,7 @@ export default function TtrpgCampaignGuide(props: {
                         }
                         className="rounded border border-border px-3 py-1.5 text-[10px] text-text-secondary disabled:opacity-40"
                       >
-                        预览兼容迁移
-                      </button>
+                        <SfProjectMessage id="/source_566f6bd20fbe75b3b4d1603c" /></button>
                       <button
                         disabled={
                           busy ||
@@ -5771,21 +5325,13 @@ export default function TtrpgCampaignGuide(props: {
                         }
                         className="rounded border border-success/40 bg-success/5 px-3 py-1.5 text-[10px] text-success disabled:opacity-40"
                       >
-                        确认并创建独立续团
-                      </button>
+                        <SfProjectMessage id="/source_cfd95924d8a5c652645135b2" /></button>
                     </div>
                     {continuationPlan && (
                       <div className="mt-2 rounded border border-border bg-bg-base p-2 text-[10px] text-text-secondary">
-                        <div className="font-mono text-text-muted">
-                          plan {continuationPlan.planHash.slice(0, 16)}… ·{" "}
-                          {continuationPlan.compatibility}
-                        </div>
-                        <div className="mt-1">
-                          继承：{continuationPlan.carried.join("；")}
-                        </div>
-                        <div className="mt-1">
-                          重置：{continuationPlan.reset.join("；")}
-                        </div>
+                        <div className="font-mono text-text-muted"><SfProjectMessage id="/source_031fd4054ce8a59d01d51467" params={{p0: (continuationPlan.planHash.slice(0, 16)), p1: (" "), p2: (continuationPlan.compatibility)}} /></div>
+                        <div className="mt-1"><SfProjectMessage id="/source_4b0af5df4d73a48ac05e7414" params={{p0: (continuationPlan.carried.join("；"))}} /></div>
+                        <div className="mt-1"><SfProjectMessage id="/source_8921d819e0db81e976881196" params={{p0: (continuationPlan.reset.join("；"))}} /></div>
                         {continuationPlan.warnings.map((warning) => (
                           <div key={warning} className="mt-1 text-warning">
                             {warning}
@@ -5794,10 +5340,7 @@ export default function TtrpgCampaignGuide(props: {
                       </div>
                     )}
                     {createdContinuationSessionId != null && (
-                      <p className="mt-2 text-[10px] text-success">
-                        已创建续团 Instance #{createdContinuationSessionId}
-                        ；旧战役未改动，新战役必须重新完成 Session Zero。
-                      </p>
+                      <p className="mt-2 text-[10px] text-success"><SfProjectMessage id="/source_67defa6e164203d8e644ec07" params={{p0: (createdContinuationSessionId)}} /></p>
                     )}
                   </div>
                 </div>
@@ -5807,8 +5350,7 @@ export default function TtrpgCampaignGuide(props: {
             <div className="mt-4 grid gap-3 lg:grid-cols-2">
               <div>
                 <div className="text-xs font-medium text-text-primary">
-                  分场与公开回顾
-                </div>
+                  <SfProjectMessage id="/source_174f3cd754edf48d0dde36d0" /></div>
                 <div className="mt-2 max-h-64 space-y-2 overflow-auto">
                   {visibleContinuity.playSessions.map((session) => (
                     <article
@@ -5829,14 +5371,13 @@ export default function TtrpgCampaignGuide(props: {
                     </article>
                   ))}
                   {!visibleContinuity.playSessions.length && (
-                    <p className="text-xs text-text-muted">尚未开始第一场。</p>
+                    <p className="text-xs text-text-muted"><SfProjectMessage id="/source_d32fd1b616a615b2191514a6" /></p>
                   )}
                 </div>
               </div>
               <div>
                 <div className="text-xs font-medium text-text-primary">
-                  当前可见跨场记忆
-                </div>
+                  <SfProjectMessage id="/source_7094c3677f67cc20e7be1d98" /></div>
                 <div className="mt-2 max-h-64 space-y-2 overflow-auto">
                   {visibleContinuity.memories.slice(-30).map((memory) => (
                     <article
@@ -5852,7 +5393,7 @@ export default function TtrpgCampaignGuide(props: {
                     </article>
                   ))}
                   {!visibleContinuity.memories.length && (
-                    <p className="text-xs text-text-muted">尚无可见记忆。</p>
+                    <p className="text-xs text-text-muted"><SfProjectMessage id="/source_190a928e1fc933fe2c755b0d" /></p>
                   )}
                 </div>
               </div>
@@ -5861,8 +5402,7 @@ export default function TtrpgCampaignGuide(props: {
             {mode === "gm" && campaignState.worldEvolution.length > 0 && (
               <div className="mt-4 space-y-2">
                 <div className="text-xs font-medium text-text-primary">
-                  世界演化复审队列
-                </div>
+                  <SfProjectMessage id="/source_ac5952f24ea9406835584c20" /></div>
                 {campaignState.worldEvolution.map((candidate) => (
                   <article
                     key={candidate.candidateKey}
@@ -5930,10 +5470,7 @@ export default function TtrpgCampaignGuide(props: {
           className="rounded border border-border bg-bg-base p-4"
           data-testid="ttrpg-campaign-progress"
         >
-          <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <CheckCircle2 className="h-4 w-4 text-accent" />
-            主线、成长与结局
-          </div>
+          <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_fea587a8434602170b31118d" params={{p0: (<CheckCircle2 className="h-4 w-4 text-accent" />)}} /></div>
           {(viewerProjection?.clocks.length ?? 0) > 0 && (
             <div
               className="mt-3 grid gap-2 md:grid-cols-2"
@@ -6013,9 +5550,7 @@ export default function TtrpgCampaignGuide(props: {
                   <p className="mt-1 text-xs text-text-muted">
                     {quest.objective}
                   </p>
-                  <div className="mt-2 text-[10px] text-text-secondary">
-                    结论：
-                    {quest.requiredConclusionKeys
+                  <div className="mt-2 text-[10px] text-text-secondary"><SfProjectMessage id="/source_e12c6a7b69458b80d8152797" params={{p0: (quest.requiredConclusionKeys
                       .map((key) => {
                         const known = knownConclusions.has(key);
                         const title =
@@ -6024,24 +5559,18 @@ export default function TtrpgCampaignGuide(props: {
                           )?.title ?? "已确认结论";
                         return `${known ? "✓" : "○"} ${known || mode === "gm" ? title : "未发现结论"}`;
                       })
-                      .join(" · ")}
-                  </div>
+                      .join(" · "))}} /></div>
                 </article>
               );
             })}
           </div>
-          <div className="mt-3 text-xs text-text-secondary">
-            成长：{product.advancement.currencyName}{" "}
-            {product.advancement.totalAwarded}
-            {product.advancement.awardedMilestoneKeys.length > 0
+          <div className="mt-3 text-xs text-text-secondary"><SfProjectMessage id="/source_8bc1a68bb76484296f3ec1d1" params={{p0: (product.advancement.currencyName), p1: (" "), p2: (product.advancement.totalAwarded), p3: (product.advancement.awardedMilestoneKeys.length > 0
               ? ` · ${product.advancement.awardedMilestoneKeys.join("、")}`
-              : " · 尚未结算里程碑"}
-          </div>
+              : " · 尚未结算里程碑")}} /></div>
           {(viewerProjection?.effectReceipts.length ?? 0) > 0 && (
             <div className="mt-3 space-y-2" data-testid="ttrpg-effect-receipts">
               <div className="text-xs font-medium text-text-primary">
-                奖励、惩罚与事实收据
-              </div>
+                <SfProjectMessage id="/source_f92cf801f66af37b23c0bd23" /></div>
               {viewerProjection!.effectReceipts.map((receipt) => (
                 <article
                   key={`${receipt.eventSequence}:${receipt.planKey}`}
@@ -6077,8 +5606,7 @@ export default function TtrpgCampaignGuide(props: {
                 {chosenEnding.epilogue}
               </p>
               <div className="mt-2 text-[10px] text-success">
-                战役已完成，结局、成长和回放已由同一事件冻结。
-              </div>
+                <SfProjectMessage id="/source_2e16118ca010b900b536ec64" /></div>
             </div>
           ) : (
             currentScene?.nextSceneKeys.length === 0 && (
@@ -6119,9 +5647,7 @@ export default function TtrpgCampaignGuide(props: {
                           })
                         }
                         className="rounded border border-accent/40 bg-accent/5 px-3 py-2 text-xs text-accent disabled:opacity-40"
-                      >
-                        选择：{ending.title}
-                      </button>
+                      ><SfProjectMessage id="/source_576330a170f939f4750a97eb" params={{p0: (ending.title)}} /></button>
                     ))}
                   </div>
                 )}
@@ -6147,19 +5673,15 @@ export default function TtrpgCampaignGuide(props: {
             className="rounded border border-border bg-bg-base p-4"
             data-testid="ttrpg-save-and-branch"
           >
-            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <Save className="h-4 w-4 text-accent" />
-              存档与平行分支
-            </div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_b43f9752b8aa5c2acdd65212" params={{p0: (<Save className="h-4 w-4 text-accent" />)}} /></div>
             <p className="mt-1 text-xs text-text-muted">
-              检查点保存当前事件序列；恢复不会覆盖原战役，而会建立可审计的新分支。
-            </p>
+              <SfProjectMessage id="/source_2c0c391b13063015fc6ad936" /></p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               <div className="flex gap-2">
                 <input
                   value={checkpointName}
                   onChange={(event) => setCheckpointName(event.target.value)}
-                  aria-label="正式战役检查点名称"
+                  aria-label={sfProjectCopy.text("/source_cd539cd2ff2c839aeccdf768")}
                   className="min-w-0 flex-1 rounded border border-border bg-bg-surface px-2 py-1.5 text-xs text-text-primary"
                 />
                 <button
@@ -6171,16 +5693,13 @@ export default function TtrpgCampaignGuide(props: {
                     })
                   }
                   className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40"
-                >
-                  <Save className="mr-1 inline h-3.5 w-3.5" />
-                  保存
-                </button>
+                ><SfProjectMessage id="/source_9c9f55c760fb04589adf3a14" params={{p0: (<Save className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
               </div>
               <div className="flex gap-2">
                 <input
                   value={branchTitle}
                   onChange={(event) => setBranchTitle(event.target.value)}
-                  aria-label="正式战役分支名称"
+                  aria-label={sfProjectCopy.text("/source_31417ce2851b41d67881ed4c")}
                   className="min-w-0 flex-1 rounded border border-border bg-bg-surface px-2 py-1.5 text-xs text-text-primary"
                 />
                 <button
@@ -6195,10 +5714,7 @@ export default function TtrpgCampaignGuide(props: {
                     )
                   }
                   className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40"
-                >
-                  <GitBranch className="mr-1 inline h-3.5 w-3.5" />
-                  分支
-                </button>
+                ><SfProjectMessage id="/source_d85be941077b1d14a43898d1" params={{p0: (<GitBranch className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
               </div>
             </div>
             <div className="mt-3 space-y-2">
@@ -6223,14 +5739,14 @@ export default function TtrpgCampaignGuide(props: {
                     }
                     className="rounded p-1 text-text-muted hover:bg-bg-hover hover:text-accent disabled:opacity-40"
                     aria-label={`从检查点 ${checkpoint.name} 建立恢复分支`}
-                    title="从检查点建立恢复分支"
+                    title={sfProjectCopy.text("/source_658cae0b2d266363a9270bd1")}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
               {props.checkpoints.length === 0 && (
-                <p className="text-xs text-text-muted">尚未保存检查点。</p>
+                <p className="text-xs text-text-muted"><SfProjectMessage id="/source_c4713c2af784620880f8e4d1" /></p>
               )}
             </div>
           </section>

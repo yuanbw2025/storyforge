@@ -1,9 +1,12 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect,useRef,useState } from 'react'
 import { readTtrpgOpenTableConversationV1,sendTtrpgOpenTableMessageV1,type TtrpgOpenTableInputV1 } from '../../lib/ttrpg/open-table-service'
 type Page = Awaited<ReturnType<typeof readTtrpgOpenTableConversationV1>>
 export default function TtrpgOpenTableConversation(props: {
   input: TtrpgOpenTableInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void>;
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [page,setPage] = useState<Page | null>(null),[error,setError] = useState(''),[text,setText] = useState(''),[reply,setReply] = useState<string | null>(null)
   const [kind,setKind] = useState<'out-of-character' | 'rules-question'>('out-of-character'),[audience,setAudience] = useState<'party' | 'host-private'>('party'),[saved,setSaved] = useState('')
   const live = useRef(true),generation = useRef(0),submission = useRef(crypto.randomUUID())
@@ -17,25 +20,25 @@ export default function TtrpgOpenTableConversation(props: {
   },[sessionId,viewerKey,projectId,worldId,workId])
   useEffect(() => { live.current = true;setPage(null);void load();return () => { live.current = false;generation.current += 1 } },[load,props.sequence])
   const reset = () => { setText('');setReply(null);setSaved('');submission.current = crypto.randomUUID() }
-  return <details className="sf-open-table-card" data-testid="ttrpg-open-table-conversation"><summary>本桌讨论与规则询问</summary>
-    <p>这些文字不推进冒险时间。主持的规则答复供讨论参考，实际行动仍按冻结规则确认。</p>
-    {error && <p role="alert">{error}</p>}{saved && <p role="status">讨论已保存。</p>}
-    <button disabled={props.busy} onClick={() => void load()}>读取最新讨论</button>
-    {page?.earlierCursor && <button disabled={props.busy} onClick={() => void load(page.earlierCursor!)}>查看更早讨论</button>}
-    <section aria-label="当前身份可见的本桌讨论">{page?.messages.map(m => <article key={m.key}>
+  return <details className="sf-open-table-card" data-testid="ttrpg-open-table-conversation"><summary><SfProjectMessage id="/source_499cad6e3cb5db3598fd9f81" /></summary>
+    <p><SfProjectMessage id="/source_fc72a394a4346e0923f3d74b" /></p>
+    {error && <p role="alert">{error}</p>}{saved && <p role="status"><SfProjectMessage id="/source_f4ac380967bcc23007844158" /></p>}
+    <button disabled={props.busy} onClick={() => void load()}><SfProjectMessage id="/source_923ee5a8a42469bdd6e6975b" /></button>
+    {page?.earlierCursor && <button disabled={props.busy} onClick={() => void load(page.earlierCursor!)}><SfProjectMessage id="/source_e16fb476ebf56c8cd7dbfec9" /></button>}
+    <section aria-label={sfProjectCopy.text("/source_294c3175d65dc22c47d10d48")}>{page?.messages.map(m => <article key={m.key}>
       <p><strong>{m.authorName}</strong> · {m.kind === 'rules-question' ? '规则询问' : m.kind === 'rules-answer' ? '主持答复' : '桌外讨论'} · {m.audience === 'party' ? '本次全队' : '私密：提问者与主持'}</p>
       <p style={{ whiteSpace: 'pre-wrap' }}>{m.text}</p>
-      {m.canReply && <button disabled={props.busy} onClick={() => { reset();setReply(m.key) }}>回复这个规则问题</button>}
+      {m.canReply && <button disabled={props.busy} onClick={() => { reset();setReply(m.key) }}><SfProjectMessage id="/source_dfc432f14676f8a68b17922d" /></button>}
     </article>)}</section>
     {page && <fieldset disabled={props.busy}><legend>{reply ? '回复原规则问题' : '写一条讨论'}</legend>
-      {reply ? <p>答复沿用原问题的可见范围。</p> : <><label>讨论类型<select aria-label="讨论类型" value={kind} onChange={e => setKind(e.target.value as typeof kind)}><option value="out-of-character">桌外讨论</option><option value="rules-question">规则询问</option></select></label>
-        <label>讨论可见范围<select aria-label="讨论可见范围" value={audience} onChange={e => setAudience(e.target.value as typeof audience)}><option value="party">发送给本次全队</option><option value="host-private">仅提问者与真人主持可见</option></select></label></>}
-      <label>讨论内容<textarea aria-label="讨论内容" maxLength={10000} value={text} onChange={e => setText(e.target.value)} /></label>
+      {reply ? <p><SfProjectMessage id="/source_8799853745a3b32905e63495" /></p> : <><label><SfProjectMessage id="/source_86db5611b54d9d37927b165b" params={{p0: (<select aria-label={sfProjectCopy.text("/source_0f0db19dca9d5c3e6eec415b")} value={kind} onChange={e => setKind(e.target.value as typeof kind)}><option value="out-of-character"><SfProjectMessage id="/source_df9130ac7d8537c251855305" /></option><option value="rules-question"><SfProjectMessage id="/source_27cced27ca5a43249000dc62" /></option></select>)}} /></label>
+        <label><SfProjectMessage id="/source_d5e418b51d0527c6b6888400" params={{p0: (<select aria-label={sfProjectCopy.text("/source_d4c2cb060ec38769da1aa7d6")} value={audience} onChange={e => setAudience(e.target.value as typeof audience)}><option value="party"><SfProjectMessage id="/source_e96eaeeaf70dec9f632ef4b4" /></option><option value="host-private"><SfProjectMessage id="/source_3a737ad32f3bb2dcaa65f0d6" /></option></select>)}} /></label></>}
+      <label><SfProjectMessage id="/source_9091da91f409528930730083" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_10eecc50067280f9d4c4b7e9")} maxLength={10000} value={text} onChange={e => setText(e.target.value)} />)}} /></label>
       <button disabled={!text.trim()} onClick={() => void props.perform(async () => {
         const result = await sendTtrpgOpenTableMessageV1({ ...props.input,submissionKey: submission.current,request: reply ? { kind: 'rules-answer',questionKey: reply,text } : { kind,audience,text } })
         if (live.current) { reset();setSaved(result.messageKey);await load() }
       })}>{reply ? '保存主持答复' : '发送讨论'}</button>
-      <button onClick={reset}>另写一条</button>
+      <button onClick={reset}><SfProjectMessage id="/source_920bf4e1b6f691bafa56c355" /></button>
     </fieldset>}
   </details>
 }

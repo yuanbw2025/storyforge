@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { productProductionMessage as notice, ProductProductionUiError, type ProductProductionKey, type ProductProductionUiText } from '../../i18n/product-production'
 import { useProductProductionText, ProductProductionNotice } from './ProductProductionNotice'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -169,7 +170,7 @@ export default function WorldSharingPanel({ project, worldReleaseRevision = 0, o
       <div className="sf-sharing-column">
         <div className="sf-sharing-title"><Share2 className="h-4 w-4" /><strong>{productText('panels104')}</strong></div>
         <p>{latestRelease ? productText('worldVersionExport', { p0: latestRelease.version }) : productText('panels107')}{productText('panels108')}</p>
-        <label className="sf-sharing-label">{productText('panels109')}<select aria-label={productText('panels110')} value={releaseId ?? ''} disabled={busy} onChange={event => setReleaseId(Number(event.target.value) || null)}><option value="">{productText('panels111')}</option>{releases.map(row => <option key={row.id} value={row.id}>v{row.version} · {row.label}</option>)}</select></label>
+        <label className="sf-sharing-label">{productText('panels109')}<select aria-label={productText('panels110')} value={releaseId ?? ''} disabled={busy} onChange={event => setReleaseId(Number(event.target.value) || null)}><option value="">{productText('panels111')}</option>{releases.map(row => <option key={row.id} value={row.id}><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (row.version), p1: (row.label)}} /></option>)}</select></label>
         <label className="sf-sharing-label">{productText('panels112')}<input value={authorName} disabled={busy} onChange={event => setAuthorName(event.target.value)} placeholder={productText('panels113')} /></label>
         <label className="sf-sharing-label">{productText('panels114')}<select value={license} disabled={busy} onChange={event => setLicense(event.target.value as CommunityWorldLicense)}>{LICENSE_OPTIONS.map(option => <option key={option.value} value={option.value}>{productText(option.labelKey)}</option>)}</select></label>
         <fieldset className="sf-sharing-fieldset" disabled={busy}><legend>{productText('panels115')}</legend><div className="sf-sharing-checks">{USE_OPTIONS.map(option => <label key={option.id}><input type="checkbox" checked={allowedUses[option.id]} onChange={event => setAllowedUses(previous => ({ ...previous, [option.id]: event.target.checked }))} />{productText(option.labelKey)}</label>)}</div></fieldset>
@@ -192,7 +193,7 @@ export default function WorldSharingPanel({ project, worldReleaseRevision = 0, o
       <h3>{productText('panels124')}</h3>
       <p>{productText('panels125')}</p>
       {projectId == null || worldId == null ? <p>{productText('panels126')}</p> : null}
-      <label className="sf-sharing-label">{productText('panels127')}<select aria-label={productText('panels128')} value={selectedKey} disabled={busy || libraryLoading || projectId == null || worldId == null} onChange={event => setSelectedKey(event.target.value)}><option value="">{productText('panels129')}</option>{sources.map(choice => <option key={choice.key} value={choice.key}>{choice.declaration.authorName} · v{choice.declaration.sourceWorldVersion} · {choice.declarationHash.slice(0, 12)}</option>)}</select></label>
+      <label className="sf-sharing-label">{productText('panels127')}<select aria-label={productText('panels128')} value={selectedKey} disabled={busy || libraryLoading || projectId == null || worldId == null} onChange={event => setSelectedKey(event.target.value)}><option value="">{productText('panels129')}</option>{sources.map(choice => <option key={choice.key} value={choice.key}><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (choice.declaration.authorName), p1: (choice.declaration.sourceWorldVersion), p2: (choice.declarationHash.slice(0, 12))}} /></option>)}</select></label>
       {libraryLoading && <p>{productText('panels130')}</p>}
       {libraryError && <div className="sf-sharing-error" role="alert">{productText('panels131')}<ProductProductionNotice value={libraryError} failure /></div>}
       {!libraryLoading && !libraryError && projectId != null && sources.length === 0 && <p>{productText('panels132')}</p>}
@@ -206,7 +207,7 @@ export default function WorldSharingPanel({ project, worldReleaseRevision = 0, o
 function SourceDeclarationDetails({ manifest }: { manifest: WorldPackageManifest }) {
   const { productText } = useProductProductionText()
   return <div className="sf-sharing-preview-meta">
-    <strong>{manifest.name}</strong><span>{manifest.sourceWorldCode} · v{manifest.sourceWorldVersion}</span>
+    <strong>{manifest.name}</strong><span><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (manifest.sourceWorldCode), p1: (manifest.sourceWorldVersion)}} /></span>
     <span>{productText('panels135')}{manifest.authorName} · {manifest.license}</span>
     <span>{productText('panels136')}</span><pre aria-label={productText('panels137')} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{manifest.attribution || productText('panels138')}</pre>
     <div>{USE_OPTIONS.map(option => <div key={option.id}>{productText(option.labelKey)}{productText('labelSeparator')}{manifest.allowedUses[option.id] ? productText('panels139') : productText('panels140')}</div>)}</div>

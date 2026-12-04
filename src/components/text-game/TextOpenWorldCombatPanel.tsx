@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Footprints,
@@ -67,6 +68,8 @@ export default function TextOpenWorldCombatPanel({
   onRetry,
   onDismissResult,
 }: TextOpenWorldCombatPanelProps) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const headingRef = useRef<HTMLHeadingElement>(null)
   const previousIdentityRef = useRef<string | null>(null)
   const announcementCursorRef = useRef<{ identity: string; sequence: number } | null>(null)
@@ -117,10 +120,10 @@ export default function TextOpenWorldCombatPanel({
     aria-live="polite"
   >
     <header className="open-world-combat-heading">
-      <span><Shield aria-hidden="true" />战斗记录核对中</span>
-      <small>正在等待同一 Session 的正式事件与状态对齐。</small>
+      <span><SfProjectMessage id="/source_be6624bc005be1608e821a9b" params={{p0: (<Shield aria-hidden="true" />)}} /></span>
+      <small><SfProjectMessage id="/source_e2ed1fbe0b49294320357251" /></small>
     </header>
-    <p>核对完成前不会开放按钮，也不会根据不完整数据猜测战斗结果。</p>
+    <p><SfProjectMessage id="/source_e22896651e05705c64e68bfb" /></p>
   </section>
 
   const execute = (action: TextOpenWorldPlayerCombatActionV1) => {
@@ -157,10 +160,10 @@ export default function TextOpenWorldCombatPanel({
       </div>
       <dl>
         <div><dt>状态</dt><dd>{projection.phase.statusLabel}</dd></div>
-        {projection.phase.round != null && <div><dt>回合</dt><dd>{projection.phase.round}</dd></div>}
-        <div><dt>阶段</dt><dd>{projection.phase.phaseLabel}</dd></div>
-        <div><dt>行动者</dt><dd>{projection.phase.actorLabel ?? '系统结算'}</dd></div>
-        <div><dt>建议等级</dt><dd>{projection.encounter.recommendedLevel}</dd></div>
+        {projection.phase.round != null && <div><dt><SfProjectMessage id="/source_9fb1d89660c28e488f979606" /></dt><dd>{projection.phase.round}</dd></div>}
+        <div><dt><SfProjectMessage id="/source_59eb8d03efea005720fdae40" /></dt><dd>{projection.phase.phaseLabel}</dd></div>
+        <div><dt><SfProjectMessage id="/source_0e2bd07faebd6cc3f1997663" /></dt><dd>{projection.phase.actorLabel ?? '系统结算'}</dd></div>
+        <div><dt><SfProjectMessage id="/source_f6d0c821269907403b06a260" /></dt><dd>{projection.encounter.recommendedLevel}</dd></div>
       </dl>
     </header>
 
@@ -170,17 +173,17 @@ export default function TextOpenWorldCombatPanel({
 
     <div className="open-world-combat-board">
       <article className={`open-world-combat-player ${projection.player.activeActor ? 'is-active' : ''}`}>
-        <header><strong>{projection.player.label}</strong><small>等级 {projection.player.level}</small></header>
+        <header><strong>{projection.player.label}</strong><small><SfProjectMessage id="/source_f09f44054b4f5dbd8464cd0e" params={{p0: (projection.player.level)}} /></small></header>
         <label>
-          <span><Heart aria-hidden="true" />生命 {projection.player.currentHealth}/{projection.player.maximumHealth}</span>
+          <span><SfProjectMessage id="/source_161f390b5b48d4ba6fb371e6" params={{p0: (<Heart aria-hidden="true" />), p1: (projection.player.currentHealth), p2: (projection.player.maximumHealth)}} /></span>
           <progress value={projection.player.currentHealth} max={projection.player.maximumHealth} />
           <small>{percentage(projection.player.healthRatio)}%</small>
         </label>
         <label>
-          <span><Sparkles aria-hidden="true" />技能资源 {projection.player.skillResource}/{projection.player.maximumSkillResource}</span>
+          <span><SfProjectMessage id="/source_87e3944eaff0694032f54070" params={{p0: (<Sparkles aria-hidden="true" />), p1: (projection.player.skillResource), p2: (projection.player.maximumSkillResource)}} /></span>
           <progress value={projection.player.skillResource} max={projection.player.maximumSkillResource} />
         </label>
-        <div className="open-world-combat-statuses" aria-label="玩家状态">
+        <div className="open-world-combat-statuses" aria-label={sfProjectCopy.text("/source_96b47526d94cd6de60cbe8aa")}>
           {projection.player.statuses.map((status, index) => <span
             key={`${status.title}:${index}`}
             data-polarity={status.polarity}
@@ -190,12 +193,12 @@ export default function TextOpenWorldCombatPanel({
             {status.title}{status.stacks != null && status.stacks > 1 ? ` ×${status.stacks}` : ''}
             {status.remainingTurns != null ? ` · ${status.remainingTurns} 回合` : ''}
           </span>)}
-          {!projection.player.statuses.length && <small>当前没有状态效果</small>}
+          {!projection.player.statuses.length && <small><SfProjectMessage id="/source_3f091b31b8a59aca24985097" /></small>}
         </div>
       </article>
 
       {projection.compatibility.turnState && <fieldset className="open-world-combat-enemies">
-        <legend>选择敌人目标</legend>
+        <legend><SfProjectMessage id="/source_d3453c98e4c28680f3d15e0b" /></legend>
         {projection.enemies.map((enemy, index) => {
           const inputId = `text-open-world-combat-target-${index}`
           return <label key={enemy.combatantKey} className={`${enemy.activeActor ? 'is-active' : ''} ${enemy.defeated ? 'is-defeated' : ''}`} htmlFor={inputId}>
@@ -210,10 +213,10 @@ export default function TextOpenWorldCombatPanel({
             />
             <span>
               <strong>{enemy.label}</strong>
-              <small>等级 {enemy.level}{enemy.defeated ? ' · 已击败' : enemy.activeActor ? ' · 正在行动' : ''}</small>
+              <small><SfProjectMessage id="/source_8d62e11612539fb2a21155b1" params={{p0: (enemy.level), p1: (enemy.defeated ? ' · 已击败' : enemy.activeActor ? ' · 正在行动' : '')}} /></small>
             </span>
             <span className="open-world-combat-enemy-health">
-              <span>生命 {enemy.currentHealth}/{enemy.maximumHealth}</span>
+              <span><SfProjectMessage id="/source_1195a2681ad4046dea6bea25" params={{p0: (enemy.currentHealth), p1: (enemy.maximumHealth)}} /></span>
               <progress value={enemy.currentHealth} max={enemy.maximumHealth} />
               <small>{percentage(enemy.healthRatio)}%</small>
             </span>
@@ -231,7 +234,7 @@ export default function TextOpenWorldCombatPanel({
             </span>}
           </label>
         })}
-        {!projection.enemies.length && <p>此版本没有可验证的敌人生命投影。</p>}
+        {!projection.enemies.length && <p><SfProjectMessage id="/source_a6e9dbd4e224bf77d9f377c7" /></p>}
       </fieldset>}
     </div>
 
@@ -241,7 +244,7 @@ export default function TextOpenWorldCombatPanel({
         : '正在完成本回合的正式结算。'}
     </p>}
 
-    {!projection.compatibility.readOnly && projection.result.status === 'none' && <section className="open-world-combat-actions" aria-label="战斗操作">
+    {!projection.compatibility.readOnly && projection.result.status === 'none' && <section className="open-world-combat-actions" aria-label={sfProjectCopy.text("/source_1288c642aaca5781930643df")}>
       {GROUPS.map(group => {
         const Icon = group.icon
         const actions = actionsByGroup.get(group.key) ?? []
@@ -270,19 +273,19 @@ export default function TextOpenWorldCombatPanel({
                 {!!reasons.length && <small id={reasonId} className="open-world-combat-action-reason">{uniqueForRender(reasons).join('；')}</small>}
               </div>
             })}
-            {!actions.length && <p>当前版本没有这一类可用操作。</p>}
+            {!actions.length && <p><SfProjectMessage id="/source_ad1b7b542ac0e7b1dd93df6a" /></p>}
           </div>
         </article>
       })}
     </section>}
 
-    {!!projection.log.length && <section className="open-world-combat-log" aria-label="本场战斗记录">
-      <header><strong>战斗记录</strong><small>仅显示本场已结算的正式事件</small></header>
+    {!!projection.log.length && <section className="open-world-combat-log" aria-label={sfProjectCopy.text("/source_6f8fbb539d5bf320a72bbf86")}>
+      <header><strong><SfProjectMessage id="/source_267c8e791f954117828f54e7" /></strong><small><SfProjectMessage id="/source_b95456216e4009566b1d1067" /></small></header>
       <ol>
         {projection.log.slice(-16).reverse().map(entry => <li key={entry.id} data-tone={entry.tone}>
           <div><span>{entry.round == null ? '结算' : `第 ${entry.round} 回合`}</span><p>{entry.summary}</p></div>
           {!!entry.details.length && <details>
-            <summary>结算详情</summary>
+            <summary><SfProjectMessage id="/source_a9c3b76cfa6de646f565e5e3" /></summary>
             <ul>{entry.details.map((detail, index) => <li key={index}>{detail}</li>)}</ul>
           </details>}
         </li>)}
@@ -303,18 +306,16 @@ export default function TextOpenWorldCombatPanel({
         <strong>{projection.reward.status === 'granted' ? projection.reward.title ?? '战斗奖励' : '战斗奖励'}</strong>
         {projection.reward.status === 'granted' ? <ul>
           {projection.reward.items.map((item, index) => <li key={`${item.kind}:${index}`}>{item.label}</li>)}
-          {!projection.reward.items.length && <li>奖励已结算，本次没有可展示的数值变化。</li>}
+          {!projection.reward.items.length && <li><SfProjectMessage id="/source_8678333b3f9b09f7b19f504e" /></li>}
         </ul> : projection.reward.status === 'settling'
-          ? <p>奖励正在按正式记录结算，请稍候。</p>
-          : projection.reward.status === 'none' ? <p>本场遭遇没有奖励。</p>
-            : <p>此旧版记录无法证明实际奖励，不作推测。</p>}
+          ? <p><SfProjectMessage id="/source_eaaa285f0dc907b8ccdc20e8" /></p>
+          : projection.reward.status === 'none' ? <p><SfProjectMessage id="/source_193c6ca3e1d1be492b172932" /></p>
+            : <p><SfProjectMessage id="/source_02b320a5cc08b377532bdc2e" /></p>}
       </div>}
       {projection.result.status === 'defeat' && <div className="open-world-combat-recovery" data-testid="text-open-world-defeat-recovery">
-        <p>战前重试会保留这条失败时间线，并从战斗开始前建立新分支；复活会保留已经发生的消耗与事件，在所选安全点恢复。两者都不会使主线失败。</p>
+        <p><SfProjectMessage id="/source_9405d0b9969387365c0b14b2" /></p>
         <div>
-          <button type="button" disabled={busy || !projection.recovery.retryAvailable} onClick={onRetry}>
-            <RotateCcw aria-hidden="true" />战前重试（新分支）
-          </button>
+          <button type="button" disabled={busy || !projection.recovery.retryAvailable} onClick={onRetry}><SfProjectMessage id="/source_23520002fce66d36f6e69949" params={{p0: (<RotateCcw aria-hidden="true" />)}} /></button>
           {projection.recovery.respawnActions.map(action => <button
             key={action.actionKey}
             type="button"
@@ -330,12 +331,10 @@ export default function TextOpenWorldCombatPanel({
                 targetKey: null,
               })
             }}
-          >
-            <Heart aria-hidden="true" />{action.title}（保留进度）
-          </button>)}
+          ><SfProjectMessage id="/source_e88a1de857a1927156acab90" params={{p0: (<Heart aria-hidden="true" />), p1: (action.title)}} /></button>)}
         </div>
         {projection.recovery.retryUnavailableReason && <small>{projection.recovery.retryUnavailableReason}</small>}
-        {!projection.recovery.respawnActions.some(action => action.available) && <small>当前没有已解锁的安全复活点，仍可使用读档。</small>}
+        {!projection.recovery.respawnActions.some(action => action.available) && <small><SfProjectMessage id="/source_3b9bb5b4f2f5b54e858e3c33" /></small>}
       </div>}
       {(projection.result.status === 'victory' || projection.result.status === 'escaped') && <button
         type="button"
@@ -343,8 +342,7 @@ export default function TextOpenWorldCombatPanel({
         disabled={busy || projection.reward.status === 'settling'}
         onClick={onDismissResult}
       >
-        返回当前场景
-      </button>}
+        <SfProjectMessage id="/source_f8b38cea80ac026469408b92" /></button>}
     </section>}
   </section>
 }

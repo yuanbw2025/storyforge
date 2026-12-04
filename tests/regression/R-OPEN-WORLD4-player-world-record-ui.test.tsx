@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TextOpenWorldWorldRecordPanel from '../../src/components/text-game/TextOpenWorldWorldRecordPanel'
 import type { TextOpenWorldPlayerWorldRecordProjectionV1 } from '../../src/lib/open-world/player-world-record'
+import { changeLanguage } from '../../src/i18n'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -186,5 +187,36 @@ describe('Text Open World G4-11 · 世界记录 UI', () => {
     expect(host.textContent).toContain('还没有可回顾的见闻与发现')
     await act(async () => tab(host, '成就').click())
     expect(host.textContent).toContain('还没有获得成就')
+  })
+
+  it('updates real bound text and attributes without replacing the active input or changing supplied content', async () => {
+    const previousUrl = window.location.href
+    vi.stubEnv('DEV', true)
+    window.history.replaceState(null, '', '/?i18nPreview=1')
+    const projection = recordProjection(), original = JSON.stringify(projection)
+    await act(async () => root.render(createElement(TextOpenWorldWorldRecordPanel, {
+      sessionKey: 1, projection, onFocusLocation: () => undefined,
+    })))
+    await act(async () => tab(host, '百科').click())
+    const input = host.querySelector('input')!
+    const authorText = 'Utilisateur écrit / 作者原文 {p1}'
+    await act(async () => setInput(input, authorText))
+    try {
+      await act(async () => { expect(await changeLanguage('en')).toBe(true) })
+      expect(host.querySelector('h2')?.textContent).toBe('World record')
+      expect(input.placeholder).toBe('Search by name or known content')
+      expect(host.querySelector('input')).toBe(input)
+      expect(input.value).toBe(authorText)
+      await act(async () => { expect(await changeLanguage('fr')).toBe(true) })
+      expect(host.querySelector('h2')?.textContent).toBe('Fiche du monde')
+      expect(input.placeholder).toBe('Rechercher par nom ou par contenu connu')
+      expect(host.querySelector('input')).toBe(input)
+      expect(input.value).toBe(authorText)
+      expect(JSON.stringify(projection)).toBe(original)
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      window.history.replaceState(null, '', previousUrl)
+      vi.unstubAllEnvs()
+    }
   })
 })

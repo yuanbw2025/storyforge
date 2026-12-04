@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { readOwnedRows, resolveScope } from '../../lib/workspace/scope'
@@ -44,13 +45,15 @@ function PlaceLinks({ project }: { project: Project }) {
     }).catch(reason => { if (active) setError(String(reason)) })
     return () => { active = false }
   }, [project.id, project.activeWorldId, project.enableMultiWorld, group])
-  return <div className="space-y-2 p-4 text-sm">{error && <p role="alert">{error}</p>}{lines.map((line, index) => <p key={index} className="rounded border border-border p-2">{line}</p>)}{!error && !lines.length && <p>暂无已有的地点关联。可在“城池词条”选择地点；地理树和地图数据继续保留在原视图。</p>}</div>
+  return <div className="space-y-2 p-4 text-sm">{error && <p role="alert">{error}</p>}{lines.map((line, index) => <p key={index} className="rounded border border-border p-2">{line}</p>)}{!error && !lines.length && <p><SfProjectMessage id="/source_4c09a66682f3d83b5b37598f" /></p>}</div>
 }
 
 export default function PlacesWorkspace({ project, tab, onTab }: { project: Project; tab: PlacesTab; onTab: (tab: PlacesTab) => void }) {
-  return <section className="min-w-0" aria-label="地点与地图工作区">
-    <header className="border-b border-border p-4"><h2 className="font-semibold">地点与地图</h2><nav className="my-3 flex flex-wrap gap-2" aria-label="地点与地图视图">{TABS.map(([key, label]) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => onTab(key)} className={`rounded px-3 py-1.5 text-sm ${tab === key ? 'bg-accent/10 text-accent' : 'bg-bg-base text-text-muted'}`}>{label}</button>)}</nav><p className="text-xs text-text-muted">{TABS.find(([key]) => key === tab)?.[2]}</p></header>
-    <Suspense fallback={<p role="status" className="p-4">正在读取地点资料…</p>}>
+  const sfProjectCopy = useSfProjectCopy()
+
+  return <section className="min-w-0" aria-label={sfProjectCopy.text("/source_0f4363dc7d9807aee69a6e26")}>
+    <header className="border-b border-border p-4"><h2 className="font-semibold"><SfProjectMessage id="/source_91aaf06885b8006009139da3" /></h2><nav className="my-3 flex flex-wrap gap-2" aria-label={sfProjectCopy.text("/source_4e05c3030c5ce52d1ad11995")}>{TABS.map(([key, label]) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => onTab(key)} className={`rounded px-3 py-1.5 text-sm ${tab === key ? 'bg-accent/10 text-accent' : 'bg-bg-base text-text-muted'}`}>{label}</button>)}</nav><p className="text-xs text-text-muted">{TABS.find(([key]) => key === tab)?.[2]}</p></header>
+    <Suspense fallback={<p role="status" className="p-4"><SfProjectMessage id="/source_f391c376804fe4bfddc53ecf" /></p>}>
       {tab === 'locations' ? <LocationPanel project={project} /> : tab === 'geography' ? <GeographyPanel project={project} /> : tab === 'world-map' ? <WorldMapPanel project={project} /> : tab === 'city' ? <CodexPanel project={project} fixedCategoryKeys={['city']} embedded /> : <PlaceLinks project={project} />}
     </Suspense>
   </section>

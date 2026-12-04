@@ -14,8 +14,11 @@ export function collectProjectCopyBindings(tree) {
     getNewLine: () => '\n',
   }
   const checker = ts.createProgram([tree.fileName], { noLib: true, noResolve: true, jsx: ts.JsxEmit.ReactJSX }, host).getTypeChecker()
+  const importNames = new Set(tree.statements.filter(ts.isImportDeclaration)
+    .flatMap(statement => statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings)
+      ? statement.importClause.namedBindings.elements.map(element => element.name.text) : []))
   function imported(node, module, name) {
-    if (!ts.isIdentifier(node)) return false
+    if (!ts.isIdentifier(node) || !importNames.has(node.text)) return false
     return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => {
       if (!ts.isImportSpecifier(declaration) || declaration.isTypeOnly || (declaration.propertyName ?? declaration.name).text !== name) return false
       const statement = declaration.parent.parent.parent

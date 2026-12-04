@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope, WorldRevision } from '../../lib/types'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -14,6 +15,8 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
   revisions: WorldRevision[]
   onSealed: (revision: WorldRevision) => Promise<void>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [tasks, setTasks] = useState<Awaited<ReturnType<typeof listNarrativeCompilationTasksV1>>>([])
   const [task, setTask] = useState<LoadedTask | null>(null)
   const [includeWork, setIncludeWork] = useState(false)
@@ -68,51 +71,51 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
     try { return JSON.parse(row.manifestJson).version === 4 } catch { return false }
   })
   const comparisonParent = task?.checkpoint.baseline ? revisions.find(row => row.contentHash === task.checkpoint.baseline!.contentHash)?.id : parentRevisionId
-  return <div className="space-y-3 rounded border border-border p-3" aria-label="实验性叙事编译与恢复">
-    <strong>实验：叙事世界编译</strong>
-    <p className="text-sm text-text-secondary">先核验所选原文和已审核内容，再由你确认冻结。编译无需调用模型；完成后不会自动发布。</p>
-    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={includeWork} disabled={busy || disabled}
-      onChange={event => setIncludeWork(event.target.checked)} />同时包含当前工作区作品的已确认正文与叙事</label>
-    {comparisonRevisions.length > 0 && <label className="sf-world-pipeline-field">修改影响的比较基准<select value={baseRevisionId ?? ''} disabled={busy || disabled}
+  return <div className="space-y-3 rounded border border-border p-3" aria-label={sfProjectCopy.text("/source_8a91ca2df46b69096e5c579f")}>
+    <strong><SfProjectMessage id="/source_87b8d4fda1e302583bdc11b4" /></strong>
+    <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_df8ce72e58c3d1d63e2371d1" /></p>
+    <label className="flex items-center gap-2 text-sm"><SfProjectMessage id="/source_9a6463601668900197be5d36" params={{p0: (<input type="checkbox" checked={includeWork} disabled={busy || disabled}
+      onChange={event => setIncludeWork(event.target.checked)} />)}} /></label>
+    {comparisonRevisions.length > 0 && <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_3c05d68d6f29bf325276fc4f" params={{p0: (<select value={baseRevisionId ?? ''} disabled={busy || disabled}
       onChange={event => setBaseRevisionId(Number(event.target.value) || null)}>
-      <option value="">首次或全量编译</option>
-      {comparisonRevisions.map(row => <option key={row.id} value={row.id}>修订 {row.revision} · {row.label}</option>)}
-    </select></label>}
-    <button className="sf-button sf-button-secondary" disabled={busy || disabled || selectedTables.length === 0} onClick={() => compile(true)}>捕获并编译所选内容</button>
-    {tasks.length > 0 && <label className="sf-world-pipeline-field">已保存的编译任务<select value={task?.snapshot.run.id ?? ''} disabled={busy || disabled}
-      onChange={event => void act(() => reload(Number(event.target.value)))}>{tasks.map(row => <option key={row.id} value={row.id}>任务 {row.id} · {labels[row.status] ?? row.status}</option>)}</select></label>}
+      <option value=""><SfProjectMessage id="/source_1c7b94ee593a29f3c3613a4f" /></option>
+      {comparisonRevisions.map(row => <option key={row.id} value={row.id}><SfProjectMessage id="/source_9dbb4102f5d4ab9bce6c0500" params={{p0: (row.revision), p1: (row.label)}} /></option>)}
+    </select>)}} /></label>}
+    <button className="sf-button sf-button-secondary" disabled={busy || disabled || selectedTables.length === 0} onClick={() => compile(true)}><SfProjectMessage id="/source_96919d9c8baf98d5d6b41668" /></button>
+    {tasks.length > 0 && <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_150c2934158d795c0878d47d" params={{p0: (<select value={task?.snapshot.run.id ?? ''} disabled={busy || disabled}
+      onChange={event => void act(() => reload(Number(event.target.value)))}>{tasks.map(row => <option key={row.id} value={row.id}>任务 {row.id} · {labels[row.status] ?? row.status}</option>)}</select>)}} /></label>}
     {task && <>
-      <p data-testid="narrative-compilation-state">{labels[state!] ?? state} · 已尝试 {task.snapshot.projection.steps['world.narrative.compile-v4']?.attempt ?? 0}/3 次</p>
-      {sealed && <p>这份编译结果已冻结为修订 {sealed.revision}，发布状态见上方版本列表。</p>}
-      <p className="text-sm text-text-secondary">这份快照包含 {task.checkpoint.selectedTables.length} 个内容领域；{task.checkpoint.includeWorkSources ? '含当前作品的确认内容' : '仅世界草稿内容'}。</p>
+      <p data-testid="narrative-compilation-state"><SfProjectMessage id="/source_3f52d09e9920b91cad2ab99e" params={{p0: (labels[state!] ?? state), p1: (task.snapshot.projection.steps['world.narrative.compile-v4']?.attempt ?? 0)}} /></p>
+      {sealed && <p><SfProjectMessage id="/source_e654419bd32d109f3283d1b3" params={{p0: (sealed.revision)}} /></p>}
+      <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_0ed9049bcb4f29d10b370b27" params={{p0: (task.checkpoint.selectedTables.length), p1: (task.checkpoint.includeWorkSources ? '含当前作品的确认内容' : '仅世界草稿内容')}} /></p>
       {task.staleReason && <p role="alert">{task.staleReason}</p>}
-      {update && <section aria-label="世界修改影响" className="space-y-2 rounded border border-border p-2">
-        <strong>修改影响与分片复用</strong>
-        <p>直接变更 {update.impact.changedSemanticIds.length} 项；依赖待重验 {update.impact.staleSemanticIds.length} 项；需作者复核 {update.impact.reviewKeys.length} 项。</p>
-        <p>原文索引分片：重建 {update.indexReuse.rebuiltSources.length}，复用 {update.indexReuse.reusedSources.length}。语义核验和全局关系装配仍完整执行。</p>
-        <p className="text-sm text-text-secondary">这是当前草稿的检查清单。正文、锁定内容和已封存版本均未被自动修改。</p>
-        {update.impact.unknownCoverage.length > 0 && <p role="status">仍有未表达的内容或依赖，相关条目已标为待复核。</p>}
-        <details><summary>查看逐项依据</summary><ul className="max-h-72 overflow-auto text-sm">
+      {update && <section aria-label={sfProjectCopy.text("/source_6a2c2d2c718543c569c7a380")} className="space-y-2 rounded border border-border p-2">
+        <strong><SfProjectMessage id="/source_27ff08ca214bb7a9b9113f1b" /></strong>
+        <p><SfProjectMessage id="/source_bc59d2a2fdc14bea7cdb2163" params={{p0: (update.impact.changedSemanticIds.length), p1: (update.impact.staleSemanticIds.length), p2: (update.impact.reviewKeys.length)}} /></p>
+        <p><SfProjectMessage id="/source_5bc15b7aecbe1af77227dc86" params={{p0: (update.indexReuse.rebuiltSources.length), p1: (update.indexReuse.reusedSources.length)}} /></p>
+        <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_098b6619c77760259fd2cb57" /></p>
+        {update.impact.unknownCoverage.length > 0 && <p role="status"><SfProjectMessage id="/source_abe284ef84aa0fc889f2608d" /></p>}
+        <details><summary><SfProjectMessage id="/source_dda9d29c6f4d18e0947341f6" /></summary><ul className="max-h-72 overflow-auto text-sm">
           {update.impact.items.filter(item => item.disposition !== 'unaffected').map(item => <li key={item.key}>
             <strong>{({ rebuild: '重建', stale: '待重验', review: '待复核' } as Record<string, string>)[item.disposition]}</strong>
             {item.locked && ' · 作者已锁定'} · {item.label}
-            {item.fieldDiffs.length > 0 && <div>变更：{[...new Set(item.fieldDiffs.map(field => fieldLabel(field.pointer)))].join('、')}</div>}
-            {item.path.length > 0 && <div>影响路径：{!item.pathComplete && `${impactNames.get(item.pathRootKey!) ?? '变更来源'} → … → `}{[impactNames.get(item.path[0].from) ?? '原文证据', ...item.path.map(edge => impactNames.get(edge.to) ?? '相关内容')].join(' → ')}{!item.pathComplete && '（这里只展示最近 64 个依赖，完整关系仍保留）'}</div>}
-            {item.unknownEdges.length > 0 && <div>覆盖不足，无法排除未声明的语义影响。</div>}
+            {item.fieldDiffs.length > 0 && <div><SfProjectMessage id="/source_bdf94365fe93c49a8fc5d25f" params={{p0: ([...new Set(item.fieldDiffs.map(field => fieldLabel(field.pointer)))].join('、'))}} /></div>}
+            {item.path.length > 0 && <div><SfProjectMessage id="/source_ba8f5785cc94404231282025" params={{p0: (!item.pathComplete && `${impactNames.get(item.pathRootKey!) ?? '变更来源'} → … → `), p1: ([impactNames.get(item.path[0].from) ?? '原文证据', ...item.path.map(edge => impactNames.get(edge.to) ?? '相关内容')].join(' → ')), p2: (!item.pathComplete && '（这里只展示最近 64 个依赖，完整关系仍保留）')}} /></div>}
+            {item.unknownEdges.length > 0 && <div><SfProjectMessage id="/source_3cf338195e96ca51b4388dbd" /></div>}
           </li>)}
         </ul></details>
       </section>}
       <div className="sf-world-pipeline-actions">
-        <button className="sf-button sf-button-secondary" disabled={busy || disabled || Boolean(terminal) || unavailable} onClick={() => compile(false)}>继续编译</button>
+        <button className="sf-button sf-button-secondary" disabled={busy || disabled || Boolean(terminal) || unavailable} onClick={() => compile(false)}><SfProjectMessage id="/source_71b1465600ab501ab22368ce" /></button>
         <button className="sf-button sf-button-secondary" disabled={disabled || Boolean(terminal) || task.historicalOnly}
           onClick={() => { void cancelNarrativeCompilationTaskV1(scope, task.snapshot.run.id).then(() => reload(task.snapshot.run.id))
-            .catch(error => setMessage(error instanceof Error ? error.message : '取消失败')) }}>取消任务</button>
-        <button className="sf-button sf-button-secondary" disabled={busy || disabled} onClick={() => void act(() => reload(task.snapshot.run.id))}>刷新任务状态</button>
+            .catch(error => setMessage(error instanceof Error ? error.message : '取消失败')) }}><SfProjectMessage id="/source_537d17f1c5313861fc1d1244" /></button>
+        <button className="sf-button sf-button-secondary" disabled={busy || disabled} onClick={() => void act(() => reload(task.snapshot.run.id))}><SfProjectMessage id="/source_b2786a12592cc5e796da4997" /></button>
         <button className="sf-button sf-button-primary" disabled={busy || disabled || state !== 'completed' || unavailable || Boolean(sealed)} onClick={() => void act(async () => {
           const revision = await sealNarrativeCompilationTaskV1({ scope, runId: task.snapshot.run.id, label, parentRevisionId: comparisonParent })
           setMessage(`已冻结为修订 ${revision.revision}。发布版本仍需单独确认。`)
           await onSealed(revision)
-        })}>将编译结果冻结为修订</button>
+        })}><SfProjectMessage id="/source_3e28b227445f6d46ffc4b265" /></button>
       </div>
     </>}
     {message && <p role="status">{message}</p>}

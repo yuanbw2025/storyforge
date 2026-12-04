@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useSyncExternalStore } from 'react'
 import { Info } from 'lucide-react'
 import { FILE_LIMIT_HINTS } from '../../../lib/doc-parser'
@@ -45,17 +46,12 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
       {textLayerNotice && <div role="status" className="mb-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs text-warning">{textLayerNotice}</div>}
       {csvGrid && <CsvPreviewCardV1 grid={csvGrid} />}
       {docxStructure && <DocxPreviewCardV1 structure={docxStructure} />}
-      <h2 className="text-xl font-bold text-text-primary mb-1">📥 AI 分块文档解析</h2>
-      <p className="text-sm text-text-muted">
-        上传文档（设定集、成品小说、大纲草稿等），AI 分块串行解析
-        <span className="text-accent">世界观 / 角色 / 大纲章节 / Codex 实体候选</span>。
-        开始解析前先选择写入<strong>当前项目</strong>还是<strong>项目参考</strong>；
-        每块结果先由你审查、修改并确认。项目导入的词条可在最后单独审查。
-      </p>
+      <h2 className="text-xl font-bold text-text-primary mb-1"><SfProjectMessage id="/source_14f8ec3631feae63b780a6b0" /></h2>
+      <p className="text-sm text-text-muted"><SfProjectMessage id="/source_8a5af423f396b179ba450197" params={{p0: (<span className="text-accent"><SfProjectMessage id="/source_c4df1ed8bf16f7b6182f61d2" /></span>), p1: (<strong><SfProjectMessage id="/source_bf962b2b913f6ce56d75b408" /></strong>), p2: (<strong>项目参考</strong>)}} /></p>
       <div className="mt-2 bg-bg-surface border border-border rounded-lg p-3 text-xs text-text-secondary">
         <div className="flex items-center gap-1.5 mb-1.5 text-text-primary">
           <Info className="w-3.5 h-3.5 text-accent" />
-          <span className="font-medium">支持的文件格式与大小上限</span>
+          <span className="font-medium"><SfProjectMessage id="/source_0684f2071e21c845b0ccd44f" /></span>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {FILE_LIMIT_HINTS.map(hint => (
@@ -66,28 +62,24 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
             </div>
           ))}
         </div>
-        <div className="mt-2 text-[11px] text-text-muted leading-relaxed">
-          {automaticChunking ? '按章节或段落完整读取，AI 串行处理，不以固定 token 上限截取原文。'
-            : <>文档按「章节边界」或「段落 / 字符数」切块，每块约 {chunkSize.toLocaleString()} 字，AI 串行处理。</>}<br />
-          大文本仅显示开头预览，完整原件按需读取，不要求手工拆文件。<br />
-          XLSX 表格保留工作表、单元格坐标、合并区域及公式缓存值；不执行公式，图片、图表、批注和排版请对照原件。旧 .xls / 宏表请先另存为无宏 .xlsx。<br />
-          🔍 扫描件或图片型 PDF 没有可复制文本层时不会进入解析：结果会明确提示「未识别到可复制文本，已保留原件」，原件仍可查看/下载，补上可复制文本后再开始。<br />
-          ✨ <strong>上传后原文会自动存档到浏览器本地 IndexedDB</strong>，存档成功后，回到原世界和作品可以续跑；存档缺失时须重新上传同一文件。
-        </div>
+        <div className="mt-2 text-[11px] text-text-muted leading-relaxed"><SfProjectMessage id="/source_abc9abbcf562a42890a8c245" params={{p0: (automaticChunking ? '按章节或段落完整读取，AI 串行处理，不以固定 token 上限截取原文。'
+            : <><SfProjectMessage id="/source_bd57ffc5b1ea814ed29a1cdd" params={{p0: (chunkSize.toLocaleString())}} /></>), p1: (<br />), p2: (<br />), p3: (<br />), p4: (<br />), p5: (<strong><SfProjectMessage id="/source_6514f5cce0660b59fc75df96" /></strong>)}} /></div>
       </div>
     </div>
   )
 }
 
 function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const tables = structure.blocks.filter(block => block.kind === 'table')
-  return <details className="mb-3 rounded-lg border border-border bg-bg-surface p-3 text-xs" aria-label="Word 文档结构对照">
-    <summary className="cursor-pointer font-medium">Word 文档结构对照 · {structure.blocks.length} 段结构 · {tables.length} 张表格</summary>
+  return <details className="mb-3 rounded-lg border border-border bg-bg-surface p-3 text-xs" aria-label={sfProjectCopy.text("/source_3d8ab3dd5a815df6c8dba95c")}>
+    <summary className="cursor-pointer font-medium"><SfProjectMessage id="/source_53fede969019efea9d3453dd" params={{p0: (structure.blocks.length), p1: (tables.length)}} /></summary>
     {structure.notices.map((notice, index) => <p className="my-2 text-text-muted" key={index}>{notice}</p>)}
-    <p className="my-2 text-text-muted">预览前 20 段结构，每张表显示前 8 行、每行前 12 格；只限制此处展示，原件和解析原文保持完整。</p>
+    <p className="my-2 text-text-muted"><SfProjectMessage id="/source_0a75fbd94956a93e90beccb9" /></p>
     <div className="max-h-96 space-y-2 overflow-auto">
       {structure.blocks.slice(0, 20).map(block => <div key={block.index} className="rounded border border-border p-2">
-        <p className="mb-1 text-text-muted">第 {block.index + 1} 段 · {block.kind === 'table' ? `表格（${block.rows.length} 行）` : block.kind === 'heading' ? `标题 ${block.level}` : '段落'}</p>
+        <p className="mb-1 text-text-muted"><SfProjectMessage id="/source_817c08ca382b19f4971f5047" params={{p0: (block.index + 1), p1: (block.kind === 'table' ? `表格（${block.rows.length} 行）` : block.kind === 'heading' ? `标题 ${block.level}` : '段落')}} /></p>
         {block.kind === 'table' ? <table className="border-collapse" aria-label={`Word 第 ${block.index + 1} 段表格`}><tbody>{block.rows.slice(0, 8).map((row, ri) => <tr key={ri}>{row.slice(0, 12).map((cell, ci) => <td
           key={ci} colSpan={cell.colSpan} rowSpan={cell.rowSpan} className="max-w-xs whitespace-pre-wrap border border-border p-2 align-top">{cell.text}</td>)}</tr>)}</tbody></table>
           : <p className="whitespace-pre-wrap">{block.text || '（空段落）'}</p>}
@@ -120,9 +112,7 @@ export function ImportReusableSessionBanner({
   const confirmed = session.chunks.every(chunk => chunk.durableParse?.confirmation)
   return (
     <div className="rounded-lg border border-purple-400/40 bg-purple-400/5 p-3 text-xs">
-      <div className="flex items-center gap-1.5 font-medium text-purple-300 mb-1">
-        📦 检测到已解析《{session.filename}》（{session.totalChars.toLocaleString()} 字 · {session.totalChunks} 块）
-      </div>
+      <div className="flex items-center gap-1.5 font-medium text-purple-300 mb-1"><SfProjectMessage id="/source_737e641e7ed1e88190b43384" params={{p0: (session.filename), p1: (session.totalChars.toLocaleString()), p2: (session.totalChunks)}} /></div>
       <div className="text-text-muted mb-2 leading-relaxed">
         {confirmed ? '可以查看确认结果，或按需将已审查的内容应用到其他模块。' : '这是旧版解析记录，可查看原报告。'}
         {!originalTextAvailable && confirmed && ' 深层分析需要恢复原文件。'}
@@ -130,29 +120,22 @@ export function ImportReusableSessionBanner({
       <div className="flex flex-wrap gap-2">
         <button disabled={applying} onClick={onShowReport}
           className="px-3 py-1.5 rounded border border-purple-400/60 text-purple-200 hover:bg-purple-400/10 disabled:opacity-50">
-          查看导入记录
-        </button>
+          <SfProjectMessage id="/source_b7aa7735b5362a275ae914b2" /></button>
         {onRestoreOriginal && <button onClick={onRestoreOriginal} disabled={applying}
           className="px-3 py-1.5 rounded border border-purple-400/60 text-purple-200 hover:bg-purple-400/10">
-          用当前文件恢复原文
-        </button>}
+          <SfProjectMessage id="/source_ae5f5b9e5357eb00890da72c" /></button>}
         {confirmed && session.importTarget === 'reference' && <button disabled={applying} onClick={onApplyProject}
           className="px-3 py-1.5 rounded bg-accent text-white hover:bg-accent/90 disabled:opacity-50 font-medium">
-          采用到当前项目设定库
-        </button>}
+          <SfProjectMessage id="/source_38c98beb0173d4ce4dfc7385" /></button>}
         {confirmed && session.importTarget === 'project' && <button disabled={applying} onClick={() => onApplyReference('quick')}
           className="px-3 py-1.5 rounded bg-purple-500/80 text-white hover:bg-purple-500 disabled:opacity-50">
-          保存为项目参考 · 浅层
-        </button>}
+          <SfProjectMessage id="/source_ccf9b7dfa190c37ca998ccab" /></button>}
         {confirmed && session.importTarget === 'project' && originalTextAvailable && <button disabled={applying} onClick={() => onApplyReference('deep')}
           className="px-3 py-1.5 rounded border border-purple-400/60 text-purple-200 hover:bg-purple-400/10 disabled:opacity-50">
-          保存为项目参考 · 深层
-        </button>}
+          <SfProjectMessage id="/source_d186761a432e4afd19751a4a" /></button>}
         {confirmed && onReviewCodex && (session.merged?.codexCandidates?.length || 0) > 0 && !session.codexAdoption && (
           <button disabled={applying} onClick={onReviewCodex}
-            className="px-3 py-1.5 rounded border border-accent/60 text-accent hover:bg-accent/10 disabled:opacity-50">
-            📚 审查 {session.merged?.codexCandidates?.length} 条词条候选
-          </button>
+            className="px-3 py-1.5 rounded border border-accent/60 text-accent hover:bg-accent/10 disabled:opacity-50"><SfProjectMessage id="/source_d51cf7b232f9cfa6c55c9849" params={{p0: (session.merged?.codexCandidates?.length)}} /></button>
         )}
         <button disabled={applying} onClick={onIgnore}
           className="px-3 py-1.5 rounded text-text-muted hover:bg-bg-hover">
@@ -169,14 +152,14 @@ function CsvPreviewCardV1({ grid }: { grid: import('../../../lib/import/csv-grid
   return (
     <div role="status" className="mb-2 rounded-lg border border-border bg-bg-surface p-3 text-xs">
       <div className="flex items-center gap-2 mb-1.5 text-text-primary font-medium">
-        <span>📊 CSV 对照预览</span>
-        <span className="text-text-muted">共 {grid.columnCount} 列 · {grid.rows.length} 行</span>
-        {grid.hasHeaderRow && <span className="px-1.5 py-0.5 rounded bg-accent/10 text-accent text-[10px]">表头行已识别</span>}
+        <span><SfProjectMessage id="/source_3071fbffef334cf2838d0d9a" /></span>
+        <span className="text-text-muted"><SfProjectMessage id="/source_d10882f548e2a38302f7f648" params={{p0: (grid.columnCount), p1: (grid.rows.length)}} /></span>
+        {grid.hasHeaderRow && <span className="px-1.5 py-0.5 rounded bg-accent/10 text-accent text-[10px]"><SfProjectMessage id="/source_8a8028f5ccad04a7ab819eba" /></span>}
       </div>
       {grid.raggedRows.length > 0 && (
-        <p className="mb-1 text-warning">⚠️ 下列行字段数与多数不一致（可能 ragged）：{grid.raggedRows.join(', ')}</p>
+        <p className="mb-1 text-warning"><SfProjectMessage id="/source_f9c1f582401710d89fb2ed75" params={{p0: (grid.raggedRows.join(', '))}} /></p>
       )}
-      {grid.quoteErrors && <p className="mb-1 text-warning">⚠️ 检测到未闭合引号字段，原文仍保留。</p>}
+      {grid.quoteErrors && <p className="mb-1 text-warning"><SfProjectMessage id="/source_cab73ed46329b53445484f61" /></p>}
       <table className="w-full border-collapse">
         <thead>
           <tr>{previewRows[0]?.map((cell, ci) => (
@@ -191,7 +174,7 @@ function CsvPreviewCardV1({ grid }: { grid: import('../../../lib/import/csv-grid
           ))}
         </tbody>
       </table>
-      {grid.rows.length > 10 && <p className="mt-1 text-text-muted">仅展示前 10 行；完整原文仍在 IndexedDB 中，可继续下载。</p>}
+      {grid.rows.length > 10 && <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_867b259216a658359609353a" /></p>}
     </div>
   )
 }

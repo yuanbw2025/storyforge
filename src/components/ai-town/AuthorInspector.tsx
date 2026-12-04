@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from "react";
 import type { WorkspaceScope, ProductRuntimePackageV1 } from "../../lib/types";
 import {
@@ -17,6 +18,8 @@ export default function AuthorInspector({
   page: string;
   onProduction: () => void;
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [pkg, setPkg] = useState<ProductRuntimePackageV1 | null>(null),
     [details, setDetails] = useState<Awaited<
       ReturnType<typeof readProductProductionDetailsV1>
@@ -86,17 +89,14 @@ export default function AuthorInspector({
                 : "素材管理"}
         </h3>
         <p>
-          这里读取当前制作版本的真实内容。作者检查包含居民设定与知识边界，游玩者只接收自己的可见内容。
-        </p>
+          <SfProjectMessage id="/source_0f275ffb552b42ca4486d5ab" /></p>
         {error && <p role="alert">{error}</p>}
         {!campaign ? (
           <>
             <p>
-              还没有可检查的制作产物。先准备方案并执行制作；生成失败时可在制作流程查看原始草稿并修复。
-            </p>
+              <SfProjectMessage id="/source_bd8ec88987dc55c2ec230b14" /></p>
             <button className="lf-action" onClick={onProduction}>
-              查看制作流程
-            </button>
+              <SfProjectMessage id="/source_6fbd70faabe0aa366f426c38" /></button>
           </>
         ) : (
           <>
@@ -135,7 +135,7 @@ export default function AuthorInspector({
                               )[k] ?? k}
                             </strong>
                             <div className="town-object-value">
-                              {k==='schedule' && Array.isArray(v) ? <table><thead><tr><th>时段</th><th>地点</th><th>活动</th></tr></thead><tbody>{(v as import('../../lib/types').AiTownScheduleEntryV1[]).map((entry,index)=><tr key={index}><td>{{morning:'早上','late-morning':'上午',noon:'中午',afternoon:'下午',evening:'晚上',midnight:'午夜'}[entry.slot]}</td><td>{campaign.map.locations.find(l=>l.key===entry.locationKey)?.title??'未识别地点'}</td><td>{entry.activity}</td></tr>)}</tbody></table>
+                              {k==='schedule' && Array.isArray(v) ? <table><thead><tr><th>时段</th><th>地点</th><th><SfProjectMessage id="/source_9e9bead81498b8980af6092c" /></th></tr></thead><tbody>{(v as import('../../lib/types').AiTownScheduleEntryV1[]).map((entry,index)=><tr key={index}><td>{{morning:'早上','late-morning':'上午',noon:'中午',afternoon:'下午',evening:'晚上',midnight:'午夜'}[entry.slot]}</td><td>{campaign.map.locations.find(l=>l.key===entry.locationKey)?.title??'未识别地点'}</td><td>{entry.activity}</td></tr>)}</tbody></table>
                               : k==='startingKnowledge' && Array.isArray(v) ? <ul>{(v as Array<{statement:string;visibility:string}>).map((fact,index)=><li key={index}>{fact.statement} · {{public:'公开',private:'私密',secret:'秘密'}[fact.visibility]??fact.visibility}</li>)}</ul>
                               : typeof v==='boolean' ? (v?'是':'否') : Array.isArray(v)&&v.every(item=>typeof item==='string') ? <ul>{v.map((text,index)=><li key={index}>{text}</li>)}</ul> : typeof v==='string' ? v : JSON.stringify(v,null,2)}
                             </div>
@@ -155,11 +155,11 @@ export default function AuthorInspector({
                       <img src={urls[a.assetKey]} alt={a.name} />
                     ) : null}
                     {urls[a.assetKey] && a.mimeType.startsWith('audio/') && <audio controls src={urls[a.assetKey]}/>}
-                    {!urls[a.assetKey] && <p>此素材暂不可用，请到制作流程检查。</p>}
+                    {!urls[a.assetKey] && <p><SfProjectMessage id="/source_fae844233a96d2bbd83c0f79" /></p>}
                     <p>
                       {a.kind} · {a.source}
                     </p>
-                    <p>许可：{a.license}</p>
+                    <p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (a.license)}} /></p>
                   </article>
                 ))}
               </div>
@@ -169,12 +169,11 @@ export default function AuthorInspector({
       </section>
       {campaign && (
         <section className="lf-paper">
-          <h3>修订这一版</h3>
+          <h3><SfProjectMessage id="/source_64b078417a00244b6ef5fa7f" /></h3>
           <p>
-            写明需要修改的地点、居民、日程或素材。确认后创建新的制作轮次，再到制作流程授权执行并检查结果；当前发布与已有存档保持原版本。
-          </p>
+            <SfProjectMessage id="/source_c5d04665dbccafba1d4c4d82" /></p>
           <textarea
-            aria-label="小镇内容修订要求"
+            aria-label={sfProjectCopy.text("/source_320167d1510ab41eaea68cb9")}
             value={request}
             onChange={(e) => setRequest(e.target.value)}
             maxLength={10000}
@@ -198,9 +197,8 @@ export default function AuthorInspector({
                 .finally(() => setBusy(false));
             }}
           >
-            创建修订轮次
-          </button>
-          <p>若当前生成失败，可在制作流程提交作者校订稿并经过原校验链重试。</p>
+            <SfProjectMessage id="/source_2e71be1cab5ffcbf68c721b9" /></button>
+          <p><SfProjectMessage id="/source_a6a6788bc6033d5c3ebee627" /></p>
         </section>
       )}
     </>

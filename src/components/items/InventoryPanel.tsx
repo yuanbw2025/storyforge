@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 物品栏 — INV-1（按角色归属）
  *
@@ -51,6 +52,8 @@ const ROLE_WEIGHT_GROUPS: { weight: CharacterRoleWeight; label: string }[] = [
 ]
 
 export default function InventoryPanel({ project, initialEntryId }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { entries, loading, loadAll, addEntry, updateEntry, deleteEntry } = useItemLedgerStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
   const { characters, loadAll: loadCharacters } = useCharacterStore()
@@ -336,12 +339,9 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       <div className="pb-4 border-b border-border/40">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-              <Package className="w-5 h-5" /> 物品栏
-            </h2>
+            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_2a6fab901a1fc7e6296682ec" params={{p0: (<Package className="w-5 h-5" />)}} /></h2>
             <p className="text-xs text-text-muted mt-0.5">
-              AI 从已写正文中按角色提取物品获得/消耗，自动统计持有数量和历程。
-            </p>
+              <SfProjectMessage id="/source_e016c4aa581eec78a8e49d2d" /></p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -349,9 +349,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
               disabled={!selectedCharacter}
               title={selectedCharacter ? `给${selectedCharacter.name}添加物品` : '请先选择一个角色'}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" /> 手动添加
-            </button>
+            ><SfProjectMessage id="/source_14b4005bc2f12eb3485dbe0b" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
             <button
               onClick={handleExtract}
               disabled={extracting || candidateAction != null || extractRunId != null || recoverable != null}
@@ -366,13 +364,13 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
         {/* 角色切换器 */}
         {characters.length > 0 && (
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-xs text-text-muted shrink-0">查看角色：</span>
+            <span className="text-xs text-text-muted shrink-0"><SfProjectMessage id="/source_ec882efcea23df1892328a25" /></span>
             <select
               value={selectedCharacterId ?? ''}
               onChange={ev => setSelectedCharacterId(ev.target.value ? Number(ev.target.value) : null)}
               className="flex-1 max-w-xs bg-bg-base border border-border rounded-lg text-xs px-2 py-1.5 text-text-secondary"
             >
-              <option value="">全部角色</option>
+              <option value=""><SfProjectMessage id="/source_2878fe586472028e59c5c4c2" /></option>
               {groupedCharacters.map(group => (
                 <optgroup key={group.weight} label={group.label}>
                   {group.chars.map(c => (
@@ -382,7 +380,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
               ))}
             </select>
             {selectedCharacter && (
-              <span className="text-xs text-accent">当前：{selectedCharacter.name} 的背包</span>
+              <span className="text-xs text-accent"><SfProjectMessage id="/source_2e05be27aec726a92f725a25" params={{p0: (selectedCharacter.name)}} /></span>
             )}
           </div>
         )}
@@ -390,14 +388,14 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
         {/* 提取范围选择（QUICKWIN-3） */}
         {extractionChapters.length > 0 && (
           <div className="mt-2 flex items-center gap-2 text-xs">
-            <span className="text-text-muted">提取范围：</span>
+            <span className="text-text-muted"><SfProjectMessage id="/source_1b5207928d161cb91cbc7d50" /></span>
             <select
               value={extractMode}
               onChange={ev => setExtractMode(ev.target.value as InventoryExtractionMode)}
               className="bg-bg-base border border-border rounded px-1.5 py-0.5 text-text-secondary"
             >
-              <option value="all">全部已写章节</option>
-              <option value="range">自定义起止章</option>
+              <option value="all"><SfProjectMessage id="/source_043cf6aa4b656bb656036cb8" /></option>
+              <option value="range"><SfProjectMessage id="/source_e9b5713792c0644d4b1e82d2" /></option>
             </select>
             {extractMode === 'range' && (
               <>
@@ -407,21 +405,17 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                   className="bg-bg-base border border-border rounded px-1.5 py-0.5 text-text-secondary max-w-40"
                 >
                   {extractionChapters.map(item => (
-                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}>
-                      第{item.ordinal}章 · {item.chapter.title}{item.hasWrittenContent ? '' : '（无正文）'}
-                    </option>
+                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}><SfProjectMessage id="/source_879a2f0d15774e8407c0960d" params={{p0: (item.ordinal), p1: (item.chapter.title), p2: (item.hasWrittenContent ? '' : '（无正文）')}} /></option>
                   ))}
                 </select>
-                <span className="text-text-muted">至</span>
+                <span className="text-text-muted"><SfProjectMessage id="/source_65edbf9f1c677e70a6485189" /></span>
                 <select
                   value={extractEnd}
                   onChange={ev => setExtractEnd(Number(ev.target.value))}
                   className="bg-bg-base border border-border rounded px-1.5 py-0.5 text-text-secondary max-w-40"
                 >
                   {extractionChapters.map(item => (
-                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}>
-                      第{item.ordinal}章 · {item.chapter.title}{item.hasWrittenContent ? '' : '（无正文）'}
-                    </option>
+                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}><SfProjectMessage id="/source_879a2f0d15774e8407c0960d" params={{p0: (item.ordinal), p1: (item.chapter.title), p2: (item.hasWrittenContent ? '' : '（无正文）')}} /></option>
                   ))}
                 </select>
               </>
@@ -462,12 +456,9 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                 onClick={handleResumeExtraction}
                 disabled={extracting || candidateAction != null}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"
-              >
-                {extracting
+              ><SfProjectMessage id="/source_57156f0b544a9a2ee50f36d8" params={{p0: (extracting
                   ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  : <RotateCcw className="h-3.5 w-3.5" />}
-                继续提取
-              </button>
+                  : <RotateCcw className="h-3.5 w-3.5" />)}} /></button>
             )}
           </div>
         </div>
@@ -475,7 +466,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
 
       {(extracting || extractRunId != null || candidates.length > 0) && (
         <ExtractionReviewPanel
-          title="物品流水候选"
+          title={sfProjectCopy.text("/source_6168e92ee9acc41e11bb8f4a")}
           items={candidates}
           selected={selectedCandidates}
           loading={extracting}
@@ -513,15 +504,15 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
 
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-xl border border-border bg-bg-surface p-3">
-          <p className="text-[10px] uppercase tracking-wide text-text-muted">当前种类</p>
+          <p className="text-[10px] uppercase tracking-wide text-text-muted"><SfProjectMessage id="/source_fdce398c195fe2061af9c459" /></p>
           <p className="text-xl font-semibold text-text-primary mt-1">{inventoryStats.activeKinds}</p>
         </div>
         <div className="rounded-xl border border-border bg-bg-surface p-3">
-          <p className="text-[10px] uppercase tracking-wide text-text-muted">持有总量</p>
+          <p className="text-[10px] uppercase tracking-wide text-text-muted"><SfProjectMessage id="/source_e8ba2f8bd0334f973fa8a701" /></p>
           <p className="text-xl font-semibold text-green-400 mt-1">{inventoryStats.totalHeld}</p>
         </div>
         <div className="rounded-xl border border-border bg-bg-surface p-3">
-          <p className="text-[10px] uppercase tracking-wide text-text-muted">流水记录</p>
+          <p className="text-[10px] uppercase tracking-wide text-text-muted"><SfProjectMessage id="/source_9b7c356caa915194f8db3ece" /></p>
           <p className="text-xl font-semibold text-accent mt-1">{inventoryStats.movements}</p>
         </div>
       </div>
@@ -532,8 +523,8 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       ) : inventory.length === 0 ? (
         <div className="text-center py-12 text-text-muted">
           <Package className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">物品栏空空如也</p>
-          <p className="text-xs mt-1">写完一些章节后，点「从正文提取物品栏」让 AI 自动整理</p>
+          <p className="text-sm"><SfProjectMessage id="/source_0b3a256e72471353b1bafbcc" /></p>
+          <p className="text-xs mt-1"><SfProjectMessage id="/source_7eff39c03cabd92d1969f05c" /></p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-2">
@@ -557,9 +548,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                   {item.heldByName && (
                     <span className="text-[10px] text-text-muted bg-bg-elevated px-1.5 py-0.5 rounded shrink-0">{item.heldByName}</span>
                   )}
-                  <span className="text-[10px] text-text-muted flex-1">
-                    累计获得 {gained} · 消耗 {consumed}
-                  </span>
+                  <span className="text-[10px] text-text-muted flex-1"><SfProjectMessage id="/source_f3c227626a5e53ecfab7c3f3" params={{p0: (gained), p1: (consumed)}} /></span>
                   <span className={`text-xs px-2 py-0.5 rounded-full font-mono ${
                     item.quantity > 0 ? 'bg-green-500/10 text-green-400'
                       : item.quantity === 0 ? 'bg-bg-elevated text-text-muted'
@@ -577,7 +566,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                 {/* 流水历程 */}
                 {isOpen && (
                   <div className="border-t border-border/50 p-3">
-                    <p className="text-[10px] uppercase tracking-wide text-text-muted mb-2">获得 / 消耗时间线</p>
+                    <p className="text-[10px] uppercase tracking-wide text-text-muted mb-2"><SfProjectMessage id="/source_0444c16ea3d9eb065501d16e" /></p>
                     <div className="relative ml-1 border-l border-border/70">
                     {item.entries.map(e => (
                       <div
@@ -606,17 +595,17 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                             onKeyDown={ev => {
                               if (ev.key === 'Enter') ev.currentTarget.blur()
                             }}
-                            title="修改物品名"
-                            aria-label="修改物品名"
+                            title={sfProjectCopy.text("/source_90b45c6ea61e17b8368a4152")}
+                            aria-label={sfProjectCopy.text("/source_90b45c6ea61e17b8368a4152")}
                             className="w-24 sm:w-28 bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary focus:outline-none focus:border-accent"
                           />
                           <input
                             defaultValue={e.heldByName ?? ''}
                             onBlur={ev => handleUpdateHeldByName(e.id!, ev.currentTarget.value)}
                             onKeyDown={ev => { if (ev.key === 'Enter') ev.currentTarget.blur() }}
-                            placeholder="持有人"
-                            title="修改持有人"
-                            aria-label="修改持有人"
+                            placeholder={sfProjectCopy.text("/source_b2bd2ee5fb35bd135eaa053e")}
+                            title={sfProjectCopy.text("/source_560028bfdb90ff44fe084849")}
+                            aria-label={sfProjectCopy.text("/source_560028bfdb90ff44fe084849")}
                             className="w-16 bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary focus:outline-none focus:border-accent"
                           />
                           <input
@@ -630,8 +619,8 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                             onKeyDown={ev => {
                               if (ev.key === 'Enter') ev.currentTarget.blur()
                             }}
-                            title="修改数量"
-                            aria-label="修改数量"
+                            title={sfProjectCopy.text("/source_88c1795790cfe9f71484f459")}
+                            aria-label={sfProjectCopy.text("/source_88c1795790cfe9f71484f459")}
                             className="w-14 bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary focus:outline-none focus:border-accent"
                           />
                           <select
@@ -644,8 +633,8 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                           </select>
                           <button
                             onClick={() => deleteEntry(e.id!)}
-                            title="删除流水"
-                            aria-label="删除流水"
+                            title={sfProjectCopy.text("/source_3f354714405c96d88126b365")}
+                            aria-label={sfProjectCopy.text("/source_3f354714405c96d88126b365")}
                             className="p-0.5 text-text-muted hover:text-red-400"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -657,8 +646,8 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                               if (ev.key === 'Enter') ev.currentTarget.blur()
                             }}
                             placeholder="备注"
-                            title="修改备注"
-                            aria-label="修改备注"
+                            title={sfProjectCopy.text("/source_7886e13b90d0c33be41be77c")}
+                            aria-label={sfProjectCopy.text("/source_7886e13b90d0c33be41be77c")}
                             className="w-24 sm:w-32 bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-muted focus:outline-none focus:border-accent"
                           />
                         </div>

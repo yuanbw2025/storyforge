@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 大纲预览面板 — Phase D3
  *
@@ -48,6 +49,8 @@ const PACE_LABELS: Record<ScenePace, string> = {
 }
 
 export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { nodes, updateNode } = useOutlineStore()
   const { detailedOutlines } = useDetailedOutlineStore()
   const { characters } = useCharacterStore()
@@ -101,14 +104,14 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
   if (!node) return null
 
   return (
-    <div aria-label="章节大纲预览" className="bg-bg-surface border border-border rounded-xl overflow-hidden shadow-lg">
+    <div aria-label={sfProjectCopy.text("/source_145f8b9e81da631d324a866c")} className="bg-bg-surface border border-border rounded-xl overflow-hidden shadow-lg">
       {/* 头部 */}
       <div className="flex items-center justify-between px-4 py-3 bg-bg-elevated border-b border-border">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-accent" />
           <h3 className="text-sm font-bold text-text-primary">{node.title}</h3>
         </div>
-        <button aria-label="关闭大纲预览" onClick={() => {
+        <button aria-label={sfProjectCopy.text("/source_313c9abaca1cce5cf44876d7")} onClick={() => {
           void flushPendingEditsV1().then(onClose).catch(cause => setCloseError(cause instanceof Error ? cause.message : '章节摘要尚未保存，输入已保留。'))
         }} className="p-1 text-text-muted hover:text-text-primary rounded transition-colors">
           <X className="w-4 h-4" />
@@ -120,8 +123,8 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
         {/* 章节摘要(章节大纲)— FB-3:可手动编辑,失焦自动保存 */}
         {(
           <div>
-            <SectionLabel icon={<BookOpen className="w-3 h-3" />} label="章节摘要" />
-            <AcknowledgedTextField key={node.id} label="预览章节摘要" value={node.summary} localSave={localSave('summary')} markdownRead
+            <SectionLabel icon={<BookOpen className="w-3 h-3" />} label={sfProjectCopy.text("/source_edb0ff72d26a74d0e7a3eacf")} />
+            <AcknowledgedTextField key={node.id} label={sfProjectCopy.text("/source_7c9cd38b2c1a772da4b463d4")} value={node.summary} localSave={localSave('summary')} markdownRead
               onCommit={(summary, expected, intent) => {
                 if (node.id == null) throw new Error('原章纲已不存在，摘要输入已保留。')
                 const options = { expected: { summary: expected as string } }
@@ -130,7 +133,7 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
                 return updateNode(node.id, { summary }, { ...options, scope: { projectId, worldId, workId }, confirmation: intent })
               }}
               rows={3}
-              placeholder="章节大纲/摘要(可手动编辑,失焦自动保存)"
+              placeholder={sfProjectCopy.text("/source_19bd3afcd074178024ec6d41")}
               className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-secondary leading-relaxed resize-y focus:outline-none focus:border-accent"
             />
           </div>
@@ -227,17 +230,14 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
                         {PACE_LABELS[s.pace]}
                       </span>
                       {s.estimatedWords > 0 && (
-                        <span className="text-text-muted">{s.estimatedWords}字</span>
+                        <span className="text-text-muted"><SfProjectMessage id="/source_b3495bda667ccf5763eabc2d" params={{p0: (s.estimatedWords)}} /></span>
                       )}
                     </div>
                     {s.summary && <p className="text-text-muted mt-0.5">{s.summary}</p>}
                   </div>
                 </div>
               ))}
-              <div className="text-xs text-text-muted text-right pt-1 border-t border-border">
-                <TrendingUp className="w-3 h-3 inline mr-1" />
-                估算总字数：{detail.scenes.reduce((s, sc) => s + (sc.estimatedWords || 0), 0).toLocaleString()}
-              </div>
+              <div className="text-xs text-text-muted text-right pt-1 border-t border-border"><SfProjectMessage id="/source_618b761d4a5982caf1dae53e" params={{p0: (<TrendingUp className="w-3 h-3 inline mr-1" />), p1: (detail.scenes.reduce((s, sc) => s + (sc.estimatedWords || 0), 0).toLocaleString())}} /></div>
             </div>
           </div>
         )}
@@ -245,8 +245,7 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
         {/* 空状态 */}
         {!detail && !node.summary && (
           <div className="text-center py-8 text-text-muted text-sm">
-            暂无细纲信息，前往「细纲」面板生成
-          </div>
+            <SfProjectMessage id="/source_87838f2c239e6fa9ea447d93" /></div>
         )}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import '../components/text-game/adventure-showcase.css'
 import '../components/text-game/open-world-layout.css'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -63,6 +64,8 @@ const ADVENTURE_PAGE: Record<string, { label: string; mode: PageMode; studioView
 
 /** Product-owned S2/S3 production and runtime entry for the two text-game products. */
 export default function TextGameDevelopmentPage({ openWorld = false }: { openWorld?: boolean }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const routeProduct = openWorld ? 'text-open-world' as const : 'text-adventure' as const
   const base = openWorld ? 'openworld' : 'adventure'
   const title = openWorld ? '文字开放世界' : '文字冒险'
@@ -240,12 +243,12 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   if (!openWorld && mode === 'play') return adventureFrame(<>
     {error && <p role="alert">{error}</p>}
-    {scope && project ? <ErrorBoundary key={`${scope.projectId}:${scope.worldId}:${scope.workId}`}><Suspense fallback={<p className="adventure-page-loading">正在打开故事书…</p>}>
+    {scope && project ? <ErrorBoundary key={`${scope.projectId}:${scope.worldId}:${scope.workId}`}><Suspense fallback={<p className="adventure-page-loading"><SfProjectMessage id="/source_c95cb347fde58bf8488b00d5" /></p>}>
       <AdventureGamePlayer key={scope.workId} project={project} scope={scope}
         worldGroupId={project.enableMultiWorld ? activeWorldGroupId : null} initialSessionId={session}
         onOpenSession={openPlayer}
         onOpenLibrary={() => navigate(workspacePath('library', { session: null }))} />
-    </Suspense></ErrorBoundary> : <div className="adventure-page-empty"><span className="adventure-eyebrow">STORYFORGE / INTERACTIVE FICTION</span><p>每一个选择，都是故事的起点。选择一个工作区，打开其中的文字冒险作品。</p></div>}
+    </Suspense></ErrorBoundary> : <div className="adventure-page-empty"><span className="adventure-eyebrow"><SfProjectMessage id="/source_72afef2feb779e39cb28df58" /></span><p><SfProjectMessage id="/source_33639b40bea69caa4c114379" /></p></div>}
   </>)
 
   const studio = <>
@@ -254,29 +257,25 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
       <p>{decision.entry.maturityNote}</p>
       {openWorld && <div className="home-actions">
         <button className="lf-action lf-action-primary" onClick={() => navigate('/play/salt-ridge')}>
-          先试玩《盐脊：断流之夜》
-        </button>
-        <small>无需选择工作区或配置模型；首次开始会建立独立的正式发布与存档。</small>
+          <SfProjectMessage id="/source_098e3396d4a69061a7d9fc08" /></button>
+        <small><SfProjectMessage id="/source_c15adcccf3297e6b271bd983" /></small>
       </div>}
       {!decision.enterable
-        ? <p role="status">当前产品尚未开放创作；已保存制作记录与发行版本仍可查看和游玩。</p>
+        ? <p role="status"><SfProjectMessage id="/source_a364b857eb494b39f0eda5a7" /></p>
         : null}
-      {openWorld && <label>
-            选择创作工作区
-            <select aria-label="创作工作区" value={projectId ?? ''} onChange={event => chooseProject(event.target.value)}>
+      {openWorld && <label><SfProjectMessage id="/source_7fdb7a7135610e236c2d99cf" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a638c1cfb79aeefb56aa27a5")} value={projectId ?? ''} onChange={event => chooseProject(event.target.value)}>
               <option value="">请选择</option>
               {projects.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-            </select>
-          </label>}
+            </select>)}} /></label>}
     </section>
     {openWorld && mode === 'play' && <section className="lf-paper">
-      <h2>内置叙事游戏</h2>
-      <p>三段可以亲自走进的故事。无需配置 API，选择作品后即可开始；进度保存在当前浏览器。</p>
+      <h2><SfProjectMessage id="/source_f00ac5a59d71e167be901a22" /></h2>
+      <p><SfProjectMessage id="/source_24bff3ea873b99ca09c6814a" /></p>
       <BuiltinGameShelf />
     </section>}
     {error && <p role="alert">{error}</p>}
     {!error && (creatorSourceReady || (scope && project)) && <section className="lf-paper">
-      <Suspense fallback={<p>正在读取…</p>}>
+      <Suspense fallback={<p><SfProjectMessage id="/source_86b6d0d63062ba81715ba823" /></p>}>
         {mode === 'production'
           ? openWorld && decision.enterable
             ? <TextOpenWorldCreatorWorkflow
@@ -305,7 +304,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
                 onPreviewStarted={(_, id) => openPlayer(id)}
               />
             : <div>
-                <h3>自动游戏制作需要项目授权</h3>
+                <h3><SfProjectMessage id="/source_dab4dcf4e753f30cc1264524" /></h3>
                 <p>{productionDecision.blockers.join('；')}</p>
                 <button
                   className="lf-action"
@@ -317,8 +316,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
                     },
                   }).catch(cause => setError(String(cause)))}
                 >
-                  为当前项目显式启用
-                </button>
+                  <SfProjectMessage id="/source_d6fc74399b4d61c576cf4e1f" /></button>
               </div>
           : <TextOpenWorldPlayer
               key={`${scope!.projectId}:${scope!.worldId}:${scope!.workId}`}
@@ -335,8 +333,8 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
       </Suspense>
     </section>}
     {decision.enterable && !error && openWorld && mode === 'production' && !creatorSourceReady && <section className="lf-paper" data-testid="text-open-world-source-empty">
-      <h3>小说或世界来源工作区归属尚未就绪</h3>
-      <p>请选择已初始化的独立小说作品，或从世界引擎交接一个冻结 WorldRelease。</p>
+      <h3><SfProjectMessage id="/source_f6c37a89055c3be419ba7f07" /></h3>
+      <p><SfProjectMessage id="/source_79b31add439ca18cab09fb37" /></p>
     </section>}
   </>
   return openWorld

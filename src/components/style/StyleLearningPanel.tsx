@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Sparkles, Brain, Loader2, Check, AlertCircle, Power, RotateCcw, Trash2, X } from 'lucide-react'
 import { useChapterStore } from '../../stores/chapter'
@@ -28,6 +29,8 @@ function formatRecordedSampleCount(value: unknown): string {
 }
 
 export default function StyleLearningPanel({ project }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const dialog = useDialog()
   const { chapters, loadAll } = useChapterStore()
   const {
@@ -101,30 +104,23 @@ export default function StyleLearningPanel({ project }: Props) {
       <div className="max-w-3xl mx-auto p-5 space-y-5">
         {/* 标题 */}
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-text-primary">
-            <Brain className="w-5 h-5 text-accent" /> 文风学习
-          </h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold text-text-primary"><SfProjectMessage id="/source_126f0f6690f89ed00e4fc3b7" params={{p0: (<Brain className="w-5 h-5 text-accent" />)}} /></h2>
           <p className="text-xs text-text-muted mt-1">
-            让 AI 阅读你已打磨过的章节,总结出你的个人文风画像。开启后,后续章节生成会自动贴合你的笔触。
-          </p>
+            <SfProjectMessage id="/source_0863d9af9eb893d0c1cdae2c" /></p>
         </div>
 
         {/* 语料选择 */}
         <div className="bg-bg-surface border border-border rounded-lg p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-text-primary">学习语料</span>
-            <span className="text-xs text-text-muted">
-              已选 {selected.length} 章 · 约 {sampleWords.toLocaleString()} 字
-            </span>
+            <span className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_c026ef76a3e2c527440251c9" /></span>
+            <span className="text-xs text-text-muted"><SfProjectMessage id="/source_2380a59eb7b6dc4fb06f3f75" params={{p0: (selected.length), p1: (sampleWords.toLocaleString())}} /></span>
           </div>
 
           {candidates.length === 0 ? (
             <div className="flex items-start gap-2 text-xs text-text-muted bg-bg-base rounded p-3">
               <AlertCircle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
               <span>
-                暂无可学习的章节。请先写几章正文,并把它们的状态设为「已修改 / 已润色 / 定稿」
-                (这些是你亲手打磨过的内容,最能代表你的文风),或先保存改稿对照样本。
-              </span>
+                <SfProjectMessage id="/source_ada9a9ad6ffb6713011b97b7" /></span>
             </div>
           ) : (
             <div className="space-y-1 max-h-56 overflow-y-auto">
@@ -152,13 +148,12 @@ export default function StyleLearningPanel({ project }: Props) {
             className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-accent text-white rounded-md text-sm font-medium hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {styleAI.lane.busy
-              ? <><Loader2 className="w-4 h-4 animate-spin" /> 正在学习你的文风…</>
+              ? <><SfProjectMessage id="/source_9e5bd3a76eff88d2e6c8e502" params={{p0: (<Loader2 className="w-4 h-4 animate-spin" />)}} /></>
               : <><Sparkles className="w-4 h-4" /> {hasProfile ? '重新学习我的文风' : '一键学习我的文风'}</>}
           </button>
 
           <p className="text-[11px] leading-5 text-text-muted">
-            完整读取勾选章节与已保存改稿对照，不按固定字符数截断。
-          </p>
+            <SfProjectMessage id="/source_83ee6e50d8782675a5c7d910" /></p>
 
           {error && (
             <div className="flex items-start gap-2 text-xs text-error bg-error/10 rounded p-2">
@@ -177,25 +172,21 @@ export default function StyleLearningPanel({ project }: Props) {
               disabled={styleAI.lane.busy}
               className="w-full rounded border border-warning/40 px-3 py-2 text-xs font-medium text-warning hover:bg-warning/10 disabled:opacity-50"
             >
-              放弃结果不可判定的旧运行
-            </button>
+              <SfProjectMessage id="/source_8b1586e170112f75e08984ee" /></button>
           )}
         </div>
 
         {styleAI.lane.candidate && (
           <div className="space-y-3 rounded-lg border border-accent/40 bg-accent/5 p-4" data-testid="style-learning-candidate">
             <div>
-              <h3 className="text-sm font-medium text-text-primary">待确认文风画像</h3>
-              <p className="mt-1 text-[11px] leading-5 text-text-muted">
-                基于 {styleAI.lane.candidate.baseline.sampleCount} 章、约 {styleAI.lane.candidate.baseline.sampleWords.toLocaleString()} 字。
-                候选已持久化；确认前不会改写正式画像，也不会开启下游注入。
-              </p>
+              <h3 className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_f3ffcdbeef764a06f22ea44c" /></h3>
+              <p className="mt-1 text-[11px] leading-5 text-text-muted"><SfProjectMessage id="/source_1e9a2aa9c31840f550604363" params={{p0: (styleAI.lane.candidate.baseline.sampleCount), p1: (styleAI.lane.candidate.baseline.sampleWords.toLocaleString())}} /></p>
             </div>
             <textarea
               value={styleAI.lane.candidate.result}
               readOnly
               rows={16}
-              aria-label="待确认文风画像"
+              aria-label={sfProjectCopy.text("/source_f3ffcdbeef764a06f22ea44c")}
               className="w-full resize-y rounded border border-accent/30 bg-bg-base px-3 py-2 font-mono text-sm leading-relaxed text-text-secondary focus:outline-none"
             />
             <div className="flex flex-wrap gap-2">
@@ -204,26 +195,19 @@ export default function StyleLearningPanel({ project }: Props) {
                 onClick={() => { void styleAI.accept() }}
                 disabled={styleAI.lane.busy}
                 className="inline-flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50"
-              >
-                {styleAI.lane.busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                确认采用画像
-              </button>
+              ><SfProjectMessage id="/source_d3437b46c9edcac71ce2ada8" params={{p0: (styleAI.lane.busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />)}} /></button>
               <button
                 type="button"
                 onClick={() => { void styleAI.reject() }}
                 disabled={styleAI.lane.busy || styleAI.lane.adoptionPending}
                 className="inline-flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:border-error hover:text-error disabled:opacity-50"
-              >
-                <X className="h-3.5 w-3.5" /> 拒绝
-              </button>
+              ><SfProjectMessage id="/source_d8a2f54e2b38325e80e91713" params={{p0: (<X className="h-3.5 w-3.5" />)}} /></button>
               <button
                 type="button"
                 onClick={() => { void styleAI.retry() }}
                 disabled={styleAI.lane.busy || styleAI.lane.adoptionPending}
                 className="inline-flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:border-accent hover:text-accent disabled:opacity-50"
-              >
-                <RotateCcw className="h-3.5 w-3.5" /> 重新学习
-              </button>
+              ><SfProjectMessage id="/source_03b81ac258b7a56cf7c19813" params={{p0: (<RotateCcw className="h-3.5 w-3.5" />)}} /></button>
             </div>
           </div>
         )}
@@ -231,10 +215,8 @@ export default function StyleLearningPanel({ project }: Props) {
         <div className="space-y-3 rounded-lg border border-border bg-bg-surface p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-medium text-text-primary">改稿对照样本</h3>
-              <p className="mt-1 text-[11px] text-text-muted">
-                已保存 {revisionPairs.length} / 8 组；带作者说明的样本会优先参与学习。
-              </p>
+              <h3 className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_5660ac76d37e66ccd226641a" /></h3>
+              <p className="mt-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_78748e10a8d5a2d995ee4055" params={{p0: (revisionPairs.length)}} /></p>
             </div>
           </div>
           <StyleRevisionPairsPanel
@@ -248,9 +230,7 @@ export default function StyleLearningPanel({ project }: Props) {
         {profile && hasProfile && (
           <div className="bg-bg-surface border border-border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-sm font-medium text-text-primary">
-                <Check className="w-4 h-4 text-success" /> 我的文风画像
-              </span>
+              <span className="flex items-center gap-1.5 text-sm font-medium text-text-primary"><SfProjectMessage id="/source_e815e641971a8519c3b3143d" params={{p0: (<Check className="w-4 h-4 text-success" />)}} /></span>
               <button
                 onClick={() => setEnabled(!profile.enabled)}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
@@ -262,10 +242,7 @@ export default function StyleLearningPanel({ project }: Props) {
               </button>
             </div>
 
-            <p className="text-[11px] text-text-muted">
-              样本章数：{formatRecordedSampleCount(profile.sampleCount)}；样本字数：{formatRecordedSampleCount(profile.sampleWords)}。
-              下方可手动修改,失焦自动保存。
-            </p>
+            <p className="text-[11px] text-text-muted"><SfProjectMessage id="/source_faa622cd567fff49ff156b6e" params={{p0: (formatRecordedSampleCount(profile.sampleCount)), p1: (formatRecordedSampleCount(profile.sampleWords))}} /></p>
 
             <textarea
               ref={taRef}
@@ -273,7 +250,7 @@ export default function StyleLearningPanel({ project }: Props) {
               onChange={e => setDraft(e.target.value)}
               onBlur={() => { if (draft !== (profile.profile || '')) updateProfileText(draft) }}
               rows={16}
-              placeholder="文风画像(可手动编辑,失焦自动保存)"
+              placeholder={sfProjectCopy.text("/source_6b4d698fd13736e5c03d7cff")}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded text-sm text-text-secondary leading-relaxed resize-y focus:outline-none focus:border-accent font-mono"
             />
             <button
@@ -287,9 +264,7 @@ export default function StyleLearningPanel({ project }: Props) {
                 })) await clearLearnedStyle()
               }}
               className="inline-flex items-center gap-1.5 rounded border border-error/30 px-2.5 py-1.5 text-xs text-error hover:bg-error/10"
-            >
-              <Trash2 className="h-3.5 w-3.5" /> 删除全部已学习内容
-            </button>
+            ><SfProjectMessage id="/source_50058e99a87d87c844b682f4" params={{p0: (<Trash2 className="h-3.5 w-3.5" />)}} /></button>
           </div>
         )}
 

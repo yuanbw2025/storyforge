@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
 import type { WorkspaceScope } from '../../lib/types'
@@ -36,6 +37,8 @@ export default function TextOpenWorldVisualReview(props: {
   scope: WorkspaceScope; productionId: number; buildId: number; disabled?: boolean
   onChanged?: () => void | Promise<void>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { projectId, worldId, workId } = props.scope
   const scope = useMemo(() => ({ projectId, worldId, workId }), [projectId, worldId, workId])
   const [workspace, setWorkspace] = useState<Workspace | null>(null)
@@ -85,21 +88,20 @@ export default function TextOpenWorldVisualReview(props: {
     } catch (cause) { if (request.current.generation === id) setError(cause instanceof Error ? cause.message : '保存失败') }
     finally { if (request.current.generation === id) setBusy(false) }
   }
-  return <section aria-label="图片人工确认" className="mt-5 rounded border border-border bg-bg-elevated p-4">
-    <h2 className="text-sm font-semibold">图片人工确认</h2>
-    <p className="mt-2 text-xs leading-5 text-text-muted">逐张检查头像、背景与 UI 图片；同一角色的外观请一起核对。
-      基础检查只验证身份与消费绑定，视觉相似度由你判断。退回后可通过媒资工作台导入或生成新的子 Build。</p>
+  return <section aria-label={sfProjectCopy.text("/source_84360581f83cd45378714ed8")} className="mt-5 rounded border border-border bg-bg-elevated p-4">
+    <h2 className="text-sm font-semibold"><SfProjectMessage id="/source_84360581f83cd45378714ed8" /></h2>
+    <p className="mt-2 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_3d02c80cb318ecf56787e760" /></p>
     {error && <p role="alert" className="mt-3 break-words text-xs text-error">{error}
-      <button type="button" onClick={() => setRevision(value => value + 1)} className="ml-2 underline">重新核验</button></p>}
-    {!workspace && !error && <p role="status" className="mt-3 text-xs">正在核验图片集合…</p>}
+      <button type="button" onClick={() => setRevision(value => value + 1)} className="ml-2 underline"><SfProjectMessage id="/source_1f0cbd97c555da46b282fa26" /></button></p>}
+    {!workspace && !error && <p role="status" className="mt-3 text-xs"><SfProjectMessage id="/source_b2a9e5cc05c2e1dd95d44aca" /></p>}
     {workspace && <>
-      {workspace.assets.length === 0 && <p className="mt-3">当前 Build 没有需要逐图确认的图片。</p>}
+      {workspace.assets.length === 0 && <p className="mt-3"><SfProjectMessage id="/source_29776333105890c7855dfd95" /></p>}
       {workspace.consistency.issues.map(issue => <p className="mt-2 text-xs text-error" key={issue}>{issue}</p>)}
-      <details className="mt-3 text-xs"><summary className="cursor-pointer">角色一致性检查组</summary>
+      <details className="mt-3 text-xs"><summary className="cursor-pointer"><SfProjectMessage id="/source_c374d7a9796b5654cc5bca9d" /></summary>
         {workspace.consistency.characterGroups.map(group => <p key={group.characterKey} className="mt-2 break-all">
           {group.characterKey}：{group.artifactKeys.join('、')}
         </p>)}
-        <p className="mt-2 text-text-muted">只纳入显式绑定到角色的图片；未标明角色的背景不推测其中人物身份。</p>
+        <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_3c28d78e5618e4f22ade3005" /></p>
       </details>
       <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{workspace.assets.map(asset => <article
         key={asset.artifactKey} className="min-w-0 rounded border border-border bg-bg-base p-3 text-xs">
@@ -111,34 +113,26 @@ export default function TextOpenWorldVisualReview(props: {
         <p className="break-all">{asset.source} · {asset.license}</p>
         <code className="block break-all text-[10px]">{asset.artifactKey} · {asset.contentHash.slice(0, 12)}</code>
         {!workspace.immutableRelease && <>
-          <label className="mt-2 block">判断
-            <select aria-label={`图片判断 ${asset.artifactKey}`} disabled={!viewed.has(asset.artifactKey) || busy || props.disabled}
+          <label className="mt-2 block"><SfProjectMessage id="/source_cbd6f8cc945454035d8564a3" params={{p0: (<select aria-label={`图片判断 ${asset.artifactKey}`} disabled={!viewed.has(asset.artifactKey) || busy || props.disabled}
               value={decisions[asset.artifactKey]?.decision ?? ''}
               onChange={event => setDecisions(current => ({ ...current, [asset.artifactKey]: {
                 artifactKey: asset.artifactKey, decision: event.target.value as TextOpenWorldVisualDecisionV1['decision'],
                 note: current[asset.artifactKey]?.note ?? '',
               } }))} className="ml-2 rounded border border-border bg-bg-base p-2">
-              <option value="" disabled>请选择</option><option value="approved">接受</option><option value="rejected">退回</option>
-            </select>
-          </label>
+              <option value="" disabled>请选择</option><option value="approved">接受</option><option value="rejected"><SfProjectMessage id="/source_e608dd8385577de81f9f381d" /></option>
+            </select>)}} /></label>
           <textarea aria-label={`图片意见 ${asset.artifactKey}`} maxLength={2000}
             value={decisions[asset.artifactKey]?.note ?? ''} disabled={!decisions[asset.artifactKey] || busy}
             onChange={event => setDecisions(current => ({ ...current, [asset.artifactKey]: {
               ...current[asset.artifactKey], note: event.target.value,
-            } }))} placeholder="退回时至少写五字说明原因" className="mt-2 w-full rounded border border-border bg-bg-base p-2" />
+            } }))} placeholder={sfProjectCopy.text("/source_017e82ce4c789beb9975eb38")} className="mt-2 w-full rounded border border-border bg-bg-base p-2" />
         </>}
       </article>)}</div>
-      {workspace.receipt && <p role="status" className="mt-3 break-all text-xs">
-        已冻结逐图回执：{workspace.receipt.status === 'passed' ? '全部接受' : '含退回图片'} · {workspace.receipt.receiptHash}
-      </p>}
-      {!workspace.immutableRelease && <><label className="mt-3 flex items-start gap-2 text-xs leading-5">
-        <input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
-        我已亲自查看全部图片、核对角色一致性，并逐图记录判断；未使用自动化或模型代签。
-      </label>
+      {workspace.receipt && <p role="status" className="mt-3 break-all text-xs"><SfProjectMessage id="/source_c148fd3a8b36690bac522b89" params={{p0: (workspace.receipt.status === 'passed' ? '全部接受' : '含退回图片'), p1: (workspace.receipt.receiptHash)}} /></p>}
+      {!workspace.immutableRelease && <><label className="mt-3 flex items-start gap-2 text-xs leading-5"><SfProjectMessage id="/source_6d64d21f375c34dae8554b52" params={{p0: (<input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />)}} /></label>
         <button type="button" disabled={!complete || !confirmed || busy || props.disabled || workspace.consistency.issues.length > 0}
           onClick={() => void save()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">
-          冻结逐图确认回执
-        </button></>}
+          <SfProjectMessage id="/source_082c2c4cb7c05b559aef2e70" /></button></>}
     </>}
   </section>
 }

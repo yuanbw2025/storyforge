@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { authorWorldQueryV1, bindWorldQueryResourcesV1, closeWorldQueryAccessV1, openAuthorWorldQueryAccessV1, queryWorldReleaseV1 } from '../../lib/context-gateway/world-query-client'
 import type { ContextResourceDescriptorV1 } from '../../lib/registry/types'
@@ -9,6 +10,8 @@ const diagnosticLabels: Record<string, string> = { 'unknown-time': '部分内容
   budget: '已达到本次展开上限。', missing: '当前已编译且获授权的范围内没有命中。', unsupported: '这个版本尚不支持所选能力。' }
 
 export default function NarrativeResourceBrowser({ access: authorAccess }: { access: WorldQueryAccessV1 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [access, setAccess] = useState(authorAccess), [catalog, setCatalog] = useState<ContextResourceDescriptorV1[]>([])
   const [text, setText] = useState(''), [entity, setEntity] = useState(''), [thread, setThread] = useState('')
   const [axis, setAxis] = useState(''), [timeline, setTimeline] = useState(authorAccess.capabilities.timeChoices?.timelines[0]?.key ?? '')
@@ -90,32 +93,32 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
     finally { if (ticket.current === current) setBusy(false) }
   }
 
-  return <section className="lf-paper" aria-label="实验叙事查询">
-    <h3>实验：叙事查询</h3>
-    <p>查询这个已封存版本的已确认内容。未抽取的正文和未知时间会保留缺口，不表示世界中不存在。</p>
-    <p>当前视角：{access.perspective.kind === 'character' ? '角色认知' : access.view === 'author-plan' ? '作者计划' : access.view === 'development' ? '发展与承诺' : '作者 · 已发生内容'}</p>
+  return <section className="lf-paper" aria-label={sfProjectCopy.text("/source_8272b56f828acfa218cf567b")}>
+    <h3><SfProjectMessage id="/source_41dadb47261004d2facb44c9" /></h3>
+    <p><SfProjectMessage id="/source_fdb920afc0d175bb7a08e1f6" /></p>
+    <p><SfProjectMessage id="/source_4649679740d297b1053d164d" params={{p0: (access.perspective.kind === 'character' ? '角色认知' : access.view === 'author-plan' ? '作者计划' : access.view === 'development' ? '发展与承诺' : '作者 · 已发生内容')}} /></p>
     {access.perspective.kind === 'author' ? <>
-      <div className="we-actions"><button disabled={busy} onClick={() => void changePerspective('canon')}>已发生内容</button><button disabled={busy} onClick={() => void changePerspective('author-plan')}>作者计划</button><button disabled={busy} onClick={() => void changePerspective('development')}>发展与承诺</button></div>
-      <label>时制<select aria-label="叙事查询时制" value={timeline} onChange={event => setTimeline(event.target.value)}><option value="">未选择</option>{access.capabilities.timeChoices?.timelines.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
-      <label>时间点<input aria-label="叙事查询时间点" value={day} onChange={event => setDay(event.target.value)} placeholder="例如 2"/></label>
-      <label>预览角色<select aria-label="叙事查询预览角色" value={character} onChange={event => setCharacter(event.target.value)}><option value="">选择角色</option>{catalog.filter(item => item.kind === 'character').map(item => <option key={item.resourceKey} value={item.worldSemantic!.resourceCoordinate}>{item.title}</option>)}</select></label>
-      <button disabled={busy} onClick={() => void changePerspective('character')}>预览截至此时的角色认知</button>
-    </> : <button disabled={busy} onClick={() => void changePerspective('canon')}>返回作者视角</button>}
+      <div className="we-actions"><button disabled={busy} onClick={() => void changePerspective('canon')}><SfProjectMessage id="/source_88fdc93f6fcc29f5c57972ec" /></button><button disabled={busy} onClick={() => void changePerspective('author-plan')}><SfProjectMessage id="/source_cf24d3f6a34ac228dcc4658b" /></button><button disabled={busy} onClick={() => void changePerspective('development')}>发展与承诺</button></div>
+      <label><SfProjectMessage id="/source_a2533e945bf7f2ff2ffd483c" params={{p0: (<select aria-label={sfProjectCopy.text("/source_016ef96d514214a9c0b22594")} value={timeline} onChange={event => setTimeline(event.target.value)}><option value="">未选择</option>{access.capabilities.timeChoices?.timelines.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select>)}} /></label>
+      <label><SfProjectMessage id="/source_36b4733193100aee263e4514" params={{p0: (<input aria-label={sfProjectCopy.text("/source_d9213481c07f08bf77b58264")} value={day} onChange={event => setDay(event.target.value)} placeholder={sfProjectCopy.text("/source_637c51d5834b0f7c484e2d86")}/>)}} /></label>
+      <label><SfProjectMessage id="/source_437fca2bebdacee345f0a8ac" params={{p0: (<select aria-label={sfProjectCopy.text("/source_9be8a37cd52098884f505ce6")} value={character} onChange={event => setCharacter(event.target.value)}><option value=""><SfProjectMessage id="/source_48712c79752e942d9725ae3d" /></option>{catalog.filter(item => item.kind === 'character').map(item => <option key={item.resourceKey} value={item.worldSemantic!.resourceCoordinate}>{item.title}</option>)}</select>)}} /></label>
+      <button disabled={busy} onClick={() => void changePerspective('character')}><SfProjectMessage id="/source_63fd6dbf27d94b9f7262b059" /></button>
+    </> : <button disabled={busy} onClick={() => void changePerspective('canon')}><SfProjectMessage id="/source_dc53b4348689adff21ac2a26" /></button>}
     <form onSubmit={event => { event.preventDefault(); void run() }}>
-      <label>关键词<input aria-label="叙事查询关键词" value={text} onChange={event => setText(event.target.value)} placeholder="可留空，只按条件筛选"/></label>
-      <label>实体<select aria-label="叙事查询实体" value={entity} onChange={event => setEntity(event.target.value)}><option value="">不限实体</option>{catalog.filter(item => item.kind !== 'story-arc').map(item => <option key={item.resourceKey} value={item.worldSemantic!.resourceCoordinate}>{item.title}</option>)}</select></label>
-      <label>故事线<select aria-label="叙事查询故事线" value={thread} onChange={event => setThread(event.target.value)}><option value="">不限故事线</option>{catalog.filter(item => item.kind === 'story-arc').map(item => <option key={item.resourceKey} value={item.worldSemantic!.resourceCoordinate}>{item.title}</option>)}</select></label>
-      {access.perspective.kind === 'author' && <label>时间条件<select aria-label="叙事查询时间条件" value={axis} onChange={event => setAxis(event.target.value)}><option value="">不限时间</option><option value="occurred">发生时点</option><option value="valid">此时有效的状态</option><option value="acquired">获知时点</option></select></label>}
-      <label><input type="checkbox" checked={causal} onChange={event => setCausal(event.target.checked)}/>沿已确认因果展开一步</label>
-      <button className="lf-action" disabled={busy}>查询封存内容</button>
+      <label><SfProjectMessage id="/source_75767f88c17e46702e15de36" params={{p0: (<input aria-label={sfProjectCopy.text("/source_ea4e617890cf8623f4dadb15")} value={text} onChange={event => setText(event.target.value)} placeholder={sfProjectCopy.text("/source_e03b2d9f411f22c2dd0ace48")}/>)}} /></label>
+      <label><SfProjectMessage id="/source_56449c976db13e96de8f4aa6" params={{p0: (<select aria-label={sfProjectCopy.text("/source_26b4fa7252a82b6b5eaaae84")} value={entity} onChange={event => setEntity(event.target.value)}><option value=""><SfProjectMessage id="/source_b2e4d8d1f6367e50b258d305" /></option>{catalog.filter(item => item.kind !== 'story-arc').map(item => <option key={item.resourceKey} value={item.worldSemantic!.resourceCoordinate}>{item.title}</option>)}</select>)}} /></label>
+      <label><SfProjectMessage id="/source_86fcf03995110fc41fdcb502" params={{p0: (<select aria-label={sfProjectCopy.text("/source_e3129a19b7883d2619ccdc5a")} value={thread} onChange={event => setThread(event.target.value)}><option value=""><SfProjectMessage id="/source_f93a82f92baecb95a97b2dee" /></option>{catalog.filter(item => item.kind === 'story-arc').map(item => <option key={item.resourceKey} value={item.worldSemantic!.resourceCoordinate}>{item.title}</option>)}</select>)}} /></label>
+      {access.perspective.kind === 'author' && <label><SfProjectMessage id="/source_2f99983fb1aa9ff093cfe5f8" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a8cc5e31e6b9db3e6e27a122")} value={axis} onChange={event => setAxis(event.target.value)}><option value=""><SfProjectMessage id="/source_12edbc42122f1aded26981ed" /></option><option value="occurred"><SfProjectMessage id="/source_b1bb5d67c4f52b65409c606d" /></option><option value="valid"><SfProjectMessage id="/source_a588c56bd8a52215f174b00f" /></option><option value="acquired"><SfProjectMessage id="/source_75a9ddda75c9fc82139025d1" /></option></select>)}} /></label>}
+      <label><SfProjectMessage id="/source_c3d81a8aade5a7f8468baaf2" params={{p0: (<input type="checkbox" checked={causal} onChange={event => setCausal(event.target.checked)}/>)}} /></label>
+      <button className="lf-action" disabled={busy}><SfProjectMessage id="/source_6e5c53a17259ea026227dcbd" /></button>
     </form>
     {error && <p role="alert">{error}</p>}
-    {result && <div aria-label="叙事查询结果">{result.diagnostics.map((diagnostic, index) => <p key={index}>{diagnosticLabels[diagnostic.code] ?? '部分内容无法确认。'}</p>)}
-      {result.items.map(item => <article key={item.semanticId}><h4>{item.title}</h4><p>{kindLabels[item.kind]} · {item.modality === 'intent' ? '作者计划' : item.modality === 'belief' ? '角色认知' : '已确认内容'}</p><p>索引摘要（非原文）：{item.summary}</p><button disabled={busy || !item.originalAvailable} onClick={() => void readOriginal(item)}>查看完整原文证据</button></article>)}
+    {result && <div aria-label={sfProjectCopy.text("/source_4692b6e7812e22f5e321050c")}>{result.diagnostics.map((diagnostic, index) => <p key={index}>{diagnosticLabels[diagnostic.code] ?? '部分内容无法确认。'}</p>)}
+      {result.items.map(item => <article key={item.semanticId}><h4>{item.title}</h4><p>{kindLabels[item.kind]} · {item.modality === 'intent' ? '作者计划' : item.modality === 'belief' ? '角色认知' : '已确认内容'}</p><p><SfProjectMessage id="/source_48110e1437042ec3eab672c8" params={{p0: (item.summary)}} /></p><button disabled={busy || !item.originalAvailable} onClick={() => void readOriginal(item)}><SfProjectMessage id="/source_c997ba6b6106c5a3daf0ce50" /></button></article>)}
       {result.nextCursor && <button disabled={busy} onClick={() => void run(true)}>下一页</button>}
-      <details><summary>本次查询的版本与校验信息</summary><pre>{JSON.stringify({ release: result.releaseRef, query: result.queryHash, receipt: result.receiptRef, budget: result.budgetUsed }, null, 2)}</pre></details>
+      <details><summary><SfProjectMessage id="/source_e0408bbce93ee261d7f5680e" /></summary><pre>{JSON.stringify({ release: result.releaseRef, query: result.queryHash, receipt: result.receiptRef, budget: result.budgetUsed }, null, 2)}</pre></details>
     </div>}
-    {original.length > 0 && <section aria-label="叙事查询原文证据"><h4>冻结版本中的原文</h4>{original.map((text, index) => <pre key={index} className="we-evidence">{text}</pre>)}</section>}
-    {access.capabilities.coverage && <p>已投影 {access.capabilities.coverage.projectedAtoms} 条作者标注；{access.capabilities.coverage.unsupportedSources} 个来源尚不能完整投影。尚未标注的正文仍保留在封存中。</p>}
+    {original.length > 0 && <section aria-label={sfProjectCopy.text("/source_8e516d12d0b3982125bb75ab")}><h4><SfProjectMessage id="/source_1afbfb99e8c47ded49a31b65" /></h4>{original.map((text, index) => <pre key={index} className="we-evidence">{text}</pre>)}</section>}
+    {access.capabilities.coverage && <p><SfProjectMessage id="/source_6f8d610cfc7452f66d22061d" params={{p0: (access.capabilities.coverage.projectedAtoms), p1: (access.capabilities.coverage.unsupportedSources)}} /></p>}
   </section>
 }

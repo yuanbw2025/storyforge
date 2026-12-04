@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useId } from 'react'
 import { AlertTriangle, RefreshCcw, ShieldAlert, Sparkles } from 'lucide-react'
 import type { TextOpenWorldPlayerIssueV1 } from '../../lib/open-world/player-resilience'
@@ -30,7 +31,7 @@ export default function TextOpenWorldPlayerStateNotice(
     <div>
       <strong id={titleId}>{props.issue.title}</strong>
       <p>{props.issue.message}</p>
-      <small>{props.issue.guidance} · 诊断码 {props.issue.code}</small>
+      <small><SfProjectMessage id="/source_72922c6cb8a03961f785b174" params={{p0: (props.issue.guidance), p1: (props.issue.code)}} /></small>
       {(props.onPrimary || props.onSecondary) && <span className="open-world-player-state-actions">
         {props.onPrimary && <button type="button" onClick={props.onPrimary}>
           <RefreshCcw aria-hidden="true" />{props.primaryLabel ?? '重新核对'}

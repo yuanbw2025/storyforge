@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { ProductRuntimeCheckpoint, ProductRuntimeSession } from '../../lib/types'
 
@@ -11,6 +12,8 @@ export default function TtrpgOpenSavePanel(props: {
   onBranch: (title: string) => Promise<number>
   onRestoreCheckpoint: (id: number) => Promise<number>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [checkpointName, setCheckpointName] = useState('冒险检查点')
   const [branchTitle, setBranchTitle] = useState('新的冒险分支')
   const [pending, setPending] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
@@ -24,28 +27,28 @@ export default function TtrpgOpenSavePanel(props: {
     finally { locked.current = false; props.onBusyChange(false); if (live.current) setPending(false) }
   }
   return <section className="rounded border border-border bg-bg-base p-4" data-testid="ttrpg-open-save-and-branch">
-    <h2 className="font-semibold text-text-primary">存档与分支</h2>
-    <p className="mt-1 text-sm text-text-secondary">冒险进度会自动保存。检查点便于找回某个时刻；建立分支会保留原冒险，在新记录中继续。</p>
-    <p className="mt-1 text-xs text-text-muted">分支沿用原有规则、实际经历和游戏时间。进入后需重新确认开局约定与 AI 授权。</p>
-    {props.busy && <p role="status">请等待本轮操作结束，再保存或建立分支。</p>}
-    {pending && <p role="status">正在保存，当前进度会保留…</p>}
+    <h2 className="font-semibold text-text-primary"><SfProjectMessage id="/source_4bcf87f2210688df0accd759" /></h2>
+    <p className="mt-1 text-sm text-text-secondary"><SfProjectMessage id="/source_ada7361f26eb279dfd20a114" /></p>
+    <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_3f6570053013308590d9d56a" /></p>
+    {props.busy && <p role="status"><SfProjectMessage id="/source_7155b6cbcb566d1634030693" /></p>}
+    {pending && <p role="status"><SfProjectMessage id="/source_ef98aff831f1fbc2b68c5c87" /></p>}
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <fieldset disabled={pending || props.busy} className="mt-3 space-y-3">
       <div className="flex flex-wrap gap-2">
-        <label>检查点名称 <input aria-label="开放跑团检查点名称" value={checkpointName} onChange={e => setCheckpointName(e.target.value)} className="rounded border border-border bg-bg-surface px-2 py-1" /></label>
-        <button disabled={!checkpointName.trim()} onClick={() => void run(() => props.onCheckpoint(checkpointName.trim()), '检查点已保存。')}>保存检查点</button>
+        <label><SfProjectMessage id="/source_e89ce7934a8785140adb1c5b" params={{p0: (<input aria-label={sfProjectCopy.text("/source_71cf04f057b706a2ab213aab")} value={checkpointName} onChange={e => setCheckpointName(e.target.value)} className="rounded border border-border bg-bg-surface px-2 py-1" />)}} /></label>
+        <button disabled={!checkpointName.trim()} onClick={() => void run(() => props.onCheckpoint(checkpointName.trim()), '检查点已保存。')}><SfProjectMessage id="/source_f045a6471e5971a886eca60d" /></button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <label>新分支名称 <input aria-label="开放跑团分支名称" value={branchTitle} onChange={e => setBranchTitle(e.target.value)} className="rounded border border-border bg-bg-surface px-2 py-1" /></label>
-        <button disabled={!branchTitle.trim()} onClick={() => void run(() => props.onBranch(branchTitle.trim()), '已建立新分支。')}>从当前进度建立分支</button>
+        <label><SfProjectMessage id="/source_938d2122673dcaac3b87ba93" params={{p0: (<input aria-label={sfProjectCopy.text("/source_107468227a1a05bba65a3267")} value={branchTitle} onChange={e => setBranchTitle(e.target.value)} className="rounded border border-border bg-bg-surface px-2 py-1" />)}} /></label>
+        <button disabled={!branchTitle.trim()} onClick={() => void run(() => props.onBranch(branchTitle.trim()), '已建立新分支。')}><SfProjectMessage id="/source_503d4f77d33e5ace24896248" /></button>
       </div>
       <ul className="space-y-2">
         {props.checkpoints.filter(row => row.sessionId === props.session.id).map(row => <li key={row.id} className="flex flex-wrap items-center gap-2">
           <span>{row.name} · {new Date(row.createdAt).toLocaleString('zh-CN')}</span>
-          <button disabled={row.id == null} onClick={() => void run(() => props.onRestoreCheckpoint(row.id!), '已建立恢复分支。')} aria-label={`从检查点 ${row.name} 建立恢复分支`}>从此处继续新分支</button>
+          <button disabled={row.id == null} onClick={() => void run(() => props.onRestoreCheckpoint(row.id!), '已建立恢复分支。')} aria-label={`从检查点 ${row.name} 建立恢复分支`}><SfProjectMessage id="/source_defd452ac99255391f510728" /></button>
         </li>)}
       </ul>
-      {props.checkpoints.length === 0 && <p className="text-sm text-text-muted">尚未保存检查点，当前冒险仍会自动保存。</p>}
+      {props.checkpoints.length === 0 && <p className="text-sm text-text-muted"><SfProjectMessage id="/source_40a1f91c32d8f358b2502a39" /></p>}
     </fieldset>
   </section>
 }

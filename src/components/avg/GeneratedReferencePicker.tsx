@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import { listAvgGeneratedReferenceImagesV1, prepareAvgGeneratedReferenceImageV1,prepareAvgGeneratedReferenceImageV2 } from '../../lib/avg/media-generated-reference'
@@ -11,6 +12,8 @@ type Page = Awaited<ReturnType<typeof listAvgGeneratedReferenceImagesV1>>
 type Props={scope:WorkspaceScope;disabled:boolean;visible:boolean;refreshKey:string;onAction:(action:()=>Promise<void>)=>Promise<void>}&(
   {version?:1;onSelect:(selected:GeneratedReferenceSelection|null)=>void}|{version:2;onSelect:(selected:Selection2|null)=>void})
 export default function GeneratedReferencePicker(props:Props){
+  const sfProjectCopy = useSfProjectCopy()
+
   const {scope,disabled,visible,refreshKey,onAction,onSelect}=props
   const [items,setItems]=useState<Page['items']>([]),[cursor,setCursor]=useState<number|null>(null),[choiceId,setChoiceId]=useState('')
   const [prepared,setPrepared]=useState<Prepared|null>(null),[observed,setObserved]=useState(''),[error,setError]=useState('')
@@ -23,20 +26,20 @@ export default function GeneratedReferencePicker(props:Props){
       .catch(cause=>{if(token===state.generation)setError(String(cause))})
     return()=>{state.generation++}
   },[scope,refreshKey,props.version])
-  return <section aria-label="已采用生成图参考"><p>可沿用当前作品明确采用的生成图。每次外发和衍生用途仍需另行授权；原图和旧制作记录保持。</p>
+  return <section aria-label={sfProjectCopy.text("/source_efd976e56d3cecbeea7c5165")}><p><SfProjectMessage id="/source_5b2291a6f10b49e35563c56d" /></p>
     {error&&<p role="alert">{error}</p>}
-    <label>已采用的生成图<select value={choiceId} disabled={disabled} onChange={event=>{request.current.generation++;setChoiceId(event.target.value);setPrepared(null);setObserved('');onSelect(null)}}>
+    <label><SfProjectMessage id="/source_372be78b83c0afa0f9274443" params={{p0: (<select value={choiceId} disabled={disabled} onChange={event=>{request.current.generation++;setChoiceId(event.target.value);setPrepared(null);setObserved('');onSelect(null)}}>
       <option value="">请选择</option>{items.map(item=><option key={item.choiceId} value={item.choiceId} disabled={item.tooLarge}>{item.name}{item.tooLarge?'（超过参考大小上限）':''}</option>)}
-    </select></label>
+    </select>)}} /></label>
     {cursor&&<button className="lf-action" disabled={disabled} onClick={()=>void onAction(async()=>{
       const token=++request.current.generation,page=await listAvgGeneratedReferenceImagesV1(scope,cursor)
       if(token===request.current.generation){setItems(old=>[...old,...page.items]);setCursor(page.nextCursor)}
-    })}>加载更早的生成图</button>}
+    })}><SfProjectMessage id="/source_6fa275da09bc8674333007fb" /></button>}
     <button className="lf-action" disabled={disabled||!choiceId} onClick={()=>void onAction(async()=>{
       const token=++request.current.generation,value:Prepared=props.version===2?{version:2,value:await prepareAvgGeneratedReferenceImageV2({scope,choiceId:Number(choiceId)})}:{version:1,value:await prepareAvgGeneratedReferenceImageV1({scope,choiceId:Number(choiceId)})}
       if(token===request.current.generation){setPrepared(value);setObserved('')}
-    })}>核验并查看生成图</button>
+    })}><SfProjectMessage id="/source_aa077214993c9c27bc3f526f" /></button>
     {prepared&&<><div>{visible&&<MediaAssetPreview key={`${scope.projectId}:${scope.workId}:${prepared.value.asset.contentHash}:${prepared.value.source.choice.authorReceiptHash}`} scope={scope} asset={prepared.value.asset} generatedSource={prepared.value.source} onObserved={()=>setObserved(prepared.value.asset.contentHash)}/>}</div>
-      <button className="lf-action" disabled={disabled||observed!==prepared.value.asset.contentHash} onClick={()=>{if(props.version===2&&prepared.version===2)props.onSelect(prepared.value);else if(props.version!==2&&prepared.version===1)props.onSelect(prepared.value)}}>使用这张生成图作为参考</button></>}
+      <button className="lf-action" disabled={disabled||observed!==prepared.value.asset.contentHash} onClick={()=>{if(props.version===2&&prepared.version===2)props.onSelect(prepared.value);else if(props.version!==2&&prepared.version===1)props.onSelect(prepared.value)}}><SfProjectMessage id="/source_041fe102c45c1bf65bc9c979" /></button></>}
   </section>
 }

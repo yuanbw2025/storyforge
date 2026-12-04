@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useTranslation, getLang, type LangCode } from '../../i18n'
 import { powerTranslator, powerFailureText, powerTargetLabel, powerCandidateDisplayLabel, PowerMessageErrorV1 } from '../../i18n/power-authoring'
 import MasterFailure from '../agent/MasterFailure'
@@ -20,7 +21,7 @@ export function PowerAuthoringButtonV1({ target }: { target: PowerAuthoringTarge
   const open = useContext(Context)
   if (!open || !target) return null
   return <button type="button" className="ml-2 inline-flex shrink-0 items-center gap-1 text-[11px] font-normal text-accent"
-    onClick={() => open(target)} aria-label={`AI ${powerTargetLabel(lang, target)}`}><Sparkles className="h-3 w-3"/>AI</button>
+    onClick={() => open(target)} aria-label={`AI ${powerTargetLabel(lang, target)}`}><SfProjectMessage id="/source_c27fb1ef089d17ee6e89cc47" params={{p0: (<Sparkles className="h-3 w-3"/>)}} /></button>
 }
 function render(value: unknown) { return typeof value === 'string' ? value : JSON.stringify(value, null, 2) }
 

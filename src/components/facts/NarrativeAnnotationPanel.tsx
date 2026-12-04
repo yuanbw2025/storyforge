@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Project, RagLibraryEntry, WorkspaceScope } from '../../lib/types'
 import { db } from '../../lib/db/schema'
@@ -50,7 +51,7 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
   value: unknown; name: string; path: string; names: Map<string, string>; disabled: boolean; readOnly?: boolean; change: (next: unknown) => void
 }) {
   const label = LABELS[name] ?? '属性'
-  if (value === null) return <p className="text-xs text-text-muted">{label}：未指定</p>
+  if (value === null) return <p className="text-xs text-text-muted"><SfProjectMessage id="/source_2547804e0850995187283824" params={{p0: (label)}} /></p>
   if (Array.isArray(value)) return <fieldset className="space-y-2 border-l border-border pl-3"><legend className="text-sm">{label}</legend>
     {value.length === 0 && <p className="text-xs text-text-muted">无</p>}
     {value.map((item, index) => <div key={index} className="space-y-1"><ProposalValue value={item} name={name} path={path + '.' + index} names={names} disabled={disabled} readOnly={readOnly}
@@ -60,11 +61,11 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
   if (typeof value === 'object') {
     const row = value as Record<string, unknown>
     if (typeof row.sourceUid === 'string') return <p className="text-sm">{label}：{names.get(row.sourceUid) ?? '选定来源'}</p>
-    if (row.self === true) return <p className="text-sm">{label}：当前记录</p>
+    if (row.self === true) return <p className="text-sm"><SfProjectMessage id="/source_34bcae2ad602819a7beb8992" params={{p0: (label)}} /></p>
     return <fieldset className="space-y-2 rounded border border-border p-3"><legend className="px-1 text-sm">{label}</legend>
       {Object.entries(row).filter(([key]) => !HIDDEN_KEYS.has(key)).map(([key, child]) => <ProposalValue key={key} value={child} name={key} path={path + '.' + key}
         names={names} disabled={disabled} readOnly={readOnly} change={next => change({ ...row, [key]: next })}/>)}
-      {!readOnly && ['causeEvent', 'sourceEvent'].includes(name) && <button type="button" className="text-xs text-rose-400" disabled={disabled} onClick={() => change(null)}>不认定此关联</button>}
+      {!readOnly && ['causeEvent', 'sourceEvent'].includes(name) && <button type="button" className="text-xs text-rose-400" disabled={disabled} onClick={() => change(null)}><SfProjectMessage id="/source_e675e04111f33bcad622d7ae" /></button>}
     </fieldset>
   }
   if (name === 'fieldPointer') return <p className="text-xs text-text-muted">{label}：{String(value).replace(/^\//, '')}</p>
@@ -81,6 +82,8 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
 }
 
 export default function NarrativeAnnotationPanel({ project, onBack }: { project: Project; onBack: () => void }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const config = useAIConfigStore(state => state.config)
   const groupId = useWorldGroupStore(state => state.activeGroupId)
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
@@ -148,74 +151,74 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
     await refresh(scope, generated.snapshot.run.id)
     setMessage('候选已保存。核对原文和修改内容后，再确认写入。')
   })
-  return <section className="mx-auto max-w-4xl space-y-5 p-6" aria-label="叙事注释审核">
-    <div className="flex items-center justify-between gap-3"><h1 className="text-lg font-semibold">叙事注释（实验）</h1><button className={button} onClick={onBack} disabled={busy}>返回事实库</button></div>
-    <p className="text-sm text-text-muted">选择已有记录和原文，生成注释候选。事实、误信、计划和因果会分别保留；每次确认前都会重新核对来源。</p>
+  return <section className="mx-auto max-w-4xl space-y-5 p-6" aria-label={sfProjectCopy.text("/source_d2c683883871a9676bc2e96d")}>
+    <div className="flex items-center justify-between gap-3"><h1 className="text-lg font-semibold"><SfProjectMessage id="/source_7b86e7d115692fac71d0d623" /></h1><button className={button} onClick={onBack} disabled={busy}><SfProjectMessage id="/source_48032e478751ee34683241a9" /></button></div>
+    <p className="text-sm text-text-muted"><SfProjectMessage id="/source_45fa9429f59f320eb90da784" /></p>
     {message && <p role="status" className="rounded border border-border p-3 text-sm whitespace-pre-wrap">{message}</p>}
-    {runs.length > 0 && <label className="block text-sm">已保存的审核记录<select className={control} value={run?.snapshot.run.id ?? ''} disabled={busy}
+    {runs.length > 0 && <label className="block text-sm"><SfProjectMessage id="/source_2362f5005d4698eed0c66130" params={{p0: (<select className={control} value={run?.snapshot.run.id ?? ''} disabled={busy}
       onChange={event => void act(async () => { if (scope) await refresh(scope, Number(event.target.value)) })}>
-      <option value="" disabled>选择审核记录</option>{runs.map(item => <option value={item.id} key={item.id}>审核 {item.id} · {({ completed: '已采纳', cancelled: '已放弃', awaiting_confirmation: '待审核', paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? '未完成'}</option>)}
-    </select></label>}
+      <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: '已采纳', cancelled: '已放弃', awaiting_confirmation: '待审核', paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? '未完成')}} /></option>)}
+    </select>)}} /></label>}
     {run && <article className="space-y-4 rounded border border-border p-4">
       <h2 className="font-medium">{run.candidate ? '候选版本 ' + run.candidate.revision : '未完成的生成'}</h2>
       <p className="text-sm text-text-muted">{run.staleReason ? '来源已变化，这份候选或完成回执已过期。请保留原始记录并重新审核。'
         : reviewable ? '等待作者审核；来源尚未写入。' : run.needsReverification ? '这是从备份恢复的已采纳记录，需要核验当前内容。'
         : run.snapshot.projection.state === 'completed' ? '本次注释已采纳。' : '此运行不能直接采纳。可检查保存的响应并放弃；系统不会自动重发模型请求。'}</p>
-      <details><summary className="cursor-pointer text-sm">核对本次使用的原文</summary><div className="space-y-3 py-3">
+      <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_cc78fc7339ef80cb94bacd52" /></summary><div className="space-y-3 py-3">
         {run.state.baseline.originalFields.map(field => <blockquote key={field.key} className="whitespace-pre-wrap border-l border-border pl-3 text-sm"><strong>{names.get(field.sourceUid) ?? '来源'}</strong><p>{field.text}</p></blockquote>)}
       </div></details>
-      {run.state.baseline.targetState && <details><summary className="cursor-pointer text-sm">核对修改前已有的注释</summary>
-        <p className="py-2 text-xs text-text-muted">这些是本次修改前保存的内容，供比较和保留记录身份；不作为新增的故事原文证据。</p>
+      {run.state.baseline.targetState && <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_839e26b2ff8a27f4c532ed33" /></summary>
+        <p className="py-2 text-xs text-text-muted"><SfProjectMessage id="/source_4e7c6674da9bce9fe2280971" /></p>
         <div className="space-y-3 py-3">{Object.entries(run.state.baseline.targetState.annotations).map(([field, value]) =>
           <ProposalValue key={field} value={value} name={field} path={field} names={names} disabled readOnly change={() => {}}/>)}
-          {!Object.keys(run.state.baseline.targetState.annotations).length && <p className="text-sm text-text-muted">没有既有的发展或揭示注释。</p>}
+          {!Object.keys(run.state.baseline.targetState.annotations).length && <p className="text-sm text-text-muted"><SfProjectMessage id="/source_3fcf66114cc149ec5054695e" /></p>}
         </div>
       </details>}
       {draft && <div className="space-y-3">{Object.entries(draft.annotations).map(([field, value]) => <div key={field} className="space-y-2">
         <ProposalValue value={value} name={field} path={field} names={names} disabled={busy || !reviewable}
           change={next => setDraft({ ...draft, annotations: { ...draft.annotations, [field]: next } })}/>
-        <button className="text-xs text-rose-400" disabled={busy || !reviewable} onClick={() => { const annotations = { ...draft.annotations }; delete annotations[field]; setDraft({ ...draft, annotations }) }}>不采纳这一项修改</button>
+        <button className="text-xs text-rose-400" disabled={busy || !reviewable} onClick={() => { const annotations = { ...draft.annotations }; delete annotations[field]; setDraft({ ...draft, annotations }) }}><SfProjectMessage id="/source_3050245c53e86ebfccf078ed" /></button>
       </div>)}
-      {draft.clearFields.length > 0 && <p className="text-sm text-amber-300">将清除：{draft.clearFields.map(field => LABELS[field] ?? '注释').join('、')}</p>}
+      {draft.clearFields.length > 0 && <p className="text-sm text-amber-300"><SfProjectMessage id="/source_2b9c9c9db9b7750736c770bf" params={{p0: (draft.clearFields.map(field => LABELS[field] ?? '注释').join('、'))}} /></p>}
       </div>}
       {run.candidate?.artifact.issues.map((issue, index) => <p key={index} className="text-sm text-amber-300">{issue.message}</p>)}
-      <details><summary className="cursor-pointer text-sm">查看模型原始响应与调用情况</summary><p className="py-2 text-xs text-text-muted">{run.state.model.model} · 已调用 {run.state.calls.length} 次 · 原文目录重读 {run.state.context.catalogReadRestarts ?? 0} 次</p>
+      <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_b95ef07806d7b391398e0d3d" /></summary><p className="py-2 text-xs text-text-muted"><SfProjectMessage id="/source_e54a9e87b923046a57038b62" params={{p0: (run.state.model.model), p1: (run.state.calls.length), p2: (run.state.context.catalogReadRestarts ?? 0)}} /></p>
         {run.state.calls.map(call => <pre key={call.index} className="whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs">{call.output ?? '请求结果未知；没有可确认的响应。'}</pre>)}
       </details>
       <div className="flex flex-wrap gap-2">
         {run.needsReverification && !run.staleReason && <button className={button} disabled={busy} onClick={() => void act(async () => {
           await adoptNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash })
           await refresh(scope!, run.snapshot.run.id); setMessage('已核验恢复后的内容，原采纳内容没有重写。')
-        })}>核验已采纳内容</button>}
+        })}><SfProjectMessage id="/source_1d5f5ba98a1c28af29f67295" /></button>}
         {reviewable && <><button className={button} disabled={busy || !dirty || !draft} onClick={() => void act(async () => {
           await reviseNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, expectedCandidateHash: run.candidate!.candidateHash, draft: canonicalNarrativeJsonV1(draft) })
           await refresh(scope!, run.snapshot.run.id); setMessage('修改已保存并通过校验，请确认这一版本。')
-        })}>保存审核修改</button>
+        })}><SfProjectMessage id="/source_40bb9312d35ca27da9bc17b8" /></button>
         <button className={button + ' bg-emerald-600/20'} disabled={busy || dirty || !run.candidate || !creativeArtifactCanAdoptV1(run.candidate.artifact)} onClick={() => void act(async () => {
           await adoptNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash })
           await refresh(scope!, run.snapshot.run.id); setMessage('已确认并写入原领域记录，节点和分步骤将读取同一份注释。')
-        })}>确认写入注释</button>
+        })}><SfProjectMessage id="/source_ec65fa853f07447b47803434" /></button>
         <button className={button} disabled={busy} onClick={() => void act(async () => {
           await rejectNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash }); await refresh(scope!); setMessage('已拒绝，原记录未改变。')
         })}>拒绝候选</button></>}
         {(['running', 'paused'].includes(run.snapshot.projection.state) || (run.staleReason && run.snapshot.projection.state === 'awaiting_confirmation')) && <button className={button} disabled={busy} onClick={() => void act(async () => {
           await abandonNarrativeAnnotationRunV1({ scope: scope!, runId: run.snapshot.run.id }); await refresh(scope!); setMessage('已放弃此次运行。原始响应和来源记录仍可查看。')
-        })}>放弃此次运行</button>}
-        {!['running', 'paused', 'awaiting_confirmation'].includes(run.snapshot.projection.state) && <button className={button} disabled={busy} onClick={() => edit(null)}>开始新的审核</button>}
+        })}><SfProjectMessage id="/source_31bee8690113f242b3b7b9f5" /></button>}
+        {!['running', 'paused', 'awaiting_confirmation'].includes(run.snapshot.projection.state) && <button className={button} disabled={busy} onClick={() => edit(null)}><SfProjectMessage id="/source_73cad70c1db079bfa2aa9131" /></button>}
       </div>
     </article>}
     {!run && <div className="space-y-4 rounded border border-border p-4">
-      <label className="block text-sm">要整理的记录<select className={control} value={target} disabled={busy} onChange={event => {
+      <label className="block text-sm"><SfProjectMessage id="/source_bd3ef35282dd90becca6c40e" params={{p0: (<select className={control} value={target} disabled={busy} onChange={event => {
         const key = event.target.value, entry = targets.find(([value]) => value === key)?.[1]; setTarget(key)
         setSelected(entry ? entries.filter(item => item.documentId === entry.documentId).map(item => item.key) : [])
-      }}><option value="">请选择已有记录</option>{targets.map(([key, entry]) => <option value={key} key={key}>{entry.sourceLabel} · {entry.title}</option>)}</select></label>
-      <fieldset className="max-h-64 overflow-auto space-y-2"><legend className="mb-2 text-sm">本次允许读取的字段（可补充相关角色、事件或章节）</legend>
+      }}><option value=""><SfProjectMessage id="/source_37c9f80bf3b1ae5a8770eae6" /></option>{targets.map(([key, entry]) => <option value={key} key={key}>{entry.sourceLabel} · {entry.title}</option>)}</select>)}} /></label>
+      <fieldset className="max-h-64 overflow-auto space-y-2"><legend className="mb-2 text-sm"><SfProjectMessage id="/source_971f2ccce765fcdac6942e4f" /></legend>
         {entries.map(entry => <label key={entry.key} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={selected.includes(entry.key)} disabled={busy}
           onChange={event => setSelected(event.target.checked ? [...selected, entry.key] : selected.filter(key => key !== entry.key))}/><span>{entry.title} · {entry.fieldLabel}</span></label>)}
-        {!entries.length && <p className="text-sm text-text-muted">当前范围没有可读取的已有记录。请先填写来源内容并准备稳定身份。</p>}
+        {!entries.length && <p className="text-sm text-text-muted"><SfProjectMessage id="/source_3d9f6850b0d32ea1a82c2382" /></p>}
       </fieldset>
-      <p className="text-xs text-text-muted">所选目标已有的发展与揭示注释会一并提供，供模型保留记录身份；它们会与原文分开展示。</p>
-      <label className="block text-sm">这次需要整理什么<textarea className={control} rows={3} maxLength={4000} value={instruction} disabled={busy} onChange={event => setInstruction(event.target.value)}/></label>
+      <p className="text-xs text-text-muted"><SfProjectMessage id="/source_0506d852cb26e875dcfeca3c" /></p>
+      <label className="block text-sm"><SfProjectMessage id="/source_80c1a2f8b12b375b7f01cf51" params={{p0: (<textarea className={control} rows={3} maxLength={4000} value={instruction} disabled={busy} onChange={event => setInstruction(event.target.value)}/>)}} /></label>
       <button className={button} disabled={busy || !scope || !targetEntry || !selected.length || !instruction.trim()} onClick={() => void generate()}>{busy ? '正在生成并保存…' : '生成注释候选'}</button>
     </div>}
   </section>

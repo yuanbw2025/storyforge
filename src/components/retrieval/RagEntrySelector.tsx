@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Database, Loader2, RefreshCw, Search } from 'lucide-react'
 import { buildRagLibrary } from '../../lib/retrieval/rag-library'
@@ -16,6 +17,8 @@ export default function RagEntrySelector(props: {
   selectedKeys: string[]
   onChange: (keys: string[]) => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [entries, setEntries] = useState<RagLibraryEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -76,14 +79,12 @@ export default function RagEntrySelector(props: {
     <section>
       <div className="mb-2 flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-medium text-text-secondary">精确资料字段</p>
-          <p className="text-[9px] leading-4 text-text-muted">
-            已选 {props.selectedKeys.length} 项；执行时按资料库权重和预算冻结真实召回。
-          </p>
+          <p className="text-[10px] font-medium text-text-secondary"><SfProjectMessage id="/source_547c551d3b0c2e509d8b29f3" /></p>
+          <p className="text-[9px] leading-4 text-text-muted"><SfProjectMessage id="/source_30ab1cb30e56b0112fbc9e32" params={{p0: (props.selectedKeys.length)}} /></p>
         </div>
         <button
           type="button"
-          title="刷新资料"
+          title={sfProjectCopy.text("/source_e604a9509264de7f376310ca")}
           onClick={() => void load()}
           className="rounded p-1 text-text-muted hover:bg-bg-hover hover:text-accent"
         >
@@ -93,22 +94,20 @@ export default function RagEntrySelector(props: {
       <label className="mb-2 flex items-center gap-1.5 rounded border border-border bg-bg-base px-2 py-1">
         <Search className="h-3 w-3 text-text-muted" />
         <input
-          aria-label="搜索资料字段"
+          aria-label={sfProjectCopy.text("/source_2547ba781a0c7266cfe21f4b")}
           value={query}
           onChange={event => setQuery(event.target.value)}
-          placeholder="搜索角色、章节、设定或字段"
+          placeholder={sfProjectCopy.text("/source_d95b24f7a13341676d55b94c")}
           className="min-w-0 flex-1 bg-transparent text-[10px] text-text-primary outline-none"
         />
       </label>
       <div className="max-h-[27rem] space-y-1.5 overflow-y-auto rounded border border-border bg-bg-base p-2">
         {loading && !entries.length ? (
-          <p className="flex items-center justify-center gap-1 py-6 text-[10px] text-text-muted">
-            <Loader2 className="h-3 w-3 animate-spin" /> 正在建立可见资料投影…
-          </p>
+          <p className="flex items-center justify-center gap-1 py-6 text-[10px] text-text-muted"><SfProjectMessage id="/source_00a3a138fdb1199229652136" params={{p0: (<Loader2 className="h-3 w-3 animate-spin" />)}} /></p>
         ) : error ? (
           <p className="rounded bg-error/10 p-2 text-[10px] text-error">{error}</p>
         ) : !groups.length ? (
-          <p className="py-6 text-center text-[10px] text-text-muted">当前世界没有匹配的资料字段。</p>
+          <p className="py-6 text-center text-[10px] text-text-muted"><SfProjectMessage id="/source_33c8b2aa6d957cc6adfa28d2" /></p>
         ) : groups.map(group => {
           const selectedCount = group.fields.filter(entry => selected.has(entry.key)).length
           return (
@@ -145,9 +144,7 @@ export default function RagEntrySelector(props: {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[10px]">{entry.fieldLabel}</span>
-                      <span className="block truncate text-[9px] opacity-70">
-                        {entry.tokenEstimate} tokens · {entry.vectorState === 'ready' ? '向量就绪' : entry.vectorState === 'keyword' ? '本地关键词' : '未建索引'}
-                      </span>
+                      <span className="block truncate text-[9px] opacity-70"><SfProjectMessage id="/source_0fddece05c31070adae73628" params={{p0: (entry.tokenEstimate), p1: (entry.vectorState === 'ready' ? '向量就绪' : entry.vectorState === 'keyword' ? '本地关键词' : '未建索引')}} /></span>
                     </span>
                   </button>
                 ))}

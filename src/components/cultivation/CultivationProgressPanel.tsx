@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { BookOpen, Check, GitBranch, Loader2, Sparkles, Trash2, X } from 'lucide-react'
 import type { Project } from '../../lib/types'
@@ -34,6 +35,8 @@ const TRANSITION_LABELS = {
 } as const
 
 export default function CultivationProgressPanel({ project }: { project: Project }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const dialog = useDialog()
   const aiConfig = useAIConfigStore(state => state.config)
   const chapters = useChapterStore(state => state.chapters)
@@ -319,38 +322,32 @@ export default function CultivationProgressPanel({ project }: { project: Project
   }
 
   if (!readReady) return <section className="max-w-5xl p-4 text-sm">
-    {readError ? <><p role="alert">修炼进度读取失败：{readError}；原记录未更改。</p><button type="button" onClick={() => setReadRetry(value => value + 1)}>重新读取</button></> : <p role="status">正在读取修炼进度…</p>}
+    {readError ? <><p role="alert"><SfProjectMessage id="/source_733baaf9438002ad59c48dc2" params={{p0: (readError)}} /></p><button type="button" onClick={() => setReadRetry(value => value + 1)}>重新读取</button></> : <p role="status"><SfProjectMessage id="/source_b447e0ffed1b684650781eab" /></p>}
   </section>
 
   return (
     <div className="max-w-5xl space-y-5">
       <header className="flex items-start justify-between gap-4 border-b border-border/40 pb-4">
         <div>
-          <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <GitBranch className="w-5 h-5" /> 修炼进度
-          </h2>
+          <h2 className="text-xl font-bold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_16f9a2cbfafb0accc7904c57" params={{p0: (<GitBranch className="w-5 h-5" />)}} /></h2>
           <p className="text-xs text-text-muted mt-1">
-            这里是正文确认后的下游历程；角色卡“当前设定境界”仍是上游预设，两者不会互相冒充。
-          </p>
+            <SfProjectMessage id="/source_aa9db4f3459b335cee8ffb45" /></p>
         </div>
-        <label className="flex items-center gap-2 text-xs text-text-secondary border border-border rounded-lg px-3 py-2">
-          <input
+        <label className="flex items-center gap-2 text-xs text-text-secondary border border-border rounded-lg px-3 py-2"><SfProjectMessage id="/source_c5af9e1eb5a7ff7c4f46d2d4" params={{p0: (<input
             type="checkbox"
             checked={Boolean(activeWork?.includeCultivationProgressInAI)}
             onChange={event => updateActiveWork(project.id!, {
               includeCultivationProgressInAI: event.target.checked,
             })}
-          />
-          反哺后续写作（默认关闭）
-        </label>
+          />)}} /></label>
       </header>
 
       <section className="rounded-xl border border-border bg-bg-surface p-4 space-y-3">
         <div className="flex items-end gap-3">
           <label className="flex-1">
-            <span className="block text-xs text-text-muted mb-1">选择已写章节</span>
+            <span className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_36d1c7ed0c1016f02da62a8c" /></span>
             <select
-              aria-label="修炼进度来源章节"
+              aria-label={sfProjectCopy.text("/source_85c93c3d1a332f297a20ae20")}
               value={selectedChapterId ?? ''}
               onChange={event => {
                 setSelectedChapterId(event.target.value ? Number(event.target.value) : null)
@@ -359,7 +356,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
               disabled={extractCandidate != null || unsafeRunId != null}
               className="w-full bg-bg-base border border-border rounded-lg px-3 py-2 text-sm text-text-primary"
             >
-              {writtenChapters.length === 0 && <option value="">暂无已写章节</option>}
+              {writtenChapters.length === 0 && <option value=""><SfProjectMessage id="/source_0a151e7de4295b07bfb24d55" /></option>}
               {writtenChapters.map(chapter => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
             </select>
           </label>
@@ -379,8 +376,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
             disabled={analyzing}
             className="text-xs px-3 py-1.5 rounded border border-error/40 text-error disabled:opacity-40"
           >
-            放弃不可判定运行
-          </button>
+            <SfProjectMessage id="/source_72b1b818be27da3a386b72ba" /></button>
         )}
         {extractCandidate && (
           <div className="space-y-2 pt-2">
@@ -425,16 +421,14 @@ export default function CultivationProgressPanel({ project }: { project: Project
             <div className="flex justify-end gap-2 pt-1">
               {!selectionFrozen && (
                 <button
-                  aria-label="拒绝修炼候选批次"
+                  aria-label={sfProjectCopy.text("/source_3fd11353a1dad11aa779086f")}
                   onClick={reject}
                   disabled={analyzing}
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border text-xs text-text-secondary disabled:opacity-40"
-                >
-                  <X className="w-3.5 h-3.5" /> 拒绝整批
-                </button>
+                ><SfProjectMessage id="/source_af8537b5b44c399dd02d20cb" params={{p0: (<X className="w-3.5 h-3.5" />)}} /></button>
               )}
               <button
-                aria-label="确认所选修炼候选"
+                aria-label={sfProjectCopy.text("/source_e9ce929a9959306bf927177d")}
                 onClick={accept}
                 disabled={analyzing || (extractCandidate.events.length > 0 && selectedCandidates.size === 0)}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-accent text-white text-xs disabled:opacity-40"
@@ -449,8 +443,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
 
       {trackableCharacters.length === 0 ? (
         <div className="border border-dashed border-border rounded-xl py-12 text-center text-sm text-text-muted">
-          还没有关联主修体系的角色。请先到“角色生成”设置主修体系。
-        </div>
+          <SfProjectMessage id="/source_2c6bc341c7ce9f3f36cfbd42" /></div>
       ) : (
         <>
           <div className="flex gap-2 flex-wrap">
@@ -478,9 +471,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
                 </h3>
               </div>
               {selectedCharacter?.cultivationStageId && (
-                <span className="text-[10px] text-text-muted">
-                  角色卡设定：{selectedStages.find(stage => stage.id === selectedCharacter.cultivationStageId)?.name ?? '已失效'}
-                </span>
+                <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_71968c8b0ae1311ef47512f1" params={{p0: (selectedStages.find(stage => stage.id === selectedCharacter.cultivationStageId)?.name ?? '已失效')}} /></span>
               )}
             </div>
 
@@ -489,7 +480,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
                 <div className="flex gap-4 min-w-max">
                   {Array.from({ length: Math.max(...tiers.values(), 0) + 1 }, (_, tier) => (
                     <div key={tier} className="w-36 space-y-2">
-                      <p className="text-[10px] text-text-muted text-center">层级 {tier}</p>
+                      <p className="text-[10px] text-text-muted text-center"><SfProjectMessage id="/source_e1ad072d5a530e09738604e3" params={{p0: (tier)}} /></p>
                       {selectedStages.filter(stage => (tiers.get(stage.id) ?? 0) === tier).map(stage => (
                         <div
                           key={stage.id}
@@ -517,7 +508,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
             )}
 
             {selectedEvents.length === 0 ? (
-              <p className="text-sm text-text-muted text-center py-6">暂无作者确认的正文修炼事件</p>
+              <p className="text-sm text-text-muted text-center py-6"><SfProjectMessage id="/source_a91ed944ea5c12e02b50694f" /></p>
             ) : (
               <div className="space-y-2 border-l border-border ml-2 pl-4">
                 {selectedEvents.map(event => (
@@ -539,7 +530,7 @@ export default function CultivationProgressPanel({ project }: { project: Project
                       </div>
                       {event.id != null && (
                         <button
-                          aria-label="删除修炼事件"
+                          aria-label={sfProjectCopy.text("/source_a6fd5674afde16c751f04e1b")}
                           onClick={() => removeEvent(event.id!)}
                           className="p-1 text-text-muted hover:text-error"
                         >

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import { FolderOpen, Loader2 } from 'lucide-react'
 import {
@@ -43,7 +44,7 @@ export default function ProjectStorageFolderField({ value, onChange, disabled = 
     <div className="space-y-1.5" data-testid="project-storage-folder-field">
       <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-bg-base px-3 py-2">
         <div className="min-w-0">
-          <p className="text-xs text-text-secondary">项目存储位置</p>
+          <p className="text-xs text-text-secondary"><SfProjectMessage id="/source_4bb8d3e860c7b8950d59a3e0" /></p>
           <p className="truncate text-xs text-text-muted">
             {value ? `已选择：${value.name}` : supported ? '尚未选择，可稍后在设置中指定' : '当前浏览器不支持直接选择硬盘文件夹'}
           </p>
@@ -59,8 +60,7 @@ export default function ProjectStorageFolderField({ value, onChange, disabled = 
         </button>
       </div>
       <p className="text-[11px] leading-relaxed text-text-muted">
-        可选择任意硬盘位置。创建后它就是本项目的存储工作区；首次写入仍需你核对并确认。
-      </p>
+        <SfProjectMessage id="/source_05fb4bb042944d9757843030" /></p>
       {error && <p role="alert" className="text-xs text-error">{error}</p>}
     </div>
   )

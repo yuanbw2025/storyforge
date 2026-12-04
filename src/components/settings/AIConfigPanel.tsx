@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { invalidateModelCapacityV1 } from '../../lib/ai/model-capacity'
 import './ai-connection-settings.css'
 import { IS_SHOWCASE } from '../../lib/showcase/policy'
@@ -68,6 +69,8 @@ function sameModelListOwner(left: ModelListOwner, right: ModelListOwner): boolea
 }
 
 function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { config, setConfig, switchProvider, testConnection,
     rememberApiKey, setRememberApiKey,
     presets, taskRoutes, agentContextProfiles, agentTeamBudgetProfile, creativeQualityMode,
@@ -196,10 +199,9 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
 
       {/* AI 配置 */}
       <div className="bg-bg-surface border border-border rounded-xl p-5 mb-6">
-        <h3 className="text-base font-semibold text-text-primary mb-4">AI 模型配置</h3>
+        <h3 className="text-base font-semibold text-text-primary mb-4"><SfProjectMessage id="/source_97c69065a5dbe6f2ab2b6390" /></h3>
         <p className="text-xs text-text-muted mb-4 rounded-lg border border-border bg-bg-base px-3 py-2">
-          API Key 默认仅保存在本次浏览器会话；勾选“记住在本机”才会写入 localStorage。发起 AI 生成、测试连接或使用自定义 baseUrl 时，相关提示词和上下文会发送到你配置的模型服务。
-        </p>
+          <SfProjectMessage id="/source_640789cc59ced8837fe95e25" /></p>
 
         <AIConfigPresetSection
           presets={presets}
@@ -233,9 +235,9 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
 
         <div className="ai-connection-settings">
           <div className={`ai-provider-field ${config.provider === 'codex' ? 'ai-connection-wide' : ''}`}>
-            <label className="ai-connection-heading block text-sm text-text-secondary mb-1.5">提供商</label>
+            <label className="ai-connection-heading block text-sm text-text-secondary mb-1.5"><SfProjectMessage id="/source_663ddbdbe9e4ce68f6c4b34c" /></label>
             <select
-              aria-label="提供商"
+              aria-label={sfProjectCopy.text("/source_663ddbdbe9e4ce68f6c4b34c")}
               value={config.provider}
               onChange={(e) => switchProvider(e.target.value as AIProvider)}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-text-primary focus:outline-none focus:border-accent transition-colors"
@@ -256,7 +258,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
 
           {config.provider === 'codex' ? <CodexConnectionCard /> : <>
           <div className="ai-key-field">
-            <label className="ai-connection-heading block text-sm text-text-secondary mb-1.5">API Key</label>
+            <label className="ai-connection-heading block text-sm text-text-secondary mb-1.5"><SfProjectMessage id="/source_23189d55f6973f2ce5325707" /></label>
             <div className="relative">
               <input
                 type={showKey ? 'text' : 'password'}
@@ -273,7 +275,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
               </button>
             </div>
             {hasUnmatchedSessionCredentialV1('chat') && (
-              <p className="mt-2 text-xs text-text-secondary" role="status">临时 API Key 未能与当前配置匹配。请确认服务地址后重新填写；使用预设时，再保存修改到该预设。</p>
+              <p className="mt-2 text-xs text-text-secondary" role="status"><SfProjectMessage id="/source_268d6e03786eee3a46e70798" /></p>
             )}
             <label className="mt-2 flex items-start gap-2 text-xs text-text-secondary cursor-pointer">
               <input
@@ -283,19 +285,18 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                 className="mt-0.5 accent-accent"
               />
               <span>
-                在本机记住 API Key（写入 localStorage）。不勾选时仅本次浏览器会话有效。
-              </span>
+                <SfProjectMessage id="/source_c3fbf92a8f07623a68321433" /></span>
             </label>
           </div>
 
           <div className="ai-connection-grid">
             <div>
-              <label className="ai-connection-heading block text-sm text-text-secondary mb-1.5">Base URL</label>
+              <label className="ai-connection-heading block text-sm text-text-secondary mb-1.5"><SfProjectMessage id="/source_70589413a3c9793339fcf764" /></label>
               <input
                 type="text"
                 value={config.baseUrl}
                 title={config.baseUrl}
-                aria-label="Base URL"
+                aria-label={sfProjectCopy.text("/source_70589413a3c9793339fcf764")}
                 onChange={(e) => setConfig({ baseUrl: e.target.value })}
                 className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-text-primary text-sm focus:outline-none focus:border-accent transition-colors"
               />
@@ -305,20 +306,17 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                     onClick={() => setConfig({ provider: 'custom', baseUrl: 'http://localhost:1234/v1', model: 'qwen3-14b' })}
                     className="text-xs px-2 py-1 rounded bg-bg-elevated text-text-secondary border border-border hover:text-accent hover:border-accent/50 transition-colors"
                   >
-                    LM Studio
-                  </button>
+                    <SfProjectMessage id="/source_6b9727908e373676862e2de6" /></button>
                   <button
                     onClick={() => setConfig({ provider: 'ollama', baseUrl: 'http://localhost:11434/v1', model: 'qwen2.5:7b' })}
                     className="text-xs px-2 py-1 rounded bg-bg-elevated text-text-secondary border border-border hover:text-accent hover:border-accent/50 transition-colors"
                   >
-                    本地 Ollama
-                  </button>
+                    <SfProjectMessage id="/source_60fa74e27d07b2defbf3848f" /></button>
                 </div>
               )}
               {['custom', 'ollama'].includes(config.provider) && (
                 <p className="mt-1 text-xs text-text-muted">
-                  本地模型请选择 OpenAI 兼容接口，Base URL 填到 /v1；Ollama 常用 :11434/v1，LM Studio 常用 :1234/v1。不要填 /v1/models 或 /chat/completions，测试时会自动修正常见误填。
-                </p>
+                  <SfProjectMessage id="/source_04f262f050418fac666134c5" /></p>
               )}
               {(() => {
                 const pm = AI_PROXY_ENDPOINTS[config.provider]
@@ -331,20 +329,17 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                         onClick={() => setConfig({ baseUrl: pm.proxy })}
                         className="text-xs px-2 py-1 rounded bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors"
                       >
-                        🔄 切换到本地代理
-                      </button>
+                        <SfProjectMessage id="/source_9cb2b64d47639c4da6965f0c" /></button>
                     ) : isProxy ? (
                       <button
                         onClick={() => setConfig({ baseUrl: pm.direct })}
                         className="text-xs px-2 py-1 rounded bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors"
                       >
-                        🔗 恢复直连
-                      </button>
+                        <SfProjectMessage id="/source_c798b3e0563174aad9d5dd58" /></button>
                     ) : null}
                     {!hasLocalProviderProxy() && (
                       <p className="text-xs text-text-muted">
-                        线上部署不自带本地代理。直连需服务商允许跨域；自建代理请手动填写 Base URL。已有代理配置可保留或恢复直连。
-                      </p>
+                        <SfProjectMessage id="/source_a9e0cad3413c4bf0885b2c75" /></p>
                     )}
                   </div>
                 )
@@ -352,13 +347,13 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
             </div>
             <div>
               <div className="ai-connection-heading mb-1.5 flex items-center justify-between gap-2">
-                <label className="block text-sm text-text-secondary">模型</label>
+                <label className="block text-sm text-text-secondary"><SfProjectMessage id="/source_c98e118e0a43f078bac8043a" /></label>
                 {['custom', 'ollama', 'nvidia', 'deepseek', 'gemini', 'agnes'].includes(config.provider) && (
                   <button
                     type="button"
                     onClick={() => { void handleRefreshModels() }}
                     disabled={refreshingModels || !config.baseUrl.trim()}
-                    title="从当前服务刷新模型列表"
+                    title={sfProjectCopy.text("/source_cbfe3a65c4b8d42ed5512a15")}
                     className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-accent hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${refreshingModels ? 'animate-spin' : ''}`} />
@@ -377,10 +372,10 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                       setConfig({ model })
                     }
                   }}
-                  aria-label="服务返回的模型列表"
+                  aria-label={sfProjectCopy.text("/source_46bb784fd1006be5347d2068")}
                   className="mb-1.5 w-full rounded-lg border border-border bg-bg-base px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none"
                 >
-                  <option value="">选择服务返回的模型（{visibleModels.length}）</option>
+                  <option value=""><SfProjectMessage id="/source_420db333c0184b05745d40eb" params={{p0: (visibleModels.length)}} /></option>
                   {visibleModels.map(model => <option key={model} value={model} disabled={!!getModelRetirement({ ...config, model })}>{model}</option>)}
                 </select>
               )}
@@ -388,14 +383,14 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                 <>
                   <select
                     value={config.model}
-                    aria-label="模型"
+                    aria-label={sfProjectCopy.text("/source_c98e118e0a43f078bac8043a")}
                     title={config.model}
                     onChange={(e) => setConfig({ model: e.target.value })}
                     className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-text-primary text-sm focus:outline-none focus:border-accent transition-colors"
                   >
-                    <option value="">请选择或输入模型</option>
+                    <option value=""><SfProjectMessage id="/source_153987833bbf463fa1ed810b" /></option>
                     {config.model && !PROVIDER_MODELS[config.provider].some(model => model.value === config.model) && (
-                      <option value={config.model}>{config.model}（当前保存）</option>
+                      <option value={config.model}><SfProjectMessage id="/source_c7f583c856053631e10ba2df" params={{p0: (config.model)}} /></option>
                     )}
                     {PROVIDER_MODELS[config.provider].map((m) => (
                       <option key={m.value} value={m.value} disabled={!!getModelRetirement({ ...config, model: m.value })}>
@@ -414,9 +409,9 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                     type="text"
                     value={config.model}
                     onChange={(e) => setConfig({ model: e.target.value })}
-                    aria-label="手动输入模型名"
+                    aria-label={sfProjectCopy.text("/source_8643b7f0327f1385a08022ce")}
                     title={config.model}
-                    placeholder="或手动输入模型名（列表中没有的型号）"
+                    placeholder={sfProjectCopy.text("/source_25a712bd87a1768c84b92dbc")}
                     className="mt-1.5 w-full px-3 py-1.5 bg-bg-base border border-border rounded-lg text-text-primary text-xs focus:outline-none focus:border-accent transition-colors"
                   />
                 </>
@@ -425,30 +420,25 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                   type="text"
                   value={config.model}
                   onChange={(e) => setConfig({ model: e.target.value })}
-                  aria-label="手动输入模型名"
+                  aria-label={sfProjectCopy.text("/source_8643b7f0327f1385a08022ce")}
                   title={config.model}
-                  placeholder="手动输入模型名"
+                  placeholder={sfProjectCopy.text("/source_8643b7f0327f1385a08022ce")}
                   className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-text-primary text-sm focus:outline-none focus:border-accent transition-colors"
                 />
               )}
               {modelListError && <p className="mt-1 text-xs text-amber-400">{modelListError}</p>}
               {modelRetirement && (
-                <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary">
-                  该型号在官方 API 已于 {modelRetirement.retiredOn} 下线。当前配置已保留，请手动选择可用型号后测试连接。{' '}
-                  <a href={modelRetirement.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline">官方说明</a>
-                </p>
+                <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary"><SfProjectMessage id="/source_40967f51714d6eaeb34b3263" params={{p0: (modelRetirement.retiredOn), p1: (' '), p2: (<a href={modelRetirement.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline"><SfProjectMessage id="/source_00908f074bddf66ad83829a1" /></a>)}} /></p>
               )}
               {config.provider === 'ollama' && (
-                <p className="mt-1 text-xs text-text-muted">未安装的模型请先在 Ollama 中拉取，完成后回到这里刷新。</p>
+                <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_9069f3c884f2173448a0881c" /></p>
               )}
             </div>
           </div>
 
           <div className="ai-connection-grid">
             <div>
-              <label className="block text-sm text-text-secondary mb-1.5">
-                Temperature: {config.temperature}
-              </label>
+              <label className="block text-sm text-text-secondary mb-1.5"><SfProjectMessage id="/source_4abeb545a4b047eaf5affb9c" params={{p0: (config.temperature)}} /></label>
               <input
                 type="range"
                 aria-label="Temperature"
@@ -460,11 +450,11 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                 onChange={(e) => setConfig({ temperature: Number(e.target.value) })}
                 className="w-full accent-accent"
               />
-              {!supportsTemperature && <p className="mt-1 text-xs text-text-secondary">该型号不支持温度调整；已保留当前数值供切换型号后使用。</p>}
+              {!supportsTemperature && <p className="mt-1 text-xs text-text-secondary"><SfProjectMessage id="/source_df78f27d03dc47959e5368b5" /></p>}
             </div>
             <div>
-              <p className="text-sm text-text-secondary">输出长度由模型服务自动安排。</p>
-              <p className="mt-1 text-xs text-text-muted">需要指定内容字数时，请在具体创作任务中设置篇幅。</p>
+              <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_373a573a77995065ca29c4f3" /></p>
+              <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_a81edd1ea043987f8e961c2f" /></p>
             </div>
           </div>
 

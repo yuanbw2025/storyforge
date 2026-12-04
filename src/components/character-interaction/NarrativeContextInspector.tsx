@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
 import {listChatContextInspectionsV1, readChatContextInspectionV1, type ChatContextInspectionV1} from '../../lib/character-interaction/context-inspector'
@@ -15,20 +16,22 @@ function SelectionDetails(props: {title: string; items: Array<{content: string; 
   const [open, setOpen] = useState(false), [limit, setLimit] = useState(12)
   const selected = props.items.filter(item => item.included).length
   return <details onToggle={event => setOpen(event.currentTarget.open)} className="rounded border border-border p-3">
-    <summary className="cursor-pointer">{props.title}：已选入 {selected} 条，本轮省略 {props.items.length - selected} 条</summary>
+    <summary className="cursor-pointer"><SfProjectMessage id="/source_d5b8ead3a8c61a33b2306570" params={{p0: (props.title), p1: (selected), p2: (props.items.length - selected)}} /></summary>
     {open && <div className="mt-2 space-y-2">
       {props.items.slice(0, limit).map((item, index) => <div key={index} className="border-t border-border pt-2">
         <p className="text-text-muted">{item.included ? `已选入 · ${selectionReason(item.reason)}` : '本轮省略 · 按相关性排序和长度预算选择'}</p>
-        {item.content.length > 180 ? <details><summary className="cursor-pointer break-words">{item.content.slice(0, 180)}…（展开原文）</summary><p className="whitespace-pre-wrap break-words">{item.content}</p></details>
+        {item.content.length > 180 ? <details><summary className="cursor-pointer break-words"><SfProjectMessage id="/source_ef9b17220f26ad458b78d464" params={{p0: (item.content.slice(0, 180))}} /></summary><p className="whitespace-pre-wrap break-words">{item.content}</p></details>
           : <p className="whitespace-pre-wrap break-words">{item.content}</p>}
       </div>)}
-      {props.items.length > limit && <button onClick={() => setLimit(value => value + 12)} className="rounded border border-border px-3 py-2">再显示 12 条资料</button>}
-      {!props.items.length && <p className="text-text-muted">没有双方共同已知的条目。</p>}
+      {props.items.length > limit && <button onClick={() => setLimit(value => value + 12)} className="rounded border border-border px-3 py-2"><SfProjectMessage id="/source_891ea83e54aca85182fb86ed" /></button>}
+      {!props.items.length && <p className="text-text-muted"><SfProjectMessage id="/source_08dee5e44484c7ffe983c759" /></p>}
     </div>}
   </details>
 }
 
 export default function NarrativeContextInspector(props: {scope: WorkspaceScope; sessionId: number; disabled: boolean; sequence: number}) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [open, setOpen] = useState(false), [revision, setRevision] = useState(0)
   const [rows, setRows] = useState<Awaited<ReturnType<typeof listChatContextInspectionsV1>>>([])
   const [runId, setRunId] = useState<number | null>(null), [inspection, setInspection] = useState<ChatContextInspectionV1 | null>(null)
@@ -52,46 +55,46 @@ export default function NarrativeContextInspector(props: {scope: WorkspaceScope;
     }).catch(() => {if (current) {setError('这次调用的上下文记录不完整或无法核验。现有故事不受影响。'); setLoading(false)}})
     return () => {current = false}
   }, [open, runId, props.disabled, props.sessionId, projectId, worldId, workId, revision])
-  const list = (items: string[]) => items.length ? <ul className="list-disc space-y-1 pl-4">{items.map((text, i) => <li key={i} className="whitespace-pre-wrap">{text}</li>)}</ul> : <p className="text-text-muted">没有可展示的条目。</p>
+  const list = (items: string[]) => items.length ? <ul className="list-disc space-y-1 pl-4">{items.map((text, i) => <li key={i} className="whitespace-pre-wrap">{text}</li>)}</ul> : <p className="text-text-muted"><SfProjectMessage id="/source_847518b53b8c26b172a2ae01" /></p>
   return <section className="rounded border border-border bg-bg-surface p-4">
     <button disabled={props.disabled && !open} aria-expanded={open} onClick={() => setOpen(value => !value)} className="text-xs text-text-muted disabled:opacity-40">{open ? '收起本次上下文' : '查看本次上下文'}</button>
     {open && <div data-testid="chat-context-inspector" className="mt-3 space-y-3 text-xs">
-      <p className="text-text-muted">核对角色这次实际读到的内容，仅展示你在当时也已知的部分。角色私有目标、猜测、打算、记忆与关系不会在这里展开；查看不会调用模型。</p>
-      {!!rows.length && <label className="block">选择调用<select aria-label="上下文调用记录" value={runId ?? ''} disabled={props.disabled} onChange={event => setRunId(Number(event.target.value))} className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">{rows.map((row, index) => <option key={row.runId} value={row.runId}>{index === 0 ? '最近一次' : `较早第 ${index} 次`} · {new Date(row.createdAt).toLocaleString()}</option>)}</select></label>}
-      {loading && <p role="status">正在核对实际输入…</p>}
+      <p className="text-text-muted"><SfProjectMessage id="/source_6a94489e07a31c99c0d370f3" /></p>
+      {!!rows.length && <label className="block"><SfProjectMessage id="/source_ecb79d0b3ff0642b6d41c128" params={{p0: (<select aria-label={sfProjectCopy.text("/source_653edbb995413148c4541e6f")} value={runId ?? ''} disabled={props.disabled} onChange={event => setRunId(Number(event.target.value))} className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">{rows.map((row, index) => <option key={row.runId} value={row.runId}>{index === 0 ? '最近一次' : `较早第 ${index} 次`} · {new Date(row.createdAt).toLocaleString()}</option>)}</select>)}} /></label>}
+      {loading && <p role="status"><SfProjectMessage id="/source_bf3c0a69a7e91abda3bf9e3f" /></p>}
       {error && <p role="alert">{error}</p>}
-      {!loading && !error && !rows.length && <p>当前分支还没有角色行动调用记录；原分支的记录保留在原会话。</p>}
+      {!loading && !error && !rows.length && <p><SfProjectMessage id="/source_fdaccd444b95a2c0aa4e4443" /></p>}
       {inspection && !inspection.available && <p role="status">{inspection.reason}</p>}
       {inspection?.available && <div className="space-y-3">
-        <p>行动角色：{inspection.actorName} · 你扮演：{inspection.persona.name}</p>
+        <p><SfProjectMessage id="/source_65fd1c38510e7b01fa6425e3" params={{p0: (inspection.actorName), p1: (inspection.persona.name)}} /></p>
         <p className="whitespace-pre-wrap">{inspection.persona.description}</p>
-        <div><h3 className="mb-1 font-semibold">当时共同已知的事实</h3>{list(inspection.facts)}</div>
-        <div><h3 className="mb-1 font-semibold">已读的来源知识</h3>{list(inspection.knowledge)}</div>
-        <div><h3 className="mb-1 font-semibold">共同已知的剧情线</h3>{list(inspection.threads.map(t => `${t.title}：${t.question}`))}</div>
-        <div><h3 className="mb-1 font-semibold">双方已有的已确认记忆</h3>{list(inspection.memories)}</div>
+        <div><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_acaa9cba326436040e6cb4e6" /></h3>{list(inspection.facts)}</div>
+        <div><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_ddd09d01895092f61ef1d544" /></h3>{list(inspection.knowledge)}</div>
+        <div><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_cc7b1f840240fa7e43f726ca" /></h3>{list(inspection.threads.map(t => `${t.title}：${t.question}`))}</div>
+        <div><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_96c45283b8f5d1f5cf74d465" /></h3>{list(inspection.memories)}</div>
         {!!inspection.memoryCorrections.length && <div data-testid="chat-context-corrections" className="space-y-2">
-          <h3 className="font-semibold">本次必须核对的记忆修正</h3>
-          <p className="text-text-muted">以下修正和原话已进入这次输入。读到它们不等于行动已通过核对，也不会改写已经发生的事实。</p>
+          <h3 className="font-semibold"><SfProjectMessage id="/source_0e569918e560d547b699b524" /></h3>
+          <p className="text-text-muted"><SfProjectMessage id="/source_e685732f6a93dcf067c47367" /></p>
           {inspection.memoryCorrections.map((correction, i) => <details key={i} className="rounded border border-border p-2">
             <summary className="cursor-pointer whitespace-pre-wrap break-words">{correction.content}</summary>
             <div className="mt-2">{list(correction.sources.map(source => `${source.speaker}：${source.text}`))}</div>
           </details>)}
         </div>}
-        {!!inspection.commitments.length && <div data-testid="chat-context-commitments"><h3 className="mb-1 font-semibold">本次实际读取的约定</h3>{list(inspection.commitments.map(c => `${c.actorName}：${c.terms}（${c.resolution === null ? '当时待履行' : c.resolution.kind === 'fulfilled' ? '当时已履行' : '当时已撤回'}）`))}</div>}
+        {!!inspection.commitments.length && <div data-testid="chat-context-commitments"><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_22548aae74becf87b9d19a9b" /></h3>{list(inspection.commitments.map(c => `${c.actorName}：${c.terms}（${c.resolution === null ? '当时待履行' : c.resolution.kind === 'fulfilled' ? '当时已履行' : '当时已撤回'}）`))}</div>}
         {inspection.selection && <div className="space-y-2" data-testid="chat-context-selection">
-          <p className="text-text-muted">以下只列双方当时共同已知的资料。省略仅表示本轮没有选入，不代表遗忘或删除；私有目标的选择依据不在这里展开。</p>
-          <SelectionDetails key={`${inspection.runId}:knowledge`} title="来源知识的选入与省略" items={inspection.selection.knowledge} />
-          {inspection.selection.commitments && <SelectionDetails key={`${inspection.runId}:commitments`} title="约定历史的选入与省略" items={inspection.selection.commitments} />}
-          {inspection.selection.facts && <SelectionDetails title="已知事实的选入与省略" items={inspection.selection.facts} />}
-          {inspection.selection.threads && <SelectionDetails title="共同事项的选入与省略" items={inspection.selection.threads} />}
-          {inspection.selection.relationships && <SelectionDetails title="关系变化原因的选入与省略" items={inspection.selection.relationships} />}
-          <SelectionDetails key={`${inspection.runId}:memories`} title="已确认记忆的选入与省略" items={inspection.selection.memories} />
+          <p className="text-text-muted"><SfProjectMessage id="/source_9d9b816ecf7e6c79f46f3454" /></p>
+          <SelectionDetails key={`${inspection.runId}:knowledge`} title={sfProjectCopy.text("/source_5f44e0cdfce91a30a0ea3e85")} items={inspection.selection.knowledge} />
+          {inspection.selection.commitments && <SelectionDetails key={`${inspection.runId}:commitments`} title={sfProjectCopy.text("/source_19b409478d41c02a2fa4995e")} items={inspection.selection.commitments} />}
+          {inspection.selection.facts && <SelectionDetails title={sfProjectCopy.text("/source_55223116f3a950729bb889fd")} items={inspection.selection.facts} />}
+          {inspection.selection.threads && <SelectionDetails title={sfProjectCopy.text("/source_9ab9aad8aec21a412f5a0a1b")} items={inspection.selection.threads} />}
+          {inspection.selection.relationships && <SelectionDetails title={sfProjectCopy.text("/source_f963b30187bda5f671e752ba")} items={inspection.selection.relationships} />}
+          <SelectionDetails key={`${inspection.runId}:memories`} title={sfProjectCopy.text("/source_d5e27425244e925a1c5e65ec")} items={inspection.selection.memories} />
         </div>}
-        <div><h3 className="mb-1 font-semibold">实际选入的共同对话</h3>{list(inspection.messages.map(m => `${m.speaker}：${m.text}`))}</div>
-        <p className="text-text-muted">共同可见的历史对话中，用户排除 {inspection.omissions.excludedMessages} 条，长度预算省略 {inspection.omissions.budgetMessages} 条。排除原文不撤销已确认的事实或记忆。</p>
-        <details className="break-all text-text-muted"><summary className="cursor-pointer">核验依据</summary><p>来源：角色互动单一视角 · 当时会话进度 {inspection.baseSequence} · 输入约 {inspection.inputTokens} token</p><p>版本：{inspection.sourceReleaseHash}</p><p>输入记录：{inspection.manifestHash}</p></details>
+        <div><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_6357fc19f1cc87795365402f" /></h3>{list(inspection.messages.map(m => `${m.speaker}：${m.text}`))}</div>
+        <p className="text-text-muted"><SfProjectMessage id="/source_9acc5e97d21d8eb3552b3d91" params={{p0: (inspection.omissions.excludedMessages), p1: (inspection.omissions.budgetMessages)}} /></p>
+        <details className="break-all text-text-muted"><summary className="cursor-pointer"><SfProjectMessage id="/source_777a65ecfc645249de516e28" /></summary><p><SfProjectMessage id="/source_fceff2a7518443af373ed181" params={{p0: (inspection.baseSequence), p1: (inspection.inputTokens)}} /></p><p><SfProjectMessage id="/source_c8f05801103ecc626054473b" params={{p0: (inspection.sourceReleaseHash)}} /></p><p><SfProjectMessage id="/source_3da8cee51c4babb18c4e7a5c" params={{p0: (inspection.manifestHash)}} /></p></details>
       </div>}
-      <button disabled={props.disabled || loading} onClick={() => setRevision(value => value + 1)} className="rounded border border-border px-3 py-2 disabled:opacity-40">重新读取上下文记录</button>
+      <button disabled={props.disabled || loading} onClick={() => setRevision(value => value + 1)} className="rounded border border-border px-3 py-2 disabled:opacity-40"><SfProjectMessage id="/source_c95eda206def45e6f04a7bee" /></button>
     </div>}
   </section>
 }

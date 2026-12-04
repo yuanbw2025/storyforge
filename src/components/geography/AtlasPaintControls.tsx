@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { resolveAIConfigPresetV1, useAIConfigStore } from '../../stores/ai-config'
 import type { AtlasGeometry } from '../../lib/world-map/atlas/geometry'
@@ -26,6 +27,8 @@ interface Surface { art: AtlasPaintPreview; image: HTMLImageElement; key: string
 interface Candidate extends Surface { preview: string; original: string }
 
 export default function AtlasPaintControls({ geometry, seed, sheet, style = 'painted', symbols = 'watercolor', ownerKey, onChange }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const key = JSON.stringify(geometry) + seed + style + symbols + (ownerKey || '')
   const currentKey = useRef(key); currentKey.current = key
   const globalConfig = useAIConfigStore(s => s.config), presets = useAIConfigStore(s => s.presets)
@@ -141,41 +144,41 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
   const exportPackage = (art: AtlasPaintPreview) => download(new Blob([JSON.stringify(art)], { type: 'application/json' }), '世界地图-增强底图.json')
-  return <section aria-label="地图美术增强" className="max-h-[52%] shrink-0 overflow-y-auto border-b border-border bg-bg-base px-4 py-3 text-sm text-text-primary">
+  return <section aria-label={sfProjectCopy.text("/source_b5636b2ac7c2adb3472c9b71")} className="max-h-[52%] shrink-0 overflow-y-auto border-b border-border bg-bg-base px-4 py-3 text-sm text-text-primary">
     <div className="flex flex-wrap items-center gap-3">
-      <label>制作方式 <select aria-label="地图制作方式" value={enabled ? 'ai' : 'native'} disabled={busy || restoring} onChange={event => {
+      <label><SfProjectMessage id="/source_e6a1ab1a1cd0a202cfe30e3b" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a4a77f8c355a18bd5b15008d")} value={enabled ? 'ai' : 'native'} disabled={busy || restoring} onChange={event => {
         const value = event.target.value === 'ai'; setEnabled(value); rememberMode(value)
         onChange(value ? accepted?.image : undefined, value ? accepted?.art : undefined)
-      }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="native">程序绘制</option><option value="ai">AI 美术增强</option></select></label>
-      <strong role="status">当前显示：{enabled && accepted ? accepted.art.version === 2 ? 'AI 增强（地貌范围约束）' : '旧版图片底图' : '程序绘制'}</strong>
+      }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="native"><SfProjectMessage id="/source_387c83a4e7d8580a4c2e4061" /></option><option value="ai"><SfProjectMessage id="/source_4034ff4fbd25f2f20aded67b" /></option></select>)}} /></label>
+      <strong role="status"><SfProjectMessage id="/source_51106704a4125444a27d17d0" params={{p0: (enabled && accepted ? accepted.art.version === 2 ? 'AI 增强（地貌范围约束）' : '旧版图片底图' : '程序绘制')}} /></strong>
       {accepted?.art.version === 2 && <span className="text-xs text-text-muted">{accepted.art.source.model} · {saved ? '已保存到本机' : '仅本次查看'}</span>}
-      {restoring && <span>正在恢复本机增强图…</span>}
+      {restoring && <span><SfProjectMessage id="/source_e87fb9db7248da79d0df13af" /></span>}
     </div>
     <details className="mt-2" open={enabled && !accepted || undefined}>
-      <summary className="cursor-pointer">图片连接与增强候选</summary>
+      <summary className="cursor-pointer"><SfProjectMessage id="/source_9745f602a57f4e8d45d7d825" /></summary>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <label>图片连接 <select aria-label="地图图片连接" value={connection.presetId} disabled={busy} onChange={event => {
+        <label><SfProjectMessage id="/source_6cb281d7b1ba954381cd7403" params={{p0: (<select aria-label={sfProjectCopy.text("/source_5aefe117d1fe9ab975e8b31a")} value={connection.presetId} disabled={busy} onChange={event => {
           const id = event.target.value, preset = presets.find(p => p.id === id)
           changeConnection(defaultAtlasImageConnection(id === '$current' ? globalConfig : preset?.config, id))
-        }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="">选择已有连接预设</option>
-          <option value="$current">当前写作连接（随写作连接变化）</option>
-          {presets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-        <label>图片接口 <select aria-label="地图图片接口" value={connection.protocol} disabled={busy} onChange={event => changeConnection({ ...connection,
+        }} className="rounded border border-border bg-bg-base px-2 py-1"><option value=""><SfProjectMessage id="/source_dff19bf8afb7405bc77dfdbf" /></option>
+          <option value="$current"><SfProjectMessage id="/source_feb762390843d314f7446b0d" /></option>
+          {presets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>)}} /></label>
+        <label><SfProjectMessage id="/source_a48d8b2d3e9bd8c6deba0c77" params={{p0: (<select aria-label={sfProjectCopy.text("/source_6f5d6ebceb5423c7fbe2e9ed")} value={connection.protocol} disabled={busy} onChange={event => changeConnection({ ...connection,
           protocol: event.target.value as AtlasImageConnection['protocol'], capability: 'unknown' })} className="rounded border border-border bg-bg-base px-2 py-1">
-          <option value="agnes">Agnes 参考图</option><option value="openai-edit">OpenAI 兼容图片编辑</option><option value="gemini-interactions">Gemini 原生 Interactions</option></select></label>
-        <label>图片模型 <input aria-label="绘画底图模型" value={connection.model} disabled={busy} className="w-52 rounded border border-border bg-bg-base px-2 py-1"
-          onChange={event => changeConnection({ ...connection, model: event.target.value, capability: 'unknown' })}/></label>
-        <label>连接能力 <select aria-label="地图图片能力" value={connection.capability} disabled={busy} onChange={event => changeConnection({ ...connection,
+          <option value="agnes"><SfProjectMessage id="/source_8d07d479b29d234a526c8275" /></option><option value="openai-edit"><SfProjectMessage id="/source_a9714c4d1842ffadb0623055" /></option><option value="gemini-interactions"><SfProjectMessage id="/source_3303c65b1ce994dca62e1591" /></option></select>)}} /></label>
+        <label><SfProjectMessage id="/source_2743240d28fa0d0305e42e9c" params={{p0: (<input aria-label={sfProjectCopy.text("/source_1825568628cf1012d58712e9")} value={connection.model} disabled={busy} className="w-52 rounded border border-border bg-bg-base px-2 py-1"
+          onChange={event => changeConnection({ ...connection, model: event.target.value, capability: 'unknown' })}/>)}} /></label>
+        <label><SfProjectMessage id="/source_10844fa267e17c321251d81f" params={{p0: (<select aria-label={sfProjectCopy.text("/source_f70e580c66f15d59a226ac76")} value={connection.capability} disabled={busy} onChange={event => changeConnection({ ...connection,
           capability: event.target.value as AtlasImageConnection['capability'] })} className="rounded border border-border bg-bg-base px-2 py-1">
-          <option value="unknown">尚未确认</option><option value="text">仅文本</option><option value="vision">仅看图／理解图片</option>
-          <option value="text-to-image">仅文生图</option><option value="reference-image">支持参考图重绘</option></select></label>
+          <option value="unknown">尚未确认</option><option value="text"><SfProjectMessage id="/source_934552786a27d9f6bbcc9651" /></option><option value="vision"><SfProjectMessage id="/source_97097b3fe854ff31e4ece338" /></option>
+          <option value="text-to-image"><SfProjectMessage id="/source_61d072603234d5b5ad62c598" /></option><option value="reference-image"><SfProjectMessage id="/source_04f4c41b8fe7a856104adddd" /></option></select>)}} /></label>
         <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : '生成增强候选'}</button>
         {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(Error('已停止等待。服务端可能仍在处理，请核对后再重试。'))}>停止等待</button>}
       </div>
-      <p className="mt-2 text-xs text-text-muted">{problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。'} 图片连接可与写作连接不同；新连接请先在模型设置中保存为预设。</p>
+      <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_86e77e99d5d3edcc588bf7c7" params={{p0: (problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。')}} /></p>
     </details>
     <div className="mt-2 flex flex-wrap items-center gap-4">
-      <label className="cursor-pointer">导入底图或底图包<input aria-label="导入绘画底图" type="file" accept="image/png,image/jpeg,image/webp,.json" className="sr-only" disabled={busy || restoring} onChange={async event => {
+      <label className="cursor-pointer"><SfProjectMessage id="/source_ecb3c38922d64d7885af0698" params={{p0: (<input aria-label={sfProjectCopy.text("/source_861601407cf1151f5f81f872")} type="file" accept="image/png,image/jpeg,image/webp,.json" className="sr-only" disabled={busy || restoring} onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = ''; if (!file || busy || fingerprint?.key !== key) return
         const ticket = ++epoch.current; setError(''); setBusy(true)
         try {
@@ -186,19 +189,19 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           await prepare(art, ticket)
         } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
         finally { if (epoch.current === ticket) setBusy(false) }
-      }}/></label>
-      {accepted && <><button type="button" onClick={() => exportPackage(accepted.art)}>导出底图包</button><button type="button" disabled={busy} onClick={() => { void remove() }}>移除增强图</button></>}
+      }}/>)}} /></label>
+      {accepted && <><button type="button" onClick={() => exportPackage(accepted.art)}><SfProjectMessage id="/source_a2e27d465e0104d8e896dd3c" /></button><button type="button" disabled={busy} onClick={() => { void remove() }}><SfProjectMessage id="/source_57b8a59de71f02e8afc28b5c" /></button></>}
     </div>
-    {stale && <div role="status" className="mt-2 text-amber-500">地形已变更，旧增强图已暂停使用，当前显示程序地图。可重新生成候选，或先<button onClick={() => exportPackage(stale)}>导出旧底图包</button><button disabled={busy} onClick={() => { void remove() }}>移除旧图</button>。</div>}
-    {accepted?.art.version === 1 && <p className="mt-2 text-xs text-text-muted">旧版底图的山林和水面已合在图片内，仅本次查看；可导出保留。移除后恢复独立图层。</p>}
-    {accepted?.art.version === 2 && <p className="mt-2 text-xs text-text-muted">山林与地貌按原范围合成，可分别筛选；模型细节仍需核对。本机缓存用于恢复查看，底图包用于备份或换设备。</p>}
+    {stale && <div role="status" className="mt-2 text-amber-500"><SfProjectMessage id="/source_2726abf7243189280560d5be" params={{p0: (<button onClick={() => exportPackage(stale)}><SfProjectMessage id="/source_0371e73c858311eda6f93b7f" /></button>), p1: (<button disabled={busy} onClick={() => { void remove() }}><SfProjectMessage id="/source_1f9fb00b9e076e766f78676b" /></button>)}} /></div>}
+    {accepted?.art.version === 1 && <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_65490ed86b2a8e7593985012" /></p>}
+    {accepted?.art.version === 2 && <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_8c558da938f6291c18bb948b" /></p>}
     {error && <p role="alert" className="mt-2 text-red-400">{error}
-      {ownerKey && !accepted && !stale && <button type="button" disabled={busy} onClick={() => { void remove() }}>清除本机查看缓存</button>}</p>}
-    {candidate && <div className="mt-3"><p>比较原版与增强候选。文字、道路、河流和城镇仍由程序绘制，图片不会修改世界设定。</p>
-      <div className="mt-2 grid gap-3 sm:grid-cols-2"><figure><figcaption>程序原版</figcaption><img src={candidate.original} alt="程序地图原版" className="max-h-72 max-w-full"/></figure>
-        <figure><figcaption>AI 增强候选（已约束地貌范围）</figcaption><img src={candidate.preview} alt="带程序文字的绘画底图候选" className="max-h-72 max-w-full"/></figure></div>
-      <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}>使用此底图</button><button type="button" onClick={() => setCandidate(undefined)}>放弃候选</button>
-        <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), '世界地图-增强候选.json')}>导出候选包</button></div>
+      {ownerKey && !accepted && !stale && <button type="button" disabled={busy} onClick={() => { void remove() }}><SfProjectMessage id="/source_5084a3e15a6e5e7fabb1430a" /></button>}</p>}
+    {candidate && <div className="mt-3"><p><SfProjectMessage id="/source_0a3894841a88a760fa2e048c" /></p>
+      <div className="mt-2 grid gap-3 sm:grid-cols-2"><figure><figcaption><SfProjectMessage id="/source_ad38ea297d83398822aad0be" /></figcaption><img src={candidate.original} alt={sfProjectCopy.text("/source_975cbc478f5ad46cb31c7b2d")} className="max-h-72 max-w-full"/></figure>
+        <figure><figcaption><SfProjectMessage id="/source_af6adb04c5ea5c7e74516cd6" /></figcaption><img src={candidate.preview} alt={sfProjectCopy.text("/source_f50171bf290e495f592da907")} className="max-h-72 max-w-full"/></figure></div>
+      <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}><SfProjectMessage id="/source_de348b752a5955a65d096f52" /></button><button type="button" onClick={() => setCandidate(undefined)}>放弃候选</button>
+        <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), '世界地图-增强候选.json')}><SfProjectMessage id="/source_48d2d6e0ed09703ebe33aa4a" /></button></div>
     </div>}
   </section>
 }

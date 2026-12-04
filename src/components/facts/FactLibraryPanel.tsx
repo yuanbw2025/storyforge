@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * NS-4 · 事实库面板 — 审阅事实账本候选、确认升 Canon / 否决。
  * 所有变更走 useFactLedgerStore（→ lib/fact-ledger 单一入口），面板不裸写 db。
@@ -53,6 +54,8 @@ export default function FactLibraryPanel({
   project: Project
   initialFactId?: number | null
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { facts, loading, load, confirmFact, rejectFact, importCandidateDiff } = useFactLedgerStore()
   const [tab, setTab] = useState<FactTab>('exceptions')
   const [diffText, setDiffText] = useState('')
@@ -142,34 +145,27 @@ export default function FactLibraryPanel({
       <div className="flex items-center justify-between gap-3 mb-1">
         <div className="flex items-center gap-2">
           <Database className="w-5 h-5 text-sky-400" />
-          <h1 className="text-lg font-bold text-text-primary">事实库（NS-4 长期一致性）</h1>
+          <h1 className="text-lg font-bold text-text-primary"><SfProjectMessage id="/source_51567e598d1a4dfa60e5b854" /></h1>
         </div>
         <div className="flex items-center gap-2">
-          {narrativePreview && <button onClick={() => setLibraryMode('narrative')} className="px-3 py-1.5 text-xs rounded-md bg-sky-500/10 text-sky-300">叙事注释（实验）</button>}
+          {narrativePreview && <button onClick={() => setLibraryMode('narrative')} className="px-3 py-1.5 text-xs rounded-md bg-sky-500/10 text-sky-300"><SfProjectMessage id="/source_7b86e7d115692fac71d0d623" /></button>}
           <button onClick={() => setLibraryMode('constitution')}
             className="px-3 py-1.5 text-xs rounded-md bg-amber-500/10 text-amber-300 hover:bg-amber-500/20">
-            查看世界宪法
-          </button>
+            <SfProjectMessage id="/source_2f6f0a606fd14aabe3b2e06e" /></button>
           <button onClick={() => setLibraryMode('knowledge')}
             className="px-3 py-1.5 text-xs rounded-md bg-violet-500/10 text-violet-300 hover:bg-violet-500/20">
-            查看角色认知
-          </button>
+            <SfProjectMessage id="/source_442f4a8441d501cb415a8a83" /></button>
         </div>
       </div>
       <p className="text-xs text-text-muted mb-4">
-        在章节里点「提取事实」抽取候选；确认后的事实会在写后续章节时自动注入。正文修改、删章、删角色会进入异常待复核，不会继续污染生成上下文。
-      </p>
+        <SfProjectMessage id="/source_6745bbfc5f21887a67d10881" /></p>
 
       <div className="mb-4 p-3 rounded-lg border border-border bg-bg-elevated/60">
         <div className="flex flex-wrap gap-2 items-center mb-2">
           <button onClick={() => void handleExport()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bg-base text-xs text-text-secondary hover:text-text-primary">
-            <Download className="w-3.5 h-3.5" /> 导出事实/记忆 Markdown
-          </button>
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bg-base text-xs text-text-secondary hover:text-text-primary"><SfProjectMessage id="/source_5b1c5e0e3a558a74d015647a" params={{p0: (<Download className="w-3.5 h-3.5" />)}} /></button>
           <button onClick={() => void handleImportDiff()} disabled={!diffText.trim()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-sky-500/10 text-xs text-sky-300 hover:bg-sky-500/20 disabled:opacity-40">
-            <Upload className="w-3.5 h-3.5" /> 导入候选 diff
-          </button>
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-sky-500/10 text-xs text-sky-300 hover:bg-sky-500/20 disabled:opacity-40"><SfProjectMessage id="/source_e1b38310a8b923c820b883f5" params={{p0: (<Upload className="w-3.5 h-3.5" />)}} /></button>
           {ioMsg && <span className="text-[11px] text-text-muted">{ioMsg}</span>}
         </div>
         <textarea value={diffText} onChange={e => setDiffText(e.target.value)}
@@ -189,7 +185,7 @@ export default function FactLibraryPanel({
       {loading && <p className="text-sm text-text-muted">加载中…</p>}
       {confirmationMsg && <p role="status" className="text-xs text-amber-300 mb-3">{confirmationMsg}</p>}
       {!loading && rows.length === 0 && (
-        <p className="text-sm text-text-muted py-8 text-center">暂无{STATUS_TABS.find(t => t.key === tab)?.label}。</p>
+        <p className="text-sm text-text-muted py-8 text-center"><SfProjectMessage id="/source_a427274c115a088e65321227" params={{p0: (STATUS_TABS.find(t => t.key === tab)?.label)}} /></p>
       )}
 
       <div className="space-y-2">
@@ -209,18 +205,18 @@ export default function FactLibraryPanel({
                   <span className="text-text-muted"> · {spec?.label ?? f.predicate}：</span>
                   <span>{f.value}</span>
                   <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-bg-base text-text-muted">{STATUS_LABEL[f.status]}</span>
-                  {f.locked && <span className="ml-2 text-[10px] text-amber-400">🔒锁定</span>}
+                  {f.locked && <span className="ml-2 text-[10px] text-amber-400"><SfProjectMessage id="/source_3a0f99004dd6238b3a6cdaaa" /></span>}
                 </p>
                 {STATUS_HINT[f.status] && <p className="text-xs text-amber-300/90 mt-1">{STATUS_HINT[f.status]}</p>}
-                {f.sourceQuote && <p className="text-xs text-text-muted mt-1 truncate">证据：“{f.sourceQuote}”</p>}
+                {f.sourceQuote && <p className="text-xs text-text-muted mt-1 truncate"><SfProjectMessage id="/source_86e0d03ef4afce4a5a0900d2" params={{p0: (f.sourceQuote)}} /></p>}
               </div>
               {(['candidate', ...EXCEPTION_STATUSES] as FactStatus[]).includes(f.status) && f.id != null && (
                 <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => void handleConfirm(f.id!)} title="确认为权威事实（Canon）"
+                  <button onClick={() => void handleConfirm(f.id!)} title={sfProjectCopy.text("/source_b9c5429473daa5f8572ff562")}
                     className="p-1.5 text-emerald-400 hover:bg-emerald-500/15 rounded">
                     <Check className="w-4 h-4" />
                   </button>
-                  <button onClick={() => void rejectFact(project.id!, f.id!)} title="否决"
+                  <button onClick={() => void rejectFact(project.id!, f.id!)} title={sfProjectCopy.text("/source_84ffb3e8bb88cd3c25da3b0f")}
                     className="p-1.5 text-rose-400 hover:bg-rose-500/15 rounded">
                     <X className="w-4 h-4" />
                   </button>

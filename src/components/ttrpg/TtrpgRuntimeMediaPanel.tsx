@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ImageIcon, Loader2, RefreshCw, Sparkles, XCircle } from "lucide-react";
 import { useTtrpgMediaUrls } from "./useTtrpgMediaUrls";
@@ -52,6 +53,8 @@ export default function TtrpgRuntimeMediaPanel(props: {
   publicPresentation?: boolean;
   onChanged: () => Promise<void>;
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [requests, setRequests] = useState<VisibleRequest[]>([]);
   const [promptAddition, setPromptAddition] = useState("");
   const [workingSlotKey, setWorkingSlotKey] = useState("");
@@ -141,34 +144,23 @@ export default function TtrpgRuntimeMediaPanel(props: {
     <section
       className="rounded border border-border bg-bg-base p-4"
       data-testid="ttrpg-runtime-media-panel"
-      aria-label="跑团动态美术与视觉素材"
+      aria-label={sfProjectCopy.text("/source_52585c024b6addf52ed4b4da")}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <ImageIcon className="h-4 w-4 text-accent" />
-            动态美术与视觉素材
-          </div>
+          <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_e0e3bc8599e5add94cb32e15" params={{p0: (<ImageIcon className="h-4 w-4 text-accent" />)}} /></div>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-text-muted">
-            所有素材都绑定冻结视觉圣经和稳定槽位；生成在后台进行，失败、离线或预算不足时继续使用文字
-            fallback，不会阻塞行动与规则裁决。
-          </p>
+            <SfProjectMessage id="/source_6f392a827ddfeca720c07f66" /></p>
         </div>
-        <div className="rounded bg-bg-surface px-3 py-2 text-[10px] text-text-muted">
-          已生成 {props.media.generatedCount} /{" "}
-          {props.media.maximumGeneratedAssets}
-        </div>
+        <div className="rounded bg-bg-surface px-3 py-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_348cbac54498ddb3460dba1a" params={{p0: (props.media.generatedCount), p1: (" "), p2: (props.media.maximumGeneratedAssets)}} /></div>
       </div>
-      {!props.publicPresentation && <label className="mt-3 grid gap-1 text-[10px] text-text-muted">
-        本次补充要求（不会改写冻结角色身份与世界锚点）
-        <input
+      {!props.publicPresentation && <label className="mt-3 grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_1feb246cf416e570094cbb0a" params={{p0: (<input
           value={promptAddition}
           onChange={(event) => setPromptAddition(event.target.value)}
           maxLength={4000}
-          placeholder="例如：突出潮门关闭前的紧迫感"
+          placeholder={sfProjectCopy.text("/source_2a65f303478003dd178dfeab")}
           className="rounded border border-border bg-bg-surface px-3 py-2 text-xs text-text-primary"
-        />
-      </label>}
+        />)}} /></label>}
       {!props.publicPresentation && error && <p className="mt-2 text-xs text-danger">{error}</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {props.media.slots.map((slot) => {
@@ -225,12 +217,10 @@ export default function TtrpgRuntimeMediaPanel(props: {
                   {slot.slotKey}
                 </p>
                 {slot.lastErrorCode && (
-                  <p className="mt-1 text-[10px] text-danger">
-                    错误代码：{slot.lastErrorCode}
-                  </p>
+                  <p className="mt-1 text-[10px] text-danger"><SfProjectMessage id="/source_97cca60ab3ac9ad5395c8077" params={{p0: (slot.lastErrorCode)}} /></p>
                 )}
                 {!props.publicPresentation && row?.hasUnresolvedAttempt && (
-                  <p className="mt-1 text-[10px] text-text-muted">仍有未确认的发送费用，已保留预算。</p>
+                  <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_1fbcdf595ab42e394a61eeed" /></p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {!url && (slot.status === "placeholder" ||
@@ -258,10 +248,7 @@ export default function TtrpgRuntimeMediaPanel(props: {
                         )
                       }
                       className="rounded bg-accent px-2 py-1 text-[10px] text-white disabled:opacity-40"
-                    >
-                      <Sparkles className="mr-1 inline h-3 w-3" />
-                      后台生成
-                    </button>
+                    ><SfProjectMessage id="/source_3d8ba9fb8719432e3f1d8ce2" params={{p0: (<Sparkles className="mr-1 inline h-3 w-3" />)}} /></button>
                   )}
                   {row && ((slot.status === "failed" && row.canRetry) ||
                     (slot.status === "queued" && row.canResume)) && (
@@ -298,10 +285,7 @@ export default function TtrpgRuntimeMediaPanel(props: {
                           )
                         }
                         className="rounded border border-danger/40 px-2 py-1 text-[10px] text-danger disabled:opacity-40"
-                      >
-                        <XCircle className="mr-1 inline h-3 w-3" />
-                        取消
-                      </button>
+                      ><SfProjectMessage id="/source_6ca323c058497231b4d39cc1" params={{p0: (<XCircle className="mr-1 inline h-3 w-3" />)}} /></button>
                     )}
                 </div>
               </div>
@@ -311,8 +295,7 @@ export default function TtrpgRuntimeMediaPanel(props: {
       </div>
       {!props.media.slots.length && (
         <p className="mt-3 text-xs text-text-muted">
-          当前 viewer 暂无可见视觉槽位。
-        </p>
+          <SfProjectMessage id="/source_f83ee01593a0c033afa52d2d" /></p>
       )}
     </section>
   );

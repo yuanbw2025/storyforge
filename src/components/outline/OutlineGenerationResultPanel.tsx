@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Loader2 } from 'lucide-react'
 import type { ParsedChapter, ParsedVolume } from '../../lib/ai/parse-outline-output'
 import type { TokenUsage } from '../../lib/ai/logger'
@@ -68,9 +69,7 @@ export default function OutlineGenerationResultPanel({
       )}
 
       {restructuring && (
-        <div className="flex items-center gap-2 text-xs text-accent">
-          <Loader2 className="w-3.5 h-3.5 animate-spin" /> 正在用 AI 整理大纲结构…
-        </div>
+        <div className="flex items-center gap-2 text-xs text-accent"><SfProjectMessage id="/source_95cd3bf44dddfd0b5d67b530" params={{p0: (<Loader2 className="w-3.5 h-3.5 animate-spin" />)}} /></div>
       )}
 
       {previewVolumes && (

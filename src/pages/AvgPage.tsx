@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import BrandIcon from '../components/shared/BrandIcon'
 import { DeleteProductWorkButton } from '../components/product/ProductDeleteButton'
@@ -55,6 +56,8 @@ type Row = {
 };
 const PRODUCTS = ["avg"] as const;
 export default function AvgPage() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.avg')
   const canAuthor = catalogEntry.enterable
@@ -334,14 +337,14 @@ export default function AvgPage() {
         </nav>
       </header>
       <aside className="lf-sidebar">
-        <small>VISUAL NOVEL</small>
-        <h1>AVG</h1>
-        <p>让每一次选择，都有回声。</p>
+        <small><SfProjectMessage id="/source_62b273a708f49ecc496ec03b" /></small>
+        <h1><SfProjectMessage id="/source_249a90b07ed10bd0cd2bcc98" /></h1>
+        <p><SfProjectMessage id="/source_b24bde8153b9251f62fd353e" /></p>
         <button className="lf-current" disabled={busy} onClick={() => go("library")}>
           <BookOpen />
           {row?.work.title ?? "选择或新建 AVG"}
         </button>
-        <nav aria-label="AVG 页面导航">
+        <nav aria-label={sfProjectCopy.text("/source_0df4cc464109c4c5871b6662")}>
           {AVG_PRIMARY_NAV.map(([id, label, entry]) => (
             <button key={id} disabled={busy} aria-current={primaryId === id ? 'page' : undefined} onClick={() => go(nativeAssembly&&id==='workbench'?'production':entry)}>{label}</button>
           ))}
@@ -354,7 +357,7 @@ export default function AvgPage() {
             <h2>{page[1]}</h2>
             {row && page[0] !== 'library' && <span className="avg-current-title">{row.work.title}</span>}
           </div>
-            {primaryId !== 'library' && primaryId !== 'player' && <nav className="avg-phases" aria-label="制作阶段">
+            {primaryId !== 'library' && primaryId !== 'player' && <nav className="avg-phases" aria-label={sfProjectCopy.text("/source_5ca18c52162d8a714ecc5f8f")}>
               {[
                 ["source", "S1 · 世界封存"],
                 ["vision", "S2 · 产品定向"],
@@ -366,17 +369,17 @@ export default function AvgPage() {
               ))}
             </nav>}
           <div className="lf-mobile-controls">
-            <button aria-expanded={menu} onClick={() => {setMenu(!menu);setContentMenu(false);}}>AVG 目录</button>
+            <button aria-expanded={menu} onClick={() => {setMenu(!menu);setContentMenu(false);}}><SfProjectMessage id="/source_604d058939b82f6b93e78ed9" /></button>
             {hasContentNav && <button aria-expanded={contentMenu} onClick={() => {setContentMenu(!contentMenu);setMenu(false);}}>{primaryId === 'workbench' ? '制作目录' : '游玩目录'}</button>}
           </div>
         </header>
         <div className={`lf-body ${hasContentNav ? 'lf-with-steps' : ''}`}>
           {hasContentNav && <aside ref={contentNavRef} className="lf-steps avg-content-sidebar">
-            <nav aria-label="AVG 内容导航">
+            <nav aria-label={sfProjectCopy.text("/source_45bd21aff1152198db558276")}>
               {primaryId === 'workbench' ? AVG_WORKBENCH_GROUPS.map(group => <section key={group.label}>
                 <h3>{group.label}</h3>
                 {group.pages.map(item => <button key={item[0]} disabled={busy} aria-current={page[0] === item[0] ? 'page' : undefined} onClick={() => go(item[0])}>{item[1]}</button>)}
-              </section>) : <section><h3>游玩与记录</h3>{AVG_PLAYER_PAGES.map(item => <button key={item[0]} disabled={busy} aria-current={page[0] === item[0] ? 'page' : undefined} onClick={() => go(item[0])}>{item[1]}</button>)}</section>}
+              </section>) : <section><h3><SfProjectMessage id="/source_3814d361fc6fcc7da082bc02" /></h3>{AVG_PLAYER_PAGES.map(item => <button key={item[0]} disabled={busy} aria-current={page[0] === item[0] ? 'page' : undefined} onClick={() => go(item[0])}>{item[1]}</button>)}</section>}
             </nav>
           </aside>}
           <main ref={contentRef} className="lf-content">
@@ -389,12 +392,12 @@ export default function AvgPage() {
             )}
             {notice && <p role="status">{notice}</p>}
             {loading ? (
-              <p role="status">读取 AVG 作品…</p>
+              <p role="status"><SfProjectMessage id="/source_27e9c742e6a3558134d3d380" /></p>
             ) : (
-              <Suspense fallback={<p role="status">打开功能…</p>}>
+              <Suspense fallback={<p role="status"><SfProjectMessage id="/source_a82c26d0664f9be846603efe" /></p>}>
                 {page[0] === "library" ? (
                   <>
-                    <section className="avg-library-tools" aria-label="AVG作品库工具">
+                    <section className="avg-library-tools" aria-label={sfProjectCopy.text("/source_f9f6c1ce2bdefdefa38a59bf")}>
                       <div className="avg-actions">
                         <button disabled={!canAuthor}
                           className="lf-action lf-action-primary"
@@ -405,20 +408,19 @@ export default function AvgPage() {
                             navigate("/avg/vision");
                           }}
                         >
-                          新建 AVG
-                        </button>
+                          <SfProjectMessage id="/source_c9246744ddc2eba9f9468533" /></button>
                         <input
-                          aria-label="搜索 AVG"
-                          placeholder="搜索作品名称"
+                          aria-label={sfProjectCopy.text("/source_11b02b4ed2f97313b5b587df")}
+                          placeholder={sfProjectCopy.text("/source_f02a9cc3b2fd267c604f65a0")}
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                         />
                       </div>
-                      <p className="avg-library-hint">{rows.length} 部 AVG · 制作方案与游玩进度分别保存。</p>
+                      <p className="avg-library-hint"><SfProjectMessage id="/source_5b22bb56d3219b774860647d" params={{p0: (rows.length)}} /></p>
                       {!rows.length ? (
-                        <p className="avg-library-empty" role="status">这里尚无作品。可先新建制作方案，或体验下方内置 AVG。</p>
+                        <p className="avg-library-empty" role="status"><SfProjectMessage id="/source_05e9f308380561bea35570c0" /></p>
                       ) : !visibleRows.length ? (
-                        <p className="avg-library-empty" role="status">没有匹配的 AVG。<button className="lf-action" onClick={() => setSearch("")}>清除搜索</button></p>
+                        <p className="avg-library-empty" role="status"><SfProjectMessage id="/source_893e99ba5999526bcff15680" params={{p0: (<button className="lf-action" onClick={() => setSearch("")}><SfProjectMessage id="/source_ee32f25f70508f9c7f88ddd9" /></button>)}} /></p>
                       ) : null}
                     </section>
                     <div className="lf-library-grid avg-library-grid">
@@ -459,33 +461,28 @@ export default function AvgPage() {
                         ? "把想法写成一份制作方案"
                         : "安排路线、选择与结局"}
                     </h3>
-                    <p>保存方案不会启动制作。未选择世界时也可以填写。</p>
+                    <p><SfProjectMessage id="/source_2e0ffe64d506f09ad519023e" /></p>
                     <fieldset
                       disabled={(busy || Boolean(row && !row.draft)) || !canAuthor}
                       className="avg-form"
                     >
                       {(!row || row.draft) && (
-                        <label>
-                          作品名称
-                          <input disabled={!canAuthor}
-                            aria-label="AVG 作品名称"
+                        <label><SfProjectMessage id="/source_8f72e67ac979049fb7c47550" params={{p0: (<input disabled={!canAuthor}
+                            aria-label={sfProjectCopy.text("/source_419af2690ee09aaaf5dd2c7c")}
                             value={title}
                             maxLength={200}
                             onChange={(e) => {
                               setTitle(e.target.value);
                               setDirty(true);
                             }}
-                          />
-                        </label>
+                          />)}} /></label>
                       )}
                       {page[0] === "vision" ? (
                         <>
                           {field("playerRole", "玩家身份／主角")}
                           {field("openingSituation", "开场与核心目标", true)}
                           {field("experience", "体验重点", true)}
-                          <label>
-                            画幅
-                            <select disabled={!canAuthor}
+                          <label><SfProjectMessage id="/source_c4c1e5a10ebca67c6417f33f" params={{p0: (<select disabled={!canAuthor}
                               value={settings.aspectRatio}
                               onChange={(e) =>
                                 update(
@@ -496,11 +493,8 @@ export default function AvgPage() {
                             >
                               <option>16:9</option>
                               <option>4:3</option>
-                            </select>
-                          </label>
-                          <label>
-                            目标游玩时长（分钟）
-                            <input disabled={!canAuthor}
+                            </select>)}} /></label>
+                          <label><SfProjectMessage id="/source_1b550825d891bc03978485d9" params={{p0: (<input disabled={!canAuthor}
                               type="number"
                               min={1}
                               max={900}
@@ -511,11 +505,8 @@ export default function AvgPage() {
                                   Number(e.target.value),
                                 )
                               }
-                            />
-                          </label>
-                          <label>
-                            视觉素材
-                            <select disabled={!canAuthor}
+                            />)}} /></label>
+                          <label><SfProjectMessage id="/source_05bf1b69dc0a82f361a205b2" params={{p0: (<select disabled={!canAuthor}
                               value={settings.visualLevel}
                               onChange={(e) =>
                                 update(
@@ -526,13 +517,9 @@ export default function AvgPage() {
                             >
                               <option value="none">纯文字</option>
                               <option value="key-scenes">
-                                背景、角色与关键画面
-                              </option>
-                            </select>
-                          </label>
-                          <label>
-                            音频目标
-                            <select disabled={!canAuthor}
+                                <SfProjectMessage id="/source_3cd3f868d62200be81193443" /></option>
+                            </select>)}} /></label>
+                          <label><SfProjectMessage id="/source_da7b0ede4477acd284114e5a" params={{p0: (<select disabled={!canAuthor}
                               value={settings.audioLevel}
                               onChange={(e) =>
                                 update(
@@ -543,11 +530,8 @@ export default function AvgPage() {
                             >
                               <option value="none">静音</option>
                               <option value="music-sfx">音乐与音效</option>
-                            </select>
-                          </label>
-                          <label>
-                            制作质量
-                            <select disabled={!canAuthor}
+                            </select>)}} /></label>
+                          <label><SfProjectMessage id="/source_e8b32002f522af2c9cff0adf" params={{p0: (<select disabled={!canAuthor}
                               value={settings.qualityProfile}
                               onChange={(e) =>
                                 update(
@@ -558,25 +542,19 @@ export default function AvgPage() {
                               }
                             >
                               <option value="prototype">
-                                原型 · 明确标记的占位素材
-                              </option>
+                                <SfProjectMessage id="/source_de47dcc53d20ce127dac3351" /></option>
                               <option value="internal">
-                                内部评审 · 可用时生成图片
-                              </option>
+                                <SfProjectMessage id="/source_0f6d2469c4ff51b16e9cb964" /></option>
                               <option value="commercial-candidate">
-                                商业候选 · 正式媒资与验收
-                              </option>
-                            </select>
-                          </label>
+                                <SfProjectMessage id="/source_a15b621ec46027bf187cf432" /></option>
+                            </select>)}} /></label>
                         </>
                       ) : (
                         <>
                           {field("routes", "人物路线与关系", true)}
                           {field("variables", "变量与初始状态目标", true)}
                           {field("endings", "结局方向", true)}
-                          <label>
-                            目标结局数
-                            <input disabled={!canAuthor}
+                          <label><SfProjectMessage id="/source_7e6fdd4c405b2081d8bc13c8" params={{p0: (<input disabled={!canAuthor}
                               type="number"
                               min={1}
                               max={8}
@@ -587,8 +565,7 @@ export default function AvgPage() {
                                   Number(e.target.value),
                                 )
                               }
-                            />
-                          </label>
+                            />)}} /></label>
                           {field("choiceBoundaries", "选择与剧情边界", true)}
                         </>
                       )}
@@ -601,16 +578,14 @@ export default function AvgPage() {
                             })
                           }
                         >
-                          保存制作方案
-                        </button>
+                          <SfProjectMessage id="/source_2ec78312a8a20e894691a75e" /></button>
                         <button
                           className="lf-action"
                           onClick={() =>
                             go(page[0] === "vision" ? "routes" : "agent")
                           }
                         >
-                          保存并继续
-                        </button>
+                          <SfProjectMessage id="/source_63ec50121ae3fb3867445f5e" /></button>
                       </div>
                     </fieldset>
                     {row && !row.draft && (
@@ -619,32 +594,28 @@ export default function AvgPage() {
                         disabled={busy}
                         onClick={() => go("production")}
                       >
-                        打开已有制作记录
-                      </button>
+                        <SfProjectMessage id="/source_44eed41b88f47303922d659d" /></button>
                     )}
                   </section>
                 ) : page[0] === "source" ? (
                   <>
                     <section className="lf-paper">
-                      <h3>引用一个已封存世界</h3>
+                      <h3><SfProjectMessage id="/source_4d0d533c744e56e95da0e13b" /></h3>
                       <p>
-                        选择后保留不可变的来源版本与数据出口；制作内容不会回写世界。没有世界也可继续规划方案。
-                      </p>
+                        <SfProjectMessage id="/source_1e08e9b5cff9372bb5b56b33" /></p>
                       <div className="avg-actions">
                         <Link className="lf-action" to="/world/worlds">
-                          创建或封存世界
-                        </Link>
+                          <SfProjectMessage id="/source_0530a8d9cd4af9862d99fe89" /></Link>
                         <button
                           className="lf-action"
                           disabled={busy}
                           onClick={() => go("vision")}
                         >
-                          返回制作方案
-                        </button>
+                          <SfProjectMessage id="/source_85d9c32b3bfe4fcb08580d27" /></button>
                       </div>
                       {handoffError && <p role="alert">{handoffError}</p>}
                       {handedOffId && (
-                        <p>已从世界引擎带入选择，请确认对应版本后继续。</p>
+                        <p><SfProjectMessage id="/source_4eed6239c857ffafecd38ddf" /></p>
                       )}
                       {worlds.map((w) => (
                         <article className="avg-source" key={w.choiceKey ?? w.id}>
@@ -655,10 +626,7 @@ export default function AvgPage() {
                                 ? " · 来自世界引擎的选择"
                                 : ""}
                             </h4>
-                            <p>
-                              {w.worldCode} · v{w.version}
-                              {w.narrative ? ' · 叙事世界接入（实验性）' : ''}
-                            </p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
+                            <p><SfProjectMessage id="/source_c67b17a4d64c42bce815c5c6" params={{p0: (w.worldCode), p1: (w.version), p2: (w.narrative ? ' · 叙事世界接入（实验性）' : '')}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs">此来源未允许本产品使用</p>}
                           </div>
                           <button
                             className="lf-action"
@@ -713,8 +681,7 @@ export default function AvgPage() {
                       ))}
                       {!worlds.length && (
                         <p>
-                          尚无可引用的冻结版本。请先在世界引擎封存一个版本。
-                        </p>
+                          <SfProjectMessage id="/source_dfd5eb5be0c705832b138d3e" /></p>
                       )}
                     </section>
                     {scope && row?.draft?.worldReleaseId && (
@@ -755,27 +722,24 @@ export default function AvgPage() {
                       <section className="lf-paper">
                         <h3>{page[1]}</h3>
                         <p>
-                          确认方案后，这里显示真实制作步骤、产物、检查与版本。可以先浏览其他页面。
-                        </p>
+                          <SfProjectMessage id="/source_bd81a1f2f83533ee09967512" /></p>
                         <button
                           className="lf-action"
                           disabled={busy}
                           onClick={() => go("vision")}
                         >
-                          填写制作方案
-                        </button>
+                          <SfProjectMessage id="/source_2c997a9ef5633d12aba470dc" /></button>
                       </section>
                     ) : (
                       <>
-                        <section className="lf-paper"><h3>系统与效果组装（实验）</h3><p>使用作者输入和合法导入素材，确认后组装规则、对白、物件与舞台。可先验证系统效果。</p>
-                          <button disabled={!canAuthor} className="lf-action" onClick={()=>void run(async()=>{if(dirty)await save();navigate(path('production',row,'&assembly=1'))})}>打开系统与效果工作台</button>
+                        <section className="lf-paper"><h3><SfProjectMessage id="/source_936aa861327b8172bed1137e" /></h3><p><SfProjectMessage id="/source_ee9a65368f95996dc2def11c" /></p>
+                          <button disabled={!canAuthor} className="lf-action" onClick={()=>void run(async()=>{if(dirty)await save();navigate(path('production',row,'&assembly=1'))})}><SfProjectMessage id="/source_797553eaf76981dd1d079144" /></button>
                         </section>
                         {row?.draft && !row.draft.worldReleaseId ? (
                           <section className="lf-paper">
                             <h3>开始制作，需要一个世界引擎</h3>
                             <p>
-                              方案可以继续修改。正式制作前请选择冻结世界版本。
-                            </p>
+                              <SfProjectMessage id="/source_5cd6c64a5cb7170f32577695" /></p>
                             <button
                               className="lf-action lf-action-primary"
                               disabled={busy}
@@ -789,14 +753,11 @@ export default function AvgPage() {
                             {!row?.project.productPlatformOptIns
                               ?.productProductionV3 && (
                               <section className="lf-paper">
-                                <h3>启用此作品的自动制作</h3>
+                                <h3><SfProjectMessage id="/source_58ead46536449d9f89b90da3" /></h3>
                                 <p>
-                                  制作会使用全局 AI
-                                  配置，生成内容与所选媒资。启用后仍需审查方案、授权开始；尚未验收的生成质量会明确标识。
-                                </p>
+                                  <SfProjectMessage id="/source_a7d80cebc310acaf74524a32" /></p>
                                 <button disabled={!canAuthor} className="lf-action" onClick={enable}>
-                                  启用并继续确认
-                                </button>
+                                  <SfProjectMessage id="/source_82ceea6c292dd8a2eea2dbe8" /></button>
                               </section>
                             )}
                             <div
@@ -835,8 +796,7 @@ export default function AvgPage() {
                           <section className="lf-paper">
                             <h3>作品完整备份</h3>
                             <p>
-                              包含方案、冻结来源、制作记录、发布与存档；不覆盖源世界项目。
-                            </p>
+                              <SfProjectMessage id="/source_33d02c097f24982e221b6be0" /></p>
                             <button
                               className="lf-action"
                               onClick={() =>
@@ -848,8 +808,7 @@ export default function AvgPage() {
                                 )
                               }
                             >
-                              导出 AVG 备份
-                            </button>
+                              <SfProjectMessage id="/source_f28b49e379e2bdc4c261aad2" /></button>
                           </section>
                         )}
                       </>
@@ -871,11 +830,9 @@ export default function AvgPage() {
                     <section className="lf-paper">
                       <h3>{page[1]}</h3>
                       <p>
-                        作品发布后可在这里开始游玩，存档绑定具体版本。可以先浏览制作台。
-                      </p>
+                        <SfProjectMessage id="/source_4bf83ce2f714b68267976d2f" /></p>
                       <Link className="lf-action" to="/play/mist-harbor">
-                        体验内置 AVG《雾港》
-                      </Link>
+                        <SfProjectMessage id="/source_682e86bcce19917156e09faa" /></Link>
                     </section>
                   )
                 ) : (

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * WorldTreeSidebar — 世界树导航面板
  * 可折叠树形列表，支持展开/折叠、新建/删除
@@ -23,6 +24,8 @@ interface Props {
 }
 
 export default function WorldTreeSidebar({ projectId }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const {
     activeWorldId,
     setActiveWorld,
@@ -58,7 +61,7 @@ export default function WorldTreeSidebar({ projectId }: Props) {
         <button
           onClick={() => setCollapsed(false)}
           className="p-1.5 rounded hover:bg-bg-hover text-text-muted hover:text-text-primary transition-colors"
-          title="展开世界树"
+          title={sfProjectCopy.text("/source_9f88fc1fedb432f707503f2d")}
         >
           <PanelLeftOpen className="w-3.5 h-3.5" />
         </button>
@@ -90,19 +93,19 @@ export default function WorldTreeSidebar({ projectId }: Props) {
     <div className="w-40 shrink-0 border-r border-border bg-bg-elevated flex flex-col h-full">
       {/* 标题 */}
       <div className="flex items-center justify-between px-2 py-1.5 border-b border-border">
-        <span className="text-[10px] font-medium text-text-secondary">世界树</span>
+        <span className="text-[10px] font-medium text-text-secondary"><SfProjectMessage id="/source_04ed1145761716acd9cd63d7" /></span>
         <div className="flex items-center gap-0.5">
           <button
             onClick={() => handleAddChild(null)}
             className="p-1 rounded hover:bg-bg-hover text-text-muted hover:text-accent transition-colors"
-            title="新建根世界"
+            title={sfProjectCopy.text("/source_4a5a9f75a2474a1f1a7e470d")}
           >
             <Plus className="w-3 h-3" />
           </button>
           <button
             onClick={() => setCollapsed(true)}
             className="p-1 rounded hover:bg-bg-hover text-text-muted hover:text-text-primary transition-colors"
-            title="折叠"
+            title={sfProjectCopy.text("/source_84a07f292f1f78cc4d24cfe1")}
           >
             <PanelLeftClose className="w-3 h-3" />
           </button>
@@ -112,7 +115,7 @@ export default function WorldTreeSidebar({ projectId }: Props) {
       {/* 树列表 */}
       <div className="flex-1 overflow-y-auto py-0.5">
         {tree.length === 0 ? (
-          <div className="px-2 py-4 text-center text-text-muted text-[10px]">暂无世界</div>
+          <div className="px-2 py-4 text-center text-text-muted text-[10px]"><SfProjectMessage id="/source_6c05817321d3d27538554623" /></div>
         ) : (
           tree.map(node => (
             <TreeItem
@@ -147,6 +150,8 @@ interface TreeItemProps {
 function TreeItem({
   node, depth, activeId, onSelect, onAddChild, onDelete, onRename,
 }: TreeItemProps) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const dialog = useDialog()
   const [expanded, setExpanded] = useState(true)
   const [editing, setEditing] = useState(false)
@@ -220,7 +225,7 @@ function TreeItem({
           <button
             onClick={(e) => { e.stopPropagation(); onAddChild(node.id!) }}
             className="p-0.5 rounded hover:bg-bg-base text-text-muted hover:text-accent"
-            title="新建子世界"
+            title={sfProjectCopy2.text("/source_e722c222b748f0d0ab4ee550")}
           >
             <Plus className="w-2.5 h-2.5" />
           </button>

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useMemo, useState } from 'react'
 import { X, Wand2, AlertTriangle, Info, Gauge, Timer, Coins, BookOpen, ChevronDown, ChevronRight, Microscope } from 'lucide-react'
 import type { ChunkPlan } from '../../../lib/import/chunker'
@@ -47,6 +48,8 @@ export default function ImportConfirmModal({
   sameNameConflicts,
   referenceDuplicates,
 }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [showStructure, setShowStructure] = useState(false)
   const [refDepth, setRefDepth] = useState<ReferenceAnalysisDepth>('quick')
   const [showExample, setShowExample] = useState(false)
@@ -95,8 +98,7 @@ export default function ImportConfirmModal({
           <div className="flex items-center gap-2">
             <Wand2 className="w-5 h-5 text-accent" />
             <h3 className="text-base font-semibold text-text-primary">
-              即将开始大文档分块解析
-            </h3>
+              <SfProjectMessage id="/source_6ca49e04d6b1e05633764c82" /></h3>
           </div>
           <button onClick={onCancel} className="p-1 hover:bg-bg-hover rounded">
             <X className="w-4 h-4 text-text-muted" />
@@ -106,16 +108,13 @@ export default function ImportConfirmModal({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {/* 文件概览 */}
           <div className="bg-bg-base border border-border rounded-lg p-3">
-            <div className="text-xs text-text-muted mb-1">文件</div>
+            <div className="text-xs text-text-muted mb-1"><SfProjectMessage id="/source_39932f24fe11a6baf55145a8" /></div>
             <div className="text-sm text-text-primary font-medium break-all">{filename}</div>
-            <div className="text-xs text-text-muted mt-1">
-              {totalChars.toLocaleString()} 字符 · {automaticChunking ? '开始前自动核对分块数量' : `预计拆成 ${stats.totalChunks} 块`}
-            </div>
+            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_86d4c0af94242d6ba0f8c63f" params={{p0: (totalChars.toLocaleString()), p1: (automaticChunking ? '开始前自动核对分块数量' : `预计拆成 ${stats.totalChunks} 块`)}} /></div>
           </div>
 
           <p className="text-sm text-text-secondary">
-            每块解析后会保留候选供你审查。确认后才保存，可在审查前退出并恢复。
-          </p>
+            <SfProjectMessage id="/source_1707ebd93d82534b4191d902" /></p>
 
           {/* 分卷结构检测 */}
           {volumeDetect && (volumeDetect.hasVolumes || volumeDetect.totalChapters > 0) && (
@@ -125,12 +124,9 @@ export default function ImportConfirmModal({
                 className="flex items-center gap-2 w-full text-left"
               >
                 <BookOpen className="w-3.5 h-3.5 text-accent" />
-                <span className="text-xs font-medium text-text-primary flex-1">
-                  📖 检测到文档结构：
-                  {volumeDetect.hasVolumes
+                <span className="text-xs font-medium text-text-primary flex-1"><SfProjectMessage id="/source_29a0d9135ce5e929ae1f9fe5" params={{p0: (volumeDetect.hasVolumes
                     ? `${volumeDetect.totalVolumes} 卷 · ${volumeDetect.totalChapters} 章`
-                    : `${volumeDetect.totalChapters} 章（未检测到分卷）`}
-                </span>
+                    : `${volumeDetect.totalChapters} 章（未检测到分卷）`)}} /></span>
                 {showStructure
                   ? <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
                   : <ChevronRight className="w-3.5 h-3.5 text-text-muted" />}
@@ -154,8 +150,7 @@ export default function ImportConfirmModal({
                   ))}
                   {volumeDetect.hasVolumes && (
                     <div className="pt-1 text-text-muted italic">
-                      导入时将自动创建卷→章层级大纲结构
-                    </div>
+                      <SfProjectMessage id="/source_ca4254eb1287f1ef3130cb94" /></div>
                   )}
                 </div>
               )}
@@ -164,14 +159,12 @@ export default function ImportConfirmModal({
 
           {onAutomaticChunkingChange && <label className="flex items-start gap-2 text-xs text-text-secondary">
             <input type="checkbox" checked={automaticChunking} onChange={event => onAutomaticChunkingChange(event.target.checked)} className="mt-0.5 accent-[var(--color-accent)]" />
-            <span><strong className="text-text-primary">自动分块（推荐）</strong><br />按完整原文核对完整请求，保留全部原文，优先在章节或段落之间划分。</span>
+            <span><SfProjectMessage id="/source_b3eca4acd7d0652053805bbe" params={{p0: (<strong className="text-text-primary"><SfProjectMessage id="/source_f18bfd510011f57d592db97c" /></strong>), p1: (<br />)}} /></span>
           </label>}
           {!automaticChunking && <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs text-text-secondary flex items-center gap-1">
-                <Gauge className="w-3 h-3" /> 每块字符数
-              </label>
-              <span className="text-xs text-accent font-mono">{chunkSize.toLocaleString()} 字 / 块</span>
+              <label className="text-xs text-text-secondary flex items-center gap-1"><SfProjectMessage id="/source_2e921e456b7a5b0afeb17da9" params={{p0: (<Gauge className="w-3 h-3" />)}} /></label>
+              <span className="text-xs text-accent font-mono"><SfProjectMessage id="/source_ab227538d16d1f576d714644" params={{p0: (chunkSize.toLocaleString())}} /></span>
             </div>
             <input
               type="range"
@@ -183,26 +176,26 @@ export default function ImportConfirmModal({
               className="w-full accent-[var(--color-accent)]"
             />
             <div className="flex justify-between text-[10px] text-text-muted mt-1">
-              <span>2 万（更稳、更慢）</span>
-              <span>5 万（推荐）</span>
-              <span>8 万（更快、易被截断）</span>
+              <span><SfProjectMessage id="/source_b96f9cc81f6dacc0fa0a2da6" /></span>
+              <span><SfProjectMessage id="/source_a8b2059030a57054986c843b" /></span>
+              <span><SfProjectMessage id="/source_11460236f0206d6d723acd05" /></span>
             </div>
           </div>}
 
           {/* 预估卡片 */}
           {!automaticChunking && <div className="grid grid-cols-3 gap-2">
             <EstCard
-              icon={Timer} label="预计耗时"
+              icon={Timer} label={sfProjectCopy.text("/source_1f3880de0423d50f977393c3")}
               value={fmtDuration(stats.totalSeconds)}
               hint={`~${estSecondsPerChunk}s / 块 · 串行`}
             />
             <EstCard
-              icon={Gauge} label="预计 Tokens"
+              icon={Gauge} label={sfProjectCopy.text("/source_11de4cd93e67497125e0d8d1")}
               value={`${Math.round((stats.estInputTokens + stats.estOutputTokens) / 1000)}K`}
               hint={`输入 ${Math.round(stats.estInputTokens / 1000)}K · 输出 ${Math.round(stats.estOutputTokens / 1000)}K`}
             />
             <EstCard
-              icon={Coins} label="预计费用"
+              icon={Coins} label={sfProjectCopy.text("/source_807b533180b00ea8425cd965")}
               value={`¥${stats.estRmbLow.toFixed(2)} ~ ${stats.estRmbHigh.toFixed(2)}`}
               hint="因模型定价而异"
             />
@@ -212,23 +205,23 @@ export default function ImportConfirmModal({
           <div className="bg-accent/5 border border-accent/30 rounded-lg p-3 space-y-1.5 text-xs text-text-secondary leading-relaxed">
             <div className="flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 text-accent mt-0.5 flex-shrink-0" />
-              <span><strong className="text-text-primary">串行处理</strong>：每块独立解析。确认本块后，可选择继续处理下一块。</span>
+              <span><SfProjectMessage id="/source_15b406dd5e1263805f27f2a5" params={{p0: (<strong className="text-text-primary"><SfProjectMessage id="/source_7a427deba7e4452305c854ee" /></strong>)}} /></span>
             </div>
             <div className="flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 text-accent mt-0.5 flex-shrink-0" />
-              <span><strong className="text-text-primary">审查后保存</strong>：解析只生成候选，确认后才写入；刷新可重新打开候选。</span>
+              <span><SfProjectMessage id="/source_3b617787f8692cda4f7a88fe" params={{p0: (<strong className="text-text-primary"><SfProjectMessage id="/source_77a2188ad771a04a858ece62" /></strong>)}} /></span>
             </div>
             <div className="flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 text-accent mt-0.5 flex-shrink-0" />
-              <span><strong className="text-text-primary">词条先审后写</strong>：Codex 实体只形成带原文证据的候选，任务结束后由你逐条选择、改名或改分类，确认前不会进入词条库。</span>
+              <span><SfProjectMessage id="/source_c4257c89bee78904cd55f945" params={{p0: (<strong className="text-text-primary"><SfProjectMessage id="/source_06b135438a1344d543f23887" /></strong>)}} /></span>
             </div>
             <div className="flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 text-accent mt-0.5 flex-shrink-0" />
-              <span><strong className="text-text-primary">失败处理</strong>：可以查看已保留的原答和失败信息。已有尝试的分块不会自动重发。</span>
+              <span><SfProjectMessage id="/source_706f47886df6d25dc0cdc6ea" params={{p0: (<strong className="text-text-primary"><SfProjectMessage id="/source_41e0ebd67d19935de56a6d37" /></strong>)}} /></span>
             </div>
             <div className="flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 text-accent mt-0.5 flex-shrink-0" />
-              <span><strong className="text-text-primary">跨块合并</strong>：同名内容按目标世界处理；不同名字的角色不会自动合并或删除，请由作者核对。</span>
+              <span><SfProjectMessage id="/source_428ac18ba1bc5061501cd113" params={{p0: (<strong className="text-text-primary"><SfProjectMessage id="/source_e78b37e099d9c87e489783f5" /></strong>)}} /></span>
             </div>
           </div>
 
@@ -237,42 +230,35 @@ export default function ImportConfirmModal({
             <div className="bg-warning/10 border border-warning/30 rounded-lg p-3 text-xs leading-relaxed" role="status">
               <div className="flex items-start gap-1.5 mb-1.5 text-warning">
                 <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-                <span className="font-medium">检测到 {sameNameConflicts.length} 处同名条目（目标世界内已存在）</span>
+                <span className="font-medium"><SfProjectMessage id="/source_3182c99bb379ff6a2e64322d" params={{p0: (sameNameConflicts.length)}} /></span>
               </div>
               <ul className="space-y-1 mb-2 max-h-[160px] overflow-y-auto">
                 {sameNameConflicts.map((conflict, index) => (
                   <li key={`${conflict.kind}-${conflict.incomingName}-${index}`} className="text-text-secondary">
-                    <span className="text-text-primary font-medium">
-                      即将写入{conflict.kind === 'character' ? '角色' : '大纲'}「{conflict.incomingName}」
-                    </span>
-                    <span className="text-text-muted"> → 已有同名{conflict.kind === 'character' ? '角色' : '大纲'}「{conflict.existingName}」
-                      {conflict.similarity != null && conflict.similarity !== 1 && `（相似度 ${Math.round(conflict.similarity * 100)}%）`}
-                    </span>
+                    <span className="text-text-primary font-medium"><SfProjectMessage id="/source_8a111c3b715d5db6e737eb72" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.incomingName)}} /></span>
+                    <span className="text-text-muted"><SfProjectMessage id="/source_5b3b778db23af08ea4d0e13a" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.existingName), p2: (conflict.similarity != null && conflict.similarity !== 1 && `（相似度 ${Math.round(conflict.similarity * 100)}%）`)}} /></span>
                   </li>
                 ))}
               </ul>
               <p className="text-text-muted">
-                将按既有规则处理，不会静默覆盖或删除：世界观同名字段去重后追加；同名角色合并字段内容；同名大纲挂到已有节点；异名条目一律保留不动。确认后仍可选择导入当前项目或项目参考。
-              </p>
+                <SfProjectMessage id="/source_16ad19c56f85b04ba38244d3" /></p>
             </div>
           )}
 
           {/* 风险提示 */}
           <div className="bg-warning/10 border border-warning/30 rounded-lg p-3 text-xs text-warning leading-relaxed flex items-start gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-            <span>
-              <strong>注意</strong>：浏览器会尝试在本地保存原文件。存档不可用时，可重新上传同一份文件继续。
-            </span>
+            <span><SfProjectMessage id="/source_7c1ad774b32bf9a3dd87ef9e" params={{p0: (<strong><SfProjectMessage id="/source_4ffef8f3113a3a11ef5d0e07" /></strong>)}} /></span>
           </div>
         </div>
 
         {/* 导入目标说明 */}
         <div className="px-5 py-3 border-t border-border bg-bg-elevated/50">
-          <div className="text-xs text-text-muted mb-2">作者确认后，数据将写入：</div>
+          <div className="text-xs text-text-muted mb-2"><SfProjectMessage id="/source_7ea7bd8cbcb13d4051985e64" /></div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="bg-bg-base border border-accent/30 rounded-lg p-2.5">
-              <div className="font-medium text-accent mb-0.5">📥 导入当前项目</div>
-              <div className="text-text-muted leading-relaxed">直接填入当前项目的世界观、角色、大纲等模块</div>
+              <div className="font-medium text-accent mb-0.5"><SfProjectMessage id="/source_162058c3175ad8e3ad542461" /></div>
+              <div className="text-text-muted leading-relaxed"><SfProjectMessage id="/source_5f6ae00a19d106bb4c489089" /></div>
               {worldGroups.length > 0 && (
                 <label className="block mt-2">
                   <span className="block text-[10px] text-text-muted mb-1">目标世界</span>
@@ -291,24 +277,24 @@ export default function ImportConfirmModal({
               )}
             </div>
             <div className="bg-bg-base border border-purple-400/30 rounded-lg p-2.5" data-target="reference">
-              <div className="font-medium text-purple-400 mb-0.5">📚 导入项目参考</div>
+              <div className="font-medium text-purple-400 mb-0.5"><SfProjectMessage id="/source_d3096cce17223244383430dd" /></div>
               {/* 032-L1-d-REFERENCE-DUP：仅参考路径的重复/同名提示（只读，不改变按钮语义） */}
               {referenceDuplicates && referenceDuplicates.length > 0 && (
                 <div role="status" className="mb-2 rounded border border-warning/30 bg-warning/10 p-2 text-[11px] leading-relaxed">
-                  <span className="text-warning font-medium">检测到 {referenceDuplicates.length} 处重复/同名参考</span>
+                  <span className="text-warning font-medium"><SfProjectMessage id="/source_8454bed36dd9dbffb32c0926" params={{p0: (referenceDuplicates.length)}} /></span>
                   <ul className="mt-1 space-y-0.5 text-text-secondary">
                     {referenceDuplicates.map((duplicate, index) => (
                       <li key={`${duplicate.reason}-${duplicate.incomingTitle}-${index}`}>
                         {duplicate.reason === 'same-file'
-                          ? <>同一原件「{duplicate.incomingTitle}」已作为参考存在{duplicate.existingTitle !== duplicate.incomingTitle ? `（${duplicate.existingTitle}）` : ''}</>
-                          : <>同名参考「{duplicate.incomingTitle}」已存在{duplicate.existingTitle !== duplicate.incomingTitle ? `（${duplicate.existingTitle}）` : ''}</>}
+                          ? <><SfProjectMessage id="/source_ddcac845b6f62d49b8cf75ac" params={{p0: (duplicate.incomingTitle), p1: (duplicate.existingTitle !== duplicate.incomingTitle ? `（${duplicate.existingTitle}）` : '')}} /></>
+                          : <><SfProjectMessage id="/source_6eafad966069ad1f81ba4bf1" params={{p0: (duplicate.incomingTitle), p1: (duplicate.existingTitle !== duplicate.incomingTitle ? `（${duplicate.existingTitle}）` : '')}} /></>}
                       </li>
                     ))}
                   </ul>
                   <p className="mt-1 text-text-muted">{REFERENCE_DUPLICATE_RULE_V1}</p>
                 </div>
               )}
-              <div className="text-text-muted leading-relaxed mb-2">存入「项目参考」页面，作为创作参照，不影响当前项目。<span className="text-text-secondary">导入即做 13 维作品分析</span>，选个深度：</div>
+              <div className="text-text-muted leading-relaxed mb-2"><SfProjectMessage id="/source_6b89231350e73aff57ea5536" params={{p0: (<span className="text-text-secondary"><SfProjectMessage id="/source_e7bd3a612cd90da82a91eee7" /></span>)}} /></div>
               {/* 浅 / 深 档位 */}
               <div className="space-y-1.5">
                 {([
@@ -330,9 +316,9 @@ export default function ImportConfirmModal({
               </button>
               {showExample && (
                 <div className="mt-1 text-[10px] leading-relaxed bg-bg-surface rounded p-2 space-y-1.5 border border-border">
-                  <div className="text-text-muted">以《斗破苍穹》「开篇技法」维度为例：</div>
-                  <div><span className="text-green-400 font-medium">浅层</span>：用"天才陨落"制造反差钩子，黄金三章走完"被退婚→发现戒指有老爷爷→立誓打脸"的闭环，憋屈感拉满又立刻给希望。</div>
-                  <div><span className="text-red-400 font-medium">深层</span>：① 钩子=高起点骤跌（"斗之力三段"钉耻辱柱）；② 情绪锚点=退婚戏+金句"莫欺少年穷"；③ 金手指先断后给、踩在最绝望处；④ 三章一个压抑→释放周期；⑤ 可复用套路：落差要狠、锚点要有金句、外挂别太早给。<span className="text-text-muted">（+原文引用佐证）</span></div>
+                  <div className="text-text-muted"><SfProjectMessage id="/source_e19df1f226a65d93c7cdbeee" /></div>
+                  <div><SfProjectMessage id="/source_f594fdb6c948ddc50013de31" params={{p0: (<span className="text-green-400 font-medium">浅层</span>)}} /></div>
+                  <div><SfProjectMessage id="/source_d90497f8dd49c3c2fe2c4581" params={{p0: (<span className="text-red-400 font-medium">深层</span>), p1: (<span className="text-text-muted"><SfProjectMessage id="/source_2311e47713f91ca1cbd9fe0a" /></span>)}} /></div>
                 </div>
               )}
             </div>
@@ -344,9 +330,7 @@ export default function ImportConfirmModal({
           <button
             onClick={() => onConfirm('project', targetWorldGroupId)}
             className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded hover:bg-accent-hover"
-          >
-            <Wand2 className="w-4 h-4" /> 导入当前项目（{automaticChunking ? '自动分块' : `${stats.totalChunks} 块`}）
-          </button>
+          ><SfProjectMessage id="/source_b3bb81b7c63ff3961c9e374c" params={{p0: (<Wand2 className="w-4 h-4" />), p1: (automaticChunking ? '自动分块' : `${stats.totalChunks} 块`)}} /></button>
           <button
             onClick={onCancel}
             className="px-4 py-2 text-sm text-text-secondary hover:bg-bg-hover rounded"
@@ -356,9 +340,7 @@ export default function ImportConfirmModal({
           <button
             onClick={() => onConfirm('reference', null, refDepth)}
             className="flex items-center gap-1.5 px-4 py-2 bg-purple-500/80 text-white text-sm rounded hover:bg-purple-500 transition-colors"
-          >
-            📚 导入项目参考 · {refDepth === 'deep' ? '深层' : '浅层'}
-          </button>
+          ><SfProjectMessage id="/source_7da8c80202ddfd149abbff74" params={{p0: (refDepth === 'deep' ? '深层' : '浅层')}} /></button>
         </div>
       </div>
     </div>

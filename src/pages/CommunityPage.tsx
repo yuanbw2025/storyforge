@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -11,6 +12,8 @@ import { useWorldGroupStore } from '../stores/world-group'
 const MarketplacePanel = lazy(() => import('../components/community/MarketplacePanel'))
 
 export default function CommunityPage() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const catalogEntry = evaluateCurrentProductEntryV1('platform.marketplace')
   const [params] = useSearchParams(), navigate = useNavigate()
   const [rows, setRows] = useState<{ project: Project; work: Work }[]>([])
@@ -38,8 +41,8 @@ export default function CommunityPage() {
     navigate(`/ttrpg/room?project=${scope.projectId}&work=${scope.workId}&session=${session.id}`, {state:{onlineHandoff:handoff}})
   }
   return <ProductFrame product="community" title="社区与发行" page="社区市场" navigation={[{label:'社区市场',path:'/community/market',active:true},{label:'作品总览',path:'/home/library'},{label:'通用设置',path:'/home/settings'}]}>
-    {!catalogEntry.enterable && <p role="status" className="lf-paper">当前社区尚未开放新的领取或发行操作；已有记录、合法发行物与在线房间交接仍可查看。</p>}
-    <section className="lf-paper"><h3>作品发行与社区</h3><p>浏览发行物、管理领取记录与在线招募。导入或参加房间前，选择接收内容的本地作品。</p><label>本地作品<select aria-label="社区接收作品" value={selected?.work.id ?? ''} onChange={event => {const row=rows.find(r=>r.work.id===Number(event.target.value)); navigate(row?`/community/market?project=${row.project.id}&work=${row.work.id}`:'/community/market')}}><option value="">仅浏览社区</option>{rows.map(row=><option key={row.work.id} value={row.work.id}>{row.work.title}</option>)}</select></label></section>
-    {error&&<p role="alert">{error}</p>}<section className="lf-paper"><Suspense fallback={<p>正在读取社区…</p>}><MarketplacePanel scope={scope} onRoomHandoff={join}/></Suspense></section>
+    {!catalogEntry.enterable && <p role="status" className="lf-paper"><SfProjectMessage id="/source_50d6f27fda5ce7ea23e5741d" /></p>}
+    <section className="lf-paper"><h3><SfProjectMessage id="/source_18f604187db7670383c0410e" /></h3><p><SfProjectMessage id="/source_8794fe6c3243a5447fe9a081" /></p><label><SfProjectMessage id="/source_8ba70a699c97d0b8c5662094" params={{p0: (<select aria-label={sfProjectCopy.text("/source_47a1805628399eb3948a4e18")} value={selected?.work.id ?? ''} onChange={event => {const row=rows.find(r=>r.work.id===Number(event.target.value)); navigate(row?`/community/market?project=${row.project.id}&work=${row.work.id}`:'/community/market')}}><option value=""><SfProjectMessage id="/source_549171bc0b49be1bb3d148bf" /></option>{rows.map(row=><option key={row.work.id} value={row.work.id}>{row.work.title}</option>)}</select>)}} /></label></section>
+    {error&&<p role="alert">{error}</p>}<section className="lf-paper"><Suspense fallback={<p><SfProjectMessage id="/source_47f081d56a49159629dcdbb8" /></p>}><MarketplacePanel scope={scope} onRoomHandoff={join}/></Suspense></section>
   </ProductFrame>
 }

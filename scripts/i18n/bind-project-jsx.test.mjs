@@ -45,3 +45,23 @@ test('avoids existing names, retains directives and does not translate already r
   const registered = bindProjectJsx('src/pages/Test.tsx', 'const x=<p>保存</p>', [{kind:'jsx-text',start:11,end:13,references:[['core','/save']]}])
   assert.equal(registered.source, 'const x=<p>保存</p>')
 })
+
+test('keeps implicit native option values stable, including entities, instead of inferring them from React components', () => {
+  const result = convert(`export function Panel(){return <select><option> 风险 &amp; 成本 </option><option value="id">显示名称</option></select>}`)
+  assert.match(result.source, /<option value=\{"风险 & 成本"\}>/)
+  assert.match(result.source, /<option value="id"><SfProjectMessage/)
+  assert.doesNotMatch(result.source, /风险 &amp; 成本/)
+  assert.equal(result.bindings.length, 2)
+})
+
+test('translates rendered fallbacks and template attributes without changing author values, conditions or original coercion', () => {
+  const result = convert('export function Panel(){return <p title={`${author}的资料`}>{work.title || "尚未命名"}{ready ? `第 ${count} 页` : "正在准备"}{value.includes("原始匹配")}</p>}')
+  assert.match(result.source, /work\.title \|\| <SfProjectMessage/)
+  assert.match(result.source, /ready \? <SfProjectMessage/)
+  assert.match(result.source, /p0: \(`\$\{\(count\)\}`\)/)
+  assert.match(result.source, /title=\{sfProjectCopy\.text\(/)
+  assert.match(result.source, /p0: \(`\$\{\(author\)\}`\)/)
+  assert.match(result.source, /value\.includes\("原始匹配"\)/)
+  assert.equal(result.source.match(/work\.title/g).length, 1)
+  assert.equal(result.bindings.length, 4)
+})

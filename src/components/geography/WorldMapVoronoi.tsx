@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * WorldMapVoronoi — Voronoi 地图引擎 Canvas 组件
  * 调用 generateMap + renderMap，支持缩放/拖拽 + 渲染配置
@@ -323,11 +324,8 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#1a1f2e]">
           <div className="text-center max-w-sm text-text-muted">
             <Map className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm mb-1">还没有地图数据</p>
-            <p className="text-xs opacity-60">
-              点击右上角「AI 生成地图」，系统会根据世界观设定自动生成。
-              <br />先在「世界起源」「自然环境」中填写内容，效果更好。
-            </p>
+            <p className="text-sm mb-1"><SfProjectMessage id="/source_e576f026c33d92b222f41f09" /></p>
+            <p className="text-xs opacity-60"><SfProjectMessage id="/source_72b669b26ccc86565e0d405e" params={{p0: (<br />)}} /></p>
           </div>
         </div>
       )}
@@ -336,7 +334,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#1a1f2e]">
           <div className="text-center text-text-muted">
             <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-accent" />
-            <p className="text-sm">正在生成地图...</p>
+            <p className="text-sm"><SfProjectMessage id="/source_7786fbe03c56c6c520b1f866" /></p>
           </div>
         </div>
       )}
@@ -357,22 +355,12 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       {mapData && !generating && (
         <div className="absolute top-3 left-3 text-xs bg-[#1e2230] text-gray-300 rounded-lg px-2.5 py-1.5 shadow-lg border border-gray-700/50 space-y-0.5">
           <div className="font-medium text-white">{mapData.name}</div>
-          <div className="text-gray-400">
-            {mapData.states.filter(s => s.i > 0).length} 国 ·{' '}
-            {mapData.burgs.filter(b => b.i > 0).length} 城 ·{' '}
-            {mapData.rivers.length} 河 ·{' '}
-            {mapData.roads.length} 路
-          </div>
+          <div className="text-gray-400"><SfProjectMessage id="/source_18145ab2ee7c7e6adb33a32a" params={{p0: (mapData.states.filter(s => s.i > 0).length), p1: (' '), p2: (mapData.burgs.filter(b => b.i > 0).length), p3: (' '), p4: (mapData.rivers.length), p5: (' '), p6: (mapData.roads.length)}} /></div>
           {mapData.scaleResolution && (
-            <div className="text-gray-500">
-              比例尺：{scaleSourceLabel(mapData.scaleResolution.source)}
-              {mapData.scaleResolution.travelEstimate ? '（旅行里程估算）' : ''}
-            </div>
+            <div className="text-gray-500"><SfProjectMessage id="/source_98a77bde3276d3997b1a1eaf" params={{p0: (scaleSourceLabel(mapData.scaleResolution.source)), p1: (mapData.scaleResolution.travelEstimate ? '（旅行里程估算）' : '')}} /></div>
           )}
           {(mapData.spatialDiagnostics?.violations.length ?? 0) > 0 && (
-            <div className="text-amber-400">
-              {mapData.spatialDiagnostics!.violations.length} 条空间关系存在冲突
-            </div>
+            <div className="text-amber-400"><SfProjectMessage id="/source_b404876782a2b7954d6b22de" params={{p0: (mapData.spatialDiagnostics!.violations.length)}} /></div>
           )}
         </div>
       )}
@@ -387,10 +375,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
                 ? 'bg-accent text-white border-accent'
                 : 'bg-[#1e2230] text-gray-300 border-gray-700/50 hover:text-white hover:border-gray-600'
             }`}
-          >
-            <Settings2 className="w-3.5 h-3.5" />
-            设置
-          </button>
+          ><SfProjectMessage id="/source_aa64cffb94c8be3289c8900d" params={{p0: (<Settings2 className="w-3.5 h-3.5" />)}} /></button>
           <button
             onClick={handleExportHD}
             disabled={exporting}
@@ -413,11 +398,11 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       {/* 设置面板 — 只有渲染选项 */}
       {mapData && !generating && showSettings && (
         <div className="absolute top-12 right-3 bg-[#1e2230] rounded-lg shadow-xl border border-gray-700/50 p-3 w-52 max-h-[75vh] overflow-y-auto z-20">
-          <h4 className="text-[11px] font-medium text-white mb-3">渲染设置</h4>
+          <h4 className="text-[11px] font-medium text-white mb-3"><SfProjectMessage id="/source_66f326211c4104f8e5513018" /></h4>
 
           {/* 渲染风格 */}
           <div className="mb-3">
-            <label className="text-[10px] text-gray-400 block mb-1.5">渲染风格</label>
+            <label className="text-[10px] text-gray-400 block mb-1.5"><SfProjectMessage id="/source_afe95cac75c720b9f7894d40" /></label>
             <div className="grid grid-cols-2 gap-1">
               {(Object.entries(STYLE_PRESET_LABELS) as [MapStylePreset, string][]).map(([k, v]) => (
                 <button
@@ -437,7 +422,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
 
           {/* 图层开关 */}
           <div>
-            <label className="text-[10px] text-gray-400 block mb-1.5">图层显隐</label>
+            <label className="text-[10px] text-gray-400 block mb-1.5"><SfProjectMessage id="/source_40b7a059e21df63a0a91de89" /></label>
             <div className="space-y-0.5">
               {(Object.entries(LAYER_LABELS) as [keyof LayerVisibility, string][]).map(([key, label]) => (
                 <label key={key} className="flex items-center gap-2 cursor-pointer py-0.5 group">
@@ -475,17 +460,14 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
                   ? 'bg-accent/20 text-accent border-accent/40'
                   : 'bg-[#1e2230] text-gray-400 border-gray-700/50 hover:text-white'
               }`}
-            >
-              <Info className="w-3 h-3" />
-              图例
-            </button>
+            ><SfProjectMessage id="/source_52135526630bf7f108aef8e6" params={{p0: (<Info className="w-3 h-3" />)}} /></button>
             <div className="flex gap-2 text-[10px] text-gray-500 bg-[#1e2230] rounded-lg px-2 py-1 border border-gray-700/50 shadow-lg">
-              <span>滚轮缩放</span>
-              <span>拖拽平移</span>
+              <span><SfProjectMessage id="/source_05e635254a4466a0595b9a7e" /></span>
+              <span><SfProjectMessage id="/source_c2d00eed32683e78a6f33e02" /></span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 bg-[#1e2230] rounded-lg border border-gray-700/50 px-2 py-1 shadow-lg">
-            <span className="text-[10px] text-gray-400 whitespace-nowrap">比例尺</span>
+            <span className="text-[10px] text-gray-400 whitespace-nowrap"><SfProjectMessage id="/source_3b308313144c1bbaf261e2ff" /></span>
             <select
               value={kmPerPixel}
               disabled={saving}
@@ -493,15 +475,15 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
               className="bg-transparent text-[10px] text-gray-200 outline-none cursor-pointer"
             >
               {!STANDARD_KM_PER_PIXEL.includes(kmPerPixel) && (
-                <option value={kmPerPixel}>1px = {formatKm(kmPerPixel)}</option>
+                <option value={kmPerPixel}><SfProjectMessage id="/source_be413bbf1667615dbbe250e9" params={{p0: (formatKm(kmPerPixel))}} /></option>
               )}
-              <option value={0.1}>1px = 100m</option>
-              <option value={0.5}>1px = 500m</option>
-              <option value={1}>1px = 1km</option>
-              <option value={2}>1px = 2km</option>
-              <option value={5}>1px = 5km</option>
-              <option value={10}>1px = 10km</option>
-              <option value={50}>1px = 50km</option>
+              <option value={0.1}><SfProjectMessage id="/source_77a95725941404e8bf1ca523" /></option>
+              <option value={0.5}><SfProjectMessage id="/source_f3a7578aa72fb5819bd0b5f4" /></option>
+              <option value={1}><SfProjectMessage id="/source_1310faa1630dd28c48093f7a" /></option>
+              <option value={2}><SfProjectMessage id="/source_fe8dcab6fdfa2690249b4112" /></option>
+              <option value={5}><SfProjectMessage id="/source_46985f2520a2b376ef5f8f52" /></option>
+              <option value={10}><SfProjectMessage id="/source_fe598b1848c72d89707212e4" /></option>
+              <option value={50}><SfProjectMessage id="/source_fe06965e02ede32b7d338aa1" /></option>
             </select>
           </div>
         </div>
@@ -531,36 +513,38 @@ function formatKm(value: number): string {
 // ── 图例 ──
 
 function MapLegend() {
+  const sfProjectCopy = useSfProjectCopy()
+
   return (
     <div className="absolute bottom-14 left-3 bg-[#1e2230] rounded-lg shadow-xl border border-gray-700/50 p-3 max-h-[60vh] overflow-y-auto w-40 z-20">
-      <h4 className="text-[11px] font-medium text-white mb-2">地图图例</h4>
+      <h4 className="text-[11px] font-medium text-white mb-2"><SfProjectMessage id="/source_35afdd3212f90c7a27b389bb" /></h4>
 
-      <LegendSection title="水域">
-        <LegendColor color="#2b6da8" label="深海" />
-        <LegendColor color="#6baed6" label="浅海" />
-        <LegendColor color="#b3d7ea" label="近岸" />
+      <LegendSection title={sfProjectCopy.text("/source_207e6d1cf5fe37e1393fed35")}>
+        <LegendColor color="#2b6da8" label={sfProjectCopy.text("/source_d16725cb63477eabbe872be7")} />
+        <LegendColor color="#6baed6" label={sfProjectCopy.text("/source_544dd3e67759d9e10cf3288a")} />
+        <LegendColor color="#b3d7ea" label={sfProjectCopy.text("/source_e21727a27a3cb966c05c4b71")} />
         <LegendLine color="#4a96d0" label="河流" />
       </LegendSection>
 
-      <LegendSection title="生态群落">
+      <LegendSection title={sfProjectCopy.text("/source_2da0e52d0ff155e96bc8deb2")}>
         {BIOMES.filter(b => b.id > 0).map(b => (
           <LegendColor key={b.id} color={b.color} label={b.name} />
         ))}
       </LegendSection>
 
-      <LegendSection title="海拔">
+      <LegendSection title={sfProjectCopy.text("/source_717bd479da71480d38e4582c")}>
         <LegendColor color="rgb(160,130,80)" label="丘陵" />
-        <LegendColor color="rgb(190,160,120)" label="山地" />
-        <LegendColor color="rgb(220,200,160)" label="高山" />
-        <LegendColor color="rgb(240,220,180)" label="雪线" />
+        <LegendColor color="rgb(190,160,120)" label={sfProjectCopy.text("/source_d26c44ddbee5b3bd24ca3de9")} />
+        <LegendColor color="rgb(220,200,160)" label={sfProjectCopy.text("/source_323087e57195f7cf5f6916eb")} />
+        <LegendColor color="rgb(240,220,180)" label={sfProjectCopy.text("/source_b384f08dd10fb13877693950")} />
       </LegendSection>
 
-      <LegendSection title="标记" noBorder>
-        <LegendIcon type="capital" label="首都" />
-        <LegendIcon type="town" label="城镇" />
-        <LegendLine color="rgba(120,80,40,0.6)" label="主干道" />
-        <LegendLine color="rgba(140,110,70,0.4)" label="支路" dashed />
-        <LegendLine color="rgba(100,100,100,0.3)" label="省界" dashed />
+      <LegendSection title={sfProjectCopy.text("/source_269635727321c64f44eb1ca3")} noBorder>
+        <LegendIcon type="capital" label={sfProjectCopy.text("/source_3da5ab9c1b9f5d838f151422")} />
+        <LegendIcon type="town" label={sfProjectCopy.text("/source_f8e6a6ef09fbb523502c1cde")} />
+        <LegendLine color="rgba(120,80,40,0.6)" label={sfProjectCopy.text("/source_f5e3a1b5f2115ceeb2540bfa")} />
+        <LegendLine color="rgba(140,110,70,0.4)" label={sfProjectCopy.text("/source_109688e6950db048f06e8cc3")} dashed />
+        <LegendLine color="rgba(100,100,100,0.3)" label={sfProjectCopy.text("/source_d3f458378bfae5dae87e0fb1")} dashed />
       </LegendSection>
     </div>
   )

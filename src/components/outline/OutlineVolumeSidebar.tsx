@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { Check, GripVertical, Layers, Loader2, Plus, Sparkles, X } from 'lucide-react'
 import type { ParsedChapter } from '../../lib/ai/parse-outline-output'
@@ -66,6 +67,8 @@ export default function OutlineVolumeSidebar({
   onReorderVolumes,
   onMoveChapter,
 }: OutlineVolumeSidebarProps) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [chapterDropTargetId, setChapterDropTargetId] = useState<number | null>(null)
   const volumeDnD = useDragReorder(volumes.map(volume => volume.id), onReorderVolumes)
 
@@ -79,24 +82,18 @@ export default function OutlineVolumeSidebar({
         <button
           onClick={onAddVolume}
           className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs bg-bg-elevated text-text-secondary rounded-md hover:text-text-primary border border-border transition-colors"
-        >
-          <Plus className="w-3.5 h-3.5" /> 添加卷
-        </button>
+        ><SfProjectMessage id="/source_92f5b7721e49f934eada360c" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
         <button
           onClick={onGenerateVolumes}
           disabled={aiStreaming || batchRunning || batchConfirming}
           className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs bg-accent text-white rounded-md hover:bg-accent-hover disabled:opacity-50 transition-colors"
-        >
-          <Sparkles className="w-3.5 h-3.5" /> 批量生成卷级大纲
-        </button>
+        ><SfProjectMessage id="/source_651730df704c22ef7d2fa830" params={{p0: (<Sparkles className="w-3.5 h-3.5" />)}} /></button>
         {volumes.length >= 2 && (
           <button
             onClick={onGenerateAllChapters}
             disabled={aiStreaming || batchRunning || batchConfirming}
             className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs bg-bg-elevated text-accent rounded-md hover:bg-accent/10 border border-accent/30 disabled:opacity-50 transition-colors"
-          >
-            <Layers className="w-3.5 h-3.5" /> 批量生成所有卷的章节
-          </button>
+          ><SfProjectMessage id="/source_8861d5266df2aab6421b9cea" params={{p0: (<Layers className="w-3.5 h-3.5" />)}} /></button>
         )}
       </div>
 
@@ -107,7 +104,7 @@ export default function OutlineVolumeSidebar({
               <>
                 <div className="flex items-center gap-1.5 text-xs text-accent">
                   <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>{batchProgress.completedVolumes}/{batchProgress.totalVolumes} 卷</span>
+                  <span><SfProjectMessage id="/source_b26574612c3dd760819ab1fe" params={{p0: (batchProgress.completedVolumes), p1: (batchProgress.totalVolumes)}} /></span>
                 </div>
                 <div className="w-full bg-border rounded-full h-1.5">
                   <div
@@ -126,9 +123,7 @@ export default function OutlineVolumeSidebar({
             )}
             {!batchRunning && batchResult && (
               <>
-                <p className="text-xs text-success">
-                  批量生成完成：{Array.from(batchResult.values()).reduce((sum, chapters) => sum + chapters.length, 0)} 章
-                </p>
+                <p className="text-xs text-success"><SfProjectMessage id="/source_1dd6213935aa92849a558e3b" params={{p0: (Array.from(batchResult.values()).reduce((sum, chapters) => sum + chapters.length, 0))}} /></p>
                 <div className="flex gap-1">
                   <button
                     onClick={onConfirmBatch}
@@ -140,7 +135,7 @@ export default function OutlineVolumeSidebar({
                   <button
                     onClick={onDismissBatch}
                     disabled={batchConfirming}
-                    title="关闭批量生成结果"
+                    title={sfProjectCopy.text("/source_1a0a97f955745beab8282b26")}
                     className="px-2 py-1 text-[10px] text-text-muted border border-border rounded hover:text-text-primary transition-colors"
                   >
                     <X className="w-3 h-3" />
@@ -214,7 +209,7 @@ export default function OutlineVolumeSidebar({
             >
               <span
                 {...dnd.dragHandleProps}
-                title="拖动调整卷顺序"
+                title={sfProjectCopy.text("/source_ef975427fa36512d96ce4ee9")}
                 className="shrink-0 pl-1 pr-0.5 py-2 cursor-grab active:cursor-grabbing text-text-muted/40 group-hover/vol:text-text-muted"
               >
                 <GripVertical className="w-3.5 h-3.5" />
@@ -229,15 +224,13 @@ export default function OutlineVolumeSidebar({
                   )}
                   {volume.title}
                 </p>
-                <p className="text-[10px] text-text-muted">
-                  {childCount} 章{volume.summary ? ` · ${volume.summary.slice(0, 20)}...` : ''}
-                </p>
+                <p className="text-[10px] text-text-muted"><SfProjectMessage id="/source_1c3b8b2ab12fff3718735fd3" params={{p0: (childCount), p1: (volume.summary ? ` · ${volume.summary.slice(0, 20)}...` : '')}} /></p>
               </button>
             </div>
           )
         })}
         {volumes.length === 0 && (
-          <div className="text-center py-8 text-text-muted text-xs">还没有卷</div>
+          <div className="text-center py-8 text-text-muted text-xs"><SfProjectMessage id="/source_dd93041b09082c60cc38e287" /></div>
         )}
       </div>
     </div>

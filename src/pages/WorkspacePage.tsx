@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { AuthorRecordSaveScopeV1 } from '../components/shared/AuthorRecordSaveScope'
 import { createPortal } from 'react-dom'
 import ExtensionSurface from '../components/extensions/ExtensionOutlet'
@@ -407,7 +408,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   /** 根据当前模块渲染主面板内容 */
   const renderMainPanel = () => {
     if (['outline', 'detailed-outline', 'chapters-list', 'editor'].includes(activeModule) && query.has('work') && Number(query.get('work')) !== project.activeWorkId) {
-      return <p role="alert" className="p-4 text-error">章节跳转属于其它作品，请从当前作品的章纲重新打开。</p>
+      return <p role="alert" className="p-4 text-error"><SfProjectMessage id="/source_c7b051fc9f62cdd3fdc5face" /></p>
     }
     switch (activeModule) {
       case 'info':
@@ -540,7 +541,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       case 'chapters-list':
         return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
       case 'editor':
-        return <div className="h-full flex flex-col"><section className="p-4 border-b border-border"><h3 className="text-xl">改稿影响</h3><p className="mt-2 text-sm text-text-secondary">选择需要修改的章节，使用编辑器中的“改稿影响”检查事实、记忆和后续章节，再逐项确认修正。</p></section><div className="min-h-0 flex-1"><ChaptersListPanel project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} /></div></div>
+        return <div className="h-full flex flex-col"><section className="p-4 border-b border-border"><h3 className="text-xl"><SfProjectMessage id="/source_7440f72812a56473ee9640c9" /></h3><p className="mt-2 text-sm text-text-secondary"><SfProjectMessage id="/source_2bccdf813e17cff1fcb71bf0" /></p></section><div className="min-h-0 flex-1"><ChaptersListPanel project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} /></div></div>
       case 'foreshadow':
         return <ForeshadowPanel project={project} />
       case 'style-learning':
@@ -696,9 +697,9 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         {impactHandoff && (
           <div className="shrink-0 border-b border-amber-400/25 bg-amber-400/5 px-4 py-2 text-xs text-text-secondary">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-medium text-amber-200">影响项需要人工处理</span>
-              <span>已打开：{handoffTargetLabel ?? impactHandoff.targetModule}</span>
-              <span className="text-text-muted">{impactHandoff.table}#{impactHandoff.recordId ?? '待定'} · 计划 {impactHandoff.planHash.slice(0, 12)}</span>
+              <span className="font-medium text-amber-200"><SfProjectMessage id="/source_0fd95d04be16e9bd01f6a285" /></span>
+              <span><SfProjectMessage id="/source_1db6dcbaa44d0bd80b00baa5" params={{p0: (handoffTargetLabel ?? impactHandoff.targetModule)}} /></span>
+              <span className="text-text-muted"><SfProjectMessage id="/source_ee5822bee9dd12952a88a2a3" params={{p0: (impactHandoff.table), p1: (impactHandoff.recordId ?? '待定'), p2: (impactHandoff.planHash.slice(0, 12))}} /></span>
               <span className={impactCorrectionStatus === 'completed' ? 'text-emerald-300' : 'text-amber-200'}>
                 {impactCorrectionStatus === 'completed' ? '修正已验证并重新规划'
                   : impactCorrectionRecovering ? '已恢复原完成确认；等待继续终验' : '等待保存后验证'}
@@ -720,20 +721,17 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
                   onClick={returnFromImpactHandoff}
                   className="rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-text-secondary hover:text-text-primary"
                 >
-                  返回来源章节
-                </button>
+                  <SfProjectMessage id="/source_60f92e74d1796415bdc457fb" /></button>
                 <button
                   type="button"
                   onClick={dismissImpactHandoff}
                   className="rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-text-secondary hover:text-text-primary"
                 >
-                  关闭交接提示
-                </button>
+                  <SfProjectMessage id="/source_11e76f8d24a975a78a178dea" /></button>
               </span>
             </div>
             <p className="mt-1 text-[10px] text-text-muted">
-              这是受当前正文、影响计划和正式目标 pre-state 约束的人工交接。请先在现有模块按原流程保存，再验证修正；导航或仅打开记录不会被视为完成。
-            </p>
+              <SfProjectMessage id="/source_0adb564a783ba7849212723e" /></p>
             {impactCorrectionError && (
               <p role="alert" className="mt-1 text-[10px] text-rose-300">{impactCorrectionError}</p>
             )}
@@ -766,8 +764,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       {showCopilot && longMode !== 'agent' && (
         <Suspense fallback={(
           <aside className="fixed inset-y-0 right-0 z-30 flex h-full w-[min(24rem,calc(100vw-3rem))] shrink-0 items-center justify-center border-l border-border bg-bg-surface text-xs text-text-muted shadow-xl lg:static lg:z-auto lg:w-[24rem] lg:shadow-none">
-            AI 对话副驾加载中…
-          </aside>
+            <SfProjectMessage id="/source_72346f887fd73a15173bb9c6" /></aside>
         )}>
           <ChatCopilotPanel
             project={project}

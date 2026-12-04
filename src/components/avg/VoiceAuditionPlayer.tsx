@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { inspectAvgVoiceBytesV1 } from '../../lib/avg/voice-decoder'
 import { createAvgNativeAuditionCaptureV1, type AvgNativeAuditionEventV1, type AvgNativeAuditionObservationV1 } from '../../lib/avg/voice-audition'
@@ -27,6 +28,8 @@ export default function VoiceAuditionPlayer(props: Props) {
 }
 
 function VerifiedAudition({ data, assetKey, contentHash, requestIdentityHash, durationMs, maximumDurationMs, text, disabled = false, onObservation }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [url, setUrl] = useState(''), [error, setError] = useState(''), [generation, setGeneration] = useState(0)
   const [observation, setObservation] = useState<AvgNativeAuditionObservationV1 | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null), callback = useRef(onObservation)
@@ -95,13 +98,13 @@ function VerifiedAudition({ data, assetKey, contentHash, requestIdentityHash, du
     capture.current = createAvgNativeAuditionCaptureV1({ generation: `audition.${unique.current}.${generation + 1}`, durationMs })
     setGeneration(generation + 1); setObservation(null); setError(''); callback.current(null)
   }
-  return <section className="avg-voice-audition" aria-label="准确配音审听">
+  return <section className="avg-voice-audition" aria-label={sfProjectCopy.text("/source_60a650cfcee46a08b2318f0c")}>
     <p className="whitespace-pre-wrap">{text}</p>
-    <p>完整原速审听后，再分别核对原句、读音、演法、首尾和噪音。拖动、静音或变速后，请从头开启一轮审听。</p>
+    <p><SfProjectMessage id="/source_92dbda831582796b8d988530" /></p>
     {error && <p role="alert">{error}</p>}
-    {!url && !error && <p role="status">正在核对准确音频字节…</p>}
-    <button type="button" disabled={disabled || !url} className="lf-action" onClick={fresh}>从头开启新一轮审听</button>
-    {url && generation > 0 && <audio key={generation} ref={bindAudio} src={url} controls={!disabled} preload="metadata" aria-label="当前准确配音"
+    {!url && !error && <p role="status"><SfProjectMessage id="/source_2680d7c03d846063f5ad1135" /></p>}
+    <button type="button" disabled={disabled || !url} className="lf-action" onClick={fresh}><SfProjectMessage id="/source_1b3a599ad7704d767a7012e3" /></button>
+    {url && generation > 0 && <audio key={generation} ref={bindAudio} src={url} controls={!disabled} preload="metadata" aria-label={sfProjectCopy.text("/source_2d91a41e092b4f351303638e")}
       onPlaying={e => observe('playing', e.currentTarget)} onTimeUpdate={e => observe('timeupdate', e.currentTarget)}
       onPause={e => observe('pause', e.currentTarget)} onWaiting={e => observe('waiting', e.currentTarget)}
       onEnded={e => observe('ended', e.currentTarget)} onError={e => observe('error', e.currentTarget)}

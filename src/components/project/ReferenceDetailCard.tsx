@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import {
   BookMarked,
@@ -50,6 +51,8 @@ interface Props {
 }
 
 export default function ReferenceDetailCard({ reference, referenceIndex, onUpdate, onDelete }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const data = reference.importedData
   const glyphColor = REFERENCE_GLYPH_COLORS[referenceIndex % REFERENCE_GLYPH_COLORS.length]
   const config = REFERENCE_TYPE_CONFIG[reference.type]
@@ -97,13 +100,10 @@ export default function ReferenceDetailCard({ reference, referenceIndex, onUpdat
           <h3 className="text-xl font-bold font-serif text-text-primary">{reference.title}</h3>
           {reference.author && <p className="text-sm text-text-muted">{reference.author}</p>}
           {data?.sourceFilename && (
-            <p className="text-[10px] text-text-muted mt-0.5">
-              来源文件：{data.sourceFilename}
-              {data.importedAt && ` · 导入于 ${new Date(data.importedAt).toLocaleString('zh-CN')}`}
-            </p>
+            <p className="text-[10px] text-text-muted mt-0.5"><SfProjectMessage id="/source_343aff9c52879da03a827a5f" params={{p0: (data.sourceFilename), p1: (data.importedAt && ` · 导入于 ${new Date(data.importedAt).toLocaleString('zh-CN')}`)}} /></p>
           )}
         </div>
-        <button onClick={onDelete} className="p-1.5 text-text-muted hover:text-error rounded transition-colors shrink-0" aria-label="删除项目参考">
+        <button onClick={onDelete} className="p-1.5 text-text-muted hover:text-error rounded transition-colors shrink-0" aria-label={sfProjectCopy.text("/source_d3a7664078d128a6e433437a")}>
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
@@ -144,6 +144,8 @@ export default function ReferenceDetailCard({ reference, referenceIndex, onUpdat
 }
 
 function ReferenceInfoTab({ reference, onUpdate }: Pick<Props, 'reference' | 'onUpdate'>) {
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const localSave = useAuthorRecordSavesV1('references', reference)
   return (
     <div className="space-y-0 divide-y divide-border/40">
@@ -151,18 +153,18 @@ function ReferenceInfoTab({ reference, onUpdate }: Pick<Props, 'reference' | 'on
         <InlineInput value={reference.title} onChange={value => onUpdate({ title: value })} className="text-sm font-medium text-text-primary" />
       </ReferenceInfoRow>
       <ReferenceInfoRow label="作者">
-        <InlineInput value={reference.author} onChange={value => onUpdate({ author: value })} placeholder="点击填写作者…" className="text-sm text-text-primary" />
+        <InlineInput value={reference.author} onChange={value => onUpdate({ author: value })} placeholder={sfProjectCopy2.text("/source_a14634face3f23ac8359dd84")} className="text-sm text-text-primary" />
       </ReferenceInfoRow>
       <ReferenceInfoRow label="类型">
         <select value={reference.type} onChange={event => onUpdate({ type: event.target.value as ReferenceType })}
-          aria-label="参考类型" className="bg-bg-elevated border border-border rounded px-2 py-1 text-xs text-text-primary focus:outline-none focus:border-accent">
-          <option value="story">故事参考</option>
-          <option value="style">风格参考</option>
-          <option value="historical">历史资料</option>
+          aria-label={sfProjectCopy2.text("/source_e02dd4d24e8f57b7d1dd0485")} className="bg-bg-elevated border border-border rounded px-2 py-1 text-xs text-text-primary focus:outline-none focus:border-accent">
+          <option value="story"><SfProjectMessage id="/source_1a46a577f406d92cd318ede6" /></option>
+          <option value="style"><SfProjectMessage id="/source_458113a12520256326c16c89" /></option>
+          <option value="historical"><SfProjectMessage id="/source_cd6e4d84ed8423cd49928bab" /></option>
         </select>
       </ReferenceInfoRow>
-      <ReferenceInfoRow label="参考要点">
-        <InlineTextarea localSave={localSave('note')} markdownRead value={reference.note} onChange={(value, confirmation) => confirmation ? onUpdate({ note: value }, confirmation) : onUpdate({ note: value })} placeholder="记录你希望借鉴这部作品的哪些方面…" />
+      <ReferenceInfoRow label={sfProjectCopy2.text("/source_3b9a41a31183145408992967")}>
+        <InlineTextarea localSave={localSave('note')} markdownRead value={reference.note} onChange={(value, confirmation) => confirmation ? onUpdate({ note: value }, confirmation) : onUpdate({ note: value })} placeholder={sfProjectCopy2.text("/source_aadcfbacd1f3f8f3e4098955")} />
       </ReferenceInfoRow>
     </div>
   )

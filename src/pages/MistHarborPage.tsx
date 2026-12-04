@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft, ArrowRight, BookOpen, Loader2, Play } from 'lucide-react'
@@ -11,6 +12,8 @@ const AvgPlayer = lazy(() => import('../components/text-game/AvgGamePlayer'))
 const AdventurePlayer = lazy(() => import('../components/text-game/AdventureGamePlayer'))
 type Player = { project: Project; scope: WorkspaceScope; initialSessionId: number }
 export default function MistHarborPage() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [edition, setEdition] = useState<MistHarborEdition>('avg')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
@@ -74,23 +77,19 @@ export default function MistHarborPage() {
   return (
     <main className="mist-page">
       <header className="mist-nav">
-        <Link to="/">
-          <ArrowLeft size={16} /> 返回故事熔炉
-        </Link>
-        <span>STORYFORGE ORIGINALS</span>
+        <Link to="/"><SfProjectMessage id="/source_8f3cef13d78865980137320f" params={{p0: (<ArrowLeft size={16} />)}} /></Link>
+        <span><SfProjectMessage id="/source_683c51815b6d45b9e154aa8f" /></span>
         {worldProjectId != null && (
-          <Link to={`/workspace/${worldProjectId}`}>
-            <BookOpen size={16} /> 查看雾港原稿
-          </Link>
+          <Link to={`/workspace/${worldProjectId}`}><SfProjectMessage id="/source_6a42873ef75706024c33d893" params={{p0: (<BookOpen size={16} />)}} /></Link>
         )}
       </header>
       {player ? (
         <section className="mist-playing">
           <div className="mist-player-header">
             <h1>{mistTitle(edition)}</h1>
-            <button onClick={() => setPlayer(null)}>返回作品介绍</button>
+            <button onClick={() => setPlayer(null)}><SfProjectMessage id="/source_5ff6edf826b401bb3df2694e" /></button>
           </div>
-          <Suspense fallback={<p role="status">正在打开故事…</p>}>
+          <Suspense fallback={<p role="status"><SfProjectMessage id="/source_e34da4f665430b43db8b15bc" /></p>}>
             {edition === 'avg' ? (
               <AvgPlayer {...player} worldGroupId={null} />
             ) : (
@@ -104,29 +103,22 @@ export default function MistHarborPage() {
             <img
               className="mist-backdrop"
               src={`${import.meta.env.BASE_URL}demo-assets/mist-harbor/mist-bg-harbor.webp`}
-              alt="盐雾中的雾港码头与远处灯塔"
+              alt={sfProjectCopy.text("/source_bcd5acf09596e364072ed7a9")}
             />
             <div className="mist-hero-content">
-              <span className="mist-kicker">一夜 · 一座城 · 三种回答</span>
-              <h1 id="mist-title">
-                雾港<span>失潮钟声</span>
-              </h1>
-              <p className="mist-lead">
-                潮汐迟到了十三分钟。
-                <br />
-                而这座城，正在忘记你的名字。
-              </p>
+              <span className="mist-kicker"><SfProjectMessage id="/source_1cee289ba2eeb50624147c5d" /></span>
+              <h1 id="mist-title"><SfProjectMessage id="/source_b1c948b414d5b2b16aa03273" params={{p0: (<span><SfProjectMessage id="/source_88b331b69ede5fed18b355b1" /></span>)}} /></h1>
+              <p className="mist-lead"><SfProjectMessage id="/source_e2e716df98b8253451ecc050" params={{p0: (<br />)}} /></p>
               <p className="mist-description">
-                提起旧铜灯，成为守灯人林澈。穿过潮灯集市与封闭档案馆，找回四十七个被抹去的名字。在最后一声钟响之前，决定雾港愿意付出什么代价。
-              </p>
+                <SfProjectMessage id="/source_d5750d3faee6431ccdbe6ea2" /></p>
               <div className="mist-facts">
-                <span>18 个叙事节点</span>
-                <span>3 条结局</span>
-                <span>无需 API</span>
+                <span><SfProjectMessage id="/source_33f85087fb1aa42a1612c41e" /></span>
+                <span><SfProjectMessage id="/source_2300dc90eab5a2e89309fc6d" /></span>
+                <span><SfProjectMessage id="/source_e153f2a4826d0ea5a905a203" /></span>
               </div>
             </div>
           </section>
-          <section className="mist-selection" aria-label="选择雾港玩法">
+          <section className="mist-selection" aria-label={sfProjectCopy.text("/source_4e769783bf6d434ceeabc258")}>
             <div className="mist-editions">
               <button
                 className={edition === 'avg' ? 'selected' : ''}
@@ -137,9 +129,9 @@ export default function MistHarborPage() {
                 }}
                 disabled={busy}
               >
-                <span>VISUAL NOVEL</span>
-                <h2>视觉小说</h2>
-                <p>看见雾港。原版背景、角色立绘与结局插画，逐句阅读，作出选择。</p>
+                <span><SfProjectMessage id="/source_62b273a708f49ecc496ec03b" /></span>
+                <h2><SfProjectMessage id="/source_9a9681908e6f627300a42145" /></h2>
+                <p><SfProjectMessage id="/source_b7a6467e01530d97b2c9e744" /></p>
               </button>
               <button
                 className={edition === 'adventure' ? 'selected' : ''}
@@ -150,22 +142,19 @@ export default function MistHarborPage() {
                 }}
                 disabled={busy}
               >
-                <span>TEXT ADVENTURE</span>
+                <span><SfProjectMessage id="/source_1da628b0961ffbd71dfa58b4" /></span>
                 <h2>文字冒险</h2>
-                <p>走进雾港。观察、交谈、收集证据，再亲手打开通往钟楼的路。</p>
+                <p><SfProjectMessage id="/source_cd7a4332474dfb8715634294" /></p>
               </button>
             </div>
             <div className="mist-start">
               <div>
-                <p>完整预写故事 · 无模型调用或配音</p>
-                <small>首次开始会在本机准备独立作品；自动保存进度，从头开始会另建存档。</small>
+                <p><SfProjectMessage id="/source_915913fdf8f1311f709b568f" /></p>
+                <small><SfProjectMessage id="/source_a970bbc31318ff22157f491d" /></small>
               </div>
               <div className="mist-start-buttons">
                 {resumeId != null && (
-                  <button disabled={busy} onClick={() => void start(true)}>
-                    <Play size={16} />
-                    继续游玩
-                  </button>
+                  <button disabled={busy} onClick={() => void start(true)}><SfProjectMessage id="/source_9f439bbf3d835c5070a4c20f" params={{p0: (<Play size={16} />)}} /></button>
                 )}
                 <button className="primary" disabled={busy} onClick={() => void start(false)}>
                   {busy ? <Loader2 className="animate-spin" size={18} /> : <ArrowRight size={18} />}{' '}
@@ -179,9 +168,7 @@ export default function MistHarborPage() {
               </p>
             )}
             {error && (
-              <p role="alert" className="mist-message mist-error">
-                {error} 已有内容与存档会保留，可重试。
-              </p>
+              <p role="alert" className="mist-message mist-error"><SfProjectMessage id="/source_03e4e006b74aa967b4b69c98" params={{p0: (error)}} /></p>
             )}
           </section>
         </>

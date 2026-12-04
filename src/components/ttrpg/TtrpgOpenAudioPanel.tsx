@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { readTtrpgOpenAudioDeskV1, prepareTtrpgOpenAudioUploadV1, prepareTtrpgOpenRetainedAudioV1, confirmTtrpgOpenAudioReviewV1,
   readTtrpgOpenAudioClipV1, readTtrpgOpenAudioTransitionsV1, ttrpgOpenAudioClipMatchesViewV1, type TtrpgOpenAudioDeskInputV1, type TtrpgOpenAudioDeskV1, type TtrpgOpenAudioReviewV1 } from '../../lib/ttrpg/open-audio-service'
@@ -23,6 +24,8 @@ function duration(file: File, signal: AbortSignal): Promise<number | null> {
 export default function TtrpgOpenAudioPanel(props: {
   input: TtrpgOpenAudioDeskInputV1; sequence: number; paused: boolean; busy: boolean; onChanged: () => Promise<void>
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const { projectId, worldId, workId } = props.input.scope, { sessionId, viewerKey } = props.input
   const identity = `${projectId}:${worldId}:${workId}:${sessionId}:${viewerKey}`, currentIdentity = useRef({ identity })
   // A return to the same seat is still a new visit. Earlier promises must not
@@ -184,69 +187,69 @@ export default function TtrpgOpenAudioPanel(props: {
   for (const key of displayed.keys()) if (!order.includes(key)) order.push(key)
   playbackOrder.current = order
   return <section className="sf-open-audio" data-testid="ttrpg-open-audio-panel">
-    <h2>本机音频</h2>
-    <p>音频可随时静音。刷新或交接身份后默认关闭，本局的文字与规则进度会保留。</p>
+    <h2><SfProjectMessage id="/source_db5de1d1161af5e2768be570" /></h2>
+    <p><SfProjectMessage id="/source_23e9a3ebc81c5db37f1ebc0b" /></p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    <div className="sf-open-audio-actions"><button onClick={() => { localChoice.current.enabled = false; transitions.cancel(); stopLocal(); setEnabled(false); setNotice('本机音频已关闭。') }}>本机静音</button>
-      <button disabled={!view || silenced || enabled} onClick={() => { localChoice.current.enabled = true; setClipFailures({}); setEnabled(true) }}>开启本机音频</button>
-      <button disabled={working} onClick={() => void refresh()}>重新读取音轨</button></div>
-    <label><input type="checkbox" aria-label="跟随背景与环境音轨" disabled={!enabled || silenced} checked={follow && localChoice.current.follow} onChange={event => {
+    <div className="sf-open-audio-actions"><button onClick={() => { localChoice.current.enabled = false; transitions.cancel(); stopLocal(); setEnabled(false); setNotice('本机音频已关闭。') }}><SfProjectMessage id="/source_fff4d5fce904910381b56103" /></button>
+      <button disabled={!view || silenced || enabled} onClick={() => { localChoice.current.enabled = true; setClipFailures({}); setEnabled(true) }}><SfProjectMessage id="/source_8fd952bf17211d19ac928730" /></button>
+      <button disabled={working} onClick={() => void refresh()}><SfProjectMessage id="/source_2bad104e98f275619bdfbc9e" /></button></div>
+    <label><SfProjectMessage id="/source_cdc09752476d304b5b637a3d" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy.text("/source_287544f70755ddba628939a4")} disabled={!enabled || silenced} checked={follow && localChoice.current.follow} onChange={event => {
       localChoice.current.follow = event.target.checked; setFollow(event.target.checked); if (!event.target.checked) transitions.cancel()
-    }} />跟随正在播放的背景音乐与环境声切换（仅本机本次身份）</label>
-    <p>跟随需先手动播放一轨；切换与停止最多衔接 3 秒。配音和音效仍手动播放；本机静音立即停止。</p>
-    {view?.humanHost && <label>停止非配音音轨时<select aria-label="停止音轨渐出" value={stopFadeMs} onChange={event => { resetReview(); setStopFadeMs(Number(event.target.value)) }}><option value={0}>立即停止</option><option value={1000}>最多 1 秒渐出</option><option value={3000}>最多 3 秒渐出</option></select></label>}
-    {view?.tracks.length === 0 && <p>尚未保存音轨，可继续文字游玩。</p>}
+    }} />)}} /></label>
+    <p><SfProjectMessage id="/source_530eb841ebb2da3669714640" /></p>
+    {view?.humanHost && <label><SfProjectMessage id="/source_cec4eba9ecdfdf75de9992a0" params={{p0: (<select aria-label={sfProjectCopy.text("/source_52e311a8d2ef45c48a2f31b0")} value={stopFadeMs} onChange={event => { resetReview(); setStopFadeMs(Number(event.target.value)) }}><option value={0}><SfProjectMessage id="/source_7b4e44378585966b68808b97" /></option><option value={1000}><SfProjectMessage id="/source_9ceb7bd7f29978bf699ae823" /></option><option value={3000}><SfProjectMessage id="/source_51a0691ddbebb6a47d86571d" /></option></select>)}} /></label>}
+    {view?.tracks.length === 0 && <p><SfProjectMessage id="/source_1705d15b0415a20a6b36c384" /></p>}
     {order.map(key => { const { track, url, retiring } = displayed.get(key)!; return <article key={track.clipKey} className="sf-open-audio-track" hidden={retiring} style={retiring ? { display: 'none' } : undefined}>
       <h3>{channels[track.channel]} · {audiences[track.audience]}</h3>
       <TtrpgOpenAudioPlayer key={`${identity}:${track.clipKey}`} track={track} url={enabled && !silenced ? url : undefined}
         failed={!!clipFailures[track.clipKey]} resumeSeconds={bookmarks.current.get(track.clipKey) ?? 0} register={register} remember={remember}
         onVolumeTakeover={() => transitions.yieldToListener(track.clipKey)}
         onFailure={() => setClipFailures(old => ({ ...old, [track.clipKey]: true }))} />
-      {clipFailures[track.clipKey] && <><p role="status">音频不可用，已保留文字说明。</p><button onClick={() => { const clip = clips.current.get(track.clipKey); if (clip) URL.revokeObjectURL(clip.url); clips.current.delete(track.clipKey); setReload(value => value + 1) }}>重新加载此音轨</button></>}
-      {!retiring && view?.humanHost && <button disabled={working || props.busy || !view.canStop} onClick={() => void prepareSaved(track.sourceRef, 'stop')}>核对停止{channels[track.channel]}</button>}
+      {clipFailures[track.clipKey] && <><p role="status"><SfProjectMessage id="/source_8a1902983d2149e69be0908c" /></p><button onClick={() => { const clip = clips.current.get(track.clipKey); if (clip) URL.revokeObjectURL(clip.url); clips.current.delete(track.clipKey); setReload(value => value + 1) }}><SfProjectMessage id="/source_bf2e9c9380e9a0dedb0397de" /></button></>}
+      {!retiring && view?.humanHost && <button disabled={working || props.busy || !view.canStop} onClick={() => void prepareSaved(track.sourceRef, 'stop')}><SfProjectMessage id="/source_15f6c403e2e4380c5c1d262e" params={{p0: (channels[track.channel])}} /></button>}
     </article> })}
     {view?.humanHost && <TtrpgOpenVoiceStudio key={`${identity}:${view.authorizationRevision}`} input={input()} view={view} enabled={enabled&&!silenced} busy={props.busy} sequence={props.sequence} registerStop={registerVoiceStop} onChanged={props.onChanged}/>}
-    {view?.humanHost && <details><summary>主持音轨管理</summary>
+    {view?.humanHost && <details><summary><SfProjectMessage id="/source_2ef5044940875a02233bf9a9" /></summary>
       {view.unavailable && <p>{view.unavailable}</p>}
       {!pending && <fieldset disabled={working || props.busy || !view.canPlay}>
-        <legend>选择文件并核对播放范围</legend>
-        <label>音轨类型<select value={channel} aria-label="音轨类型" onChange={event => { resetReview(); setVoiceChecked(false); const next = event.target.value as TtrpgAudioChannelV1; setChannel(next); if (next === 'voice') setFadeMs(0); if (next === 'voice' && audience === 'public') setAudience('party') }}>{Object.entries(channels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        {channel !== 'voice' && <label>播放时渐入<select aria-label="音轨播放渐入" value={fadeMs} onChange={event => { resetReview(); setFadeMs(Number(event.target.value)) }}><option value={0}>立即播放</option><option value={1000}>1 秒渐入</option><option value={3000}>3 秒渐入</option></select></label>}
-        <label>接收范围<select value={audience} aria-label="音频接收范围" onChange={event => { resetReview(); setAudience(event.target.value as TtrpgAudioAudienceV1) }}>{Object.entries(audiences).filter(([key]) => (key !== 'public' || channel !== 'voice') && (key === 'party' || key === 'public' || view.privateControlAllowed)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        {audience === 'private' && <label>指定角色<select aria-label="音频指定角色" value={actor} onChange={event => setActor(event.target.value)}><option value="">选择角色</option>{view.players.map(row => <option key={row.actorKey} value={row.actorKey}>{row.name}</option>)}</select></label>}
-        <label>本次已确认叙述<select aria-label="音频依据" value={cause} onChange={event => { setCause(event.target.value); setVoiceChecked(false) }}><option value="">选择已完成的行动</option>{view.causes.map(row => <option key={JSON.stringify(row.sourceRef)} value={JSON.stringify(row.sourceRef)}>{row.text.slice(0, 60)}</option>)}</select></label>
-        {channel === 'voice' && selectedCause && <><p className="sf-open-audio-caption">{selectedCause.text}</p><p>整段字幕按文件总时长显示，须由上传者试听核对。</p>
-          <label><input type="checkbox" checked={voiceChecked} onChange={event => setVoiceChecked(event.target.checked)} />我已试听并核对音频与上述文字一致。</label></>}
-        <label>音频文件<input key={identity} type="file" aria-label="音频文件" accept="audio/wav,audio/mpeg,audio/ogg,.wav,.mp3,.ogg" onChange={event => {
+        <legend><SfProjectMessage id="/source_9a695c6dbac002521d532757" /></legend>
+        <label><SfProjectMessage id="/source_8db3be45a4a0eb7dc029f35c" params={{p0: (<select value={channel} aria-label={sfProjectCopy.text("/source_1d3a905a2ed34231bddc6455")} onChange={event => { resetReview(); setVoiceChecked(false); const next = event.target.value as TtrpgAudioChannelV1; setChannel(next); if (next === 'voice') setFadeMs(0); if (next === 'voice' && audience === 'public') setAudience('party') }}>{Object.entries(channels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+        {channel !== 'voice' && <label><SfProjectMessage id="/source_e73bf4f6a868d2165e206a16" params={{p0: (<select aria-label={sfProjectCopy.text("/source_eab04304ac7b6d454a655a7b")} value={fadeMs} onChange={event => { resetReview(); setFadeMs(Number(event.target.value)) }}><option value={0}><SfProjectMessage id="/source_79aaf3909d9fc9c0d3d14a0d" /></option><option value={1000}><SfProjectMessage id="/source_19260050c9185429e9b60561" /></option><option value={3000}><SfProjectMessage id="/source_02b92efef2d6f9a3a84f9026" /></option></select>)}} /></label>}
+        <label><SfProjectMessage id="/source_4ac5ab94ccae0e7bb5d3aae3" params={{p0: (<select value={audience} aria-label={sfProjectCopy.text("/source_96a6b241d0ebe5296685697f")} onChange={event => { resetReview(); setAudience(event.target.value as TtrpgAudioAudienceV1) }}>{Object.entries(audiences).filter(([key]) => (key !== 'public' || channel !== 'voice') && (key === 'party' || key === 'public' || view.privateControlAllowed)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+        {audience === 'private' && <label><SfProjectMessage id="/source_36c1f7de895891a393f460d4" params={{p0: (<select aria-label={sfProjectCopy.text("/source_9890f01614488b28783c87c9")} value={actor} onChange={event => setActor(event.target.value)}><option value=""><SfProjectMessage id="/source_48712c79752e942d9725ae3d" /></option>{view.players.map(row => <option key={row.actorKey} value={row.actorKey}>{row.name}</option>)}</select>)}} /></label>}
+        <label><SfProjectMessage id="/source_fa0c9b5ace1ee9110ce72cca" params={{p0: (<select aria-label={sfProjectCopy.text("/source_96376a12c174dc88b9172a12")} value={cause} onChange={event => { setCause(event.target.value); setVoiceChecked(false) }}><option value=""><SfProjectMessage id="/source_d4f10690359c28a17e06143f" /></option>{view.causes.map(row => <option key={JSON.stringify(row.sourceRef)} value={JSON.stringify(row.sourceRef)}>{row.text.slice(0, 60)}</option>)}</select>)}} /></label>
+        {channel === 'voice' && selectedCause && <><p className="sf-open-audio-caption">{selectedCause.text}</p><p><SfProjectMessage id="/source_8ea3db97dbbe0460d24d13c7" /></p>
+          <label><SfProjectMessage id="/source_84ba41aa7b3570a758e168f5" params={{p0: (<input type="checkbox" checked={voiceChecked} onChange={event => setVoiceChecked(event.target.checked)} />)}} /></label></>}
+        <label><SfProjectMessage id="/source_2aed56270a6aea8f4d1cb6f8" params={{p0: (<input key={identity} type="file" aria-label={sfProjectCopy.text("/source_d84378e7c299523ca57f9058")} accept="audio/wav,audio/mpeg,audio/ogg,.wav,.mp3,.ogg" onChange={event => {
           resetReview(); setVoiceChecked(false); fileRead.current?.abort(); const chosen = event.target.files?.[0] ?? null; setFile(chosen); setDurationMs(null)
           if (chosen) { const owner = currentIdentity.current, controller = new AbortController(); fileRead.current = controller; void duration(chosen, controller.signal).then(value => {
             if (!controller.signal.aborted && currentIdentity.current === owner && fileRead.current === controller) setDurationMs(value)
           }) }
-        }} /></label>
-        <label>文件来源<input aria-label="音频来源" value={source} onChange={event => setSource(event.target.value)} maxLength={5000} /></label>
-        <label>许可说明<textarea aria-label="音频许可" value={license} onChange={event => setLicense(event.target.value)} maxLength={5000} /></label>
-        <p>文件将保存在本团局，来源与许可由上传者声明。此处不调用供应商。</p>
-        <button disabled={!file || !selectedCause || !source.trim() || !license.trim() || audience === 'private' && !actor || channel === 'voice' && (!voiceChecked || !durationMs)} onClick={() => void prepareFile()}>保存文件并核对音轨</button>
+        }} />)}} /></label>
+        <label><SfProjectMessage id="/source_e61b98105957ae7738cf7b80" params={{p0: (<input aria-label={sfProjectCopy.text("/source_20a44a90b648b4d36f8c4951")} value={source} onChange={event => setSource(event.target.value)} maxLength={5000} />)}} /></label>
+        <label><SfProjectMessage id="/source_f36302f4c4ceb35314dd99d8" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_ddda0e0061d2a30614cfceb5")} value={license} onChange={event => setLicense(event.target.value)} maxLength={5000} />)}} /></label>
+        <p><SfProjectMessage id="/source_f776d0ec72cce3719ef93d2e" /></p>
+        <button disabled={!file || !selectedCause || !source.trim() || !license.trim() || audience === 'private' && !actor || channel === 'voice' && (!voiceChecked || !durationMs)} onClick={() => void prepareFile()}><SfProjectMessage id="/source_6719ba726e1c9e74282a140f" /></button>
       </fieldset>}
       {pending && <section className="sf-open-audio-review" data-testid="ttrpg-open-audio-review">
-        <h3>核对{pending.request.action === 'stop' ? '停止' : '播放'}{channels[pending.request.channel]}</h3>
-        <p>范围：{audiences[pending.request.audience]}；本次接收者：{pending.recipients.join('、')}{pending.request.audience === 'public' ? '及公开听众' : ''}</p>
-        {pending.request.action === 'play' && pending.request.channel !== 'voice' && <p>播放时渐入：{pending.request.fade ? `${pending.request.fade / 1000} 秒` : '无'}；开始播放仍由听众选择。</p>}
-        {pending.request.action === 'stop' && <p>停止时渐出：{pending.request.fade ? `最多 ${Math.min(3000, pending.request.fade) / 1000} 秒` : '立即停止'}；本机静音和安全暂停始终立即停止。</p>}
-        {pending.asset && <><p>文件：{pending.asset.name}；版本 {pending.asset.version}</p><p>来源：{pending.asset.source}</p><p>许可：{pending.asset.license}</p></>}
+        <h3><SfProjectMessage id="/source_18e13d269d947b9e52bb0018" params={{p0: (pending.request.action === 'stop' ? '停止' : '播放'), p1: (channels[pending.request.channel])}} /></h3>
+        <p><SfProjectMessage id="/source_5e40812a6a80cb2b9701f60c" params={{p0: (audiences[pending.request.audience]), p1: (pending.recipients.join('、')), p2: (pending.request.audience === 'public' ? '及公开听众' : '')}} /></p>
+        {pending.request.action === 'play' && pending.request.channel !== 'voice' && <p><SfProjectMessage id="/source_96f71b5ad7b9bd430e94d9c4" params={{p0: (pending.request.fade ? `${pending.request.fade / 1000} 秒` : '无')}} /></p>}
+        {pending.request.action === 'stop' && <p><SfProjectMessage id="/source_140384b9bc82c9831549b88e" params={{p0: (pending.request.fade ? `最多 ${Math.min(3000, pending.request.fade) / 1000} 秒` : '立即停止')}} /></p>}
+        {pending.asset && <><p><SfProjectMessage id="/source_6a0349f55f692e2266fba3db" params={{p0: (pending.asset.name), p1: (pending.asset.version)}} /></p><p>来源：{pending.asset.source}</p><p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (pending.asset.license)}} /></p></>}
         <p className="sf-open-audio-caption">{pending.request.channel === 'voice' ? pending.fallbackText : '音轨用于辅助展示，不改变本次已确认行动。'}</p>
-        <label><input type="checkbox" disabled={working} checked={agreed} onChange={event => setAgreed(event.target.checked)} />我已核对文件、文字与接收范围，并确认拥有本次使用许可。</label>
+        <label><SfProjectMessage id="/source_f685d2458d3037a02705dc51" params={{p0: (<input type="checkbox" disabled={working} checked={agreed} onChange={event => setAgreed(event.target.checked)} />)}} /></label>
         <button disabled={!agreed || working || props.busy} onClick={() => void perform(async () => {
           const owner = currentIdentity.current; await confirmTtrpgOpenAudioReviewV1({ ...input(), review: pending, decision: 'confirm-this-audio-and-audience' })
           if (live.current && currentIdentity.current === owner) {
             setReview(null); setAgreed(false); setNotice('音轨控制已保存。本机播放仍由本人开启。')
             try { await props.onChanged(); await refresh() } catch { if (live.current && currentIdentity.current === owner) setError('音轨已保存，桌面尚未刷新，请重新读取进度。') }
           }
-        })}>确认本次音轨控制</button>
-        <button disabled={working} onClick={resetReview}>返回重新核对</button>
+        })}><SfProjectMessage id="/source_ca278473cb4f0b8498a62900" /></button>
+        <button disabled={working} onClick={resetReview}><SfProjectMessage id="/source_4b0ab365d1a5eeb997f65dee" /></button>
       </section>}
-      {view.library.length > 0 && <details><summary>本桌可读的已保存音轨</summary>{view.library.map(row => <p key={JSON.stringify(row.sourceRef)}>{row.name} · {channels[row.channel]} · {audiences[row.audience]}
-        <button disabled={working || props.busy || !view.canPlay || !!pending} onClick={() => void prepareSaved(row.sourceRef, 'play')}>核对重播</button></p>)}</details>}
+      {view.library.length > 0 && <details><summary><SfProjectMessage id="/source_cec78a33a9a38fd5cae9c396" /></summary>{view.library.map(row => <p key={JSON.stringify(row.sourceRef)}>{row.name} · {channels[row.channel]} · {audiences[row.audience]}
+        <button disabled={working || props.busy || !view.canPlay || !!pending} onClick={() => void prepareSaved(row.sourceRef, 'play')}><SfProjectMessage id="/source_ba229568436a9961b3bfc7d3" /></button></p>)}</details>}
     </details>}
   </section>
 }

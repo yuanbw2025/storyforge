@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * 地点标签选择器：双列展示自然地形 + 人文场所标签
  * 支持多选组合
@@ -31,7 +32,7 @@ export default function LocationTagPicker({ selected, onChange }: Props) {
       {/* 已选标签展示 */}
       <div className="flex flex-wrap gap-1.5 mb-2 min-h-[28px]">
         {selected.length === 0 && (
-          <span className="text-xs text-text-muted">点击下方添加标签…</span>
+          <span className="text-xs text-text-muted"><SfProjectMessage id="/source_9f81ca46d80262508565006e" /></span>
         )}
         {selected.map(tag => (
           <span

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, LoaderCircle, Pause, Play, RotateCcw, Save, Upload } from 'lucide-react'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
@@ -96,23 +97,18 @@ function CandidateReview(props: {
 }) {
   return (
     <div className="rounded-md border border-border bg-bg-base p-2">
-      <h6 className="text-xs font-medium text-text-primary">候选 {props.label}</h6>
+      <h6 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_7dc081a3f9bd8883d591d6e1" params={{p0: (props.label)}} /></h6>
       <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded bg-bg-elevated p-2 text-[10px] text-text-secondary">
         {props.output || '（没有可编辑产物）'}
       </pre>
-      <label className="mt-2 flex items-center gap-2 text-[10px] text-text-muted">
-        <input
+      <label className="mt-2 flex items-center gap-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_ffe6152364c94f1c57124c22" params={{p0: (<input
           type="checkbox"
           aria-label={`候选 ${props.label} 愿意继续编辑`}
           checked={props.verdict.willingToEdit}
           onChange={event => props.onChange({ ...props.verdict, willingToEdit: event.target.checked })}
-        />
-        我愿意基于它继续编辑
-      </label>
+        />)}} /></label>
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <label className="text-[10px] text-text-muted">
-          预计修改分钟
-          <input
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_227a9be18c3e7c487c3d16dd" params={{p0: (<input
             type="number"
             min={0}
             max={9_999}
@@ -122,11 +118,8 @@ function CandidateReview(props: {
               estimatedEditMinutes: Math.max(0, Number(event.target.value) || 0),
             })}
             className="mt-1 w-full rounded border border-border bg-bg-elevated px-2 py-1 text-xs text-text-primary"
-          />
-        </label>
-        <label className="text-[10px] text-text-muted">
-          可保留比例 %
-          <input
+          />)}} /></label>
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_cf9991fb621646ec2ace573c" params={{p0: (<input
             type="number"
             min={0}
             max={100}
@@ -136,8 +129,7 @@ function CandidateReview(props: {
               retainedRatio: Math.max(0, Math.min(1, (Number(event.target.value) || 0) / 100)),
             })}
             className="mt-1 w-full rounded border border-border bg-bg-elevated px-2 py-1 text-xs text-text-primary"
-          />
-        </label>
+          />)}} /></label>
       </div>
     </div>
   )
@@ -408,13 +400,11 @@ export default function CreativeReliabilityEvalPanel() {
     <section data-testid="crel-eval-panel" className="border-t border-border pt-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="text-xs font-medium text-text-primary">CREL-13 创作可靠性验收</h4>
+          <h4 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_b69932fc02fd6aa5dca19a01" /></h4>
           <p className="mt-1 text-[10px] text-text-muted">
-            6 组成对 A/B · 最多 18 次生成（旧 6 + 新 12）+ 12 次独立验证 = 30 次调用
-          </p>
+            <SfProjectMessage id="/source_826a8467e61fc9762173d55f" /></p>
           <p className="mt-1 text-[10px] text-text-muted">
-            每次调用后落盘；停止不会丢证据。模型价格未知时只把真实 tokens/调用数作为硬成本证据。
-          </p>
+            <SfProjectMessage id="/source_5ed334da7560389add258462" /></p>
         </div>
         <div className="flex gap-2">
           {running && (
@@ -423,9 +413,7 @@ export default function CreativeReliabilityEvalPanel() {
               data-testid="crel-stop"
               onClick={() => { stopRequested.current = true }}
               className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-2.5 py-1.5 text-xs text-warning"
-            >
-              <Pause className="h-3.5 w-3.5" />当前调用后停止
-            </button>
+            ><SfProjectMessage id="/source_bb4507f7c171c952d6e97a55" params={{p0: (<Pause className="h-3.5 w-3.5" />)}} /></button>
           )}
           <button
             type="button"
@@ -445,22 +433,17 @@ export default function CreativeReliabilityEvalPanel() {
       </div>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <label className="text-[10px] text-text-muted">
-          数据集
-          <select
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_2415e5219c0c628f03d2369d" params={{p0: (<select
             data-testid="crel-split"
             value={checkpoint?.split ?? split}
             disabled={running || checkpoint != null}
             onChange={event => setSplit(event.target.value as CreativeReliabilityEvalSplitV1)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
           >
-            <option value="development">Development（可调试）</option>
-            <option value="held-out">Sealed held-out（仅一次）</option>
-          </select>
-        </label>
-        <label className="text-[10px] text-text-muted">
-          Generator 预设
-          <select
+            <option value="development"><SfProjectMessage id="/source_94b0ad3b3caac96ef8d78c3d" /></option>
+            <option value="held-out"><SfProjectMessage id="/source_83f67854516510bc602d0817" /></option>
+          </select>)}} /></label>
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_85cbc4731992835aeeb20833" params={{p0: (<select
             data-testid="crel-generator"
             value={generatorPresetId}
             disabled={running || checkpoint != null}
@@ -469,11 +452,8 @@ export default function CreativeReliabilityEvalPanel() {
           >
             <option value="">请选择</option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
-          </select>
-        </label>
-        <label className="text-[10px] text-text-muted">
-          独立 Verifier 预设
-          <select
+          </select>)}} /></label>
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_20cf48f3dcab0c51e958a603" params={{p0: (<select
             data-testid="crel-verifier"
             value={verifierPresetId}
             disabled={running || checkpoint != null}
@@ -482,25 +462,24 @@ export default function CreativeReliabilityEvalPanel() {
           >
             <option value="">请选择</option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
-          </select>
-        </label>
+          </select>)}} /></label>
       </div>
 
       {checkpoint && (
         <div className="mt-3 rounded-md border border-border bg-bg-base p-2 text-[11px] text-text-secondary">
           <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <span>状态 {checkpoint.status}</span>
-            <span>步骤 {attemptedSteps(checkpoint)}/24</span>
+            <span><SfProjectMessage id="/source_65424fa3a7734e99be3cf822" params={{p0: (checkpoint.status)}} /></span>
+            <span><SfProjectMessage id="/source_1a257b73bf0b373dc5d2dc9f" params={{p0: (attemptedSteps(checkpoint))}} /></span>
             <span>{checkpoint.split}</span>
             <span>{checkpoint.generator.model} → {checkpoint.verifier.model}</span>
           </div>
           {aggregate && (
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left text-[10px]">
-                <thead className="text-text-muted"><tr><th>方案</th><th>可编辑</th><th>可采纳</th><th>平均调用</th><th>tokens/可采纳</th><th>语义</th><th>推进</th></tr></thead>
+                <thead className="text-text-muted"><tr><th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage id="/source_f558463f1f3f85af631fa5bb" /></th><th><SfProjectMessage id="/source_62dfd6ee4d877cbe4dfb673f" /></th><th><SfProjectMessage id="/source_9d7e9f6f2f2bbc2e5f3319ec" /></th><th><SfProjectMessage id="/source_87dc6046b48e100b39943e44" /></th><th><SfProjectMessage id="/source_becb5df9dbcbfe121f736487" /></th><th>推进</th></tr></thead>
                 <tbody>
                   <tr className="border-t border-border/50">
-                    <td>旧直连</td>
+                    <td><SfProjectMessage id="/source_5232efda5d85f50a08958db7" /></td>
                     <td>{(aggregate.baselineDirect.editableArtifactRate * 100).toFixed(0)}%</td>
                     <td>{(aggregate.baselineDirect.adoptableRate * 100).toFixed(0)}%</td>
                     <td>{aggregate.baselineDirect.averageArtifactModelCalls.toFixed(2)}</td>
@@ -509,7 +488,7 @@ export default function CreativeReliabilityEvalPanel() {
                     <td>{(aggregate.baselineDirect.narrativeProgressRate * 100).toFixed(0)}%</td>
                   </tr>
                   <tr className="border-t border-border/50">
-                    <td>CREL</td>
+                    <td><SfProjectMessage id="/source_6f4185278bb92c92284e4efa" /></td>
                     <td>{(aggregate.creativeReliability.editableArtifactRate * 100).toFixed(0)}%</td>
                     <td>{(aggregate.creativeReliability.adoptableRate * 100).toFixed(0)}%</td>
                     <td>{aggregate.creativeReliability.averageArtifactModelCalls.toFixed(2)}</td>
@@ -523,26 +502,16 @@ export default function CreativeReliabilityEvalPanel() {
           )}
           {record && (
             <div className="mt-2 space-y-1">
-              <p data-testid="crel-machine-gate" className={record.machineGate.passed ? 'text-success' : 'text-error'}>
-                机器门：{record.machineGate.passed ? 'PASS' : `FAIL · ${record.machineGate.failures.join(', ')}`}
-              </p>
-              <p data-testid="crel-community-gate" className={record.communityGate.passed ? 'text-success' : 'text-warning'}>
-                社区体验门：{record.communityGate.passed ? 'PASS' : `待完成/未达标 · ${record.communityGate.failures.join(', ')}`}
-              </p>
+              <p data-testid="crel-machine-gate" className={record.machineGate.passed ? 'text-success' : 'text-error'}><SfProjectMessage id="/source_79960a8536a037d67ba87c59" params={{p0: (record.machineGate.passed ? 'PASS' : `FAIL · ${record.machineGate.failures.join(', ')}`)}} /></p>
+              <p data-testid="crel-community-gate" className={record.communityGate.passed ? 'text-success' : 'text-warning'}><SfProjectMessage id="/source_4a9fcf89882957e784a24dca" params={{p0: (record.communityGate.passed ? 'PASS' : `待完成/未达标 · ${record.communityGate.failures.join(', ')}`)}} /></p>
             </div>
           )}
-          <p className="mt-2 break-all font-mono text-[10px] text-text-muted">checkpoint {checkpoint.checkpointHash}</p>
+          <p className="mt-2 break-all font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_4dd6271a76fa23ce373b6b04" params={{p0: (checkpoint.checkpointHash)}} /></p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <button type="button" onClick={() => { void exportCheckpoint() }} className="inline-flex items-center gap-1 text-accent">
-              <Download className="h-3 w-3" />下载验签证据
-            </button>
-            <button type="button" onClick={() => { void reset() }} className="inline-flex items-center gap-1 text-error">
-              <RotateCcw className="h-3 w-3" />清除
-            </button>
+            <button type="button" onClick={() => { void exportCheckpoint() }} className="inline-flex items-center gap-1 text-accent"><SfProjectMessage id="/source_e6944bcee88a7b72857a2247" params={{p0: (<Download className="h-3 w-3" />)}} /></button>
+            <button type="button" onClick={() => { void reset() }} className="inline-flex items-center gap-1 text-error"><SfProjectMessage id="/source_866907d5073e7907fd485aa3" params={{p0: (<RotateCcw className="h-3 w-3" />)}} /></button>
             {archives.length > 0 && (
-              <button type="button" onClick={() => { void exportLatestArchive() }} className="inline-flex items-center gap-1 text-text-muted">
-                <Download className="h-3 w-3" />下载上一轮归档（共 {archives.length} 轮）
-              </button>
+              <button type="button" onClick={() => { void exportLatestArchive() }} className="inline-flex items-center gap-1 text-text-muted"><SfProjectMessage id="/source_45ec4d62f33b45322aa85268" params={{p0: (<Download className="h-3 w-3" />), p1: (archives.length)}} /></button>
             )}
           </div>
         </div>
@@ -550,56 +519,47 @@ export default function CreativeReliabilityEvalPanel() {
 
       {checkpoint?.status === 'completed' && record && currentReviewCase && currentFixture && (
         <div data-testid="crel-human-review" className="mt-3 rounded-md border border-border bg-bg-base p-3">
-          <h5 className="text-xs font-medium text-text-primary">独立作者 A/B 盲评 · {reviewedCount}/6</h5>
-          <p className="mt-1 text-[10px] text-text-muted">页面只显示候选 A/B；完成本例前不揭示其来自哪条路径。</p>
+          <h5 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_b49553de26d471ce7d4cec12" params={{p0: (reviewedCount)}} /></h5>
+          <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_ae595119e6c6e7ade1b18017" /></p>
           <div className="mt-2 rounded bg-bg-elevated p-2 text-[10px] text-text-secondary">
             <p>{currentFixture.projectName} · {currentFixture.authorRequest}</p>
-            <p className="mt-1">硬规则：{currentFixture.worldRules || '未提供'}</p>
-            <p className="mt-1">必须满足：{currentFixture.requiredFacts.map(item => item.description).join('；')}</p>
+            <p className="mt-1"><SfProjectMessage id="/source_165d275b2540c9b2ef3be253" params={{p0: (currentFixture.worldRules || '未提供')}} /></p>
+            <p className="mt-1"><SfProjectMessage id="/source_16eb37427f1ef9e784863564" params={{p0: (currentFixture.requiredFacts.map(item => item.description).join('；'))}} /></p>
           </div>
-          <label className="mt-2 block text-[10px] text-text-muted">
-            复核者标识（只写入 SHA-256）
-            <input
+          <label className="mt-2 block text-[10px] text-text-muted"><SfProjectMessage id="/source_d9caa7ad7fcaedbdcc0589ad" params={{p0: (<input
               data-testid="crel-reviewer"
               value={reviewer}
               onChange={event => setReviewer(event.target.value)}
               className="mt-1 w-full rounded border border-border bg-bg-elevated px-2 py-1.5 text-xs text-text-primary"
-            />
-          </label>
+            />)}} /></label>
           <div className="mt-2 grid gap-2 lg:grid-cols-2">
             <CandidateReview label="A" output={outputFor('A')} verdict={verdictA} onChange={setVerdictA} />
             <CandidateReview label="B" output={outputFor('B')} verdict={verdictB} onChange={setVerdictB} />
           </div>
           <div className="mt-2 flex flex-wrap items-end gap-2">
-            <label className="text-[10px] text-text-muted">
-              偏好
-              <select
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_5c99823d92c8295ada134e1d" params={{p0: (<select
                 value={preferred}
                 onChange={event => setPreferred(event.target.value as 'A' | 'B' | 'tie')}
                 className="ml-2 rounded border border-border bg-bg-elevated px-2 py-1 text-xs text-text-primary"
               >
-                <option value="A">候选 A</option>
-                <option value="B">候选 B</option>
-                <option value="tie">平局</option>
-              </select>
-            </label>
+                <option value="A"><SfProjectMessage id="/source_dfadfd4ac9b1c6026dfd48d4" /></option>
+                <option value="B"><SfProjectMessage id="/source_c758d4fa2c6b9cac5ddf1c7b" /></option>
+                <option value="tie"><SfProjectMessage id="/source_eff519ae471f0f2c1be2eb14" /></option>
+              </select>)}} /></label>
             <button
               type="button"
               data-testid="crel-save-review"
               disabled={!reviewer.trim()}
               onClick={() => { void saveReview() }}
               className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2.5 py-1.5 text-xs text-emerald-400 disabled:opacity-40"
-            >
-              <Save className="h-3.5 w-3.5" />保存并进入下一例
-            </button>
+            ><SfProjectMessage id="/source_eadbf5bab9e77bd0ee1f2bcc" params={{p0: (<Save className="h-3.5 w-3.5" />)}} /></button>
           </div>
         </div>
       )}
 
       {checkpoint?.status === 'completed' && record && !currentReviewCase && (
         <p data-testid="crel-human-complete" className="mt-3 text-[11px] text-success">
-          6/6 盲评完成；已重新验签，社区体验门结果见上方。
-        </p>
+          <SfProjectMessage id="/source_307e827a09328c1a1d71bbe2" /></p>
       )}
 
       <input
@@ -618,9 +578,7 @@ export default function CreativeReliabilityEvalPanel() {
         disabled={running}
         onClick={() => fileInputRef.current?.click()}
         className="mt-2 inline-flex items-center gap-1 text-[10px] text-text-muted disabled:opacity-40"
-      >
-        <Upload className="h-3 w-3" />导入 CREL checkpoint
-      </button>
+      ><SfProjectMessage id="/source_30cea7323a138ef7a4b72da8" params={{p0: (<Upload className="h-3 w-3" />)}} /></button>
       {error && <p data-testid="crel-error" className="mt-2 text-[11px] text-error">{error}</p>}
     </section>
   )

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import type { AvgMediaReferenceV2 } from '../../lib/avg/media-reference-contract-v2'
@@ -16,6 +17,8 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
   scope: WorkspaceScope; references: AvgMediaReferenceV2[]; source?: AvgVisualRawReuseSourceV5; recipe: AvgImageRegionCompositeRecipeV3 | null;
   disabled: boolean; onChange: (recipe: AvgImageRegionCompositeRecipeV3) => void; onValid: (valid: boolean) => void; onPending: (pending: boolean) => void
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const options = references.filter(ref => ref.purpose === 'identity' && ref.generatedSource && ref.providerInputAllowed && ref.derivativeUseAllowed)
   const savedIdentity = recipe ? `${recipe.baseReference.assetKey}:${recipe.baseReference.assetVersion}:${recipe.baseReference.contentHash}` : ''
   const [selected, setSelected] = useState(savedIdentity || (options[0] ? identity(options[0]) : ''))
@@ -76,40 +79,40 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
     } catch (error) { if (!controller.signal.aborted && running.current === controller) setTrialError(error instanceof Error ? error.message : '本地试算失败') }
     finally { if (running.current === controller) { running.current = null; setBusy(false) } }
   }
-  return <section aria-label="局部表情区域编辑" style={{ gridColumn: '1 / -1', minWidth: 0 }}><h6>保留立绘，只替换局部表情</h6>
-    <p>选用原图实际参考过的已采用立绘，在两图上分别拖出需要取用和替换的区域。身体、画布、透明度和区域外像素保持；试算仅在内存中显示，保存后仍须明确开始制作、独立评审和选用。</p>
-    {!source ? <p>请先为本项沿用已保存原图，再配置局部表情。</p> : !options.length ? <p>本项没有可用于局部表情的已采用身份底图。</p> : <>
-      <label>已采用身份底图<select aria-label="已采用身份底图" disabled={disabled || busy} value={selected} onChange={event => setSelected(event.target.value)}>
-        {options.map((ref, i) => <option key={identity(ref)} value={identity(ref)}>身份底图 {i + 1} · v{ref.assetVersion}</option>)}
-      </select></label>
-      {loading && <p role="status">正在核对原图、底图与使用范围…</p>}{loadError && <p role="alert">{loadError}</p>}
-      {!!images && <p>原图：{images.raw.asset.name}；底图：{images.base.asset.name}。</p>}
+  return <section aria-label={sfProjectCopy.text("/source_f71bbaa34fe8de71e3beb0fc")} style={{ gridColumn: '1 / -1', minWidth: 0 }}><h6><SfProjectMessage id="/source_303486d06cdaec9feed2d2ac" /></h6>
+    <p><SfProjectMessage id="/source_861f2d46df3ca1c4135a7100" /></p>
+    {!source ? <p><SfProjectMessage id="/source_c3a3129c9c0c665da4f021c2" /></p> : !options.length ? <p><SfProjectMessage id="/source_48d14c3ee2e1009bc9020fa3" /></p> : <>
+      <label><SfProjectMessage id="/source_4439668e32edbcddc83d314c" params={{p0: (<select aria-label={sfProjectCopy.text("/source_b94528141979fd8fac910db7")} disabled={disabled || busy} value={selected} onChange={event => setSelected(event.target.value)}>
+        {options.map((ref, i) => <option key={identity(ref)} value={identity(ref)}><SfProjectMessage id="/source_3f333d962dc5af7caf71343f" params={{p0: (i + 1), p1: (ref.assetVersion)}} /></option>)}
+      </select>)}} /></label>
+      {loading && <p role="status"><SfProjectMessage id="/source_4e318365d4fedee44a2b9f47" /></p>}{loadError && <p role="alert">{loadError}</p>}
+      {!!images && <p><SfProjectMessage id="/source_f0fee5696cf8965744ce449d" params={{p0: (images.raw.asset.name), p1: (images.base.asset.name)}} /></p>}
       {!matches && <button className="lf-action" disabled={!images || disabled || loading || busy} onClick={begin}>{recipe ? '以此底图重新配置区域' : '使用此底图配置局部表情'}</button>}
       {!!recipe && matches && <>
-        <p>至多4个区域，替换总面积不超过底图12%；各区域不能重叠。先添加区域，再在两图上拖动或填写百分比。</p>
-        <label>当前编辑区域<select aria-label="当前编辑区域" disabled={disabled || !recipe.regions.length || busy} value={index} onChange={event => setIndex(Number(event.target.value))}>
-          {recipe.regions.map((_, i) => <option key={i} value={i}>区域 {i + 1}</option>)}
-        </select></label>
-        <button className="lf-action" disabled={disabled || busy || recipe.regions.length >= 4} onClick={() => { onChange({ ...recipe, regions: [...recipe.regions, { source: blank(), target: blank(), featherPx: 0 }] }); setIndex(recipe.regions.length) }}>添加表情区域</button>
-        <button className="lf-action" disabled={disabled || busy || !selectedRegion} onClick={() => { onChange({ ...recipe, regions: recipe.regions.filter((_, i) => i !== index) }); setIndex(Math.max(0, index - 1)) }}>移除此区域</button>
-        {!!selectedRegion && <label>边缘羽化（像素）<input aria-label="边缘羽化（像素）" type="number" min={0} max={16} value={selectedRegion.featherPx} disabled={disabled || busy}
-          onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) onChange({ ...recipe, regions: recipe.regions.map((region, i) => i === index ? { ...region, featherPx: value } : region) }) }} /></label>}
+        <p><SfProjectMessage id="/source_f566c06cb08fd7236f1302c4" /></p>
+        <label><SfProjectMessage id="/source_dfc354ad58d2521e738e0afa" params={{p0: (<select aria-label={sfProjectCopy.text("/source_b1fcb77fdeb3507468405362")} disabled={disabled || !recipe.regions.length || busy} value={index} onChange={event => setIndex(Number(event.target.value))}>
+          {recipe.regions.map((_, i) => <option key={i} value={i}><SfProjectMessage id="/source_fbf82074825e7efd4ff8847c" params={{p0: (i + 1)}} /></option>)}
+        </select>)}} /></label>
+        <button className="lf-action" disabled={disabled || busy || recipe.regions.length >= 4} onClick={() => { onChange({ ...recipe, regions: [...recipe.regions, { source: blank(), target: blank(), featherPx: 0 }] }); setIndex(recipe.regions.length) }}><SfProjectMessage id="/source_b3096d5fd0d73c8bf1daa39b" /></button>
+        <button className="lf-action" disabled={disabled || busy || !selectedRegion} onClick={() => { onChange({ ...recipe, regions: recipe.regions.filter((_, i) => i !== index) }); setIndex(Math.max(0, index - 1)) }}><SfProjectMessage id="/source_225c78db9baf2da42823c7d5" /></button>
+        {!!selectedRegion && <label><SfProjectMessage id="/source_11835d3583750954930e013f" params={{p0: (<input aria-label={sfProjectCopy.text("/source_7e481a01475616e8f80bf346")} type="number" min={0} max={16} value={selectedRegion.featherPx} disabled={disabled || busy}
+          onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) onChange({ ...recipe, regions: recipe.regions.map((region, i) => i === index ? { ...region, featherPx: value } : region) }) }} />)}} /></label>}
       </>}
-      <button className="lf-action" disabled={!valid || busy || disabled} onClick={() => void preview()}>试算局部表情效果</button>
-      {busy && <><p role="status">正在本机计算并独立复核…</p><button className="lf-action" onClick={() => { running.current?.abort(); running.current = null; setBusy(false); setTrial(null) }}>取消本地试算</button></>}
+      <button className="lf-action" disabled={!valid || busy || disabled} onClick={() => void preview()}><SfProjectMessage id="/source_01dd102c5562dab3427f4aa5" /></button>
+      {busy && <><p role="status"><SfProjectMessage id="/source_6fba6b639a7385ffcb6e073d" /></p><button className="lf-action" onClick={() => { running.current?.abort(); running.current = null; setBusy(false); setTrial(null) }}><SfProjectMessage id="/source_d72c2f9ecf10a37d8b5b4754" /></button></>}
       {trialError && <p role="alert">{trialError}</p>}
       {!!images && !!urls && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 12 }}>
-        <RegionCompositeImageEditor label="原图取用" url={urls.raw} width={images.raw.width} height={images.raw.height} value={matches ? selectedRegion?.source : undefined}
+        <RegionCompositeImageEditor label={sfProjectCopy.text("/source_8ad3bdda93c412a708804509")} url={urls.raw} width={images.raw.width} height={images.raw.height} value={matches ? selectedRegion?.source : undefined}
           disabled={disabled || busy || !matches || !selectedRegion} onChange={rect => editRegion('source', rect)} />
-        <RegionCompositeImageEditor label="底图替换" url={urls.base} width={images.base.width} height={images.base.height} value={matches ? selectedRegion?.target : undefined}
+        <RegionCompositeImageEditor label={sfProjectCopy.text("/source_bb854c67f2c476e833d305b4")} url={urls.base} width={images.base.width} height={images.base.height} value={matches ? selectedRegion?.target : undefined}
           disabled={disabled || busy || !matches || !selectedRegion} onChange={rect => editRegion('target', rect)} />
-        <figure style={{ margin: 0, minWidth: 0 }}><p>本地试算 · {images.base.width} × {images.base.height}</p>
-          {trial && trialUrl ? <><img src={trialUrl} alt="本地局部表情试算，尚未成为制作候选或采用" style={{ width: '100%', maxHeight: 600, objectFit: 'contain', background: '#c6c6c6' }} />
-            <figcaption>{trial.receipt.preservation.changedPixelCount}个像素变化，区域外与全幅透明度保持。尚未保存为媒资、评审或采用。</figcaption></>
-            : <div style={{ aspectRatio: `${images.base.width}/${images.base.height}`, background: '#e5e5e5', padding: 12 }}>填写区域及加工用途说明后，点击“试算局部表情效果”。</div>}
+        <figure style={{ margin: 0, minWidth: 0 }}><p><SfProjectMessage id="/source_8cd9b81486c908840cafdb6a" params={{p0: (images.base.width), p1: (images.base.height)}} /></p>
+          {trial && trialUrl ? <><img src={trialUrl} alt={sfProjectCopy.text("/source_087bf971e7fde98d1c2d0867")} style={{ width: '100%', maxHeight: 600, objectFit: 'contain', background: '#c6c6c6' }} />
+            <figcaption><SfProjectMessage id="/source_9c9ac7d862b016850c1f3961" params={{p0: (trial.receipt.preservation.changedPixelCount)}} /></figcaption></>
+            : <div style={{ aspectRatio: `${images.base.width}/${images.base.height}`, background: '#e5e5e5', padding: 12 }}><SfProjectMessage id="/source_691f34d9a69bc9183923dfca" /></div>}
         </figure>
       </div>}
-      {!!recipe && matches && validation && <p role="status">{validation}；请补全区域及加工用途说明。</p>}
+      {!!recipe && matches && validation && <p role="status"><SfProjectMessage id="/source_2ae6dd660c6580c8e5cff1eb" params={{p0: (validation)}} /></p>}
     </>}
   </section>
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * 地点树状图可视化（D3 + SVG）
  */
@@ -105,16 +106,14 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
   if (flatNodes.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        暂无地点数据，请添加地点
-      </div>
+        <SfProjectMessage id="/source_8efc410561b8b8f503bd6cbe" /></div>
     )
   }
 
   if (!treeLayout) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        地点层级结构有误，请检查父级关系
-      </div>
+        <SfProjectMessage id="/source_38d90279304abfbf05ecf20d" /></div>
     )
   }
 

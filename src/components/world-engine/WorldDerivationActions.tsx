@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Globe2, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
 import type { Project } from '../../lib/types'
@@ -57,7 +58,7 @@ export default function WorldDerivationActions({
 
   return (
     <div className={compact ? 'flex items-center gap-1' : 'flex flex-wrap items-center gap-2'}>
-      {narrativePreview && <span className="text-xs text-text-muted">实验：保留叙事索引与来源对照</span>}
+      {narrativePreview && <span className="text-xs text-text-muted"><SfProjectMessage id="/source_2d6cbc1160381897f20d0a90" /></span>}
       <button
         type="button"
         className="rounded border border-border px-2 py-1 text-[11px] text-text-secondary hover:bg-bg-hover disabled:opacity-50"

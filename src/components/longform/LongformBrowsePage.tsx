@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense } from 'react'
 import type { SidebarModule } from '../layout/sidebar-tree'
 import { LONGFORM_STEPS, type LongformMode, type LongformSection } from './navigation'
@@ -35,6 +36,8 @@ export default function LongformBrowsePage({ section, mode, module, onModule, on
   section: LongformSection; mode: LongformMode; module: SidebarModule;
   onModule: (module: SidebarModule) => void; onRequireWork: () => void;
 }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const current = LONGFORM_STEPS.find(step => step.modules.some(([id]) => id === module))
   const leaf = current?.modules.find(([id]) => id === module)?.[1]
   const tabs = section === 'versions'
@@ -67,9 +70,9 @@ export default function LongformBrowsePage({ section, mode, module, onModule, on
   return <>
     {tabs.length > 0 && <nav className="lf-subtabs" aria-label={section === 'versions' ? '版本与导出' : '通用设置'}>{tabs.map(([id, label]) => <button key={id} aria-current={module === id ? 'page' : undefined} onClick={() => onModule(id)}>{label}</button>)}</nav>}
     {section === 'settings' ? <>
-      <section className="lf-paper"><p>通用 AI 配置和用量统计可直接使用。作品文件夹与备份设置需要指定作品。</p><button className="lf-action" onClick={onRequireWork}>{module === 'usage-stats' ? '查看作品用量' : '设置作品存储'}</button></section>
-      <Suspense fallback={<p role="status">设置加载中…</p>}>{module === 'usage-stats' ? <UsageStatsPage/> : <SettingsPage/>}</Suspense>
-    </> : <section className="lf-paper" aria-label="未选择作品的功能页">
+      <section className="lf-paper"><p><SfProjectMessage id="/source_5cf214775e1fdcbb03bdd006" /></p><button className="lf-action" onClick={onRequireWork}>{module === 'usage-stats' ? '查看作品用量' : '设置作品存储'}</button></section>
+      <Suspense fallback={<p role="status"><SfProjectMessage id="/source_84fb9740df91c5c825ccc0a2" /></p>}>{module === 'usage-stats' ? <UsageStatsPage/> : <SettingsPage/>}</Suspense>
+    </> : <section className="lf-paper" aria-label={sfProjectCopy.text("/source_97044eb826d1e896df77137b")}>
       <h3>{heading}</h3><p>{description}</p>
       <div className="my-6 rounded-2xl border border-dashed border-border p-6"><p>{empty}</p></div>
       <button className="lf-action lf-action-primary" onClick={onRequireWork}>{action}</button>

@@ -19313,7 +19313,7 @@
     },
     {
       "file": "src/components/comic/ComicQaPanel.tsx",
-      "contentHash": "84dba63f28339fee4044324b2eb934cfb5fd596c1232131cd530f1eac920d011",
+      "contentHash": "287dad3b26bb8d0fc1ebada82a3b4bdb07e72ad4a718839421d7aaec301c2218",
       "literalHash": "ce58f2c43b3e44fcde114a5337223939cb05fd032fdc1d01d096014708e5b904",
       "count": 1,
       "category": "machine-contract",
@@ -19322,6 +19322,10 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
@@ -19341,7 +19345,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "contentHash": "abd1ae6c76894e302b40cd36c6a0674f0567479a65074984e6a3232b6a0fa73d",
       "literalHash": "7159c12469cfff5f5196e61fa12d57ae947980d459b69340fce71896bf21bf71",
       "count": 1,
       "category": "machine-contract",
@@ -19350,12 +19354,16 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "contentHash": "abd1ae6c76894e302b40cd36c6a0674f0567479a65074984e6a3232b6a0fa73d",
       "literalHash": "6d944866e954be5fbc10ab2c20139d3260fc1cee569c50e00c8e7eb11fa9b232",
       "count": 1,
       "category": "machine-contract",
@@ -19364,12 +19372,16 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/screenplay/ScreenplayStudio.tsx",
-      "contentHash": "9fef8c481b2eea3f1e98438bfc7584bfafae07dddc59e0de95f23d4a758c9131",
+      "contentHash": "9913387d025c1437d01fb3f3a6c4d56462f93c4407c22abe3ae53f1d4e691cd7",
       "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
       "count": 1,
       "category": "machine-contract",
@@ -19378,6 +19390,10 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
@@ -19635,7 +19651,7 @@
     },
     {
       "file": "src/components/extensions/PluginPublicationReview.tsx",
-      "contentHash": "68771c7427e8a459707464a02fcc73d8ba7bf2887e8fcd90e1a26dfb4a340cc4",
+      "contentHash": "8e619f68e493fe9893da9686c25a147bd40317503f9a692e4be7caaf3f124973",
       "literalHash": "ca65e0b683a0f444327cee509b398fce240e10397edb4c662776bcd2285fb96c",
       "count": 1,
       "category": "machine-contract",
@@ -19644,12 +19660,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/extensions/ProductExtensionDock.tsx",
-      "contentHash": "601f78b4939a014ee9291a09546c54a80f50a5360fd0d418b792b004776d254d",
+      "contentHash": "d13e7830852be32e62bab5918884bb7e1317e096dd911afb7406cfca6e3b80c5",
       "literalHash": "a15bf83a46202a05212bcfa753feebce8b292c002c3b596064082c96ee84cc16",
       "count": 1,
       "category": "machine-contract",
@@ -19658,12 +19678,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "contentHash": "8fec0f1778495bdb3c993e647b2b193e0038182e3a4b95fcb7f1c835f7e08312",
       "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
       "count": 1,
       "category": "machine-contract",
@@ -19672,12 +19696,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "contentHash": "8fec0f1778495bdb3c993e647b2b193e0038182e3a4b95fcb7f1c835f7e08312",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 3,
       "category": "machine-contract",
@@ -19686,12 +19714,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "contentHash": "8fec0f1778495bdb3c993e647b2b193e0038182e3a4b95fcb7f1c835f7e08312",
       "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
       "count": 1,
       "category": "machine-contract",
@@ -19700,12 +19732,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "contentHash": "abd1ae6c76894e302b40cd36c6a0674f0567479a65074984e6a3232b6a0fa73d",
       "literalHash": "a2641b9a8fed9bd271ef7207b7a60b26eeeb50debac382e055ed3d8c0082bda1",
       "count": 1,
       "category": "machine-contract",
@@ -19714,12 +19750,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "contentHash": "abd1ae6c76894e302b40cd36c6a0674f0567479a65074984e6a3232b6a0fa73d",
       "literalHash": "2516d15eebdf803a10e86de174228b5293da4bad0a88c9e4eeb630c683ab16b7",
       "count": 1,
       "category": "machine-contract",
@@ -19728,12 +19768,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "c4aa3608792a92f307aea2c036f155e61e9f1e8816922d89b5dc1ad5bc98eb83",
+      "contentHash": "1f73c9fec6f5b995a9a2482a27b732ba0e85f3e7a5d223fc4a746665bef10c11",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",
@@ -19742,12 +19786,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "c4aa3608792a92f307aea2c036f155e61e9f1e8816922d89b5dc1ad5bc98eb83",
+      "contentHash": "1f73c9fec6f5b995a9a2482a27b732ba0e85f3e7a5d223fc4a746665bef10c11",
       "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
       "count": 1,
       "category": "machine-contract",
@@ -19756,6 +19804,10 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
@@ -19817,7 +19869,7 @@
     },
     {
       "file": "src/pages/AiTownPage.tsx",
-      "contentHash": "f7263dcebb550d2faf6a4723fa414dcfbbf61ff30538e224c3210863f2a18668",
+      "contentHash": "d2e1659fa37a8f3a8f42bd5b90897550a8f17082d922ffbee8eb7ec0214c655d",
       "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
       "count": 2,
       "category": "machine-contract",
@@ -19826,12 +19878,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/CharacterChatPage.tsx",
-      "contentHash": "ec6ffee4b559330eedbda00d78a720c4494268c8a667da1e1deacaafdf2e02aa",
+      "contentHash": "3876ad85283a8d4253ce45e2edd9eb29f945b560961ac1059655814e553d22d0",
       "literalHash": "f1cfde06c04ccd7648c441a57db9790ebbe3b5c154252503e1c1963e452b11e6",
       "count": 2,
       "category": "machine-contract",
@@ -19840,12 +19896,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/CommunityPage.tsx",
-      "contentHash": "05c7b456f5feb2d017bc65269cdf0dd3c42a7ddfe002c03db7d9b4ee9e26acbd",
+      "contentHash": "34216fb51ddf0a575c67ee54581185165777fc4b7df2077a95bd0301b945cd68",
       "literalHash": "3148a9da33048bc7b75bfaf1a5f41171317f08b32c3b853f91e48fbe9c1da658",
       "count": 1,
       "category": "machine-contract",
@@ -19854,12 +19914,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/CommunityPage.tsx",
-      "contentHash": "05c7b456f5feb2d017bc65269cdf0dd3c42a7ddfe002c03db7d9b4ee9e26acbd",
+      "contentHash": "34216fb51ddf0a575c67ee54581185165777fc4b7df2077a95bd0301b945cd68",
       "literalHash": "41493b703c81003d0ea574d172a3ae4d046f5fca9d29f1ac0fbc6c9e1d258ef7",
       "count": 1,
       "category": "machine-contract",
@@ -19868,12 +19932,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "contentHash": "1e19abba2dba1b4684570bdcb027fba9b27f8f616ce543dc87043e47df6eaf4a",
       "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
       "count": 2,
       "category": "machine-contract",
@@ -19882,12 +19950,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "contentHash": "1e19abba2dba1b4684570bdcb027fba9b27f8f616ce543dc87043e47df6eaf4a",
       "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
       "count": 2,
       "category": "machine-contract",
@@ -19896,12 +19968,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "contentHash": "1e19abba2dba1b4684570bdcb027fba9b27f8f616ce543dc87043e47df6eaf4a",
       "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
       "count": 1,
       "category": "machine-contract",
@@ -19910,12 +19986,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "contentHash": "1e19abba2dba1b4684570bdcb027fba9b27f8f616ce543dc87043e47df6eaf4a",
       "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
       "count": 1,
       "category": "machine-contract",
@@ -19924,12 +20004,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "contentHash": "1e19abba2dba1b4684570bdcb027fba9b27f8f616ce543dc87043e47df6eaf4a",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",
@@ -19938,12 +20022,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/LongformLibraryPage.tsx",
-      "contentHash": "5feff7179afe8401f70b142dc09d16f1c3d06b31c670d0bf3eb3d2c7ef41a333",
+      "contentHash": "32dd98af90d0360557b186b3e8a31202434be1fa749f93e79e3a0bb927a5a3a7",
       "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
       "count": 2,
       "category": "machine-contract",
@@ -19952,12 +20040,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/ShortformPage.tsx",
-      "contentHash": "8b836647a608c84395c8a4fa3dcbbb4fa02a5286a6e7cfe9e1922c08b5955302",
+      "contentHash": "95319699b1f0d72d4cdb57a3d1be416c49cf42faf821d9b7a31b005f927d5cb2",
       "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
       "count": 1,
       "category": "machine-contract",
@@ -19966,12 +20058,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgCommunityPage.tsx",
-      "contentHash": "b3107059757c19a493948dfa0f165511fc82c7f75d986767bd7720d366c87f04",
+      "contentHash": "603f04d6437d746d575409766adce67dd60d81813c850fc8826954403ed97fa9",
       "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
       "count": 1,
       "category": "machine-contract",
@@ -19980,12 +20076,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "bb4d6095e00418e71eb014e1936cd67aec96e64cf9206b9e361bc44f356b41d7",
+      "contentHash": "a70e8ba7c787a10ae6b0ce7c831d760e8ddb86a2664304806c852380a3269385",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
@@ -19994,12 +20094,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "bb4d6095e00418e71eb014e1936cd67aec96e64cf9206b9e361bc44f356b41d7",
+      "contentHash": "a70e8ba7c787a10ae6b0ce7c831d760e8ddb86a2664304806c852380a3269385",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
@@ -20008,12 +20112,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgSessionPage.tsx",
-      "contentHash": "8f70d1e1d2cd9e57577758b4098b564fc432c97df057ae9007106d65f9669420",
+      "contentHash": "e359fa713f78637c18157684a7253b674f390aee2fe940ff6846d4cc52f675de",
       "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
       "count": 1,
       "category": "machine-contract",
@@ -20022,12 +20130,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "a47b1efad746b841d490f96dd9abde767721eb2909b7a1c5b5d00d3639439df9",
+      "contentHash": "4e8e869093051ad1aae8fa1d869846ca6f85e91935800679d230f60bc26551c3",
       "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
       "count": 2,
       "category": "machine-contract",
@@ -20036,12 +20148,16 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "a47b1efad746b841d490f96dd9abde767721eb2909b7a1c5b5d00d3639439df9",
+      "contentHash": "4e8e869093051ad1aae8fa1d869846ca6f85e91935800679d230f60bc26551c3",
       "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
       "count": 1,
       "category": "machine-contract",
@@ -20050,6 +20166,10 @@
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
@@ -20167,7 +20287,7 @@
     },
     {
       "file": "src/components/extensions/ExtensionSurface.tsx",
-      "contentHash": "6d73052f554753fd66ca361242cd0c053e2b7001fc6df3d950d7a38ce8305ef8",
+      "contentHash": "91747e05be996632f68d7d03fbce7b117e7914d7da536fd45cc3370fcf215dff",
       "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
       "count": 1,
       "category": "machine-contract",
@@ -20176,12 +20296,16 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/shared/ErrorBoundary.tsx",
-      "contentHash": "0bed88887899edf489c0d5f3c5baa143f2ff80159a40500152e7e56d033a0942",
+      "contentHash": "8ada760c14736e3ee69a31e2cfbec84b0fbbcb17d3866406e422c366783373b1",
       "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
       "count": 1,
       "category": "machine-contract",
@@ -20190,12 +20314,16 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
-      "contentHash": "792840ce256e4dd97e289f7b147413ce404ebf579d0f907aadadace49d1b7be2",
+      "contentHash": "8a5d8433707c3bff5ba2e836307795c045df27801f9e1035054c4072f85270a7",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
@@ -20204,6 +20332,10 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
@@ -20223,7 +20355,7 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "a3ff89390b043a340d2ea66007981df678474bcdae72c3d28432ad32b468e577",
+      "contentHash": "4a81d59a32052d1507b2e00588d1df726439244d7f07277e9636339980d5da85",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
@@ -20232,12 +20364,16 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/components/ttrpg/TtrpgOpenProductionReview.tsx",
-      "contentHash": "871bbe89fd9378aa64ec60545814535dd6e88abc0d49c4ef1496aef289e8aeb6",
+      "contentHash": "8399ae404d209c7dc08e6d2a9d5e93f60382807bb2ef9e6465f8ed52f32145d1",
       "literalHash": "28f236bf324f315a4a9bd10149400db3ceedcf79954fe3d5f36ce14aea03a895",
       "count": 1,
       "category": "machine-contract",
@@ -20246,6 +20382,10 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
@@ -20405,7 +20545,7 @@
     },
     {
       "file": "src/pages/AphelionPage.tsx",
-      "contentHash": "4a97e62f1da4702ad4ea85b3797436e8353fb8e1ae4623083c1c6351976d91b3",
+      "contentHash": "651539268c2268d60b6975b021641b634244bfe8cd6b1a114f2460d6adef4b6d",
       "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
       "count": 1,
       "category": "machine-contract",
@@ -20414,12 +20554,16 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
     {
       "file": "src/pages/TidemarkPage.tsx",
-      "contentHash": "165ab13c9f550e3967f1265645feb2af0bfda5e79998e5ce309d15f3a2e8407c",
+      "contentHash": "45cda5b978fa06670820c2ff0236da0a40248fba34ac788e4bb7d79b6cb4435d",
       "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
       "count": 1,
       "category": "machine-contract",
@@ -20428,6 +20572,10 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },
@@ -20769,7 +20917,7 @@
     },
     {
       "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
-      "contentHash": "759fb85540492b91c48f6a97fa074c1ed223171842a47e59f0a96ebb3e08407c",
+      "contentHash": "2857582a1382848f1231e8208021d2e4e7d6fad18465930c60f72a2896dbba13",
       "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
       "count": 1,
       "reason": "Tailwind CSS utility class list assigned to labelClass; not the label content.",
@@ -20778,6 +20926,10 @@
         {
           "path": "tests/fixtures/i18n/remaining-machine-source-review-v1.json",
           "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
+        },
+        {
+          "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+          "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
         }
       ]
     },

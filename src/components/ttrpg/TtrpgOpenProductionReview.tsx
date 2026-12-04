@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ProductProductionBriefV3 } from '../../lib/types'
 import { parseTtrpgOpenProductionReviewDraftV1 } from '../../lib/ttrpg/open-production-review'
@@ -53,40 +54,40 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
   const cardClass = 'rounded border border-border bg-bg-base p-3'
   return <section className="mt-4 rounded border border-accent/40 bg-accent/5 p-4 text-xs text-text-primary" data-testid="ttrpg-open-production-review">
     <h3 className="font-semibold">{taskKey === 'ttrpg.open.source-facts' ? '核对来源事实' : '核对角色属性'}</h3>
-    <p className="my-2 leading-5 text-text-muted">逐项查看本任务的待确认稿。勾选只修改本页修订稿；点击下方“修正后继续制作”才提交。未提交的选择刷新后需要重新核对。</p>
+    <p className="my-2 leading-5 text-text-muted"><SfProjectMessage id="/source_5cfb2ca9cfaf37dbbe586310" /></p>
     {props.owner && !props.value.trim() && <button type="button" className="rounded border border-accent/40 px-3 py-2" disabled={props.disabled || reading} onClick={() => { void load() }}>
       {reading ? '正在读取原稿…' : '读取本任务待审稿'}
     </button>}
-    {parsed?.error && <p role="alert" className="my-2 text-error">当前修订稿尚不能逐项显示：{parsed.error}。请在下方高级修订中补齐；原记录保持不变。</p>}
+    {parsed?.error && <p role="alert" className="my-2 text-error"><SfProjectMessage id="/source_9556cc46b8abd5d72a9d592c" params={{p0: (parsed.error)}} /></p>}
     {draft && <>
-      <p className="my-3" role="status">已确认 {confirmed}/{total} 项。需修改内容或来源时，可编辑下方已填好的高级修订稿。</p>
+      <p className="my-3" role="status"><SfProjectMessage id="/source_af0f119d67b4b9e8a206c7e0" params={{p0: (confirmed), p1: (total)}} /></p>
       <fieldset disabled={props.disabled || reading} className="grid gap-3">
         {draft.kind === 'facts' ? draft.artifact.factPolicy.slice(shownPage * pageSize, (shownPage + 1) * pageSize).map(item => <article key={item.fact.factKey} className={cardClass}>
-          <label className="block font-medium"><input type="checkbox" className={checkboxClass} checked={item.authorConfirmed}
+          <label className="block font-medium"><SfProjectMessage id="/source_77d7266b0f232b578757e42a" params={{p0: (<input type="checkbox" className={checkboxClass} checked={item.authorConfirmed}
             onChange={event => {
               const artifact = structuredClone(draft.artifact)
               artifact.factPolicy.find(row => row.fact.factKey === item.fact.factKey)!.authorConfirmed = event.target.checked
               props.onChange(JSON.stringify(artifact))
-            }} />我确认事实 {item.fact.factKey}</label>
+            }} />), p1: (item.fact.factKey)}} /></label>
           <p className="mt-2 break-words leading-5">{item.fact.subjectRef} · {item.fact.predicateKey} · {item.fact.objectRef ?? '—'}：{JSON.stringify(item.fact.canonicalValue)}</p>
-          <p className="mt-1 text-text-muted">{item.fact.authority === 'invariant' ? '世界不变量' : '开局状态'} · {item.fact.owner} · 可见范围 {item.fact.audience}</p>
-          {!!item.fact.knownByActorKeys.length && <p className="mt-1 break-words text-text-muted">知情角色：{item.fact.knownByActorKeys.join('、')}</p>}
-          <details className="mt-2"><summary className="cursor-pointer">来源字段与原版本</summary>
+          <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_0bef29f6b3652cd9af37a68f" params={{p0: (item.fact.authority === 'invariant' ? '世界不变量' : '开局状态'), p1: (item.fact.owner), p2: (item.fact.audience)}} /></p>
+          {!!item.fact.knownByActorKeys.length && <p className="mt-1 break-words text-text-muted"><SfProjectMessage id="/source_060ceb6ef2267a83ced71edb" params={{p0: (item.fact.knownByActorKeys.join('、'))}} /></p>}
+          <details className="mt-2"><summary className="cursor-pointer"><SfProjectMessage id="/source_40cd6b4c1eb36fb4abfee6b1" /></summary>
             {item.fact.sourceFieldRefs.map((ref, index) => <p key={index} className="mt-2 break-all font-mono text-[10px]">{ref.resourceKey} · {ref.fieldPath}<br />{ref.contentHash}</p>)}
-            {!item.fact.sourceFieldRefs.length && <p>本事实没有世界字段引用，请核对作者私域依据。</p>}
+            {!item.fact.sourceFieldRefs.length && <p><SfProjectMessage id="/source_f451eda76341c6ea33771ef5" /></p>}
           </details>
         </article>) : draft.artifact.characterTemplates.slice(shownPage * pageSize, (shownPage + 1) * pageSize).map(actor => <article key={actor.characterKey} className={cardClass}>
-          <h4 className="font-semibold">{actor.name}</h4><p className="my-2 break-words text-text-muted">{actor.characterKey} · {actor.role === 'player' ? '玩家角色' : 'NPC'} · {actor.controller} · 席位 {actor.seatKey ?? '—'}</p>
+          <h4 className="font-semibold">{actor.name}</h4><p className="my-2 break-words text-text-muted"><SfProjectMessage id="/source_f961339e79bbcfc11235fada" params={{p0: (actor.characterKey), p1: (actor.role === 'player' ? '玩家角色' : 'NPC'), p2: (actor.controller), p3: (actor.seatKey ?? '—')}} /></p>
           {Object.entries(actor.attributeMappings).map(([key, mapping]) => <div key={key} className="mt-2 rounded bg-bg-elevated p-3">
-            <label className="block"><input type="checkbox" className={checkboxClass} checked={mapping.authorConfirmed}
+            <label className="block"><SfProjectMessage id="/source_9e4d76d6951d72eeffe814d0" params={{p0: (<input type="checkbox" className={checkboxClass} checked={mapping.authorConfirmed}
               onChange={event => {
                 const artifact = structuredClone(draft.artifact)
                 artifact.characterTemplates.find(row => row.characterKey === actor.characterKey)!.attributeMappings[key].authorConfirmed = event.target.checked
                 props.onChange(JSON.stringify(artifact))
-              }} />我确认 {actor.name} 的 {props.brief.rulePack.attributes.find(attr => attr.key === key)?.name ?? key} 映射：{mapping.value}</label>
-            <p className="mt-2 whitespace-pre-wrap leading-5">{mapping.derivationRule}</p><p className="mt-1 break-words text-text-muted">依据：{mapping.sourceRefs.join('、') || '未列来源，请先检查'}</p>
+              }} />), p1: (actor.name), p2: (props.brief.rulePack.attributes.find(attr => attr.key === key)?.name ?? key), p3: (mapping.value)}} /></label>
+            <p className="mt-2 whitespace-pre-wrap leading-5">{mapping.derivationRule}</p><p className="mt-1 break-words text-text-muted"><SfProjectMessage id="/source_417e033cbbb71574f24a28d8" params={{p0: (mapping.sourceRefs.join('、') || '未列来源，请先检查')}} /></p>
           </div>)}
-          <details className="mt-3"><summary className="cursor-pointer">完整角色卡与作者资料</summary><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-[10px]">{JSON.stringify(actor, null, 2)}</pre></details>
+          <details className="mt-3"><summary className="cursor-pointer"><SfProjectMessage id="/source_b29c52d67edb4bc3aa0d5dc0" /></summary><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-[10px]">{JSON.stringify(actor, null, 2)}</pre></details>
         </article>)}
       </fieldset>
       {pages > 1 && <div className="mt-3 flex items-center gap-3"><button type="button" disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)}>上一页</button><span>{shownPage + 1}/{pages}</span><button type="button" disabled={shownPage + 1 === pages} onClick={() => setPage(shownPage + 1)}>下一页</button></div>}

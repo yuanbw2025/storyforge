@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useRef, useEffect, useCallback, useMemo, type ComponentRef } from 'react'
 import ForceGraph2D from 'react-force-graph-2d'
 
@@ -122,7 +123,7 @@ export default function RelationGraph({ characters, relations, width = 700, heig
   if (characters.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-text-muted">
-        <p className="text-sm">暂无角色数据，请先在「角色」模块添加角色</p>
+        <p className="text-sm"><SfProjectMessage id="/source_baa4de27a29a3c105e65c434" /></p>
       </div>
     )
   }
@@ -130,7 +131,7 @@ export default function RelationGraph({ characters, relations, width = 700, heig
   if (relations.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-text-muted">
-        <p className="text-sm">暂无关系数据，请在下方添加角色关系</p>
+        <p className="text-sm"><SfProjectMessage id="/source_63a072ee2affacfcdfd72453" /></p>
       </div>
     )
   }

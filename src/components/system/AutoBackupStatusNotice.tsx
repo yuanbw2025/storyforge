@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { backupOwnerKey, readBackupOwner, useBackupStore, type BackupOwner } from '../../stores/backup'
@@ -33,6 +34,8 @@ function BackupDetails({ owner }: { owner: BackupOwner }) {
 }
 
 function Status({ owner, compact = false }: { owner: BackupOwner; compact?: boolean }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const status = useBackupStore(state => state.autoStatus[backupOwnerKey(owner)])
   const createSnapshot = useBackupStore(state => state.createSnapshot)
   const problem = status?.problem
@@ -71,23 +74,23 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
   const latest = status?.lastSuccessAt != null
     ? '最近可核对的自动快照：' + new Date(status.lastSuccessAt).toLocaleString('zh-CN')
     : '尚无可核对的自动快照。'
-  return <aside data-auto-backup-notice role={problem ? 'alert' : 'status'} aria-label="自动快照状态"
+  return <aside data-auto-backup-notice role={problem ? 'alert' : 'status'} aria-label={sfProjectCopy.text("/source_6455059ad3f592b1e9a92749")}
     className={compact
       ? 'fixed bottom-4 left-4 z-[9998] max-w-md rounded border border-warning/50 bg-bg-surface p-4 text-sm shadow-lg'
       : 'rounded border border-border bg-bg-surface p-3 text-sm'}>
     {problem ? <>
-      <strong>自动快照未更新{status?.state === 'saving' ? '，正在重试…' : ''}</strong>
-      <p>{problem === 'quota' ? '可用存储空间不足。' : '本次自动快照未能保存。'}作者原稿和已有快照未因此删除。</p>
-      <p>先导出完整项目备份到外部位置，再在版本历史中安全清理不再需要的快照。不要清除站点数据。</p>
+      <strong><SfProjectMessage id="/source_8affee2a9050a553ac70cd22" params={{p0: (status?.state === 'saving' ? '，正在重试…' : '')}} /></strong>
+      <p><SfProjectMessage id="/source_e5457fb0da8b3bacc922f41a" params={{p0: (problem === 'quota' ? '可用存储空间不足。' : '本次自动快照未能保存。')}} /></p>
+      <p><SfProjectMessage id="/source_17b2cd5c41efa42fff5c36ff" /></p>
     </> : maintenance.length > 0 ? <>
-      <strong>{status?.maintenanceType === 'manual' ? '手动' : '自动'}快照已保存，后续维护未完成</strong>
-      <p>{maintenance.includes('prune') ? '旧自动快照清理失败。' : ''}{maintenance.includes('refresh') ? '快照列表刷新失败。' : ''}新快照已经写入，可到版本历史重新读取。</p>
+      <strong><SfProjectMessage id="/source_11012619d300968d6db23c72" params={{p0: (status?.maintenanceType === 'manual' ? '手动' : '自动')}} /></strong>
+      <p><SfProjectMessage id="/source_f6501b4e30d975f30090449c" params={{p0: (maintenance.includes('prune') ? '旧自动快照清理失败。' : ''), p1: (maintenance.includes('refresh') ? '快照列表刷新失败。' : '')}} /></p>
     </> : <strong>{status?.state === 'saving' ? '正在创建自动快照…' : '自动快照记录'}</strong>}
     <p>{latest}</p>
-    {!compact && <p>仅在当前浏览器保存；历史失败只保留于本次会话，刷新后以真实快照事实为准，不代表每次编辑都已备份。</p>}
+    {!compact && <p><SfProjectMessage id="/source_aa5af24264a01d172aa65914" /></p>}
     <div className="mt-2 flex flex-wrap gap-3">
-      <Link to={'/home/data?project=' + owner.projectId} onClick={event => { void openBackup(event) }}>导出与管理备份</Link>
-      {(problem || maintenance.length > 0) && <button type="button" disabled={status?.state === 'saving'} onClick={retry}>重试自动快照</button>}
+      <Link to={'/home/data?project=' + owner.projectId} onClick={event => { void openBackup(event) }}><SfProjectMessage id="/source_10f3d0ef5d12f41aa8e7e69e" /></Link>
+      {(problem || maintenance.length > 0) && <button type="button" disabled={status?.state === 'saving'} onClick={retry}><SfProjectMessage id="/source_0f611141eb2d54d38fe3ec56" /></button>}
     </div>
     {navigationError && <p>{navigationError}</p>}
   </aside>

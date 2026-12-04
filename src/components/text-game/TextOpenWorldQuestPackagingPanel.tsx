@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { MapPinned, Sparkles } from 'lucide-react'
 import type {
   TextOpenWorldRuntimeQuestPackagingPresentationV1,
@@ -33,11 +34,11 @@ export default function TextOpenWorldQuestPackagingPanel(
     aria-busy={props.busy || undefined}
   >
     <header>
-      <span><MapPinned aria-hidden="true" /><strong>地区任务演绎</strong></span>
-      <small>AI只改文案，不改任务规则</small>
+      <span><MapPinned aria-hidden="true" /><strong><SfProjectMessage id="/source_ecd66a6e9ef24235f041e5bb" /></strong></span>
+      <small><SfProjectMessage id="/source_478baea0f0409e45ada5dc94" /></small>
     </header>
     {presentation ? <div className="open-world-runtime-quest-packaging-copy">
-      <small>{props.slot.regionTitle} · AI只读候选</small>
+      <small><SfProjectMessage id="/source_267286cb018e8aa267eae5b7" params={{p0: (props.slot.regionTitle)}} /></small>
       <h3>{presentation.title}</h3>
       <p>{presentation.summary}</p>
       <p>{presentation.introText}</p>
@@ -46,25 +47,20 @@ export default function TextOpenWorldQuestPackagingPanel(
         <p>{presentation.objectiveText}</p>
       </div>
       {props.completed && <div data-testid="text-open-world-runtime-quest-packaging-resolution">
-        <strong>旅程收束</strong>
+        <strong><SfProjectMessage id="/source_65da2e7a7ab228f3960a5291" /></strong>
         <p>{presentation.resolutionText}</p>
       </div>}
-      <small>正式目标、奖励、期限与状态仍以下方任务规则和系统回执为准。</small>
-    </div> : <p>
-      当前显示的是{props.slot.fallback.source === 'frozen-release-variant' ? '发布时预制变体' : '冻结任务定义'}。
-      你可以让AI依据这次正式发牌的地区、模板与角色成长补充一次不改规则的故事包装。
-    </p>}
+      <small><SfProjectMessage id="/source_82922df20af21c594a915399" /></small>
+    </div> : <p><SfProjectMessage id="/source_84f38b8689324eb3dcc9e5f3" params={{p0: (props.slot.fallback.source === 'frozen-release-variant' ? '发布时预制变体' : '冻结任务定义')}} /></p>}
     {governedFailure ? <TextOpenWorldRuntimeAIFailureNotice
       failure={governedFailure}
       busy={props.busy}
       retryLabel="明确重试AI包装"
       onRetry={() => props.onGenerate(props.slot.questInstanceKey)}
     /> : props.issue ? <p role="status" className="open-world-runtime-quest-packaging-issue">
-      AI包装当前不可用；预制任务文案、任务状态和继续游玩不受影响。
-    </p> : null}
+      <SfProjectMessage id="/source_23400c52afa61509c4c0e4be" /></p> : null}
     {!props.slot.generation.available && <p role="status" className="open-world-runtime-quest-packaging-issue">
-      你已经离开任务发放地区；本次继续使用预制文案，回到该地区后可再生成。
-    </p>}
+      <SfProjectMessage id="/source_79e30e94437cc6db7c0cbab2" /></p>}
     {(!props.issue || typeof props.issue === 'string') && <button
       type="button"
       disabled={!canGenerate}

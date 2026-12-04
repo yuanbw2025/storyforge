@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useMemo, useState} from 'react'
 import type {ProductRuntimePackageV1, WorkspaceScope} from '../../lib/types'
 import {resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
@@ -30,11 +31,11 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
     })().catch(cause => {if (active) setLoaded({identity, urls: {}, failures: {}, error: String(cause)})}).finally(() => {if (!active) resolver?.dispose()})
     return () => {active = false; resolver?.dispose()}
   }, [identity]) // eslint-disable-line react-hooks/exhaustive-deps -- immutable Build preview hash binds the package
-  if (!bindings || !assets.length) return <p>当前版本为纯文字角色聊天，不含图片或音频。生成的人物与场景内容可在对应页查看。</p>
+  if (!bindings || !assets.length) return <p><SfProjectMessage id="/source_a65f67e4de7dc7848cbcb573" /></p>
   return <div data-testid="chat-build-media">
-    <p>查看当前生成版本的图片、用途与许可。此处查看不会确认或发布素材。</p>
-    {metadataIssue && <p role="alert">图片信息不完整：{metadataIssue}</p>}
-    {current?.error && <p role="alert">图片暂不可用：{current.error}</p>}
+    <p><SfProjectMessage id="/source_9804cff026d2483fdf2928f9" /></p>
+    {metadataIssue && <p role="alert"><SfProjectMessage id="/source_9656a40d5f24773868afe1cb" params={{p0: (metadataIssue)}} /></p>}
+    {current?.error && <p role="alert"><SfProjectMessage id="/source_f89ff8c8ac899a52094c2be3" params={{p0: (current.error)}} /></p>}
     <div className="grid gap-4 sm:grid-cols-2">{assets.map(asset => {
       const uses = [
         ...bindings.participants.flatMap(binding => {
@@ -48,7 +49,7 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
         <ChatImage image={current?.urls[asset.assetKey] ? {url: current.urls[asset.assetKey], alt: asset.altText} : null}
           className="max-h-72 w-full object-contain" fallback={<p>{!current ? '正在校验图片…' : '图片暂不可用，文字内容仍可查看。'}</p>}/>
         {current?.failures[asset.assetKey] && <p role="status">{current.failures[asset.assetKey]}</p>}
-        <details><summary>素材信息</summary><p>来源：{asset.source}</p><p>许可：{asset.license}</p><p>{asset.width} × {asset.height} · {asset.mimeType} · {asset.byteSize} 字节</p><p className="break-all">{asset.contentHash}</p></details>
+        <details><summary><SfProjectMessage id="/source_558fa81a3ae6abca8a91757d" /></summary><p>来源：{asset.source}</p><p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (asset.license)}} /></p><p><SfProjectMessage id="/source_93bc664c32336e23c6a407c7" params={{p0: (asset.width), p1: (asset.height), p2: (asset.mimeType), p3: (asset.byteSize)}} /></p><p className="break-all">{asset.contentHash}</p></details>
       </article>
     })}</div>
   </div>

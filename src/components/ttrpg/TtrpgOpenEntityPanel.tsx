@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TtrpgOpenEntityProposalV1 } from '../../lib/ttrpg/open-entity-contract'
 import { readTtrpgOpenEntityDeskV1, startTtrpgOpenEntityDeskV1, consultTtrpgOpenEntityDeskV1, proposeTtrpgOpenEntityDeskV1,
@@ -8,6 +9,8 @@ type Desk = Awaited<ReturnType<typeof readTtrpgOpenEntityDeskV1>>
 const kinds = { actor: 'NPC', location: '地点', item: '物品' }
 
 export default function TtrpgOpenEntityPanel(props: { input: TtrpgOpenEntityDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [page, setPage] = useState<Desk>(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState(false)
   const [tableKey, setTableKey] = useState(''), [question, setQuestion] = useState(''), [tier, setTier] = useState(''), [oracleSequence, setOracleSequence] = useState('')
   const [templateKey, setTemplateKey] = useState(''), [name, setName] = useState(''), [description, setDescription] = useState('')
@@ -39,32 +42,32 @@ export default function TtrpgOpenEntityPanel(props: { input: TtrpgOpenEntityDesk
     && basket.length < 3 && oracle && cost + template.instanceCost <= oracle.remaining
   const disabled = props.busy || Boolean(page && page.sequence !== props.sequence)
   if (!page && !error && !notice) return null
-  return <details className="sf-open-table-card" data-testid="ttrpg-open-entity-desk" open={expanded} onToggle={e => setExpanded(e.currentTarget.open)}><summary>本局新人物、地点与物品</summary>
-    <p>先咨询并保存原结果，再提出冻结模板允许的对象。提案和确认都不会立即创建，全部相关角色确认后由原主持明确创建。</p>
+  return <details className="sf-open-table-card" data-testid="ttrpg-open-entity-desk" open={expanded} onToggle={e => setExpanded(e.currentTarget.open)}><summary><SfProjectMessage id="/source_4133f1ce665381af94262ee3" /></summary>
+    <p><SfProjectMessage id="/source_fd6568cfe33047ac787597c9" /></p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    <button disabled={props.busy} onClick={() => { setReviewed(false); void refresh() }}>读取实体创建进度</button>
+    <button disabled={props.busy} onClick={() => { setReviewed(false); void refresh() }}><SfProjectMessage id="/source_589564ae960cb43c680b6a86" /></button>
     {page?.host && <>
-      {page.canStart && <button disabled={disabled} onClick={() => void act(() => startTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation' }), '本次咨询已开始，请选择咨询表和问题。')}>开始本次实体咨询</button>}
-      {!page.canStart && !page.ownWindow && <p>请先处理并结束当前窗口，再开始新的实体咨询。</p>}
-      {page.ownWindow && !pending && <fieldset disabled={disabled || !page.canConsult}><legend>咨询原结果</legend>
-        <label>实体咨询表<select aria-label="实体咨询表" value={tableKey} onChange={e => { setTableKey(e.target.value); setTier('') }}><option value="">选择咨询表</option>{page.tables.map(t => <option key={t.key} value={t.key}>{t.title}</option>)}</select></label>
-        {Boolean(table?.tiers.length) && <label>本次可能性<select aria-label="本次可能性" value={tier} onChange={e => setTier(e.target.value)}><option value="">明确选择可能性</option>{table!.tiers.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}</select></label>}
-        <label>实体咨询问题<textarea aria-label="实体咨询问题" maxLength={2000} value={question} onChange={e => setQuestion(e.target.value)} /></label>
-        <button disabled={!table || !question.trim() || Boolean(table.tiers.length) && !tier} onClick={() => void act(() => consultTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), oracleKey: tableKey, question, likelihoodTierKey: tier || null }), '原咨询结果已保存；刷新不会重新咨询。')}>明确咨询一次</button>
+      {page.canStart && <button disabled={disabled} onClick={() => void act(() => startTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation' }), '本次咨询已开始，请选择咨询表和问题。')}><SfProjectMessage id="/source_9321dd9130f90118660746e4" /></button>}
+      {!page.canStart && !page.ownWindow && <p><SfProjectMessage id="/source_5fce239217202a3c12a65bbc" /></p>}
+      {page.ownWindow && !pending && <fieldset disabled={disabled || !page.canConsult}><legend><SfProjectMessage id="/source_09ca4e68a3e72b80cfd13d38" /></legend>
+        <label><SfProjectMessage id="/source_3f5d4f19043b6ba49698df07" params={{p0: (<select aria-label={sfProjectCopy.text("/source_59a18a6bf8e8603b1dc9e68e")} value={tableKey} onChange={e => { setTableKey(e.target.value); setTier('') }}><option value=""><SfProjectMessage id="/source_efa125581fb3a081e5269aa6" /></option>{page.tables.map(t => <option key={t.key} value={t.key}>{t.title}</option>)}</select>)}} /></label>
+        {Boolean(table?.tiers.length) && <label><SfProjectMessage id="/source_0349e730c41b32173ce2ba9f" params={{p0: (<select aria-label={sfProjectCopy.text("/source_4612ac28f24ac69a2dcdfcfd")} value={tier} onChange={e => setTier(e.target.value)}><option value=""><SfProjectMessage id="/source_6a7caaeadbc68c0e0b9b643f" /></option>{table!.tiers.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}</select>)}} /></label>}
+        <label><SfProjectMessage id="/source_0cc0e3f1e521b000ce2b1f89" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_93a4e12740c144e44ebb456b")} maxLength={2000} value={question} onChange={e => setQuestion(e.target.value)} />)}} /></label>
+        <button disabled={!table || !question.trim() || Boolean(table.tiers.length) && !tier} onClick={() => void act(() => consultTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), oracleKey: tableKey, question, likelihoodTierKey: tier || null }), '原咨询结果已保存；刷新不会重新咨询。')}><SfProjectMessage id="/source_51dd0be041c3747f6f0e0f09" /></button>
       </fieldset>}
-      {page.oracles.map(o => <article key={o.sourceRef.sequence}><p>问题：{o.question}</p><p>原结果：{o.result}；本次还可创建 {o.remaining} 个对象（含初始装备）。</p>{o.constraints.map((s, i) => <p key={i}>{s}</p>)}</article>)}
-      {!pending && page.ownWindow && <fieldset disabled={disabled || !page.canPropose}><legend>选择本次创建依据</legend>
-        <label>本次创建依据<select aria-label="本次创建依据" value={oracleSequence} onChange={e => { setOracleSequence(e.target.value); setBasket([]); changed() }}><option value="">选择已保存的原结果</option>{page.oracles.filter(o => o.remaining > 0).map(o => <option key={o.sourceRef.sequence} value={o.sourceRef.sequence}>{o.question}（余 {o.remaining}）</option>)}</select></label>
+      {page.oracles.map(o => <article key={o.sourceRef.sequence}><p><SfProjectMessage id="/source_5c95cb6b9e7cb237742724fa" params={{p0: (o.question)}} /></p><p><SfProjectMessage id="/source_ccf36b9bfae874785e64b252" params={{p0: (o.result), p1: (o.remaining)}} /></p>{o.constraints.map((s, i) => <p key={i}>{s}</p>)}</article>)}
+      {!pending && page.ownWindow && <fieldset disabled={disabled || !page.canPropose}><legend><SfProjectMessage id="/source_bcb06afeee1da95f8604a9be" /></legend>
+        <label><SfProjectMessage id="/source_bb3c72e07b15474ce261ddfb" params={{p0: (<select aria-label={sfProjectCopy.text("/source_e9a08a850766ee9846f6c200")} value={oracleSequence} onChange={e => { setOracleSequence(e.target.value); setBasket([]); changed() }}><option value=""><SfProjectMessage id="/source_cf897b016c54b370522990c9" /></option>{page.oracles.filter(o => o.remaining > 0).map(o => <option key={o.sourceRef.sequence} value={o.sourceRef.sequence}><SfProjectMessage id="/source_c135bb7c78c5c8e5f1eb3575" params={{p0: (o.question), p1: (o.remaining)}} /></option>)}</select>)}} /></label>
       </fieldset>}
       <TtrpgOpenEntityModelPanel input={input()} oracleSourceRef={oracle?.sourceRef} sequence={props.sequence} busy={props.busy} perform={props.perform} />
-      {!pending && page.ownWindow && <fieldset disabled={disabled || !page.canPropose}><legend>人工提出本局对象</legend>
-        <label>新对象模板<select aria-label="新对象模板" value={templateKey} onChange={e => { resetDraft(); setTemplateKey(e.target.value); changed() }}><option value="">选择允许的模板</option>{page.templates.map(t => <option key={t.key} value={t.key} disabled={t.remaining <= basket.filter(p => p.templateKey === t.key).length}>{kinds[t.kind]}：{t.description}</option>)}</select></label>
+      {!pending && page.ownWindow && <fieldset disabled={disabled || !page.canPropose}><legend><SfProjectMessage id="/source_38424548c97bd36544ca0a1f" /></legend>
+        <label><SfProjectMessage id="/source_439c0d1e16aae6f316a2dbf7" params={{p0: (<select aria-label={sfProjectCopy.text("/source_99179609417459466f31873e")} value={templateKey} onChange={e => { resetDraft(); setTemplateKey(e.target.value); changed() }}><option value=""><SfProjectMessage id="/source_26f2a98e54259f877ba95b95" /></option>{page.templates.map(t => <option key={t.key} value={t.key} disabled={t.remaining <= basket.filter(p => p.templateKey === t.key).length}>{kinds[t.kind]}：{t.description}</option>)}</select>)}} /></label>
         {template && <>
-          <p>模板可用名额：{template.remaining}；本对象连同初始装备占用 {template.instanceCost} 个名额。</p>
-          <label>新对象名称<input aria-label="新对象名称" maxLength={template.maximumNameLength} value={name} onChange={e => { setName(e.target.value); changed() }} /></label>
-          <label>新对象说明<textarea aria-label="新对象说明" maxLength={4000} value={description} onChange={e => { setDescription(e.target.value); changed() }} /></label>
-          {template.parameters.map((p, i) => <label key={p.key}>模板参数 {i + 1}{p.required ? '（必选）' : '（可选）'}<select aria-label={`模板参数 ${i + 1}`} value={parameters[p.key] ?? ''} onChange={e => { setParameters(v => ({ ...v, [p.key]: e.target.value })); changed() }}><option value="">选择允许值</option>{p.values.map(v => <option key={v} value={v}>{v}</option>)}</select></label>)}
-          {template.kind !== 'location' && <label>初始位置或持有人<select aria-label="初始位置或持有人" value={placement} onChange={e => { setPlacement(e.target.value); changed() }}><option value="">选择实际地点或角色</option>{page.placements.filter(p => template.kind === 'item' || p.kind === 'location').map(p => <option key={p.key} value={p.key}>{p.kind === 'actor' ? '库存：' : '地点：'}{p.name}</option>)}</select></label>}
+          <p><SfProjectMessage id="/source_23975334c3cf6a595f64e439" params={{p0: (template.remaining), p1: (template.instanceCost)}} /></p>
+          <label><SfProjectMessage id="/source_49485f7c354335bf2982c220" params={{p0: (<input aria-label={sfProjectCopy.text("/source_18721d9fcdec3d74731e87b5")} maxLength={template.maximumNameLength} value={name} onChange={e => { setName(e.target.value); changed() }} />)}} /></label>
+          <label><SfProjectMessage id="/source_2b780bf5d3a333bf8c852399" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_48977b5aa7974039721114a5")} maxLength={4000} value={description} onChange={e => { setDescription(e.target.value); changed() }} />)}} /></label>
+          {template.parameters.map((p, i) => <label key={p.key}><SfProjectMessage id="/source_4654fe3c05985143ecab277f" params={{p0: (i + 1), p1: (p.required ? '（必选）' : '（可选）'), p2: (<select aria-label={`模板参数 ${i + 1}`} value={parameters[p.key] ?? ''} onChange={e => { setParameters(v => ({ ...v, [p.key]: e.target.value })); changed() }}><option value=""><SfProjectMessage id="/source_0e1be3fc695e7b4645b11d49" /></option>{p.values.map(v => <option key={v} value={v}>{v}</option>)}</select>)}} /></label>)}
+          {template.kind !== 'location' && <label><SfProjectMessage id="/source_8dd7b375f7ec2146d3ae39c9" params={{p0: (<select aria-label={sfProjectCopy.text("/source_fb5ad9cabf21114ed0dfa1bb")} value={placement} onChange={e => { setPlacement(e.target.value); changed() }}><option value=""><SfProjectMessage id="/source_a317b206fa41b1faaae81396" /></option>{page.placements.filter(p => template.kind === 'item' || p.kind === 'location').map(p => <option key={p.key} value={p.key}>{p.kind === 'actor' ? '库存：' : '地点：'}{p.name}</option>)}</select>)}} /></label>}
           <button disabled={!ready} onClick={() => {
             if (!template || !ready) return
             const place = page.placements.find(p => p.key === placement)
@@ -72,31 +75,31 @@ export default function TtrpgOpenEntityPanel(props: { input: TtrpgOpenEntityDesk
               parameters: Object.fromEntries(Object.entries(parameters).filter(([, value]) => value)),
               locationRef: template.kind === 'location' || place?.kind !== 'location' ? null : placement,
               ownerRef: template.kind === 'item' && place?.kind === 'actor' ? placement : null }]); resetDraft(); changed()
-          }}>加入待确认清单</button>
+          }}><SfProjectMessage id="/source_899eb5ad168d81b4ca4ffadb" /></button>
         </>}
-        {basket.map((p, i) => <p key={i}>{p.name}<button onClick={() => { setBasket(v => v.filter((_, n) => n !== i)); changed() }}>移除「{p.name}」</button></p>)}
-        <p>清单共占用 {cost} 个名额。</p>
+        {basket.map((p, i) => <p key={i}>{p.name}<button onClick={() => { setBasket(v => v.filter((_, n) => n !== i)); changed() }}><SfProjectMessage id="/source_ee7b704800d55b79c2e5aa6e" params={{p0: (p.name)}} /></button></p>)}
+        <p><SfProjectMessage id="/source_372a6f089f4f189d3aaa69a5" params={{p0: (cost)}} /></p>
         <button disabled={!basket.length || !oracle || cost > oracle.remaining} onClick={() => void act(async () => {
           if (!oracle) return
           await proposeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: proposalSubmission.current, oracleSourceRef: oracle.sourceRef, proposals: basket })
           if (live.current) { setBasket([]); changed() }
-        }, '提案已保存，请审阅本版本并分别确认。尚未创建对象。')}>保存待确认提案</button>
+        }, '提案已保存，请审阅本版本并分别确认。尚未创建对象。')}><SfProjectMessage id="/source_b8046dd868e04bde76780992" /></button>
       </fieldset>}
-      {page.canClose && !page.hasUnadoptedEntityModelRequest && <button disabled={disabled} onClick={() => void act(() => closeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID() }), '本次咨询窗口已结束，原结果与已创建对象保留。')}>结束本次实体咨询</button>}
-      {page.canClose && page.hasUnadoptedEntityModelRequest && <p>请在 AI 起草中明确放弃未采用候选并结束本次咨询。</p>}
+      {page.canClose && !page.hasUnadoptedEntityModelRequest && <button disabled={disabled} onClick={() => void act(() => closeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID() }), '本次咨询窗口已结束，原结果与已创建对象保留。')}><SfProjectMessage id="/source_db5243a2eaca70592f407e3f" /></button>}
+      {page.canClose && page.hasUnadoptedEntityModelRequest && <p><SfProjectMessage id="/source_a90fbaed53533b0365affdfd" /></p>}
     </>}
-    {pending && <section aria-label="待确认实体计划"><h3>{pending.originalHost ? '本次创建计划' : '与我有关的库存变化'}</h3>
+    {pending && <section aria-label={sfProjectCopy.text("/source_d861efdd48833a1495eeedaa")}><h3>{pending.originalHost ? '本次创建计划' : '与我有关的库存变化'}</h3>
       <p>{pending.origin === 'model' ? '本计划来自 AI 候选，已由原主持审阅；创建仍须相关角色分别确认。' : '本计划由真人提出；创建仍须相关角色分别确认。'}</p>
-      {pending.items.map((item, i) => <article key={i}><h4>{kinds[item.kind]}：{item.name}</h4><p>{item.description}</p><p>{item.placement}；含初始装备共 {item.instanceCost} 个对象。</p>{item.parameters.map(p => <p key={p.name}>参数：{p.value}</p>)}{item.impact.map((s, n) => <p key={n}>{s}</p>)}</article>)}
-      <p>已同意 {pending.approved} / {pending.required}。{pending.rejected ? '已有拒绝决定，请放弃本计划。' : '确认后仍须由原主持明确创建。'}</p>
-      <label><input type="checkbox" checked={reviewed} disabled={disabled || !pending.canConfirm} onChange={e => setReviewed(e.target.checked)} />我已审阅本版本对相关角色的影响。</label>
+      {pending.items.map((item, i) => <article key={i}><h4>{kinds[item.kind]}：{item.name}</h4><p>{item.description}</p><p><SfProjectMessage id="/source_31badd0a7a72dd6d41b5aaa0" params={{p0: (item.placement), p1: (item.instanceCost)}} /></p>{item.parameters.map(p => <p key={p.name}><SfProjectMessage id="/source_b112aeca2605d0b003f2d522" params={{p0: (p.value)}} /></p>)}{item.impact.map((s, n) => <p key={n}>{s}</p>)}</article>)}
+      <p><SfProjectMessage id="/source_d9329dfb48727992d52cf41a" params={{p0: (pending.approved), p1: (pending.required), p2: (pending.rejected ? '已有拒绝决定，请放弃本计划。' : '确认后仍须由原主持明确创建。')}} /></p>
+      <label><SfProjectMessage id="/source_2846de53b4b339e57dd7055f" params={{p0: (<input type="checkbox" checked={reviewed} disabled={disabled || !pending.canConfirm} onChange={e => setReviewed(e.target.checked)} />)}} /></label>
       {pending.approvals.map(a => <div key={a.actorKey}><p>{a.name}：{a.decision === 'approve' ? '已同意' : a.decision === 'reject' ? '已拒绝' : '待本人确认'}</p>{!a.decision && <>
-        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'approve', review: 'reviewed-this-plan' }), '本人的同意已保存。')}>同意为「{a.name}」创建本次对象</button>
-        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'reject', review: 'reviewed-this-plan' }), '本人的拒绝已保存，不会创建该计划。')}>拒绝为「{a.name}」创建本次对象</button>
+        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'approve', review: 'reviewed-this-plan' }), '本人的同意已保存。')}><SfProjectMessage id="/source_afcc66662692b51e82723954" params={{p0: (a.name)}} /></button>
+        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'reject', review: 'reviewed-this-plan' }), '本人的拒绝已保存，不会创建该计划。')}><SfProjectMessage id="/source_77a22602ab00af838b528e97" params={{p0: (a.name)}} /></button>
       </>}</div>)}
-      {pending.originalHost && <button disabled={disabled || !pending.canMaterialize} onClick={() => void act(() => materializeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, decision: 'create-this-confirmed-plan' }), '本次对象已创建并保存，可以在后续规则行动中使用。')}>明确创建已确认对象</button>}
-      {pending.canDispose && <><label>放弃原因<input aria-label="放弃实体计划原因" maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} /></label><button disabled={disabled || !reason.trim()} onClick={() => void act(() => disposeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, reason }), '计划已放弃，没有创建对象。')}>放弃本次实体计划</button></>}
+      {pending.originalHost && <button disabled={disabled || !pending.canMaterialize} onClick={() => void act(() => materializeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, decision: 'create-this-confirmed-plan' }), '本次对象已创建并保存，可以在后续规则行动中使用。')}><SfProjectMessage id="/source_4ea8f29a3a96ad86283fd54f" /></button>}
+      {pending.canDispose && <><label><SfProjectMessage id="/source_0615d61dc3ee6621ee70c3c8" params={{p0: (<input aria-label={sfProjectCopy.text("/source_ee3f97493323016b88fb9ece")} maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} />)}} /></label><button disabled={disabled || !reason.trim()} onClick={() => void act(() => disposeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, reason }), '计划已放弃，没有创建对象。')}><SfProjectMessage id="/source_9a2adc91a9d80f4d45ef99ca" /></button></>}
     </section>}
-    {Boolean(page?.entities.length) && <section aria-label="已创建的本局对象"><h3>我可见的本局对象</h3>{page!.entities.map(e => <p key={e.key}>{kinds[e.kind]}：{e.name}{e.active ? '' : '（当前不可用）'}</p>)}</section>}
+    {Boolean(page?.entities.length) && <section aria-label={sfProjectCopy.text("/source_06abe08e8d1df2ac1e94cb11")}><h3><SfProjectMessage id="/source_240d84e9a34c6bc151a0c84b" /></h3>{page!.entities.map(e => <p key={e.key}>{kinds[e.kind]}：{e.name}{e.active ? '' : '（当前不可用）'}</p>)}</section>}
   </details>
 }

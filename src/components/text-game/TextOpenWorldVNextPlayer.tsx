@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Bell } from 'lucide-react'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
@@ -102,6 +103,8 @@ async function resolveRuntimeAIFailure(error: unknown): Promise<TextOpenWorldRun
 }
 
 export default function TextOpenWorldVNextPlayer() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const store = useTextOpenWorldPlayerStore()
   const aiConfig = useAIConfigStore(state => state.config)
   const intentAbortController = useRef<AbortController | null>(null)
@@ -871,23 +874,21 @@ export default function TextOpenWorldVNextPlayer() {
     }
   }
 
-  const trackedQuestContent = <section className="open-world-game-rail-card" aria-label="当前任务">
-    <small>当前任务</small>
+  const trackedQuestContent = <section className="open-world-game-rail-card" aria-label={sfProjectCopy.text("/source_75db758deaee45a01eb8ad03")}>
+    <small><SfProjectMessage id="/source_75db758deaee45a01eb8ad03" /></small>
     {hud.primaryQuest ? <>
       <strong>{hud.primaryQuest.title}</strong>
       <span>
         {QUEST_STATUS_LABELS[hud.primaryQuest.status]}
         {hud.primaryQuest.currentStage ? ` · ${hud.primaryQuest.currentStage.title}` : ''}
       </span>
-      {hud.primaryQuest.nextRequiredObjective && <p>
-        下一目标：{hud.primaryQuest.nextRequiredObjective.title}
-      </p>}
+      {hud.primaryQuest.nextRequiredObjective && <p><SfProjectMessage id="/source_2b16042cac5db65cdcd75142" params={{p0: (hud.primaryQuest.nextRequiredObjective.title)}} /></p>}
       {hud.primaryQuest.deadline.label && <span className={hud.primaryQuest.deadline.expired ? 'text-danger' : 'text-warning'}>
         {hud.primaryQuest.deadline.label}
       </span>}
-    </> : <p>当前没有主追踪任务</p>}
-    {!!hud.pinnedQuests.length && <div className="open-world-game-pinned-quests" aria-label="钉选任务">
-      <small>钉选</small>
+    </> : <p><SfProjectMessage id="/source_a51ec3f3dae027156efe8e80" /></p>}
+    {!!hud.pinnedQuests.length && <div className="open-world-game-pinned-quests" aria-label={sfProjectCopy.text("/source_0fe8c20e28f59a405ad81e04")}>
+      <small><SfProjectMessage id="/source_01f584caee1cc008b5698269" /></small>
       {hud.pinnedQuests.map(quest => <span key={quest.instanceKey}>
         {quest.title}{quest.deadline.label ? ` · ${quest.deadline.label}` : ''}
       </span>)}
@@ -1092,7 +1093,7 @@ export default function TextOpenWorldVNextPlayer() {
   </div>
 
   const questsView = selectedSessionId == null
-    ? <p className="text-xs text-text-muted">任务 Session 尚未就绪。</p>
+    ? <p className="text-xs text-text-muted"><SfProjectMessage id="/source_5052fbcd3218597d87d683a5" /></p>
     : <TextOpenWorldQuestLogPanel
         sessionId={selectedSessionId}
         projection={projection}
@@ -1120,7 +1121,7 @@ export default function TextOpenWorldVNextPlayer() {
       className="rounded border border-border bg-bg-surface p-4 text-xs text-text-muted"
       role="status"
       data-testid="text-open-world-crafting-economy-synchronizing"
-    >制作与交易状态核对中，完成前不会开放操作。</article>}
+    ><SfProjectMessage id="/source_3f042e0fe68881289cd405e5" /></article>}
     <TextOpenWorldInventoryPanel
       sessionKey={sessionKey}
       projection={projection}
@@ -1131,7 +1132,7 @@ export default function TextOpenWorldVNextPlayer() {
         if (action) executeProjectedAction(action, itemKey)
       }}
     />
-    {worldRecordProjection ? <Suspense fallback={<p role="status">正在读取世界记录…</p>}>
+    {worldRecordProjection ? <Suspense fallback={<p role="status"><SfProjectMessage id="/source_91243f7e5edf3da0948db72d" /></p>}>
       <TextOpenWorldWorldRecordPanel
         sessionKey={sessionKey}
         projection={worldRecordProjection}
@@ -1141,7 +1142,7 @@ export default function TextOpenWorldVNextPlayer() {
       className="rounded border border-border bg-bg-surface p-4 text-xs text-text-muted"
       role="status"
       data-testid="text-open-world-world-record-synchronizing"
-    >世界记录正在核对，完成前不会展示不完整或尚未揭示的内容。</article>}
+    ><SfProjectMessage id="/source_923df886e192e113cd4e6682" /></article>}
     {session?.id != null && <TextOpenWorldExperienceFeedback key={session.id} sessionId={session.id}
       scope={{ projectId: session.projectId, worldId: session.worldId, workId: session.workId }} />}
     <TextOpenWorldRuntimeAIStatusPanel
@@ -1194,7 +1195,7 @@ export default function TextOpenWorldVNextPlayer() {
       role="status"
       data-testid="text-open-world-media-status"
     >
-      <small>场景媒资</small>
+      <small><SfProjectMessage id="/source_854d0b484897daf74be772ea" /></small>
       <strong>{mediaLoading ? '正在读取不可变媒资' : `${mediaFailures.length} 项已使用文字回退`}</strong>
       <p>{mediaLoading
         ? '玩法与文字内容保持可用。'
@@ -1204,7 +1205,7 @@ export default function TextOpenWorldVNextPlayer() {
       className="open-world-game-context-card open-world-game-notifications"
       data-testid="text-open-world-important-changes"
     >
-      <small><Bell aria-hidden="true" />近期变化</small>
+      <small><SfProjectMessage id="/source_8865f813aa05ed5f8759f60c" params={{p0: (<Bell aria-hidden="true" />)}} /></small>
       <ol>
         {notifications.slice(-3).reverse().map(notification => <li
           key={notification.id}
@@ -1222,11 +1223,11 @@ export default function TextOpenWorldVNextPlayer() {
   const confirmationOverlay = pendingConfirmation && <section
     role="alertdialog"
     aria-modal="true"
-    aria-label="确认高风险行动"
+    aria-label={sfProjectCopy.text("/source_c86a9daf108adaf96c2406b6")}
     className="open-world-game-confirmation"
   >
-    <strong>确认“{pendingConfirmation.label}”</strong>
-    <p>{pendingConfirmation.description} 此操作会写入正式事件记录。</p>
+    <strong><SfProjectMessage id="/source_869c7d32f4a8b43e1e44250f" params={{p0: (pendingConfirmation.label)}} /></strong>
+    <p><SfProjectMessage id="/source_40ef65b9d1dc20cbe355ef01" params={{p0: (pendingConfirmation.description)}} /></p>
     <div>
       <button type="button" disabled={store.busy} onClick={dismissConfirmation}>取消</button>
       <button
@@ -1258,8 +1259,7 @@ export default function TextOpenWorldVNextPlayer() {
           ))
         }}
       >
-        确认执行
-      </button>
+        <SfProjectMessage id="/source_68a35e2242686dcc4b8f6bdf" /></button>
     </div>
   </section>
 
@@ -1332,28 +1332,25 @@ export default function TextOpenWorldVNextPlayer() {
       }}
       context={context}
       status={<>
-        <span><strong>生命</strong>{hud.player.health}/{hud.player.maximumHealth}</span>
-        <span><strong>技能资源</strong>{hud.player.skillResource}/{hud.player.maximumSkillResource}</span>
+        <span><strong><SfProjectMessage id="/source_45bc77bc1c58d0449b9b35c5" /></strong>{hud.player.health}/{hud.player.maximumHealth}</span>
+        <span><strong><SfProjectMessage id="/source_a9a673140eec8b10119ffc8f" /></strong>{hud.player.skillResource}/{hud.player.maximumSkillResource}</span>
         <span><strong>地点</strong>{hud.location.title}</span>
         {state.combat && <span data-testid="text-open-world-combat-status">
-          <strong>战斗</strong>{combatProjection?.phase.statusLabel ?? '记录核对中'}
+          <strong><SfProjectMessage id="/source_a642a31e11820a4e919881ad" /></strong>{combatProjection?.phase.statusLabel ?? '记录核对中'}
         </span>}
-        <span data-testid="text-open-world-clock-weather">
-          <strong>世界时间</strong>第 {hud.clockWeather.day} 天 · {hud.clockWeather.timePeriodLabel}
-          {' · '}{hud.clockWeather.weatherLabel} · {hud.clockWeather.weatherDescription}
-        </span>
-        <span><strong>时间线</strong>事件 #{projection.lastEventSequence}</span>
+        <span data-testid="text-open-world-clock-weather"><SfProjectMessage id="/source_f24426a76e9a63b3e4745b35" params={{p0: (<strong><SfProjectMessage id="/source_0b4a4274c354d8b61cb1fea4" /></strong>), p1: (hud.clockWeather.day), p2: (hud.clockWeather.timePeriodLabel), p3: (' · '), p4: (hud.clockWeather.weatherLabel), p5: (hud.clockWeather.weatherDescription)}} /></span>
+        <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong>时间线</strong>), p1: (projection.lastEventSequence)}} /></span>
         <span data-testid="text-open-world-journey-status">
-          <strong>旅程</strong>{endingProjection?.phase === 'completed'
+          <strong><SfProjectMessage id="/source_5f777b3322e95d7424c19294" /></strong>{endingProjection?.phase === 'completed'
             ? '已完成'
             : endingProjection?.phase === 'settling' ? '正在收束' : '进行中'}
         </span>
         <span data-testid="text-open-world-runtime-package-hash">
-          <strong>运行包</strong>{runtimeSourceEvidence}
+          <strong><SfProjectMessage id="/source_1cfcdaa84bee0b58608dd919" /></strong>{runtimeSourceEvidence}
         </span>
-        <span><strong>保存状态</strong>{store.busy ? '正在结算' : issue ? '需要处理' : '事件已落盘'}</span>
+        <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? '正在结算' : issue ? '需要处理' : '事件已落盘'}</span>
         {store.lastDirectionOutcome && <span data-testid="text-open-world-runtime-direction-status">
-          <strong>叙事导演</strong>{store.lastDirectionOutcome.status === 'adopted'
+          <strong><SfProjectMessage id="/source_bd3763ec834898009f963d33" /></strong>{store.lastDirectionOutcome.status === 'adopted'
             ? 'AI建议已在合法候选闭集中采用'
             : store.lastDirectionOutcome.status === 'no-bias'
               ? 'AI本轮不偏置，代码照常选择'
