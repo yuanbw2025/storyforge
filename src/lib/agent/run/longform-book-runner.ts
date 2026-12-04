@@ -3,7 +3,7 @@ import { buildChapterContentRequestV1 } from '../../ai/adapters/chapter-adapter'
 import { prepareChapterMemoryRequest } from '../../ai/adapters/chapter-memory-adapter'
 import { buildChapterOutlinePrompt, buildVolumeOutlinePrompt } from '../../ai/adapters/outline-adapter'
 import {
-  BOOK_CHAPTER_PLAN_FORMAT, BOOK_PROSE_EXPANSIONS, bookContinuityContext, bookFoundationPrompt,
+  BOOK_CHAPTER_PLAN_FORMAT, BOOK_PROSE_EXPANSIONS, bookContinuityContext, bookFoundationPrompt, bookProseInsertionPoint,
   parseBookChapters, parseBookFoundation, parseBookMemory, parseBookVolumes,
 } from '../../longform/book-draft-contract'
 import type { ChatMessage } from '../../types'
@@ -230,24 +230,39 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
           while (!bookProseIsCompleteV1(best, chapter.minWords) && nextExpansion <= BOOK_PROSE_EXPANSIONS) {
             const expansion = nextExpansion++
             const previous = best
+            const insertion = previous && !previous.step.truncated && previous.words >= 80
+              ? bookProseInsertionPoint(previous.step.text) : null
+            const extraWords = previous ? Math.max(140, Math.ceil((chapter.minWords - previous.words) * 1.35)) : 0
             const direction = [
-              '全书第 ' + chapter.number + ' 章，共 ' + size.chapterCount + ' 章。实际正文至少 ' + chapter.minWords + ' 字。',
-              '按当前章纲和场景细纲写完整正文。直接从场景开始，仅输出本章正文，沿用已写事实。',
-              chapter.number === size.chapterCount
+              '全书第 ' + chapter.number + ' 章，共 ' + size.chapterCount + ' 章。',
+              insertion
+                ? '以现稿为准。只输出一段可以直接插入【保留的前文】与【保留的章尾】之间的新增正文，至少 ' + extraWords + ' 字。'
+                  + '补足当前场景的行动、对话、人物选择与后果，承接前文并自然引到现有章尾。省略整章标题，省略已有段落。'
+                : previous?.step.truncated
+                  ? '上一稿在服务输出上限处中断。接着上一次停笔续写，只输出新增段落，至少再写 '
+                    + extraWords + ' 字并完成章尾。已有段落会接在续稿之前。'
+                  : '按当前章纲和场景细纲写完整正文，至少 ' + chapter.minWords + ' 字。以约 '
+                    + Math.ceil(chapter.minWords * 1.1) + ' 字规划场景内的叙事节拍。直接从场景开始，仅输出正文，省略章名。'
+                    + (previous ? '上一稿篇幅太短。完整重写这一章，保留已写的事件与结尾。' : ''),
+              !insertion && (chapter.number === size.chapterCount
                 ? '本章为最终章，兑现主要伏笔，收束主线和人物结局。'
-                : '停在本章约定的交接点，把后续事件留给下一章。',
-              previous?.step.truncated
-                ? '上一稿达到服务输出上限时中断。把上一次停笔当作本次起点，直接续写，只输出新增段落，至少再写 '
-                  + Math.max(100, chapter.minWords - previous.words) + ' 字并完成章尾。已有段落会自动接在续稿之前。'
-                : previous ? '上一稿实际只有 ' + previous.words + ' 字。充实人物行动、对话、场景反应和结果，保持事件及结尾，重新输出整章。' : '',
-            ].join('\n')
+                : '停在本章约定的交接点，把后续事件留给下一章。'),
+            ].filter(Boolean).join('\n')
+            const revisionContext = insertion
+              ? '【保留的前文】\n' + insertion.before + '\n\n【保留的章尾】\n' + insertion.after
+              : previous ? '【需补写的整章短稿】\n' + previous.step.text : ''
             const prose = await run.call({
               stepId: bookProseStep(chapter.number, expansion), stage: 'prose',
-              predecessors: previous ? context + '\n\n【需扩写的整章短稿】\n' + previous.step.text : context,
+              predecessors: revisionContext ? context + '\n\n' + revisionContext : context,
               render: assembled => buildChapterContentRequestV1(plan.title, plan.summary, assembled, '',
                 prior.length ? '见已写章节交接与上一章实际结尾' : '', '', direction, { requiredGatewayContext: assembled }).messages,
-              parse: raw => {
+              parse: (raw, truncated) => {
                 const next = parseProseCandidateDraft(raw, 1)
+                if (insertion && previous) {
+                  // Keep a cut-off insertion as evidence, and leave the complete draft unchanged.
+                  if (truncated || previous.step.text.includes(next)) return previous.step.text
+                  return [insertion.before, next, insertion.after].join('\n\n')
+                }
                 return previous?.step.truncated ? previous.step.text + '\n\n' + next : next
               },
             })

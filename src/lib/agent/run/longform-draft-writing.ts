@@ -189,7 +189,7 @@ export async function runLongformModelStepV1(input: {
   brief: string
   predecessors?: string
   render: (context: string, template: PromptTemplate) => ChatMessage[] | Promise<ChatMessage[]>
-  parse: (raw: string) => string | Promise<string>
+  parse: (raw: string, truncated: boolean) => string | Promise<string>
   assertFresh: () => Promise<void>
   signal?: AbortSignal
 }) {
@@ -316,7 +316,7 @@ export async function runLongformModelStepV1(input: {
   if (result.finishReason !== 'stop' && !truncated) throw new LongformDraftStepError('模型没有完整写完本步，已保留原始回复。', true)
   let text: string
   try {
-    text = await input.parse(raw)
+    text = await input.parse(raw, truncated)
   } catch (error) {
     throw new LongformDraftOutputError(error instanceof Error ? error.message : '初稿格式无法验证。', error)
   }

@@ -134,6 +134,21 @@ describe('炉娘全书一键写作', () => {
     expect(calls).toHaveBeenCalledTimes(8)
   }, 25_000)
 
+  it('已写完但略短的章节补入场景，保留真实章尾并按新正文提取记忆', async () => {
+    const target = await bookTarget()
+    const before = prologue
+    const after = '她抬手敲响了值班室的门。'
+    const base = before + '\n\n' + after
+    const joined = [before, finale, after].join('\n\n')
+    const calls = model([bookFoundation, bookVolumeOutline(1), bookChapterOutline([1]), base, finale, bookMemory(joined, 1)])
+    const runId = await createLongformBookV1(target, { ...shortBook, targetWords: 180, chapterWords: 180 })
+    await continueLongformBookV1(target, runId)
+    const draft = await readLongformBookV1(target, runId)
+    expect(draft).toMatchObject({ state: 'review', completedChapters: 1, chapters: [{ text: joined }] })
+    expect(calls.mock.calls[4][4].map(message => message.content).join('\n')).toContain('【保留的章尾】')
+    expect(calls.mock.calls[5][4].map(message => message.content).join('\n')).toContain(joined)
+  }, 25_000)
+
   it('服务因输出上限中断时从原文续写，长度达标也必须补全章尾', async () => {
     const target = await bookTarget()
     const joined = prologue + '\n\n' + finale

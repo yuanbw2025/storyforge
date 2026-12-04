@@ -117,8 +117,10 @@ export function parseBookFoundation(raw: string, volumeCount: number) {
     if (!Array.isArray(row.storyArcs)) throw new Error('故事线必须是数组。')
     const storyArcs = parseStoryArcCandidateDraft(JSON.stringify(row.storyArcs)).map(arc => ({
       ...arc,
-      stages: arc.stages.map(({ startVolume, endVolume, ...stage }) =>
-        startVolume != null && endVolume != null && endVolume <= volumeCount ? { ...stage, startVolume, endVolume } : stage),
+      stages: arc.stages.map(({ startVolume, endVolume, ...stage }) => ({
+        ...stage,
+        ...(startVolume != null && endVolume != null && endVolume <= volumeCount ? { startVolume, endVolume } : {}),
+      })),
     }))
     if (!storyArcs.some(arc => arc.type === 'main') || !storyArcs.some(arc => arc.type === 'sub')) {
       throw new Error('故事线需要至少一条 type 为 main 的主线和一条 type 为 sub 的支线。')
@@ -169,6 +171,17 @@ export function parseBookChapters(raw: string, count: number, characterNames: Re
   })
 }
 export type BookChapterPlan = ReturnType<typeof parseBookChapters>[number]
+
+export function bookProseInsertionPoint(draft: string) {
+  const paragraphBreaks = [...draft.matchAll(/\r?\n\s*\r?\n/g)]
+  const sentenceBreaks = [...draft.matchAll(/[。！？.!?]+[”’"')）]*/g)]
+    .filter(match => match.index != null && Boolean(draft.slice(match.index + match[0].length).trim()))
+  const lastParagraph = paragraphBreaks[paragraphBreaks.length - 1]
+  const lastSentence = sentenceBreaks[sentenceBreaks.length - 1]
+  const boundary = lastParagraph?.index ?? (lastSentence?.index == null ? null : lastSentence.index + lastSentence[0].length)
+  if (boundary == null) return null
+  return { before: draft.slice(0, boundary).trimEnd(), after: draft.slice(boundary).trimStart() }
+}
 
 export function bookProseWords(text: string) {
   return countWords(htmlToPlainText(plainTextToHtml(text)))
