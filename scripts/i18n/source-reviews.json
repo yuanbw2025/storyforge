@@ -19604,6 +19604,496 @@
           "sha256": "cf4d3d07a5be9288d561053f1426dd2f8a2c19e631d026bbdb3aba9a5da79f52"
         }
       ]
+    },
+    {
+      "file": "src/components/examples/ExampleLibrary.tsx",
+      "contentHash": "cbd99bd0ee4ef1ead734c4cffff356b8db76c413b85f0d0d8cfcc7078081f675",
+      "literalHash": "e52af402aaaaba89f3350d0d72b1b662f0a5895d4de5f92bcc69e5ffe1880403",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/examples/ExampleLibrary.tsx",
+      "contentHash": "cbd99bd0ee4ef1ead734c4cffff356b8db76c413b85f0d0d8cfcc7078081f675",
+      "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/extensions/PluginPublicationReview.tsx",
+      "contentHash": "68771c7427e8a459707464a02fcc73d8ba7bf2887e8fcd90e1a26dfb4a340cc4",
+      "literalHash": "ca65e0b683a0f444327cee509b398fce240e10397edb4c662776bcd2285fb96c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/extensions/ProductExtensionDock.tsx",
+      "contentHash": "601f78b4939a014ee9291a09546c54a80f50a5360fd0d418b792b004776d254d",
+      "literalHash": "a15bf83a46202a05212bcfa753feebce8b292c002c3b596064082c96ee84cc16",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/motion-drama/MotionDramaStudio.tsx",
+      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "literalHash": "a2641b9a8fed9bd271ef7207b7a60b26eeeb50debac382e055ed3d8c0082bda1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/motion-drama/MotionDramaStudio.tsx",
+      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "literalHash": "2516d15eebdf803a10e86de174228b5293da4bad0a88c9e4eeb630c683ab16b7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "contentHash": "c4aa3608792a92f307aea2c036f155e61e9f1e8816922d89b5dc1ad5bc98eb83",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "contentHash": "c4aa3608792a92f307aea2c036f155e61e9f1e8816922d89b5dc1ad5bc98eb83",
+      "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "contentHash": "a3766e1a142a2ce8eb0497d289f6f687392cfc1ec30c68debe089618a83c214f",
+      "literalHash": "9a23a22d015f14b65b0da69ff06d4ac2a1ab23d62e329ae34f5a6a3f7582ff1b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "096d443394ad06e7eff644baa1a39741fb8299c884082e0ac827157c57cadab8",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/search.ts",
+      "contentHash": "d2b6756760a34eaca37c49aa918ff9d0c9e190031c75349347ebc025133d788c",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/search.ts",
+      "contentHash": "d2b6756760a34eaca37c49aa918ff9d0c9e190031c75349347ebc025133d788c",
+      "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "contentHash": "f7263dcebb550d2faf6a4723fa414dcfbbf61ff30538e224c3210863f2a18668",
+      "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/CharacterChatPage.tsx",
+      "contentHash": "ec6ffee4b559330eedbda00d78a720c4494268c8a667da1e1deacaafdf2e02aa",
+      "literalHash": "f1cfde06c04ccd7648c441a57db9790ebbe3b5c154252503e1c1963e452b11e6",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/CommunityPage.tsx",
+      "contentHash": "05c7b456f5feb2d017bc65269cdf0dd3c42a7ddfe002c03db7d9b4ee9e26acbd",
+      "literalHash": "3148a9da33048bc7b75bfaf1a5f41171317f08b32c3b853f91e48fbe9c1da658",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/CommunityPage.tsx",
+      "contentHash": "05c7b456f5feb2d017bc65269cdf0dd3c42a7ddfe002c03db7d9b4ee9e26acbd",
+      "literalHash": "41493b703c81003d0ea574d172a3ae4d046f5fca9d29f1ac0fbc6c9e1d258ef7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/LongformLibraryPage.tsx",
+      "contentHash": "5feff7179afe8401f70b142dc09d16f1c3d06b31c670d0bf3eb3d2c7ef41a333",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/ShortformPage.tsx",
+      "contentHash": "8b836647a608c84395c8a4fa3dcbbb4fa02a5286a6e7cfe9e1922c08b5955302",
+      "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgCommunityPage.tsx",
+      "contentHash": "b3107059757c19a493948dfa0f165511fc82c7f75d986767bd7720d366c87f04",
+      "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "contentHash": "bb4d6095e00418e71eb014e1936cd67aec96e64cf9206b9e361bc44f356b41d7",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "contentHash": "bb4d6095e00418e71eb014e1936cd67aec96e64cf9206b9e361bc44f356b41d7",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgSessionPage.tsx",
+      "contentHash": "8f70d1e1d2cd9e57577758b4098b564fc432c97df057ae9007106d65f9669420",
+      "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "contentHash": "a47b1efad746b841d490f96dd9abde767721eb2909b7a1c5b5d00d3639439df9",
+      "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "contentHash": "a47b1efad746b841d490f96dd9abde767721eb2909b7a1c5b5d00d3639439df9",
+      "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/relay-smoke.mjs",
+      "contentHash": "702ed6f833a486fcf864e298d3baf5872ed83423d43b3b502310035b1fa3bf27",
+      "literalHash": "7b57b6fc893cb0f081e4f4653ee79fad4437fd481000d75b604ef1f981fff09d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "scripts/deploy/publish-protected-docs.py",
+      "contentHash": "ec27b4c169caaa0019bd4d491ea7da8f09375327628d658bdd1465ade6e07657",
+      "literalHash": "cd83470d6124bcc49e08a001ca113910ad064af0212bf86c7ffee9319c27bdd2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
+    },
+    {
+      "file": "scripts/deploy/verify-protected-docs.mjs",
+      "contentHash": "6969bb8d29725649b8ad4e60af598f48b73c9965898241d8486671cf479ce5b2",
+      "literalHash": "b875b345685d7bce5af72fb14ea5897588ef4cd89041cc5bcf7cafaf9519daba",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+        }
+      ]
     }
   ]
 }

@@ -406,7 +406,15 @@ test('preserves caller-declared enum groups inside translated prompt instruction
     target.replace('attitudeBands', 'attitudeValues')]) {
     assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false)
   }
-  assert.equal(inspectSourceMessage('描述 hidden/future 或 uninstall/reinstall').reviewRequired, true)
+  assert.equal(inspectSourceMessage('描述 hidden/future 或 unknown/alternative').reviewRequired, true)
+})
+
+test('localizes reviewed natural alternatives without relaxing fields, paths or code spans', () => {
+  assert.equal(validateSourceTranslation('Check uninstall/reinstall and failure/recovery.', 'Vérifiez la désinstallation, la réinstallation et la récupération après un échec.', { targetLocale: 'fr' }).valid, true)
+  assert.equal(validateSourceTranslation('Diff partition has a gap/overlap', 'La partition des différences présente un vide ou un chevauchement', { targetLocale: 'fr' }).valid, true)
+  assert.equal(validateSourceTranslation('Invalid schema/version', 'Schéma ou version non valide', { targetLocale: 'fr' }).valid, false)
+  assert.equal(validateSourceTranslation('Run `import/export`', 'Exécutez `importer/exporter`', { targetLocale: 'fr' }).valid, false)
+  assert.equal(inspectSourceMessage('uninstall/reinstall/another-option').reviewRequired, true)
 })
 
 test('preserves the reviewed encounter archetype vocabulary and source error field pairs', () => {

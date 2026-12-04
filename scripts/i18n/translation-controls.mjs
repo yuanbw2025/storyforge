@@ -177,6 +177,33 @@ const contractIdentityGroups = new Set([
   "key/kind"
 ])
 
+// Natural alternatives reviewed at the callers recorded in
+// tests/fixtures/i18n/reviewed-prose-choice-groups-v1.json. These words are
+// human descriptions; this grants no exemption to code spans or JSON values.
+const proseChoiceGroups = new Set([
+  "attention/decoder",
+  "audio/model",
+  "binding/assembly",
+  "composition/caret",
+  "consumers/providers",
+  "cross/gap",
+  "deadline/cancellation",
+  "dependency/replacement",
+  "disabling/re-enabling",
+  "discovery/download",
+  "duplicates/crosses",
+  "encode/decode",
+  "endpoint/protocol/tool",
+  "eval/test",
+  "export/import",
+  "failure/recovery",
+  "fan-out/fan-in",
+  "gap/overlap",
+  "import/export",
+  "instructions/screenshots",
+  "uninstall/reinstall"
+])
+
 // Exact MIME operands used by the project's HTTP, Blob and recorder callers.
 // These protocol names remain intact inside translated human diagnostics.
 const protocolMediaTypes = new Set(['application/json', 'application/xml', 'application/wasm', 'application/pdf',
@@ -467,6 +494,7 @@ function bareMachineControls(source, reviews, links) {
     if (protocolMediaTypes.has(match[0])) tokens.push('media-type:' + match[0])
     else if (match[0] === 'schema/version') tokens.push('field-names:schema/version')
     else if (contractIdentityGroups.has(match[0]) && !/^(?:[/\\]|\.[A-Za-z_$\d])/.test(source.slice(match.index + match[0].length))) tokens.push('contract-identities:' + match[0])
+    else if (proseChoiceGroups.has(match[0]) && !/^(?:[/\\]|\.[A-Za-z_$\d])/.test(source.slice(match.index + match[0].length))) continue
     else if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
     else if (narrativeChoiceSets.some(choices => values.every(value => choices.has(value)))) values.forEach(value => tokens.push('narrative-choice:' + value))
     else if (!codeRanges.some(([start, end]) => match.index >= start && match.index + match[0].length <= end)

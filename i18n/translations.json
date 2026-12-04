@@ -243644,16 +243644,6 @@
     ],
     [
       "domain:project-source",
-      "/source_cd83470d6124bcc49e08a001",
-      null,
-      "/account/start?return=%2F",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_d3536ab76e9d81a30fa93fc0",
       "文档站登录导航验证失败",
       "Docs login navigation verification failed",
@@ -243871,16 +243861,6 @@
       "Ein Browser muss den bestehenden Anmeldeablauf erreichen können",
       "Un browser deve poter accedere al flusso di accesso esistente",
       "Un navegador debe poder acceder al flujo de inicio de sesión existente"
-    ],
-    [
-      "domain:project-source",
-      "/source_b875b345685d7bce5af72fb1",
-      null,
-      "/account/start?return={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -244501,16 +244481,6 @@
       "{p0}/models?redirect=1",
       "{p0}/models?redirect=1",
       "{p0}/models?redirect=1"
-    ],
-    [
-      "domain:project-source",
-      "/source_7b57b6fc893cb0f081e4f465",
-      null,
-      "{p0}/chat/completions?abort=1",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -285214,26 +285184,6 @@
     ],
     [
       "domain:project-source",
-      "/source_e52af402aaaaba89f3350d0d",
-      null,
-      "/short/editor?project={p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_10bf1d597abf90a92686f4df",
-      null,
-      "/town/play?project={p0}&work={p1}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_a3e9267566eaa19414555925",
       "../../../showcase/{{screenplay,comic}}/*/source-novel.md",
       "../../../showcase/{{screenplay,comic}}/*/source-novel.md",
@@ -285664,16 +285614,6 @@
     ],
     [
       "domain:project-source",
-      "/source_ca65e0b683a0f444327cee50",
-      null,
-      "/world/worlds?project={p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_694a74ee7fb863995a6d316c",
       "/ttrpg?project={p0}&work={p1}",
       "/ttrpg?project={p0}&work={p1}",
@@ -285991,16 +285931,6 @@
       "Unterstützt Streamable HTTP und eine optionale lokale Bridge. Die Apps-Oberfläche, die Stammverzeichnisse für Dateien, serverseitiges Sampling und zusätzliche Interaktionsberechtigungen sind derzeit nicht aktiviert.",
       "Supporta Streamable HTTP e un bridge locale opzionale. L’interfaccia Apps, le directory radice dei file, il campionamento lato server e le autorizzazioni aggiuntive per le interazioni sono attualmente disattivati.",
       "Admite Streamable HTTP y un puente local opcional. La interfaz de Apps, los directorios raíz de archivos, el muestreo del lado del servidor y las autorizaciones adicionales de interacción están desactivados por el momento."
-    ],
-    [
-      "domain:project-source",
-      "/source_a15bf83a46202a05212bcfa7",
-      null,
-      "/workshop/workbench?project={p0}&work={p1}&owner={p2}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -292194,16 +292124,6 @@
     ],
     [
       "domain:project-source",
-      "/source_deb8e26857179fdf24679c55",
-      null,
-      "/home/tasks?run={p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_36550b9c57483db02bea1d08",
       "查看任务",
       "View quests",
@@ -292331,16 +292251,6 @@
       "Wird analysiert…",
       "Analisi in corso…",
       "Analizando…"
-    ],
-    [
-      "domain:project-source",
-      "/source_8150898dd06ae5f12f2897a2",
-      null,
-      "/home/data?project={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -292671,16 +292581,6 @@
       "Sicherungsfunktion wird geladen…",
       "Caricamento della funzione di backup…",
       "Cargando la función de copia de seguridad…"
-    ],
-    [
-      "domain:project-source",
-      "/source_a2f524822cc788c380ae5e55",
-      null,
-      "/home/settings?project={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -295881,26 +295781,6 @@
       "Status und Gegenstände",
       "Stato e oggetti",
       "Estado y objetos"
-    ],
-    [
-      "domain:project-source",
-      "/source_a2641b9a8fed9bd271ef7207",
-      null,
-      "/motion/beats?work={p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_2516d15eebdf803a10e86de1",
-      null,
-      "/motion/source?work={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -309681,16 +309561,6 @@
       "Wird nur im aktuellen Browser gespeichert. Der Fehlerverlauf bleibt nur in dieser Sitzung erhalten. Nach dem Neuladen ist der tatsächliche Stand des Snapshots maßgeblich. Nicht jede Änderung wurde zwangsläufig gesichert.",
       "Il salvataggio avviene solo nel browser corrente. La cronologia degli errori viene conservata solo per questa sessione. Dopo aver ricaricato la pagina, fa fede lo stato effettivo dell’istantanea: non è detto che ogni modifica abbia una copia di sicurezza.",
       "Solo se guarda en el navegador actual. El historial de fallos solo se conserva durante esta sesión. Tras recargar, toma como referencia el estado real de la instantánea: no todas las ediciones tienen necesariamente una copia de seguridad."
-    ],
-    [
-      "domain:project-source",
-      "/source_be11b33c8307b8e2736baf13",
-      null,
-      "/home/data?project=",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -364341,16 +364211,6 @@
       "Wähle links eine Ressource aus, um ihren Inhalt und die Quelle ihrer festgelegten Version anzuzeigen.",
       "Seleziona una risorsa a sinistra per visualizzarne il contenuto e la fonte della versione fissata.",
       "Selecciona un recurso a la izquierda para ver su contenido y el origen de su versión fijada."
-    ],
-    [
-      "domain:project-source",
-      "/source_9a23a22d015f14b65b0da69f",
-      null,
-      "/world/versions?project={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -513594,16 +513454,6 @@
     ],
     [
       "domain:project-source",
-      "/source_e9a9e5caa538b3b959094bee",
-      null,
-      "/home/detail?work={p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_2ab2b8f580c322905268b823",
       "作品已经变化或被移除，请刷新后重试。",
       "The work has changed or been removed. Refresh and try again.",
@@ -513661,16 +513511,6 @@
       "{p0} · Weltenentwurf",
       "{p0} · Ambientazione del mondo",
       "{p0} · Ambientación del mundo"
-    ],
-    [
-      "domain:project-source",
-      "/source_4e4c146acf05ecb21cd9c105",
-      null,
-      "/world/basics?project={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -741664,16 +741504,6 @@
     ],
     [
       "domain:project-source",
-      "/source_f1cfde06c04ccd7648c441a5",
-      null,
-      "/chat/vision?project={p0}&work={p1}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_ebd422371d803d1666ce068c",
       "请先选择拥有该跑团发行版本的作品。",
       "First select the work that owns this tabletop role-playing release.",
@@ -741701,16 +741531,6 @@
       "{p0} · Online-Kampagne",
       "{p0} · Campagna online",
       "{p0} · Campaña en línea"
-    ],
-    [
-      "domain:project-source",
-      "/source_3148a9da33048bc7b75bfaf1",
-      null,
-      "/ttrpg/room?project={p0}&work={p1}&session={p2}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -741771,16 +741591,6 @@
       "Von der Community empfangene Werke",
       "Opere ricevute dalla comunità",
       "Obras recibidas por la comunidad"
-    ],
-    [
-      "domain:project-source",
-      "/source_41493b703c81003d0ea574d1",
-      null,
-      "/community/market?project={p0}&work={p1}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -741961,16 +741771,6 @@
       "Navigation auf der Startseite",
       "Navigazione della pagina iniziale",
       "Navegación de la página de inicio"
-    ],
-    [
-      "domain:project-source",
-      "/source_c3a8ea3c4220284ecae97f6d",
-      null,
-      "/home/cover?work={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -743601,16 +743401,6 @@
       "KURZE ERZÄHLUNG",
       "NARRATIVA BREVE",
       "NARRATIVA BREVE"
-    ],
-    [
-      "domain:project-source",
-      "/source_a87118d0c7bf47a98fa03ae1",
-      null,
-      "/short/intent?project={p0}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -745434,16 +745224,6 @@
     ],
     [
       "domain:project-source",
-      "/source_1a66565f63a5e742ca22db7d",
-      null,
-      "/ttrpg/play?project={p0}&work={p1}&session={p2}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_5fa2d334466d9b839dade817",
       "跑团作品",
       "Tabletop RPG works",
@@ -745844,16 +745624,6 @@
     ],
     [
       "domain:project-source",
-      "/source_b59b8c4ce3cd7d29699cd4a2",
-      null,
-      "/ttrpg/seats?project={p0}&work={p1}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_eef79a5ddb132b98ef8746b3",
       "恢复核对批准配置",
       "Approval settings for recovery checks",
@@ -746041,16 +745811,6 @@
       "Neue Kampagne",
       "Nuova campagna",
       "Nueva campaña"
-    ],
-    [
-      "domain:project-source",
-      "/source_89cbf08fdefb8bf282ede157",
-      null,
-      "/ttrpg/vision?format=open",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -746721,26 +746481,6 @@
       "Referenz-Plugin erstellen und aktivieren",
       "Crea e attiva il plugin di riferimento",
       "Crear y activar el complemento de referencia"
-    ],
-    [
-      "domain:project-source",
-      "/source_0ca3eacec5fdfb783bb0b6b9",
-      null,
-      "/world/history?project={p0}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_33a77419dd8c3bc13f42b2d6",
-      null,
-      "/workshop/workbench?project={p0}&owner=work",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
