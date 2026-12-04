@@ -1,6 +1,7 @@
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { findHan } from './inventory.mjs'
 import ts from 'typescript'
+import { createHash } from 'node:crypto'
 
 const textFields = new Set(['title', 'description', 'label', 'text', 'content', 'message', 'summary', 'instruction', 'prompt', 'systemPrompt', 'userPromptTemplate', 'note', 'placeholder', 'helpText'])
 const machineFields = new Set(['id', 'key', 'type', 'kind', 'status', 'mode', 'action', 'format', 'path', 'url', 'uri', 'href', 'src', 'mime', 'role', 'method', 'operation', 'event', 'code', 'locale', 'language', 'field', 'sourceKey', 'moduleKey', 'assetId', '$id', '$ref', '$schema'])
@@ -671,6 +672,706 @@ const inlineMachineIdentities = new Set([
   "X"
 ])
 
+// Exact-source JSON value roles reviewed in the same provenance fixture.
+// Only these example ordinals/pointers gain a role; schema literals and
+// registered machine fields always keep their stronger existing restrictions.
+/** @type {Readonly<Record<string, Readonly<Record<string, 'text' | 'machine'>>>>} */
+const reviewedJsonValueRoles = Object.freeze({
+  "0073d1c06ba91724b0ffdc7cafd3f1a6870913e20ee1537dcbc7c6e71f6d4ad7": {
+    "0:/0": "text",
+    "1:/0": "text",
+    "2:/0": "text",
+    "3:/0": "text",
+    "4:/0": "text",
+    "5:/0": "text",
+    "6:/0": "text",
+    "7:/0": "text",
+    "8:/0": "text",
+    "9:/0": "text",
+    "10:/0": "text"
+  },
+  "8914d3c9001e7314703d3f6cf728bfc7c25ff940b41bc2cdd41a75552730528d": {
+    "0:/0": "text",
+    "1:/0": "text",
+    "2:/0": "text",
+    "3:/0": "text",
+    "4:/0": "text",
+    "5:/0": "text"
+  },
+  "a191df8e47ee5225d5ac0cf3635c7bfa502448eb6a5f60ac794548d2ca7e60cd": {
+    "0:/0": "text",
+    "1:/0": "text",
+    "2:/0": "text",
+    "3:/0": "text",
+    "4:/0": "text",
+    "5:/0": "text",
+    "6:/0": "text",
+    "7:/0": "text",
+    "8:/0": "text",
+    "9:/0": "text",
+    "10:/0": "text",
+    "11:/0": "text",
+    "12:/0": "machine",
+    "13:/0": "text",
+    "14:/0": "text",
+    "15:/0": "text",
+    "16:/0": "text",
+    "17:/0": "text",
+    "18:/0": "text",
+    "19:/0": "text",
+    "20:/0": "text",
+    "21:/0": "text",
+    "22:/0": "text",
+    "23:/0": "text",
+    "24:/0": "text"
+  },
+  "c3b43b1ee2c23748e3932feab9d5c66a7b8f8dbf8cec52f02b586f38f2bcf8bc": {
+    "0:/0": "text",
+    "1:/0": "text",
+    "2:/0": "text",
+    "3:/0": "text",
+    "4:/0": "text",
+    "5:/0": "text",
+    "6:/0": "text",
+    "7:/0": "text"
+  },
+  "a53a014c0b612944891c7b40ce4aa9f6965b25c51500be696d44440d63af572d": {
+    "0:/0": "text",
+    "1:/0": "text",
+    "2:/0": "text",
+    "3:/0": "text",
+    "4:/0": "text",
+    "5:/0": "text",
+    "6:/0": "text",
+    "7:/0": "text",
+    "8:/0": "text",
+    "9:/0": "text",
+    "10:/0": "text",
+    "11:/0": "text",
+    "12:/0": "text",
+    "13:/0": "text"
+  },
+  "46260b1169d72a1d14835ce0d860f421ee12559e34b1e89b6aecc170c2f1d1a1": {
+    "0:/0": "text",
+    "1:/0": "text",
+    "2:/0": "text"
+  },
+  "f61865291e1eaba3913f2877d9e8a6be63b736751d4653bd66b46611c303b047": {
+    "0:/0": "text",
+    "1:/0": "text",
+    "2:/0": "text",
+    "3:/0": "text",
+    "4:/0": "text",
+    "5:/0": "text",
+    "6:/0": "text",
+    "7:/0": "text",
+    "8:/0": "text",
+    "9:/0": "text"
+  },
+  "64efc3d580c9fdb75012ba7988c5cf593133d570cb0746708958ad3b9650761e": {
+    "0:/protocol": "machine",
+    "0:/tools/0": "machine"
+  },
+  "2ef9621e4d8a5e419243d45dfe6f1cddb5bcd95a0a82f95b0237280b72b2e6ed": {
+    "0:/facts/0/subjectName": "text",
+    "0:/facts/0/predicate": "machine",
+    "0:/facts/0/value": "text",
+    "0:/facts/0/sourceQuote": "text"
+  },
+  "abb6380a693c4c1a0a3226abfe2888c74c61c410b28564fee0adf9238e3a838f": {
+    "0:/0": "text"
+  },
+  "0566faba1f6b9cce62bfd215bb8d3242349ed3a625cf65846f8ee6385fdb09cb": {
+    "0:/0/value": "text"
+  },
+  "6b88ac67754748ef864f17d9b5365ebcef409e6c0086338ceea4149d5175e12d": {
+    "0:/coveredAnchorIds/0": "machine",
+    "0:/evidenceQuotes/0/anchorId": "machine",
+    "0:/evidenceQuotes/0/quote": "text"
+  },
+  "01f082feabd1aa727e87f8f3c93cef72ddbf1a4be7297e386a14217aef98318b": {
+    "0:/verdict": "machine",
+    "0:/findings/0/severity": "machine",
+    "0:/findings/0/candidateQuote": "text",
+    "0:/findings/0/sourceQuote": "text"
+  },
+  "791279a753810203e30fdc4bbb1c729a9b171b2ea00f5a05bc28002fef3f99c9": {
+    "0:/issues/0/severity": "machine",
+    "0:/issues/0/candidateQuote": "text",
+    "0:/issues/0/evidence/0/quote": "text",
+    "0:/issues/0/reason": "text",
+    "0:/issues/0/revisionInstruction": "text"
+  },
+  "9e3bd02ef466b5a1a8cb7c8acbbc3da8cf0e9ab7057d698f4f2154c85694e046": {
+    "0:/decision": "machine",
+    "0:/seedKey": "machine",
+    "0:/rationale": "machine"
+  },
+  "cddf35401024475a23327d196ca3a0f6417df8c6bc8a0c032118aace617e4908": {
+    "0:/decision": "machine",
+    "0:/majorChange/residentKeys/0": "machine",
+    "0:/rationale": "machine"
+  },
+  "06edd782eb0c127e56b72868abb38c552435970873171270406396ec11b043fd": {
+    "0:/overallArc": "text",
+    "0:/beats/0/sceneGoal": "text",
+    "0:/beats/0/emotionTone": "text",
+    "0:/beats/0/readerFeeling": "text",
+    "0:/beats/0/characterGrowth": "text"
+  },
+  "ef71254966c82852d72734f7f055fce5f2a7e5d5413204e568a8e02ed7a419a3": {
+    "0:/facts/0/subject": "text",
+    "0:/facts/0/predicate": "text",
+    "0:/facts/0/value": "text",
+    "0:/facts/0/object": "text",
+    "0:/facts/0/quote": "text"
+  },
+  "45062e0dfcc0a8d985a57305a7e0b6c2b5fe16881b832c38f27be6c563df8167": {
+    "0:/foreshadows/0/name": "text"
+  },
+  "5d88a20b3615c7c9a3a37210efd63d7d571fc6f49e0fe3bfab3ca525c9ab166b": {
+    "0:/0/name": "text"
+  },
+  "49ecbb2a4b2e06a1ceee78adeb4c03424805d3e5a257b59f1adb84a25855601d": {
+    "1:/0/entityName": "text",
+    "1:/0/category": "machine",
+    "1:/0/oldValue": "text",
+    "1:/0/newValue": "text",
+    "1:/1/entityName": "text",
+    "1:/1/category": "machine",
+    "1:/1/oldValue": "text",
+    "1:/1/newValue": "text"
+  },
+  "0ed0d7c858fa39e89b4b5070de5496a4923fb410e91a4514fc5705dd60a786ce": {
+    "0:/schema": "machine",
+    "0:/operations/0/op": "machine",
+    "0:/operations/0/fieldId": "machine",
+    "0:/operations/0/baseValueHash": "text",
+    "0:/operations/0/value": "text"
+  },
+  "c8475553975e03ccf13e55543d725657233ee8247d4eb12ac06bb87f6ed6020d": {
+    "0:/0/name": "text",
+    "0:/0/scaleTier": "machine",
+    "0:/0/capitalName": "text",
+    "0:/0/source": "machine",
+    "0:/0/evidenceQuote": "text",
+    "0:/1/name": "text",
+    "0:/1/scaleTier": "machine",
+    "0:/1/source": "machine",
+    "0:/1/evidenceQuote": "text",
+    "0:/2/name": "text",
+    "0:/2/scaleTier": "machine",
+    "0:/2/source": "machine",
+    "0:/2/evidenceQuote": "text",
+    "1:/0/from": "text",
+    "1:/0/to": "text",
+    "1:/0/direction": "machine",
+    "1:/0/distanceTier": "machine",
+    "1:/0/distanceUnit": "machine",
+    "1:/0/source": "machine",
+    "1:/0/evidenceQuote": "text"
+  },
+  "6d5fc7a51d6f36f5c175990d23b18bb9a36358eaf28f642f83b6c1dba8d64d50": {
+    "0:/authorMaterial": "text"
+  },
+  "f5f8b47a5d40cb37398dd5ab119d909766d85f7112964791d66387b5724bf3b9": {
+    "0:/worldview/worldOrigin": "text",
+    "0:/worldview/powerHierarchy": "text",
+    "0:/worldview/continentLayout": "text",
+    "0:/worldview/climateByRegion": "text",
+    "0:/worldview/races": "text",
+    "0:/worldview/factionLayout": "text",
+    "0:/history/overview": "text",
+    "0:/storyCore/logline": "text",
+    "0:/storyCore/theme": "text",
+    "0:/storyCore/centralConflict": "text",
+    "0:/storyCore/plotPattern": "text",
+    "0:/storyCore/mainPlot": "text",
+    "0:/characters/0/name": "text",
+    "0:/characters/0/roleWeight": "machine",
+    "0:/characters/0/moralAxis": "machine",
+    "0:/characters/0/orderAxis": "machine",
+    "0:/characters/0/shortDescription": "text",
+    "0:/characters/0/personality": "text",
+    "0:/characters/0/background": "text",
+    "0:/characters/0/motivation": "text",
+    "0:/characters/0/arc": "text"
+  },
+  "116819fb9392e8d10c748519b4682d630246d57a75f2750268aa96cd537feb56": {
+    "0:/storyCore/logline": "text",
+    "0:/storyCore/theme": "text",
+    "0:/storyCore/centralConflict": "text",
+    "0:/storyCore/plotPattern": "text",
+    "0:/storyCore/mainPlot": "text",
+    "0:/worlds/0/name": "text",
+    "0:/worlds/0/worldOrigin": "text",
+    "0:/worlds/0/powerHierarchy": "text",
+    "0:/worlds/0/continentLayout": "text",
+    "0:/worlds/0/climateByRegion": "text",
+    "0:/worlds/0/historyOverview": "text",
+    "0:/worlds/0/races": "text",
+    "0:/worlds/0/factionLayout": "text",
+    "0:/worlds/0/entryCondition": "text",
+    "0:/worlds/0/powerRestriction": "text",
+    "0:/characters/0/name": "text",
+    "0:/characters/0/roleWeight": "machine",
+    "0:/characters/0/moralAxis": "machine",
+    "0:/characters/0/orderAxis": "machine",
+    "0:/characters/0/shortDescription": "text",
+    "0:/characters/0/personality": "text",
+    "0:/characters/0/background": "text",
+    "0:/characters/0/motivation": "text",
+    "0:/characters/0/arc": "text",
+    "0:/characters/0/homeWorld": "text"
+  },
+  "16d9462914efa9b43e4f89c69c7425ee3bb0ec43c7b3dd8d8ec88a59eb0076fc": {
+    "0:/worldOrigin": "text",
+    "0:/powerHierarchy": "text",
+    "0:/continentLayout": "text",
+    "0:/climateByRegion": "text",
+    "0:/races": "text",
+    "0:/factionLayout": "text"
+  },
+  "e19412959fb01e4325dc250adc22cc83ffc3d1ca08ba4196d93ba24534c9c0f3": {
+    "1:/0/name": "machine",
+    "1:/0/icon": "machine",
+    "1:/0/evidenceQuotes/0": "machine",
+    "1:/0/provenance": "machine"
+  },
+  "f945875277115dbb0113cab09eff4716c77803f33989e4cf2d45351d9a7bd82d": {
+    "2:/0/name": "machine",
+    "2:/0/icon": "machine",
+    "2:/0/provenance": "machine"
+  },
+  "4865fd8512ea8652a13d2b2f4afd4fdff36a6fd29781a3cf4c23eba5c652a9e3": {
+    "0:/0": "text"
+  },
+  "81349e3de71c38a9e6566e3ebf538cc18139d9c31e0857e90a0f9ebe7b89865f": {
+    "0:/answer": "text",
+    "0:/changes/0/value": "text",
+    "0:/changes/0/reason": "text",
+    "0:/changes/0/basis": "machine",
+    "0:/changes/0/evidence/0/fragmentKey": "text",
+    "0:/changes/0/evidence/0/quote": "text"
+  },
+  "084b12ea045137faeda491e30bbcd72d320c0eaa940366893b39a5c850645de5": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "cd5a30a049a43e97d43be2626ac0f9a0635e68c4fb9dbe8246c771696c3bdc57": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "f97e74f24b0cffa2f7ccd506c619b7c0da4ba6cf946a7eef56c29ce553ab8143": {
+    "0:/location": "text",
+    "0:/timeLabel": "text",
+    "0:/newFacts/0/factKey": "text",
+    "0:/newFacts/0/audienceKeys/0": "machine",
+    "0:/newFacts/0/audienceKeys/1": "text",
+    "0:/newFacts/0/evidenceFactKeys/0": "text",
+    "0:/newFacts/0/seedExcerpt": "text",
+    "0:/newGoals/0/goalKey": "text",
+    "0:/newGoals/0/actorKey": "text",
+    "0:/newGoals/0/desire": "text",
+    "0:/newGoals/0/concern": "text",
+    "0:/newGoals/0/boundary": "text",
+    "0:/newGoals/0/evidenceFactKeys/0": "text",
+    "0:/newThreads/0/threadKey": "text",
+    "0:/newThreads/0/question": "text",
+    "0:/newThreads/0/audienceKeys/0": "machine",
+    "0:/newThreads/0/audienceKeys/1": "text",
+    "0:/newThreads/0/participantKeys/0": "text",
+    "0:/newThreads/0/evidenceFactKeys/0": "text",
+    "0:/newThreads/0/closureSignals/0": "text",
+    "0:/possibilities/0/actorKey": "text",
+    "0:/possibilities/0/evidenceFactKeys/0": "text"
+  },
+  "601f6729314cc24257dfbd1957b1d8e7d1247e4f5d0841c7aaca58d9bad23cd4": {
+    "0:/goalKey": "text",
+    "0:/evidenceFactKeys/0": "text",
+    "0:/audienceKeys/0": "machine",
+    "0:/audienceKeys/1": "text"
+  },
+  "5402d7cff93710c623fcfd989763ed4a44e23050d673f54c40ea3332b444d65f": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "9be12e53356a2cf16d2321aed5f85d0ab743e0b76dd385f5a681be86e988331e": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "a0ed965652a1e33707f65477be73e7d9032e8a6d3cf6222295fa848247ab5685": {
+    "0:/0": "text"
+  },
+  "da127517fa3c6db4d561958acd60b4579d40921065994e27fd452028551a4181": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "7d507561eee3c7629785f7aa0915931af977ef93a035e0e0799af32600400350": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text",
+    "0:/disclosureChecks/0/factKey": "text",
+    "0:/disclosureChecks/0/reason": "text"
+  },
+  "616886eac3a594d639319d720a3b4e00cd7c807328f408377b6785e73130e7dd": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "0a98828d075fc2aa0cdeed84abe6707457446b3feffba843adbf3e7a1f04098e": {
+    "0:/traits/0/evidence/0/fragmentKey": "text",
+    "0:/traits/0/evidence/0/quote": "text"
+  },
+  "73abf061667d516c4f76e8a17c7049bda02278561deb6c61b128513a39bfe34c": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "bd479b60639095430f38c1067474adaaafd3fab9d9e1ee2a8f9067a0e19b7a91": {
+    "0:/suggestions/0/fragmentKey": "text",
+    "0:/suggestions/0/purpose": "machine",
+    "0:/suggestions/0/interpretation": "text",
+    "0:/suggestions/0/caution": "machine",
+    "0:/suggestions/0/evidenceQuotes/0": "text"
+  },
+  "40683d4870813b3cf1fd0880c985f800eb1a36a26f90af327266f00de993e759": {
+    "0:/0/fragmentKey": "text",
+    "0:/0/unitKey": "text",
+    "0:/0/reason": "text"
+  },
+  "0e8ab16b2cc80c97440155a11790962f62d55fd6d14c226bbf63d5ab3cafe2e5": {
+    "0:/fragments/0/fragmentKey": "text",
+    "0:/fragments/0/facts/0/quotes/0": "text",
+    "0:/fragments/0/constraints/0/quotes/0": "text"
+  },
+  "e698f59b41e9df891e5440eeef2b45d1b43b1091ebcb630d5addc8ba324c897a": {
+    "0:/fragments/0/fragmentKey": "text",
+    "0:/fragments/0/reason": "text",
+    "0:/fragments/0/facts/0/reason": "text",
+    "0:/fragments/0/constraints/0/reason": "text"
+  },
+  "39aff3baa14b94dd5723fe1ee05e33b151c69e38a5528f8d5f233397070b9b58": {
+    "0:/checks/0/check": "machine",
+    "0:/checks/0/reason": "text"
+  },
+  "85e1946e2923bde38abafaf00d88cc350f56b4550f2a0d289b4232a76afdce1a": {
+    "0:/reason": "text",
+    "0:/evidenceRefs/0": "text"
+  },
+  "7625cdc855e341b78292ff03c1bb2f3092e96c314e9fba53bbe47fbd2f5083dc": {
+    "0:/storyTime": "text",
+    "0:/reason": "text",
+    "0:/evidenceRefs/0": "text"
+  },
+  "79f2a692b6f54f5c5c39c100e05996193b555e1adbd5683124a0c95ee1f80015": {
+    "0:/events/0/stageId": "machine",
+    "0:/events/0/transition": "machine",
+    "0:/events/0/trigger": "text",
+    "0:/events/0/quote": "text"
+  },
+  "2a4ffba2ee597ffe972c0445bf3a7550b89c238d8cda929ef80db48da75a1f83": {
+    "0:/name": "text",
+    "0:/stages/0/keyEvents/0": "text",
+    "0:/stages/0/keyEvents/1": "text",
+    "0:/stages/0/turningPoint": "text"
+  },
+  "bb5f82ab18a85697a691098a5d6d4f9ed84e231eb0b09f3d0e4db60c3b630e55": {
+    "0:/matchedRequiredFactIds/0": "machine",
+    "0:/missingRequiredFactIds/0": "machine"
+  },
+  "0f7746ede4b11f4900d93d6db5cf8065d3dbb4ddcd680e7f79153a4f77e6a765": {
+    "0:/name": "text",
+    "0:/stages/0/keyEvents/0": "text"
+  },
+  "896cc0aa43c009230cdadde7e511f42c95f3417e2245a53f07ff4e54fd430ad9": {
+    "0:/matchedRequiredFactIds/0": "machine",
+    "0:/missingRequiredFactIds/0": "machine"
+  },
+  "a7d3e1e32854bac16902eba84e6007292c959b7ecb7779f745399611dd7433b4": {
+    "0:/issues/0/subtype": "text",
+    "0:/issues/0/severity": "machine",
+    "0:/issues/0/intentClassification": "machine",
+    "0:/issues/0/factEvidence/sourceId": "text",
+    "0:/issues/0/factEvidence/quote": "text",
+    "0:/issues/0/contradictionEvidence/sourceId": "text",
+    "0:/issues/0/contradictionEvidence/quote": "text"
+  },
+  "c84adbd1297e64d75cdce0b29c2dc4f376ae2b08b72bb8eec89c4545885db9c5": {
+    "0:/decisions/0/candidateId": "machine",
+    "0:/decisions/0/verdict": "machine",
+    "0:/decisions/0/subtype": "text",
+    "0:/decisions/0/reason": "text"
+  },
+  "11f25fecb0de966929cc8b53b0ebfb8b2d5906de0d582c76fd3c2f51c6877f9f": {
+    "0:/schema": "machine",
+    "0:/scores/0/metricKey": "machine",
+    "0:/scores/0/rationale": "machine",
+    "0:/scores/1/metricKey": "machine",
+    "0:/scores/1/rationale": "machine",
+    "0:/scores/2/metricKey": "machine",
+    "0:/scores/2/rationale": "machine",
+    "0:/findings/0": "machine"
+  },
+  "bc20ca5d592d4f1dea1b0eb83a64b15b7b6eb783cb36ef2658fa06c1a13f44a0": {
+    "0:/assertedFacts/0/source": "machine"
+  },
+  "29758d1e702c65aa8d6101ac15207a7875b03de257d2a078324bc6dc1f78e22b": {
+    "0:/schema": "machine",
+    "0:/experience/pitch": "machine",
+    "0:/experience/playerFantasy": "machine",
+    "0:/experience/narrativePillars/0": "text",
+    "0:/experience/regionalVarietyPromise": "machine",
+    "0:/experience/growthPromise": "machine",
+    "0:/experience/toneGuide/0": "machine",
+    "0:/experience/sourceClaimKeys/0": "machine",
+    "0:/protagonist/displayName": "text",
+    "0:/protagonist/identitySummary": "machine",
+    "0:/protagonist/motivations/0": "machine",
+    "0:/protagonist/personalStakes/0": "machine",
+    "0:/protagonist/sourceClaimKeys/0": "machine"
+  },
+  "67d0d1451a290632951ea91fc973c74fecf1573384c352c74400431240e8f152": {
+    "0:/dialogue": "machine"
+  },
+  "8914161093b384caeccfe5c2e59c06bdf4d224f6c09f47ae9bb8305226731f67": {
+    "0:/schema": "machine",
+    "0:/scores/0/rationale": "machine"
+  },
+  "032fce7f9f6f36f767f0435acdca4db37a23b44a7605038b63b738cb30840306": {
+    "0:/schema": "machine",
+    "0:/quests/0/sourceKind": "machine",
+    "0:/quests/0/premise": "machine",
+    "0:/quests/0/storyMotivation": "machine",
+    "0:/quests/0/intendedPlayerExperience": "machine",
+    "0:/quests/0/timePolicy": "machine",
+    "0:/quests/0/stages/0/purpose": "machine",
+    "0:/quests/0/stages/0/completionIntent": "machine",
+    "0:/quests/0/stages/0/objectives/0/playerIntent": "machine",
+    "0:/quests/0/stages/0/objectives/0/successDescription": "machine",
+    "0:/quests/0/stages/0/objectives/0/requirements/0/requestedTraits/0": "text",
+    "0:/quests/0/stages/0/objectives/0/requirements/0/criticality": "machine"
+  },
+  "3d608cd0dcd817f638094a1d8655ab62ff2d2852e58beccedba38437d0557cdd": {
+    "0:/schema": "machine",
+    "0:/packs/0/fantasy": "machine",
+    "0:/packs/0/localConflict": "machine",
+    "0:/packs/0/regionalQuestion": "machine",
+    "0:/packs/0/dailyLifeBaseline": "machine",
+    "0:/packs/0/distinctivenessStatement": "machine",
+    "0:/packs/0/sourceClaimKeys/0": "machine",
+    "0:/packs/0/tensions/0/sideA": "machine",
+    "0:/packs/0/tensions/0/sideB": "machine",
+    "0:/packs/0/tensions/0/stakes": "machine",
+    "0:/packs/0/tensions/0/pressureAxis": "machine",
+    "0:/packs/0/stateAxes/0/lowExpression": "machine",
+    "0:/packs/0/stateAxes/0/middleExpression": "machine",
+    "0:/packs/0/stateAxes/0/highExpression": "machine",
+    "0:/packs/0/locations/0/dailyLife": "machine",
+    "0:/packs/0/locations/0/activityPatterns/0": "machine",
+    "0:/packs/0/locations/0/npcRoleNeeds/0": "machine",
+    "0:/packs/0/locations/0/rumorHooks/0": "machine",
+    "0:/packs/0/locations/0/timeExpressions/0": "machine",
+    "0:/packs/0/locations/0/contentRisk": "machine",
+    "0:/packs/0/characters/0/tier": "machine",
+    "0:/packs/0/characters/0/roleTitle": "machine",
+    "0:/packs/0/characters/0/narrativeFunction": "machine",
+    "0:/packs/0/characters/0/routine": "machine",
+    "0:/packs/0/factions/0/publicGoal": "machine",
+    "0:/packs/0/factions/0/localResource": "machine",
+    "0:/packs/0/factions/0/visiblePresence": "machine",
+    "0:/packs/0/ordinaryQuestSeeds/0/premise": "machine",
+    "0:/packs/0/ordinaryQuestSeeds/0/playerActivity": "machine",
+    "0:/packs/0/ordinaryQuestSeeds/0/rewardNeeds/0": "text",
+    "0:/packs/0/taskTemplateSeeds/0/storyFrame": "machine",
+    "0:/packs/0/taskTemplateSeeds/0/variationAxes/0": "text",
+    "0:/packs/0/taskTemplateSeeds/0/eligibilitySummary": "machine",
+    "0:/packs/0/taskTemplateSeeds/0/cooldownIntent": "machine",
+    "0:/packs/0/randomEventSeeds/0/setup": "machine",
+    "0:/packs/0/randomEventSeeds/0/playerOpportunity": "machine",
+    "0:/packs/0/randomEventSeeds/0/repeatability": "machine",
+    "0:/packs/0/rumors/0/pointsTo": "machine",
+    "0:/packs/0/rumors/0/spoilerBoundary": "machine",
+    "0:/packs/0/rumors/0/sourceClaimKeys/0": "machine",
+    "0:/packs/0/rumors/0/truthSummary": "machine",
+    "0:/packs/0/rumors/0/reliability": "machine",
+    "0:/packs/0/rumors/0/minimumRevealGateKind": "machine"
+  },
+  "27c99a081935db901533f92b32f14d6b3167c4ad84f4df0c4a3d18641f3696f3": {
+    "0:/schema": "machine",
+    "0:/packs/0/fantasy": "machine",
+    "0:/packs/0/localConflict": "machine",
+    "0:/packs/0/regionalQuestion": "machine",
+    "0:/packs/0/dailyLifeBaseline": "machine",
+    "0:/packs/0/distinctivenessStatement": "machine",
+    "0:/packs/0/sourceClaimKeys/0": "machine",
+    "0:/packs/0/tensions/0/sideA": "machine",
+    "0:/packs/0/tensions/0/sideB": "machine",
+    "0:/packs/0/tensions/0/stakes": "machine",
+    "0:/packs/0/tensions/0/pressureAxis": "machine",
+    "0:/packs/0/stateAxes/0/lowExpression": "machine",
+    "0:/packs/0/stateAxes/0/middleExpression": "machine",
+    "0:/packs/0/stateAxes/0/highExpression": "machine",
+    "0:/packs/0/locations/0/dailyLife": "machine",
+    "0:/packs/0/locations/0/activityPatterns/0": "machine",
+    "0:/packs/0/locations/0/npcRoleNeeds/0": "machine",
+    "0:/packs/0/locations/0/rumorHooks/0": "machine",
+    "0:/packs/0/locations/0/timeExpressions/0": "machine",
+    "0:/packs/0/locations/0/contentRisk": "machine",
+    "0:/packs/0/characters/0/tier": "machine",
+    "0:/packs/0/characters/0/roleTitle": "machine",
+    "0:/packs/0/characters/0/narrativeFunction": "machine",
+    "0:/packs/0/characters/0/routine": "machine",
+    "0:/packs/0/factions/0/publicGoal": "machine",
+    "0:/packs/0/factions/0/localResource": "machine",
+    "0:/packs/0/factions/0/visiblePresence": "machine",
+    "0:/packs/0/ordinaryQuestSeeds/0/premise": "machine",
+    "0:/packs/0/ordinaryQuestSeeds/0/playerActivity": "machine",
+    "0:/packs/0/ordinaryQuestSeeds/0/rewardNeeds/0": "text",
+    "0:/packs/0/taskTemplateSeeds/0/storyFrame": "machine",
+    "0:/packs/0/taskTemplateSeeds/0/variationAxes/0": "text",
+    "0:/packs/0/taskTemplateSeeds/0/eligibilitySummary": "machine",
+    "0:/packs/0/taskTemplateSeeds/0/cooldownIntent": "machine",
+    "0:/packs/0/randomEventSeeds/0/setup": "machine",
+    "0:/packs/0/randomEventSeeds/0/playerOpportunity": "machine",
+    "0:/packs/0/randomEventSeeds/0/repeatability": "machine",
+    "0:/packs/0/rumors/0/pointsTo": "machine",
+    "0:/packs/0/rumors/0/spoilerBoundary": "machine"
+  },
+  "da5b09e291d75c5766f30c505071b92d47d4a94d4f885c5ad4ac1fc1d6cf39ff": {
+    "0:/0": "machine",
+    "0:/1": "machine"
+  },
+  "d03ae4c567aa8f77e799ee248c0e2d96e942a4723894fbbd81fdba6ea41a622a": {
+    "0:/schema": "machine",
+    "0:/unitKeys/0": "text",
+    "0:/claims/0/claimKind": "machine",
+    "0:/claims/0/canonicalName": "text",
+    "0:/claims/0/statement": "text",
+    "0:/claims/0/coverageTags/0": "machine",
+    "0:/claims/0/coverageTags/1": "machine",
+    "0:/claims/0/evidence/0/unitKey": "text",
+    "0:/claims/0/evidence/0/quote": "text",
+    "0:/gaps/0/severity": "machine",
+    "0:/gaps/0/relatedUnitKeys/0": "text"
+  },
+  "2f4a16e871a3abfa4f9d8c0e80d1e22bfeeff57ba2155a7e8191121a8f0a27e6": {
+    "0:/schema": "machine",
+    "0:/mediaSlots/0/creativeBrief": "machine"
+  },
+  "7d1bc1428ceafb455891a55d4cb46016f43ab503205c0e34fef233fea790534e": {
+    "0:/issues/0/issueType": "machine",
+    "0:/issues/0/severity": "machine",
+    "0:/issues/0/suggestion": "text"
+  },
+  "17879369d386666ed8c933a247a3232341fa53a82fb8f6c171c90d0fb8239ba2": {
+    "0:/coreConflict": "text",
+    "0:/characterChange": "text",
+    "0:/keyEvents/0": "text",
+    "0:/keyEvents/1": "text",
+    "0:/keyEvents/2": "text",
+    "0:/mainNarrativeTrack": "text"
+  },
+  "886d835d5897114cc9604ad4f459e8b944df3eb752da16fcf003c969fd5f1a72": {
+    "0:/schema": "machine",
+    "0:/reviews/0/artifactKey": "machine",
+    "0:/reviews/0/contentHash": "text",
+    "0:/reviews/0/verdict": "machine",
+    "0:/reviews/0/issues/0/severity": "machine",
+    "0:/reviews/0/issues/0/category": "machine",
+    "0:/reviews/0/issues/0/detail": "machine",
+    "0:/reviews/0/issues/0/recommendation": "machine"
+  },
+  "00b90b9b05095610415eb3bafc0e5d0eda8b737a4e48d4587290943e69dc9e00": {
+    "0:/characters/0/name": "text",
+    "0:/characters/0/analysis": "text"
+  },
+  "5c61eacd027c69468e957e2eaf947b62899c4c19f49ddd227097ba70e571537d": {
+    "0:/pacing": "machine"
+  },
+  "96f16835123dddd69eb8ba02ecd8d3ad1ad23ecbbd14b40e005505bb38d1f6dd": {
+    "0:/actionKey": "text",
+    "0:/approach": "text"
+  },
+  "5aa941e3debe77341e28b06235e7f74f88084b6bd0685a4a7a311a1dde703f86": {
+    "0:/narration": "text",
+    "0:/synthesisFrame/schema": "machine",
+    "0:/synthesisFrame/mechanicalOutcome": "text",
+    "0:/synthesisFrame/actorFeedback": "text",
+    "0:/synthesisFrame/sceneUpdate": "text",
+    "0:/synthesisFrame/worldUpdate": "text"
+  },
+  "7b4cb1a8675d455dd6f9cb51ee5618a33618321abda81d9a31b2f666205dd767": {
+    "0:/interpretation": "text"
+  },
+  "1ed87bc132da4f3c7b04acce6febcbd58398ecc14801fc1eb851d8fbde3dc32a": {
+    "0:/proposals/0/templateKey": "text",
+    "0:/proposals/0/name": "text"
+  },
+  "e10883c4a9f4fd075508eef7f0e4c63a246ba6adbf28d4ca0fd69f9c20059904": {
+    "0:/paragraphs/0/sourceKeys/0": "machine"
+  },
+  "7ab78cfe8fdb63c39c3de2d866a340bfe4f40b50ecfd504a3846a4908ef547fc": {
+    "0:/paragraphs/0/sourceKeys/0": "machine"
+  },
+  "17939cc55ce25773c82ec7117f5d91f6b17351cc92e98e96a163f3273b436440": {
+    "0:/paragraphs/0/sourceKeys/0": "machine"
+  },
+  "13a29aef2808c61b3d59eff1a84c5e9cb54176c2edc9bb82b4cb191e62b50c7b": {
+    "0:/interpretation": "text",
+    "0:/facts/0/subjectRef": "text",
+    "0:/facts/0/predicateKey": "machine",
+    "0:/facts/0/detail": "text",
+    "0:/facts/0/audience": "machine"
+  },
+  "d535ee754e591f6b8353e8d205b30f0e3db37d20b4c1e665198db9d62fcd2e2b": {
+    "0:/actionKey": "text",
+    "0:/approach": "text"
+  },
+  "76d15c654ff33d82c9eb7cfd1c26452e26b9be2c6b3fc480e3f274a788c0b38a": {
+    "0:/actorKey": "text",
+    "0:/advice": "text"
+  },
+  "1a89090c64396610f98f5f72244994c032d057141ee2bf7113d7392df70561b3": {
+    "0:/mapName": "text",
+    "0:/features/0/0": "machine",
+    "0:/features/0/1": "text",
+    "0:/features/0/3": "machine",
+    "0:/features/1/0": "machine",
+    "0:/features/1/1": "text",
+    "0:/features/1/3": "machine"
+  },
+  "5fe164b14c371ed1c9781ebf9fcb778453de2ab0ba49cd84233c9a45c394bf56": {
+    "0:/version": "machine",
+    "0:/name": "text",
+    "0:/author": "text",
+    "0:/license": "machine"
+  },
+  "e7aae11f8a1245fc9f6a3488173500b99ad85457d8de468ca897bc0c5d9747c0": {
+    "0:/name": "text",
+    "0:/entries/0/version": "machine",
+    "0:/entries/0/name": "text",
+    "0:/entries/0/author": "text",
+    "0:/entries/0/owner": "machine",
+    "0:/entries/0/digest": "text"
+  },
+  "44a96afc749f53a53a804ed9962c079cae340f1a13b0a30fd7d98f2f8e264591": {
+    "0:/version": "machine",
+    "0:/name": "text",
+    "0:/author": "text",
+    "0:/license": "machine"
+  },
+  "ae9494f9f1f7b20cf5a374f89f6c1f44bb16c9a4d286e4b5d5e794927a8f3c03": {
+    "0:/name": "text",
+    "0:/entries/0/version": "machine",
+    "0:/entries/0/name": "text",
+    "0:/entries/0/author": "text",
+    "0:/entries/0/owner": "machine",
+    "0:/entries/0/digest": "machine"
+  }
+})
+
+function jsonValueRolesForSource(source) {
+  return typeof source === 'string' ? reviewedJsonValueRoles[createHash('sha256').update(source).digest('hex')] : undefined
+}
+
 // Exact MIME operands used by the project's HTTP, Blob and recorder callers.
 // These protocol names remain intact inside translated human diagnostics.
 const protocolMediaTypes = new Set(['application/json', 'application/xml', 'application/wasm', 'application/pdf',
@@ -857,22 +1558,23 @@ function optionsReviewReason(field, fixed, parent) {
     && fields.passed.kind === 'scalar' && ['true', 'false'].includes(fields.passed.value) && fields.reason.kind === 'string'
 }
 
-function jsonStringRole(field, fixed, parent) {
+function jsonStringRole(field, fixed, parent, reviewedRole) {
   if (optionsReviewReason(field, fixed, parent)) return 'text'
   if (fixed || machineFields.has(field) || field === 'default' && parent?.properties.some(property => property.key === 'enum')) return 'machine'
+  if (reviewedRole === 'text' || reviewedRole === 'machine') return reviewedRole
   return textFields.has(field) ? 'text' : 'review'
 }
 
-function jsonShape(node, errors, reviews, path = '', field = '', fixed = false, parent = null) {
+function jsonShape(node, errors, reviews, path = '', field = '', fixed = false, parent = null, reviewedRoles, example = 0) {
   if (node.kind === 'object') {
     const keys = node.properties.map(property => property.key)
     if (new Set(keys).size !== keys.length) errors.push({ code: 'JSON_DUPLICATE_KEY', path })
     return { kind: 'object', properties: node.properties.map(property => [property.key,
-      jsonShape(property.value, errors, reviews, path + '/' + pointer(property.key), property.key, jsonFixedScope(fixed, property.key), node)]).sort(([a], [b]) => a.localeCompare(b)) }
+      jsonShape(property.value, errors, reviews, path + '/' + pointer(property.key), property.key, jsonFixedScope(fixed, property.key), node, reviewedRoles, example)]).sort(([a], [b]) => a.localeCompare(b)) }
   }
-  if (node.kind === 'array') return { kind: 'array', elements: node.elements.map((item, index) => jsonShape(item, errors, reviews, path + '/' + index, field, fixed, parent)) }
+  if (node.kind === 'array') return { kind: 'array', elements: node.elements.map((item, index) => jsonShape(item, errors, reviews, path + '/' + index, field, fixed, parent, reviewedRoles, example)) }
   if (node.kind === 'scalar') return { kind: 'scalar', value: node.value }
-  const role = jsonStringRole(field, fixed, parent)
+  const role = jsonStringRole(field, fixed, parent, reviewedRoles?.[example + ':' + path])
   if (role === 'machine') return { kind: 'string', role, value: node.value }
   if (role === 'text') return { kind: 'string', role, blank: !node.value.trim() }
   reviews.push({ code: 'JSON_STRING_ROLE_UNRESOLVED', path })
@@ -975,7 +1677,7 @@ function bareMachineControls(source, reviews, links) {
  * remain governed by their existing contracts; this helper does not infer them.
  * Unknown syntax/roles require review, and cannot produce an automatic pass.
  */
-export function inspectSourceMessage(source) {
+function inspectMessage(source, reviewedJsonRoles) {
   const controls = { slots: [], escapedBraces: [], templates: [], json: [], code: {}, printf: [], bare: [], indexedFields: [], links: [], headingAnchors: [] }
   const errors = [], reviews = []
   if (typeof source !== 'string' || !source.trim()) {
@@ -985,7 +1687,7 @@ export function inspectSourceMessage(source) {
   const indexes = indexedFieldPaths(source), links = sourceLinks(source), anchors = headingAnchors(source)
   controls.indexedFields = bag(indexes.map(index => index.text)); controls.links = bag(links.map(link => link.text)); controls.headingAnchors = bag(anchors.map(anchor => anchor.text))
   const examples = jsonExamples(source, reviews, indexes), jsonBraces = new Set(examples.flatMap(item => item.braces))
-  controls.json = examples.map(item => jsonShape(item.node, errors, reviews))
+  controls.json = examples.map((item, index) => jsonShape(item.node, errors, reviews, '', '', false, null, reviewedJsonRoles, index))
   const expressions = [...source.matchAll(/\$\{[^{}]*\}/g)]
   const expressionRanges = new Map(expressions.map(match => [match.index, match[0]]))
   const slots = []
@@ -1036,25 +1738,30 @@ export function inspectSourceMessage(source) {
   return freeze({ controls, errors, reviewRequired: reviews.length > 0, reviews })
 }
 
+export function inspectSourceMessage(source) {
+  return inspectMessage(source, jsonValueRolesForSource(source))
+}
+
 // Only project translation results reach this check. Exempt exact, source-bound
 // machine occurrences, never all matching source characters or all JSON text.
 function inspectTargetHan(source, translated, expected, actual, errors, reviews, reviewedIdentityRanges = []) {
   const sourceExamples = jsonExamples(source, []), targetExamples = jsonExamples(translated, [])
+  const reviewedJsonRoles = jsonValueRolesForSource(source)
   const allowed = [...reviewedIdentityRanges], ambiguous = []
   const permit = (example, node) => allowed.push([example.positions?.[node.start].start ?? node.start,
     example.positions?.[node.end - 1].end ?? node.end])
   for (const [index, example] of targetExamples.entries()) {
     if (!sourceExamples[index] || !same(expected.controls.json[index], actual.controls.json[index])) continue
-    function visit(before, after, field = '', fixed = false, parent = null) {
+    function visit(before, after, field = '', fixed = false, parent = null, path = '') {
       if (before.kind === 'object' && after.kind === 'object') {
         for (const property of after.properties) {
           const original = before.properties.find(item => item.key === property.key)
           if (!original) continue
           permit(example, property.keyNode)
-          visit(original.value, property.value, property.key, jsonFixedScope(fixed, property.key), before)
+          visit(original.value, property.value, property.key, jsonFixedScope(fixed, property.key), before, path + '/' + pointer(property.key))
         }
-      } else if (before.kind === 'array' && after.kind === 'array') before.elements.forEach((item, i) => visit(item, after.elements[i], field, fixed, parent))
-      else if (before.kind === 'string' && after.kind === 'string' && before.value === after.value && jsonStringRole(field, fixed, parent) === 'machine') permit(example, after)
+      } else if (before.kind === 'array' && after.kind === 'array') before.elements.forEach((item, i) => visit(item, after.elements[i], field, fixed, parent, path + '/' + i))
+      else if (before.kind === 'string' && after.kind === 'string' && before.value === after.value && jsonStringRole(field, fixed, parent, reviewedJsonRoles?.[index + ':' + path]) === 'machine') permit(example, after)
     }
     visit(sourceExamples[index].node, example.node)
   }
@@ -1181,7 +1888,8 @@ export function validateSourceTranslation(source, translated, options = {}) {
     if (!views) return freeze({ valid: false, errors: [{ code: 'MESSAGE_REVIEWED_REFERENCE_EXAMPLE_CHANGED' }], reviewRequired: false, reviews: [] })
     return validateSourceTranslation(views.source, views.translated, { ...options, sourceRole: undefined })
   }
-  const expected = inspectSourceMessage(source), actual = inspectSourceMessage(translated)
+  const reviewedJsonRoles = jsonValueRolesForSource(source)
+  const expected = inspectMessage(source, reviewedJsonRoles), actual = inspectMessage(translated, reviewedJsonRoles)
   const actualReviews = actual.reviews.filter(issue => issue.code !== 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW')
   const errors = [...expected.errors.map(issue => ({ ...issue, side: 'source' })), ...actual.errors.map(issue => ({ ...issue, side: 'translation' }))]
   const reviews = [...expected.reviews.map(issue => ({ ...issue, side: 'source' })), ...actualReviews.map(issue => ({ ...issue, side: 'translation' }))]
@@ -1203,8 +1911,8 @@ export function validateSourceTranslation(source, translated, options = {}) {
       if (!filename) errors.push({ code: 'MESSAGE_DOWNLOAD_FILENAME_CHANGED' })
     } else errors.push({ code: 'MESSAGE_TRANSLATION_SOURCE_ROLE_INVALID' })
   }
-  const comparedSource = exampleViews ? inspectSourceMessage(exampleViews.source) : expected
-  const comparedTarget = exampleViews ? inspectSourceMessage(exampleViews.translated) : actual
+  const comparedSource = exampleViews ? inspectMessage(exampleViews.source, reviewedJsonRoles) : expected
+  const comparedTarget = exampleViews ? inspectMessage(exampleViews.translated, reviewedJsonRoles) : actual
   for (const [field, code] of [['slots', 'MESSAGE_SLOTS_CHANGED'], ['escapedBraces', 'MESSAGE_LITERAL_BRACES_CHANGED'], ['templates', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED'], ['json', 'MESSAGE_JSON_CONTROLS_CHANGED'], ['code', 'MESSAGE_CODE_CONTROLS_CHANGED'], ['printf', 'MESSAGE_FORMAT_CONTROLS_CHANGED'], ['bare', 'MESSAGE_BARE_CONTROLS_CHANGED'], ['indexedFields', 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED'], ['links', 'MESSAGE_URL_CONTROLS_CHANGED'], ['headingAnchors', 'MESSAGE_HEADING_ANCHOR_CONTROLS_CHANGED']]) {
     // Only an explicitly reviewed download or static preview basename has a human stem. Its
     // extension, dynamic slots, markup and format controls remain protected.

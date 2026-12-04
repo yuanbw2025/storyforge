@@ -469,6 +469,20 @@ test('keeps reviewed inline field, type and command names separate from JSON val
   assert.ok(inspectSourceMessage('{"name":"角色名"}').reviews.some(issue => issue.code === 'JSON_STRING_ROLE_UNRESOLVED'))
 })
 
+test('uses exact-source JSON pointer roles for human examples while retaining identities', () => {
+  const fixture = JSON.parse(readFileSync(new URL('../../tests/fixtures/i18n/reviewed-contract-identity-groups-v1.json', import.meta.url), 'utf8'))
+  const source = fixture.jsonRoleTestSource.message
+  const target = source.replace('Chapter checklist notes', 'Notes de révision de chapitre').replace('Your name', 'Votre nom')
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'fr' }).valid, true)
+  for (const invalid of [target.replace('MIT', 'Apache-2.0'), target.replace('yourname.chapter-checklist', 'other.plugin'),
+    target.replace('"name"', '"nom"'), target.replace('Votre nom', ''), target.replace('Votre nom', '你的署名')]) {
+    assert.equal(validateSourceTranslation(source, invalid, { targetLocale: 'fr' }).valid, false)
+  }
+  assert.ok(inspectSourceMessage(source + ' ').reviews.some(issue => issue.code === 'JSON_STRING_ROLE_UNRESOLVED'))
+  assert.ok(inspectSourceMessage('{"name":"My name","author":"Your name"}').reviewRequired)
+  assert.equal(validateSourceTranslation('{"enum":["固定"]}', '{"enum":["Translated"]}', { targetLocale: 'en' }).valid, false)
+})
+
 test('preserves explicit expression-kind and waiting-boolean pairs', () => {
   const source = 'expressionMode 映射：speech=speak/false，speech-awaiting-player=speak/true。'
   const target = 'expressionMode mapping: speech=speak/false, speech-awaiting-player=speak/true.'
