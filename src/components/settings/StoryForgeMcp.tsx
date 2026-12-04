@@ -120,6 +120,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_snapshot_delete: '永久删除指定备份快照',
   storyforge_workspace_delete: '永久删除选定工作区或作品',
   storyforge_world_work_select: '更换世界的当前作品',
+  storyforge_workshop_open: '打开创意工坊',
+  storyforge_workshop_community_catalog: '读取社区插件目录',
+  storyforge_workshop_install_file: '安装选定的插件文件',
+  storyforge_workshop_install_catalog: '从工坊目录安装插件',
+  storyforge_workshop_uninstall: '卸载指定版本的插件包',
   storyforge_longform_draft_start: '炉娘一键写长篇初稿',
   storyforge_longform_draft_continue: '继续炉娘长篇初稿',
   storyforge_longform_draft_read: '披露炉娘长篇初稿原件',
@@ -494,6 +499,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
   'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
+  'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
 }
 const PROMPT_ASSET_ACTIONS = {
   read: { zh: '导出原生提示词 JSON', en: 'Export the native prompt JSON' },
@@ -557,6 +563,11 @@ const APPEARANCE_NAMES = {
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
 }
 const FILE_CHOOSERS = {
+  'workshop-package': {
+    zh: ['选择 StoryForge 插件安装包', '选择 MCP 插件安装包'],
+    en: ['Choose a StoryForge plugin package', 'Choose the MCP plugin package'],
+    accept: '.sfplugin,.zip,application/zip',
+  },
   'work-cover': {
     zh: ['选择作品封面的原始图片', '选择 MCP 作品封面'],
     en: ['Choose the original image for the Work cover', 'Choose the MCP Work cover'],
@@ -983,9 +994,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
   const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
   const choosingCover = approval.name === 'storyforge_work_cover_upload'
+  const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const filePicker = choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
         : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
@@ -1049,6 +1061,25 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '当前作品' : 'Current work'} · {approval.worldWorkSelection.previousWorkTitle}</p>
       <p>{approval.worldWorkSelection.selection.kind === 'create'
         ? (zh ? '创建并切换到' : 'Create and switch to') : (zh ? '切换到' : 'Switch to')} · {approval.worldWorkSelection.targetTitle}</p>
+    </div>}
+    {approval.workshop?.kind === 'open' && approval.workshop.enablePreview && <p className="mt-2 text-sm">
+      {zh ? '打开前启用创意工坊开发预览。' : 'Enable Workshop development preview before opening it.'}
+    </p>}
+    {(approval.workshop?.kind === 'read-catalog' || approval.workshop?.kind === 'install-catalog') &&
+      <div className="mt-2 space-y-1 break-words text-sm">
+        <p>{zh ? '目录地址' : 'Catalog address'} · <code className="break-all">{approval.workshop.address}</code></p>
+        {approval.workshop.kind === 'install-catalog' && <>
+          <p>{approval.workshop.pluginId} · v{approval.workshop.version}</p>
+          <p>SHA-256 · <code className="break-all">{approval.workshop.digest}</code></p>
+          <p>{zh ? '下载校验后的安装包及依赖。启用时需要作者确认。'
+            : 'Download the verified package and dependencies. Activation requires author approval.'}</p>
+        </>}
+      </div>}
+    {approval.workshop?.kind === 'uninstall' && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.workshop.package.name} · v{approval.workshop.package.version}</p>
+      <p>SHA-256 · <code className="break-all">{approval.workshop.package.digest}</code></p>
+      <p>{zh ? '重装相同文件后，可以继续使用项目里的插件数据。'
+        : 'Reinstall the same file to use the plugin’s existing project data again.'}</p>
     </div>}
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
@@ -2197,6 +2228,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'work-cover' ? <>
         <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'workshop-package' ? <>
+        <p>{approval.file.preview.name} · v{approval.file.preview.version} · {approval.file.preview.author}</p>
+        <p>{zh ? '声明的能力' : 'Declared capabilities'} · {approval.file.preview.permissions.join('、') || (zh ? '无' : 'None')}</p>
+        <p>{zh ? '安装包保存在本机。启用时需要作者确认。' : 'Store the package locally. Activation requires author approval.'}</p>
       </> : approval.file.kind === 'reference-source' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'} · {approval.file.preview.chunks} {zh ? '块' : 'chunks'}</p>
         <p>{zh ? '保存用于续跑的本机原文。模型分析需要另行确认。' : 'Save the local source for resume. Model analysis requires a separate confirmation.'}</p>
@@ -2275,6 +2310,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
+            : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
+            : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
@@ -2453,6 +2490,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         </button>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-prompt-assets') }}>
           {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
+        </button>
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-workshop') }}>
+          {zh ? '授权管理本机工坊插件包' : 'Authorize local Workshop packages'}
         </button>
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-example-play') }}>
           {zh ? '授权游玩内置作品' : 'Authorize built-in game play'}

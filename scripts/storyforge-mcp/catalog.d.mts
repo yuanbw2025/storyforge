@@ -33,7 +33,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets' | 'device-example-play'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -281,6 +281,15 @@ export interface McpToolArguments {
     | { kind: 'embedding-enabled'; enabled: boolean }
     | { kind: 'remember-credential'; enabled: boolean } }
   storyforge_workspace_get: Record<string, never>
+  storyforge_workshop_status: Record<string, never>
+  storyforge_workshop_open: RequestKey & { page: 'discover' | 'installed'; enablePreview?: boolean }
+  storyforge_workshop_catalog: { query?: string; kind?: 'feature' | 'content' | 'bundle'; offset?: number }
+  storyforge_workshop_community_catalog: RequestKey & McpToolArguments['storyforge_workshop_catalog'] & { address: string }
+  storyforge_workshop_installed: { pluginId?: string; offset?: number }
+  storyforge_workshop_install_file: RequestKey
+  storyforge_workshop_install_catalog: RequestKey & { source: { kind: 'official' } | { kind: 'community'; address: string };
+    expectedRevision: string; pluginId: string; version: string; digest: string }
+  storyforge_workshop_uninstall: RequestKey & { packageId: number; digest: string }
   storyforge_world_work_list: { offset?: number }
   storyforge_world_work_select: RequestKey & { expectedRevision: string; selection:
     { kind: 'create'; title: string } | { kind: 'activate'; workId: number } }

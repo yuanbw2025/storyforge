@@ -1297,6 +1297,120 @@ test('MCP generates, discloses and adopts a native AI cover after independent au
   } finally { releaseWait(); await client.close() }
 })
 
+test('MCP manages verified local and catalog Workshop packages without activating them', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '工坊验收作品')
+  const communityAddress = 'https://workshop.example.invalid/catalog.json'
+  let communityReads = 0
+  await page.route(communityAddress, async route => {
+    communityReads++
+    await route.fulfill({ json: { format: 1, name: '验收目录', entries: [] }, headers: { 'access-control-allow-origin': '*' } })
+  })
+  let client = await connect(page, '授权管理本机工坊插件包')
+  const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (name = '确认执行') => approval.getByRole('button', { name, exact: true }).click()
+  const fixturePluginId = 'mcp.workshop-fixture'
+  const installed = (pluginId?: string) => invoke(client, 'workshop_installed', pluginId ? { pluginId } : {})
+  try {
+    expect((await invoke(client, 'workshop_status')).result).toMatchObject({ previewEnabled: false })
+    expect((await installed()).state).toBe('not_available')
+    const open = await invoke(client, 'workshop_open', { requestKey: 'open-workshop-preview', page: 'discover', enablePreview: true })
+    expect(open.state).toBe('awaiting_author')
+    expect((await invoke(client, 'workshop_status')).result?.previewEnabled).toBe(false)
+    await approve()
+    expect((await waitForOperation(client, open.operationId!, 'completed')).result).toMatchObject({ previewEnabled: true, path: '/workshop/discover' })
+    await expect(page.getByTestId('plugin-workshop')).toBeVisible()
+
+    const community = await invoke(client, 'workshop_community_catalog', { requestKey: 'approve-community-catalog', address: communityAddress })
+    expect(community.state).toBe('awaiting_author')
+    await expect(approval).toContainText(communityAddress)
+    expect(communityReads).toBe(0)
+    await approve()
+    expect((await waitForOperation(client, community.operationId!, 'completed')).result).toMatchObject({ name: '验收目录', entries: [] })
+    expect(communityReads).toBe(1)
+
+    const catalog = await invoke(client, 'workshop_catalog')
+    const official = (catalog.result?.entries as { id: string; version: string; digest: string }[])
+      .find(entry => entry.id === 'storyforge.world-timeline')!
+    const catalogInput = { source: { kind: 'official' }, pluginId: official.id, version: official.version, digest: official.digest }
+    const stale = await invoke(client, 'workshop_install_catalog', { ...catalogInput, requestKey: 'stale-official-catalog', expectedRevision: '0'.repeat(64) })
+    expect(stale.state).toBe('awaiting_author')
+    await approve('安装插件包')
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect((await installed()).result?.total).toBe(0)
+
+    const offered = await invoke(client, 'workshop_install_catalog', { ...catalogInput, requestKey: 'install-official-dependencies',
+      expectedRevision: catalog.result?.revision })
+    expect(offered.state).toBe('awaiting_author')
+    expect((await installed()).result?.total).toBe(0)
+    await approve('安装插件包')
+    const fromCatalog = await waitForOperation(client, offered.operationId!, 'committed')
+    expect((fromCatalog.result?.packages as { pluginId: string }[]).map(pkg => pkg.pluginId)).toEqual(['storyforge.calendar', official.id])
+    await simulateMcpReplyLoss(page, offered.operationId!)
+    expect(await waitForOperation(client, offered.operationId!, 'committed')).toEqual(fromCatalog)
+
+    const zip = await JSZip.loadAsync(await readFile('public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin'))
+    const manifest = JSON.parse(await zip.file('manifest.json')!.async('string'))
+    Object.assign(manifest, { id: fixturePluginId, name: '工坊插件验收包',
+      content: [{ key: 'record', schemaId: 'note', payload: { text: '保留的插件记录' } }] })
+    zip.file('manifest.json', JSON.stringify(manifest))
+    zip.file('main.js', 'globalThis.__mcpWorkshopEvaluated = true; export default function(){return {activate(){}}}')
+    const packageBytes = await zip.generateAsync({ type: 'nodebuffer' })
+    const digest = createHash('sha256').update(packageBytes).digest('hex')
+    const install = await invoke(client, 'workshop_install_file', { requestKey: 'install-author-selected-plugin' })
+    const file = approval.getByLabel('选择 MCP 插件安装包')
+    await file.setInputFiles({ name: 'broken.sfplugin', mimeType: 'application/zip', buffer: Buffer.from('invalid ZIP') })
+    await expect(approval.getByRole('alert')).toBeVisible()
+    await expect(approval.getByRole('button', { name: '安装插件包' })).toBeDisabled()
+    await file.setInputFiles({ name: 'workshop-fixture.sfplugin', mimeType: 'application/zip', buffer: packageBytes })
+    await expect(approval.getByText('workshop-fixture.sfplugin', { exact: true })).toBeVisible()
+    expect((await invoke(client, 'operation_get', { operationId: install.operationId })).result).toMatchObject({ pluginId: fixturePluginId, sha256: digest })
+    expect((await installed(fixturePluginId)).result?.total).toBe(0)
+    await approve('安装插件包')
+    const saved = await waitForOperation(client, install.operationId!, 'committed')
+    const [pkg] = saved.result?.packages as { id: number; digest: string }[]
+    expect(pkg.digest).toBe(digest)
+    await simulateMcpReplyLoss(page, install.operationId!)
+    expect(await waitForOperation(client, install.operationId!, 'committed')).toEqual(saved)
+    expect(await page.evaluate(() => Reflect.get(globalThis, '__mcpWorkshopEvaluated'))).toBeUndefined()
+    await page.getByRole('link', { name: '已安装', exact: true }).click()
+    await expect(page).toHaveURL(/\/workshop\/installed(?:\?|$)/)
+    await page.getByLabel('插件工作区').selectOption(String(projectId))
+    const card = page.locator('.sf-workshop-card').filter({ has: page.getByRole('heading', { name: '工坊插件验收包', exact: true }) })
+    await expect(card.getByRole('button', { name: '启用', exact: true })).toBeEnabled()
+    await card.getByRole('button', { name: '启用', exact: true }).click()
+    await page.getByRole('button', { name: '信任并启用', exact: true }).click()
+    await expect(card.getByRole('button', { name: '停用', exact: true })).toBeVisible()
+    const remove = (requestKey: string) => invoke(client, 'workshop_uninstall', { requestKey, packageId: pkg.id, digest: pkg.digest })
+    const blocked = await remove('reject-active-plugin-removal')
+    await approve('卸载插件包')
+    await waitForOperation(client, blocked.operationId!, 'conflict')
+    expect((await installed(fixturePluginId)).result?.total).toBe(1)
+    await card.getByRole('button', { name: '停用', exact: true }).click()
+    await expect(card.getByRole('button', { name: '启用', exact: true })).toBeVisible()
+
+    const removing = await remove('remove-the-disabled-plugin')
+    await approve('卸载插件包')
+    const removed = await waitForOperation(client, removing.operationId!, 'committed')
+    expect(removed.result?.removed).toMatchObject({ id: pkg.id, digest })
+    await simulateMcpReplyLoss(page, removing.operationId!)
+    expect(await waitForOperation(client, removing.operationId!, 'committed')).toEqual(removed)
+    expect((await installed(fixturePluginId)).result?.total).toBe(0)
+    await expect(card).toHaveCount(0)
+    expect(await page.evaluate(async ({ projectId, pluginId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const rows = await db.extensionRecords.where('projectId').equals(projectId).toArray()
+      return rows.find(row => row.pluginId === pluginId)?.payload
+    }, { projectId, pluginId: fixturePluginId })).toEqual({ text: '保留的插件记录' })
+    await client.close()
+    await page.goto('./home/settings?project=' + projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await client.listTools()).tools.some(tool => tool.name.startsWith('storyforge_workshop_'))).toBe(false)
+  } finally { await client.close() }
+})
+
 test('MCP creates and switches native works in one world with a recoverable author receipt', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

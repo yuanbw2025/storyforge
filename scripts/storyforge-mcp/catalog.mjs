@@ -10,7 +10,8 @@ const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...promptAssets, ...examples])
+const workshop = ['device-workshop']
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
@@ -360,6 +361,10 @@ const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
 const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEpisode).min(1).max(200),
   providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
+const workshopCatalogQuery = { query: z.string().max(500).optional(), kind: z.enum(['feature', 'content', 'bundle']).optional(), offset }
+const workshopCatalogAddress = z.string().trim().min(1).max(2048)
+const workshopPluginId = z.string().max(120).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/)
+const workshopPluginVersion = z.string().max(80).regex(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
   z.strictObject({ mode: z.literal('chapters'), chapterIds: z.array(id).min(1).max(1_000) }),
@@ -502,6 +507,30 @@ const registry = Object.freeze({
   storyforge_library_open: tool(library, 'Open a selected library item in StoryForge',
     'Ask the author to open one native workbench or world. Use the exact identity and revision from library_list.',
     { requestKey, itemType: z.enum(['work', 'world']), itemId: id, expectedUpdatedAt: id, workspaceUid: z.string().min(1).max(128) }),
+  storyforge_workshop_status: tool(workshop, 'Read the native Workshop availability',
+    'Check the author device’s Workshop preview and safe mode.', {}, { readOnlyHint: true }),
+  storyforge_workshop_open: tool(workshop, 'Open the native Workshop',
+    'Ask the author to open Workshop discovery or installed packages. A separate explicit choice can turn on the existing development preview.',
+    { requestKey, page: z.enum(['discover', 'installed']), enablePreview: z.boolean().optional() }),
+  storyforge_workshop_catalog: tool(workshop, 'Read the built-in Workshop catalog',
+    'Read a filtered page and revision of the native StoryForge catalog.', workshopCatalogQuery, { readOnlyHint: true }),
+  storyforge_workshop_community_catalog: tool(workshop, 'Read an author-approved community catalog',
+    'Ask the author to read the specified catalog in StoryForge. Returns a filtered page and the catalog revision.',
+    { requestKey, address: workshopCatalogAddress, ...workshopCatalogQuery }, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_workshop_installed: tool(workshop, 'List Workshop packages installed on this device',
+    'Read exact installed versions, SHA-256, ownership and declared capabilities from the native package library.',
+    { pluginId: workshopPluginId.optional(), offset }, { readOnlyHint: true }),
+  storyforge_workshop_install_file: tool(workshop, 'Install an author-selected StoryForge plugin package',
+    'Ask the author to select and confirm a local sfplugin or ZIP. StoryForge verifies and installs the file for later activation.',
+    { requestKey }),
+  storyforge_workshop_install_catalog: tool(workshop, 'Install a verified Workshop catalog package',
+    'After author confirmation, install the exact package and declared dependencies from the reviewed catalog revision.',
+    { requestKey, source: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('official') }),
+      z.strictObject({ kind: z.literal('community'), address: workshopCatalogAddress })]),
+      expectedRevision: hash, pluginId: workshopPluginId, version: workshopPluginVersion, digest: hash }, { openWorldHint: true }),
+  storyforge_workshop_uninstall: tool(workshop, 'Uninstall one Workshop package version',
+    'Ask for author confirmation. StoryForge requires the exact installed package to be inactive in every scope and preserves project data.',
+    { requestKey, packageId: id, digest: hash }, { destructiveHint: true }),
   storyforge_short_novel_expansion_preview: tool(workspace, 'Inspect the native short-novel expansion',
     'Read the exact short Work, manuscript, revision, original release and target word count before requesting expansion.', {}, { readOnlyHint: true }),
   storyforge_short_novel_expand: tool(author, 'Back up and expand the short novel into a longform Work',

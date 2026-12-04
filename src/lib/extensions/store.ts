@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { readPackage, verifyInstalledPackage } from './package'
 import { validateData } from './schema'
@@ -20,16 +21,58 @@ export async function assertExtensionScope(scope: ExtensionScope): Promise<void>
   const owner = scope.worldId ? await db.worlds.get(scope.worldId) : await db.works.get(scope.workId ?? -1)
   if (!project || !owner || owner.projectId !== scope.projectId || (!!scope.worldId === !!scope.workId) || scope.ownerKey !== `${scope.worldId ? 'world' : 'work'}:${owner.code}`) throw new Error('插件作用域已失效')
 }
-export async function installPackage(bytes: ArrayBuffer): Promise<ExtensionPackage> {
+export type ExtensionPackageSummary = Omit<ExtensionPackage, 'bytes'>
+
+export async function listInstalledExtensionPackages(): Promise<ExtensionPackageSummary[]> {
+  const rows: ExtensionPackageSummary[] = []
+  await db.extensionPackages.each(pkg => {
+    const { bytes: _bytes, ...summary } = pkg
+    rows.push(summary)
+  })
+  return rows
+}
+
+export async function readInstalledExtensionPackage(id: number, digest: string): Promise<ExtensionPackage> {
+  const pkg = await db.extensionPackages.get(id)
+  if (!pkg || pkg.digest !== digest) throw new Error('安装状态已变化，请刷新后重试')
+  return pkg
+}
+
+export type ExtensionPackageIdentity = Pick<ExtensionPackage, 'pluginId' | 'version' | 'digest'>
+type ExpectedInstall = ExtensionPackageIdentity & Partial<Pick<ExtensionManifest, 'kind' | 'owner' | 'dependencies'>>
+
+export interface ExtensionPackageAuthority {
+  signal?: AbortSignal
+  assertAuthority(transaction?: Transaction): void | Promise<void>
+}
+
+export class ExtensionPackageConflict extends Error {}
+
+export async function installPackage(
+  bytes: ArrayBuffer, options?: { expected?: ExpectedInstall; authority?: ExtensionPackageAuthority },
+): Promise<ExtensionPackage> {
   const verified = await readPackage(bytes)
-  return db.transaction('rw', db.extensionPackages, async () => {
+  const { expected, authority } = options ?? {}
+  if (expected) {
+    const { manifest, digest } = verified
+    if (digest !== expected.digest) throw new Error('下载内容与已核对的哈希不一致')
+    if (manifest.id !== expected.pluginId || manifest.version !== expected.version
+      || (expected.kind && manifest.kind !== expected.kind) || (expected.owner && manifest.owner !== expected.owner)
+      || (expected.dependencies && (Object.keys(expected.dependencies).length !== Object.keys(manifest.dependencies).length
+        || Object.entries(expected.dependencies).some(([id, version]) => manifest.dependencies[id] !== version)))) {
+      throw new Error('目录与安装包身份、归属或依赖不一致')
+    }
+  }
+  return db.transaction('rw', db.extensionPackages, async transaction => {
+    await authority?.assertAuthority(transaction)
     const old = await db.extensionPackages.where('[pluginId+version]').equals([verified.manifest.id, verified.manifest.version]).first()
     if (old) {
-      if (old.digest !== verified.digest) throw new Error('同一插件版本已存在不同内容，请作者增加版本号')
+      if (old.digest !== verified.digest) throw new ExtensionPackageConflict('同一插件版本已存在不同内容，请作者增加版本号')
       return old
     }
     const row: ExtensionPackage = { pluginId: verified.manifest.id, version: verified.manifest.version, digest: verified.digest, manifest: verified.manifest, bytes: bytes.slice(0), installedAt: Date.now() }
     row.id = await db.extensionPackages.add(row)
+    await authority?.assertAuthority()
     return row
   })
 }
@@ -132,11 +175,16 @@ export async function disablePackage(profile: ExtensionProfile): Promise<void> {
     await db.extensionOperations.add({ ...scopeOf(current), profileId: current.id!, kind: 'disable', fromGeneration: current.generation, toGeneration: current.generation, fromDigest: current.digest, toDigest: current.digest, detail: '保留数据和版本契约', createdAt: Date.now() })
   })
 }
-export async function uninstallPackage(pkg: ExtensionPackage): Promise<void> {
-  await db.transaction('rw', db.extensionProfiles, db.extensionPackages, async () => {
+export async function uninstallPackage(pkg: ExtensionPackage, authority?: ExtensionPackageAuthority): Promise<void> {
+  await db.transaction('rw', db.extensionProfiles, db.extensionPackages, async transaction => {
+    await authority?.assertAuthority(transaction)
+    const installed = await db.extensionPackages.get(pkg.id!)
+    if (!installed) return
+    if (installed.digest !== pkg.digest) throw new Error('安装状态已变化，请刷新后重试')
     const active = (await db.extensionProfiles.where('pluginId').equals(pkg.pluginId).toArray()).some(profile => profile.digest === pkg.digest && profile.enabled)
-    if (active) throw new Error('请先在所有作用域停用此版本；卸载会保留作品中的插件数据')
+    if (active) throw new ExtensionPackageConflict('请先在所有作用域停用此版本；卸载会保留作品中的插件数据')
     await db.extensionPackages.delete(pkg.id!)
+    await authority?.assertAuthority()
   })
 }
 export function scopeOf(row: ExtensionScope): ExtensionScope {
