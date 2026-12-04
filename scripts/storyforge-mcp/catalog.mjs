@@ -382,6 +382,9 @@ const registry = Object.freeze({
   storyforge_device_model_connection_test: tool(modelConfig, 'Run StoryForge’s native short model connection test',
     'Approve one fixed native probe of the current local model connection. It may consume quota. This test sends no project content.',
     { requestKey, expectedRevision: hash }, { destructiveHint: false, openWorldHint: true }),
+  storyforge_device_model_connection_edit: tool(modelConfig, 'Request a local edit of a StoryForge model connection',
+    'Open an author-only form to change the chat or embedding connection. The author supplies connection details in the application.',
+    { requestKey, expectedRevision: hash, connection: z.enum(['chat', 'embedding']) }, { destructiveHint: true }),
   storyforge_device_model_metadata_refresh: tool(modelConfig, 'Read current model service metadata',
     'Approve native provider metadata lookup, either its model list or evidence for the selected model’s capacity. No project content is sent.',
     { requestKey, expectedRevision: hash, metadata: z.discriminatedUnion('kind', [
@@ -401,6 +404,7 @@ const registry = Object.freeze({
       z.strictObject({ kind: z.literal('temperature'), value: z.number().min(0).max(2) }),
       z.strictObject({ kind: z.literal('team-budget'), profile: z.enum(['economy', 'balanced', 'expanded', 'service-capacity']) }),
       z.strictObject({ kind: z.literal('embedding-enabled'), enabled: z.boolean() }),
+      z.strictObject({ kind: z.literal('remember-credential'), enabled: z.boolean() }),
     ]) }, { destructiveHint: true }),
   storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
     'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',

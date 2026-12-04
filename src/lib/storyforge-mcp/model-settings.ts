@@ -8,12 +8,13 @@ import { discoverModelCapacityV1, getModelCapacityV1, type ModelCapacityV1 } fro
 import { fetchOpenAIModels } from '../ai/model-list'
 import { getUsdCnyRate, readAIUsageEntries, summarizeAIUsage } from '../ai/usage-log'
 import { resolveAgentTeamBudgetPolicy } from '../agent/team-budget'
-import type { AIConfig } from '../types'
+import { PROVIDER_PRESETS, type AIConfig, type AIProvider } from '../types'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
 type Request = McpToolArguments['storyforge_device_model_config_change']
 type Probe = McpToolArguments['storyforge_device_model_connection_test']
 type Metadata = McpToolArguments['storyforge_device_model_metadata_refresh']
+type ConnectionEdit = McpToolArguments['storyforge_device_model_connection_edit']
 type State = ReturnType<typeof useAIConfigStore.getState>
 
 // A revision binds the private configuration without publishing a reusable
@@ -36,9 +37,10 @@ async function revision(stamp: string): Promise<string> {
   return Array.from(new Uint8Array(signature), value => value.toString(16).padStart(2, '0')).join('')
 }
 
-const safeLabel = (value: string) => value.replace(/\bhttps?:\/\/\S+/gi, '[local endpoint]')
+const safeLabel = (value: string, secret?: string) => secret && value.includes(secret)
+  ? '[private value]' : value.replace(/\bhttps?:\/\/\S+/gi, '[local endpoint]')
 const modelIdentity = (config: Pick<AIConfig, 'provider' | 'model' | 'apiKey'>, hasKey = Boolean(config.apiKey)) => ({
-  provider: config.provider, model: safeLabel(config.model), credentialConfigured: hasKey,
+  provider: config.provider, model: safeLabel(config.model, config.apiKey), credentialConfigured: hasKey,
 })
 
 function discloseCapacity(capacity: ModelCapacityV1) {
@@ -181,6 +183,14 @@ function planChange(state: State, change: Request['change']) {
         return (after: State) => after.embedding.enabled === change.enabled
       },
     }
+    case 'remember-credential': return {
+      target: 'device', current: state.rememberApiKey ? 'on-device' : 'session', next: change.enabled ? 'on-device' : 'session',
+      affectedRoutes: [],
+      apply: () => {
+        state.setRememberApiKey(change.enabled)
+        return (after: State) => after.rememberApiKey === change.enabled
+      },
+    }
   }
 }
 
@@ -291,3 +301,70 @@ export async function refreshMcpModelMetadata(auth: McpAuthorization, input: Met
   return { state: 'completed' as const, result: { models: models.slice(offset, offset + 200), total: models.length,
     nextOffset: offset + 200 < models.length ? offset + 200 : null } }
 }
+
+export interface McpModelConnectionDraft {
+  provider: AIProvider
+  baseUrl: string
+  model: string
+  credential: 'keep' | 'replace' | 'clear'
+  apiKey: string
+}
+
+const connectionProviders = [...Object.keys(PROVIDER_PRESETS), 'custom'] as AIProvider[]
+
+function modelConnectionSource(state: State, input: ConnectionEdit) {
+  return input.connection === 'chat' ? state.config : state.embedding
+}
+
+export async function previewMcpModelConnectionEdit(auth: McpAuthorization, input: ConnectionEdit) {
+  const { state } = await checkedCurrent(auth, input.expectedRevision)
+  const { provider, baseUrl, model, apiKey } = modelConnectionSource(state, input)
+  return { kind: 'connection-edit' as const, connection: input.connection, target: input.connection, current: provider,
+    next: null, affectedRoutes: [], affectsCover: false, destination: undefined,
+    initial: { provider, baseUrl, model }, hasKey: Boolean(apiKey),
+    providers: connectionProviders.filter(option => input.connection === 'chat' || option !== 'codex'),
+  }
+}
+
+function parseAuthorModelConnection(input: ConnectionEdit, draft: McpModelConnectionDraft) {
+  if (!connectionProviders.includes(draft.provider) || (input.connection === 'embedding' && draft.provider === 'codex')) {
+    throw new McpActionError('invalid_input', 'The selected connection provider is unavailable in StoryForge.')
+  }
+  const model = draft.model.trim()
+  if (model.length > 256 || (draft.provider !== 'codex' && !model)) {
+    throw new McpActionError('invalid_input', 'Enter the model identifier in StoryForge.')
+  }
+  if (draft.provider === 'codex') return { provider: draft.provider,
+    baseUrl: PROVIDER_PRESETS.codex.baseUrl!, model, apiKey: '' }
+  const { baseUrl } = normalizeOpenAIBaseUrl(draft.baseUrl)
+  try {
+    const endpoint = new URL(baseUrl, location.href)
+    if (!/^(?:https?:\/\/|\/(?!\/))/i.test(baseUrl) || baseUrl.length > 4096 || !['https:', 'http:'].includes(endpoint.protocol) ||
+      endpoint.username || endpoint.password || endpoint.search || endpoint.hash) throw new Error('Invalid credential-free endpoint')
+  } catch {
+    throw new McpActionError('invalid_input', 'Enter a valid service root without credentials in its address.')
+  }
+  const secret = draft.credential === 'replace' ? draft.apiKey.trim() : ''
+  if ((draft.credential === 'replace' && !secret) || secret.length > 16_384 || /[\r\n]/.test(secret)) {
+    throw new McpActionError('invalid_input', 'Enter a valid connection credential in StoryForge.')
+  }
+  return { provider: draft.provider, baseUrl, model, ...(draft.credential !== 'keep' && { apiKey: secret }) }
+}
+
+export async function editMcpModelConnection(auth: McpAuthorization, input: ConnectionEdit, draft: McpModelConnectionDraft) {
+  const { state, stamp } = await checkedCurrent(auth, input.expectedRevision)
+  const patch = parseAuthorModelConnection(input, draft)
+  assertModelSettingsAuthority(auth)
+  if (modelSettingState().stamp !== stamp) throw changed()
+  if (input.connection === 'chat') state.setConfig(patch)
+  else state.setEmbeddingConfig(patch)
+  const actual = modelConnectionSource(useAIConfigStore.getState(), input)
+  if (actual.provider !== patch.provider || actual.model !== patch.model || actual.baseUrl !== patch.baseUrl ||
+    (patch.apiKey !== undefined && actual.apiKey !== patch.apiKey)) {
+    throw new Error('The approved StoryForge model connection could not be read back.')
+  }
+  return { ...await describeMcpModelSettings(auth), connection: input.connection }
+}
+
+export type McpModelSettingsReview = Awaited<ReturnType<typeof previewMcpModelSettings> |
+  ReturnType<typeof previewMcpModelConnection> | ReturnType<typeof previewMcpModelMetadata> | ReturnType<typeof previewMcpModelConnectionEdit>>

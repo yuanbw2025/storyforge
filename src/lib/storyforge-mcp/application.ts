@@ -13,7 +13,7 @@ import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
-import type { previewMcpModelConnection, previewMcpModelMetadata, previewMcpModelSettings } from './model-settings'
+import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -218,7 +218,7 @@ interface PendingRequest {
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
-  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection> | ReturnType<typeof previewMcpModelMetadata>>
+  modelSettings?: McpModelSettingsReview
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -379,7 +379,7 @@ export interface McpApproval {
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
-  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings> | ReturnType<typeof previewMcpModelConnection> | ReturnType<typeof previewMcpModelMetadata>>
+  modelSettings?: McpModelSettingsReview
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -2426,6 +2426,10 @@ export class McpApplication {
       const { previewMcpModelConnection } = await import('./model-settings')
       pending.modelSettings = await previewMcpModelConnection(this.auth, command.args)
     }
+    if (command.name === 'storyforge_device_model_connection_edit') {
+      const { previewMcpModelConnectionEdit } = await import('./model-settings')
+      pending.modelSettings = await previewMcpModelConnectionEdit(this.auth, command.args)
+    }
     if (command.name === 'storyforge_device_model_metadata_refresh') {
       const { previewMcpModelMetadata } = await import('./model-settings')
       pending.modelSettings = await previewMcpModelMetadata(this.auth, command.args)
@@ -4079,13 +4083,15 @@ export class McpApplication {
     return mcpReceiptResult(row)
   }
 
-  async approve(id: string, visualInspectionConfirmed = false, creatorAcknowledgements?: OpenWorldCreatorAcknowledgements): Promise<void> {
+  async approve(id: string, visualInspectionConfirmed = false, creatorAcknowledgements?: OpenWorldCreatorAcknowledgements,
+    modelConnectionDraft?: McpModelConnectionDraft): Promise<void> {
     assertMcpAuthorization(this.auth)
     const pending = this.pending.get(id)
     if (!pending || this.executing.has(id)) return
     const { command, file } = pending
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command.name) && !file) return
+    if (command.name === 'storyforge_device_model_connection_edit' && !modelConnectionDraft) return
     if ((pending.comic?.visualInspection || pending.openWorldCreator?.visual) && !visualInspectionConfirmed) return
     const briefReview = creatorAcknowledgements?.brief
     const budgetReview = creatorAcknowledgements?.preflight
@@ -4251,6 +4257,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
         || command.name === 'storyforge_scene_verify_generate'
+        || command.name === 'storyforge_device_model_connection_test' || command.name === 'storyforge_device_model_metadata_refresh'
         || (command.name === 'storyforge_open_world_creator_edit_generate' && command.args.edit.mode === 'agent')
         || (command.name === 'storyforge_open_world_creator_edit_control' && pending.openWorldCreator?.editControl?.sendsModel === true)
         || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
@@ -4260,7 +4267,7 @@ export class McpApplication {
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements))
-        : await this.window.withSavedAuthorState(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements))
+        : await this.window.withSavedAuthorState(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements, modelConnectionDraft))
       await update({ state, result, message })
     } catch (error) {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
@@ -4353,7 +4360,7 @@ export class McpApplication {
   }
 
   private async execute(pending: PendingRequest, row: McpReceipt, visualInspectionConfirmed: boolean,
-    creatorAcknowledgements?: OpenWorldCreatorAcknowledgements): Promise<McpResult> {
+    creatorAcknowledgements?: OpenWorldCreatorAcknowledgements, modelConnectionDraft?: McpModelConnectionDraft): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
     const { command, file } = pending
     if (command.name === 'storyforge_project_import_backup') {
@@ -4407,6 +4414,11 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_connection_test') {
       const { testMcpModelConnection } = await import('./model-settings')
       return testMcpModelConnection(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_model_connection_edit') {
+      if (!modelConnectionDraft) throw mcpUnavailable()
+      const { editMcpModelConnection } = await import('./model-settings')
+      return { state: 'committed', result: await editMcpModelConnection(this.auth, command.args, modelConnectionDraft) }
     }
     if (command.name === 'storyforge_device_model_metadata_refresh') {
       const { refreshMcpModelMetadata } = await import('./model-settings')

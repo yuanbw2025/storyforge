@@ -128,6 +128,33 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     }
   })
 
+  it('MCP keeps author-entered connection credentials inside the existing browser store', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings, editMcpModelConnection, previewMcpModelConnectionEdit } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { parseMcpTool } = await import('../../scripts/storyforge-mcp/catalog.mjs')
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const request = { requestKey: 'fixture-native-connection', expectedRevision: revision, connection: 'chat' as const }
+    const secret = 'fixture-author-only-secret'
+    const baseUrl = 'https://author-only.example.invalid/v1'
+    const draft = { provider: 'custom' as const, model: 'author-model', baseUrl, credential: 'replace' as const, apiKey: secret }
+    expect(parseMcpTool('device-model-config', 'storyforge_device_model_connection_edit', { ...request, apiKey: secret }).ok).toBe(false)
+    const preview = await previewMcpModelConnectionEdit(auth, request)
+    expect(preview.providers).toContain('custom')
+    expect(preview.initial).not.toHaveProperty('apiKey')
+    const confirmed = await editMcpModelConnection(auth, request, draft)
+    expect(confirmed).toMatchObject({ connection: 'chat', model: { model: 'author-model', credentialConfigured: true } })
+    expect(JSON.stringify(confirmed)).not.toContain(secret)
+    expect(JSON.stringify(confirmed)).not.toContain(baseUrl)
+    expect(store.getState().config.apiKey).toBe(secret)
+    expect(JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}').apiKey).toBe('')
+    await editMcpModelConnection(auth, { ...request, expectedRevision: confirmed.revision, requestKey: 'fixture-other-origin' },
+      { ...draft, baseUrl: 'https://other-origin.example.invalid/v1', credential: 'keep', apiKey: '' })
+    expect(store.getState().config.apiKey).toBe('')
+  })
+
   it('默认只把 API Key 存入 sessionStorage,localStorage 配置不落 key', async () => {
     const useAIConfigStore = await freshStore()
     useAIConfigStore.getState().setConfig({ apiKey: 'sk-session' })

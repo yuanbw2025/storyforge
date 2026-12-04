@@ -10,6 +10,7 @@ import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
 import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/open-world-creator-media'
+import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
 import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQualityChecks } from '../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
@@ -18,7 +19,7 @@ import {
   mcpStdioConfiguration, openMcpWindow, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
   type McpWindowConnection,
 } from '../../lib/storyforge-mcp/channel'
-import type { Project } from '../../lib/types'
+import { PROVIDER_PRESETS, type Project } from '../../lib/types'
 import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-sharing'
 import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/layers'
 import { IS_MODEL_DISABLED_BUILD } from '../../lib/showcase/policy'
@@ -44,6 +45,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
+  storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
   storyforge_device_model_metadata_refresh: '读取当前模型连接的服务元数据',
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
@@ -447,6 +449,8 @@ const MODEL_SETTING_NAMES = {
   'embedding-enabled': { zh: '设置语义检索连接开关', en: 'Change whether semantic search uses its connection' },
   'connection-test': { zh: '发送一次最小连接测试', en: 'Send one short connection probe' },
   'metadata-refresh': { zh: '读取服务元数据', en: 'Read service metadata' },
+  'connection-edit': { zh: '编辑模型连接', en: 'Edit model connection' },
+  'remember-credential': { zh: '设置本机密钥保存期限', en: 'Set local credential retention' },
 }
 const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
@@ -727,6 +731,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
+  const connectionEdit = approval.modelSettings?.kind === 'connection-edit' ? approval.modelSettings : undefined
+  const [modelConnectionDraft, setModelConnectionDraft] = useState<McpModelConnectionDraft | undefined>(() => connectionEdit
+    ? { ...connectionEdit.initial, credential: 'keep', apiKey: '' } : undefined)
   const [creatorAcknowledgements, setCreatorAcknowledgements] = useState<TextOpenWorldCreatorBriefAcknowledgementsV1>({
     sourceIdentityReviewed: false, productBoundaryReviewed: false, unresolvedItemsClosed: false, directPublishWorkflowReviewed: false,
   })
@@ -1676,8 +1683,55 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.modelSettings.kind === 'metadata-refresh' && <p>{approval.modelSettings.metadata === 'models'
         ? (zh ? '请求模型列表' : 'Request model list')
         : (zh ? '读取所选模型的容量证据' : 'Request capacity evidence for the selected model')}</p>}
+      {approval.modelSettings.kind === 'remember-credential' && <p>{zh
+        ? '此选项决定聊天和语义检索密钥保存在浏览器本地，还是只保存到当前会话结束。'
+        : 'This setting keeps chat and embedding credentials in this browser or limits them to the current session.'}</p>}
       {!!approval.modelSettings.affectedRoutes.length && <p>{zh ? '受影响的任务路由' : 'Affected task routes'} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
       {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
+    </div>}
+    {connectionEdit && modelConnectionDraft && <div className="mt-3 grid gap-2 text-sm">
+      <label className="grid gap-1">
+        {zh ? '模型服务提供商' : 'Model provider'}
+        <select value={modelConnectionDraft.provider} onChange={event => {
+          const provider = connectionEdit.providers.find(option => option === event.target.value)
+          if (!provider) return
+          const defaults = PROVIDER_PRESETS[provider]
+          setModelConnectionDraft({ provider, baseUrl: defaults?.baseUrl ?? '', model: defaults?.model ?? '',
+            credential: 'keep', apiKey: '' })
+        }}>
+          {connectionEdit.providers.map(provider => <option key={provider} value={provider}>{provider}</option>)}
+        </select>
+      </label>
+      {modelConnectionDraft.provider !== 'codex' && <label className="grid gap-1">
+        {zh ? '模型服务地址' : 'Service base URL'}
+        <input value={modelConnectionDraft.baseUrl} autoComplete="off" spellCheck={false} onChange={event =>
+          setModelConnectionDraft({ ...modelConnectionDraft, baseUrl: event.target.value })} />
+      </label>}
+      <label className="grid gap-1">
+        {zh ? '模型标识' : 'Model identifier'}
+        <input value={modelConnectionDraft.model} autoComplete="off" spellCheck={false} onChange={event =>
+          setModelConnectionDraft({ ...modelConnectionDraft, model: event.target.value })} />
+      </label>
+      {modelConnectionDraft.provider !== 'codex' && <label className="grid gap-1">
+        {zh ? '连接密钥' : 'Connection credential'}
+        <select value={modelConnectionDraft.credential} onChange={event => {
+          const credential = event.target.value
+          if (credential === 'keep' || credential === 'replace' || credential === 'clear') {
+            setModelConnectionDraft({ ...modelConnectionDraft, credential, apiKey: '' })
+          }
+        }}>
+          <option value="keep">{zh ? '沿用匹配此连接的密钥' : 'Keep the credential if it matches this connection'}</option>
+          <option value="replace">{zh ? '填写新密钥' : 'Enter a new credential'}</option>
+          <option value="clear">{zh ? '清空密钥' : 'Clear the credential'}</option>
+        </select>
+        {connectionEdit.hasKey && modelConnectionDraft.credential === 'keep' && <span>{zh
+          ? '更换到其他连接后需配置该连接的密钥。' : 'A different connection needs its own credential.'}</span>}
+      </label>}
+      {modelConnectionDraft.provider !== 'codex' && modelConnectionDraft.credential === 'replace' && <label className="grid gap-1">
+        {zh ? '新密钥，仅在本机填写' : 'New credential, entered locally'}
+        <input type="password" value={modelConnectionDraft.apiKey} autoComplete="off" onChange={event =>
+          setModelConnectionDraft({ ...modelConnectionDraft, apiKey: event.target.value })} />
+      </label>}
     </div>}
     {approval.adaptation && <div className="mt-2 max-h-56 space-y-1 overflow-auto break-words text-sm">
       <p>{zh ? ADAPTATION_PRODUCTS[approval.adaptation.medium] : approval.adaptation.medium}
@@ -1857,6 +1911,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
         !creatorEditComplete ||
+        (modelConnectionDraft?.provider !== 'codex' && Boolean(modelConnectionDraft &&
+          (!modelConnectionDraft.baseUrl.trim() || !modelConnectionDraft.model.trim() ||
+            (modelConnectionDraft.credential === 'replace' && !modelConnectionDraft.apiKey.trim())))) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
           brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
@@ -1864,7 +1921,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           media: creatorMediaReview,
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
-        })
+        }, modelConnectionDraft)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}

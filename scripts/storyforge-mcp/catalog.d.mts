@@ -167,6 +167,7 @@ export interface McpToolArguments {
   storyforge_device_model_config_get: Record<string, never>
   storyforge_device_model_usage: { since?: number }
   storyforge_device_model_connection_test: RequestKey & { expectedRevision: string }
+  storyforge_device_model_connection_edit: RequestKey & { expectedRevision: string; connection: 'chat' | 'embedding' }
   storyforge_device_model_metadata_refresh: RequestKey & { expectedRevision: string;
     metadata: { kind: 'models'; offset?: number } | { kind: 'capacity' } }
   storyforge_device_model_config_change: RequestKey & { expectedRevision: string; change:
@@ -176,7 +177,8 @@ export interface McpToolArguments {
     | { kind: 'cover-preset'; presetId: string | null }
     | { kind: 'temperature'; value: number }
     | { kind: 'team-budget'; profile: 'economy' | 'balanced' | 'expanded' | 'service-capacity' }
-    | { kind: 'embedding-enabled'; enabled: boolean } }
+    | { kind: 'embedding-enabled'; enabled: boolean }
+    | { kind: 'remember-credential'; enabled: boolean } }
   storyforge_workspace_get: Record<string, never>
   storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
