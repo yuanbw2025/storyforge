@@ -7,7 +7,6 @@ import { useAIStream } from '../../hooks/useAIStream'
 import { createAISessionKey } from '../../stores/ai-generation-session'
 import { buildConceptMapPrompt, buildImageMapPrompt } from '../../lib/ai/adapters/geography-adapter'
 import type { Project, Location, LocationType } from '../../lib/types'
-import { nanoid } from '../../lib/utils/id'
 import { sanitizeSvg } from '../../lib/utils/sanitize-svg'
 import LocationTreeMap from './LocationTreeMap'
 import { useActiveWork } from '../../hooks/useActiveWork'
@@ -18,6 +17,10 @@ import { CInput, CTextarea } from '../shared/CompositionInput'
 import { AuthorRecordSaveScopeV1 } from '../shared/AuthorRecordSaveScope'
 import { LocalSaveStatus } from '../shared/InlineEdit'
 import { readGeographyFormV1, type GeographyFormRecordV1 } from '../../lib/authoring/geography-local-save-evidence'
+import { createGeographyLocationDraftV1, geographySubtreeIdsV1, parseGeographyLocationsV1,
+  removeLocationSubtree, updateGeographyLocationV1 } from '../../lib/authoring/geography-tree'
+
+export { removeLocationSubtree } from '../../lib/authoring/geography-tree'
 
 const LOCATION_TYPES: { value: LocationType; label: string }[] = [
   { value: 'continent', label: '大陆' },
@@ -31,18 +34,6 @@ const LOCATION_TYPES: { value: LocationType; label: string }[] = [
   { value: 'building', label: '建筑' },
   { value: 'other', label: '其他' },
 ]
-
-export function removeLocationSubtree(locations: Location[], id: string): Location[] {
-  const toDelete = new Set<string>()
-  const collect = (parentId: string) => {
-    toDelete.add(parentId)
-    for (const loc of locations) {
-      if (loc.parentId === parentId) collect(loc.id)
-    }
-  }
-  collect(id)
-  return locations.filter(l => !toDelete.has(l.id))
-}
 
 interface Props {
   project: Project
@@ -86,6 +77,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   useBeforeUnload(dirty || saving || composing)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const excludedParents = useMemo(() => expandedId == null ? new Set<string>() : geographySubtreeIdsV1(locations, expandedId), [locations, expandedId])
   const [view, setView] = useState<'list' | 'map' | 'aimap'>('map')
   const [svgContent, setSvgContent] = useState<string>('')
   const [imagePrompt, setImagePrompt] = useState<string>('')
@@ -104,11 +96,8 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
     if (!readReady) return
     try {
       const nextOverview = geography ? geography.overview : ''
-      const nextLocations: unknown = geography ? JSON.parse(geography.locations) : []
-      if (typeof nextOverview !== 'string' || !Array.isArray(nextLocations)
-        || nextLocations.some(value => !value || typeof value !== 'object' || typeof value.id !== 'string' || typeof value.name !== 'string')) {
-        throw new Error('地理字段格式异常')
-      }
+      const nextLocations = geography ? parseGeographyLocationsV1(geography.locations) : []
+      if (typeof nextOverview !== 'string') throw new Error('地理字段格式异常')
       if (!dirtyFields.current.has('overview')) { draft.current.overview = nextOverview; setOverview(nextOverview) }
       if (!dirtyFields.current.has('locations')) { draft.current.locations = nextLocations; setLocations(nextLocations) }
       draftGroupId.current = geography?.worldGroupId ?? groupId
@@ -200,23 +189,14 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
 
   const handleAddLocation = () => {
     if (!readReady || readError) return
-    const newLoc: Location = {
-      id: nanoid(),
-      name: '新地点',
-      type: 'other',
-      description: '',
-      significance: '',
-      parentId: null,
-      order: locations.length,
-    }
+    const newLoc = createGeographyLocationDraftV1(locations)
     const updated = [...locations, newLoc]
     setExpandedId(newLoc.id)
     saveLocations(updated)
   }
 
   const handleUpdateLocation = (id: string, data: Partial<Location>) => {
-    const updated = locations.map(l => l.id === id ? { ...l, ...data } : l)
-    saveLocations(updated)
+    saveLocations(updateGeographyLocationV1(locations, id, data))
   }
 
   const handleDeleteLocation = (id: string) => {
@@ -460,7 +440,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                           className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         >
                           <option value="">（顶级）</option>
-                          {locations.filter(l => l.id !== loc.id).map(l => (
+                          {locations.filter(l => !excludedParents.has(l.id)).map(l => (
                             <option key={l.id} value={l.id}>{l.name}</option>
                           ))}
                         </select>

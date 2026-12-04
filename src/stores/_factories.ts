@@ -371,7 +371,9 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
 
       save: (async (input: Partial<T>, targetScope?: WorkspaceScopeLike, confirmation?: LocalSaveIntentV1 | GeographyFormSaveV1) => {
         const data = confirmation ? structuredClone(input) : { ...input }
-        const geographyProof = confirmation?.kind === 'geography-form-save-v1' ? structuredClone(confirmation) : undefined
+        const geographyProof = confirmation?.kind === 'geography-form-save-v1'
+          ? { ...confirmation, expected: structuredClone(confirmation.expected) } : undefined
+        const geographyAuthority = geographyProof?.authority
         const proof = confirmation?.kind === 'natural-field-local-save-v1' ? structuredClone(confirmation) : undefined
         const confirmed = Boolean(proof || geographyProof)
         if (geographyProof && (table !== 'geographies' || typeof targetScope !== 'object')) throw new Error('地理保存凭据无效。')
@@ -430,12 +432,12 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
               void reading.catch(() => undefined)
               if (confirmed) await resolveHistoryWorkAuthorScopeV1(scope, transaction)
               const all = await reading
-              const current = (groupId == null
+              const current = (groupId == null && !geographyAuthority
                 ? (all.find(r => ((r as { worldGroupId?: number | null }).worldGroupId ?? null) === null) ?? all[0])
-                : all.find(r => (r as { worldGroupId?: number | null }).worldGroupId === groupId)) ?? null
+                : all.find(r => ((r as { worldGroupId?: number | null }).worldGroupId ?? null) === groupId)) ?? null
               if (geographyProof) {
                 if (all.filter(row => ((row as { worldGroupId?: number | null }).worldGroupId ?? null) === groupId).length > 1) throw new Error('地理分区记录不唯一。')
-                await assertGeographyFormExpectedV1(current as unknown as GeographyFormRecordV1 | null, scope, groupId, geographyProof.expected, geographyFields!, transaction!)
+                await assertGeographyFormExpectedV1(current as unknown as GeographyFormRecordV1 | null, scope, groupId, geographyProof, geographyFields!, transaction!)
                 if (!current && (data as Record<string, unknown>).overview === '' && !geographyFields!.includes('locations')) throw new Error('尚未填写：空字段未创建记录，不能确认已保存。')
               }
               if (proof) {
@@ -481,7 +483,13 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                 return confirmed ? await writeTable.get(id) : { ...toInsert, id }
               }
             }
-            const written = confirmed ? await db.transaction('rw', scopeTransactionTables(getTable()), () => Dexie.waitFor(write(Dexie.currentTransaction!).then(record => {
+            const written = geographyAuthority ? await db.transaction('rw', scopeTransactionTables(getTable(), db.worldGroups, db.snapshots), async transaction => {
+              await Dexie.Promise.resolve(geographyAuthority.assertMayCommit(transaction))
+              const record = await Dexie.Promise.resolve(write(transaction))
+              const saved = assertGeographyFormWrittenV1(record as unknown as GeographyFormRecordV1 | undefined, scope, groupId, geographyProof!.expected, data as Record<string, unknown>, geographyFields!)
+              await Dexie.Promise.resolve(geographyAuthority.record(saved, transaction))
+              return record
+            }) : confirmed ? await db.transaction('rw', scopeTransactionTables(getTable()), () => Dexie.waitFor(write(Dexie.currentTransaction!).then(record => {
               if (geographyProof) {
                 assertGeographyFormWrittenV1(record as unknown as GeographyFormRecordV1 | undefined, scope, groupId, geographyProof.expected, data as Record<string, unknown>, geographyFields!)
                 return record

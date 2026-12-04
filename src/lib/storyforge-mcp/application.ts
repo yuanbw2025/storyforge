@@ -215,6 +215,7 @@ type FactConsent = {
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
 }
 type LocationConsent = import('./locations').LocationReview
+type GeographyConsent = import('./geography').McpGeographyReview
 type CharacterConsent = import('./characters').CharacterReview
 type StoryArcConsent = import('./story-arcs').StoryArcReview
 type NodeFlowConsent = import('./node-flows').NodeFlowReview
@@ -311,6 +312,8 @@ interface PendingRequest {
   prose?: ProseConsent
   fact?: FactConsent
   location?: LocationConsent
+  geography?: GeographyConsent
+  geographyChange?: import('./geography').McpGeographyPreparation
   character?: CharacterConsent
   characterApprovalHash?: string
   storyArc?: StoryArcConsent
@@ -445,6 +448,7 @@ export interface McpApproval {
   chapterMemory?: ChapterMemoryConsent
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
   location?: LocationConsent
+  geography?: GeographyConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
   nodeFlow?: NodeFlowConsent
@@ -624,7 +628,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -688,6 +692,7 @@ export class McpApplication {
       chapterMemory,
       chapterMemoryGeneration,
       location,
+      geography,
       character,
       storyArc,
       nodeFlow,
@@ -1097,6 +1102,11 @@ export class McpApplication {
         case 'storyforge_location_list': {
           const { listMcpLocations } = await import('./locations')
           result = { state: 'available', result: await listMcpLocations(owner!, command.args.afterLocationId) }
+          break
+        }
+        case 'storyforge_geography_get': {
+          const { getMcpGeography } = await import('./geography')
+          result = { state: 'available', result: await getMcpGeography(owner!, command.args) }
           break
         }
         case 'storyforge_character_list': {
@@ -2239,6 +2249,12 @@ export class McpApplication {
       const { recoverMcpLocationChange } = await import('./locations')
       const result = await recoverMcpLocationChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_geography_change' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpGeographyChange } = await import('./geography')
+      const actual = await recoverMcpGeographyChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual) return { state: 'committed', result: actual, operationId: row.id }
+      return { state: 'needs_verification', message: 'The native geography receipt has not been found.', operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_inventory_generate' || row.name === 'storyforge_work_inventory_resume' ||
@@ -3865,6 +3881,15 @@ export class McpApplication {
       pending.location = review
       pending.locationApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_geography_read') {
+      const { readMcpGeography } = await import('./geography')
+      pending.geography = (await readMcpGeography(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_geography_change') {
+      const { prepareMcpGeographyChange } = await import('./geography')
+      pending.geographyChange = await prepareMcpGeographyChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.geography = pending.geographyChange.review
+    }
     if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
       const { previewMcpLocationExtraction } = await import('./location-extraction')
       pending.locationExtraction = await previewMcpLocationExtraction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5349,6 +5374,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_inventory_adopt' || command.name === 'storyforge_work_inventory_abandon'
         || command.name === 'storyforge_location_write'
+        || command.name === 'storyforge_geography_change'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_character_lifecycle_revise'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
@@ -6329,6 +6355,19 @@ export class McpApplication {
       const { writeMcpLocation } = await import('./locations')
       if (!pending.locationApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await writeMcpLocation(owner, this.auth, command.args, row.id, pending.locationApprovalHash) }
+    }
+    if (command.name === 'storyforge_geography_read') {
+      const { readMcpGeography } = await import('./geography')
+      const { original } = await readMcpGeography(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const bytes = new Blob([JSON.stringify(original)], { type: 'application/json' })
+      return { state: 'completed', result: { recordId: original.recordId, expectedRevision: command.args.expectedRevision,
+        attachment: await this.attachments.add(bytes, `storyforge-geography-${original.recordId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_geography_change') {
+      if (!pending.geographyChange) throw mcpUnavailable()
+      const { writeMcpGeography } = await import('./geography')
+      return { state: 'committed', result: await writeMcpGeography(owner, this.auth, pending.geographyChange, row.id) }
     }
     if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
       const { runMcpLocationExtraction } = await import('./location-extraction')

@@ -6564,6 +6564,117 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP saves native geography trees and imports their exact World backup', async ({ page }) => {
+  test.setTimeout(130_000)
+  await openHome(page)
+  const longform = await createFixture(page, 'independent-work', '北岬札记')
+  const standalone = await createFixture(page, 'world-engine', '望沙群岛')
+  const settings = (project?: number) => project === undefined ? './home/settings' : './home/settings?project=' + project
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (client: Client, request: ToolResponse, state: string) => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, request.operationId!, state, 12_000)
+  }
+  const get = async (client: Client, group?: number) => {
+    const response = await invoke(client, 'geography_get', group === undefined ? {} : { worldGroupId: group })
+    expect(response.state, JSON.stringify(response)).toBe('available')
+    return response.result!
+  }
+  const write = async (client: Client, requestKey: string, change: object, worldGroupId?: number) => invoke(client, 'geography_change', {
+    requestKey, expectedRevision: (await get(client, worldGroupId)).expectedRevision, worldGroupId, change,
+  })
+  const reveal = async (client: Client, requestKey: string, worldGroupId?: number) => {
+    const reply = await settle(client, await invoke(client, 'geography_read', { requestKey, worldGroupId,
+      expectedRevision: (await get(client, worldGroupId)).expectedRevision }), 'completed')
+    const bytes = await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)
+    return JSON.parse(bytes.toString('utf8')) as { worldId: number; worldGroupId: number | null; recordId: number; overview: string; locations: string }
+  }
+  await page.goto(settings(longform.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const raw = '  北岬在涨潮时才成为半岛。\r\n海图的旧盐线还在。  '
+  let longformNode: unknown
+  let backup: Buffer
+  let sourceGroup: number
+  let originalWorld: Awaited<ReturnType<typeof reveal>>
+  try {
+    const empty = await get(client)
+    const overview = await write(client, 'longform-geography-overview', { action: 'overview', overview: raw })
+    expect(await get(client)).toEqual(empty)
+    await expect(dialog).toContainText('北岬在涨潮时才成为半岛。')
+    await settle(client, overview, 'committed')
+    const written = await settle(client, await write(client, 'longform-geography-add', { action: 'add', parentId: null,
+      fields: { name: '同名渡口', type: 'city', description: ' 原始描述 ', significance: ' 守潮 ' } }), 'committed')
+    longformNode = written.result?.nodeId
+    const editing = await write(client, 'longform-geography-edit', { action: 'edit', nodeId: longformNode, fields: { description: '  新的石桥。  ' } })
+    const edited = await settle(client, editing, 'committed')
+    await simulateMcpReplyLoss(page, editing.operationId!)
+    expect(await waitForOperation(client, editing.operationId!, 'committed')).toEqual(edited)
+    expect((await invoke(client, 'geography_change', { requestKey: 'longform-geography-stale', expectedRevision: written.result?.expectedRevision,
+      change: { action: 'remove', nodeId: longformNode } })).state).toBe('conflict')
+    const original = await reveal(client, 'longform-geography-disclose')
+    expect(original.overview).toBe(raw)
+    expect(JSON.parse(original.locations)).toEqual([expect.objectContaining({ id: longformNode, description: '  新的石桥。  ', significance: ' 守潮 ' })])
+    await client.close()
+
+    await page.goto(settings(standalone.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    const structure = () => invoke(client, 'world_structure_list', { kind: 'group' })
+    const enable = await invoke(client, 'world_structure_change', { requestKey: 'world-geography-enable-groups',
+      expectedRevision: (await structure()).result?.expectedRevision, change: { action: 'enable' } })
+    await settle(client, enable, 'committed')
+    const [group] = (await structure()).result?.items as { itemId: number; name: string }[]
+    sourceGroup = group.itemId
+    expect((await invoke(client, 'geography_get')).state).toBe('not_available')
+    expect((await invoke(client, 'geography_get', { worldGroupId: 9007199254740991 })).state).toBe('not_available')
+    const adding = await write(client, 'world-geography-root', { action: 'add', parentId: null,
+      fields: { name: '望沙主岛', type: 'continent' } }, sourceGroup)
+    const root = (await settle(client, adding, 'committed')).result?.nodeId
+    expect((await write(client, 'world-geography-foreign-node', { action: 'edit', nodeId: longformNode, fields: { name: '越权写入' } }, sourceGroup)).state).toBe('not_available')
+    const child = (await settle(client, await write(client, 'world-geography-child', { action: 'add', parentId: root,
+      fields: { name: '同名渡口', type: 'city', description: '作者保留的独立世界地理。' } }, sourceGroup), 'committed')).result?.nodeId
+    expect((await write(client, 'world-geography-reject-cycle', { action: 'move', nodeId: root, parentId: child }, sourceGroup)).state).toBe('conflict')
+    await settle(client, await write(client, 'world-geography-move', { action: 'move', nodeId: child, parentId: null }, sourceGroup), 'committed')
+    await settle(client, await write(client, 'world-geography-return-child', { action: 'move', nodeId: child, parentId: root }, sourceGroup), 'committed')
+    originalWorld = await reveal(client, 'world-geography-disclose', sourceGroup)
+    expect(JSON.parse(originalWorld.locations)).toEqual([
+      expect.objectContaining({ id: root, parentId: null }), expect.objectContaining({ id: child, parentId: root }),
+    ])
+    const exported = await settle(client, await invoke(client, 'project_export_backup', { requestKey: 'export-world-geography-native-backup' }), 'completed')
+    backup = await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)
+    const removing = await write(client, 'world-geography-delete-subtree', { action: 'remove', nodeId: root }, sourceGroup)
+    await expect(dialog).toContainText('望沙主岛')
+    await expect(dialog).toContainText('同名渡口')
+    expect((await get(client, sourceGroup)).locationCount).toBe(2)
+    const removed = await settle(client, removing, 'committed')
+    expect(removed.result).toMatchObject({ worldGroupId: sourceGroup, removedNodeIds: [root, child], locationCount: 0 })
+    expect((await get(client, sourceGroup)).locationCount).toBe(0)
+    await client.close()
+
+    await page.goto(settings())
+    client = await connect(page, '授权导入新工作区')
+    const restore = await invoke(client, 'project_import_backup', { requestKey: 'import-world-geography-native-backup' })
+    expect(restore.state).toBe('awaiting_author')
+    await dialog.getByLabel('选择 MCP 导入备份').setInputFiles({ name: '望沙地理备份.json', mimeType: 'application/json', buffer: backup })
+    await expect(dialog.getByText('望沙地理备份.json', { exact: true })).toBeVisible()
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const imported = await waitForOperation(client, restore.operationId!, 'committed')
+    const restoredProject = (imported.result?.workspace as { projectId: number }).projectId
+    expect(restoredProject).not.toBe(standalone.projectId)
+    await client.close()
+
+    await page.goto(settings(restoredProject))
+    client = await connect(page, '授权读取当前工作区')
+    const [restoredGroup] = (await structure()).result?.items as { itemId: number }[]
+    expect(restoredGroup.itemId).not.toBe(sourceGroup)
+    const recovered = await reveal(client, 'restored-world-geography-disclose', restoredGroup.itemId)
+    expect(recovered).toMatchObject({ overview: originalWorld.overview, locations: originalWorld.locations, worldGroupId: restoredGroup.itemId })
+    expect(recovered.worldId).not.toBe(originalWorld.worldId)
+    expect(recovered.recordId).not.toBe(originalWorld.recordId)
+  } finally { await client.close() }
+})
+
 test('MCP edits longform and independent World locations through the native tree and reference lifecycle', async ({ page }) => {
   test.setTimeout(130_000)
   await openHome(page)
@@ -13199,8 +13310,10 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
     }, 64000)
     let modelCalls = 0
     let nodeName = ''
+    const geographyOverview = `保存的地理总述 ${purpose} 望潮峡是东岸的河口。`
     await page.route('http://localhost:1234/v1/chat/completions', async route => {
       modelCalls++
+      expect(JSON.stringify(route.request().postDataJSON())).toContain(geographyOverview)
       const content = JSON.stringify({
         seed: 'storyforge-mcp-native-map', mapName: nodeName, pointCount: 5000,
         landRatio: 0.68, continentCount: 1, stateCount: 2, burgDensity: 0.2,
@@ -13224,6 +13337,13 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       expect(tools.tools.some(tool => tool.name === 'storyforge_attachment_read')).toBe(true)
       const workspace = await invoke(client, 'workspace_get')
       expect(workspace.result).toMatchObject({ projectId: source.projectId, purpose })
+      const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      const geography = await invoke(client, 'geography_get')
+      const saveGeography = await invoke(client, 'geography_change', { requestKey: 'save-native-map-geography',
+        expectedRevision: geography.result?.expectedRevision, change: { action: 'overview', overview: geographyOverview } })
+      expect(saveGeography.state, JSON.stringify(saveGeography)).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      await waitForOperation(client, saveGeography.operationId!, 'committed', 12_000)
       const nodes = await invoke(client, 'world_map_get')
       const [{ id: worldNodeId }] = nodes.result?.nodes as { id: number }[]
       expect(other.worldNodeId).not.toBe(worldNodeId)
@@ -13233,7 +13353,6 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       const generation = await invoke(client, 'world_map_generate', args)
       expect(generation.state).toBe('awaiting_author')
       expect(modelCalls).toBe(0)
-      const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
       await expect(dialog.getByText(/storyforge-mcp-map-e2e/)).toBeVisible()
       await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
       const candidate = await waitForOperation(client, generation.operationId!, 'candidate_ready')

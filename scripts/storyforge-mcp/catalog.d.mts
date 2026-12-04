@@ -69,6 +69,12 @@ type LocationChange = { type: 'add'; parentId: number | null; fields: Partial<Lo
   | { type: 'remove'; locationId: number }
 type LocationRun = { runId: number; expectedLastSequence: number }
 type LocationCandidate = LocationRun & { candidateHash: string }
+type GeographyNodeFields = Pick<import('../../src/lib/types/geography').Location, 'name' | 'type' | 'description' | 'significance'>
+type GeographyChange = { action: 'overview'; overview: string }
+  | { action: 'add'; parentId: string | null; fields: Partial<GeographyNodeFields> & Pick<GeographyNodeFields, 'name'> }
+  | { action: 'edit'; nodeId: string; fields: Partial<GeographyNodeFields> }
+  | { action: 'move'; nodeId: string; parentId: string | null }
+  | { action: 'remove'; nodeId: string }
 type CharacterFields = Record<string, string | number | boolean | null>
 type CharacterAxes = Pick<import('../../src/lib/types/character').Character, 'roleWeight' | 'moralAxis' | 'orderAxis'>
 type RelationFields = Pick<CharacterRelation, 'fromCharacterId' | 'toCharacterId' | 'relationType' | 'label' | 'description' | 'isBidirectional'>
@@ -467,6 +473,9 @@ export interface McpToolArguments {
   storyforge_world_structure_read: RequestKey & ExpectedRevision & { kind: WorldStructureKind; itemId: number }
   storyforge_world_structure_change: RequestKey & ExpectedRevision & { change: WorldStructureChange }
   storyforge_location_list: { afterLocationId?: number }
+  storyforge_geography_get: { worldGroupId?: number; afterNodeId?: string; expectedRevision?: string }
+  storyforge_geography_read: RequestKey & { worldGroupId?: number; expectedRevision: string }
+  storyforge_geography_change: McpToolArguments['storyforge_geography_read'] & { change: GeographyChange }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }
   storyforge_location_extraction_status: { runId?: number }

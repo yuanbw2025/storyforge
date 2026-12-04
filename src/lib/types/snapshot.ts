@@ -30,6 +30,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   townConsultCandidate?: { runId: number; candidateHash: string }
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
+  geographyChange?: { recordId: number; worldGroupId: number | null; nodeId: string | null; removedNodeIds: string[]; locationCount: number }
   characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }
   characterRelationChange?: { relationId: number; action: 'create' | 'update' | 'remove' }
   storyArcChange?: { arcId: number; action: 'create' | 'update' | 'remove' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string;

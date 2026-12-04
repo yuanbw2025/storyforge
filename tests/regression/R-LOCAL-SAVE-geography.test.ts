@@ -56,6 +56,25 @@ it('preserves untouched map data and independent field edits, but rejects stale 
   await expect(store.getState().save({ projectId: scope.projectId, overview: raw }, scope, next)).rejects.toThrow('已被修改')
   expect(await db.geographies.count()).toBe(0)
 })
+it('rolls back the native geography and the external approval receipt together when commit authority fails', async () => {
+  const scope = await fixture()
+  await store.getState().save({ projectId: scope.projectId, overview: '旧总述', locations, worldMapData: '原地图' }, scope)
+  const original = await row()
+  const snapshotId = await db.snapshots.add({ projectId: scope.projectId, type: 'manual', label: 'Before author review', data: '{}', size: 2, createdAt: 1 })
+  const saved = store.getState().save({ projectId: scope.projectId, overview: raw }, scope, {
+    kind: 'geography-form-save-v1', expected: original, authority: {
+      async assertMayCommit() {},
+      async record(written, transaction) {
+        expect(await transaction.table('geographies').get(written.id!)).toMatchObject({ overview: raw, locations, worldMapData: '原地图' })
+        await transaction.table('snapshots').update(snapshotId, { label: 'Receipt inside this transaction' })
+        throw new Error('author permission revoked before commit')
+      },
+    },
+  })
+  await expect(saved).rejects.toThrow('author permission revoked before commit')
+  expect(await row()).toEqual(original)
+  expect((await db.snapshots.get(snapshotId))?.label).toBe('Before author review')
+})
 it('rejects wrong owners, identity patches, malformed nested records, ambiguous partitions and outer transactions', async () => {
   const scope = await fixture(), expected = await proof(scope)
   await expect(store.getState().save({ projectId: scope.projectId, overview: raw, worldMapData: 'forged' }, scope, expected)).rejects.toThrow('凭据无效')

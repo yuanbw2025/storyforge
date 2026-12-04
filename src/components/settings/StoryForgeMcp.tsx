@@ -231,6 +231,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_memory_abandon: '确认结束尚无候选的章节记忆运行',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
+  storyforge_geography_read: '披露地理总述和地点树原件',
+  storyforge_geography_change: '核对并保存地理设定',
   storyforge_character_read: '披露选定的角色主档',
   storyforge_character_create: '核对并新建角色',
   storyforge_character_update: '核对并保存角色主档',
@@ -817,6 +819,24 @@ const LOCATION_EXTRACTION_ACTIONS = {
   adopt: ['采纳选中的地点', 'Adopt the selected locations'], reject: ['拒绝本次地点候选', 'Reject these location candidates'],
   end: ['结束本次提取', 'End this extraction'],
 } as const
+
+const GEOGRAPHY_REVIEW_ACTIONS = {
+  read: ['披露地理原件', 'Disclose geography'], overview: ['保存地理总述', 'Save geography overview'],
+  add: ['新增地理节点', 'Add geography node'], edit: ['编辑地理节点', 'Edit geography node'],
+  move: ['移动地理节点', 'Move geography node'], remove: ['删除地理子树', 'Remove geography subtree'],
+} as const
+
+function GeographyReview({ geography, zh }: { geography: NonNullable<McpApproval['geography']>; zh: boolean }) {
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p className="font-medium">{GEOGRAPHY_REVIEW_ACTIONS[geography.action][zh ? 0 : 1]} · {geography.title}{geography.groupName && ` · ${geography.groupName}`}</p>
+    {geography.action === 'read' && <p>{zh ? '地理总述字符数' : 'Overview characters'} · {geography.overviewLength} · {zh ? '地点树原件字符数' : 'Tree JSON characters'} · {geography.treeLength}</p>}
+    {geography.action === 'move' && <p>{zh ? '目标上级' : 'Destination parent'} · {geography.parent ?? (zh ? '根层级' : 'Root')}</p>}
+    {geography.original !== undefined && <div><p>{zh ? '当前保存内容' : 'Saved content'}</p><pre className="whitespace-pre-wrap">{geography.original}</pre></div>}
+    {geography.revised !== undefined && <div><p>{zh ? '确认保存内容' : 'Content to save'}</p><pre className="whitespace-pre-wrap">{geography.revised}</pre></div>}
+    {!!geography.removed?.length && <div><p>{zh ? '删除的地理节点' : 'Geography nodes to remove'}</p>
+      <ul>{geography.removed.map(node => <li key={node.id}>{node.name} · {node.id}</li>)}</ul></div>}
+  </div>
+}
 
 function LocationExtractionReview({ extraction, zh }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -1421,6 +1441,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.after, null, 2)}</pre></div>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
+    {approval.geography && <GeographyReview geography={approval.geography} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
     {approval.emotionBeat && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.emotionBeat.title}</p>

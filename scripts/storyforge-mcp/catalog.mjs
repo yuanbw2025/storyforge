@@ -201,6 +201,19 @@ const worldStructureChange = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('edit-link'), itemId: id, fields: worldLinkFields.partial().refine(fields => Object.keys(fields).length > 0) }),
   z.strictObject({ action: z.literal('remove-link'), itemId: id }),
 ])
+const geographyNodeId = z.string().min(1).max(200)
+const geographyNodeFields = z.strictObject({
+  name: z.string().max(300).refine(name => !!name.trim()),
+  type: z.enum(['continent', 'country', 'city', 'sect', 'secret', 'ruin', 'battlefield', 'nature', 'building', 'other']),
+  description: z.string().max(200_000), significance: z.string().max(200_000),
+})
+const geographyChange = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('overview'), overview: z.string().max(200_000) }),
+  z.strictObject({ action: z.literal('add'), parentId: geographyNodeId.nullable(), fields: geographyNodeFields.partial({ type: true, description: true, significance: true }) }),
+  z.strictObject({ action: z.literal('edit'), nodeId: geographyNodeId, fields: geographyNodeFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ action: z.literal('move'), nodeId: geographyNodeId, parentId: geographyNodeId.nullable() }),
+  z.strictObject({ action: z.literal('remove'), nodeId: geographyNodeId }),
+])
 const tabletopCoordinate = z.string().min(1).max(200)
 const tabletopBindings = z.record(tabletopCoordinate, z.record(tabletopCoordinate, tabletopCoordinate.nullable())
   .refine(fields => Object.keys(fields).length <= 32)).refine(plans => Object.keys(plans).length <= 7)
@@ -1233,6 +1246,15 @@ const registry = Object.freeze({
   storyforge_location_write: tool(author, 'Apply an author-reviewed important location edit',
     'Add, edit, move or remove one location in the authorized World. Removing a location uses the native subtree and reference cleanup. Review the exact selection and preserve a native snapshot first.',
     { requestKey, expectedRevision: hash, change: locationChange }, { destructiveHint: true }),
+  storyforge_geography_get: tool(workspace, 'Read the native geography hierarchy in the authorized World',
+    'Find the overview and location tree revision. In multi-world mode select an existing group. Paginate with the returned node and unchanged revision.',
+    { worldGroupId: id.optional(), afterNodeId: geographyNodeId.optional(), expectedRevision: hash.optional() }, { readOnlyHint: true }),
+  storyforge_geography_read: tool(workspace, 'Disclose the exact native geography overview and location tree',
+    'Ask the author to disclose the recorded overview and the original location tree JSON at this revision.',
+    { requestKey, worldGroupId: id.optional(), expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_geography_change: tool(author, 'Review and save a native geography change',
+    'Set the overview or add, edit, move or remove one location tree node. The author sees the affected node and descendants. The native save keeps the record in the selected World and group.',
+    { requestKey, worldGroupId: id.optional(), expectedRevision: hash, change: geographyChange }, { destructiveHint: true }),
   storyforge_location_extraction_status: tool(workspace, 'Read native location extraction state',
     'Read the exact Work run, evidence references and candidate identity. Omit runId to discover the saved source and a pending or recoverable run.',
     { runId: id.optional() }, { readOnlyHint: true }),
@@ -2703,6 +2725,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_text_replace_', ['independent.longform']],
   ['storyforge_location_extraction_', ['independent.longform']],
   ['storyforge_location_', mapProducts],
+  ['storyforge_geography_', mapProducts],
   ['storyforge_character_lifecycle_', ['independent.longform']],
   ['storyforge_character_', mapProducts],
   ['storyforge_story_arc_', mapProducts],
