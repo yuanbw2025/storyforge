@@ -4,13 +4,16 @@ import { readInitialBrowserLocale } from '../../src/i18n/browser-locale'
 
 const state = vi.hoisted(() => ({ showcase: false, retry: false }))
 const summary = vi.hoisted(() => vi.fn())
+const prepareCopy = vi.hoisted(() => vi.fn())
+const mainImports = vi.hoisted(() => ({ count: 0 }))
 vi.mock('../../src/lib/showcase/policy', () => ({ get IS_SHOWCASE() { return state.showcase } }))
 vi.mock('../../src/lib/showcase/bootstrap', () => ({ installShowcaseBoundary: vi.fn() }))
 vi.mock('../../src/lib/diagnostics/runtime-errors', () => ({ installRuntimeDiagnostics: vi.fn(), recordRuntimeDiagnosticError: vi.fn() }))
 vi.mock('../../src/lib/diagnostics/build-failure-summary', () => ({ buildFailureSummary: summary }))
 vi.mock('../../src/lib/diagnostics/failure-summary', () => ({ failureFeedbackLink: () => 'https://docs.storyforge-lab.com/feedback/bug#isolated-summary' }))
 vi.mock('../../src/lib/module-load-recovery', () => ({ acknowledgeBootstrapModuleLoadV1: vi.fn(), reserveBootstrapModuleReloadV1: () => state.retry }))
-vi.mock('../../src/main', () => { throw new TypeError('Isolated module loading failure') })
+vi.mock('../../src/i18n/project-copy', () => ({ prepareProjectCopyLocale: prepareCopy }))
+vi.mock('../../src/main', () => { mainImports.count++; throw new TypeError('Isolated module loading failure') })
 
 let root: HTMLDivElement
 beforeEach(() => {
@@ -21,6 +24,8 @@ beforeEach(() => {
   state.showcase = false
   state.retry = false
   summary.mockReset().mockResolvedValue({ isolated: true })
+  prepareCopy.mockReset().mockResolvedValue(undefined)
+  mainImports.count = 0
   root = document.createElement('div')
   root.id = 'root'
   document.body.append(root)
@@ -70,6 +75,16 @@ it('shows English early failure and prepares explicit feedback locally while ret
   expect(fetch).not.toHaveBeenCalled()
   expect(open).not.toHaveBeenCalled()
   expect(root.textContent).not.toMatch(/\p{Script=Han}/u)
+})
+
+it('keeps the early failure localized when project resources cannot load and does not import the application', async () => {
+  prepareCopy.mockRejectedValueOnce(new Error('ISOLATED_RESOURCE_FAILURE'))
+  await failStartup()
+  expect(prepareCopy).toHaveBeenCalledExactlyOnceWith('en')
+  expect(mainImports.count).toBe(0)
+  expect(root.textContent).toContain(emergency.en.bootstrap.failed)
+  expect(document.documentElement.lang).toBe('en')
+  expect(localStorage.getItem('author-original')).toBe('作者原稿 {untouched}')
 })
 
 it('keeps the feedback action native when summary creation fails', async () => {

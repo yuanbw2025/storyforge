@@ -10,6 +10,7 @@ import { createLanguageController } from './state'
 import type { MessageKey, MessageParams } from './types'
 import { availableBrowserLocales, readInitialBrowserLocale } from './browser-locale'
 import { syncClientLanguage } from '../lib/platform/client-language'
+import { isProjectCopyLocalePrepared, prepareProjectCopyLocale } from './project-copy'
 
 export type { LangCode } from './catalog'
 export type { MessageKey, MessageParams } from './types'
@@ -31,7 +32,7 @@ export async function prepareLocale(locale: LangCode): Promise<void> {
   const [{ prepareBuiltinPromptLocale }, { prepareBuiltinWorkflowLocale }, { prepareProseGenerationLocale }, { prepareWorldFieldGenerationLocale }, { prepareWorldFieldUiLocale }] = await Promise.all([
     import('./builtin-prompts'), import('./builtin-workflows'), import('./prose-generation'), import('./world-field-generation'), import('./world-field-ui'),
   ])
-  await Promise.all([prepareBuiltinPromptLocale(locale), prepareBuiltinWorkflowLocale(locale), prepareProseGenerationLocale(locale), prepareWorldFieldGenerationLocale(locale), prepareWorldFieldUiLocale(locale)])
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareBuiltinWorkflowLocale(locale), prepareProseGenerationLocale(locale), prepareWorldFieldGenerationLocale(locale), prepareWorldFieldUiLocale(locale), prepareProjectCopyLocale(locale)])
 }
 
 async function prepareNativeLanguage(locale: LangCode, isCurrent: () => boolean): Promise<void> {
@@ -44,7 +45,7 @@ async function prepareNativeLanguage(locale: LangCode, isCurrent: () => boolean)
 
 const controller = createLanguageController({
   initialLocale: readInitialBrowserLocale(),
-  preparedLocales: SUPPORTED_LOCALES,
+  preparedLocales: SUPPORTED_LOCALES.filter(isProjectCopyLocalePrepared),
   prepare: prepareLocale,
   beforeCommit: prepareNativeLanguage,
   persist: locale => localStorage.setItem(LANGUAGE_STORAGE_KEY, locale),

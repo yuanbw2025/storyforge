@@ -26,6 +26,10 @@ export function createProjectCopyService(manifest, loadBucket) {
   const catalogs = new Map(), pending = new Map()
   const check = locale => { if (!locales.includes(locale)) fail('I18N_UNSUPPORTED_LOCALE', String(locale)) }
   const service = {
+    isPrepared(locale) {
+      check(locale)
+      return catalogs.has(locale)
+    },
     async prepare(locale) {
       check(locale)
       if (catalogs.has(locale)) return

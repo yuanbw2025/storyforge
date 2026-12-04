@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import LanguageSelector from '../../src/components/settings/LanguageSelector'
 import StartupFailure from '../../src/components/system/StartupFailure'
-import { getLang, setLang, useTranslation } from '../../src/i18n'
+import { changeLanguage, getLang, setLang, useTranslation } from '../../src/i18n'
 import { CORE_CATALOGS } from '../../src/i18n/resources'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 
@@ -63,7 +63,7 @@ it.each(SUPPORTED_LOCALES)('localizes %s startup failure while retaining the exp
   window.history.replaceState(null, '', '/?i18nPreview=1')
   const retry = vi.fn()
   const originalDiagnostic = '原始诊断：版本不匹配'
-  await act(async () => { setLang(locale); root.render(<StartupFailure message={originalDiagnostic} onRetry={retry} />) })
+  await act(async () => { await changeLanguage(locale); root.render(<StartupFailure message={originalDiagnostic} onRetry={retry} />) })
   expect(host.querySelector('h1')?.textContent).toBe(CORE_CATALOGS[locale].startup.title)
   expect(host.querySelector('summary')?.textContent).toBe(CORE_CATALOGS[locale].startup.diagnostics)
   expect(host.querySelector('details')?.open).toBe(false)
