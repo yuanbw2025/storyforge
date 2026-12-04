@@ -222204,16 +222204,6 @@
     ],
     [
       "domain:project-source",
-      "/source_12423e0482f3e81cb1d23230",
-      null,
-      "consent",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_0326bca2c77a71fc9f9a65e2",
       null,
       "Explicit optional clock/filesystem probe for isolated Windows diagnosis",
@@ -225541,16 +225531,6 @@
       "Übertragung geschlossen",
       "Trasferimento chiuso",
       "Transferencia cerrada"
-    ],
-    [
-      "domain:project-source",
-      "/source_07ee686b3ce29f11070f5edc",
-      null,
-      "#FFFFFF",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -234101,16 +234081,6 @@
       "**/*.{{ts,tsx}}",
       "**/*.{{ts,tsx}}",
       "**/*.{{ts,tsx}}"
-    ],
-    [
-      "domain:project-source",
-      "/source_050ba6f6eef15c1b5dc4e9fa",
-      null,
-      "**/*.{{js,mjs,cjs}}",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -242934,16 +242904,6 @@
     ],
     [
       "domain:project-source",
-      "/source_09aad79c5303b7feb20219b4",
-      null,
-      "GET,POST,OPTIONS",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_90dc68f249c6d6328da3adc7",
       "桥接来源已变更；不允许发起新请求",
       "bridge source changed; no new request allowed",
@@ -245777,16 +245737,6 @@
       "/source_e1cfa3279595447d3c80b4d1",
       "生成时间基准:commit `X`",
       null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_146787f3350772a63c220085",
-      null,
-      "<!-- project-metrics:start -->",
       null,
       null,
       null,
@@ -252601,16 +252551,6 @@
       "cn2an",
       "cn2an",
       "cn2an"
-    ],
-    [
-      "domain:project-source",
-      "/source_29116e47cd25e9b5eb8f9b24",
-      null,
-      "filelock",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -285191,16 +285131,6 @@
       "../../../showcase/{{screenplay,comic}}/*/source-novel.md",
       "../../../showcase/{{screenplay,comic}}/*/source-novel.md",
       "../../../showcase/{{screenplay,comic}}/*/source-novel.md"
-    ],
-    [
-      "domain:project-source",
-      "/source_275976081ce1abf67779eb3c",
-      null,
-      "react",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -326274,16 +326204,6 @@
     ],
     [
       "domain:project-source",
-      "/source_1020b5fe614bb9b8b3343739",
-      null,
-      "select:not([disabled])",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_defbd30f4f7922c2feff1db0",
       "textarea:not([disabled])",
       "textarea:not([disabled])",
@@ -353751,16 +353671,6 @@
       "Die überarbeitete Fassung hat sich während des Ladens geändert. Deine Änderungen bleiben erhalten. Bei Bedarf kannst du sie verwerfen und die Fassung neu laden.",
       "La bozza revisionata è cambiata durante il caricamento. Le tue modifiche restano disponibili; se necessario, puoi cancellarle e ricaricare la bozza.",
       "El borrador revisado cambió durante la carga. Tus cambios se mantienen; si lo necesitas, puedes borrarlos y volver a cargar el borrador."
-    ],
-    [
-      "domain:project-source",
-      "/source_28f236bf324f315a4a9bd101",
-      null,
-      "rounded border border-border bg-bg-base p-3",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -414954,16 +414864,6 @@
     ],
     [
       "domain:project-source",
-      "/source_08113971e891fe7df5602eb1",
-      null,
-      "ai-town:director-candidate",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_30d6e7da08fe912d4506612e",
       "[ai-town-director] {p0}",
       "[ai-town-director] {p0}",
@@ -471504,16 +471404,6 @@
     ],
     [
       "domain:project-source",
-      "/source_13b638512b4a4dc93fda4afb",
-      null,
-      "situationKey,sceneKey,title,location,timeLabel,seed,facts,goals,beliefs,threads,possibilities",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_fc20f2e4fe25a2036ee623ce",
       "情境",
       "Situation",
@@ -484764,16 +484654,6 @@
     ],
     [
       "domain:project-source",
-      "/source_122dfe4c7c82ba3ad558dcee",
-      null,
-      "key,faithful,atomic,standalone,established,reason",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_8b8c554910e71ba6ff90e1c6",
       "key,faithful,reason",
       "key,faithful,reason",
@@ -486041,16 +485921,6 @@
       "depiction,evidenceKeys",
       "depiction,evidenceKeys",
       "depiction,evidenceKeys"
-    ],
-    [
-      "domain:project-source",
-      "/source_13c346247d16e589a943310c",
-      null,
-      "schema,version,contextHash,style,characters,scene,runtime",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -494194,16 +494064,6 @@
     ],
     [
       "domain:project-source",
-      "/source_0b27c158feb36ab18a10ff68",
-      null,
-      "kind",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_f96abead8228a2d7a8f292a1",
       "非法 resource kind: {p0}",
       "Invalid resource kind: {p0}",
@@ -494821,16 +494681,6 @@
       "Die Identität der eingefrorenen Quelle stimmt nicht überein",
       "L’identità della fonte congelata non corrisponde",
       "La identidad de la fuente congelada no coincide"
-    ],
-    [
-      "domain:project-source",
-      "/source_0af96a8ed622a394e8b2a239",
-      null,
-      "budget",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -498291,16 +498141,6 @@
       "Blockzitat",
       "Blocco di citazione",
       "Bloque de cita"
-    ],
-    [
-      "domain:project-source",
-      "/source_0ab4b2c43447e27df3bdd800",
-      null,
-      "Emphasis",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -514201,16 +514041,6 @@
       "Die ursprüngliche Aufteilung oder die Zielpositionen haben sich geändert.",
       "La suddivisione originale o le posizioni di destinazione sono cambiate.",
       "La segmentación original o las ubicaciones de destino han cambiado."
-    ],
-    [
-      "domain:project-source",
-      "/source_0badac3c6df445ad3aea62da",
-      null,
-      "deterministic",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -609734,16 +609564,6 @@
     ],
     [
       "domain:project-source",
-      "/source_13fb830d6935702992c1f408",
-      null,
-      "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_9b786f6033bdc4892eab34e5",
       "缓存场景 {p0}",
       "Cache scene {p0}",
@@ -617841,16 +617661,6 @@
       "rot",
       "rosso",
       "rojo"
-    ],
-    [
-      "domain:project-source",
-      "/source_018fa96a44715c90bf93be14",
-      null,
-      "white",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -643541,16 +643351,6 @@
       "<section class=\"scene\"><h2>{p0}</h2>{p1}</section>",
       "<section class=\"scene\"><h2>{p0}</h2>{p1}</section>",
       "<section class=\"scene\"><h2>{p0}</h2>{p1}</section>"
-    ],
-    [
-      "domain:project-source",
-      "/source_0c52b93c222eaa7f780d1d67",
-      null,
-      "<!doctype html><html lang=\"{p0}\"><head><meta charset=\"utf-8\"><title>{p1}</title><style>@page{{size:A4;margin:22mm 20mm 20mm}}body{{font-family:\"Noto Sans CJK SC\",\"Source Han Sans SC\",\"PingFang SC\",sans-serif;color:#111;font-size:12pt;line-height:1.45}}.title{{height:230mm;display:grid;place-content:center;text-align:center;break-after:page}}.title h1{{font-size:24pt}}.scene{{break-inside:auto}}.scene h2{{font-size:12pt;margin:18pt 0 10pt}}.scene p{{white-space:pre-wrap;margin:7pt 0}}.character{{width:52%;margin:12pt auto 0!important;text-align:center;font-weight:700}}.parenthetical{{width:38%;margin:0 auto!important}}.dialogue{{width:52%;margin:0 auto 10pt!important}}.transition{{text-align:right;font-weight:700}}.shot{{font-weight:700;text-transform:uppercase}}.note{{color:#666;border-left:2px solid #aaa;padding-left:8pt}}</style></head><body><section class=\"title\"><h1>{p2}</h1><p>{p3}</p><p>{p4}</p><p>{p5}</p></section>{p6}</body></html>",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -729704,16 +729504,6 @@
     ],
     [
       "domain:project-source",
-      "/source_13c2ceb87f6a5f200eea74b1",
-      null,
-      "text-pink-800 dark:text-pink-200",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_dbd379b39f0d3537b35b86b8",
       "粉色",
       "Pink",
@@ -732661,16 +732451,6 @@
       "Die Eingabe darf keine Nachweise zur Systembestätigung enthalten",
       "L’input non deve contenere credenziali di conferma del sistema",
       "La entrada no debe contener credenciales de confirmación del sistema"
-    ],
-    [
-      "domain:project-source",
-      "/source_0f12166cd5d87ffdea9fac1f",
-      null,
-      "projector",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -740421,16 +740201,6 @@
       "Deckplan",
       "Mappa del ponte",
       "Mapa de la cubierta"
-    ],
-    [
-      "domain:project-source",
-      "/source_08f271887ce94707da822d52",
-      null,
-      "M",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",
@@ -751224,16 +750994,6 @@
     ],
     [
       "domain:project-source",
-      "/source_07d6638c60a5d719a9c5e052",
-      null,
-      "text-open-world:legacy:{p0}:{p1}",
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_284607e1029f2ccbf3562c6b",
       "[text-open-world] 运行中的操作不属于当前存档。",
       "[text-open-world] The operation in progress does not belong to the current save.",
@@ -753341,16 +753101,6 @@
       "Liste",
       "Elenco",
       "Lista"
-    ],
-    [
-      "domain:project-source",
-      "/source_0bcd66e677f4ee7288547da0",
-      null,
-      "Layers",
-      null,
-      null,
-      null,
-      null
     ],
     [
       "domain:project-source",

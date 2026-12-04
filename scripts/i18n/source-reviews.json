@@ -20094,6 +20094,496 @@
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
         }
       ]
+    },
+    {
+      "file": "src/lib/context-gateway/resource-uid.ts",
+      "contentHash": "4bb6a2163d771fce734f4c478544261e0acf5e911a5ef383d9427e462ed25925",
+      "literalHash": "0b27c158feb36ab18a10ff687909ec730ece6280581dd407e2672359be7725dd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "ContextResourceIdentityError first argument is code, separate from its human message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-evaluator.ts",
+      "contentHash": "f6a6494f542ee9f5d46b6741b9d93f0d461d7a9d6f24c0d81f79ece036bbd5ae",
+      "literalHash": "0af96a8ed622a394e8b2a239284ee46e9a7a7b0ec38191bbd08571b171118dd6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "worldQueryFailV1 first argument is the immutable diagnostic code; second argument is separately translated prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-release-query-provider.ts",
+      "contentHash": "5cb0e1555ff0362e83410d527469604794353a03611d88f782c6cb4c65af16f9",
+      "literalHash": "0af96a8ed622a394e8b2a239284ee46e9a7a7b0ec38191bbd08571b171118dd6",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "worldQueryFailV1 first argument is the immutable diagnostic code; second argument is separately translated prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/in-app-browser-performance-lab.ts",
+      "contentHash": "649c8176d5944f93466e8c058adb2493966451a621c421cb9044b3e05645c947",
+      "literalHash": "13fb830d6935702992c1f408d146a7e5967b5928148fd54be014a20fc15922bc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS declarations assigned directly to image.style.cssText.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "53706f3e36296b8278c3a61fd854a254c7e0a15bc6656517373f73f9bd8991bc",
+      "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Vision preflight color response identity; compared against expectedQuadrants from the exact RGB fixture, not a UI color label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/extensions/ExtensionSurface.tsx",
+      "contentHash": "6d73052f554753fd66ca361242cd0c053e2b7001fc6df3d950d7a38ce8305ef8",
+      "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FailureEvent source identity for React errors; user-facing error copy remains separately translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/shared/ErrorBoundary.tsx",
+      "contentHash": "0bed88887899edf489c0d5f3c5baa143f2ff80159a40500152e7e56d033a0942",
+      "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FailureEvent source identity for React errors; user-facing error copy remains separately translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "contentHash": "792840ce256e4dd97e289f7b147413ce404ebf579d0f907aadadace49d1b7be2",
+      "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS selector used by keyboard focus handling; element and disabled syntax must remain exact.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldPlayerErrorBoundary.tsx",
+      "contentHash": "07a136f6089be265d27b4ded3f9ebe7c0b5a54ede13b2f532c90d5f4b8c0a107",
+      "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FailureEvent source identity for React errors; user-facing error copy remains separately translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "contentHash": "a3ff89390b043a340d2ea66007981df678474bcdae72c3d28432ad32b468e577",
+      "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS selector used by keyboard focus handling; element and disabled syntax must remain exact.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenProductionReview.tsx",
+      "contentHash": "871bbe89fd9378aa64ec60545814535dd6e88abc0d49c4ef1496aef289e8aeb6",
+      "literalHash": "28f236bf324f315a4a9bd10149400db3ceedcf79954fe3d5f36ce14aea03a895",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Tailwind class list passed through cardClass to className, not human text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai-town/director-harness.ts",
+      "contentHash": "1a4ded69a8dfa7a39a9ea0ec4a631139695f349bc4e2195be6f26fa1a591c159",
+      "literalHash": "08113971e891fe7df5602eb1efde28ac17421ed6fe28cb31067f3ffbaf50e73e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "AI_TOWN_DIRECTOR_STEP_ID_V1 durable step identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-contract.ts",
+      "contentHash": "7f93344d7bb85bced7cd8da1a90b7c22b5894ff2dac1c0dec5e242565040a120",
+      "literalHash": "13b638512b4a4dc93fda4afbf28e5c38b710d5179c470bb9078cb74926ccd8b7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Allowed object-key list for narrative-contract row validation; the separate human label remains translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-units.ts",
+      "contentHash": "d591ea6b715342c7013ac12e4c2c2c07eea69610803c0aebd37e64a2e2d9a458",
+      "literalHash": "122dfe4c7c82ba3ad558dceeca47fcc24dbc1ab69a5cd166d23e87114bb48e62",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Allowed object-key list consumed by source-unit record validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/visual-design.ts",
+      "contentHash": "0b31d4a4030ee16f88eb82df5b59066ef48d49a8565c39430125d6f7d603bc56",
+      "literalHash": "13c346247d16e589a943310ce301567b4ec51fcf5dca851afa543eba72e16621",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact object-key list for ChatVisualDesignV1 validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "c435e1f6742af8a701c6e25b54adb10a53852435018307c63aa837855104eada",
+      "literalHash": "0ab4b2c43447e27df3bdd80097e340991b09a7088b4d1495ccd8558742dafeb9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Markdown parser node type Emphasis, compared with parsed syntax node names.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "contentHash": "c1de3bdde853d4874ebd470164881bf01e25345ad2694c9d4cb6a66076ae2d50",
+      "literalHash": "0ab4b2c43447e27df3bdd80097e340991b09a7088b4d1495ccd8558742dafeb9",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Markdown parser node type Emphasis, compared with parsed syntax node names.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/import/document-parse-durable.ts",
+      "contentHash": "0eb5b4e651ecc683ddccfc5e3d2a7df37574a9f067fbc727571ec735d07653f1",
+      "literalHash": "0badac3c6df445ad3aea62da1350683923aba37c685978afed96a515d12921a3",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "markFailed category is the literal deterministic/protocol union recorded in durable failure events.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "7505800f6a18468f91f642e90becfebced70222f842649feebd0dce95a6470af",
+      "literalHash": "1e63f2cc11446b761ee33ac52b237710460ce7f41da54d7456a41700e5da320e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTML/CSS export scaffold. All title, credit, author, draft label, body and language text comes from existing expressions; this frame contains no fixed human copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/note.ts",
+      "contentHash": "dad69cd64d9d9cd6c8aebd3e72f032418d0b2fd649d8a3d2f31ba10ca735359d",
+      "literalHash": "13c2ceb87f6a5f200eea74b123bfa74c3385d05cecbc1f008bbb33300b61ccb2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Tailwind note-color text classes; the distinct human color label remains translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/narrative-domain-authoring.ts",
+      "contentHash": "3a5c9484f034821db1fbfe76b52acafb34a67da15926db4fd247b40a0ad534bd",
+      "literalHash": "0f12166cd5d87ffdea9fac1f51ec96cb283f95e1e6b6dc35e14e15f2bad2ff69",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "narrativeFail first argument is the immutable projector diagnostic code.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/narrative-domain-capture.ts",
+      "contentHash": "9085133c1a79184c9854b901ea1376e0faee046e877759b18fdf4aefede0e40d",
+      "literalHash": "0f12166cd5d87ffdea9fac1f51ec96cb283f95e1e6b6dc35e14e15f2bad2ff69",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "narrativeFail first argument is the immutable projector diagnostic code.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/AphelionPage.tsx",
+      "contentHash": "4a97e62f1da4702ad4ea85b3797436e8353fb8e1ae4623083c1c6351976d91b3",
+      "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Keyboard shortcut legend M for the existing map command; displayed key identity remains the same across locales.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TidemarkPage.tsx",
+      "contentHash": "165ab13c9f550e3967f1265645feb2af0bfda5e79998e5ce309d15f3a2e8407c",
+      "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Keyboard shortcut legend M for the existing map command; displayed key identity remains the same across locales.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/text-open-world-player.ts",
+      "contentHash": "60f5ed35f9c8c38a00678bfe2015136cb9cde96662f7079ffcdde81751f2c788",
+      "literalHash": "07d6638c60a5d719a9c5e052864f3a9d3b2704fcf1001e8d61735ccb7b676a11",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Unique legacy player command identity template; preserves session and UUID slots.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd",
+      "literalHash": "12423e0482f3e81cb1d23230664e95bb3d11b9f34f06fc199e588d4cdab6e4d4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow dispatch option consent selecting the existing build target, not its description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/res/values/ic_launcher_background.xml",
+      "contentHash": "cd40bafe618ff506f4088778b135cb4faa15f25e0c9b475e22d730c74b7be115",
+      "literalHash": "07ee686b3ce29f11070f5edcd6f0da03659e67becfba76650c1c6b5ac079847a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Android launcher background color hex value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "eslint.tooling.config.mjs",
+      "contentHash": "aaed9857f330cae6193062683163c527e35f7053c25652262eebd21ab6d01f9d",
+      "literalHash": "88c0c087d96c0977dbaccfa58fc6741b9169aa0af4c7bcb6f6be83889187dab4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "ESLint file glob, not user-facing prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/server.py",
+      "contentHash": "4ec13cd2c974d0881c3da06413f1828a758e9ce05e956a28c9714137da6900a7",
+      "literalHash": "09aad79c5303b7feb20219b4952d9fad0fef3e973424415a0ff1e7923e3829ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Access-Control-Allow-Methods HTTP header value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-voice/server.py",
+      "contentHash": "6394aed23dc540ad8aaa3a8d1d54b002b3ced847190c7a6d67760a6b34062d0b",
+      "literalHash": "09aad79c5303b7feb20219b4952d9fad0fef3e973424415a0ff1e7923e3829ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Access-Control-Allow-Methods HTTP header value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-project-metrics.mjs",
+      "contentHash": "7a325c2d9c2d9f5c7f6bfcb89ded26538e0e2d38df67284b069a89633fe5eafb",
+      "literalHash": "146787f3350772a63c22008570cd78bd1e9fd464b680799f4f9e32b3494dad32",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact project-metrics marker used to update a generated documentation section.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/runtime-profile.json",
+      "contentHash": "8a73ace3bf7e56dd8acd281d0e1600b1364611fa6a194d402129eae213994bf8",
+      "literalHash": "29116e47cd25e9b5eb8f9b248b8600f69900f1f3f420280a6d25eaf03a8496bf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Pinned Python dependency package name in the local TTS runtime recipe, not an application caption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/PreviewApp.tsx",
+      "contentHash": "3bc1e27a0649dd5c198931c421ec33bf54291aecc5b37c5cf826e07b3f9d5fb6",
+      "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Icon component lookup name, not a visible Layers caption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/views.tsx",
+      "contentHash": "db316c8f68687dc50e502324ddfee1ba95cf254f38bfb14acd8bd0fe89f6e7cc",
+      "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Icon component lookup name, not a visible Layers caption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/workspaces.tsx",
+      "contentHash": "94ea06b3c6e6b3687183b24cd59db95ca6a05519f227ea86bb858c6a197829a7",
+      "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Icon component lookup name, not a visible Layers caption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+          "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        }
+      ]
     }
   ]
 }
