@@ -11,6 +11,7 @@ import { db } from '../lib/db/schema'
 import type { WorkspaceScope } from '../lib/types'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { CODEX_ENTRY_AUTHOR_FIELDS_V1, createCodexLocalSaveWitnessV1, hashCodexLocalSaveValueV1, type CodexLocalSaveWitnessV1 } from '../lib/authoring/codex-local-save-evidence'
+import { readCodexCategoryRemovalV1 } from '../lib/codex/category-lifecycle'
 import { removeCodexEntryReferences } from '../lib/codex/references'
 import { cascadeRegisteredReferences } from '../lib/workspace/lifecycle'
 import { assertRegisteredTreeParentV1 } from '../lib/registry/tree-relations'
@@ -33,6 +34,12 @@ export interface CodexEntryWriteAuthorityV1 {
   record: (entry: CodexEntry & { id: number }, transaction: Transaction) => Promise<void>
 }
 type CodexEntryWriteOptions = { scope?: WorkspaceScope; expected?: CodexEntry; authority?: CodexEntryWriteAuthorityV1 }
+type CodexCategoryRemovalV1 = { categoryIds: number[]; entryIds: number[] }
+export interface CodexCategoryWriteAuthorityV1 {
+  assertCurrent: (transaction: Transaction) => Promise<void>
+  record: (category: CodexCategory & { id: number }, removed: CodexCategoryRemovalV1 | null, transaction: Transaction) => Promise<void>
+}
+type CodexCategoryWriteOptions = { scope?: WorkspaceScope; expected?: CodexCategory; authority?: CodexCategoryWriteAuthorityV1 }
 
 interface CodexStore {
   categories: CodexCategory[]
@@ -49,9 +56,9 @@ interface CodexStore {
   ensureBuiltIns: (scope: WorkspaceScopeLike) => Promise<void>
 
   // 分类
-  addCategory: (c: Omit<CodexCategory, 'id' | 'createdAt' | 'updatedAt'>) => Promise<number>
-  updateCategory: (id: number, patch: Partial<CodexCategory>, options?: { scope?: WorkspaceScope; expected?: CodexCategory }) => Promise<void>
-  deleteCategory: (id: number) => Promise<void>   // 仅自定义可删（连带词条）
+  addCategory: (c: Omit<CodexCategory, 'id' | 'createdAt' | 'updatedAt' | 'order'> & { order?: number }, options?: CodexCategoryWriteOptions) => Promise<number>
+  updateCategory: (target: number | BuiltInCodexKey, patch: Partial<CodexCategory>, options?: CodexCategoryWriteOptions) => Promise<void>
+  deleteCategory: (id: number, options?: CodexCategoryWriteOptions) => Promise<void>   // 仅自定义可删（连带词条）
   setCategoryHidden: (id: number, hidden: boolean) => Promise<void>
 
   // 词条
@@ -98,6 +105,18 @@ async function seedCodexBuiltInsV1(scope: WorkspaceScope) {
   await db.codexCategories.bulkAdd(rows)
 }
 
+async function readOrSeedCodexBuiltInV1(scope: WorkspaceScope, key: BuiltInCodexKey) {
+  const matches = async () => (await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' }))
+    .filter(category => category.builtInKey === key)
+  let selected = await matches()
+  if (!selected.length) {
+    await seedCodexBuiltInsV1(scope)
+    selected = await matches()
+  }
+  if (selected.length !== 1 || selected[0]?.id == null) throw new Error('内置词条分类无法唯一识别。')
+  return selected[0] as CodexCategory & { id: number }
+}
+
 async function assertCodexEntryLinksV1(scope: WorkspaceScope, category: CodexCategory, entry: CodexEntry, change: Partial<CodexEntry>) {
   if ('importantLocationId' in change && entry.importantLocationId != null) {
     const location = await db.importantLocations.get(entry.importantLocationId)
@@ -117,31 +136,16 @@ async function assertCodexEntryLinksV1(scope: WorkspaceScope, category: CodexCat
 
 const codexAuthorTables = (authority?: CodexEntryWriteAuthorityV1) => authority ? [db.worldGroups, db.importantLocations, db.cultivationSystems, db.snapshots] : []
 
-/** Read the actual descendant graph inside the deletion transaction. A linked
- * row from another owner is a broken edge, never extra deletion authority. */
-async function categorySubtree(scope: WorkspaceScope, root: CodexCategory): Promise<CodexCategory[]> {
-  const rows = await db.codexCategories.toArray()
-  const children = new Map<number, CodexCategory[]>()
-  for (const row of rows) {
-    if (row.parentId == null) continue
-    const siblings = children.get(row.parentId) ?? []
-    siblings.push(row)
-    children.set(row.parentId, siblings)
+const categoryAuthorFields = ['name', 'icon', 'parentId', 'fieldSchema', 'hidden', 'order'] as const
+
+async function readCheckedCodexCategoryV1(scope: WorkspaceScope, expected: CodexCategory & { id: number }, transaction: Transaction) {
+  const saved = await transaction.table<CodexCategory, number>(db.codexCategories.name).get(expected.id)
+  if (!saved || !await assertRecordInScope(scope, 'codexCategories', saved, { owner: 'world' })
+    || saved.ragDocumentId !== expected.ragDocumentId || saved.domain !== expected.domain || saved.builtInKey !== expected.builtInKey
+    || saved.updatedAt !== expected.updatedAt || categoryAuthorFields.some(field => saved[field] !== expected[field])) {
+    throw new Error('原生分类写入后的身份或内容不一致。')
   }
-  const pending = [root]
-  const seen = new Set<number>()
-  for (let index = 0; index < pending.length; index++) {
-    const row = pending[index]
-    if (row.id == null || !Number.isSafeInteger(row.id) || row.id < 1 || seen.has(row.id)) {
-      throw new Error('分类层级已有循环或无效编号；未删除任何内容，请先修复层级。')
-    }
-    if (row.builtInKey) throw new Error('分类下包含不可删除的内置分类；请先修复层级。')
-    seen.add(row.id)
-    pending.push(...(children.get(row.id) ?? []))
-  }
-  const ownership = await Promise.all(pending.map(row => assertRecordInScope(scope, 'codexCategories', row, { owner: 'world' })))
-  if (ownership.some(owned => !owned)) throw new Error('分类层级包含其他世界的记录；未删除任何内容。')
-  return pending
+  return { ...saved, id: expected.id }
 }
 
 async function loadRows(input: WorkspaceScopeLike, seed: boolean, set: (patch: Partial<CodexStore>) => void, get: () => CodexStore) {
@@ -187,62 +191,79 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
     })
   },
 
-  addCategory: async (c) => {
+  addCategory: async (c, options) => {
     const input = { ...c }
+    const authority = options?.authority
     const ts = now()
-    const scope = await resolveScopeLike(input.projectId)
-    const created = await db.transaction('rw', scopeTransactionTables(db.codexCategories), async () => {
+    const scope = await resolveScopeLike(options?.scope ? { ...options.scope } : input.projectId)
+    if (scope.projectId !== input.projectId) throw new Error('分类保存目标与工作区作用域不一致。')
+    if (codexCategoryFormatIssueV1(input)) throw new Error('专属字段格式异常，请检查字段名称、类型及选项。')
+    const created = await db.transaction('rw', scopeTransactionTables(db.codexCategories, ...(authority ? [db.snapshots] : [])), async transaction => {
       await resolveScopeLike(scope)
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
       await assertRegisteredTreeParentV1({ spec: getTableSpec('codexCategories'), scope, parentId: input.parentId })
-      const row = stampNewRecord(scope, 'codexCategories', { ...input, createdAt: ts, updatedAt: ts } as CodexCategory, { owner: 'world' }) as CodexCategory
+      const order = input.order ?? (await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' }))
+        .filter(category => category.domain === input.domain).length
+      const row = stampNewRecord(scope, 'codexCategories', { ...input, order, createdAt: ts, updatedAt: ts }, { owner: 'world' }) as CodexCategory
       const id = await db.codexCategories.add(row) as number
+      if (authority) await Dexie.Promise.resolve(authority.record(await readCheckedCodexCategoryV1(scope, { ...row, id }, transaction), null, transaction))
       return { ...row, id }
     })
     if (sameWorld(get().loadedScope, scope)) set({ categories: [...get().categories, created] })
     return created.id
   },
 
-  updateCategory: async (id, patch, options) => {
+  updateCategory: async (target, patch, options) => {
     const capturedPatch = { ...patch }
     const expected = options?.expected ? { ...options.expected } : undefined
+    const authority = options?.authority
     const requestedScope = options?.scope ? { ...options.scope } : undefined
-    const cached = get().categories.find(category => category.id === id)
+    const cached = get().categories.find(category => category.id === target)
     const loaded = get().loadedScope
     const scope = requestedScope ?? (cached && loaded ? { ...loaded } : null)
-    const currentScope = scope ?? await db.codexCategories.get(id).then(row => {
+    const currentScope = scope ?? (typeof target === 'number' ? await db.codexCategories.get(target).then(row => {
       if (!row) throw new Error('分类已删除，修改尚未保存。')
       return resolveScopeLike(row.projectId)
-    })
+    }) : null)
     if (!currentScope) throw new Error('分类所属的世界不可用，修改尚未保存。')
-    const allowed = ['name', 'icon', 'parentId', 'fieldSchema', 'hidden', 'order']
-    if (Object.keys(capturedPatch).some(key => !allowed.includes(key))) throw new Error('分类更新包含非作者字段。')
+    if (Object.keys(capturedPatch).some(key => !categoryAuthorFields.includes(key as typeof categoryAuthorFields[number]))) throw new Error('分类更新包含非作者字段。')
     if ('fieldSchema' in capturedPatch && (typeof capturedPatch.fieldSchema !== 'string' || codexCategoryFormatIssueV1({ fieldSchema: capturedPatch.fieldSchema }))) throw new Error('专属字段格式异常，请检查字段名称、类型及选项。')
     {
-      const next = await db.transaction('rw', scopeTransactionTables(db.codexCategories), async () => {
+      const next = await db.transaction('rw', scopeTransactionTables(db.codexCategories, ...(authority ? [db.snapshots, db.codexEntries] : [])), async transaction => {
         await resolveScopeLike(currentScope)
-        const current = await db.codexCategories.get(id)
-        if (!current || !await assertRecordInScope(currentScope, 'codexCategories', current, { owner: 'world' })) throw new Error('分类已删除或不属于原来的世界；修改尚未保存。')
+        if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+        const current = typeof target === 'number' ? await db.codexCategories.get(target) : await readOrSeedCodexBuiltInV1(currentScope, target)
+        if (current?.id == null || !await assertRecordInScope(currentScope, 'codexCategories', current, { owner: 'world' })) throw new Error('分类已删除或不属于原来的世界；修改尚未保存。')
+        const id = current.id
         if (expected && Object.keys(capturedPatch).some(key => JSON.stringify(current[key as keyof CodexCategory]) !== JSON.stringify(expected[key as keyof CodexCategory]))) throw new Error('分类已被其他页面修改；输入已保留，请核对后再保存。')
         if (Object.prototype.hasOwnProperty.call(capturedPatch, 'parentId')) {
           await assertRegisteredTreeParentV1({ spec: getTableSpec('codexCategories'), scope: currentScope, recordId: id, parentId: capturedPatch.parentId })
         }
-        const written = { ...current, ...capturedPatch, updatedAt: now() }
+        const written = { ...current, ...capturedPatch, updatedAt: Math.max(now(), (Number.isFinite(current.updatedAt) ? current.updatedAt : 0) + 1) }
         if (await db.codexCategories.update(id, { ...capturedPatch, updatedAt: written.updatedAt }) !== 1) throw new Error('分类已删除，修改尚未保存。')
+        if (authority) await Dexie.Promise.resolve(authority.record(await readCheckedCodexCategoryV1(currentScope, { ...written, id }, transaction), null, transaction))
         return written
       })
-      if (sameWorld(get().loadedScope, currentScope)) set({ categories: get().categories.map(category => category.id === id ? next : category) })
+      if (sameWorld(get().loadedScope, currentScope)) {
+        if (get().categories.some(category => category.id === next.id)) set({ categories: get().categories.map(category => category.id === next.id ? next : category) })
+        else await get().loadExisting(currentScope)
+      }
     }
   },
 
-  deleteCategory: async (id) => {
+  deleteCategory: async (id, options) => {
     const request = loadSequence
     const loaded = get().loadedScope
-    const requestedScope = loaded ? { ...loaded } : undefined
+    const explicitScope = options?.scope ?? loaded
+    const requestedScope = explicitScope ? { ...explicitScope } : undefined
+    const authority = options?.authority
     const existing = await db.codexCategories.get(id)
     if (!existing) return
     const scope = await resolveScopeLike(requestedScope ?? existing.projectId)
-    const deleted = await db.transaction('rw', scopeTransactionTables(...transactionTablesForReferenceCascade('codexCategories')), async () => {
+    const deleted = await db.transaction('rw', scopeTransactionTables(...transactionTablesForReferenceCascade('codexCategories'),
+      ...(authority ? [db.snapshots] : [])), async transaction => {
       await resolveScopeLike(scope)
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
       const current = await db.codexCategories.get(id)
       if (!current) return null
       if (!await assertRecordInScope(scope, 'codexCategories', current, { owner: 'world' })) {
@@ -252,18 +273,13 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
         console.warn('[Codex] 内置分类不可删除，仅可隐藏')
         return null
       }
-      await assertRegisteredTreeParentV1({ spec: getTableSpec('codexCategories'), scope, recordId: id, parentId: current.parentId })
-      const categories = await categorySubtree(scope, current)
-      const categoryIds = new Set(categories.map(category => category.id!))
-      const entries = await db.codexEntries.where('categoryId').anyOf([...categoryIds]).toArray()
-      const ownership = await Promise.all(entries.map(entry => assertRecordInScope(scope, 'codexEntries', entry, { owner: 'world' })))
-      if (ownership.some(owned => !owned)) throw new Error('分类包含其他世界的词条；未删除任何内容。')
-      const entryIds = new Set(entries.map(entry => entry.id!))
+      const { categories, categoryIds, entryIds } = await readCodexCategoryRemovalV1(scope, current)
       await removeCodexEntryReferences(scope.projectId, entryIds)
       for (const category of categories.reverse()) {
         await cascadeRegisteredReferences('codexCategories', category.id!)
         await db.codexCategories.delete(category.id!)
       }
+      if (authority) await Dexie.Promise.resolve(authority.record({ ...current, id }, { categoryIds: [...categoryIds], entryIds: [...entryIds] }, transaction))
       return { categoryIds, entryIds }
     })
     if (!deleted || !sameWorld(get().loadedScope, scope)) return
@@ -291,12 +307,8 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
       await resolveScopeLike(scope)
       if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
       let category: CodexCategory | undefined
-      if (builtInCategory) {
-        await seedCodexBuiltInsV1(scope)
-        const matches = (await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' })).filter(item => item.builtInKey === builtInCategory)
-        if (matches.length !== 1 || matches[0]?.id == null) throw new Error('内置词条分类无法唯一识别。')
-        category = matches[0]
-      } else if (requestedCategoryId != null) category = await db.codexCategories.get(requestedCategoryId)
+      if (builtInCategory) category = await readOrSeedCodexBuiltInV1(scope, builtInCategory)
+      else if (requestedCategoryId != null) category = await db.codexCategories.get(requestedCategoryId)
       if (!category || !await assertRecordInScope(scope, 'codexCategories', category, { owner: 'world' })) {
         throw new Error('[Codex] 分类不属于当前 World')
       }

@@ -219,6 +219,24 @@ const codexCategory = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('built-in'), key: z.string().min(1).max(60) }),
 ])
 const codexFieldKey = z.string().min(1).max(180)
+const codexFieldDefinition = z.strictObject({
+  key: codexFieldKey.refine(value => !!value.trim()), label: z.string().max(300).refine(value => !!value.trim()),
+  type: z.enum(['text', 'longtext', 'select', 'number', 'ref']),
+  options: z.array(z.string().max(1000)).max(100).optional(), refCategory: z.string().max(60).optional(),
+  refMulti: z.boolean().optional(), required: z.boolean().optional(), placeholder: z.string().max(1000).optional(),
+})
+const codexCategoryFields = z.strictObject({
+  name: z.string().max(300).refine(value => !!value.trim()), icon: z.string().max(32),
+  parentId: id.nullable(), hidden: z.boolean(), order: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  fieldDefinitions: z.array(codexFieldDefinition).max(100).refine(fields => new Set(fields.map(field => field.key)).size === fields.length),
+})
+const codexCategoryChange = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('add'), domain: z.enum(['natural', 'humanity', 'origin']),
+    fields: codexCategoryFields.partial().required({ name: true }) }),
+  z.strictObject({ action: z.literal('edit'), category: codexCategory, expectedRevision: hash,
+    fields: codexCategoryFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ action: z.literal('remove'), categoryId: id, expectedRevision: hash }),
+])
 const codexAuthorFields = z.strictObject({
   name: z.string().max(300).refine(value => !!value.trim()), icon: z.string().max(32),
   summary: z.string().max(32_000), description: z.string().max(200_000),
@@ -1280,6 +1298,12 @@ const registry = Object.freeze({
   storyforge_codex_catalog: tool(workspace, 'Discover native Codex categories and author field definitions',
     'Read the authorized World’s categories. Select a category to read its exact revision and field definitions. Built-in definitions are visible before the first entry is created.',
     { category: codexCategory.optional(), offset: codexPageOffset, expectedRevision: hash.optional() }, { readOnlyHint: true }),
+  storyforge_codex_category_read: tool(workspace, 'Disclose an original Codex category and its field schema',
+    'The author confirms disclosure of the exact saved category at this revision, including the original field schema JSON.',
+    { requestKey, categoryId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_codex_category_change: tool(author, 'Review a native Codex category change',
+    'Add a custom category or review its metadata, hierarchy, visibility or field definitions. Removing a custom category previews its real subtree, entries and references across the World’s groups.',
+    { requestKey, change: codexCategoryChange }, { destructiveHint: true }),
   storyforge_codex_entries: tool(workspace, 'List native Codex entries in the selected World and group',
     'Find entries by category or name. Use the returned entry revision to request the original or to propose a change.',
     { worldGroupId: id.optional(), category: codexCategory.optional(), query: z.string().max(300).optional(), afterEntryId: id.optional() }, { readOnlyHint: true }),

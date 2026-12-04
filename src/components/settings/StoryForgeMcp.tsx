@@ -235,6 +235,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_geography_change: '核对并保存地理设定',
   storyforge_codex_entry_read: '披露选定词条原件',
   storyforge_codex_entry_change: '核对并保存设定词条',
+  storyforge_codex_category_read: '披露词条分类与字段定义',
+  storyforge_codex_category_change: '核对词条分类变更',
   storyforge_character_read: '披露选定的角色主档',
   storyforge_character_create: '核对并新建角色',
   storyforge_character_update: '核对并保存角色主档',
@@ -856,6 +858,31 @@ function CodexReview({ codex, zh }: { codex: NonNullable<McpApproval['codex']>; 
   </div>
 }
 
+const CODEX_CATEGORY_REVIEW_ACTIONS = {
+  read: ['披露分类原件', 'Disclose category'], add: ['新增分类', 'Add category'], edit: ['保存分类', 'Save category'], remove: ['删除分类及下属内容', 'Remove category and its contents'],
+} as const
+const CODEX_CATEGORY_DOMAINS = {
+  natural: ['自然环境', 'Natural environment'], humanity: ['人文环境', 'Society'], origin: ['世界起源', 'World origins'],
+} as const
+
+function CodexCategoryReview({ category, zh }: { category: NonNullable<McpApproval['codexCategory']>; zh: boolean }) {
+  const language = zh ? 0 : 1
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p className="font-medium">{CODEX_CATEGORY_REVIEW_ACTIONS[category.action][language]} · {CODEX_CATEGORY_DOMAINS[category.domain][language]} · {category.title}</p>
+    {category.parent !== undefined && <p>{zh ? '目标上级' : 'Destination parent'} · {category.parent ?? (zh ? '根分类' : 'Root')}</p>}
+    {category.original && <div><p>{zh ? '当前保存内容' : 'Saved content'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.original, null, 2)}</pre></div>}
+    {category.proposed && <div><p>{zh ? '确认保存内容' : 'Content to save'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.proposed, null, 2)}</pre></div>}
+    {!!category.initializing?.length && <p>{zh ? '首次初始化的内置分类' : 'Built-in categories to initialize'} · {category.initializing.join(', ')}</p>}
+    {!!category.retainedFields?.length && <p>{zh ? '原字段值仍保存在词条中' : 'Original field values remain stored'} · {category.retainedFieldEntryCount} {zh ? '条词条' : 'entries'} · {category.retainedFields.join(', ')}</p>}
+    {!!category.categories?.length && <div><p>{zh ? '将删除的分类' : 'Categories to remove'} · {category.categories.length}</p>
+      <ul>{category.categories.map(item => <li key={item.id}>{item.name} · #{item.id}</li>)}</ul></div>}
+    {!!category.entries?.length && <div><p>{zh ? '将删除的词条' : 'Entries to remove'} · {category.entries.length}</p>
+      <ul>{category.entries.map(item => <li key={item.id}>{item.name} · #{item.id}{item.worldGroupId != null && ` · ${zh ? '世界组' : 'World group'} #${item.worldGroupId}`}</li>)}</ul></div>}
+    {!!category.references?.length && <div><p>{zh ? '将清除的关联' : 'References to clear'}</p>
+      <ul>{category.references.map(item => <li key={`${item.table}:${item.id}`}>{item.name && `${item.name} · `}{item.table} · #{item.id}</li>)}</ul></div>}
+  </div>
+}
+
 function LocationExtractionReview({ extraction, zh }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action][zh ? 0 : 1]}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
@@ -1461,6 +1488,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.geography && <GeographyReview geography={approval.geography} zh={zh} />}
     {approval.codex && <CodexReview codex={approval.codex} zh={zh} />}
+    {approval.codexCategory && <CodexCategoryReview category={approval.codexCategory} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
     {approval.emotionBeat && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.emotionBeat.title}</p>

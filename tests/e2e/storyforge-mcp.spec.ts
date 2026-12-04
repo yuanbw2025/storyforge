@@ -6564,6 +6564,139 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP manages native Codex category fields and atomically removes the reviewed subtree', async ({ page }) => {
+  test.setTimeout(115_000)
+  await openHome(page)
+  const story = await createFixture(page, 'independent-work', '沿海词条分类验收')
+  const world = await createFixture(page, 'world-engine', '远帆世界分类验收')
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const rootName = '潮汐航路分类'
+  const childName = '港灯规则子类'
+  const settle = async (client: Client, response: ToolResponse, state = 'committed') => {
+    expect(response.state, JSON.stringify(response)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, response.operationId!, state, 15_000)
+  }
+  const byId = (categoryId: number) => ({ kind: 'category', categoryId })
+  const catalog = async (client: Client, category: object) => {
+    const reply = await invoke(client, 'codex_catalog', { category })
+    expect(reply.state, JSON.stringify(reply)).toBe('available')
+    return reply.result as { categoryId: number | null; categoryRevision: string; hidden: boolean; parentId: number | null; fieldDefinitions: unknown[] }
+  }
+  const change = (client: Client, requestKey: string, change: object) => invoke(client, 'codex_category_change', { requestKey, change })
+  const categoryIdFrom = (operation: ToolResponse) => operation.result?.categoryId as number
+  const create = async (client: Client, key: string, fields: object) => categoryIdFrom(await settle(client,
+    await change(client, key, { action: 'add', domain: 'humanity', fields })))
+  const edit = async (client: Client, key: string, category: object, fields: object) => change(client, key, { action: 'edit', category,
+    expectedRevision: (await catalog(client, category)).categoryRevision, fields })
+  const remove = async (client: Client, requestKey: string, categoryId: number) => change(client, requestKey, {
+    action: 'remove', categoryId, expectedRevision: (await catalog(client, byId(categoryId))).categoryRevision,
+  })
+  const entryAdd = async (client: Client, requestKey: string, worldGroupId: number, categoryId: number, fields: object) => settle(client,
+    await invoke(client, 'codex_entry_change', { requestKey, worldGroupId, change: { action: 'add', category: byId(categoryId),
+      categoryRevision: (await catalog(client, byId(categoryId))).categoryRevision, fields } }))
+  const entries = async (client: Client, worldGroupId: number, categoryId: number) => (await invoke(client, 'codex_entries', {
+    worldGroupId, category: byId(categoryId),
+  })).result?.entries as { entryId: number; expectedRevision: string }[]
+  const discloseEntry = async (client: Client, key: string, worldGroupId: number, categoryId: number) => {
+    const [{ entryId, expectedRevision }] = await entries(client, worldGroupId, categoryId)
+    const disclosed = await settle(client, await invoke(client, 'codex_entry_read', { requestKey: key, worldGroupId, entryId, expectedRevision }), 'completed')
+    return JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')) as { entry: { fields: string; refs: string; description: string } }
+  }
+  await page.goto(settings(story.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const root = await create(client, 'new-native-catalog-root', { name: rootName })
+    const oldField = { key: 'tide', label: '潮水原记', type: 'longtext' }
+    const child = await create(client, 'new-native-catalog-child', { name: childName, parentId: root, fieldDefinitions: [oldField] })
+    const keep = await create(client, 'new-retained-codex-category', { name: '保留的航海手册', fieldDefinitions: [{ key: 'allies', label: '明确引用', type: 'ref' }] })
+    expect((await edit(client, 'reject-native-category-cycle', byId(root), { parentId: child })).state).toBe('conflict')
+    await settle(client, await edit(client, 'move-child-to-root', byId(child), { parentId: null }))
+    expect((await catalog(client, byId(child))).parentId).toBeNull()
+    await settle(client, await edit(client, 'return-child-to-native-parent', byId(child), { parentId: root }))
+    const schema = await catalog(client, byId(child))
+    expect(schema).toMatchObject({ parentId: root, fieldDefinitions: [oldField] })
+    const disclose = await settle(client, await invoke(client, 'codex_category_read', { requestKey: 'disclose-native-category-schema', categoryId: child,
+      expectedRevision: schema.categoryRevision }), 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, disclose.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original).toMatchObject({ id: child, name: childName, parentId: root, fieldSchema: JSON.stringify([oldField]) })
+
+    const groups = async () => (await invoke(client, 'world_structure_list', { kind: 'group' })).result!
+    await settle(client, await invoke(client, 'world_structure_change', { requestKey: 'enable-multiple-codex-groups', expectedRevision: (await groups()).expectedRevision,
+      change: { action: 'enable' } }))
+    const primary = ((await groups()).items as { itemId: number }[])[0].itemId
+    const newGroup = await settle(client, await invoke(client, 'world_structure_change', { requestKey: 'create-codex-sibling-group', expectedRevision: (await groups()).expectedRevision,
+      change: { action: 'create-group', fields: { name: '夜航支线', description: '有独立词条的世界组。', type: 'parallel' } } }))
+    const [sibling] = newGroup.result?.itemIds as number[]
+    const main = await entryAdd(client, 'longform-native-category-entry', primary, child, { name: '主世界港灯', attributes: { tide: '  潮水原件。  ' } })
+    const marine = await entryAdd(client, 'sibling-group-native-category-entry', sibling, child, { name: '夜航世界港灯', attributes: { tide: '夜航底稿' } })
+    const kept = await entryAdd(client, 'retained-category-owns-real-reference', primary, keep, { name: '保持原文的手册', description: '不覆盖正文', references: { allies: [main.result?.entryId] } })
+
+    const rewriteSchema = await edit(client, 'save-native-category-field-definitions', byId(child), {
+      fieldDefinitions: [{ key: 'signal', label: '灯号', type: 'text' }],
+    })
+    await expect(dialog).toContainText('原字段值仍保存在词条中')
+    await expect(dialog).toContainText('2 条词条')
+    await settle(client, rewriteSchema)
+    expect((await catalog(client, byId(child))).fieldDefinitions).toEqual([{ key: 'signal', label: '灯号', type: 'text' }])
+    expect(JSON.parse((await discloseEntry(client, 'read-preserved-codex-entry-field', primary, child)).entry.fields)).toEqual({ tide: '  潮水原件。  ' })
+
+    const stale = await remove(client, 'stale-codex-subtree', root)
+    await expect(dialog).toContainText('主世界港灯')
+    await expect(dialog).toContainText('夜航世界港灯')
+    const arriving = await page.evaluate(async ({ projectId, categoryId, worldGroupId }) => {
+      const path = '/storyforge/src/stores/codex.ts'
+      const { useCodexStore } = await import(path) as typeof import('../../src/stores/codex')
+      return useCodexStore.getState().addEntry({ projectId, categoryId, worldGroupId, name: '作者刚保存的词条', summary: '', description: '', fields: '{}' })
+    }, { projectId: story.projectId, categoryId: child, worldGroupId: primary })
+    await settle(client, stale, 'conflict')
+    expect(await entries(client, primary, child)).toHaveLength(2)
+
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      let pending = true
+      db.snapshots.hook('updating', changes => {
+        if (!pending || Reflect.get(changes, 'authorEditReceipt')?.codexCategoryChange?.action !== 'remove') return
+        pending = false
+        throw new Error('Injected category receipt failure after native removal')
+      })
+    })
+    await settle(client, await remove(client, 'rollback-native-codex-category-removal', root), 'needs_verification')
+    expect(await entries(client, primary, child)).toHaveLength(2)
+    expect(await entries(client, sibling, child)).toHaveLength(1)
+    expect(JSON.parse((await discloseEntry(client, 'read-retained-reference-before-committing', primary, keep)).entry.refs)).toEqual({ allies: [main.result?.entryId] })
+    const deleting = await remove(client, 'commit-native-codex-subtree-with-references', root)
+    await expect(dialog).toContainText('作者刚保存的词条')
+    await expect(dialog).toContainText('保持原文的手册')
+    const committed = await settle(client, deleting)
+    expect(committed.result).toMatchObject({ categoryId: root, removedCategoryIds: [root, child],
+      removedEntryIds: expect.arrayContaining([main.result?.entryId, marine.result?.entryId, arriving]), affected: [{ table: 'codexEntries', id: kept.result?.entryId }] })
+    await simulateMcpReplyLoss(page, deleting.operationId!)
+    expect(await waitForOperation(client, deleting.operationId!, 'committed')).toEqual(committed)
+    expect((await invoke(client, 'codex_catalog', { category: byId(child) })).state).toBe('not_available')
+    const retained = await discloseEntry(client, 'read-native-entry-after-category-cleanup', primary, keep)
+    expect(retained.entry.description).toBe('不覆盖正文')
+    expect(JSON.parse(retained.entry.refs)).toEqual({ allies: [] })
+    await client.close()
+
+    await page.goto(settings(world.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    const city = { kind: 'built-in', key: 'city' }
+    expect((await catalog(client, city)).categoryId).toBeNull()
+    expect((await invoke(client, 'codex_catalog', { category: byId(keep) })).state).toBe('not_available')
+    const hidden = await edit(client, 'hide-uninitialized-native-builtin', city, { hidden: true })
+    await expect(dialog).toContainText('首次初始化的内置分类')
+    expect((await catalog(client, city)).categoryId).toBeNull()
+    const saved = await settle(client, hidden)
+    expect((await catalog(client, city))).toMatchObject({ categoryId: saved.result?.categoryId, hidden: true, categoryRevision: saved.result?.categoryRevision })
+    expect((await remove(client, 'reject-deletion-of-native-builtin', categoryIdFrom(saved))).state).toBe('invalid_input')
+    await settle(client, await edit(client, 'restore-visible-native-builtin', city, { hidden: false }))
+    expect((await catalog(client, city)).hidden).toBe(false)
+  } finally { await client.close() }
+})
+
 test('MCP authorizes native Codex entries, city links and registered reference cleanup', async ({ page }) => {
   test.setTimeout(125_000)
   await openHome(page)

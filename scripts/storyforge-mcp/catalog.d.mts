@@ -76,6 +76,12 @@ type GeographyChange = { action: 'overview'; overview: string }
   | { action: 'move'; nodeId: string; parentId: string | null }
   | { action: 'remove'; nodeId: string }
 type CodexCategorySelector = { kind: 'category'; categoryId: number } | { kind: 'built-in'; key: string }
+type CodexCategoryFields = Pick<import('../../src/lib/types/codex').CodexCategory, 'name' | 'icon' | 'parentId' | 'hidden' | 'order'>
+  & { fieldDefinitions: import('../../src/lib/types/codex').CodexFieldDef[] }
+type CodexCategoryChange = { action: 'add'; domain: import('../../src/lib/types/codex').CodexDomain;
+  fields: Partial<CodexCategoryFields> & Pick<CodexCategoryFields, 'name'> }
+  | { action: 'edit'; category: CodexCategorySelector; expectedRevision: string; fields: Partial<CodexCategoryFields> }
+  | { action: 'remove'; categoryId: number; expectedRevision: string }
 type CodexEntryFields = {
   name: string; icon: string; summary: string; description: string; attributes: Record<string, string>; references: Record<string, number[]>;
   tags: string[]; importance: number; importantLocationId: number | null; cultivation: { systemId: number | null; stageId: string | null }
@@ -485,6 +491,8 @@ export interface McpToolArguments {
   storyforge_geography_read: RequestKey & { worldGroupId?: number; expectedRevision: string }
   storyforge_geography_change: McpToolArguments['storyforge_geography_read'] & { change: GeographyChange }
   storyforge_codex_catalog: { category?: CodexCategorySelector; offset?: number; expectedRevision?: string }
+  storyforge_codex_category_read: RequestKey & { categoryId: number; expectedRevision: string }
+  storyforge_codex_category_change: RequestKey & { change: CodexCategoryChange }
   storyforge_codex_entries: { worldGroupId?: number; category?: CodexCategorySelector; query?: string; afterEntryId?: number }
   storyforge_codex_entry_read: RequestKey & { worldGroupId?: number; entryId: number; expectedRevision: string }
   storyforge_codex_entry_change: RequestKey & { worldGroupId?: number; change: CodexEntryChange }

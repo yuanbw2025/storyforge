@@ -1,0 +1,37 @@
+import { db } from '../db/schema'
+import { validateRegisteredTreeParentV1 } from '../registry/tree-relations'
+import type { WorkspaceScope } from '../types'
+import type { CodexCategory } from '../types/codex'
+import { assertRecordInScope, getTableSpec } from '../workspace/scope'
+
+/** Reads the same World category tree for review and for the native delete. */
+export async function readCodexCategoryRemovalV1(scope: WorkspaceScope, root: CodexCategory) {
+  await validateRegisteredTreeParentV1({ spec: getTableSpec('codexCategories'), scope, recordId: root.id, parentId: root.parentId })
+  const rows = await db.codexCategories.toArray()
+  const children = new Map<number, CodexCategory[]>()
+  for (const row of rows) {
+    if (row.parentId == null) continue
+    const siblings = children.get(row.parentId) ?? []
+    siblings.push(row)
+    children.set(row.parentId, siblings)
+  }
+  const categories = [root]
+  const categoryIds = new Set<number>()
+  for (let index = 0; index < categories.length; index++) {
+    const row = categories[index]
+    if (row.id == null || !Number.isSafeInteger(row.id) || row.id < 1 || categoryIds.has(row.id)) {
+      throw new Error('分类层级已有循环或无效编号；未删除任何内容，请先修复层级。')
+    }
+    if (row.builtInKey) throw new Error('分类下包含不可删除的内置分类；请先修复层级。')
+    categoryIds.add(row.id)
+    for (const child of children.get(row.id) ?? []) categories.push(child)
+  }
+  if ((await Promise.all(categories.map(row => assertRecordInScope(scope, 'codexCategories', row, { owner: 'world' })))).includes(false)) {
+    throw new Error('分类层级包含其他世界的记录；未删除任何内容。')
+  }
+  const entries = await db.codexEntries.where('categoryId').anyOf([...categoryIds]).toArray()
+  if ((await Promise.all(entries.map(row => assertRecordInScope(scope, 'codexEntries', row, { owner: 'world' })))).includes(false)) {
+    throw new Error('分类包含其他世界的词条；未删除任何内容。')
+  }
+  return { categories, categoryIds, entries, entryIds: new Set(entries.map(entry => entry.id!)) }
+}

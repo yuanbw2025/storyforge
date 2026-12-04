@@ -43,7 +43,18 @@ async function directCodexEntryReferenceRemovals(projectId: number, deletedIds: 
 }
 
 export async function previewCodexEntryReferenceRemovalV1(projectId: number, entryId: number) {
-  const direct = await directCodexEntryReferenceRemovals(projectId, new Set([entryId]))
-  const narrative = await previewNarrativeReferenceRemovalV1({ table: 'codexEntries', fromId: entryId })
+  return previewCodexEntryReferenceRemovalsV1(projectId, new Set([entryId]))
+}
+
+export async function previewCodexEntryReferenceRemovalsV1(projectId: number, deletedIds: ReadonlySet<number>) {
+  if (!deletedIds.size) return []
+  const direct = await directCodexEntryReferenceRemovals(projectId, deletedIds)
+  const narrative = []
+  for (const fromId of deletedIds) {
+    const changes = await previewNarrativeReferenceRemovalV1({ table: 'codexEntries', fromId })
+    for (const change of changes) {
+      if (change.table !== 'codexEntries' || !deletedIds.has(change.row.id as number)) narrative.push(change)
+    }
+  }
   return [...direct, ...narrative]
 }

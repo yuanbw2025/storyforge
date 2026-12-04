@@ -23,14 +23,15 @@ type List = McpToolArguments['storyforge_codex_entries']
 type Read = McpToolArguments['storyforge_codex_entry_read']
 type Change = McpToolArguments['storyforge_codex_entry_change']
 type Fields = Extract<Change['change'], { action: 'edit' }>['fields']
-type Category = Pick<CodexCategory, 'id' | 'name' | 'domain' | 'builtInKey' | 'fieldSchema' | 'parentId' | 'hidden'>
+type Category = Pick<CodexCategory, 'id' | 'name' | 'domain' | 'builtInKey' | 'fieldSchema' | 'parentId' | 'hidden' | 'icon'>
+  & Partial<Pick<CodexCategory, 'order'>>
 type Link = { field: string; table: string; id: number; name: string }
 
 const stale = () => new McpActionError('conflict', 'The saved Codex entry, category or references changed. Review the current native state.')
 const invalid = (message: string) => new McpActionError('invalid_input', message)
 const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 
-function assertCodexProduct(owner: Owner) {
+export function assertCodexProduct(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
 }
 
@@ -49,7 +50,7 @@ function placesPath(owner: Owner, tab: 'city' | 'links') {
     : workPath(owner, 'locations') + '&placeTab=' + tab
 }
 
-const codexPath = (owner: Owner, category: Category) => category.builtInKey === 'city' ? placesPath(owner, 'city')
+export const codexPath = (owner: Owner, category: Category) => category.builtInKey === 'city' ? placesPath(owner, 'city')
   : workPath(owner, `worldview-${category.domain}`)
 
 async function readCategories(owner: Owner) {
@@ -58,7 +59,7 @@ async function readCategories(owner: Owner) {
     .filter(category => category.id != null).sort((a, b) => a.order - b.order || a.id! - b.id!)
 }
 
-function categoryFor(categories: ReadonlyArray<CodexCategory>, selector: NonNullable<Catalog['category']>): Category {
+export function categoryFor(categories: ReadonlyArray<CodexCategory>, selector: NonNullable<Catalog['category']>): Category {
   if (selector.kind === 'category') {
     const existing = categories.find(category => category.id === selector.categoryId)
     if (!existing) throw mcpUnavailable()
@@ -69,14 +70,16 @@ function categoryFor(categories: ReadonlyArray<CodexCategory>, selector: NonNull
   if (existing[0]) return existing[0]
   const builtin = BUILTIN_CATEGORIES.find(item => item.builtInKey === selector.key)
   if (!builtin) throw mcpUnavailable()
-  return { name: builtin.name, domain: builtin.domain, builtInKey: builtin.builtInKey, fieldSchema: stringifyFieldSchema(builtin.fields), parentId: null }
+  return { name: builtin.name, domain: builtin.domain, builtInKey: builtin.builtInKey, fieldSchema: stringifyFieldSchema(builtin.fields), parentId: null, icon: builtin.icon }
 }
+
+export const codexCategoryRevision = (category: Category) => hash(category)
 
 async function categoryView(owner: Owner, category: Category) {
   return { categoryId: category.id ?? null, name: category.name, domain: category.domain, builtInKey: category.builtInKey ?? null,
-    parentId: category.parentId, hidden: category.hidden ?? false, existingOnly: category.builtInKey === 'humSociety',
+    parentId: category.parentId, hidden: category.hidden ?? false, icon: category.icon ?? null, order: category.order ?? null, existingOnly: category.builtInKey === 'humSociety',
     fieldDefinitions: parseFieldSchema(category.fieldSchema), formatIssue: codexCategoryFormatIssueV1(category),
-    categoryRevision: await hash({ id: category.id, fieldSchema: category.fieldSchema, name: category.name, domain: category.domain, builtInKey: category.builtInKey }),
+    categoryRevision: await codexCategoryRevision(category),
     path: codexPath(owner, category) }
 }
 
@@ -99,7 +102,7 @@ export async function getMcpCodexCatalog(owner: Owner, input: Catalog) {
 }
 
 function entryRevision(entry: CodexEntry, category: Category) {
-  return hash({ entry, categoryId: category.id, fieldSchema: category.fieldSchema })
+  return hash({ entry, category })
 }
 
 export async function listMcpCodexEntries(owner: Owner, input: List) {

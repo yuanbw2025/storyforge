@@ -217,6 +217,7 @@ type FactConsent = {
 type LocationConsent = import('./locations').LocationReview
 type GeographyConsent = import('./geography').McpGeographyReview
 type CodexConsent = import('./codex').McpCodexReview
+type CodexCategoryConsent = import('./codex-categories').McpCodexCategoryReview
 type CharacterConsent = import('./characters').CharacterReview
 type StoryArcConsent = import('./story-arcs').StoryArcReview
 type NodeFlowConsent = import('./node-flows').NodeFlowReview
@@ -317,6 +318,8 @@ interface PendingRequest {
   geographyChange?: import('./geography').McpGeographyPreparation
   codex?: CodexConsent
   codexApprovalHash?: string
+  codexCategory?: CodexCategoryConsent
+  codexCategoryChange?: import('./codex-categories').McpCodexCategoryPreparation
   character?: CharacterConsent
   characterApprovalHash?: string
   storyArc?: StoryArcConsent
@@ -453,6 +456,7 @@ export interface McpApproval {
   location?: LocationConsent
   geography?: GeographyConsent
   codex?: CodexConsent
+  codexCategory?: CodexCategoryConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
   nodeFlow?: NodeFlowConsent
@@ -632,7 +636,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -698,6 +702,7 @@ export class McpApplication {
       location,
       geography,
       codex,
+      codexCategory,
       character,
       storyArc,
       nodeFlow,
@@ -2281,6 +2286,12 @@ export class McpApplication {
       const actual = await recoverMcpCodexEntryChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', result: actual, operationId: row.id }
       return { state: 'needs_verification', operationId: row.id, message: 'The native Codex receipt has not been found.' }
+    }
+    if (row.name === 'storyforge_codex_category_change' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpCodexCategoryChange } = await import('./codex-categories')
+      const actual = await recoverMcpCodexCategoryChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual) return { state: 'committed', result: actual, operationId: row.id }
+      return { state: 'needs_verification', operationId: row.id, message: 'The native Codex category receipt has not been found.' }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_inventory_generate' || row.name === 'storyforge_work_inventory_resume' ||
@@ -3926,6 +3937,15 @@ export class McpApplication {
       pending.codex = review
       pending.codexApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_codex_category_read') {
+      const { readMcpCodexCategory } = await import('./codex-categories')
+      pending.codexCategory = (await readMcpCodexCategory(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_codex_category_change') {
+      const { prepareMcpCodexCategoryChange } = await import('./codex-categories')
+      pending.codexCategoryChange = await prepareMcpCodexCategoryChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.codexCategory = pending.codexCategoryChange.review
+    }
     if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
       const { previewMcpLocationExtraction } = await import('./location-extraction')
       pending.locationExtraction = await previewMcpLocationExtraction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5412,6 +5432,7 @@ export class McpApplication {
         || command.name === 'storyforge_location_write'
         || command.name === 'storyforge_geography_change'
         || command.name === 'storyforge_codex_entry_change'
+        || command.name === 'storyforge_codex_category_change'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_character_lifecycle_revise'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
@@ -6418,6 +6439,19 @@ export class McpApplication {
       if (!pending.codexApprovalHash) throw mcpUnavailable()
       const { writeMcpCodexEntry } = await import('./codex')
       return { state: 'committed', result: await writeMcpCodexEntry(owner, this.auth, command.args, row.id, pending.codexApprovalHash) }
+    }
+    if (command.name === 'storyforge_codex_category_read') {
+      const { readMcpCodexCategory } = await import('./codex-categories')
+      const { row: category, path } = await readMcpCodexCategory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(category)], { type: 'application/json' })
+      return { state: 'completed', result: { categoryId: category.id, categoryRevision: command.args.expectedRevision, path,
+        attachment: await this.attachments.add(blob, `storyforge-codex-category-${category.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_codex_category_change') {
+      if (!pending.codexCategoryChange) throw mcpUnavailable()
+      const { writeMcpCodexCategory } = await import('./codex-categories')
+      return { state: 'committed', result: await writeMcpCodexCategory(owner, this.auth, command.args, pending.codexCategoryChange, row.id) }
     }
     if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
       const { runMcpLocationExtraction } = await import('./location-extraction')

@@ -10,18 +10,22 @@ export class RegisteredTreeRelationError extends Error {
   }
 }
 
+type RegisteredTreeParentInputV1 = { spec: TableSpec; scope: WorkspaceScope; recordId?: number; parentId: unknown }
+
 /** Validate a proposed edge against the same native write snapshot. Metadata
  * selects the parent field and scope; no component or model grants an edge. */
-export async function assertRegisteredTreeParentV1(input: {
-  spec: TableSpec
-  scope: WorkspaceScope
-  recordId?: number
-  parentId: unknown
-}): Promise<void> {
+export async function assertRegisteredTreeParentV1(input: RegisteredTreeParentInputV1): Promise<void> {
   if (!input.spec.tree) return
   if (!Dexie.currentTransaction || Dexie.currentTransaction.mode !== 'readwrite') {
     throw new Error('[tree] 父级校验必须与写入处于同一原生事务')
   }
+  await validateRegisteredTreeParentV1(input)
+}
+
+/** Read-only review of the same registered parent graph. Commit still repeats
+ * this validation inside the native write transaction. */
+export async function validateRegisteredTreeParentV1(input: RegisteredTreeParentInputV1): Promise<void> {
+  if (!input.spec.tree) return
   if (input.parentId == null) return
   if (typeof input.parentId !== 'number' || !Number.isSafeInteger(input.parentId) || input.parentId < 1) {
     throw new RegisteredTreeRelationError('父级必须是有效的地点或节点编号。')
