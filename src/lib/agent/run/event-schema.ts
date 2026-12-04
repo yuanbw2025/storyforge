@@ -490,8 +490,11 @@ function parsePayload<T extends AgentRunEventTypeV1>(
       break
     }
     case 'verification.accepted': {
-      const record = payloadRecord(value, type, ['receiptHash'])
-      payload = { receiptHash: readHash(record.receiptHash, 'event.payload(verification.accepted).receiptHash') }
+      const record = payloadRecord(value, type, ['receiptHash', 'operationFingerprint'], ['receiptHash'])
+      payload = { receiptHash: readHash(record.receiptHash, 'event.payload(verification.accepted).receiptHash'),
+        ...(record.operationFingerprint === undefined ? {} : {
+          operationFingerprint: readHash(record.operationFingerprint, 'event.payload(verification.accepted).operationFingerprint'),
+        }) }
       break
     }
     case 'memory.settlement.recorded': {
@@ -620,8 +623,11 @@ function parsePayload<T extends AgentRunEventTypeV1>(
       break
     }
     case 'run.cancelled': {
-      const record = payloadRecord(value, type, ['reason'])
-      payload = { reason: readString(record.reason, 'event.payload(run.cancelled).reason', { max: 1000 }) }
+      const record = payloadRecord(value, type, ['reason', 'operationFingerprint'], ['reason'])
+      payload = { reason: readString(record.reason, 'event.payload(run.cancelled).reason', { max: 1000 }),
+        ...(record.operationFingerprint === undefined ? {} : {
+          operationFingerprint: readHash(record.operationFingerprint, 'event.payload(run.cancelled).operationFingerprint'),
+        }) }
       break
     }
     case 'run.failed': {

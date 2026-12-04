@@ -19,6 +19,7 @@ type Read = McpToolArguments['storyforge_history_read']
 type Create = McpToolArguments['storyforge_history_create']
 type Edit = McpToolArguments['storyforge_history_edit']
 type HistoryKind = Read['kind']
+type HistoryResultClear = { aiConsult?: null; aiBrainstorm?: null }
 type Row = HistoricalKeyword | HistoricalTimelineEvent
 type Saved = Row & { id: number }
 const tables = { event: 'historicalTimelineEvents', keyword: 'historicalKeywords' } as const
@@ -27,8 +28,19 @@ export type HistoryReview = { label: string; kind: HistoryKind; action: 'read' |
   before?: object; after?: object; chapters?: { id: number; title: string }[]; affected?: McpCascadeReview }
 
 const historyName = (row: Row) => 'title' in row ? row.title : row.keyword
+function nativeHistoryPatch<T extends HistoryResultClear>(fields: T) {
+  const { aiConsult, aiBrainstorm, ...authorFields } = fields
+  return { ...authorFields, ...(aiConsult === null ? { aiConsult: undefined } : {}),
+    ...(aiBrainstorm === null ? { aiBrainstorm: undefined } : {}) }
+}
 const assertHistoryOwner = (owner: Owner) => {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
+}
+
+export function getMcpHistoryAuthorScope(owner: Owner) {
+  assertHistoryOwner(owner)
+  const { projectId, worldId } = owner.scope
+  return owner.project.workspacePurpose === 'world-engine' ? { projectId, worldId } : owner.scope
 }
 
 async function historyRows(owner: Owner, kind: HistoryKind) {
@@ -68,6 +80,14 @@ async function historyGroup(owner: Owner, id?: number | null) {
   return { id, name: row.name }
 }
 
+export async function getMcpHistoryPartition(owner: Owner, worldGroupId: number | null) {
+  const scope = getMcpHistoryAuthorScope(owner)
+  const project = await db.projects.get(scope.projectId)
+  if (!project || Boolean(project.enableMultiWorld) !== (worldGroupId !== null)) throw mcpUnavailable()
+  const group = await historyGroup(owner, worldGroupId)
+  return { scope, worldGroupId, groupName: group?.name }
+}
+
 async function historyChapters(owner: Owner, ids?: number[]) {
   if (ids === undefined) return undefined
   const rows = await db.chapters.bulkGet(ids)
@@ -97,7 +117,8 @@ export async function previewMcpHistoryChange(owner: Owner, input: Create | Edit
     before: old && (fields ? Object.fromEntries(Object.keys(fields).map(field => [field, Reflect.get(old, field)]))
       : { era: old.era, description: old.description, ...('title' in old ? { year: old.year, date: old.date } : { category: old.category }) }),
     after: fields, ...(action === 'remove' && { affected: describeMcpRegisteredCascade(changes) }) }
-  const changed = !old || !fields || Object.entries(fields).some(([field, value]) => canonicalStringify(Reflect.get(old, field)) !== canonicalStringify(value))
+  const patch = 'itemId' in input && 'entry' in input ? nativeHistoryPatch(input.entry.fields) : fields
+  const changed = !old || !patch || Object.entries(patch).some(([field, value]) => canonicalStringify(Reflect.get(old, field)) !== canonicalStringify(value))
   return { kind, action, old, group, changed, changes, review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group, chapters, changes }) }
 }
 
@@ -115,7 +136,8 @@ export async function applyMcpHistoryChange(owner: Owner, auth: McpAuthorization
   if (!plan.changed) return { changed: false, itemId: plan.old?.id, expectedRevision: input.expectedRevision }
   const { scope } = owner
   const { kind, action } = plan
-  const fields = 'entry' in input ? input.entry.fields : undefined
+  const fields = 'itemId' in input && 'entry' in input
+    ? nativeHistoryPatch(input.entry.fields) : 'entry' in input ? input.entry.fields : undefined
   const table = REGISTRY_BY_NAME.get(tables[kind])!.table
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改历史条目前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
@@ -151,8 +173,8 @@ export async function applyMcpHistoryChange(owner: Owner, auth: McpAuthorization
     if (input.entry.kind === 'event') await store.addEvent({ ...input.entry.fields, ...common }, scope, authority)
     else await store.addKeyword({ ...input.entry.fields, ...common }, scope, authority)
   } else if ('entry' in input) {
-    if (input.entry.kind === 'event') await store.updateEvent(input.itemId, input.entry.fields, scope, undefined, authority)
-    else await store.updateKeyword(input.itemId, input.entry.fields, scope, undefined, authority)
+    if (input.entry.kind === 'event') await store.updateEvent(input.itemId, nativeHistoryPatch(input.entry.fields), scope, undefined, authority)
+    else await store.updateKeyword(input.itemId, nativeHistoryPatch(input.entry.fields), scope, undefined, authority)
   } else if (input.kind === 'event') await store.deleteEvent(input.itemId, authority)
   else await store.deleteKeyword(input.itemId, authority)
   const result = await recoverMcpHistoryChange(owner, operationId)

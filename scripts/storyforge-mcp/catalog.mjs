@@ -161,6 +161,9 @@ const nodeGraphEdit = z.discriminatedUnion('kind', [
 const nativeNodeRunPart = z.enum(['inputs', 'results', 'plan', 'graph'])
 const nativeNodeCandidate = { flowId: id, runId: id, nodeId: nativeNodeKey, expectedRevision: hash }
 const historyItem = z.enum(['event', 'keyword'])
+const historyAnalysisMode = z.enum(['consult', 'storm'])
+const historyAnalysisTarget = { worldGroupId: id.optional(), mode: historyAnalysisMode, targetKind: historyItem, targetId: id }
+const historyAnalysisRun = { runId: id, expectedLastSequence: z.number().int().nonnegative() }
 const historyText = z.string().max(100_000)
 const historyCommon = { era: z.string().min(1).max(300), description: historyText,
   conceptNote: historyText.optional(), consultPrompt: historyText.optional(), stormPrompt: historyText.optional(),
@@ -178,9 +181,10 @@ const historyAdd = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('event'), fields: historyEventFields }),
   z.strictObject({ kind: z.literal('keyword'), fields: historyKeywordFields }),
 ])
+const clearHistoryResults = { aiConsult: z.null().optional(), aiBrainstorm: z.null().optional() }
 const historyEdit = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('event'), fields: historyEventFields.partial().refine(fields => Object.keys(fields).length > 0) }),
-  z.strictObject({ kind: z.literal('keyword'), fields: historyKeywordFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ kind: z.literal('event'), fields: historyEventFields.partial().extend(clearHistoryResults).refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ kind: z.literal('keyword'), fields: historyKeywordFields.partial().extend(clearHistoryResults).refine(fields => Object.keys(fields).length > 0) }),
 ])
 const worldStructureKind = z.enum(['group', 'link'])
 const worldGroupFields = z.strictObject({
@@ -1256,6 +1260,28 @@ const registry = Object.freeze({
   storyforge_node_candidate_decide: tool(author, 'Adopt or reject a native field node candidate',
     'Review the exact candidate and owner. Adoption reuses the registered field producer’s original author decision and writes the same records used by the field editor.',
     { requestKey, ...nativeNodeCandidate, candidateHash: hash, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
+  storyforge_history_analysis_source: tool(workspace, 'Identify the saved source of historical research or brainstorming',
+    'Choose an original event or keyword and its history partition. Return the current registered source revision for author review.',
+    historyAnalysisTarget, { readOnlyHint: true }),
+  storyforge_history_analysis_status: tool(workspace, 'Read an original history analysis run or discover its active task',
+    'Read the candidate, original response references and author review state by run ID, or look up the current research or brainstorming task for a partition.',
+    { target: z.union([z.strictObject({ runId: id }), z.strictObject({ worldGroupId: id.optional(), mode: historyAnalysisMode })]) }, { readOnlyHint: true }),
+  storyforge_history_analysis_start: tool(author, 'Review and start native historical research or brainstorming',
+    'The author confirms the saved StoryForge event or keyword, its sources and the current model connection. The result is a candidate.',
+    { requestKey, ...historyAnalysisTarget, sourceHash: hash }),
+  storyforge_history_analysis_read: tool(workspace, 'Disclose an exact history analysis candidate or model response',
+    'Ask the author to disclose the original candidate text or the exact saved model response for the selected native run prefix.',
+    { requestKey, ...historyAnalysisRun, part: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }),
+      z.strictObject({ kind: z.literal('response'), responseHash: hash }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_history_analysis_control: tool(author, 'Review a decision on the original history analysis run',
+    'Adopt or resume the approved native write, reject the candidate, or end the unresolved run. Adopting updates only the matching research or brainstorming field.',
+    { requestKey, ...historyAnalysisRun, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('adopt'), candidateHash: hash }),
+      z.strictObject({ kind: z.literal('reject'), candidateHash: hash }),
+      z.strictObject({ kind: z.literal('end') }),
+    ]) }),
   storyforge_history_drafts_list: tool(workspace, 'List saved history keyword drafts',
     'Discover the current native author draft revision and its draft identities. The project and history partition come from the authorized StoryForge window.',
     { worldGroupId: id.optional() }, { readOnlyHint: true }),
@@ -1283,7 +1309,7 @@ const registry = Object.freeze({
     'Review a historical event or keyword in the authorized World and optional partition. A null event year represents a non-numeric date.',
     { requestKey, expectedRevision: hash, worldGroupId: id.optional(), entry: historyAdd }, { destructiveHint: false }),
   storyforge_history_edit: tool(author, 'Save author fields on an original World history record',
-    'Review changes to the exact event or keyword. Any changed chapter links must belong to the authorized Work. New model outputs use separate native workflows.',
+    'Review changes to the exact event or keyword. Changed chapter links must belong to the authorized Work. Set aiConsult or aiBrainstorm to null to clear that saved result. Use history analysis to generate a new candidate.',
     { requestKey, itemId: id, expectedRevision: hash, entry: historyEdit }, { destructiveHint: true }),
   storyforge_history_remove: tool(author, 'Remove a World history record with its reviewed references',
     'Review the actual World history record and the affected references before native deletion.',

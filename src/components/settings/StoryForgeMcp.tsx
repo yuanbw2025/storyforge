@@ -269,6 +269,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_candidate_revise: '核对并保存节点候选修订',
   storyforge_node_candidate_decide: '采纳或拒绝节点候选',
   storyforge_history_read: '披露选定历史条目',
+  storyforge_history_analysis_start: '确认历史条目的 AI 任务',
+  storyforge_history_analysis_read: '披露历史任务原件',
+  storyforge_history_analysis_control: '确认历史任务处理',
   storyforge_history_drafts_read: '披露已保存的历史关键词草稿',
   storyforge_history_drafts_change: '核对历史关键词草稿操作',
   storyforge_history_create: '核对并新建历史条目',
@@ -888,6 +891,25 @@ function CodexCategoryReview({ category, zh }: { category: NonNullable<McpApprov
   </div>
 }
 
+function HistoryAnalysisReview({ analysis, zh }: { analysis: NonNullable<McpApproval['historyAnalysis']>; zh: boolean }) {
+  const task = analysis.mode === 'consult' ? (zh ? '历史考据' : 'Historical research') : (zh ? '头脑风暴' : 'Brainstorming')
+  const action = {
+    start: zh ? '生成候选' : 'Generate candidate', adopt: analysis.continuingAdoption
+      ? (zh ? '继续原确认' : 'Continue the original adoption') : (zh ? '采纳候选' : 'Adopt candidate'),
+    reject: zh ? '拒绝候选' : 'Reject candidate', end: zh ? '结束原任务' : 'End original run',
+    'read-candidate': zh ? '披露候选' : 'Disclose candidate', 'read-response': zh ? '披露模型原答' : 'Disclose original response',
+  }[analysis.action]
+  const target = analysis.targetKind === 'event' ? (zh ? '历史事件' : 'History event') : (zh ? '历史关键词' : 'History keyword')
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p className="font-medium">{action} · {task}{analysis.targetId && ` · ${target} ${analysis.item ?? `#${analysis.targetId}`}`}
+      {analysis.group && ` · ${analysis.group}`}{analysis.runId && ` · #${analysis.runId}`}</p>
+    {analysis.sources?.length ? <p>{zh ? '已登记来源' : 'Registered sources'} · {analysis.sources.join(', ')}</p> : null}
+    {analysis.instructions && <pre className="whitespace-pre-wrap">{analysis.instructions}</pre>}
+    {analysis.responseHash && <p className="break-all">{analysis.responseHash}</p>}
+    {analysis.candidateText && <pre className="whitespace-pre-wrap">{analysis.candidateText}</pre>}
+  </div>
+}
+
 function CodexProductionReview({ production, zh }: { production: NonNullable<McpApproval['codexProduction']>; zh: boolean }) {
   const action = { start: ['生成候选', 'Generate candidates'], resume: ['恢复原任务', 'Resume original run'],
     revise: ['保存作者稿', 'Save author draft'], adopt: ['采纳所选词条', 'Adopt selected entries'],
@@ -1485,6 +1507,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach')}
       </li>)}</ul>}
     </div>}
+    {approval.historyAnalysis && <HistoryAnalysisReview analysis={approval.historyAnalysis} zh={zh} />}
     {approval.historyDraft && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{({
         read: zh ? '披露原草稿' : 'Disclose saved drafts', add: zh ? '添加草稿' : 'Add a draft', edit: zh ? '保存草稿' : 'Save draft',

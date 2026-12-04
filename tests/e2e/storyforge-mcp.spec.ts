@@ -6564,6 +6564,160 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP runs native historical research and brainstorming with exact author and World boundaries', async ({ page }) => {
+  test.setTimeout(115_000)
+  const baseUrl = 'https://history-analysis-fixture.invalid/v1'
+  const model = 'native-history-analysis-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'history-analysis-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const research = ' \r\n## 前提识别\n- 登记方式属于作者的虚构设定。\n\n## 可能存在的问题\n- 夜间复核所需人员不足。\n\n## 修改方案 / 折中方案\n- 按两班轮值。\n\n## 时代质感补充\n- 写出纸面封签的摩擦声，现实类比待考。\n  '
+  const brainstorm = '\n## 场景画面\n- 艄公举起潮牌让夜灯照出印记。\n\n## 人物与对白触点\n- 守灯人问他为何晚到。\n\n## 可写进小说的冲突灵感\n- 两份抄件记下了不同的退潮时间。\n\n## 可选的史实补强\n- 早期海港值班规则待考。\n'
+  const calls: string[] = []
+  const titles = ['雾港双班交接', '雾港潮牌', '镜潮巡夜', '镜潮值守簿', '没有返回的雾灯请求']
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const data = route.request().postDataJSON()
+    expect(data).toMatchObject({ model })
+    const prompt = JSON.stringify(data.messages)
+    const title = titles.find(value => prompt.includes(value))
+    expect(title, prompt).toBeTruthy()
+    calls.push(title!)
+    if (title === titles[4]) { await route.abort('timedout'); return }
+    const content = prompt.includes('输出必须依次包含“场景画面”') ? brainstorm : research
+    expect(prompt).toContain('历史 Agent 正式输入基线')
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 110, completion_tokens: 90, total_tokens: 200 } } })
+  })
+  await openHome(page)
+  const story = await createFixture(page, 'independent-work', '雾港制度考据')
+  const world = await createFixture(page, 'world-engine', '镜潮独立历史')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (client: Client, pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, state, 18_000)
+  }
+  const history = async (client: Client, kind: string) => (await invoke(client, 'history_list', { kind })).result!
+  const item = async (client: Client, kind: string, id: number) => {
+    const { items } = await history(client, kind)
+    return (items as Array<{ itemId: number; expectedRevision: string }>).find(row => row.itemId === id)!
+  }
+  const create = async (client: Client, kind: 'event' | 'keyword', title: string, requestKey: string) => {
+    const fields = { era: 'custom', description: '由作者保存的历史原文。', consultPrompt: '核对潮牌复核成本。', stormPrompt: '从夜里办交接发散。' }
+    const entry = { kind, fields: kind === 'event' ? { ...fields, title, year: null, date: '第一纪年秋末', isHistorical: false }
+      : { ...fields, keyword: title, category: 'institution' } }
+    const result = await settle(client, await invoke(client, 'history_create', { requestKey, expectedRevision: (await history(client, kind)).expectedRevision, entry }), 'committed')
+    return result.result?.itemId as number
+  }
+  const start = async (client: Client, mode: string, targetKind: string, targetId: number, key: string) => {
+    const shape = { mode, targetKind, targetId }
+    const source = await invoke(client, 'history_analysis_source', shape)
+    expect(source.state, JSON.stringify(source)).toBe('available')
+    expect(source.result?.sources).toContain('historyAgentBaseline')
+    expect(source.result).not.toHaveProperty('instructions')
+    return invoke(client, 'history_analysis_start', { ...shape, requestKey: key, sourceHash: source.result?.sourceHash })
+  }
+  const control = (client: Client, run: Record<string, unknown>, kind: string, key: string) => invoke(client, 'history_analysis_control', {
+    requestKey: key, runId: run.runId, expectedLastSequence: run.lastSequence, change: { kind, ...(kind === 'end' ? {} : { candidateHash: run.candidateHash }) },
+  })
+  const disclose = async (client: Client, pending: ToolResponse) => {
+    const result = await settle(client, pending, 'completed')
+    return (await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const readRow = async (client: Client, kind: string, itemId: number, key: string) => {
+    const row = await item(client, kind, itemId)
+    return JSON.parse(await disclose(client, await invoke(client, 'history_read', { requestKey: key, kind, itemId: row.itemId, expectedRevision: row.expectedRevision })))
+  }
+  const readPart = async (client: Client, run: Record<string, unknown>, part: object, key: string) => disclose(client,
+    await invoke(client, 'history_analysis_read', { requestKey: key, runId: run.runId, expectedLastSequence: run.lastSequence, part }))
+  const responseOf = (run: Record<string, unknown>) => (run.originalResponses as Array<{ responseHash: string }>)[0].responseHash
+  const status = async (client: Client, runId: unknown) =>
+    (await invoke(client, 'history_analysis_status', { target: { runId } })).result!
+  await page.goto('./home/settings?project=' + story.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  let longformRunId: unknown
+  try {
+    const eventId = await create(client, 'event', titles[0], 'create-history-work-event')
+    const termId = await create(client, 'keyword', titles[1], 'create-history-work-keyword')
+    const researchRequest = await start(client, 'consult', 'event', eventId, 'native-work-history-research')
+    expect(researchRequest.state).toBe('awaiting_author')
+    expect(calls).toEqual([])
+    const researched = (await settle(client, researchRequest, 'candidate_ready')).result!
+    longformRunId = researched.runId
+    expect(researched).toMatchObject({ targetId: eventId, targetKind: 'event', field: 'aiConsult', runState: 'awaiting_confirmation' })
+    expect((await readRow(client, 'event', eventId, 'native-research-before-adopt')).aiConsult).toBeFalsy()
+    expect(await readPart(client, researched, { kind: 'response', responseHash: responseOf(researched) }, 'read-exact-research-original')).toBe(research)
+    const candidateText = await readPart(client, researched, { kind: 'candidate', candidateHash: researched.candidateHash }, 'read-native-research-candidate')
+    expect(candidateText).toContain('夜间复核所需人员不足。')
+    const decision = await control(client, researched, 'adopt', 'native-work-history-adoption')
+    const adopted = (await settle(client, decision, 'committed')).result!
+    expect(adopted).toMatchObject({ targetId: eventId, runState: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(await readRow(client, 'event', eventId, 'read-adopted-history-research')).toMatchObject({ aiConsult: candidateText })
+    await Promise.all([researchRequest.operationId!, decision.operationId!].map(id => simulateMcpReplyLoss(page, id)))
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, researchRequest.operationId!, 'candidate_ready')).result).toEqual(researched)
+    expect((await waitForOperation(client, decision.operationId!, 'committed')).result).toEqual(adopted)
+
+    const brainstormed = (await settle(client, await start(client, 'storm', 'keyword', termId, 'native-work-history-brainstorm'), 'candidate_ready')).result!
+    expect(brainstormed).toMatchObject({ targetId: termId, field: 'aiBrainstorm' })
+    const rejected = await control(client, brainstormed, 'reject', 'reject-original-keyword-brainstorm')
+    const ended = (await settle(client, rejected, 'cancelled')).result!
+    await simulateMcpReplyLoss(page, rejected.operationId!)
+    expect((await waitForOperation(client, rejected.operationId!, 'cancelled')).result).toEqual(ended)
+    expect((await readRow(client, 'keyword', termId, 'read-keyword-after-reject')).aiBrainstorm).toBeFalsy()
+
+    const unknownId = await create(client, 'event', titles[4], 'create-unknown-history-event')
+    const failedRequest = await start(client, 'consult', 'event', unknownId, 'native-history-unknown-response')
+    const uncertain = (await settle(client, failedRequest, 'needs_verification')).result!
+    expect(uncertain).toMatchObject({ targetId: unknownId, runState: 'paused', pausedReason: 'history-agent-model-outcome-unknown', originalResponses: [] })
+    expect((await start(client, 'consult', 'event', unknownId, 'prevent-ambiguous-history-replay')).state).toBe('conflict')
+    const endRequest = await control(client, uncertain, 'end', 'end-unknown-history-request')
+    const end = (await settle(client, endRequest, 'cancelled')).result!
+    await simulateMcpReplyLoss(page, endRequest.operationId!)
+    expect((await waitForOperation(client, endRequest.operationId!, 'cancelled')).result).toEqual(end)
+  } finally { await client.close() }
+
+  await page.goto('./home/settings?project=' + world.projectId)
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invoke(client, 'history_analysis_status', { target: { runId: longformRunId } })).state).toBe('not_available')
+    const termId = await create(client, 'keyword', titles[3], 'create-native-world-research-keyword')
+    const worldResearch = (await settle(client, await start(client, 'consult', 'keyword', termId, 'world-native-history-research'), 'candidate_ready')).result!
+    await settle(client, await control(client, worldResearch, 'adopt', 'adopt-native-world-research'), 'committed')
+    expect((await readRow(client, 'keyword', termId, 'read-native-world-keyword-result')).aiConsult).toContain('纸面封签的摩擦声')
+    const eventId = await create(client, 'event', titles[2], 'create-native-world-storm-event')
+    const worldStorm = (await settle(client, await start(client, 'storm', 'event', eventId, 'world-native-history-storm'), 'candidate_ready')).result!
+    expect(await readPart(client, worldStorm, { kind: 'response', responseHash: responseOf(worldStorm) }, 'read-original-world-brainstorm')).toBe(brainstorm)
+    await settle(client, await control(client, worldStorm, 'adopt', 'adopt-native-world-storm'), 'committed')
+    expect((await readRow(client, 'event', eventId, 'read-native-world-event-result')).aiBrainstorm).toContain('不同的退潮时间')
+    const worldKeyword = await item(client, 'keyword', termId)
+    await settle(client, await invoke(client, 'history_edit', { requestKey: 'clear-original-world-research', itemId: termId,
+      expectedRevision: worldKeyword.expectedRevision, entry: { kind: 'keyword', fields: { aiConsult: null } } }), 'committed')
+    expect((await readRow(client, 'keyword', termId, 'read-world-keyword-after-clear')).aiConsult).toBeUndefined()
+    const owners = await page.evaluate(async ({ storyId, worldId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const list = (await db.agentRuns.toArray()).filter(row => row.contractJson.includes('world-origin.history-consult') || row.contractJson.includes('world-origin.history-storm'))
+      const [story, world] = await Promise.all([db.projects.get(storyId), db.projects.get(worldId)])
+      return { workOwners: list.filter(row => row.projectId === storyId && row.workId === story!.activeWorkId && row.worldId == null).length,
+        worldOwners: list.filter(row => row.projectId === worldId && row.workId == null && row.worldId === world!.activeWorldId).length }
+    }, { storyId: story.projectId, worldId: world.projectId })
+    expect(owners).toEqual({ workOwners: 3, worldOwners: 2 })
+    expect((await status(client, worldStorm.runId)).runState).toBe('completed')
+    expect(calls).toEqual([titles[0], titles[1], titles[4], titles[3], titles[2]])
+    await page.goto(`./world/history?project=${world.projectId}`)
+    await page.getByRole('button', { name: '历史时间轴', exact: true }).click()
+    await page.getByText(titles[2], { exact: true }).click()
+    await expect(page.getByText(/两份抄件记下了不同的退潮时间/)).toBeVisible()
+  } finally { await client.close() }
+})
+
 test('MCP manages native history keyword drafts and creates reviewed World records', async ({ page }) => {
   test.setTimeout(95_000)
   await openHome(page)

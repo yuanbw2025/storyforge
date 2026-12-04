@@ -744,7 +744,7 @@ export interface AgentRunEventPayloadByTypeV1 {
   'adoption.committed': { stepId: string; candidateHash: string; adoptionHash: string }
   'adoption.rejected': { stepId: string; candidateHash: string; code: string }
   'verification.started': { verifierSetVersion: string }
-  'verification.accepted': { receiptHash: string }
+  'verification.accepted': { receiptHash: string; operationFingerprint?: string }
   /**
    * Immutable Harness-to-memory boundary. The complete receipt remains
    * reproducible from the event ledger; this compact payload freezes its hash
@@ -770,7 +770,7 @@ export interface AgentRunEventPayloadByTypeV1 {
     resource: 'model-calls' | 'tool-calls' | 'input-tokens' | 'output-tokens' | 'attempts' | 'replans'
   }
   'run.paused': { reason: string; recoverable: boolean }
-  'run.cancelled': { reason: string }
+  'run.cancelled': { reason: string; operationFingerprint?: string }
   'run.failed': { code: string; retryable: boolean }
 }
 

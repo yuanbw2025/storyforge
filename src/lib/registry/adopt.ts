@@ -603,10 +603,11 @@ async function adoptWorldHistoryAnalysisV1(input: AdoptWorldHistoryAnalysisInput
   historyAuthorRecordV1(input, ['projectId', 'scope', 'worldGroupId', 'target', 'recordId', 'mode', 'data', 'compareAndSet', 'worldHistoryAnalysis'], '分析采纳')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
-  const cas = historyAuthorRecordV1(input.compareAndSet, ['kind', 'field', 'expectedHash'], '分析字段 CAS')
+  const cas = historyAuthorRecordV1(input.compareAndSet, ['kind', 'field', 'expectedHash', 'assertCommitAuthority'], '分析字段 CAS')
   if (origin.scope.projectId !== input.projectId || selection.kind !== 'partition' || input.worldHistoryAnalysis !== true
     || !['historicalTimelineEvents', 'historicalKeywords'].includes(input.target) || input.mode !== 'replace'
     || !Number.isSafeInteger(input.recordId) || Number(input.recordId) < 1
+    || (cas.assertCommitAuthority !== undefined && typeof cas.assertCommitAuthority !== 'function')
     || cas.kind !== 'record-field-value-hash' || !['aiConsult', 'aiBrainstorm'].includes(String(cas.field))) throw new Error('World 只允许原历史记录的考据或风暴字段 CAS。')
   historyAuthorRecordV1(input.data, [String(cas.field)], '分析结果')
   const tableSpec = REGISTRY_BY_NAME.get(input.target)!, fields = FIELD_BY_TARGET.get(input.target) ?? []
@@ -647,7 +648,11 @@ async function adoptRegisteredRecordFieldWithCas(
     result.skipped.push({ reason: '通用 compareAndSet 每次只允许替换其声明的单一字段', data: input.data })
     return result
   }
-  await db.transaction('rw', [...adoptionTransactionTablesV1(input.target, patch), ...('worldHistoryAnalysis' in input ? [db.worldGroups] : [])], async () => {
+  const historyGuard = cas.assertCommitAuthority && ['historicalTimelineEvents', 'historicalKeywords'].includes(input.target)
+    && ['aiConsult', 'aiBrainstorm'].includes(cas.field) ? cas.assertCommitAuthority : undefined
+  const historyTables = historyGuard ? [db.histories, db.worldviews, db.worldGroups] : []
+  await db.transaction('rw', [...adoptionTransactionTablesV1(input.target, patch),
+    ...('worldHistoryAnalysis' in input ? [db.worldGroups] : []), ...historyTables], async () => {
     if ('worldHistoryAnalysis' in input) {
       const { project } = await resolveWorldAuthoringOwnershipV1(input.scope, Dexie.currentTransaction!)
       if (project.enableMultiWorld && input.worldGroupId == null) throw new Error('请选择具体历史分区。')
@@ -663,9 +668,11 @@ async function adoptRegisteredRecordFieldWithCas(
       return
     }
     if (!('worldHistoryAnalysis' in input) && !await validateReferencePatch(patch, input, adoption, result)) return
+    await historyGuard?.()
     patch.updatedAt = Date.now()
     await tableSpec.table.update(input.recordId!, patch as any)
-    if (cas.assertCommitAuthority) await Dexie.waitFor(cas.assertCommitAuthority())
+    if (historyGuard) await historyGuard()
+    else if (cas.assertCommitAuthority) await Dexie.waitFor(cas.assertCommitAuthority())
     result.written.push({ id: input.recordId!, fields: [cas.field] })
   })
   return result

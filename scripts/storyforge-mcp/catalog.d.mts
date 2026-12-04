@@ -119,11 +119,15 @@ type NodeGraphEdit = { kind: 'rename'; name: string; description?: string }
   | { kind: 'disconnect'; edgeId: string }
   | { kind: 'viewport'; position: NodePosition; zoom: number }
 type HistoryKind = 'event' | 'keyword'
+type HistoryAnalysisMode = 'consult' | 'storm'
+type HistoryAnalysisTarget = { worldGroupId?: number; mode: HistoryAnalysisMode; targetKind: HistoryKind; targetId: number }
 type CommonHistoryField = 'era' | 'description' | 'conceptNote' | 'consultPrompt' | 'stormPrompt' | 'relatedChapterIds' | 'customTimeRange' | 'location'
 type HistoryEventFields = Pick<HistoricalTimelineEvent, CommonHistoryField | 'title' | 'year' | 'date' | 'impact' | 'source' | 'isHistorical'>
 type HistoryKeywordFields = Pick<HistoricalKeyword, CommonHistoryField | 'keyword' | 'category'>
 type HistoryFields = { kind: 'event'; fields: HistoryEventFields } | { kind: 'keyword'; fields: HistoryKeywordFields }
-type HistoryFieldChanges = { kind: 'event'; fields: Partial<HistoryEventFields> } | { kind: 'keyword'; fields: Partial<HistoryKeywordFields> }
+type HistoryResultClear = { aiConsult?: null; aiBrainstorm?: null }
+type HistoryFieldChanges = { kind: 'event'; fields: Partial<HistoryEventFields> & HistoryResultClear }
+  | { kind: 'keyword'; fields: Partial<HistoryKeywordFields> & HistoryResultClear }
 type HistoryDraftFields = Partial<Omit<import('../../src/lib/history/keyword-drafts').HistoryKeywordDraftV1, 'draftId' | 'selected' | 'deleted'>>
 type HistoryDraftChange = { kind: 'add'; values: HistoryDraftFields }
   | { kind: 'edit'; draftId: string; values: HistoryDraftFields }
@@ -487,6 +491,11 @@ export interface McpToolArguments {
   storyforge_node_candidate_read: RequestKey & McpToolArguments['storyforge_node_candidate_get'] & { candidateHash: string }
   storyforge_node_candidate_revise: McpToolArguments['storyforge_node_candidate_read'] & { draft?: string; variantIndex?: number }
   storyforge_node_candidate_decide: McpToolArguments['storyforge_node_candidate_read'] & { decision: 'adopt' | 'reject' }
+  storyforge_history_analysis_source: HistoryAnalysisTarget
+  storyforge_history_analysis_status: { target: { runId: number } | Pick<HistoryAnalysisTarget, 'worldGroupId' | 'mode'> }
+  storyforge_history_analysis_start: RequestKey & HistoryAnalysisTarget & { sourceHash: string }
+  storyforge_history_analysis_read: RequestKey & LocationRun & { part: { kind: 'candidate'; candidateHash: string } | { kind: 'response'; responseHash: string } }
+  storyforge_history_analysis_control: RequestKey & LocationRun & { change: { kind: 'end' } | { kind: 'adopt' | 'reject'; candidateHash: string } }
   storyforge_history_drafts_list: { worldGroupId?: number }
   storyforge_history_drafts_read: RequestKey & HistoryDraftRevision
   storyforge_history_drafts_change: RequestKey & HistoryDraftRevision & { change: HistoryDraftChange }
