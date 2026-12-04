@@ -22,10 +22,10 @@ exports.run = async () => {
   }
   try {
     await write('host', { version: vscode.version })
-    // The isolated profile defines only StoryForge. IDE trust still goes through
-    // VS Code's normal server-specific prompt.
-    await vscode.commands.executeCommand('workbench.mcp.startServer', '*', { waitForLiveTools: true })
-    const tool = suffix => until(() => vscode.lm.tools.find(item => item.name.endsWith(suffix)), suffix)
+    // Let the isolated editor start this single server from its normal picker.
+    void vscode.commands.executeCommand('workbench.mcp.listServer')
+    const normalized = value => value.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const tool = suffix => until(() => vscode.lm.tools.find(item => normalized(item.name).endsWith(normalized(suffix))), suffix)
     const invoke = async (suffix, input) => {
       const selected = await tool(suffix)
       const invocation = await vscode.lm.invokeTool(selected.name, { input, toolInvocationToken: undefined })
@@ -49,7 +49,8 @@ exports.run = async () => {
     }, 'the committed StoryForge import')
     await write('committed', saved)
   } catch (error) {
-    await write('error', { message: error instanceof Error ? error.message : String(error) })
+    await write('error', { message: error instanceof Error ? error.message : String(error),
+      tools: vscode.lm.tools.filter(tool => /storyforge/i.test(tool.name)).map(tool => tool.name) })
     throw error
   }
 }

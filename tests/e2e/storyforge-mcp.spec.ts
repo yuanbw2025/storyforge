@@ -952,6 +952,11 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
           const shelf = window.getByRole('dialog').filter({ hasText: /storyforge/i })
           const confirmation = shelf.getByRole('button', { name: /^(Trust|Trust Server|Allow|Continue|Run)$/ })
           if (await confirmation.first().isVisible()) await confirmation.first().click()
+          const picker = window.locator('.quick-input-widget')
+          const start = picker.getByRole('option', { name: /^(Start|Start Server)$/ })
+          const server = picker.getByRole('option', { name: /storyforge/i })
+          if (await start.first().isVisible()) await start.first().click()
+          else if (await server.first().isVisible()) await server.first().click()
         }
         return Boolean(found)
       }, { timeout: 90_000 }).toBe(true)

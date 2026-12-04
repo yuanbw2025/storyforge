@@ -7,6 +7,7 @@ on:
       - 'feat/storyforge-external-mcp-*'
     paths:
       - '.github/workflows/mcp-vscode.yml'
+      - 'tests/fixtures/vscode-mcp-probe/**'
 
 permissions:
   contents: read
