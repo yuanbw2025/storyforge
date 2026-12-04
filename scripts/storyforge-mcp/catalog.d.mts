@@ -31,10 +31,11 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets' | 'device-example-play'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
+export type McpBuiltinExampleId = 'mist-harbor-avg' | 'mist-harbor-adventure' | 'salt-ridge' | 'tidemark-echo' | 'tidemark' | 'aphelion'
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
 type OpenWorldCreatorPreflight = { conversationId: number; briefHash: string; resourceProfile?: 'standard-v1' | 'bounded-repair-v1';
@@ -160,6 +161,11 @@ type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTarge
     'aspectRatio' | 'narrativeMode' | 'audience' | 'artDirection'>>)
 
 export interface McpToolArguments {
+  storyforge_device_examples_list: Record<string, never>
+  storyforge_device_example_saves: { exampleId: McpBuiltinExampleId }
+  storyforge_device_example_start: RequestKey & { exampleId: McpBuiltinExampleId; journey: { kind: 'new' } | { kind: 'existing'; sessionId: number } }
+  storyforge_device_example_state: { exampleId: McpBuiltinExampleId; sessionId: number;
+    view?: McpToolArguments['storyforge_open_world_player_view']['view'] }
   storyforge_work_style_calibration_preview: { profileRevision: string; sourceText: string }
   storyforge_work_style_calibration_start: RequestKey & McpToolArguments['storyforge_work_style_calibration_preview'] & { inputHash: string }
   storyforge_work_style_calibration_read: RequestKey & { draftId: string; draftHash: string; part: 'draft' | 'original' }

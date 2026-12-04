@@ -8,8 +8,10 @@ const library = ['library']
 const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
 const promptAssets = ['device-prompt-assets']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance, ...modelConfig, ...promptAssets])
+const examples = ['device-example-play']
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance, ...modelConfig, ...promptAssets, ...examples])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
+const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
@@ -361,6 +363,22 @@ function tool(scopes, title, description, fields, { readOnlyHint = false, destru
 }
 
 const registry = Object.freeze({
+  storyforge_device_examples_list: tool(examples, 'List the native StoryForge built-in games',
+    'Read built-in editions and their current installation state in this StoryForge browser or desktop profile.',
+    {}, { readOnlyHint: true }),
+  storyforge_device_example_saves: tool(examples, 'List native saves for one built-in game edition',
+    'Read the selected built-in edition’s verified native save branches.',
+    { exampleId }, { readOnlyHint: true }),
+  storyforge_device_example_start: tool(examples, 'Start or continue the exact built-in game journey',
+    'Ask the author to enter the chosen native built-in game. A first start prepares its own published release and creates a local save.',
+    { requestKey, exampleId, journey: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('new') }),
+      z.strictObject({ kind: z.literal('existing'), sessionId: id }),
+    ]) }, { destructiveHint: false }),
+  storyforge_device_example_state: tool(examples, 'Read the selected built-in game’s actual player state',
+    'Read the exact built-in save in its native player, including available choices. Salt Ridge supports additional player views.',
+    { exampleId, sessionId: id, view: z.enum(['scene', 'map', 'quests', 'character', 'inventory', 'economy', 'combat', 'world-record', 'notifications', 'versions']).optional() },
+    { readOnlyHint: true }),
   storyforge_work_style_calibration_preview: tool(workspace, 'Preview a native style calibration',
     'Inspect the current Work profile and source text before requesting a short calibration draft.',
     { profileRevision: hash, sourceText: z.string().trim().min(1) }, { readOnlyHint: true }),

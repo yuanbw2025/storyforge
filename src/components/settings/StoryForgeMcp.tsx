@@ -43,6 +43,7 @@ const McpContext = createContext<SettingsContext | null>(null)
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
+  storyforge_device_example_start: '打开所选 StoryForge 内置作品旅程',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
   storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
@@ -450,6 +451,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
+  'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
 }
 const PROMPT_ASSET_ACTIONS = {
   read: { zh: '导出原生提示词 JSON', en: 'Export the native prompt JSON' },
@@ -1726,6 +1728,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
       <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
     </div>}
+    {approval.builtinExample && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.builtinExample.title}</p>
+      <p>{approval.builtinExample.existingTitle
+        ? (zh ? `继续存档「${approval.builtinExample.existingTitle}」` : `Continue “${approval.builtinExample.existingTitle}”`)
+        : (zh ? '开始新旅程并建立独立存档。' : 'Start a new journey with its own save.')}</p>
+      {approval.builtinExample.installationNeeded && <p>{zh ? '首次开始时会准备该作品的本机世界和固定版本。'
+        : 'First play prepares the local world and its frozen release.'}</p>}
+    </div>}
     {approval.promptAsset && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{PROMPT_ASSET_ACTIONS[approval.promptAsset.kind][zh ? 'zh' : 'en']} · {approval.promptAsset.target}</p>
       <p>{zh ? '模板模块' : 'Template module'} · {approval.promptAsset.moduleKey}</p>
@@ -2221,6 +2231,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         </button>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-prompt-assets') }}>
           {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
+        </button>
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-example-play') }}>
+          {zh ? '授权游玩内置作品' : 'Authorize built-in game play'}
         </button>
       </div>
     </>}

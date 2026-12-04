@@ -19,6 +19,7 @@ import type { McpPromptWorkflowReview } from './prompt-workflows'
 import type { McpStyleReview } from './style-learning'
 import type { McpStyleProfileReview } from './style-profile'
 import type { McpStyleCalibrationDrafts, McpStyleCalibrationReview } from './style-calibration'
+import type { McpBuiltinExampleReview } from './builtin-examples'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -229,6 +230,7 @@ interface PendingRequest {
   styleLearning?: McpStyleReview
   styleProfile?: McpStyleProfileReview
   styleCalibration?: McpStyleCalibrationReview
+  builtinExample?: McpBuiltinExampleReview
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -395,6 +397,8 @@ export interface McpApproval {
   styleLearning?: McpStyleReview
   styleProfile?: McpStyleProfileReview
   styleCalibration?: McpStyleCalibrationReview
+  builtinExample?: McpBuiltinExampleReview
+  builtinExampleApprovalHash?: string
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -515,7 +519,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, styleCalibration, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, styleCalibration, builtinExample, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -600,6 +604,7 @@ export class McpApplication {
       styleLearning,
       styleProfile,
       styleCalibration,
+      builtinExample,
       sharing,
       file: file && filePreview(file),
     })))
@@ -618,6 +623,16 @@ export class McpApplication {
         case 'storyforge_library_list': {
           const { listMcpLibrary } = await import('./library')
           result = { state: 'available', result: await listMcpLibrary(command.args) }
+          break
+        }
+        case 'storyforge_device_examples_list':
+        case 'storyforge_device_example_saves':
+        case 'storyforge_device_example_state': {
+          const native = await import('./builtin-examples')
+          const example = command.name === 'storyforge_device_examples_list' ? await native.listMcpBuiltinExamples(this.auth)
+            : command.name === 'storyforge_device_example_saves' ? await native.listMcpBuiltinExampleSaves(this.auth, command.args.exampleId)
+              : await native.readMcpBuiltinExampleState(this.auth, command.args)
+          result = { state: 'available', result: example }
           break
         }
         case 'storyforge_device_appearance_get': {
@@ -1528,6 +1543,12 @@ export class McpApplication {
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpPromptWorkflowChange } = await import('./prompt-workflows')
       const native = await recoverMcpPromptWorkflowChange(this.auth, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_device_example_start' && row.nativeExampleId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpBuiltinExampleStart } = await import('./builtin-examples')
+      const native = await recoverMcpBuiltinExampleStart(this.auth, row.nativeExampleId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRunId && (row.name === 'storyforge_work_style_start' || row.name === 'storyforge_work_style_control') &&
@@ -2517,6 +2538,12 @@ export class McpApplication {
     if (command.name === 'storyforge_device_appearance_set') {
       const { previewMcpAppearance } = await import('./appearance')
       pending.appearance = await previewMcpAppearance(command.args)
+    }
+    if (command.name === 'storyforge_device_example_start') {
+      const { previewMcpBuiltinExampleStart } = await import('./builtin-examples')
+      const { approvalHash, review } = await previewMcpBuiltinExampleStart(this.auth, command.args)
+      pending.builtinExample = review
+      pending.builtinExampleApprovalHash = approvalHash
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { previewMcpModelSettings } = await import('./model-settings')
@@ -4383,6 +4410,7 @@ export class McpApplication {
         nativeChapterMemoryDecision: command.name === 'storyforge_work_memory_decide' ? command.args.decision : 'abandon' as const,
       } : {}),
       ...(command.name === 'storyforge_work_style_control' ? { nativeStyleDecision: command.args.decision } : {}),
+      ...(command.name === 'storyforge_device_example_start' && command.args.journey.kind === 'new' ? { nativeExampleId: command.args.exampleId } : {}),
       ...(command.name === 'storyforge_work_chapter_after_run' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
@@ -4411,7 +4439,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_emotion_generate'
         || command.name === 'storyforge_scene_verify_generate'
         || command.name === 'storyforge_device_model_connection_test' || command.name === 'storyforge_device_model_metadata_refresh'
-        || command.name === 'storyforge_device_codex_control'
+        || command.name === 'storyforge_device_codex_control' || command.name === 'storyforge_device_example_start'
         || (command.name === 'storyforge_open_world_creator_edit_generate' && command.args.edit.mode === 'agent')
         || (command.name === 'storyforge_open_world_creator_edit_control' && pending.openWorldCreator?.editControl?.sendsModel === true)
         || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
@@ -4429,7 +4457,7 @@ export class McpApplication {
       const direct = issue(error)
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
-        || row?.nativeAdventurePackage
+        || row?.nativeAdventurePackage || row?.nativeExampleId
         || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
         || command.name === 'storyforge_work_style_start' || command.name === 'storyforge_work_style_control'
         || command.name === 'storyforge_work_style_profile_change'
@@ -4566,6 +4594,12 @@ export class McpApplication {
     if (command.name === 'storyforge_device_appearance_set') {
       const { setMcpAppearance } = await import('./appearance')
       return { state: 'committed', result: await setMcpAppearance(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_device_example_start') {
+      const { startMcpBuiltinExample } = await import('./builtin-examples')
+      if (!pending.builtinExampleApprovalHash) throw mcpUnavailable()
+      return { state: command.args.journey.kind === 'new' ? 'committed' : 'completed',
+        result: await startMcpBuiltinExample(this.auth, command.args, row.id, pending.builtinExampleApprovalHash) }
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')
