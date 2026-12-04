@@ -249,6 +249,8 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 配置含一小时有效的本机访问凭证。请放在客户端的用户设置中。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。
 
+要删除工作区或其中的作品，选择 **授权删除当前工作区或其中作品**。客户端预览具体范围后，作者在应用内核对目标和备份选项。保留 MCP 返回的操作 ID。原请求发出后 24 小时内，同一作者可重新授权浏览作品列表，以该 ID 读回本机删除回执。
+
 #### 从另一台设备连接
 
 先在数据设备的 **设置 → StoryForge MCP** 授权需要的范围。将生成配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN` 通过本机私密环境交给远程服务进程。远程客户端只需配置服务的 HTTPS MCP URL，并通过你的 OAuth 提供方登录。关闭原授权窗口或在 StoryForge 撤销连接后，远程请求也会停止转发。

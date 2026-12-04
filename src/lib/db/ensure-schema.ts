@@ -5,6 +5,7 @@ import {
 } from './schema'
 
 export const REQUIRED_TABLES = [
+  'workspaceDeletionReceipts',
   'workCoverDrafts',
   'workCoverAssets',
   'workCoverAdoptions',

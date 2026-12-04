@@ -2,7 +2,7 @@
  * 当前表生命周期派生 API。所有事务表集合从 PROJECT_TABLES 派生，
  * 禁止在 Store 或 service 中维护第二份手写清单。
  */
-import Dexie, { type Collection, type Table } from 'dexie'
+import Dexie, { type Collection, type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { removeCodexEntryReferences } from '../codex/references'
 import { clearCultivationSystemReferences } from '../cultivation/lifecycle'
@@ -151,17 +151,26 @@ async function deleteScopedRows(table: Table, rows: Collection): Promise<void> {
   }
 }
 
-export async function cascadeDeleteProject(projectId: number): Promise<void> {
-  const atlasWorkspace = await db.projects.get(projectId)
-  if (atlasWorkspace?.workspaceUid) {
-    const cleanup = import('../authoring/atlas-view-cache')
-      .then(({ clearAtlasWorkspaceViews }) => clearAtlasWorkspaceViews(atlasWorkspace.workspaceUid!))
-    // Eval rollback can call this cascade while holding the root-identity locks.
-    // Separate IDB work/imports must not let that enclosing transaction expire.
-    if (Dexie.currentTransaction) await Dexie.waitFor(cleanup)
-    else await cleanup
-  }
-  await db.transaction('rw', transactionTablesFor('deleteProject'), async () => {
+export interface WorkspaceDeletionBoundaryV1 {
+  tables: readonly Table[]
+  assertBefore(transaction: Transaction): Promise<void>
+  recordAfter(transaction: Transaction): Promise<void>
+}
+
+async function clearDeletedWorkspaceAtlasViews(workspaceUid: string) {
+  const cleanup = import('../authoring/atlas-view-cache')
+    .then(({ clearAtlasWorkspaceViews }) => clearAtlasWorkspaceViews(workspaceUid))
+  // Eval rollback can call this cascade while holding the root-identity locks.
+  // Separate IDB work/imports must not let that enclosing transaction expire.
+  if (Dexie.currentTransaction) await Dexie.waitFor(cleanup)
+  else await cleanup
+}
+
+export async function cascadeDeleteProject(projectId: number, boundary?: WorkspaceDeletionBoundaryV1): Promise<void> {
+  const workspaceUid = (await db.projects.get(projectId))?.workspaceUid
+  if (!boundary && workspaceUid) await clearDeletedWorkspaceAtlasViews(workspaceUid)
+  await db.transaction('rw', [...transactionTablesFor('deleteProject'), ...(boundary?.tables ?? [])], async transaction => {
+    if (boundary) await boundary.assertBefore(transaction)
     // 同一写事务内先固定全部父键，再删任何父行；并发新导入不得漏入快照。
     // 写入端也在相同父表锁内复验根，删除提交后的旧任务不能再建子项。
     const indirectKeys = new Map<string, number[]>()
@@ -196,7 +205,13 @@ export async function cascadeDeleteProject(projectId: number): Promise<void> {
       }
     }
     await db.projects.delete(projectId) // 根表最后删
+    if (boundary) await boundary.recordAfter(transaction)
   })
+  if (boundary && workspaceUid) {
+    await clearDeletedWorkspaceAtlasViews(workspaceUid).catch(error => {
+      console.warn('[workspace-lifecycle] 删除项目后清理地图视图失败', error)
+    })
+  }
 }
 
 /** 取间接归属表的关联字段名(从 indirect ref 里读;direct-child 用约定) */

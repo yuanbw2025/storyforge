@@ -8,12 +8,13 @@
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
-import { transactionTablesFor, cascadeDeleteProject } from '../registry/lifecycle'
+import { transactionTablesFor, cascadeDeleteProject, type WorkspaceDeletionBoundaryV1 } from '../registry/lifecycle'
 import { resolveWorkspaceOwnership, resolveWorldAuthoringOwnershipV1 } from './ownership'
 import { markAndSweepAgentRunArtifactsV1 } from '../memory/artifact-retention-store'
 import { previewNarrativeReferenceRemovalV1, remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
 import { clearRegisteredArrayReferences, registeredArrayReferencesTo, visitRegisteredArrayReferenceRemovalV1 } from '../registry/array-references'
 import type { Work } from '../types'
+import { clearProjectFolderHandle } from '../storage/folder-handle-store'
 
 function ownerField(spec: typeof PROJECT_TABLES[number]): { owner: 'world' | 'work'; field: string } | null {
   const locator = spec.domainOwner?.locator
@@ -145,26 +146,28 @@ async function deleteOwnerRows(owner: 'world' | 'work', ownerId: number): Promis
   }
 }
 
-export async function deleteWork(workId: number, options?: { expected: Work }): Promise<void> {
+export async function deleteWork(workId: number, options?: { expected?: Work; boundary?: WorkspaceDeletionBoundaryV1 }): Promise<void> {
   const work = await db.works.get(workId)
   if (!work) {
-    if (options?.expected) throw new Error('作品已变化或删除，请刷新作品库后重新确认。')
+    if (options?.expected || options?.boundary) throw new Error('作品已变化或删除，请刷新作品库后重新确认。')
     return
   }
   await resolveWorkspaceOwnership(work.projectId)
-  await db.transaction('rw', transactionTablesFor('deleteProject'), async () => {
+  const boundary = options?.boundary
+  await db.transaction('rw', [...transactionTablesFor('deleteProject'), ...(boundary?.tables ?? [])], async transaction => {
     const current = await db.works.get(workId)
     const expected = options?.expected
     if (!current || (expected && (expected.id !== workId || current.projectId !== expected.projectId
-      || current.worldId !== expected.worldId || current.kind !== expected.kind || current.updatedAt !== expected.updatedAt))) {
+      || current.worldId !== expected.worldId || current.code !== expected.code || current.kind !== expected.kind || current.updatedAt !== expected.updatedAt))) {
       throw new Error('作品已变化或删除，请刷新作品库后重新确认。')
     }
+    if (boundary) await boundary.assertBefore(transaction)
     await cascadeRegisteredReferences('works', workId)
     await deleteOwnerRows('work', workId)
     await db.works.delete(workId)
     const project = await db.projects.get(work.projectId)
     if (project?.activeWorkId === workId) {
-      const replacement = await db.works.where('worldId').equals(work.worldId).sortBy('updatedAt')
+      const replacement = await db.works.where('worldId').equals(work.worldId).and(row => row.projectId === work.projectId).sortBy('updatedAt')
       const nextWork = replacement[replacement.length - 1]
       const world = await db.worlds.get(work.worldId)
       if (!world) throw new Error('[workspace-lifecycle] Work 的语义作用域根在删除过程中丢失')
@@ -174,6 +177,7 @@ export async function deleteWork(workId: number, options?: { expected: Work }): 
         updatedAt: Date.now(),
       })
     }
+    if (boundary) await boundary.recordAfter(transaction)
   })
   await markAndSweepAgentRunArtifactsV1(work.projectId)
 }
@@ -219,8 +223,14 @@ export async function deleteWorld(worldId: number, options: { confirm: boolean }
   await markAndSweepAgentRunArtifactsV1(world.projectId)
 }
 
-export async function deleteWorkspace(projectId: number): Promise<void> {
-  await cascadeDeleteProject(projectId)
+export async function deleteWorkspace(projectId: number, boundary?: WorkspaceDeletionBoundaryV1): Promise<void> {
+  const project = await db.projects.get(projectId)
+  await cascadeDeleteProject(projectId, boundary)
+  if (project) {
+    await clearProjectFolderHandle(project).catch(error => {
+      console.warn('[project-storage] 删除项目后清理文件夹关联失败', error)
+    })
+  }
 }
 
 export function registeredOwnerField(tableName: string): { owner: 'world' | 'work'; field: string } | null {

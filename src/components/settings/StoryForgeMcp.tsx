@@ -118,6 +118,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_snapshot_restore: '将指定快照恢复为新工作区',
   storyforge_project_snapshot_export: '向连接的客户端披露快照原件',
   storyforge_project_snapshot_delete: '永久删除指定备份快照',
+  storyforge_workspace_delete: '永久删除选定工作区或作品',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
@@ -994,6 +995,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '原作品正文及短篇历史会保留。应用将下载转换前备份，再进入长篇工作台。'
         : 'The existing manuscript and short-fiction history stay with the Work. StoryForge downloads the pre-expansion backup before opening the longform workbench.'}</p>
       <p>{approval.shortNovelExpansion.chapters} {zh ? '章' : 'chapters'} · {zh ? '长篇目标' : 'Longform target'} {approval.shortNovelExpansion.targetWordCount.toLocaleString()} {zh ? '字' : 'words'}</p>
+    </div>}
+    {approval.workspaceDeletion && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.workspaceDeletion.deleted === 'workspace'
+        ? (zh ? '这将删除整个工作区。' : 'This deletes the entire workspace.')
+        : (zh ? '这将删除选定作品及其关联记录。' : 'This deletes the selected work and its dependent records.')}</p>
+      <p>{zh ? '工作区' : 'Workspace'} · <code>{approval.workspaceDeletion.workspaceUid}</code></p>
+      {approval.workspaceDeletion.workCode && <p>{zh ? '作品' : 'Work'} · <code>{approval.workspaceDeletion.workCode}</code></p>}
+      <p>{approval.workspaceDeletion.affectedWorks} {zh ? '部作品' : 'works'} · {approval.workspaceDeletion.affectedWorlds} {zh ? '个世界' : 'worlds'}</p>
     </div>}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
@@ -2220,6 +2229,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
+            : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>
     </div>
@@ -2353,6 +2363,7 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
     {connection ? <>
       <p className="my-2 text-sm text-text-secondary">
         {connection.app.auth.workspace?.title ?? LOCAL_GRANT_TITLES[connection.app.auth.capability]?.[zh ? 'zh' : 'en']}
+        {connection.app.auth.capability === 'workspace-lifecycle' && (zh ? ' · 项目与作品删除' : ' · Project and work deletion')}
         {' · '}{zh ? '授权至 ' : 'Authorized until '}{new Date(connection.window.expiresAt).toLocaleTimeString()}
       </p>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -2376,6 +2387,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
           </button>
           <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('workspace-author', project.id) }}>
             {zh ? '授权操作当前工作区' : 'Authorize workspace actions'}
+          </button>
+          <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('workspace-lifecycle', project.id) }}>
+            {zh ? '授权删除当前工作区或其中作品' : 'Authorize deletion in this workspace'}
           </button>
         </>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('project-import') }}>

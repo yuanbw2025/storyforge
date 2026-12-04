@@ -24,6 +24,7 @@ import type { TextOpenWorldVisualDecisionV1 } from '../../src/lib/open-world/cre
 import type { TextOpenWorldCreatorMediaRightsBasisV1 } from '../../src/lib/open-world/creator-media-contract'
 import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../../src/lib/open-world/creator-artifact-edit-contract'
 import type { CharacterLifecycleTaskInputV1 } from '../../src/lib/agent/character-lifecycle-copilot'
+import type { WorkspaceDeletionTargetV1 } from '../../src/lib/types/project'
 
 type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
@@ -32,7 +33,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets' | 'device-example-play'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets' | 'device-example-play'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -271,6 +272,9 @@ export interface McpToolArguments {
     | { kind: 'embedding-enabled'; enabled: boolean }
     | { kind: 'remember-credential'; enabled: boolean } }
   storyforge_workspace_get: Record<string, never>
+  storyforge_workspace_deletion_preview: { target: WorkspaceDeletionTargetV1 }
+  storyforge_workspace_delete: RequestKey & { target: WorkspaceDeletionTargetV1; expectedRevision: string }
+  storyforge_workspace_deletion_receipt: { operationId: string }
   storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
   storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }

@@ -660,8 +660,10 @@ export async function exportProjectJSON(projectId: number): Promise<ProjectExpor
 }
 
 /** 下载 JSON 文件 */
-export async function downloadJSON(data: ProjectExportData, filename: string): Promise<void> {
-  await saveFile(createProjectJSONBlob(data), filename)
+export async function downloadJSON(data: ProjectExportData, filename: string, inspectDownload?: (blob: Blob) => Promise<void>): Promise<void> {
+  const blob = createProjectJSONBlob(data)
+  await inspectDownload?.(blob)
+  await saveFile(blob, filename)
 }
 
 /** 导入当前格式项目 JSON，返回新项目 ID。 */

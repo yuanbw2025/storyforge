@@ -68,7 +68,7 @@ function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForgeProduc
 
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
   const account = readMcpAccount()
-  if (capability !== 'workspace-read' && capability !== 'workspace-author') {
+  if (capability !== 'workspace-read' && capability !== 'workspace-author' && capability !== 'workspace-lifecycle') {
     return { capability, scopeKey: capability + ':' + account.id, accountSession: account.session }
   }
   if (!projectId) throw mcpUnavailable()
@@ -77,6 +77,9 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
     ...owner.scope,
     workspaceUid: owner.project.workspaceUid,
     title: owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title,
+  }
+  if (capability === 'workspace-lifecycle') {
+    return { capability, workspace, scopeKey: [capability, account.id, workspace.workspaceUid].join(':'), accountSession: account.session }
   }
   const narrativePreview = worldNarrativePreviewEnabled()
   return {

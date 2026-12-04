@@ -119,6 +119,28 @@ export interface Project {
   updatedAt: number        // timestamp
 }
 
+export type WorkspaceDeletionTargetV1 = { kind: 'workspace' } | { kind: 'work'; workId: number }
+
+export type WorkspaceDeletionBackupV1 =
+  | { decision: 'downloaded'; sourceSha256: string; size: number }
+  | { decision: 'already-backed-up' | 'confirmed-without-backup' | 'continued-after-download-failed' }
+
+/** Local proof retained briefly after the deleted owner's data has gone. */
+export interface WorkspaceDeletionReceiptV1 {
+  id?: number
+  operationId: string
+  actorKey: string
+  projectId: number
+  workspaceUid: string
+  target: WorkspaceDeletionTargetV1
+  deleted: 'workspace' | 'work'
+  activeWorkId: number | null
+  reviewedRevision: string
+  backup: WorkspaceDeletionBackupV1
+  committedAt: number
+  expiresAt: number
+}
+
 /**
  * 创建工作区时一次性收集工作区和初始 Work 的输入；创建边界会把字段分别
  * 写入各自 owner，绝不把 Work 字段复制到 Project。

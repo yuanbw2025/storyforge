@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { Project, CreateWorkspaceInput, WorkspaceScope, Work } from '../lib/types'
 import { requireBackupBefore } from '../lib/safety/require-backup-before'
-import { cascadeDeleteProject } from '../lib/registry/lifecycle'
+import { deleteWorkspace } from '../lib/workspace/lifecycle'
 import { resolveWorkspaceOwnership } from '../lib/workspace/ownership'
 import {
   updateActiveWork,
@@ -10,7 +10,6 @@ import {
   type ActiveWorkPatch,
   type WorkspacePatch,
 } from '../lib/workspace/works'
-import { clearProjectFolderHandle } from '../lib/storage/folder-handle-store'
 import { createWorkspace, type CreateWorkspaceOptions } from '../lib/workspace/create-workspace'
 
 interface ProjectStore {
@@ -79,20 +78,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     })
     if (!proceed) return  // 用户取消
 
-    const project = await db.projects.get(id)
-
-    // Phase 1.1b: 级联删除全部从 PROJECT_TABLES 注册表派生(不再手写表清单)。
-    // 加新表 = 注册表加一行,这里自动覆盖。行为与 Phase 0.6 手写版等价(R-05 保证)。
-    await cascadeDeleteProject(id)
-    if (project) {
-      try {
-        await clearProjectFolderHandle(project)
-      } catch (error) {
-        // The project is already deleted. A stale browser handle grants no
-        // automatic access, so cleanup failure must not leave the UI stuck.
-        console.warn('[project-storage] 删除项目后清理文件夹关联失败', error)
-      }
-    }
+    await deleteWorkspace(id)
 
     if (get().currentProjectId === id) {
       set({ currentProjectId: null })

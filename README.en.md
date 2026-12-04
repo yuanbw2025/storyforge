@@ -186,6 +186,8 @@ For **Copilot Global** in VS Code, use **Copy Copilot Global config** and merge 
 
 Keep the authorizing window open. The copied local credential expires after one hour. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.
 
+To delete a workspace or one of its works, choose **Authorize deletion in this workspace**. The client previews the deletion, and the author reviews the target and backup options in StoryForge. Keep the operation ID. For 24 hours after the original request, the same author can authorize a fresh library connection and retrieve the local receipt with that ID.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.

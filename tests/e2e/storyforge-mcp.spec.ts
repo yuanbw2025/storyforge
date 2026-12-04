@@ -2303,6 +2303,130 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
   }
 })
 
+test('MCP protects native work and workspace deletion and recovers the committed receipt', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { createWorldWork } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { useNoteStore } = await load<typeof import('../../src/stores/note')>('/storyforge/src/stores/note.ts')
+    const create = () => createWorkspace({ name: '同名的纸灯城', description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
+      { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    const owned = await create()
+    const foreign = await create()
+    const sibling = await createWorldWork(owned.scope.projectId, { title: '保留的第二部作品' })
+    const note = (content: string, scope: typeof owned.scope) => useNoteStore.getState().addNote(scope.projectId, content, undefined, 'yellow', scope)
+    return { owned: owned.scope, foreign: foreign.scope, uid: owned.project.workspaceUid, siblingId: sibling.id!,
+      workNoteId: await note('将随作者确认的作品删除', owned.scope),
+      siblingNoteId: await note('另一作者作品记录', { ...owned.scope, workId: sibling.id! }),
+      foreignNoteId: await note('同名项目的独立原件', foreign.scope) }
+  })
+  const settings = './home/settings?project=' + fixture.owned.projectId
+  await page.goto(settings)
+  const ordinary = await connect(page, '授权操作当前工作区')
+  expect((await ordinary.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_workspace_delete')
+  await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+  await ordinary.close()
+  let client = await connect(page, '授权删除当前工作区或其中作品')
+  const work = { kind: 'work', workId: fixture.owned.workId }
+  const workspace = { kind: 'workspace' }
+  const preview = (target: object) => invoke(client, 'workspace_deletion_preview', { target })
+  const request = (target: object, requestKey: string, expectedRevision: unknown) => ({ target, requestKey, expectedRevision })
+  const start = (input: ReturnType<typeof request>) => invoke(client, 'workspace_delete', input)
+  const openBackupOptions = async (operation: ToolResponse) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(approval).toContainText(fixture.uid)
+    await approval.getByRole('button', { name: '查看备份选项', exact: true }).click()
+    await page.getByRole('dialog', { name: /危险操作:删除/ }).getByRole('button', { name: '继续', exact: true }).click()
+    return page.getByRole('dialog', { name: /是否立即下载备份/ })
+  }
+  const nativeState = () => page.evaluate(async target => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { project: await db.projects.get(target.owned.projectId), world: await db.worlds.get(target.owned.worldId),
+      work: await db.works.get(target.owned.workId), sibling: await db.works.get(target.siblingId),
+      workNote: await db.notes.get(target.workNoteId), siblingNote: await db.notes.get(target.siblingNoteId),
+      foreignProject: await db.projects.get(target.foreign.projectId), foreignNote: await db.notes.get(target.foreignNoteId),
+      nativeReceipts: await db.workspaceDeletionReceipts.count() }
+  }, fixture)
+  try {
+    const cross = await preview({ kind: 'work', workId: fixture.foreign.workId })
+    expect(cross.state).toBe('not_available')
+    expect(await preview({ kind: 'work', workId: 99_999 })).toEqual(cross)
+    const initial = await preview(work)
+    expect(initial.result).toMatchObject({ workspaceUid: fixture.uid, target: work, deleted: 'work', affectedWorks: 1, affectedWorlds: 0 })
+    const cancelled = await start(request(work, 'native-delete-work-cancel', initial.result?.revision))
+    await (await openBackupOptions(cancelled)).getByRole('button', { name: '关闭', exact: true }).click()
+    await waitForOperation(client, cancelled.operationId!, 'cancelled')
+    expect((await nativeState()).workNote?.content).toBe('将随作者确认的作品删除')
+
+    const stale = await start(request(work, 'native-delete-work-stale', initial.result?.revision))
+    const staleOptions = await openBackupOptions(stale)
+    await page.evaluate(async ({ workNoteId, owned }) => {
+      const path = '/storyforge/src/stores/note.ts'
+      const { useNoteStore } = await import(path) as typeof import('../../src/stores/note')
+      await useNoteStore.getState().updateNote(workNoteId, { content: '作者确认前保存的新稿' }, { scope: owned })
+    }, fixture)
+    await staleOptions.getByRole('button', { name: '不备份，继续', exact: true }).click()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect((await nativeState()).workNote?.content).toBe('作者确认前保存的新稿')
+    expect((await nativeState()).nativeReceipts).toBe(0)
+
+    const current = await preview(work)
+    expect(current.result?.revision).not.toBe(initial.result?.revision)
+    const removeWork = await start(request(work, 'native-delete-work-confirm', current.result?.revision))
+    await (await openBackupOptions(removeWork)).getByRole('button', { name: '不备份，继续', exact: true }).click()
+    expect((await waitForOperation(client, removeWork.operationId!, 'committed')).result).toMatchObject({ target: work, deleted: 'work',
+      activeWorkId: fixture.siblingId, backup: { decision: 'confirmed-without-backup' } })
+    const afterWork = await nativeState()
+    expect(afterWork.work).toBeUndefined(); expect(afterWork.workNote).toBeUndefined()
+    expect(afterWork.world?.id).toBe(fixture.owned.worldId)
+    expect(afterWork.siblingNote?.content).toBe('另一作者作品记录')
+    expect(afterWork.project?.activeWorkId).toBe(fixture.siblingId)
+    expect((await preview({ kind: 'work', workId: fixture.siblingId })).state).toBe('conflict')
+
+    const whole = await preview(workspace)
+    expect(whole.result).toMatchObject({ workspaceUid: fixture.uid, deleted: 'workspace', affectedWorlds: 1, affectedWorks: 1 })
+    const wholeInput = request(workspace, 'native-delete-workspace-confirm', whole.result?.revision)
+    const removeWorkspace = await start(wholeInput)
+    const wholeOptions = await openBackupOptions(removeWorkspace)
+    const download = page.waitForEvent('download')
+    await wholeOptions.getByRole('button', { name: '立即备份', exact: true }).click()
+    const file = await download
+    const bytes = await readFile((await file.path())!)
+    const sha256 = createHash('sha256').update(bytes).digest('hex')
+    const exported = JSON.parse(bytes.toString('utf8'))
+    expect(exported).toMatchObject({ project: { workspaceUid: fixture.uid }, works: [expect.objectContaining({ title: '保留的第二部作品' })] })
+    expect(exported.notes).toEqual(expect.arrayContaining([expect.objectContaining({ content: '另一作者作品记录' })]))
+    expect(exported).not.toHaveProperty('workspaceDeletionReceipts')
+    const final = await waitForOperation(client, removeWorkspace.operationId!, 'committed')
+    expect(final.result).toMatchObject({ workspaceUid: fixture.uid, target: workspace, deleted: 'workspace', activeWorkId: null,
+      backup: { decision: 'downloaded', sourceSha256: sha256, size: bytes.length } })
+    const afterWorkspace = await nativeState()
+    expect(afterWorkspace.project).toBeUndefined(); expect(afterWorkspace.world).toBeUndefined()
+    expect(afterWorkspace.sibling).toBeUndefined(); expect(afterWorkspace.siblingNote).toBeUndefined()
+    expect(afterWorkspace.foreignProject?.id).toBe(fixture.foreign.projectId)
+    expect(afterWorkspace.foreignNote?.content).toBe('同名项目的独立原件')
+    expect(afterWorkspace.nativeReceipts).toBe(2)
+    await simulateMcpReplyLoss(page, removeWorkspace.operationId!)
+    expect(await start(wholeInput)).toEqual(final)
+    expect((await preview(workspace)).state).toBe('not_available')
+
+    await client.close()
+    await page.goto('./home/settings?project=' + fixture.foreign.projectId)
+    client = await connect(page, '授权删除当前工作区或其中作品')
+    expect((await invoke(client, 'workspace_deletion_receipt', { operationId: removeWorkspace.operationId })).state).toBe('not_available')
+    await client.close()
+    await page.goto('./home/settings')
+    client = await connect(page, '授权浏览本机作品列表')
+    expect(await invoke(client, 'workspace_deletion_receipt', { operationId: removeWorkspace.operationId })).toEqual(final)
+  } finally {
+    await client.close()
+  }
+})
+
 test('MCP expands the same short novel after a native backup and hands access to its longform scope', async ({ page }) => {
   await openHome(page)
   const fixture = await page.evaluate(async () => {

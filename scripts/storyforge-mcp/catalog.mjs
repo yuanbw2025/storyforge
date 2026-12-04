@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 const workspace = ['workspace-read', 'workspace-author']
 const author = ['workspace-author']
+const lifecycle = ['workspace-lifecycle']
 const imports = ['project-import']
 const creation = ['project-create']
 const library = ['library']
@@ -9,7 +10,7 @@ const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance, ...modelConfig, ...promptAssets, ...examples])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...promptAssets, ...examples])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
@@ -17,6 +18,8 @@ const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const workspaceDeletionTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('workspace') }),
+  z.strictObject({ kind: z.literal('work'), workId: id })])
 const worldNode = { worldNodeId: id }
 const candidate = { ...worldNode, runId: id, candidateHash: hash }
 const release = { releaseId: id, releaseHash: hash }
@@ -666,6 +669,15 @@ const registry = Object.freeze({
   storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
     'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',
     {}, { readOnlyHint: true }),
+  storyforge_workspace_deletion_preview: tool(lifecycle, 'Review deletion in the authorized workspace',
+    'Read the native deletion effect and current revision. Deleting a sole novel includes its workspace. Work IDs must belong to the authorized workspace.',
+    { target: workspaceDeletionTarget }, { readOnlyHint: true }),
+  storyforge_workspace_delete: tool(lifecycle, 'Delete a workspace or a work with author confirmation',
+    'Ask the author to review the selected target and complete the native backup decision. A changed preview, cancellation, or lost authority prevents deletion.',
+    { requestKey, target: workspaceDeletionTarget, expectedRevision: hash }, { destructiveHint: true }),
+  storyforge_workspace_deletion_receipt: tool([...lifecycle, ...library], 'Read the native deletion receipt',
+    'Read a committed deletion by its original operation ID. After the workspace is gone, the same author can use a new library connection. Only the deletion receipt is returned.',
+    { operationId: opId }, { readOnlyHint: true }),
   storyforge_workspace_open: tool(author, 'Open a view of the authorized workspace',
     'After author approval, navigate the connected StoryForge window to a native view and return its actual route.',
     { requestKey, page: z.enum(['workbench', 'settings', 'versions', 'backups', 'map']) }),

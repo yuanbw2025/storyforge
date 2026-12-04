@@ -58,6 +58,7 @@ import type { McpCreatorMediaAcknowledgement, PreparedMcpCreatorMedia } from './
 import type { PreparedMcpWorkCover } from './work-cover'
 import type { McpCoverImageReview } from './work-cover-image'
 import type { McpShortNovelExpansionReview } from './short-novel-expansion'
+import type { McpWorkspaceDeletionReview } from './workspace-deletion'
 import type { PreparedMcpFolderRestore } from './folder-restore'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
@@ -247,6 +248,7 @@ interface PendingRequest {
   reviewedCoverRouteHash?: string
   shortNovel?: ShortNovelConsent
   shortNovelExpansion?: McpShortNovelExpansionReview
+  workspaceDeletion?: McpWorkspaceDeletionReview
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
   adaptation?: AdaptationConsent
@@ -357,6 +359,7 @@ export interface McpApproval {
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
   shortNovelExpansion?: McpShortNovelExpansionReview
+  workspaceDeletion?: McpWorkspaceDeletionReview
   worldview?: WorldviewConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
@@ -554,7 +557,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -645,6 +648,7 @@ export class McpApplication {
       workCoverImage,
       coverImageReview,
       shortNovelExpansion,
+      workspaceDeletion,
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
       folderReviewPaths,
       folderProposedText,
@@ -663,7 +667,7 @@ export class McpApplication {
         const receipt = await this.readTransitionReceipt(command)
         if (receipt) return receipt
       }
-      const owner = this.auth.workspace ? await readAuthorizedWorkspace(this.auth) : undefined
+      const owner = this.auth.workspace && this.auth.capability !== 'workspace-lifecycle' ? await readAuthorizedWorkspace(this.auth) : undefined
       let result: McpResult
       switch (command.name) {
         case 'storyforge_operation_get': result = await this.getOperation(command.args.operationId); break
@@ -671,6 +675,18 @@ export class McpApplication {
         case 'storyforge_library_list': {
           const { listMcpLibrary } = await import('./library')
           result = { state: 'available', result: await listMcpLibrary(command.args) }
+          break
+        }
+        case 'storyforge_workspace_deletion_preview': {
+          const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
+          result = { state: 'available', result: await inspectMcpWorkspaceDeletion(this.auth, command.args.target) }
+          break
+        }
+        case 'storyforge_workspace_deletion_receipt': {
+          const { findMcpWorkspaceDeletion } = await import('./workspace-deletion')
+          const actual = await findMcpWorkspaceDeletion(this.auth, command.args.operationId)
+          if (!actual) throw mcpUnavailable()
+          result = { state: 'committed', operationId: command.args.operationId, result: actual }
           break
         }
         case 'storyforge_short_novel_expansion_preview': {
@@ -1640,6 +1656,16 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.name === 'storyforge_workspace_delete' && row.state !== 'awaiting_author') {
+      if (row.state === 'running' && this.executing.has(row.id)) return result
+      const { findMcpWorkspaceDeletion } = await import('./workspace-deletion')
+      const actual = await findMcpWorkspaceDeletion(this.auth, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      if (row.state === 'committed' || row.state === 'running') {
+        return { state: 'needs_verification', operationId: row.id, message: 'No native deletion receipt is available.' }
+      }
+      return result
+    }
     if (row.state === 'candidate_ready' && (row.name === 'storyforge_world_map_paint_generate' || row.name === 'storyforge_world_map_paint_import')
       && !this.atlasPaintCandidates?.has(row.id)) {
       return { state: 'not_available', operationId: row.id, message: 'The authoring session’s map art candidate is unavailable.' }
@@ -2699,9 +2725,15 @@ export class McpApplication {
 
   private async queue(command: RequestedCommand): Promise<McpResult> {
     const inputHash = await hashCanonicalValue(command.args)
-    const row = await getOrStartMcpReceipt({
-      scopeKey: this.auth.scopeKey, name: command.name, requestKey: command.args.requestKey,
-      inputHash,
+    let workspaceDeletion: McpWorkspaceDeletionReview | undefined
+    const priorDeletion = command.name === 'storyforge_workspace_delete'
+      ? await readMcpReceiptByRequest(this.auth.scopeKey, command.name, command.args.requestKey) : undefined
+    if (!priorDeletion && command.name === 'storyforge_workspace_delete') {
+      const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
+      workspaceDeletion = await inspectMcpWorkspaceDeletion(this.auth, command.args.target, command.args.expectedRevision)
+    }
+    const row = priorDeletion ?? await getOrStartMcpReceipt({
+      scopeKey: this.auth.scopeKey, name: command.name, requestKey: command.args.requestKey, inputHash,
     })
     if (row.inputHash !== inputHash) {
       return { state: 'conflict', message: 'This request key is already bound to different input.' }
@@ -2717,6 +2749,11 @@ export class McpApplication {
     }
     const title = listMcpTools(this.auth.capability, this.auth.product).find(tool => tool.name === command.name)!.title
     const pending: PendingRequest = { command, receipt: row, title, target: this.auth.workspace?.title }
+    if (command.name === 'storyforge_workspace_delete') {
+      const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
+      pending.workspaceDeletion = workspaceDeletion ?? await inspectMcpWorkspaceDeletion(this.auth, command.args.target, command.args.expectedRevision)
+      pending.target = pending.workspaceDeletion.title
+    }
     if (command.name === 'storyforge_library_open') {
       const { checkMcpLibraryItem } = await import('./library')
       const { item } = await checkMcpLibraryItem(command.args)
@@ -4896,6 +4933,7 @@ export class McpApplication {
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_short_novel_expand'
+        || command.name === 'storyforge_workspace_delete'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select' || command.name === 'storyforge_avg_authoring_editor_save'
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
@@ -5055,6 +5093,18 @@ export class McpApplication {
     if (command.name === 'storyforge_device_codex_control') {
       const { controlMcpCodexConnection } = await import('./model-settings')
       return controlMcpCodexConnection(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_workspace_delete') {
+      if (!pending.workspaceDeletion) throw mcpUnavailable()
+      const { runMcpWorkspaceDeletion } = await import('./workspace-deletion')
+      const result = await runMcpWorkspaceDeletion(this.auth, pending.workspaceDeletion, row)
+      if (!result) return { state: 'cancelled', message: 'The author cancelled the native deletion.' }
+      const { useProjectStore } = await import('../../stores/project')
+      const projects = useProjectStore.getState()
+      if (projects.currentProjectId === result.projectId && result.activeWorkId === null) projects.setCurrentProject(null)
+      await projects.loadProjects()
+      if (result.deleted === 'workspace') await this.navigateToNativeView('/home/data')
+      return { state: 'committed', result }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
     if (command.name === 'storyforge_work_cover_export') {
