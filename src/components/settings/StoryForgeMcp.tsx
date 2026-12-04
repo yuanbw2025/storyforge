@@ -21,6 +21,7 @@ import {
 import type { Project } from '../../lib/types'
 import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-sharing'
 import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/layers'
+import { IS_MODEL_DISABLED_BUILD } from '../../lib/showcase/policy'
 
 interface Connection {
   app: McpApplication
@@ -41,6 +42,7 @@ const McpContext = createContext<SettingsContext | null>(null)
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
+  storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
   storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
@@ -428,6 +430,19 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'project-create': { zh: '创建新工作区', en: 'Create a workspace' },
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
+  'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
+}
+const MODEL_SETTING_NAMES = {
+  'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
+  'preset-apply': { zh: '切换活动模型预设', en: 'Apply model preset' },
+  'preset-update': { zh: '用当前配置覆盖预设', en: 'Replace preset with current configuration' },
+  'preset-rename': { zh: '重命名预设', en: 'Rename preset' },
+  'preset-delete': { zh: '删除预设', en: 'Delete preset' },
+  'task-route': { zh: '修改任务路由', en: 'Change task routing' },
+  'cover-preset': { zh: '修改封面连接预设', en: 'Change the cover connection preset' },
+  temperature: { zh: '修改采样温度', en: 'Change temperature' },
+  'team-budget': { zh: '修改 Agent 团队预算', en: 'Change Agent team budget' },
+  'embedding-enabled': { zh: '设置语义检索连接开关', en: 'Change whether semantic search uses its connection' },
 }
 const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
@@ -1645,6 +1660,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
       <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
     </div>}
+    {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>
+      {approval.modelSettings.current && <p>{zh ? '当前' : 'Current'} · {approval.modelSettings.current}</p>}
+      {approval.modelSettings.next && <p>{zh ? '将改为' : 'Change to'} · {approval.modelSettings.next}</p>}
+      {approval.modelSettings.destination && <p>{zh ? '连接目标' : 'Connection destination'} · {approval.modelSettings.destination}</p>}
+      {!!approval.modelSettings.affectedRoutes.length && <p>{zh ? '受影响的任务路由' : 'Affected task routes'} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
+      {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
+    </div>}
     {approval.adaptation && <div className="mt-2 max-h-56 space-y-1 overflow-auto break-words text-sm">
       <p>{zh ? ADAPTATION_PRODUCTS[approval.adaptation.medium] : approval.adaptation.medium}
         {approval.adaptation.title && <> · {approval.adaptation.title}</>}</p>
@@ -1999,6 +2022,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-appearance') }}>
           {zh ? '授权调整本机外观' : 'Authorize device appearance changes'}
         </button>
+        {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-model-config') }}>
+          {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
+        </button>}
       </div>
     </>}
     {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}

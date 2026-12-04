@@ -31,7 +31,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance' | 'device-model-config'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -164,6 +164,15 @@ export interface McpToolArguments {
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }
+  storyforge_device_model_config_get: Record<string, never>
+  storyforge_device_model_config_change: RequestKey & { expectedRevision: string; change:
+    | { kind: 'preset-create'; name: string } | { kind: 'preset-rename'; presetId: string; name: string }
+    | { kind: 'preset-apply' | 'preset-update' | 'preset-delete'; presetId: string }
+    | { kind: 'task-route'; taskKind: string; presetId: string | null }
+    | { kind: 'cover-preset'; presetId: string | null }
+    | { kind: 'temperature'; value: number }
+    | { kind: 'team-budget'; profile: 'economy' | 'balanced' | 'expanded' | 'service-capacity' }
+    | { kind: 'embedding-enabled'; enabled: boolean } }
   storyforge_workspace_get: Record<string, never>
   storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }

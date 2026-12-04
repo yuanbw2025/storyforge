@@ -13,6 +13,7 @@ import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
+import type { previewMcpModelSettings } from './model-settings'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -217,6 +218,7 @@ interface PendingRequest {
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
+  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings>>
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -377,6 +379,7 @@ export interface McpApproval {
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
+  modelSettings?: Awaited<ReturnType<typeof previewMcpModelSettings>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -490,7 +493,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -569,6 +572,7 @@ export class McpApplication {
       comic,
       motion,
       appearance,
+      modelSettings,
       sharing,
       file: file && filePreview(file),
     })))
@@ -592,6 +596,11 @@ export class McpApplication {
         case 'storyforge_device_appearance_get': {
           const { describeMcpAppearance } = await import('./appearance')
           result = { state: 'available', result: await describeMcpAppearance() }
+          break
+        }
+        case 'storyforge_device_model_config_get': {
+          const { describeMcpModelSettings } = await import('./model-settings')
+          result = { state: 'available', result: await describeMcpModelSettings(this.auth) }
           break
         }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
@@ -2403,6 +2412,10 @@ export class McpApplication {
     if (command.name === 'storyforge_device_appearance_set') {
       const { previewMcpAppearance } = await import('./appearance')
       pending.appearance = await previewMcpAppearance(command.args)
+    }
+    if (command.name === 'storyforge_device_model_config_change') {
+      const { previewMcpModelSettings } = await import('./model-settings')
+      pending.modelSettings = await previewMcpModelSettings(this.auth, command.args)
     }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
@@ -4373,6 +4386,10 @@ export class McpApplication {
     if (command.name === 'storyforge_device_appearance_set') {
       const { setMcpAppearance } = await import('./appearance')
       return { state: 'committed', result: await setMcpAppearance(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_device_model_config_change') {
+      const { changeMcpModelSettings } = await import('./model-settings')
+      return { state: 'committed', result: await changeMcpModelSettings(this.auth, command.args) }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {

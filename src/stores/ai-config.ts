@@ -484,18 +484,22 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
   },
 
   deletePreset: (id: string) => {
-    const presets = get().presets.filter(p => p.id !== id)
+    const state = get()
+    const presets = state.presets.filter(p => p.id !== id)
     const taskRoutes = Object.fromEntries(
-      Object.entries(get().taskRoutes).filter(([, presetId]) => presetId !== id),
+      Object.entries(state.taskRoutes).filter(([, presetId]) => presetId !== id),
     ) as AITaskRoutes
+    const workCoverPresetId = state.workCoverPresetId === id ? null : state.workCoverPresetId
     savePresets(presets)
     saveTaskRoutes(taskRoutes)
     savePresetSessionApiKey(id, null)
+    if (state.workCoverPresetId === id) localStorage.removeItem(WORK_COVER_PRESET_KEY_V1)
     set({
       presets,
       taskRoutes,
-      activePresetId: get().activePresetId === id ? null : get().activePresetId,
-      editingPresetId: get().editingPresetId === id ? null : get().editingPresetId,
+      workCoverPresetId,
+      activePresetId: state.activePresetId === id ? null : state.activePresetId,
+      editingPresetId: state.editingPresetId === id ? null : state.editingPresetId,
     })
   },
 

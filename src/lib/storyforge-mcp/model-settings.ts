@@ -1,0 +1,188 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-config'
+import { IS_MODEL_DISABLED_BUILD } from '../showcase/policy'
+import { AI_TASK_KINDS } from '../ai/task-routing'
+import { resolveAgentTeamBudgetPolicy } from '../agent/team-budget'
+import type { AIConfig } from '../types'
+import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+
+type Request = McpToolArguments['storyforge_device_model_config_change']
+type State = ReturnType<typeof useAIConfigStore.getState>
+
+// A revision binds the private configuration without publishing a reusable
+// digest of a key or endpoint. Pending local author requests expire on reload.
+let revisionKey: Promise<CryptoKey> | undefined
+
+function modelSettingState() {
+  if (IS_MODEL_DISABLED_BUILD) throw mcpUnavailable()
+  const state = useAIConfigStore.getState()
+  const stamp = JSON.stringify([state.config, state.embedding, state.rememberApiKey,
+    state.presets.map(preset => [preset, getAIConfigPresetApiKeyV1(preset)]),
+    state.activePresetId, state.workCoverPresetId, state.taskRoutes, state.agentTeamBudgetProfile,
+    state.agentContextProfiles, state.creativeQualityMode])
+  return { state, stamp }
+}
+
+async function revision(stamp: string): Promise<string> {
+  revisionKey ??= crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const signature = await crypto.subtle.sign('HMAC', await revisionKey, new TextEncoder().encode(stamp))
+  return Array.from(new Uint8Array(signature), value => value.toString(16).padStart(2, '0')).join('')
+}
+
+const safeLabel = (value: string) => value.replace(/\bhttps?:\/\/\S+/gi, '[local endpoint]')
+const modelIdentity = (config: Pick<AIConfig, 'provider' | 'model' | 'apiKey'>, hasKey = Boolean(config.apiKey)) => ({
+  provider: config.provider, model: safeLabel(config.model), credentialConfigured: hasKey,
+})
+
+function describeSettings(state: State) {
+  return {
+    model: { ...modelIdentity(state.config), temperature: state.config.temperature },
+    activePresetId: state.activePresetId,
+    presets: state.presets.map(preset => ({ id: preset.id, name: safeLabel(preset.name),
+      ...modelIdentity(preset.config, Boolean(getAIConfigPresetApiKeyV1(preset))) })),
+    taskRoutes: AI_TASK_KINDS.map(taskKind => ({ taskKind, presetId: state.taskRoutes[taskKind] ?? null })),
+    coverPresetId: state.workCoverPresetId,
+    rememberCredential: state.rememberApiKey,
+    embedding: { ...modelIdentity(state.embedding), enabled: state.embedding.enabled },
+    teamBudget: resolveAgentTeamBudgetPolicy(state.agentTeamBudgetProfile),
+    creativeQualityMode: state.creativeQualityMode,
+  }
+}
+
+const changed = () => new McpActionError('conflict', 'The local model configuration changed. Inspect it before requesting a change.')
+
+function assertModelSettingsAuthority(auth: McpAuthorization) {
+  assertMcpAuthorization(auth)
+  if (auth.capability !== 'device-model-config') throw mcpUnavailable()
+}
+
+export async function describeMcpModelSettings(auth: McpAuthorization) {
+  assertModelSettingsAuthority(auth)
+  const current = modelSettingState()
+  const currentRevision = await revision(current.stamp)
+  assertMcpAuthorization(auth)
+  if (modelSettingState().stamp !== current.stamp) throw changed()
+  return { ...describeSettings(current.state), revision: currentRevision }
+}
+
+async function checkedCurrent(auth: McpAuthorization, expectedRevision: string) {
+  assertModelSettingsAuthority(auth)
+  const current = modelSettingState()
+  if (await revision(current.stamp) !== expectedRevision || modelSettingState().stamp !== current.stamp) throw changed()
+  assertMcpAuthorization(auth)
+  return current
+}
+
+function planChange(state: State, change: Request['change']) {
+  const presetId = 'presetId' in change ? change.presetId : null
+  const preset = presetId === null ? undefined : state.presets.find(entry => entry.id === presetId)
+  if (presetId !== null && !preset) throw mcpUnavailable()
+  const presetLabel = (id: string | null | undefined) => state.presets.find(entry => entry.id === id)?.name ?? null
+  const name = preset?.name ?? ''
+  const currentModel = [state.config.provider, state.config.model].join(' / ')
+  switch (change.kind) {
+    case 'preset-create': return {
+      target: change.name, current: currentModel, next: change.name, affectedRoutes: [],
+      apply: () => {
+        const newId = state.saveAsPreset(change.name)
+        return (after: State) => after.activePresetId === newId && after.presets.some(entry => entry.id === newId)
+      },
+    }
+    case 'preset-apply': return {
+      target: name, current: currentModel, next: [preset?.config.provider, preset?.config.model].join(' / '), affectedRoutes: [],
+      apply: () => {
+        state.applyPreset(change.presetId)
+        return (after: State) => after.activePresetId === change.presetId
+      },
+    }
+    case 'preset-update': return {
+      target: name, current: [preset?.config.provider, preset?.config.model].join(' / '), next: currentModel,
+      affectedRoutes: AI_TASK_KINDS.filter(kind => state.taskRoutes[kind] === presetId),
+      apply: () => {
+        state.updatePresetFromCurrent(change.presetId)
+        return (after: State) => after.activePresetId === change.presetId &&
+          after.presets.find(entry => entry.id === presetId)?.sessionCredentialId !== preset?.sessionCredentialId
+      },
+    }
+    case 'preset-rename': return {
+      target: name, current: name, next: change.name, affectedRoutes: [],
+      apply: () => {
+        state.renamePreset(change.presetId, change.name)
+        return (after: State) => after.presets.some(entry => entry.id === presetId && entry.name === change.name)
+      },
+    }
+    case 'preset-delete': return {
+      target: name, current: name, next: null, affectedRoutes: AI_TASK_KINDS.filter(kind => state.taskRoutes[kind] === presetId),
+      apply: () => {
+        state.deletePreset(change.presetId)
+        return (after: State) => !after.presets.some(entry => entry.id === presetId) &&
+          !Object.values(after.taskRoutes).includes(change.presetId) && after.workCoverPresetId !== change.presetId
+      },
+    }
+    case 'task-route': {
+      const taskKind = AI_TASK_KINDS.find(kind => kind === change.taskKind)
+      if (!taskKind) throw new McpActionError('invalid_input', 'Choose a task kind listed by StoryForge.')
+      return {
+        target: taskKind, current: presetLabel(state.taskRoutes[taskKind]), next: preset?.name ?? null, affectedRoutes: [],
+        apply: () => {
+          state.setTaskRoute(taskKind, change.presetId)
+          return (after: State) => (after.taskRoutes[taskKind] ?? null) === change.presetId
+        },
+      }
+    }
+    case 'cover-preset': return {
+      target: 'cover', current: presetLabel(state.workCoverPresetId), next: preset?.name ?? null, affectedRoutes: [],
+      apply: () => {
+        state.setWorkCoverPresetId(change.presetId)
+        return (after: State) => after.workCoverPresetId === change.presetId
+      },
+    }
+    case 'temperature': return {
+      target: currentModel, current: String(state.config.temperature), next: String(change.value), affectedRoutes: [],
+      apply: () => {
+        state.setConfig({ temperature: change.value })
+        return (after: State) => after.config.temperature === change.value
+      },
+    }
+    case 'team-budget': return {
+      target: 'agent-team', current: state.agentTeamBudgetProfile, next: change.profile, affectedRoutes: [],
+      apply: () => {
+        state.setAgentTeamBudgetProfile(change.profile)
+        return (after: State) => after.agentTeamBudgetProfile === change.profile
+      },
+    }
+    case 'embedding-enabled': return {
+      target: [state.embedding.provider, state.embedding.model].join(' / '),
+      current: state.embedding.enabled ? 'on' : 'off', next: change.enabled ? 'on' : 'off', affectedRoutes: [],
+      apply: () => {
+        state.setEmbeddingConfig({ enabled: change.enabled })
+        return (after: State) => after.embedding.enabled === change.enabled
+      },
+    }
+  }
+}
+
+export async function previewMcpModelSettings(auth: McpAuthorization, input: Request) {
+  const { state } = await checkedCurrent(auth, input.expectedRevision)
+  const { change } = input
+  const { target, current, next, affectedRoutes } = planChange(state, change)
+  const config = change.kind === 'embedding-enabled' && change.enabled ? state.embedding : change.kind === 'preset-update' ? state.config
+    : 'presetId' in change && (change.kind === 'preset-apply' || change.kind === 'task-route' || change.kind === 'cover-preset')
+      ? state.presets.find(entry => entry.id === change.presetId)?.config : undefined
+  let destination: string | undefined = config?.provider
+  if (config) {
+    try { destination = new URL(config.baseUrl).origin } catch { /* Local native providers need no URL. */ }
+  }
+  return { kind: change.kind, target, current, next, affectedRoutes, destination,
+    affectsCover: (change.kind === 'preset-delete' || change.kind === 'preset-update') && change.presetId === state.workCoverPresetId }
+}
+
+export async function changeMcpModelSettings(auth: McpAuthorization, input: Request) {
+  const { state, stamp } = await checkedCurrent(auth, input.expectedRevision)
+  const choice = planChange(state, input.change)
+  assertMcpAuthorization(auth)
+  if (modelSettingState().stamp !== stamp) throw changed()
+  const verify = choice.apply()
+  if (!verify(useAIConfigStore.getState())) throw new Error('The approved StoryForge model preference could not be read back.')
+  return { ...await describeMcpModelSettings(auth), change: input.change.kind }
+}

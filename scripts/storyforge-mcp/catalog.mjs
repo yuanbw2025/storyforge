@@ -6,7 +6,8 @@ const imports = ['project-import']
 const creation = ['project-create']
 const library = ['library']
 const appearance = ['device-appearance']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance])
+const modelConfig = ['device-model-config']
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance, ...modelConfig])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
@@ -372,6 +373,23 @@ const registry = Object.freeze({
   storyforge_device_appearance_set: tool(appearance, 'Update a StoryForge appearance preference',
     'Ask the author to change exactly one preference in the connected application. Use the current appearance revision. Set workspaceOpacity to null to restore the active theme’s default.',
     { requestKey, expectedRevision: hash, change: appearanceChange }, { destructiveHint: true }),
+  storyforge_device_model_config_get: tool(modelConfig, 'Inspect StoryForge model preferences',
+    'Read model identities, preset references, task routing, embedding status, and the current revision. Credential values and private endpoints stay in StoryForge.',
+    {}, { readOnlyHint: true }),
+  storyforge_device_model_config_change: tool(modelConfig, 'Change an inspected StoryForge model preference',
+    'Ask the author to manage a local preset, select a task or cover route, or set temperature, team budget, or semantic search availability.',
+    { requestKey, expectedRevision: hash, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('preset-create'), name: z.string().trim().min(1).max(100) }),
+      z.strictObject({ kind: z.literal('preset-rename'), presetId: z.string().min(1).max(200), name: z.string().trim().min(1).max(100) }),
+      ...['preset-apply', 'preset-update', 'preset-delete'].map(kind => z.strictObject({
+        kind: z.literal(kind), presetId: z.string().min(1).max(200),
+      })),
+      z.strictObject({ kind: z.literal('task-route'), taskKind: z.string().min(1).max(120), presetId: z.string().min(1).max(200).nullable() }),
+      z.strictObject({ kind: z.literal('cover-preset'), presetId: z.string().min(1).max(200).nullable() }),
+      z.strictObject({ kind: z.literal('temperature'), value: z.number().min(0).max(2) }),
+      z.strictObject({ kind: z.literal('team-budget'), profile: z.enum(['economy', 'balanced', 'expanded', 'service-capacity']) }),
+      z.strictObject({ kind: z.literal('embedding-enabled'), enabled: z.boolean() }),
+    ]) }, { destructiveHint: true }),
   storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
     'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',
     {}, { readOnlyHint: true }),

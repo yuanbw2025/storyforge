@@ -21,6 +21,39 @@ afterEach(() => {
 })
 
 describe('R-AI-CONFIG · API Key 存储策略', () => {
+  it('MCP only changes confirmed native model preferences and returns a redacted view', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { changeMcpModelSettings, describeMcpModelSettings, previewMcpModelSettings } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const key = 'fixture-key-only-in-this-browser'
+    const endpoint = 'https://fixture-private-model.example.invalid/v1'
+    store.getState().setConfig({ provider: 'custom', model: 'test-model', apiKey: key, baseUrl: endpoint })
+    const presetId = store.getState().saveAsPreset('沙盒连接')
+    store.getState().setTaskRoute('creation', presetId)
+    store.getState().setWorkCoverPresetId(presetId)
+    const controller = new AbortController()
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: controller.signal, expiresAt: Date.now() + 20_000 }
+    const view = await describeMcpModelSettings(auth)
+    expect(view.presets).toEqual([{ id: presetId, name: '沙盒连接', provider: 'custom', model: 'test-model', credentialConfigured: true }])
+    const { revision, ...publicView } = view
+    expect(JSON.stringify(publicView)).not.toContain(key)
+    expect(JSON.stringify(publicView)).not.toContain(endpoint)
+    expect(revision).toMatch(/^[a-f0-9]{64}$/)
+    await expect(describeMcpModelSettings({ ...auth, capability: 'library' })).rejects.toMatchObject({ state: 'not_available' })
+    const change = { kind: 'preset-delete', presetId } as const
+    expect(await previewMcpModelSettings(auth, { requestKey: 'model-fixture', expectedRevision: revision, change }))
+      .toMatchObject({ affectedRoutes: ['creation'], affectsCover: true })
+    store.getState().setConfig({ apiKey: 'rotated-fixture-key' })
+    await expect(changeMcpModelSettings(auth, { requestKey: 'stale-model', expectedRevision: revision, change }))
+      .rejects.toMatchObject({ state: 'conflict' })
+    const latest = await describeMcpModelSettings(auth)
+    const committed = await changeMcpModelSettings(auth, { requestKey: 'model-fixture', expectedRevision: latest.revision, change })
+    expect(committed).toMatchObject({ presets: [], coverPresetId: null, taskRoutes: expect.arrayContaining([{ taskKind: 'creation', presetId: null }]) })
+    expect(store.getState().config.apiKey).toBe('rotated-fixture-key')
+    expect(localStorage.getItem('storyforge-work-cover-preset-v1')).toBeNull()
+  })
+
   it('默认只把 API Key 存入 sessionStorage,localStorage 配置不落 key', async () => {
     const useAIConfigStore = await freshStore()
     useAIConfigStore.getState().setConfig({ apiKey: 'sk-session' })
