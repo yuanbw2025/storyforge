@@ -53,6 +53,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_cover_export: '披露已保存的作品封面',
   storyforge_work_cover_upload: '使用你选取的图片保存作品封面',
   storyforge_work_cover_remove: '备份并移除已保存的作品封面',
+  storyforge_work_cover_image_generate: '生成这部长篇的封面候选',
+  storyforge_work_cover_image_read: '披露这份封面原件',
+  storyforge_work_cover_image_select: '选中已返回的封面候选',
+  storyforge_work_cover_image_adopt: '将这张原图采用为作品封面',
+  storyforge_work_cover_image_recover: '恢复这次封面请求保存的图片',
+  storyforge_work_cover_image_stop: '结束这次封面请求的等待',
   storyforge_work_task_center_open: '打开此原生任务或它的作品工作台',
   storyforge_project_folder_snapshot_save: '将完整工作区快照保存到已绑定文件夹',
   storyforge_project_folder_bind: '选取此工作区的存储文件夹',
@@ -779,15 +785,38 @@ function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<McpApprov
   </div>
 }
 
-function ComicImageApprovalPreview({ image, zh }: { image: Blob; zh: boolean }) {
+function ApprovalImagePreview({ image, alt }: { image: Blob; alt: string }) {
   const [url, setUrl] = useState<string>()
   useEffect(() => {
     const url = URL.createObjectURL(image)
     setUrl(url)
     return () => URL.revokeObjectURL(url)
   }, [image])
-  return url ? <img className="mx-auto max-h-60 max-w-full object-contain" src={url}
-    alt={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} /> : null
+  return url ? <img className="mx-auto max-h-60 max-w-full object-contain" src={url} alt={alt} /> : null
+}
+
+function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
+  const artifact = review.artifact && ({
+    'candidate-image': ['候选原图', 'Original candidate image'], draft: ['封面草稿', 'Cover brief'],
+    'retained-response': ['保存的服务响应原文', 'Retained provider response'],
+    'provider-receipt': ['服务响应凭据', 'Provider response receipt'], 'input-manifest': ['实际输入清单', 'Input manifest'],
+  })[review.artifact][zh ? 0 : 1]
+  return <div className="mt-2 space-y-2 break-words text-sm">
+    <p>{review.title}{review.runId && ` · #${review.runId}`}{artifact && ` · ${artifact}`}</p>
+    {review.connection && <p>{review.connection}</p>}
+    {review.sources && <>
+      <p>{zh ? '确认后向所列图片服务发送一次生成请求，可能产生费用。' : 'Approval sends one request to the listed image service and may incur a charge.'}</p>
+      <pre className="max-h-44 overflow-auto whitespace-pre-wrap">{JSON.stringify(zh ? {
+        作品名: review.title, 简介: review.sources.description, 题材: review.sources.genres, 提示词: review.sources.prompt,
+      } : { title: review.title, ...review.sources }, null, 2)}</pre>
+    </>}
+    {review.unresolvedPrevious && <p role="status">{zh ? '原请求结果未知。此操作将发起另一笔付费请求。'
+      : 'The previous request has an unknown outcome. This authorizes a new billable request.'}</p>}
+    {(review.action === 'recover' || review.action === 'repair') && <p>{zh ? '从本机已经保存的响应恢复候选。' : 'Recover the candidate from the response saved on this device.'}</p>}
+    {review.action === 'stop' && <p>{zh ? '结束本机等待。已发出的请求可能产生费用。' : 'Stop waiting on this device. A dispatched request may still incur a charge.'}</p>}
+    {review.digest && <code className="break-all">{review.digest}</code>}
+    {review.image && <ApprovalImagePreview image={review.image} alt={zh ? '本次确认的封面候选原图' : 'Original cover candidate for this approval'} />}
+  </div>
 }
 
 type CreatorVisualApproval = NonNullable<NonNullable<McpApproval['openWorldCreator']>['visual']>
@@ -959,6 +988,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.workCoverImage && <img className="mt-2 max-h-48 w-full object-contain" src={approval.workCoverImage}
       alt={zh ? '当前已保存的封面' : 'Current saved cover'} />}
+    {approval.coverImageReview && <CoverImageApproval review={approval.coverImageReview} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
@@ -1351,7 +1381,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {productionReview.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
       {productionReview.decision && <p>{productionReview.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
       {productionReview.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
-      {productionReview.image && <ComicImageApprovalPreview image={productionReview.image} zh={zh} />}
+      {productionReview.image && <ApprovalImagePreview image={productionReview.image} alt={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} />}
       {productionReview.imageGeneration && <div>
         <p>{productionReview.imageGeneration.count} {zh ? '张候选' : 'image candidates'} · {productionReview.imageGeneration.width} × {productionReview.imageGeneration.height}</p>
         <p>{zh ? '本次实际发送的参考图' : 'Reference images in this request'} · {productionReview.imageGeneration.sentReferences}</p>
@@ -2096,7 +2126,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p className="break-all">{zh ? '当前地形校验' : 'Current terrain hash'} <code>{approval.file.preview.terrainHash}</code></p>
         {approval.file.preview.packageVersion === 1 && <p>{zh ? '旧版底图包可在地图页面临时查看。' : 'The map page can display this legacy package temporarily.'}</p>}
       </> : approval.file.kind === 'comic-media' ? <>
-        <ComicImageApprovalPreview image={approval.file.image} zh={zh} />
+        <ApprovalImagePreview image={approval.file.image} alt={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'avg-author-media' ? <>
         <p>{approval.file.preview.mimeType}</p>

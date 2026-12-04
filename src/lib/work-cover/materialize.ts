@@ -53,7 +53,10 @@ function event<T extends AnyAgentRunEventV1['type']>(snapshot: AgentRunSnapshotV
 
 /** This recovery reads only the original local Buffer. It has no connection,
  * credential or fetch argument, and cannot reacquire a dispatch permission. */
-export async function materializeCoverCandidateV1(input: { scope: WorkspaceScope; runId: number }): Promise<WorkCoverAssetV1 & { id: number }> {
+export async function materializeCoverCandidateV1(input: {
+  scope: WorkspaceScope; runId: number; assertCommitAuthority?: import('./types').WorkCoverCommitAuthorityV1
+}): Promise<WorkCoverAssetV1 & { id: number }> {
+  await input.assertCommitAuthority?.()
   const scope = await resolveScope({ scope: input.scope })
   const buffer = await db.workCoverResponseBuffers.where('runId').equals(input.runId).first()
   if (!buffer || !coverRecordInScopeV1(scope, buffer)) throw new Error('没有本机原答；导入历史或未知请求不能重新发送。')
@@ -71,6 +74,7 @@ export async function materializeCoverCandidateV1(input: { scope: WorkspaceScope
   if (await sha256BinaryV1(buffer.payload) !== buffer.rawResponseHash) throw new Error('已保存原答损坏；旧封面已保留。')
   let prepared: Awaited<ReturnType<typeof prepareMediaBlobV1>>
   try { prepared = await prepareMediaBlobV1(readWorkCoverImageBytesV1(buffer.payload)) } catch (error) {
+    await input.assertCommitAuthority?.()
     await db.workCoverResponseBuffers.update(buffer.id!, { state: 'failed', errorCode: 'image-response-rejected', updatedAt: Date.now() })
     await failCoverRunV1(scope, input.runId, 'image-response-rejected')
     throw error
@@ -99,7 +103,7 @@ export async function materializeCoverCandidateV1(input: { scope: WorkspaceScope
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw', scopeTransactionTables(
     db.workCoverResponseBuffers, db.workCoverDrafts, db.workCoverAssets, db.mediaBlobObjects,
     db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints,
-  ), async () => {
+  ), async transaction => {
     await resolveScope({ scope })
     const current = await db.workCoverResponseBuffers.get(buffer.id!)
     if (!current || !coverRecordInScopeV1(scope, current) || current.rawResponseHash !== buffer.rawResponseHash || current.dispatchKey !== buffer.dispatchKey) throw new Error('原答绑定已变化。')
@@ -143,6 +147,7 @@ export async function materializeCoverCandidateV1(input: { scope: WorkspaceScope
     // Clearing the only raw Buffer is last, in the same transaction as the
     // image, typed candidate, checkpoint and terminal receipt. Quota rolls back all.
     await db.workCoverResponseBuffers.update(buffer.id!, { state: 'candidate-ready', assetId: id, payload: null, updatedAt: Date.now() })
+    await input.assertCommitAuthority?.(transaction)
     return { ...row, id }
   }))
 }

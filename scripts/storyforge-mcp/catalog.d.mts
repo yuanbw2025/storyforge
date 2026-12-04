@@ -202,6 +202,17 @@ export interface McpToolArguments {
   storyforge_work_cover_export: RequestKey & { expectedUpdatedAt: number; coverHash: string }
   storyforge_work_cover_upload: RequestKey & { expectedUpdatedAt: number }
   storyforge_work_cover_remove: RequestKey & { expectedUpdatedAt: number }
+  storyforge_work_cover_image_get: Record<string, never>
+  storyforge_work_cover_image_run: { runId: number }
+  storyforge_work_cover_image_generate: RequestKey & { expectedWorkUpdatedAt: number; expectedDraftRevision: number | null; prompt: string }
+  storyforge_work_cover_image_read: RequestKey & { artifact:
+    { kind: 'candidate-image'; assetId: number; blobHash: string } | { kind: 'draft'; draftId: number; briefHash: string } |
+    { kind: 'retained-response' | 'provider-receipt' | 'input-manifest'; runId: number; contentHash: string } }
+  storyforge_work_cover_image_select: RequestKey & { draftId: number; expectedDraftRevision: number; expectedWorkUpdatedAt: number; assetId: number; blobHash: string }
+  storyforge_work_cover_image_adopt: McpToolArguments['storyforge_work_cover_image_select']
+  storyforge_work_cover_image_stop: RequestKey & { runId: number; expectedRevision: string }
+  storyforge_work_cover_image_recover: McpToolArguments['storyforge_work_cover_image_stop'] & { recovery: { kind: 'materialize' } |
+    { kind: 'repair'; draftId: number; expectedDraftRevision: number; expectedWorkUpdatedAt: number } }
   storyforge_work_task_center_list: { filter?: 'all' | 'attention' | 'running' | 'done'; offset?: number }
   storyforge_work_task_center_get: { runId: number; beforeSequence?: number }
   storyforge_work_task_center_open: RequestKey & { runId: number; expectedLastSequence: number; view: 'task' | 'workbench' }

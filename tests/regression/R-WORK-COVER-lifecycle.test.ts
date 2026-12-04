@@ -141,6 +141,23 @@ describe('035 Work cover identity/CAS/lifecycle', () => {
     expect(await db.workCoverAdoptions.count()).toBe(1)
   })
 
+  it('rolls back the exact cover, draft and receipt when authority ends at the commit boundary', async () => {
+    const fixture = await uploaded()
+    const confirmation = await fixture.confirmation()
+    const before = await db.workCoverDrafts.get(fixture.draft.id)
+    await expect(adoptWorkCoverV1(fixture.scope, { ...confirmation, assertCommitAuthority: async transaction => {
+      expect(transaction?.active).toBe(true)
+      expect(await db.workCoverAdoptions.count()).toBe(1)
+      expect((await db.works.get(fixture.work.id!))?.coverImage).toMatch(/^data:image\/png;base64,/)
+      throw new Error('authority withdrawn')
+    } })).rejects.toThrow('authority withdrawn')
+    expect((await db.works.get(fixture.work.id!))?.coverImage ?? '').toBe('')
+    expect(await db.workCoverDrafts.get(fixture.draft.id)).toEqual(before)
+    expect(await db.workCoverAdoptions.count()).toBe(0)
+    await adoptWorkCoverV1(fixture.scope, confirmation)
+    expect(await db.workCoverAdoptions.count()).toBe(1)
+  })
+
   it('finds an old receipt after a new prompt, and rejects reusing its key for changed content', async () => {
     const fixture = await uploaded(), confirmation = await fixture.confirmation()
     await adoptWorkCoverV1(fixture.scope, confirmation)

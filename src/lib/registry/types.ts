@@ -6,6 +6,7 @@ import type { PreparedContinuityContext } from '../ai/chapter-memory/continuity-
 import type { InspirationResultMode } from '../types/inspiration-workspace'
 import type { RagAnnotationTargetSelectionV1, RagSelectionTraceCollector } from '../types/rag-library'
 import type { WorkspaceScope, WorldOwnerScope } from '../types/world-ownership'
+import type { WorkCoverCommitAuthorityV1 } from '../work-cover/types'
 import type { HistoryAuthorPartitionV1, HistoryTextPatchV1 } from '../types/history'
 import type { NarrativeDomainFieldsV1 } from '../types/narrative-domain'
 import type {
@@ -603,7 +604,7 @@ export interface AdoptInput {
   /** NW-1C: author-selected durable candidate. Payload is loaded from verified
    * ledger state; caller-provided fields are never trusted on this route. */
   narrativeCandidate?: { runId: number; candidateHash: string }
-  workCoverAdoption?: { draftId: number; operationKey: string }
+  workCoverAdoption?: { draftId: number; operationKey: string; assertCommitAuthority?: WorkCoverCommitAuthorityV1 }
   /** Author-operated, registry-allowlisted exact text edits; never set from model payloads. */
   preserveAuthorText?: boolean
   extensionSnapshot?: import('../extensions/types').ExtensionRegistrySnapshot

@@ -1,5 +1,8 @@
+import type { Transaction } from 'dexie'
 import type { WorkspaceScope } from '../types/world-ownership'
 import type { ExactRunArtifactIdentityV1 } from '../types/memory-engineering'
+
+export type WorkCoverCommitAuthorityV1 = (transaction?: Transaction) => Promise<void>
 
 export interface WorkCoverBriefV1 {
   version: 1

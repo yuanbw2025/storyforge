@@ -1115,6 +1115,188 @@ test('MCP saves, exports and removes a locally selected native Work cover', asyn
   } finally { await client.close() }
 })
 
+test('MCP generates, discloses and adopts a native AI cover after independent author approvals', async ({ page }) => {
+  test.setTimeout(100_000)
+  const endpoint = 'https://apihub.agnes-ai.com/v1/images/generations'
+  const prompt = '画碧蓝潮汐与灯塔，封面上只画图案。'
+  await page.addInitScript(() => {
+    const config = { provider: 'agnes', baseUrl: 'https://apihub.agnes-ai.com/v1', model: 'fixture-text', temperature: 0.7, maxTokens: 0 }
+    localStorage.setItem('storyforge-ai-presets', JSON.stringify([
+      { id: 'cover-first', name: '本机测试图片连接一', config: { ...config, apiKey: 'synthetic-image-one' } },
+      { id: 'cover-second', name: '本机测试图片连接二', config: { ...config, apiKey: 'synthetic-image-two' } },
+    ]))
+    if (!localStorage.getItem('storyforge-work-cover-preset-v1')) localStorage.setItem('storyforge-work-cover-preset-v1', 'cover-first')
+  })
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', '海灯的长夜')
+  const foreign = await createFixture(page, 'independent-work', '其他作品的封面')
+  const encoded = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 24
+    canvas.height = 36
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#23757e'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  const image = Buffer.from(encoded, 'base64')
+  const blobHash = createHash('sha256').update(image).digest('hex')
+  const original = JSON.stringify({ task_id: 'isolated-cover-receipt', data: [{ url: '', b64_json: encoded }] }) + '\n'
+  let posts = 0
+  let releaseWait = () => {}
+  const waiting = new Promise<void>(resolve => { releaseWait = resolve })
+  await page.route(endpoint, async route => {
+    posts++
+    expect(route.request().method()).toBe('POST')
+    expect(route.request().headers().authorization).toBe('Bearer synthetic-image-two')
+    const body = route.request().postDataJSON() as { model: string; prompt: string; return_base64: boolean }
+    expect(body).toMatchObject({ model: 'agnes-image-2.1-flash', return_base64: true })
+    expect(body.prompt).toContain('海灯的长夜')
+    expect(body.prompt).toContain(prompt)
+    expect(body.prompt).not.toContain('synthetic-image-two')
+    if (posts === 2) await waiting
+    await route.fulfill({ contentType: 'application/json', body: original, headers: {
+      'x-request-id': 'fixture-native-cover-request', 'access-control-expose-headers': 'x-request-id',
+    } }).catch(() => {})
+  })
+
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const card = await invoke(client, 'work_cover_image_get')
+    const generateArgs = { expectedDraftRevision: null, expectedWorkUpdatedAt: card.result?.workUpdatedAt, prompt }
+    const stale = await invoke(client, 'work_cover_image_generate', { ...generateArgs, requestKey: 'native-stale-image-route' })
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('本机测试图片连接一')
+    await page.evaluate(() => localStorage.setItem('storyforge-work-cover-preset-v1', 'cover-second'))
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(posts).toBe(0)
+    expect((await invoke(client, 'work_cover_image_get')).result?.draft).toBeNull()
+
+    const args = { ...generateArgs, requestKey: 'native-paid-cover-candidate' }
+    const started = await invoke(client, 'work_cover_image_generate', args)
+    expect(started.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('本机测试图片连接二')
+    await expect(dialog).toContainText(prompt)
+    expect(posts).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, started.operationId!, 'candidate_ready')
+    expect(generated.result).toMatchObject({ state: 'candidate-ready', terminalReceiptHash: expect.any(String),
+      asset: { blobHash, width: 24, height: 36, rights: 'provider-terms-unverified' },
+      artifacts: { providerReceiptHash: expect.any(String), retainedResponseHash: null } })
+    expect(posts).toBe(1)
+    expect((await invoke(client, 'work_cover_get')).result?.cover).toBeNull()
+    expect(await invoke(client, 'work_cover_image_generate', args)).toEqual(generated)
+    expect(posts).toBe(1)
+    const runId = generated.result?.runId
+    const cover = generated.result?.asset as { assetId: number; blobHash: string }
+    const receiptHash = (generated.result?.artifacts as { providerReceiptHash: string }).providerReceiptHash
+    const readReceipt = await invoke(client, 'work_cover_image_read', { requestKey: 'disclose-native-image-receipt',
+      artifact: { kind: 'provider-receipt', runId, contentHash: receiptHash } })
+    expect(readReceipt.state).toBe('awaiting_author')
+    await approve()
+    const observed = (await waitForOperation(client, readReceipt.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const receipt = JSON.parse((await readMcpAttachment(client, observed)).toString('utf8'))
+    expect(receipt).toMatchObject({ blobHash, requestId: 'fixture-native-cover-request', rawResponseHash: createHash('sha256').update(original).digest('hex') })
+    const disclose = await invoke(client, 'work_cover_image_read', { requestKey: 'disclose-native-image-candidate',
+      artifact: { kind: 'candidate-image', assetId: cover.assetId, blobHash } })
+    expect(disclose.state).toBe('awaiting_author')
+    await expect(dialog.getByRole('img', { name: '本次确认的封面候选原图' })).toBeVisible()
+    await approve()
+    const read = (await waitForOperation(client, disclose.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(await readMcpAttachment(client, read)).toEqual(image)
+
+    const current = await invoke(client, 'work_cover_image_get')
+    const draft = current.result?.draft as { draftId: number; revision: number }
+    const choice = { draftId: draft.draftId, expectedDraftRevision: draft.revision, expectedWorkUpdatedAt: current.result?.workUpdatedAt,
+      assetId: cover.assetId, blobHash }
+    expect((await invoke(client, 'work_cover_image_adopt', { ...choice, blobHash: '0'.repeat(64), requestKey: 'stale-native-ai-cover' })).state).toBe('conflict')
+    const adoption = await invoke(client, 'work_cover_image_adopt', { ...choice, requestKey: 'adopt-native-ai-cover' })
+    expect(adoption.state).toBe('awaiting_author')
+    await expect(dialog.getByRole('img', { name: '本次确认的封面候选原图' })).toBeVisible()
+    expect((await invoke(client, 'work_cover_get')).result?.cover).toBeNull()
+    await approve()
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ assetId: cover.assetId, coverHash: blobHash, sourceRunId: runId,
+      adoptionId: expect.any(Number), receiptHash: expect.any(String) })
+    expect((await invoke(client, 'work_cover_get')).result?.cover).toMatchObject({ hash: blobHash, size: image.length })
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    expect(await waitForOperation(client, adopted.operationId!, 'committed')).toEqual(adopted)
+
+    const next = await invoke(client, 'work_cover_image_get')
+    const nextDraft = next.result?.draft as { revision: number }
+    const wait = await invoke(client, 'work_cover_image_generate', { requestKey: 'native-ai-cover-wait', prompt,
+      expectedDraftRevision: nextDraft.revision, expectedWorkUpdatedAt: next.result?.workUpdatedAt })
+    expect(wait.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => posts).toBe(2)
+    const waitingCard = await invoke(client, 'work_cover_image_get')
+    const waitingRunId = (waitingCard.result?.lastRun as { runId: number }).runId
+    const waitingRun = await invoke(client, 'work_cover_image_run', { runId: waitingRunId })
+    expect(waitingRun.result?.state).toBe('dispatch-intent')
+    const stop = await invoke(client, 'work_cover_image_stop', { requestKey: 'stop-native-ai-cover-wait', runId: waitingRunId,
+      expectedRevision: waitingRun.result?.revision })
+    expect(stop.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, stop.operationId!, 'completed')).result).toMatchObject({ state: 'outcome-unknown', asset: null })
+    expect((await waitForOperation(client, wait.operationId!, 'needs_verification')).result?.state).toBe('outcome-unknown')
+    expect(posts).toBe(2)
+    expect((await invoke(client, 'work_cover_get')).result?.cover).toMatchObject({ hash: blobHash })
+    releaseWait()
+
+    await page.evaluate(async ({ waitingRunId, original }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { saveWorkCoverDraftV1 } = await load<typeof import('../../src/lib/work-cover/drafts')>('/storyforge/src/lib/work-cover/drafts.ts')
+      const { observeCoverResponseV1 } = await load<typeof import('../../src/lib/work-cover/run')>('/storyforge/src/lib/work-cover/run.ts')
+      const buffer = (await db.workCoverResponseBuffers.where('runId').equals(waitingRunId).first())!
+      const draft = (await db.workCoverDrafts.get(buffer.draftId))!
+      const scope = { projectId: buffer.projectId, worldId: buffer.worldId, workId: buffer.workId }
+      await saveWorkCoverDraftV1({ scope, prompt: '作者继续构思新版封面的夜空。', expectedRevision: draft.revision,
+        expectedWorkUpdatedAt: draft.expectedWorkUpdatedAt })
+      await observeCoverResponseV1({ scope, bufferId: buffer.id!, dispatchKey: buffer.dispatchKey,
+        status: 200, requestId: 'fixture-late-image-arrival', payload: new TextEncoder().encode(original).buffer })
+    }, { waitingRunId, original })
+    const late = await invoke(client, 'work_cover_image_run', { runId: waitingRunId })
+    const savedResponse = (late.result?.artifacts as { retainedResponseHash: string }).retainedResponseHash
+    expect(savedResponse).toBe(createHash('sha256').update(original).digest('hex'))
+    const raw = await invoke(client, 'work_cover_image_read', { requestKey: 'native-ai-cover-original-response',
+      artifact: { kind: 'retained-response', runId: waitingRunId, contentHash: savedResponse } })
+    expect(raw.state).toBe('awaiting_author')
+    await approve()
+    const rawAttachment = (await waitForOperation(client, raw.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(await readMcpAttachment(client, rawAttachment)).toEqual(Buffer.from(original))
+    const recovery = await invoke(client, 'work_cover_image_recover', { requestKey: 'native-ai-cover-late-response', runId: waitingRunId,
+      expectedRevision: late.result?.revision, recovery: { kind: 'materialize' } })
+    expect(recovery.state).toBe('awaiting_author')
+    await approve()
+    const recovered = await waitForOperation(client, recovery.operationId!, 'candidate_ready')
+    expect(recovered.result?.asset).toMatchObject({ sourceRunId: waitingRunId, blobHash })
+    const lateCard = await invoke(client, 'work_cover_image_get')
+    const lateAsset = lateCard.result?.returned as { assetId: number; blobHash: string }
+    const lateDraft = lateCard.result?.draft as { draftId: number; revision: number }
+    const select = await invoke(client, 'work_cover_image_select', { requestKey: 'review-returned-native-ai-cover',
+      assetId: lateAsset.assetId, blobHash: lateAsset.blobHash, draftId: lateDraft.draftId, expectedDraftRevision: lateDraft.revision,
+      expectedWorkUpdatedAt: lateCard.result?.workUpdatedAt })
+    expect(select.state).toBe('awaiting_author')
+    await expect(dialog.getByRole('img', { name: '本次确认的封面候选原图' })).toBeVisible()
+    await approve()
+    const selected = await waitForOperation(client, select.operationId!, 'committed')
+    expect(selected.result).toMatchObject({ selected: { assetId: lateAsset.assetId }, draft: { adoptedAssetId: cover.assetId }, returned: null })
+    expect(posts).toBe(2)
+
+    await client.close()
+    await page.goto('./home/settings?project=' + foreign.projectId)
+    client = await connect(page, '授权读取当前工作区')
+    expect((await invoke(client, 'work_cover_image_run', { runId })).state).toBe('not_available')
+    expect((await invoke(client, 'work_cover_image_read', { requestKey: 'foreign-native-image-candidate',
+      artifact: { kind: 'candidate-image', assetId: cover.assetId, blobHash } })).state).toBe('not_available')
+  } finally { releaseWait(); await client.close() }
+})
+
 test('MCP imports a native backup through the installed VS Code tool host', async ({ page }, info) => {
   const executablePath = process.env.STORYFORGE_VSCODE_EXECUTABLE
   test.skip(!executablePath, 'Run with an installed VS Code executable under an isolated display.')

@@ -8,7 +8,7 @@ import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { binaryDataUrlV1, readVerifiedMediaBlobV1, sha256BinaryV1 } from '../media/blob-store'
 import { assertLongformCoverWorkV1, coverRecordInScopeV1 } from './drafts'
 import { assertWorkCoverCandidateHashV1, assertWorkCoverPortableRowV1, parseWorkCoverImageCandidateV1 } from './contracts'
-import type { WorkCoverAdoptionV1 } from './types'
+import type { WorkCoverAdoptionV1, WorkCoverCommitAuthorityV1 } from './types'
 import { assertLiveRepairedCoverAssetV1 } from './repair-proof'
 
 export interface WorkCoverIdentityV1 {
@@ -61,12 +61,13 @@ export async function renderWorkCoverV1(input: { scope: WorkspaceScope; assetId:
  * adoption. Refresh can recover this exact operation; it never rebases CAS. */
 export async function prepareWorkCoverAdoptionV1(input: {
   scope: WorkspaceScope; draftId: number; expectedDraftRevision: number; assetId: number; expectedWorkUpdatedAt: number
+  operationKey?: string; assertCommitAuthority?: WorkCoverCommitAuthorityV1
 }): Promise<{ draftId: number; operationKey: string }> {
   const rendered = await renderWorkCoverV1(input)
   const candidateHash = rendered.asset.candidateJson
     ? parseWorkCoverImageCandidateV1(rendered.asset.candidateJson).candidateHash
     : await hashCanonicalValue({ origin: 'upload', assetKey: rendered.asset.assetKey, blobHash: rendered.asset.blobHash })
-  return db.transaction('rw', scopeTransactionTables(db.workCoverDrafts, db.workCoverAssets), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.workCoverDrafts, db.workCoverAssets), async transaction => {
     const scope = await resolveScope({ scope: input.scope })
     const work = await db.works.get(scope.workId)
     assertLongformCoverWorkV1(work, scope)
@@ -77,7 +78,8 @@ export async function prepareWorkCoverAdoptionV1(input: {
       || draft.revision !== input.expectedDraftRevision || draft.expectedWorkUpdatedAt !== input.expectedWorkUpdatedAt
       || work.updatedAt !== input.expectedWorkUpdatedAt || draft.selectedAssetId !== input.assetId
       || canonicalStringify(asset) !== canonicalStringify(rendered.asset)) throw new Error('作品或候选已修改，请重读后重新确认。')
-    const operationKey = crypto.randomUUID()
+    const operationKey = input.operationKey ?? crypto.randomUUID()
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(operationKey)) throw new Error('封面采用编号无效。')
     const intent: CoverAdoptionIntentV1 = {
       version: 1, operationKey, workCode: work.code, draftKey: draft.draftKey, draftRevision: draft.revision,
       expectedWorkUpdatedAt: work.updatedAt, assetKey: asset.assetKey, candidateHash,
@@ -85,11 +87,12 @@ export async function prepareWorkCoverAdoptionV1(input: {
       newCoverHash: asset.blobHash, renderManifestJson: rendered.renderManifestJson, renderManifestHash: rendered.renderManifestHash,
     }
     await db.workCoverDrafts.update(input.draftId, { pendingAdoptionJson: canonicalStringify(intent), updatedAt: Date.now() })
+    await input.assertCommitAuthority?.(transaction)
     return { draftId: input.draftId, operationKey }
   })
 }
 
-export async function adoptWorkCoverV1(scope: WorkspaceScope, confirmation: { draftId: number; operationKey: string }) {
+export async function adoptWorkCoverV1(scope: WorkspaceScope, confirmation: NonNullable<AdoptInput['workCoverAdoption']>) {
   return adopt({ projectId: scope.projectId, scope, target: 'works', recordId: scope.workId, mode: 'replace', data: {}, workCoverAdoption: confirmation })
 }
 
@@ -99,9 +102,8 @@ export async function commitWorkCoverAdoptionV1(input: AdoptInput): Promise<Adop
   const scope = await resolveScope(input)
   const confirmation = input.workCoverAdoption!
   if (input.recordId !== scope.workId) throw new Error('封面采用目标与作用域不一致。')
-  const priorReceipt = await db.workCoverAdoptions.where('[workId+operationKey]').equals([scope.workId, confirmation.operationKey]).first()
+  const priorReceipt = await readWorkCoverAdoptionReceiptV1(scope, confirmation)
   if (priorReceipt) {
-    await verifyWorkCoverReceiptV1(scope, confirmation.draftId, priorReceipt)
     return { written: [{ id: scope.workId, fields: ['coverImage'] }], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
   }
   const draft = await db.workCoverDrafts.get(confirmation.draftId)
@@ -119,7 +121,7 @@ export async function commitWorkCoverAdoptionV1(input: AdoptInput): Promise<Adop
   if (intent.candidateHash !== actualCandidateHash || intent.assetKey !== rendered.asset.assetKey || intent.newCoverHash !== rendered.asset.blobHash
     || intent.renderManifestJson !== rendered.renderManifestJson || intent.renderManifestHash !== rendered.renderManifestHash) throw new Error('封面采用内容与冻结确认不一致。')
   return db.transaction('rw', scopeTransactionTables(db.workCoverDrafts, db.workCoverAssets, db.mediaBlobObjects, db.workCoverAdoptions,
-    ...(rendered.asset.materializationRunId != null ? [db.agentRuns, db.agentRunEvents, db.agentRunArtifacts] : [])), async () => {
+    ...(rendered.asset.materializationRunId != null ? [db.agentRuns, db.agentRunEvents, db.agentRunArtifacts] : [])), async transaction => {
     const prior = await db.workCoverAdoptions.where('[workId+operationKey]').equals([scope.workId, intent.operationKey]).first()
     if (prior) { await verifyExisting(prior); return result() }
     await resolveScope({ scope })
@@ -151,6 +153,7 @@ export async function commitWorkCoverAdoptionV1(input: AdoptInput): Promise<Adop
     await db.workCoverDrafts.update(confirmation.draftId, { adoptedAssetId: rendered.asset.id!, revision: current.revision + 1,
       expectedWorkUpdatedAt: updatedAt, renderManifestHash: intent.renderManifestHash, updatedAt })
     await db.workCoverAdoptions.add(receipt)
+    await confirmation.assertCommitAuthority?.(transaction)
     return result()
   })
 
@@ -159,6 +162,12 @@ export async function commitWorkCoverAdoptionV1(input: AdoptInput): Promise<Adop
       || receipt.candidateHash !== intent.candidateHash || receipt.newCoverHash !== intent.newCoverHash
       || receipt.renderManifestHash !== intent.renderManifestHash || receipt.receiptHash !== await Dexie.waitFor(hashCanonicalValue({ ...intent, adoptedAt: receipt.adoptedAt }))) throw new Error('相同采用编号对应了不同内容。')
   }
+}
+
+export async function readWorkCoverAdoptionReceiptV1(scope: WorkspaceScope, confirmation: { draftId: number; operationKey: string }) {
+  const receipt = await db.workCoverAdoptions.where('[workId+operationKey]').equals([scope.workId, confirmation.operationKey]).first()
+  if (receipt) await verifyWorkCoverReceiptV1(scope, confirmation.draftId, receipt)
+  return receipt
 }
 
 async function verifyWorkCoverReceiptV1(scope: WorkspaceScope, draftId: number, receipt: WorkCoverAdoptionV1) {

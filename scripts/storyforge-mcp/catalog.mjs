@@ -21,6 +21,8 @@ const worldNode = { worldNodeId: id }
 const candidate = { ...worldNode, runId: id, candidateHash: hash }
 const release = { releaseId: id, releaseHash: hash }
 const revision = { revisionId: id, revisionHash: hash }
+const coverDraftRevision = { draftId: id, expectedDraftRevision: id, expectedWorkUpdatedAt: id }
+const coverImageAsset = { assetId: id, blobHash: hash }
 const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outline'])).min(1).max(4).optional()
 const releaseExportFormat = z.enum(['json', 'markdown', 'text', 'fountain', 'fdx', 'print-html', 'png-zip', 'webp-zip', 'cbz', 'pdf', 'material-zip'])
 const productType = z.enum(['ttrpg', 'character-interaction', 'ai-town', 'text-adventure', 'avg', 'text-open-world'])
@@ -501,6 +503,37 @@ const registry = Object.freeze({
   storyforge_work_cover_remove: tool(author, 'Remove the inspected Work cover after native backup',
     'Ask the author to remove the saved cover at the inspected Work revision.',
     { requestKey, expectedUpdatedAt: id }, { destructiveHint: true }),
+  storyforge_work_cover_image_get: tool(workspace, 'Inspect the long novel’s native AI cover card',
+    'Read the persisted draft revision, selected or late candidate identity, and original image-run status.', {}, { readOnlyHint: true }),
+  storyforge_work_cover_image_run: tool(workspace, 'Read the original AI cover run',
+    'Read the exact scoped run, media identity, retry status, and availability of the native evidence.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_work_cover_image_generate: tool(author, 'Generate a long-novel cover image candidate',
+    'Approve one request on the configured native image connection. The verified image remains a candidate until separately adopted.',
+    { requestKey, expectedWorkUpdatedAt: id, expectedDraftRevision: id.nullable(), prompt: z.string().trim().min(1).max(8000) },
+    { destructiveHint: false, openWorldHint: true }),
+  storyforge_work_cover_image_read: tool(workspace, 'Disclose one original AI cover item',
+    'After confirmation, return the exact selected image, retained response, provider receipt, input manifest, or saved cover brief.',
+    { requestKey, artifact: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('candidate-image'), ...coverImageAsset }),
+      z.strictObject({ kind: z.literal('draft'), draftId: id, briefHash: hash }),
+      z.strictObject({ kind: z.enum(['retained-response', 'provider-receipt', 'input-manifest']), runId: id, contentHash: hash }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_work_cover_image_select: tool(author, 'Select a late saved AI cover image for review',
+    'Confirm the exact already saved candidate for the current draft. Selection lets the author review it before adoption.',
+    { requestKey, ...coverDraftRevision, ...coverImageAsset }, { destructiveHint: false }),
+  storyforge_work_cover_image_adopt: tool(author, 'Adopt the reviewed native AI cover',
+    'Show the exact saved image to the author. On confirmation the original is adopted by the native cover workflow, with an immutable receipt.',
+    { requestKey, ...coverDraftRevision, ...coverImageAsset }, { destructiveHint: true }),
+  storyforge_work_cover_image_recover: tool(author, 'Recover the original AI cover response on this device',
+    'Confirm materialization or local repair of the saved response. This action never sends another image request.',
+    { requestKey, runId: id, expectedRevision: hash, recovery: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('materialize') }),
+      z.strictObject({ kind: z.literal('repair'), ...coverDraftRevision }),
+    ]) }, { destructiveHint: false }),
+  storyforge_work_cover_image_stop: tool(author, 'Stop waiting for the exact AI cover request',
+    'Stop this connection’s in-progress wait or acknowledge the original expired wait. The request may already have been billed and is never resent.',
+    { requestKey, runId: id, expectedRevision: hash }, { destructiveHint: false }),
   storyforge_work_task_center_list: tool(workspace, 'List the authorized Work’s native task center',
     'Read actual authoring and production runs with the same attention, running and finished filters as StoryForge Home.',
     { filter: z.enum(['all', 'attention', 'running', 'done']).optional(), offset }, { readOnlyHint: true }),
@@ -2428,6 +2461,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_impact_', ['independent.longform']],
   ['storyforge_work_memory_', ['independent.longform']],
   ['storyforge_work_style_', ['independent.longform']],
+  ['storyforge_work_cover_image_', ['independent.longform']],
   ['storyforge_document_reference_analysis_', ['independent.longform']],
   ['storyforge_work_chapter_save', ['independent.longform']],
   ['storyforge_work_append_original', ['independent.longform']],

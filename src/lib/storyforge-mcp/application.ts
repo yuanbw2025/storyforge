@@ -56,6 +56,7 @@ import type { TownBuildConsent } from './town-author-build'
 import type { McpOpenWorldCreatorPreflight } from './open-world-creator-plan'
 import type { McpCreatorMediaAcknowledgement, PreparedMcpCreatorMedia } from './open-world-creator-media'
 import type { PreparedMcpWorkCover } from './work-cover'
+import type { McpCoverImageReview } from './work-cover-image'
 import type { PreparedMcpFolderRestore } from './folder-restore'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
@@ -241,6 +242,8 @@ interface PendingRequest {
   builtinExample?: McpBuiltinExampleReview
   builtinExampleApprovalHash?: string
   workCoverImage?: string
+  coverImageReview?: McpCoverImageReview
+  reviewedCoverRouteHash?: string
   shortNovel?: ShortNovelConsent
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
@@ -416,6 +419,7 @@ export interface McpApproval {
   styleCalibration?: McpStyleCalibrationReview
   builtinExample?: McpBuiltinExampleReview
   workCoverImage?: string
+  coverImageReview?: McpCoverImageReview
   sharing?: PackageConsent
   folderBinding?: { currentName?: string; selectedName?: string }
   folderReviewPaths?: string[]
@@ -486,6 +490,7 @@ export class McpApplication {
   private readonly creatorPreflights = new Map<string, McpOpenWorldCreatorPreflight>()
   private readonly executing = new Set<string>()
   private readonly attachments = new McpAttachments()
+  private readonly coverImageRequests = new Map<number, { controller: AbortController; settled: Promise<void> }>()
   private proseStreamActive = false
   private chapterAfterActive = false
 
@@ -546,7 +551,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -635,6 +640,7 @@ export class McpApplication {
       styleCalibration,
       builtinExample,
       workCoverImage,
+      coverImageReview,
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
       folderReviewPaths,
       folderProposedText,
@@ -662,6 +668,16 @@ export class McpApplication {
         case 'storyforge_work_cover_get': {
           const { describeMcpWorkCover } = await import('./work-cover')
           result = { state: 'available', result: await describeMcpWorkCover(owner!, this.auth) }
+          break
+        }
+        case 'storyforge_work_cover_image_get': {
+          const { readMcpCoverImageCard } = await import('./work-cover-image')
+          result = { state: 'available', result: await readMcpCoverImageCard(owner!) }
+          break
+        }
+        case 'storyforge_work_cover_image_run': {
+          const { readMcpCoverImageRun } = await import('./work-cover-image')
+          result = { state: 'available', result: await readMcpCoverImageRun(owner!, command.args.runId) }
           break
         }
         case 'storyforge_work_task_center_list':
@@ -1654,6 +1670,18 @@ export class McpApplication {
       const { recoverMcpWorkCoverChange } = await import('./work-cover')
       const native = await recoverMcpWorkCoverChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_work_cover_image_adopt' && row.nativeCoverAdoption &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpCoverImageAdoption } = await import('./work-cover-image')
+      const { draftId, operationKey } = row.nativeCoverAdoption
+      const native = await recoverMcpCoverImageAdoption(await readAuthorizedWorkspace(this.auth), draftId, operationKey)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_work_cover_image_generate' || row.name === 'storyforge_work_cover_image_recover') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { mcpCoverImageRunResult } = await import('./work-cover-image')
+      return { ...await mcpCoverImageRunResult(await readAuthorizedWorkspace(this.auth), row.nativeRunId), operationId: row.id }
     }
     if (row.nativeRunId && (row.name === 'storyforge_work_style_start' || row.name === 'storyforge_work_style_control') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -2670,6 +2698,38 @@ export class McpApplication {
       if (command.name === 'storyforge_work_cover_export') await native.readMcpWorkCover(owner, this.auth, command.args)
       pending.target = checked.title
       pending.workCoverImage = owner.work.coverImage
+    }
+    switch (command.name) {
+      case 'storyforge_work_cover_image_generate': {
+        const native = await import('./work-cover-image')
+        const { routeHash, review } = await native.previewMcpCoverImageGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+        pending.reviewedCoverRouteHash = routeHash
+        pending.coverImageReview = review
+        break
+      }
+      case 'storyforge_work_cover_image_read': {
+        const native = await import('./work-cover-image')
+        pending.coverImageReview = await native.previewMcpCoverImageRead(await readAuthorizedWorkspace(this.auth), command.args.artifact)
+        break
+      }
+      case 'storyforge_work_cover_image_adopt':
+      case 'storyforge_work_cover_image_select': {
+        const native = await import('./work-cover-image')
+        pending.coverImageReview = await native.previewMcpCoverImageChoice(await readAuthorizedWorkspace(this.auth), command.args,
+          command.name === 'storyforge_work_cover_image_adopt' ? 'adopt' : 'select')
+        break
+      }
+      case 'storyforge_work_cover_image_recover': {
+        const native = await import('./work-cover-image')
+        pending.coverImageReview = await native.previewMcpCoverImageRecovery(await readAuthorizedWorkspace(this.auth), command.args)
+        break
+      }
+      case 'storyforge_work_cover_image_stop': {
+        const native = await import('./work-cover-image')
+        pending.coverImageReview = await native.previewMcpCoverImageStop(await readAuthorizedWorkspace(this.auth), command.args,
+          this.coverImageRequests.has(command.args.runId))
+        break
+      }
     }
     if (command.name === 'storyforge_work_task_center_open') {
       const { previewMcpOpenWorkTask } = await import('./task-center')
@@ -4566,6 +4626,9 @@ export class McpApplication {
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
       ...(command.name === 'storyforge_document_reference_analysis_prepare' ? { nativeReferenceId: command.args.referenceId } : {}),
+      ...(command.name === 'storyforge_work_cover_image_adopt'
+        ? { nativeCoverAdoption: { draftId: command.args.draftId, operationKey: crypto.randomUUID() } } : {}),
+      ...(command.name === 'storyforge_work_cover_image_recover' ? { nativeRunId: command.args.runId } : {}),
       ...(file?.kind === 'creator-media' ? { nativeCreatorMediaStage: { artifactKey: file.preview.artifactKey, slotKey: file.preview.slotKey,
         mediaRequirementsHash: file.preview.mediaRequirementsHash, fileName: file.fileName } } : {}),
       ...(file?.kind === 'workspace-package' ? {
@@ -4721,6 +4784,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_style_start'
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_document_reference_analysis_resume'
+        || command.name === 'storyforge_work_cover_image_generate'
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
@@ -4787,6 +4851,7 @@ export class McpApplication {
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
+        || command.name === 'storyforge_work_cover_image_adopt' || command.name === 'storyforge_work_cover_image_recover'
         || command.name === 'storyforge_project_folder_snapshot_save'
         || command.name === 'storyforge_project_folder_sync'
         || command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_adopt'
@@ -4965,6 +5030,46 @@ export class McpApplication {
       if (command.name === 'storyforge_work_cover_upload' && file?.kind !== 'work-cover') throw mcpUnavailable()
       const result = await saveMcpWorkCover(owner, this.auth, command.args.expectedUpdatedAt, row.id, file?.kind === 'work-cover' ? file : undefined)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    switch (command.name) {
+      case 'storyforge_work_cover_image_generate': {
+        const native = await import('./work-cover-image')
+        if (!pending.reviewedCoverRouteHash) throw mcpUnavailable()
+        return native.runMcpCoverImageGeneration(owner, this.auth, command.args, pending.reviewedCoverRouteHash, async (runId, controller) => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId: runId } })
+          if (!saved) throw mcpUnavailable()
+          let settle = () => {}
+          const settled = new Promise<void>(resolve => { settle = resolve })
+          this.coverImageRequests.set(runId, { controller, settled })
+          return () => { this.coverImageRequests.delete(runId); settle() }
+        })
+      }
+      case 'storyforge_work_cover_image_read': {
+        const native = await import('./work-cover-image')
+        const { artifact } = command.args
+        const { blob, filename } = await native.readMcpCoverImageArtifact(owner, artifact)
+        await readAuthorizedWorkspace(this.auth)
+        const expectedHash = artifact.kind === 'candidate-image' ? artifact.blobHash : artifact.kind === 'draft' ? artifact.briefHash : artifact.contentHash
+        const attachment = await this.attachments.add(blob, filename, this.auth.signal, expectedHash)
+        return { state: 'completed', result: { attachment } }
+      }
+      case 'storyforge_work_cover_image_select': {
+        const native = await import('./work-cover-image')
+        return { state: 'committed', result: await native.selectMcpCoverImage(owner, this.auth, command.args) }
+      }
+      case 'storyforge_work_cover_image_adopt': {
+        if (!row.nativeCoverAdoption) throw mcpUnavailable()
+        const native = await import('./work-cover-image')
+        return { state: 'committed', result: await native.adoptMcpCoverImage(owner, this.auth, command.args, row.nativeCoverAdoption.operationKey) }
+      }
+      case 'storyforge_work_cover_image_recover': {
+        const native = await import('./work-cover-image')
+        return native.repairMcpCoverImage(owner, this.auth, command.args)
+      }
+      case 'storyforge_work_cover_image_stop': {
+        const native = await import('./work-cover-image')
+        return native.stopMcpCoverImage(owner, this.auth, command.args, this.coverImageRequests.get(command.args.runId))
+      }
     }
     if (command.name === 'storyforge_work_task_center_open') {
       const { previewMcpOpenWorkTask } = await import('./task-center')
